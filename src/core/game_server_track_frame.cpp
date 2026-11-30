@@ -1,4 +1,5 @@
 #include "game_server_track_frame.h"
+#include "game_server_track_reset.h"
 #include "physics/coefficient_table.h"
 
 namespace nr2003::core {
@@ -39,7 +40,104 @@ enum : unsigned {
     asc_base_bias_high = profile_value(0x0074b778),
 };
 
+// Main 0052D160. The 0052BEA0 leaf updates only the packed mask DWORD.
+__declspec(noinline) void __cdecl apply_passive_masks_0052d160(std::uint8_t* model) {
+    auto* state = server_packet_field<std::uint8_t*>(model, 0x5AE);
+    if (!state) return;
+    const auto kind = server_packet_field<std::uint32_t>(state, 0x50);
+    if (kind - 1u > 4u) return;
+
+    auto& flags = server_packet_field<std::uint32_t>(model, 0x16BA);
+    flags = 0;
+    switch (kind) {
+    case 1:
+        flags = flags | 2u;
+        flags = flags | 8u;
+        break;
+    case 2:
+        flags = flags | 8u;
+        flags = flags | 32u;
+        flags = flags | 4u;
+        break;
+    case 3:
+    case 5:
+        flags = flags | 2u;
+        flags = flags | 8u;
+        flags = flags | 32u;
+        flags = flags | 4u;
+        break;
+    case 4:
+        break;
+    }
+}
+
 } // namespace
+
+// Main 0052D030. Coordinate outputs can alias fields read by the projections.
+__declspec(noinline) void __thiscall TrackFrameModel::update_passive_0052d030() {
+    auto* model = reinterpret_cast<std::uint8_t*>(this);
+    auto* state = server_packet_field<std::uint8_t*>(model, 0x5AE);
+    const auto old_speed = server_packet_field<std::uint32_t>(model, 0x1872);
+    std::uint32_t height, magnitude;
+    __asm {
+        mov edx, state
+        mov ecx, model
+        fld dword ptr [edx + 038h]
+        fld dword ptr [edx + 034h]
+        fpatan
+        mov eax, dword ptr [ecx + 018d2h]
+        mov height, eax
+        fstp dword ptr [ecx + 01a92h]
+    }
+    write_track_reset_coordinates_0051e1c0(
+        state, height, model + 0x186A, model + 0x1886, model + 0x18B6, model + 0x18AA,
+        model + 0x1872, model + 0x188A, model + 0x18BA, model + 0x18AE,
+        model + 0x1AA6, model + 0x1AB2);
+    __asm {
+        mov ecx, model
+        mov edx, state
+        fld dword ptr [ecx + 01872h]
+        fsub old_speed
+        fstp dword ptr [ecx + 01876h]
+        fld dword ptr [edx + 070h]
+        fmul dword ptr [ecx + 01abah]
+        fld dword ptr [edx + 064h]
+        fmul dword ptr [ecx + 01ab6h]
+        faddp st(1), st(0)
+        fld dword ptr [ecx + 01ab2h]
+        fmul dword ptr [edx + 058h]
+        faddp st(1), st(0)
+        fstp dword ptr [ecx + 01a9eh]
+        fld dword ptr [edx + 074h]
+        fmul dword ptr [ecx + 01abah]
+        fld dword ptr [edx + 068h]
+        fmul dword ptr [ecx + 01ab6h]
+        mov eax, dword ptr [ecx + 01a9eh]
+        faddp st(1), st(0)
+        fld dword ptr [edx + 05ch]
+        fmul dword ptr [ecx + 01ab2h]
+        faddp st(1), st(0)
+        fst dword ptr [ecx + 01aa2h]
+        fld dword ptr [ecx + 01a9eh]
+        fxch st(1)
+        fpatan
+        fstp dword ptr [ecx + 018a6h]
+        and eax, 07fffffffh
+        mov magnitude, eax
+        fld magnitude
+        fmul dword ptr [track_reset_projection_scale_006f51dc]
+        fadd dword ptr [track_finish_limit_006ef678]
+        fstp dword ptr [ecx + 018f2h]
+    }
+    const auto tick = server_simulation_tick_00546840();
+    auto* track = reinterpret_cast<SessionTrackModel*>(model);
+    if (static_cast<std::uint8_t>(track->needs_update_0052be50(tick))) {
+        apply_passive_masks_0052d160(model);
+        track->notify_neighbors_0052b420();
+    }
+    // The native 00401A50 tail matches 00401AB0 after normalizing its two calls.
+    return read_rules_00401ab0();
+}
 
 // NR2003.exe 0052C640, 2538 bytes. Callback outputs share the native 56-byte scratch region.
 __declspec(noinline) void __cdecl update_track_models_0052c640() {

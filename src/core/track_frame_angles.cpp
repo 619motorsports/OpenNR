@@ -8,6 +8,7 @@ static_assert(__LDBL_MANT_DIG__ == 64);
 
 #if defined(NR2003_SERVER_FRAME_ANGLES)
 namespace nr2003::server {
+void __cdecl normalize_track_vector_005f6580(float*);
 #else
 namespace nr2003::core {
 #endif
@@ -24,6 +25,10 @@ const volatile float& matrix_word(const void* matrix, unsigned offset) {
     return *reinterpret_cast<const volatile float*>(static_cast<const unsigned char*>(matrix) + offset);
 }
 
+volatile std::uint32_t& basis_word(float* words, unsigned index) {
+    return reinterpret_cast<volatile std::uint32_t*>(words)[index];
+}
+
 long double multiply(long double value, const volatile float& operand) {
     __asm__ volatile("fmuls %1" : "+t"(value) : "m"(operand));
     return value;
@@ -38,6 +43,69 @@ long double reciprocal(long double value) {
     __asm__ volatile("fdivrs %1" : "+t"(value) : "m"(one));
     return value;
 }
+}
+
+// Main 005F5E50..005F5F0D / Server 005F5960..005F5A1D.
+__declspec(noinline) float* __cdecl
+#if defined(NR2003_SERVER_FRAME_ANGLES)
+build_track_normal_basis_005f5960(
+#else
+build_track_normal_basis_005f5e50(
+#endif
+    float* output, float* tangent, float* normal) {
+    unsigned short status;
+    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
+        : "=a"(status) : "m"(normal[2]), "m"(zero) : "st");
+
+    // TEST AH,44/JNP takes odd parity. Unordered sets both bits, not one.
+    if (((status & 0x4000u) != 0) != ((status & 0x0400u) != 0)) {
+        constexpr std::uint32_t one_word = 0x3f800000u;
+        basis_word(normal, 2) = 0;
+        basis_word(output, 4) = one_word;
+        basis_word(output, 0) = one_word;
+        basis_word(output, 7) = 0;
+        basis_word(output, 6) = 0;
+        basis_word(output, 5) = 0;
+        basis_word(output, 3) = 0;
+        basis_word(output, 2) = 0;
+        basis_word(output, 1) = 0;
+        basis_word(output, 8) = one_word;
+        return output;
+    }
+
+    // Solve tangent Z before normalization, with the sign change after division.
+    __asm__ volatile(
+        "flds (%[t]); fmuls (%[n]); flds 4(%[n]); fmuls 4(%[t]);\n\t"
+        "faddp %%st, %%st(1); fdivs 8(%[n]); fchs; fstps 8(%[t])"
+        : : [t] "r"(tangent), [n] "r"(normal) : "memory", "st", "st(1)");
+#if defined(NR2003_SERVER_FRAME_ANGLES)
+    normalize_track_vector_005f6580(tangent);
+#else
+    nr::physics::normalize_track_vector_005f6a70(tangent);
+#endif
+
+    // The second column is normal cross tangent. Keep the products and raw
+    // tangent copies in native order when the output overlaps either input.
+    std::uint32_t word;
+    __asm__ volatile(
+        // Cross Z, then cross X.
+        "flds (%[n]); fmuls 4(%[t]); flds 4(%[n]); fmuls (%[t]);\n\t"
+        "movl (%[t]), %[word]; fsubrp %%st, %%st(1);\n\t"
+        "flds 8(%[t]); fmuls 4(%[n]); flds 4(%[t]); fmuls 8(%[n]);\n\t"
+        "fsubrp %%st, %%st(1);\n\t"
+        // Load the cross Y products before any output store.
+        "flds (%[t]); fmuls 8(%[n]); flds 8(%[t]); fmuls (%[n]);\n\t"
+        "movl %[word], (%[out]); movl 4(%[t]), %[word]; movl %[word], 12(%[out]);\n\t"
+        "movl 8(%[t]), %[word]; fsubrp %%st, %%st(1); fxch %%st(1);\n\t"
+        "fstps 4(%[out]); movl %[word], 24(%[out]); fstps 16(%[out]); fstps 28(%[out])"
+        : [word] "=&r"(word)
+        : [out] "r"(output), [t] "r"(tangent), [n] "r"(normal)
+        : "memory", "st", "st(1)", "st(2)", "st(3)");
+
+    basis_word(output, 2) = basis_word(normal, 0);
+    basis_word(output, 5) = basis_word(normal, 1);
+    basis_word(output, 8) = basis_word(normal, 2);
+    return output;
 }
 
 __declspec(noinline) void __cdecl

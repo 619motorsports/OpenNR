@@ -2,6 +2,8 @@
 #include <intrin.h>
 
 namespace nr2003::core {
+const std::uint32_t server_damage_event_limit_006f5838 = 0xbe4ccccdu;
+
 static bool damage_event_above_limit(std::uint8_t* event) {
     std::uint16_t status;
     __asm {

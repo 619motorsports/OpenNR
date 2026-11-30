@@ -4,6 +4,7 @@
 #include "recording_lifecycle.h"
 #include "recording_metadata.h"
 #include "recording_handler_startup.h"
+#include "recording_playback.h"
 #include "recording_ambient.h"
 #include "recording_effect_queue.h"
 #include "session_activation.h"
@@ -27,6 +28,10 @@
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
 
+namespace nr2003::core {
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+}
+
 namespace nr2003::network {
 const float recording_track_scale_006f7148 = 0x1.c3870ep-5f;
 const float recording_track_scale_006f7154 = 0x1.2e5cbap+0f;
@@ -36,12 +41,21 @@ const char recording_exchange_name_00748f64[] = "exports_imports";
 const char recording_exchange_format_00748f74[] = "%s\\%s";
 
 namespace {
+constexpr auto* recording_resource_rows_00b73dfe =
+    core::main_zero_state_00761000 + (0x00b73dfeu - 0x00761000u);
+constexpr std::uint32_t recording_resource_dwords = 0x44c0u;
+constexpr auto* recording_resource_count_00b850fe =
+    recording_resource_rows_00b73dfe + recording_resource_dwords * sizeof(std::uint32_t);
+
 #pragma pack(push, 1)
 struct RecordingFloat { volatile float value; };
 #pragma pack(pop)
 static_assert(sizeof(RecordingFloat) == 4 && alignof(RecordingFloat) == 1);
 volatile float& recording_float(const volatile void* address) {
     return reinterpret_cast<volatile RecordingFloat*>(const_cast<volatile void*>(address))->value;
+}
+__forceinline void clear_recording_dwords(std::uint8_t* destination, std::uint32_t count) {
+    __asm__ volatile("rep stosl" : "+D"(destination), "+c"(count) : "a"(0u) : "memory");
 }
 void* pointer(std::uint32_t address) { return reinterpret_cast<void*>(address); }
 }
@@ -277,6 +291,104 @@ __declspec(noinline) void __cdecl recording_callback_005acf60(std::uint32_t, std
     }
 }
 
+// Main 00507880 tail-transfers to the seek cleanup, including its holder releases.
+__declspec(noinline) void __cdecl initialize_recording_ranges_00507880() {
+    [[clang::musttail]] return clear_recorded_seek_effects_00507890();
+}
+
+// Main 00507890..005078F9 uses the same holder operation as 00507A90,
+// including on rows whose event and record are already empty.
+__declspec(noinline) void __cdecl clear_recorded_seek_effects_00507890() {
+  for (std::uint32_t offset = 0; offset != 0x200u; offset += 0x10u) {
+    auto *const row = recording_effects_00b85102 + offset;
+    recording_word(row) = 0;
+    recording_word(row + 4) = 0;
+    recording_word(row + 8) = 0;
+    complete_recorded_effect_reference_00507a90(row);
+  }
+}
+
+// Main 005080A0..005080DA. Clear both heads and 256 slots before linking the free list.
+__declspec(noinline) void __cdecl initialize_recording_effects_005080a0() {
+    constexpr auto* heads = core::main_zero_state_00761000 + (0x00b725f2u - 0x00761000u);
+    constexpr auto* first = heads + 8u;
+    constexpr auto* last = first + 255u * 0x14u;
+    clear_recording_dwords(heads, 0x502u);
+    for (auto* row = first; row != last; row += 0x14u)
+        recording_word(row + 0x10u) = reinterpret_cast<std::uintptr_t>(row + 0x14u);
+    recording_word(heads) = 0;
+    recording_word(heads + 4u) = reinterpret_cast<std::uintptr_t>(first);
+}
+
+// Main 005086E0..005086F5. The count follows the bulk clear, before the seek rows.
+__declspec(noinline) void __cdecl initialize_recording_events_005086e0() {
+    clear_recording_dwords(recording_resource_rows_00b73dfe, recording_resource_dwords);
+    recording_word(recording_resource_count_00b850fe) = 0;
+}
+
+// Main 00508750..005087DA. Walk backward after a signed test of the wrapped count minus one.
+__declspec(noinline) void __cdecl finish_recording_reset_00508750() {
+    const auto last = recording_word(recording_resource_count_00b850fe) - 1u;
+    if (static_cast<std::int32_t>(last) < 0) return;
+
+    auto row = reinterpret_cast<std::uintptr_t>(recording_resource_rows_00b73dfe) + last * 0x113u;
+    auto remaining = last + 1u;
+    do {
+        const auto kind = recording_half(row + 0x104u);
+        if (kind == 0x13u) {
+            std::uint8_t complete;
+            do {
+                const auto resource = recording_word(pointer(row + 0x10au));
+                const auto table = recording_word(pointer(resource));
+                const auto target = recording_word(pointer(table + 4u));
+                complete = reinterpret_cast<std::uint8_t (__thiscall*)(void*)>(target)(pointer(resource));
+            } while (complete == 0);
+            recording_word(pointer(row + 0x10au)) = 0;
+        } else if (kind == 0x14u) {
+            const auto resource = recording_word(pointer(row + 0x10au));
+            if (resource != 0) {
+                const auto table = recording_word(pointer(resource));
+                const auto target = recording_word(pointer(table));
+                reinterpret_cast<void (__thiscall*)(void*, std::uint32_t)>(target)(pointer(resource), 1);
+            }
+            recording_word(pointer(row + 0x10au)) = 0;
+        }
+
+        const auto allocation = recording_word(pointer(row + 0x106u));
+        if (allocation != 0) core::memory_free_005cfccc(pointer(allocation));
+        recording_word(pointer(row + 0x106u)) = 0;
+        clear_recording_dwords(reinterpret_cast<std::uint8_t*>(row), 0x40u);
+        recording_byte(row + 0x112u) = 0;
+        recording_word(pointer(row + 0x10eu)) = 0;
+        recording_word(pointer(row + 0x100u)) = 0;
+        recording_half(row + 0x104u) = 0;
+        row -= 0x113u;
+    } while (--remaining != 0);
+}
+
+// Main 00505700..00505749. Event removal can change the worker pointer before the free.
+__declspec(noinline) void __cdecl prepare_recording_reset_00505700() {
+    auto* const worker = recording_worker_state_00b71dd0;
+    const auto begin = recording_word(worker + 1u);
+    if (begin != 0) {
+        const auto size = recording_word(worker + 9u);
+        remove_recording_events_005084f0(begin, begin + size);
+        core::memory_free_005cfccc(pointer(recording_word(worker + 1u)));
+    }
+    recording_word(worker + 1u) = 0;
+    recording_word(worker + 5u) = 0;
+    recording_word(worker + 9u) = 0;
+    recording_word(worker + 13u) = 0;
+    recording_word(worker + 17u) = 0;
+}
+
+// Main 005087E0..005087FA. Reset the marker count before clearing its rows.
+__declspec(noinline) void __cdecl initialize_recording_reset_005087e0() {
+    constexpr auto* count = core::main_zero_state_00761000 + (0x00b85302u - 0x00761000u);
+    recording_word(count) = 0;
+    clear_recording_dwords(count + sizeof(std::uint32_t), 0x24a0u);
+}
+
 // NR2003.exe 005004D0..00500723, 596 original bytes.
 __declspec(noinline) std::uint32_t __cdecl initialize_recording_005004d0(std::uint32_t, std::uint32_t) {
     auto* const homes = reinterpret_cast<volatile std::uint32_t*>(
@@ -487,6 +599,74 @@ __declspec(noinline) void __cdecl change_recording_playback_005024a0(float, std:
     }
 }
 
+namespace {
+constexpr auto* replay_reciprocal_countdown =
+    core::main_zero_state_00761000 + (0x00b8e5afu - 0x00761000u);
+
+bool seek_replay_from_latest() {
+    if (last_controller_record_00501f20() == 0) return false;
+    const auto index = recording_word(recording_record_count_00b8e586) - 1u;
+    const auto record = last_controller_record_00501f20();
+    seek_recording_backward_00502690(record, index, 0.0f); // 006F3FC0 holds binary32 +0.
+    return true;
+}
+
+void accelerate_replay(bool forward) {
+    notify_recording_observer_00504f30();
+    const auto active = recording_word(&nr::physics::default_model_enabled_00b8e59a);
+    auto& speed_word = recording_word(recording_speed_00b8e5aa);
+    const auto initial = forward ? 2u : 0xffffffffu;
+    if (active == 0) {
+        if (seek_replay_from_latest()) speed_word = initial;
+        return;
+    }
+    if (active != 1) return;
+
+    const auto speed = static_cast<std::int32_t>(speed_word);
+    if (forward ? speed <= 0 : speed >= 0)
+        speed_word = initial;
+    else if (forward ? speed < 16 : speed > -16)
+        speed_word = static_cast<std::uint32_t>(speed + (forward ? 1 : -1));
+    recording_byte(reinterpret_cast<std::uintptr_t>(recording_reciprocal_00b8e5ae)) = 0;
+}
+}
+
+// NR2003.exe 005029A0..00502A42.
+__declspec(noinline) void __cdecl slow_replay_005029a0() {
+    notify_recording_observer_00504f30();
+    const auto active = recording_word(&nr::physics::default_model_enabled_00b8e59a);
+    auto& reciprocal = recording_byte(reinterpret_cast<std::uintptr_t>(recording_reciprocal_00b8e5ae));
+    if (active == 0) {
+        if (!seek_replay_from_latest()) return;
+        reciprocal = 1;
+        recording_word(replay_reciprocal_countdown) = 0;
+        return;
+    }
+    if (active != 1) return;
+
+    const bool was_reciprocal = reciprocal != 0;
+    auto& speed_word = recording_word(recording_speed_00b8e5aa);
+    const auto speed = static_cast<std::int32_t>(speed_word);
+    if (!was_reciprocal) {
+        reciprocal = 1;
+        recording_word(replay_reciprocal_countdown) = 0;
+        speed_word = speed < 0 ? 0xffffffffu : 1u;
+    } else if (speed < 0) {
+        if (speed > -16) speed_word = static_cast<std::uint32_t>(speed - 1);
+    } else if (speed < 16) {
+        speed_word = static_cast<std::uint32_t>(speed + 1);
+    }
+}
+
+// NR2003.exe 00502A50..00502AC2 and 00502AD0..00502B42.
+__declspec(noinline) void __cdecl accelerate_replay_forward_00502a50() {
+    accelerate_replay(true);
+}
+
+__declspec(noinline) void __cdecl accelerate_replay_reverse_00502ad0() {
+    accelerate_replay(false);
+}
+
 
 // NR2003.exe 00508020..0050804A, 43 native bytes. Only the AL result is contracted.
 __declspec(noinline) std::uint8_t __cdecl next_recorded_effect_slot_00508020(std::uint32_t* cursor) {
@@ -541,6 +721,33 @@ __declspec(noinline) std::uint8_t __cdecl next_recorded_effect_00508050(std::uin
             return 0;
         }
     }
+}
+
+// NR2003.exe 00507770..005077EA; jump table at 005077EC.
+__declspec(noinline) long double __cdecl recorded_effect_duration_00507770(
+    std::uint32_t kind, const void* payload) {
+    const auto* const bytes = static_cast<const std::uint8_t*>(payload);
+    switch (static_cast<std::uint16_t>(kind)) {
+    case 0x13:
+    case 0x15:
+        return recording_float(bytes + 4);
+    case 0x14: {
+        std::uint32_t resource = 0;
+        const auto header = reinterpret_cast<std::uintptr_t>(payload) - 4u;
+        if (find_recorded_resource_00508600(&resource, header) != 0) {
+            const auto voice = recording_word(pointer(resource + 8u));
+            if (voice != 0) return recorded_voice_rate_004ed0a0(pointer(voice));
+        }
+        break;
+    }
+    case 0x19:
+        if (recording_byte(reinterpret_cast<std::uintptr_t>(payload) + 4u) & 0xfeu) break;
+        [[fallthrough]];
+    case 0x16:
+    case 0x1c:
+        return recording_float(payload);
+    }
+    return recording_float(&nr::physics::track_zero_006ea454);
 }
 
 // NR2003.exe 004ED0A0..004ED0B5, 22 original bytes; extended ST0 result.

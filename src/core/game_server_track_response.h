@@ -15,7 +15,6 @@ extern std::uint8_t track_response_positive_00bdb208[];
 extern std::uint8_t track_response_negative_00bdb20c[];
 extern std::uint8_t track_response_speed_limit_00bdb224[];
 extern std::uint8_t track_response_selected_00bdaf6c[];
-extern std::uint8_t track_response_margin_0074b2a8[];
 extern const std::uint8_t track_response_baseline_006ee5e0[];
 extern const std::uint8_t track_response_boundary_bias_006f52e0[];
 extern const std::uint8_t track_response_index_scale_006f5258[];

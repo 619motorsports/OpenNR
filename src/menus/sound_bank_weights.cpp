@@ -89,6 +89,7 @@ float update_sound_bank_weights(SoundBankResource* resource) {
 }
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace menus {
 float __fastcall update_sound_bank_weights_004eb260(SoundBankResource* resource, void*) {
     return update_sound_bank_weights<select_sound_bank_buckets_004eb1a0,
@@ -96,6 +97,7 @@ float __fastcall update_sound_bank_weights_004eb260(SoundBankResource* resource,
 }
 }
 
+#else
 namespace server {
 std::uint32_t __cdecl interrupt_count_005f77e0();
 
@@ -104,4 +106,5 @@ float __fastcall update_sound_bank_weights_004ead70(SoundBankResource* resource,
         interrupt_count_005f77e0, evaluate_sound_buffer_curve_004e97f0>(resource);
 }
 }
+#endif
 }

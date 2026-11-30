@@ -5,6 +5,13 @@
 #include <intrin.h>
 
 namespace nr2003::core {
+
+// Main .rdata [006F3E64, 006F3E7C). The catalog publishes track types 0 through 5.
+#pragma section(".rdata", read)
+__declspec(allocate(".rdata")) const float configuration_duration_weights_006f3e64[]{
+    19.0f, 29.0f, 29.0f, 45.0f, 45.0f, 72.0f,
+};
+
 namespace {
 template<class T=std::uint32_t> volatile T& field(void* base,std::uint32_t offset=0) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(base)+offset);

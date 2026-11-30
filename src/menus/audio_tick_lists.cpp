@@ -1,5 +1,6 @@
 #include "audio_tick.h"
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace nr2003::menus {
 
 AudioChannelNode** __fastcall active_audio_list_begin_004efea0(AudioChannelList* list, void*, AudioChannelNode** output) {
@@ -32,12 +33,25 @@ AudioChannelNode* __fastcall initialize_registered_audio_node_004eff40(AudioChan
     if (value) ++reinterpret_cast<volatile std::uint32_t*>(value)[1];
     return node;
 }
+#endif
+
+// These stock bodies are byte-identical, with no image-relative references.
+#if defined(NR2003_SERVER_AUDIO)
+namespace nr2003::server {
+
+using menus::AudioChannelList;
+using menus::AudioChannelNode;
+using menus::AudioRegistrationNodePool;
+
+AudioChannelNode** __fastcall insert_registered_audio_voice_004ef9e0(AudioChannelList* storage, void*,
+#else
 
 AudioChannelNode** __fastcall insert_registered_audio_voice_004efed0(AudioChannelList* storage, void*,
+#endif
     AudioChannelNode** output, AudioChannelNode* const* position, void* const* input) {
     auto* list = static_cast<volatile AudioChannelList*>(storage);
-    auto* head = reinterpret_cast<AudioChannelNode* volatile*>(static_cast<std::uint8_t*>(list->pool) + 0x3000);
-    auto* node = *head;
+    auto& head = static_cast<volatile AudioRegistrationNodePool*>(list->pool)->head;
+    auto* node = head;
     if (!node) {
         *output = reinterpret_cast<AudioChannelNode*>(storage);
         return output;
@@ -45,7 +59,7 @@ AudioChannelNode** __fastcall insert_registered_audio_voice_004efed0(AudioChanne
     auto* fields = static_cast<volatile AudioChannelNode*>(node);
     auto* next = fields->next;
     fields->next = nullptr;
-    *head = next;
+    head = next;
     fields->previous = nullptr;
     auto* value = *static_cast<void* const volatile*>(input);
     fields->payload = value;
@@ -62,7 +76,7 @@ AudioChannelNode** __fastcall insert_registered_audio_voice_004efed0(AudioChanne
     return output;
 }
 
-} // namespace nr2003::menus
+}
 
 namespace nr2003 {
 namespace {
@@ -189,6 +203,7 @@ void remove_priority_voice(AudioChannelList* storage, void* const* input) {
 
 } // namespace
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace menus {
 
 AudioChannelNode* __fastcall allocate_audio_priority_node_004f3bc0(AudioChannelNodeQueue* storage, void*,
@@ -210,7 +225,7 @@ void __fastcall remove_audio_priority_voice_004f3ab0(AudioChannelList* storage, 
 }
 
 }
-
+#else
 namespace server {
 
 AudioChannelNode** __fastcall pending_audio_list_begin_004ef9c0(AudioChannelList* storage, void*, AudioChannelNode** output) {
@@ -249,5 +264,6 @@ void __fastcall remove_audio_priority_voice_004f35c0(AudioChannelList* storage, 
 }
 
 }
+#endif
 
 }

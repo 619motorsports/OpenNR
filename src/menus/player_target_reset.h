@@ -14,3 +14,7 @@ std::uint32_t __fastcall save_player_target_bank_004589f0(std::uint8_t*);
 std::int32_t __fastcall player_target_class_count_00459600(std::uint8_t*);
 std::uint8_t __fastcall player_target_class_valid_00459630(std::uint8_t*, void*, std::int32_t);
 }
+
+namespace nr2003::server {
+void __cdecl reset_profile_targets_0045ab30();
+}

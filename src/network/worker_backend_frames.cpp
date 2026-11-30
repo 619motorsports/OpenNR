@@ -19,6 +19,26 @@ using PumpWord = std::uint32_t;
 using PumpDecrement = LONG (WINAPI*)(volatile LONG*);
 using PumpDestroy = void (__thiscall*)(void*, PumpWord);
 
+// Field offsets from the reset-sequence view at +0x10C in each record.
+constexpr std::int32_t kRequestSequenceOffset = -0x004;
+constexpr std::int32_t kConnectionOffset = -0x10C;
+constexpr std::int32_t kReplyStatusOffset = 0x108;
+constexpr std::int32_t kRequestLengthOffset = -0x108;
+constexpr std::int32_t kReplyLengthOffset = 0x10C;
+constexpr std::int32_t kReceivedLengthOffset = 0x004;
+constexpr std::int32_t kRequestPayloadOffset = -0x104;
+constexpr std::int32_t kReceivedPayloadOffset = 0x008;
+constexpr std::int32_t kReplyPayloadOffset = 0x110;
+
+__forceinline PumpWord pump_record_address(PumpWord offset, std::int32_t field_offset) {
+    return reinterpret_cast<PumpWord>(core::game_server_view_records_00f78b84)
+        + static_cast<PumpWord>(field_offset) + offset;
+}
+
+__forceinline volatile PumpWord& pump_record_word(PumpWord offset, std::int32_t field_offset) {
+    return *reinterpret_cast<volatile PumpWord*>(pump_record_address(offset, field_offset));
+}
+
 void release_pump_reference(PumpWord reference) {
     if (reference == 0) return;
     PumpDecrement const volatile decrement = InterlockedDecrement;
@@ -63,36 +83,36 @@ __declspec(noinline) void __cdecl process_worker_channels_00626030() {
         scratch.index = index;
         if (static_cast<std::int32_t>(index) >= 64) return;
         const PumpWord offset = index * 796u;
-        bool reset = client_field<PumpWord>(worker_record_view_00f78b84, offset) != 0;
+        bool reset = client_field<PumpWord>(core::game_server_view_records_00f78b84, offset) != 0;
         for (;;) {
             if (reset) {
-                const PumpWord connection = client_field<PumpWord>(worker_record_view_00f78a78, offset);
-                const PumpWord requested = client_field<PumpWord>(worker_record_view_00f78b80, offset);
-                const PumpWord previous = client_field<PumpWord>(worker_record_view_00f78b84, offset);
-                client_field<PumpWord>(worker_record_view_00f78c8c, offset) = 0;
+                const PumpWord connection = pump_record_word(offset, kConnectionOffset);
+                const PumpWord requested = pump_record_word(offset, kRequestSequenceOffset);
+                const PumpWord previous = client_field<PumpWord>(core::game_server_view_records_00f78b84, offset);
+                pump_record_word(offset, kReplyStatusOffset) = 0;
                 client_field<PumpWord>(reinterpret_cast<void*>(connection), 0x2180) = 0;
-                client_field<PumpWord>(worker_record_view_00f78a7c, offset) = 0;
-                client_field<PumpWord>(worker_record_view_00f78c90, offset) = 0;
-                client_field<PumpWord>(worker_record_view_00f78b88, offset) = 0;
+                pump_record_word(offset, kRequestLengthOffset) = 0;
+                pump_record_word(offset, kReplyLengthOffset) = 0;
+                pump_record_word(offset, kReceivedLengthOffset) = 0;
                 if (static_cast<std::int32_t>(requested) < static_cast<std::int32_t>(previous))
-                    client_field<PumpWord>(worker_record_view_00f78b80, offset) = 0;
-                client_field<PumpWord>(worker_record_view_00f78b84, offset) = 0;
+                    pump_record_word(offset, kRequestSequenceOffset) = 0;
+                client_field<PumpWord>(core::game_server_view_records_00f78b84, offset) = 0;
             }
-            if (client_field<PumpWord>(worker_record_view_00f78b80, offset) == 0) break;
+            if (pump_record_word(offset, kRequestSequenceOffset) == 0) break;
             if ((game_server_view_ready_0061d950() & 0xffu) == 0 ||
                 !game_server_view_active_0061f420() ||
                 (worker_channels_enabled_006234d0() & 0xffu) == 0) {
-                client_field<PumpWord>(worker_record_view_00f78b80, offset) = 0;
+                pump_record_word(offset, kRequestSequenceOffset) = 0;
                 reset = true;
                 continue;
             }
             const PumpWord manager = client_field<PumpWord>(worker_record_view_00f95228, 0);
-            client_field<PumpWord>(worker_record_view_00f78c8c, offset) = 0;
-            client_field<PumpWord>(worker_record_view_00f78c90, offset) = 0;
+            pump_record_word(offset, kReplyStatusOffset) = 0;
+            pump_record_word(offset, kReplyLengthOffset) = 0;
             void* const output = reinterpret_cast<WorkerChannelManagerView*>(manager)
                 ->acquire_worker_channel_00664af0(const_cast<PumpWord*>(&scratch.acquired));
             const PumpWord acquired = client_field<PumpWord>(output, 0);
-            const PumpWord connection = client_field<PumpWord>(worker_record_view_00f78a78, offset);
+            const PumpWord connection = pump_record_word(offset, kConnectionOffset);
             {
                 PumpReference held{&scratch.acquired, true};
                 reinterpret_cast<WorkerConnectionView*>(connection)
@@ -101,23 +121,23 @@ __declspec(noinline) void __cdecl process_worker_channels_00626030() {
                 held.armed = false;
                 release_pump_reference(temporary);
             }
-            const PumpWord bytes = client_field<PumpWord>(worker_record_view_00f78a7c, offset);
-            copy_pump_bytes(reinterpret_cast<PumpWord>(worker_record_view_00f78b8c) + offset,
-                reinterpret_cast<PumpWord>(worker_record_view_00f78a80) + offset, bytes);
-            const PumpWord current_bytes = client_field<PumpWord>(worker_record_view_00f78a7c, offset);
+            const PumpWord bytes = pump_record_word(offset, kRequestLengthOffset);
+            copy_pump_bytes(pump_record_address(offset, kReceivedPayloadOffset),
+                pump_record_address(offset, kRequestPayloadOffset), bytes);
+            const PumpWord current_bytes = pump_record_word(offset, kRequestLengthOffset);
             index = scratch.index;
-            client_field<PumpWord>(worker_record_view_00f78b88, offset) = current_bytes;
-            client_field<PumpWord>(worker_record_view_00f78a7c, offset) = 0;
-            client_field<PumpWord>(worker_record_view_00f78b80, offset) = 0;
+            pump_record_word(offset, kReceivedLengthOffset) = current_bytes;
+            pump_record_word(offset, kRequestLengthOffset) = 0;
+            pump_record_word(offset, kRequestSequenceOffset) = 0;
             break;
         }
-        const PumpWord bytes = client_field<PumpWord>(worker_record_view_00f78b88, offset);
+        const PumpWord bytes = pump_record_word(offset, kReceivedLengthOffset);
         if (static_cast<std::int32_t>(bytes) > 0) {
             scratch.reply = 0;
-            const PumpWord connection = client_field<PumpWord>(worker_record_view_00f78a78, offset);
+            const PumpWord connection = pump_record_word(offset, kConnectionOffset);
             PumpReference reply{&scratch.reply, true};
             const PumpWord status = decode_worker_packet_0066c940(reinterpret_cast<void*>(connection), nullptr,
-                reinterpret_cast<PumpWord>(worker_record_view_00f78b8c) + offset, bytes,
+                pump_record_address(offset, kReceivedPayloadOffset), bytes,
                 reinterpret_cast<PumpWord>(const_cast<PumpWord*>(&scratch.reply)));
             const PumpWord reference = scratch.reply;
             PumpWord size = 0;
@@ -127,19 +147,19 @@ __declspec(noinline) void __cdecl process_worker_channels_00626030() {
                 accepted = size <= 256u;
             }
             if (!accepted) {
-                client_field<PumpWord>(worker_record_view_00f78c8c, offset) = 2;
-                client_field<PumpWord>(worker_record_view_00f78c90, offset) = 0;
+                pump_record_word(offset, kReplyStatusOffset) = 2;
+                pump_record_word(offset, kReplyLengthOffset) = 0;
             } else {
-                client_field<PumpWord>(worker_record_view_00f78c90, offset) = size;
+                pump_record_word(offset, kReplyLengthOffset) = size;
                 if (static_cast<std::int32_t>(size) > 0) {
                     const PumpWord source = reference != 0
                         ? client_field<PumpWord>(reinterpret_cast<void*>(reference), 8) : 0u;
-                    copy_pump_bytes(reinterpret_cast<PumpWord>(worker_record_view_00f78c94) + offset, source, size);
+                    copy_pump_bytes(pump_record_address(offset, kReplyPayloadOffset), source, size);
                     index = scratch.index;
                 }
-                client_field<PumpWord>(worker_record_view_00f78c8c, offset) = 1;
+                pump_record_word(offset, kReplyStatusOffset) = 1;
             }
-            client_field<PumpWord>(worker_record_view_00f78b88, offset) = 0;
+            pump_record_word(offset, kReceivedLengthOffset) = 0;
             if (reference != 0) {
                 release_pump_reference(reference);
                 scratch.reply = 0;

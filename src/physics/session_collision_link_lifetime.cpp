@@ -3,12 +3,17 @@
 #include "session_collision_primitive_delete.h"
 #include "core/game_server_session_transition.h"
 #include "core/physical_model_contact_pass.h"
+#include "core/session_model_geometry.h"
 #include <intrin.h>
 
 #pragma intrinsic(_AddressOfReturnAddress)
 #pragma optimize("", off)
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+#else
 namespace nr2003::physics {
+#endif
 using U=std::uint32_t;
 namespace {
 volatile U& word(void* p,U offset=0) {
@@ -17,11 +22,12 @@ volatile U& word(void* p,U offset=0) {
 using Delete=void* (__fastcall*)(void*,void*,U);
 }
 
-// Main 00577C30, 73 bytes. The second owner and tag are fresh callback epochs.
-__declspec(noinline) void __fastcall release_collision_link_00577c30(void* object,void*) {
+// Main 00577C30 / Server 00577740. The second owner and tag are fresh callback epochs.
+__declspec(noinline) void __fastcall
+SESSION_MODEL_PROFILE(release_collision_link_00577c30, release_collision_link_00577740)(void* object,void*) {
     void* const self=object;
     void* const left=reinterpret_cast<void*>(word(self,4));
-    word(self)=reinterpret_cast<U>(collision_link_table_006f6118);
+    word(self)=reinterpret_cast<U>(SESSION_MODEL_PROFILE(&collision_link_table_006f6118, physics::server_collision_link_table_006f5118));
     if(left) {
         if(word(self,0x40)) {
             const U table=word(left);
@@ -39,10 +45,15 @@ __declspec(noinline) void __fastcall release_collision_link_00577c30(void* objec
     }
 }
 
-// Main 00577CA0, sixteen bytes. Capture the pool before the public node word.
-__declspec(noinline) void* __cdecl return_collision_link_00577ca0(void*) {
+// Main 00577CA0 / Server 005777B0. Capture the pool before the public node word.
+__declspec(noinline) void* __cdecl
+SESSION_MODEL_PROFILE(return_collision_link_00577ca0, return_collision_link_005777b0)(void*) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+#if defined(NR2003_SERVER_FOREGROUND)
+    void* const pool=reinterpret_cast<void*>(word(server_zero_state_00760000,0x00c7d7f8-0x00760000));
+#else
     void* const pool=reinterpret_cast<void*>(word(core::server_model_bank_00c74e20,0x9968));
+#endif
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
@@ -50,16 +61,18 @@ __declspec(noinline) void* __cdecl return_collision_link_00577ca0(void*) {
     return pool;
 }
 
-// Main 00579980, thirty bytes. Reread the original delete word after callbacks.
-__declspec(noinline) void* __fastcall delete_collision_link_00579980(void* object,void*,U) {
+// Main 00579980 / Server 00579490. Reread the original delete word after callbacks.
+__declspec(noinline) void* __fastcall
+SESSION_MODEL_PROFILE(delete_collision_link_00579980, delete_collision_link_00579490)(void* object,void*,U) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
     void* const self=object;
-    release_collision_link_00577c30(self,nullptr);
-    if(home[0]&1u)return_collision_link_00577ca0(self);
+    SESSION_MODEL_PROFILE(release_collision_link_00577c30, release_collision_link_00577740)(self,nullptr);
+    if(home[0]&1u)SESSION_MODEL_PROFILE(return_collision_link_00577ca0, return_collision_link_005777b0)(self);
     return self;
 }
 }
 
+#if !defined(NR2003_SERVER_FOREGROUND)
 #pragma runtime_checks("", off)
 namespace nr2003::physics {
 
@@ -277,3 +290,4 @@ void* __fastcall delete_collision_query_part_005197d0(void* object,void*,U) {
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
+#endif

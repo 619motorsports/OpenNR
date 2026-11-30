@@ -1,73 +1,139 @@
 #include "crt_x87_error.h"
-#include <cstring>
 
+#if defined(NR2003_SERVER_FOREGROUND)
+#define NR2003_X87_SET_EXPONENT crt_x87_set_exponent_006cd0ad
+#define NR2003_X87_DECOMPOSE crt_x87_decompose_006cd194
+#define NR2003_X87_COMPARISON_ZERO crt_x87_zero_006feab8
+namespace nr2003::server {
+#else
+#define NR2003_X87_SET_EXPONENT crt_x87_set_exponent_006cd59d
+#define NR2003_X87_DECOMPOSE crt_x87_decompose_006cd684
+#define NR2003_X87_COMPARISON_ZERO crt_x87_zero_006ffab8
 namespace nr2003::core {
+#endif
 
-// NR2003.exe 0x006CD59D returns the adjusted double in x87 ST0.
-double __cdecl crt_x87_set_exponent_006cd59d(double value, std::int32_t exponent) {
-    std::uint64_t bits{};
-    std::memcpy(&bits, &value, sizeof(bits));
-
-    const std::uint32_t adjusted = static_cast<std::uint32_t>(exponent) + 0x3feu;
-    const std::uint16_t exponent_word = static_cast<std::uint16_t>(adjusted << 4);
-    bits = (bits & 0x800fffffffffffffULL) |
-           (static_cast<std::uint64_t>(exponent_word) << 48);
-
-    double result{};
-    std::memcpy(&result, &bits, sizeof(result));
-    return result;
+// Use the raw incoming high word but retain the initial x87 qword round trip.
+__declspec(naked) double __cdecl NR2003_X87_SET_EXPONENT(double, std::int32_t) {
+  __asm {
+        PUSH EBP
+        MOV EBP, ESP
+        PUSH ECX
+        PUSH ECX
+        MOV EAX, dword ptr [EBP + 0x10]
+        MOV ECX, dword ptr [EBP + 0xe]
+        FLD qword ptr [EBP + 8]
+        ADD EAX, 0x3fe
+        AND CX, 0x800f
+        FSTP qword ptr [EBP - 8]
+        SHL EAX, 4
+        OR EAX, ECX
+        MOV word ptr [EBP - 2], AX
+        FLD qword ptr [EBP - 8]
+        LEAVE
+        RET
+  }
 }
 
-// NR2003.exe 0x006CD684 returns the normalized mantissa in x87 ST0.
-void __cdecl crt_x87_decompose_006cd684(double value, std::int32_t* exponent_out) {
-    std::uint64_t bits{};
-    std::memcpy(&bits, &value, sizeof(bits));
-
-    std::uint16_t compare_status{};
-    __asm {
-        FLD qword ptr value
-        FCOMP qword ptr [crt_x87_zero_006ffab8]
+// /Oy- keeps the incoming cdecl qword at [EBP + 8], including its in-place
+// shifts.
+void __cdecl NR2003_X87_DECOMPOSE(double, std::int32_t *) {
+  double result;
+  std::int32_t exponent;
+  std::uint16_t status;
+  __asm {
+        FLD qword ptr [EBP + 8]
+        FCOMP qword ptr [NR2003_X87_COMPARISON_ZERO]
         FNSTSW AX
-        MOV compare_status, AX
+        MOV status, AX
+  }
+
+  // SAHF/JNE in the images tests only C3, set for both equal and unordered.
+  if ((status & 0x4000u) != 0) {
+    exponent = 0;
+    __asm {
+            FLDZ
+            FSTP qword ptr result
     }
-
-    std::int32_t exponent{};
-    std::uint64_t result_bits{};
-    if ((compare_status & 0x4000) == 0) {
-        const std::uint16_t exponent_field =
-            static_cast<std::uint16_t>((bits >> 52) & 0x7ff);
-        if (exponent_field == 0) {
-            std::int32_t result_exponent = -1021;
-            std::uint16_t sign_status{};
-            __asm {
-                FLD qword ptr value
-                FCOMP qword ptr [crt_x87_zero_006ffab8]
-                FNSTSW AX
-                MOV sign_status, AX
-            }
-            const bool is_negative = (sign_status & 0x0100) != 0;
-
-            while ((bits & (1ULL << 52)) == 0) {
-                bits <<= 1;
-                --result_exponent;
-            }
-            bits &= ~(1ULL << 52);
-            if (is_negative) {
-                bits |= 0x8000000000000000ULL;
-            }
-            result_bits = (bits & 0x800fffffffffffffULL) | (0x3feULL << 52);
-            exponent = result_exponent;
-        } else {
-            result_bits = (bits & 0x800fffffffffffffULL) | (0x3feULL << 52);
-            exponent = static_cast<std::int32_t>(exponent_field) - 0x3fe;
+  }
+  else {
+    std::uint32_t high_word;
+    __asm {
+            MOV EAX, dword ptr [EBP + 0xc]
+            MOV high_word, EAX
+    }
+    std::uint32_t denormal_fraction = 0;
+    if ((high_word & 0x7ff00000u) == 0) {
+      denormal_fraction = high_word & 0x000fffffu;
+      if (denormal_fraction == 0) {
+        __asm {
+                    MOV EAX, dword ptr [EBP + 8]
+                    MOV denormal_fraction, EAX
         }
+      }
     }
+    if (denormal_fraction != 0) {
+      __asm {
+                FLD qword ptr [EBP + 8]
+                FCOMP qword ptr [NR2003_X87_COMPARISON_ZERO]
+                FNSTSW AX
+                MOV status, AX
+      }
+      exponent = -1021;
+      do {
+        __asm {
+                    SHL dword ptr [EBP + 0xc], 1
+                    TEST byte ptr [EBP + 0xb], 0x80
+                    JZ shift_low
+                    OR dword ptr [EBP + 0xc], 1
+                shift_low:
+                    SHL dword ptr [EBP + 8], 1
+                    MOV EAX, dword ptr [EBP + 0xc]
+                    MOV high_word, EAX
+        }
+        --exponent;
+      } while ((high_word & 0x00100000u) == 0);
 
-    double result{};
-    std::memcpy(&result, &result_bits, sizeof(result));
-    *exponent_out = exponent;
-    __asm { FLD qword ptr result }
+      __asm { AND word ptr [EBP + 0xe], 0xffef }
+      if ((status & 0x0100u) != 0) { // SAHF/JAE uses C0 for the sign.
+        __asm { OR byte ptr [EBP + 0xf], 0x80 }
+      }
+      __asm {
+                FLD qword ptr [EBP + 8]
+                PUSH 0
+                PUSH 0
+                PUSH 0
+                FSTP qword ptr [ESP]
+                CALL NR2003_X87_SET_EXPONENT
+                FSTP qword ptr result
+                ADD ESP, 0xc
+      }
+    } else {
+      std::uint16_t upper_word;
+      __asm {
+                FLD qword ptr [EBP + 8]
+                PUSH 0
+                PUSH 0
+                PUSH 0
+                FSTP qword ptr [ESP]
+                CALL NR2003_X87_SET_EXPONENT
+                MOV AX, word ptr [EBP + 0xe]
+                ADD ESP, 0xc
+                FSTP qword ptr result
+                MOV upper_word, AX
+      }
+      exponent = static_cast<std::int32_t>((upper_word >> 4) & 0x7ffu) - 0x3fe;
+    }
+  }
+
+  __asm {
+        MOV EAX, dword ptr [EBP + 0x10]
+        MOV ECX, exponent
+        FLD qword ptr result
+        MOV dword ptr [EAX], ECX
+  }
+}
 }
 
-}
-
+#undef NR2003_X87_COMPARISON_ZERO
+#undef NR2003_X87_DECOMPOSE
+#undef NR2003_X87_SET_EXPONENT

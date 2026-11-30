@@ -24,6 +24,7 @@ double audio_clock(const unsigned char* bytes) {
 }
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace menus {
 std::uint8_t __fastcall evaluate_sound_buffer_curve_004e9ce0(
     SoundBuffer* buffer, void* scratch, SoundCurvePoint* point, std::uint32_t inputBits, std::uint32_t options) {
@@ -35,6 +36,7 @@ double __cdecl sound_bank_time_004eebf0() {
 }
 }
 
+#else
 namespace server {
 extern unsigned char server_zero_state_00760000[0x84f000];
 
@@ -54,4 +56,5 @@ void __cdecl reset_sound_bank_time_004ee710() {
     words[1] = 0;
 }
 }
+#endif
 }

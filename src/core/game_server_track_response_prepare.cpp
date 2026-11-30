@@ -4,13 +4,13 @@
 #include "../network/discovery_configuration.h"
 
 namespace nr2003::core {
+using nr::physics::coefficient_records_0074aa70;
 using nr::physics::track_one_006e97d8;
 using nr::physics::track_zero_006ea454;
 using nr::physics::track_half_006ea44c;
 using network::discovery_minimum_interval_006e9804;
 extern const std::uint8_t track_child_forward_scale_006f410c[];
 extern const std::uint8_t controller_step_constant_006e9830[];
-extern std::uint8_t track_child_alternate_0074b290[];
 
 // NR2003.exe 00533830, 1636 bytes. The incoming word and ten contiguous scratch words retain their native aliases.
 void __cdecl prepare_track_response_00533830(void* input) {
@@ -213,7 +213,7 @@ void __cdecl prepare_track_response_00533830(void* input) {
         shl ecx, 6
         fld dword ptr [ecx + edx + 02ch]
         fmul scratch.blend
-        fld dword ptr [track_child_alternate_0074b290]
+        fld dword ptr [coefficient_records_0074aa70 + ai_drafting_distance_offset]
         fmul dword ptr [track_pair_three_006ea448]
         fld dword ptr [track_one_006e97d8]
         fsub scratch.blend

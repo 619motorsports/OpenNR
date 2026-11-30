@@ -1,4 +1,5 @@
 #include "startup_graphics_options.h"
+#include "core/profile_single_value_exports.h"
 
 #include <cassert>
 #include <cstring>
@@ -37,21 +38,21 @@ void check_startup_graphics_options() {
     ProfileSingleValueBool profile{};
     std::uint8_t value = 255;
     profile.destination = &value;
-    bool_profile_ResetDefaultValue_00402030(&profile, nullptr);
-    assert(profile.default_value == 255 && bool_profile_ValueEqualsDefault_00402050(&profile, nullptr));
+    core::single_reset_boolean(&profile, nullptr);
+    assert(profile.default_value == 255 && core::single_equal_boolean(&profile, nullptr) == 1);
     value = 0;
-    assert(!bool_profile_ValueEqualsDefault_00402050(&profile, nullptr));
-    bool_profile_RestoreDefault_00402040(&profile, nullptr);
+    assert(core::single_equal_boolean(&profile, nullptr) == 0);
+    core::single_restore_boolean(&profile, nullptr);
     assert(value == 255);
     profile.parsed_value = 7;
-    assert(!bool_profile_ValueStringRep_00402070(nullptr, nullptr, nullptr, 19));
-    assert(!bool_profile_DefaultStringRep_004020a0(nullptr, nullptr, nullptr, 19));
-    assert(!bool_profile_ParsedStringRep_004020d0(nullptr, nullptr, nullptr, 19));
-    assert(bool_profile_ValueStringRep_00402070(&profile, nullptr, output, 20) == output);
+    assert(!core::single_live_boolean(nullptr, nullptr, nullptr, 19));
+    assert(!core::single_saved_boolean(nullptr, nullptr, nullptr, 19));
+    assert(!core::single_parsed_boolean(nullptr, nullptr, nullptr, 19));
+    assert(core::single_live_boolean(&profile, nullptr, output, 20) == output);
     assert(std::strcmp(output, "255") == 0);
-    assert(bool_profile_DefaultStringRep_004020a0(&profile, nullptr, output, 20) == output);
+    assert(core::single_saved_boolean(&profile, nullptr, output, 20) == output);
     assert(std::strcmp(output, "255") == 0);
-    assert(bool_profile_ParsedStringRep_004020d0(&profile, nullptr, output, 20) == output);
+    assert(core::single_parsed_boolean(&profile, nullptr, output, 20) == output);
     assert(std::strcmp(output, "7") == 0);
 }
 

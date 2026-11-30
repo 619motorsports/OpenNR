@@ -34,8 +34,8 @@ void __thiscall ModelPreparationWeights::initialize_004f76b0(void* owner, std::u
     server_packet_field<std::uint32_t>(model, 0x48) = 0x3FC00000u;
     server_packet_field<std::uint32_t>(model, 0x90) = 0x3FC00000u;
     server_packet_field<std::uint32_t>(model, 0x9C) = 0x3FC00000u;
-    for (std::uint32_t offset = 0; offset < 52; offset += 4)
-        server_packet_field<std::uint32_t>(model, 0xE4 + offset) = server_packet_field<std::uint32_t>(model_weight_baselines_00748554, offset);
+    for (std::uint32_t row = 0; row < 13; ++row)
+        server_packet_field<std::uint32_t>(model, 0xE4 + row * 4u) = model_weight_baselines_00748554[row];
     server_packet_field<std::uint32_t>(track_target_second_0074851c, 0) = 0x3F800000u;
     server_packet_field<std::uint32_t>(model, 0x118) = 0x3FC00000u;
     server_packet_field<std::uint32_t>(model, 0x124) = 0x3F800000u;

@@ -1,10 +1,9 @@
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 #include "game_server_session_initialize.h"
-#include "network/context_protected_values.h"
+#if !defined(NR2003_SERVER_FOREGROUND)
 #include "network/context_protocol.h"
 #include "protected_integer_lifecycle.h"
-#include "protected_integer_lifecycle_internal.h"
 #include "protected_integer_pool.h"
 #include <intrin.h>
 
@@ -114,9 +113,17 @@ void __cdecl initialize_primary_session_engine_005a3640() {
       ->construct_005a38b0(0);
 }
 } // namespace nr2003::core
+#else
+#include "network/context_protected_values.h"
+#include "protected_integer_lifecycle_internal.h"
 
 namespace nr2003::server {
-void construct_float_record_004f5e30(std::uint8_t *);
+struct ProtectedRecord {
+  std::uint8_t *__thiscall construct_float_record_004f5e30();
+  std::uint8_t *__thiscall construct_double_record_004f6070();
+  void __thiscall initialize_float_pool_004f62e0();
+};
+
 void construct_float_record_with_refill(std::uint8_t *);
 void initialize_integer_record_005a4c20(std::uint8_t *);
 void initialize_session_integer_record(std::uint8_t *);
@@ -129,17 +136,21 @@ std::uint8_t *__fastcall
 construct_session_engine_005a33c0(std::uint8_t *object, void *,
                                   std::uint32_t seed_stream) {
   using core::integer_lifecycle_detail::word;
-  construct_float_record_004f5e30(object);
-  construct_float_record_004f5e30(object + 0x2c);
-  construct_float_record_004f5e30(object + 0x58);
+  reinterpret_cast<ProtectedRecord *>(object)->construct_float_record_004f5e30();
+  reinterpret_cast<ProtectedRecord *>(object + 0x2c)
+      ->construct_float_record_004f5e30();
+  reinterpret_cast<ProtectedRecord *>(object + 0x58)
+      ->construct_float_record_004f5e30();
   initialize_integer_record_005a4c20(object + 0x84);
   initialize_integer_record_005a4c20(object + 0xb0);
-  construct_float_record_004f5e30(object + 0xdc);
+  reinterpret_cast<ProtectedRecord *>(object + 0xdc)
+      ->construct_float_record_004f5e30();
   initialize_session_integer_record(object + 0x128);
   for (unsigned offset = 0x158; offset <= 0x1b0; offset += 0x2c)
     construct_float_record_with_refill(object + offset);
   for (unsigned offset = 0x1dc; offset <= 0x28c; offset += 0x2c)
-    construct_float_record_004f5e30(object + offset);
+    reinterpret_cast<ProtectedRecord *>(object + offset)
+        ->construct_float_record_004f5e30();
   word(object, 0x2b8) = seed_stream;
   initialize_integer_record_005a4c20(object + 0x2bc);
 
@@ -166,3 +177,4 @@ construct_session_engine_005a33c0(std::uint8_t *object, void *,
   return object;
 }
 } // namespace nr2003::server
+#endif

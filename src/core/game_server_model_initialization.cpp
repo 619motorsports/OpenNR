@@ -1,6 +1,8 @@
 #include "game_server_model_prepare.h"
+#include "../physics/coefficient_table.h"
 
 namespace nr2003::core {
+using nr::physics::coefficient_records_0074aa70;
 using nr::physics::track_one_006e97d8;
 
 // NR2003.exe 00529C70, 1339 bytes. The native stack argument is unused.
@@ -43,11 +45,11 @@ void __thiscall SessionTrackModel::prepare_00529c70(void*) {
     __asm {
         mov eax, model
         fld dword ptr [model_prepare_scalar_00b8f258]
-        fmul dword ptr [model_prepare_scale_0074ab10]
+        fmul dword ptr [coefficient_records_0074aa70 + 0a0h]
         fstp dword ptr [eax + 018c2h]
         fld dword ptr [model_prepare_scalar_00b8f258]
         fsqrt
-        fmul dword ptr [model_prepare_sqrt_scale_0074ab28]
+        fmul dword ptr [coefficient_records_0074aa70 + 0b8h]
         mov dword ptr [eax + 01af6h], 03f800000h
         mov dword ptr [eax + 018cah], 0
         mov dword ptr [eax + 018ceh], 0
@@ -77,7 +79,11 @@ void __thiscall SessionTrackModel::prepare_00529c70(void*) {
     server_packet_field<std::uint32_t>(model, 0x1902) = 0;
     server_packet_field<std::uint32_t>(model, 0x190A) = 0;
     server_packet_field<std::uint32_t>(model, 0x190E) = 0x440fc000u;
-    server_packet_field<std::uint32_t>(model, 0x1912) = server_packet_field<std::uint32_t>(model_prepare_value_0074ac78, 0);
+    __asm {
+        mov eax, model
+        mov edx, dword ptr [coefficient_records_0074aa70 + 0208h]
+        mov dword ptr [eax + 01912h], edx
+    }
     server_packet_field<std::uint32_t>(model, 0x196E) = 0x3C39D7FDu;
     server_packet_field<std::uint32_t>(model, 0x1972) = 0x3C39D7FDu;
     server_packet_field<std::uint32_t>(model, 0x1AE2) = 0x3fc00000u;
@@ -126,9 +132,15 @@ void __thiscall SessionTrackModel::prepare_00529c70(void*) {
     server_packet_field<std::uint32_t>(model, 0x1ACE) = 0;
     server_packet_field<std::uint32_t>(model, 0x1AD2) = 0;
     server_packet_field<std::uint32_t>(model, 0x1AD6) = 0;
-    server_packet_field<std::uint32_t>(model, 0x1ADA) = server_packet_field<std::uint32_t>(model_prepare_pair_0074aca8, 0);
-    server_packet_field<std::uint32_t>(model, 0x1ADE) = server_packet_field<std::uint32_t>(model_prepare_pair_0074aca8, 0);
-    server_packet_field<std::uint32_t>(model, 0x1AE6) = server_packet_field<std::uint32_t>(model_prepare_value_0074acc0, 0);
+    __asm {
+        mov eax, model
+        mov edx, dword ptr [coefficient_records_0074aa70 + 0238h]
+        mov dword ptr [eax + 01adah], edx
+        mov edx, dword ptr [coefficient_records_0074aa70 + 0238h]
+        mov dword ptr [eax + 01adeh], edx
+        mov edx, dword ptr [coefficient_records_0074aa70 + 0250h]
+        mov dword ptr [eax + 01ae6h], edx
+    }
     server_packet_field<std::uint32_t>(model, 0x1AEA) = 0;
     server_packet_field<std::uint32_t>(model, 0x59E) = 0x3F800000u;
     server_packet_field<std::uint32_t>(model, 0x5A2) = 0x3F800000u;

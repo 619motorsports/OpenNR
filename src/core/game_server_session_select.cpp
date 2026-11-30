@@ -23,8 +23,7 @@ extern std::uint8_t track_session_active_00bd1194;
 
 // Main 0055AA40 and 00569270. Reset the transition rate and consume the request.
 static void reset_background_race_request() {
-    auto* transition = reinterpret_cast<std::uint8_t*>(network::default_session_transition_0055a610());
-    server_packet_field<float>(transition, 0) = 1.0f;
+    network::default_session_transition_0055a610()->set_replay_rate_00569270(0x3f800000u);
     set_game_background_request_0055a5b0(0);
 }
 

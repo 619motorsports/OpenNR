@@ -191,9 +191,10 @@ Word open_axis_feedback(Word handle) {
     effects_active() = 1;
     return 1;
 }
+} // namespace
 
 // Server 0054FB40 / Main 00550030 reload the global axis for each effect adapter.
-void initialize_chassis_feedback() {
+__declspec(noinline) void __cdecl CHASSIS_SYMBOL(initialize_chassis_feedback, 00550030, 0054fb40)(void*, void*) {
     const auto axis = chassis_feedback_axis();
     if (platform_active && effects_active())
         CHASSIS_SYMBOL(set_direct_input_condition, 005d2210, 005d1d20)(axis, 0.0f, 0.0f, 0.75f);
@@ -202,11 +203,12 @@ void initialize_chassis_feedback() {
         CHASSIS_SYMBOL(set_direct_input_constant_force, 005d2260, 005d1d70)(force_axis, 0.0f);
 }
 
+namespace {
 // Server 0054FB10 / Main 00550000 return the open status through the first argument.
 void __cdecl CHASSIS_SYMBOL(open_chassis_feedback, 00550000, 0054fb10)(void* result, void*) {
     const auto status = open_axis_feedback(chassis_feedback_axis());
     *static_cast<Word*>(result) = status;
-    if (status) initialize_chassis_feedback();
+    if (status) CHASSIS_SYMBOL(initialize_chassis_feedback, 00550030, 0054fb40)(nullptr, nullptr);
 }
 } // namespace
 

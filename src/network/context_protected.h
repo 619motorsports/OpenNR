@@ -42,6 +42,8 @@ void __fastcall initialize_protected_storage_004f67d0(void*);
 }
 
 namespace nr2003::server {
+void __cdecl initialize_protected_lock_005f5380(void*, ...);
+void __cdecl destroy_protected_lock_005f5390(void*);
 void __cdecl lock_protected_005f53a0(void*);
 void __cdecl unlock_protected_005f53b0(void*);
 void __fastcall refill_key_004f63d0(void*, void*, void*, std::uint32_t);

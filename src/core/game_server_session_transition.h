@@ -68,6 +68,8 @@ void __cdecl step_server_session_00545e80();
 void __cdecl update_session_track_0050f2e0();
 void __cdecl begin_session_track_0050f1c0();
 
+extern volatile std::uint32_t server_interface_session_0074c6f4;
+
 // Native providers and storage with unproven complete extents stay external.
 struct ServerSessionEngine { void __thiscall begin_session_005a4100(std::uint32_t, std::uint32_t, void*); };
 extern std::uint8_t session_packet_fields_006f56b8[];
@@ -76,7 +78,6 @@ extern std::uint8_t server_bank_flag_00cb72f8[];
 extern std::uint8_t server_session_interface_00be0e2c[];
 extern std::uint8_t server_named_interfaces_00be0e58[];
 extern std::uint8_t server_interface_mode_00be0e64[];
-extern std::uint8_t server_interface_session_0074c6f4[];
 extern std::uint8_t server_selected_model_00c06926[];
 extern std::uint8_t server_model_interfaces_00c12030[];
 extern std::uint8_t server_simulation_interface_00be0e30[];

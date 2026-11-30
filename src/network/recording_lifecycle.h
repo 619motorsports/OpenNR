@@ -30,36 +30,46 @@ extern std::uint8_t recording_history_trim_tick_00eab1c8[4];
 extern std::uint8_t recording_history_tick_007522b0[4];
 extern std::uint8_t recording_history_tick_007522bc[4];
 
-// Method-only receiver view. No complete bank layout or allocation size is claimed.
+// Method-only receiver view. No complete bank layout or allocation size is
+// claimed.
 struct RecordingHistoryBankView {
-    void __thiscall trim_recording_history_005b5150(std::uint32_t);
-    void __thiscall append_recording_history_005b50f0(const void*);
+  void __thiscall trim_recording_history_005b5150(std::uint32_t);
+  void __thiscall append_recording_history_005b50f0(const void *);
 };
 
-std::uint32_t __cdecl initialize_recording_005004d0(std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl initialize_recording_005004d0(std::uint32_t,
+                                                    std::uint32_t);
 void __cdecl shutdown_recording_00500730();
-void __cdecl change_recording_playback_005024a0(float, std::uint32_t, std::uint32_t);
+void __cdecl change_recording_playback_005024a0(float, std::uint32_t,
+                                                std::uint32_t);
+void __cdecl slow_replay_005029a0();
+void __cdecl accelerate_replay_forward_00502a50();
+void __cdecl accelerate_replay_reverse_00502ad0();
 void __cdecl deactivate_recording_session_005bb2f0();
-std::uint8_t __cdecl next_recorded_effect_00508050(std::uint32_t*);
-std::uint8_t __cdecl next_recorded_effect_slot_00508020(std::uint32_t*);
-std::uint8_t __cdecl next_recorded_resource_005086b0(std::uint32_t*);
-std::uint8_t __cdecl find_recorded_effect_kind_00507b90(std::uint32_t*, std::uint32_t);
-std::uint8_t __cdecl find_recorded_resource_00508600(std::uint32_t*, std::uint32_t);
-std::uint32_t __cdecl insert_recorded_effect_00507900(std::uint32_t, void*, std::uint32_t);
-void __cdecl complete_recorded_effect_reference_00507a90(void*);
-void __cdecl release_recorded_effect_reference_00507b40(void*);
-long double __fastcall recorded_voice_rate_004ed0a0(void*);
+std::uint8_t __cdecl next_recorded_effect_00508050(std::uint32_t *);
+std::uint8_t __cdecl next_recorded_effect_slot_00508020(std::uint32_t *);
+std::uint8_t __cdecl next_recorded_resource_005086b0(std::uint32_t *);
+std::uint8_t __cdecl find_recorded_effect_kind_00507b90(std::uint32_t *,
+                                                        std::uint32_t);
+std::uint8_t __cdecl find_recorded_resource_00508600(std::uint32_t *,
+                                                     std::uint32_t);
+long double __cdecl recorded_effect_duration_00507770(std::uint32_t,
+                                                      const void *);
+std::uint32_t __cdecl insert_recorded_effect_00507900(std::uint32_t, void *,
+                                                      std::uint32_t);
+void __cdecl complete_recorded_effect_reference_00507a90(void *);
+void __cdecl release_recorded_effect_reference_00507b40(void *);
+long double __fastcall recorded_voice_rate_004ed0a0(void *);
 
-// Native providers whose complete source remains outside this unit.
 void __cdecl initialize_recording_ranges_00507880();
 void __cdecl initialize_recording_effects_005080a0();
 void __cdecl initialize_recording_events_005086e0();
 void __cdecl initialize_recording_reset_005087e0();
 void __cdecl initialize_recorded_handlers_005aaef0();
-}
+} // namespace nr2003::network
 
 namespace nr2003::menus {
-void __fastcall restart_voice_state_004ed210(void**);
+void __fastcall restart_voice_state_004ed210(void **);
 }
 
 namespace nr2003::core {

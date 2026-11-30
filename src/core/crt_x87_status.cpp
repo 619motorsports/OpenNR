@@ -1,24 +1,37 @@
 #include "crt_x87_error.h"
 
-namespace nr2003::core {
-
-// NR2003.exe 0x006CD762. Keep FSTCW and FLDCW for x87 state.
-std::int32_t __cdecl crt_x87_control_006cd762(std::uint32_t bits, std::uint32_t mask) {
-    std::uint16_t saved_control{};
-    __asm { FSTCW saved_control }
-
-    const auto write_mask = static_cast<std::uint16_t>(mask);
-    const auto requested_bits = static_cast<std::uint16_t>(bits);
-    const auto preserved_bits = static_cast<std::uint16_t>(~write_mask);
-    const auto updated_control = static_cast<std::uint16_t>(
-        (saved_control & preserved_bits) | (requested_bits & write_mask));
-    __asm { FLDCW updated_control }
-
-    return static_cast<std::int16_t>(saved_control);
+// Main 006CD762 / Server 006CD272: merge a DWORD and reload from the mask's stack slot.
+#if defined(NR2003_SERVER_FOREGROUND)
+__declspec(naked) std::int32_t __cdecl nr2003::server::crt_x87_control_006cd272(
+#else
+__declspec(naked) std::int32_t __cdecl nr2003::core::crt_x87_control_006cd762(
+#endif
+    std::uint32_t, std::uint32_t) {
+    __asm {
+        PUSH EBP
+        MOV EBP, ESP
+        PUSH ECX // FSTCW replaces only the low word of this DWORD.
+        FSTCW word ptr [EBP - 4]
+        MOV EAX, dword ptr [EBP + 0xc]
+        MOV ECX, EAX
+        AND EAX, dword ptr [EBP + 8]
+        NOT ECX
+        AND ECX, dword ptr [EBP - 4]
+        OR ECX, EAX
+        MOV dword ptr [EBP + 0xc], ECX
+        FLDCW word ptr [EBP + 0xc]
+        MOVSX EAX, word ptr [EBP - 4]
+        LEAVE
+        RET
+    }
 }
 
-// NR2003.exe 0x006CD745. FSTSW reads the x87 status word.
-std::int32_t __cdecl crt_x87_status_006cd745() {
+// Main 006CD745 / Server 006CD255: wait before reading the x87 status word.
+#if defined(NR2003_SERVER_FOREGROUND)
+std::int32_t __cdecl nr2003::server::crt_x87_status_006cd255() {
+#else
+std::int32_t __cdecl nr2003::core::crt_x87_status_006cd745() {
+#endif
     std::uint16_t status{};
     __asm {
         FSTSW status
@@ -26,15 +39,17 @@ std::int32_t __cdecl crt_x87_status_006cd745() {
     return static_cast<std::int16_t>(status);
 }
 
-// NR2003.exe 0x006CD753. Read status before FNCLEX clears it.
-std::int32_t __cdecl crt_x87_clear_status_006cd753() {
+// Main 006CD753 / Server 006CD263: read before clearing, without waiting.
+#if defined(NR2003_SERVER_FOREGROUND)
+std::int32_t __cdecl nr2003::server::crt_x87_clear_status_006cd263() {
+#else
+std::int32_t __cdecl nr2003::core::crt_x87_clear_status_006cd753() {
+#endif
     std::uint16_t status{};
     __asm {
         FNSTSW status
         FNCLEX
     }
     return static_cast<std::int16_t>(status);
-}
-
 }
 

@@ -37,9 +37,21 @@ void __fastcall enqueue_game_view_timer_0064cb90(void*, void*, void*);
 void __cdecl enqueue_default_game_view_timer_0065ed00(void*);
 void __cdecl arm_default_game_view_timer_0065ed40(void*, std::uint32_t);
 void __fastcall clear_game_view_record_text_0062b4c0(void*, void*);
+void __fastcall destroy_game_view_remote_address_0062b780(void*, void*);
 void* __fastcall construct_game_view_client_base_0067c650(void*, void*, void*);
 void __fastcall destroy_game_view_client_base_0067c7f0(void*, void*);
 void __fastcall initialize_game_view_client_00647220(void*, void*);
+void* __fastcall delete_game_view_client_base_0067c720(void*, void*, std::uint32_t);
+void __fastcall finish_game_view_client_0067daa0(void*, void*);
+std::uint32_t __fastcall game_view_client_default_handshake_0067c700(void*, void*);
+std::uint32_t __fastcall game_view_client_default_reply_0067c710(void*, void*);
+void __fastcall game_view_client_default_cleanup_0062c9b0(void*, void*);
+void* __fastcall delete_game_view_client_006473b0(void*, void*, std::uint32_t);
+void* __fastcall delete_game_view_client_transport_0067c310(void*, void*, std::uint32_t);
+void* __fastcall delete_game_view_client_stream_00645230(void*, void*, std::uint32_t);
+extern void* const game_view_client_stream_table_006fc980[1];
+extern void* const game_view_client_transport_table_006fcda0[4];
+extern std::uint8_t game_view_client_base_table_006fcdb4[];
 void __fastcall release_game_view_client_slot_006473d0(void*, void*);
 void __stdcall unwind_game_view_array_006c81a6(void*, std::uint32_t, std::uint32_t, void*);
 std::uint32_t __fastcall game_view_reference_00640850(const void*, void*);
@@ -57,6 +69,15 @@ void __fastcall arm_game_view_timer_0064db20(void*, void*, void*, std::uint32_t)
 void __fastcall remove_game_view_timer_0064dbb0(void*, void*, void*);
 void __fastcall insert_game_view_timer_0064c260(void*, void*, void*, std::uint32_t);
 void __fastcall unlink_game_view_timer_0064c360(void*, void*, std::uint32_t);
+void* __fastcall construct_game_view_timer_0064d700(void*, void*);
+void __fastcall destroy_game_view_timer_0064d910(void*, void*);
+void* __fastcall delete_game_view_timer_0064d820(void*, void*, std::uint32_t);
+void* __fastcall delete_game_view_worker_event_0064c9d0(void*, void*, std::uint32_t);
+void __fastcall run_game_view_timer_worker_0064dde0(void*, void*);
+extern void* const game_view_timer_worker_base_table_006fc89c[7];
+extern void* const game_view_worker_event_table_006fcb24[1];
+extern void* const game_view_timer_worker_table_006fcb38[7];
+extern void* const game_view_worker_base_table_006fcb9c[7];
 void* __fastcall insert_game_view_timer_bucket_00659b60(void*, void*, void*, const void*);
 void* __fastcall erase_game_view_timer_bucket_00659d70(void*, void*, void*, std::uint32_t);
 extern std::uint8_t game_view_discovery_filter_00f9cd54[];
@@ -78,6 +99,7 @@ std::int32_t __fastcall compare_game_view_wide_text_00635220(const void*, void*,
 std::int32_t __fastcall compare_game_view_character_span_00635290(const void*, void*, std::uint32_t,
     std::uint32_t, const void*, std::uint32_t);
 void __fastcall construct_game_view_address_00638770(void*, void*);
+void* __fastcall construct_game_view_remote_address_0062b810(void*, void*);
 void __fastcall set_game_view_address_00638ea0(void*, void*, const void*);
 void* __fastcall format_game_view_address_00639570(void*, void*, void*, std::uint32_t);
 void* __fastcall game_view_peer_address_00644430(void*, void*, void*);
@@ -112,6 +134,7 @@ void* __fastcall insert_game_view_lookup_node_00631920(void*, void*, void*, std:
 extern std::uint8_t game_view_pending_model_00f78a59[];
 extern std::uint8_t game_view_pending_active_00f78a58[];
 extern std::uint8_t game_view_pending_text_00f9cdcd[];
+extern const std::uint16_t* volatile game_view_chat_prefix_007566e8;
 extern std::uint8_t game_view_pending_scratch_00f78998[];
 extern std::uint8_t game_view_default_text_00f9cde4[];
 extern std::uint8_t game_view_default_address_00f997d0[];
@@ -183,4 +206,8 @@ void* __thiscall construct_game_view_tree_nodes_006baf40(void*);
 void __thiscall set_game_view_route_mode_006b27b0(void*, std::uint32_t);
 void __thiscall set_game_view_route_option_006b2800(void*, std::uint32_t);
 #endif
+}
+
+namespace nr2003::server {
+extern const std::uint16_t* volatile game_view_chat_prefix_00755750;
 }

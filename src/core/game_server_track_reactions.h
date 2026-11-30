@@ -1,6 +1,7 @@
 #pragma once
 #include "game_server_track_updates.h"
 #include "../physics/pit_lane_query.h"
+#include "../physics/coefficient_table.h"
 
 namespace nr2003::core {
 struct TrackPitSelection {
@@ -26,9 +27,22 @@ struct TrackPairDefault {
     void __thiscall scale_00527970(void*);
 };
 extern std::uint8_t track_pair_default_00bd7954[];
-extern std::uint8_t track_pair_time_0074b080[];
-extern std::uint8_t track_cache_speed_0074b308[];
-extern std::uint8_t track_cache_lateral_0074b320[];
+
+// These offsets select the live float values that track profiles update.
+constexpr unsigned track_profile_value_offset(unsigned index) {
+    return index * sizeof(nr::physics::CoefficientRecord) + offsetof(nr::physics::CoefficientRecord, value);
+}
+
+enum : unsigned {
+    pace_speed_limit_offset = track_profile_value_offset(64),   // 0074B080
+    ai_pacing_distance_offset = track_profile_value_offset(84), // 0074B260
+    ai_drafting_distance_offset = track_profile_value_offset(86), // 0074B290
+    ai_panic_decel_offset = track_profile_value_offset(87),     // 0074B2A8
+    ai_dlat_pad_offset = track_profile_value_offset(89),        // 0074B2D8
+    ai_offset_long_lookahead_offset = track_profile_value_offset(91), // 0074B308
+    ai_offset_lat_lookahead_offset = track_profile_value_offset(92),  // 0074B320
+};
+
 extern std::uint8_t track_cache_wrap_00bd79d0[];
 extern const std::uint8_t track_pair_scale_006e9810[];
 extern const std::uint8_t track_pair_three_006ea448[];

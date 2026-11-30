@@ -16,9 +16,9 @@ void __cdecl initialize_model_render_quad_queue_005b5240();
 void __cdecl flush_model_render_quad_stage_005b5920();
 extern std::uint8_t model_render_quad_stage_00e84ca0[];
 extern std::uint8_t model_render_quad_tick_00eab1cc[];
-extern const std::uint8_t quad_position_scale_006f7424[];
-extern const std::uint8_t quad_position_inverse_006f7428[];
-extern const std::uint8_t quad_height_bias_006f687c[];
+extern const std::uint32_t quad_position_scale_006f7424;
+extern const std::uint32_t quad_position_inverse_006f7428;
+extern const std::uint32_t quad_height_bias_006f687c;
 }
 
 namespace nr2003::server {

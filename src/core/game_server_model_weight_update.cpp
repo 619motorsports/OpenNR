@@ -8,7 +8,9 @@ using nr::physics::track_one_006e97d8;
 using nr::physics::track_zero_006ea454;
 using nr::physics::track_edge_constant_006f3e2c;
 using network::discovery_minimum_interval_006e9804;
-extern const std::uint8_t model_weight_speed_scale_006f3e28[];
+
+// Main 004F7396 multiplies by the FLOAT at 006F3E28.
+static const std::uint32_t model_weight_speed_scale_006f3e28 = 0x40666666u;
 
 // NR2003.exe 004F7200, 676 bytes. Keep extended timers and random samples until their native stores.
 void __thiscall ModelPreparationWeights::update_004f7200() {

@@ -12,6 +12,12 @@ std::int32_t __cdecl format_006c4a91(char*, const char*, ...);
 bool __cdecl primary_voice_connected_005b0050();
 bool __cdecl telemetry_field_enabled_005b0410(std::int32_t);
 bool __cdecl publish_telemetry_record_005b0490(std::uint8_t, std::int32_t, const void*, bool);
+
+// Server 00722544/3C/34/2C: writable stock formats shared with chat decode.
+char car_number_format_00722544[4] = "%3d";
+char car_number_format_0072253c[7] = "  %01d";
+char car_number_format_00722534[6] = " %02d";
+char car_number_format_0072252c[5] = "%03d";
 #else
 #include "crt_formatted_output.h"
 #include "game_server_session_transition.h"
@@ -35,8 +41,9 @@ constexpr auto field_enabled = telemetry_field_enabled_005b0410;
 constexpr auto publish_record = publish_telemetry_record_005b0490;
 constexpr auto lookup_model = model_render_record_00562a80;
 constexpr auto format_text = format_006c4a91;
-// Server 00722544/3C/34/2C and 00721324.
-constexpr const char* number_formats[]{"%3d", "  %01d", " %02d", "%03d"};
+constexpr const char* number_formats[]{car_number_format_00722544,
+    car_number_format_0072253c, car_number_format_00722534,
+    car_number_format_0072252c};
 constexpr char single_name_format[] = "%s";
 #else
 constexpr auto* rows = network::client_model_records_00c72730;

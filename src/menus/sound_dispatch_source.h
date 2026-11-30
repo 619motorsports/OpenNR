@@ -18,7 +18,5 @@ std::int32_t __cdecl start_streaming_source_00452f70();
 void __cdecl initialize_streaming_source_00452f80();
 std::int32_t __cdecl register_streaming_source_exit_00452fa0();
 void __cdecl dispose_streaming_source_00452fb0();
-void* __fastcall construct_buffered_stream_source_005cfdf8(void*, void*, std::uint32_t, bool, bool);
-void __fastcall destroy_buffered_stream_source_005cfdfe(void*);
 
 }

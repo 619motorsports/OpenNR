@@ -1,7 +1,9 @@
 #include "player_directory.h"
 #include "crt_memory.h"
 #include "task_thread.h"
-#if !defined(NR2003_SERVER_FOREGROUND)
+#if defined(NR2003_SERVER_FOREGROUND)
+#include "runtime/rts.h"
+#else
 #include "background_configuration_file.h"
 #include "game_session_lifecycle.h"
 #include "game_main.h"
@@ -12,6 +14,7 @@
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
+extern "C" char server_player_save_paths_0072d1a0[0x14];
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 extern const std::uint16_t* volatile crt_ctype_0075c2c0;
 extern volatile std::int32_t crt_character_width_0075c4cc;
@@ -75,6 +78,9 @@ void append_name(char* output, const char* name) {
 }
 
 #if !defined(NR2003_SERVER_FOREGROUND)
+alignas(4) char player_root_0072e1a0[8] = "players";
+alignas(4) char player_filename_0072e1a8[12] = "player.ini\0";
+
 // NR2003.exe 00444FC0..00445059.
 std::uint32_t __cdecl save_session_player_00444fc0() {
     const auto seed = static_cast<volatile char&>(player_directory_seed_00898783);
@@ -207,6 +213,23 @@ char* __cdecl player_profile_name_jump_00411960() {
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
+// Server 00445080..0044509C: cdecl (output, capacity).
+__declspec(noinline) void __cdecl build_player_directory_00445080(char* output, std::uint32_t capacity) {
+    format_player_directory_00445a80(output, capacity, player_cell(0x00896fac), player_cell(0x00896fbc));
+}
+
+// Server 00444FC0..00445059: no-arg cdecl, called at 0043EAA0; returns 0 or 1.
+std::uint32_t __cdecl save_session_player_00444fc0() {
+    const auto seed = *static_cast<volatile char*>(player_cell(0x008977f3));
+    char directory[0x405]{seed};
+    build_player_directory_00445080(directory, sizeof(directory));
+    if (directory[0] == 0) return 0;
+    if (::fileChDir(::fileGetHomeDir()) == 0) return 0;
+    if (::fileChDir(server_player_save_paths_0072d1a0) == 0) return 0;
+    if (::fileChDir(directory) == 0) return 0;
+    return ::ProfileManager::Save(20, server_player_save_paths_0072d1a0 + 8) != 0;
+}
+
 // Server 00574D20.
 char* __cdecl local_replay_player_name_00574d20() {
     return player_profile_name_jump_00411960();

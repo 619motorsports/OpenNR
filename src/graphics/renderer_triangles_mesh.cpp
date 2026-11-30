@@ -7,8 +7,8 @@
 
 namespace nr2003::menus {
 
-extern char triangle_strip_count_text_00754b38[];
-extern char triangle_fan_count_text_00754b50[];
+alignas(4) char triangle_strip_count_text_00754b38[24] = "%snum_vertices = %d\n";
+alignas(4) char triangle_fan_count_text_00754b50[24] = "%snum_vertices = %d\n";
 
 // Main 005DE360..005DE3C2, 99 bytes. Reload coordinates after allocation and copy forward DWORDs.
 #pragma optimize("", off)

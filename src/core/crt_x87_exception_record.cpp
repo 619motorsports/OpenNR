@@ -1,10 +1,19 @@
 #include "crt_x87_error.h"
 #include <Windows.h>
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+#else
 namespace nr2003::core {
+#endif
 
-// NR2003.exe 0x006CCFBF, complete original body.
+// Main 006CCFBF / Server 006CCACF: same body, with image-specific call targets.
+// Branch labels use the Main addresses.
+#if defined(NR2003_SERVER_FOREGROUND)
+__declspec(naked) void __cdecl crt_x87_raise_record_006ccacf(void*, std::uint32_t*, std::uint32_t, std::uint32_t, const double*, double*) {
+#else
 __declspec(naked) void __cdecl crt_x87_raise_record_006ccfbf(void*, std::uint32_t*, std::uint32_t, std::uint32_t, const double*, double*) {
+#endif
     __asm {
         PUSH EBP
         MOV EBP,ESP
@@ -101,7 +110,11 @@ __declspec(naked) void __cdecl crt_x87_raise_record_006ccfbf(void*, std::uint32_
         AND EDX,0xfffffffe
         OR ECX,EDX
         MOV dword ptr [EAX + 0x8],ECX
+#if defined(NR2003_SERVER_FOREGROUND)
+        CALL crt_x87_status_006cd255
+#else
         CALL crt_x87_status_006cd745
+#endif
         // Keep the original register encoding: TEST BL,AL.
         _emit 0x84
         _emit 0xc3
@@ -215,12 +228,18 @@ __declspec(naked) void __cdecl crt_x87_raise_record_006ccfbf(void*, std::uint32_
         MOV EAX,dword ptr [EBP + 0x8]
         FLD qword ptr [EDI]
         FSTP qword ptr [EAX + 0x40]
+#if defined(NR2003_SERVER_FOREGROUND)
+        CALL crt_x87_clear_status_006cd263
+#else
         CALL crt_x87_clear_status_006cd753
+#endif
         LEA EAX,[EBP + 0x8]
         PUSH EAX
         PUSH EBX
         PUSH 0x0
         PUSH dword ptr [EBP + 0x10]
+        // FF 15 through the named KERNEL32!RaiseException IAT entry:
+        // Main 006E9108 / Server 006E8108. The import pops all four arguments.
         CALL dword ptr [RaiseException]
         MOV EAX,dword ptr [EBP + 0x8]
         TEST byte ptr [EAX + 0x8],0x10

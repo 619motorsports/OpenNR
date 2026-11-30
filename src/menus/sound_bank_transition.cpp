@@ -31,6 +31,7 @@ void change_sound_bank_parent(SoundBankParent& parent, std::uint32_t requested, 
 }
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace menus {
 void __fastcall transition_sound_bank_parent_004f02d0(void* parent, void*, std::uint32_t mode, double now) {
     change_sound_bank_parent<transition_sound_bank_children_004eaea0>(
@@ -38,10 +39,12 @@ void __fastcall transition_sound_bank_parent_004f02d0(void* parent, void*, std::
 }
 }
 
+#else
 namespace server {
 void __fastcall transition_sound_bank_parent_004efde0(void* parent, void*, std::uint32_t mode, double now) {
     change_sound_bank_parent<transition_sound_bank_children_004ea9b0>(
         *static_cast<SoundBankParent*>(parent), mode, now);
 }
 }
+#endif
 }

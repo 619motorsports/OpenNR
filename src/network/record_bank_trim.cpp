@@ -4,7 +4,8 @@
 #pragma optimize("gty", on)
 
 namespace nr2003::network {
-// Main 00540E30..00540E68. Keep free-space publication before the count change.
+// Main 00540E30..00540E68 and Server 00540940..00540978 are byte-identical.
+// Keep the first count check, the per-iteration reload, and free space before count.
 void __fastcall trim_record_bank_00540e30(
     RecordBankView* bank, void*, std::int32_t priority) {
     if (bank->count <= 0) return;

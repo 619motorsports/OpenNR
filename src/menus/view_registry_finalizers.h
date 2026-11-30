@@ -16,8 +16,6 @@ extern const float registry_load_scale_x_006ef60c[];
 extern const float registry_timing_threshold_006ef604[];
 extern const float registry_timing_samples_006ea630[];
 extern const double registry_timing_minimum_006f0688[];
-using RegistryConsoleQuery = const std::uint16_t*(__thiscall*)(void*);
-extern RegistryConsoleQuery* registry_console_query_006e9608[];
 extern std::uint8_t registry_timing_state_00f72820[];
 
 std::uint32_t __cdecl registry_overlay_disabled_00610480();

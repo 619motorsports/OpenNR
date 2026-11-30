@@ -2,6 +2,7 @@
 #include "game_server_status_packets.h"
 
 namespace nr2003::core {
+void __cdecl phase_four_provider_0055c420(std::uint8_t*);
 void __cdecl receive_server_model_packet_00545840(std::uint8_t*, std::uint8_t*);
 void __cdecl set_server_pending_packet_00546500(std::uint8_t*);
 void __cdecl set_server_phase_count_00544ea0(std::uint32_t);

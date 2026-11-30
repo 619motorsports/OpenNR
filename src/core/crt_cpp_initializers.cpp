@@ -1,25 +1,37 @@
 #include "../graphics/startup_graphics_options.h"
+#include "../menus/audio_backend_two.h"
 #include "../menus/audio_buffer_layout.h"
 #include "../menus/audio_channel_reconcile.h"
+#include "../menus/audio_object_allocate.h"
+#include "../menus/audio_root.h"
 #include "../menus/audio_startup.h"
+#include "../menus/lap_time_class_crt.h"
 #include "../menus/sound_resource_startup.h"
 #include "../network/adapter_ipv4.h"
 #include "../network/discovery_target_profile.h"
+#include "../network/driving_view_configuration.h"
 #include "../network/loopback.h"
 #include "../network/recording_playback_reset.h"
 #include "../network/rts_ring.h"
+#include "../network/session_result_native_construction.h"
 #include "../network/socket_packets.h"
 #include "../network/socket_startup.h"
 #include "../physics/coefficient_loader.h"
 #include "../physics/model_damage_input.h"
 #include "../physics/model_wear.h"
+#include "../physics/pit_lane_query.h"
 #include "../physics/rts_profile_default_set.h"
 #include "../physics/track_model_group_profile.h"
+#include "../runtime/rts.h"
 #include "../runtime/rts_startup.h"
+#include "core/profile_cstring_exports.h"
+#include "crt_startup.h"
 #include "crt_strings.h"
 #include "game_main.h"
+#include "game_main_values.h"
 #include "game_server_configuration.h"
 #include "game_server_lobby.h"
+#include "game_server_phase_service.h"
 #include "game_server_session_control.h"
 #include "game_server_status_packets.h"
 #include "game_server_track_geometry.h"
@@ -27,17 +39,43 @@
 #include "game_server_view_selection.h"
 #include "game_session_lifecycle.h"
 #include "interface_startup.h"
+#include "main_player_control_flags.h"
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+#include "../physics/track_initialization.h"
+#include "native_protocol_strings.h"
+#include "network/worker_packet_protocol_dependencies.h"
+#else
+#include "session_model_geometry.h"
+#endif
+#include "player_directory.h"
+#include "profile_series.h"
 #include "season_profile_fields.h"
+#include "server_native_view_strings.h"
 #include "server_startup_data.h"
+#include "task_clock.h"
+#include "task_scheduler.h"
 #include "vehicle_state_startup.h"
 #include "x87_integer.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <new>
 #include <type_traits>
 #include <windows.h>
 
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
 namespace nr2003::server {
+void __cdecl delete_no_track_object_00401cf0(void *);
+extern core::TaskScheduler task_scheduler_00f711c4;
+extern std::int32_t active_value_00b8e1d4;
+extern const double game_expiration_threshold_006e94b0;
+extern volatile std::int32_t race_service_percent_00750b2c;
+extern volatile std::uint32_t scene_replay_render_mode_0074e3bc;
+extern volatile std::uint8_t client_driver_notices_enabled_0075132a;
+extern volatile std::uint8_t sound_dispatch_enabled_00731a3a;
+extern float startup_scalar_0074b754, startup_scalar_0074b758;
+volatile std::uint8_t &__cdecl watchdog_profile_value_00754a88();
+volatile std::uint8_t &__cdecl foreground_priority_profile_value_00754a89();
 std::uint32_t __fastcall translate_layout_text_005f9240(void *, void *,
                                                         std::uint32_t,
                                                         std::uint16_t *,
@@ -55,9 +93,18 @@ std::uint32_t __fastcall query_session_lane_0053b1b0(StartupSession *, void *,
 std::uint32_t __fastcall mark_session_lane_0053b060(StartupSession *, void *,
                                                     std::uint32_t);
 std::int32_t __cdecl race_mode_005094c0();
+long double __cdecl race_clock_00509530();
+bool __cdecl next_enabled_model_004f5a80(void **);
+long double __cdecl penalty_track_length_st0() __asm__(
+    "?track_length_0051692a@server@nr2003@@YAMXZ");
 std::int32_t __cdecl game_server_model_mode_00509670(std::int32_t);
 std::int32_t __cdecl server_session_laps_00509510();
 struct StartupTrackRules;
+struct TrackRuleMethods;
+extern const TrackRuleMethods track_rule_methods_006ebcf8;
+struct StartupFlagTimer;
+using TrackRuleClock = long double(__thiscall *)(StartupFlagTimer *);
+extern TrackRuleClock const startup_flag_timer_methods_006ebcf0[1];
 StartupTrackRules *__cdecl track_session_rules_00415210();
 long double __cdecl track_pair_forward_wrap_005168ba(std::uint32_t,
                                                      std::uint32_t);
@@ -70,6 +117,10 @@ std::uint32_t __fastcall translate_layout_text_005f9730(void *, void *,
                                                         std::uint32_t);
 }
 namespace nr2003::core {
+long double __cdecl
+penalty_race_clock_st0() __asm__("?model_time_00509a20@physics@nr@@YAXXZ");
+long double __cdecl
+penalty_track_length_st0() __asm__("?track_length_00516e1a@physics@nr@@YAMXZ");
 long double __cdecl
 track_pair_forward_wrap_x87(std::uint32_t, std::uint32_t) __asm__(
     "?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z");
@@ -102,6 +153,23 @@ namespace nr2003::session_stage {
 struct StageMethods;
 }
 namespace CRT_NAMESPACE {
+const void *CRT_IMAGE(player_last_name_methods_006ef568,
+                      player_last_name_methods_006ee568)();
+const void *CRT_IMAGE(network_string_methods_006f69d8,
+                      network_string_methods_006f59d8)();
+const void *CRT_IMAGE(network_string_methods_006f036c,
+                      network_string_methods_006ef36c)();
+const void *CRT_IMAGE(network_string_methods_006f0d3c,
+                      network_string_methods_006efd3c)();
+std::uint8_t *__cdecl get_track_model_rules_00413e20();
+void __thiscall apply_timed_rule_amount_004205d0(unsigned char *, std::uint32_t,
+                                                 float);
+void __thiscall apply_timed_rule_amount_00420960(unsigned char *, std::uint32_t,
+                                                 float);
+void __thiscall update_timed_rule_lane_00420680(unsigned char *, std::int32_t,
+                                                std::uint32_t);
+void __thiscall update_timed_rule_lane_00420a10(unsigned char *, std::int32_t,
+                                                std::uint32_t);
 void *__fastcall CRT_IMAGE(construct_vehicle_setup_00557cb0,
                            construct_vehicle_setup_005577c0)(void *);
 std::int32_t __fastcall select_checkpoint_0041c9c0(void *, void *,
@@ -132,12 +200,17 @@ extern std::uint8_t audio_spatial_selection_00747491[1];
 extern std::uint8_t audio_spatial_fade_00747490;
 extern float audio_forced_read_ahead_007474a0;
 extern nr2003::menus::ModelSoundSettings model_sound_settings_0074d974;
+volatile std::uint32_t last_race_type_0073aab8 = 6;
+volatile std::uint8_t replay_editor_show_std_strings_007400a5 = 1;
+volatile std::uint8_t replay_editor_show_std_stamps_007400a6 = 1;
 const void *startup_integer_methods();
 const void *startup_bool_methods();
 const void *startup_float_methods();
 const void *startup_name_methods();
 const void *startup_long_name_methods();
 const void *startup_race_name_methods_006f1418();
+const void *track_ini_profile_methods_006eea4c();
+const void *startup_inner_loop_methods_006ec758();
 extern volatile std::uint32_t session_window_mode_0072b328;
 extern const std::uint16_t *volatile crt_ctype_0075c2c0;
 extern volatile std::int32_t crt_character_width_0075c4cc;
@@ -151,9 +224,19 @@ void __cdecl start_selected_model_00401670() {
 #else
 namespace nr2003::menus {
 extern std::uint8_t audio_spatial_selection_00748429[1];
+extern std::uint8_t replace_missing_bitmaps_00f72934;
+} // namespace nr2003::menus
+namespace nr::physics {
+extern volatile std::uint32_t scene_replay_render_mode_0074f354;
 }
 namespace nr2003::core {
 extern void *season_name_profile_table_006ec8a4[13];
+extern std::uint8_t server_boss_commands_disabled_0074eea1;
+extern volatile std::uint8_t client_driver_notices_enabled_007522c2;
+extern volatile std::uint8_t task_adjust_foreground_priority_00755a21;
+volatile std::uint32_t last_race_type_0073bab8 = 6;
+volatile std::uint8_t replay_editor_show_std_strings_0074103d = 1;
+volatile std::uint8_t replay_editor_show_std_stamps_0074103e = 1;
 const void *startup_race_name_methods_006f2418();
 SeriesProfileValue *__fastcall
 construct_profile_005cfd02(SeriesProfileValue *, void *, std::int32_t,
@@ -173,6 +256,17 @@ extern "C" void __fastcall destroy_player_defaults(RtsProfileDefaultSet *,
 #pragma comment(                                                               \
     linker,                                                                    \
     "/alternatename:@destroy_player_defaults@8=??1cProfileDefaultSet@@UAE@XZ")
+
+namespace CRT_NAMESPACE {
+namespace {
+struct PlayerOptionRow {
+  nr2003::core::StartupProfile kind;
+  std::uint32_t record, destination, seed;
+};
+
+template <unsigned Slot> constexpr PlayerOptionRow player_option_row{};
+} // namespace
+} // namespace CRT_NAMESPACE
 
 #define CRT_DECLARE(scope, name, result)                                       \
   namespace scope {                                                            \
@@ -210,13 +304,22 @@ extern "C" void __fastcall destroy_player_defaults(RtsProfileDefaultSet *,
                     main_guard, server_guard, bit)
 #define CRT_PLAYER_OPTION(slot, main, server, kind, main_record,               \
                           server_record, main_value, server_value, initial,    \
-                          section, key, description, ...)
+                          section, key, description, ...)                      \
+  namespace CRT_NAMESPACE {                                                    \
+  namespace {                                                                  \
+  template <>                                                                  \
+  constexpr PlayerOptionRow player_option_row<slot>{                           \
+      nr2003::core::StartupProfile::kind,                                      \
+      CRT_IMAGE(main_record, server_record),                                   \
+      CRT_IMAGE(main_value, server_value), initial};                           \
+  }                                                                            \
+  }
 #define CRT_PROFILE_OPTION(slot, main, server, kind, main_record,              \
                            server_record, main_value, server_value, initial,   \
                            file, section, key, description, ...)
 #define CRT_NETWORK_STRING(slot, main, server, width, main_record,             \
                            server_record, main_value, server_value, file,      \
-                           save, section, key, description)
+                           save, section, key, description, ...)
 #define CRT_CAPACITY_DEFAULT(slot, main, server, main_set, server_set,         \
                              main_value, server_value, main_profile,           \
                              server_profile)
@@ -263,6 +366,45 @@ extern unsigned char CRT_IMAGE(main_zero_state_00761000,
 // These first scalar cells are file-backed zeroes before the loader-zero tail.
 constexpr auto early_address = CRT_IMAGE(0x00760b30u, 0x0075fba0u);
 constexpr auto zero_address = CRT_IMAGE(0x00761000u, 0x00760000u);
+
+std::uint32_t CRT_IMAGE(player_records_sim_mode_00734450,
+                        player_records_sim_mode_00733450) = 1;
+std::uint32_t CRT_IMAGE(last_black_box_0073474c,
+                        last_black_box_0073374c) = 0xffffffffu;
+volatile std::uint8_t CRT_IMAGE(autohelp_enabled_0073b458,
+                                autohelp_enabled_0073a458) = 1;
+char CRT_IMAGE(selected_player_profile_0073b6b0,
+               selected_player_profile_0073a6b0)[0x405] = "The__Player";
+char CRT_IMAGE(replay_editor_bitmap_extension_00740ff8,
+               replay_editor_bitmap_extension_00740060)[16] = "bmp";
+char CRT_IMAGE(replay_editor_sound_extension_00741008,
+               replay_editor_sound_extension_00740070)[16] = "wav";
+volatile std::uint8_t CRT_IMAGE(import_textures_with_compression_0073da2a,
+                                import_textures_with_compression_0073ca92) = 1;
+volatile float CRT_IMAGE(opponent_manager_offset_x_0073da30,
+                         opponent_manager_offset_x_0073ca98) =
+    __builtin_bit_cast(float, 0xbf333333u);
+volatile float CRT_IMAGE(opponent_manager_offset_y_0073da34,
+                         opponent_manager_offset_y_0073ca9c) =
+    __builtin_bit_cast(float, 0x4059999au);
+volatile std::uint32_t CRT_IMAGE(options_menu_last_option_0073e358,
+                                 options_menu_last_option_0073d3c0) = 2;
+volatile std::uint8_t CRT_IMAGE(save_textures_with_compression_0074078e,
+                                save_textures_with_compression_0073f7f6) = 1;
+volatile std::uint32_t CRT_IMAGE(replay_standings_module_0074253c,
+                                 replay_standings_module_007415a4) = 7;
+volatile std::uint32_t
+    CRT_IMAGE(max_grabs_per_update_w_track_view_00742868,
+              max_grabs_per_update_w_track_view_007418d0) = 4;
+volatile std::uint32_t CRT_IMAGE(auto_leave_timeout_00746b1c,
+                                 auto_leave_timeout_00745b84) = 180;
+volatile std::uint8_t CRT_IMAGE(combine_dirty_regions_0075651c,
+                                combine_dirty_regions_00755584) = 1;
+
+// The Sierra rating limits share one writable, file-backed DWORD bank.
+constexpr auto rating_limits_address = CRT_IMAGE(0x007358b8u, 0x007348b8u);
+std::uint32_t CRT_IMAGE(rating_limits_007358b8, rating_limits_007348b8)[9]{
+    0, 10, 0, 10, 0, 10, 0, 10, 1};
 constexpr auto connection_defaults_address =
     CRT_IMAGE(0x0074daeau, 0x0074cb52u);
 std::uint8_t CRT_IMAGE(connection_defaults_0074daea,
@@ -280,11 +422,25 @@ extern volatile float CRT_IMAGE(cockpit_look_smoothing_0074eb94,
 extern volatile float CRT_IMAGE(cockpit_look_dead_zone_0074eb98,
                                 cockpit_look_dead_zone_0074dc00);
 constexpr auto sound_options_address = CRT_IMAGE(0x0072d82cu, 0x0072c82cu);
+constexpr auto relative_volumes_address = CRT_IMAGE(0x0072d88cu, 0x0072c88cu);
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
-struct SoundOptions {
-  std::uint32_t values[23];
-  std::uint8_t in_car_chat;
-};
+extern volatile std::uint8_t input_automatic_shift_0072b5e8;
+extern volatile std::uint8_t low_speed_steering_ratio_enabled_0074ba08;
+extern volatile std::uint8_t braking_help_0072c58e, traction_help_0072c58f;
+extern volatile std::uint8_t racing_line_0072c593, stability_control_0072c594;
+extern std::uint8_t sequences_enabled_0072c590,
+    menu_animations_enabled_0072c591;
+extern volatile std::uint8_t graphics_effects_0072b7f8[5],
+    graphics_particles_0072b808[6];
+extern volatile std::uint8_t graphics_lighting_0072b85c[2],
+    graphics_shadow_cockpit_0072b865;
+extern std::uint8_t auxiliary_first_flags_0072b818[4];
+extern volatile std::uint32_t graphics_detail_0072b820[7],
+    graphics_opponent_counts_0072b854[2];
+extern volatile std::uint32_t graphics_shadow_options_0072b868[5];
+extern volatile float graphics_track_specular_0072b87c[3];
+const void *__cdecl read_graphics_session_004552c0();
+
 static_assert(offsetof(SoundOptions, in_car_chat) == 0x5c);
 SoundOptions sound_options_0072c82c{{3,  1,  100, 100, 75, 75, 75, 75,
                                      75, 75, 75,  75,  75, 75, 75, 75,
@@ -809,15 +965,27 @@ struct AtomicReference {
 static_assert(sizeof(AtomicReference) == 8);
 
 template <std::uint32_t Address> void __cdecl finish_atomic_reference() {
-  auto *const reference = *reinterpret_cast<AtomicReference *volatile *>(
-      startup_zero_storage<Address>());
+  AtomicReference *reference;
+  if constexpr (Address % alignof(AtomicReference *) == 0) {
+    reference = *reinterpret_cast<AtomicReference *volatile *>(
+        startup_zero_storage<Address>());
+  } else {
+    reference = startup_record_field<AtomicReference *>(
+                    startup_zero_storage<Address, 1>())
+                    .value;
+  }
   if (reference && InterlockedDecrement(&reference->count) <= 0)
     reference->methods[0](reference, 1);
 }
 
 template <std::uint32_t Address> void __cdecl initialize_atomic_reference() {
-  *reinterpret_cast<AtomicReference *volatile *>(
-      startup_zero_storage<Address>()) = nullptr;
+  if constexpr (Address % alignof(AtomicReference *) == 0) {
+    *reinterpret_cast<AtomicReference *volatile *>(
+        startup_zero_storage<Address>()) = nullptr;
+  } else {
+    store_startup_record<AtomicReference *>(startup_zero_storage<Address, 1>(),
+                                            0, nullptr);
+  }
   CRT_IMAGE(register_exit_006c4f40,
             register_exit_006c4a50)(finish_atomic_reference<Address>);
 }
@@ -909,11 +1077,19 @@ struct StaticProfileBank {
 using nr2003::core::SeriesIntegerProfile;
 using nr2003::graphics::ProfileSingleValueBool;
 
-enum class ProfileLoad { Value, FeatureWord };
-// Four adjacent feature bytes at Main 0072C818 and Server 0072B818.
-volatile std::uint32_t graphics_feature_defaults = 0x01010101u;
+enum class ProfileLoad { Value, FeatureWord, DestinationHighByte };
 
-template <std::uint32_t Address> void __cdecl finish_configured_profile() {
+template <std::uint32_t Address, std::uint32_t Guard = 0, std::uint8_t Mask = 0>
+void __cdecl finish_configured_profile() {
+  static_assert((Guard == 0) == (Mask == 0));
+  if constexpr (Guard != 0) {
+    auto &guard =
+        *static_cast<volatile std::uint8_t *>(startup_zero_storage<Guard, 1>());
+    const auto prior = guard;
+    if (prior & Mask)
+      return;
+    guard = prior | Mask;
+  }
   auto &value = *reinterpret_cast<SeriesProfileValue *>(
       startup_zero_storage<Address, 1>());
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
@@ -924,7 +1100,8 @@ template <std::uint32_t Address> void __cdecl finish_configured_profile() {
 }
 
 template <std::uint32_t Address, ProfileLoad Load = ProfileLoad::Value,
-          int Save = 2, class Integer>
+          int ValueOption = 2, int DefaultOption = ValueOption,
+          std::uint32_t Guard = 0, std::uint8_t Mask = 0, class Integer>
 std::int32_t start_configured_profile(volatile Integer &destination, int file,
                                       const char *section, const char *key,
                                       const char *description) {
@@ -936,25 +1113,39 @@ std::int32_t start_configured_profile(volatile Integer &destination, int file,
       reinterpret_cast<volatile Profile *>(startup_zero_storage<Address, 1>());
   CRT_IMAGE(construct_profile_005cfd02, ::server_construct_profile_005cf812)(
       const_cast<SeriesProfileValue *>(&profile->value), nullptr, file, section,
-      key, description, Save, Save);
-  const Value value = [&] {
-    if constexpr (Load == ProfileLoad::FeatureWord)
-      return static_cast<Value>(graphics_feature_defaults >> 8);
-    else
-      return destination;
-  }();
-  profile->destination =
+      key, description, ValueOption, DefaultOption);
+  auto *const live =
       reinterpret_cast<Value *>(const_cast<Integer *>(&destination));
-  profile->default_value = value;
-  if constexpr (boolean)
-    profile->parsed_value = value;
-  else
-    profile->current_value = value;
+  if constexpr (Load != ProfileLoad::Value) {
+    static_assert(boolean);
+    const auto *const flags =
+        Load == ProfileLoad::FeatureWord
+            ? CRT_IMAGE(auxiliary_first_flags_0072c818,
+                        auxiliary_first_flags_0072b818)
+            : live - 1; // rtg_ST_on binds AH of the shared rating flag DWORD.
+    const auto word =
+        reinterpret_cast<const volatile StartupRecordField<std::uint32_t> *>(
+            flags)
+            ->value;
+    profile->destination = live;
+    __asm__ volatile("movb %%ah, %0; movb %%ah, %1"
+                     : "=m"(profile->default_value), "=m"(profile->parsed_value)
+                     : "a"(word)
+                     : "memory");
+  } else {
+    const Value value = destination;
+    profile->destination = live;
+    profile->default_value = value;
+    if constexpr (boolean)
+      profile->parsed_value = value;
+    else
+      profile->current_value = value;
+  }
   const auto *methods = profile_methods<boolean ? StartupProfile::Boolean
                                                 : StartupProfile::Integer>();
   profile->value.table = static_cast<void **>(const_cast<void *>(methods));
-  return CRT_IMAGE(register_exit_006c4f40,
-                   register_exit_006c4a50)(finish_configured_profile<Address>);
+  return CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      finish_configured_profile<Address, Guard, Mask>);
 }
 
 template <std::uint32_t Destination, class Value>
@@ -1011,6 +1202,8 @@ volatile Value &profile_option_value() {
         server_selection_threshold_0074ee9c);
   else if constexpr (Destination == 0x0074eea0u)
     return server_ready_blocked_0074eea0[0];
+  else if constexpr (Destination == 0x0074eea1u)
+    return server_boss_commands_disabled_0074eea1;
   else if constexpr (Destination == 0x00753e8cu)
     return reinterpret_cast<volatile Value &>(
         nr2003::network::loopback_server_frequency_00753e8c);
@@ -1043,7 +1236,31 @@ volatile Value &profile_option_value() {
     return discovery_send_frequency_00752bc4;
   } else
 #endif
-      if constexpr (Destination == CRT_IMAGE(0x0072c860u, 0x0072b860u)) {
+      if constexpr (Destination == CRT_IMAGE(0x0072de1cu, 0x0072ce1cu)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 1);
+    return CRT_IMAGE(nr2003::network::replay_driving_view_0072de1c,
+                     replay_driving_view_0072ce1c);
+  } else if constexpr (Destination == CRT_IMAGE(0x0072de20u, 0x0072ce20u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(nr2003::network::show_gear_and_speed_0072de20,
+                     show_gear_and_speed_0072ce20);
+  } else if constexpr (Destination == CRT_IMAGE(0x0072de21u, 0x0072ce21u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(nr2003::network::show_external_gauges_0072de21,
+                     show_external_gauges_0072ce21);
+  } else if constexpr (Destination == CRT_IMAGE(0x0072de22u, 0x0072ce22u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(nr2003::network::show_cockpit_in_mirror_0072de22,
+                     show_cockpit_in_mirror_0072ce22);
+  } else if constexpr (Destination == CRT_IMAGE(0x0072c5e8u, 0x0072b5e8u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(input_automatic_shift_0072c5e8,
+                     input_automatic_shift_0072b5e8);
+  } else if constexpr (Destination == CRT_IMAGE(0x0074c9a0u, 0x0074ba08u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(low_speed_steering_ratio_enabled_0074c9a0,
+                     low_speed_steering_ratio_enabled_0074ba08);
+  } else if constexpr (Destination == CRT_IMAGE(0x0072c860u, 0x0072b860u)) {
     static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 100);
     return CRT_IMAGE(renderer_gamma_0072c860, renderer_gamma_0072b860);
   } else if constexpr (Destination == CRT_IMAGE(0x0072c864u, 0x0072b864u)) {
@@ -1061,6 +1278,103 @@ volatile Value &profile_option_value() {
   } else if constexpr (Destination >= CRT_IMAGE(0x0075316cu, 0x007521d4u) &&
                        Destination <= CRT_IMAGE(0x00753196u, 0x007521feu)) {
     return socket_profile_default<Destination, Value>();
+  } else if constexpr (Destination == CRT_IMAGE(0x00734450u, 0x00733450u)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 1);
+    return CRT_IMAGE(player_records_sim_mode_00734450,
+                     player_records_sim_mode_00733450);
+  } else if constexpr (Destination == CRT_IMAGE(0x0073474cu, 0x0073374cu)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> &&
+                  Initial == 0xffffffffu);
+    return CRT_IMAGE(last_black_box_0073474c, last_black_box_0073374c);
+  } else if constexpr (Destination == CRT_IMAGE(0x0073b458u, 0x0073a458u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(autohelp_enabled_0073b458, autohelp_enabled_0073a458);
+  } else if constexpr (Destination == CRT_IMAGE(0x0073bab8u, 0x0073aab8u)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 6);
+    return CRT_IMAGE(last_race_type_0073bab8, last_race_type_0073aab8);
+  } else if constexpr (Destination == CRT_IMAGE(0x0073da2au, 0x0073ca92u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(import_textures_with_compression_0073da2a,
+                     import_textures_with_compression_0073ca92);
+  } else if constexpr (Destination == CRT_IMAGE(0x0073da30u, 0x0073ca98u)) {
+    static_assert(std::is_same_v<Value, float> && Initial == 0xbf333333u);
+    return CRT_IMAGE(opponent_manager_offset_x_0073da30,
+                     opponent_manager_offset_x_0073ca98);
+  } else if constexpr (Destination == CRT_IMAGE(0x0073da34u, 0x0073ca9cu)) {
+    static_assert(std::is_same_v<Value, float> && Initial == 0x4059999au);
+    return CRT_IMAGE(opponent_manager_offset_y_0073da34,
+                     opponent_manager_offset_y_0073ca9c);
+  } else if constexpr (Destination == CRT_IMAGE(0x0073e358u, 0x0073d3c0u)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 2);
+    return CRT_IMAGE(options_menu_last_option_0073e358,
+                     options_menu_last_option_0073d3c0);
+  } else if constexpr (Destination == CRT_IMAGE(0x0074078eu, 0x0073f7f6u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(save_textures_with_compression_0074078e,
+                     save_textures_with_compression_0073f7f6);
+  } else if constexpr (Destination == CRT_IMAGE(0x0074103du, 0x007400a5u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(replay_editor_show_std_strings_0074103d,
+                     replay_editor_show_std_strings_007400a5);
+  } else if constexpr (Destination == CRT_IMAGE(0x0074103eu, 0x007400a6u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(replay_editor_show_std_stamps_0074103e,
+                     replay_editor_show_std_stamps_007400a6);
+  } else if constexpr (Destination == CRT_IMAGE(0x0074253cu, 0x007415a4u)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 7);
+    return CRT_IMAGE(replay_standings_module_0074253c,
+                     replay_standings_module_007415a4);
+  } else if constexpr (Destination == CRT_IMAGE(0x00742868u, 0x007418d0u)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 4);
+    return CRT_IMAGE(max_grabs_per_update_w_track_view_00742868,
+                     max_grabs_per_update_w_track_view_007418d0);
+  } else if constexpr (Destination == CRT_IMAGE(0x00746b1cu, 0x00745b84u)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 180);
+    return CRT_IMAGE(auto_leave_timeout_00746b1c, auto_leave_timeout_00745b84);
+  } else if constexpr (Destination == CRT_IMAGE(0x00b8f164u, 0x00b8e1d4u)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 0);
+    return reinterpret_cast<volatile Value &>(
+        CRT_IMAGE(game_main_value_00b8f164[0], active_value_00b8e1d4));
+  } else if constexpr (Destination == CRT_IMAGE(0x0074c6ecu, 0x0074b754u)) {
+    static_assert(std::is_same_v<Value, float> && Initial == 0x41200000u);
+    return CRT_IMAGE(startup_scalar_0074c6ec, startup_scalar_0074b754);
+  } else if constexpr (Destination == CRT_IMAGE(0x0074c6f0u, 0x0074b758u)) {
+    static_assert(std::is_same_v<Value, float> && Initial == 0x41200000u);
+    return CRT_IMAGE(startup_scalar_0074c6f0, startup_scalar_0074b758);
+  } else if constexpr (Destination == CRT_IMAGE(0x0074f354u, 0x0074e3bcu)) {
+    static_assert(std::is_same_v<Value, std::uint32_t> && Initial == 8);
+    return CRT_IMAGE(nr::physics::scene_replay_render_mode_0074f354,
+                     scene_replay_render_mode_0074e3bc);
+  } else if constexpr (Destination == CRT_IMAGE(0x007522c2u, 0x0075132au)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(client_driver_notices_enabled_007522c2,
+                     client_driver_notices_enabled_0075132a);
+  } else if constexpr (Destination == CRT_IMAGE(0x00755a20u, 0x00754a88u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(task_watchdog_00755a20, watchdog_profile_value_00754a88());
+  } else if constexpr (Destination == CRT_IMAGE(0x00755a21u, 0x00754a89u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(task_adjust_foreground_priority_00755a21,
+                     foreground_priority_profile_value_00754a89());
+  } else if constexpr (Destination == CRT_IMAGE(0x0075651cu, 0x00755584u)) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 1);
+    return CRT_IMAGE(combine_dirty_regions_0075651c,
+                     combine_dirty_regions_00755584);
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  } else if constexpr (Destination == 0x00f72934u) {
+    static_assert(std::is_same_v<Value, std::uint8_t> && Initial == 0);
+    return nr2003::menus::replace_missing_bitmaps_00f72934;
+#endif
+  } else if constexpr (Destination >= rating_limits_address &&
+                       Destination <
+                           rating_limits_address +
+                               sizeof(CRT_IMAGE(rating_limits_007358b8,
+                                                rating_limits_007348b8))) {
+    constexpr auto offset = Destination - rating_limits_address;
+    static_assert(std::is_same_v<Value, std::uint32_t> &&
+                  offset % sizeof(Value) == 0);
+    return CRT_IMAGE(rating_limits_007358b8,
+                     rating_limits_007348b8)[offset / sizeof(Value)];
   } else if constexpr (Destination >= zero_address) {
     static_assert(Initial == 0);
     return *reinterpret_cast<volatile Value *>(
@@ -1078,6 +1392,13 @@ volatile Value &profile_option_value() {
     return CRT_IMAGE(
         telemetry_masks_0074daec,
         telemetry_masks_0074cb54)[(Destination - telemetry_masks_address) / 4];
+  } else if constexpr (Destination >= relative_volumes_address &&
+                       Destination <
+                           relative_volumes_address + 7 * sizeof(float)) {
+    constexpr auto offset = Destination - relative_volumes_address;
+    static_assert(std::is_same_v<Value, float> && offset % sizeof(float) == 0);
+    return CRT_IMAGE(nr2003::menus::audio_relative_volumes_0072d88c,
+                     relative_volumes_0072c88c)[offset / sizeof(float)];
   } else if constexpr (Destination >= sound_options_address &&
                        Destination <= sound_options_address + 0x5c) {
     constexpr auto offset = Destination - sound_options_address;
@@ -1122,12 +1443,59 @@ volatile Value &profile_option_value() {
       return reinterpret_cast<volatile Value &>(*cell);
 #endif
     }
-  } else if constexpr (Destination >= CRT_IMAGE(0x0072c818u, 0x0072b818u) &&
-                       Destination < CRT_IMAGE(0x0072c81cu, 0x0072b81cu)) {
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  } else if constexpr (Destination >= 0x0072b7f8u &&
+                       Destination < 0x0072b7fdu) {
+    return graphics_effects_0072b7f8[Destination - 0x0072b7f8u];
+  } else if constexpr (Destination >= 0x0072b808u &&
+                       Destination < 0x0072b80eu) {
+    return graphics_particles_0072b808[Destination - 0x0072b808u];
+  } else if constexpr (Destination >= 0x0072b818u &&
+                       Destination < 0x0072b81cu) {
+    return auxiliary_first_flags_0072b818[Destination - 0x0072b818u];
+  } else if constexpr (Destination >= 0x0072b820u &&
+                       Destination < 0x0072b83cu) {
+    return graphics_detail_0072b820[(Destination - 0x0072b820u) / 4u];
+  } else if constexpr (Destination >= 0x0072b854u &&
+                       Destination < 0x0072b85cu) {
+    return graphics_opponent_counts_0072b854[(Destination - 0x0072b854u) / 4u];
+  } else if constexpr (Destination >= 0x0072b85cu &&
+                       Destination < 0x0072b85eu) {
+    return graphics_lighting_0072b85c[Destination - 0x0072b85cu];
+  } else if constexpr (Destination == 0x0072b865u) {
+    return graphics_shadow_cockpit_0072b865;
+  } else if constexpr (Destination >= 0x0072b868u &&
+                       Destination < 0x0072b87cu) {
+    return graphics_shadow_options_0072b868[(Destination - 0x0072b868u) / 4u];
+  } else if constexpr (Destination >= 0x0072b87cu &&
+                       Destination < 0x0072b888u) {
+    return graphics_track_specular_0072b87c[(Destination - 0x0072b87cu) / 4u];
+  } else if constexpr (Destination == 0x0072c58eu) {
+    return braking_help_0072c58e;
+  } else if constexpr (Destination == 0x0072c58fu) {
+    return traction_help_0072c58f;
+  } else if constexpr (Destination == 0x0072c590u) {
+    return sequences_enabled_0072c590;
+  } else if constexpr (Destination == 0x0072c591u) {
+    return menu_animations_enabled_0072c591;
+  } else if constexpr (Destination == 0x0072c593u) {
+    return racing_line_0072c593;
+  } else if constexpr (Destination == 0x0072c594u) {
+    return stability_control_0072c594;
+#else
+  } else if constexpr (Destination == 0x0072d58eu) {
+    return braking_help_0072d58e;
+  } else if constexpr (Destination == 0x0072d58fu) {
+    return traction_help_0072d58f;
+  } else if constexpr (Destination == 0x0072d593u) {
+    return racing_line_0072d593;
+  } else if constexpr (Destination == 0x0072d594u) {
+    return stability_control_0072d594;
+  } else if constexpr (Destination >= 0x0072c818u &&
+                       Destination < 0x0072c81cu) {
     static_assert(std::is_same_v<Value, std::uint8_t>);
-    return reinterpret_cast<volatile Value *>(
-        &graphics_feature_defaults)[Destination -
-                                    CRT_IMAGE(0x0072c818u, 0x0072b818u)];
+    return auxiliary_first_flags_0072c818[Destination - 0x0072c818u];
+#endif
   } else if constexpr (Destination >= tire_sound_defaults_address &&
                        Destination <
                            tire_sound_defaults_address + 32 * sizeof(float)) {
@@ -1188,9 +1556,12 @@ struct [[gnu::packed, gnu::may_alias]] ProfileWord {
 
 template <StartupProfile Kind, std::uint32_t Record, std::uint32_t Destination,
           std::uint32_t Initial, ProfileLoad Load = ProfileLoad::Value,
-          int Save = 2>
+          int ValueOption = 2, int DefaultOption = ValueOption,
+          std::uint32_t Guard = 0, std::uint8_t Mask = 0>
 int start_profile_option(int file, const char *section, const char *key,
                          const char *description) {
+  static_assert((Guard == 0 && Mask == 0) || Kind == StartupProfile::Boolean ||
+                Kind == StartupProfile::Integer);
   using Value = std::conditional_t<Kind == StartupProfile::Boolean,
                                    std::uint8_t, std::uint32_t>;
   if constexpr (Kind == StartupProfile::RaceName) {
@@ -1200,7 +1571,8 @@ int start_profile_option(int file, const char *section, const char *key,
     auto *const profile =
         reinterpret_cast<Profile *>(startup_zero_storage<Record, 1>());
     CRT_IMAGE(construct_profile_005cfd02, ::server_construct_profile_005cf812)(
-        &profile->value, nullptr, file, section, key, description, Save, Save);
+        &profile->value, nullptr, file, section, key, description, ValueOption,
+        DefaultOption);
     auto *const destination =
         reinterpret_cast<char *>(startup_zero_storage<Destination, 1>());
     profile->destination = destination;
@@ -1217,7 +1589,7 @@ int start_profile_option(int file, const char *section, const char *key,
             startup_zero_storage<Record, 1>());
     CRT_IMAGE(construct_profile_005cfd02, ::server_construct_profile_005cf812)(
         const_cast<SeriesProfileValue *>(&profile->base), nullptr, file,
-        section, key, description, Save, Save);
+        section, key, description, ValueOption, DefaultOption);
     auto &destination = profile_option_value<Destination, float, Initial>();
     const auto value =
         reinterpret_cast<const volatile ProfileWord *>(&destination)->raw;
@@ -1231,7 +1603,8 @@ int start_profile_option(int file, const char *section, const char *key,
     return CRT_IMAGE(register_exit_006c4f40,
                      register_exit_006c4a50)(finish_configured_profile<Record>);
   } else {
-    return start_configured_profile<Record, Load, Save>(
+    return start_configured_profile<Record, Load, ValueOption, DefaultOption,
+                                    Guard, Mask>(
         profile_option_value<Destination, Value, Initial>(), file, section, key,
         description);
   }
@@ -1240,6 +1613,8 @@ int start_profile_option(int file, const char *section, const char *key,
 // The capacities identify distinct stock tables, not merely copy limits.
 template <std::size_t Width> struct NetworkStringMethods {
   using Profile = nr2003::core::BoundedStringProfile<Width>;
+  using Methods = CRT_IMAGE(nr2003::core::MainCString<Width>,
+                            nr2003::core::ServerCString<Width>);
 
   static Profile *__fastcall remove(Profile *profile, void *,
                                     std::uint8_t flags) {
@@ -1275,64 +1650,6 @@ template <std::size_t Width> struct NetworkStringMethods {
 #endif
   }
 
-  static void copy_defaults(Profile *profile, char *destination) {
-    nr2003::core::copy_n_006c4b00(profile->default_value, destination, Width);
-    nr2003::core::copy_n_006c4b00(profile->current_value,
-                                  profile->default_value, Width);
-  }
-
-  static void __fastcall initialize(Profile *profile, void *, int file,
-                                    const char *section, const char *key,
-                                    const char *description, char *destination,
-                                    int save, int save_default) {
-    initialize_base(&profile->value, nullptr, file, section, key, description,
-                    save, save_default);
-    auto *const output = *static_cast<char *const volatile *>(&destination);
-    profile->destination = output;
-    copy_defaults(profile, output);
-  }
-
-  static bool is_space(int character) {
-#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
-    if (crt_character_width_0075c4cc > 1)
-      return crt_classify_006cb68b(character, 8) != 0;
-    const auto address = reinterpret_cast<std::uintptr_t>(crt_ctype_0075c2c0) +
-                         static_cast<std::uint32_t>(character) * 2u;
-    return (*reinterpret_cast<const volatile std::uint8_t *>(address) & 8) != 0;
-#else
-    return nr2003::core::is_space_006c4cd1(character) != 0;
-#endif
-  }
-
-  static void __fastcall set(Profile *profile, void *, char *input,
-                             std::uint8_t parsed) {
-    auto *const destination = profile->destination;
-    nr2003::core::copy_profile_string(destination, input, Width, is_space,
-                                      nr2003::core::copy_n_006c4b00);
-    if (*static_cast<const volatile std::uint8_t *>(&parsed))
-      nr2003::core::copy_n_006c4b00(profile->current_value, destination, Width);
-  }
-
-  static void __fastcall restore(Profile *profile, void *) {
-    nr2003::core::copy_n_006c4b00(profile->destination, profile->default_value,
-                                  Width);
-  }
-  static bool __fastcall equals(Profile *profile, void *) {
-    return nr2003::core::compare_n_006c4fe0(profile->destination,
-                                            profile->default_value, Width) == 0;
-  }
-  static const char *__fastcall live(Profile *profile, void *, char *,
-                                     std::uint32_t) {
-    return profile->destination;
-  }
-  static const char *__fastcall saved(Profile *profile, void *, char *,
-                                      std::uint32_t) {
-    return profile->default_value;
-  }
-  static const char *__fastcall current(Profile *profile, void *, char *,
-                                        std::uint32_t) {
-    return profile->current_value;
-  }
   static void __fastcall found_file(SeriesProfileValue *value, void *,
                                     std::uint8_t flag) {
     value->unknown_04[0x18] = flag;
@@ -1341,41 +1658,56 @@ template <std::size_t Width> struct NetworkStringMethods {
                                        std::uint8_t flag) {
     value->unknown_04[0x19] = flag;
   }
-  static void __fastcall reset(Profile *profile, void *) {
-    nr2003::core::copy_n_006c4b00(profile->default_value, profile->destination,
-                                  Width);
-  }
 
   static inline void *const table[13] = {
       reinterpret_cast<void *>(remove),
       reinterpret_cast<void *>(initialize_base),
       reinterpret_cast<void *>(uninitialize),
-      reinterpret_cast<void *>(set),
-      reinterpret_cast<void *>(restore),
-      reinterpret_cast<void *>(equals),
-      reinterpret_cast<void *>(live),
-      reinterpret_cast<void *>(saved),
-      reinterpret_cast<void *>(current),
+      reinterpret_cast<void *>(Methods::set),
+      reinterpret_cast<void *>(Methods::restore),
+      reinterpret_cast<void *>(Methods::equals),
+      reinterpret_cast<void *>(Methods::live),
+      reinterpret_cast<void *>(Methods::saved),
+      reinterpret_cast<void *>(Methods::parsed),
       reinterpret_cast<void *>(found_file),
       reinterpret_cast<void *>(found_command),
-      reinterpret_cast<void *>(initialize),
-      reinterpret_cast<void *>(reset),
+      reinterpret_cast<void *>(Methods::initialize),
+      reinterpret_cast<void *>(Methods::reset),
   };
 };
 
 template <std::size_t Width> const void *network_string_methods() {
-  if constexpr (Width == 32)
+  if constexpr (Width == 20)
+    return CRT_IMAGE(player_last_name_methods_006ef568,
+                     player_last_name_methods_006ee568)();
+  else if constexpr (Width == 32)
     return profile_methods<StartupProfile::Name>();
+  else if constexpr (Width == 81)
+    return CRT_IMAGE(network_string_methods_006f69d8,
+                     network_string_methods_006f59d8)();
+  else if constexpr (Width == 96)
+    return CRT_IMAGE(network_string_methods_006f036c,
+                     network_string_methods_006ef36c)();
   else if constexpr (Width == 256)
     return profile_methods<StartupProfile::LongName>();
-#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  else if constexpr (Width == 0x405)
+    return CRT_IMAGE(network_string_methods_006f0d3c,
+                     network_string_methods_006efd3c)();
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  else if constexpr (Width == 64)
+    return track_ini_profile_methods_006eea4c();
+  else if constexpr (Width == 128)
+    return startup_inner_loop_methods_006ec758();
+#else
   else if constexpr (Width == 64)
     return nr::physics::track_model_profile_table_006efa4c;
   else if constexpr (Width == 128)
     return nr2003::network::discovery_target_profile_table_006ed758;
 #endif
-  else
+  else {
+    static_assert(Width == 16 || Width == 52 || Width == 68);
     return NetworkStringMethods<Width>::table;
+  }
 }
 
 constexpr auto auto_update_address = CRT_IMAGE(0x0073c2c0u, 0x0073b328u);
@@ -1393,8 +1725,34 @@ NetworkSeeds network_seeds{"SierraUp.exe",
 
 template <std::size_t Width, std::uint32_t Address>
 char *network_string_destination() {
-  if constexpr (Address >= zero_address) {
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  if constexpr (Address == 0x00897f3cu) {
+    static_assert(Width == 16);
+    return player_first_name_00897f3c;
+  } else if constexpr (Address == 0x00897f4cu) {
+    static_assert(Width == 20);
+    return player_last_name_00897f4c;
+  } else if constexpr (Address == 0x00897230u) {
+    static_assert(Width == 32);
+    return profile_series_directory_00897230;
+  } else
+#endif
+      if constexpr (Address >= zero_address) {
+    static_assert(Address + Width <= zero_address + 0x84f000);
     return reinterpret_cast<char *>(startup_zero_storage<Address, 1>());
+  } else if constexpr (Address == CRT_IMAGE(0x00740ff8u, 0x00740060u)) {
+    static_assert(Width == 16);
+    return CRT_IMAGE(replay_editor_bitmap_extension_00740ff8,
+                     replay_editor_bitmap_extension_00740060);
+  } else if constexpr (Address == CRT_IMAGE(0x00741008u, 0x00740070u)) {
+    static_assert(Width == 16);
+    return CRT_IMAGE(replay_editor_sound_extension_00741008,
+                     replay_editor_sound_extension_00740070);
+  } else if constexpr (Address == CRT_IMAGE(0x0073b6b0u, 0x0073a6b0u)) {
+    auto &destination = CRT_IMAGE(selected_player_profile_0073b6b0,
+                                  selected_player_profile_0073a6b0);
+    static_assert(Width == sizeof destination);
+    return destination;
   } else if constexpr (Address == auto_update_address) {
     static_assert(Width == sizeof network_seeds.program);
     return network_seeds.program;
@@ -1408,22 +1766,58 @@ char *network_string_destination() {
   }
 }
 
-template <std::size_t Width, std::uint32_t Record, std::uint32_t Destination>
+template <std::size_t Width, std::uint32_t Record, std::uint32_t Destination,
+          std::uint32_t Guard = 0, std::uint8_t Mask = 0>
 int start_network_string(int file, int save, const char *section,
                          const char *key, const char *description) {
-  using Methods = NetworkStringMethods<Width>;
-  auto *const profile = reinterpret_cast<typename Methods::Profile *>(
-      startup_zero_storage<Record, 1>());
+  using Profile = nr2003::core::BoundedStringProfile<Width>;
+  static_assert(Record + sizeof(Profile) <= zero_address + 0x84f000);
+  auto *const profile =
+      reinterpret_cast<Profile *>(startup_zero_storage<Record, 1>());
   CRT_IMAGE(construct_profile_005cfd02, ::server_construct_profile_005cf812)(
       &profile->value, nullptr, file, section, key, description, save, save);
   auto *const destination = network_string_destination<Width, Destination>();
-  static_cast<volatile typename Methods::Profile *>(profile)->destination =
-      destination;
+  static_cast<volatile Profile *>(profile)->destination = destination;
   static_cast<volatile SeriesProfileValue &>(profile->value).table =
       static_cast<void **>(const_cast<void *>(network_string_methods<Width>()));
-  Methods::copy_defaults(profile, destination);
-  return CRT_IMAGE(register_exit_006c4f40,
-                   register_exit_006c4a50)(finish_configured_profile<Record>);
+  nr2003::core::copy_n_006c4b00(profile->default_value, destination, Width);
+  nr2003::core::copy_n_006c4b00(profile->current_value, profile->default_value,
+                                Width);
+  return CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      finish_configured_profile<Record, Guard, Mask>);
+}
+
+template <unsigned Slot> struct GraphicsDefault {
+  static constexpr auto row = player_option_row<Slot>;
+  static_assert(row.record && (row.kind == StartupProfile::Boolean ||
+                               row.kind == StartupProfile::Integer));
+  using Record =
+      std::conditional_t<row.kind == StartupProfile::Boolean,
+                         ProfileSingleValueBool, SeriesIntegerProfile>;
+  using Value = decltype(Record::default_value);
+
+  [[gnu::always_inline]] static volatile Value &live() {
+    return profile_option_value<row.destination, Value, row.seed>();
+  }
+  [[gnu::always_inline]] static volatile Record &profile() {
+    return *reinterpret_cast<volatile Record *>(
+        startup_zero_storage<row.record, 1>());
+  }
+  [[gnu::always_inline]] static const volatile Value *destination() {
+    return profile().destination;
+  }
+  [[gnu::always_inline]] static Value capture() { return *destination(); }
+  [[gnu::always_inline]] static void store(Value value) {
+    profile().default_value = value;
+  }
+  [[gnu::always_inline]] static void snapshot() { store(capture()); }
+};
+
+constexpr auto graphics_default_set = CRT_IMAGE(0x00894e30u, 0x00893ea0u);
+
+[[gnu::always_inline]] inline std::int32_t
+clamp_graphics(std::int32_t value, std::int32_t low, std::int32_t high) {
+  return value < low ? low : value > high ? high : value;
 }
 
 constexpr auto account_mode = CRT_IMAGE(0x008cd920u, 0x008cc990u);
@@ -1445,8 +1839,8 @@ void __cdecl finish_account_default_set() {
 }
 
 RtsProfileDefaultSet *__fastcall
-delete_account_default_set(RtsProfileDefaultSet *set, void *,
-                           std::uint8_t flags) {
+delete_player_default_set(RtsProfileDefaultSet *set, void *,
+                          std::uint8_t flags) {
   ::destroy_player_defaults(set, nullptr);
   if ((*static_cast<const volatile std::uint8_t *>(&flags) & 1) && set)
     ::_memFree(set);
@@ -1454,7 +1848,7 @@ delete_account_default_set(RtsProfileDefaultSet *set, void *,
 }
 
 void *const account_default_methods[]{
-    reinterpret_cast<void *>(delete_account_default_set),
+    reinterpret_cast<void *>(delete_player_default_set),
     reinterpret_cast<void *>(reset_account_mode)};
 
 void __cdecl start_account_default_set() {
@@ -1466,6 +1860,33 @@ void __cdecl start_account_default_set() {
   CRT_IMAGE(register_exit_006c4f40,
             register_exit_006c4a50)(finish_account_default_set);
 }
+
+constexpr auto sound_voice_set = CRT_IMAGE(0x00896070u, 0x008950e0u);
+constexpr auto max_voices_record = CRT_IMAGE(0x00896010u, 0x00895080u);
+
+// 004440D0 updates the default from the selected system profile.
+void __fastcall reset_sound_voice_default_004440d0(RtsProfileDefaultSet *,
+                                                   void *) {
+  auto *const profile = reinterpret_cast<volatile SeriesIntegerProfile *>(
+      startup_zero_storage<max_voices_record, 1>());
+  const volatile std::uint32_t *const destination = profile->destination;
+  const auto *const selected_voices =
+      reinterpret_cast<volatile std::uint32_t *>(
+          startup_zero_storage<CRT_IMAGE(0x008b0b78u, 0x008afbe8u) + 0x98>());
+  profile_option_value<sound_options_address + 0x50, std::uint32_t, 8>() =
+      *selected_voices;
+  profile->default_value = *destination;
+}
+
+void __cdecl finish_sound_voice_default_set_00443cf0() {
+  ::destroy_player_defaults(reinterpret_cast<RtsProfileDefaultSet *>(
+                                startup_zero_storage<sound_voice_set>()),
+                            nullptr);
+}
+
+void *const sound_voice_default_methods[]{
+    reinterpret_cast<void *>(delete_player_default_set),
+    reinterpret_cast<void *>(reset_sound_voice_default_004440d0)};
 
 void __cdecl start_account_state() {
   profile_option_value<account_mode, std::uint32_t, 0>() = 1;
@@ -1650,6 +2071,19 @@ template <auto Start> constexpr Initializer bind_initializer() {
 }
 
 } // namespace
+
+const void *CRT_IMAGE(network_string_methods_006ef534,
+                      network_string_methods_006ee534)() {
+  return network_string_methods<16>();
+}
+const void *CRT_IMAGE(network_string_methods_006f0f88,
+                      network_string_methods_006eff88)() {
+  return network_string_methods<52>();
+}
+const void *CRT_IMAGE(network_string_methods_006f0f54,
+                      network_string_methods_006eff54)() {
+  return network_string_methods<68>();
+}
 
 namespace {
 
@@ -2248,7 +2682,312 @@ void initialize_rule_label(RuleReceiver259 *self, std::uint32_t label_id) {
                        std::uint16_t{0});
 }
 
+// 0041BD90 and 0041BE00 share the packed layout but use distinct receivers.
+template <bool Paired> RuleReceiver259 *timed_rule_receiver() {
+  if constexpr (Paired)
+    return startup_zero_storage<CRT_IMAGE(0x00870890u, 0x0086f900u)>();
+  return startup_zero_storage<CRT_IMAGE(0x0086c898u, 0x0086b908u)>();
+}
+
+unsigned char *timed_rule_clock(RuleReceiver259 *self, std::uint32_t lane) {
+  return self + 0xf7 + 12 * lane;
+}
+
+long double timed_rule_race_clock() {
+  return CRT_IMAGE(penalty_race_clock_st0, race_clock_00509530)();
+}
+
+// 00420550/004208E0 and 00420580/00420910.
+void __thiscall timed_rule_initialize_lane(RuleReceiver259 *self,
+                                           std::uint32_t lane) {
+  rule259_methods(self)->clear_lane(self, lane);
+  reset_environment_timer(timed_rule_clock(self, lane));
+}
+
+void __thiscall timed_rule_finish_lane(RuleReceiver259 *self,
+                                       std::uint32_t lane) {
+  reset_environment_timer(timed_rule_clock(self, lane));
+}
+
+// 004205B0/00420940 initialize all lanes even while the rule is disabled.
+void __thiscall timed_rule_reset(RuleReceiver259 *self) {
+  for (std::uint32_t lane = 0; lane != rule259_lane_count; ++lane) {
+    auto &word = rule259_lane_word(self, lane);
+    word.value = word.value & ~0xfu;
+  }
+  for (std::uint32_t lane = 0; lane != rule259_lane_count; ++lane)
+    rule259_methods(self)->initialize_lane(self, lane);
+}
+
+// 00422BA0/00422BE0 ignore the second argument.
+void __thiscall timed_rule_configure(RuleReceiver259 *self, std::int32_t mode,
+                                     std::uint32_t) {
+  rule259_disable(self);
+  if (mode == 7)
+    store_startup_record(self, rule259_enable_offset, std::uint8_t{1});
+}
+
+// Main 00535220 / Server 00534D30 compare the wrapped candidate first.
+// Only the subsequent store saturates a signed amount above 4095.
+void record_timed_rule_amount(volatile StartupRecordField<std::uint32_t> &word,
+                              float value) {
+  const auto amount = static_cast<std::uint32_t>(
+      nr2003::core::binding_truncate_integer(static_cast<long double>(value)));
+  const auto previous = word.value;
+  const auto kind = previous & 0xfu;
+  if (kind > 4u ||
+      (kind == 4u && ((amount << 4) & 0xfff0u) <= (previous & 0xfff0u)))
+    return;
+  const auto with_kind = (word.value & ~0xfu) | 4u;
+  word.value = with_kind;
+  word.value = __builtin_bit_cast(std::int32_t, amount) > 0xfff
+                   ? with_kind | 0xfff0u
+                   : (with_kind & ~0xfff0u) | ((amount << 4) & 0xfff0u);
+}
+
+// 004205D0/00420960 apply the amount only after the receiving sibling's
+// virtual predicate succeeds. Unlike the local path, they do not update bit 17.
+void __thiscall timed_rule_receive_amount(RuleReceiver259 *self,
+                                          std::uint32_t lane, float amount) {
+  if (static_cast<std::uint8_t>(
+          rule259_methods(self)->lane_has_kind(self, lane)))
+    record_timed_rule_amount(rule259_lane_word(self, lane), amount);
+}
+
+unsigned char *timed_rule_session() {
+  return reinterpret_cast<unsigned char *>(track_session_rules_00415210());
+}
+
+unsigned char *timed_rule_model(std::int32_t lane) {
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  // 004F5480 is a signed-index multiply/add with no bounds or null handling.
+  return startup_zero_storage<0x00acbaa0u>() +
+         static_cast<std::uint32_t>(lane) * 0x2214u;
+#else
+  return nr::physics::get_model_record_004f5970(lane);
+#endif
+}
+
+unsigned char *timed_rule_selected_model() {
+  return static_cast<unsigned char *>(static_cast<void *volatile &>(CRT_IMAGE(
+      nr::physics::selected_model_00760b38, selected_model_0075fba8)));
+}
+
+unsigned char *timed_rule_pose(unsigned char *model) {
+  return load_startup_record<unsigned char *>(model, 0x5ae);
+}
+
+// Both bodies stage a float distance but test its still-extended value.
+bool timed_rule_positive_distance(long double distance, volatile float &saved) {
+  static constexpr float zero = 0.0f;
+  std::uint16_t status;
+  __asm__ volatile("fsts %1; fcomps %3; fnstsw %%ax"
+                   : "=a"(status), "=m"(saved)
+                   : "t"(distance), "m"(zero)
+                   : "st");
+  return (status & 0x4100u) == 0;
+}
+
+template <bool Paired>
+void __thiscall update_timed_rule_lane(RuleReceiver259 *self,
+                                       std::int32_t index,
+                                       std::uint32_t option) {
+  if (!load_startup_record<std::uint8_t>(self, rule259_enable_offset))
+    return;
+  const auto lane = static_cast<std::uint32_t>(index);
+  std::int32_t paired_index = -1;
+  if constexpr (Paired) {
+    if (cut_course_race_mode() != 7)
+      return;
+    auto *rules = get_track_model_rules_00413e20();
+    if (lane >= rule259_lane_count ||
+        load_startup_record<std::int32_t>(rules, 0x18c + 13 * lane) <= 0)
+      return;
+    rules = get_track_model_rules_00413e20();
+    using GetPair = std::int32_t(__thiscall *)(unsigned char *, std::int32_t);
+    paired_index = load_startup_record<const GetPair *>(rules)[8](rules, index);
+  } else if (load_startup_record<std::uint8_t>(timed_rule_session(),
+                                               0x3ef0 + lane)) {
+    return;
+  }
+
+  const volatile double start =
+      load_startup_record<double>(timed_rule_session(), 0x45c + 8 * lane);
+  static constexpr double grace = 1.0;
+  std::uint16_t status;
+  __asm__ volatile("fldl %2; faddl %3; fcompp; fnstsw %%ax"
+                   : "=a"(status)
+                   : "t"(timed_rule_race_clock()), "m"(start), "m"(grace)
+                   : "st");
+  if (status & 0x4100u)
+    return;
+  if constexpr (Paired)
+    if (paired_index == -1)
+      return;
+
+  if (!timed_rule_model(index) || !timed_rule_pose(timed_rule_model(index)))
+    return;
+  unsigned char *other;
+  if constexpr (Paired) {
+    if (!timed_rule_model(paired_index) ||
+        !timed_rule_pose(timed_rule_model(paired_index)))
+      return;
+  } else {
+    other = timed_rule_selected_model();
+    if (!other || !timed_rule_pose(other))
+      return;
+  }
+
+  auto *const pose = timed_rule_pose(timed_rule_model(index));
+  if constexpr (Paired)
+    other = timed_rule_model(paired_index);
+  else
+    other = timed_rule_selected_model();
+  auto *const other_pose = timed_rule_pose(other);
+  std::uint32_t other_laps = 0;
+  if constexpr (Paired)
+    other_laps = load_startup_record<std::uint32_t>(
+        timed_rule_model(paired_index), 0x1a8a);
+  const volatile float position_difference = static_cast<float>(
+      static_cast<long double>(load_startup_record<float>(pose, 0x3c)) -
+      load_startup_record<float>(other_pose, 0x3c));
+  const volatile float fraction = static_cast<float>(
+      position_difference /
+      CRT_IMAGE(penalty_track_length_st0, penalty_track_length_st0)());
+  const auto laps =
+      load_startup_record<std::uint32_t>(timed_rule_model(index), 0x1a8a);
+  if constexpr (!Paired)
+    other_laps = load_startup_record<std::uint32_t>(other, 0x1a8a);
+  const auto lap_difference =
+      __builtin_bit_cast(std::int32_t, laps - other_laps);
+  auto *const clock = timed_rule_clock(self, lane);
+  volatile float distance;
+  if (!timed_rule_positive_distance(
+          static_cast<long double>(lap_difference) + fraction, distance)) {
+    reset_environment_timer(clock);
+    return;
+  }
+
+  bool expired = false;
+  if (!timer_not_set(clock)) {
+    expired =
+        (compare_environment_time(read_environment_timer(clock),
+                                  startup_record_field<double>(clock, 4)) &
+         0x4100u) == 0;
+    if (!expired) {
+      const auto remaining = remaining_environment_time(clock);
+      const auto flags = compare_environment_time(remaining, environment_zero);
+      expired = ((flags & 0x4000u) != 0) != ((flags & 0x0400u) != 0);
+    }
+  }
+
+  if (expired && static_cast<std::uint8_t>(option)) {
+    auto &word = rule259_lane_word(self, lane);
+    if ((word.value & 0xfff0u) == 0) {
+      auto *const sibling = timed_rule_receiver<!Paired>();
+      const auto scaled =
+          static_cast<long double>(load_startup_record<float>(
+              startup_zero_storage<CRT_IMAGE(0x00b8fa5cu, 0x00b8eaccu)>())) *
+          distance;
+      const bool sibling_has_kind =
+          (load_startup_record<std::uint8_t>(sibling, 4 + 4 * lane) & 0xfu) !=
+          0;
+      const volatile float amount = static_cast<float>(scaled * 1.25L + 1.0L);
+      if (sibling_has_kind) {
+        if constexpr (Paired)
+          apply_timed_rule_amount_004205d0(sibling, lane, amount);
+        else
+          apply_timed_rule_amount_00420960(sibling, lane, amount);
+      } else {
+        record_timed_rule_amount(word, amount);
+        const auto kind = rule259_methods(self)->lane_has_kind(self, lane);
+        word.value = (word.value & ~0x20000u) | ((kind & 1u) << 17);
+      }
+      reset_environment_timer(clock);
+      return;
+    }
+  }
+  if (timer_not_set(clock))
+    store_startup_record(
+        clock, 4, static_cast<double>(read_environment_timer(clock) + 1.0L));
+}
+
+// 00420600/00420990 dispatch the mode-zero lane entry for each eligible model.
+template <bool Paired>
+void __thiscall update_timed_rule(RuleReceiver259 *self) {
+  if (!load_startup_record<std::uint8_t>(self, rule259_enable_offset) ||
+      cut_course_race_mode() != 7 ||
+      load_startup_record<std::int32_t>(timed_rule_session(), 0x3f54) == 7)
+    return;
+  void *cursor = nullptr;
+  while (CRT_IMAGE(nr::physics::next_enabled_model_004f5f70,
+                   next_enabled_model_004f5a80)(&cursor)) {
+    auto *const model = static_cast<unsigned char *>(cursor);
+    if (!load_startup_record<std::uint8_t>(model, 0x1233))
+      continue;
+    const auto lane = load_startup_record<std::int32_t>(model, 0x122e);
+    if constexpr (Paired)
+      update_timed_rule_lane_00420a10(self, lane, 0);
+    else
+      update_timed_rule_lane_00420680(self, lane, 0);
+  }
+}
+
+template <bool Paired>
+constexpr RuleMethods259 timed_rule_methods{rule259_filter,
+                                            rule259_notify_lane,
+                                            rule259_label,
+                                            rule_label_id_zero,
+                                            timed_rule_initialize_lane,
+                                            timed_rule_finish_lane,
+                                            timed_rule_reset,
+                                            rule259_disable,
+                                            update_timed_rule<Paired>,
+                                            rule259_update_lane,
+                                            rule259_kind_eight_or_nine,
+                                            rule259_kind_nine,
+                                            rule259_has_kind,
+                                            timed_rule_configure,
+                                            rule259_clear_lane,
+                                            rule259_supports_lane};
+
+template <bool Paired> void initialize_timed_rule(std::uint32_t label) {
+  auto *const self = timed_rule_receiver<Paired>();
+  for (std::uint32_t lane = 0; lane != rule259_lane_count; ++lane)
+    store_startup_record(timed_rule_clock(self, lane), 0,
+                         CRT_IMAGE(network::value_table_006eccf0,
+                                   startup_flag_timer_methods_006ebcf0));
+  store_startup_record(self, 0, &timed_rule_methods<Paired>);
+  initialize_rule_label(self, label);
+}
+
 } // namespace
+
+// The native mode-one callers are separate from CRT table dispatch. Keep these
+// entries independently callable; the tick entries above pass mode zero.
+__declspec(noinline) void __thiscall
+apply_timed_rule_amount_004205d0(unsigned char *self, std::uint32_t lane,
+                                 float amount) {
+  timed_rule_receive_amount(self, lane, amount);
+}
+
+__declspec(noinline) void __thiscall
+apply_timed_rule_amount_00420960(unsigned char *self, std::uint32_t lane,
+                                 float amount) {
+  timed_rule_receive_amount(self, lane, amount);
+}
+
+__declspec(noinline) void __thiscall
+update_timed_rule_lane_00420680(unsigned char *self, std::int32_t lane,
+                                std::uint32_t option) {
+  update_timed_rule_lane<false>(self, lane, option);
+}
+
+__declspec(noinline) void __thiscall
+update_timed_rule_lane_00420a10(unsigned char *self, std::int32_t lane,
+                                std::uint32_t option) {
+  update_timed_rule_lane<true>(self, lane, option);
+}
 
 // 0041B740 tail-jumps to 0041B750 in both images.
 void __cdecl cpp_initializer_0041b740() {
@@ -2277,6 +3016,14 @@ void __cdecl cpp_initializer_0041b800() {
       self, 0u, &CRT_IMAGE(rule_methods_006ed150, rule_methods_006ec150));
   initialize_rule_label(self, 0x52aa);
 }
+
+// Main 006ED440 / Server 006EC440.
+void __cdecl cpp_initializer_0041bd90() {
+  initialize_timed_rule<false>(0x52b3);
+}
+
+// Main 006ED480 / Server 006EC480.
+void __cdecl cpp_initializer_0041be00() { initialize_timed_rule<true>(0x52b4); }
 
 // 0041C030 tail-jumps to 0041C040 in both images.
 void __cdecl cpp_initializer_0041c030() {
@@ -2417,6 +3164,295 @@ GRAPHICS_PROFILE(start_window_depth_0043e520, 0x00894c0c, 0x00893c7c,
 
 #undef GRAPHICS_PROFILE
 
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+__declspec(noinline) const void *__cdecl read_graphics_session_004552c0() {
+  return startup_zero_storage<0x008b0b78u>();
+}
+#endif
+
+extern const std::int32_t CRT_IMAGE(graphics_world_weights_006ef4ac,
+                                    graphics_world_weights_006ee4ac)[3]{100, 50,
+                                                                        0};
+extern const double CRT_IMAGE(graphics_draw_behind_scale_006ef4c0,
+                              graphics_draw_behind_scale_006ee4c0) = 0.7;
+
+__declspec(noinline) std::int32_t __cdecl
+set_graphics_render_weight_004417e0(std::int32_t value) {
+  value = clamp_graphics(value, 0, 100);
+  GraphicsDefault<617>::live() = value;
+  return value;
+}
+
+__declspec(noinline) std::int32_t __cdecl
+set_graphics_draw_behind_00441980(std::int32_t value) {
+  value = clamp_graphics(value, 0, 100);
+  GraphicsDefault<621>::live() = value;
+  return value;
+}
+
+__declspec(noinline) std::int32_t __cdecl
+derive_graphics_draw_behind_004414e0() {
+  long double scaled;
+  __asm__ volatile("fildl %1; fmull %2"
+                   : "=t"(scaled)
+                   : "m"(GraphicsDefault<620>::live()),
+                     "m"(CRT_IMAGE(graphics_draw_behind_scale_006ef4c0,
+                                   graphics_draw_behind_scale_006ee4c0)));
+  return set_graphics_draw_behind_00441980(static_cast<std::int32_t>(
+      nr2003::core::binding_truncate_integer(scaled)));
+}
+
+__declspec(noinline) std::int32_t __cdecl
+set_graphics_shadow_method_00441d10(std::int32_t value) {
+  GraphicsDefault<636>::live() = value;
+  return value;
+}
+
+__declspec(noinline) std::int32_t __cdecl
+set_graphics_shadow_options_00441d20(std::int32_t value) {
+  value = clamp_graphics(value, 0, 7);
+  GraphicsDefault<637>::live() = value;
+  return value;
+}
+
+__declspec(noinline) void __fastcall
+reset_graphics_default_set_00442290(RtsProfileDefaultSet *, void *) {
+  using Car = GraphicsDefault<615>;
+  using Mirror = GraphicsDefault<613>;
+  using World = GraphicsDefault<618>;
+  using RenderWeight = GraphicsDefault<617>;
+  using TrackObjects = GraphicsDefault<614>;
+  using OpponentCrew = GraphicsDefault<616>;
+  using Filtering = GraphicsDefault<598>;
+  using OpponentsAhead = GraphicsDefault<622>;
+  using OpponentsBehind = GraphicsDefault<623>;
+  using DrawAhead = GraphicsDefault<620>;
+  using DrawBehind = GraphicsDefault<621>;
+  using Steering = GraphicsDefault<610>;
+  using AnimatedObjects = GraphicsDefault<611>;
+  using PitCrew = GraphicsDefault<609>;
+  using Debris = GraphicsDefault<608>;
+  using Dust = GraphicsDefault<605>;
+  using Dirt = GraphicsDefault<604>;
+  using Sparks = GraphicsDefault<606>;
+  using SkidMarks = GraphicsDefault<607>;
+  using Smoke = GraphicsDefault<603>;
+  using Windshield = GraphicsDefault<612>;
+  using TrackLighting = GraphicsDefault<625>;
+  using TrackSpecular = GraphicsDefault<626>;
+  using LensFx = GraphicsDefault<624>;
+  using CarReflections = GraphicsDefault<599>;
+  using StructureReflections = GraphicsDefault<600>;
+  using Shadows = GraphicsDefault<597>;
+  using Lightmaps = GraphicsDefault<601>;
+  using ShadowMethod = GraphicsDefault<636>;
+  using ShadowOptions = GraphicsDefault<637>;
+  using CockpitShadow = GraphicsDefault<638>;
+  using MaxShadowLod = GraphicsDefault<640>;
+  using ShadowTexture = GraphicsDefault<643>;
+
+  const auto *const system = static_cast<const volatile std::int32_t *>(
+      read_graphics_session_004552c0());
+  Car::live() = clamp_graphics(system[0x28 / 4], 0, 2);
+  const auto car_default = Car::capture();
+  const auto mirror = system[0x2c / 4];
+  Car::store(car_default);
+  const auto mirror_level = clamp_graphics(mirror, 0, 2);
+  const auto *const mirror_live = Mirror::destination();
+  Mirror::live() = mirror_level;
+  Mirror::store(*mirror_live);
+
+  const auto world = clamp_graphics(system[0x30 / 4], 0, 2);
+  const auto *const world_live = World::destination();
+  World::live() = world;
+  const volatile auto *const weights = CRT_IMAGE(
+      graphics_world_weights_006ef4ac, graphics_world_weights_006ee4ac);
+  const auto weight = weights[world];
+  World::store(*world_live);
+  set_graphics_render_weight_004417e0(weight);
+  const auto *const weight_live = RenderWeight::destination();
+  const auto objects = system[0x34 / 4];
+  RenderWeight::store(*weight_live);
+  TrackObjects::live() = clamp_graphics(objects, 0, 2);
+  const auto objects_default = TrackObjects::capture();
+  const auto crew = system[0x38 / 4];
+  TrackObjects::store(objects_default);
+  const auto crew_level = clamp_graphics(crew, 0, 2);
+  const auto *const crew_live = OpponentCrew::destination();
+  OpponentCrew::live() = crew_level;
+  OpponentCrew::store(*crew_live);
+
+  const auto filtering = system[0x3c / 4];
+  Filtering::live() = filtering == 0 ? 0 : filtering == 2 ? 2 : 1;
+  Filtering::snapshot();
+  const auto ahead = clamp_graphics(system[0x40 / 4], 5, 42);
+  const auto *const ahead_live = OpponentsAhead::destination();
+  OpponentsAhead::live() = ahead;
+  const auto behind = system[0x44 / 4];
+  OpponentsAhead::store(*ahead_live);
+  OpponentsBehind::live() = clamp_graphics(behind, 2, 42);
+  const auto behind_default = OpponentsBehind::capture();
+  const auto draw_ahead = system[0x48 / 4];
+  OpponentsBehind::store(behind_default);
+  const auto distance = clamp_graphics(draw_ahead, 0, 100);
+  const auto *const draw_live = DrawAhead::destination();
+  DrawAhead::live() = distance;
+  DrawAhead::store(*draw_live);
+  derive_graphics_draw_behind_004414e0();
+
+  // These defaults mix old and new samples, including delayed old stores.
+  const auto *const draw_behind_live = DrawBehind::destination();
+  const auto steering = system[0x4c / 4];
+  const auto draw_behind_default = *draw_behind_live;
+  const auto *const steering_live = Steering::destination();
+  DrawBehind::store(draw_behind_default);
+  TrackSpecular::live() = 0;
+  const auto steering_default = *steering_live;
+  const auto *const animated_live = AnimatedObjects::destination();
+  Steering::store(steering_default);
+  const auto animated = system[0x50 / 4];
+  const auto animated_default = *animated_live;
+  const auto pit_crew = system[0x54 / 4];
+  Steering::live() = steering != 0;
+  AnimatedObjects::store(animated_default);
+  const auto *const pit_live = PitCrew::destination();
+  AnimatedObjects::live() = animated != 0;
+  const auto pit_default = *pit_live;
+  const auto *const debris_live = Debris::destination();
+  PitCrew::live() = pit_crew != 0;
+  const auto particles = system[0x58 / 4] != 0;
+  PitCrew::store(pit_default);
+  const auto debris_default = *debris_live;
+  const auto *const dust_live = Dust::destination();
+  Debris::store(debris_default);
+  const auto dust_default = *dust_live;
+  const auto *const dirt_live = Dirt::destination();
+  Debris::live() = particles;
+  Dust::live() = particles;
+  Dirt::live() = particles;
+  Sparks::live() = particles;
+  const auto *const sparks_live = Sparks::destination();
+  Dust::store(dust_default);
+  const auto dirt_default = *dirt_live;
+  const auto sparks_default = *sparks_live;
+  const auto *const skid_live = SkidMarks::destination();
+  Dirt::store(dirt_default);
+  const auto skid = system[0x5c / 4];
+  Sparks::store(sparks_default);
+  const auto skid_default = *skid_live;
+  const auto *const smoke_live = Smoke::destination();
+  SkidMarks::store(skid_default);
+  const auto smoke = system[0x60 / 4];
+  const auto smoke_default = *smoke_live;
+  const auto windshield = system[0x64 / 4];
+  SkidMarks::live() = skid != 0;
+  Smoke::store(smoke_default);
+  Smoke::live() = smoke != 0;
+  const auto *const windshield_live = Windshield::destination();
+  const auto windshield_default = *windshield_live;
+  const auto *const lighting_live = TrackLighting::destination();
+  Windshield::live() = windshield != 0;
+  TrackLighting::live() = system[0x68 / 4] != 0;
+  const auto *const specular_live = TrackSpecular::destination();
+  Windshield::store(windshield_default);
+  const auto lighting_default = *lighting_live;
+  const auto specular_default = *specular_live;
+  TrackLighting::store(lighting_default);
+  const auto lens = system[0x70 / 4];
+  TrackSpecular::store(specular_default);
+  const auto lens_default = LensFx::capture();
+  const auto *const car_reflect_live = CarReflections::destination();
+  LensFx::store(lens_default);
+  const auto car_reflections = system[0x74 / 4];
+  const auto car_reflect_default = *car_reflect_live;
+  const auto structure_reflections = system[0x78 / 4];
+  LensFx::live() = lens != 0;
+  CarReflections::store(car_reflect_default);
+  CarReflections::live() = car_reflections != 0;
+  const auto *const structure_reflect_live =
+      StructureReflections::destination();
+  const auto structure_reflect_default = *structure_reflect_live;
+  const auto *const shadows_live = Shadows::destination();
+  StructureReflections::live() = structure_reflections != 0;
+  const auto shadows = system[0x7c / 4];
+  StructureReflections::store(structure_reflect_default);
+  Shadows::store(*shadows_live);
+  const auto lightmaps = system[0x80 / 4];
+  Shadows::live() = shadows != 0;
+  const auto *const lightmaps_live = Lightmaps::destination();
+  Lightmaps::live() = lightmaps != 0;
+  const auto method = system[0x84 / 4];
+  Lightmaps::store(*lightmaps_live);
+
+  set_graphics_shadow_method_00441d10(method != 0 ? 2 : 0);
+  ShadowMethod::snapshot();
+  set_graphics_shadow_options_00441d20(system[0x88 / 4] != 0 ? 7 : 5);
+  const auto options_default = ShadowOptions::capture();
+  const auto cockpit = system[0x8c / 4];
+  const auto *const cockpit_live = CockpitShadow::destination();
+  ShadowOptions::store(options_default);
+  const auto cockpit_default = *cockpit_live;
+  CockpitShadow::live() = cockpit != 0;
+  CockpitShadow::store(cockpit_default);
+  const auto lod = clamp_graphics(system[0x90 / 4], 5, 20);
+  const auto *const lod_live = MaxShadowLod::destination();
+  const auto texture = system[0x94 / 4];
+  MaxShadowLod::live() = lod;
+  MaxShadowLod::store(*lod_live);
+  if (texture < 50) {
+    ShadowTexture::live() = 32;
+    ShadowTexture::snapshot();
+  } else {
+    const auto *const texture_live = ShadowTexture::destination();
+    ShadowTexture::live() = texture < 100 ? 64 : 128;
+    ShadowTexture::store(*texture_live);
+  }
+}
+
+RtsProfileDefaultSet *__fastcall
+delete_graphics_default_set_004426c0(RtsProfileDefaultSet *set, void *,
+                                     std::uint8_t flags) {
+  ::destroy_player_defaults(set, nullptr);
+  if ((*static_cast<const volatile std::uint8_t *>(&flags) & 1) && set)
+    ::_memFree(set);
+  return set;
+}
+
+extern void *const CRT_IMAGE(graphics_default_methods_006ef4b8,
+                             graphics_default_methods_006ee4b8)[2]{
+    reinterpret_cast<void *>(delete_graphics_default_set_004426c0),
+    reinterpret_cast<void *>(reset_graphics_default_set_00442290)};
+
+__declspec(noinline) void __cdecl construct_graphics_default_set_00441450() {
+  auto *const set = reinterpret_cast<RtsProfileDefaultSet *>(
+      startup_zero_storage<graphics_default_set>());
+  ::construct_player_defaults(set, nullptr);
+  static_cast<volatile RtsProfileDefaultSet *>(set)->table = CRT_IMAGE(
+      graphics_default_methods_006ef4b8, graphics_default_methods_006ee4b8);
+}
+
+void __cdecl finish_graphics_default_set_00441480() {
+  ::destroy_player_defaults(reinterpret_cast<RtsProfileDefaultSet *>(
+                                startup_zero_storage<graphics_default_set>()),
+                            nullptr);
+}
+
+__declspec(noinline) void __cdecl register_graphics_default_set_00441470() {
+  CRT_IMAGE(register_exit_006c4f40,
+            register_exit_006c4a50)(finish_graphics_default_set_00441480);
+}
+
+void __cdecl cpp_initializer_00441440() {
+  construct_graphics_default_set_00441450();
+  [[clang::musttail]] return register_graphics_default_set_00441470();
+}
+
+void __cdecl reset_graphics_defaults_00441490() {
+  auto *const set = reinterpret_cast<RtsProfileDefaultSet *>(
+      startup_zero_storage<graphics_default_set>());
+  reset_graphics_default_set_00442290(set, nullptr);
+}
+
 void __cdecl CRT_IMAGE(initialize_account_state_004910c0,
                        initialize_account_state_00491050)() {
   start_account_state();
@@ -2425,6 +3461,16 @@ void __cdecl CRT_IMAGE(initialize_account_state_004910c0,
 void __cdecl CRT_IMAGE(initialize_account_default_set_004911a0,
                        initialize_account_default_set_00491130)() {
   start_account_default_set();
+}
+
+void __cdecl initialize_sound_voice_defaults_00443cb0() {
+  auto *const set = reinterpret_cast<RtsProfileDefaultSet *>(
+      startup_zero_storage<sound_voice_set>());
+  ::construct_player_defaults(set, nullptr);
+  static_cast<volatile RtsProfileDefaultSet *>(set)->table =
+      sound_voice_default_methods;
+  CRT_IMAGE(register_exit_006c4f40,
+            register_exit_006c4a50)(finish_sound_voice_default_set_00443cf0);
 }
 
 // Main and Server 00454D70 clear seven words in the session profile.
@@ -2438,6 +3484,133 @@ void __cdecl reset_session_profile_00454d70() {
   profile[7] = 0;
   profile[8] = 0;
   profile[9] = 0;
+}
+
+// Main and Server 004638D0 jump to 004638E0–0046392B.
+void __cdecl initialize_chat_pad_layouts_004638d0() {
+  auto *const layouts =
+      startup_zero_storage<CRT_IMAGE(0x008b5840u, 0x008b48b0u)>();
+  for (unsigned offset = 0; offset != 0xc0; offset += 0x60) {
+    auto *const row =
+        reinterpret_cast<volatile std::uint32_t *>(layouts + offset);
+    row[0] = 0;
+    row[1] = 0;
+    row[2] = 0;
+    row[3] = 0;
+    row[4] = 0;
+    row[5] = 0;
+    row[6] = 0;
+    row[7] = 0;
+    row[9] = 0;
+    row[10] = 0;
+    row[12] = 0;
+    row[13] = 0;
+    row[14] = 0;
+    row[15] = 0;
+  }
+}
+
+namespace {
+void __cdecl CRT_IMAGE(finish_replay_standings_004772c0,
+                       finish_replay_standings_00477290)() {
+  // Row 1142 shares this guard byte.
+  constexpr auto guard_address = CRT_IMAGE(0x008b96a1u, 0x008b8711u);
+  auto &guard = startup_record_field<std::uint8_t>(
+      startup_zero_storage<guard_address, 1>());
+  const auto prior = guard.value;
+  if ((prior & 0x02u) == 0)
+    guard.value = static_cast<std::uint8_t>(prior | 0x02u);
+}
+} // namespace
+
+void __cdecl CRT_IMAGE(initialize_replay_standings_00477290,
+                       initialize_replay_standings_00477260)() {
+  // Main 004BF730 / Server 004BF690.
+  CRT_IMAGE(replay_standings_module_0074253c,
+            replay_standings_module_007415a4) = 7;
+  auto *const home =
+      startup_zero_storage<CRT_IMAGE(0x008b99a0u, 0x008b8a10u)>();
+  store_startup_record<std::uint32_t>(home, 0, 0);
+  store_startup_record<std::uint32_t>(home, 4, 0);
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(CRT_IMAGE(
+      finish_replay_standings_004772c0, finish_replay_standings_00477290));
+}
+
+struct BufferedAudioStream;
+
+// Main 005CFE16/005CFE1C and Server 005CF926/005CF92C jump directly to these
+// imports.
+extern "C" BufferedAudioStream *(__thiscall *buffered_audio_stream_construct)(
+    BufferedAudioStream *, std::uint32_t, bool, bool);
+extern "C" void(__thiscall *buffered_audio_stream_destroy)(
+    BufferedAudioStream *);
+#pragma comment(                                                               \
+    linker,                                                                    \
+    "/alternatename:_buffered_audio_stream_construct=__imp_??0cBufferedStreamingReadFromFile@@QAE@I_N0@Z")
+#pragma comment(                                                               \
+    linker,                                                                    \
+    "/alternatename:_buffered_audio_stream_destroy=__imp_??1cBufferedStreamingReadFromFile@@UAE@XZ")
+
+namespace {
+constexpr auto credits_stream = CRT_IMAGE(0x008b5a34u, 0x008b4aa4u);
+constexpr auto end_event_stream = CRT_IMAGE(0x008b8110u, 0x008b7180u);
+constexpr auto garage_stream = CRT_IMAGE(0x008b9a3cu, 0x008b8aacu);
+constexpr auto main_menu_stream = CRT_IMAGE(0x008c5b3cu, 0x008c4bacu);
+
+template <std::uint32_t Address> BufferedAudioStream *buffered_audio_stream() {
+  static_assert(Address + 0x33u <= zero_address + 0x84f000);
+  return reinterpret_cast<BufferedAudioStream *>(
+      startup_zero_storage<Address>());
+}
+
+void __cdecl finish_credits_stream_00465eb0() {
+  buffered_audio_stream_destroy(buffered_audio_stream<credits_stream>());
+}
+
+void __cdecl finish_end_event_stream_00466740() {
+  buffered_audio_stream_destroy(buffered_audio_stream<end_event_stream>());
+}
+
+void __cdecl CRT_IMAGE(finish_garage_stream_0047cb20,
+                       finish_garage_stream_0047caf0)() {
+  buffered_audio_stream_destroy(buffered_audio_stream<garage_stream>());
+}
+
+void __cdecl CRT_IMAGE(finish_main_menu_stream_004888e0,
+                       finish_main_menu_stream_004888b0)() {
+  buffered_audio_stream_destroy(buffered_audio_stream<main_menu_stream>());
+}
+} // namespace
+
+void __cdecl initialize_credits_stream_00465e70() {
+  buffered_audio_stream_construct(buffered_audio_stream<credits_stream>(),
+                                  0xe5b0u, false, true);
+  CRT_IMAGE(register_exit_006c4f40,
+            register_exit_006c4a50)(finish_credits_stream_00465eb0);
+}
+
+void __cdecl initialize_end_event_stream_00466700() {
+  buffered_audio_stream_construct(buffered_audio_stream<end_event_stream>(),
+                                  0xac44u, false, true);
+  CRT_IMAGE(register_exit_006c4f40,
+            register_exit_006c4a50)(finish_end_event_stream_00466740);
+}
+
+// uigarage.pmf uses the same RTS stream type as credits and end-event audio.
+void __cdecl CRT_IMAGE(initialize_garage_stream_0047cae0,
+                       initialize_garage_stream_0047cab0)() {
+  buffered_audio_stream_construct(buffered_audio_stream<garage_stream>(),
+                                  0xe5b0u, true, true);
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      CRT_IMAGE(finish_garage_stream_0047cb20, finish_garage_stream_0047caf0));
+}
+
+// Startup row 1268 constructs the buffered stream for uimain.pmf.
+void __cdecl CRT_IMAGE(cpp_initializer_004888a0, cpp_initializer_00488870)() {
+  buffered_audio_stream_construct(buffered_audio_stream<main_menu_stream>(),
+                                  0xac44u, false, true);
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(CRT_IMAGE(
+      finish_main_menu_stream_004888e0, finish_main_menu_stream_004888b0));
 }
 
 // Main 00572350 / Server 00571E60 clear only the scene pointer in each row.
@@ -2577,6 +3750,26 @@ void __cdecl CRT_IMAGE(reset_primary_model_pool_00584db0,
   clear_session_model_pool<CRT_IMAGE(0x00d77588u, 0x00d765f8u)>();
 }
 
+void __cdecl CRT_IMAGE(start_poll_pass_percent_005a8120,
+                       start_poll_pass_percent_005a7c30)() {
+  auto &percentage = CRT_IMAGE(nr2003::core::server_phase_percentage_00751ac4,
+                               nr2003::server::race_service_percent_00750b2c);
+  const auto &scale = CRT_IMAGE(nr2003::menus::audio_percent_scale_006ea4a4,
+                                nr2003::server::session_percent_006e94a4);
+  auto &fraction = *reinterpret_cast<volatile float *>(
+      startup_zero_storage<CRT_IMAGE(0x00e0c1d8u, 0x00e0b248u)>());
+  __asm__ volatile("fildl %[percentage]; fmuls %[scale]; fstps %[fraction]"
+                   : [fraction] "=m"(fraction)
+                   : [percentage] "m"(percentage), [scale] "m"(scale)
+                   : "st", "memory");
+
+  static char section[] = "SERVER";
+  static char key[] = "poll_pass_percent";
+  static char description[] = "50 to 99 - must be higher than this to pass";
+  start_configured_profile<CRT_IMAGE(0x00e0c14cu, 0x00e0b1bcu)>(
+      percentage, 0, section, key, description);
+}
+
 // 005CC2E0 / 005CBDF0. Clear the ten-byte IPX address without writing past it.
 void __cdecl CRT_IMAGE(reset_discovery_ipx_005cc2e0,
                        reset_discovery_ipx_005cbdf0)() {
@@ -2585,7 +3778,89 @@ void __cdecl CRT_IMAGE(reset_discovery_ipx_005cc2e0,
   __builtin_memcpy(startup_zero_storage<address>(), empty, sizeof empty);
 }
 
+namespace {
+template <std::uint32_t Address, class T = std::uint8_t>
+volatile T &session_voice_cell() {
+  return *reinterpret_cast<volatile T *>(
+      startup_zero_storage<Address, alignof(T)>());
+}
+
+struct SessionVoiceReference {
+  using Delete = void *(__thiscall *)(SessionVoiceReference *, std::uint32_t);
+  const volatile Delete *volatile methods;
+  volatile std::uint32_t count;
+};
+static_assert(sizeof(SessionVoiceReference) == 8);
+
+constexpr auto session_voice_holder = CRT_IMAGE(0x0089e478u, 0x0089d4e8u);
+constexpr auto session_voice_state_flag = CRT_IMAGE(0x0089e46cu, 0x0089d4dcu);
+
+// 00452FF0 releases through Main 004ED160 / Server 004ECC70.
+void __cdecl finish_session_voice_holder_00452ff0() {
+  auto &guard = session_voice_cell<CRT_IMAGE(0x0089e459u, 0x0089d4c9u)>();
+  const auto prior = guard;
+  if (prior & 1u)
+    return;
+  guard = static_cast<std::uint8_t>(prior | 1u);
+
+  auto *const voice =
+      session_voice_cell<session_voice_holder, SessionVoiceReference *>();
+  if (!voice)
+    return;
+  const auto remaining = voice->count - 1u;
+  voice->count = remaining;
+  if (!remaining)
+    voice->methods[0](voice, 1u);
+}
+
+// 00453060 -> 00453870.
+void __cdecl finish_session_voice_state_00453060() {
+  session_voice_cell<session_voice_state_flag>() = 0;
+}
+} // namespace
+
+std::int32_t __cdecl start_session_voice_holder_00452fc0() {
+  // 00452FD0 clears the holder via Main 004ED0C0 / Server 004ECBD0.
+  session_voice_cell<session_voice_holder, SessionVoiceReference *>() = nullptr;
+  return CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      finish_session_voice_holder_00452ff0);
+}
+
+std::int32_t __cdecl start_session_voice_state_00453030() {
+  // 00453040 -> 00453820, beginning with setters 004548D0 and 004548E0.
+  session_voice_cell<CRT_IMAGE(0x0089e458u, 0x0089d4c8u)>() = 1;
+  session_voice_cell<CRT_IMAGE(0x008a1a44u, 0x008a0ab4u)>() = 1;
+  session_voice_cell<session_voice_state_flag>() = 0;
+  session_voice_cell<CRT_IMAGE(0x0089e465u, 0x0089d4d5u)>() = 0;
+  session_voice_cell<CRT_IMAGE(0x008a393cu, 0x008a29acu)>() = 0;
+  session_voice_cell<CRT_IMAGE(0x0089e45cu, 0x0089d4ccu), std::int32_t>() = -1;
+  session_voice_cell<CRT_IMAGE(0x008a19c0u, 0x008a0a30u), std::uint32_t>() = 0;
+  session_voice_cell<CRT_IMAGE(0x008a19bdu, 0x008a0a2du)>() = 1;
+  session_voice_cell<CRT_IMAGE(0x008a1a48u, 0x008a0ab8u), std::uint16_t>() = 0;
+  session_voice_cell<CRT_IMAGE(0x0089e460u, 0x0089d4d0u), std::uint32_t>() = 0;
+  return CRT_IMAGE(register_exit_006c4f40,
+                   register_exit_006c4a50)(finish_session_voice_state_00453060);
+}
+
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+int __cdecl start_streaming_profile_00452ef0() {
+  static char section[] = "SPCC";
+  static char key[] = "EnableStreaming";
+  static char description[] =
+      "set to 1 to enable SPCC streaming (reduces memory footprint)";
+  return start_configured_profile<0x008a29b0u>(sound_dispatch_enabled_00731a3a,
+                                               10, section, key, description);
+}
+
+int __cdecl start_tapi_rate_profile_005c81c0() {
+  static char section[] = "Communications";
+  static char key[] = "assumedModemConnectSpeed";
+  static char description[] = "Assume modems connect at this bps";
+  return start_profile_option<StartupProfile::Integer, 0x00f565a8u, 0x00f56618u,
+                              0, ProfileLoad::Value, 2, 0>(0, section, key,
+                                                           description);
+}
+
 int __cdecl start_discovery_target_profile_005cbf30() {
   static char section[] = "Communications";
   static char key[] = "bcast_listserv";
@@ -2665,6 +3940,234 @@ std::int32_t __cdecl initialize_static_queue_lifetime_005598c0() {
 }
 #endif
 
+namespace {
+template <std::uint8_t Mask> void set_startup_exit_guard_bit() {
+  constexpr auto address = CRT_IMAGE(0x00f72128u, 0x00f71198u);
+  auto &guard =
+      *static_cast<volatile std::uint8_t *>(startup_zero_storage<address, 1>());
+  const auto prior = guard;
+  if ((prior & Mask) == 0)
+    guard = prior | Mask;
+}
+
+void __cdecl CRT_IMAGE(finish_guard_bit_005f5790, finish_guard_bit_005f52a0)() {
+  set_startup_exit_guard_bit<1>();
+}
+
+void __cdecl CRT_IMAGE(finish_guard_bit_005f57e0, finish_guard_bit_005f52f0)() {
+  set_startup_exit_guard_bit<2>();
+}
+
+void __cdecl CRT_IMAGE(finish_guard_bit_005f5830, finish_guard_bit_005f5340)() {
+  set_startup_exit_guard_bit<4>();
+}
+} // namespace
+
+// The constructor leaves for these three slots return without side effects.
+// Main 005F5760 -> exit 005F5790; Server 005F5270 -> exit 005F52A0.
+void __cdecl CRT_IMAGE(cpp_initializer_005f5760, cpp_initializer_005f5270)() {
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      CRT_IMAGE(finish_guard_bit_005f5790, finish_guard_bit_005f52a0));
+}
+
+// Main 005F57B0 -> exit 005F57E0; Server 005F52C0 -> exit 005F52F0.
+void __cdecl CRT_IMAGE(cpp_initializer_005f57b0, cpp_initializer_005f52c0)() {
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      CRT_IMAGE(finish_guard_bit_005f57e0, finish_guard_bit_005f52f0));
+}
+
+// Main 005F5800 -> exit 005F5830; Server 005F5310 -> exit 005F5340.
+void __cdecl CRT_IMAGE(cpp_initializer_005f5800, cpp_initializer_005f5310)() {
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      CRT_IMAGE(finish_guard_bit_005f5830, finish_guard_bit_005f5340));
+}
+
+// Main 0061BCE0 / Server 0061B7F0. Initialize the existing result queue.
+void __cdecl CRT_IMAGE(initialize_race_result_queue_0061bce0,
+                       initialize_race_result_queue_0061b7f0)() {
+  constexpr auto queue = CRT_IMAGE(0x00f78594u, 0x00f77604u);
+  constexpr auto buffer = CRT_IMAGE(0x00f85208u, 0x00f84278u);
+  constexpr auto capacity = 0x10000;
+  static_assert(buffer + capacity <= zero_address + 0x84f000);
+  reinterpret_cast<messageQueue *>(startup_zero_storage<queue>())
+      ->init(capacity, startup_zero_storage<buffer>());
+}
+
+namespace {
+
+void copy_service_path(unsigned char *destination,
+                       const volatile char16_t *source,
+                       std::uint32_t code_units) {
+  // The two-byte allocation prefix leaves the payload unaligned for DWORDs.
+  __asm {
+    mov edi, destination
+    mov esi, source
+    mov ecx, code_units
+    shr ecx, 1
+    rep movsd
+    adc ecx, ecx
+    rep movsw
+  }
+}
+
+template <std::uint32_t Address, auto &Seed>
+void start_service_path(std::uint32_t entry_ecx, Initializer finish) {
+  static_assert(Address + 0x10u <= zero_address + 0x84f000);
+  static_assert(sizeof(Seed[0]) == 2);
+  constexpr std::uint32_t length = sizeof(Seed) / sizeof(Seed[0]) - 1;
+  static_assert(length != 0 && length <= 0x1fu);
+  auto *const home = startup_zero_storage<Address>();
+  store_startup_record(home, 0, static_cast<std::uint8_t>(entry_ecx >> 24));
+  store_startup_record(home, 4, 0u);
+  store_startup_record(home, 8, 0u);
+  store_startup_record(home, 0xc, 0u);
+
+  // The seed address is private and has no observed writers, so its length
+  // is fixed and nonzero. A freshly cleared receiver always resets and grows.
+  store_startup_record(home, 8, 0u);
+  CRT_IMAGE(network::lower_protocol_0062e820,
+            view_text::reset_wide_0062e330)(home, nullptr, 1);
+  CRT_IMAGE(grow_native_wide_string_00633f90,
+            view_text::grow_wide_00633aa0)(home, nullptr, length);
+
+  auto *const data = reinterpret_cast<unsigned char *>(
+      startup_record_field<std::uint32_t>(home, 4).value);
+  copy_service_path(data, Seed, length);
+  store_startup_record(home, 8, length);
+  store_startup_record<std::uint16_t>(data, 2 * length, 0);
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(finish);
+}
+
+} // namespace
+
+// These cdecl entries must hand incoming ECX[31:24] to the constructor.
+#define SERVICE_PATH_STARTUP(name, main, server, main_exit, server_exit,       \
+                             main_home, server_home, text)                     \
+  namespace {                                                                  \
+  alignas(std::uint32_t) volatile char16_t name##_seed[] = text;               \
+  void __cdecl CRT_IMAGE(main_exit, server_exit)() {                           \
+    auto *const home =                                                         \
+        startup_zero_storage<CRT_IMAGE(main_home, server_home)>();             \
+    CRT_IMAGE(network::lower_protocol_0062e820,                                \
+              view_text::reset_wide_0062e330)(home, nullptr, 1);               \
+  }                                                                            \
+  [[gnu::used]] __declspec(noinline) void __fastcall name##_from_ecx(          \
+      std::uint32_t entry_ecx) {                                               \
+    start_service_path<CRT_IMAGE(main_home, server_home), name##_seed>(        \
+        entry_ecx, CRT_IMAGE(main_exit, server_exit));                         \
+  }                                                                            \
+  }                                                                            \
+  __declspec(naked) void __cdecl CRT_IMAGE(main, server)() {                   \
+    __asm { jmp name##_from_ecx }                                                \
+  }
+
+// Paired UTF-16 seeds at 00756758/007557C0, 00756780/007557E8,
+// 007567AC/00755814.
+SERVICE_PATH_STARTUP(auth_service_path, initialize_auth_service_path_0061bd10,
+                     initialize_auth_service_path_0061b820,
+                     finish_auth_service_path_0061be00,
+                     finish_auth_service_path_0061b910, 0x00f997b8u,
+                     0x00f98828u, u"/TitanServers/Auth")
+SERVICE_PATH_STARTUP(db_proxy_service_path,
+                     initialize_db_proxy_service_path_0061be50,
+                     initialize_db_proxy_service_path_0061b960,
+                     finish_db_proxy_service_path_0061bf40,
+                     finish_db_proxy_service_path_0061ba50, 0x00f95208u,
+                     0x00f94278u, u"/TitanServers/DBProxy")
+SERVICE_PATH_STARTUP(patch_service_path, initialize_patch_service_path_0061bf90,
+                     initialize_patch_service_path_0061baa0,
+                     finish_patch_service_path_0061c080,
+                     finish_patch_service_path_0061bb90, 0x00f85178u,
+                     0x00f841e8u, u"/NR2003/Patch")
+#undef SERVICE_PATH_STARTUP
+
+// Main 0061C0D0 / Server 0061BBE0. Count UTF-16 words before the null.
+void __cdecl CRT_IMAGE(initialize_game_view_chat_prefix_length_0061c0d0,
+                       initialize_game_view_chat_prefix_length_0061bbe0)() {
+  constexpr auto cached_length = CRT_IMAGE(0x00f78528u, 0x00f77598u);
+  const auto *const prefix =
+      CRT_IMAGE(game_view_chat_prefix_007566e8, game_view_chat_prefix_00755750);
+  const auto length = menus::lap_crt_wide_length_006c5c1a(
+      reinterpret_cast<std::uintptr_t>(prefix));
+  *reinterpret_cast<volatile std::uint32_t *>(
+      startup_zero_storage<cached_length>()) = length;
+}
+
+namespace {
+// Main 00638770/0062B4C0 and Server 00638280/0062AFD0 share these bodies.
+template <std::uint32_t Address> struct ViewAddressLifetime {
+  static_assert(Address + 0x25u <= zero_address + 0x84f000);
+
+  static void start(Initializer finish) {
+    nr2003::core::construct_game_view_address_00638770(
+        startup_zero_storage<Address>(), nullptr);
+    CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(finish);
+  }
+
+  static void finish() {
+    nr2003::core::clear_game_view_record_text_0062b4c0(
+        startup_zero_storage<Address>(), nullptr);
+  }
+};
+
+using ViewAddress3508 =
+    ViewAddressLifetime<CRT_IMAGE(0x00f78544u, 0x00f775b4u)>;
+using ViewAddress3509 =
+    ViewAddressLifetime<CRT_IMAGE(0x00f7856cu, 0x00f775dcu)>;
+constexpr auto remote_view_address = CRT_IMAGE(0x00f78970u, 0x00f779e0u);
+static_assert(remote_view_address + 0xedu <= zero_address + 0x84f000);
+using ViewAddress3531 =
+    ViewAddressLifetime<CRT_IMAGE(0x00f99a34u, 0x00f98aa4u)>;
+
+void __cdecl CRT_IMAGE(finish_view_address_0061c630,
+                       finish_view_address_0061c140)() {
+  ViewAddress3508::finish();
+}
+
+void __cdecl CRT_IMAGE(finish_view_address_0061c670,
+                       finish_view_address_0061c180)() {
+  ViewAddress3509::finish();
+}
+
+void __cdecl CRT_IMAGE(finish_remote_view_address_0061cbb0,
+                       finish_remote_view_address_0061c6c0)() {
+  nr2003::core::destroy_game_view_remote_address_0062b780(
+      startup_zero_storage<remote_view_address>(), nullptr);
+}
+
+void __cdecl CRT_IMAGE(finish_view_address_0061cbf0,
+                       finish_view_address_0061c700)() {
+  ViewAddress3531::finish();
+}
+} // namespace
+
+void __cdecl CRT_IMAGE(initialize_view_address_0061c600,
+                       initialize_view_address_0061c110)() {
+  ViewAddress3508::start(
+      CRT_IMAGE(finish_view_address_0061c630, finish_view_address_0061c140));
+}
+
+void __cdecl CRT_IMAGE(initialize_view_address_0061c640,
+                       initialize_view_address_0061c150)() {
+  ViewAddress3509::start(
+      CRT_IMAGE(finish_view_address_0061c670, finish_view_address_0061c180));
+}
+
+void __cdecl CRT_IMAGE(initialize_remote_view_address_0061cb80,
+                       initialize_remote_view_address_0061c690)() {
+  nr2003::core::construct_game_view_remote_address_0062b810(
+      startup_zero_storage<remote_view_address>(), nullptr);
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      CRT_IMAGE(finish_remote_view_address_0061cbb0,
+                finish_remote_view_address_0061c6c0));
+}
+
+void __cdecl CRT_IMAGE(initialize_view_address_0061cbc0,
+                       initialize_view_address_0061c6d0)() {
+  ViewAddress3531::start(
+      CRT_IMAGE(finish_view_address_0061cbf0, finish_view_address_0061c700));
+}
+
 void __cdecl CRT_IMAGE(start_socket_statistics_lock_00639e50,
                        start_socket_statistics_lock_00639960)() {
   constexpr auto lock = CRT_IMAGE(0x00f9cdf4, 0x00f9be64);
@@ -2682,6 +4185,121 @@ void __cdecl CRT_IMAGE(start_socket_statistics_lock_00639e50,
     DeleteCriticalSection(
         reinterpret_cast<CRITICAL_SECTION *>(startup_zero_storage<lock>()));
   });
+}
+
+#include "crt_startup_tree.inc"
+
+namespace {
+constexpr auto startup_lock_3542 = CRT_IMAGE(0x00f9ce8cu, 0x00f9befcu);
+constexpr auto startup_lock_3549 = CRT_IMAGE(0x00f9d12cu, 0x00f9c19cu);
+
+template <std::uint32_t Address> CRITICAL_SECTION *startup_critical_section() {
+  static_assert(sizeof(CRITICAL_SECTION) == 0x18);
+  static_assert(Address + sizeof(CRITICAL_SECTION) <= zero_address + 0x84f000);
+  return reinterpret_cast<CRITICAL_SECTION *>(
+      startup_zero_storage<Address, alignof(CRITICAL_SECTION)>());
+}
+
+void __cdecl CRT_IMAGE(delete_startup_lock_0064e1d0,
+                       delete_startup_lock_0064dce0)() {
+  DeleteCriticalSection(startup_critical_section<startup_lock_3542>());
+}
+
+void __cdecl CRT_IMAGE(delete_startup_lock_0066d480,
+                       delete_startup_lock_0066cf90)() {
+  DeleteCriticalSection(startup_critical_section<startup_lock_3549>());
+}
+
+constexpr auto startup_byte_string_home = CRT_IMAGE(0x00f9d17cu, 0x00f9c1ecu);
+
+void clear_startup_byte_string_words(unsigned char *home) {
+  store_startup_record<std::uint32_t>(home, 4, 0);
+  store_startup_record<std::uint32_t>(home, 8, 0);
+  store_startup_record<std::uint32_t>(home, 0xc, 0);
+}
+
+void __cdecl CRT_IMAGE(finish_startup_byte_string_006894b0,
+                       finish_startup_byte_string_00688fc0)() {
+  constexpr auto guard_address = CRT_IMAGE(0x00f9d194u, 0x00f9c204u);
+  auto &guard = startup_record_field<std::uint8_t>(
+      startup_zero_storage<guard_address, 1>());
+  const auto prior = guard.value;
+  if (prior & 1u)
+    return;
+
+  auto *const home = startup_zero_storage<startup_byte_string_home>();
+  auto *const data = startup_record_field<unsigned char *>(home, 4).value;
+  guard.value = static_cast<std::uint8_t>(prior | 1u);
+  if (data) {
+    auto *const prefix = data - 1;
+    auto &count = startup_record_field<std::uint8_t>(prefix);
+    const auto saved_count = count.value;
+    if (saved_count != 0)
+      count.value = static_cast<std::uint8_t>(saved_count - 1);
+    else
+      menus::delete_no_track_object_00401cf0(prefix);
+  }
+  clear_startup_byte_string_words(home);
+}
+} // namespace
+
+// Main 0064E1A0 -> exit 0064E1D0; Server 0064DCB0 -> exit 0064DCE0.
+namespace {
+[[gnu::used]] __declspec(noinline) void __cdecl initialize_startup_lock_3542() {
+  InitializeCriticalSection(startup_critical_section<startup_lock_3542>());
+}
+} // namespace
+
+__declspec(naked) void __cdecl CRT_IMAGE(cpp_initializer_0064e1a0,
+                                         cpp_initializer_0064dcb0)() {
+  __asm {
+    call initialize_startup_lock_3542
+    push offset CRT_IMAGE(delete_startup_lock_0064e1d0, delete_startup_lock_0064dce0)
+    call CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)
+    pop ecx
+    ret
+  }
+}
+
+static constexpr char
+    CRT_IMAGE(layout_pattern_seed_0075821c,
+              layout_pattern_seed_00757284)[] = "CVCNCVCNCVCNCVCNNNNN";
+const char *volatile CRT_IMAGE(layout_pattern_007581e8,
+                               layout_pattern_00757250) =
+    CRT_IMAGE(layout_pattern_seed_0075821c, layout_pattern_seed_00757284);
+
+// Main 006664E0 -> 006664F0; Server 00665FF0 -> 00666000.
+void __cdecl CRT_IMAGE(cpp_initializer_006664e0, cpp_initializer_00665ff0)() {
+  constexpr auto cached_length = CRT_IMAGE(0x00f9cf5cu, 0x00f9bfccu);
+  const volatile char *const pattern =
+      CRT_IMAGE(layout_pattern_007581e8, layout_pattern_00757250);
+  std::uint32_t length = 0;
+  while (pattern[length] != '\0')
+    ++length;
+  *reinterpret_cast<volatile std::uint32_t *>(
+      startup_zero_storage<cached_length>()) = length;
+}
+
+// Main 0066D450 -> exit 0066D480; Server 0066CF60 -> exit 0066CF90.
+void __cdecl CRT_IMAGE(cpp_initializer_0066d450, cpp_initializer_0066cf60)() {
+  InitializeCriticalSection(startup_critical_section<startup_lock_3549>());
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      CRT_IMAGE(delete_startup_lock_0066d480, delete_startup_lock_0066cf90));
+}
+
+// Slot 3553: Main 00689470 -> exit 006894B0; Server 00688F80 -> exit 00688FC0.
+// Slot 3552's POP ECX takes the pushed exit address (00687100/00686C10).
+// Both native images are fixed at 00400000 without relocations, and the CRT
+// walker leaves ECX unchanged between calls. Slot 3553 reads [esp+3] after
+// pushing ECX, so its high byte is zero on this CRT path. This does not
+// establish the byte value for calls outside that path.
+void __cdecl CRT_IMAGE(cpp_initializer_00689470, cpp_initializer_00688f80)() {
+  auto *const home = startup_zero_storage<startup_byte_string_home>();
+  store_startup_record<std::uint8_t>(home, 0, 0);
+  clear_startup_byte_string_words(home);
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      CRT_IMAGE(finish_startup_byte_string_006894b0,
+                finish_startup_byte_string_00688fc0));
 }
 
 namespace {
@@ -2771,12 +4389,161 @@ template <std::uint32_t Address> void reset_shared_ring() {
 
 constexpr std::uint32_t incoming_ring = CRT_IMAGE(0x00e7d61cu, 0x00e7c68cu);
 constexpr std::uint32_t outgoing_ring = CRT_IMAGE(0x00e7d640u, 0x00e7c6b0u);
+constexpr std::uint32_t session_ring_first =
+    CRT_IMAGE(0x00eab5dcu, 0x00eaa64cu);
+constexpr std::uint32_t session_ring_second =
+    CRT_IMAGE(0x00eab600u, 0x00eaa670u);
 
 void __cdecl finish_shared_rings() {
   reset_shared_ring<outgoing_ring>();
   reset_shared_ring<incoming_ring>();
 }
+
+// Main 005B6C80 / Server 005B6790. Leave the overflow pointer in each ring.
+void __cdecl finish_session_shared_rings() {
+  reset_shared_ring<session_ring_second>();
+  reset_shared_ring<session_ring_first>();
+}
 } // namespace
+
+namespace {
+constexpr auto &progress_zero =
+    CRT_IMAGE(nr::physics::track_zero_006ea454, session_zero_006e9454);
+constexpr auto &progress_one =
+    CRT_IMAGE(nr::physics::track_one_006e97d8, session_one_006e87d8);
+constexpr auto &progress_denominator_zero = CRT_IMAGE(
+    nr::physics::track_constant_006ea4b0, game_expiration_threshold_006e94b0);
+
+[[gnu::always_inline]] inline long double load_progress_zero() {
+  long double result;
+  __asm__ volatile("flds %1" : "=t"(result) : "m"(progress_zero));
+  return result;
+}
+
+// Leave an in-range or unordered result in ST0 without rounding it.
+#define CRT_CLAMP_PROGRESS                                                     \
+  "fcoms %[zero]\n\t"                                                          \
+  "fnstsw %%ax\n\t"                                                            \
+  "testb $5, %%ah\n\t"                                                         \
+  "jp 1f\n\t"                                                                  \
+  "fstp %%st(0)\n\t"                                                           \
+  "flds %[zero]\n\t"                                                           \
+  "jmp 2f\n"                                                                   \
+  "1:\n\t"                                                                     \
+  "fcoms %[one]\n\t"                                                           \
+  "fnstsw %%ax\n\t"                                                            \
+  "testw $0x4100, %%ax\n\t"                                                    \
+  "jnz 2f\n\t"                                                                 \
+  "fstp %%st(0)\n\t"                                                           \
+  "flds %[one]\n"                                                              \
+  "2:"
+
+long double __thiscall
+CRT_IMAGE(progress_time_004e2230,
+          progress_time_004e1d40)(unsigned char *receiver) {
+  auto *const peer = load_startup_record<unsigned char *>(receiver, 4);
+  if (!peer)
+    return load_progress_zero();
+
+  // Round the sum to binary64; compare it while the fallback zero is live.
+  // The division uses a fresh read of the second peer field.
+  double sum;
+  long double result;
+  __asm__ volatile("fldl %[first]\n\t"
+                   "faddl %[second]\n\t"
+                   "fstpl %[sum]\n\t"
+                   "flds %[zero]\n\t"
+                   "fldl %[sum]\n\t"
+                   "fcompl %[denominator_zero]\n\t"
+                   "fnstsw %%ax\n\t"
+                   "testw $0x4100, %%ax\n\t"
+                   "jnz 2f\n\t"
+                   "fstp %%st(0)\n\t"
+                   "fldl %[second]\n\t"
+                   "fdivl %[sum]\n\t"
+                   "fsubrs %[one]\n\t" CRT_CLAMP_PROGRESS
+                   : "=t"(result), [sum] "=m"(sum)
+                   : [first] "m"(startup_record_field<double>(peer, 0x10)),
+                     [second] "m"(startup_record_field<double>(peer, 0x18)),
+                     [denominator_zero] "m"(progress_denominator_zero),
+                     [zero] "m"(progress_zero), [one] "m"(progress_one)
+                   : "eax", "cc", "st(1)");
+  return result;
+}
+
+long double __thiscall
+CRT_IMAGE(progress_count_004e22b0,
+          progress_count_004e1dc0)(unsigned char *receiver) {
+  auto *const peer = load_startup_record<unsigned char *>(receiver, 4);
+  if (!peer)
+    return load_progress_zero();
+  const auto divisor = load_startup_record<std::int32_t>(peer, 0x20);
+  if (divisor <= 0)
+    return load_progress_zero();
+
+  long double result;
+  __asm__ volatile(
+      "fildl %[numerator]\n\t"
+      "fidivl %[divisor]\n\t" CRT_CLAMP_PROGRESS
+      : "=t"(result)
+      : [numerator] "m"(startup_record_field<std::int32_t>(peer, 0x24)),
+        [divisor] "m"(divisor), [zero] "m"(progress_zero),
+        [one] "m"(progress_one)
+      : "eax", "cc");
+  return result;
+}
+#undef CRT_CLAMP_PROGRESS
+
+using ProgressMethod = long double(__thiscall *)(unsigned char *);
+constexpr ProgressMethod CRT_IMAGE(progress_time_methods_006f32f0,
+                                   progress_time_methods_006f22f0)[1]{
+    CRT_IMAGE(progress_time_004e2230, progress_time_004e1d40)};
+constexpr ProgressMethod CRT_IMAGE(progress_count_methods_006f32f4,
+                                   progress_count_methods_006f22f4)[1]{
+    CRT_IMAGE(progress_count_004e22b0, progress_count_004e1dc0)};
+} // namespace
+
+// Main 004DDC80 -> 004DDC90; Server 004DDAA0 -> 004DDAB0.
+void *__cdecl CRT_IMAGE(cpp_initializer_004ddc80, cpp_initializer_004ddaa0)() {
+  auto *const receiver =
+      startup_zero_storage<CRT_IMAGE(0x00977a28u, 0x00976a98u)>();
+  return reinterpret_cast<network::RecordedGridView *>(receiver)
+      ->initialize_005433c0(receiver + 0x44, receiver + 0x844, receiver + 0x854,
+                            1, 0x200);
+}
+
+// Main 0059C130 -> 0059C140; Server 0059BC40 -> 0059BC50.
+void __cdecl CRT_IMAGE(initialize_recorded_grid_bank_0059c130,
+                       initialize_recorded_grid_bank_0059bc40)() {
+  constexpr auto address = CRT_IMAGE(0x00da38acu, 0x00da291cu);
+  constexpr unsigned count = 6;
+  constexpr unsigned stride = 0x1054;
+  static_assert(address + count * stride <= zero_address + 0x84f000);
+  auto *const bank = startup_zero_storage<address>();
+  for (unsigned i = 0; i != count; ++i) {
+    auto *const row = bank + i * stride;
+    reinterpret_cast<network::RecordedGridView *>(row)->initialize_005433c0(
+        row + 0x44, row + 0x844, row + 0x854, 1, 0x200);
+  }
+}
+
+void __cdecl CRT_IMAGE(cpp_initializer_004ddce0, cpp_initializer_004ddb00)() {
+  auto *const receiver =
+      startup_zero_storage<CRT_IMAGE(0x00978f4cu, 0x00977fbcu)>();
+  store_startup_record<unsigned char *>(receiver, 4, nullptr);
+  store_startup_record(receiver, 0,
+                       CRT_IMAGE(progress_time_methods_006f32f0,
+                                 progress_time_methods_006f22f0));
+}
+
+void __cdecl CRT_IMAGE(cpp_initializer_004ddd10, cpp_initializer_004ddb30)() {
+  auto *const receiver =
+      startup_zero_storage<CRT_IMAGE(0x009779e8u, 0x00976a58u)>();
+  store_startup_record<unsigned char *>(receiver, 4, nullptr);
+  store_startup_record(receiver, 0,
+                       CRT_IMAGE(progress_count_methods_006f32f4,
+                                 progress_count_methods_006f22f4));
+}
 
 // Main 005B0290 / Server 005AFDA0.
 void __cdecl CRT_IMAGE(cpp_initializer_005b0290, cpp_initializer_005afda0)() {
@@ -2785,6 +4552,15 @@ void __cdecl CRT_IMAGE(cpp_initializer_005b0290, cpp_initializer_005afda0)() {
   CRT_IMAGE(register_exit_006c4f40,
             register_exit_006c4a50)(finish_shared_rings);
 }
+
+// CRT 3293. Main 005B6C00 / Server 005B6710.
+void __cdecl CRT_IMAGE(cpp_initializer_005b6c00, cpp_initializer_005b6710)() {
+  reset_shared_ring<session_ring_first>();
+  reset_shared_ring<session_ring_second>();
+  CRT_IMAGE(register_exit_006c4f40,
+            register_exit_006c4a50)(finish_session_shared_rings);
+}
+
 // Main/Server 00414E80. The binary writes one pointer word.
 void __cdecl cpp_initializer_00414e80() {
   store_startup_record<std::uint32_t>(
@@ -2838,24 +4614,29 @@ void __cdecl cpp_initializer_00414ea0() {
 // Main/Server 00414EF0. The binary fills 12- and 48-entry clock arrays and
 // writes the observed pointer words in between and after them.
 void __cdecl cpp_initializer_00414ef0() {
-  constexpr std::uint32_t value_table = CRT_IMAGE(0x006eccf0u, 0x006ebcf0u);
+  const auto *const value_table = CRT_IMAGE(
+      network::value_table_006eccf0, startup_flag_timer_methods_006ebcf0);
   auto *const first =
       startup_zero_storage<CRT_IMAGE(0x0076b255u, 0x0076a2c5u), 1>();
   for (std::uint32_t i = 0; i != 12; ++i)
-    store_startup_record<std::uint32_t>(first, i * 12, value_table);
-  store_startup_record<std::uint32_t>(
+    store_startup_record(first, i * 12, value_table);
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x0076b2edu, 0x0076a35du), 1>(), 0,
       value_table);
-  store_startup_record<std::uint32_t>(
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x0076f285u, 0x0076e2f5u), 1>(), 0,
       value_table);
   auto *const second =
       startup_zero_storage<CRT_IMAGE(0x0076f2c1u, 0x0076e331u), 1>();
   for (std::uint32_t i = 0; i != 48; ++i)
-    store_startup_record<std::uint32_t>(second, i * 12, value_table);
-  store_startup_record<std::uint32_t>(
-      startup_zero_storage<CRT_IMAGE(0x0076b230u, 0x0076a2a0u), 1>(), 0,
-      CRT_IMAGE(0x006eccf8u, 0x006ebcf8u));
+    store_startup_record(second, i * 12, value_table);
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  store_startup_record(startup_zero_storage<0x0076a2a0u, 1>(), 0,
+                       &track_rule_methods_006ebcf8);
+#else
+  store_startup_record<std::uint32_t>(startup_zero_storage<0x0076b230u, 1>(), 0,
+                                      0x006eccf8u);
+#endif
 }
 
 // Main/Server 00415020. The binary writes one pointer word.
@@ -2938,6 +4719,39 @@ void __cdecl cpp_initializer_004151e0() {
   store_startup_record<std::uint32_t>(
       startup_zero_storage<CRT_IMAGE(0x007a68f8u, 0x007a5968u), 1>(), 0,
       CRT_IMAGE(0x006ecf98u, 0x006ebf98u));
+}
+
+// CRT row 844, 0044FD60 -> 0044FD70: publish only the spotter clock table.
+void __cdecl cpp_initializer_0044fd60() {
+  store_startup_record(
+      startup_zero_storage<CRT_IMAGE(0x0089b900u, 0x0089a970u)>(), 0,
+      &environment_timer_methods[0]);
+}
+
+// CRT row 861, 004510A0 -> 004510B0 in both images. Both clock slots use
+// Main 006ECE80 / Server 006EBE80, whose first entry is 0041B420 (row 844).
+void __cdecl cpp_initializer_004510a0() {
+  auto *const records =
+      startup_zero_storage<CRT_IMAGE(0x0089b978u, 0x0089a9e8u)>();
+  for (unsigned i = 0; i != 5; ++i) {
+    auto *const record = records + i * 0x3e;
+    store_startup_record(record, 0x1a, &environment_timer_methods[0]);
+    store_startup_record(record, 0x26, &environment_timer_methods[0]);
+    store_startup_record(record, 0x00, 0u);
+    store_startup_record(record, 0x06, 0xffffffffu);
+    store_startup_record(record, 0x0a, 0xffffffffu);
+    store_startup_record<std::uint16_t>(record, 0x04, 0);
+    store_startup_record(record, 0x0e, 0xffffffffu);
+    store_startup_record(record, 0x12, 0u);
+    store_startup_record(record, 0x16, 0xbff00000u);
+    store_startup_record(record, 0x32, 0xffffu);
+    store_startup_record(record, 0x1e, 0u);
+    store_startup_record(record, 0x22, 0xbff00000u);
+    store_startup_record(record, 0x2a, 0u);
+    store_startup_record(record, 0x2e, 0xbff00000u);
+    store_startup_record(record, 0x3a, 0u);
+    store_startup_record(record, 0x36, 0u);
+  }
 }
 
 // Record table +2c/+30 in both images. The current-grid entry takes no
@@ -3081,11 +4895,147 @@ SESSION_STAGE(pace_car, 00409670, 0x00760fc0u, 0x00760030u,
               stage_methods_006ea5f4, stage_methods_006e95f4, "PaceCar")
 #undef SESSION_STAGE
 
+namespace {
+
+// Main 005F8FB0 / Server 005F8AC0: only the CRT-time thread fields.
+void *initialize_startup_task_thread(core::TaskThread &thread) {
+  static_assert(offsetof(core::TaskThread, value_5c) == 0x5c);
+  static_assert(offsetof(core::TaskThread, value_78) == 0x78);
+  static_assert(offsetof(core::TaskThread, running) == 0x81);
+  static_assert(offsetof(core::TaskThread, closed) == 0x82);
+  volatile auto &state = thread;
+  state.value_5c = -1;
+  state.value_78 = 0;
+  state.initialized = 0;
+  state.running = 0;
+  state.closed = 0;
+  return &thread;
+}
+
+} // namespace
+
+// Main 005F7DB0 / Server 005F78C0: background thread at scheduler +0x11c.
+void *__cdecl CRT_IMAGE(cpp_initializer_005f7db0, cpp_initializer_005f78c0)() {
+  return initialize_startup_task_thread(
+      CRT_IMAGE(task_scheduler_00f72154, task_scheduler_00f711c4).background);
+}
+
+// Main 005F7DD0 / Server 005F78E0: server thread at scheduler +0x44.
+void *__cdecl CRT_IMAGE(cpp_initializer_005f7dd0, cpp_initializer_005f78e0)() {
+  return initialize_startup_task_thread(
+      CRT_IMAGE(task_scheduler_00f72154, task_scheduler_00f711c4).server);
+}
+
 // The catalog constructor returns its receiver without writing to it.
 void *__cdecl CRT_IMAGE(initialize_layout_catalog_005f9700,
                         initialize_layout_catalog_005f9210)() {
   return startup_zero_storage<CRT_IMAGE(0x00f72794u, 0x00f71804u), 1>();
 }
+
+// Main 0060E280 -> 0060FC80 / Server 0060DD90 -> 0060F790.
+void *__cdecl CRT_IMAGE(cpp_initializer_0060e280, cpp_initializer_0060dd90)() {
+  // Main's registry_timing_state_00f72820 aliases this arena.
+  auto *const state =
+      startup_zero_storage<CRT_IMAGE(0x00f72820u, 0x00f71890u)>();
+  store_startup_record<std::uint32_t>(state, 0x00, 0);
+  store_startup_record<std::uint32_t>(state, 0x38, 0);
+  store_startup_record<std::uint32_t>(state, 0x3c, 0xffffffffu);
+  store_startup_record<std::uint32_t>(state, 0x40, 0);
+  store_startup_record<std::uint32_t>(state, 0x44, 0);
+  store_startup_record<std::uint8_t>(state, 0x48, 0);
+  for (std::uint32_t offset = 0x08; offset < 0x38; offset += 4)
+    store_startup_record<std::uint32_t>(state, offset, 0);
+  return state;
+}
+
+namespace {
+
+using ViewKey = nr2003::server::view_text::Text;
+
+template <std::uint32_t Home> ViewKey &view_key() {
+  return *reinterpret_cast<ViewKey *>(startup_zero_storage<Home>());
+}
+
+void reset_view_key(ViewKey &key) {
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  view_text::destroy(key);
+#else
+  reset_native_string_0062e250(&key, nullptr, 1);
+#endif
+}
+
+template <std::uint32_t Home> void __cdecl finish_view_key() {
+  reset_view_key(view_key<Home>());
+}
+
+template <std::uint32_t Home, auto &Seed>
+void construct_view_key(std::uint32_t entry_ecx) {
+  // Each private seed has a fixed nonempty length; the native overlength
+  // branch cannot be reached.
+  constexpr auto length = sizeof(Seed) - 1;
+  static_assert(length != 0 && length <= 0xfffffffdu);
+  constexpr auto word_bytes = sizeof(std::uint32_t);
+  constexpr auto whole_bytes = length - length % word_bytes;
+  using Word = StartupRecordField<std::uint32_t>;
+
+  auto &key = view_key<Home>();
+  key.tag = static_cast<std::uint8_t>(entry_ecx >> 24);
+  key.data = nullptr;
+  key.length = 0;
+  key.capacity = 0;
+  key.length = 0;
+  reset_view_key(key);
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  view_text::grow(key, length);
+#else
+  grow_native_string_006335d0(&key, nullptr, length);
+#endif
+  auto *const data = reinterpret_cast<volatile unsigned char *>(key.data);
+  for (std::uint32_t offset = 0; offset < whole_bytes; offset += word_bytes)
+    reinterpret_cast<volatile Word *>(data + offset)->value =
+        reinterpret_cast<const volatile Word *>(Seed + offset)->value;
+  key.length = length;
+  for (std::uint32_t offset = whole_bytes; offset < length; ++offset)
+    data[offset] = Seed[offset];
+  data[length] = '\0';
+  CRT_IMAGE(register_exit_006c4f40,
+            register_exit_006c4a50)(finish_view_key<Home>);
+}
+
+} // namespace
+
+// The CRT table calls a cdecl entry, but the native constructor reads
+// ECX[31:24].
+#define VIEW_KEY_STARTUP(name, main, server, main_home, server_home, text)     \
+  namespace {                                                                  \
+  alignas(std::uint32_t) volatile unsigned char name##_seed[] = text;          \
+  [[gnu::used]] __declspec(noinline) void __fastcall name##_from_ecx(          \
+      std::uint32_t entry_ecx) {                                               \
+    construct_view_key<CRT_IMAGE(main_home, server_home), name##_seed>(        \
+        entry_ecx);                                                            \
+  }                                                                            \
+  }                                                                            \
+  __declspec(naked) void __cdecl CRT_IMAGE(main, server)() {                   \
+    __asm { jmp name##_from_ecx }                                                \
+  }
+
+// Writable seed homes in Main / Server: 007567C8 / 00755830.
+VIEW_KEY_STARTUP(status_key, initialize_server_status_key_0061c100,
+                 initialize_server_status_key_0061bc10, 0x00f78534, 0x00f775a4,
+                 "sv_status")
+// 007567D4 / 0075583C.
+VIEW_KEY_STARTUP(host_key, initialize_server_host_key_0061c240,
+                 initialize_server_host_key_0061bd50, 0x00f78158, 0x00f771c8,
+                 "host")
+// 007567DC / 00755844.
+VIEW_KEY_STARTUP(chat_room_key, initialize_server_chat_room_key_0061c380,
+                 initialize_server_chat_room_key_0061be90, 0x00f99a5c,
+                 0x00f98acc, "chat_room")
+// 007567E8 / 00755850.
+VIEW_KEY_STARTUP(key_id, initialize_server_key_id_0061c4c0,
+                 initialize_server_key_id_0061bfd0, 0x00f78518, 0x00f77588,
+                 "_KeyId")
+#undef VIEW_KEY_STARTUP
 
 Initializer CRT_IMAGE(crt_cpp_initializers_0071b000,
                       crt_cpp_initializers_0071a000)[] = {
@@ -3153,16 +5103,17 @@ Initializer CRT_IMAGE(crt_cpp_initializers_0071b000,
                          initial __VA_OPT__(, __VA_ARGS__)>(file, section,     \
                                                             key, description); \
   },
-#define CRT_NETWORK_STRING(slot, main, server, width, main_record,             \
-                           server_record, main_value, server_value, file,      \
-                           save, section_text, key_text, description_text)     \
+#define CRT_NETWORK_STRING(                                                    \
+    slot, main, server, width, main_record, server_record, main_value,         \
+    server_value, file, save, section_text, key_text, description_text, ...)   \
   [] {                                                                         \
     static char section[] = section_text;                                      \
     static char key[] = key_text;                                              \
     static char description[] = description_text;                              \
     start_network_string<width, CRT_IMAGE(main_record, server_record),         \
-                         CRT_IMAGE(main_value, server_value)>(                 \
-        file, save, section, key, description);                                \
+                         CRT_IMAGE(main_value, server_value)                   \
+                             __VA_OPT__(, __VA_ARGS__)>(file, save, section,   \
+                                                        key, description);     \
   },
 #define CRT_CAPACITY_DEFAULT(slot, main, server, main_set, server_set,         \
                              main_value, server_value, main_profile,           \

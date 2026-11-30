@@ -1,11 +1,23 @@
 #include "record_controller_phase.h"
-#include "session_activation.h"
 #include "record_bank_trim_callers.h"
+
+namespace {
+#pragma pack(push, 1)
+struct ControllerPhaseWord { volatile std::uint32_t value; };
+#pragma pack(pop)
+static_assert(sizeof(ControllerPhaseWord) == 4 && alignof(ControllerPhaseWord) == 1);
+}
+
+#if !defined(NR2003_SERVER_FOREGROUND)
+#include "record_controller.h"
+#include "record_controller_finish.h"
+#include "session_activation.h"
 #include "communication.h"
 #include "context_protocol.h"
 #include "record_bank_queries.h"
 #include "record_bank_validation.h"
 #include "recording_playback_results.h"
+#include "recording_events.h"
 #include "session_transfer_match.h"
 #include "session_transfer_submit.h"
 #include "core/background_configuration_file.h"
@@ -16,6 +28,7 @@
 #include "physics/track_material_profile.h"
 #include "physics/track_startup.h"
 #include <cstring>
+#include <intrin.h>
 
 namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
@@ -23,13 +36,38 @@ std::int32_t __cdecl background_session_row_0055a6b0();
 std::int32_t __cdecl background_track_key_0055a6f0();
 extern std::uint8_t primary_session_mode_00c08198;
 extern std::uint8_t primary_session_pending_00c08199;
+
+// Main 00540630. The last four words are read again after the model notice.
+__declspec(noinline) void __fastcall receive_record_controller_model_00540630(
+    std::uint8_t* outer, void*, const void*) {
+    const auto track = static_cast<std::uint32_t>(background_track_key_0055a6f0());
+    auto* payload = static_cast<const std::uint8_t* const volatile*>(
+        _AddressOfReturnAddress())[1];
+    if (network::recording_word(payload) != track) return;
+    const auto session = network::selected_recorded_session_00567260();
+    const auto index = static_cast<std::int32_t>(network::recording_word(payload + 4) << 4) >> 4;
+    if (static_cast<std::uint32_t>(index) != session) return;
+    const auto row = static_cast<std::uint32_t>(background_session_row_0055a6b0()); // 00567270
+    if (network::recording_word(payload + 4) >> 28 != row) return;
+
+    payload += 8;
+    std::uint32_t expanded[26];
+    reinterpret_cast<ServerSessionPacket*>(expanded)->copy_0054b3e0(payload);
+    auto* const model = server_model_interface_00562f70(network::recording_word(expanded) & 0x7fu);
+    auto* const packet = server_model_packet_00592db0(model);
+    __movsd(reinterpret_cast<unsigned long*>(packet),
+            reinterpret_cast<const unsigned long*>(expanded), 26);
+    network::publish_record_controller_model_00592dc0(model, 1);
+
+    for (std::uint32_t offset = 0; offset != 12; offset += 4)
+        network::recording_word(outer + 0x440 + offset) = network::recording_word(payload + offset);
+    const auto last = network::recording_word(payload + 12);
+    static_cast<volatile std::uint8_t*>(outer)[0x43f] = 0;
+    network::recording_word(outer + 0x44c) = last;
+}
 }
 
 namespace nr2003::network {
-#pragma pack(push, 1)
-struct ControllerPhaseWord { volatile std::uint32_t value; };
-#pragma pack(pop)
-static_assert(sizeof(ControllerPhaseWord) == 4 && alignof(ControllerPhaseWord) == 1);
 
 namespace {
 using Byte = std::uint8_t;
@@ -268,7 +306,207 @@ void __fastcall request_record_controller_phase_four_005412c0(std::uint8_t* oute
     *reinterpret_cast<volatile std::uint8_t*>(outer + 0x450) = captured_option;
 }
 
+// Main 005410A0; Server 00540BB0 has the same position and trim sequence.
 void __fastcall accept_record_controller_position_005410a0(
+#else
+#include "core/server_material_state.h"
+#include <intrin.h>
+
+namespace nr2003::server {
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+extern std::uint8_t track_range_directory_00bdae08[];
+const std::uint8_t* __cdecl background_configuration_0055a190();
+
+namespace {
+using Byte = std::uint8_t;
+using Half = std::uint16_t;
+using Word = std::uint32_t;
+using Address = std::uintptr_t;
+
+#pragma pack(push, 1)
+template<class T> struct TrackField { volatile T value; };
+#pragma pack(pop)
+
+template<class T = Word>
+volatile T& track_field(Address base, Word offset = 0) {
+    return reinterpret_cast<TrackField<T>*>(base + offset)->value;
+}
+
+Address track_cell(Word address) {
+    return reinterpret_cast<Address>(server_zero_state_00760000 + (address - 0x00760000));
+}
+
+Address track_range(Address directory, std::int32_t index) {
+    return directory + 0xc + static_cast<Word>(index) * 0x394u; // 00535D70
+}
+
+// No integer or C++ float load precedes the native pair of x87 memory reads.
+__forceinline Half track_float_status(Address left, Address right) {
+    Half status;
+    __asm {
+        mov ecx, left
+        mov edx, right
+        fld dword ptr [ecx]
+        fcomp dword ptr [edx]
+        fnstsw ax
+        mov status, ax
+    }
+    return status;
+}
+
+bool changed_track_float(Address previous, Address incoming) {
+    // TEST AH,44h / JNP skips equal, but not unordered (both bits set).
+    const auto side = track_float_status(previous, incoming) & 0x4400u;
+    return side == 0 || side == 0x4400u;
+}
+
+// 0053FD30. Round incoming - previous into the second home, then reload
+// the sign-cleared word from the first. C0 rejects both less and unordered.
+__declspec(noinline) Word __cdecl reaches_track_limit_0053fd30(Word, Word, Word) {
+    auto* const homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
+    Half status;
+    __asm {
+        mov ecx, homes
+        fld dword ptr [ecx + 4]
+        fsub dword ptr [ecx]
+        fstp dword ptr [ecx + 4]
+        mov eax, dword ptr [ecx + 4]
+        and eax, 7fffffffh
+        mov dword ptr [ecx], eax
+        fld dword ptr [ecx]
+        fcomp dword ptr [ecx + 8]
+        fnstsw ax
+        mov status, ax
+    }
+    return (status & 0x0100u) == 0;
+}
+
+bool changed_track_words(Address previous, Address incoming, Word bytes) {
+    for (Word offset = 0; offset != bytes; offset += 4) {
+        const auto before = track_field(previous, offset);
+        if (before != track_field(incoming, offset)) return true;
+    }
+    return false;
+}
+
+// 0053F880. Display messages are emitted in place, before any later packet
+// reads. Applying the packet and reporting a mismatch are independent.
+__declspec(noinline) Word __fastcall compare_record_controller_track_0053f880(
+    void*, void*, void* display_messages, const void* previous_packet,
+    const void* incoming_packet, Word) {
+    const auto* const apply = static_cast<const volatile Byte*>(_AddressOfReturnAddress()) + 0x10;
+    const auto previous = reinterpret_cast<Address>(previous_packet);
+    const auto incoming = reinterpret_cast<Address>(incoming_packet);
+    const auto messages = reinterpret_cast<Address>(display_messages);
+    Word message_bytes = 0;
+    const auto report = [&](Word id) {
+        track_field(messages, message_bytes) = id;
+        message_bytes += 4;
+    };
+
+    const auto checksum = track_field<Half>(previous, 0xd4);
+    if (checksum != track_field<Half>(incoming, 0xd4)) report(0x83e);
+    for (Word offset = 0; offset != 0xc; offset += 4) {
+        const auto before = track_field(previous, offset);
+        if (before != track_field(incoming, offset)) report(0x83f + offset / 4);
+    }
+    if (changed_track_float(previous + 0xc, incoming + 0xc)) {
+        if (*apply) track_field(track_cell(0x00bdb540)) = track_field(incoming, 0xc);
+        report(0x848);
+    }
+    if (changed_track_float(previous + 0x10, incoming + 0x10)) {
+        if (*apply) track_field(track_cell(0x00bdad68)) = track_field(incoming, 0x10);
+        const auto after = track_field(incoming, 0x10);
+        const auto before = track_field(previous, 0x10);
+        if (reaches_track_limit_0053fd30(before, after, 0x3acde323u)) report(0x84e);
+    }
+    if (changed_track_float(previous + 0x14, incoming + 0x14) && *apply)
+        track_field(track_cell(0x00bdad74)) = track_field(incoming, 0x14);
+
+    if (changed_track_words(previous + 0x18, incoming + 0x18, 0x60)) {
+        if (*apply) write_track_material_record_0050fb50(reinterpret_cast<const void*>(incoming + 0x18));
+        constexpr Word limit = 0x3a03126fu;
+        bool mismatch = false;
+        for (Word offset = 0x18; offset != 0x68 && !mismatch; offset += 4) {
+            const auto after = track_field(incoming, offset);
+            const auto before = track_field(previous, offset);
+            mismatch = reaches_track_limit_0053fd30(before, after, limit) != 0;
+        }
+        // Unlike the first twenty, all four trailing thresholds are tested.
+        const auto last_scalar_exceeds = [&](Word offset) {
+            const auto before = track_field(previous, offset);
+            const auto after = track_field(incoming, offset);
+            return reaches_track_limit_0053fd30(before, after, limit) != 0;
+        };
+        mismatch |= last_scalar_exceeds(0x68);
+        mismatch |= last_scalar_exceeds(0x6c);
+        const auto after_70 = track_field(incoming, 0x70);
+        const auto before_70 = track_field(previous, 0x70);
+        mismatch |= reaches_track_limit_0053fd30(before_70, after_70, limit) != 0;
+        mismatch |= last_scalar_exceeds(0x74);
+        if (mismatch) report(0x849);
+    }
+    if (changed_track_words(previous + 0x78, incoming + 0x78, 0x1c) && *apply) {
+        // Native forward DWORD copy: later source words can alias earlier stores.
+        __movsd(reinterpret_cast<unsigned long*>(track_cell(0x00bdcd94)),
+                 reinterpret_cast<const unsigned long*>(incoming + 0x78), 7);
+    }
+
+    const auto directory = reinterpret_cast<Address>(track_range_directory_00bdae08);
+    bool lane_mismatch = false;
+    Word lane_offset = 0x94;
+    for (std::int32_t index = 0; index < track_field<std::int32_t>(directory); // 00535C70
+         ++index, lane_offset += 0x1c) {
+        if (changed_track_float(previous + lane_offset, incoming + lane_offset)) {
+            const auto after = track_field(incoming, lane_offset);
+            const auto live = track_field(track_range(directory, index), 0x2b);
+            if (reaches_track_limit_0053fd30(live, after, 0x3dcccccdu)) lane_mismatch = true;
+            if (*apply)
+                track_field(track_range(directory, index), 0x2b) = track_field(incoming, lane_offset);
+        }
+        for (Word flag = 0; flag != 2; ++flag) {
+            const auto offset = lane_offset + 4 + 4 * flag;
+            const auto after = track_field(incoming, offset);
+            if (track_field(previous, offset) == after) continue;
+            lane_mismatch = true;
+            if (*apply) track_field<Byte>(track_range(directory, index), 8 + flag) = after != 0;
+        }
+        for (Word field = 0; field != 0x10; field += 4) {
+            const auto offset = lane_offset + 0xc + field;
+            if (!changed_track_float(previous + offset, incoming + offset) || !*apply) continue;
+            track_field(track_range(directory, index), 0xb + field) = track_field(incoming, offset);
+            if (field < 8) {
+                const auto range = track_range(directory, index);
+                // Re-read live endpoints after this store, including the one just written.
+                const auto side = track_float_status(range + 0xb, range + 0xf);
+                track_field<Byte>(range, 0xa) = (side & 0x4100u) == 0;
+            }
+        }
+    }
+    if (lane_mismatch) report(0x84a);
+    const auto qualifying = track_field<Half>(incoming, 0xd8);
+    if (track_field<Half>(previous, 0xd8) != qualifying) {
+        if (*apply) track_field<Byte>(track_cell(0x00bdfca4)) = qualifying != 0;
+        report(0x84c);
+    }
+    track_field(messages, message_bytes) = 0;
+    return message_bytes == 0;
+}
+} // namespace
+
+// 0053F850, called by the Server phase-four publisher at 0055B6ED.
+__declspec(noinline) void __fastcall apply_record_controller_track_0053f850(
+    void* outer, void*, const void* packet) {
+    const auto recorder = reinterpret_cast<Address>(outer);
+    compare_record_controller_track_0053f880(outer, nullptr,
+        reinterpret_cast<void*>(recorder + 0x971),
+        reinterpret_cast<const void*>(track_cell(0x00bdfd88)), packet, 1);
+    const auto configuration = reinterpret_cast<Address>(background_configuration_0055a190());
+    track_field(recorder, 0x96d) = track_field(configuration, 0x40);
+}
+
+void __fastcall accept_record_controller_position_00540bb0(
+#endif
     std::uint8_t* outer, void*, const std::uint32_t* position) {
     if (reinterpret_cast<ControllerPhaseWord*>(outer + 0x438)->value == 0) return;
     const auto* input = reinterpret_cast<const ControllerPhaseWord*>(position);
@@ -278,6 +516,8 @@ void __fastcall accept_record_controller_position_005410a0(
     *reinterpret_cast<volatile std::uint8_t*>(outer + 0x43c) = 0;
     *reinterpret_cast<volatile std::uint8_t*>(outer + 0x43d) = 1;
     reinterpret_cast<ControllerPhaseWord*>(outer + 0x434)->value = third;
-    trim_record_bank_00540e30(reinterpret_cast<RecordBankView*>(outer + 0x9f1), nullptr, 3);
+    // The native tail replaces its payload home with one by-value priority word.
+    network::trim_record_bank_00540e30(
+        reinterpret_cast<network::RecordBankView*>(outer + 0x9f1), nullptr, 3);
 }
 }

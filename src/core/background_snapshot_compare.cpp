@@ -95,8 +95,8 @@ U __cdecl matches(void* left, const void* right, volatile U* frame) {
     const U delta = reinterpret_cast<U>(right) - reinterpret_cast<U>(left);
     for (;;) {
         frame[-1] = delta + cursor;
-        raw = different_weekend_pair_0056ea60(reinterpret_cast<void*>(cursor), nullptr,
-                                             reinterpret_cast<void*>(frame[-1]));
+        raw = different_weekend_pair_0056ea60(reinterpret_cast<const void*>(cursor), nullptr,
+                                             reinterpret_cast<const void*>(frame[-1]));
         if (raw & 255u) return low(raw, 0);
         const auto receiver = frame[4];
         ++index;
@@ -117,37 +117,27 @@ U __fastcall compare_weekend_options_0056e8e0(void* left, void*, const void* rig
     return options(left, right);
 }
 
-// FNSTSW replaces AX, and the native parity test treats unordered as different.
-U __fastcall different_weekend_pair_0056ea60(const void* left, void*, const void* right) {
-    const U right_address = reinterpret_cast<U>(right);
-    const auto* left_words = reinterpret_cast<const volatile std::uint16_t*>(left);
-    const auto* right_words = reinterpret_cast<const volatile std::uint16_t*>(right);
-
-    const std::uint16_t left_first = left_words[0];
-    const std::uint16_t right_first = right_words[0];
-    if (left_first != right_first) return (right_address & 0xffffff00u) | 1u;
-
-    const std::uint16_t left_second = left_words[1];
-    const std::uint16_t right_second = right_words[1];
-    if (left_second != right_second) return (right_address & 0xffffff00u) | 1u;
-
-    const auto* left_value =
-        reinterpret_cast<const volatile float*>(left_words + 2);
-    const auto* right_value =
-        reinterpret_cast<const volatile float*>(right_words + 2);
-    const float left_float = *left_value;
-    const float right_float = *right_value;
-    std::uint16_t status;
+// 0056EA60. AL is the result; the upper EAX bytes retain the pointer and x87 status.
+__declspec(naked) U __fastcall different_weekend_pair_0056ea60(const void*, void*, const void*) {
     __asm {
-        fld dword ptr [left_float]
-        fcomp dword ptr [right_float]
+        mov eax, [esp+4]
+        mov dx, [ecx]
+        cmp dx, [eax]
+        jne different
+        mov dx, [ecx+2]
+        cmp dx, [eax+2]
+        jne different
+        fld dword ptr [ecx+4]
+        fcomp dword ptr [eax+4]
         fnstsw ax
-        mov status, ax
+        test ah, 44h
+        jp different
+        xor al, al
+        ret 4
+    different:
+        mov al, 1
+        ret 4
     }
-
-    U result = (right_address & 0xffff0000u) | (status & 0xff00u);
-    if ((status & 0x4400u) != 0x4000u) result |= 1u;
-    return result;
 }
 
 // The receiver home S-4 and pending leaf argument S-24 remain on the native frame.

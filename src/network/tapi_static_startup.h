@@ -10,6 +10,34 @@ SeriesProfileValue* __fastcall construct_profile_005cfd02(SeriesProfileValue*, v
 
 namespace nr2003::network {
 
+namespace detail {
+
+inline constexpr unsigned tapi_record_count = 4;
+inline constexpr unsigned tapi_record_stride = 0xb02;
+
+#pragma pack(push, 1)
+struct TapiRecordWord {
+    volatile std::uint32_t value;
+};
+#pragma pack(pop)
+static_assert(sizeof(TapiRecordWord) == 4 && alignof(TapiRecordWord) == 1);
+
+__forceinline void initialize_tapi_record_bank(std::uint8_t* data) {
+    for (unsigned rows = tapi_record_count; rows != 0; --rows, data += tapi_record_stride) {
+        reinterpret_cast<TapiRecordWord*>(data + 0x4c5)->value = 0;
+        for (unsigned offset = 0xc5; offset < 0x4c5; offset += 4)
+            reinterpret_cast<TapiRecordWord*>(data + offset)->value = UINT32_MAX;
+        reinterpret_cast<TapiRecordWord*>(data + 0x8dd)->value = 0;
+        *static_cast<volatile std::uint8_t*>(data + 0x8e9) = 0;
+        for (unsigned offset = 0x4dd; offset < 0x8dd; offset += 4)
+            reinterpret_cast<TapiRecordWord*>(data + offset)->value = UINT32_MAX;
+        reinterpret_cast<TapiRecordWord*>(data + 0x8ee)->value = 0;
+        reinterpret_cast<TapiRecordWord*>(data + 0x8ea)->value = 0;
+    }
+}
+
+} // namespace detail
+
 extern float tapi_phase_scale_00f57514;
 extern float tapi_phase_inverse_00f542f8;
 extern float tapi_frame_scale_00f57510;

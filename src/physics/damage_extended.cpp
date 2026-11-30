@@ -2,6 +2,7 @@
 #error This damage provider requires the extended x87 compiler rule.
 #endif
 #include "damage_classification.h"
+#include "damage_update.h"
 #include "mechanical_drag.h"
 #include "model_damage_totals.h"
 #include "coefficient_table.h"
@@ -272,14 +273,17 @@ unsigned char* __cdecl get_model_damage_00567120(int index) {
     return reinterpret_cast<unsigned char*>(base + static_cast<std::uint32_t>(index) * 0x2214u + 0x1327u);
 }
 
+// 005479D0 loads the live Server damage scale into ST0.
+__declspec(noinline) long double __cdecl get_damage_scale_005479d0() {
+    long double scale;
+    __asm__ volatile("flds %1" : "=t"(scale) :
+        "m"(damage_field<float>(server_zero_state_00760000, 0x00bee770 - 0x00760000)));
+    return scale;
+}
+
 namespace {
 
 constexpr float zero_wear = 0.0f;
-
-// 005479D0 reads Server's live damage scale.
-long double get_damage_scale_005479d0() {
-    return damage_field<float>(server_zero_state_00760000, 0x00bee770 - 0x00760000);
-}
 
 // 0052EAA0 / 0054EA20. Clamp the full average, then pass the rounded value to power.
 void compute_tire_condition(void* car) {

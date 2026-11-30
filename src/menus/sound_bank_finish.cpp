@@ -75,15 +75,18 @@ std::uint32_t finish_sound_bank_voice(SoundBankResource* resource, std::uint32_t
 
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace menus {
 std::uint32_t __fastcall finish_sound_bank_voice_004ebe10(SoundBankResource* resource, void*, std::uint32_t value) {
     return finish_sound_bank_voice<sound_bank_time_004eebf0, transition_sound_bank_parent_004f02d0>(resource, value);
 }
 }
 
+#else
 namespace server {
 std::uint32_t __fastcall finish_sound_bank_voice_004eb920(SoundBankResource* resource, void*, std::uint32_t value) {
     return finish_sound_bank_voice<sound_bank_time_004ee700, transition_sound_bank_parent_004efde0>(resource, value);
 }
 }
+#endif
 }

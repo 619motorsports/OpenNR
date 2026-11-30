@@ -3,7 +3,8 @@
 #include "season_profile_fields.h"
 #include "../graphics/startup_graphics_options.h"
 #include "../physics/coefficient_loader.h"
-#include <intrin.h>
+#include "../physics/track_model_group_profile.h"
+#include "profile_cstring_exports.h"
 
 extern "C" {
 void __fastcall season_base_initialize(nr2003::core::SeriesProfileValue*, void*, std::int32_t,
@@ -38,61 +39,48 @@ void start_bool_profiles() {
     start_profile_bank<BoolProfile, graphics::bool_profile_table_006ed680, Records, Guard, Count, Bit>();
 }
 
+static_assert(sizeof(BoundedStringProfile<64>) == 0xa6);
+
+template<std::size_t Records, std::size_t Guard, std::size_t Count, std::uint8_t Bit>
+void start_client_string_profiles() {
+    start_profile_bank<BoundedStringProfile<64>, nr::physics::track_model_profile_table_006efa4c,
+                       Records, Guard, Count, Bit>();
+}
+
 constexpr std::size_t short_string_size = 24;
 
 template<std::size_t Length>
-struct StringMethods {
-    using Profile = BoundedStringProfile<Length>;
-
-    static Profile* __fastcall destroy(Profile* profile, void*, std::uint8_t flags) {
-        destroy_profile(profile->value);
-        if ((flags & 1u) && profile) memory_free_005cfccc(profile);
-        return profile;
-    }
-    static __declspec(noinline) void __fastcall set(Profile* profile, void*, char* input, std::uint8_t) {
-        auto* const destination = profile->destination;
-        copy_profile_string(destination, input, Length, is_space_006c4cd1, copy_n_006c4b00);
-        const auto* home = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-        if (*reinterpret_cast<const volatile std::uint8_t*>(home + 1))
-            copy_n_006c4b00(profile->current_value, destination, Length);
-    }
-    static void __fastcall restore(Profile* profile, void*) {
-        copy_n_006c4b00(profile->destination, profile->default_value, Length);
-    }
-    static bool __fastcall equals(Profile* profile, void*) {
-        return compare_n_006c4fe0(profile->destination, profile->default_value, Length) == 0;
-    }
-    static const char* __fastcall value(Profile* profile, void*, char*, std::uint32_t) { return profile->destination; }
-    static const char* __fastcall default_value(Profile* profile, void*, char*, std::uint32_t) { return profile->default_value; }
-    static const char* __fastcall current_value(Profile* profile, void*, char*, std::uint32_t) { return profile->current_value; }
-    static __declspec(noinline) void __fastcall initialize(Profile* profile, void*, std::int32_t file,
-            const char* section, const char* key, const char* description, char*, std::int32_t save_value,
-            std::int32_t save_default) {
-        profile->value.initialize_005cfcc6(file, section, key, description, save_value, save_default);
-        const auto* home = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-        auto* const destination = reinterpret_cast<char*>(home[4]);
-        profile->destination = destination;
-        copy_n_006c4b00(profile->default_value, destination, Length);
-        copy_n_006c4b00(profile->current_value, profile->default_value, Length);
-    }
-    static void __fastcall reset(Profile* profile, void*) {
-        copy_n_006c4b00(profile->default_value, profile->destination, Length);
-    }
-
-    inline static const void* const slots[] = {
-        reinterpret_cast<const void*>(destroy),
-        reinterpret_cast<const void*>(season_base_initialize), reinterpret_cast<const void*>(season_base_uninitialize),
-        reinterpret_cast<const void*>(set), reinterpret_cast<const void*>(restore), reinterpret_cast<const void*>(equals),
-        reinterpret_cast<const void*>(value), reinterpret_cast<const void*>(default_value), reinterpret_cast<const void*>(current_value),
-        reinterpret_cast<const void*>(season_base_found_file), reinterpret_cast<const void*>(season_base_found_command),
-        reinterpret_cast<const void*>(initialize), reinterpret_cast<const void*>(reset)
-    };
-};
-static_assert(sizeof(StringMethods<short_string_size>::slots) == 0x34 &&
-              sizeof(StringMethods<race_profile_string_size>::slots) == 0x34);
+BoundedStringProfile<Length>* __fastcall destroy_string(
+    BoundedStringProfile<Length>* profile, void*, std::uint8_t flags) {
+    destroy_profile(profile->value);
+    if ((flags & 1u) && profile) memory_free_005cfccc(profile);
+    return profile;
 }
 
-const void* startup_race_name_methods_006f2418() { return StringMethods<race_profile_string_size>::slots; }
+#define MAIN_STRING_TABLE(table, width) \
+    const void* const table[13] = { \
+        reinterpret_cast<const void*>(&destroy_string<width>), \
+        reinterpret_cast<const void*>(&season_base_initialize), \
+        reinterpret_cast<const void*>(&season_base_uninitialize), \
+        reinterpret_cast<const void*>(&nr_cstring_main_set_##width), \
+        reinterpret_cast<const void*>(&nr_cstring_main_restore_##width), \
+        reinterpret_cast<const void*>(&nr_cstring_main_equals_##width), \
+        reinterpret_cast<const void*>(&nr_cstring_main_live_##width), \
+        reinterpret_cast<const void*>(&nr_cstring_main_saved_##width), \
+        reinterpret_cast<const void*>(&nr_cstring_main_parsed_##width), \
+        reinterpret_cast<const void*>(&season_base_found_file), \
+        reinterpret_cast<const void*>(&season_base_found_command), \
+        reinterpret_cast<const void*>(&nr_cstring_main_initialize_##width), \
+        reinterpret_cast<const void*>(&nr_cstring_main_reset_##width) \
+    }; \
+    static_assert(sizeof(table) == 0x34);
+MAIN_STRING_TABLE(short_string_slots_006ee430, 24)
+MAIN_STRING_TABLE(race_name_slots_006f2418, 257)
+#undef MAIN_STRING_TABLE
+}
+
+const void* startup_race_name_methods_006f2418() { return race_name_slots_006f2418; }
+const void* startup_short_string_methods_006ee430() { return short_string_slots_006ee430; }
 
 void __cdecl start_integer_profile_bank_004fe0d0() { start_integer_profiles<0x00b6f160, 0x00b6f45b, 14, 1>(); }
 void __cdecl start_integer_profile_bank_00589640() { start_integer_profiles<0x00d81a20, 0x00d7e3e1, 6, 1>(); }
@@ -108,9 +96,15 @@ void __cdecl start_bool_profile_bank_005898d0() { start_bool_profiles<0x00d86c80
 void __cdecl start_bool_profile_bank_00589a60() { start_bool_profiles<0x00d844c0, 0x00d7e3e6, 8, 8>(); }
 
 void __cdecl start_short_string_profile_bank_00589850() {
-    start_profile_bank<BoundedStringProfile<short_string_size>, StringMethods<short_string_size>::slots,
+    start_profile_bank<BoundedStringProfile<short_string_size>, short_string_slots_006ee430,
                        0x00d80db0, 0x00d7e3e5, 6, 4>();
 }
+
+void __cdecl start_connection_device_name_profiles_005896c0() { start_client_string_profiles<0x00d7f068, 0x00d7e3e0, 6, 1>(); }
+void __cdecl start_modem_name_profiles_005899d0() { start_client_string_profiles<0x00d814f0, 0x00d7e3e6, 8, 4>(); }
+void __cdecl start_serial_name_profiles_00589b60() { start_client_string_profiles<0x00d80fb8, 0x00d7e3e6, 8, 0x20>(); }
+void __cdecl start_client_entry_name_profiles_0058a090() { start_client_string_profiles<0x00d84920, 0x00d7e3e3, 50, 0x20>(); }
+void __cdecl start_client_entry_address_profiles_0058a120() { start_client_string_profiles<0x00d81b38, 0x00d7e3e3, 50, 0x40>(); }
 
 void __cdecl start_float_profile_bank_004fe150() {
     start_profile_bank<nr::physics::PhysicsFloatProfile, nr::physics::float_profile_table_006ed6e8,

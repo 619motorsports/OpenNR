@@ -221,3 +221,25 @@ std::uint32_t __cdecl initialize_track_chassis_00550490() {
 }
 }
 #endif
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+__declspec(noinline) std::uint32_t __cdecl is_callback_dispatch_handle_005b2490(const void* handle) {
+    constexpr auto slots_address = 0x00e834e4u;
+#else
+namespace nr2003::core {
+__declspec(noinline) std::uint32_t __cdecl is_callback_dispatch_handle_005b2980(const void* handle) {
+    constexpr auto slots_address = 0x00e84474u;
+#endif
+    const auto address = reinterpret_cast<std::uintptr_t>(handle);
+    const auto registry_base = reinterpret_cast<std::uintptr_t>(registry.data());
+    if (address >= registry_base) {
+        const auto count = static_cast<std::uint32_t>(registry_count);
+        const auto registry_end = registry_base + count * 0x505u;
+        if (address < registry_end) return 1;
+    }
+
+    const auto slots_begin = reinterpret_cast<std::uintptr_t>(zero_state + (slots_address - zero_base));
+    return address >= slots_begin && address < slots_begin + 9 * sizeof(std::uint32_t);
+}
+}

@@ -27,14 +27,6 @@ namespace nr::physics {
 
 using namespace nr2003::core;
 
-#if !defined(NR2003_SERVER_FOREGROUND)
-// Main 00402A20 uses an ordered x87 comparison.
-bool __thiscall PhysicsFloatProfile::equals_default_00402a20() {
-    return binding_equal_float(*destination, default_value);
-}
-#endif
-
-
 namespace {
 #pragma pack(push, 1)
 struct FloatProfileInitializationWord {

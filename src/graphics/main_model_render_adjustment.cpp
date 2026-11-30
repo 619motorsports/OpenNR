@@ -1,4 +1,5 @@
 #include "main_model_render_transform.h"
+#include "main_model_render_preparation.h"
 #include "core/game_server_session_transition.h"
 #include "core/game_server_model_damage_adjust.h"
 #include "core/platform_input.h"
@@ -18,7 +19,6 @@ const std::uint32_t one = 0x3f800000;
 const std::uint32_t zero = 0;
 const std::uint32_t damage_threshold = 0x3ecccccd;
 const std::uint32_t span_threshold = 0x3e4ccccd;
-const std::uint32_t direction_scale = 0x3cd013a9;
 const std::uint32_t direction_length = 0x42540000;
 constexpr auto* render_guard = server_zero_state_00760000 + 0x4a77d4;
 constexpr auto* render_direction = server_zero_state_00760000 + 0x4f24cc;
@@ -40,7 +40,7 @@ std::uint32_t __cdecl emit_model_render_adjustment_00583510(void*, void*, std::u
 #define track_zero_006ea454 zero
 #define damage_selection_threshold_006ea470 damage_threshold
 #define input_span_threshold_006e9824 span_threshold
-#define model_render_constant_006f5d00 direction_scale
+#define model_render_constant_006f5d00 model_render_scale_006f4d00
 #define model_render_constant_006f5e24 direction_length
 #else
 namespace nr2003::network {

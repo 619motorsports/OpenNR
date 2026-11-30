@@ -4,7 +4,7 @@
 #include "../physics/track_model_name_profile.h"
 #include "../physics/track_startup.h"
 #include "crt_memory.h"
-#include "season_profile_fields.h"
+#include "profile_cstring_exports.h"
 
 #include <cstring>
 
@@ -1005,8 +1005,10 @@ void __cdecl prepare_game_foreground_00594dc0() {
 
 #else
 
+#include "../network/discovery_target_profile.h"
 #include "../network/packet_text.h"
 #include "../physics/track_frame.h"
+#include "../physics/coefficient_loader.h"
 #include "crt_startup.h"
 #include "game_background.h"
 #include "game_server_session_transition.h"
@@ -1016,10 +1018,14 @@ void __cdecl prepare_game_foreground_00594dc0() {
 #include "series_profiles.h"
 #include "task_thread.h"
 
+#include <intrin.h>
+
 namespace nr2003::core {
 
 extern std::uint8_t track_profile_scan_data_00bdba58[];
 extern std::uint8_t configuration_track_ready_00d95464[];
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+void __fastcall build_pit_rule_gate_0041de80(void *, void *, float *);
 SeriesProfileValue *__fastcall
 construct_profile_005cfd02(SeriesProfileValue *, void *, std::int32_t,
                            const char *, const char *, const char *,
@@ -1266,9 +1272,8 @@ std::int32_t __cdecl read_track_profile_00537390() {
   auto &profiles = track_profiles();
   const auto *descriptions = track_profile_address<const char *>(0xbe0c38);
   for (unsigned i = 0; i != track_field_count; ++i) {
-    nr::physics::initialize_track_model_name_profile_0040e810(
-        &profiles[i], nullptr, 0x28, "track", track_fields[i], descriptions[i],
-        texts[i], 2, 2);
+    MainCString<64>::initialize(reinterpret_cast<MainCString<64>::Profile*>(&profiles[i]), nullptr,
+        0x28, "track", track_fields[i], descriptions[i], texts[i], 2, 2);
   }
   const auto loaded = load_profile_005cfd26(0x28, "track.ini");
   for (unsigned i = 0; i != track_field_count; ++i) {
@@ -1464,6 +1469,272 @@ std::uint32_t __cdecl load_track_record_00538440() {
   return 1;
 }
 
+namespace {
+constexpr std::int32_t rule_file_id = 0x28;
+constexpr char inner_loop_section[] = "AppRuleInnerLoop";
+
+template <class T, unsigned Address> T &main_rule_cell() {
+  static_assert(Address >= 0x761000 &&
+                Address - 0x761000 + sizeof(T) <=
+                    sizeof(main_zero_state_00761000));
+  return *reinterpret_cast<T *>(main_zero_state_00761000 + (Address - 0x761000));
+}
+
+#pragma pack(push, 1)
+template <class T> struct MainRuleWord {
+  volatile T value;
+};
+
+template <class T> struct alignas(4) MainRuleProfile {
+  SeriesProfileValue value;
+  void *volatile destination;
+  volatile T default_value, current_value;
+
+  void install_table(const void *table) {
+    reinterpret_cast<ProfileStartupWords &>(value).table = table;
+  }
+};
+
+struct MainPitRuleGate {
+  MainRuleWord<std::uint32_t> points[12];
+  volatile std::uint8_t enabled;
+};
+#pragma pack(pop)
+
+static_assert(sizeof(MainRuleWord<std::uint32_t>) == 4 &&
+              alignof(MainRuleWord<std::uint32_t>) == 1);
+
+static_assert(sizeof(MainRuleProfile<std::uint8_t>) == 0x28);
+static_assert(sizeof(MainRuleProfile<std::int32_t>) == 0x30);
+static_assert(sizeof(MainRuleProfile<std::uint32_t>) == 0x30);
+static_assert(offsetof(MainRuleProfile<std::uint32_t>, destination) == 0x22 &&
+              offsetof(MainRuleProfile<std::uint32_t>, default_value) == 0x26 &&
+              offsetof(MainRuleProfile<std::uint32_t>, current_value) == 0x2a);
+static_assert(sizeof(MainPitRuleGate) == 0x31 &&
+              offsetof(MainPitRuleGate, enabled) == 0x30);
+
+auto &inner_loop_profiles() {
+  using Profiles = BoundedStringProfile<128>[2];
+  static_assert(sizeof(Profiles) == 2 * 0x126);
+  return main_rule_cell<Profiles, 0x86f240>();
+}
+
+void __cdecl destroy_inner_loop_profiles_00421930() {
+  auto &profiles = inner_loop_profiles();
+  profiles[1].value.destroy_005cfcd2();
+  profiles[0].value.destroy_005cfcd2();
+}
+
+// 004216B0 registers the count for both loads and the text for the second
+// load only. Like the other three loaders, it has no exception unwind frame.
+void __fastcall load_inner_loop_004216b0(std::uint8_t *rule) {
+  auto &guard = main_rule_cell<volatile std::uint8_t, 0x86f680>();
+  const auto flags = guard;
+  auto &profiles = inner_loop_profiles();
+  if (!(flags & 1)) {
+    guard = flags | 1;
+    for (auto &profile : profiles) {
+      auto &fields = reinterpret_cast<ProfileStartupWords &>(profile.value);
+      fields.table = network::discovery_target_profile_table_006ed758;
+      clear_profile_startup_fields(fields);
+    }
+    register_exit_006c4f40(destroy_inner_loop_profiles_00421930);
+  }
+
+  __stosd(reinterpret_cast<unsigned long *>(rule + 0xf7), 0, 8);
+  auto &count = *reinterpret_cast<MainRuleWord<std::int32_t> *>(rule + 0x117);
+  count.value = 0;
+  MainRuleProfile<std::int32_t> number;
+  construct_profile_005cfd02(&number.value, nullptr, rule_file_id,
+                            inner_loop_section, "num_areas",
+                            &main_rule_cell<char, 0x871a29>(), 2, 2);
+  const auto initial = count.value;
+  number.destination = &count;
+  number.default_value = initial;
+  number.current_value = initial;
+  number.install_table(integer_profile_table_006ec710);
+  load_profile_005cfd26(rule_file_id, "track.ini");
+  if (count.value > 2)
+    count.value = 2;
+  const auto registered = count.value;
+
+  auto &keys = main_rule_cell<char[2][24], 0x86f648>();
+  auto &texts = main_rule_cell<char[2][128], 0x871758>();
+  for (std::int32_t i = 0; i < registered; ++i) {
+    // 006D7EE7 converts the clamped loop index (0 or 1) in radix 10.
+    std::memcpy(keys[i], "area_", sizeof("area_") - 1);
+    keys[i][5] = static_cast<char>('0' + i);
+    keys[i][6] = '\0';
+    auto &profile = profiles[i];
+    profile.value.initialize_005cfcc6(rule_file_id, inner_loop_section, keys[i],
+                                     "dlongmin dlongmax dlatmin dlatmax", 2, 2);
+    static_cast<volatile BoundedStringProfile<128> &>(profile).destination =
+        texts[i];
+    copy_n_006c4b00(profile.default_value, texts[i], sizeof texts[i]);
+    copy_n_006c4b00(profile.current_value, profile.default_value,
+                    sizeof texts[i]);
+  }
+  load_profile_005cfd26(rule_file_id, "track.ini");
+  for (std::int32_t i = 0; i < registered; ++i)
+    profiles[i].value.uninitialize_005cfcc0();
+
+  // 004218AD decrements before the signed test. Keep the 32-bit offset
+  // arithmetic, including the wrap if the loaded count was INT_MIN.
+  for (auto i = static_cast<std::uint32_t>(registered) - 1u;
+       (i & 0x80000000u) == 0; --i) {
+    const auto *text = reinterpret_cast<const char *>(
+        reinterpret_cast<std::uintptr_t>(texts) + i * 0x80u);
+    auto *area = reinterpret_cast<std::uint8_t *>(
+        reinterpret_cast<std::uintptr_t>(rule) + 0xf7u + i * 0x10u);
+    if (scan_006c4ac9(text, "%f %f %f %f", area, area + 4, area + 8,
+                      area + 12) != 4) {
+      count.value = 0;
+      break;
+    }
+  }
+  number.value.destroy_005cfcd2();
+}
+
+void __fastcall load_gilligan_00421d30(std::uint8_t *rule) {
+  auto &lane = *reinterpret_cast<MainRuleWord<std::int32_t> *>(rule + 0xf7);
+  lane.value = -1;
+  MainRuleProfile<std::int32_t> profile;
+  construct_profile_005cfd02(&profile.value, nullptr, rule_file_id,
+                            "AppRuleGilligan", "LaneIndex",
+                            &main_rule_cell<char, 0x871a2a>(), 2, 2);
+  profile.destination = &lane;
+  const auto initial = lane.value;
+  profile.default_value = initial;
+  profile.current_value = initial;
+  profile.install_table(integer_profile_table_006ec710);
+  load_profile_005cfd26(rule_file_id, "track.ini");
+  profile.value.destroy_005cfcd2();
+}
+
+enum class GateProfileWriteOrder : std::uint8_t { current, destination, saved };
+
+struct GateProfileRow {
+  std::uint16_t offset;
+  std::uint8_t slot;
+  GateProfileWriteOrder first;
+  const char *key;
+  char section[sizeof("AppRuleEnterPits")] = "AppRuleEnterPits";
+};
+
+bool missing_main_pit_gate_coordinate(
+    const MainRuleWord<std::uint32_t> *coordinate) {
+  constexpr float cutoff = -10000.0f; // Main 006ED6E4.
+  std::uint16_t status;
+  __asm {
+    mov edx, coordinate
+    fld dword ptr [edx]
+    fcomp dword ptr [cutoff]
+    fnstsw ax
+    mov status, ax
+  }
+  // The native parity test rejects less-than, but not unordered.
+  return (status & 0x0500) == 0x0100;
+}
+
+void __fastcall load_enter_pits_0041e070(std::uint8_t *rule) {
+  auto &gates = *reinterpret_cast<MainPitRuleGate (*)[4]>(rule + 0x337);
+  for (unsigned point = 0; point != 8; point += 2) {
+    for (auto &gate : gates) {
+      gate.enabled = 0;
+      gate.points[point].value = 0xc61c4400u;
+      gate.points[point + 1].value = 0xc61c4400u;
+    }
+  }
+
+  // Construction order (0041E0CD..0041E529), with slots indexed from
+  // ESP+0x10 after the saved registers. Descriptions occupy separate cells.
+  using Order = GateProfileWriteOrder;
+  constexpr static GateProfileRow rows[]{
+      {0x337, 15, Order::current,     "pit0_access_point0_dlat"},
+      {0x33b, 13, Order::destination, "pit0_access_point0_dlong"},
+      {0x33f, 11, Order::saved,       "pit0_access_point1_dlat"},
+      {0x343,  9, Order::current,     "pit0_access_point1_dlong"},
+      {0x399,  7, Order::destination, "pit0_entrance_point0_dlat"},
+      {0x39d,  5, Order::saved,       "pit0_entrance_point0_dlong"},
+      {0x3a1,  3, Order::current,     "pit0_entrance_point1_dlat"},
+      {0x3a5,  1, Order::destination, "pit0_entrance_point1_dlong"},
+      {0x368,  0, Order::saved,       "pit1_access_point0_dlat"},
+      {0x36c, 14, Order::current,     "pit1_access_point0_dlong"},
+      {0x370,  6, Order::destination, "pit1_access_point1_dlat"},
+      {0x374, 10, Order::saved,       "pit1_access_point1_dlong"},
+      {0x3ca,  4, Order::current,     "pit1_entrance_point0_dlat"},
+      {0x3ce, 12, Order::destination, "pit1_entrance_point0_dlong"},
+      {0x3d2,  2, Order::saved,       "pit1_entrance_point1_dlat"},
+      {0x3d6,  8, Order::destination, "pit1_entrance_point1_dlong"},
+  };
+  constexpr unsigned count = sizeof rows / sizeof *rows;
+  MainRuleProfile<std::uint32_t> profiles[count];
+  auto &descriptions = main_rule_cell<char[count], 0x871a19>();
+  for (unsigned i = 0; i != count; ++i) {
+    const auto &row = rows[i];
+    auto &profile = profiles[row.slot];
+    auto *destination =
+        reinterpret_cast<MainRuleWord<std::uint32_t> *>(rule + row.offset);
+    construct_profile_005cfd02(&profile.value, nullptr, rule_file_id, row.section,
+                              row.key, &descriptions[i], 2, 2);
+    const auto initial = destination->value; // DWORD, not an x87 load.
+    if (row.first == Order::current)
+      profile.current_value = initial;
+    if (row.first == Order::saved)
+      profile.default_value = initial;
+    profile.destination = destination;
+    if (row.first != Order::saved)
+      profile.default_value = initial;
+    if (row.first != Order::current)
+      profile.current_value = initial;
+    profile.install_table(nr::physics::float_profile_table_006ed6e8);
+  }
+  load_profile_005cfd26(rule_file_id, "track.ini");
+
+  constexpr unsigned gate_order[]{0, 2, 1, 3};
+  for (const auto index : gate_order) {
+    auto &gate = gates[index];
+    auto *points = gate.points;
+    const auto enabled = !missing_main_pit_gate_coordinate(points + 1) &&
+                         !missing_main_pit_gate_coordinate(points) &&
+                         !missing_main_pit_gate_coordinate(points + 3) &&
+                         !missing_main_pit_gate_coordinate(points + 2);
+    gate.enabled = enabled;
+    if (enabled)
+      build_pit_rule_gate_0041de80(rule, nullptr,
+                                  reinterpret_cast<float *>(points));
+  }
+  for (unsigned i = count; i != 0; --i)
+    profiles[rows[i - 1].slot].value.destroy_005cfcd2();
+}
+
+void __fastcall load_cut_course_0041c960(std::uint8_t *rule) {
+  auto &qualify_only = rule[0x1e7];
+  auto &live_qualify = static_cast<volatile std::uint8_t &>(qualify_only);
+  live_qualify = 0;
+  MainRuleProfile<std::uint8_t> profile;
+  construct_profile_005cfd02(&profile.value, nullptr, rule_file_id,
+                            "AppRuleCutCourse", "qual_only",
+                            &main_rule_cell<char, 0x871a18>(), 2, 2);
+  const auto initial = live_qualify;
+  profile.destination = &qualify_only;
+  profile.default_value = initial;
+  profile.current_value = initial;
+  profile.install_table(graphics::bool_profile_table_006ed680);
+  load_profile_005cfd26(rule_file_id, "track.ini");
+  profile.value.destroy_005cfcd2();
+}
+} // namespace
+
+// Main 0041C120 calls four loaders, then tail-dispatches Cut Course.
+void __cdecl load_track_rule_profiles_0041c120() {
+  load_inner_loop_004216b0(&main_rule_cell<std::uint8_t, 0x86eac8>());
+  load_gilligan_00421d30(&main_rule_cell<std::uint8_t, 0x871858>());
+  load_enter_pits_0041e070(&main_rule_cell<std::uint8_t, 0x870100>());
+  load_enter_pits_0041e070(&main_rule_cell<std::uint8_t, 0x870bc8>());
+  load_cut_course_0041c960(&main_rule_cell<std::uint8_t, 0x86d188>());
+}
+
 // 005952B0. Catalog rows are 0x120 bytes; stop after the 128th accepted
 // directory.
 void __cdecl prepare_game_foreground_005952b0() {
@@ -1576,10 +1847,6 @@ int scan_named_track_section(const char *, void *, void *, char *);
 } // namespace nr2003::server
 #else
 #include "series_selection.h"
-
-namespace nr2003::core {
-extern std::uint8_t main_zero_state_00761000[0x84f000];
-}
 #endif
 
 namespace {

@@ -1,4 +1,5 @@
 #include "main_model_draw_dependencies.h"
+#include "core/crt_startup.h"
 
 namespace {
 using Word = std::uint32_t;
@@ -28,6 +29,26 @@ constexpr std::array<Word, 41> draw_kind_modes() {
     return modes;
 }
 
+// CRT row 2191: Main 0051C230 / Server 0051BD40 write these DWORDs in order.
+void initialize_model_draw_state(void* state) {
+    auto* const bytes = static_cast<std::uint8_t*>(state);
+    const auto store = [bytes](unsigned offset, Word value) {
+        *reinterpret_cast<volatile Word*>(bytes + offset) = value;
+    };
+    store(0x00, 0);
+    store(0x04, 0);
+    store(0x08, 0xbf800000u);
+    store(0x0c, 1);
+    store(0x10, 0);
+    store(0x14, 0);
+    store(0x18, 0);
+    store(0x1c, 0);
+    store(0x20, 0);
+    store(0x24, 0);
+    store(0x28, 0);
+    store(0x2c, 0);
+}
+
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -39,6 +60,7 @@ constexpr std::array<Word, 41> draw_kind_modes() {
 namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 extern void* sound_bank_resources_00c0057c[5];
+std::int32_t __cdecl register_exit_006c4a50(core::ExitFunction);
 
 namespace {
 auto* cell(Word address) { return server_zero_state_00760000 + (address - 0x760000u); }
@@ -61,6 +83,8 @@ auto model_listener_sources_0074c058 = listener_routes(listener_positions_0074be
 __declspec(noinline) int model_listener_mode_00556d70() {
     return static_cast<const volatile std::int32_t&>(listener_mode_00747498);
 }
+
+void __cdecl finish_model_draw_state_0051bdd0() {}
 }
 
 std::array<void*, 41> model_listener_sources_0074bdc0 = listener_routes(listener_positions_0074bbd0);
@@ -100,6 +124,11 @@ Word __cdecl model_camera_kind_0056b580(std::int32_t kind) { return kind >= 1 &&
 Word __cdecl model_camera_kind_thunk_0056b5a0(std::int32_t kind) { return model_camera_kind_0056b580(kind); }
 
 void* __cdecl model_draw_state_0051bde0() { return cell(0xbce7d0); }
+
+void __cdecl cpp_initializer_0051bd30() {
+    initialize_model_draw_state(model_draw_state_0051bde0());
+    register_exit_006c4a50(finish_model_draw_state_0051bdd0);
+}
 
 // 00548510 reads the selector after the model's packet callback.
 Word __cdecl model_draw_feature_00548510(Word volatile selector) {
@@ -202,5 +231,16 @@ U __cdecl model_camera_kind_0056ba70(std::int32_t value) {return value>=1&&value
 U __cdecl model_camera_kind_thunk_0056ba90(std::int32_t kind) { return model_camera_kind_0056ba70(kind); }
 // Main 00557260, 5 bytes. Use the existing listener-mode provider.
 std::int32_t __cdecl model_listener_mode_00557260() { return nr2003::menus::current_listener_mode_004efd80(); }
+}
+
+namespace nr2003::core {
+namespace {
+void __cdecl finish_model_draw_state_0051c2c0() {}
+}
+
+void __cdecl cpp_initializer_0051c220() {
+    initialize_model_draw_state(graphics::model_draw_state_0051c2d0());
+    register_exit_006c4f40(finish_model_draw_state_0051c2c0);
+}
 }
 #endif

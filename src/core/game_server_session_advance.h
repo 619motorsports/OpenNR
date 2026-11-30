@@ -8,13 +8,14 @@ void __fastcall update_session_level_005a4b10(void*,void*,std::uint32_t,std::uin
 // Native floating results stay in ST0 without a C++ return adapter.
 void __cdecl session_engine_response_005a3ba0(std::uint32_t,std::uint32_t,std::uint32_t);
 void __cdecl session_engine_polynomial_005a3be0(std::uint32_t);
-// These native views have no proven complete storage owner.
-extern const std::uint8_t session_advance_time_scale_006ee698[];
-extern const std::uint8_t session_advance_time_stride_006ee578[];
-extern const std::uint8_t session_advance_sine_scale_006ee718[];
-extern const std::uint8_t session_advance_cosine_scale_006ee720[];
+extern const double session_advance_time_scale_006ee698;
+extern const double session_advance_sine_scale_006ee718;
+extern const double session_advance_cosine_scale_006ee720;
+
+// The indexed session engine values read can also reach this scalar.
 extern const std::uint8_t session_advance_phase_scale_006f6f90[];
-extern const std::uint8_t session_advance_phase_frequency_006f53c0[];
+
+// These native views have no proven complete storage owner.
 extern const std::uint8_t session_engine_polynomial_006f6f50[];
 extern const std::uint8_t session_engine_response_scale_006f6f78[];
 extern const std::uint8_t session_engine_response_drag_006f6f74[];

@@ -1,6 +1,9 @@
 #include "game_server_model_updates.h"
 
 namespace nr2003::core {
+// Main .rdata 006F3E7C: 42400000, read by FCOMP at 004FAD1A.
+extern const float server_model_prepare_limit_006f3e7c = 48.0f;
+
 // NR2003.exe 004FACC0, 266 bytes.
 void __cdecl prepare_session_models_004facc0() {
     auto& delay = *reinterpret_cast<volatile std::uint32_t*>(server_model_prepare_delay_00b6e94c);

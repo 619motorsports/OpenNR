@@ -60,8 +60,8 @@ extern "C" char* timezone_names_0075d238[2];
 extern "C" std::int32_t timezone_bias_0075d1ac;
 extern "C" std::int32_t daylight_enabled_0075d1b0;
 extern "C" std::int32_t daylight_bias_0075d1b4;
-extern "C" std::uint8_t lap_crt_data_006ffd44[];
-extern "C" std::uint8_t lap_crt_data_006ffd40[];
+extern "C" const std::uint8_t lap_crt_data_006ffd44[];
+extern "C" const std::uint8_t lap_crt_data_006ffd40[];
 extern "C" std::uint8_t lap_crt_data_006e91dc[];
 #pragma comment(linker, "/alternatename:_lap_crt_data_006e91dc=__imp__WideCharToMultiByte@32")
 extern "C" std::uint8_t lap_crt_data_0075d45c[];
@@ -82,9 +82,6 @@ extern "C" std::uint8_t lap_crt_data_006fffd0[];
 extern "C" std::uint8_t lap_crt_data_00f9f220[];
 extern "C" std::uint8_t lap_crt_data_006e919c[];
 #pragma comment(linker, "/alternatename:_lap_crt_data_006e919c=__imp__SetEnvironmentVariableA@8")
-extern "C" std::uint8_t lap_crt_data_00fae92c[];
-#pragma comment(linker, "/alternatename:_lap_crt_data_00fae92c=?crt_multibyte_active_00fae92c@core@nr2003@@3IA")
-extern "C" std::uint8_t lap_crt_data_00faea41[];
 extern "C" void lap_crt_provider_006d0236();
 #pragma comment(linker, "/alternatename:_lap_crt_provider_006d0236=?crt_lock_006d0236@core@nr2003@@YAXH@Z")
 extern "C" void lap_crt_provider_006d0297();
@@ -111,8 +108,6 @@ extern "C" void lap_crt_provider_006cc08f();
 #pragma comment(linker, "/alternatename:_lap_crt_provider_006cc08f=?crt_reallocate_006cc08f@core@nr2003@@YAPAXPAXI@Z")
 extern "C" void lap_crt_provider_006c6708();
 #pragma comment(linker, "/alternatename:_lap_crt_provider_006c6708=?crt_message_exit_006c6708@core@nr2003@@YAXH@Z")
-extern "C" void lap_crt_provider_006c6190();
-#pragma comment(linker, "/alternatename:_lap_crt_provider_006c6190=?find_character_006c6190@core@nr2003@@YAPBDPBDH@Z")
 extern "C" void lap_crt_provider_006cfaf9();
 #pragma comment(linker, "/alternatename:_lap_crt_provider_006cfaf9=?get_thread_data_006cfaf9@core@nr2003@@YAPAUCrtThreadData@12@XZ")
 }

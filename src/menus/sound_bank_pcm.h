@@ -10,7 +10,7 @@ extern const std::uint8_t controller_step_constant_006ea504[];
 
 namespace nr2003::menus {
 
-extern const std::uint8_t sound_bank_mix_threshold_006ef6d8[];
+extern const std::uint8_t sound_bank_mix_threshold_006ef6d8[8];
 
 std::uint32_t __fastcall mix_sound_bank_primary_004eb4d0(SoundBankResource*, void*, void*, std::uint32_t, std::uint32_t);
 std::uint32_t __fastcall mix_sound_bank_zero_phase_004ec8d0(SoundBankResource*, void*, void*, std::uint32_t, std::uint32_t);

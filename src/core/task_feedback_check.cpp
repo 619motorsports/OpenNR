@@ -38,6 +38,19 @@ void check_task_feedback_reset() {
     std::memcpy(&bits, &feedback_rate_00f72140, sizeof(bits));
     assert(bits == 0 && task_signals_007559b8.rate_adjust == 1.0f);
 
+    constexpr std::uint32_t nan_bits = 0x7fc12345;
+    float nan;
+    std::memcpy(&nan, &nan_bits, sizeof(nan));
+    set_task_rate_adjust_005f7b30(nan);
+    std::memcpy(&bits, &task_signals_007559b8.rate_adjust, sizeof(bits));
+    assert(bits == nan_bits);
+
+    task_rate_margin_007559a0 = nan;
+    task_scheduler_00f72154.rate_initialized = 0;
+    set_task_rate_adjust_005f7b30(1.0f);
+    std::memcpy(&bits, &task_rate_margin_007559a0, sizeof(bits));
+    assert(bits == nan_bits && task_signals_007559b8.rate_adjust == 1.0f);
+
     feedback_count_00f7213c = saved_count;
     feedback_rate_00f72140 = saved_rate;
     feedback_previous_00f72150 = saved_previous;

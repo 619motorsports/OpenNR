@@ -187,6 +187,13 @@ void __cdecl attach_alternative_context_005c24f0(std::uint8_t* context, float co
         report_context_status_005c2c00(context, 0x401, nullptr);
 }
 
+void __cdecl close_race_context_005c2530(std::uint8_t* context) {
+    // 005C27F0 sets this byte before 005C2530 reads the logging flag.
+    static_cast<volatile std::uint8_t*>(context)[0x24] = 1;
+    if (static_cast<const volatile std::uint8_t&>(connection_log_flag_00f44f49) != 0)
+        report_context_status_005c2c00(context, 0x403, nullptr);
+}
+
 void __cdecl attach_context_socket_005c2560(std::uint8_t* context, float connect_seconds,
                                           float close_seconds, void* socket) {
     const auto index = context_index_005c2920(context);

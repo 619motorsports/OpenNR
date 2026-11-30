@@ -26,12 +26,13 @@ void __cdecl set_recorded_model_phase_005632e0(void* record, std::uint32_t phase
 }
 void __cdecl reset_recorded_model_motion_005635c0(void* record) {
     const auto base = reinterpret_cast<std::uintptr_t>(record);
+    const auto motion_flags = word(base, 0x14fc);
     word(base, 0x1508) = 0x43960000u;
     word(base, 0x1518) = 0x43960000u;
     word(base, 0x150c) = 0;
     word(base, 0x1510) = 0;
     word(base, 0x1514) = 0;
-    word(base, 0x14fc) = word(base, 0x14fc) & 0xffffffe7u;
+    word(base, 0x14fc) = motion_flags & 0xffffffe7u;
     word(base, 0x1590) = 0;
     word(base, 0x1483) = 0;
     word(base, 0x1196) = 0;

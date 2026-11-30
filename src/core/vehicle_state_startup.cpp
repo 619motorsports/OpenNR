@@ -855,6 +855,19 @@ __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliarySwitches::active_00
     return relative_activity_00520f80() != 0;
 }
 
+// Main 0071F1D8 and 0071F248: separate 27-float tables read by 00521000.
+float auxiliary_refresh_factors_0071f1d8[] = {
+    0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f,
+    0.75f, 1.0f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f
+};
+
+float auxiliary_refresh_limits_0071f248[] = {
+    0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.75f,
+    0.5f, 1.0f, 0.25f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f
+};
+
 float auxiliary_activity_thresholds_0071f2b8[27] = {
     1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
     1.0f, 0.0f, 0.7f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,

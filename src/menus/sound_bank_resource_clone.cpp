@@ -1,5 +1,6 @@
 #include "sound_bank_resource.h"
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace nr2003::menus {
 
 SoundBankResource* __fastcall clone_sound_bank_zero_004ecc00(SoundBankResource* resource, void*) {
@@ -15,6 +16,7 @@ SoundBankResource* __fastcall clone_sound_bank_one_004ece80(SoundBankResource* r
 }
 
 }
+#else
 
 namespace nr2003::server {
 using menus::SoundBankResource;
@@ -30,3 +32,4 @@ SoundBankResource* __fastcall clone_sound_bank_one_004ec990(SoundBankResource* r
     return static_cast<SoundBankResource*>(create_sound_bank_resource_004ea4a0(resource->bank, 1, key));
 }
 }
+#endif

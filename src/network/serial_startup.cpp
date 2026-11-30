@@ -2,8 +2,37 @@
 
 #include <cstring>
 
+namespace {
+#pragma pack(push, 1)
+struct SerialRecordWord {
+    volatile std::uint32_t value;
+};
+#pragma pack(pop)
+static_assert(alignof(SerialRecordWord) == 1);
+static_assert(sizeof(SerialRecordWord) == 4);
+
+__forceinline void initialize_serial_records(std::uint8_t* record) {
+    for (unsigned row = 0; row < 4; ++row, record += 0xACD) {
+        reinterpret_cast<SerialRecordWord*>(record + 0x490)->value = 0;
+        for (unsigned offset = 0x90; offset < 0x490; offset += 4)
+            reinterpret_cast<SerialRecordWord*>(record + offset)->value = 0xFFFFFFFFu;
+        reinterpret_cast<SerialRecordWord*>(record + 0x8A8)->value = 0;
+        *static_cast<volatile std::uint8_t*>(record + 0x8B4) = 0;
+        for (unsigned offset = 0x4A8; offset < 0x8A8; offset += 4)
+            reinterpret_cast<SerialRecordWord*>(record + offset)->value = 0xFFFFFFFFu;
+        reinterpret_cast<SerialRecordWord*>(record + 0x8B9)->value = 0;
+        reinterpret_cast<SerialRecordWord*>(record + 0x8B5)->value = 0;
+    }
+}
+}
+
 #if !defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::network {
+// NR2003.exe CRT row 3400: 005CA770 tail-jumps to 005CA780, with a plain ret at 005CA7D2.
+void __cdecl initialize_serial_records_005ca770() {
+    initialize_serial_records(serial_storage_00f575e8);
+}
+
 // NR2003.exe 005CA800, 340 bytes. Each accepted probe increments the live count after its name DWORD store.
 __declspec(noinline) int __cdecl begin_serial_005ca800() {
     struct Capture { std::uint32_t disabled, count, word; std::uint8_t byte; int result; } volatile captured;
@@ -72,7 +101,13 @@ extern std::uint8_t server_zero_state_00760000[0x84f000];
 namespace {
 auto* const serial_state = server_zero_state_00760000 + (0x00f5927c - 0x00760000);
 auto* const serial_rows = serial_state - 0xec;
+constexpr auto* serial_records_00f56658 = server_zero_state_00760000 + (0x00f56658 - 0x00760000);
 using network::serial_field;
+}
+
+// Server CRT row 3400: 005CA280 tail-jumps to 005CA290, with a plain ret at 005CA2E2.
+void __cdecl initialize_serial_records_005ca280() {
+    initialize_serial_records(serial_records_00f56658);
 }
 
 void __cdecl enable_serial_005ca2f0() {
@@ -102,9 +137,8 @@ int __cdecl begin_serial_005ca310() {
             }
         }
     }
-    auto* const objects = server_zero_state_00760000 + (0x00f56660 - 0x00760000);
     for (unsigned offset = 0; offset < 0x2b34; offset += 0xacd)
-        serial_field<std::uint8_t>(objects, offset) = 0;
+        serial_field<std::uint8_t>(serial_records_00f56658, offset + 8) = 0;
     serial_field<std::uint8_t>(serial_state, 0) = 1;
     return 1;
 }

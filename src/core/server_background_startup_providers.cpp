@@ -105,6 +105,12 @@ void __cdecl initialize_background_configuration_0055a160() {
     initialize_session_configuration_0056e190(startup_cell(0x00c0599a));
 }
 
+// Server 0055A200 reads the dword at +0x40 in the packed configuration.
+std::int32_t __cdecl background_track_key_0055a200() {
+    return reinterpret_cast<const volatile PackedValue<std::int32_t>*>(
+        startup_cell(0x00c059da))->value;
+}
+
 // Server 0055A280 and 004233A0. Read the chassis type even when the flag masks it.
 std::uint32_t __cdecl car_context_004233a0() {
     const auto* config = reinterpret_cast<const volatile PackedValue<std::uint32_t>*>(
@@ -123,16 +129,16 @@ namespace {
 
 const volatile float track_reset_range_006f5edc = 300.0f;
 
-// Server 005A1840 uses the same x87 descriptor builder as Main (Server 005BE550).
+// Server 005A1840 calls the Server descriptor builder at 005BE550.
 void __cdecl initialize_track_reset_descriptors_005a1840() {
-    core::initialize_track_reset_descriptor_005bea40(startup_cell(0x00e0a6cc), 16.0f, 0x1.921fb6p+0f, 10, 1);
-    core::initialize_track_reset_descriptor_005bea40(startup_cell(0x00e0a714), 16.0f, 0x1.921fb6p+1f, 10, 1);
-    core::initialize_track_reset_descriptor_005bea40(startup_cell(0x00e0a6b0), 1024.0f, 25.0f, 9, 0);
+    initialize_track_reset_descriptor_005be550(startup_cell(0x00e0a6cc), 16.0f, 0x1.921fb6p+0f, 10, 1);
+    initialize_track_reset_descriptor_005be550(startup_cell(0x00e0a714), 16.0f, 0x1.921fb6p+1f, 10, 1);
+    initialize_track_reset_descriptor_005be550(startup_cell(0x00e0a6b0), 1024.0f, 25.0f, 9, 0);
     const auto range = track_reset_range_006f5edc;
-    core::initialize_track_reset_descriptor_005bea40(startup_cell(0x00e0a6fc), 128.0f, range, 17, 1);
-    core::initialize_track_reset_descriptor_005bea40(startup_cell(0x00e0a730), 16.0f, 32000.0f, 10, 0);
-    core::initialize_track_reset_descriptor_005bea40(startup_cell(0x00e0a74c), 128.0f, 0x1.0c1524p-1f, 6, 1);
-    core::initialize_track_reset_descriptor_005bea40(startup_cell(0x00e0a774), 12.0f, 1.0f, 5, 0);
+    initialize_track_reset_descriptor_005be550(startup_cell(0x00e0a6fc), 128.0f, range, 17, 1);
+    initialize_track_reset_descriptor_005be550(startup_cell(0x00e0a730), 16.0f, 32000.0f, 10, 0);
+    initialize_track_reset_descriptor_005be550(startup_cell(0x00e0a74c), 128.0f, 0x1.0c1524p-1f, 6, 1);
+    initialize_track_reset_descriptor_005be550(startup_cell(0x00e0a774), 12.0f, 1.0f, 5, 0);
 }
 
 void configure_background_telemetry(const char* instance) {

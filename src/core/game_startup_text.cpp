@@ -7,6 +7,9 @@ namespace nr2003::core {
 
 volatile LONG startup_log_signal_007566fc[1]{-1};
 
+// The first formatting call turns this into the wide format "%.63S".
+const std::uint16_t startup_log_format_007567f0[] = {'%', '%', '.', '%', 'd', 'S', 0};
+
 // Main 0061CD40..0061CDD1 retains both formatting calls and the native empty-path read.
 void __cdecl begin_0061cd40(const char* name, const char* directory) {
     std::uint16_t format[32];

@@ -1,8 +1,24 @@
 #include "model_drafting.h"
 
+#if defined(NR2003_SERVER_FOREGROUND)
+#define DRAFTING_NAMESPACE nr2003::server
+#define DRAFTING_INTERPOLATE interpolate_model_drafting_00567328
+#define DRAFTING_COEFFICIENT model_drafting_coefficient_005afd40
+#define DRAFTING_TABLE drafting_table_006f6228
+#define DRAFTING_BANDS drafting_bands_006f6334
+#define DRAFTING_SAMPLES drafting_samples_00e7c2e4
+#else
+#define DRAFTING_NAMESPACE nr::physics
+#define DRAFTING_INTERPOLATE interpolate_model_drafting_00567818
+#define DRAFTING_COEFFICIENT model_drafting_coefficient_005b0230
+#define DRAFTING_TABLE drafting_table_006f7228
+#define DRAFTING_BANDS drafting_bands_006f7334
+#define DRAFTING_SAMPLES drafting_samples_00e7d274
+#endif
+
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
-namespace nr::physics {
+namespace DRAFTING_NAMESPACE {
 namespace drafting_interpolation {
 void __fastcall interpolate(volatile std::uint32_t* arguments) {
     auto* table=reinterpret_cast<const std::uint8_t*>(arguments[1]);
@@ -39,10 +55,14 @@ void __fastcall interpolate(volatile std::uint32_t* arguments) {
     }
     __asm fstp st(0)
 }
+#if defined(NR2003_SERVER_FOREGROUND)
+// The Server's 006F4350 comparison operand is separate from the band origins.
+constexpr std::uint32_t coefficient_threshold_006f4350=0x40600000u;
+#endif
 constexpr std::uint32_t coefficient_scale=0x3e924925u;
 }
-// NR2003.exe 00567818, 113 bytes. Save every native preserved register around the readable loop.
-__declspec(naked) void __cdecl interpolate_model_drafting_00567818(void*,const void*,std::uint32_t){__asm {
+// Main 00567818 / Server 00567328, 113 bytes. Preserve the native register contract.
+__declspec(naked) void __cdecl DRAFTING_INTERPOLATE(void*,const void*,std::uint32_t){__asm {
     push edx
     push ecx
     push ebx
@@ -55,15 +75,20 @@ __declspec(naked) void __cdecl interpolate_model_drafting_00567818(void*,const v
     pop edx
     ret
 }}
-// NR2003.exe 005B0230, 90 bytes. The lateral word remains live across interpolation.
-__declspec(naked) void __cdecl model_drafting_coefficient_005b0230(std::uint32_t,std::uint32_t){__asm {
+// Main 005B0230 / Server 005AFD40, 90 bytes. Interpolation writes only the first
+// two sample words; the outer band's second sample comes from the image zero state.
+__declspec(naked) void __cdecl DRAFTING_COEFFICIENT(std::uint32_t,std::uint32_t){__asm {
     mov eax,[esp+4]
     push eax
-    push offset drafting_table_006f7228
-    push offset drafting_samples_00e7d274
-    call interpolate_model_drafting_00567818
+    push offset DRAFTING_TABLE
+    push offset DRAFTING_SAMPLES
+    call DRAFTING_INTERPOLATE
     fld dword ptr [esp+14h]
-    fcomp dword ptr [drafting_bands_006f7334+4]
+#if defined(NR2003_SERVER_FOREGROUND)
+    fcomp dword ptr [drafting_interpolation::coefficient_threshold_006f4350]
+#else
+    fcomp dword ptr [DRAFTING_BANDS+4]
+#endif
     add esp,0ch
     fnstsw ax
     test ah,5
@@ -74,12 +99,12 @@ outer_band:
     mov eax,1
 selected_band:
     fld dword ptr [esp+8]
-    fsub dword ptr [drafting_bands_006f7334+eax*4]
-    fld dword ptr [drafting_samples_00e7d274+eax*4+4]
-    fsub dword ptr [drafting_samples_00e7d274+eax*4]
+    fsub dword ptr [DRAFTING_BANDS+eax*4]
+    fld dword ptr [DRAFTING_SAMPLES+eax*4+4]
+    fsub dword ptr [DRAFTING_SAMPLES+eax*4]
     fmulp st(1),st(0)
     fmul dword ptr [drafting_interpolation::coefficient_scale]
-    fadd dword ptr [drafting_samples_00e7d274+eax*4]
+    fadd dword ptr [DRAFTING_SAMPLES+eax*4]
     ret
 }}
 }

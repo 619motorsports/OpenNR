@@ -2,6 +2,8 @@
 
 namespace nr2003::core {
 
+static const double controller_random_span_006ea4e8 = -90.0;
+
 // Main 0051A9C0, 246 bytes. Service calls can change the countdown and flags.
 void TrackControllerState::advance_flags_0051a9c0() {
     auto* object = reinterpret_cast<std::uint8_t*>(this);

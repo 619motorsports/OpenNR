@@ -2,6 +2,7 @@
 #include "wave_factory.h"
 #include "sound_curves.h"
 #include "sound_resource_startup.h"
+#include "core/series_profiles.h"
 #include "core/x87_trig.h"
 #include "runtime/rts.h"
 
@@ -11,6 +12,14 @@
 #include <intrin.h>
 #pragma STDC FENV_ACCESS ON
 
+extern "C" {
+void __fastcall server_construct_profile_005cf812(nr2003::core::SeriesProfileValue*, void*,
+    std::int32_t, const char*, const char*, const char*, std::int32_t, std::int32_t);
+void __fastcall server_season_destroy_005cf7e2(nr2003::core::SeriesProfileValue*, void*);
+}
+#pragma comment(linker, "/alternatename:@server_construct_profile_005cf812@32=??0ProfileValue@@QAE@HQBD00W4SaveOption@0@1@Z")
+#pragma comment(linker, "/alternatename:@server_season_destroy_005cf7e2@8=??1ProfileValue@@UAE@XZ")
+
 namespace nr2003::server {
 
 using menus::SoundBank;
@@ -19,6 +28,7 @@ using menus::sound_bank_startup::delete_sound_instance;
 using menus::sound_bank_startup::load_sound_banks;
 using menus::sound_bank_startup::release_sound_banks;
 std::int32_t __cdecl register_exit_006c4a50(void (__cdecl*)());
+const void* startup_integer_methods();
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 
 alignas(8) SoundBank sound_banks_00bf8880[5];
@@ -74,6 +84,21 @@ struct SoundResourceDescriptor {
 };
 #pragma pack(pop)
 static_assert(sizeof(SoundResourceDescriptor) == 9);
+
+constexpr char sound_variant_section_0074fbf0[] = "Sound";
+constexpr char sound_variant_key_0074fbdc[] = "interpolationValue";
+constexpr auto sound_variant_profile_offset = 0x00d8b398 - 0x00760000;
+constexpr auto sound_variant_description_offset = 0x00d8b471 - 0x00760000;
+static_assert(sound_variant_profile_offset + sizeof(core::SeriesIntegerProfile) <= sizeof server_zero_state_00760000);
+static_assert(sound_variant_description_offset + sizeof(char) <= sizeof server_zero_state_00760000);
+
+core::SeriesIntegerProfile& sound_variant_profile_00d8b398() {
+    return *reinterpret_cast<core::SeriesIntegerProfile*>(server_zero_state_00760000 + sound_variant_profile_offset);
+}
+
+void __cdecl destroy_sound_variant_profile_005935d0() {
+    server_season_destroy_005cf7e2(&sound_variant_profile_00d8b398().value, nullptr);
+}
 
 constexpr SoundResourceDescriptor sound_resource_descriptors_006f5b28[] = {
     {"hit_hard", 0, 0x3dcccccdu}, {"hit_med", 0, 0x3f800000u}, {"hit_soft", 0, 0x3f800000u},
@@ -930,6 +955,23 @@ void* __cdecl create_sound_sample_resource_004ece30(const char* filename, float 
     auto* sample = create_sound_sample_from_file_004ece80(file, scale, option, -1);
     ::fileClose(file);
     return sample;
+}
+
+// Server CRT slot 2931: 00593560 constructs and then registers the same profile.
+void __cdecl cpp_initializer_00593560() {
+    auto& profile = sound_variant_profile_00d8b398();
+    auto* description = reinterpret_cast<char*>(server_zero_state_00760000 + sound_variant_description_offset);
+    server_construct_profile_005cf812(&profile.value, nullptr, 0,
+        sound_variant_section_0074fbf0, sound_variant_key_0074fbdc, description, 2, 2);
+    const auto seed = static_cast<std::uint32_t>(
+        static_cast<const volatile std::int32_t&>(sound_resource_variant_00d8b46c));
+    static_cast<std::uint32_t* volatile&>(profile.destination) =
+        reinterpret_cast<std::uint32_t*>(&sound_resource_variant_00d8b46c);
+    static_cast<volatile std::uint32_t&>(profile.default_value) = seed;
+    static_cast<volatile std::uint32_t&>(profile.current_value) = seed;
+    static_cast<void** volatile&>(profile.value.table) =
+        static_cast<void**>(const_cast<void*>(startup_integer_methods()));
+    register_exit_006c4a50(destroy_sound_variant_profile_005935d0);
 }
 
 // Server 005935E0..005937C0. The fallback does not clear the sample's counter.

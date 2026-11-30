@@ -6,11 +6,22 @@
 #include "menus/view_object_initialize.h"
 #include "core/crt_memory.h"
 #include "core/crt_error_text.h"
+#include "core/crt_formatted_output.h"
+#include "graphics/startup_graphics_options.h"
+#include <algorithm>
+#include <iterator>
 #include <windows.h>
 #include <intrin.h>
-#pragma intrinsic(_AddressOfReturnAddress)
+#pragma intrinsic(_AddressOfReturnAddress, __movsd, __movsb)
 #include "core/game_server_view_transfer.h"
 #include "network/worker_packet_protocol_dependencies.h"
+
+extern "C" {
+extern char main_protocol_status_text_00759300[];
+extern const std::int32_t main_protocol_status_run_starts[20];
+extern const std::uint16_t main_protocol_status_run_indices[21];
+extern const std::uint16_t main_protocol_status_string_offsets[319];
+}
 
 using namespace nr2003::core;
 using namespace nr2003::network;
@@ -1762,4 +1773,49 @@ __declspec(noinline) void* __fastcall construct_native_character_substring_00640
     return reinterpret_cast<void*>(output);
 }
 }
+
+namespace nr2003::network {
+// Main 00630D50, 37 bytes. Copy forward in four-byte groups, then copy the remaining bytes.
+__declspec(noinline) void* __cdecl lower_protocol_00630d50(void*, const void*, std::uint32_t) {
+    const auto* const homes = static_cast<const volatile std::uintptr_t*>(_AddressOfReturnAddress()) + 1;
+    const auto count = homes[2];
+    const auto destination = homes[0];
+    if (count != 0) {
+        const auto source = homes[1];
+        const auto words = count >> 2u;
+        __movsd(reinterpret_cast<unsigned long*>(destination),
+            reinterpret_cast<const unsigned long*>(source), words);
+        const auto bytes = words << 2u;
+        __movsb(reinterpret_cast<unsigned char*>(destination + bytes),
+            reinterpret_cast<const unsigned char*>(source + bytes), count & 3u);
+    }
+    return reinterpret_cast<void*>(destination);
+}
+
+extern std::uint8_t protocol_status_scratch_00f9d1a0[];
+
+// Main 00696800 returns pointers into writable [00759300,0075B872).
+// Misses at 00697250 format through 006C4F81 using 00759300 or 0071E860 into 00F9D1A0.
+std::uint32_t __cdecl lower_protocol_00696800(std::uint32_t bits) {
+    const auto status = static_cast<std::int32_t>(bits);
+    const auto first = std::begin(main_protocol_status_run_starts);
+    const auto upper = std::upper_bound(first, std::end(main_protocol_status_run_starts), status);
+    if (upper != first) {
+        const auto run = upper - first - 1;
+        const auto delta = bits - static_cast<std::uint32_t>(first[run]);
+        const std::uint32_t start = main_protocol_status_run_indices[run];
+        const std::uint32_t end = main_protocol_status_run_indices[run + 1];
+        if (delta < end - start) {
+            return reinterpret_cast<std::uint32_t>(
+                main_protocol_status_text_00759300 + main_protocol_status_string_offsets[start + delta]);
+        }
+    }
+
+    auto* const scratch = reinterpret_cast<char*>(protocol_status_scratch_00f9d1a0);
+    core::format_006c4f81(scratch, status >= -2999 && status <= -2900
+        ? main_protocol_status_text_00759300 : graphics::bool_format_0071e860, status);
+    return reinterpret_cast<std::uint32_t>(scratch);
+}
+}
+
 #pragma runtime_checks("", restore)

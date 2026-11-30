@@ -4,6 +4,16 @@
 #include "../runtime/rts.h"
 
 namespace nr2003::core {
+alignas(4) char session_voice_primary_directory_00733580[12] = "sound/spcc";
+alignas(4) char session_voice_primary_fallback_0073358c[12] = "NOISE1.WAV";
+alignas(4) char session_voice_primary_fallback_directory_00733598[12] = "sound/spcc";
+alignas(4) char session_voice_default_name_007335a4[12] = "NOISE1.WAV";
+alignas(4) char session_voice_secondary_directory_007335b0[12] = "sound/spcc";
+alignas(4) char session_voice_secondary_fallback_007335bc[12] = "NOISE1.WAV";
+alignas(4) char session_voice_secondary_fallback_directory_007335c8[12] = "sound/spcc";
+alignas(4) char session_voice_subdirectory_007336d8[8] = "SPCC";
+alignas(4) char session_voice_sound_directory_007336e0[8] = "SOUND";
+
 namespace {
 SessionVoiceRecord* primary() {
     return reinterpret_cast<SessionVoiceRecord*>(session_voice_storage_0089e474 + 12);
@@ -85,7 +95,7 @@ std::uint32_t __cdecl load_session_voice_secondary_00453700() {
 
 // Main 00453510..0045363D captures the source and name before its guards.
 void __cdecl refresh_session_voice_00453510(SessionVoiceRecord* record) {
-    void* const source = *reinterpret_cast<void* volatile*>(menus::sound_dispatch_source_00732a3c);
+    void* const source = static_cast<std::uint8_t* volatile&>(menus::sound_dispatch_source_00732a3c);
     const char* const name = record->name;
     if (source == nullptr || name == nullptr) return;
     if (record->load_required == 0) {
@@ -131,16 +141,5 @@ void __cdecl set_session_voice_text_004548f0(const wchar_t* text) {
     if (text != nullptr) crt_wide_copy_006c5ac2(session_voice_text_008a1a48, text);
     else *static_cast<volatile wchar_t*>(session_voice_text_008a1a48) = 0;
     session_voice_text_ready_008a19bd = 1;
-}
-
-// Main 006C5AC2..006C5AE6 returns the original destination pointer.
-wchar_t* __cdecl crt_wide_copy_006c5ac2(wchar_t* output, const wchar_t* input) {
-    auto* next = output;
-    wchar_t character;
-    do {
-        character = *static_cast<const volatile wchar_t*>(input++);
-        *static_cast<volatile wchar_t*>(next++) = character;
-    } while (character != 0);
-    return output;
 }
 }

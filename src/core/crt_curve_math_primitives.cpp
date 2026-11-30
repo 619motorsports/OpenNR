@@ -1,4 +1,6 @@
 #include "crt_curve_math.h"
+
+#if !defined(NR2003_SERVER_FOREGROUND)
 #include "task_clock_math.h"
 
 #include <cstring>
@@ -52,3 +54,72 @@ std::int64_t __cdecl crt_ftol_double(double value) {
 }
 
 }
+#else
+
+namespace nr2003::server {
+
+// server.exe 006CD09B..006CD0AC: round under the live control word, then reload the qword result.
+__declspec(naked) double __cdecl crt_round_x87_006cd09b(double) {
+    __asm {
+        PUSH EBP
+        MOV EBP, ESP
+        PUSH ECX
+        PUSH ECX
+        FLD qword ptr [EBP + 0x8]
+        FRNDINT
+        FSTP qword ptr [EBP - 0x8]
+        FLD qword ptr [EBP - 0x8]
+        LEAVE
+        RET
+    }
+}
+
+// server.exe 006CD13A..006CD193: classify the incoming binary64 words without an x87 load.
+__declspec(naked) std::int32_t __cdecl crt_special_type_006cd13a(double) {
+    __asm {
+        PUSH EBP
+        MOV EBP, ESP
+        XOR EDX, EDX
+        CMP dword ptr [EBP + 0xc], 0x7ff00000
+        JNE check_negative_infinity
+        CMP dword ptr [EBP + 0x8], EDX
+        JNE check_nan
+        PUSH 1
+        JMP return_class
+    check_negative_infinity:
+        CMP dword ptr [EBP + 0xc], 0xfff00000
+        JNE check_nan
+        CMP dword ptr [EBP + 0x8], EDX
+        JNE check_nan
+        PUSH 2
+        JMP return_class
+    check_nan:
+        MOV ECX, dword ptr [EBP + 0xe]
+        MOV EAX, 0x7ff8
+        AND ECX, EAX
+        CMP CX, AX
+        JNE check_signaling_nan
+        PUSH 3
+        JMP return_class
+    check_signaling_nan:
+        CMP CX, 0x7ff0
+        JNE return_ordinary
+        TEST dword ptr [EBP + 0xc], 0x7ffff
+        JNE signaling_nan
+        CMP dword ptr [EBP + 0x8], EDX
+        JE return_ordinary
+    signaling_nan:
+        PUSH 4
+    return_class:
+        POP EAX
+        POP EBP
+        RET
+    return_ordinary:
+        XOR EAX, EAX
+        POP EBP
+        RET
+    }
+}
+
+}
+#endif

@@ -7,6 +7,11 @@ using namespace session_advance_detail;
 using nr::physics::track_edge_constant_006ea668;
 using nr::physics::normalize_track_vector_005f6a70;
 
+// Main binary64 constants shared with the level and lap timing code.
+const double session_advance_time_scale_006ee698 = 0x1.23456789abcdfp-12;
+const double session_advance_sine_scale_006ee718 = 0x1.921fb53c8d4f1p+0;
+static const float session_advance_time_stride_006ee578 = 3600.0f;
+
 // Implementation only. The outer entry supplies the native 68-byte packet and public words.
 static void __cdecl update_direction_packet(void* object,volatile U* incoming,volatile U* packet) {
     void* limit_lock=reinterpret_cast<std::uint8_t*>(object)+0x214;

@@ -13,18 +13,7 @@ struct PhysicsFloatProfile {
     float current_value;
 
     PhysicsFloatProfile();
-    void __thiscall construct_004ffac0();
     PhysicsFloatProfile* __thiscall delete_00422ff0(std::uint8_t flags);
-    std::uint32_t __thiscall initialize_00402980(std::int32_t file_id, const char* section, const char* key,
-                                      const char* description, float* output,
-                                      std::int32_t save_first, std::int32_t save_second);
-    void __thiscall reset_default_004029c0();
-    std::uint32_t __thiscall set_value_004029d0(char* input, bool parsed);
-    void __thiscall restore_default_00402a10();
-    bool __thiscall equals_default_00402a20();
-    const char* __thiscall value_string_00402a40(char* output, std::uint32_t capacity);
-    const char* __thiscall default_string_00402a70(char* output, std::uint32_t capacity);
-    const char* __thiscall parsed_string_00402aa0(char* output, std::uint32_t capacity);
 };
 #pragma pack(pop)
 

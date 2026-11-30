@@ -2,6 +2,13 @@
 #include "core/game_background.h"
 
 namespace nr2003::network {
+// Main 005AA900: read the two dwords published by 005036A0, low first.
+std::uint64_t __cdecl recorded_deadline_005aa900() {
+    const auto low = recording_word(recording_deadline_00e6fa74);
+    const auto high = recording_word(recording_deadline_00e6fa74 + 4u);
+    return (static_cast<std::uint64_t>(high) << 32) | low;
+}
+
 void __cdecl update_recording_deadline_005036a0() {
     const auto wake = core::game_wake_0055a640();
     recording_word(recording_deadline_00e6fa74) = static_cast<std::uint32_t>(wake);

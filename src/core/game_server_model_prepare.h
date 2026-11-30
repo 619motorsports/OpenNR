@@ -39,26 +39,14 @@ struct ModelDamageReceiver { void __thiscall receive_0053eed0(const void*); };
 
 // These complete storage extents remain unresolved.
 extern std::uint8_t model_prepare_scalar_00b8f258[];
-extern std::uint8_t model_prepare_scale_0074ab10[];
-extern std::uint8_t model_prepare_sqrt_scale_0074ab28[];
 extern const std::uint8_t model_prepare_numerator_006e9818[];
 extern const std::uint8_t model_prepare_bias_006f5148[];
 extern std::uint8_t model_prepare_direction_00bddde0[];
-extern std::uint8_t model_prepare_value_0074ac78[];
-extern std::uint8_t model_prepare_pair_0074aca8[];
-extern std::uint8_t model_prepare_value_0074acc0[];
 extern const std::uint8_t model_prepare_history_scale_006ed070[];
 extern std::uint8_t model_prepare_keys_00acdc5a[];
-extern std::uint8_t model_sample_indices_00748524[];
-extern std::uint8_t model_sample_gate_0074b7b8[];
-extern const std::uint8_t model_sample_lower_006f3e24[];
-extern std::uint8_t model_weight_scale_0074b3c8[];
-extern std::uint8_t model_weight_scale_0074b3e0[];
-extern std::uint8_t model_weight_scale_0074b3f8[];
-extern std::uint8_t model_weight_scale_0074b410[];
-extern std::uint8_t model_weight_scale_0074b428[];
-extern std::uint8_t model_weight_scale_0074b440[];
-extern std::uint8_t model_weight_scale_0074b458[];
 extern std::uint8_t model_weight_selection_00bdbd00[];
-extern std::uint8_t model_weight_baselines_00748554[];
+
+extern volatile std::uint32_t model_sample_indices_00748524[12];
+extern volatile std::uint32_t model_weight_baselines_00748554[13];
+extern const std::uint32_t model_sample_lower_006f3e24;
 }

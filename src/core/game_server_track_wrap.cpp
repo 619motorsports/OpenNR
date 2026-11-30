@@ -1,7 +1,13 @@
+#include "game_server_track_wrap.h"
 #include "physics/track_initialization.h"
 #include "x87_trig.h"
 #include "crt_binary_dispatch.h"
 #include "x87_vector_normalize.h"
+
+#if !defined(NR2003_SERVER_TRACK_WRAP)
+#include "physics/track_edges.h"
+#include "physics/track_links.h"
+#endif
 
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64);
@@ -81,6 +87,7 @@ Word boundary_nonnegative(const nr::physics::TrackBoundary* boundary, const floa
 #if defined(NR2003_SERVER_TRACK_WRAP)
 namespace nr2003::server {
 extern float track_length_00bac988;
+extern std::uint8_t server_zero_state_00760000[0x84f000];
 namespace {
 const volatile float track_zero = 0.0F;
 constexpr float pit_gate_width = 12.0f;
@@ -153,6 +160,28 @@ void __fastcall build_pit_rule_gate_0041de80(void*, void*, float* points) {
     }
 }
 
+// Server 0051684A: one signed correction, with both comparisons in ST0.
+long double __cdecl track_pair_wrap_0051684a(Word first, Word second) {
+    const auto bound = [](Word address) -> const volatile float& {
+        return *reinterpret_cast<const volatile float*>(
+            server_zero_state_00760000 + (address - 0x00760000u));
+    };
+    const auto& lower = bound(0x00ba6288);
+    const auto& upper = bound(0x00bac9a4);
+    long double value;
+    __asm__ volatile(
+        "flds %[second]; fsubs %[first]; "
+        "fcoms %[lower]; fnstsw %%ax; testb $5, %%ah; jp 1f; "
+        "fadds %[length]; jmp 2f; "
+        "1: fcoms %[upper]; fnstsw %%ax; testb $0x41, %%ah; jnz 2f; "
+        "fsubs %[length]; 2:"
+        : "=t"(value)
+        : [first] "m"(first), [second] "m"(second), [lower] "m"(lower),
+          [upper] "m"(upper), [length] "m"(static_cast<const volatile float&>(track_length_00bac988))
+        : "ax", "cc");
+    return value;
+}
+
 // Server 005168BA matches Main 00516DAA with Server's track length.
 long double __cdecl track_pair_forward_wrap_005168ba(Word first, Word second) {
     return forward_wrap(first, second, track_length_00bac988, track_zero);
@@ -175,6 +204,111 @@ using nr::physics::track_float_00ba7218;
 using nr::physics::track_float_00bad934;
 using nr::physics::track_length_value_00bad918;
 using nr::physics::track_zero_006ea454;
+
+namespace {
+constexpr float pit_gate_width_006ea630 = 12.0f;
+
+// 0041DE92–0041DEF5: keep the two longitudes live while spilling the
+// half-length as binary64 and the corrected direction as binary32.
+__forceinline void make_pit_gate_direction(const unsigned char* points, const float& length,
+                                           double& half, float (&direction)[3]) {
+    __asm__ volatile(
+        "flds 12(%[points]); flds 4(%[points]); flds %[length]; fmull %[scale]; fstpl %[half]; "
+        "fld %%st(1); fsub %%st(1), %%st; fabs; fcompl %[half]; "
+        "fnstsw %%ax; testw $0x4100, %%ax; jnz 2f; "
+        "fld %%st(1); fcomp %%st(1); fnstsw %%ax; testb $5, %%ah; jp 1f; "
+        "fxch %%st(1); fadds %[length]; fxch %%st(1); jmp 2f; "
+        "1: fadds %[length]; "
+        "2: fxch %%st(1); fsub %%st(1), %%st; movl $0, %[z]; fstps %[x]; fstp %%st(0); "
+        "flds (%[points]); fsubs 8(%[points]); fstps %[y]"
+        : [half] "=m"(half), [x] "=m"(direction[0]), [y] "=m"(direction[1]), [z] "=m"(direction[2])
+        : [points] "r"(points), [length] "m"(length),
+          [scale] "m"(nr::physics::track_edge_constant_006ea668)
+        : "eax", "cc", "st", "st(1)", "st(2)", "memory");
+}
+
+// 0041DEFA–0041DF45: the generated longitudes get binary32 homes. Their
+// initial dwords are committed in order, without another floating conversion.
+__forceinline unsigned stage_pit_gate_edges(unsigned char* points, const float (&direction)[3],
+                                            const float& length, float& fifth, float& seventh) {
+    unsigned short status;
+    __asm__ volatile(
+        "flds %[x]; fmuls %[width]; flds %[y]; fmuls %[width]; "
+        "fld %%st(1); fadds 8(%[points]); fstps 16(%[points]); "
+        "fld %%st(0); fadds 12(%[points]); fstps %[fifth]; "
+        "fxch %%st(1); fadds (%[points]); movl %[fifth], %%eax; movl %%eax, 20(%[points]); "
+        "fstps 24(%[points]); fadds 4(%[points]); fstps %[seventh]; "
+        "flds %[fifth]; fcomps %[length]; movl %[seventh], %%eax; movl %%eax, 28(%[points]); fnstsw %%ax"
+        : "=&a"(status), [fifth] "=m"(fifth), [seventh] "=m"(seventh)
+        : [points] "r"(points), [x] "m"(direction[0]), [y] "m"(direction[1]),
+          [width] "m"(pit_gate_width_006ea630), [length] "m"(length)
+        : "st", "st(1)", "st(2)", "memory");
+    return status;
+}
+
+__forceinline void wrap_main_pit_gate_edge(void* output, const float& home, const float& length,
+                                          unsigned length_order) {
+    if ((length_order & 0x0100u) == 0) {
+        // 006C522A takes dividend in ST1 and divisor in ST0, and returns one ST0.
+        const auto value = binding_load_float(home);
+        const auto divisor = binding_load_float(length);
+        long double result;
+        __asm__ volatile(
+            "call \"?model_render_binary_math_006c522a@network@nr2003@@YAXXZ\""
+            : "=t"(result) : "0"(divisor), "u"(value)
+            : "st(1)", "eax", "ecx", "edx", "cc", "memory");
+        binding_store_float(output, result);
+    } else if (less(binding_load_float(home), track_zero_006ea454)) {
+        binding_store_float(output, add(binding_load_float(home), length));
+    }
+}
+
+// 0041DFB5–0041E061: load the saved half-length once, keeping it below the
+// comparisons. Copy bound words verbatim; packed gate storage can be unaligned.
+__forceinline void bound_pit_gate(unsigned char* points, const double& half) {
+    __asm__ volatile(
+        "movl 4(%[points]), %%eax; movl (%[points]), %%edx; fldl %[half]; "
+        "movl %%eax, 40(%[points]); movl %%eax, 44(%[points]); "
+        "movl %%edx, 32(%[points]); movl %%edx, 36(%[points]); "
+        "leal 12(%[points]), %%ecx; movl $3, %%edx; "
+        // Longitude bounds: take a nearer candidate below half, or one past
+        // half in the opposite direction. Both comparisons exclude unordered.
+        "1: flds (%%ecx); fcomps 40(%[points]); flds (%%ecx); fsubs 40(%[points]); "
+        "fnstsw %%ax; fabs; fcomp %%st(1); testb $5, %%ah; fnstsw %%ax; jp 2f; "
+        "testb $5, %%ah; jp 4f; jmp 3f; "
+        "2: testw $0x4100, %%ax; jnz 4f; "
+        "3: movl (%%ecx), %%eax; movl %%eax, 40(%[points]); "
+        "4: flds (%%ecx); fcomps 44(%[points]); flds (%%ecx); fsubs 44(%[points]); "
+        "fnstsw %%ax; fabs; fcomp %%st(1); testw $0x4100, %%ax; fnstsw %%ax; jnz 5f; "
+        "testb $5, %%ah; jp 7f; jmp 6f; "
+        "5: testw $0x4100, %%ax; jnz 7f; "
+        "6: movl (%%ecx), %%eax; movl %%eax, 44(%[points]); "
+        // Lateral bounds use ordinary signed comparisons, without wrapping.
+        "7: flds -4(%%ecx); fcomps 32(%[points]); fnstsw %%ax; testb $5, %%ah; jp 8f; "
+        "movl -4(%%ecx), %%eax; movl %%eax, 32(%[points]); "
+        "8: flds -4(%%ecx); fcomps 36(%[points]); fnstsw %%ax; testw $0x4100, %%ax; jnz 9f; "
+        "movl -4(%%ecx), %%eax; movl %%eax, 36(%[points]); "
+        "9: addl $8, %%ecx; decl %%edx; jnz 1b; fstp %%st(0)"
+        : : [points] "r"(points), [half] "m"(half)
+        : "eax", "ecx", "edx", "cc", "st", "st(1)", "memory");
+}
+}
+
+// Main 0041DE80–0041E067. Only the point pointer is on the stack (ret 4).
+void __fastcall build_pit_rule_gate_0041de80(void*, void*, float* points) {
+    auto* const fields = reinterpret_cast<unsigned char*>(points);
+    const float length = nr::physics::track_length_00516e1a();
+    double half;
+    float direction[3];
+    make_pit_gate_direction(fields, length, half, direction);
+    nr::physics::normalize_track_vector_005f6a70(direction);
+
+    float fifth, seventh;
+    const auto first_order = stage_pit_gate_edges(fields, direction, length, fifth, seventh);
+    wrap_main_pit_gate_edge(fields + 0x14, fifth, length, first_order);
+    wrap_main_pit_gate_edge(fields + 0x1c, seventh, length, compare(binding_load_float(seventh), length));
+    bound_pit_gate(fields, half);
+}
 
 // The Main assembly callers read ST0 through the existing void symbols.
 long double __cdecl track_pair_wrap_00516d3a(Word, Word) __asm__("?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");

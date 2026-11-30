@@ -53,15 +53,6 @@ void __cdecl menu_animations_profile_register_00442e10();
 void __cdecl menu_animations_profile_destroy_00442e20();
 
 ProfileSingleValueBool* __fastcall bool_profile_delete_00422fc0(ProfileSingleValueBool*, void*, std::uint8_t);
-void __fastcall bool_profile_SetValue_00401250(ProfileSingleValueBool*, void*, char*, std::uint8_t);
-void __fastcall bool_profile_Initialize_00401ff0(ProfileSingleValueBool*, void*, std::int32_t,
-    const char*, const char*, const char*, std::uint8_t*, std::int32_t, std::int32_t);
-void __fastcall bool_profile_ResetDefaultValue_00402030(ProfileSingleValueBool*, void*);
-void __fastcall bool_profile_RestoreDefault_00402040(ProfileSingleValueBool*, void*);
-bool __fastcall bool_profile_ValueEqualsDefault_00402050(ProfileSingleValueBool*, void*);
-const char* __fastcall bool_profile_ValueStringRep_00402070(ProfileSingleValueBool*, void*, char*, std::uint32_t);
-const char* __fastcall bool_profile_DefaultStringRep_004020a0(ProfileSingleValueBool*, void*, char*, std::uint32_t);
-const char* __fastcall bool_profile_ParsedStringRep_004020d0(ProfileSingleValueBool*, void*, char*, std::uint32_t);
 void check_startup_graphics_options();
 
 }

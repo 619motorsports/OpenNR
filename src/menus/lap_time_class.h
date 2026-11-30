@@ -5,7 +5,7 @@
 namespace nr2003::menus {
 using nr2003::network::worker_clock_006c5825;
 extern "C" std::uint8_t lap_class_data_008c5f30[];
-extern "C" std::uint8_t lap_class_data_006f0ee0[];
+extern "C" const std::uint8_t lap_class_data_006f0ee0[];
 extern "C" std::uint8_t lap_class_data_006ea4b8[];
 #pragma comment(linker, "/alternatename:_lap_class_data_006ea4b8=?lap_time_view_006ea4b8@menus@nr2003@@3QBEB")
 extern "C" std::uint8_t lap_class_data_006f34cc[];
@@ -65,10 +65,6 @@ extern "C" std::uint8_t lap_class_data_006ee728[];
 #pragma comment(linker, "/alternatename:_lap_class_data_006ee728=?session_engine_scale_006ee728@core@nr2003@@3QBEB")
 extern "C" std::uint8_t lap_class_data_006ea4b0[];
 #pragma comment(linker, "/alternatename:_lap_class_data_006ea4b0=?track_constant_006ea4b0@physics@nr@@3QBIB")
-extern "C" std::uint8_t lap_class_data_006ee720[];
-#pragma comment(linker, "/alternatename:_lap_class_data_006ee720=?session_advance_cosine_scale_006ee720@core@nr2003@@3QBEB")
-extern "C" std::uint8_t lap_class_data_006ee718[];
-#pragma comment(linker, "/alternatename:_lap_class_data_006ee718=?session_advance_sine_scale_006ee718@core@nr2003@@3QBEB")
 extern "C" std::uint8_t lap_class_data_006ee710[];
 extern "C" std::uint8_t lap_class_data_006ee708[];
 extern "C" std::uint8_t lap_class_data_006ee700[];

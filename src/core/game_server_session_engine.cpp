@@ -1,5 +1,6 @@
 #include "game_server_session_engine.h"
 #include "game_main.h"
+#include "game_server_session_advance.h"
 #include "game_server_track_step.h"
 #include "random.h"
 #include "network/context_protocol.h"
@@ -8,6 +9,13 @@
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 namespace nr2003::core {
+
+// Main 006F6F90, direct binary32 direction phase operand. The unbound
+// indexed native view at 006F6F64 also reaches these bytes at index 11.
+alignas(4) const std::uint8_t session_advance_phase_scale_006f6f90[4] = {
+    0xf1, 0xf0, 0x70, 0x3d,
+};
+
 namespace {
 template<class T=std::uint32_t> volatile T& field(void* p,std::uint32_t offset=0) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(p)+offset);

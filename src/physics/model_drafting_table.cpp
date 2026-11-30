@@ -1,8 +1,18 @@
 #include "model_drafting.h"
 
-namespace nr::physics {
-// NR2003.exe 006F7228..006F7333: header and 32 rows of two raw binary32 words.
-const std::uint32_t drafting_table_006f7228[67] = {
+#if defined(NR2003_SERVER_FOREGROUND)
+#define DRAFTING_NAMESPACE nr2003::server
+#define DRAFTING_TABLE drafting_table_006f6228
+#define DRAFTING_BANDS drafting_bands_006f6334
+#else
+#define DRAFTING_NAMESPACE nr::physics
+#define DRAFTING_TABLE drafting_table_006f7228
+#define DRAFTING_BANDS drafting_bands_006f7334
+#endif
+
+namespace DRAFTING_NAMESPACE {
+// Main 006F7228 / Server 006F6228: identical header and 32 rows of two raw binary32 words.
+const std::uint32_t DRAFTING_TABLE[67] = {
     0xc2340000u,0x3e088889u,0x0002001eu,
     0x00000000u,0x00000000u,
     0x00000000u,0x00000000u,
@@ -37,8 +47,8 @@ const std::uint32_t drafting_table_006f7228[67] = {
     0x00000000u,0x00000000u,
     0x00000000u,0x00000000u,
 };
-// NR2003.exe 006F7334..006F733B: the two lateral band origins.
-const std::uint32_t drafting_bands_006f7334[2] = {0,0x40600000u};
-static_assert(sizeof(drafting_table_006f7228)==268);
-static_assert(sizeof(drafting_bands_006f7334)==8);
+// Main 006F7334 / Server 006F6334: the two lateral band origins.
+const std::uint32_t DRAFTING_BANDS[2] = {0,0x40600000u};
+static_assert(sizeof(DRAFTING_TABLE)==268);
+static_assert(sizeof(DRAFTING_BANDS)==8);
 }

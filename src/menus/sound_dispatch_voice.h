@@ -6,7 +6,7 @@ namespace nr2003::menus {
 
 extern void* const callback_voice_table_006f3c0c[];
 extern std::uint8_t sound_dispatch_enabled_00732a3a[];
-extern std::uint8_t sound_dispatch_source_00732a3c[];
+extern std::uint8_t* sound_dispatch_source_00732a3c;
 extern std::uint8_t sound_dispatch_state_008a2f60[];
 extern std::uint8_t sound_dispatch_voice_008a396c[];
 extern std::uint8_t sound_dispatch_running_008a39f4[];

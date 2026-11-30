@@ -6,6 +6,15 @@
 namespace nr2003::server {
 using network::context_store;
 
+// Server 005F5380 reads only the first cdecl word.
+void __cdecl initialize_protected_lock_005f5380(void* lock, ...) {
+    InitializeCriticalSection(static_cast<LPCRITICAL_SECTION>(lock));
+}
+
+void __cdecl destroy_protected_lock_005f5390(void* lock) {
+    DeleteCriticalSection(static_cast<LPCRITICAL_SECTION>(lock));
+}
+
 // 005F53A0 and 005F53B0 forward their only argument to Win32.
 void __cdecl lock_protected_005f53a0(void* lock) {
     EnterCriticalSection(static_cast<CRITICAL_SECTION*>(lock));

@@ -1,6 +1,8 @@
 #include "game_server_track_reactions.h"
 
 namespace nr2003::core {
+using nr::physics::coefficient_records_0074aa70;
+
 // NR2003.exe 0052BF80 and 0052C010, 138 bytes each. FISTP retains the current rounding mode.
 void __thiscall SessionTrackModel::refresh_primary_0052bf80(void* input_owner) {
     auto* model = reinterpret_cast<std::uint8_t*>(this);
@@ -12,7 +14,7 @@ void __thiscall SessionTrackModel::refresh_primary_0052bf80(void* input_owner) {
     std::uint32_t sample, position;
     __asm {
         mov esi, model
-        fld dword ptr [track_cache_speed_0074b308]
+        fld dword ptr [coefficient_records_0074aa70 + ai_offset_long_lookahead_offset]
         fmul dword ptr [esi + 01872h]
         fadd dword ptr [esi + 0186ah]
         push ecx
@@ -25,7 +27,7 @@ void __thiscall SessionTrackModel::refresh_primary_0052bf80(void* input_owner) {
         fstp st(0)
         fld sample
         fistp position
-        fld dword ptr [track_cache_lateral_0074b320]
+        fld dword ptr [coefficient_records_0074aa70 + ai_offset_lat_lookahead_offset]
         fmul dword ptr [esi + 0188ah]
         mov ecx, dword ptr [esi + 01bceh]
         mov eax, position
@@ -53,7 +55,7 @@ void __thiscall SessionTrackModel::refresh_secondary_0052c010(void* input_owner)
     std::uint32_t sample, position;
     __asm {
         mov esi, model
-        fld dword ptr [track_cache_speed_0074b308]
+        fld dword ptr [coefficient_records_0074aa70 + ai_offset_long_lookahead_offset]
         fmul dword ptr [esi + 01872h]
         fadd dword ptr [esi + 0186ah]
         push ecx
@@ -66,7 +68,7 @@ void __thiscall SessionTrackModel::refresh_secondary_0052c010(void* input_owner)
         fstp st(0)
         fld sample
         fistp position
-        fld dword ptr [track_cache_lateral_0074b320]
+        fld dword ptr [coefficient_records_0074aa70 + ai_offset_lat_lookahead_offset]
         fmul dword ptr [esi + 0188ah]
         mov ecx, dword ptr [esi + 01bdah]
         mov eax, position

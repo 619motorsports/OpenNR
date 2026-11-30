@@ -4,6 +4,16 @@
   "zero_start": 7737344,
   "zero_bytes": 8712192,
   "views": [
+    {"name": "?braking_assist_00bf6f04@core@nr2003@@3EC", "native_address": 12545796},
+    {"name": "?traction_assist_00bf6f05@core@nr2003@@3EC", "native_address": 12545797},
+    {"name": "?stability_assist_00bf6f06@core@nr2003@@3EC", "native_address": 12545798},
+    {"name": "?steering_assist_00bf6f08@core@nr2003@@3MC", "native_address": 12545800},
+    {"name": "?current_view_rows_00ebbd28@core@nr2003@@3RCURow@current_view_rate@2@C", "native_address": 15449384},
+    {"name": "?current_view_selector_00ebbd78@core@nr2003@@3IC", "native_address": 15449464},
+    {"name": "?current_view_epoch_00ebbd04@core@nr2003@@3IC", "native_address": 15449348},
+    {"name": "?current_view_rate_primary_00ebbd7c@core@nr2003@@3MC", "native_address": 15449468},
+    {"name": "?current_view_rate_secondary_00ebbd80@core@nr2003@@3MC", "native_address": 15449472},
+    {"name": "?current_view_rate_valid_00ebbd84@core@nr2003@@3EC", "native_address": 15449476},
     {"name": "?vehicle_state_00760d2c@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736620},
     {"name": "?vehicle_state_00760d38@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736632},
     {"name": "?vehicle_state_00760d48@core@nr2003@@3UVehicleStateStartupWords@12@A", "native_address": 7736648},
@@ -2401,6 +2411,14 @@
       "native_address": 16380444
     },
     {
+      "name": "_lap_crt_data_00f9f220",
+      "native_address": 16380448
+    },
+    {
+      "name": "_lap_crt_data_00f9f224",
+      "native_address": 16380452
+    },
+    {
       "name": "?crt_program_name_00f9f22c@core@nr2003@@3PADA",
       "native_address": 16380460
     },
@@ -2671,6 +2689,14 @@
     {
       "name": "?crt_descriptor_count_00faec80@core@nr2003@@3IA",
       "native_address": 16444544
+    },
+    {
+      "name": "_lap_crt_data_00faec84",
+      "native_address": 16444548
+    },
+    {
+      "name": "_lap_crt_data_00faec88",
+      "native_address": 16444552
     },
     {
       "name": "?locale_writers_00faec8c@core@nr2003@@3JC",
@@ -3132,7 +3158,9 @@
     {"name": "?game_view_socket_statistics_lock_00f9cdf4@core@nr2003@@3PAEA", "native_address": 16371188},
     {"name": "?game_view_socket_statistics_enabled_00f9ce2d@core@nr2003@@3PAEA", "native_address": 16371245},
     {"name": "?game_view_socket_live_count_00f9ce34@core@nr2003@@3PAEA", "native_address": 16371252},
+    {"name": "?diagnostic_configuration_00f9ceb8@menus@nr2003@@3PAEA", "native_address": 16371384},
     {"name": "?game_view_default_scheduler_00f9cf4c@core@nr2003@@3PAEA", "native_address": 16371532},
+    {"name": "?protocol_status_scratch_00f9d1a0@network@nr2003@@3PAEA", "native_address": 16372128},
     {"name": "?car_context_word_00871ad4@core@nr2003@@3PAEA", "native_address": 8854228},
     {"name": "?track_path_field_00b8f204@physics@nr@@3PAEA", "native_address": 12120580},
     {"name": "?track_path_field_00b8f254@physics@nr@@3PAEA", "native_address": 12120660},
@@ -3146,6 +3174,9 @@
     {"name": "?model_prepare_direction_00bddde0@core@nr2003@@3PAEA", "native_address": 12443104},
     {"name": "?game_server_session_00bebd38@core@nr2003@@3PAEA", "native_address": 12500280},
     {"name": "?track_race_controller_00761010@core@nr2003@@3PAEA", "native_address": 7737360},
+    {"name": "?track_selected_controller_00760fc0@core@nr2003@@3PAEA", "native_address": 7737280},
+    {"name": "?track_mode_five_controller_00760fec@core@nr2003@@3PAEA", "native_address": 7737324},
+    {"name": "?track_mode_four_controller_00760ff4@core@nr2003@@3PAEA", "native_address": 7737332},
     {"name": "?model_frame_view_007636e4@network@nr2003@@3PAEA", "native_address": 7747300},
     {"name": "?track_section_view_007668e8@physics@nr@@3PAEA", "native_address": 7760104},
     {"name": "?track_section_view_00766b70@physics@nr@@3PAEA", "native_address": 7760752},
@@ -3191,6 +3222,9 @@
     {"name": "?session_selected_inner_bounds_00893868@core@nr2003@@3PAEA", "native_address": 8992872},
     {"name": "?session_model_outer_bounds_008938b0@core@nr2003@@3PAEA", "native_address": 8992944},
     {"name": "?session_selected_outer_bounds_00894570@core@nr2003@@3PAEA", "native_address": 8996208},
+    {"name": "?configured_steering_assist_00895c7c@core@nr2003@@3HC", "native_address": 9002108},
+    {"name": "?profile_car_00897918@core@nr2003@@3UProfileCar@12@A", "native_address": 9009432},
+    {"name": "?profile_car_00897ac3@core@nr2003@@3UProfileCar@12@A", "native_address": 9009859},
     {"name": "?player_first_name_00897f3c@core@nr2003@@3PADA", "native_address": 9011004},
     {"name": "?player_last_name_00897f4c@core@nr2003@@3PADA", "native_address": 9011020},
     {"name": "?player_directory_seed_00898783@core@nr2003@@3DA", "native_address": 9013123},
@@ -3347,6 +3381,7 @@
     {"name": "?game_server_end_00bef364@core@nr2003@@3PAEA", "native_address": 12514148},
     {"name": "?game_server_context_00bef36c@core@nr2003@@3RAEA", "native_address": 12514156},
     {"name": "?game_server_counter_00bef370@core@nr2003@@3PAEA", "native_address": 12514160},
+    {"name": "?contact_reaction_effects_00bef3b8@physics@nr2003@@3PAEA", "native_address": 12514232},
     {"name": "?controller_damage_models_00bef710@core@nr2003@@3PAEA", "native_address": 12515088},
     {"name": "?server_damage_event_slots_00bf0940@core@nr2003@@3PAEA", "native_address": 12519744},
     {"name": "?server_damage_event_count_00bf39e8@core@nr2003@@3PAEA", "native_address": 12532200},
@@ -3355,6 +3390,7 @@
     {"name": "?model_frame_view_00bf3a00@network@nr2003@@3PAEA", "native_address": 12532224},
     {"name": "?recorded_banks_00bf3a20@core@nr2003@@3PAEA", "native_address": 12532256},
     {"name": "?model_frame_view_00bf3d00@network@nr2003@@3PAEA", "native_address": 12532992},
+    {"name": "?record_controller_packets_00bf4218@network@nr2003@@3PAEA", "native_address": 12534296},
     {"name": "?car_query_float_00bf6360@core@nr2003@@3PAEA", "native_address": 12542816},
     {"name": "?model_frame_view_00bf6384@network@nr2003@@3PAEA", "native_address": 12542852},
     {"name": "?model_frame_view_00bf6398@network@nr2003@@3PAEA", "native_address": 12542872},
@@ -3533,6 +3569,7 @@
     {"name": "?view_tick_sequence_00f78148@menus@nr2003@@3PAIA", "native_address": 16220488},
     {"name": "?client_pending_revision_00f78170@network@nr2003@@3IA", "native_address": 16220528},
     {"name": "?race_result_queue_00f78594@menus@nr2003@@3PAEA", "native_address": 16221588},
+    {"name": "?client_view_revision_00f78618@network@nr2003@@3IA", "native_address": 16221720},
     {"name": "?startup_log_name_00f78698@core@nr2003@@3PADA", "native_address": 16221848},
     {"name": "?startup_log_directory_00f78868@core@nr2003@@3PADA", "native_address": 16222312},
     {"name": "?game_server_view_records_00f78b84@core@nr2003@@3PAEA", "native_address": 16223108},
@@ -3546,6 +3583,9 @@
     {"name": "?game_server_view_sequence_00f99a6c@core@nr2003@@3PAEA", "native_address": 16357996},
     {"name": "?game_server_view_guard_00f9cd51@core@nr2003@@3EA", "native_address": 16371025},
     {"name": "?game_server_view_ready_00f9cd52@core@nr2003@@3EA", "native_address": 16371026},
+    {"name": "_big_integer_one_00f9d5a0", "native_address": 16373152},
+    {"name": "_big_integer_zero_00f9d5c0", "native_address": 16373184},
+    {"name": "_big_integer_guard_00f9d5e0", "native_address": 16373216},
     {"name": "?background_archive_second_guard_00fa28cb@core@nr2003@@3EC", "native_address": 16394443},
     {"name": "?background_archive_first_guard_00fa28cc@core@nr2003@@3EC", "native_address": 16394444},
     {"name": "?session_race_allocator_00fa9d00@core@nr2003@@3PAEA", "native_address": 16424192},
@@ -3555,6 +3595,14 @@
     {"name": "?texture_node_allocator_anchor_00fae620@menus@nr2003@@3EA", "native_address": 16442912},
     {"name": "?registry_sort_allocator_00fae780@menus@nr2003@@3PAEA", "native_address": 16443264},
     {"name": "?registry_sort_allocator_guard_00fae79d@menus@nr2003@@3PAEA", "native_address": 16443293},
+    {"name": "?background_configuration_view_008ca6b8@core@nr2003@@3PAEA", "native_address": 9217720},
+    {"name": "?background_configuration_view_008cacc0@core@nr2003@@3PAEA", "native_address": 9219264},
+    {"name": "?background_configuration_view_00da386c@core@nr2003@@3PAEA", "native_address": 14301292},
+    {"name": "?background_configuration_view_00da3890@core@nr2003@@3PAEA", "native_address": 14301328},
+    {"name": "?background_configuration_view_00da3894@core@nr2003@@3PAEA", "native_address": 14301332},
+    {"name": "?background_configuration_view_00da3898@core@nr2003@@3PAEA", "native_address": 14301336},
+    {"name": "?background_configuration_view_00da38a8@core@nr2003@@3PAEA", "native_address": 14301352},
+    {"name": "?background_configuration_view_00da9b34@core@nr2003@@3PAEA", "native_address": 14326580},
     {"name": "?active_car_configuration_008945b8@core@nr2003@@3PAEA", "native_address": 8996280}
   ],
   "scope": "Exact zero-storage consumer points in the existing Main loader-zero owner. No inferred class, array, initializer or final image placement."

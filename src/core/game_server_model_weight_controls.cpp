@@ -1,4 +1,4 @@
-#include "game_server_model_weight_response.h"
+#include "game_server_model_prepare.h"
 #include "../physics/track_coordinates.h"
 
 namespace nr2003::core {
@@ -38,8 +38,8 @@ void __thiscall ModelPreparationWeights::set_blend_004f71b0(float value) {
 
 // NR2003.exe 004F7650, 43 bytes. Three reverse table entries retain their extended samples until the native pop.
 void __thiscall ModelPreparationWeights::sample_secondary_004f7650() {
-    for (std::int32_t offset = 0x2C; offset >= 0x24; offset -= 4) {
-        sample_004f6e10(server_packet_field<std::uint32_t>(model_sample_indices_00748524, offset), 1);
+    for (std::int32_t row = 11; row >= 9; --row) {
+        sample_004f6e10(model_sample_indices_00748524[row], 1);
         __asm fstp st(0)
     }
     finalize_004f6e90();

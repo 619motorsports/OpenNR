@@ -35,12 +35,15 @@ foreach(definition IN ITEMS dxcompiler/DXCompiler.def dxildll/dxildll.def)
     endif()
 endforeach()
 
+# The default HLSL_EMBED_VERSION mode copies version.inc from this location.
+# Do not enable HLSL_ENABLE_FIXED_VER: it also changes the dxcversion.inc generator mode.
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${source}" -B "${build}"
     -G "${GENERATOR}" -A Win32 "-DCMAKE_GENERATOR_INSTANCE=${VS_INSTANCE}"
     -C "${source}/cmake/caches/PredefinedParams.cmake"
     -DCMAKE_POLICY_VERSION_MINIMUM=3.10 "-DPython3_EXECUTABLE=${PYTHON}"
     -DHLSL_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_TESTS=OFF -DSPIRV_BUILD_TESTS=OFF
     -DHLSL_BUILD_DXILCONV=OFF -DENABLE_SPIRV_CODEGEN=ON -DLLVM_ENABLE_LTO=OFF
+    "-DHLSL_FIXED_VERSION_LOCATION=${CMAKE_CURRENT_LIST_DIR}/dxc-resource-version"
     COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --config Release
     --target dxcompiler dxildll --parallel 6 COMMAND_ERROR_IS_FATAL ANY)

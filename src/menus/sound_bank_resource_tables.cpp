@@ -3,6 +3,7 @@
 
 #pragma section(".rdata", read)
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace nr2003::menus {
 
 __declspec(allocate(".rdata")) void* sound_bank_base_table_006f38fc[15] = {
@@ -59,6 +60,7 @@ __declspec(allocate(".rdata")) void* sound_bank_one_table_006f39b0[15] = {
 
 }
 
+#else
 namespace nr2003::server {
 
 void __cdecl pure_call_006c45d0();
@@ -116,3 +118,4 @@ __declspec(allocate(".rdata")) void* sound_bank_one_table_006f29b0[15] = {
 };
 
 }
+#endif

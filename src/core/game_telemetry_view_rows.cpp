@@ -3,6 +3,7 @@
 #include <cstring>
 
 #if defined(NR2003_SERVER_FOREGROUND)
+#include <intrin.h>
 #include "graphics/main_model_render_selection.h"
 #else
 #include "background_configuration_file.h"
@@ -65,15 +66,14 @@ std::int32_t __cdecl game_background_phase_0055a0b0();
 void __cdecl unlink_client_model_00563240(void*);
 void __cdecl remove_remote_recorded_model_005a9f30(unsigned);
 
-#if defined(NR2003_SERVER_TELEMETRY_VIEW_REFRESH_BINDINGS)
 // These are Server entries, not the same-address or shifted Main providers.
 void __cdecl reset_client_model_00562cd0(std::uint32_t);
 void __cdecl reset_recorded_model_005a9ed0(std::uint32_t);
+std::uintptr_t __cdecl recording_model_at_005a9e70(std::uint32_t);
 std::uint32_t __cdecl copy_session_model_00433cb0(std::uint32_t, void*, void*);
 std::int32_t __cdecl context_mode_005c2830(void*);
 bool __cdecl is_socket_context_005c2800(const void*);
 std::int32_t __cdecl context_state_005c2850(const void*);
-#endif
 
 namespace {
 constexpr std::uint8_t* cell(std::uint32_t address) {
@@ -90,10 +90,14 @@ void remove_client_model_00562d80(std::uint32_t slot) {
     cell(0x00c1163a)[slot * model_stride] = 0;
 }
 
-#if defined(NR2003_SERVER_TELEMETRY_VIEW_REFRESH_BINDINGS)
-// 005A9E70, the same bank used by Server recording and 005A9F30.
-void* recorded_model_at_005a9e70(std::uint32_t slot) {
-    return cell(0x00e0b2a8) + slot * model_stride;
+#pragma pack(push, 1)
+struct UnalignedDword {
+    std::uint32_t value;
+};
+#pragma pack(pop)
+
+std::uint32_t load_dword(const volatile void* address) {
+    return static_cast<const volatile UnalignedDword*>(address)->value;
 }
 
 void* background_context() {
@@ -102,9 +106,9 @@ void* background_context() {
 
 void refresh_model(void* model) {
     using Refresh = void (__thiscall*)(void*);
-    (*static_cast<Refresh**>(model))[0](model);
+    const auto* const vtable = *static_cast<const volatile Refresh* const volatile*>(model);
+    vtable[0](model);
 }
-#endif
 } // namespace
 
 // 00573B10 clears all 0x9A8 dwords, including the foreground part of each row.
@@ -114,29 +118,34 @@ void __cdecl initialize_background_driver_rows_00573b10() {
     *second_dirty = 1;
 }
 
-#if defined(NR2003_SERVER_TELEMETRY_VIEW_REFRESH_BINDINGS)
-// 00573B30. 005B57C0 passes a decoded message to 005B5CA0. That dispatcher
-// calls here at 005B5F45 for 0x80 and at 005B61C7 for each 0xAF-byte row of 0x82.
+// Server 00573B30. The initial index fixes the row; callbacks can change the input.
 void __cdecl refresh_background_driver_00573b30(const void* descriptor) {
     const auto* const input = static_cast<const std::uint8_t*>(descriptor);
-    const auto slot = [input] { return read_word(input + 0xa8); };
+    const auto slot = [input] { return load_dword(input + 0xa8); };
     const auto initial_slot = slot();
     const auto phase = game_background_phase_0055a0b0();
-    const auto request = read_word(cell(0x00c05844)); // 0055A0D0.
-    auto& row = row_at(rows, initial_slot);
-    const bool matched = row.active && read_word(row.descriptor + 0xa4) == read_word(input + 0xa4);
+    const auto request = load_dword(cell(0x00c05844)); // 0055A0D0.
+    volatile auto& row = row_at(rows, initial_slot);
+    const auto differs = [&row, input](std::size_t offset) {
+        const auto previous = load_dword(row.descriptor + offset);
+        return previous != load_dword(input + offset);
+    };
+    const bool matched = row.active && !differs(0xa4);
 
-    if (matched && (read_word(row.descriptor + 0x90) != read_word(input + 0x90) ||
-                    read_word(row.descriptor + 0x94) != read_word(input + 0x94) ||
-                    read_word(row.descriptor + 0x9c) != read_word(input + 0x9c))) {
+    if (matched && (differs(0x90) || differs(0x94) || differs(0x9c))) {
+        const auto second_value = load_dword(input + 0x94);
         row.changed = 1;
-        row.has_second_value = read_word(input + 0x94) != 0;
+        row.has_second_value = second_value != 0;
         row.pending_status[0] = 0;
         row.pending_status[1] = 0;
     }
-    std::memcpy(row.descriptor, input, sizeof row.descriptor);
-    auto* const model = static_cast<std::uint8_t*>(model_render_record_00562a80(slot()));
-    model[0x59b] = input[0xac];
+    auto* const destination = const_cast<std::uint8_t*>(row.descriptor);
+    __movsd(reinterpret_cast<unsigned long*>(destination), reinterpret_cast<const unsigned long*>(input), 43);
+    __movsw(reinterpret_cast<unsigned short*>(destination + 0xac),
+            reinterpret_cast<const unsigned short*>(input + 0xac), 1);
+    __movsb(destination + 0xae, input + 0xae, 1);
+    auto* const model = static_cast<volatile std::uint8_t*>(model_render_record_00562a80(slot()));
+    model[0x59b] = static_cast<const volatile std::uint8_t*>(input)[0xac];
 
     bool copy = false;
     if (matched) {
@@ -145,21 +154,21 @@ void __cdecl refresh_background_driver_00573b30(const void* descriptor) {
             const auto selected = selected_model_index_0055a610();
             if (!(current_slot == selected && (phase == 4 || phase == 5) && request == 3)) {
                 refresh_model(model_render_record_00562a80(current_slot));
-                refresh_model(recorded_model_at_005a9e70(slot()));
+                refresh_model(reinterpret_cast<void*>(recording_model_at_005a9e70(slot())));
                 copy = context_mode_005c2830(background_context()) != 1;
             }
         }
     } else {
         if (phase > 1) reset_client_model_00562cd0(slot());
         reset_recorded_model_005a9ed0(slot());
-        row.has_second_value = read_word(input + 0x94) != 0;
+        row.has_second_value = load_dword(input + 0x94) != 0;
         row.changed = 1;
         row.pending_status[0] = 0;
         row.pending_status[1] = 0;
         row.active = 1;
         row.remote = 1;
         if (phase > 1) refresh_model(model_render_record_00562a80(slot()));
-        refresh_model(recorded_model_at_005a9e70(slot()));
+        refresh_model(reinterpret_cast<void*>(recording_model_at_005a9e70(slot())));
         copy = is_socket_context_005c2800(background_context()) &&
                context_state_005c2850(background_context()) == 2 &&
                context_mode_005c2830(background_context()) != 1;
@@ -171,10 +180,9 @@ void __cdecl refresh_background_driver_00573b30(const void* descriptor) {
         copy_session_model_00433cb0(copy_slot, current + 0x58e, cell(0x00c078e4) + copy_slot * 0x32cu);
     }
     row.sent = 0;
-    *first_dirty = 1;
-    *second_dirty = 1;
+    *static_cast<volatile std::uint8_t*>(first_dirty) = 1;
+    *static_cast<volatile std::uint8_t*>(second_dirty) = 1;
 }
-#endif
 
 // 00573DF0. The 0x43 case of 005B5CA0 calls here at 005B5ECF.
 void __cdecl remove_background_driver_00573df0(std::uint32_t slot) {

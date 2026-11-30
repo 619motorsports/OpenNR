@@ -31,6 +31,20 @@ volatile std::uint8_t& exit_guard() {
 #endif
 }
 
+template<bool First>
+void register_pool_once(volatile std::uint8_t& cell, std::uint8_t guard) {
+    if (guard & 1) return;
+    constexpr auto callback = First ? persistent_tree_exit_00402c60 : persistent_tree_exit_00402c50;
+    cell = guard | 1;
+    register_exit(callback);
+}
+
+template<bool First>
+void register_pool_once() {
+    auto& cell = exit_guard<First>();
+    register_pool_once<First>(cell, cell);
+}
+
 // 00402AD0 / 00402B60 read the right link after releasing the left child.
 template<bool First>
 void release_tree_node(PersistentArchiveNodeView* tree, PersistentArchiveNodeView* node) {
@@ -43,18 +57,18 @@ void release_tree_node(PersistentArchiveNodeView* tree, PersistentArchiveNodeVie
     const auto guard = guard_cell;
     node->right = nullptr;
     if (!(guard & 1)) {
-        constexpr auto callback = First ? persistent_tree_exit_00402c60 : persistent_tree_exit_00402c50;
-        guard_cell = guard | 1;
-        register_exit(callback);
-        const auto next_guard = guard_cell;
-        if (!(next_guard & 1)) {
-            guard_cell = next_guard | 1;
-            register_exit(callback);
-        }
+        register_pool_once<First>(guard_cell, guard);
+        register_pool_once<First>();
     }
     ::_memFree(node);
     tree->field_00 = tree->field_00 - 1u;
 }
+}
+
+// Archive's inline root cleanup probes each pool twice, using the same guards as recursion.
+void __cdecl register_persistent_archive_pool(bool first) {
+    if (first) register_pool_once<true>();
+    else register_pool_once<false>();
 }
 
 void __fastcall free_persistent_first_tree_00402ad0(

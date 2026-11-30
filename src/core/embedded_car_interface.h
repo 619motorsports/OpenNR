@@ -56,3 +56,11 @@ std::uint32_t __cdecl car_packet_convert_005a2250(std::uint32_t,std::uint32_t,st
 float __cdecl car_packet_x87_00554f10();
 std::uint32_t __cdecl car_packet_mode_005a1de0();
 }
+
+namespace nr2003::server {
+struct EmbeddedCarGeometry {
+    std::uint32_t __thiscall initialize_0051a240(std::uint32_t, std::uint32_t, std::uint32_t);
+};
+
+void __cdecl build_embedded_car_packet_005a1b50(void*);
+}

@@ -23,5 +23,11 @@ void* __fastcall delete_collision_query_part_00519760(void*,void*,std::uint32_t)
 void* __fastcall delete_collision_query_part_00519780(void*,void*,std::uint32_t);
 void* __fastcall delete_collision_query_part_005197a0(void*,void*,std::uint32_t);
 void* __fastcall delete_collision_query_part_005197d0(void*,void*,std::uint32_t);
-extern const std::uint8_t collision_part_base_table_006ee620[];
+extern const void* const collision_part_base_table_006ee620[4];
+}
+
+namespace nr2003::server {
+void __fastcall release_collision_link_00577740(void*,void*);
+void* __cdecl return_collision_link_005777b0(void*);
+void* __fastcall delete_collision_link_00579490(void*,void*,std::uint32_t);
 }

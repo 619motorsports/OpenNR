@@ -16,6 +16,12 @@ SessionTransition* __cdecl default_session_transition_0055a610() {
     return reinterpret_cast<SessionTransition*>(default_session_transition_00c069d7);
 }
 
+// Main 00569270..00569278. ECX is the receiver; RET 4 consumes the raw rate word.
+__declspec(noinline) void __thiscall SessionTransition::set_replay_rate_00569270(
+    std::uint32_t rate_bits) {
+    client_field<std::uint32_t>(this, 0) = rate_bits;
+}
+
 // NR2003.exe 00568D10..00568D2A. The fourth word comes from the current link.
 std::uint32_t __thiscall SessionTransition::set_linked_00568d10(
     std::uint32_t state, std::uint32_t kind, float duration) {

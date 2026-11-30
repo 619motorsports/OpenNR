@@ -21,6 +21,7 @@ std::uint32_t __fastcall begin_input_object_005d0f20(void*, void*,
 std::uint8_t __cdecl input_preflight_005d1170();
 std::uint8_t __fastcall input_object_ready_005d1180(void*, void*);
 void __fastcall clear_input_flags_005d0fc0(void*, void*);
+std::uint8_t __fastcall update_foreground_input_00619840(void*, void*);
 std::uint32_t __fastcall activate_input_object_00619940(void*, void*);
 void __cdecl clear_view_overlay_00610490();
 
@@ -28,4 +29,17 @@ void __cdecl clear_view_overlay_00610490();
 std::uint8_t __cdecl begin_window_dialogs_00603df0();
 void __cdecl end_window_dialogs_00603ed0();
 void __cdecl end_resource_manager_00612ad0();
+}
+
+namespace nr2003::server {
+std::uint32_t __fastcall begin_foreground_input_006192e0(void*, void*,
+    std::int32_t, std::int32_t, std::int32_t, std::int32_t, std::uint32_t);
+void __fastcall end_foreground_input_00619340(void*, void*);
+
+std::uint32_t __fastcall begin_input_object_005d0a30(void*, void*,
+    std::int32_t, std::int32_t, std::int32_t, std::int32_t);
+void __fastcall clear_input_flags_005d0ad0(void*, void*);
+std::uint8_t __fastcall update_foreground_input_00619350(void*, void*);
+void __fastcall set_foreground_rectangle_00619540(void*, void*,
+    std::uint32_t left, std::uint32_t top, std::uint32_t right, std::uint32_t bottom);
 }

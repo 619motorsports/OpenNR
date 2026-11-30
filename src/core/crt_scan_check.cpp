@@ -1,4 +1,5 @@
 #include "crt_scan.h"
+#include "profile_single_value_exports.h"
 #include "../graphics/startup_graphics_options.h"
 
 #include <cassert>
@@ -76,11 +77,11 @@ void check_crt_scan() {
     profile.destination = &value;
     profile.default_value = 7;
     char zero[] = "0", negative[] = "-2", invalid[] = "bad";
-    nr2003::graphics::bool_profile_SetValue_00401250(&profile, nullptr, zero, 1);
+    single_set_boolean(&profile, nullptr, zero, 1);
     assert(value == 0 && profile.parsed_value == 0);
-    nr2003::graphics::bool_profile_SetValue_00401250(&profile, nullptr, negative, 0);
+    single_set_boolean(&profile, nullptr, negative, 0);
     assert(value == 1 && profile.parsed_value == 0);
-    nr2003::graphics::bool_profile_SetValue_00401250(&profile, nullptr, invalid, 1);
+    single_set_boolean(&profile, nullptr, invalid, 1);
     assert(value == 7 && profile.parsed_value == 7);
     multibyte_width_0075d45c = saved_width;
     ctype_table_0075d250 = saved_table;

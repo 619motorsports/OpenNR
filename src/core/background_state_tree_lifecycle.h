@@ -50,6 +50,26 @@ struct SceneEffectTree {
     menus::ResourceNodeBase** __thiscall insert_track_scene_sound_005ae310(menus::ResourceNodeBase**, TrackSceneSound* const*);
 };
 static_assert(sizeof(SceneEffectTree) == 0x18 && offsetof(SceneEffectNode, effect) == 0x10);
+static_assert(offsetof(SceneEffectTree, nodes) == 0 && offsetof(SceneEffectTree, head_effect) == 0x14 &&
+              offsetof(menus::ResourceTree, count) == 0 && offsetof(menus::ResourceTree, sentinel) == 4 &&
+              offsetof(menus::ResourceNodeBase, color) == 0 && offsetof(menus::ResourceNodeBase, parent) == 4 &&
+              offsetof(menus::ResourceNodeBase, left) == 8 && offsetof(menus::ResourceNodeBase, right) == 0xc);
+
+inline void initialize_scene_effect_tree(SceneEffectTree& tree) {
+    // Preserve the native order and width of the five stores.
+    volatile menus::ResourceTree& nodes = tree.nodes;
+    nodes.sentinel.parent = &tree.nodes.sentinel;
+    nodes.count = 0;
+    nodes.sentinel.color = 0;
+    nodes.sentinel.left = nullptr;
+    nodes.sentinel.right = nullptr;
+}
+
+inline void clear_scene_effect_tree_at_exit(SceneEffectTree& tree) {
+    volatile menus::ResourceTree& nodes = tree.nodes;
+    nodes.sentinel.left = nullptr;
+    nodes.count = 0;
+}
 
 // Main 005AE800 / Server 005AE310 insert by name, then rebalance the shared node layout.
 template<auto Compare, auto Register>

@@ -40,19 +40,6 @@ SoundBankResource* initialize_sound_bank_fields(SoundBankResource* resource, Sou
     return resource;
 }
 
-} // namespace
-
-namespace menus {
-
-SoundBankResource* __fastcall initialize_sound_bank_base_004ea810(
-    SoundBankResource* resource, void*, SoundBank* bank) {
-    initialize_voice_base_004ecf90(reinterpret_cast<WaveVoice*>(resource), nullptr, 1.0f, 0);
-    return initialize_sound_bank_fields(resource, bank, sound_bank_base_table_006f38fc);
-}
-
-}
-
-namespace {
 using menus::SoundSample;
 
 __forceinline std::uint32_t classify_sound_bank_route(
@@ -70,7 +57,14 @@ __forceinline std::uint32_t finish_sound_bank_base(float* output) {
 
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace menus {
+
+SoundBankResource* __fastcall initialize_sound_bank_base_004ea810(
+    SoundBankResource* resource, void*, SoundBank* bank) {
+    initialize_voice_base_004ecf90(reinterpret_cast<WaveVoice*>(resource), nullptr, 1.0f, 0);
+    return initialize_sound_bank_fields(resource, bank, sound_bank_base_table_006f38fc);
+}
 
 std::uint32_t __stdcall classify_sound_bank_route_004ec250(
     SoundSample* sample, std::int32_t first, std::int32_t second) {
@@ -83,6 +77,7 @@ std::uint32_t __fastcall finish_sound_bank_base_004ec2a0(SoundBankResource*, voi
 }
 
 }
+#else
 
 namespace server {
 
@@ -107,5 +102,6 @@ std::uint32_t __fastcall finish_sound_bank_base_004ebdb0(SoundBankResource*, voi
 }
 
 }
+#endif
 
 }

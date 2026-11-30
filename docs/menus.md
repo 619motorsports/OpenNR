@@ -90,6 +90,33 @@ The repeat group at `005FF7E0` clamps signed values before it updates the label.
 
 Text lookup at `005F9730` reads Windows string resources and uses `(!)` only when the missing-text option is set. Both builds check a generated string resource and the output limit. Main now binds the layout, sound, font, and sprite names to their native bytes; the full EXE still does not link.
 
+Main defines the 29-slot base control table at `006F9A30`. The rectangle and empty controls use separate 31-slot tables at `006FA230` and `006FA340`. Both teardown paths install the same intermediate table at `006FA1B0` before they call base disposal.
+The Release object check covers all four tables and the delete order. See `.local/startup-integration-check/release-main-layout-base-rectangle-empty-and-environment-copy-coff.json`.
+
+The text and bitmap controls and the text, empty, and rectangle sprites have five more tables. The Release check covers slot order, table stores, and the empty and rectangle draw calls. See `.local/startup-integration-check/release-main-layout-text-bitmap-controls-and-sprites-coff.json`.
+
+The integer fit check at `00615600` passes the six-byte UTF-16 format `%S` from `00756618` to the stock formatter's source replacement. The Release object has the exact bytes and still calls the text measurement slot with the formatted output. See `.local/startup-integration-check/release-main-layout-text-format-and-contact-update-coff.json`.
+
+The multiline sprite, control, base, and group tables and the button base table bind in Main. The Release objects match all 166 slots, 11 table stores, and eight callback bodies outside checked address fields. Two separate stock button base installs remain unbound. See `.local/startup-integration-check/release-main-multiline-tables-and-button-base-coff.json`.
+
+Main binds the cached view at `006F8E40` (19 slots), the session view at `006FA8B0` (24), and the nine-image view at `006FA440` (32). The Release objects match all six table stores. The cached lookup uses C++ and keeps the stack arguments and return value. The nine-image draw and tile routines match the stock operations outside checked addresses, including their x87 operations and stack writes. See `.local/startup-integration-check/release-main-cached-session-and-nine-image-views-coff.json`.
+
+The bitmap sprite table at `006FA698` has 26 slots. Both constructors bind it. The Release objects match 17 function bodies outside checked address fields. Seven other bodies use C++ for index, reset, and tile updates. The check covers the four tile modes and keeps the stock x87 operations where rounding matters. The subtype table at `006FA630` remains unbound. See `.local/startup-integration-check/release-main-bitmap-sprite-table-and-tiling-coff.json`.
+
+## Game sound banks
+
+Main and Server use separate sound bank object files. Their sound bank functions keep separate resource tables, playback state, and clock calls.
+The Release check matches all 45 table entries per image. It also matches the seven bytes of each scale function after resolving its reference to the unit value.
+Evidence is `.local/startup-integration-check/sound-bank-coff-release.json`. This check does not run either game EXE.
+
+The Main sound source pointer at `00732A3C` starts at the existing stream object at `008A2F60`. The Release object refers to that storage and does not allocate a second stream object. See `.local/startup-integration-check/release-track-coefficient-operands-coff.json`.
+
+Main's mixer, ambient sound, bank control, and model draw share the read-only sound threshold at `006EF6D8`. The Release objects use eight-byte x87 comparisons. The draw path clears its holder only when the gain is less than the threshold. See `.local/startup-integration-check/release-render-sound-stage-coff.json`.
+
+Main `005CFDF8` and `005CFDFE` jump through the named RTS constructor and destructor imports. The Release object keeps the receiver in ECX and leaves stack cleanup to RTS. See `.local/startup-integration-check/release-startup-data-coff.json`.
+
+Main `006C3B30` and `006C3BB0` and Server `006C3640` and `006C36C0` convert rate and pan. Each object uses its own rate limit cells. Main `004F4330` and Server `004F3E40` return the relative rate in the x87 register without rounding it to a 32-bit float.
+The Server rate and pan setters capture the DirectSound method table before conversion. The Release objects call the Server converters, use slots 17 and 16, and return with `ret 4`. The separate volume alias still shares Main code. Evidence is `.local/startup-integration-check/car-scalar-release-coff.txt`.
 
 ## Streaming source count
 

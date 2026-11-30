@@ -35,7 +35,6 @@ extern std::uint8_t background_configuration_view_0074f620[];
 extern std::uint8_t background_configuration_view_008cacc0[];
 extern std::uint8_t background_configuration_view_008ca6b8[];
 extern std::uint8_t background_configuration_view_00c08874[];
-extern std::uint8_t background_configuration_view_0074c85c[];
 extern std::uint8_t background_configuration_view_00c08768[];
 extern std::uint8_t background_configuration_view_00c0876c[];
 std::uint32_t __cdecl prepare_background_transfer_005bc0f0(void*);
@@ -73,7 +72,6 @@ namespace nr2003::network {
 std::uint32_t __fastcall read_recorded_grid_00544670(void*,void*,void*);
 void __cdecl read_recorded_grid_action_005446d0(void*,void*);
 void __fastcall read_recorded_grid_body_005445e0(void*,void*,void*,void*);
-std::uint32_t __cdecl read_recorded_grid_chunk_00544790(void*,std::uint32_t,std::uint32_t,std::int32_t,void*);
 std::uint32_t __fastcall read_recorded_grid_chunk_body_005446f0(void*,void*,std::uint32_t,std::uint32_t,std::int32_t,void*);
 void __cdecl reset_client_model_005631c0(std::uint32_t);
 void* __cdecl recorded_model_at_005aa360(std::uint32_t);

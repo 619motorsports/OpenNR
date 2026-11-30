@@ -46,6 +46,33 @@ std::uint32_t auxiliary_group_selectors_0074ba58[] = {10, 7};
 alignas(float) const std::uint8_t auxiliary_turn_006ee484[] = {0xdb, 0x0f, 0xc9, 0x40};
 alignas(float) const std::uint8_t track_frame_angle_006f4a4c[] = {0xdb, 0x0f, 0x49, 0x40};
 
+// Main scores the same 27 slots in both tables.
+std::uint8_t auxiliary_selection_limits_0071f0d8[27] = {
+    3, 3, 3, 3, 4, 3, 3, 3, 3,
+    3, 4, 3, 2, 1, 1, 1, 1, 1,
+    1, 2, 2, 2, 2, 3, 3, 3, 3,
+};
+float auxiliary_selection_weights_0071f0f8[27] = {
+    1.0f, 1.0f, 1.0f, 1.0f, 20.0f, 1.5f, 0.5f, 1.0f, 1.0f,
+    0x1.666666p-1f, 1.0f, 4.0f, 1.0f, 1.0f, 5.0f, 3.0f, 3.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.5f, 1.5f, 1.5f, 1.5f,
+};
+
+// Main transforms one three-float offset per corner.
+float auxiliary_contact_offsets_0074ba60[12] = {
+    2.0f, 1.0f, 0.0f,
+    2.0f, -1.0f, 0.0f,
+    -2.0f, 1.0f, 0.0f,
+    -2.0f, -1.0f, 0.0f,
+};
+
+// Main reads each constant at its stored float or double width.
+const double vehicle_garage_delay_006ea440 = 60.0;
+const float vehicle_garage_scale_006f521c = 0x1.04a79p-6f;
+const float vehicle_garage_floor_006f5218 = 0x1.fb587p-1f;
+const double auxiliary_update_threshold_006f4a20 = 0x1.0c6f7ap-20;
+const float controller_damage_scale_006ee5c8 = 63.0f;
+
 namespace vehicle_extended_abi {
 long double __cdecl context_latency_005c32d0(std::uint8_t*)
     __asm__("?context_latency_005c32d0@network@nr2003@@YANPAE@Z");
@@ -64,8 +91,6 @@ __declspec(noinline) long double __cdecl model_time_00509a20() {
     return static_cast<long double>(elapsed) / rate;
 }
 
-long double __cdecl get_damage_scale_00547ec0()
-    __asm__("?get_damage_scale_00547ec0@physics@nr@@YAMXZ");
 void __cdecl calculate_track_frame_words_005f5960(void*, std::uint32_t, std::uint32_t, std::uint32_t)
     __asm__("?calculate_track_frame_005f5960@physics@nr@@YAXPAXMMM@Z");
 long double __thiscall pit_lane_distance_00536210(nr::physics::PitLaneMap*, std::int32_t)
@@ -92,8 +117,8 @@ __declspec(noinline) std::uint32_t __thiscall VehicleStateCallbacks::begin_garag
     using Begin = void (__thiscall*)(void*, void*);
     reinterpret_cast<Begin>(entry)(reinterpret_cast<void*>(stop), reinterpret_cast<void*>(car));
     const long double sample = vehicle_extended_abi::random_uniform_005f56b0(0);
-    const auto* scale = reinterpret_cast<const volatile double*>(vehicle_garage_delay_006ea440);
-    const auto delay = static_cast<Word>(static_cast<long long>(sample * scale[0]));
+    const auto& scale = static_cast<const volatile double&>(vehicle_garage_delay_006ea440);
+    const auto delay = static_cast<Word>(static_cast<long long>(sample * scale));
     *reinterpret_cast<volatile Word*>(car + 0x1b0au) = delay;
     const Word result = reinterpret_cast<VehicleAuxiliaryControl*>(car + 0x61fu)->stop_00521ea0();
     *reinterpret_cast<volatile std::uint8_t*>(car + 0x1b37u) = 0;
@@ -195,16 +220,18 @@ __declspec(noinline) void __thiscall VehicleGarageModel::refresh_0052f7d0() {
     *reinterpret_cast<volatile Word*>(self + 0x1fbau) = 0;
     const Word configuration = reinterpret_cast<Word>(nr::physics::race_configuration_00544bf0());
     const Word level = (*reinterpret_cast<const volatile Word*>(configuration + 0x50u) & 3u) + 1u;
-    const long double scaled = static_cast<long double>(level) * *reinterpret_cast<const volatile float*>(vehicle_garage_scale_006f521c);
+    const auto& scale = static_cast<const volatile float&>(vehicle_garage_scale_006f521c);
+    const auto& floor = static_cast<const volatile float&>(vehicle_garage_floor_006f5218);
+    const long double scaled = static_cast<long double>(level) * scale;
     const long double shifted = scaled + *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
-    volatile float span = static_cast<float>(shifted - *reinterpret_cast<const volatile float*>(vehicle_garage_floor_006f5218));
+    volatile float span = static_cast<float>(shifted - floor);
     const long double first = vehicle_extended_abi::random_uniform_005f56b0(0) * span;
-    *reinterpret_cast<volatile float*>(self + 0x21e0u) = static_cast<float>(first + *reinterpret_cast<const volatile float*>(vehicle_garage_floor_006f5218));
+    *reinterpret_cast<volatile float*>(self + 0x21e0u) = static_cast<float>(first + floor);
     const long double second = vehicle_extended_abi::random_uniform_005f56b0(0) * span;
     const Word index = *reinterpret_cast<const volatile Word*>(self + 0x5b2u);
     *reinterpret_cast<volatile Word*>(self + 0x21d4u) = 0;
     *reinterpret_cast<volatile Word*>(self + 0x21d8u) = 0;
-    *reinterpret_cast<volatile float*>(self + 0x21e4u) = static_cast<float>(second + *reinterpret_cast<const volatile float*>(vehicle_garage_floor_006f5218));
+    *reinterpret_cast<volatile float*>(self + 0x21e4u) = static_cast<float>(second + floor);
     auto* snapshot = nr::physics::snapshot_model_damage_00567630(static_cast<int>(index));
     reinterpret_cast<ServerSessionPacket*>(snapshot)->construct_0054b3c0(index);
     auto* damage = nr::physics::get_model_damage_00567610(static_cast<int>(index));
@@ -633,7 +660,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::update_00520170()
             std::memcpy(&prior, &prior_bits, sizeof(prior));
             volatile long double difference = static_cast<long double>(prior) - total;
             const long double magnitude = __builtin_fabsl(difference);
-            const long double threshold = *reinterpret_cast<const volatile double*>(auxiliary_update_threshold_006f4a20);
+            const long double threshold = static_cast<const volatile double&>(auxiliary_update_threshold_006f4a20);
             if ((compare_ordered(magnitude, threshold) & 0x4100u) == 0)
                 *reinterpret_cast<volatile std::uint8_t*>(self + 10u) = 1;
             if (any_active_00520e50() != 0) *reinterpret_cast<volatile std::uint8_t*>(self + 10u) = 1;
@@ -666,53 +693,6 @@ __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::update_00520170()
     reinterpret_cast<VehicleAuxiliaryModelModes*>(model + 12u)->first_0051a7d0(0);
     model = *reinterpret_cast<const volatile Word*>(self);
     reinterpret_cast<VehicleAuxiliaryModelModes*>(model + 12u)->second_0051a800(0);
-}
-
-// Main 00521000, 232 bytes. Compare the sample before publishing its rounded current value.
-__declspec(noinline) void __thiscall VehicleAuxiliarySwitches::refresh_samples_00521000() {
-    using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
-    if (*reinterpret_cast<const volatile std::uint8_t*>(self + 9u) != 0) return;
-    float (VehicleAuxiliarySwitches::* volatile read_sample)(Word, const void*) = &VehicleAuxiliarySwitches::sample_00520910;
-    for (Word index = 0; index < 27u; ++index) {
-        const Word current_address = self + 15u + 4u * index;
-        volatile long double sample = (this->*read_sample)(index, nullptr);
-        const long double peak = *reinterpret_cast<const volatile float*>(current_address + 0x6cu);
-        const auto status = compare_ordered(sample, peak);
-        *reinterpret_cast<volatile float*>(current_address) = static_cast<float>(sample);
-        if ((status & 0x4100u) != 0) continue;
-        *reinterpret_cast<volatile float*>(current_address + 0x6cu) = static_cast<float>(sample);
-        volatile long double first_scale = vehicle_extended_abi::get_damage_scale_00547ec0();
-        const long double first_one = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
-        const long double first_factor = *static_cast<const volatile float*>(auxiliary_refresh_factors_0071f1d8 + index);
-        volatile long double first = first_one - first_factor;
-        first = first * first_scale;
-        first = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8) - first;
-        const long double current = *reinterpret_cast<const volatile float*>(current_address);
-        volatile float adjustment = static_cast<float>(first * current);
-        volatile long double second_scale = vehicle_extended_abi::get_damage_scale_00547ec0();
-        const long double second_one = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8);
-        const long double second_factor = *static_cast<const volatile float*>(auxiliary_refresh_limits_0071f248 + index);
-        volatile long double second = second_one - second_factor;
-        second = second * second_scale;
-        second = *static_cast<const volatile float*>(&nr::physics::track_one_006e97d8) - second;
-        const long double rounded_adjustment = adjustment;
-        if ((compare_ordered(rounded_adjustment, second) & 0x4100u) == 0) adjustment = static_cast<float>(second);
-        const long double live_current = *reinterpret_cast<const volatile float*>(current_address);
-        volatile long double history = live_current - static_cast<long double>(adjustment);
-        *reinterpret_cast<volatile float*>(current_address + 0xd8u) = static_cast<float>(history);
-        if (index > 10u) continue;
-        const long double third_scale = vehicle_extended_abi::get_damage_scale_00547ec0();
-        const long double quarter = *reinterpret_cast<const volatile float*>(&nr::physics::surface_quarter_006ea50c);
-        adjustment = static_cast<float>(third_scale * quarter);
-        const long double stored_history = *reinterpret_cast<const volatile float*>(current_address + 0xd8u);
-        const long double floor = adjustment;
-        if ((compare_ordered(stored_history, floor) & 0x4500u) != 0x100u) continue;
-        volatile long double value = *reinterpret_cast<const volatile float*>(current_address);
-        const long double candidate = adjustment;
-        if ((compare_ordered(candidate, value) & 0x4500u) == 0x100u) value = static_cast<long double>(adjustment);
-        *reinterpret_cast<volatile float*>(current_address + 0xd8u) = static_cast<float>(value);
-    }
 }
 
 // Main 00520860, 96 bytes. The activity query runs for its effects; its result does not gate cleanup.
@@ -856,7 +836,7 @@ __declspec(noinline) void __thiscall TrackStepDamage::set_ratio_0054b5a0(std::ui
     const Word self = reinterpret_cast<Word>(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const long double input = *reinterpret_cast<const volatile float*>(home);
-    const long double scale = *reinterpret_cast<const volatile float*>(controller_damage_scale_006ee5c8);
+    const long double scale = static_cast<const volatile float&>(controller_damage_scale_006ee5c8);
     volatile long double product = input * scale;
     const Word flags = *reinterpret_cast<const volatile Word*>(self + 12u);
     const Word quantized = static_cast<Word>(static_cast<long long>(product));
@@ -1388,21 +1368,29 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::bind_position_0052
     const Word distance = *reinterpret_cast<const volatile Word*>(point);
     vehicle_extended_abi::calculate_track_frame_words_005f5960(reinterpret_cast<void*>(self), distance, offset, 0);
     const Word current_index = *reinterpret_cast<const volatile Word*>(self + 0x65u);
-    using EntryAngle = long double (__thiscall nr::physics::PitLaneMap::*)(std::int32_t);
-    static_assert(sizeof(EntryAngle) == 4);
-    EntryAngle volatile read_angle = &nr::physics::PitLaneMap::entry_angle_00536200;
-    volatile long double track_angle = (nr::physics::pit_lane_map_00bdbd98.*read_angle)(static_cast<std::int32_t>(current_index));
-    const long double y = *reinterpret_cast<const volatile float*>(self + 0x38u);
-    const long double x = *reinterpret_cast<const volatile float*>(self + 0x34u);
-    volatile long double direction = binding_atan(y, x);
-    const Word segment_index = *reinterpret_cast<const volatile Word*>(self + 0x65u);
+    const long double track_angle = nr::physics::pit_lane_map_00bdbd98.entry_angle_00536200(
+        static_cast<std::int32_t>(current_index));
+    Word segment_index;
+    // Consume the getter's ST0 in place. The index reload and flag write precede
+    // the first rounding store, and both trig instructions use the unrounded sum.
+    __asm__ volatile(
+        "flds 0x38(%[control])\n\t"
+        "flds 0x34(%[control])\n\t"
+        "fpatan\n\t"
+        "movl 0x65(%[control]), %[segment_index]\n\t"
+        "movb $1, 0x64(%[control])\n\t"
+        "fsts %[direction_home]\n\t"
+        "faddp %%st, %%st(1)\n\t"
+        "fsts 0x60(%[control])\n\t"
+        "fld %%st(0)\n\t"
+        "fcos\n\t"
+        "fstps 0x58(%[control])\n\t"
+        "fsin\n\t"
+        "fstps 0x5c(%[control])"
+        : [segment_index] "=&r"(segment_index), [direction_home] "=m"(*home)
+        : [control] "r"(self), "t"(track_angle)
+        : "st", "st(1)", "st(2)", "memory");
     auto* segment_output = reinterpret_cast<std::int32_t*>(const_cast<Word*>(home + 1));
-    *reinterpret_cast<volatile std::uint8_t*>(self + 0x64u) = 1;
-    *reinterpret_cast<volatile float*>(home) = static_cast<float>(direction);
-    volatile long double angle = track_angle + direction;
-    *reinterpret_cast<volatile float*>(self + 0x60u) = static_cast<float>(angle);
-    *reinterpret_cast<volatile float*>(self + 0x58u) = static_cast<float>(binding_cos(angle));
-    *reinterpret_cast<volatile float*>(self + 0x5Cu) = static_cast<float>(binding_sin(angle));
     const auto segment = nr::physics::pit_lane_map_00bdbd98.select_00536180(static_cast<std::int32_t>(segment_index), segment_output);
     const auto entry = reinterpret_cast<Word>(nr::physics::pit_lane_map_00bdbd98.segment_00536260(segment));
     const auto selected = *reinterpret_cast<const volatile std::uint8_t*>(entry + 8u);
@@ -1412,13 +1400,6 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::bind_position_0052
 }
 
 namespace nr::physics {
-// Main 00536200..0053620F, 16 bytes. The actual entry call precedes the extended float load.
-__declspec(noinline) long double __thiscall PitLaneMap::entry_angle_00536200(std::int32_t) {
-    const auto index = *reinterpret_cast<const volatile std::int32_t*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
-    const auto entry = reinterpret_cast<std::uint32_t>(entry_00536280(index));
-    return *reinterpret_cast<const volatile float*>(entry + 8u);
-}
-
 // Main 005368C0..0053695C, 157 bytes. Both pointer argument homes become rounded coordinate deltas.
 __declspec(noinline) std::uint8_t __thiscall PitLaneMap::rectangle_005368c0(
     void*, const void*, float, float, float, float, float, std::uint8_t*) {

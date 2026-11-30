@@ -8,7 +8,10 @@
 #include "core/game_server_track_initialize.h"
 #include "core/short_model_decode.h"
 #include "core/vehicle_state_startup.h"
+#include "core/x87_trig.h"
 #include "graphics/main_model_render_update.h"
+#include "physics/track_frame.h"
+#include "physics/track_initialization.h"
 #include "menus/sound_resource_startup.h"
 #include "menus/sound_curves.h"
 #include <atomic>
@@ -69,6 +72,11 @@ void __cdecl recording_callback_005abfa0(
 
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+
+namespace nr2003::core {
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+std::uint8_t __cdecl compare_damage_packets_0054b280(const void*, const void*);
+}
 
 namespace nr2003::network {
 
@@ -303,5 +311,155 @@ __declspec(noinline) void __cdecl recording_callback_005ac080(
     const auto seen_index = static_cast<std::uint32_t>(core::selected_server_model_0055ab00());
     const auto seen = reinterpret_cast<std::uintptr_t>(recording_descriptor_00e7336c) + 0x18u;
     recording_byte(seen + seen_index) = 1;
+}
+
+namespace {
+constexpr auto* incident_damage_packets_00e73288 =
+    core::main_zero_state_00761000 + (0x00e73288u - 0x00761000u);
+constexpr float incident_displacement_minimum_006f7158 = __builtin_bit_cast(float, 0x3d7e4b18u);
+
+// Main 005AD090 stores the subtraction to binary32 before clearing the sign bit.
+__declspec(noinline) std::uint32_t __cdecl incident_displacement_005ad090(float first, float second) {
+    float delta;
+    core::binding_store_float(&delta, core::binding_subtract_float(core::binding_load_float(first), second));
+    const auto magnitude = __builtin_bit_cast(float, __builtin_bit_cast(std::uint32_t, delta) & 0x7fffffffu);
+    return core::binding_compare_float(core::binding_load_float(magnitude), incident_displacement_minimum_006f7158)
+        == core::X87Order::greater;
+}
+
+// Main 005AD0D0 ignores the second argument and aliases nine coordinate outputs to the first home.
+__declspec(noinline) std::uint32_t __cdecl incident_wrong_way_005ad0d0(float, float, float) {
+    auto* const homes = reinterpret_cast<float*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8);
+    auto* const discarded = homes;
+    float axis_x, axis_y;
+    nr::physics::calculate_track_coordinates_005150fa(
+        discarded, discarded, discarded, discarded, discarded, discarded, discarded,
+        &axis_x, &axis_y, discarded, discarded, *static_cast<volatile float*>(homes), 0.0f, 0);
+    unsigned short status;
+    __asm__ volatile("flds %1; fcos; fmuls %2; flds %1; fsin; fmuls %3; "
+                     "faddp; fcompl %4; fnstsw %%ax"
+                     : "=a"(status)
+                     : "m"(static_cast<volatile float&>(homes[2])), "m"(axis_x), "m"(axis_y),
+                       "m"(nr::physics::track_constant_006ea4b0)
+                     : "st", "st(1)");
+    return (status & 0x0500u) == 0x0100u;
+}
+
+__forceinline void store_incident_distance(float* output, std::uint32_t code) {
+    core::binding_store_float(output,
+        core::binding_multiply_float(static_cast<long double>(code), recording_position_scale_006f6918));
+}
+}
+
+// Main 005AD150: load both codes before checking activity, and round both even for inactive models.
+__declspec(noinline) bool __cdecl match_selected_incident_005ad150(
+    std::uintptr_t, std::uintptr_t, volatile std::uint32_t&) {
+    auto* const homes = reinterpret_cast<const volatile std::uint32_t*>(
+        static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8);
+    const auto model = reinterpret_cast<std::uintptr_t>(
+        recorded_model_at_005aa360(static_cast<std::uint32_t>(core::selected_server_model_0055ab00())));
+    const auto packet = homes[0];
+    const auto distance_code = recording_word(reinterpret_cast<const void*>(packet)) & 0x3ffffffu;
+    const auto heading_code = recording_word(reinterpret_cast<const void*>(packet + 8u));
+    const auto active = recording_byte(model + 0x59au);
+    float distance, heading;
+    store_incident_distance(&distance, distance_code);
+    const auto signed_heading = static_cast<std::int32_t>(heading_code << 10) >> 20;
+    const auto& scale = *reinterpret_cast<const volatile float*>(core::short_model_literal_006f6f20);
+    core::binding_store_float(&heading, core::binding_multiply_float(static_cast<long double>(signed_heading), scale));
+    if (!active || !incident_wrong_way_005ad0d0(distance, 0.0f, heading))
+        return false;
+    const auto previous = homes[1];
+    float previous_distance;
+    store_incident_distance(&previous_distance,
+        recording_word(reinterpret_cast<const void*>(previous)) & 0x3ffffffu);
+    if (!incident_displacement_005ad090(distance, previous_distance))
+        return false;
+    recording_word(reinterpret_cast<void*>(homes[2])) = model;
+    return true;
+}
+
+// Main 005AD220: the previous packet cursor advances monotonically across qualifying current packets.
+__declspec(noinline) bool __cdecl match_short_model_incident_005ad220(
+    std::uintptr_t, std::uint32_t, std::uintptr_t, std::uint32_t, volatile std::uint32_t&) {
+    auto* const homes = reinterpret_cast<volatile std::uint32_t*>(
+        static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8);
+    auto remaining = homes[1];
+    auto current = homes[0];
+    auto previous = homes[2];
+    auto* const discarded = const_cast<std::uint32_t*>(homes);
+    auto* const distance = discarded + 2;
+    while (remaining != 0) {
+        const auto index = recording_byte(current + 7u) & 0x7fu;
+        const auto model = reinterpret_cast<std::uintptr_t>(recorded_model_at_005aa360(index));
+        std::uint32_t lateral, heading;
+        core::unpack_short_frame_005a2cc0(distance, &lateral, discarded, &heading, discarded,
+            discarded, reinterpret_cast<const void*>(current));
+        if (recording_byte(model + 0x59au) &&
+            incident_wrong_way_005ad0d0(__builtin_bit_cast(float, homes[2]),
+                __builtin_bit_cast(float, lateral), __builtin_bit_cast(float, heading))) {
+            auto previous_size = homes[3];
+            if (previous_size != 0) {
+                while ((recording_byte(previous + 7u) & 0x7fu) != index) {
+                    previous += 0x10u;
+                    previous_size -= 0x10u;
+                    if (previous_size == 0)
+                        break;
+                }
+                homes[3] = previous_size;
+                if (previous_size != 0) {
+                    core::unpack_short_frame_005a2cc0(&lateral, discarded, discarded, discarded,
+                        discarded, discarded, reinterpret_cast<const void*>(previous));
+                    if (incident_displacement_005ad090(__builtin_bit_cast(float, homes[2]),
+                            __builtin_bit_cast(float, lateral))) {
+                        recording_word(reinterpret_cast<void*>(homes[4])) = model;
+                        return true;
+                    }
+                }
+            }
+        }
+        current += 0x10u;
+        remaining = homes[1] - 0x10u;
+        homes[1] = remaining;
+    }
+    return false;
+}
+
+// Main 005AD330: seed all 48 comparators from the corresponding live model's damage packet.
+__declspec(noinline) void __cdecl prime_incident_damage_packets_005ad330() {
+    for (std::uint32_t index = 0; index != 48; ++index) {
+        const auto model = reinterpret_cast<std::uintptr_t>(recorded_model_at_005aa360(index));
+        recording_word(incident_damage_packets_00e73288 + 4u * index) = model + 0x1493u;
+    }
+}
+
+// Main 005AD350 clears the same table used by 005AD330 and 005AD370.
+__declspec(noinline) void __cdecl clear_incident_damage_packets_005ad350() {
+    auto* table = incident_damage_packets_00e73288;
+    unsigned count = 48;
+    __asm__ volatile("rep stosl" : "+D"(table), "+c"(count) : "a"(0u) : "memory");
+}
+
+__declspec(noinline) bool __cdecl match_damage_incident_005ad370(
+    std::uintptr_t, std::uint8_t, volatile std::uint32_t&) {
+    auto* const homes = reinterpret_cast<const volatile std::uint32_t*>(
+        static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8);
+    const auto packet = homes[0];
+    const auto index = recording_word(reinterpret_cast<const void*>(packet + 4u)) & 0x7fu;
+    const auto model = reinterpret_cast<std::uintptr_t>(recorded_model_at_005aa360(index));
+    if (!recording_byte(model + 0x59au))
+        return false;
+    const auto reverse = recording_byte(reinterpret_cast<std::uintptr_t>(homes + 1));
+    auto& previous = recording_word(incident_damage_packets_00e73288 + 4u * index);
+    const auto saved = previous;
+    const auto* first = reinterpret_cast<const void*>(reverse ? saved : packet);
+    const auto* second = reinterpret_cast<const void*>(reverse ? packet : saved);
+    if (core::compare_damage_packets_0054b280(first, second)) {
+        recording_word(reinterpret_cast<void*>(homes[2])) = model;
+        return true;
+    }
+    if (core::compare_damage_packets_0054b280(second, first))
+        previous = homes[0];
+    return false;
 }
 }

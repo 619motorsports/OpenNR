@@ -15,9 +15,7 @@ struct TrackControllerState {
     void __thiscall snapshot_time_0051be20(std::uint32_t);
     void __thiscall update_background_lap_0051bf10();
 };
-extern const std::uint8_t controller_random_span_006ea4e8[];
 extern const std::uint8_t controller_smoothing_old_006ea670[];
 extern const std::uint8_t controller_smoothing_new_006ea674[];
 extern const std::uint8_t controller_scale_numerator_006f4784[];
-extern const std::uint8_t controller_scale_origin_006f47d8[];
 }

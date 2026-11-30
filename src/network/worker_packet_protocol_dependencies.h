@@ -30,6 +30,7 @@ std::uint32_t __fastcall lower_protocol_00658db0(void*, void*, std::uint32_t, st
 std::uint32_t __fastcall lower_protocol_006a0bf0(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
 std::uint32_t __fastcall lower_protocol_00658c60(void*, void*);
 std::uint32_t __fastcall lower_protocol_0066a5e0(void*, void*, std::uint32_t);
+void* __cdecl lower_protocol_00630d50(void* destination, const void* source, std::uint32_t count);
 std::uint32_t __fastcall lower_protocol_00665cb0(void*, void*, std::uint32_t, std::uint32_t, ProtocolNativePacket10b4, std::uint32_t);
 std::uint32_t __fastcall lower_protocol_00659070(void*, void*, std::uint32_t, std::uint32_t);
 extern "C" std::uint32_t __cdecl worker_protocol_handler_006e1408(void*,void*,void*,void*);

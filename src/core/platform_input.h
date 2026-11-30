@@ -68,6 +68,9 @@ PlatformInputContext* __cdecl initialize_input_context_005d1b70();
 void __cdecl dispose_input_context_005d1b90();
 std::int32_t __cdecl register_input_context_exit_005d1b80();
 std::int32_t __cdecl start_input_context_005d1b60();
+#if !defined(NR2003_SERVER_FOREGROUND)
+void __cdecl stop_focused_input_effects_005d0910();
+#endif
 void __cdecl input_stop_effects_005d22e0();
 void __cdecl input_play_effects_005d2300();
 extern const GUID input_device_iid_006fb700;

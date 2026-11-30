@@ -33,3 +33,11 @@ void* __cdecl renderer_clone_callback_005e3a30(void*, std::uint32_t);
 void __cdecl renderer_release_callback_005e3a60(void*);
 
 }
+
+namespace nr2003::server {
+
+std::uint32_t __cdecl query_renderer_modes_005d30b0(void**, std::uint32_t);
+void* __cdecl get_renderer_surface_005d3100();
+std::uint32_t __cdecl select_renderer_mode_005d3110(void*);
+
+}

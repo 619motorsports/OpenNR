@@ -5,6 +5,7 @@
 #include "../network/discovery_configuration.h"
 
 namespace nr2003::core {
+using nr::physics::coefficient_records_0074aa70;
 using nr::physics::track_one_006e97d8;
 using nr::physics::track_zero_006ea454;
 using nr::physics::track_half_006ea44c;
@@ -13,9 +14,6 @@ using nr::physics::track_constant_006ea478;
 extern const std::uint8_t controller_step_constant_006ea504[];
 using network::discovery_minimum_interval_006e9804;
 using menus::audio_direction_power_006f1624;
-extern std::uint8_t track_child_step_0074b2d8[];
-extern std::uint8_t track_child_limit_0074b260[];
-extern std::uint8_t track_child_alternate_0074b290[];
 extern const std::uint8_t track_child_wrap_scale_006f5270[];
 extern const std::uint8_t track_child_forward_scale_006f410c[];
 extern const std::uint8_t track_child_backward_scale_006f4168[];
@@ -47,7 +45,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
         std::uint8_t* table;
         __asm {
             mov esi, captured.model
-            fld dword ptr [track_child_step_0074b2d8]
+            fld dword ptr [coefficient_records_0074aa70 + ai_dlat_pad_offset]
             fmul dword ptr [esi + 01beeh]
             fstp step
         }
@@ -656,7 +654,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
         case 2:
             if ((server_packet_field<std::uint8_t>(child, 0x48) & 0x10u) == 0) return;
             __asm {
-                fld dword ptr [track_child_limit_0074b260]
+                fld dword ptr [coefficient_records_0074aa70 + ai_pacing_distance_offset]
                 fmul dword ptr [track_pair_three_006ea448]
                 fstp sample
             }
@@ -666,7 +664,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
             mode = server_packet_field<std::uint32_t>(child, 0x14);
             if (mode != 0 && mode != 1 && mode != 2) return;
             __asm {
-                fld dword ptr [track_child_alternate_0074b290]
+                fld dword ptr [coefficient_records_0074aa70 + ai_drafting_distance_offset]
                 fmul dword ptr [track_pair_three_006ea448]
                 fstp sample
             }
@@ -717,7 +715,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
             if (server_packet_field<std::uint32_t>(child, 0x14) == 0) {
                 __asm {
                     mov esi, captured.model
-                    fld dword ptr [track_pair_time_0074b080]
+                    fld dword ptr [coefficient_records_0074aa70 + pace_speed_limit_offset]
                     fmul dword ptr [track_pair_scale_006e9810]
                     fcomp dword ptr [esi + 01872h]
                     fnstsw status
@@ -729,7 +727,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
                 }
             }
             __asm {
-                fld dword ptr [track_child_limit_0074b260]
+                fld dword ptr [coefficient_records_0074aa70 + ai_pacing_distance_offset]
                 fmul dword ptr [track_pair_three_006ea448]
                 fstp sample
             }
@@ -752,7 +750,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
                 if (((status ^ (status >> 2)) & 0x100u) != 0) {
                     __asm {
                         mov esi, captured.model
-                        fld dword ptr [track_pair_time_0074b080]
+                        fld dword ptr [coefficient_records_0074aa70 + pace_speed_limit_offset]
                         fadd dword ptr [track_constant_006ea478]
                         fmul dword ptr [track_pair_scale_006e9810]
                         fcomp dword ptr [esi + 01872h]
@@ -792,7 +790,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
         }
     scaled_response:
         __asm {
-            fld dword ptr [track_child_limit_0074b260]
+            fld dword ptr [coefficient_records_0074aa70 + ai_pacing_distance_offset]
             fmul dword ptr [track_pair_three_006ea448]
             fstp sample
         }

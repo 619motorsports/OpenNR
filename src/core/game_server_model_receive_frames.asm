@@ -2,7 +2,7 @@
 .686p
 .model flat
 option casemap:none
-EXTERN ?game_server_view_active_0061f420@core@nr2003@@YA_NXZ:PROC
+EXTERN ?game_server_view_active_0061f420@core@nr2003@@YAIXZ:PROC
 EXTERN ?context_index_005c2e10@network@nr2003@@YAHPBE@Z:PROC
 EXTERN ?server_view_transfer_pending_00625e40@core@nr2003@@YA_NH@Z:PROC
 EXTERN ?task_rate_005f7c50@network@nr2003@@YAHXZ:PROC
@@ -33,7 +33,7 @@ L004f8803:
 L004f8804:
  push edi
 L004f8805:
- call ?game_server_view_active_0061f420@core@nr2003@@YA_NXZ
+ call ?game_server_view_active_0061f420@core@nr2003@@YAIXZ
 L004f880a:
  test al, al
 L004f880c:

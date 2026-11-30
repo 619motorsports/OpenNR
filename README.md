@@ -19,7 +19,7 @@ Do not run original game executables or load original game DLLs during recovery.
 ## Build status
 
 The default build targets three EXEs and twenty DLLs in the original game folder structure.
-`NR2003.exe` and `server.exe` still have unresolved linker symbols.
+`NR2003.exe` and `server.exe` still have unresolved linker symbols. The targets `nr2003_main` and `nr2003_server` are outside the default build.
 The default build excludes the separate recovery library and checks unless an EXE or DLL needs them.
 
 Use a 32-bit MSVC build, LLVM Clang, and Python with `pefile`:

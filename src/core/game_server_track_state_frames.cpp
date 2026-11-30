@@ -10,6 +10,8 @@ using network::client_race_interface_00538b30;
 using network::lock_protected_005f5890;
 using network::unlock_protected_005f58a0;
 
+static const float controller_scale_origin_006f47d8 = 275.0f;
+
 // Main 0051BE00, 25 bytes. Preserve the native public and pending words.
 __declspec(naked) void TrackControllerState::scale_0051be00(std::uint32_t) {
     __asm {

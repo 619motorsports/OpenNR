@@ -29,4 +29,12 @@ extern volatile std::uint32_t session_model_count_00d7cb2c;
 void __cdecl release_session_model_record_00584de0(SessionModelRecord*);
 std::uint32_t __cdecl begin_session_model_service_005867a0();
 void __cdecl end_session_model_service_005867b0();
+void __cdecl stage_provider_005854a0();
+}
+
+namespace nr2003::server {
+void __cdecl release_session_model_record_005848f0(core::SessionModelRecord*);
+std::uint32_t __cdecl begin_session_model_service_005862b0();
+void __cdecl end_session_model_service_005862c0();
+void __cdecl stage_provider_00584fb0();
 }

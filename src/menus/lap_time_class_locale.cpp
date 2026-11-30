@@ -1,17 +1,11 @@
 #include "lap_time_class_crt.h"
 namespace nr2003::menus {
+extern "C" alignas(4) const std::uint8_t lap_crt_data_006ffd40[] = {'a', '/', 'p', '\0'};
+extern "C" alignas(4) const std::uint8_t lap_crt_data_006ffd44[] = {'a', 'm', '/', 'p', 'm', '\0'};
+
 // Main 006C9D14, 27 bytes. Keep native public words and cleanup.
-__declspec(naked) std::uint32_t __cdecl lap_crt_strftime_006c9d14(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        push 00h
-        push dword ptr [esp + 014h]
-        push dword ptr [esp + 014h]
-        push dword ptr [esp + 014h]
-        push dword ptr [esp + 014h]
-        call lap_crt_strftime_locale_006c9d2f
-        add esp, 014h
-        _emit 0xc3
-    }
+std::uint32_t __cdecl lap_crt_strftime_006c9d14(std::uint32_t output, std::uint32_t capacity, std::uint32_t format, std::uint32_t time) {
+    return lap_crt_strftime_locale_006c9d2f(output, capacity, format, time, 0);
 }
 // Main 006C9D2F, 250 bytes. Keep native public words and cleanup.
 __declspec(naked) std::uint32_t __cdecl lap_crt_strftime_locale_006c9d2f(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {

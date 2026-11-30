@@ -7,6 +7,13 @@ void __cdecl copy_auxiliary_frame_005f6070(void*, const void*);
 void __cdecl auxiliary_quaternion_delta_005f7150(void*, const void*, const void*);
 void __cdecl normalize_auxiliary_quaternion_005f6ff0(void*);
 
+// Snapshots hold position at +0, orientation at +0x7c and velocity at
+// +0x0c/+0x8c. The transform reuses its fourth cdecl home for scratch.
+std::uint32_t __cdecl transform_auxiliary_snapshot_005f5c10(void*, float, const void*, const void*);
+std::uint32_t __cdecl transform_auxiliary_snapshot_005f5720(void*, float, const void*, const void*);
+void* __cdecl interpolate_auxiliary_orientation_005f72f0(void*, float, const void*, const void*);
+void* __cdecl interpolate_auxiliary_orientation_005f6e00(void*, float, const void*, const void*);
+
 #if defined(NR2003_EXTENDED_X87)
 namespace auxiliary_fp {
 template<class T>

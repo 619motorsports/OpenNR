@@ -91,7 +91,7 @@ __declspec(naked) void __cdecl fill_rows(void*,void*) {
 void __cdecl initialize(void* object,void* scratch) {
     static_cast<SessionResults*>(object)->reset_clocks_005397e0();
     auto index=core::game_server_session_index_00509990();
-    if (static_cast<std::int32_t>(index)<=static_cast<std::int32_t>(word(core::server_interface_session_0074c6f4))) {
+    if (static_cast<std::int32_t>(index)<=static_cast<std::int32_t>(core::server_interface_session_0074c6f4)) {
         word(scratch)=address(object)+0x29276u+index*48u;
         auto row=address(object)+0x2cu+index*0x208u;
         do {
@@ -99,7 +99,7 @@ void __cdecl initialize(void* object,void* scratch) {
             reset_recorded_results_00593fc0(pointer(row));
             clear_words(pointer(word(scratch)),0,12);
             const auto next=word(scratch)+48u;
-            const auto end=word(core::server_interface_session_0074c6f4);
+            const auto end=core::server_interface_session_0074c6f4;
             ++index;row+=0x208u;
             word(scratch)=next;
             if (static_cast<std::int32_t>(index)>static_cast<std::int32_t>(end)) break;

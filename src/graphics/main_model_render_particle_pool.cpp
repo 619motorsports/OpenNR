@@ -3,6 +3,10 @@
 #include "menus/audio_buffer_layout.h"
 #include "menus/sound_curves.h"
 #include "physics/track_links.h"
+#if !defined(NR2003_SERVER_FOREGROUND)
+#include "physics/track_coordinates.h"
+#endif
+
 #include <cstddef>
 
 #pragma runtime_checks("", off)

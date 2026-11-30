@@ -35,3 +35,7 @@ extern std::uint8_t game_server_packet_count_00bebca8[];
 extern std::uint8_t game_server_session_index_00bebde9[];
 extern std::uint8_t game_server_session_count_00bebd9f[];
 }
+
+namespace nr2003::server {
+std::uint32_t __cdecl current_session_index_005094a0();
+}

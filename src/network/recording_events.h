@@ -30,6 +30,7 @@ void __cdecl enable_recording_00501770();
 void __cdecl begin_controller_record_00501790();
 void __cdecl append_controller_event_005019e0(std::int32_t, const void*);
 void __cdecl finish_controller_record_00501b00();
+void __cdecl finish_transition_record_00501ae0();
 void __cdecl stop_recording_00501b30();
 void __cdecl notify_recording_observer_00504f30();
 void __cdecl prepare_recording_reset_00505700();
@@ -37,6 +38,11 @@ void __cdecl remove_recording_range_00507ae0(std::uint32_t, std::uint32_t);
 void __cdecl remove_recording_events_005084f0(std::uint32_t, std::uint32_t);
 void __cdecl finish_recording_reset_00508750();
 void __cdecl set_recording_mode_00502b50(std::uint32_t);
+void __cdecl seek_next_replay_lap_00502d00(std::uint32_t);
+void __cdecl seek_previous_replay_lap_00502d50(std::uint32_t);
+void __cdecl seek_next_replay_checkpoint_00502dc0(std::uint32_t);
+void __cdecl seek_previous_replay_checkpoint_00502ec0(std::uint32_t);
+void __cdecl seek_replay_checkpoint_at_00502fb0(std::int32_t, std::uint32_t);
 
 #pragma pack(push, 1)
 struct RecordingWord { volatile std::uint32_t value; };

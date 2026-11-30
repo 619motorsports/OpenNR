@@ -11,6 +11,14 @@ PitLaneSegment* select_lane(PitLaneMap* map, std::int32_t& index) {
 
 } // namespace
 
+// Main 00536200 loads the entry's binary32 angle directly into ST0.
+__declspec(noinline) long double __thiscall PitLaneMap::entry_angle_00536200(std::int32_t index) {
+    const float* entry = entry_00536280(index);
+    long double angle;
+    __asm__ volatile("flds %1" : "=t"(angle) : "m"(entry[2]));
+    return angle;
+}
+
 // 00536210 returns extended ST0 under the original member symbol.
 long double __thiscall pit_lane_distance_00536210(void*, std::int32_t)
     __asm__("?distance_00536210@PitLaneMap@physics@nr@@QAEXH@Z");

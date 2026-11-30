@@ -316,6 +316,94 @@ __declspec(noinline) void* __cdecl prepare_contact_model_005b22b0(void*) {
     server_packet_field<U>(model,0x1946)=0;
     return reinterpret_cast<void*>(result);
 }
+
+static const std::uint32_t contact_gravity_006f494c = 0x411ccccdu;
+static const std::uint32_t contact_norm_threshold_006f73bc = 0x40c0147bu;
+
+// Main 005B2430, 354 bytes. The visitor ignores the callback's raw EAX result.
+__declspec(noinline) void* __cdecl update_contact_model_005b2430(void* record) {
+    auto* payload = static_cast<std::uint8_t*>(record);
+    std::int32_t index;
+    std::uint32_t norm_bits;
+    __asm {
+        mov edx, payload
+        fld dword ptr [edx + 164h]
+        fld dword ptr [edx + 160h]
+        mov eax, dword ptr [edx + 1a4h]
+        fld st(0)
+        fmul st(0), st(1)
+        fld st(2)
+        fmul st(0), st(3)
+        faddp st(1), st(0)
+        fmul dword ptr [edx + 188h]
+        fmul dword ptr [edx + 188h]
+        fstp norm_bits
+        fstp st(0)
+        fstp st(0)
+        fld dword ptr [edx + 178h]
+        fmul dword ptr [contact_gravity_006f494c]
+        fsubr dword ptr [edx + 168h]
+        fstp dword ptr [edx + 168h]
+        mov index, eax
+    }
+    if (index < 0) return reinterpret_cast<void*>(static_cast<std::uint32_t>(index));
+
+    auto* update_flag = reinterpret_cast<volatile std::uint32_t*>(payload + 0x19c);
+    std::uint16_t status;
+    if (in_server_005f8890()) {
+        const auto* model_index = reinterpret_cast<const volatile std::int32_t*>(payload + 0x1a4);
+        const auto* candidate = nr::physics::get_model_record_004f5970(*model_index);
+        if (*reinterpret_cast<const volatile std::uint8_t*>(candidate + 0x59b)) {
+            auto* model = nr::physics::get_model_record_004f5970(*model_index);
+            // Read each full triple before writing it: model and payload can overlap.
+            __asm {
+                mov eax, payload
+                mov edx, model
+                fld dword ptr [edx + 1922h]
+                fadd dword ptr [eax + 160h]
+                fld dword ptr [edx + 1926h]
+                fadd dword ptr [eax + 164h]
+                fld dword ptr [edx + 192ah]
+                fadd dword ptr [eax + 168h]
+                fxch st(2)
+                fstp dword ptr [eax + 160h]
+                fstp dword ptr [eax + 164h]
+                fstp dword ptr [eax + 168h]
+
+                fld dword ptr [edx + 192eh]
+                fadd dword ptr [eax + 16ch]
+                fld dword ptr [edx + 1932h]
+                fadd dword ptr [eax + 170h]
+                fld dword ptr [edx + 1936h]
+                fadd dword ptr [eax + 174h]
+                fxch st(2)
+                fstp dword ptr [eax + 16ch]
+                fstp dword ptr [eax + 170h]
+                fstp dword ptr [eax + 174h]
+
+                fld norm_bits
+                fcomp dword ptr [edx + 1946h]
+                fnstsw status
+            }
+            auto result = status & 0x4100u;
+            if (result == 0) {
+                result = norm_bits;
+                *reinterpret_cast<volatile std::uint32_t*>(model + 0x1946) = result;
+            }
+            *update_flag = 1;
+            return reinterpret_cast<void*>(result);
+        }
+    }
+
+    __asm {
+        fld norm_bits
+        fcomp dword ptr [contact_norm_threshold_006f73bc]
+        fnstsw status
+    }
+    const auto result = status & 0x4100u;
+    if (result == 0) *update_flag = 1;
+    return reinterpret_cast<void*>(result);
+}
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)

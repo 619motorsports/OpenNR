@@ -5,7 +5,7 @@
 namespace nr2003::menus {
 extern std::uint32_t application_view_mode_00f727b4[];
 extern std::uint8_t application_fullscreen_00f72871[];
-extern const double renderer_mode_aspect_limit_006f85d0[];
+extern const double renderer_mode_aspect_limit_006f85d0;
 
 void __fastcall set_previous_application_view_005fb050(void*, void*, void*);
 void __fastcall push_application_view_005fafa0(void*, void*);

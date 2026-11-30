@@ -1,9 +1,19 @@
-#include "crt_x87.h"
+#include "crt_x87_error.h"
 
+#if defined(NR2003_SERVER_FOREGROUND)
+#define CRT_X87_ERROR_DISPATCH crt_x87_error_dispatch_006d6d19
+namespace nr2003::server {
+#else
+#define CRT_X87_ERROR_DISPATCH crt_x87_error_dispatch_006d7209
 namespace nr2003::core {
+#endif
 
-// NR2003.exe 0x006CFE37, complete original body.
+// Main 006CFE37 / Server 006CF947. The binary adapter joins this frame at +9.
+#if defined(NR2003_SERVER_FOREGROUND)
+__declspec(naked) void __cdecl crt_x87_error_frame_006cf947() {
+#else
 __declspec(naked) void __cdecl crt_x87_error_frame_006cfe37() {
+#endif
     __asm {
         PUSH EBP
         MOV EBP,ESP
@@ -20,7 +30,7 @@ __declspec(naked) void __cdecl crt_x87_error_frame_006cfe37() {
         PUSH EAX
         PUSH ECX
         PUSH EDX
-        CALL crt_x87_error_dispatch_006d7209
+        CALL CRT_X87_ERROR_DISPATCH
         ADD ESP,0xc
         FLD qword ptr [EBP + -0x8]
         CMP word ptr [EBP + 0x8],0x27f
@@ -33,4 +43,6 @@ __declspec(naked) void __cdecl crt_x87_error_frame_006cfe37() {
 }
 
 }
+
+#undef CRT_X87_ERROR_DISPATCH
 

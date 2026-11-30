@@ -61,10 +61,17 @@ MODEL_BANK_DESCRIPTOR_VIEW = '?model_bank_default_descriptor_00763780@graphics@n
 FOREGROUND_CLASS_TABLE = 0x72233c
 FOREGROUND_CLASS_VIEW = '?foreground_class_slots_0072233c@core@nr2003@@3PAEA'
 SESSION_DEFAULTS = 0x7336e8
+SESSION_FORMATS = 0x733254
 SESSION_DEFAULTS_SIZE = 0x734254 - SESSION_DEFAULTS
-SESSION_DEFAULTS_VIEWS = (
-    (0x7336e8, '?session_speed_thresholds_007336e8@core@nr2003@@3RCHC'),
-    (0x733700, '?session_system_defaults_00733700@core@nr2003@@3RCIC'),
+SERVER_SESSION_FORMATS = (
+    (0x733254, 'session_speed_key_format'),
+    (0x733260, 'session_speed_section'),
+    (0x733268, 'session_speed_filename'),
+    (0x733278, 'session_speed_scan_format'),
+    (0x73327c, 'session_system_key_format'),
+    (0x733288, 'session_system_section'),
+    (0x733290, 'session_system_filename'),
+    (0x7332a0, 'session_system_scan_format'),
 )
 TRACK_MODEL_OUTPUTS = 0x749468
 # Main read-only x87 operands: address, C++ view, namespace, and operand width.
@@ -101,6 +108,7 @@ MAIN_X87_LITERALS = (
     (0x6eebb8, 'track_path_constant_006eebb8', 'physics@nr', 4),
     (0x6ef678, 'track_finish_limit_006ef678', 'core@nr2003', 4),
     (0x6ef688, 'track_initial_power_006ef688', 'core@nr2003', 8),
+    (0x6ef7b0, 'session_configuration_speed_scale_006ef7b0', 'core@nr2003', 8),
     (0x6ef808, 'session_engine_scale_006ef808', 'core@nr2003', 8),
     (0x6efe48, 'track_child_update_speed_bias_006efe48', 'core@nr2003', 4),
     (0x6efe80, 'preparation_literal_006efe80', 'network@nr2003', 4),
@@ -138,6 +146,7 @@ MAIN_X87_LITERALS = (
     (0x6f4160, 'track_path_constant_006f4160', 'physics@nr', 4),
     (0x6f4164, 'track_pair_grip_006f4164', 'core@nr2003', 4),
     (0x6f4168, 'track_child_backward_scale_006f4168', 'core@nr2003', 4),
+    (0x6f4738, 'controller_query_scale_006f4738', 'core@nr2003', 4),
     (0x6f4988, 'track_child_update_speed_margin_006f4988', 'core@nr2003', 4),
     (0x6f49ac, 'track_response_limit_scale_006f49ac', 'core@nr2003', 4),
     (0x6f49b0, 'track_curve_overlap_scale_006f49b0', 'core@nr2003', 4),
@@ -182,6 +191,8 @@ MAIN_X87_LITERALS = (
     (0x6f51d4, 'track_frame_speed_scale_006f51d4', 'core@nr2003', 4),
     (0x6f51d8, 'track_frame_angle_scale_006f51d8', 'core@nr2003', 4),
     (0x6f51dc, 'track_reset_projection_scale_006f51dc', 'core@nr2003', 4),
+    (0x6f51e4, 'track_pose_roll_scale_006f51e4', 'core@nr2003', 4),
+    (0x6f51e8, 'track_pose_pitch_scale_006f51e8', 'core@nr2003', 4),
     (0x6f51ec, 'track_reset_angle_limit_006f51ec', 'core@nr2003', 4),
     (0x6f51f0, 'track_reset_channel_scale_006f51f0', 'core@nr2003', 4),
     (0x6f5244, 'track_response_minimum_006f5244', 'core@nr2003', 4),
@@ -206,6 +217,7 @@ MAIN_X87_LITERALS = (
     (0x6f52d8, 'track_response_power_bias_006f52d8', 'core@nr2003', 4),
     (0x6f52dc, 'track_response_deposit_limit_006f52dc', 'core@nr2003', 4),
     (0x6f52e0, 'track_response_boundary_bias_006f52e0', 'core@nr2003', 4),
+    (0x6f53b8, 'session_configuration_level_scale_006f53b8', 'core@nr2003', 4),
     (0x6f5878, 'track_frame_damage_limit_006f5878', 'core@nr2003', 4),
     (0x6f587c, 'track_frame_damage_scale_006f587c', 'core@nr2003', 4),
     (0x6f590c, 'preparation_literal_006f590c', 'network@nr2003', 4),
@@ -223,6 +235,7 @@ MAIN_X87_LITERALS = (
     (0x6f5e5c, 'preparation_literal_006f5e5c', 'network@nr2003', 4),
     (0x6f5e60, 'preparation_literal_006f5e60', 'network@nr2003', 4),
     (0x6f5e64, 'preparation_literal_006f5e64', 'network@nr2003', 4),
+    (0x6f6094, 'contact_track_limit_006f6094', 'core@nr2003', 4),
     (0x6f6ea0, 'short_model_literal_006f6ea0', 'core@nr2003', 4),
     (0x6f6ea4, 'short_model_literal_006f6ea4', 'core@nr2003', 4),
     (0x6f6f14, 'track_reset_literal_006f6f14', 'core@nr2003', 4),
@@ -233,6 +246,8 @@ MAIN_X87_LITERALS = (
     (0x6f6f7c, 'session_engine_response_input_006f6f7c', 'core@nr2003', 4),
     (0x6f6f84, 'session_engine_level_bias_006f6f84', 'core@nr2003', 4),
     (0x6f6f88, 'session_engine_probability_006f6f88', 'core@nr2003', 8),
+    (0x6f73a4, 'contact_prepare_bias_006f73a4', 'core@nr2003', 4),
+    (0x6f73b8, 'contact_prepare_scale_006f73b8', 'core@nr2003', 4),
 )
 CAR_CONFIG_RECORDS = 0x723550
 CAR_CONFIG_MAP = 0x725ab8
@@ -281,14 +296,58 @@ def generate(stock, output, module='main'):
         ]
         owners, fixups, views = [], [], []
         add_recording_prime(read, lines, owners, module)
-        scope = 'Bounded Server recorder seed and car profiles; no full initialized prefix or final PE placement.'
+        add_session_defaults(read, lines, owners, views, module)
+        formats = read(SESSION_FORMATS, 0x7332f8 - SESSION_FORMATS, writable=True)
+        format_owner = '_server_session_formats'
+        lines.extend([
+            '#pragma section(".sses$s", read, write)',
+            'extern "C" __declspec(allocate(".sses$s")) __declspec(align(4))',
+            f'char server_session_formats[{len(formats)}] = {{',
+            *('    ' + ', '.join(f'0x{byte:02x}' for byte in formats[pos:pos + 16]) + ','
+              for pos in range(0, len(formats), 16)),
+            '};',
+        ])
+        owners.append(dict(name=format_owner, bytes=len(formats), section='.sses$s',
+                           native_address=SESSION_FORMATS, writable=True))
+        views.extend(dict(name=f'?{name}_{address:08x}@server@nr2003@@3QBDB',
+                          owner=format_owner, offset=address - SESSION_FORMATS, bytes=0)
+                     for address, name in SERVER_SESSION_FORMATS)
+        step_address = 0x74eddc
+        step, = struct.unpack('<I', read(step_address, 4, writable=True))
+        lines.extend([
+            '#pragma section(".srec$s", read, write)',
+            'extern "C" {',
+            '__declspec(allocate(".srec$s"))',
+            f'std::uint32_t server_recorded_bank_step = 0x{step:08x}u;',
+            '}',
+        ])
+        owners.append(dict(name='_server_recorded_bank_step', bytes=4, section='.srec$s',
+                           native_address=step_address, writable=True))
+        views.append(dict(name='?recorded_bank_step_0074eddc@server@nr2003@@3IA',
+                          owner='_server_recorded_bank_step', offset=0, bytes=4))
+        save_paths_address = 0x72d1a0
+        save_paths = read(save_paths_address, 0x14, writable=True)
+        lines.extend([
+            '#pragma section(".spsave", read, write)',
+            'extern "C" {',
+            '__declspec(allocate(".spsave")) __declspec(align(4))',
+            'char server_player_save_paths_0072d1a0[0x14] = {',
+            '    ' + ', '.join(f'0x{byte:02x}' for byte in save_paths),
+            '};',
+            '}',
+        ])
+        owners.append(dict(name='_server_player_save_paths_0072d1a0', bytes=len(save_paths),
+                           section='.spsave', native_address=save_paths_address, writable=True))
+        scope = 'Bounded Server recorder seed, bank step, session defaults, player save paths, and car profiles; no full initialized prefix or final PE placement.'
     else:
         lines, owners, fixups, views = generate_main_windows(read, sections, raw, pe, optional_size)
-        scope = 'Bounded RTTI, pit and category windows, recording values, layout color format, model banks, class slots, session defaults, track model data and car profiles; no full initialized prefix or final PE placement.'
+        scope = 'Bounded RTTI, pit and category windows, recording values, layout color format, background configuration names, model banks, class slots, session defaults, track model data, model row threshold and car profiles; no full initialized prefix or final PE placement.'
     add_track_path_tables(read, lines, owners, fixups, views, module)
     if not server:
         add_main_track_runtime_data(read, lines, owners, fixups, views)
         add_main_flagger_data(read, lines, owners, fixups, views)
+        add_main_protocol_status(read, lines, owners)
+        scope += ' Includes the writable worker status strings and the recovered lookup map.'
     scope += ' Includes the native track path tables.'
     add_car_windows(read, lines, owners, fixups, views, module)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -301,6 +360,94 @@ def generate(stock, output, module='main'):
                  scope=scope)
     output.with_suffix('.layout.json').write_text(json.dumps(facts, indent=2) + '\n', encoding='utf-8')
     return facts
+
+
+# Main 00696800. Each run starts at a signed status and lists offsets from 00759300.
+# The canonical signed-status/VA pairs are checked below against the native audit.
+PROTOCOL_STATUS_RUNS = (
+    (-2999, '22e8'),
+    (-2903, '230c'),
+    (-2900, '2340'),
+    (-2818, '2368 2390 23b4 23d4 23f8 2414 2438 2458 2478 24a0 24c8 24e4 2500 2520'
+            ' 2538 2558 22d0 2044 205c'),
+    (-2617, '2074 209c 20c4 20e8 2110 212c 2154 2178 2198 21bc 21e0 2208 2230 2250'
+            ' 2274 2294 22b4 2020'),
+    (-2552, '1aa0 1ac0 1aec 1b10 1b34 1b50 1b7c 1ba8 1bd4 1c00 1c2c 1c48 1c64 1c84'
+            ' 1cac 1cd0 1cfc 1d1c 1d3c'),
+    (-2532, '1d58 1d7c 1d9c 1dc8 1de8 1e10 1e30 1e58 1e7c 1ea0 1ec4 1ee8 1f04 1f28'
+            ' 1f48 1f68 1f8c 1fb4 1fdc 1ffc 1a80 18bc 18e0 1904 1928 194c 196c 1998'
+            ' 19bc 19e4 1a0c 1a34 1a58'),
+    (-1902, '189c 1860 1880 1844'),
+    (-1515, '182c 1810 17c0 17d8 17f4 17a4 16f0 170c 1728 1740 175c 1774 178c 16d8'
+            ' 16a4 16bc 1688'),
+    (-1224, '1660 163c 15ec 1600 161c 15d0 1508 1524 1544 1560 157c 159c 15b8 14f0'
+            ' 13b4 13d0 13e8 1404 1420 143c 1458 1470 148c 14a4 14c0 14d8'),
+    (-20, '138c 1164 1188 11a8 11c4 11e0 1204 1224 1244 1260 1278 1294 12b0 12cc'
+          ' 12e8 1308 1324 1344 135c 1378 1158'),
+    (10004, '114c'),
+    (10009, '1140'),
+    (10013, '1130 1120'),
+    (10022, '1110'),
+    (10024, '1100'),
+    (10035, '10ec 10d8 10c8 10b8 10a4 1094 1080 106c 1054 103c 1028 1014 1000 0fec'
+            ' 0fd8 0fc8 0fb4 0fa4 0f90 0f7c 0f6c 0f5c 0f4c 0f3c 0f28 0f18 0f04 0ef8'
+            ' 0ee4 0ed4 0ec0 0eb0 0ea0 0e90 0e80 0e70 0e60'),
+    (10091, '0e4c 0e34 0e0c'),
+    (10101, '0e24'),
+    (100000, '0e00 0df4 0de8 0dd8 0dd0 0db8 0da4 0d90 0d78 0d5c 0d40 0d2c 0d14 0d04'
+             ' 0cf0 0ce4 0ccc 0cac 0c8c 0c6c 0c48 0c30 0c10 0bf4 0bd0 0bb0 0b84 0b54'
+             ' 0b24 0aec 0ab4 0a88 0a5c 0a30 0a04 09dc 09b4 0990 096c 094c 0924 0900'
+             ' 08d8 08b4 0890 086c 0844 0818 07ec 07b8 0784 0754 0730 070c 06f0 06d0'
+             ' 06b0 0690 0674 0660 064c 0628 060c 05f0 05d0 05b4 0594 0574 0554 0534'
+             ' 0510 04f4 04cc 04ac 048c 0470 0450 0430 0410 03e8 03c0 0398 0378 0358'
+             ' 0330 0310 02f0 02c4 02a0 0270 0258 0244 0228 0210 01fc 01e4 01c8 01b4'
+             ' 01a0 0188 0170 0154 0134 0114 00f4 00d8 00b8 0094 0074 0058 003c 0020'),
+)
+
+
+def add_main_protocol_status(read, lines, owners):
+    start, end = 0x759300, 0x75b872
+    data = read(start, end - start, writable=True)
+    if (data[:0x20] != b'DBProxyServ_GameSpecificError%d\0'
+            or hashlib.sha256(data[0x20:]).hexdigest() !=
+            '7590b34946046fcc4ea25cf2646090be1325d3e2a455b7d2a3df8009d4f04b8d'):
+        raise ValueError('The native Main worker status strings changed.')
+
+    starts, indices, offsets = [], [0], []
+    pairs = bytearray()
+    for first, row in PROTOCOL_STATUS_RUNS:
+        run = [int(value, 16) for value in row.split()]
+        starts.append(first)
+        offsets.extend(run)
+        indices.append(len(offsets))
+        for index, offset in enumerate(run):
+            pairs.extend(struct.pack('<iI', first + index, start + offset))
+    if ((len(starts), len(offsets)) != (20, 319) or
+            hashlib.sha256(pairs).hexdigest() !=
+            'd7a89f5fa037e56cd430cd6e1044ff63bb8ef20e34b1ddcaff652bd9221cea57'):
+        raise ValueError('The recovered Main worker status map changed.')
+
+    def emit(section, kind, name, values, writable):
+        access = 'read, write' if writable else 'read'
+        lines.extend((
+            f'#pragma section("{section}", {access})',
+            f'extern "C" __declspec(allocate("{section}"))',
+            f'{kind} main_protocol_status_{name}[{len(values)}] = {{',
+            *('    ' + ', '.join(values[pos:pos + 16]) + ',' for pos in range(0, len(values), 16)),
+            '};',
+        ))
+
+    emit('.mpst$w', 'char', 'text_00759300',
+         [f'0x{byte:02x}' if byte < 0x80 else f'static_cast<char>(0x{byte:02x})' for byte in data],
+         writable=True)
+    owners.append(dict(name='_main_protocol_status_text_00759300', bytes=len(data),
+                       section='.mpst$w', native_address=start, writable=True))
+    emit('.mprd', 'const std::int32_t', 'run_starts', [str(value) for value in starts],
+         writable=False)
+    emit('.mprd', 'const std::uint16_t', 'run_indices', [str(value) for value in indices],
+         writable=False)
+    emit('.mprd', 'const std::uint16_t', 'string_offsets', [f'0x{value:04x}' for value in offsets],
+         writable=False)
 
 
 def add_track_path_tables(read, lines, owners, fixups, views, module):
@@ -318,7 +465,8 @@ def add_track_path_tables(read, lines, owners, fixups, views, module):
     def add_data(name, tag, address, size, writable=True, width=1, *,
                  scope=namespace, kind=None, publish=True):
         identifier = f'{module}_{name}'
-        section = suffix + tag
+        # COFF merges $ subsections by base name, so keep readonly Server data out of .spt.
+        section = ('.rdata$spt' if server and not writable else suffix) + tag
         protection = 'read, write' if writable else 'read'
         qualifier = '' if writable else 'const '
         data = read(address, size, writable=writable)
@@ -380,6 +528,8 @@ def add_track_path_tables(read, lines, owners, fixups, views, module):
     if server:
         add_data('track_path_divisor', 'v', 0x6f30b0, 4, writable=False)
         add_data('track_child_update_speed_bias', 'x', 0x6eee48, 4, writable=False)
+        add_data('track_pose_roll_scale', 'l', 0x6f41e4, 4, writable=False)
+        add_data('track_pose_pitch_scale', 'p', 0x6f41e8, 4, writable=False)
         return
 
     add_data('crt_floor_control', 'c', 0x75cbb0, 4, width=4, scope='core@nr2003', kind='PAIA')
@@ -400,6 +550,31 @@ def add_track_path_tables(read, lines, owners, fixups, views, module):
     add_view('track_notify_rows_00749378', '_main_track_notification_rows', scope='core@nr2003')
     fixups.append(dict(owner='_main_track_notification_rows', offset=0, target=zero_owner,
                        addend=offset, native_target=rows))
+
+
+def add_session_defaults(read, lines, owners, views, module):
+    server = module == 'server'
+    start = SESSION_DEFAULTS - (0x1000 if server else 0)
+    section = '.sses$d' if server else '.mses$d'
+    namespace = 'server' if server else 'core'
+    identifier = f'{module}_session_defaults'
+    owner = '_' + identifier
+    words = struct.unpack(f'<{SESSION_DEFAULTS_SIZE // 4}I',
+                          read(start, SESSION_DEFAULTS_SIZE, writable=True))
+    lines.extend([
+        f'#pragma section("{section}", read, write)',
+        f'extern "C" __declspec(allocate("{section}")) __declspec(align(4))',
+        f'std::uint32_t {identifier}[{len(words)}] = {{',
+        *('    ' + ', '.join(f'0x{word:08x}' for word in words[pos:pos + 8]) + ','
+          for pos in range(0, len(words), 8)),
+        '};',
+    ])
+    owners.append(dict(name=owner, bytes=SESSION_DEFAULTS_SIZE, section=section,
+                       native_address=start, writable=True))
+    views.extend(dict(name=f'?{key}_{start + offset:08x}@{namespace}@nr2003@@3{kind}',
+                      owner=owner, offset=offset, bytes=0)
+                 for key, offset, kind in (('session_speed_thresholds', 0, 'RCHC'),
+                                           ('session_system_defaults', 0x18, 'RCIC')))
 
 
 def add_recording_prime(read, lines, owners, module):
@@ -563,6 +738,29 @@ def generate_main_windows(read, sections, raw, pe, optional_size):
     owners.append(dict(name=owner, bytes=len(format_bytes), section=section,
                        native_address=LAYOUT_COLOR_FORMAT, writable=True))
     views.append(dict(name=LAYOUT_COLOR_FORMAT_VIEW, owner=owner, offset=0, bytes=0))
+
+    background_start = 0x751380
+    background_size = 52
+    background_slices = struct.unpack('12s20s20s', read(background_start, background_size, writable=True))
+    player_name = bytes.fromhex('706c61796572735c00002e002e73766700000000')
+    if background_slices != (b'savegame\0\0\0\0', player_name, player_name):
+        raise ValueError('The native background configuration names changed.')
+    background_identifier = 'main_background_configuration_names_00751380'
+    background_owner = '_' + background_identifier
+    section = '.mbgc$n'
+    lines += [
+        f'#pragma section("{section}", read, write)',
+        f'extern "C" __declspec(allocate("{section}")) __declspec(align(4))',
+        f'std::uint8_t {background_identifier}[{background_size}] = {{',
+        *('    ' + ', '.join(f'0x{byte:02x}' for byte in data) + ',' for data in background_slices),
+        '};',
+    ]
+    owners.append(dict(name=background_owner, bytes=background_size, section=section,
+                       native_address=background_start, writable=True))
+    views.extend(dict(name=f'?background_configuration_view_{background_start + offset:08x}@core@nr2003@@3PAEA',
+                      owner=background_owner, offset=offset, bytes=0)
+                 for offset in (0x00, 0x0c, 0x16, 0x18, 0x1c, 0x20, 0x2a, 0x2c, 0x30))
+
     for index, address in enumerate(RECORDING_HISTORY_TICKS):
         identifier = f'main_recording_history_tick_{address:08x}'
         owner = '_' + identifier
@@ -608,21 +806,27 @@ def generate_main_windows(read, sections, raw, pe, optional_size):
                        native_address=FOREGROUND_CLASS_TABLE, writable=True))
     views.append(dict(name=FOREGROUND_CLASS_VIEW, owner=class_owner, offset=0, bytes=0))
 
-    session_words = struct.unpack(f'<{SESSION_DEFAULTS_SIZE // 4}I',
-                                  read(SESSION_DEFAULTS, SESSION_DEFAULTS_SIZE))
-    session_owner = '_main_session_defaults'
-    lines += [
-        '#pragma section(".mses$d", read, write)',
-        'extern "C" __declspec(allocate(".mses$d")) __declspec(align(4))',
-        f'std::uint32_t main_session_defaults[{len(session_words)}] = {{',
-    ]
-    for index in range(0, len(session_words), 8):
-        lines.append('    ' + ', '.join(f'0x{word:08x}' for word in session_words[index:index + 8]) + ',')
-    lines.append('};')
-    owners.append(dict(name=session_owner, bytes=SESSION_DEFAULTS_SIZE, section='.mses$d',
-                       native_address=SESSION_DEFAULTS, writable=True))
-    views.extend(dict(name=name, owner=session_owner, offset=address - SESSION_DEFAULTS, bytes=0)
-                 for address, name in SESSION_DEFAULTS_VIEWS)
+    add_session_defaults(read, lines, owners, views, module='main')
+
+    # The intro and menu flags between these pairs have separate owners.
+    for address, names, section in (
+        (0x0072d58e, ('braking_help', 'traction_help'), '.mpcf$a'),
+        (0x0072d593, ('racing_line', 'stability_control'), '.mpcf$b'),
+    ):
+        if read(address, 2, writable=True) != b'\x01\x01':
+            raise ValueError('The native player control defaults changed.')
+        identifier = f'main_player_control_{address:08x}'
+        owner = '_' + identifier
+        lines += [
+            f'#pragma section("{section}", read, write)',
+            f'extern "C" __declspec(allocate("{section}"))',
+            f'std::uint8_t {identifier}[2] = {{1, 1}};',
+        ]
+        owners.append(dict(name=owner, bytes=2, section=section,
+                           native_address=address, writable=True))
+        views.extend(dict(name=f'?{name}_{address + offset:08x}@core@nr2003@@3EC',
+                          owner=owner, offset=offset, bytes=0)
+                     for offset, name in enumerate(names))
 
     track_words = struct.unpack('<9I', read(TRACK_MODEL_OUTPUTS, 36))
     track_owner = '_main_track_model_outputs'
@@ -639,6 +843,23 @@ def generate_main_windows(read, sections, raw, pe, optional_size):
                           owner=track_owner, offset=offset, bytes=0))
 
     add_track_controller_data(read, lines, owners, fixups, views)
+
+    # Main refresh writes this Float32 at 0054D628; refresh and force read it.
+    address = 0x74c954
+    if read(address, 4, writable=True) != b'\x00\x80\x93\x43':
+        raise ValueError('The native model row threshold changed.')
+    identifier = 'main_model_row_threshold_0074c954'
+    owner = '_' + identifier
+    section = '.mmrw$t'
+    lines += [
+        f'#pragma section("{section}", read, write)',
+        f'extern "C" __declspec(allocate("{section}")) __declspec(align(4))',
+        f'std::uint8_t {identifier}[4] = {{0x00, 0x80, 0x93, 0x43}};',
+    ]
+    owners.append(dict(name=owner, bytes=4, section=section,
+                       native_address=address, writable=True))
+    views.append(dict(name='?model_row_view_0074c954@core@nr2003@@3PAEA',
+                      owner=owner, offset=0, bytes=0))
 
     for index, (address, name, scope, size) in enumerate(MAIN_X87_LITERALS):
         word = int.from_bytes(read(address, size, writable=False), 'little')

@@ -10,6 +10,8 @@
 #include "core/game_server_session_step.h"
 #include "core/task_scheduler.h"
 #include "core/vehicle_state_startup.h"
+#include "physics/pit_lane_query.h"
+#include <intrin.h>
 
 namespace nr2003::network {
 alignas(4) std::uint8_t model_frame_view_0074c978[4]{4};
@@ -18,7 +20,23 @@ alignas(4) std::uint8_t model_frame_view_0074c978[4]{4};
 namespace nr2003::core {
 alignas(4) std::uint8_t car_query_mode_0074c97c[4]{1};
 extern std::uint8_t main_zero_state_00761000[0x84f000];
-void __cdecl suspend_recording_force_feedback_00550070();
+void __cdecl suspend_recording_force_feedback_00550070(std::uint8_t);
+
+// Main 005405D0. Load the payload home only for a positive signed count.
+__declspec(noinline) void __fastcall receive_record_controller_slots_005405d0(
+    std::uint8_t* outer, void*, std::uint32_t count, const void*) {
+    auto remaining = static_cast<std::int32_t>(count);
+    if (remaining <= 0) return;
+    auto* entry = static_cast<const volatile std::uint8_t* const volatile*>(
+        _AddressOfReturnAddress())[2];
+    auto* const slots = static_cast<volatile std::uint8_t*>(outer) + 0x93d;
+    for (; remaining != 0; --remaining, entry += 2) {
+        if (entry[0] >= 0x30) continue;
+        const auto lane = entry[1];
+        const auto limit = nr::physics::pit_lane_map_00bdbd98.total_entries_00536170();
+        slots[entry[0]] = lane < limit ? lane : 0xff;
+    }
+}
 }
 
 namespace nr2003::network {
@@ -64,12 +82,28 @@ void __fastcall queue_record_controller_configuration_005406e0(std::uint8_t* out
     }
 }
 
+__declspec(noinline) std::uint32_t __fastcall record_controller_phase_00541040(std::uint8_t* outer) {
+    return reinterpret_cast<RecordControllerWord*>(outer + 0x438)->value;
+}
+
+__declspec(noinline) std::uint32_t __fastcall record_controller_has_position_00541060(std::uint8_t* outer) {
+    return reinterpret_cast<RecordControllerWord*>(outer + 0x42c)->value != 0xc3fa0000u;
+}
+
 void __fastcall reset_record_controller_position_00541080(std::uint8_t* outer, void*) {
     reinterpret_cast<RecordControllerWord*>(outer + 0x42c)->value = 0xc3fa0000;
     reinterpret_cast<RecordControllerWord*>(outer + 0x430)->value = 0xc3fa0000;
     auto* table = *reinterpret_cast<void** volatile*>(outer);
     const auto target = reinterpret_cast<void* volatile*>(table)[0x44 / 4];
     reinterpret_cast<void (__thiscall*)(std::uint8_t*)>(target)(outer);
+}
+
+__declspec(noinline) std::uint8_t* __fastcall record_controller_position_005410f0(std::uint8_t* outer) {
+    return outer + 0x42c;
+}
+
+__declspec(noinline) void __fastcall record_controller_mark_setup_refresh_00541110(std::uint8_t* outer) {
+    *reinterpret_cast<volatile std::uint8_t*>(outer + 0x43e) = 1;
 }
 
 void __fastcall clear_record_controller_phase_005411b0(std::uint8_t* outer, void*) {
@@ -172,7 +206,7 @@ __declspec(noinline) void __cdecl reset_session_model_state_00550530() {
 
 // Main 00550A10..00550A40.
 __declspec(noinline) void __cdecl stop_recording_session_models_00550a10() {
-    suspend_recording_force_feedback_00550070();
+    suspend_recording_force_feedback_00550070(1);
     reset_session_model_state_00550530();
     // Main 00524940 supplies the fixed global auxiliary receiver.
     reinterpret_cast<VehicleAuxiliaryControl*>(session_model_cell(0x00bd1130))->stop_00521ea0();

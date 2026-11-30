@@ -1,5 +1,6 @@
 #include <cstdint>
 #include <cstring>
+#include <intrin.h>
 
 namespace nr2003::server {
 
@@ -61,6 +62,9 @@ StartupInterface7a5968* volatile startup_slot_00bdfed0;
 StartupSession* __cdecl server_session_interface_005385d0() {
     return session_interface_00bdfe9c;
 }
+
+std::int32_t __cdecl game_background_phase_0055a0b0();
+std::uint8_t* __cdecl background_recorder_00538630();
 
 float startup_scalar_0074b754 = 10.0f;
 float startup_scalar_0074b758 = 10.0f;
@@ -163,6 +167,51 @@ void __cdecl reset_background_interfaces_00538bf0() {
 void __cdecl finalize_background_interfaces_00538d40() {
     visit_background_interfaces<3>();
 }
+
+#pragma runtime_checks("", off)
+#pragma optimize("gt", on)
+namespace {
+
+// Indexed receivers have a 0x9b stride.
+#pragma pack(push, 1)
+struct BackgroundModelVptr {
+    std::uintptr_t table;
+};
+#pragma pack(pop)
+
+__forceinline void reset_background_model_interface(void* receiver, std::uint32_t index) {
+    using Reset = void (__fastcall*)(void*, void*, std::uint32_t);
+    const auto table = static_cast<const volatile BackgroundModelVptr*>(receiver)->table;
+    const auto reset = *reinterpret_cast<const volatile Reset*>(table + 0x14u);
+    reset(receiver, reinterpret_cast<void*>(table), index);
+}
+
+} // namespace
+
+// Server 00538DD0 captures the index between the first getter and vptr reads.
+__declspec(noinline) void __cdecl reset_background_model_interfaces_00538dd0(std::uint32_t) {
+    if (game_background_phase_0055a0b0() != 4) return;
+
+    void* const first = records_interface_00bdfea8;
+    const auto* home = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
+    const std::uint32_t index = home[0];
+    reset_background_model_interface(first, index);
+    reset_background_model_interface(startup_slot_00bdfeac, index);
+    reset_background_model_interface(startup_slot_00bdfeb4, index);
+    reset_background_model_interface(startup_slot_00bdfeb8, index);
+    reset_background_model_interface(background_recorder_00538630(), index);
+    reset_background_model_interface(startup_slot_00bdfebc, index);
+    reset_background_model_interface(startup_slot_00bdfed0, index);
+
+    for (std::uint32_t current = 0; current != 2; ++current)
+        reset_background_model_interface(startup_slot_00bdfec4[current], index);
+    for (std::uint32_t current = 0; current != 2; ++current)
+        reset_background_model_interface(startup_slot_00bdfec0[current], index);
+    for (std::uint32_t current = 0; current != 26; ++current)
+        reset_background_model_interface(startup_slot_00bdfecc[current], index);
+}
+#pragma optimize("", on)
+#pragma runtime_checks("", restore)
 
 // The stock cleanup target is exactly one RET (C3).
 void __cdecl end_005385b0() {}

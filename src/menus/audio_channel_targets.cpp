@@ -31,6 +31,7 @@ void distribute_audio_channel_targets(volatile AudioChannelRecord* channels, std
             cursor -= sizeof(AudioChannelRecord);
         } while (--remaining);
     }
+    // Zero channels still leave any unused capacity in the first record.
     if (static_cast<std::int32_t>(used) < capacity) {
         auto* first = channels;
         const auto target = first->target_voices;
@@ -41,17 +42,19 @@ void distribute_audio_channel_targets(volatile AudioChannelRecord* channels, std
 
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 void __cdecl distribute_audio_channel_targets_004efa10() {
     const auto count = static_cast<const volatile std::int32_t&>(audio_channel_count_00a6c1f8);
     distribute_audio_channel_targets(audio_channels_00a68880, count,
         static_cast<const volatile std::int32_t&>(audio_voice_capacity_00a6c254));
 }
+#endif
 
 }
 
+#if defined(NR2003_SERVER_AUDIO)
 namespace nr2003::server {
 
-// 004EF520 uses the Server channel records and capacity.
 void __cdecl distribute_audio_channel_targets_004ef520() {
     const auto count = static_cast<const volatile std::int32_t&>(audio_channel_count_00a6b268);
     menus::distribute_audio_channel_targets(audio_channels_00a678f0, count,
@@ -59,3 +62,4 @@ void __cdecl distribute_audio_channel_targets_004ef520() {
 }
 
 }
+#endif

@@ -1,12 +1,140 @@
 #include "task_state_exchange.h"
 
+#include <intrin.h>
+
+namespace {
+
+#pragma pack(push, 1)
+template <class T> struct NewspaperWord {
+  T value;
+};
+#pragma pack(pop)
+
+template <class T> volatile T &newspaper_word(std::uint8_t *bytes) {
+  return reinterpret_cast<volatile NewspaperWord<T> *>(bytes)->value;
+}
+
+template <class T> T read_newspaper_word(const std::uint8_t *bytes) {
+  return reinterpret_cast<const volatile NewspaperWord<T> *>(bytes)->value;
+}
+
+template <class Sources>
+void publish_session_standings(std::uint8_t *newspaper,
+                               std::uint8_t *missing_row_words) {
+  constexpr unsigned rows = 48;
+  constexpr unsigned row_bytes = 0xaf;
+  constexpr unsigned result_bytes = 0x208;
+  constexpr unsigned results_offset = 5 + rows * row_bytes;
+  auto &valid = newspaper_word<std::uint8_t>(newspaper);
+  const auto phase = Sources::phase();
+  if (phase != 4 && phase != 5) {
+    valid = 0;
+    return;
+  }
+
+  const auto session = Sources::session();
+  if (session !=
+          read_newspaper_word<std::uint32_t>(Sources::configuration() + 0x67) -
+              1u ||
+      !Sources::flag(session)) {
+    valid = 0;
+    return;
+  }
+
+  std::uint32_t count = 0;
+  for (unsigned index = 0; index != rows; ++index) {
+    const auto offset = index * row_bytes;
+    auto *const destination = newspaper + 5 + offset;
+    if (const auto *packet = Sources::driver(index)) {
+      __movsd(reinterpret_cast<unsigned long *>(destination),
+              reinterpret_cast<const unsigned long *>(packet), 43);
+      __movsw(reinterpret_cast<unsigned short *>(destination + 172),
+              reinterpret_cast<const unsigned short *>(packet + 172), 1);
+      newspaper_word<std::uint8_t>(destination + 174) =
+          read_newspaper_word<std::uint8_t>(packet + 174);
+      ++count;
+    } else {
+      // The sentinel belongs to the other table, not the cleared row.
+      newspaper_word<std::uint32_t>(missing_row_words + offset) = 0xffffffffu;
+      __stosd(reinterpret_cast<unsigned long *>(destination), 0, 43);
+      newspaper_word<std::uint16_t>(destination + 172) = 0;
+      newspaper_word<std::uint8_t>(destination + 174) = 0;
+    }
+  }
+  newspaper_word<std::uint32_t>(newspaper + 1) = count;
+
+  auto *const results = newspaper + results_offset;
+  const auto *const overall = Sources::overall_result();
+  if (!overall) {
+    valid = 0;
+    return;
+  }
+  __movsd(reinterpret_cast<unsigned long *>(results),
+          reinterpret_cast<const unsigned long *>(overall), result_bytes / 4);
+  const auto *const row = Sources::session_result(session);
+  if (!row) {
+    valid = 0;
+    return;
+  }
+  __movsd(reinterpret_cast<unsigned long *>(results + result_bytes),
+          reinterpret_cast<const unsigned long *>(row), result_bytes / 4);
+
+  auto *const details = results + 2 * result_bytes;
+  const auto kind_address =
+      reinterpret_cast<std::uintptr_t>(Sources::configuration()) + 0x6du +
+      session * 8u;
+  newspaper_word<std::int32_t>(details) = read_newspaper_word<std::int16_t>(
+      reinterpret_cast<const std::uint8_t *>(kind_address));
+  const auto *name =
+      static_cast<const volatile std::uint8_t *>(Sources::configuration());
+  auto *name_out = static_cast<volatile std::uint8_t *>(details + 24);
+  std::uint8_t byte;
+  do {
+    byte = *name++;
+    *name_out++ = byte;
+  } while (byte != 0);
+
+  newspaper_word<std::uint32_t>(details + 4) = Sources::selected_driver();
+  const auto model = read_newspaper_word<std::uint8_t>(row + 9);
+  auto *const model_words = details + 8;
+  std::uint32_t last_word = 0;
+  if (model != 0xff) {
+    const auto *const source =
+        static_cast<const std::uint8_t *>(Sources::model(model)) + 0x1493;
+    newspaper_word<std::uint32_t>(model_words) =
+        read_newspaper_word<std::uint32_t>(source);
+    newspaper_word<std::uint32_t>(model_words + 4) =
+        read_newspaper_word<std::uint32_t>(source + 4);
+    newspaper_word<std::uint32_t>(model_words + 8) =
+        read_newspaper_word<std::uint32_t>(source + 8);
+    last_word = read_newspaper_word<std::uint32_t>(source + 12);
+  } else {
+    newspaper_word<std::uint32_t>(model_words) = 0;
+    newspaper_word<std::uint32_t>(model_words + 4) = 0;
+    newspaper_word<std::uint32_t>(model_words + 8) = 0;
+  }
+  valid = 1;
+  newspaper_word<std::uint32_t>(model_words + 12) = last_word;
+}
+
+void reset_newspaper(std::uint8_t *newspaper) {
+  constexpr std::size_t dword_count = 0x947;
+  __stosd(reinterpret_cast<unsigned long *>(newspaper), 0, dword_count);
+  auto *const bytes = static_cast<volatile std::uint8_t *>(newspaper);
+  bytes[dword_count * sizeof(std::uint32_t)] = 0;
+  bytes[0] = 0;
+}
+
+} // namespace
+
 #if defined(NR2003_SERVER_FOREGROUND)
+#include "../graphics/main_model_render_selection.h"
 #include "../network/context_protected.h"
 #include "../network/context_status_ratio.h"
 #include "../network/recording_playback_reset.h"
+#include "game_background.h"
 
 #include <cstring>
-#include <intrin.h>
 
 namespace nr2003::server {
 
@@ -37,7 +165,6 @@ extern std::uint8_t foreground_track_info_00dabf7c[];
 extern std::uint8_t foreground_weather_00dae440[];
 
 void __cdecl read_current_view_00599590(void **, std::uint32_t);
-void __cdecl release_current_view_0059add0(void *, std::uint32_t);
 void __cdecl read_session_info_0059da40(void **, std::uint32_t);
 void __cdecl read_nearby_opponents_0059e120(void **, std::uint32_t);
 void __cdecl read_replay_state_0059e3e0(void **, std::uint32_t);
@@ -246,6 +373,38 @@ void __cdecl read_entry_list_0059dc70(void **output, std::uint32_t) {
   *output = target;
 }
 
+// Server 0059ADD0 clears the lock before the 00574680 drain.
+void __cdecl release_current_view_0059add0(void *, std::uint32_t) {
+  server_state_word<std::uint8_t>(server_state(0x00da28b0)) = 0;
+
+  auto &count = server_state_word<std::int32_t>(server_state(0x00c73e78));
+  auto *request = server_state(0x00c71260);
+  auto limit = count;
+  for (std::int32_t i = 0; i < limit; ++i, request += 0x1c) {
+    for (unsigned offset = 0; offset != 0x18; offset += 4)
+      core::background_detail::release_foreground_object(
+          read_server_state<void *>(request + offset));
+    const auto index = read_server_state<std::uint32_t>(request + 0x18);
+    for (unsigned offset = 0; offset != 0x18; offset += 4)
+      server_state_word<void *>(request + offset) = nullptr;
+
+    const auto *const row = entry_row(index);
+    server_state_word<std::uint8_t>(row + 2) = 1;
+    bool has_value = false;
+    if (entry_packet(row)) {
+      const auto packet = reinterpret_cast<std::uintptr_t>(entry_packet(row));
+      has_value =
+          read_server_state<std::uint32_t>(
+              reinterpret_cast<const std::uint8_t *>(packet + 0x94)) != 0;
+    }
+    server_state_word<std::uint8_t>(row + 3) = has_value;
+    limit = count;
+    server_state_word<std::uint8_t>(row + 4) = 0;
+    server_state_word<std::uint8_t>(row + 5) = 0;
+  }
+  count = 0;
+}
+
 // 0059DD40 refreshes the source first, then compares the cache's generation.
 void __cdecl read_connection_quality_0059dd40(void **output, std::uint32_t) {
   if (!is_socket_context_005c2800(background_context()) ||
@@ -381,7 +540,7 @@ void __cdecl read_current_laps_0059e050(void **output, std::uint32_t) {
     *output = nullptr;
     return;
   }
-  const auto track = read_server_state<std::int32_t>(server_state(0xc059da));
+  const auto track = background_track_key_0055a200();
   const auto session = selected_session();
   const auto row = read_server_state<std::int32_t>(server_state(0xc0584c));
   const auto kind = read_server_state<std::int16_t>(server_state(
@@ -469,6 +628,42 @@ const volatile std::uint8_t *current_save_session() {
   return reinterpret_cast<const volatile std::uint8_t *>(
       records_interface_00bdfea8);
 }
+
+struct NewspaperSources {
+  static constexpr auto phase = game_background_phase_0055a0b0;
+  static constexpr auto configuration = background_configuration_0055a190;
+  static constexpr auto selected_driver = selected_player;
+  static constexpr auto model = model_render_record_00562a80;
+
+  static std::uint32_t session() {
+    return static_cast<std::uint32_t>(selected_session());
+  }
+
+  static const std::uint8_t *driver(std::uint32_t index) {
+    return entry_packet(entry_row(index)); // 00573E80
+  }
+
+  static std::uint8_t flag(std::uint32_t session) {
+    const auto records =
+        reinterpret_cast<std::uintptr_t>(current_save_session());
+    return *reinterpret_cast<const volatile std::uint8_t *>(
+        records + 0x1274u + session); // 00539350
+  }
+
+  static const std::uint8_t *overall_result() {
+    const auto records =
+        reinterpret_cast<std::uintptr_t>(current_save_session());
+    return reinterpret_cast<const std::uint8_t *>(records +
+                                                  0x106cu); // 00539390
+  }
+
+  static const std::uint8_t *session_result(std::uint32_t session) {
+    const auto records =
+        reinterpret_cast<std::uintptr_t>(current_save_session());
+    return reinterpret_cast<const std::uint8_t *>(
+        records + 0x2cu + session * result_bytes); // 00539370
+  }
+};
 
 std::uint32_t __cdecl query_save_game_info_0059c380(std::int32_t *completed) {
   if (completed)
@@ -639,6 +834,8 @@ constexpr Registration gameStates[]{
     {"lockedstSaveGameInfo", read_saved_game_info_0059e5a0},
     {"lockedstNewspaperInfo", read_newspaper_0059e5c0},
     {"lockedstCarTelemetry", read_car_telemetry_0059e930},
+    // Slot 21 publishes calibrated setup snapshots; the live overlay uses CRT
+    // row 2421.
     {"lockedstCarSetup", read_car_setup_0059e8e0},
     {"lockedstOutOfCarInfo", read_out_of_car_info_0059ea40},
     {"lockedstLevelMeters", read_audio_levels_0059ed10},
@@ -653,6 +850,17 @@ constexpr Registration gameStates[]{
 static_assert(sizeof(gameStates) / sizeof(gameStates[0]) == 30);
 
 } // namespace
+
+// 0059F0A0 writes the same newspaper record that 0059E5C0 publishes.
+void __cdecl update_session_standings_0059f0a0() {
+  publish_session_standings<NewspaperSources>(server_state(0x00dae460),
+                                              server_state(0x00e06c68));
+}
+
+// 0059F250 clears the Server newspaper, including its final byte.
+void __cdecl reset_foreground_newspaper_0059f250() {
+  reset_newspaper(server_state(0x00dae460));
+}
 
 void __cdecl initialize_game_states_0059d4e0() {
   initialize_task_states_005f8620();
@@ -679,8 +887,6 @@ void __cdecl initialize_game_states_0059d4e0() {
 #include "game_server_model_prepare.h"
 #include "game_server_session_transition.h"
 #include "game_server_track_providers.h"
-
-#include <intrin.h>
 
 namespace nr2003::core {
 
@@ -736,6 +942,10 @@ void __cdecl read_penalty_log_0059ed90(void **, std::uint32_t);
 void __cdecl read_replay_edits_00508be0(void **, std::uint32_t);
 void __cdecl release_replay_edits_00508ee0(void *, std::uint32_t);
 void __cdecl read_ejected_players_0059dd10(void **, std::uint32_t);
+
+void __cdecl reset_foreground_newspaper_0059f740() {
+  reset_newspaper(foreground_newspaper_00daf3f0);
+}
 
 namespace {
 
@@ -814,7 +1024,41 @@ network::RecordedGridView *current_laps(BackgroundFirstObject *object) {
   return (*reinterpret_cast<const Read *>(table + 0x30))(object);
 }
 
+struct NewspaperSources {
+  static constexpr auto phase = game_background_phase_0055a5a0;
+  static constexpr auto session = network::selected_session_mode_index_0055a6a0;
+  static constexpr auto configuration = background_configuration_0055a680;
+  static constexpr auto driver = network::client_model_record_00574370;
+  static constexpr auto selected_driver = selected_server_model_0055ab00;
+  static constexpr auto model = server_model_interface_00562f70;
+
+  static std::uint8_t flag(std::uint32_t session) {
+    return reinterpret_cast<ServerModelStatus *>(
+               background_first_object_00538b00())
+        ->session_flag_00539840(static_cast<std::int32_t>(session));
+  }
+
+  static const std::uint8_t *overall_result() {
+    return reinterpret_cast<ModelPrepareInterface *>(
+               background_first_object_00538b00())
+        ->rows_00539880();
+  }
+
+  static const std::uint8_t *session_result(std::uint32_t session) {
+    return static_cast<const std::uint8_t *>(
+        reinterpret_cast<network::SessionResults *>(
+            background_first_object_00538b00())
+            ->row_00539860(session));
+  }
+};
+
 } // namespace
+
+// 0059F590 writes the same newspaper record that 0059EAB0 publishes.
+void __cdecl update_session_standings_0059f590() {
+  publish_session_standings<NewspaperSources>(foreground_newspaper_00daf3f0,
+                                              main_state(0x00e07bf8));
+}
 
 // 0055A6F0. This key sits inside the packed track configuration.
 std::int32_t __cdecl background_track_key_0055a6f0() {
@@ -1224,6 +1468,8 @@ constexpr Registration gameStates[]{
     {"lockedstSaveGameInfo", read_saved_game_info_0059ea90},
     {"lockedstNewspaperInfo", read_newspaper_0059eab0},
     {"lockedstCarTelemetry", read_car_telemetry_0059ee20},
+    // Slot 21 publishes calibrated setup snapshots; the live overlay uses CRT
+    // row 2421.
     {"lockedstCarSetup", read_car_setup_0059edd0},
     {"lockedstOutOfCarInfo", read_out_of_car_info_0059ef30},
     {"lockedstLevelMeters", read_audio_levels_0059f200},

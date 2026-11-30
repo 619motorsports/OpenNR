@@ -61,6 +61,13 @@ __declspec(noinline) void __fastcall dispose_layout_control_base_00609c30(void* 
     clear_layout_event_tree_00609c10(control, nullptr);
 }
 
+// Main 00609FE0..0060A002 reads the deletion flag after disposal.
+__declspec(noinline) void* __fastcall destroy_layout_control_00609fe0(void* control, void*, std::uint32_t flags) {
+    dispose_layout_control_base_00609c30(control, nullptr);
+    if ((*reinterpret_cast<volatile std::uint8_t*>(&flags) & 1u) && control) mem_free_005cfccc(control);
+    return control;
+}
+
 // Main 0061AC20..0061AC2A.
 __declspec(noinline) void __fastcall dispose_layout_button_base_0061ac20(void* control, void*) {
     field<void* const*>(control, 0) = layout_button_base_table_006f94f8;

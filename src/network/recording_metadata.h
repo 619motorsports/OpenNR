@@ -9,3 +9,7 @@ void __cdecl set_recorded_time_005aa750(double);
 void __cdecl set_recorded_session_005aa770(std::uint32_t);
 void __cdecl set_recorded_class_005aa780(std::uint32_t);
 }
+
+namespace nr2003::server {
+std::uint32_t __cdecl recorded_tick_005aa1b0();
+}

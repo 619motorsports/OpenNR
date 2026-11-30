@@ -3,11 +3,12 @@
 #include <cstdint>
 
 namespace nr2003::core {
-// Three published startup words. The method tables remain external dependencies.
+// Three published startup words. The method tables remain external
+// dependencies.
 struct VehicleStateStartupWords {
-    const std::uint32_t* volatile methods;
-    char* volatile name;
-    volatile std::uint32_t identifier;
+  const std::uint32_t *volatile methods;
+  char *volatile name;
+  volatile std::uint32_t identifier;
 };
 static_assert(sizeof(VehicleStateStartupWords) == 12);
 static_assert(alignof(VehicleStateStartupWords) == 4);
@@ -227,109 +228,134 @@ void __cdecl initialize_vehicle_state_00403700();
 void __cdecl start_vehicle_state_004036f0();
 // Receiver view only. No complete component layout is implied.
 struct VehicleAuxiliaryControl {
-    std::uint8_t __thiscall group_enabled_0040ee50(std::uint32_t);
-    void __thiscall set_first_005234b0(std::uint8_t, std::uint8_t);
-    void __thiscall set_second_00523520(std::uint8_t, std::uint8_t);
-    void __thiscall set_kind_00523590(std::uint32_t);
-    void __thiscall set_slot_005235b0(std::uint32_t, float);
-    void __thiscall set_first_word_00523660(std::int32_t);
-    void __thiscall set_float_005236b0(float);
-    void __thiscall set_second_word_00523760(std::int32_t);
-    void __thiscall activate_005237b0(std::uint8_t);
-    void __thiscall apply_command_005237d0(const void*);
-    std::uint32_t __thiscall write_controls_005238d0(void*, std::uint32_t);
-    std::uint8_t __thiscall requires_attention_00523990();
-    void __thiscall update_contact_flags_005215c0();
-    void __thiscall refresh_binding_00521950();
-    void __thiscall bind_position_005218c0(std::uint32_t, const void*);
-    void __thiscall snapshot_mode_00523ac0(void*);
-    void __thiscall write_group_00523b00(void*, std::uint32_t, std::uint8_t);
-    void __thiscall finish_mode_00522320();
-    void __thiscall reset_mode_00521fe0();
-    void __thiscall start_auxiliary_00521bc0();
-    std::uint32_t __thiscall stop_00521ea0();
-    std::uint32_t __thiscall set_enabled_00521ee0(std::uint8_t);
+  std::uint8_t __thiscall group_enabled_0040ee50(std::uint32_t);
+  void __thiscall set_first_005234b0(std::uint8_t, std::uint8_t);
+  void __thiscall set_second_00523520(std::uint8_t, std::uint8_t);
+  void __thiscall set_kind_00523590(std::uint32_t);
+  void __thiscall set_slot_005235b0(std::uint32_t, float);
+  void __thiscall set_first_word_00523660(std::int32_t);
+  void __thiscall set_float_005236b0(float);
+  void __thiscall set_second_word_00523760(std::int32_t);
+  void __thiscall activate_005237b0(std::uint8_t);
+  void __thiscall apply_command_005237d0(const void *);
+  std::uint32_t __thiscall write_controls_005238d0(void *, std::uint32_t);
+  std::uint8_t __thiscall requires_attention_00523990();
+  void __thiscall update_contact_flags_005215c0();
+  void __thiscall refresh_binding_00521950();
+  void __thiscall bind_position_005218c0(std::uint32_t, const void *);
+  void __thiscall snapshot_mode_00523ac0(void *);
+  void __thiscall write_group_00523b00(void *, std::uint32_t, std::uint8_t);
+  void __thiscall finish_mode_00522320();
+  void __thiscall reset_mode_00521fe0();
+  void __thiscall start_auxiliary_00521bc0();
+  std::uint32_t __thiscall stop_00521ea0();
+  std::uint32_t __thiscall set_enabled_00521ee0(std::uint8_t);
 };
-std::uint32_t __cdecl clear_model_aux_value_005f5f90(void*);
+std::uint32_t __cdecl clear_model_aux_value_005f5f90(void *);
 std::int32_t __cdecl auxiliary_flag_count_0040ece0();
 void __cdecl set_auxiliary_positions_005503d0(float, float);
 extern std::uint8_t auxiliary_position_first_00c085a0[];
 extern std::uint8_t auxiliary_position_second_00c081e8[];
-struct VehicleAuxiliaryGroup { void __thiscall clear_00520010(); };
-struct VehicleAuxiliarySwitches {
-    void __thiscall initialize_00520130(void*, std::uint8_t, void*);
-    void __thiscall refresh_samples_00521000();
-    void __thiscall update_00520170();
-    long double __thiscall pending_total_005208c0();
-    void __thiscall start_00520260();
-    std::uint8_t __thiscall finish_if_idle_00520860();
-    void __thiscall stop_005202f0();
-    void __thiscall publish_values_005210f0();
-    void __thiscall apply_slot_00520af0(std::uint32_t, float, void*);
-    void __thiscall activate_00520330(std::uint8_t);
-    std::int32_t __thiscall select_slot_005203d0();
-    long double __thiscall score_slot_00520440(std::uint32_t);
-    float __thiscall sample_00520910(std::uint32_t, const void*);
-    std::uint8_t __thiscall active_slot_00520df0(std::uint32_t);
-    std::uint8_t __thiscall any_active_00520e50();
-    std::uint8_t __thiscall active_history_slot_00520e80(std::uint32_t);
-    std::uint8_t __thiscall active_00520f40();
-    std::uint8_t __thiscall relative_activity_00520f80();
-    long double __thiscall current_total_00521140();
-    long double __thiscall activity_total_00521150();
+struct VehicleAuxiliaryGroup {
+  void __thiscall clear_00520010();
 };
-long double __stdcall auxiliary_value_total_00521160(const void*);
+struct VehicleAuxiliarySwitches {
+  void __thiscall initialize_00520130(void *, std::uint8_t, void *);
+  void __thiscall refresh_samples_00521000();
+  void __thiscall update_00520170();
+  long double __thiscall pending_total_005208c0();
+  void __thiscall start_00520260();
+  std::uint8_t __thiscall finish_if_idle_00520860();
+  void __thiscall stop_005202f0();
+  void __thiscall publish_values_005210f0();
+  void __thiscall apply_slot_00520af0(std::uint32_t, float, void *);
+  void __thiscall activate_00520330(std::uint8_t);
+  std::int32_t __thiscall select_slot_005203d0();
+  long double __thiscall score_slot_00520440(std::uint32_t);
+  float __thiscall sample_00520910(std::uint32_t, const void *);
+  std::uint8_t __thiscall active_slot_00520df0(std::uint32_t);
+  std::uint8_t __thiscall any_active_00520e50();
+  std::uint8_t __thiscall active_history_slot_00520e80(std::uint32_t);
+  std::uint8_t __thiscall active_00520f40();
+  std::uint8_t __thiscall relative_activity_00520f80();
+  long double __thiscall sum_switch_value_loss_00520fb0();
+  long double __thiscall current_total_00521140();
+  long double __thiscall activity_total_00521150();
+};
+long double __stdcall auxiliary_value_total_00521160(const void *);
 extern float auxiliary_activity_thresholds_0071f2b8[27];
-extern std::uint8_t auxiliary_selection_limits_0071f0d8[];
-extern float auxiliary_selection_weights_0071f0f8[];
+extern std::uint8_t auxiliary_selection_limits_0071f0d8[27];
+extern float auxiliary_selection_weights_0071f0f8[27];
 extern float auxiliary_refresh_factors_0071f1d8[];
 extern float auxiliary_refresh_limits_0071f248[];
-extern const std::uint8_t auxiliary_update_threshold_006f4a20[];
+extern const double auxiliary_update_threshold_006f4a20;
 extern float auxiliary_contact_offsets_0074ba60[12];
 struct VehicleAuxiliaryParameters {
-    float __thiscall minimum_00557d80(std::uint32_t);
-    float __thiscall maximum_00557dc0(std::uint32_t);
-    std::int32_t __thiscall minimum_word_00557da0(std::uint32_t);
-    std::int32_t __thiscall maximum_word_00557de0(std::uint32_t);
-    float __thiscall step_float_00557e00(std::uint32_t);
-    std::int32_t __thiscall step_word_00557e20(std::uint32_t);
-    float __thiscall read_float_00557e40(std::uint32_t);
-    std::uint32_t __thiscall read_word_00557ee0(std::uint32_t);
+  float __thiscall minimum_00557d80(std::uint32_t);
+  float __thiscall maximum_00557dc0(std::uint32_t);
+  std::int32_t __thiscall minimum_word_00557da0(std::uint32_t);
+  std::int32_t __thiscall maximum_word_00557de0(std::uint32_t);
+  float __thiscall step_float_00557e00(std::uint32_t);
+  std::int32_t __thiscall step_word_00557e20(std::uint32_t);
+  float __thiscall read_float_00557e40(std::uint32_t);
+  std::uint32_t __thiscall read_word_00557ee0(std::uint32_t);
 };
-struct VehicleAuxiliaryBackground { void __thiscall noop_00540880(); };
-struct VehicleAuxiliaryDamage { void __thiscall reset_recording_0054b4c0(std::uint8_t); };
+struct VehicleAuxiliaryBackground {
+  void __thiscall noop_00540880();
+};
+struct VehicleAuxiliaryDamage {
+  void __thiscall reset_recording_0054b4c0(std::uint8_t);
+};
 struct VehicleAuxiliaryModelModes {
-    void __thiscall first_0051a7d0(std::uint8_t);
-    void __thiscall second_0051a800(std::uint8_t);
+  void __thiscall first_0051a7d0(std::uint8_t);
+  void __thiscall second_0051a800(std::uint8_t);
 };
 extern std::uint8_t auxiliary_shared_snapshot_00bd2318[];
 extern std::uint8_t auxiliary_shared_groups_00bd0ef0[];
 extern std::uint8_t auxiliary_model_snapshots_00bd64e8[];
 extern std::uint8_t auxiliary_model_groups_00bd44a8[];
 extern std::uint32_t auxiliary_group_selectors_0074ba58[];
+void __cdecl copy_live_shared_stage_row_005249e0(void *, std::uint32_t);
+void __cdecl copy_live_model_stage_row_00524a10(void *, std::uint32_t,
+                                              std::uint32_t);
+void __cdecl copy_replay_shared_stage_row_00524a70(void *, std::uint32_t);
+void __cdecl copy_replay_model_stage_row_00524aa0(void *, std::uint32_t,
+                                                std::uint32_t);
 std::uint8_t __cdecl auxiliary_first_flag_00441750(std::int32_t);
 std::uint8_t __cdecl auxiliary_second_flag_00441770(std::int32_t);
 std::uint32_t __cdecl auxiliary_all_flags_0040edc0();
-std::uint8_t __cdecl auxiliary_model_kind_five_00535440(void*);
+std::uint8_t __cdecl auxiliary_model_kind_five_00535440(void *);
 extern std::uint8_t auxiliary_first_flags_0072c818[4];
 extern std::uint8_t auxiliary_second_flags_0072c81c[4];
 extern std::uint8_t auxiliary_parameter_entries_00c05150[];
 extern const std::uint8_t auxiliary_turn_006ee484[];
 
-// Callback and model receiver views, without class allocation or table definitions.
-struct VehicleGarageModel { void __thiscall refresh_0052f7d0(); };
+// Callback and model receiver views, without class allocation or table
+// definitions.
+struct VehicleGarageModel {
+  void __thiscall refresh_0052f7d0();
+};
 struct VehicleStateCallbacks {
-    std::uint32_t __thiscall begin_garage_slow_00403720(void*);
-    std::uint32_t __thiscall advance_garage_slow_004037a0(void*);
-    std::uint32_t __thiscall finish_garage_slow_004037e0(void*);
-    std::uint32_t __thiscall begin_garage_fast_00403800(void*);
-    std::uint32_t __thiscall advance_garage_fast_00403870(void*);
-    std::uint32_t __thiscall finish_garage_fast_004038b0(void*);
+  std::uint32_t __thiscall begin_garage_slow_00403720(void *);
+  std::uint32_t __thiscall advance_garage_slow_004037a0(void *);
+  std::uint32_t __thiscall finish_garage_slow_004037e0(void *);
+  std::uint32_t __thiscall begin_garage_fast_00403800(void *);
+  std::uint32_t __thiscall advance_garage_fast_00403870(void *);
+  std::uint32_t __thiscall finish_garage_fast_004038b0(void *);
 };
 extern std::uint8_t vehicle_control_stop_00bd78f8[];
-extern const std::uint32_t vehicle_garage_delay_006ea440[2];
+extern const double vehicle_garage_delay_006ea440;
 extern std::uint32_t vehicle_garage_jitter_00bd79c4[];
-extern const std::uint32_t vehicle_garage_floor_006f5218[];
-extern const std::uint32_t vehicle_garage_scale_006f521c[];
+extern const float vehicle_garage_floor_006f5218;
+extern const float vehicle_garage_scale_006f521c;
 
-}
+} // namespace nr2003::core
+
+namespace nr2003::server {
+void __cdecl copy_live_shared_stage_row_005244f0(void *, std::uint32_t);
+void __cdecl copy_live_model_stage_row_00524520(void *, std::uint32_t,
+                                              std::uint32_t);
+void __cdecl copy_replay_shared_stage_row_00524580(void *, std::uint32_t);
+void __cdecl copy_replay_model_stage_row_005245b0(void *, std::uint32_t,
+                                                std::uint32_t);
+} // namespace nr2003::server

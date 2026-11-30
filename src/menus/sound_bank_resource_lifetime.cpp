@@ -56,6 +56,7 @@ void destroy_sound_bank_resource(SoundBankResource* resource, void** base, void*
 
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace menus {
 
 void __fastcall unlink_sound_bank_resource_004f0270(void* receiver, void*, SoundBankResource* resource) {
@@ -89,6 +90,7 @@ SoundBankResource* __fastcall delete_sound_bank_one_004ecf60(
 }
 
 }
+#else
 
 namespace server {
 
@@ -126,5 +128,6 @@ SoundBankResource* __fastcall delete_sound_bank_one_004eca70(
     return resource;
 }
 }
+#endif
 
 }

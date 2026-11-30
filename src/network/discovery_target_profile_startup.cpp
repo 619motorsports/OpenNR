@@ -8,7 +8,7 @@ void __cdecl initialize_discovery_target_profile_005cc430() {
     core::construct_profile_005cfd02(&profile.base, nullptr, 0, discovery_target_section_00753c10,
         discovery_target_key_00753c00, discovery_target_description_00753be0, 2, 2);
     static_cast<char* volatile&>(profile.destination) = discovery_target_text_00f5bb58;
-    static_cast<void** volatile&>(profile.base.table) = discovery_target_profile_table_006ed758;
+    static_cast<void** volatile&>(profile.base.table) = const_cast<void**>(discovery_target_profile_table_006ed758);
     core::copy_n_006c4b00(profile.default_value, discovery_target_text_00f5bb58, 128);
     core::copy_n_006c4b00(profile.current_value, profile.default_value, 128);
 }

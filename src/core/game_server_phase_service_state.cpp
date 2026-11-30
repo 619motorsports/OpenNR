@@ -20,10 +20,9 @@ std::uintptr_t model_address(std::int32_t model) {
 // NR2003.exe 005A81B0, 89 bytes. The clear is only 148 DWORDs, not the complete service state.
 void __cdecl initialize_server_phase_service_005a81b0() {
     __stosd(reinterpret_cast<unsigned long*>(server_phase_service_00e0bef0), 0, 0x94);
-    auto* percentage = reinterpret_cast<volatile std::int32_t*>(server_phase_percentage_00751ac4);
-    const auto value = *percentage;
-    if (value < 50) *percentage = 50;
-    else if (value > 99) *percentage = 99;
+    const auto value = server_phase_percentage_00751ac4;
+    if (value < 50) server_phase_percentage_00751ac4 = 50;
+    else if (value > 99) server_phase_percentage_00751ac4 = 99;
     using nr2003::menus::audio_percent_scale_006ea4a4;
     __asm {
         mov eax, offset server_phase_percentage_00751ac4

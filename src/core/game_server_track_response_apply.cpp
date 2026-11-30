@@ -1,6 +1,7 @@
 #include "game_server_track_response.h"
 
 namespace nr2003::core {
+using nr::physics::coefficient_records_0074aa70;
 using nr::physics::track_zero_006ea454;
 using nr::physics::track_half_006ea44c;
 
@@ -502,7 +503,7 @@ void __cdecl apply_track_response_00534050(void* volatile input, std::uint32_t f
         __asm fld left
     }
     __asm {
-        fld dword ptr [track_response_margin_0074b2a8]
+        fld dword ptr [coefficient_records_0074aa70 + ai_panic_decel_offset]
         fmul dword ptr [model_prepare_numerator_006e9818]
         fsubr st(0), st(1)
         fld second

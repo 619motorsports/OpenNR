@@ -503,18 +503,28 @@ void __fastcall update_audio_buffer_voice_006c41e0(AudioBuffer* buffer) {
 }
 
 std::uint8_t __fastcall set_audio_buffer_volume_006c3b00(AudioBuffer*, void*, float);
+std::uint32_t __cdecl convert_audio_rate_006c3640(float);
+std::int32_t __cdecl convert_audio_pan_006c36c0(float);
+
+// 006C3B30 and 006C3B60 capture the native table before running the converter.
 std::uint8_t __fastcall set_audio_buffer_rate_006c3b30(AudioBuffer* storage, void*, float rate) {
     auto* native = static_cast<volatile AudioBuffer*>(storage)->native;
     if (!native) return 1;
     auto** table = *reinterpret_cast<void** const volatile*>(native);
-    std::uint32_t raw;
-    std::memcpy(&raw, &rate, sizeof raw);
-    const auto frequency = menus::detail::convert_audio_rate(raw, audio_min_rate_0075ba9c, audio_max_rate_0075baa0);
+    const auto frequency = convert_audio_rate_006c3640(rate);
     using SetFrequency = HRESULT (__stdcall*)(IDirectSoundBuffer*, DWORD);
     return reinterpret_cast<SetFrequency>(table[17])(native, frequency) >= 0;
 }
 
-std::uint8_t __fastcall set_audio_buffer_pan_006c3b60(AudioBuffer*, void*, float);
+std::uint8_t __fastcall set_audio_buffer_pan_006c3b60(AudioBuffer* storage, void*, float pan) {
+    auto* native = static_cast<volatile AudioBuffer*>(storage)->native;
+    if (!native) return 1;
+    auto** table = *reinterpret_cast<void** const volatile*>(native);
+    const auto converted = convert_audio_pan_006c36c0(pan);
+    using SetPan = HRESULT (__stdcall*)(IDirectSoundBuffer*, LONG);
+    return reinterpret_cast<SetPan>(table[16])(native, converted) >= 0;
+}
+
 // 006C3B90 and 006C3C30 use the Server listener pose and mode.
 std::uint8_t __fastcall set_audio_buffer_position_006c3b90(AudioBuffer* buffer, void*, const float* input) {
     return menus::detail::set_audio_buffer_position(buffer, input,
@@ -533,6 +543,8 @@ std::uint32_t __fastcall process_native_audio_buffer_006c3d80(AudioBuffer*);
 long double __fastcall audio_buffer_relative_rate_004f3e40(AudioBuffer*);
 std::uint8_t __fastcall set_backend_three_gain_004f45f0(AudioBuffer*, void*, float);
 std::uint8_t __fastcall prepare_backend_three_properties_004f4640(AudioBuffer*);
+extern const GUID audio_property_iid_006fa1b0;
+extern const GUID backend_three_buffer_properties_006f9ab0;
 
 extern void* const audio_buffer_base_table_006fea20[19];
 extern void* const native_audio_buffer_table_006fe9d0[19];
@@ -715,7 +727,7 @@ AudioBuffer* __fastcall initialize_backend_three_buffer_004f4520(AudioBuffer* st
     auto& buffer = *static_cast<volatile AudioBuffer*>(storage);
     auto* native = buffer.native;
     buffer.table = const_cast<void**>(backend_three_buffer_table_006f2ce8);
-    if (native) native->QueryInterface(menus::audio_property_iid_006fb1b0,
+    if (native) native->QueryInterface(audio_property_iid_006fa1b0,
         const_cast<void**>(reinterpret_cast<void* volatile*>(&buffer.property)));
     auto* property = buffer.property;
     buffer.flag_4e = 0;
@@ -724,7 +736,7 @@ AudioBuffer* __fastcall initialize_backend_three_buffer_004f4520(AudioBuffer* st
         using QuerySupport = HRESULT (__stdcall*)(IUnknown*, const GUID&, DWORD, DWORD*);
         auto** table = *reinterpret_cast<void** const volatile*>(property);
         const auto result = reinterpret_cast<QuerySupport>(table[5])(property,
-            menus::backend_three_buffer_properties_006faab0, 4, &support);
+            backend_three_buffer_properties_006f9ab0, 4, &support);
         if (result >= 0 && (support & 2)) buffer.flag_4e = 1;
     }
     set_backend_three_gain_004f45f0(storage, nullptr, buffer.gain);
@@ -900,12 +912,6 @@ AudioChannelNode** __fastcall registered_audio_list_begin_004ef9d0(
     *static_cast<AudioChannelNode* volatile*>(output) =
         static_cast<AudioChannelNode*>(static_cast<volatile AudioChannelList*>(storage)->previous);
     return output;
-}
-
-// Server 004EF9E0..004EFA3D matches Main 004EFED0.
-AudioChannelNode** __fastcall insert_registered_audio_voice_004ef9e0(AudioChannelList* storage, void* scratch,
-    AudioChannelNode** output, AudioChannelNode* const* position, void* const* input) {
-    return menus::insert_registered_audio_voice_004efed0(storage, scratch, output, position, input);
 }
 
 // Stock server.exe 004EF8B0..004EF923.

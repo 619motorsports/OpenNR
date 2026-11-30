@@ -1,16 +1,41 @@
 #include "model_drafting.h"
+
+#if defined(NR2003_SERVER_FOREGROUND)
+#include "core/game_server_track_wrap.h"
+#include "core/session_model_geometry.h"
+#define DRAFTING_NAMESPACE nr2003::server
+#define DRAFTING_UPDATE update_model_drafting_005af890
+#define DRAFTING_COEFFICIENT model_drafting_coefficient_005afd40
+#define DRAFTING_FORWARD_WRAP track_pair_forward_wrap_005168ba
+#define DRAFTING_ONE session_one_006e87d8
+#define DRAFTING_LOWER session_half_006e944c
+#define DRAFTING_DECAY_FLOOR session_percent_006e94a4
+#define DRAFTING_MINIMUM_SPEED session_five_006e9514
+#else
 #include "core/game_server_track_reactions.h"
 #include "track_coordinates.h"
+#define DRAFTING_NAMESPACE nr::physics
+#define DRAFTING_UPDATE update_model_drafting_005afd80
+#define DRAFTING_COEFFICIENT model_drafting_coefficient_005b0230
+#define DRAFTING_FORWARD_WRAP nr2003::core::track_pair_forward_wrap_00516daa
+#define DRAFTING_ONE track_one_006e97d8
+#define DRAFTING_LOWER lower
+#define DRAFTING_DECAY_FLOOR decay_floor
+#define DRAFTING_MINIMUM_SPEED minimum_speed
+#endif
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
-namespace nr::physics {
+namespace DRAFTING_NAMESPACE {
 namespace drafting_detail {
 volatile std::uint32_t& word(const void* p,std::uint32_t offset=0){return *reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(p)+offset);}
 void* pointer(std::uint32_t p){return reinterpret_cast<void*>(p);}
-constexpr std::uint32_t decay_floor=0x3c23d70a,front_limit=0x43840000,back_limit=0x42840000,speed_scale=0x42960000,minimum_speed=0x40a00000;
+#if !defined(NR2003_SERVER_FOREGROUND)
+constexpr std::uint32_t decay_floor=0x3c23d70a,minimum_speed=0x40a00000,lower=0x3f000000;
+#endif
+constexpr std::uint32_t front_limit=0x43840000,back_limit=0x42840000,speed_scale=0x42960000;
 constexpr std::uint32_t lateral_limit=0x40e00000,minimum_radius=0x3dcccccd,front_shape=0x39d1b717,back_shape=0x3a83126f;
-constexpr std::uint32_t decay_scale=0x3da0ea0f,decay_base=0x3ee66666,blend=0x3e99999a,lower=0x3f000000,upper=0x3f8ccccd;
+constexpr std::uint32_t decay_scale=0x3da0ea0f,decay_base=0x3ee66666,blend=0x3e99999a,upper=0x3f8ccccd;
 bool less(std::uint16_t s){return (s&0x500u)==0x100u;}
 bool greater(std::uint16_t s){return (s&0x4100u)==0;}
 std::uint16_t compare(const void* left,const void* right){std::uint16_t status;
@@ -25,7 +50,7 @@ std::uint16_t compare(const void* left,const void* right){std::uint16_t status;
 bool begin_distance(std::uint32_t first,std::uint32_t second,const void* limit){std::uint16_t status;
     __asm {push second
         push first
-        call nr2003::core::track_pair_forward_wrap_00516daa
+        call DRAFTING_FORWARD_WRAP
         fld st(0)
         mov edx,limit
         fcomp dword ptr [edx]
@@ -55,12 +80,12 @@ bool scale_distance(void* state,void* parameters,std::uint32_t* distance,const v
         fstp st(0)
         fstp st(0)
         fmul dword ptr [edi+0d4h]
-        fcom dword ptr [minimum_speed]
+        fcom dword ptr [DRAFTING_MINIMUM_SPEED]
         fnstsw ax
         test ah,5
         jp keep_speed
         fstp st(0)
-        fld dword ptr [minimum_speed]
+        fld dword ptr [DRAFTING_MINIMUM_SPEED]
     keep_speed:
         fld dword ptr [speed_scale]
         fdiv st(0),st(1)
@@ -88,18 +113,18 @@ void influence(void* output,void* parameters,std::uint32_t distance,std::uint32_
         push ecx
         fchs
         fstp dword ptr [esp]
-        call model_drafting_coefficient_005b0230
+        call DRAFTING_COEFFICIENT
         add esp,8}}
     else {__asm {push lateral
         push distance
-        call model_drafting_coefficient_005b0230
+        call DRAFTING_COEFFICIENT
         add esp,8}}
     const auto* shape=reverse?&back_shape:&front_shape;
     __asm {mov edi,parameters
         fmul dword ptr [edi+0d0h]
         mov edx,decay
         fmul dword ptr [edx]
-        fld dword ptr [track_one_006e97d8]
+        fld dword ptr [DRAFTING_ONE]
         fadd st(0),st(1)
         mov edx,product
         fmul dword ptr [edx]
@@ -119,10 +144,10 @@ void influence(void* output,void* parameters,std::uint32_t distance,std::uint32_
         fxch st(1)
         mov edx,shape
         fmul dword ptr [edx]
-        fadd dword ptr [track_one_006e97d8]
+        fadd dword ptr [DRAFTING_ONE]
         fmul st(0),st(2)
         fdivp st(1),st(0)
-        fadd dword ptr [track_one_006e97d8]
+        fadd dword ptr [DRAFTING_ONE]
         mov edx,output
         fmul dword ptr [edx]
         fstp dword ptr [edx]
@@ -162,20 +187,20 @@ void combine(void* output,const std::uint32_t* front,const std::uint32_t* back){
     back_maximum:
         fld dword ptr [edx]
     maximum_selected:
-        fld dword ptr [track_one_006e97d8]
+        fld dword ptr [DRAFTING_ONE]
         fsub st(0),st(1)
         fmul dword ptr [blend]
-        fsubr dword ptr [track_one_006e97d8]
+        fsubr dword ptr [DRAFTING_ONE]
         fmulp st(2),st(0)
         fstp st(0)
-        fcom dword ptr [lower]
+        fcom dword ptr [DRAFTING_LOWER]
         mov edx,output
         fst dword ptr [edx]
         fnstsw ax
         test ah,5
         jp check_upper
         fstp st(0)
-        fld dword ptr [lower]
+        fld dword ptr [DRAFTING_LOWER]
         jmp store_result
     check_upper:
         fcom dword ptr [upper]
@@ -190,11 +215,11 @@ void combine(void* output,const std::uint32_t* front,const std::uint32_t* back){
 void clamp(void* output){
     __asm {mov edx,output
         fld dword ptr [edx]
-        fcomp dword ptr [lower]
+        fcomp dword ptr [DRAFTING_LOWER]
         fnstsw ax
         test ah,5
         jp upper_bound
-        fld dword ptr [lower]
+        fld dword ptr [DRAFTING_LOWER]
         jmp store_value
     upper_bound:
         fld dword ptr [edx]
@@ -210,8 +235,8 @@ void clamp(void* output){
         fstp dword ptr [edx]}
 }
 }
-// NR2003.exe 005AFD80, 1,198 bytes. Walk both actual circular links and retain every binary32 store boundary.
-void __cdecl update_model_drafting_005afd80(void* model) {
+// Main 005AFD80 / Server 005AF890, 1,198 bytes. Walk both circular links with native binary32 stores.
+void __cdecl DRAFTING_UPDATE(void* model) {
     using namespace drafting_detail;
     const auto previous=word(model,4);if(previous==0)return;
     auto* state=pointer(word(model,0x5ae));const auto position=word(state,0x3c),lateral=word(state,0x40);
@@ -220,7 +245,7 @@ void __cdecl update_model_drafting_005afd80(void* model) {
         std::uint32_t decay=0x3f800000;const auto link=direction==0?previous:word(model,8);
         auto current=link==0?0u:link-4u;const auto* limit=direction==0?&front_limit:&back_limit;
         while(current!=reinterpret_cast<std::uintptr_t>(model)){
-            if(!greater(compare(&decay,&decay_floor)))break;
+            if(!greater(compare(&decay,&DRAFTING_DECAY_FLOOR)))break;
             auto* neighbor=pointer(current);auto* initial_state=pointer(word(neighbor,0x5ae));const auto neighbor_position=word(initial_state,0x3c);
             const auto first=direction==0?position:neighbor_position,second=direction==0?neighbor_position:position;
             if(!begin_distance(first,second,limit))break;

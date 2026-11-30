@@ -18,6 +18,8 @@ RTS export 207 (`fileShortName`, stock `10006A70`) now uses C++. The Release DLL
 The linked Debug DLL keeps the same dispatch. Both DLLs match all 333 stock exports by name and ordinal.
 Main and Server import `fileShortName` from `rts.dll` at stock addresses `006E95BC` and `006E85BC`. The build uses the named import library instead of a local assembly alias.
 
+RTS exports 194, 198, and 197 use C++ to read a float at `10006720`, a byte at `100067A0`, and a 16-bit word at `100067C0`. They request 4, 1, and 2 bytes through `10006680` and return success only when it reports a full read.
+
 ## Checked RTS profile getters
 
 The nine base-profile getters are described on the [core page](core.md). They retain 36 native code bytes in each actual build.
@@ -195,17 +197,130 @@ Main `006C4F81` and Server `006C4A91` share the C++ text formatter. Each keeps i
 Server exit registration at `006C4A50` grows the callback table through its private heap. Both builds check all three heap modes, reverse callback order, null entries, and the old table after a failed resize. Evidence is `.local/server-exit-registration-native.txt`.
 
 The C++ initializer tables start at Main `0071B000` and Server `0071A000`. Each keeps all 3,564 slots, including the first null. Both builds check the 2,412 scalar callbacks and a separate ratio in 12 x87 settings. They also match all 20 four-cell callbacks, including the order of the color bytes.
-The Main table binds 3,108 callbacks. The Server table binds 3,014. The remaining 455 Main and 549 Server slots still need source. Evidence is `.local/entry-initializers-native.json` and `.local/entry-initializer-scalars-native.json`.
+Some table entries still name stock callbacks without a source definition. The source bindings alone do not show that either EXE can start. See `.local/entry-initializers-native.json` and `.local/entry-initializer-scalars-native.json`.
+
+Main and Server CRT slots 891 and 893 now bind the session voice holder and state callbacks. Slot 891 clears the holder at startup. Its exit callback sets a guard, then releases the voice if present. It destroys the voice only when its reference count reaches zero. Slot 893 sets the initial voice state and clears the active byte at exit. The Release object check found no other table changes. Slot 892, which sets the voice method table, remains unbound. See `.local/startup-integration-check/release-paired-voice-startup-coff.json`.
 
 Slots 597 through 647 register 50 graphics options through rebuilt RTS. Both builds check the three profile tables, packed steering-wheel default, raw float bits, and reverse cleanup. Slot 627 sets the 65-degree field of view before its profile reads it.
 
+Slot 648 at `00441440` in both images builds the two-method graphics defaults record. Its reset reads the selected system profile and saves 33 samples in order. Some samples read the old value, and others read the new value. The Release object check records both method pointers, the sample store targets, and the packed DWORD read used by slot 610. See `.local/startup-integration-check/release-paired-graphics-surface-transition-coff.json`.
+
+Slots 665–668 and 672 set up braking help, traction help, stability control, steering assist, and the racing line. Slots 669 and 670 set up sequences and menu animations. The Release object audit records the original storage and exit bindings for the six Boolean slots. See `.local/startup-integration-check/release-paired-controls-collision-coff.json`.
+
 Slots 673–687 register fifteen sound and radio settings. Both builds check the live values and cleanup through rebuilt RTS. Main also checks the channel order and volume limits through its sound getters.
+
+Slots 688–694 register seven relative gains, which scale the volume of sound types. Each image reads and writes the same gain bank that its mixer uses. Slot 695 installs the default for the voice limit. Its reset uses the selected system profile, and its exit callback calls the RTS base destructor.
+
+The Release object audit covers the live gain reads, registration order, and cleanup for all eight slots in both images. See `.local/startup-integration-check/paired-sound-option-startup-native.json` and `release-paired-sound-options-coff.json` in the same folder. Neither EXE links yet.
+
+Slot 708 at `00444360` in both images initializes two car profiles in the existing storage, then registers reverse cleanup. The same Release object check covers the addresses, initialization stores, and cleanup calls.
+
+Slots 709–711 register the player's first name, last name, and series. They use the existing name and series buffers. Slots 714, 716, 718, and 719 register the driving view and three display flags. Each profile reads the same field as its get and set functions.
+
+The Release object audit covers all seven slots in both images. It checks the record addresses, profile text, method tables, and exit callbacks. See `.local/startup-integration-check/paired-personal-player-startup-native.json` and `release-paired-personal-player-coff.json` in the same folder.
+
+Slot 789's record is the ninth argument to `00451110` at `0044BB4D` in both images. The registrar writes the record pointer at `+0x36` in a `0x3E`-byte slot and writes the slot pointer back at `+4` in the record. Its table has one callback; the next bytes hold a floating-point constant. Slot 856 owns the `LEADER` receiver and slot 861 owns the five-slot pool. The spotter task in slot 220 and the registration and dispatch path still need source. Slot 876 has no observed registrar call in the bounded search. See `.local/paired-crt-789-registration-lifecycle-native.json`.
 
 Slots 906 through 931 fill the 26 track coefficient records. The Main directory at `00734368` and the Server directory at `00733368` point to their own records in the original selection order. Both builds check all record bytes under 12 x87 settings and all 52 pointers.
 
+Slots 583, 948, and 966 register automatic shifting, the player records filter, and the last black box. The Server control loader and slot 583 use the same shift byte.
+
+Server slot 596 registers `Graphics/lastRendererDLL` in group 10. The Release archive uses the same 256-byte name as the renderer getter and the player graphics setup. Startup copies the live name into the default buffer and then into the parsed buffer. Exit destroys the same profile record. The Main entry did not change. See `.local/startup-integration-check/release-server-renderer-name-coff.json`.
+
+Slots 1039 and 1055 construct the buffered audio streams for the credits and the end of an event. Both use the existing stream storage and register the RTS destructor. The playback callers are not connected. See `.local/startup-integration-check/release-paired-control-records-streams-pit-transforms-coff.json`.
+Slot 1173 starts the garage stream for `uigarage.pmf` at Main `0047CAE0` and Server `0047CAB0`. It calls the same RTS constructor with `0xE5B0` and both flags set. Its exit callback destroys the same stream. The playback caller is not connected. See `.local/paired-crt1173-garage-audio-stream-native.json` and `.local/startup-integration-check/release-paired-standings-garage-startup-coff.json`.
+
+Slots 1090, 1093–1100, 1102–1104, and 1106–1107 register the rating, table sort, and chat options. The Release object check covers the shared rating flag and limit bank, the string copy order, and the base destructor calls. See `.local/startup-integration-check/release-paired-rating-rank-epoch-workers-coff.json`.
+
+Slot 1108 uses a separate object and remains unbound. The next table starts at `+0xA8`. This limits the slot 1108 table to at most 42 entries. See `.local/paired-crt1108-table-upper-bound-native.json`.
+
+Slot 1251 registers `Lesson/last_selected` at Main `004872C0` and Server `00487290`. It uses a zero-filled 32-byte string in group 20, the per-player `player.ini`. The Release objects copy the live string into the default buffer, then copy the default into the parsed buffer. They install the original 13-method table and register cleanup for the same record. Cleanup unregisters the record; it does not save a file. The Lesson menu read and write paths still need source. See `.local/startup-integration-check/release-paired-lesson-profile-coff.json`.
+
+Slot 1267 registers `Player/lastPlayer` at Main `00488810` and Server `004887E0`. Each edition has one live 1,029-byte string in group 10, `app.ini`. The built-in value is `The__Player`. The shipped file uses `Player__The`. Startup copies the live value to the default buffer, then copies the default to the parsed buffer.
+
+Exit destroys the same profile record. The Release object check covers the shared buffer, the 13-method table, and cleanup. It does not connect the player load and save wrappers. See `.local/startup-integration-check/release-paired-player-and-holder-startup-coff.json`.
+
+Both stock foreground wrappers call the player loader at `00444BB0`. Each loader has 65 direct calls and no indirect calls in its own body. The final calls apply track targets, controls, graphics, assists, and audio, even when the requested profile fails to load. See `.local/paired-selected-player-load-core-native.json`.
+
+Main `00445590` returns a car filename from the per-series bank. A negative index selects the active series. An explicit index at or above the series count returns a separate empty string. The Release archive checks both storage references and all four uses in the series-change function. This does not prove that the linker selects that object or that the player loader fills the bank. See `.local/startup-integration-check/release-main-profile-car-filename-coff.json`.
+
+The stock fallback at `004453A0` calls the writer at `004455E0` in both images. The writer copies a name through its first zero byte. It clears and reloads a car only on the active-series path. The Main fallback still needs the stock car list loader and sort. See `.local/paired-player-car-fallback-and-bank-writes-native.json`.
+
+Slot 1270 registers `Main Menu/lastRaceType` at Main `00488970` and Server `00488940`. Each edition binds its own 32-bit value with a default of `6` and registers cleanup for the same record. See `.local/startup-integration-check/release-paired-last-race-type-coff.json`.
+
 Slots 1360 through 1394 register network and account options. Both builds check all seven string capacities, live defaults, the account reset, and 34 exit callbacks. Slot 1395 still needs the network setup view.
 
+Slots 1503 through 1505 register three Replay editor options for standard strings, stamps, and sounds. The first two default to `1`. The sound option uses its existing zero-filled byte. The Release object check covers the three live values and exit callbacks. The editor table reader still lacks source. See `.local/startup-integration-check/release-paired-replay-editor-profiles-coff.json`.
+
+Slots 1411, 1418, 1419, 1436, 1453, 1523, 1556, 1900, 3134, 3491, and 3492 register menu, session, server, and UI options. The Release object check covers each live value, file number, two mode values, and exit callback. The two UI slots use value mode `2` and default mode `0`. Slots 3134 and 3491 use their existing zero-filled bytes. See `.local/startup-integration-check/release-paired-menu-session-ui-profiles-coff.json`.
+
+The stock functions at Main `004C0E00` and Server `004C0D60` limit the capture count to the range `1` through `8`. The polling handlers read the flag at Main `005A825E` and Server `005A7D6E` after the limits policy call. Neither path gained a source caller. See `.local/paired-crt1556-3134-profile-consumers-native.json`.
+
+Slot 3135 registers `SERVER/poll_pass_percent` at Main `005A8120` and Server `005A7C30`. Each entry converts the live percentage to a fraction before it constructs the profile. It reads the percentage again after construction and registers cleanup for the same record. The later service code limits the percentage to 50 through 99. The startup entry does not limit it.
+
+The Release objects use the same percentage cell and fraction storage in startup and the later service in each edition. The check confirms the compiled references, not their placement in a final EXE. See `.local/startup-integration-check/release-paired-poll-threshold-profile-coff.json`.
+
+Slots 1904 and 1905 clear each receiver's peer pointer before installing its one-method table. The entries are Main `004DDCE0` and `004DDD10`, and Server `004DDB00` and `004DDB30`. The callbacks return in x87 ST0. The time callback rounds the sum to 64 bits, then reads the second time value again. The count callback divides only when the signed count is positive. Both keep the original x87 comparisons and clamp branches.
+
+The Release object check confirms the startup table entries, the two stores per receiver, and the callback instructions. It does not connect the code that supplies the peer pointers or calls the methods. See `.local/startup-integration-check/release-paired-progress-callbacks-final-coff.json`.
+
+Main slots 946 and 947 start the player target bank and track map at `00458840` and `004588B0`. The first sets the bank mode to `-2` and clears 128 unaligned row pointers. The second gives all 128 map entries the value `-1`. Each exit callback sets only its own bit in the guard byte. The Server definitions did not change.
+
+Slot 2388 writes four 32-bit values of `-1` per record, for 44 records spaced `0x3EC` bytes apart. The entries are Main `00544B50` and Server `00544660`.
+
+Slot 3189 links the empty scene sound tree sentinel to itself before it registers cleanup. The entries are Main `005AE040` and Server `005ADB50`. Cleanup clears the root and count without freeing nodes. The Release object check covers the writes, storage links, and startup table entries for these slots. It does not check final EXE placement or runtime behavior. See `.local/startup-integration-check/release-paired-target-record-scene-startup-final-coff.json`.
+
+Slots 2862 and 2863 set the method table for 11 and 96 track-model records, respectively. The records start at Main `00D7CB68` and `00D7CCA8`, and Server `00D7BBD8` and `00D7BD18`. Each startup entry writes only the table pointer, once per `0x1C` bytes, and registers no cleanup.
+
+The Release archive contains five methods per table. Four match their stock instruction bytes. The remaining method looks up paint and crew texture, then queries actions `-1`, `0`, and `1` in that order. The check confirms the calls and fresh reads in the compiled object. It does not connect the stock code that fills the other record fields. See `.local/startup-integration-check/release-paired-crew-texture-final-coff.json`.
+
+Slots 3470 through 3472 register three exit callbacks. Each callback sets only its own bit in one shared byte. Slots 3542 and 3549 initialize separate Win32 critical sections and register deletion for the same sections. See `.local/startup-integration-check/release-paired-guard-and-lock-startup-coff.json`.
+
+Slots 3479 and 3480 initialize the background and server threads in each edition's existing task scheduler. Slot 3490 writes the registry timing fields and leaves offset `+4` alone. The direct functions return the receiver address. The startup table does not use that result.
+
+Slots 3548 and 3552 clear separate session object pointers before they register cleanup. At exit, each callback reads its pointer once. If it is not null, the callback decrements the object's reference count. If the new count is zero or negative, the callback calls the object's first method with `1`. It does not change the saved pointer. See `.local/startup-integration-check/release-paired-task-timing-and-holder-startup-coff.json`.
+
+Slot 1902 starts a one-row, 512-column grid at Main `004DDC80` and Server `004DDAA0`. Each entry passes the existing receiver and three addresses in the same zero-filled storage to the grid constructor. The neighboring lifetime in slot 1901 remains unbound.
+
+Slot 3547 starts at Main `006664E0` and Server `00665FF0`. Each entry reads the live pattern pointer once, counts bytes up to the first zero, and stores a 32-bit count. Neither slot registers cleanup. The Release object check covers the grid call and pattern scan, not their later users. See `.local/startup-integration-check/release-paired-grid-and-pattern-startup-coff.json`.
+
+Slot 3553 starts at Main `00689470` and Server `00688F80`. The previous slot leaves an exit callback address in ECX. Its top byte is zero in both fixed stock images, and the table loop preserves it between calls. Slot 3553 writes that byte, clears three 32-bit fields, and registers cleanup.
+
+Cleanup reads the data pointer before it sets the guard bit. It frees a nonnull allocation only when the count byte before the data is already zero. Otherwise it decrements that count. It then clears the pointer, length, and capacity. The Release object check covers this startup path and cleanup, not the later string users. See `.local/startup-integration-check/release-paired-byte-string-startup-coff.json`.
+
+Slots 3557 and 3558 construct the WONAPI zero and one values. The Main entries are `0069DD70` and `0069DDC0`; the Server entries are `0069D880` and `0069D8D0`. Each edition uses its own storage and cleanup guard. The Release objects keep the inline limbs, three method slots, and the heap path for larger values. Server passes the size word itself to RTS as writable output and reads that word back even when allocation fails. This does not cover the rest of WONAPI integer arithmetic. See `.local/startup-integration-check/release-server-chat-wide-service-big-integer-coff.json`.
+
+Slots 2571 and 2572 set the four lower and four upper wheel height limits. The entries are Main `00562910` and `00562960`, and Server `00562420` and `00562470`. Each reads the same scale twice, subtracts the two products, then subtracts or adds the margin. The x87 code stores the result three times without removing it from the stack, then stores it once more and removes it.
+
+The Release objects use the same limit storage as the render transform. Server preparation and direction code share the startup scale. The object check covers the startup table, instructions, and data references, not final placement or runtime behavior. See `.local/startup-integration-check/release-paired-render-height-limits-coff.json`.
+
+Startup slots 1220, 2890, 2891, and 2900 register help, client mode, device selection, and track filtering in both editions. Each exit callback reads its guard byte once. If its bit is clear, the callback sets that bit before it destroys the same record. Startup does not change the guard bytes.
+
+Slots 2886, 2889, 2898, and 2899 construct the modem, serial, entry name, and entry address banks in both editions. Each bank contains 8 or 50 records with room for a 64-byte string. The Release objects clear the registration fields and install the 13-method table. Startup leaves the string data and exit guards alone. Exit sets only its own guard bit and destroys the records in reverse order. This work does not cover later registration of the bank entries. See `.local/startup-integration-check/release-paired-client-string-banks-coff.json`.
+
+Slots 2892 through 2895 register `CLIENT/tcpipAddress`, `ipxSubnet`, `ipxNode`, and `phoneNumber` in both editions. The first three use 81-byte buffers. The phone number uses 64 bytes. Each entry copies the live value into the default buffer, then copies the default into the parsed buffer. The exit callback sets only its own guard bit before it destroys the record.
+
+Slot 2880 constructs six device name records at Main `005896C0` and Server `005891D0`. The objects clear the registration fields and install the existing 64-byte string table. Exit destroys the six records in reverse order. The other device and entry banks keep their existing startup functions. See `.local/startup-integration-check/release-paired-client-history-device-names-coff.json`.
+
+The stock menus fill four connection fields from the history strings and copy edits back with length limits. An address override bypasses copyback for the TCP/IP field. The source does not yet connect the menu fields to these strings or recover the client-session constructor. See `.local/paired-crt-client-string-consumers-native.json` and `.local/paired-client-session-receiver-constructor-native.json`.
+
+Server slot 2931 registers `Sound/interpolationValue` in group 0. It reads the same 32-bit setting that the sound resource loader reads. The Release object uses a separate writable empty description and registers cleanup for the same record. The Main entry did not change. See `.local/startup-integration-check/release-server-sound-variant-coff.json`.
+
+Slots 1506 and 1507 register the Replay editor extensions. Both editions use writable 16-byte buffers for `bmp` and `wav`. Each initializer copies the live value into the default buffer, then copies the default into the parsed buffer.
+
+Server slot 889 registers `SPCC.EnableStreaming` with the existing sound byte. Server slot 3395 registers `Communications.assumedModemConnectSpeed` with the existing modem rate. Their Main entries did not change. The Release archive check covers all 14 changed rows. See `.local/startup-integration-check/release-paired-guarded-runtime-replay-profiles-coff.json`.
+
+The Replay table lookup starts at Main `004BCE70` and Server `004BCDD0`. The three observed calls in each reader pass the reader pointer plus four bytes as the search object. The key comparison entries are `004BBB70` and `004BBAD0`. See `.local/paired-replay-standard-table-lookup-dispatch-native.json`.
+
+Insertion at Main `004BCEE0` and Server `004BCE40` installs the same comparison method in the keys it copies into new nodes. This does not identify the method for nodes from other producers. Allocator ownership, tree setup and cleanup, and other reader calls remain open. The reader and insertion remain unbound. See `.local/paired-replay-standard-table-insert-node-native.json`.
+
+Three other paired reader operations remain unbound. They select a recording directory, return the tree sentinel through an output pointer, and remove every row from a column. Row removal repeatedly removes index zero until no rows remain. The menu command that clears cell contents does not perform this operation. See `.local/paired-replay-standard-reader-leaves-native.json`.
+
+Server dialog startup at `00603900` and shutdown at `006039E0` remain unresolved. The built source has space for all seven state slots. It lacks the six Server dialog factories and the shared cache, session, control, and display paths. The Main dialog code does not provide those Server functions. See `.local/server-build/window-dialog-startup-closure.txt`.
+
 Slots 1982 through 1984 register the reserved connection count and the two settings that hide admins and bosses. Both builds check the live values and reverse cleanup. Main reads the same two flag bytes when it sends a model snapshot.
+
+Slots 2059, 2354, 2355, 2714, 3292, 3478, 3481, and 3493 register the replay memory limit, telemetry periods, replay track detail, join and leave notices, two task settings, and missing bitmap handling. The Release objects bind each setting to its existing live value and register cleanup for the same record. See `.local/startup-integration-check/release-paired-runtime-profiles-pit-epoch-leaves-coff.json`.
 
 Slot 2451 registers the live stereo setting. Slots 2452 through 2491 register the 40 tire sound profiles. Both builds check the shared stereo byte, the 32 contiguous defaults, the eight zero-backed values, and cleanup through rebuilt RTS.
 Slots 2492 and 2493 build the tire and engine sound banks. Both builds check all 192 sample records per image and their reverse cleanup through rebuilt RTS.
@@ -223,6 +338,24 @@ Slots 2642–2658 register server launch settings, two 64-byte IP address fields
 
 Slots 3374–3389 and 3420–3423 register 20 Communications settings. They use the live Main network settings and separate Server storage. Both builds check the raw defaults, destination pointers, and reverse cleanup through rebuilt RTS.
 Slots 3364–3365 and 3405–3411 set channel logging and discovery defaults. Both builds check the exact ten-byte IPX reset, live flag and timing fields, the 128-byte target name, and reverse cleanup.
+
+Slot 3499 initializes the existing race result queue at Main `0061BCE0` and Server `0061B7F0`. Both use a 64 KiB buffer in the existing zero-filled storage. The Release object check matches the queue and buffer addresses, the `messageQueue::init` call, and the startup table entry. Stock does not register an exit callback in this entry. See `.local/startup-integration-check/release-paired-render-routes-surface-result-queue-coff.json`.
+
+Slots 3500 through 3502 construct `/TitanServers/Auth`, `/TitanServers/DBProxy`, and `/NR2003/Patch` in existing storage. The Main entries are `0061BD10`, `0061BE50`, and `0061BF90`; the Server entries are `0061B820`, `0061B960`, and `0061BAA0`. Both keep the incoming register byte, separate exit callbacks, and the original stack word used to retry a failed string growth. The object check confirms that the retry catches a Windows access violation; it does not prove that the retry succeeds. See `.local/startup-integration-check/release-server-chat-wide-service-big-integer-coff.json`.
+
+Slot 3503 counts the chat prefix at Main `0061C0D0` and Server `0061BBE0`. Each edition reads its writable pointer and saves the count in its own 32-bit cache. Both pointers start at separate copies of `N5_RACE_CHAT_`. The Release object check covers the table entries, pointer loads, shared length function, and cache stores. See `.local/startup-integration-check/release-paired-chat-prefix-length-coff.json`.
+
+Slots 3504 through 3507 construct the `sv_status`, `host`, `chat_room`, and `_KeyId` strings in their existing storage. The Release objects preserve the incoming register byte, the order of the string writes, and the separate exit callbacks. The objects do not prove that either game EXE links. See `.local/startup-integration-check/release-paired-view-key-lifetimes-coff.json`.
+
+Slots 3508, 3509, and 3531 initialize view address records in their existing storage. Main starts these records at `0061C600`, `0061C640`, and `0061CBC0`. Server starts them at `0061C110`, `0061C150`, and `0061C6D0`. Each entry constructs its record before it registers cleanup. Both editions use the same library code for construction and cleanup. See `.local/startup-integration-check/release-paired-gauge-view-address-coff.json`.
+
+Slot 2436 registers `Control Options/steer_ratio` at Main `0054FE50` and Server `0054F960`. It binds a live byte with a default of `1` in each edition. The Release objects contain the profile setup and exit callback. They do not connect the steering calculation.
+
+Slot 3529 clears an unaligned child pointer at Main `00F997AD` and Server `00F9881D`. At exit, it decreases the child's reference count and deletes the child if the count is zero or less. The callback leaves the pointer unchanged.
+
+Slot 3530 starts the remote address record at Main `00F78970` and Server `00F779E0`. Exit cleanup releases the child before the text. If an exception interrupts either release, the cleanup handler releases the text. The Release object contains this handler, but no game runtime check ran. See `.local/startup-integration-check/release-paired-view-lifetimes-steering-pit-tail-coff.json`.
+
+Slot 3534 remains unbound. The stock constructor and cleanup touch at least `0x261` bytes at Main `00F997D0` and Server `00F98840`. That range does not establish the full record size. The native records identify five child constructors and distinguish normal cleanup from cleanup after an exception. See `.local/paired-crt3534-default-view-lifetime-native.json` and `.local/paired-crt3534-default-view-children-native.json`.
 
 Each program builds and publishes eight collision query pools in its own zero storage. Both builds check every link and the private exit list. The Main checks also take records from each rebuilt pool and return them.
 Four audio decoder pools also keep a pointer to the last record. Both builds check the complete chains, including the two pools with unaligned links.

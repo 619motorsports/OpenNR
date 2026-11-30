@@ -16,3 +16,10 @@ void* __cdecl get_renderer_surface_005d35f0();
 void check_view_registry_geometry();
 
 }
+
+namespace nr2003::server {
+
+menus::ViewRegistry* __cdecl get_view_registry_006103a0();
+void __fastcall refresh_registry_geometry_00610620(menus::ViewRegistry*, void*);
+
+}

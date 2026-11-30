@@ -24,7 +24,8 @@ void trim_audio_channel_buffers(volatile AudioChannelRecord* record, const volat
                         if (buffer) {
                             auto** table = *static_cast<void** const volatile*>(buffer);
                             using Destroy = void* (__fastcall*)(void*, void*, std::uint8_t);
-                            reinterpret_cast<Destroy>(table[0])(buffer, nullptr, 1);
+                            // The stock virtual call carries the table in EDX and flag 1 on the stack.
+                            reinterpret_cast<Destroy>(table[0])(buffer, table, 1);
                         }
                         if (current != sentinel) {
                             const auto remaining = record->active.count;
@@ -58,13 +59,16 @@ void trim_audio_channel_buffers(volatile AudioChannelRecord* record, const volat
 
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 void __cdecl trim_audio_channel_buffers_004efbb0(std::uint8_t include_special) {
     trim_audio_channel_buffers(audio_channels_00a68880, audio_channel_count_00a6c1f8,
         audio_special_channel_0074842c, include_special);
 }
+#endif
 
 }
 
+#if defined(NR2003_SERVER_AUDIO)
 namespace nr2003::server {
 
 void __cdecl trim_audio_channel_buffers_004ef6c0(std::uint8_t include_special) {
@@ -73,3 +77,4 @@ void __cdecl trim_audio_channel_buffers_004ef6c0(std::uint8_t include_special) {
 }
 
 }
+#endif

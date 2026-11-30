@@ -17,19 +17,20 @@ std::uint32_t __fastcall build_physical_contact_lists_00578700(void*,void*,std::
 std::int32_t __fastcall query_physical_contact_candidates_00517e9a(
     void*,void*,std::uint32_t*,std::uint32_t*,std::uint32_t,std::uint32_t,
     std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t*,std::uint32_t,void*);
-// Genuine unresolved geometry and table providers.
+
+extern const void* const contact_part_table_006f46a8[4];
+extern const void* const contact_part_table_006f46b8[4];
+extern const void* const contact_part_table_006f46c8[4];
+extern const void* const contact_part_table_006f46d8[4];
+extern const void* const contact_part_table_006f46e8[4];
+extern const void* const contact_part_table_006f46f8[4];
+
 std::uint32_t __cdecl gather_physical_contact_geometry_005155ba(
     std::uint32_t*,std::uint32_t*,std::uint32_t*,std::uint32_t*,std::uint32_t*,
     std::uint32_t*,std::uint32_t*,std::uint32_t*,std::uint32_t,std::uint32_t,
     std::uint32_t,std::uint32_t,std::uint32_t);
-extern const std::uint8_t contact_group_table_006f4660[];
-extern const std::uint8_t contact_group_table_006f4678[];
-extern const std::uint8_t contact_part_table_006f46f8[];
-extern const std::uint8_t contact_part_table_006f46e8[];
-extern const std::uint8_t contact_part_table_006f46d8[];
-extern const std::uint8_t contact_part_table_006f46c8[];
-extern const std::uint8_t contact_part_table_006f46b8[];
-extern const std::uint8_t contact_part_table_006f46a8[];
+extern const void* const contact_group_table_006f4660[6];
+extern const void* const contact_group_table_006f4678[6];
 extern const std::uint8_t contact_track_limit_006f6094[];
 extern std::uint8_t contact_distance_limit_00c74e18[];
 }

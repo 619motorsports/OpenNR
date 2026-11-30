@@ -105,6 +105,7 @@ SoundBankResource* initialize_sound_bank_one(
 
 } // namespace
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace menus {
 
 SoundBankResource* __fastcall initialize_sound_bank_zero_004ec2b0(
@@ -137,6 +138,7 @@ void* __cdecl create_sound_bank_resource_004ea990(void* bank, std::int32_t kind,
 
 }
 
+#else
 namespace server {
 
 extern unsigned char server_zero_state_00760000[0x84f000];
@@ -211,4 +213,5 @@ void* __cdecl create_sound_bank_resource_004ea4a0(void* bank, std::int32_t kind,
 }
 
 }
+#endif
 } // namespace nr2003

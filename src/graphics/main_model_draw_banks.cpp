@@ -6,6 +6,10 @@
 #include "physics/track_edges.h"
 #include "core/x87_trig.h"
 
+#if defined(NR2003_SERVER_FOREGROUND)
+#include "core/recorded_model_activation.h"
+#endif
+
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64);
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -33,9 +37,9 @@ namespace nr2003::menus {
 namespace model_bank_property_detail {
 #if defined(NR2003_SERVER_FOREGROUND)
 static const float bank_zero_006e9454 = 0.0f;
-static const float bank_negative_one_006e94a8 = -1.0f;
+const float bank_negative_one_006e94a8 = -1.0f;
 static const float bank_power_scale_006ec740 = -2.0f;
-static const double bank_delta_tolerance_006e9668 = 0.5;
+const double bank_delta_tolerance_006e9668 = 0.5;
 static const double bank_mix_threshold_006ee6d8 = 0.0001;
 #endif
 

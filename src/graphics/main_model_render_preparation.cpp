@@ -35,9 +35,7 @@ const std::uint32_t controller_step_constant_006ef640 = 0x3e99999a;
 const std::uint32_t controller_step_constant_006f47a0 = 0x463b8000;
 const std::uint32_t audio_percent_scale_006ea4a4 = 0x3c23d70a;
 const std::uint32_t discovery_minimum_interval_006e9804 = 0x40800000;
-const std::uint32_t model_render_constant_006f5d00 = 0x3cd013a9;
 const std::uint32_t preparation_literal_006ea510 = 0x3c656042;
-const std::uint32_t preparation_literal_006ee584 = 0x41580000;
 const std::uint32_t preparation_literal_006efe80 = 0x3fe66666;
 const std::uint32_t preparation_literal_006f0e78 = 0x447a0000;
 const std::uint32_t preparation_literal_006f590c = 0x3f99999a;
@@ -88,6 +86,9 @@ std::uint32_t __cdecl emit_model_render_dust_005830a0(
 #define PREPARE_UPDATE_EDGE update_model_render_edge_0054d090
 #define PREPARE_SPARKS emit_model_render_sparks_00583530
 #define PREPARE_DUST emit_model_render_dust_005830a0
+
+#define model_render_constant_006f5d00 model_render_scale_006f4d00
+#define preparation_literal_006ee584 model_render_extent_006ed584
 
 // These paired operands use live Server cells, not the Main globals.
 #define preparation_state_00c074c4 server_zero_state_00760000 + 4a6534h
@@ -742,4 +743,11 @@ __declspec(naked) void __cdecl PREPARE_FRAME(void*, std::uint32_t) {
     }
 }
 }
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+const std::uint32_t model_render_scale_006f4d00 = 0x3cd013a9;
+const std::uint32_t model_render_extent_006ed584 = 0x41580000;
+}
+#endif
 #pragma optimize("", on)

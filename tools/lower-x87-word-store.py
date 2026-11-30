@@ -10,9 +10,6 @@ PROFILES={
     'short_model_auxiliary.cpp': {
         'decode_packet_005a0030': ('receiver+192',),
         'accept_frame_005a01e0': ('receiver+192',)},
-    'short_model_packet_state.cpp': {
-        'decode_short_model_state_005a2fd0':
-            ('home+4','scratch','receiver+5388','receiver+5396','receiver+5460')},
     'short_model_unpack.cpp': {
         'unpack_short_frame_005a2cc0':
             tuple('output-home+'+str(offset) for offset in range(0,24,4))},

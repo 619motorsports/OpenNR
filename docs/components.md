@@ -31,6 +31,8 @@ Evidence stays in `.local/drop-in-components`. The interface report SHA-256 is `
 
 The saved Release build has 25 of the 27 original EXE and DLL paths in the original folder layout. Debug has 23. The build does not copy stock binaries into missing slots.
 
+The Release headers for PapyRes, Ogg, Vorbis, Vorbisfile, and six Paintkit DLLs now match the stock Windows subsystem. The same comparison matches their processor type and exports. It does not establish runtime compatibility.
+
 `papyres` builds Debug and Release `PapyRes.dll` files from recovered C++ and private data/resources. Both outputs use `build/<configuration>/Papyrus/NASCAR Racing 2003 Season/PapyRes.dll`. The DLL is not loaded or run during recovery.
 
 `ogg` builds Debug and Release `ogg.dll` files from three C++ files. Both use `build/<configuration>/Papyrus/NASCAR Racing 2003 Season/ogg.dll`. Their 43 named exports retain the original ordinals. All eight imports retain their original providers: `MSVCRT.dll` and `KERNEL32.dll`. Static checks do not load either DLL.
@@ -56,7 +58,7 @@ The saved Release build has 25 of the 27 original EXE and DLL paths in the origi
 | `paintkit/vectorgfx.dll` | Source-built DLL with three matching exports. An isolated host checks drawing, path sampling, and asset replay. |
 | `paintkit/sprstuff.dll` | Source-built DLL with three matching exports and 20 matching resources. Tests cover raster paths and BMP, TGA, and JPEG. |
 | `dxcompiler.dll`, `dxil.dll` | Source-built 32-bit DLLs from the matching public revision. A shader compile and validation check passes. |
-| `NR2003.exe`, `server.exe` | The two game EXEs do not link. See [recovery status](progress.md) for the current entry probe results. Each probe omits 287 named export roots. |
+| `NR2003.exe`, `server.exe` | Both official Win32 Release links fail. Main reports 247 unresolved symbols. Server reports 165. Both targets list 287 named exports. See [recovery status](progress.md). |
 | `config.exe` | Source-built EXE with 18 matching exports and nine matching resources. Its 42 named RTS imports bind to the rebuilt DLL. |
 | `rts.dll` | Source-built DLL with 333 matching exports, including 19 data exports. Tests cover loading and selected calls. |
 | `rend_ogl.dll` | Source-built DLL with 41 matching exports and its version resource. Both builds load with rebuilt RTS and create and release a Scene in a real OpenGL context. |
@@ -73,8 +75,9 @@ Each replacement needs the original interfaces and behavior. Current checks cove
 The source-built PapyRes output retains its private resource bundle and source-owned image data. Compiler startup, stack probes, and security support come from the current toolchain. Static image checks do not establish Windows exception delivery or runtime compatibility.
 
 PapyRes evidence stays in `.local/papyres-component-v1/original-layout-dll-v1`. The current verification manifest is `.local/current-recovery-verification.json`; it links the native/current comparisons, actual library providers, unchanged-object transfers, data owners, and output layout. These workflows do not run original game code.
-The current output inventory is `.local/startup-integration-check/current-exe-dll-layout.json`. It records the on-disk paths and hashes for Release and Debug.
-The older `.local/drop-in-components/current-build-coverage-v1.json` links the baseline component evidence. Neither report qualifies a component as a drop-in replacement.
+The Release interface audit is `.local/startup-integration-check/release-replay-integration-image-audit.json`. The current audit, `release-triangles-bicubic-geometry-image-digests.json` in that folder, records three changed DLLs with unchanged checked interfaces.
+See [recovery status](progress.md) for the limits of the current build.
+The older `.local/drop-in-components/current-build-coverage-v1.json` links the baseline component evidence. None of these reports qualifies a component as a drop-in replacement.
 
 ## Shared loading-head state
 
@@ -88,7 +91,10 @@ The observed callback slots can reach neighboring state when the signed callback
 
 Main and Server each have a separate 8,712,192-byte loader-zero range. The Main range starts at `00761000`; the Server range starts at `00760000`. Each EXE also has a separate range of file-backed startup zeroes before that address. Address views share storage and do not set object sizes.
 
-Server uses a separate process entry at `006C6110` and `WinMain` at `005F4C90`. The compiled entry uses the native x86 exception frame and dispatcher. The Main entry no longer pulls in Server's C++ startup table. The build maps 249 Server resources, but still needs other runtime, game, and export code.
+Server uses a separate process entry at `006C6110` and `WinMain` at `005F4C90`. The compiled entry uses the native x86 exception frame and dispatcher.
+Main and Server now build separate audio rate and pan objects. The latest Main probe no longer reports unresolved references from the Server startup table. The object check finds no path to that table through symbols with one known provider. This check does not prove full image isolation.
+Server's model bank uses shared helpers with no image-specific data references. The normal collision query, solver, and contact routines have source in both images. The object audit covers those routines and their data, not the complete live path.
+The build maps 249 Server resources. The full Server link remains open.
 
 Config links its startup tables, descriptor functions, and 18 exports. The stock entry is `00424E82`. Both builds also retain the nine local resource payloads.
 The linked images bind 42 named imports to the rebuilt RTS DLL. Some stock imports are absent. The builds use current compiler runtime libraries.
@@ -178,7 +184,7 @@ The check covers one input format and does not prove that every file or option m
 
 ## Shader libraries
 
-Both stock DLLs report version `1.9.2602.17 (21d28f727)`. The build uses the [matching public Microsoft source](https://github.com/microsoft/DirectXShaderCompiler/commit/21d28f727ad395b59394815ef76012e432f7e4e5).
+Both stock DLLs report version `1.9.2602.17 (21d28f727)`. The build uses the [matching public Microsoft source](https://github.com/microsoft/DirectXShaderCompiler/commit/21d28f727ad395b59394815ef76012e432f7e4e5). Both Release version resources (`16/1/1033`) match the stock payloads byte for byte. The resource build does not change the separate `dxcversion.inc` used by the runtime version query. See `.local/startup-integration-check/release-dxc-version-resource-audit.json`.
 `DxcCreateInstance` and `DxcCreateInstance2` keep export numbers 2 and 1. The stock factories start at `10001A00` and `10001960` in `dxcompiler.dll`, and at `100017D0` and `10001730` in `dxil.dll`.
 
 The same Release DLLs go into both game folders. The compiler builds a synthetic shader to DXIL and SPIR-V. The rebuilt `dxil.dll` validates the DXIL output.

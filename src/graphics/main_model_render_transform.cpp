@@ -1,9 +1,13 @@
 #include "main_model_render_transform.h"
+#include "main_model_render_preparation.h"
 #include "core/game_server_track_initialize.h"
 #include "core/game_server_track_notify_gates.h"
+#include "core/game_server_track_response.h"
+#include "core/session_model_geometry.h"
 #include "core/x87_integer.h"
 #include "core/x87_trig.h"
 #include "menus/audio_backend_dispatch.h"
+#include "menus/audio_buffer_layout.h"
 #include "menus/audio_tick.h"
 #include <cstddef>
 
@@ -153,4 +157,59 @@ transform_model_render_frame_00564be0(
         binding_store_float(address(output_slot, i * 4), limit(height, i * 4));
     }
 }
+
+namespace {
+#if defined(NR2003_SERVER_MODEL_RENDER_TRANSFORM)
+constexpr auto* limit_scale = &model_render_scale_006f4d00;
+constexpr auto* limit_extent = &model_render_extent_006ed584;
+constexpr auto* limit_baseline = &session_response_baseline_006ed5e0;
+#else
+constexpr auto* limit_scale = model_render_constant_006f5d00;
+constexpr auto* limit_extent = preparation_literal_006ee584;
+constexpr auto* limit_baseline = core::track_response_baseline_006ee5e0;
+#endif
+
+template<bool Upper>
+__attribute__((always_inline)) inline void initialize_render_limits() {
+    using Dword = std::uint8_t[4];
+    auto* const lanes = reinterpret_cast<volatile Dword*>(Upper ? limits_high : limits_low);
+    // Subtract the two products in x87 precision; each lane narrows directly from ST0.
+    __asm__ volatile(
+        "flds %[scale]\n\t"
+        "fmuls %[extent]\n\t"
+        "flds %[scale]\n\t"
+        "fmuls %[baseline]\n\t"
+        ".intel_syntax noprefix\n\t"
+        "fsubp st(1), st(0)\n\t"
+        ".att_syntax prefix\n\t"
+        ".if %c[upper]\n\t"
+        "fadds %[margin]\n\t"
+        ".else\n\t"
+        "fsubs %[margin]\n\t"
+        ".endif\n\t"
+        "fsts %[lane0]\n\t"
+        "fsts %[lane1]\n\t"
+        "fsts %[lane2]\n\t"
+        "fstps %[lane3]"
+        : [lane0] "=m"(lanes[0]), [lane1] "=m"(lanes[1]),
+          [lane2] "=m"(lanes[2]), [lane3] "=m"(lanes[3])
+        : [scale] "m"(*reinterpret_cast<const Dword*>(limit_scale)),
+          [extent] "m"(*reinterpret_cast<const Dword*>(limit_extent)),
+          [baseline] "m"(*reinterpret_cast<const Dword*>(limit_baseline)),
+          [margin] "m"(menus::audio_fade_step_006ea4cc), [upper] "i"(Upper)
+        : "st", "st(1)");
 }
+}
+}
+
+#if defined(NR2003_SERVER_MODEL_RENDER_TRANSFORM)
+namespace nr2003::server {
+void __cdecl cpp_initializer_00562420() { initialize_render_limits<false>(); }
+void __cdecl cpp_initializer_00562470() { initialize_render_limits<true>(); }
+}
+#else
+namespace nr2003::core {
+void __cdecl cpp_initializer_00562910() { network::initialize_render_limits<false>(); }
+void __cdecl cpp_initializer_00562960() { network::initialize_render_limits<true>(); }
+}
+#endif

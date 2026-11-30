@@ -1,4 +1,5 @@
 #include "startup_graphics_options.h"
+#include "core/profile_single_value_exports.h"
 
 #pragma const_seg(".rdata")
 
@@ -20,16 +21,16 @@ __declspec(allocate(".rdata")) void* bool_profile_table_006ed680[13] = {
     reinterpret_cast<void*>(&bool_profile_delete_00422fc0),
     reinterpret_cast<void*>(&season_base_initialize),
     reinterpret_cast<void*>(&season_base_uninitialize),
-    reinterpret_cast<void*>(&bool_profile_SetValue_00401250),
-    reinterpret_cast<void*>(&bool_profile_RestoreDefault_00402040),
-    reinterpret_cast<void*>(&bool_profile_ValueEqualsDefault_00402050),
-    reinterpret_cast<void*>(&bool_profile_ValueStringRep_00402070),
-    reinterpret_cast<void*>(&bool_profile_DefaultStringRep_004020a0),
-    reinterpret_cast<void*>(&bool_profile_ParsedStringRep_004020d0),
+    reinterpret_cast<void*>(&nr2003::core::single_set_boolean),
+    reinterpret_cast<void*>(&nr2003::core::single_restore_boolean),
+    reinterpret_cast<void*>(&nr2003::core::single_equal_boolean),
+    reinterpret_cast<void*>(&nr2003::core::single_live_boolean),
+    reinterpret_cast<void*>(&nr2003::core::single_saved_boolean),
+    reinterpret_cast<void*>(&nr2003::core::single_parsed_boolean),
     reinterpret_cast<void*>(&season_base_found_file),
     reinterpret_cast<void*>(&season_base_found_command),
-    reinterpret_cast<void*>(&bool_profile_Initialize_00401ff0),
-    reinterpret_cast<void*>(&bool_profile_ResetDefaultValue_00402030)
+    reinterpret_cast<void*>(&nr2003::core::single_initialize_boolean),
+    reinterpret_cast<void*>(&nr2003::core::single_reset_boolean)
 };
 
 #pragma const_seg()

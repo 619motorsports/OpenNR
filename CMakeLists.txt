@@ -140,11 +140,13 @@ set_source_files_properties(
 )
 set_source_files_properties(
     src/network/protocol_buffer_reader_frames.cpp
-    src/core/native_protocol_string_frames.cpp
     src/core/native_protocol_exception_frames.cpp
     src/menus/audio_object_allocate.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
 )
+# Main wide-string growth retries after a structured exception.
+set_source_files_properties(src/core/native_protocol_string_frames.cpp
+    PROPERTIES COMPILE_OPTIONS "/EHa;/Oy-;/Gy-")
 set_source_files_properties(
     src/graphics/ogl_shader_cache.cpp
     src/graphics/ogl_shader_cache_values.cpp
@@ -219,6 +221,11 @@ set_source_files_properties(
     src/core/physical_model_bank_visit.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
 )
+set_source_files_properties(
+    src/core/short_model_quaternion.cpp
+    src/core/crt_x87_mantissa.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-"
+)
 set_source_files_properties(src/core/physical_model_tree_pool_data.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/Gw-"
 )
@@ -233,7 +240,28 @@ set_source_files_properties(
     src/physics/session_collision_variants.cpp
     src/physics/session_collision_pool_startup.cpp
     src/physics/session_collision_link_lifetime.cpp
+    src/physics/server_session_collision_primitives.cpp
+    src/physics/server_session_collision_contacts.cpp
+    src/physics/server_session_collision_solvers.cpp
+    src/physics/session_collision_normal_solver.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/arch:IA32;/fp:strict"
+)
+set_source_files_properties(
+    src/core/game_background_assist_callbacks.cpp
+    src/core/game_current_view_rate.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/arch:IA32;/fp:strict"
+)
+set_source_files_properties(src/physics/server_session_collision_tree.cpp PROPERTIES COMPILE_OPTIONS "/Oy-")
+set_source_files_properties(
+    src/physics/server_collision_geometry_query.cpp
+    src/physics/session_collision_query.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/arch:IA32;/fp:strict"
+)
+set_source_files_properties(src/physics/server_session_collision_link_methods.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/arch:IA32;/fp:precise"
+)
+set_source_files_properties(src/core/server_physical_model_bank_startup.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-"
 )
 set_source_files_properties(src/physics/session_collision_primitive_delete.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-")
 set_source_files_properties(src/network/transport_rts_import_bindings.asm PROPERTIES COMPILE_OPTIONS "/safeseh")
@@ -241,9 +269,23 @@ set_source_files_properties(src/network/rts_pdevice_import_bindings.asm PROPERTI
 set_source_files_properties(src/core/background_state_tree_lifecycle.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/network/session_result_base_methods.cpp src/menus/session_result_base_empty.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/network/session_results_table_methods.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
+set_source_files_properties(src/core/server_default_results.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/arch:IA32")
+set_source_files_properties(src/core/game_state_read_providers.cpp src/core/game_state_replay_edits.cpp
+    PROPERTIES COMPILE_OPTIONS "/Oy-")
+set_source_files_properties(src/core/game_server_view_selection.cpp PROPERTIES COMPILE_OPTIONS "/EHa")
+set_source_files_properties(
+    src/core/server_game_view_endpoint.cpp
+    src/core/server_native_view_strings.cpp
+    PROPERTIES COMPILE_OPTIONS "/EHa;/Oy-")
 set_source_files_properties(src/physics/rts_persistent_class_lookup.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/menus/rts_streaming_source_startup.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/core/session_voice_source_read.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32")
+set_source_files_properties(src/core/server_race_phase_operations.cpp PROPERTIES COMPILE_OPTIONS "/Oy-")
+set_source_files_properties(
+    src/core/server_voice_effect_startup.cpp
+    src/core/server_player_profile_controls.cpp
+    src/graphics/server_collision_render_damage.cpp
+    PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 set_source_files_properties(src/menus/sound_bank_pcm_copy.cpp src/menus/sound_bank_pcm_add.cpp
     PROPERTIES COMPILE_OPTIONS "/arch:IA32")
 set_source_files_properties(src/menus/sound_bank_resource_control.cpp
@@ -374,6 +416,10 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/graphics/main_model_render_selection_frames.asm
     src/menus/layout_row_append.cpp
     src/core/model_frame_lookups.cpp
+    src/core/crt_class_registration.cpp
+    src/core/crt_progressive_descriptor_startup.cpp
+    src/core/crt_sort.cpp
+    src/core/crt_wide_copy.cpp
     src/core/startup_ratios.cpp
     src/core/vehicle_state_startup.cpp
     src/graphics/ogl_perspective_apply.cpp
@@ -441,7 +487,12 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/graphics/dxg_compiled_application_node.cpp
     src/graphics/dxg_archive_lifecycle.cpp
     src/graphics/dxg_resource_reader_lifetime.cpp
+    src/core/game_view_address_lifetime.cpp
+    src/core/session_object_holder_startup.cpp
+    src/core/game_view_chat_prefix.cpp
     src/core/game_server_view_selection.cpp
+    src/core/server_game_view_endpoint.cpp
+    src/core/server_native_view_strings.cpp
     src/menus/layout_scroll_interface.cpp
     src/menus/layout_scroll_interface_tables.cpp
     src/core/track_graphics_profile.cpp
@@ -593,6 +644,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/server_track_session_snapshots.cpp
     src/core/server_car_snapshot_descriptor.cpp
     src/core/server_game_race_task.cpp
+    src/core/server_race_phase_operations.cpp
     src/core/server_startup_text.cpp
     src/core/server_tapi_call_state.cpp
     src/graphics/server_startup_window.cpp
@@ -615,7 +667,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/interface_publish.cpp
     src/core/server_interface_publish.cpp
     src/core/interface_model.cpp
-    src/core/interface_flags.cpp
     src/core/filter_begin.cpp
     src/core/filter_end.cpp
     src/core/filter_load.cpp
@@ -659,8 +710,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/graphics/startup_graphics_options_tables.cpp
     src/graphics/startup_graphics_options_lifetime.cpp
     src/graphics/bool_profile_input.cpp
-    src/graphics/bool_profile_set_value.cpp
-    src/graphics/bool_profile_values.cpp
     src/graphics/ogl_archive_mip_flag.cpp
     src/graphics/ogl_profile_export_leaves.cpp
     src/graphics/profile_format_address.cpp
@@ -991,6 +1040,10 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/track_model_lod.cpp
     src/physics/track_model_lod_data.cpp
     src/physics/track_model_descriptor_startup.cpp
+    src/physics/track_model_app_node_descriptor.cpp
+    src/physics/track_model_light_descriptor.cpp
+    src/physics/track_model_portal_descriptor.cpp
+    src/physics/track_model_track_segment_descriptors.cpp
     src/physics/track_model_state_switch.cpp
     src/physics/track_model_state_switch_archive.cpp
     src/physics/track_model_state_switch_data.cpp
@@ -1083,6 +1136,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/network/recording_result_state.cpp
     src/network/recording_playback_results.cpp
     src/network/recording_grid_copy.cpp
+    src/network/recording_grid_initialize.cpp
     src/network/recording_session_results.cpp
     src/network/recording_session_finalize_entries.cpp
     src/network/session_results_initialization.cpp
@@ -1092,6 +1146,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/network/session_result_interface_copy.cpp
     src/network/session_result_base_methods.cpp
     src/core/session_result_native_startup.cpp
+    src/core/server_default_results.cpp
     src/menus/session_result_base_empty.cpp
     src/network/session_result_archive.cpp
     src/core/background_state_acquire.cpp
@@ -1107,6 +1162,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/physical_model_bank_startup.cpp
     src/core/physical_model_tree_cleanup.cpp
     src/core/physical_model_bank_visit.cpp
+    src/core/physical_model_bank_shared.cpp
     src/core/physical_model_tree_pool_access.cpp
     src/core/physical_model_tree_operations.cpp
     src/core/recorded_model_activation.cpp
@@ -1129,6 +1185,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/network/recording_effect_pool.cpp
     src/network/recording_effect_startup.cpp
     src/physics/model_drafting.cpp
+    src/network/driving_view_configuration.cpp
     src/network/recording_playback_step.cpp
     src/network/recording_playback_time.cpp
     src/network/race_result_finalize.cpp
@@ -1193,7 +1250,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/network/discovery_port_profile.cpp
     src/network/discovery_timing_profiles.cpp
     src/network/discovery_timing_profiles_data.cpp
-    src/network/discovery_target_profile.cpp
     src/network/discovery_target_profile_lifetime.cpp
     src/network/discovery_target_profile_startup.cpp
     src/network/discovery_target_profile_data.cpp
@@ -1381,6 +1437,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/session_resource_close.cpp
     src/core/session_race_cleanup.cpp
     src/core/player_directory.cpp
+    src/core/main_player_control_flags.cpp
     src/core/session_model_lifecycle.cpp
     src/core/session_model_services.cpp
     src/core/session_renderer_resources.cpp
@@ -1388,7 +1445,11 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/session_window_mode.cpp
     src/core/session_window_images.cpp
     src/core/game_state_registration.cpp
+    src/core/game_state_read_providers.cpp
+    src/core/game_state_replay_edits.cpp
     src/core/game_background.cpp
+    src/core/game_background_assist_callbacks.cpp
+    src/core/game_current_view_rate.cpp
     src/core/game_client_transfer.cpp
     src/core/game_background_startup_providers.cpp
     src/core/game_background_input_startup.cpp
@@ -1433,6 +1494,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/game_server_command_registry.cpp
     src/core/game_server_command_pool.cpp
     src/core/game_server_command_list.cpp
+    src/core/game_server_command_startup.cpp
     src/core/game_server_command_list_data.cpp
     src/core/game_server_phase_service_state.cpp
     src/core/game_server_phase_service_poll.cpp
@@ -1760,7 +1822,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/menus/sound_dispatch.cpp
     src/menus/sound_dispatch_profile.cpp
     src/menus/sound_dispatch_source.cpp
-    src/menus/sound_dispatch_source_imports.cpp
     src/menus/rts_streaming_source_data.cpp
     src/menus/rts_streaming_source_startup.cpp
     src/menus/rts_streaming_source_pool.cpp
@@ -1780,6 +1841,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/task_feedback.cpp
     src/core/task_feedback_mode.cpp
     src/core/task_foreground.cpp
+    src/core/main_task_exports.cpp
     src/core/task_rate_adjust.cpp
     src/core/bounded_copy.cpp
     src/core/exit_registration.cpp
@@ -2007,6 +2069,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/graphics/renderer_clone_copy.cpp
     src/graphics/renderer_clone_lifetime.cpp
     src/graphics/renderer_clone_archive.cpp
+    src/graphics/renderer_bicubic_geometry.cpp
     src/graphics/renderer_clone_graph.cpp
     src/graphics/renderer_clone_tables.cpp
     src/graphics/persistent_object.cpp
@@ -2338,6 +2401,8 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/menus/layout_control_button.cpp
     src/menus/layout_control_create.cpp
     src/menus/layout_sprite_create.cpp
+    src/menus/layout_bitmap_sprite_tiling.cpp
+    src/menus/layout_rectangle_sprite.cpp
     src/menus/layout_text_services.cpp
     src/menus/layout_text_sprite.cpp
     src/menus/layout_text_strings.cpp
@@ -2355,6 +2420,9 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/menus/layout_multiline_notify.cpp
     src/menus/layout_multiline_geometry.cpp
     src/menus/layout_multiline_group.cpp
+    src/menus/layout_editor_control.cpp
+    src/menus/layout_editor_text.cpp
+    src/menus/layout_editor_text_draw.cpp
     src/menus/layout_group_create.cpp
     src/menus/layout_radio_group.cpp
     src/menus/layout_radio_events.cpp
@@ -2545,6 +2613,8 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/track_directory_data.cpp
     src/physics/track_model_release.cpp
     src/physics/track_model_initialize.cpp
+    src/physics/crew_texture_load.cpp
+    src/core/track_model_receiver_startup.cpp
     src/physics/track_bump_map.cpp
     src/physics/track_model_group_profile.cpp
     src/physics/track_model_group_profile_startup.cpp
@@ -2597,6 +2667,11 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/physics/session_collision_pool_startup.cpp
     src/physics/session_collision_primitive_delete.cpp
     src/physics/session_collision_link_lifetime.cpp
+    src/physics/server_session_collision_planes.cpp
+    src/physics/session_collision_query.cpp
+    src/physics/server_session_collision_primitives.cpp
+    src/physics/server_session_collision_solvers.cpp
+    src/physics/session_collision_normal_solver.cpp
     src/physics/suspension_condition.cpp
     src/physics/tire_condition.cpp
 )
@@ -2642,12 +2717,27 @@ target_compile_definitions(nr2003_recovered PUBLIC WIN32=1 WIN32_LEAN_AND_MEAN)
 
 # Keep Main's startup imports out of the Server audio objects.
 add_library(nr2003_server_audio_objects OBJECT
+    src/menus/audio_buffer_process.cpp
+    src/menus/audio_channel_buffer_allocate.cpp
+    src/menus/audio_channel_buffer_reconcile.cpp
+    src/menus/audio_channel_buffer_trim.cpp
+    src/menus/audio_channel_targets.cpp
+    src/menus/audio_backend_three_properties.cpp
     src/menus/audio_channel_process.cpp
     src/menus/audio_tick_mode.cpp
+    src/menus/audio_tick_lists.cpp
     src/menus/audio_voice_update.cpp
     src/menus/audio_root_dispatch.cpp
     src/menus/audio_root_spatial.cpp
     src/menus/audio_root_voice.cpp
+    src/menus/sound_bank_resource_base.cpp
+    src/menus/sound_bank_resource_constructors.cpp
+    src/menus/sound_bank_resource_lifetime.cpp
+    src/menus/sound_bank_resource_scale.cpp
+    src/menus/sound_bank_resource_tables.cpp
+    src/menus/sound_bank_resource_clone.cpp
+    src/menus/sound_bank_finish.cpp
+    src/menus/sound_bank_playback_dispatch.cpp
     src/menus/wave_buffer_primitives.cpp
     src/menus/wave_mmio.cpp
     src/menus/wave_input.cpp
@@ -2658,20 +2748,90 @@ target_compile_definitions(nr2003_server_audio_objects PRIVATE WIN32=1 WIN32_LEA
 target_sources(nr2003_recovered PRIVATE $<TARGET_OBJECTS:nr2003_server_audio_objects>)
 
 add_library(nr2003_server_foreground_objects OBJECT
+    src/core/crt_class_registration.cpp
+    src/core/crt_progressive_descriptor_startup.cpp
+    src/core/crt_sort.cpp
+    src/core/crt_wide_copy.cpp
+    src/core/crt_x87_status.cpp
+    src/core/crt_x87_error_data.cpp
+    src/core/crt_x87_mantissa.cpp
+    src/core/crt_x87_errno.cpp
+    src/core/crt_x87_error_dispatch.cpp
+    src/core/crt_x87_error_frame.cpp
+    src/core/crt_x87_exception_record.cpp
+    src/core/crt_x87_masked.cpp
+    src/core/crt_x87_acos.cpp
+    src/core/crt_x87_support.cpp
+    src/core/crt_curve_math_primitives.cpp
+    src/core/crt_pow_special.cpp
+    src/core/crt_pow_edges.cpp
+    src/core/crt_pow_data.cpp
+    src/core/crt_pow_kernel.cpp
+    src/core/recorded_bank_configuration.cpp
+    src/network/driving_view_configuration.cpp
+    src/core/game_server_session_initialize.cpp
+    src/core/game_server_session_shutdown.cpp
+    src/core/game_server_command_list.cpp
+    src/core/game_server_command_startup.cpp
     src/core/background_task_dispatch.cpp
+    src/core/game_current_view_rate.cpp
     src/core/game_foreground.cpp
+    src/menus/window_input_object.cpp
     src/core/game_background_input_startup.cpp
     src/core/game_telemetry_view_updates.cpp
+    src/core/game_server_chat_server.cpp
     src/core/game_telemetry_view_rows.cpp
     src/core/game_server_session_configure_values.cpp
     src/core/game_server_track_configuration.cpp
     src/core/game_server_receive_short.cpp
+    src/core/game_server_receive_packets.cpp
+    src/core/game_server_receive_extended.cpp
+    src/core/server_car_packet_builder.cpp
+    src/core/server_car_packet_queries.cpp
+    src/core/short_model_quaternion.cpp
     src/core/game_server_track_reset_receive.cpp
     src/core/game_session_lifecycle.cpp
+    src/core/session_race_cleanup.cpp
+    src/menus/session_profile.cpp
+    src/menus/session_renderer_queries.cpp
+    src/core/session_model_lifecycle.cpp
+    src/core/session_model_services.cpp
     src/core/player_directory.cpp
     src/core/game_state_registration.cpp
+    src/core/game_state_read_providers.cpp
+    src/core/game_state_replay_edits.cpp
+    src/core/session_model_geometry.cpp
+    src/core/session_model_selected.cpp
+    src/core/session_model_generic.cpp
+    src/physics/session_collision_helpers.cpp
+    src/physics/session_collision_variants.cpp
+    src/physics/session_collision_link_lifetime.cpp
+    src/physics/server_session_collision_planes.cpp
+    src/physics/server_session_collision_primitives.cpp
+    src/physics/server_session_collision_contacts.cpp
+    src/physics/server_session_collision_solvers.cpp
+    src/physics/session_collision_normal_solver.cpp
+    src/physics/server_session_collision_tree.cpp
+    src/physics/server_collision_geometry_query.cpp
+    src/physics/session_collision_query.cpp
+    src/physics/server_session_collision_link_methods.cpp
+    src/physics/model_drafting.cpp
+    src/physics/model_drafting_interpolate.cpp
+    src/physics/model_drafting_table.cpp
+    src/core/server_physical_model_bank_startup.cpp
+    src/core/server_recorded_bank_startup.cpp
+    src/core/server_profile_car.cpp
+    src/graphics/server_collision_render_damage.cpp
+    src/core/server_voice_effect_startup.cpp
+    src/core/session_object_holder_startup.cpp
+    src/menus/diagnostic_configuration.cpp
+    src/core/category_state.cpp
+    src/core/category_points.cpp
+    src/core/server_player_profile_controls.cpp
+    src/menus/player_target_release.cpp
     src/menus/layout_text_services.cpp
     src/core/game_client_transfer.cpp
+    src/core/game_server_transfer_accept.cpp
     src/core/platform_input_sample.cpp
     src/core/platform_input_effects.cpp
     src/core/series_loader.cpp
@@ -2679,6 +2839,7 @@ add_library(nr2003_server_foreground_objects OBJECT
     src/core/model_row_wear.cpp
     src/core/model_row_refresh.cpp
     src/network/serial_startup.cpp
+    src/network/record_controller_phase.cpp
     src/graphics/main_model_draw_queries.cpp
     src/graphics/main_model_draw_voice.cpp
     src/graphics/main_model_draw_record.cpp
@@ -2695,6 +2856,7 @@ add_library(nr2003_server_foreground_objects OBJECT
     src/network/context_protected_relocate.cpp
     src/network/context_protected_store_float.cpp
     src/network/session_protected_double_pool.cpp
+    src/network/recording_grid_archive_frames.cpp
     src/runtime/cpu_counter.cpp
     src/core/track_graphics_profile.cpp
     src/core/track_graphics_distance.cpp
@@ -2717,7 +2879,35 @@ add_library(nr2003_server_foreground_objects OBJECT
     src/physics/track_model_persistent_load.cpp
     src/physics/track_model_persistent_read.cpp
     src/physics/track_model_descriptor_startup.cpp
+    src/physics/server_track_model_grouping_node.cpp
+    src/physics/server_track_model_group.cpp
+    src/physics/server_track_model_lod_switch.cpp
+    src/physics/server_track_model_state_switch.cpp
+    src/physics/server_track_model_transform.cpp
+    src/physics/server_track_model_animated_transform.cpp
+    src/physics/server_track_model_billboard.cpp
+    src/graphics/server_renderer_vertex_channels.cpp
+    src/physics/server_track_model_lighting_coordinates.cpp
+    src/graphics/server_renderer_vertex_list.cpp
+    src/graphics/server_renderer_vertex_lists.cpp
+    src/graphics/server_renderer_vertex_list_copy.cpp
+    src/graphics/server_renderer_vertex_list_archive.cpp
+    src/graphics/server_renderer_vertex_list_records.cpp
+    src/physics/server_track_model_morph_vertices.cpp
+    src/physics/server_track_model_state_morph_spanning.cpp
+    src/physics/track_model_app_node_descriptor.cpp
+    src/physics/track_model_light_descriptor.cpp
+    src/physics/track_model_portal_descriptor.cpp
+    src/graphics/renderer_appearance_archive.cpp
+    src/graphics/renderer_appearance_server.cpp
+    src/graphics/renderer_shape_server.cpp
+    src/graphics/renderer_triangles_server.cpp
+    src/graphics/renderer_bicubic_geometry.cpp
+    src/physics/track_model_track_segment_descriptors.cpp
     src/physics/track_model_initialize.cpp
+    src/physics/crew_texture_load.cpp
+    src/core/track_model_receiver_startup.cpp
+    src/physics/track_model_resource_queries.cpp
     src/physics/track_model_group_profile.cpp
     src/physics/track_model_profile_metadata.cpp
     src/physics/track_model_resource_create.cpp
@@ -2746,6 +2936,7 @@ add_library(nr2003_server_foreground_objects OBJECT
     src/graphics/renderer_texture_image_skip.cpp
     src/graphics/main_surface_validation.cpp
     src/graphics/renderer_texture_caller_bind.cpp
+    src/graphics/renderer_texture_caller_references.cpp
     src/core/car_cleanup.cpp
     src/core/car_resources.cpp
     src/core/session_renderer_resources.cpp
@@ -2755,6 +2946,12 @@ target_compile_features(nr2003_server_foreground_objects PRIVATE cxx_std_17)
 target_compile_definitions(nr2003_server_foreground_objects PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NR2003_SERVER_FOREGROUND=1)
 target_sources(nr2003_recovered PRIVATE $<TARGET_OBJECTS:nr2003_server_foreground_objects>)
 set_source_files_properties(
+    src/graphics/renderer_appearance_server.cpp
+    src/physics/track_model_light_descriptor.cpp
+    PROPERTIES
+    COMPILE_OPTIONS "/arch:IA32;/fp:strict")
+set_source_files_properties(
+    src/core/server_car_packet_builder.cpp
     src/graphics/main_model_render_adjustment.cpp
     PROPERTIES COMPILE_OPTIONS "/Oy-")
 add_dependencies(nr2003_recovered wsock32_legacy_imports dinput_legacy_imports msvcrt_legacy_imports)
@@ -2782,6 +2979,32 @@ target_sources(nr2003_recovered PRIVATE "$<TARGET_OBJECTS:nr2003_main_loading_he
 # Keep the qualified native registry free of added Debug runtime hooks.
 set_source_files_properties(src/network/recording_handler_startup.cpp PROPERTIES
     VS_SETTINGS "BasicRuntimeChecks=Default")
+set_source_files_properties(
+    src/core/crt_progressive_descriptor_startup.cpp
+    src/graphics/renderer_appearance_server.cpp
+    src/graphics/renderer_shape_server.cpp
+    src/graphics/renderer_triangles_server.cpp
+    src/graphics/renderer_bicubic_geometry.cpp
+    src/physics/server_track_model_group.cpp
+    src/physics/server_track_model_grouping_node.cpp
+    src/physics/server_track_model_lod_switch.cpp
+    src/physics/server_track_model_state_switch.cpp
+    src/physics/server_track_model_transform.cpp
+    src/physics/server_track_model_animated_transform.cpp
+    src/physics/server_track_model_billboard.cpp
+    src/graphics/server_renderer_vertex_channels.cpp
+    src/physics/server_track_model_lighting_coordinates.cpp
+    src/graphics/server_renderer_vertex_list.cpp
+    src/graphics/server_renderer_vertex_lists.cpp
+    src/graphics/server_renderer_vertex_list_copy.cpp
+    src/graphics/server_renderer_vertex_list_archive.cpp
+    src/graphics/server_renderer_vertex_list_records.cpp
+    src/physics/server_track_model_morph_vertices.cpp
+    src/physics/server_track_model_state_morph_spanning.cpp
+    src/physics/track_model_app_node_descriptor.cpp
+    src/physics/track_model_light_descriptor.cpp
+    src/physics/track_model_portal_descriptor.cpp
+    PROPERTIES VS_SETTINGS "BasicRuntimeChecks=Default")
 set_source_files_properties(src/physics/rts_native_onexit.cpp src/graphics/rendserv_crt_exit.cpp
     PROPERTIES VS_SETTINGS "BasicRuntimeChecks=Default;Optimization=MaxSpeed;InlineFunctionExpansion=AnySuitable")
 
@@ -3048,6 +3271,7 @@ target_link_libraries(server_discovery_limits_check PRIVATE nr2003_recovered)
 target_sources(nr2003_recovered PRIVATE src/core/physical_model_contact_pass.cpp)
 set_source_files_properties(src/core/physical_model_contact_pass.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 set_source_files_properties(src/core/physical_model_bank_visit.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
+set_source_files_properties(src/core/physical_model_bank_shared.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/arch:IA32;/fp:precise")
 set_source_files_properties(src/core/game_server_session_step.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 set_source_files_properties(src/physics/float_profile.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
 set_source_files_properties(src/physics/pit_lane_profiles.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
@@ -3228,16 +3452,24 @@ foreach(NR2003_EXTENDED_SOURCE IN ITEMS
         src/menus/sound_bank_transition.cpp
         src/menus/sound_bank_transition_children.cpp
         src/menus/sound_bank_weights.cpp
+        server_sound_bank_playback_bridge
+        server_sound_bank_transition
+        server_sound_bank_weights
         src/network/recording_ambient.cpp
         src/menus/audio_tick.cpp
         server_audio_tick
         src/menus/audio_buffer_scalar_math.cpp
+        server_audio_buffer_scalar_math
         src/menus/sound_bank_primary_mix.cpp
         src/menus/sound_bank_secondary_mix.cpp
-        src/menus/sound_bank_zero_render.cpp)
+        src/menus/sound_bank_zero_render.cpp
+        server_sound_bank_primary_mix
+        server_sound_bank_secondary_mix
+        server_sound_bank_zero_render)
     get_filename_component(NR2003_EXTENDED_UNIT "${NR2003_EXTENDED_SOURCE}" NAME_WE)
-    if(NR2003_EXTENDED_UNIT STREQUAL "server_audio_tick")
-        set(NR2003_EXTENDED_SOURCE src/menus/audio_tick.cpp)
+    string(REGEX REPLACE "^server_" "" NR2003_EXTENDED_PROFILE_UNIT "${NR2003_EXTENDED_UNIT}")
+    if(NOT NR2003_EXTENDED_PROFILE_UNIT STREQUAL NR2003_EXTENDED_UNIT)
+        set(NR2003_EXTENDED_SOURCE "src/menus/${NR2003_EXTENDED_PROFILE_UNIT}.cpp")
     endif()
     set(NR2003_EXTENDED_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${NR2003_EXTENDED_UNIT}.obj")
     if(NR2003_EXTENDED_UNIT STREQUAL "task_clock_math")
@@ -3246,17 +3478,17 @@ foreach(NR2003_EXTENDED_SOURCE IN ITEMS
         set(NR2003_EXTENDED_DEFINE -DNR2003_INPUT_CALIBRATION_X87=1)
     elseif(NR2003_EXTENDED_UNIT STREQUAL "dxg_surface_filter_math")
         set(NR2003_EXTENDED_DEFINE -DNR2003_DXG_EXTENDED_FILTER_MATH=1)
-    elseif(NR2003_EXTENDED_UNIT STREQUAL "sound_bank_playback_bridge")
+    elseif(NR2003_EXTENDED_PROFILE_UNIT STREQUAL "sound_bank_playback_bridge")
         set(NR2003_EXTENDED_DEFINE -fomit-frame-pointer -fno-rounding-math -ffp-exception-behavior=ignore)
     elseif(NR2003_EXTENDED_UNIT STREQUAL "recording_ambient")
         set(NR2003_EXTENDED_DEFINE -DNR2003_EXTENDED_X87=1 "-I${CMAKE_CURRENT_SOURCE_DIR}/src")
-    elseif(NR2003_EXTENDED_UNIT STREQUAL "sound_bank_weights" OR NR2003_EXTENDED_UNIT MATCHES "^(server_)?audio_tick$"
-            OR NR2003_EXTENDED_UNIT STREQUAL "audio_buffer_scalar_math")
+    elseif(NR2003_EXTENDED_PROFILE_UNIT STREQUAL "sound_bank_weights" OR NR2003_EXTENDED_PROFILE_UNIT STREQUAL "audio_tick"
+            OR NR2003_EXTENDED_PROFILE_UNIT STREQUAL "audio_buffer_scalar_math")
         set(NR2003_EXTENDED_DEFINE -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX "-I${CMAKE_CURRENT_SOURCE_DIR}/src")
     else()
         unset(NR2003_EXTENDED_DEFINE)
     endif()
-    if(NR2003_EXTENDED_UNIT STREQUAL "server_audio_tick")
+    if(NOT NR2003_EXTENDED_PROFILE_UNIT STREQUAL NR2003_EXTENDED_UNIT)
         list(APPEND NR2003_EXTENDED_DEFINE -DNR2003_SERVER_AUDIO=1)
     endif()
     add_custom_command(OUTPUT "${NR2003_EXTENDED_OBJECT}"
@@ -3602,6 +3834,37 @@ foreach(module IN ITEMS main server)
     set_source_files_properties("${entry_object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
     target_sources(nr2003_recovered PRIVATE "${entry_object}")
     add_dependencies(nr2003_recovered ${entry_target})
+
+    # The EXEs use the same public names but different CRT and table owners.
+    set(export_defines)
+    if(module STREQUAL "server")
+        set(export_defines -DNR2003_BUILD_SERVER_INITIALIZERS=1)
+    endif()
+    foreach(unit IN ITEMS profile_cstring_exports profile_single_value_exports
+            autochat_profile_startup big_integer_startup native_class_exports)
+        set(export_source "${CMAKE_CURRENT_SOURCE_DIR}/src/core/${unit}.cpp")
+        set(export_object "${entry_directory}/${module}-${unit}.obj")
+        add_custom_command(OUTPUT "${export_object}"
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "${entry_directory}"
+            COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+                -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig -fno-strict-aliasing
+                -ffunction-sections -fno-omit-frame-pointer
+                -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX ${export_defines}
+                "-O$<IF:$<CONFIG:Debug>,0,2>" "$<IF:$<CONFIG:Debug>,-D_DEBUG,-DNDEBUG>"
+                "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
+                "$<$<CONFIG:Debug>:-g;-gcodeview>"
+                -Wall -Wextra -Werror "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
+                -MD -MF "${export_object}.d" -c "${export_source}" -o "${export_object}"
+            DEPENDS "${export_source}" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
+            DEPFILE "${export_object}.d"
+            COMMAND_EXPAND_LISTS VERBATIM)
+        set_source_files_properties("${export_object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
+        if(unit STREQUAL "native_class_exports")
+            set(NR2003_${module}_CLASS_EXPORT_OBJECT "${export_object}")
+        else()
+            target_sources(nr2003_recovered PRIVATE "${export_object}")
+        endif()
+    endforeach()
 endforeach()
 
 add_library(nr2003_server_crt_support OBJECT src/core/server_startup.cpp src/core/server_startup_data.cpp)
@@ -3866,24 +4129,32 @@ add_custom_command(OUTPUT "${NR2003_VEHICLE_STATE_OBJECT}"
     VERBATIM)
 set_source_files_properties("${NR2003_VEHICLE_STATE_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 target_sources(nr2003_recovered PRIVATE "${NR2003_VEHICLE_STATE_OBJECT}")
-set(NR2003_RECORDING_PLAYBACK_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/recording_playback_extended.obj")
-add_custom_command(OUTPUT "${NR2003_RECORDING_PLAYBACK_OBJECT}"
-    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
-        -DNR2003_EXTENDED_X87=1 -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX
-        -mlong-double-80 -fno-fast-math -ffp-contract=off
-        -frounding-math -ffp-exception-behavior=strict
-        -fno-omit-frame-pointer -msse2 -mfpmath=sse -fno-addrsig -O2
-        "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
-        "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
-        -MMD -MF "${NR2003_RECORDING_PLAYBACK_OBJECT}.d"
-        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/network/recording_playback.cpp"
-        -o "${NR2003_RECORDING_PLAYBACK_OBJECT}"
-    DEPENDS src/network/recording_playback.cpp src/network/recording_playback.h
-    DEPFILE "${NR2003_RECORDING_PLAYBACK_OBJECT}.d"
-    VERBATIM)
-set_source_files_properties("${NR2003_RECORDING_PLAYBACK_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
-target_sources(nr2003_recovered PRIVATE "${NR2003_RECORDING_PLAYBACK_OBJECT}")
+foreach(recording_unit IN ITEMS recording_playback recording_replay_effects)
+    set(recording_source "${CMAKE_CURRENT_SOURCE_DIR}/src/network/${recording_unit}.cpp")
+    set(recording_headers "${CMAKE_CURRENT_SOURCE_DIR}/src/network/${recording_unit}.h")
+    if(recording_unit STREQUAL "recording_playback")
+        list(APPEND recording_headers
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/network/driving_view_configuration.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/network/replay_observer_shared.h")
+    endif()
+    set(recording_object "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${recording_unit}_extended.obj")
+    add_custom_command(OUTPUT "${recording_object}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -fasm-blocks
+            -DNR2003_EXTENDED_X87=1 -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX
+            -mlong-double-80 -fno-fast-math -ffp-contract=off
+            -frounding-math -ffp-exception-behavior=strict
+            -fno-omit-frame-pointer -msse2 -mfpmath=sse -fno-addrsig -O2
+            "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
+            "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
+            -MMD -MF "${recording_object}.d"
+            -c "${recording_source}" -o "${recording_object}"
+        DEPENDS "${recording_source}" ${recording_headers}
+        DEPFILE "${recording_object}.d"
+        VERBATIM)
+    set_source_files_properties("${recording_object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
+    target_sources(nr2003_recovered PRIVATE "${recording_object}")
+endforeach()
 set(NR2003_RECORDING_LIFECYCLE_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/recording_lifecycle_extended.obj")
 add_custom_command(OUTPUT "${NR2003_RECORDING_LIFECYCLE_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
@@ -3954,29 +4225,6 @@ add_custom_command(OUTPUT "${NR2003_PHYSICS_X87_OBJECT}"
 set_source_files_properties("${NR2003_PHYSICS_X87_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 
 target_sources(nr2003_recovered PRIVATE "${NR2003_PHYSICS_X87_OBJECT}")
-set(NR2003_TRACK_MATERIAL_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/track_material_extended.obj")
-add_custom_command(OUTPUT "${NR2003_TRACK_MATERIAL_OBJECT}"
-    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
-        -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
-        -fno-omit-frame-pointer -fno-delete-null-pointer-checks
-        -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387
-        -fno-fast-math -fno-math-errno -ffp-contract=off
-        -frounding-math -ffp-exception-behavior=strict
-        -DNR2003_EXTENDED_X87=1 -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX
-        "-O$<IF:$<CONFIG:Debug>,0,2>" "$<IF:$<CONFIG:Debug>,-D_DEBUG,-DNDEBUG>"
-        "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
-        "$<$<CONFIG:Debug>:-g;-gcodeview>"
-        -Wall -Wextra -Werror "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
-        -MD -MF "${NR2003_TRACK_MATERIAL_OBJECT}.d"
-        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_material.cpp"
-        -o "${NR2003_TRACK_MATERIAL_OBJECT}"
-    DEPENDS src/physics/track_material.cpp src/physics/track_fields.h
-        "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
-    DEPFILE "${NR2003_TRACK_MATERIAL_OBJECT}.d"
-    COMMAND_EXPAND_LISTS VERBATIM)
-set_source_files_properties("${NR2003_TRACK_MATERIAL_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
-target_sources(nr2003_recovered PRIVATE "${NR2003_TRACK_MATERIAL_OBJECT}")
 
 set(bink_stock "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/binkw32.dll")
 set(bink_asset_dir "${CMAKE_CURRENT_SOURCE_DIR}/.local/bink-build")
@@ -3989,8 +4237,12 @@ add_custom_command(OUTPUT "${bink_logo}"
 add_custom_target(bink_logo_asset DEPENDS "${bink_logo}")
 add_dependencies(nr2003_recovered bink_logo_asset)
 foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_material_force_extended
+        track_material_extended server_track_material_extended
+        server_material_force server_session_collision_reaction
+        main_session_collision_contacts main_session_collision_reaction
         short_model_auxiliary short_model_packet_state short_model_packet_fields short_model_unpack
         track_frame track_velocity track_path_geometry_model track_path_geometry_interpolate game_server_track_reset_descriptor
+        server_game_server_track_reset_descriptor
         server_track_path_geometry_model server_track_path_geometry_interpolate
         track_path_geometry_response server_track_path_geometry_response
         track_path_geometry_spline server_track_path_geometry_spline
@@ -4004,11 +4256,14 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         model_track_attenuation server_model_track_attenuation
         model_sound_contribution server_model_sound_contribution
         model_render_coefficients server_model_render_coefficients
+        model_render_particle_event server_model_render_particle_event
         model_bank_control server_model_bank_control model_bank_build server_model_bank_build
         model_bank_foreground server_model_bank_foreground
         model_render_draw server_model_render_draw
-        recording_model_packets recording_frame_events recording_grid_time recording_results recording_race_results ogl_noise_finish
+        recording_model_packets recording_frame_events recording_grid_time recording_results
+        recording_race_results server_recording_race_results ogl_noise_finish
         model_auxiliary_math model_auxiliary_advance server_model_auxiliary_advance
+        car_sample_integration
         ogl_renderer_frame_projection ogl_orthographic_interface ogl_scene_child_interfaces ogl_scene_shared_object
         ogl_track_mesh_math ogl_track_section_builder ogl_track_section_curves ogl_track_overlay_builder
         ogl_texture_budget ogl_texture_convert_colors ogl_texture_pressure ogl_first_context_math ogl_first_context_state
@@ -4024,7 +4279,7 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         dxg_frame_startup_table dxg_cpp_startup_trees dxg_scene_flare_draw dxg_texture_record_load platform_input_sample
         discovery_configuration server_communication server_context_protocol server_context_lifecycle
         context_protocol_receive session_start
-        session_result_named_startup
+        session_result_named_startup server_named_results_startup
         context_status_ratio server_context_status_ratio
         game_telemetry_race_updates server_game_telemetry_race_updates
         server_race_statistics
@@ -4044,9 +4299,21 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         dxg_shadow_records dxg_shadow_tile
         dxg_track_mesh dxg_track_section_builder dxg_track_overlay_builder
         dxg_track_section_samples dxg_track_overlay_samples
-        wave_voice_scale window_input_projection server_startup_flags bink_audio_payload bink_audio_transform
+        wave_voice_scale window_input_projection interface_flags main_flag_initializer server_startup_flags
+        server_flag_clock_rules server_flag_visit_rules
+        main_remaining_rules server_track_rule_reset
+        server_track_rule_lane_selection server_track_rule_lane_tick server_track_rule_lane_restore
+        server_track_rule_tick server_track_rule_field server_track_rule_mode server_track_rule_finalize
+        server_vehicle_state_garage server_vehicle_state_race_pit server_vehicle_state_pacing
+        main_vehicle_state_race_pit
+        bink_audio_payload bink_audio_transform
         wave_compressed_voice_playback wave_compressed_voice_metrics wave_voice_stereo_22050_16_playback
         main_cpp_initializers server_cpp_initializers server_coefficient_table bink_component_entry bink_track random_normal server_random
+        main_setup_calibration_startup server_setup_calibration_startup
+        main_hud_startup server_hud_startup
+        main_race_neighbor_startup
+        race_crash_state server_race_crash_state
+        main_vehicle_state_stop
         track_coordinates server_track_frame server_track_coordinates track_surface server_track_surface
         track_frame_angles server_track_frame_angles
         track_initialize server_track_initialize track_segment_build server_track_segment_build
@@ -4063,6 +4330,7 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         game_server_track_reset_smooth server_game_server_track_reset_smooth
         game_server_track_reset_coordinates server_game_server_track_reset_coordinates
         game_server_track_reset_packet server_game_server_track_reset_packet
+        server_game_server_track_extended_packet
         game_server_track_reset_builders server_game_server_track_reset_builders
         game_server_track_reset_quantize server_game_server_track_reset_quantize
         game_server_track_reset_predicate server_game_server_track_reset_predicate
@@ -4078,6 +4346,7 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         track_convert_search server_track_convert_search
         category_coefficients coefficient_loader server_coefficient_loader
         server_season_startup server_startup_audio_banks server_crt_power
+        server_race_session_select server_race_start_reset
         server_damage_extended server_damage_condition_input server_recording)
     set(NR2003_EXTENDED_DEBUG_OPT 0)
     if(NR2003_EXTENDED_UNIT STREQUAL "session_model_type_predicate")
@@ -4118,6 +4387,10 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/session_result_named_startup.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/network/session_result_native_construction.h")
         set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
+    elseif(NR2003_EXTENDED_UNIT STREQUAL "server_named_results_startup")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_named_results_startup.cpp")
+        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_flag_rule_common.h")
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
     elseif(NR2003_EXTENDED_UNIT STREQUAL "server_game_server_track_controller")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_controller.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_trig.h")
@@ -4139,13 +4412,27 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         if(NR2003_EXTENDED_UNIT MATCHES "^server_")
             list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_SURFACE_POPULATION=1)
         endif()
-    elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?game_server_track_reset(_mode|_smooth|_coordinates|_packet|_builders|_quantize|_predicate)?$")
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?game_server_track_reset(_mode|_smooth|_coordinates|_packet|_builders|_quantize|_predicate)?$"
+            OR NR2003_EXTENDED_UNIT STREQUAL "server_game_server_track_extended_packet")
         string(REGEX REPLACE "^server_" "" NR2003_RESET_SOURCE "${NR2003_EXTENDED_UNIT}")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/${NR2003_RESET_SOURCE}.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_trig.h")
         set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
         if(NR2003_EXTENDED_UNIT MATCHES "^server_")
             list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_TRACK_RESET=1)
+        endif()
+        if(NR2003_EXTENDED_UNIT MATCHES "_coordinates$")
+            list(APPEND NR2003_EXTENDED_HEADER
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_initialize.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/core/session_model_geometry.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/coefficient_table.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_coordinates.h")
+        endif()
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_game_server_track_extended_packet")
+            list(APPEND NR2003_EXTENDED_HEADER
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_extended.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_integer.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/network/server_context_protocol.h")
         endif()
     elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?game_(server_view_selection_update|background_phase_publish|server_track_dependencies|server_track_initialize|server_track_begin|server_track_average)$")
         string(REGEX REPLACE "^server_" "" NR2003_PHASE_SOURCE "${NR2003_EXTENDED_UNIT}")
@@ -4163,13 +4450,18 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         if(NR2003_EXTENDED_UNIT MATCHES "^server_")
             list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_FOREGROUND=1)
         endif()
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_renderer_clone_objects")
+            list(APPEND NR2003_EXTENDED_HEADER
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/renderer_clone_methods.h")
+        endif()
     elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?game_session_stage_(tables|callbacks)$")
         if(NR2003_EXTENDED_UNIT MATCHES "_callbacks$")
             set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_session_stage.cpp")
+            set(NR2003_EXTENDED_HEADER)
         else()
             set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_session_stage_tables.cpp")
+            set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/race_crash_providers.h")
         endif()
-        set(NR2003_EXTENDED_HEADER)
         set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
         if(NR2003_EXTENDED_UNIT MATCHES "^server_")
             list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_BUILD_SERVER_INITIALIZERS=1)
@@ -4268,7 +4560,13 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         endif()
     elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?track_wrap$")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_wrap.cpp")
-        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_coordinates.h")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_wrap.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_trig.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/crt_binary_dispatch.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_vector_normalize.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_initialization.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_coordinates.h")
         set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
         set(NR2003_EXTENDED_DEBUG_OPT 2)
         if(NR2003_EXTENDED_UNIT STREQUAL "server_track_wrap")
@@ -4321,7 +4619,10 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         endif()
     elseif(NR2003_EXTENDED_UNIT STREQUAL "server_season_startup")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_season_startup.cpp")
-        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_season_startup.h")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_season_startup.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/profile_single_value_exports.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/profile_cstring_exports.h")
         set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
         set(NR2003_EXTENDED_DEBUG_OPT 2)
     elseif(NR2003_EXTENDED_UNIT STREQUAL "server_startup_audio_banks")
@@ -4365,19 +4666,48 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         if(NR2003_EXTENDED_UNIT MATCHES "^server_")
             list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_FOREGROUND=1)
         endif()
-    elseif(NR2003_EXTENDED_UNIT STREQUAL "game_server_track_reset_descriptor")
-        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/${NR2003_EXTENDED_UNIT}.cpp")
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?game_server_track_reset_descriptor$")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_reset_descriptor.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_reset_startup.h")
         set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
         set(NR2003_EXTENDED_DEBUG_OPT 2)
+        if(NR2003_EXTENDED_UNIT MATCHES "^server_")
+            list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_FOREGROUND=1)
+        endif()
     elseif(NR2003_EXTENDED_UNIT STREQUAL "recording_model_packets" OR
             NR2003_EXTENDED_UNIT STREQUAL "recording_frame_events" OR
             NR2003_EXTENDED_UNIT STREQUAL "recording_grid_time" OR
-            NR2003_EXTENDED_UNIT MATCHES "^recording_(race_)?results$")
+            NR2003_EXTENDED_UNIT MATCHES "^recording_(race_)?results$" OR
+            NR2003_EXTENDED_UNIT STREQUAL "server_recording_race_results")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/network/${NR2003_EXTENDED_UNIT}.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/network/recording_playback_reset.h")
         set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
         set(NR2003_EXTENDED_DEBUG_OPT 2)
+        if(NR2003_EXTENDED_UNIT MATCHES "^(server_)?recording_race_results$")
+            list(APPEND NR2003_EXTENDED_HEADER
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/network/recording_results.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/network/recording_grid_internal.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/model_wear.h")
+        endif()
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_recording_race_results")
+            set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/network/recording_race_results.cpp")
+            list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_RECORDING_RANK=1)
+        endif()
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_vehicle_state_(garage|race_pit|pacing)|main_vehicle_state_race_pit)$")
+        if(NR2003_EXTENDED_UNIT STREQUAL "main_vehicle_state_race_pit")
+            set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_vehicle_state_race_pit.cpp")
+        else()
+            set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/${NR2003_EXTENDED_UNIT}.cpp")
+        endif()
+        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_integer.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_trig.h")
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_vehicle_state_garage")
+            list(APPEND NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/pit_stall_entry.h")
+        endif()
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
+        if(NR2003_EXTENDED_UNIT STREQUAL "main_vehicle_state_race_pit")
+            list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_MAIN_VEHICLE_STATE_RACE_PIT=1)
+        endif()
     elseif(NR2003_EXTENDED_UNIT STREQUAL "model_auxiliary_math")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/network/${NR2003_EXTENDED_UNIT}.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/network/model_auxiliary_math.h")
@@ -4385,12 +4715,22 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         set(NR2003_EXTENDED_DEBUG_OPT 2)
     elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?model_auxiliary_advance$")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/network/model_auxiliary_advance.cpp")
-        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/network/model_auxiliary_math.h")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/network/model_auxiliary_math.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/race_crash_providers.h")
         set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
         set(NR2003_EXTENDED_DEBUG_OPT 2)
         if(NR2003_EXTENDED_UNIT STREQUAL "server_model_auxiliary_advance")
             list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_AUXILIARY=1)
         endif()
+    elseif(NR2003_EXTENDED_UNIT STREQUAL "car_sample_integration")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/car_sample_integration.cpp")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/embedded_car_interface.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_frame_decode.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/menus/audio_backend_dispatch.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/network/model_auxiliary_math.h")
+        set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
     elseif(NR2003_EXTENDED_UNIT STREQUAL "ogl_noise_finish")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/ogl_noise_overlay.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/ogl_noise_overlay_internal.h")
@@ -4429,10 +4769,69 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/window_input_projection.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_integer.h")
         set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
-    elseif(NR2003_EXTENDED_UNIT STREQUAL "server_startup_flags")
-        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_startup_flags.cpp")
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^(interface_flags|main_flag_initializer|main_remaining_rules|server_startup_flags|server_flag_(clock|visit)_rules|server_track_rule_(reset|lane_selection|lane_tick|lane_restore|tick|field|mode|finalize))$")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/${NR2003_EXTENDED_UNIT}.cpp")
         set(NR2003_EXTENDED_HEADER "${NR2003_EXTENDED_SOURCE}")
+        if(NR2003_EXTENDED_UNIT MATCHES "^server_(startup_flags|flag_(clock|visit)_rules)$")
+            list(APPEND NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_flag_rule_common.h")
+        endif()
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_startup_flags")
+            list(APPEND NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/race_crash_providers.h")
+        endif()
         set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
+        if(NOT NR2003_EXTENDED_UNIT STREQUAL "server_startup_flags")
+            list(APPEND NR2003_EXTENDED_DEFINES -fno-strict-aliasing)
+        endif()
+    elseif(NR2003_EXTENDED_UNIT STREQUAL "main_vehicle_state_stop")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/main_vehicle_state_stop.cpp")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_initialize.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_reactions.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/pit_stall_entry.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/vehicle_state_startup.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/pit_lane_query.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_trig.h")
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?race_crash_state$")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/race_crash_state.cpp")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/race_crash_providers.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/embedded_car_interface.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_frame_decode.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_session_step.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_extended.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_initialize.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_trig.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/coefficient_table.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/model_initialize.h")
+        set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
+        if(NR2003_EXTENDED_UNIT MATCHES "^server_")
+            list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_BUILD_SERVER_INITIALIZERS=1)
+        endif()
+    elseif(NR2003_EXTENDED_UNIT STREQUAL "main_race_neighbor_startup")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/main_race_neighbor_startup.cpp")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/crt_curve_math.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_model_prepare.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_model_update.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_reactions.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/race_crash_providers.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/vehicle_state_startup.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_trig.h")
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
+    elseif(NR2003_EXTENDED_UNIT STREQUAL "server_race_start_reset")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_race_start_reset.cpp")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/coefficient_table.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_race_restore_providers.h")
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing)
+    elseif(NR2003_EXTENDED_UNIT STREQUAL "server_race_session_select")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_race_session_select.cpp")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_session_configure.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/race_crash_providers.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_integer.h")
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
     elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?model_track_attenuation$")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/main_model_render_attenuation.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/main_model_render_attenuation.h")
@@ -4457,6 +4856,22 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         if(NR2003_EXTENDED_UNIT STREQUAL "server_model_render_coefficients")
             list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_FOREGROUND=1)
         endif()
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?model_render_particle_event$")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/main_model_render_particle_event.cpp")
+        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/main_model_render_particles.h")
+        set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
+        set(NR2003_EXTENDED_DEBUG_OPT 2)
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_model_render_particle_event")
+            list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_FOREGROUND=1)
+            list(APPEND NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/session_model_geometry.h")
+        else()
+            list(APPEND NR2003_EXTENDED_HEADER
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/core/game_server_track_providers.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/menus/audio_buffer_layout.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/network/recording_events.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_coordinates.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_initialization.h")
+        endif()
     elseif(NR2003_EXTENDED_UNIT STREQUAL "track_profile_math")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_profile_math.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_startup.h")
@@ -4478,14 +4893,42 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         endif()
     elseif(NR2003_EXTENDED_UNIT STREQUAL "server_recording")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/network/server_recording.cpp")
-        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/network/recording_events.h")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/network/recording_events.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/network/replay_observer_shared.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/profile_series.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/network/driving_view_configuration.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/server_race_restore_providers.h")
         set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
     elseif(NR2003_EXTENDED_UNIT MATCHES "^(main|server)_cpp_initializers$")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/crt_cpp_initializers.cpp")
-        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/crt_initializer_rows.inc")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/crt_initializer_rows.inc"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/crt_startup_tree.inc"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/crt_startup.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/main_player_control_flags.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/player_directory.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core/profile_series.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/network/driving_view_configuration.h")
         set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
         if(NR2003_EXTENDED_UNIT STREQUAL "server_cpp_initializers")
             list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_BUILD_SERVER_INITIALIZERS=1)
+        endif()
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^(main|server)_setup_calibration_startup$")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/setup_calibration_startup.cpp")
+        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_trig.h")
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_setup_calibration_startup")
+            list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_BUILD_SERVER_INITIALIZERS=1)
+        endif()
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^(main|server)_hud_startup$")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/hud_startup.cpp")
+        set(NR2003_EXTENDED_HEADER)
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_hud_startup")
+            list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_BUILD_SERVER_INITIALIZERS=1)
+        else()
+            set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/vehicle_state_startup.h")
         endif()
     elseif(NR2003_EXTENDED_UNIT STREQUAL "server_coefficient_table")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/coefficient_table.cpp")
@@ -4519,6 +4962,28 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/${NR2003_EXTENDED_UNIT}.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/random_sampling.h")
         set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^(server_)?track_material_extended$")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_material.cpp")
+        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_fields.h")
+        set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_track_material_extended")
+            list(APPEND NR2003_EXTENDED_DEFINES -DNR2003_SERVER_FOREGROUND=1)
+        endif()
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^main_session_collision_(contacts|reaction)$")
+        set(NR2003_EXTENDED_SOURCE
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/server_session_collision_${CMAKE_MATCH_1}.cpp")
+        set(NR2003_EXTENDED_HEADER
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/session_collision_contact_profile.h")
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing
+            -DNR2003_EXTENDED_X87=1 -DNR2003_MAIN_COLLISION_CONTACTS=1)
+    elseif(NR2003_EXTENDED_UNIT MATCHES "^server_(material_force|session_collision_reaction)$")
+        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/${NR2003_EXTENDED_UNIT}.cpp")
+        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/model_frame_lookups.h")
+        if(NR2003_EXTENDED_UNIT STREQUAL "server_session_collision_reaction")
+            list(APPEND NR2003_EXTENDED_HEADER
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/session_collision_contact_profile.h")
+        endif()
+        set(NR2003_EXTENDED_DEFINES -fno-strict-aliasing -DNR2003_EXTENDED_X87=1)
     elseif(NR2003_EXTENDED_UNIT STREQUAL "track_material_force_extended")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/track_material.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/model_material_force.h")
@@ -4533,7 +4998,7 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
     set(NR2003_EXTENDED_FRONTEND_OUTPUT "${NR2003_EXTENDED_OBJECT}")
     set(NR2003_EXTENDED_BYPRODUCTS)
     set(NR2003_EXTENDED_DEP_TARGET)
-    if(NR2003_EXTENDED_UNIT MATCHES "^(short_model_auxiliary|short_model_packet_state|short_model_unpack|(server_)?track_frame|track_velocity)$")
+    if(NR2003_EXTENDED_UNIT MATCHES "^(short_model_auxiliary|short_model_unpack|(server_)?track_frame|track_velocity)$")
         set(NR2003_EXTENDED_FRONTEND_MODE -S -emit-llvm)
         set(NR2003_EXTENDED_FRONTEND_OUTPUT "${NR2003_EXTENDED_OBJECT}.frontend.ll")
         set(NR2003_EXTENDED_BYPRODUCTS
@@ -4565,7 +5030,7 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         COMMAND_EXPAND_LISTS VERBATIM)
     set_source_files_properties("${NR2003_EXTENDED_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
     target_sources(nr2003_recovered PRIVATE "${NR2003_EXTENDED_OBJECT}")
-    if(NR2003_EXTENDED_UNIT MATCHES "^(short_model_auxiliary|short_model_packet_state|short_model_unpack|(server_)?track_frame|track_velocity)$")
+    if(NR2003_EXTENDED_UNIT MATCHES "^(short_model_auxiliary|short_model_unpack|(server_)?track_frame|track_velocity)$")
         set(NR2003_EXTENDED_STORE_IR "${NR2003_EXTENDED_OBJECT}.bound.ll")
         if(NR2003_EXTENDED_UNIT MATCHES "^track_(frame|velocity)$")
             set(NR2003_EXTENDED_STORE_IR "${NR2003_EXTENDED_OBJECT}.stores.ll")
@@ -4651,7 +5116,7 @@ target_compile_features(papyres PRIVATE cxx_std_17)
 target_compile_definitions(papyres PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(papyres PRIVATE /W4 /WX /EHsc /Oy-)
 target_link_libraries(papyres PRIVATE kernel32 "${NR2003_PAPYRES_RESOURCES}")
-target_link_options(papyres PRIVATE /INCREMENTAL:NO /OPT:NOICF /OPT:NOREF /MANIFEST:NO
+target_link_options(papyres PRIVATE /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /OPT:NOICF /OPT:NOREF /MANIFEST:NO
     "/MAP:${NR2003_PAPYRES_BUILD}/PapyRes.map")
 set_target_properties(papyres PROPERTIES
     OUTPUT_NAME PapyRes
@@ -4706,7 +5171,7 @@ add_library(ogg SHARED ${NR2003_OGG_OBJECTS} src/runtime/ogg_exports.def)
 add_dependencies(ogg ogg_crt_import_library)
 target_link_libraries(ogg PRIVATE "${NR2003_OGG_CRT_IMPORT}" kernel32)
 target_link_options(ogg PRIVATE /NODEFAULTLIB "/ENTRY:ogg_dll_entry_1000254c@12"
-    /INCREMENTAL:NO /OPT:NOICF /OPT:NOREF /MANIFEST:NO
+    /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /OPT:NOICF /OPT:NOREF /MANIFEST:NO
     /DYNAMICBASE:NO /NXCOMPAT:NO /BASE:0x10000000
     "/MAP:${NR2003_OGG_BUILD}/$<CONFIG>/ogg.map")
 add_custom_command(TARGET ogg PRE_LINK
@@ -4905,7 +5370,7 @@ add_library(vorbisfile SHARED ${NR2003_VORBISFILE_OBJECTS} src/runtime/vorbisfil
 add_dependencies(vorbisfile vorbisfile_import_libraries)
 target_link_libraries(vorbisfile PRIVATE ${NR2003_VORBISFILE_IMPORTS} kernel32)
 target_link_options(vorbisfile PRIVATE /NODEFAULTLIB "/ENTRY:vorbisfile_dll_entry_100034a5@12"
-    /INCREMENTAL:NO /OPT:NOICF /OPT:NOREF /MANIFEST:NO
+    /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /OPT:NOICF /OPT:NOREF /MANIFEST:NO
     /DYNAMICBASE:NO /NXCOMPAT:NO /BASE:0x10000000
     "/MAP:${NR2003_VORBISFILE_BUILD}/$<CONFIG>/vorbisfile.map")
 add_custom_command(TARGET vorbisfile PRE_LINK
@@ -4983,7 +5448,7 @@ target_link_libraries(vorbis PRIVATE ${NR2003_VORBIS_IMPORTS} kernel32
     "${NR2003_MSVC_INCLUDE}/../lib/x86/libvcruntime.lib"
     "${NR2003_MSVC_INCLUDE}/../lib/x86/libcmt.lib")
 target_link_options(vorbis PRIVATE /NODEFAULTLIB "/ENTRY:vorbis_dll_entry_10011e4d@12"
-    /INCREMENTAL:NO /OPT:REF /OPT:ICF /MANIFEST:NO
+    /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /OPT:REF /OPT:ICF /MANIFEST:NO
     /DYNAMICBASE:NO /NXCOMPAT:NO /BASE:0x10000000
     "/MAP:${NR2003_VORBIS_BUILD}/$<CONFIG>/vorbis.map")
 add_custom_command(TARGET vorbis PRE_LINK
@@ -5346,6 +5811,44 @@ set_target_properties(binkw32 PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/binkw32/$<CONFIG>"
     PDB_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/binkw32/$<CONFIG>")
 
+set(NR2003_main_OUTPUT_NAME NR2003)
+set(NR2003_server_OUTPUT_NAME server)
+set(NR2003_main_ENTRY "?crt_process_entry_006c6600@core@nr2003@@YAXXZ")
+set(NR2003_server_ENTRY "?crt_process_entry_006c6110@server@nr2003@@YAXXZ")
+foreach(module IN ITEMS main server)
+    set(output_name "${NR2003_${module}_OUTPUT_NAME}")
+    set(executable "nr2003_${module}")
+    set(local_directory "${CMAKE_CURRENT_SOURCE_DIR}/.local/${module}-build")
+    set(stock "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/${output_name}.exe")
+    set(resources "${local_directory}/${output_name}.res")
+    add_custom_command(OUTPUT "${resources}"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
+            "${stock}" "${resources}"
+        DEPENDS tools/make-component-resources.py "${stock}"
+        BYPRODUCTS "${resources}.json"
+        VERBATIM)
+    add_custom_target(${executable}_resources DEPENDS "${resources}")
+    add_executable(${executable} WIN32 EXCLUDE_FROM_ALL
+        "${NR2003_${module}_CLASS_EXPORT_OBJECT}" "src/core/${module}_exports.def")
+    add_dependencies(${executable} ${executable}_resources nr2003_recovered rts rts_named_imports
+        dinput_legacy_imports msvcrt_legacy_imports wsock32_legacy_imports d3d8_legacy_imports)
+    target_link_options(${executable} PRIVATE "/ENTRY:${NR2003_${module}_ENTRY}"
+        /INCREMENTAL:NO /OPT:REF /OPT:NOICF /MANIFEST:NO /SAFESEH:NO
+        "/alternatename:__imp__DirectInputCreateA@16=__imp__DirectInputCreateA")
+    target_link_libraries(${executable} PRIVATE "${resources}" "$<TARGET_FILE:nr2003_recovered>"
+        "${NR2003_RTS_IMPORTS}" "${CMAKE_CURRENT_BINARY_DIR}/msvcrt_legacy.lib"
+        "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib" "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib"
+        "${NR2003_D3D8_IMPORTS}" binkw32 vorbisfile
+        kernel32 user32 gdi32 winmm advapi32 shell32 ole32 comdlg32 comctl32 version shlwapi imm32
+        tapi32 dxguid opengl32 glu32 ddraw dsound uuid wsock32
+        "ucrt$<$<CONFIG:Debug>:d>" "vcruntime$<$<CONFIG:Debug>:d>" "msvcrt$<$<CONFIG:Debug>:d>" oldnames)
+    set_target_properties(${executable} PROPERTIES
+        LINKER_LANGUAGE CXX OUTPUT_NAME "${output_name}" ENABLE_EXPORTS TRUE
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/Papyrus/NASCAR Racing 2003 Season"
+        ARCHIVE_OUTPUT_DIRECTORY "${local_directory}/$<CONFIG>"
+        PDB_OUTPUT_DIRECTORY "${local_directory}/$<CONFIG>")
+endforeach()
+
 foreach(plugin IN ITEMS script filetool play50 sprstuff)
     set(stock "NR_stock/Papyrus/NASCAR Racing 2003 Season/paintkit/${plugin}.dll")
     set(bundle "${CMAKE_CURRENT_SOURCE_DIR}/.local/paintkit-${plugin}-build/${plugin}.res")
@@ -5380,7 +5883,7 @@ foreach(plugin IN ITEMS convert soundext script filetool)
     target_compile_features(${plugin} PRIVATE cxx_std_17)
     target_compile_definitions(${plugin} PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_compile_options(${plugin} PRIVATE /W4 /WX /EHsc /GR-)
-    target_link_options(${plugin} PRIVATE /INCREMENTAL:NO /MANIFEST:NO)
+    target_link_options(${plugin} PRIVATE /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /MANIFEST:NO)
     set_target_properties(${plugin} PROPERTIES
         MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/Papyrus/NASCAR Racing 2003 Season/paintkit"
@@ -5398,7 +5901,7 @@ add_dependencies(play50 play50_resources)
 target_compile_features(play50 PRIVATE cxx_std_17)
 target_compile_definitions(play50 PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(play50 PRIVATE /W4 /WX /EHsc /GR-)
-target_link_options(play50 PRIVATE /INCREMENTAL:NO /MANIFEST:NO)
+target_link_options(play50 PRIVATE /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /MANIFEST:NO)
 target_link_libraries(play50 PRIVATE "${NR2003_play50_RESOURCES}" gdi32 winmm)
 set_target_properties(play50 PROPERTIES
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
@@ -5454,7 +5957,7 @@ add_library(spriteeng SHARED
 target_compile_features(spriteeng PRIVATE cxx_std_17)
 target_compile_definitions(spriteeng PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(spriteeng PRIVATE /W4 /WX /EHsc /GR-)
-target_link_options(spriteeng PRIVATE /INCREMENTAL:NO /MANIFEST:NO)
+target_link_options(spriteeng PRIVATE /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /MANIFEST:NO)
 add_dependencies(spriteeng paintkit_spriteeng_views)
 target_link_libraries(spriteeng PRIVATE "${NR2003_SPRITEENG_VIEWS_OBJECT}")
 set_target_properties(spriteeng PROPERTIES
@@ -5559,7 +6062,7 @@ add_custom_command(OUTPUT ${NR2003_SHADER_OUTPUTS} "${NR2003_SHADER_STAMP}"
         "-DPYTHON=${Python3_EXECUTABLE}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/build-shader-libraries.cmake"
     COMMAND "${CMAKE_COMMAND}" -E touch_nocreate ${NR2003_SHADER_OUTPUTS}
     COMMAND "${CMAKE_COMMAND}" -E touch "${NR2003_SHADER_STAMP}"
-    DEPENDS tools/build-shader-libraries.cmake
+    DEPENDS tools/build-shader-libraries.cmake tools/dxc-resource-version/version.inc
     VERBATIM)
 set(NR2003_SHADER_DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/Papyrus/NASCAR Racing 2003 Season")
 add_custom_target(shader_libraries ALL

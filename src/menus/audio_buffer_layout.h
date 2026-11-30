@@ -116,8 +116,6 @@ void check_audio_buffer_leaf();
 
 namespace detail {
 
-std::uint32_t convert_audio_rate(std::uint32_t, const volatile std::uint32_t&, const volatile std::uint32_t&);
-
 std::uint8_t set_audio_buffer_position(AudioBuffer*, const float*,
     const volatile std::int32_t&, const volatile ListenerSnapshot&);
 std::uint8_t set_audio_buffer_velocity(AudioBuffer*, const float*,

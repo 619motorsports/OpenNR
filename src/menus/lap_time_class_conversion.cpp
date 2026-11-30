@@ -380,26 +380,6 @@ __declspec(naked) std::uint32_t __cdecl lap_crt_wide_to_bytes_006cf896(std::uint
         _emit 0xc3
     }
 }
-// Main 006C5C1A, 29 bytes. Keep native public words and cleanup.
-__declspec(naked) std::uint32_t __cdecl lap_crt_wide_length_006c5c1a(std::uint32_t) {
-    __asm {
-        mov ecx, dword ptr [esp + 04h]
-        cmp word ptr [ecx], 00h
-        lea eax, [ecx + 02h]
-        je lap_crt_label_006c5c31
-    lap_crt_label_006c5c27:
-        mov dx, word ptr [eax]
-        inc eax
-        inc eax
-        test dx, dx
-        jne lap_crt_label_006c5c27
-    lap_crt_label_006c5c31:
-        sub eax, ecx
-        sar eax, 1
-        dec eax
-        _emit 0xc3
-    }
-}
 // Main 006CFA45, 47 bytes. Keep native public words and cleanup.
 __declspec(naked) std::uint32_t __cdecl lap_crt_bounded_wide_length_006cfa45(std::uint32_t, std::uint32_t) {
     __asm {

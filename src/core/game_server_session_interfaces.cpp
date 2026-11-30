@@ -2,6 +2,9 @@
 #include "../physics/model_wear.h"
 
 namespace nr2003::core {
+// NR2003.exe .data word 0074C6F4, initialized to 0xffffffff.
+volatile std::uint32_t server_interface_session_0074c6f4 = 0xffffffffu;
+
 // NR2003.exe 00538AC0, six bytes; 00538AF0, fourteen bytes.
 void* __cdecl server_session_interface_00538ac0() {
     return *reinterpret_cast<void* volatile*>(server_session_interface_00be0e2c);
@@ -28,7 +31,7 @@ void __cdecl begin_session_interfaces_00538cc0() {
     const auto mode = game_server_session_mode_005099a0();
     *reinterpret_cast<volatile std::uint32_t*>(server_interface_mode_00be0e64) = mode;
     const auto session = game_server_session_index_00509990();
-    *reinterpret_cast<volatile std::uint32_t*>(server_interface_session_0074c6f4) = session;
+    server_interface_session_0074c6f4 = session;
 }
 
 // NR2003.exe 00538D20, 74 bytes.

@@ -4,6 +4,7 @@
 #include "core/native_protocol_strings.h"
 #include "menus/audio_object_allocate.h"
 #include "menus/audio_backend_two.h"
+#include "protocol_cipher_key_seed.h"
 using namespace nr2003::network;
 using namespace nr2003::core;
 using namespace nr2003::menus;
@@ -20,19 +21,19 @@ __declspec(noinline) std::uint32_t __fastcall lower_protocol_0069ee00(void* obje
   *reinterpret_cast<volatile std::uint8_t*>(self+0x10b0u)=0;
   return 0;
  }
- U source=reinterpret_cast<U>(protocol_key_seed_006fd050);
+ U source=reinterpret_cast<U>(protocol_blowfish_seed_006fd050.round_keys);
  U destination=self+0x1000u;
  for(U i=0;i<18u;++i) {
-  const U word=*reinterpret_cast<const volatile U*>(source);
+  const U word=*reinterpret_cast<const volatile DWORD*>(source);
   *reinterpret_cast<volatile U*>(destination)=word;
   source+=4u;
   destination+=4u;
  }
- source=reinterpret_cast<U>(protocol_key_seed_006fd098);
+ source=reinterpret_cast<U>(protocol_blowfish_seed_006fd050.boxes[0]);
  for(U box=0;box<4u;++box) {
   destination=self+box*0x400u;
   for(U i=0;i<256u;++i) {
-   const U word=*reinterpret_cast<const volatile U*>(source);
+   const U word=*reinterpret_cast<const volatile DWORD*>(source);
    *reinterpret_cast<volatile U*>(destination)=word;
    source+=4u;
    destination+=4u;

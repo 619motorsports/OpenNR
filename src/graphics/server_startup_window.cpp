@@ -145,8 +145,10 @@ StartupImage* __fastcall destroy_startup_image_004e88f0(StartupImage* image, voi
     return image;
 }
 
+} // namespace
+
 // Server 005D35E0. The decoder owns any partially loaded data.
-std::uint32_t load_startup_image_file_005d35e0(PapyFile* file, StartupImage* volatile* output) {
+std::uint32_t __cdecl load_startup_image_file_005d35e0(PapyFile* file, StartupImage* volatile* output) {
     *output = nullptr;
     void* allocation;
     if (::_memAlloc(&allocation, sizeof(StartupImage)) == 0 || !allocation) return 0;
@@ -159,6 +161,8 @@ std::uint32_t load_startup_image_file_005d35e0(PapyFile* file, StartupImage* vol
     if (--image->references <= 0) image->methods[0](image, nullptr, 1);
     return 0;
 }
+
+namespace {
 
 constexpr std::uint8_t expand5(unsigned n) { return static_cast<std::uint8_t>((n << 3) | (n >> 2)); }
 constexpr std::uint8_t expand6(unsigned n) { return static_cast<std::uint8_t>((n << 2) | (n >> 4)); }

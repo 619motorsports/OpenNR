@@ -7,6 +7,7 @@
 #include "runtime/rts_timestamp_import.h"
 
 #include <cstring>
+#include <intrin.h>
 #include <mmsystem.h>
 
 __declspec(dllimport) void __cdecl warn_General(std::int32_t, const char*, const char*, unsigned long);
@@ -65,6 +66,7 @@ struct ServerTaskSignals {
 static_assert(offsetof(ServerTaskSignals, rate_override) == 0x60);
 static_assert(offsetof(ServerTaskSignals, foreground_service_mode) == 0x64);
 static_assert(offsetof(ServerTaskSignals, interrupt_watchdog) == 0x68);
+static_assert(offsetof(ServerTaskSignals, adjust_priority_00754a89) == 0x69);
 static_assert(offsetof(ServerTaskSignals, previous_priority_00754a8c) == 0x6c);
 ServerTaskSignals task_signals_00754a20{
     {1.0f, 0, 0, 0, 0, -1, -1, 0, nullptr, nullptr, nullptr, 0,
@@ -73,6 +75,14 @@ ServerTaskSignals task_signals_00754a20{
     0, 0, 1, 1, HIGH_PRIORITY_CLASS
 };
 
+volatile std::uint8_t &__cdecl watchdog_profile_value_00754a88() {
+    return task_signals_00754a20.interrupt_watchdog;
+}
+
+volatile std::uint8_t &__cdecl foreground_priority_profile_value_00754a89() {
+    return task_signals_00754a20.adjust_priority_00754a89;
+}
+
 // 005F77C0 and 005F77D0 read the dedicated scheduler's counters.
 std::int32_t __cdecl background_count_005f77c0() {
     return task_signals_00754a20.common.counter_bc;
@@ -80,6 +90,14 @@ std::int32_t __cdecl background_count_005f77c0() {
 
 std::int32_t __cdecl server_count_005f77d0() {
     return task_signals_00754a20.common.counter_c0;
+}
+
+std::int32_t __cdecl ignored_interrupt_count_005f77f0() {
+    return task_signals_00754a20.common.ignored_interrupt_count;
+}
+
+void __cdecl set_server_count_005f7830(std::int32_t count) {
+    task_signals_00754a20.common.counter_c0 = count;
 }
 
 // 005F7810 publishes the count before taking the third signal.
@@ -94,17 +112,6 @@ std::uint32_t __cdecl interrupt_count_005f77e0() {
     static_assert(offsetof(ServerTaskSignals, common) + offsetof(core::TaskSignals, interrupt_count) == 0xc);
     return static_cast<std::uint32_t>(task_signals_00754a20.common.interrupt_count);
 }
-
-namespace {
-
-struct InitializeTaskThreads {
-    InitializeTaskThreads() {
-        task_scheduler_00f711c4.server.value_5c = -1;
-        task_scheduler_00f711c4.background.value_5c = -1;
-    }
-} initialize_task_threads;
-
-} // namespace
 
 bool __cdecl in_foreground_005f8360() {
     auto& state = task_scheduler_00f711c4;
@@ -121,8 +128,39 @@ bool __cdecl in_server_005f83a0() {
     return GetCurrentThreadId() == thread_id;
 }
 
+bool __cdecl in_interrupt_005f83c0() {
+    const auto current = GetCurrentThreadId();
+    return current == task_scheduler_00f711c4.interrupt_thread_id;
+}
+
+std::int32_t __cdecl task_thread_id_005f8400() {
+    const auto current = GetCurrentThreadId();
+    const volatile auto& state = task_scheduler_00f711c4;
+    if (current == state.foreground_thread_id) return 0;
+    if (current == state.background.thread_id) return 1;
+    if (current == state.server.thread_id) return 2;
+    if (current == state.interrupt_thread_id) return 3;
+    return current == state.timer_thread_id ? 4 : 5;
+}
+
+bool __cdecl foreground_has_background_disabled_005f7460() {
+    return in_foreground_005f8360() && task_signals_00754a20.common.first_signal != -1;
+}
+
+bool __cdecl foreground_is_servicing_background_005f7490() {
+    return in_foreground_005f8360() && task_signals_00754a20.common.action_active != 0;
+}
+
 void __cdecl background_sleep_005f7aa0() {
     task_scheduler_00f711c4.background.sleep_005f9230();
+}
+
+void __cdecl server_sleep_005f7ab0() {
+    task_scheduler_00f711c4.server.sleep_005f9230();
+}
+
+std::uint64_t __cdecl task_cpu_rate_005f7ac0() {
+    return static_cast<const volatile std::uint64_t&>(cpu_rate_00f717c8);
 }
 
 void __cdecl request_foreground_action_005f74b0(RtsForegroundAction function, void* first, void* second) {
@@ -137,6 +175,14 @@ void __cdecl request_foreground_action_005f74b0(RtsForegroundAction function, vo
     while (signals.pending_action != nullptr) {
         background_sleep_005f7aa0();
     }
+}
+
+LONG __cdecl foreground_request_mode_005f8530() {
+    return task_signals_00754a20.foreground_service_mode;
+}
+
+void __cdecl set_foreground_request_mode_005f8540(LONG mode) {
+    task_signals_00754a20.foreground_service_mode = mode;
 }
 
 // Server 005F8550 queues 005F8570; 005F85D0 queues 005F85F0.
@@ -226,14 +272,6 @@ void advance_background_005f7a20() {
     }
 }
 
-void disable_background_005f8450() {
-    auto& signal = task_signals_00754a20.common.first_signal;
-    while (core::acquire_task_signal_005f8f3e(&signal) == 0) {
-        core::release_task_signal_005f8f51(&signal);
-        Sleep(1);
-    }
-}
-
 void drain_background_005f84a0() {
     auto& signals = task_signals_00754a20.common;
     while (core::acquire_task_signal_005f8f3e(&signals.second_signal) == 0) {
@@ -247,10 +285,6 @@ void drain_background_005f84a0() {
         advance_background_005f7a20();
     }
     core::release_task_signal_005f8f51(&signals.second_signal);
-}
-
-void enable_background_005f8490() {
-    drain_background_005f84a0();
 }
 
 void advance_background_signal_005f7400() {
@@ -279,6 +313,18 @@ void advance_server_signal_005f7450() {
 }
 
 } // namespace
+
+void __cdecl disable_background_005f8450() {
+    auto& signal = task_signals_00754a20.common.first_signal;
+    while (core::acquire_task_signal_005f8f3e(&signal) == 0) {
+        core::release_task_signal_005f8f51(&signal);
+        Sleep(1);
+    }
+}
+
+void __cdecl enable_background_005f8490() {
+    drain_background_005f84a0();
+}
 
 volatile core::TaskStateRegistration task_state_registrations_00f713c8[64];
 core::TaskStateCycles task_state_previous_cycles_00f71708;
@@ -360,6 +406,9 @@ auto& task_update_queue_00f717a4() {
 constexpr char task_update_overflow_source_00754d4c[] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\task\\fgmsg.c";
 constexpr char task_update_cookie_source_00754d9c[] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\task\\fgmsg.c";
 
+constexpr std::uint32_t background_file_request_address = 0xc6833c;
+constexpr std::uint32_t background_file_path_address = 0xc5e668;
+
 // 005F8990 warns before reading the live pending byte.
 bool task_update_complete_005f8990(std::uint8_t* request) {
     auto& fields = task_update_fields(request);
@@ -396,13 +445,13 @@ void __cdecl initialize_task_update_request_005f8900(std::uint8_t* request, std:
 }
 
 // 005F88B0. The request may be null when the caller only checks capacity.
-bool __cdecl task_update_available_005f88b0(std::uint8_t* request) {
+__declspec(noinline) bool __cdecl task_update_available_005f88b0(std::uint8_t* request) {
     if (!background_running_005f77a0()) return true;
     return ringbufAvail(&task_update_queue_00f717a4()) > 0 && (!request || task_update_complete_005f8990(request));
 }
 
 // 005F8930 publishes the pending byte before adding the request pointer.
-void __cdecl submit_task_update_005f8930(std::uint8_t* request) {
+__declspec(noinline) void __cdecl submit_task_update_005f8930(std::uint8_t* request) {
     if (!background_running_005f77a0()) return;
     auto& queue = task_update_queue_00f717a4();
     if (ringbufAvail(&queue) > 0) {
@@ -411,6 +460,34 @@ void __cdecl submit_task_update_005f8930(std::uint8_t* request) {
     } else {
         warn_General(4, "Too many messages posted!", task_update_overflow_source_00754d4c, 0xa0);
     }
+}
+
+// Server 00571040..00571088. Copy routine 006C4610 matches Main 006C4B00 byte for byte.
+__declspec(noinline) std::int32_t __cdecl post_background_file_kind_1_00571040(const char*) {
+    auto* const request = server_zero_state_00760000 + (background_file_request_address - 0x760000);
+    if (!task_update_available_005f88b0(request)) return 0;
+    const auto* const path_home = static_cast<const char* const volatile*>(_AddressOfReturnAddress()) + 1;
+    auto* const destination = server_zero_state_00760000 + (background_file_path_address - 0x760000);
+    core::copy_n_006c4b00(reinterpret_cast<char*>(destination), *path_home, 0x100);
+    auto* const bytes = static_cast<volatile std::uint8_t*>(destination);
+    bytes[0xff] = 0;
+    bytes[0x100] = 1;
+    submit_task_update_005f8930(request);
+    return 1;
+}
+
+// Server 00571090..005710D6. Same request and path, with kind 0.
+__declspec(noinline) std::int32_t __cdecl post_background_file_kind_0_00571090(const char*) {
+    auto* const request = server_zero_state_00760000 + (background_file_request_address - 0x760000);
+    if (!task_update_available_005f88b0(request)) return 0;
+    const auto* const path_home = static_cast<const char* const volatile*>(_AddressOfReturnAddress()) + 1;
+    auto* const destination = server_zero_state_00760000 + (background_file_path_address - 0x760000);
+    core::copy_n_006c4b00(reinterpret_cast<char*>(destination), *path_home, 0x100);
+    auto* const bytes = static_cast<volatile std::uint8_t*>(destination);
+    bytes[0xff] = 0;
+    bytes[0x100] = 0;
+    submit_task_update_005f8930(request);
+    return 1;
 }
 
 // 005F8A10 clears pending after the callback returns, even with no callback.
@@ -473,7 +550,7 @@ void __cdecl initialize_game_task_updates_0056ee90() {
         {0xc6e714, 0xc5e588}, {0xc5e55c, 0xc66f20}, {0xc6a624, 0xc680a0},
         {0xc68244, 0xc6e710}, {0xc6f3f0, 0}, {0xc6a5d4, 0},
         {0xc6e9ec, 0}, {0xc680fc, 0}, {0xc680e8, 0},
-        {0xc6fd84, 0xc6ea00}, {0xc6833c, 0xc5e668}, {0xc6e754, 0xc6e980},
+        {0xc6fd84, 0xc6ea00}, {background_file_request_address, background_file_path_address}, {0xc6e754, 0xc6e980},
         {0xc6827c, 0xc68110}, {0xc667a4, 0xc6a648}, {0xc5e76c, 0xc6a6f8},
         {0xc6fdf4, 0xc5e7a0}, {0xc6eb18, 0xc6fd30}, {0xc6e768, 0xc6fb48},
         {0xc6fe08, 0}, {0xc6fd98, 0}, {0xc68074, 0},
@@ -600,6 +677,14 @@ void __cdecl service_foreground_request_005f7510() {
     const bool communication = task_signals_00754a20.rate_override != 0;
     const bool interrupts = signals.running == 0;
     service_tasks_005f7290(interrupts, communication);
+}
+
+void __cdecl foreground_sleep_005f7a80() {
+    if (foreground_action_requested_005f7500()) {
+        service_foreground_request_005f7510();
+    } else {
+        Sleep(2);
+    }
 }
 
 // 005F7220. A missed interrupt still releases its signal.

@@ -24,6 +24,7 @@ struct ForegroundTrackBackground {
 std::uint32_t __cdecl load_track_paths_0050c8d0(const char*);
 void __cdecl initialize_track_materials_00579cd0();
 void __cdecl load_track_graphics_profile_00573af0();
+std::uint32_t __cdecl track_scene_is_night_00573d20();
 eFailedLoadReturnFlags __cdecl track_failed_load_00572fd0(int);
 std::uint32_t __cdecl change_track_directory_00572760(const char*);
 std::uint32_t __cdecl initialize_track_sections_00598820(const void*);
@@ -56,6 +57,7 @@ const char* volatile& track_load_name_00c71244();
 std::uint32_t __cdecl start_track_00572b20(const char*, const void*);
 void __cdecl load_track_foreground_005727c0(void*, void*);
 std::uint32_t __cdecl load_session_track_0055a2c0(const std::uint8_t*);
+std::uint32_t __cdecl track_scene_is_night_00573830();
 std::uint32_t __cdecl load_track_paths_0050c3e0(const char*);
 eFailedLoadReturnFlags __cdecl track_failed_load_00572ae0(int);
 

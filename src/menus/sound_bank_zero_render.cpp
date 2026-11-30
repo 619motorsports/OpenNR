@@ -4,8 +4,6 @@
 static_assert(__LDBL_MANT_DIG__ == 64);
 
 namespace nr2003 {
-namespace core { extern unsigned char main_zero_state_00761000[0x84f000]; }
-namespace server { extern unsigned char server_zero_state_00760000[0x84f000]; }
 
 namespace {
 using menus::SoundBankResource;
@@ -80,6 +78,9 @@ std::uint32_t render_sound_bank_zero(
 }
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
+namespace core { extern unsigned char main_zero_state_00761000[0x84f000]; }
+
 namespace menus {
 std::uint32_t __fastcall render_sound_bank_zero_004ec640(
     SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options,
@@ -92,7 +93,10 @@ std::uint32_t __fastcall render_sound_bank_zero_004ec640(
 }
 }
 
+#else
 namespace server {
+extern unsigned char server_zero_state_00760000[0x84f000];
+
 std::uint32_t __fastcall render_sound_bank_zero_004ec150(
     menus::SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options,
     float gain, std::uint32_t adding, float* metric) {
@@ -103,4 +107,5 @@ std::uint32_t __fastcall render_sound_bank_zero_004ec150(
             static_cast<std::uint8_t>(options), gain, static_cast<std::uint8_t>(adding) != 0, metric);
 }
 }
+#endif
 }

@@ -1,4 +1,4 @@
-#include "game_server_track_updates.h"
+#include "game_server_track_input.h"
 #include "../physics/pit_lane_query.h"
 
 namespace nr2003::core {
@@ -8,10 +8,9 @@ void __cdecl update_session_input_005af840() {
     if (session_input_active_0057af40(0xD4) != 0) reset_session_input_005aee00();
     const auto mode = *reinterpret_cast<volatile std::uint32_t*>(track_input_mode_00751fe0);
     if (mode == 0xFFFFFF80u) return;
-    for (std::uint32_t index = 0; index < 6; ++index) {
+    for (std::uint32_t index = 0; index < sizeof(session_input_commands_00751e9c) / sizeof(SessionInputCommand); ++index) {
         if (index == mode) {
-            using Callback = void (__cdecl*)();
-            server_packet_field<Callback>(track_input_callbacks_00751ea0, index * 8u)();
+            session_input_commands_00751e9c[index].callback();
             break;
         }
     }

@@ -9,6 +9,7 @@
 #include "interface_startup.h"
 #include "game_server_session_transition.h"
 #include "session_model_lifetime.h"
+#include "platform_input.h"
 #include "series_flag.h"
 #include "series_selection.h"
 #include "task_scheduler.h"
@@ -54,6 +55,9 @@ namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
 background_queue::Callback volatile game_background_bind_queue_0074daf8 =
     background_queue::dispatch<main_zero_state_00761000, 0x00761000, 0xf90, upper_char_006c6c02>;
+
+alignas(4) char game_background_begin_text_0074deb8[4] = "BG";
+alignas(4) char game_background_end_text_0074debc[4] = "BG";
 
 extern std::uint8_t primary_voice_state_00e7d280[];
 extern std::uint8_t primary_voice_view_00e7d769[];
@@ -378,6 +382,24 @@ BackgroundFirstObject* __cdecl background_first_object_00538b00() {
 // NR2003.exe 00538B10..00538B15.
 BackgroundSecondObject* __cdecl background_second_object_00538b10() {
     return *reinterpret_cast<BackgroundSecondObject* volatile*>(startup_interface_slot_00be0e3c);
+}
+
+// Main 0055C4B0..0055C510. A clear packet bit leaves the live phase untouched.
+void __cdecl phase_four_provider_0055c4b0(std::uint8_t* packet) {
+    if ((packet[0] & 0x40u) == 0) return;
+    if (network::recording_active_00501480() != 0)
+        network::finish_transition_record_00501ae0();
+
+    background_field<std::int32_t>(main_cell(0x00c074c0), 0) = network::background_count_005f7cb0();
+    const auto request = game_background_request_0055a5c0();
+    set_game_background_phase_0055a4f0(5);
+    set_game_background_request_0055a5b0(request);
+    if (request == 3) {
+        const auto* transition = reinterpret_cast<const std::uint8_t*>(network::default_session_transition_0055a610());
+        background_field<std::uint32_t>(main_cell(0x00c07fe4), 0) = network::recording_word(transition + 4);
+    }
+    network::default_session_transition_0055a610()->set_replay_rate_00569270(0);
+    stop_focused_input_effects_005d0910();
 }
 
 // 0055D060. Invalidate old car packets before resetting the model clock.

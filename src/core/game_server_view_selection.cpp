@@ -7,11 +7,13 @@
 #include "network/protocol_stream.h"
 #include "menus/audio_backend_two.h"
 #include "menus/audio_object_allocate.h"
+#include "menus/worker_stop_event.h"
 #include "native_protocol_strings.h"
 #include "network/address_enumeration.h"
 #include "network/socket_service.h"
 #include "network/worker_backend_frames.h"
 #include "network/worker_reference_lifetime.h"
+#include "network/worker_packet_protocol_dependencies.h"
 #include "crt_c_initializers.h"
 #include "crt_formatted_output.h"
 #include "crt_memory.h"
@@ -25,9 +27,19 @@
 #include "crt_locale.h"
 #include "game_startup_text.h"
 #include "game_main.h"
-#include "menus/lap_time_class_crt.h"
+#include "menus/diagnostic_configuration.h"
+#include "menus/lap_time_class.h"
+#include "menus/worker_join.h"
+#include "network/crt_thread.h"
+#include "crt_diagnostic_output.h"
+#include "crt_error.h"
+#include "crt_startup.h"
+#include "crt_stream_open.h"
+#include <cstdarg>
+#include <cstddef>
 #include <intrin.h>
 #include <windows.h>
+#include <dbghelp.h>
 #undef InterlockedIncrement
 extern "C" __declspec(dllimport) LONG __stdcall InterlockedIncrement(volatile LONG*);
 #undef InterlockedDecrement
@@ -58,11 +70,6 @@ alignas(2) std::uint8_t game_view_pending_name_format_00756dec[]{
     '%', 0, 's', 0, '%', 0, '0', 0, '8', 0, 'x', 0, '_', 0, '%', 0, 'S', 0, 0, 0
 };
 std::uint8_t game_view_address_format_007570a8[] = "%s:%d";
-
-namespace {
-std::uint16_t chat_prefix_007566cc[]{'N', '5', '_', 'R', 'A', 'C', 'E', '_', 'C', 'H', 'A', 'T', '_', 0};
-}
-const std::uint16_t* volatile game_view_chat_prefix_007566e8 = chat_prefix_007566cc;
 
 // Main 0056E170, 17 bytes. Only negative values reset.
 std::int32_t __cdecl server_selection_wait_0056e170() {
@@ -419,20 +426,6 @@ __declspec(noinline) std::uint32_t __fastcall schedule_game_view_timer_0064c6d0(
 // Main 0064C8A0,15 bytes. This is a call, not a tail alias of the input home.
 void __thiscall GameViewClient::timeout_0064c8a0(std::uint32_t duration) {
     schedule_game_view_timer_0064c6d0(this, nullptr, 1, duration);
-}
-
-// Main 0062B4C0,56 bytes. The char allocation header is one byte before data.
-void __fastcall clear_game_view_record_text_0062b4c0(void* receiver, void*) {
-    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
-    const auto data = view_field(self, 8);
-    if (data != 0) {
-        const auto references = view_field<std::uint8_t>(data - 1u);
-        if (references == 0) menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 1u));
-        else view_field<std::uint8_t>(data - 1u) = static_cast<std::uint8_t>(references - 1u);
-    }
-    view_field(self, 8) = 0;
-    view_field(self, 0xc) = 0;
-    view_field(self, 0x10) = 0;
 }
 
 // Main 0062D1F0,142 bytes. Its text remains armed through the normal release.
@@ -937,21 +930,6 @@ __declspec(noinline) std::int32_t __fastcall compare_game_view_character_span_00
         if (left != right) return left < right ? -1 : 1;
     }
     return span < right_length ? -1 : static_cast<std::int32_t>(span != right_length);
-}
-
-// Main 00638770,46 bytes. The allocator byte comes from the saved ECX high byte.
-void __fastcall construct_game_view_address_00638770(void* receiver, void*) {
-    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
-    view_field<std::uint8_t>(self, 4) = static_cast<std::uint8_t>(self >> 24u);
-    view_field(self, 8) = 0;
-    view_field(self, 12) = 0;
-    view_field(self, 16) = 0;
-    view_field(self, 20) = 0;
-    view_field(self, 24) = 0;
-    view_field(self, 28) = 0;
-    view_field(self, 32) = 0;
-    view_field<std::uint8_t>(self, 36) = 0;
-    view_field<std::uint8_t>(self) = 0;
 }
 
 // Main 00623600,88 bytes. The output slot is read before the object's offset.
@@ -1489,6 +1467,359 @@ void __fastcall advance_game_view_timer_iterator_0065a200(void* receiver, void*)
     }
     current = view_field(self);
     if (view_field(current, 8) != parent) view_field(self) = parent;
+}
+
+namespace {
+struct ViewTimerValue {
+    ViewWord deadline;
+    GameViewChannel* channel;
+};
+
+struct ViewTimerNode {
+    ViewTimerNode* left;
+    ViewTimerNode* parent;
+    ViewTimerNode* right;
+    ViewTimerValue value;
+    std::uint8_t color;
+    std::uint8_t is_nil;
+};
+
+struct ViewTimerBucket {
+    std::uint8_t allocator_state;
+    std::uint8_t compare_state;
+    ViewTimerNode* head; // leftmost, root, rightmost
+    ViewTimerNode* nil;  // separate black leaf, shared by every node in this bucket
+    std::uint8_t allow_duplicates;
+    ViewWord size;
+};
+
+static_assert(offsetof(ViewTimerValue, channel) == 4);
+static_assert(sizeof(ViewTimerNode) == 0x18 && offsetof(ViewTimerNode, value) == 0x0c &&
+    offsetof(ViewTimerNode, color) == 0x14 && offsetof(ViewTimerNode, is_nil) == 0x15);
+static_assert(sizeof(ViewTimerBucket) == 0x14 && offsetof(ViewTimerBucket, head) == 4 &&
+    offsetof(ViewTimerBucket, nil) == 8 && offsetof(ViewTimerBucket, allow_duplicates) == 0x0c &&
+    offsetof(ViewTimerBucket, size) == 0x10);
+
+constexpr std::uint8_t view_timer_red = 0;
+constexpr std::uint8_t view_timer_black = 1;
+
+// Main 0065C130 and 0065DA50. Allocate raw storage and retain the copied value.
+ViewTimerNode* allocate_view_timer_node(ViewTimerNode* parent, std::uint8_t color) {
+    auto* const node = static_cast<ViewTimerNode*>(menus::allocate_no_track_object_00401d10(sizeof(ViewTimerNode)));
+    node->parent = parent;
+    node->color = color;
+    node->is_nil = 0;
+    return node;
+}
+
+void copy_view_timer_value(ViewTimerValue& destination, const volatile ViewTimerValue& source) {
+    destination.deadline = source.deadline;
+    auto* const channel = source.channel;
+    if (channel != nullptr)
+        InterlockedIncrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<std::uintptr_t>(channel) + 4u));
+    destination.channel = channel;
+}
+
+void delete_view_timer_node(ViewTimerNode* node) {
+    destroy_game_view_timer_value_0064c330(&node->value, nullptr);
+    menus::delete_no_track_object_00401cf0(node);
+}
+
+ViewTimerNode* first_view_timer_node(ViewTimerNode* node) {
+    while (node->left->is_nil == 0) node = node->left;
+    return node;
+}
+
+ViewTimerNode* last_view_timer_node(ViewTimerNode* node) {
+    while (node->right->is_nil == 0) node = node->right;
+    return node;
+}
+
+ViewTimerNode* next_view_timer_node(ViewTimerNode* node) {
+    auto cursor = reinterpret_cast<ViewWord>(node);
+    advance_game_view_timer_iterator_0065a200(&cursor, nullptr);
+    return reinterpret_cast<ViewTimerNode*>(cursor);
+}
+
+// Main 0065C150. The insertion search only decrements a non-first node.
+ViewTimerNode* previous_view_timer_node(ViewTimerNode* node) {
+    if (node->left->is_nil == 0) return last_view_timer_node(node->left);
+    auto* parent = node->parent;
+    while (node == parent->left) {
+        node = parent;
+        parent = node->parent;
+    }
+    return parent;
+}
+
+void replace_view_timer_link(ViewTimerBucket& bucket, ViewTimerNode* node, ViewTimerNode* replacement) {
+    if (node == bucket.head->parent) bucket.head->parent = replacement;
+    else if (node == node->parent->left) node->parent->left = replacement;
+    else node->parent->right = replacement;
+}
+
+// Main 0065B4C0 and 0065B510. Rotations leave the shared nil parent alone.
+void rotate_view_timer_left(ViewTimerBucket& bucket, ViewTimerNode* node) {
+    auto* const pivot = node->right;
+    node->right = pivot->left;
+    if (pivot->left != bucket.nil) pivot->left->parent = node;
+    pivot->parent = node->parent;
+    replace_view_timer_link(bucket, node, pivot);
+    pivot->left = node;
+    node->parent = pivot;
+}
+
+void rotate_view_timer_right(ViewTimerBucket& bucket, ViewTimerNode* node) {
+    auto* const pivot = node->left;
+    node->left = pivot->right;
+    if (pivot->right != bucket.nil) pivot->right->parent = node;
+    pivot->parent = node->parent;
+    replace_view_timer_link(bucket, node, pivot);
+    pivot->right = node;
+    node->parent = pivot;
+}
+
+void rebalance_view_timer_insert(ViewTimerBucket& bucket, ViewTimerNode* node) {
+    while (node != bucket.head->parent && node->parent->color == view_timer_red) {
+        auto* parent = node->parent;
+        auto* const grandparent = parent->parent;
+        const bool on_left = parent == grandparent->left;
+        auto* const uncle = on_left ? grandparent->right : grandparent->left;
+        if (uncle->color == view_timer_red) {
+            parent->color = view_timer_black;
+            uncle->color = view_timer_black;
+            grandparent->color = view_timer_red;
+            node = grandparent;
+        } else {
+            if (on_left && node == parent->right) {
+                node = parent;
+                rotate_view_timer_left(bucket, node);
+                parent = node->parent;
+            } else if (!on_left && node == parent->left) {
+                node = parent;
+                rotate_view_timer_right(bucket, node);
+                parent = node->parent;
+            }
+            parent->color = view_timer_black;
+            grandparent->color = view_timer_red;
+            if (on_left) rotate_view_timer_right(bucket, grandparent);
+            else rotate_view_timer_left(bucket, grandparent);
+        }
+    }
+    bucket.head->parent->color = view_timer_black;
+}
+
+void rebalance_view_timer_erase(ViewTimerBucket& bucket, ViewTimerNode* node) {
+    while (node != bucket.head->parent && node->color == view_timer_black) {
+        auto* const parent = node->parent;
+        const bool on_left = node == parent->left;
+        auto* sibling = on_left ? parent->right : parent->left;
+        if (sibling->color == view_timer_red) {
+            sibling->color = view_timer_black;
+            parent->color = view_timer_red;
+            if (on_left) rotate_view_timer_left(bucket, parent);
+            else rotate_view_timer_right(bucket, parent);
+            sibling = on_left ? parent->right : parent->left;
+        }
+        auto* const near_child = on_left ? sibling->left : sibling->right;
+        auto* const far_child = on_left ? sibling->right : sibling->left;
+        if (near_child->color == view_timer_black && far_child->color == view_timer_black) {
+            sibling->color = view_timer_red;
+            node = parent;
+            continue;
+        }
+        if (far_child->color == view_timer_black) {
+            near_child->color = view_timer_black;
+            sibling->color = view_timer_red;
+            if (on_left) rotate_view_timer_right(bucket, sibling);
+            else rotate_view_timer_left(bucket, sibling);
+            sibling = on_left ? parent->right : parent->left;
+        }
+        sibling->color = parent->color;
+        parent->color = view_timer_black;
+        (on_left ? sibling->right : sibling->left)->color = view_timer_black;
+        if (on_left) rotate_view_timer_left(bucket, parent);
+        else rotate_view_timer_right(bucket, parent);
+        break;
+    }
+    node->color = view_timer_black;
+}
+
+// The timer and both transport indexes share the same native link layout.
+ViewTimerNode* unlink_view_tree_node(ViewTimerBucket& bucket, ViewTimerNode* node) {
+    auto* const next = next_view_timer_node(node);
+    ViewTimerNode* replacement;
+    if (node->left == bucket.nil || node->right == bucket.nil) {
+        replacement = node->left == bucket.nil ? node->right : node->left;
+        replacement->parent = node->parent; // also needed when the replacement is nil
+        replace_view_timer_link(bucket, node, replacement);
+        if (bucket.head->left == node)
+            bucket.head->left = node->right == bucket.nil ? node->parent : first_view_timer_node(replacement);
+        if (bucket.head->right == node)
+            bucket.head->right = node->left == bucket.nil ? node->parent : last_view_timer_node(replacement);
+    } else {
+        // Move the successor node itself, not its timer value: callers retain node addresses.
+        replacement = next->right;
+        node->left->parent = next;
+        next->left = node->left;
+        if (next == node->right) replacement->parent = next;
+        else {
+            replacement->parent = next->parent;
+            next->parent->left = replacement;
+            next->right = node->right;
+            node->right->parent = next;
+        }
+        replace_view_timer_link(bucket, node, next);
+        next->parent = node->parent;
+        const auto erased_color = next->color;
+        next->color = node->color;
+        node->color = erased_color;
+    }
+
+    if (node->color == view_timer_black) rebalance_view_timer_erase(bucket, replacement);
+    return next;
+}
+
+ViewTimerNode* erase_view_timer_node(ViewTimerBucket& bucket, ViewTimerNode* node) {
+    auto* const next = unlink_view_tree_node(bucket, node);
+    delete_view_timer_node(node);
+    --bucket.size;
+    return next;
+}
+
+// Main 0065B230. A full clear destroys right subtree, node, then left subtree.
+void clear_view_timer_subtree(ViewTimerBucket& bucket, ViewTimerNode* node) {
+    while (node != bucket.nil) {
+        clear_view_timer_subtree(bucket, node->right);
+        auto* const left = node->left;
+        delete_view_timer_node(node);
+        node = left;
+    }
+}
+
+ViewTimerNode* erase_view_timer_nodes(ViewTimerBucket& bucket, ViewTimerNode* first, ViewTimerNode* end) {
+    if (bucket.size != 0 && first == bucket.head->left && end == bucket.head) {
+        clear_view_timer_subtree(bucket, bucket.head->parent);
+        bucket.head->parent = bucket.nil;
+        bucket.size = 0;
+        bucket.head->left = bucket.head;
+        bucket.head->right = bucket.head;
+        return bucket.head->left;
+    }
+    while (first != end) first = erase_view_timer_node(bucket, first);
+    return first;
+}
+
+// Main 0065B1B0. Clone in node/left/right order with the destination's nil.
+ViewTimerNode* clone_view_timer_subtree(ViewTimerBucket& bucket, const ViewTimerNode* source,
+    ViewTimerNode* parent) {
+    if (source->is_nil != 0) return bucket.nil;
+    auto* const node = allocate_view_timer_node(parent, source->color);
+    copy_view_timer_value(node->value, source->value);
+    node->left = bucket.nil;
+    node->right = bucket.nil;
+    node->left = clone_view_timer_subtree(bucket, source->left, node);
+    node->right = clone_view_timer_subtree(bucket, source->right, node);
+    return node;
+}
+
+void store_view_timer_iterator(void* output, ViewTimerNode* node) {
+    view_field(reinterpret_cast<std::uintptr_t>(output)) = reinterpret_cast<ViewWord>(node);
+}
+}
+
+// Main 00659B50. Begin writes the leftmost node (the head for an empty tree).
+void* __fastcall game_view_timer_bucket_begin_00659b50(void* receiver, void*, void* output) {
+    store_view_timer_iterator(output, static_cast<ViewTimerBucket*>(receiver)->head->left);
+    return output;
+}
+
+// Main 00659B60, including the unique-key path at 0065B270.
+void* __fastcall insert_game_view_timer_bucket_00659b60(void* receiver, void*, void* output, const void* input) {
+    auto& bucket = *static_cast<ViewTimerBucket*>(receiver);
+    const auto& value = *static_cast<const volatile ViewTimerValue*>(input);
+    auto* parent = bucket.head;
+    auto* cursor = parent->parent;
+    bool left = true;
+    while (cursor != bucket.nil) {
+        parent = cursor;
+        left = value.deadline < cursor->value.deadline;
+        cursor = left ? cursor->left : cursor->right;
+    }
+
+    const bool allow_duplicates = bucket.allow_duplicates != 0;
+    auto& inserted = view_field<std::uint8_t>(reinterpret_cast<std::uintptr_t>(output), 4);
+    if (!allow_duplicates && (!left || parent != bucket.head->left)) {
+        auto* const previous = left ? previous_view_timer_node(parent) : parent;
+        if (previous->value.deadline >= value.deadline) {
+            inserted = 0;
+            store_view_timer_iterator(output, previous);
+            return output;
+        }
+    }
+
+    auto* const node = allocate_view_timer_node(parent, view_timer_red);
+    node->left = bucket.nil;
+    node->right = bucket.nil;
+    copy_view_timer_value(node->value, value);
+    ++bucket.size;
+    if (parent != bucket.head && cursor == bucket.nil && value.deadline >= parent->value.deadline) {
+        parent->right = node;
+        if (parent == bucket.head->right) bucket.head->right = node;
+    } else {
+        parent->left = node;
+        if (parent == bucket.head) {
+            bucket.head->parent = node;
+            bucket.head->right = node;
+        } else if (parent == bucket.head->left) {
+            bucket.head->left = node;
+        }
+    }
+    rebalance_view_timer_insert(bucket, node);
+    if (allow_duplicates) {
+        store_view_timer_iterator(output, node);
+        inserted = 1;
+    } else {
+        inserted = 1;
+        store_view_timer_iterator(output, node);
+    }
+    return output;
+}
+
+// Main 00659D70. Only the erased node and its owned reference are destroyed.
+void* __fastcall erase_game_view_timer_bucket_00659d70(void* receiver, void*, void* output, ViewWord node) {
+    auto& bucket = *static_cast<ViewTimerBucket*>(receiver);
+    store_view_timer_iterator(output, erase_view_timer_node(bucket, reinterpret_cast<ViewTimerNode*>(node)));
+    return output;
+}
+
+// Main 00659440. Assignment preserves the destination allocator, sentinels and duplicate flag.
+void* __fastcall copy_game_view_timer_bucket_00659440(void* receiver, void*, const void* input) {
+    if (receiver == input) return receiver;
+    auto& bucket = *static_cast<ViewTimerBucket*>(receiver);
+    const auto& source = *static_cast<const ViewTimerBucket*>(input);
+    erase_view_timer_nodes(bucket, bucket.head->left, bucket.head);
+    bucket.compare_state = source.compare_state;
+    auto* const root = clone_view_timer_subtree(bucket, source.head->parent, bucket.head);
+    bucket.head->parent = root;
+    bucket.size = source.size;
+    if (root == bucket.nil) {
+        bucket.head->left = bucket.head;
+        bucket.head->right = bucket.head;
+    } else {
+        bucket.head->left = first_view_timer_node(root);
+        bucket.head->right = last_view_timer_node(root);
+    }
+    return receiver;
+}
+
+// Main 0065A150. Erase the half-open range and write its surviving end iterator.
+void* __fastcall erase_game_view_timer_range_0065a150(void* receiver, void*, void* output, ViewWord first, ViewWord end) {
+    auto& bucket = *static_cast<ViewTimerBucket*>(receiver);
+    auto* const next = erase_view_timer_nodes(bucket, reinterpret_cast<ViewTimerNode*>(first),
+        reinterpret_cast<ViewTimerNode*>(end));
+    store_view_timer_iterator(output, next);
+    return output;
 }
 
 // Main 0064CD10,425 bytes. Queue callbacks run outside the recursive lock.
@@ -4163,6 +4494,1015 @@ __declspec(noinline) void* __fastcall insert_game_view_routing_node_006b94e0(
     view_field(output) = node;
     return reinterpret_cast<void*>(output);
 }
+
+namespace {
+using ViewAddress = std::uintptr_t;
+
+template<class Cleanup>
+struct ViewCleanup {
+    Cleanup cleanup;
+    bool armed = true;
+    ~ViewCleanup() noexcept(false) { if (armed) cleanup(); }
+};
+template<class Cleanup> ViewCleanup(Cleanup) -> ViewCleanup<Cleanup>;
+
+void free_view_storage(ViewAddress address) {
+    menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(address));
+}
+
+void release_view_client_reference(ViewAddress home) {
+    release_game_view_client_slot_006473d0(reinterpret_cast<void*>(home), nullptr);
+}
+
+// The empty allocator/comparator bytes in these constructors come from
+// uninitialized native stack temporaries. They carry no container state.
+void initialize_view_tree(ViewAddress tree, ViewWord node_size, ViewWord color_offset,
+    std::uint8_t allow_duplicates) {
+    view_field<std::uint8_t>(tree, 0x0c) = allow_duplicates;
+    const auto nil = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(node_size));
+    view_field(nil, 4) = 0;
+    view_field<std::uint8_t>(nil, color_offset) = 1;
+    view_field<std::uint8_t>(nil, color_offset + 1) = 0;
+    view_field(tree, 8) = nil;
+    view_field<std::uint8_t>(nil, color_offset + 1) = 1;
+    view_field(nil) = 0;
+    view_field(nil, 8) = 0;
+    const auto head = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(node_size));
+    view_field(head, 4) = nil;
+    view_field<std::uint8_t>(head, color_offset) = 0;
+    view_field<std::uint8_t>(head, color_offset + 1) = 0;
+    view_field(tree, 4) = head;
+    view_field(head) = head;
+    view_field(head, 8) = head;
+    view_field(tree, 0x10) = 0;
+}
+
+void free_view_tree_sentinels(ViewAddress tree) {
+    free_view_storage(view_field(tree, 4));
+    const auto nil = view_field(tree, 8);
+    view_field(tree, 4) = 0;
+    view_field(tree, 0x10) = 0;
+    free_view_storage(nil);
+    view_field(tree, 8) = 0;
+}
+
+template<class DestroyValue>
+void delete_view_tree_subtree(ViewAddress tree, ViewWord node, DestroyValue destroy_value) {
+    while (node != view_field(tree, 8)) {
+        delete_view_tree_subtree(tree, view_field(node, 8), destroy_value);
+        const auto left = view_field(node);
+        destroy_value(node + 0x0cu);
+        free_view_storage(node);
+        node = left;
+    }
+}
+
+template<class DestroyValue>
+void destroy_view_tree(ViewAddress tree, DestroyValue destroy_value) {
+    const auto head = view_field(tree, 4);
+    if (view_field(tree, 0x10) != 0) {
+        delete_view_tree_subtree(tree, view_field(head, 4), destroy_value);
+        view_field(head, 4) = view_field(tree, 8);
+        view_field(tree, 0x10) = 0;
+        view_field(head) = head;
+        view_field(head, 8) = head;
+    }
+    free_view_tree_sentinels(tree);
+}
+
+void initialize_view_list(ViewAddress list, ViewWord node_size) {
+    const auto head = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(node_size));
+    view_field(head) = head;
+    view_field(head, 4) = head;
+    view_field(list, 4) = head;
+    view_field(list, 8) = 0;
+}
+
+// 0064B020 decrements the count for each removed node, unlike 0062D9C0.
+void destroy_view_client_stream_list_0064b020(ViewAddress list) {
+    const auto head = view_field(list, 4);
+    for (auto node = view_field(head); node != head;) {
+        const auto next = view_field(node);
+        const auto previous = view_field(node, 4);
+        view_field(previous) = next;
+        view_field(view_field(node), 4) = view_field(node, 4);
+        release_view_client_reference(node + 8u);
+        free_view_storage(node);
+        view_field(list, 8) = view_field(list, 8) - 1u;
+        node = next;
+    }
+    free_view_storage(view_field(list, 4));
+    view_field(list, 4) = 0;
+    view_field(list, 8) = 0;
+}
+
+void destroy_view_client_stream_record_00645690(ViewAddress record) {
+    ViewCleanup text{[record] {
+        reinterpret_cast<GameViewWideString*>(record)->destroy_0062d780();
+    }};
+    destroy_view_client_stream_list_0064b020(record + 0x10u);
+}
+
+void destroy_view_client_stream_text_tree_00645250(ViewAddress tree) {
+    destroy_view_tree(tree, [](ViewAddress value) {
+        clear_game_view_character_text_0062d470(reinterpret_cast<void*>(value), nullptr);
+    });
+}
+
+void destroy_view_client_stream_00645100(void* receiver) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_client_stream_table_006fc980);
+    ViewValueBaseScope base{receiver};
+    ViewCleanup text{[self] {
+        network::lower_protocol_0062e820(reinterpret_cast<void*>(self + 0x0cu), nullptr, 1);
+    }};
+    ViewCleanup text_tree{[self] { destroy_view_client_stream_text_tree_00645250(self + 0x1cu); }};
+    ViewCleanup list{[self] { destroy_view_client_stream_list_0064b020(self + 0x30u); }};
+    destroy_view_tree(self + 0x3cu, destroy_view_client_stream_record_00645690);
+}
+
+void construct_view_client_async_base_0064c170(void* receiver) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    view_field(self, 4) = 0;
+    view_field(self) = reinterpret_cast<ViewWord>(network::protocol_stream_view_006fc674);
+    InitializeCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(self + 8u));
+    view_field(self, 0x20) = 0;
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_async_operation_table_006fcb0c);
+    view_field(self, 0x28) = 0;
+    view_field(self, 0x2c) = 0xffffffffu;
+    view_field(self, 0x30) = 1;
+    view_field(self, 0x34) = 0x186a4;
+    view_field<std::uint8_t>(self, 0x38) = 0;
+    view_field<std::uint8_t>(self, 0x39) = 0;
+    view_field<std::uint8_t>(self, 0x3a) = 0;
+    view_field(self, 0x3c) = 0;
+    view_field(self, 0x24) = 0;
+}
+
+void destroy_view_empty_payload_tree(ViewAddress tree) {
+    destroy_view_tree(tree, [](ViewAddress) {}); // 00633B00: the nodes carry no owning value.
+}
+
+// 0066FF30: Release the first tree's separately allocated values in iterator
+// order, then destroy the reference tree before freeing the first tree's nodes.
+void destroy_view_client_transport_trees_0066ff30(ViewAddress tree) {
+    ViewCleanup entries{[tree] { destroy_view_empty_payload_tree(tree); }};
+    ViewCleanup references{[tree] { destroy_view_tree(tree + 0x14u, release_view_client_reference); }};
+    for (auto node = view_field(view_field(tree, 4)); node != view_field(tree, 4);
+         advance_game_view_timer_iterator_0065a200(&node, nullptr)) {
+        const auto value = view_field(node, 0x10);
+        if (value != 0) {
+            release_view_client_reference(value);
+            free_view_storage(value);
+        }
+    }
+}
+
+// Main 0064D3F0. Drain the two indexes while holding their shared lock.
+void cancel_view_transport_timers_0064d3f0(ViewAddress connection) {
+    ViewLockScope lock(connection);
+    auto& entries = *reinterpret_cast<ViewTimerBucket*>(connection + 0x18u);
+    auto& references = *reinterpret_cast<ViewTimerBucket*>(connection + 0x2cu);
+    auto* node = entries.head->left;
+    while (node != entries.head) {
+        auto* const entry = node;
+        auto timer = view_field(view_field(reinterpret_cast<ViewAddress>(entry), 0x10));
+        if (timer != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(timer + 4u));
+        ViewCleanup retained{[&timer] {
+            release_view_client_reference(reinterpret_cast<ViewAddress>(&timer));
+        }};
+        const auto record = view_field(reinterpret_cast<ViewAddress>(entry), 0x10);
+        node = unlink_view_tree_node(entries, entry);
+        free_view_storage(reinterpret_cast<ViewAddress>(entry));
+        --entries.size;
+        auto* const reference = reinterpret_cast<ViewTimerNode*>(view_field(record, 4));
+        unlink_view_tree_node(references, reference);
+        release_view_client_reference(reinterpret_cast<ViewAddress>(reference) + 0x0cu);
+        free_view_storage(reinterpret_cast<ViewAddress>(reference));
+        --references.size;
+        release_view_client_reference(record);
+        free_view_storage(record);
+        cancel_game_view_timer_0064c3e0(reinterpret_cast<void*>(timer), nullptr, 1);
+    }
+}
+
+void __fastcall cancel_game_view_client_transport_0064d6f0(void* receiver, void*) {
+    cancel_view_transport_timers_0064d3f0(reinterpret_cast<ViewAddress>(receiver) + 0x44u);
+}
+
+// These are the exact terminal transport virtuals.
+void __fastcall notify_view_client_transport_0064c1c0(void*, void*) {}
+std::uint8_t __fastcall accept_view_client_transport_0067c300(void*, void*, void*, ViewWord) { return 0; }
+
+void construct_view_client_transport_0067c230(void* receiver) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    construct_view_client_async_base_0064c170(receiver);
+    ViewAsyncOperationBaseScope base{receiver};
+    InitializeCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(self + 0x44u));
+    ViewDeleteSectionScope section{self + 0x44u};
+    initialize_view_tree(self + 0x5cu, 0x18, 0x14, 1);
+    ViewCleanup entries{[self] { destroy_view_empty_payload_tree(self + 0x5cu); }};
+    initialize_view_tree(self + 0x70u, 0x18, 0x14, 1);
+    view_field<std::uint8_t>(self, 0x84) = 1;
+    view_field<std::uint8_t>(self, 0x85) = 0;
+    view_field(self, 0x88) = 0;
+    view_field(self, 0x8c) = 0;
+    view_field(self, 0x98) = 60000;
+    view_field(self, 0x9c) = 60000;
+    view_field(self, 0xa0) = 60000;
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_client_transport_table_006fcda0);
+    view_field<std::uint8_t>(self, 0x95) = 8;
+    view_field<std::uint8_t>(self, 0x96) = 0;
+    entries.armed = false;
+    section.armed = false;
+    base.armed = false;
+}
+
+void destroy_view_client_transport_0066acd0(void* receiver) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    ViewAsyncOperationBaseScope base{receiver};
+    ViewDeleteSectionScope section{self + 0x44u};
+    ViewCleanup trees{[self] { destroy_view_client_transport_trees_0066ff30(self + 0x5cu); }};
+    ViewCleanup first_reference{[self] { release_view_client_reference(self + 0x88u); }};
+    release_view_client_reference(self + 0x8cu);
+}
+
+template<bool commit_each_erase>
+void destroy_view_client_base_list(ViewAddress list) {
+    const auto head = view_field(list, 4);
+    auto node = view_field(head);
+    [[maybe_unused]] const bool nonempty = node != head;
+    [[maybe_unused]] ViewWord count = 0;
+    if constexpr (!commit_each_erase) {
+        if (nonempty) count = view_field(list, 8);
+    }
+    while (node != head) {
+        const auto previous = view_field(node, 4);
+        const auto next = view_field(node);
+        view_field(previous) = next;
+        view_field(next, 4) = previous;
+        clear_game_view_record_text_0062b4c0(reinterpret_cast<void*>(node + 8u), nullptr);
+        free_view_storage(node);
+        if constexpr (commit_each_erase) view_field(list, 8) = view_field(list, 8) - 1u;
+        else --count;
+        node = next;
+    }
+    if constexpr (!commit_each_erase) {
+        if (nonempty) view_field(list, 8) = count;
+    }
+    free_view_storage(head);
+    view_field(list, 4) = 0;
+    view_field(list, 8) = 0;
+}
+
+void destroy_view_client_base_string(ViewAddress self) {
+    reset_native_string_0062e250(reinterpret_cast<void*>(self + 0xc4u), nullptr, 1);
+}
+
+void replace_view_client_reference(ViewAddress home, ViewWord value) {
+    if (view_field(home) == value) return;
+    release_view_client_reference(home);
+    if (value != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(value + 4u));
+    view_field(home) = value;
+}
+
+// 006396D0: Compare the six endpoint bytes in wire order, not as host words.
+bool view_address_less(ViewAddress left, ViewAddress right) {
+    for (ViewWord offset = 0x16; offset != 0x1c; ++offset) {
+        const auto lhs = view_field<std::uint8_t>(left, offset);
+        const auto rhs = view_field<std::uint8_t>(right, offset);
+        if (lhs != rhs) return lhs < rhs;
+    }
+    return false;
+}
+
+// 0067E4A0: The endpoint tree maps addresses to nodes in the pending list.
+ViewAddress find_view_cached_address_0067e4a0(ViewAddress tree, ViewAddress address) {
+    const auto head = view_field(tree, 4);
+    const auto nil = view_field(tree, 8);
+    auto result = head;
+    for (auto node = view_field(head, 4); node != nil;) {
+        if (view_address_less(node + 0x0cu, address)) node = view_field(node, 8);
+        else {
+            result = node;
+            node = view_field(node);
+        }
+    }
+    return result == head || view_address_less(address, result + 0x0cu) ? head : result;
+}
+
+// 006813A0: Placement-copy into a newly allocated list node. The stock
+// comparison of the zero-extended refcount against -1 never shares the string.
+void copy_view_cached_address_006813a0(ViewAddress destination, ViewAddress source) {
+    view_field<std::uint8_t>(destination) = view_field<std::uint8_t>(source);
+    view_field<std::uint8_t>(destination, 4) = view_field<std::uint8_t>(source, 4);
+    view_field(destination, 8) = 0;
+    view_field(destination, 0x0c) = 0;
+    view_field(destination, 0x10) = 0;
+    const auto length = view_field(source, 0x0c);
+    auto* const text = reinterpret_cast<void*>(destination + 4u);
+    if ((reserve_native_string_00630f30(text, nullptr, length, 1) & 0xffu) != 0) {
+        auto data = view_field(source, 8);
+        if (data == 0) data = reinterpret_cast<ViewWord>(protocol_native_view_006fc5f8);
+        copy_view_blocks(view_field(destination, 8), data, length);
+        terminate_native_string_00630f10(text, nullptr, length);
+    }
+    for (ViewWord offset = 0x14; offset != 0x24; offset += 4u)
+        view_field(destination, offset) = view_field(source, offset);
+    view_field<std::uint8_t>(destination, 0x24) = view_field<std::uint8_t>(source, 0x24);
+}
+
+// 0067BDC0: Replace an existing endpoint's pending-list node under the cache lock.
+void requeue_view_cached_address_0067bdc0(ViewAddress context, ViewAddress address) {
+    ViewLockScope lock(context + 0x0cu);
+    const auto entry = find_view_cached_address_0067e4a0(context + 0x24u, address);
+    if (entry == view_field(context, 0x28)) return;
+
+    const auto previous_node = view_field(entry, 0x34);
+    const auto previous = view_field(previous_node, 4);
+    const auto next = view_field(previous_node);
+    view_field(previous) = next;
+    view_field(next, 4) = previous;
+    clear_game_view_record_text_0062b4c0(reinterpret_cast<void*>(previous_node + 8u), nullptr);
+    free_view_storage(previous_node);
+    view_field(context, 0x40) = view_field(context, 0x40) - 1u;
+
+    const auto head = view_field(context, 0x3c);
+    auto tail = view_field(head, 4);
+    const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(0x30));
+    view_field(node) = head;
+    if (tail == 0) tail = node;
+    view_field(node, 4) = tail;
+    view_field(head, 4) = node;
+    view_field(view_field(node, 4)) = node;
+    copy_view_cached_address_006813a0(node + 8u, address);
+    view_field(context, 0x40) = view_field(context, 0x40) + 1u;
+    view_field(entry, 0x34) = node;
+}
+
+void clear_view_client_reference(ViewAddress home) {
+    const auto reference = view_field(home);
+    if (reference == 0) return;
+    delete_view_reference(reference);
+    view_field(home) = 0;
+}
+
+// 006561C0 / 00656260. The event at +0x08 is an embedded handle owner.
+void construct_view_timer_worker_base_006561c0(ViewAddress self) {
+    view_field(self, 8) = reinterpret_cast<ViewWord>(game_view_worker_event_table_006fcb24);
+    view_field(self, 0x0c) = reinterpret_cast<ViewWord>(CreateEventA(nullptr, FALSE, FALSE, nullptr));
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_worker_base_table_006fcb9c);
+    view_field<std::uint8_t>(self, 4) = 1;
+    view_field<std::uint8_t>(self, 5) = 0;
+    view_field<std::uint8_t>(self, 6) = 0;
+    view_field(self, 0x10) = 2;
+}
+
+void destroy_view_timer_worker_base_00656260(ViewAddress self) {
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_worker_base_table_006fcb9c);
+    const auto event = view_field(self, 0x0c);
+    view_field(self, 8) = reinterpret_cast<ViewWord>(game_view_worker_event_table_006fcb24);
+    CloseHandle(reinterpret_cast<HANDLE>(event));
+}
+
+void clear_view_timer_bucket(ViewAddress tree) {
+    const auto head = view_field(tree, 4);
+    ViewWord output;
+    erase_game_view_timer_range_0065a150(reinterpret_cast<void*>(tree), nullptr, &output,
+        view_field(head), head);
+}
+
+void destroy_view_timer_bucket_0064d840(ViewAddress tree) {
+    clear_view_timer_bucket(tree);
+    free_view_tree_sentinels(tree);
+}
+
+void cancel_view_timer_bucket(ViewAddress tree) {
+    for (auto node = view_field(view_field(tree, 4)); node != view_field(tree, 4);
+         advance_game_view_timer_iterator_0065a200(&node, nullptr)) {
+        auto* const timer = reinterpret_cast<void*>(view_field(node, 0x10));
+        unlink_game_view_timer_0064c360(timer, nullptr, 0);
+        cancel_game_view_timer_0064c3e0(timer, nullptr, 1);
+    }
+}
+
+// Main 0064D9F0. Detach and cancel both buckets before releasing their references.
+void stop_view_timer_0064d9f0(ViewAddress self) {
+    ViewLockScope lock(self + 0x1cu);
+    cancel_view_timer_bucket(self + 0x34u);
+    cancel_view_timer_bucket(self + 0x48u);
+    clear_view_timer_bucket(self + 0x34u);
+    clear_view_timer_bucket(self + 0x48u);
+    view_field(self, 0x5c) = 0;
+}
+}
+
+// Main 0067C650. The context is retained after all the base/member defaults are installed.
+void* __fastcall construct_game_view_client_base_0067c650(void* receiver, void*, void* context) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    construct_view_client_transport_0067c230(receiver);
+    ViewCleanup transport{[receiver] { destroy_view_client_transport_0066acd0(receiver); }};
+    const auto reference = reinterpret_cast<ViewWord>(context);
+    view_field<std::uint8_t>(self, 0xa4) = static_cast<std::uint8_t>(reference);
+    initialize_view_list(self + 0xa4u, 0x30);
+    ViewCleanup list{[self] { destroy_view_client_base_list<false>(self + 0xa4u); }};
+    view_field(self, 0xb4) = 0;
+    ViewCleanup pending{[self] { release_view_client_reference(self + 0xb4u); }};
+    view_field(self, 0xb8) = 0;
+    ViewCleanup ready{[self] { release_view_client_reference(self + 0xb8u); }};
+    construct_game_view_address_00638770(reinterpret_cast<void*>(self + 0xc0u), nullptr);
+    ViewCleanup text{[self] { destroy_view_client_base_string(self); }};
+    view_field(self, 0xf8) = 0;
+    ViewCleanup retained_context{[self] { release_view_client_reference(self + 0xf8u); }};
+    view_field(self, 0xfc) = 0;
+    ViewCleanup first_reference{[self] { release_view_client_reference(self + 0xfcu); }};
+    view_field(self, 0x100) = 0;
+    ViewCleanup second_reference{[self] { release_view_client_reference(self + 0x100u); }};
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_client_base_table_006fcdb4);
+    view_field(self, 0x98) = 20000;
+    view_field(self, 0x9c) = 20000;
+    view_field(self, 0xa0) = 20000;
+    view_field(self, 0xec) = 0x186a4;
+    view_field(self, 0xf4) = 0x186a4;
+    view_field<std::uint8_t>(self, 0x94) = 4;
+    view_field(self, 0x90) = 0;
+    view_field<std::uint8_t>(self, 0xe8) = 1;
+    view_field<std::uint8_t>(self, 0xf0) = 0;
+    view_field<std::uint8_t>(self, 0xe9) = 1;
+    replace_view_client_reference(self + 0xf8u, reference);
+    second_reference.armed = false;
+    first_reference.armed = false;
+    retained_context.armed = false;
+    text.armed = false;
+    ready.armed = false;
+    pending.armed = false;
+    list.armed = false;
+    transport.armed = false;
+    return receiver;
+}
+
+// Main 0067C7F0. The stream at +0x104 is owned by the derived client.
+void __fastcall destroy_game_view_client_base_0067c7f0(void* receiver, void*) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_client_base_table_006fcdb4);
+    ViewCleanup transport{[receiver] { destroy_view_client_transport_0066acd0(receiver); }};
+    ViewCleanup list{[self] { destroy_view_client_base_list<false>(self + 0xa4u); }};
+    ViewCleanup pending{[self] { release_view_client_reference(self + 0xb4u); }};
+    ViewCleanup ready{[self] { release_view_client_reference(self + 0xb8u); }};
+    ViewCleanup text{[self] { destroy_view_client_base_string(self); }};
+    ViewCleanup context{[self] { release_view_client_reference(self + 0xf8u); }};
+    ViewCleanup first_reference{[self] { release_view_client_reference(self + 0xfcu); }};
+    release_view_client_reference(self + 0x100u);
+    first_reference.armed = false;
+    release_view_client_reference(self + 0xfcu);
+    context.armed = false;
+    release_view_client_reference(self + 0xf8u);
+    text.armed = false;
+    destroy_view_client_base_string(self);
+    ready.armed = false;
+    release_view_client_reference(self + 0xb8u);
+    pending.armed = false;
+    release_view_client_reference(self + 0xb4u);
+    list.armed = false;
+    destroy_view_client_base_list<true>(self + 0xa4u);
+}
+
+// 0067DAA0: Cancel registered operations first, then requeue the endpoint
+// when needed and drop the connection/authentication references in order.
+void __fastcall finish_game_view_client_0067daa0(void* receiver, void*) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    cancel_game_view_client_transport_0064d6f0(receiver, nullptr);
+    const auto status = view_field(self, 0x34);
+    if (status != 0 && (status == 0x186a1 || view_field<std::uint8_t>(self, 0x39) != 0)) {
+        const auto context = view_field(self, 0xf8);
+        if (context != 0) requeue_view_cached_address_0067bdc0(context, self + 0xc0u);
+    }
+    const auto connection = view_field(self, 0x88);
+    if (connection != 0 && (view_field<std::uint8_t>(self, 0xe9) != 0 ||
+        view_field(self, 0x34) != 0 || view_field<std::uint8_t>(self, 0x39) != 0)) {
+        close_game_view_connection_00636ce0(reinterpret_cast<void*>(connection), nullptr);
+        clear_view_client_reference(self + 0x88u);
+    }
+    clear_view_client_reference(self + 0xb4u);
+}
+
+std::uint32_t __fastcall game_view_client_default_handshake_0067c700(void*, void*) { return 0x186dc; }
+std::uint32_t __fastcall game_view_client_default_reply_0067c710(void*, void*) { return 0; }
+void __fastcall game_view_client_default_cleanup_0062c9b0(void*, void*) {}
+
+// Main 00647220. Publish the new stream only after every subobject is initialized.
+void __fastcall initialize_game_view_client_00647220(void* receiver, void*) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    view_field<std::uint8_t>(self, 0x94) = 4;
+    const auto stream = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(0x54));
+    if (stream != 0) {
+        ViewCleanup storage{[stream] { free_view_storage(stream); }};
+        view_field(stream, 4) = 0;
+        view_field(stream) = reinterpret_cast<ViewWord>(network::protocol_stream_view_006fc674);
+        ViewValueBaseScope base{reinterpret_cast<void*>(stream)};
+        network::lower_protocol_0062e820(reinterpret_cast<void*>(stream + 0x0cu), nullptr, 0);
+        ViewCleanup text{[stream] {
+            network::lower_protocol_0062e820(reinterpret_cast<void*>(stream + 0x0cu), nullptr, 1);
+        }};
+        initialize_view_tree(stream + 0x1cu, 0x20, 0x1c, 0);
+        ViewCleanup text_tree{[stream] { destroy_view_client_stream_text_tree_00645250(stream + 0x1cu); }};
+        initialize_view_list(stream + 0x30u, 0x0c);
+        ViewCleanup list{[stream] {
+            destroy_game_view_record_list_0062d9c0(reinterpret_cast<void*>(stream + 0x30u), nullptr);
+        }};
+        initialize_view_tree(stream + 0x3cu, 0x2c, 0x28, 0);
+        view_field(stream) = reinterpret_cast<ViewWord>(game_view_client_stream_table_006fc980);
+        view_field(stream, 8) = 0x06020837;
+        list.armed = false;
+        text_tree.armed = false;
+        text.armed = false;
+        base.armed = false;
+        storage.armed = false;
+    }
+    replace_view_client_reference(self + 0x104u, stream);
+}
+
+__declspec(noinline) void* __fastcall delete_game_view_client_stream_00645230(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    destroy_view_client_stream_00645100(receiver);
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+__declspec(noinline) void* __fastcall delete_game_view_client_base_0067c720(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    destroy_game_view_client_base_0067c7f0(receiver, nullptr);
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+__declspec(noinline) void* __fastcall delete_game_view_client_transport_0067c310(
+    void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    destroy_view_client_transport_0066acd0(receiver);
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+__declspec(noinline) void* __fastcall delete_game_view_client_006473b0(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    {
+        ViewClientBaseScope base{receiver};
+        release_view_client_reference(reinterpret_cast<ViewAddress>(receiver) + 0x104u);
+    }
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+// Main 0064D700. Both timer trees own separate head and nil nodes.
+void* __fastcall construct_game_view_timer_0064d700(void* receiver, void*) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    construct_view_timer_worker_base_006561c0(self);
+    ViewCleanup worker{[self] { destroy_view_timer_worker_base_00656260(self); }};
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_timer_worker_base_table_006fc89c);
+    InitializeCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(self + 0x1cu));
+    ViewDeleteSectionScope section{self + 0x1cu};
+    initialize_view_tree(self + 0x34u, sizeof(ViewTimerNode), offsetof(ViewTimerNode, color), 1);
+    ViewCleanup current{[self] { destroy_view_timer_bucket_0064d840(self + 0x34u); }};
+    initialize_view_tree(self + 0x48u, sizeof(ViewTimerNode), offsetof(ViewTimerNode, color), 1);
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_timer_worker_table_006fcb38);
+    view_field(self, 0x5c) = 0;
+    current.armed = false;
+    section.armed = false;
+    worker.armed = false;
+    return receiver;
+}
+
+// Main 0064D910. Stop under the lock; free the overflow tree before the current tree.
+void __fastcall destroy_game_view_timer_0064d910(void* receiver, void*) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_timer_worker_table_006fcb38);
+    ViewCleanup worker{[self] { destroy_view_timer_worker_base_00656260(self); }};
+    ViewDeleteSectionScope section{self + 0x1cu};
+    ViewCleanup current{[self] { destroy_view_timer_bucket_0064d840(self + 0x34u); }};
+    ViewCleanup overflow{[self] { destroy_view_timer_bucket_0064d840(self + 0x48u); }};
+    stop_view_timer_0064d9f0(self);
+}
+
+__declspec(noinline) void* __fastcall delete_game_view_timer_0064d820(void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    destroy_game_view_timer_0064d910(receiver, nullptr);
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+__declspec(noinline) void* __fastcall delete_game_view_worker_event_0064c9d0(
+    void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    const auto event = view_field(self, 4);
+    view_field(self) = reinterpret_cast<ViewWord>(game_view_worker_event_table_006fcb24);
+    CloseHandle(reinterpret_cast<HANDLE>(event));
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+void __fastcall run_game_view_timer_worker_0064dde0(void* receiver, void*) {
+    auto* const timer = static_cast<GameViewTimer*>(receiver);
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    view_field(self, 0x5c) = GetTickCount();
+    for (;;) {
+        const auto remaining = timer->remaining_0064dd90();
+        WaitForSingleObjectEx(reinterpret_cast<HANDLE>(view_field(self, 0x0c)), remaining, TRUE);
+        if (view_field<std::uint8_t>(self, 4) != 0) return;
+        timer->advance_0064dc20();
+    }
+}
+
+namespace {
+// Main 00657400: resolve the original 32-bit DbgHelp exports in order.
+struct ViewWorkerSymbols {
+    HMODULE library;
+    decltype(&StackWalk) walk;
+    decltype(&SymLoadModule) load_module;
+    decltype(&SymSetOptions) set_options;
+    decltype(&SymGetOptions) get_options;
+    decltype(&SymInitialize) initialize;
+    decltype(&SymFunctionTableAccess) function_table;
+    decltype(&SymGetModuleInfo) module_info;
+    decltype(&SymUnDName) undecorate_symbol;
+    decltype(&UnDecorateSymbolName) undecorate_name;
+    decltype(&SymGetSymFromAddr) symbol_from_address;
+};
+
+ViewWorkerSymbols view_worker_symbols;
+std::uint8_t view_worker_symbols_guard_00f9ce68;
+volatile std::uint8_t view_worker_symbols_cached_00f9cf2c;
+std::uint8_t view_worker_symbols_available_00f9cf2d;
+
+void __cdecl release_view_worker_symbols_00657530() {
+    if (view_worker_symbols.library != nullptr) FreeLibrary(view_worker_symbols.library);
+}
+
+template<class Entry>
+bool load_view_worker_symbol(Entry& entry, const char* name) {
+    entry = reinterpret_cast<Entry>(GetProcAddress(view_worker_symbols.library, name));
+    return entry != nullptr;
+}
+
+bool load_view_worker_symbols_00657400() {
+    auto& symbols = view_worker_symbols;
+    if ((view_worker_symbols_guard_00f9ce68 & 1u) == 0) {
+        view_worker_symbols_guard_00f9ce68 |= 1u;
+        symbols.library = nullptr;
+        register_exit_006c4f40(release_view_worker_symbols_00657530);
+    }
+    symbols.library = LoadLibraryA("DbgHelp.dll");
+    return symbols.library != nullptr &&
+        load_view_worker_symbol(symbols.walk, "StackWalk") &&
+        load_view_worker_symbol(symbols.load_module, "SymLoadModule") &&
+        load_view_worker_symbol(symbols.set_options, "SymSetOptions") &&
+        load_view_worker_symbol(symbols.get_options, "SymGetOptions") &&
+        load_view_worker_symbol(symbols.initialize, "SymInitialize") &&
+        load_view_worker_symbol(symbols.function_table, "SymFunctionTableAccess") &&
+        load_view_worker_symbol(symbols.module_info, "SymGetModuleInfo") &&
+        load_view_worker_symbol(symbols.undecorate_symbol, "SymUnDName") &&
+        load_view_worker_symbol(symbols.undecorate_name, "UnDecorateSymbolName") &&
+        load_view_worker_symbol(symbols.symbol_from_address, "SymGetSymFromAddr");
+}
+
+bool view_worker_symbols_ready_006573e0() {
+    if (view_worker_symbols_cached_00f9cf2c == 0)
+        view_worker_symbols_available_00f9cf2d = load_view_worker_symbols_00657400();
+    return view_worker_symbols_available_00f9cf2d != 0;
+}
+
+DWORD CALLBACK view_worker_module_base_00657550(HANDLE process, DWORD address) {
+    IMAGEHLP_MODULE module;
+    static_assert(sizeof(module) == 0x23c);
+    module.SizeOfStruct = sizeof(module);
+    if (view_worker_symbols.module_info(process, address, &module)) return module.BaseOfImage;
+
+    MEMORY_BASIC_INFORMATION region;
+    static_assert(sizeof(region) == 0x1c);
+    if (!VirtualQueryEx(process, reinterpret_cast<void*>(address), &region, sizeof(region))) return 0;
+    char path[MAX_PATH]{};
+    const auto base = reinterpret_cast<DWORD>(region.AllocationBase);
+    const auto found = GetModuleFileNameA(static_cast<HMODULE>(region.AllocationBase), path, sizeof(path));
+    if (!view_worker_symbols.load_module(process, nullptr, found ? path : nullptr, nullptr, base, 0))
+        GetLastError();
+    return base;
+}
+
+struct ViewWorkerSymbolText {
+    DWORD address;
+    DWORD displacement;
+    char module[0x1000];
+    char symbol[0x1000];
+};
+
+void describe_view_worker_address_00657610(HANDLE process, DWORD address, ViewWorkerSymbolText& text) {
+    crt_fill_006d5d40(&text, 0, sizeof(text));
+    IMAGEHLP_MODULE module;
+    module.SizeOfStruct = sizeof(module);
+    if (view_worker_symbols.module_info(process, address, &module)) {
+        const char* basename = find_last_character_006c5b20(module.ImageName, '\\');
+        lstrcpynA(text.module, basename ? basename + 1 : module.ImageName, sizeof(text.module));
+        lstrcatA(text.module, "! ");
+    } else {
+        lstrcpyA(text.module, "<no module>");
+    }
+
+    struct {
+        IMAGEHLP_SYMBOL record;
+        char name_tail[0x1000];
+    } buffer;
+    static_assert(sizeof(IMAGEHLP_SYMBOL) == 0x18 && offsetof(IMAGEHLP_SYMBOL, Name) == 0x14);
+    char undecorated[0x1000];
+    char displaced[0x1000];
+    const char* name;
+    __try {
+        buffer.record.SizeOfStruct = sizeof(buffer.record);
+        buffer.record.Address = address;
+        buffer.record.MaxNameLength = 0xfff;
+        if (view_worker_symbols.symbol_from_address(process, address, &text.displacement, &buffer.record)) {
+            name = reinterpret_cast<const char*>(&buffer) + offsetof(IMAGEHLP_SYMBOL, Name);
+            if (view_worker_symbols.undecorate_name(name, undecorated, sizeof(undecorated), 0x82) ||
+                view_worker_symbols.undecorate_symbol(&buffer.record, undecorated, sizeof(undecorated)))
+                name = undecorated;
+            if (text.displacement != 0) {
+                wsprintfA(displaced, "%s + %d bytes", name, text.displacement);
+                name = displaced;
+            }
+        } else {
+            name = "<no symbol>";
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        name = "<EX: no symbol>";
+        text.displacement = address - module.BaseOfImage;
+    }
+    lstrcpynA(text.symbol, name, sizeof(text.symbol));
+}
+
+// Main 006C74C4: preserve the recovered CRT's stream locks and format parser.
+void __cdecl print_view_worker_report_006c74c4(CrtStream* stream, const char* format, ...) {
+    crt_lock_stream_006c7c8c(stream);
+    const auto temporary = crt_begin_temporary_buffer_006d2bcf(stream);
+    va_list arguments;
+    va_start(arguments, format);
+    crt_format_stream_006cc5c4(stream, format, arguments);
+    va_end(arguments);
+    crt_end_temporary_buffer_006d2c5c(temporary, stream);
+    crt_unlock_stream_006c7cde(stream);
+}
+
+void write_view_worker_stack_00656fe0(EXCEPTION_POINTERS* exception) {
+    const auto configuration = reinterpret_cast<ViewAddress>(menus::diagnostic_configuration_00656fa0());
+    if (view_field(configuration, 8) == 0) return;
+    const auto* const path = reinterpret_cast<const char*>(view_field(configuration, 4));
+    auto* const report = crt_open_stream_006c8b4d(path ? path : "", "a+");
+    if (report == nullptr) return;
+    ViewCleanup close_report{[report] { crt_close_stream_006c8c99(report); }};
+    const auto time = static_cast<std::int32_t>(network::worker_clock_006c5825(nullptr));
+    const auto calendar = reinterpret_cast<ViewWord>(menus::lap_class_crt_localtime_wrapper_006c56c5(&time));
+    char line[1000];
+    menus::lap_crt_strftime_006c9d14(reinterpret_cast<ViewWord>(line), sizeof(line),
+        reinterpret_cast<ViewWord>("\n\n*** Begin WONDebug StackTrace %c ***\n"), calendar);
+    print_view_worker_report_006c74c4(report, line);
+
+    const bool symbols_ready = view_worker_symbols_ready_006573e0();
+    DWORD* addresses = nullptr;
+    ViewCleanup free_addresses{[&addresses] { menus::delete_no_track_object_00401cf0(addresses); }};
+    free_addresses.armed = symbols_ready;
+    if (!symbols_ready) {
+        print_view_worker_report_006c74c4(report, "Unable to load DbgHelp.dll functions.\n");
+    } else {
+        const auto process = GetCurrentProcess();
+        unsigned count = 0;
+        if (view_worker_symbols.initialize(process, nullptr, FALSE)) {
+            view_worker_symbols.set_options(view_worker_symbols.get_options() & ~SYMOPT_UNDNAME);
+            const auto thread = GetCurrentThread();
+            CONTEXT current;
+            CONTEXT* context;
+            if (exception != nullptr) {
+                context = exception->ContextRecord;
+            } else {
+                current.ContextFlags = CONTEXT_FULL;
+                if (!GetThreadContext(thread, &current)) return;
+                context = &current;
+            }
+            STACKFRAME frame{};
+            frame.AddrPC.Offset = context->Eip;
+            frame.AddrFrame.Offset = context->Ebp;
+            frame.AddrStack.Offset = context->Esp;
+            frame.AddrPC.Mode = frame.AddrFrame.Mode = frame.AddrStack.Mode = AddrModeFlat;
+            unsigned capacity = 0;
+            // The stock in-process walk passes the process pseudo-handle twice.
+            while (view_worker_symbols.walk(IMAGE_FILE_MACHINE_I386, process, process, &frame, context,
+                nullptr, view_worker_symbols.function_table, view_worker_module_base_00657550, nullptr)) {
+                if (count == capacity) {
+                    capacity = capacity != 0 ? capacity * 2 : 1;
+                    auto* const next = static_cast<DWORD*>(menus::allocate_no_track_object_00401d10(
+                        capacity * sizeof(DWORD)));
+                    if (next != nullptr && count != 0)
+                        crt_move_006c5390(next, addresses, count * sizeof(DWORD));
+                    menus::delete_no_track_object_00401cf0(addresses);
+                    addresses = next;
+                }
+                addresses[count++] = frame.AddrPC.Offset;
+                if (count == 0x400) break;
+            }
+        } else {
+            wsprintfA(line, "AfxDumpStack Error: IMAGEHLP.DLL wasn't found. GetLastError() returned 0x%8.8X\n",
+                GetLastError());
+            print_view_worker_report_006c74c4(report, line);
+        }
+        for (unsigned i = 0; i != count; ++i) {
+            wsprintfA(line, "%8.8X: ", addresses[i]);
+            print_view_worker_report_006c74c4(report, line);
+            ViewWorkerSymbolText text;
+            describe_view_worker_address_00657610(process, addresses[i], text);
+            print_view_worker_report_006c74c4(report, text.module);
+            print_view_worker_report_006c74c4(report, text.symbol);
+            print_view_worker_report_006c74c4(report, "\n");
+        }
+    }
+    menus::lap_crt_strftime_006c9d14(reinterpret_cast<ViewWord>(line), sizeof(line),
+        reinterpret_cast<ViewWord>("*** End WONDebug StackTrace %c ***\n"), calendar);
+    print_view_worker_report_006c74c4(report, line);
+}
+
+int __cdecl filter_view_worker_fault_00656fd0(EXCEPTION_POINTERS* exception) {
+    write_view_worker_stack_00656fe0(exception);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+template<class Function>
+Function view_worker_slot(ViewAddress self, ViewWord offset) {
+    return reinterpret_cast<Function>(view_field(view_field(self), offset));
+}
+
+DWORD WINAPI view_worker_entry_006591f0(void* receiver) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    __try {
+        view_field(self, 0x18) = GetCurrentThreadId();
+        view_worker_slot<void (__thiscall*)(void*)>(self, 0x10)(receiver);
+        view_field<std::uint8_t>(self, 5) = 0;
+        if (view_field<std::uint8_t>(self, 6) != 0)
+            view_worker_slot<void* (__thiscall*)(void*, ViewWord)>(self, 0x14)(receiver, 1);
+    } __except (filter_view_worker_fault_00656fd0(GetExceptionInformation())) {
+    }
+    return 0;
+}
+
+// Main's _beginthreadex variant uses the game's CRT TLS/hooks and leaves
+// the handle owned by the caller. 006C737B closes its handle on thread exit.
+DWORD WINAPI view_worker_crt_entry_006ca949(void* argument) {
+    auto* const data = static_cast<CrtThreadData*>(argument);
+    if (!TlsSetValue(crt_tls_index_0075d74c, data)) crt_message_exit_006c6708(16);
+    data->thread_id = GetCurrentThreadId();
+    if (crt_thread_begin_hook_0075cb9c != nullptr) crt_thread_begin_hook_0075cb9c();
+
+    DWORD exception;
+    __try {
+        const auto callback = reinterpret_cast<LPTHREAD_START_ROUTINE>(reinterpret_cast<ViewWord>(data->callback));
+        const auto result = callback(data->callback_argument);
+        if (crt_thread_end_hook_0075cba0 != nullptr) crt_thread_end_hook_0075cba0();
+        auto* const thread_data = get_thread_data_006cfaf9();
+        if (thread_data == nullptr) crt_message_exit_006c6708(16);
+        free_thread_data_006cfb60(thread_data);
+        ExitThread(result);
+    } __except ((exception = GetExceptionCode(), crt_exception_filter_006d0598(exception, GetExceptionInformation()))) {
+        crt_immediate_exit_006c7ad0(static_cast<std::int32_t>(exception));
+    }
+    return 0;
+}
+
+HANDLE __cdecl begin_view_worker_thread_006ca8de(LPSECURITY_ATTRIBUTES security, DWORD stack_size,
+    LPTHREAD_START_ROUTINE callback, void* receiver, DWORD flags, DWORD* id) {
+    auto* const data = static_cast<CrtThreadData*>(crt_callocate_006d2a92(1, sizeof(CrtThreadData)));
+    DWORD error = 0;
+    if (data != nullptr) {
+        initialize_thread_data_006cfae6(data);
+        data->handle = INVALID_HANDLE_VALUE;
+        data->callback = reinterpret_cast<ThreadCallback>(reinterpret_cast<ViewWord>(callback));
+        data->callback_argument = receiver;
+        const auto handle = CreateThread(security, stack_size, view_worker_crt_entry_006ca949, data, flags, id);
+        if (handle != nullptr) return handle;
+        error = GetLastError();
+    }
+    crt_free_006c6751(data);
+    if (error != 0) map_thread_error_006d0513(error);
+    return nullptr;
+}
+
+ViewWord __fastcall start_view_worker_00659280(void* receiver, void*) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    const DWORD flags = view_field(self, 0x10) == 2 ? 0 : CREATE_SUSPENDED;
+    DWORD id;
+    const auto thread = begin_view_worker_thread_006ca8de(nullptr, 0, view_worker_entry_006591f0,
+        receiver, flags, &id);
+    view_field(self, 0x14) = reinterpret_cast<ViewWord>(thread);
+    if (flags == 0) return reinterpret_cast<ViewWord>(thread);
+    view_worker_slot<BOOL (__thiscall*)(void*)>(self, 0x0c)(receiver);
+    return ResumeThread(reinterpret_cast<HANDLE>(view_field(self, 0x14)));
+}
+
+DWORD __fastcall join_view_worker_006592d0(void* receiver, void*) {
+    return static_cast<menus::WorkerHandleView*>(receiver)->join_006592d0();
+}
+
+std::uint8_t __fastcall is_view_worker_current_thread_006592e0(void* receiver, void*) {
+    const auto id = GetCurrentThreadId();
+    return id == view_field(reinterpret_cast<ViewAddress>(receiver), 0x18);
+}
+
+BOOL __fastcall configure_view_worker_00659300(void* receiver, void*) {
+    const auto self = reinterpret_cast<ViewAddress>(receiver);
+    const auto setting = view_field(self, 0x10);
+    constexpr int priorities[]{THREAD_PRIORITY_HIGHEST, THREAD_PRIORITY_ABOVE_NORMAL,
+        THREAD_PRIORITY_NORMAL, THREAD_PRIORITY_BELOW_NORMAL, THREAD_PRIORITY_LOWEST};
+    const int priority = setting < sizeof(priorities) / sizeof(priorities[0]) ? priorities[setting] : 0;
+    return SetThreadPriority(reinterpret_cast<HANDLE>(view_field(self, 0x14)), priority);
+}
+
+__declspec(noinline) void* __fastcall delete_view_timer_worker_base_0063d280(
+    void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    destroy_view_timer_worker_base_00656260(reinterpret_cast<ViewAddress>(receiver));
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+void __fastcall clear_view_worker_running_00656200(void* receiver, void*) {
+    view_field<std::uint8_t>(reinterpret_cast<ViewAddress>(receiver), 5) = 0;
+}
+
+// These base virtuals are bare RET, XOR AL,AL; RET, and bare RET in Main.
+void __fastcall wait_view_worker_base_00656210(void*, void*) {}
+std::uint8_t __fastcall on_view_worker_base_thread_00656220(void*, void*) { return 0; }
+void __fastcall configure_view_worker_base_00656230(void*, void*) {}
+
+__declspec(noinline) void* __fastcall delete_view_worker_base_00656240(
+    void* receiver, void*, ViewWord) {
+    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    destroy_view_timer_worker_base_00656260(reinterpret_cast<ViewAddress>(receiver));
+    if ((*reinterpret_cast<volatile std::uint8_t*>(homes + 1) & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+BOOL __fastcall signal_view_worker_stop_006562d0(void* receiver, void*) {
+    return static_cast<menus::EventHandleView*>(receiver)->signal_stop_006562d0();
+}
+}
+
+void* const game_view_client_stream_table_006fc980[1]{
+    reinterpret_cast<void*>(delete_game_view_client_stream_00645230),
+};
+
+void* const game_view_client_transport_table_006fcda0[4]{
+    reinterpret_cast<void*>(delete_game_view_client_transport_0067c310),
+    reinterpret_cast<void*>(notify_view_client_transport_0064c1c0),
+    reinterpret_cast<void*>(cancel_game_view_client_transport_0064d6f0),
+    reinterpret_cast<void*>(accept_view_client_transport_0067c300),
+};
+
+void* const game_view_worker_event_table_006fcb24[1]{
+    reinterpret_cast<void*>(delete_game_view_worker_event_0064c9d0),
+};
+
+void* const game_view_worker_base_table_006fcb9c[7]{
+    reinterpret_cast<void*>(clear_view_worker_running_00656200),
+    reinterpret_cast<void*>(wait_view_worker_base_00656210),
+    reinterpret_cast<void*>(on_view_worker_base_thread_00656220),
+    reinterpret_cast<void*>(configure_view_worker_base_00656230),
+    reinterpret_cast<void*>(menus::pure_call_006c4ac0),
+    reinterpret_cast<void*>(delete_view_worker_base_00656240),
+    reinterpret_cast<void*>(signal_view_worker_stop_006562d0),
+};
+
+void* const game_view_timer_worker_base_table_006fc89c[7]{
+    reinterpret_cast<void*>(start_view_worker_00659280),
+    reinterpret_cast<void*>(join_view_worker_006592d0),
+    reinterpret_cast<void*>(is_view_worker_current_thread_006592e0),
+    reinterpret_cast<void*>(configure_view_worker_00659300),
+    reinterpret_cast<void*>(menus::pure_call_006c4ac0),
+    reinterpret_cast<void*>(delete_view_timer_worker_base_0063d280),
+    reinterpret_cast<void*>(signal_view_worker_stop_006562d0),
+};
+
+void* const game_view_timer_worker_table_006fcb38[7]{
+    reinterpret_cast<void*>(start_view_worker_00659280),
+    reinterpret_cast<void*>(join_view_worker_006592d0),
+    reinterpret_cast<void*>(is_view_worker_current_thread_006592e0),
+    reinterpret_cast<void*>(configure_view_worker_00659300),
+    reinterpret_cast<void*>(run_game_view_timer_worker_0064dde0),
+    reinterpret_cast<void*>(delete_game_view_timer_0064d820),
+    reinterpret_cast<void*>(signal_view_worker_stop_006562d0),
+};
 
 #pragma runtime_checks("", restore)
 }

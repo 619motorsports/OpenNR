@@ -63,8 +63,10 @@ failed:
     return -1;
 }
 
+} // namespace
+
 // Server 006D6188. The writer path uses CRT lock 19 instead of the reader count.
-std::int32_t convert_locale_character(wchar_t* output, const char* input, std::uint32_t count) {
+std::int32_t __cdecl convert_locale_character_006d6188(wchar_t* output, const char* input, std::uint32_t count) {
     InterlockedIncrement(&crt_locale_readers_00fadcf0);
     const bool locked = crt_locale_writers_00fadcec != 0;
     if (locked) {
@@ -77,6 +79,8 @@ std::int32_t convert_locale_character(wchar_t* output, const char* input, std::u
     return result;
 }
 
+namespace {
+
 // Only the startup format: L"%%.%dS" with precision 63 yields L"%.63S".
 void write_startup_wide_name(wchar_t* output, const char* name) {
     unsigned slots = 0;
@@ -84,7 +88,7 @@ void write_startup_wide_name(wchar_t* output, const char* name) {
     for (; slots < 63 && *scan != 0; ++slots) scan += is_lead(*scan) ? 2 : 1;
     wchar_t unit{};
     while (slots--) {
-        const auto stride = convert_locale_character(&unit, name, crt_character_width_0075c4cc);
+        const auto stride = convert_locale_character_006d6188(&unit, name, crt_character_width_0075c4cc);
         if (stride < 1) break;
         *output++ = unit;
         name += stride;

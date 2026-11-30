@@ -1,6 +1,8 @@
 #include "window_input_messages.h"
+#include "graphics/main_renderer.h"
 #include "menus/view_list.h"
-#include "menus/view_registry.h"
+#include "menus/view_registry_geometry.h"
+#include "menus/view_manager_pump.h"
 
 namespace nr2003::server {
 
@@ -22,9 +24,123 @@ extern menus::ViewRegistry* view_registry_00f71914;
 extern menus::ViewRegistryArray* view_registry_array_00f71940;
 std::int32_t server_view_selector_00755540 = -1;
 
+namespace {
+// Server 00610800..006108AB releases only the primary registry's child array.
+void dispose_primary_registry_00610800(menus::ViewRegistry* registry) {
+    using menus::pump_detail::field;
+    auto& primary = static_cast<menus::ViewRegistry* volatile&>(view_registry_00f71914);
+    if (registry != primary) return;
+
+    auto& array_slot = static_cast<menus::ViewRegistryArray* volatile&>(view_registry_array_00f71940);
+    auto* array = array_slot;
+    if (array) {
+        while (field<std::int32_t>(array, 0) > 0) {
+            const auto count = field<std::uint32_t>(array, 0);
+            auto** values = field<void**>(array, 0x0c);
+            if (count != 0) {
+                auto** end = values + count;
+                for (auto** source = values + 1; source != end; ++source)
+                    field<void*>(source - 1, 0) = field<void*>(source, 0);
+                field<std::uint32_t>(array, 0) = count - 1u;
+            }
+            // The child comes from the compacted buffer, not the removed entry.
+            if (auto* child = field<menus::ViewRegistry*>(values, 0)) {
+                dispose_primary_registry_00610800(child);
+                ::_memFree(child);
+                array = array_slot;
+            }
+        }
+        if (auto* values = field<void**>(array, 0x0c)) {
+            ::_memFree(values);
+            field<void**>(array, 0x0c) = nullptr;
+            field<std::uint32_t>(array, 0) = 0;
+            field<std::uint32_t>(array, 4) = 0;
+        }
+        ::_memFree(array);
+    }
+    array_slot = nullptr;
+}
+
+const float registry_aspect_limit_006f7e34 = 1.34f; // 1f 85 ab 3f
+
+// Server 00610580: the deltas are signed for x87, but their arithmetic wraps.
+__declspec(noinline) void __fastcall set_registry_rectangle_00610580(menus::ViewRegistry* registry, void*,
+    std::int32_t left, std::int32_t top, std::int32_t right, std::int32_t bottom) {
+    auto width_delta = static_cast<std::uint32_t>(right) - static_cast<std::uint32_t>(left);
+    auto height_delta = static_cast<std::uint32_t>(bottom) - static_cast<std::uint32_t>(top);
+    const bool odd_width = (width_delta & 1u) != 0;
+    if (odd_width) {
+        ++width_delta;
+        ++height_delta;
+    }
+
+    std::uint16_t status;
+    __asm {
+        fild dword ptr [width_delta]
+        fidiv dword ptr [height_delta]
+        fcomp dword ptr [registry_aspect_limit_006f7e34]
+        fnstsw ax
+        mov status, ax
+    }
+    // C0 is also set for unordered comparisons; only the clear case clamps.
+    if ((status & 0x0100u) == 0) {
+        auto clamped_width = static_cast<std::int32_t>(height_delta * 4u) / 3;
+        if (odd_width) --clamped_width;
+        right = static_cast<std::int32_t>(
+            static_cast<std::uint32_t>(left) + static_cast<std::uint32_t>(clamped_width));
+    }
+
+    using menus::pump_detail::field;
+    field<std::int32_t>(registry, 8) = right;
+    field<std::int32_t>(registry, 0) = left;
+    field<std::int32_t>(registry, 4) = top;
+    field<std::int32_t>(registry, 0x0c) = bottom;
+}
+}
+
+// Server 00611490 forwards to 00610550.
+void __cdecl end_primary_registry_00611490() {
+    auto& slot = static_cast<menus::ViewRegistry* volatile&>(view_registry_00f71914);
+    if (auto* registry = slot) {
+        dispose_primary_registry_00610800(registry);
+        ::_memFree(registry);
+        slot = nullptr;
+    }
+}
+
 // Server 006103A0 and 006106A0 use the same layout as Main.
 menus::ViewRegistry* __cdecl get_view_registry_006103a0() {
     return menus::load_registry<::_memAlloc>(view_registry_00f71914, view_registry_array_00f71940);
+}
+
+// Server 00610620..00610694 snapshots the child buffer end across recursive callbacks.
+__declspec(noinline) void __fastcall refresh_registry_geometry_00610620(menus::ViewRegistry* registry, void*) {
+    using menus::pump_detail::field;
+    auto* primary = static_cast<menus::ViewRegistry* volatile&>(view_registry_00f71914);
+    if (registry == primary) {
+        auto* array = static_cast<menus::ViewRegistryArray* volatile&>(view_registry_array_00f71940);
+        if (array) {
+            auto cursor = reinterpret_cast<std::uint32_t>(field<void**>(array, 0x0c));
+            const auto count = field<std::uint32_t>(array, 0);
+            const auto end = cursor + count * 4u;
+            while (cursor != end) {
+                auto* child = static_cast<menus::ViewRegistry*>(field<void*>(reinterpret_cast<void*>(cursor), 0));
+                refresh_registry_geometry_00610620(child, nullptr);
+                cursor += 4u;
+            }
+        }
+    }
+    if (field<std::uint8_t>(registry, 0x10) != 0) {
+        using Dimension = std::uint32_t (__thiscall*)(void*);
+        auto* surface = get_renderer_surface_005d3100();
+        auto* table = field<const volatile std::uintptr_t*>(surface, 0);
+        const auto bottom = reinterpret_cast<Dimension>(table[1])(surface) - 1u;
+        table = field<const volatile std::uintptr_t*>(surface, 0);
+        const auto right = reinterpret_cast<Dimension>(table[0])(surface) - 1u;
+        set_registry_rectangle_00610580(registry, nullptr, 0, 0,
+            static_cast<std::int32_t>(right), static_cast<std::int32_t>(bottom));
+    }
+    field<std::uint8_t>(registry, 0x241e) = 0;
 }
 
 // Server 00613250 uses its own registry. Removal at 00610A60 matches Main 00610F50.
@@ -53,6 +169,17 @@ bool __cdecl release_server_view_resource_0060e640(void* resource) {
 
 void __fastcall dispose_server_view_0060e7f0(ViewManager* view, void*) {
     menus::dispose_view_fields<release_server_view_resource_0060e640>(view);
+}
+
+// Server 0060E760..0060E790 clears the selector only when a view was released.
+void __cdecl cleanup_view_manager_0060e760() {
+    auto& slot = static_cast<ViewManager* volatile&>(server_view_00f71910);
+    if (auto* view = slot) {
+        dispose_server_view_0060e7f0(view, nullptr);
+        ::_memFree(view);
+        slot = nullptr;
+        server_view_selector_00755540 = -1;
+    }
 }
 
 // Server 0060E6D0 and 0060E9E0.

@@ -1,36 +1,50 @@
 #include "crt_pow.h"
 
+#if defined(NR2003_SERVER_FOREGROUND)
+#define CRT_POW_PROFILE(main, server) server
+namespace nr2003::server {
+#else
+#define CRT_POW_PROFILE(main, server) main
 namespace nr2003::core {
+#endif
 
-// NR2003.exe 006c5e35, original register and stack-frame contract.
+// Main 006C5E35 / Server 006C5945: consumes ST0 and returns parity in CL.
+#if defined(NR2003_SERVER_FOREGROUND)
+#define CRT_POW_PARITY_HALF crt_pow_half_0075bc80
+__declspec(naked) void __cdecl crt_x87_pow_parity_006c5945() {
+#else
+#define CRT_POW_PARITY_HALF crt_pow_half_0075cc10
 __declspec(naked) void __cdecl crt_x87_pow_parity_006c5e35() {
+#endif
     __asm {
         FLD ST(0)
         FRNDINT
-        FCOMP
+        FCOMP ST(1)
         MOV CL,0x0
         FSTSW AX
         SAHF
-        JNZ pow_006c5e5a
-        FMUL qword ptr [crt_pow_half_0075cc10]
+        JNZ parity_pop
+        FMUL qword ptr [CRT_POW_PARITY_HALF]
         INC CL
         FLD ST(0)
         FRNDINT
         FCOMPP
         FSTSW AX
         SAHF
-        JNZ pow_006c5e59
+        JNZ parity_done
         INC CL
-    pow_006c5e59:
+    parity_done:
         RET
-    pow_006c5e5a:
+    parity_pop:
         FSTP ST(0)
         RET
     }
 }
+#undef CRT_POW_PARITY_HALF
 
-// NR2003.exe 006cfe20, original register and stack-frame contract.
-__declspec(naked) void __cdecl crt_x87_binary_error_frame_006cfe20() {
+// Main 006CFE20 / Server 006CF930: enter the shared body past its prologue.
+__declspec(naked) void __cdecl
+CRT_POW_PROFILE(crt_x87_binary_error_frame_006cfe20, crt_x87_binary_error_frame_006cf930)() {
     __asm {
         PUSH EBP
         MOV EBP,ESP
@@ -40,12 +54,16 @@ __declspec(naked) void __cdecl crt_x87_binary_error_frame_006cfe20() {
         MOV dword ptr [EBP + -0x10],EAX
         MOV EAX,dword ptr [EBP + 0x1c]
         MOV dword ptr [EBP + -0xc],EAX
-        JMP crt_x87_error_frame_006cfe37 + 9
+        JMP CRT_POW_PROFILE(crt_x87_error_frame_006cfe37, crt_x87_error_frame_006cf947) + 9
     }
 }
 
-// NR2003.exe 006cfe80, original register and stack-frame contract.
+// Main 006CFE80 / Server 006CF990: original x87 stack contract.
+#if defined(NR2003_SERVER_FOREGROUND)
+__declspec(naked) void __cdecl crt_x87_exp2_006cf990() {
+#else
 __declspec(naked) void __cdecl crt_x87_exp2_006cfe80() {
+#endif
     __asm {
         FLD ST(0)
         FRNDINT
@@ -61,8 +79,12 @@ __declspec(naked) void __cdecl crt_x87_exp2_006cfe80() {
     }
 }
 
-// NR2003.exe 006cfec5, original register and stack-frame contract.
+// Main 006CFEC5 / Server 006CF9D5: load the value addressed by EDX into ST0.
+#if defined(NR2003_SERVER_FOREGROUND)
+__declspec(naked) void __cdecl crt_x87_fload_006cf9d5() {
+#else
 __declspec(naked) void __cdecl crt_x87_fload_006cfec5() {
+#endif
     __asm {
         MOV EAX,dword ptr [EDX + 0x4]
         AND EAX,0x7ff00000
@@ -89,8 +111,9 @@ __declspec(naked) void __cdecl crt_x87_fload_006cfec5() {
     }
 }
 
-// NR2003.exe 006cff69, original register and stack-frame contract.
-__declspec(naked) void __cdecl crt_x87_result_exit_006cff69() {
+// Main 006CFF69 / Server 006CFA79, original register and stack-frame contract.
+__declspec(naked) void __cdecl
+CRT_POW_PROFILE(crt_x87_result_exit_006cff69, crt_x87_result_exit_006cfa79)() {
     __asm {
         SUB ESP,0x8
         FST qword ptr [ESP]
@@ -112,11 +135,11 @@ __declspec(naked) void __cdecl crt_x87_result_exit_006cff69() {
     pow_006cffa2:
         CMP EDX,0x1d
         JZ pow_006cffae
-        CALL crt_x87_error_frame_006cfe37
+        CALL CRT_POW_PROFILE(crt_x87_error_frame_006cfe37, crt_x87_error_frame_006cf947)
         POP EDX
         RET
     pow_006cffae:
-        CALL crt_x87_binary_error_frame_006cfe20
+        CALL CRT_POW_PROFILE(crt_x87_binary_error_frame_006cfe20, crt_x87_binary_error_frame_006cf930)
         POP EDX
         RET
     pow_006cffb5:
@@ -125,35 +148,37 @@ __declspec(naked) void __cdecl crt_x87_result_exit_006cff69() {
         POP EDX
         RET
     pow_006cffba:
-        FLD qword ptr [crt_pow_upshift_006fffac]
+        FLD qword ptr [CRT_POW_PROFILE(crt_pow_upshift_006fffac, crt_pow_upshift_006fefac)]
         FXCH
         FSCALE
         FSTP ST(1)
         FLD ST(0)
         FABS
-        FCOMP qword ptr [crt_pow_minimum_006fff9c]
+        FCOMP qword ptr [CRT_POW_PROFILE(crt_pow_minimum_006fff9c, crt_pow_minimum_006fef9c)]
         FSTSW AX
         SAHF
         MOV EAX,0x4
         JNC pow_006cffa2
-        FMUL qword ptr [crt_pow_underflow_006fffbc]
+        FMUL qword ptr [CRT_POW_PROFILE(crt_pow_underflow_006fffbc, crt_pow_underflow_006fefbc)]
         JMP pow_006cffa2
     pow_006cffe3:
-        FLD qword ptr [crt_pow_downshift_006fffa4]
+        FLD qword ptr [CRT_POW_PROFILE(crt_pow_downshift_006fffa4, crt_pow_downshift_006fefa4)]
         FXCH
         FSCALE
         FSTP ST(1)
         FLD ST(0)
         FABS
-        FCOMP qword ptr [crt_pow_maximum_006fff94]
+        FCOMP qword ptr [CRT_POW_PROFILE(crt_pow_maximum_006fff94, crt_pow_maximum_006fef94)]
         FSTSW AX
         SAHF
         MOV EAX,0x3
         JBE pow_006cffa2
-        FMUL qword ptr [crt_pow_overflow_006fffb4]
+        FMUL qword ptr [CRT_POW_PROFILE(crt_pow_overflow_006fffb4, crt_pow_overflow_006fefb4)]
         JMP pow_006cffa2
     }
 }
 
 }
+
+#undef CRT_POW_PROFILE
 

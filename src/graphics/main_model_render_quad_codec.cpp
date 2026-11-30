@@ -13,6 +13,10 @@ const std::uint32_t model_render_constant_006ee398 = 0x3d800000;
 #define ENCODE_QUAD encode_model_render_quad_005b4970
 #else
 namespace nr2003::network {
+// Exact Main .rdata bits. Each x87 operand reads one 32-bit float.
+const std::uint32_t quad_position_scale_006f7424 = 0x43000000;
+const std::uint32_t quad_position_inverse_006f7428 = 0x3c000000;
+const std::uint32_t quad_height_bias_006f687c = 0x3c75c28f;
 #define ENCODE_QUAD encode_model_render_quad_005b4e60
 #endif
 namespace quad_codec_detail {

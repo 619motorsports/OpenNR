@@ -1,4 +1,5 @@
-#include "game_server_model_weight_response.h"
+#include "game_server_model_prepare.h"
+#include "physics/coefficient_table.h"
 #include "../physics/pit_lane_query.h"
 #include "../physics/track_coordinates.h"
 #include "../physics/track_surface_population.h"
@@ -11,6 +12,37 @@ using nr::physics::track_zero_006ea454;
 using nr::physics::track_half_006ea44c;
 using nr::physics::track_three_halves_006ea494;
 using nr::physics::surface_quarter_006ea50c;
+using nr::physics::coefficient_records_0074aa70;
+
+namespace {
+
+constexpr unsigned profile_value(unsigned record) {
+    return record - 0x0074aa70 + offsetof(nr::physics::CoefficientRecord, value);
+}
+
+// Main x87 instruction VAs; each operand reads the live profile record's value.
+enum : unsigned {
+    ai_strength_to_traction_circle = profile_value(0x0074b328), // 004F6FCF
+    ai_strength_to_aero_drag = profile_value(0x0074b340), // 004F7040
+    ai_strength_to_engine_power = profile_value(0x0074b358), // 004F709D
+    ai_strength_to_traction_circle_spread = profile_value(0x0074b370), // 004F6F30, 004F6F8D
+    ai_strength_to_engine_power_spread = profile_value(0x0074b388), // 004F7071
+    ai_strength_to_aero_drag_spread = profile_value(0x0074b3a0), // 004F7006
+    vehicle_aero_to_aero_drag = profile_value(0x0074b460), // 004F6FE5
+    vehicle_engine_to_engine_power = profile_value(0x0074b478), // 004F7056
+    vehicle_chassis_to_traction_circle = profile_value(0x0074b490), // 004F6F13, 004F6F70
+    ai_strength_to_driver_consistency_spread = profile_value(0x0074b4a8), // 004F710C
+    driver_consistency = profile_value(0x0074b4c0), // 004F70DC
+    driver_consistency_to_driver_commitment_dev = profile_value(0x0074b4d8), // 004F712F
+    driver_consistency_to_dlong_lookahead_dev = profile_value(0x0074b4f0), // 004F713D
+    driver_consistency_to_dlat_lookahead_dev = profile_value(0x0074b508), // 004F714B
+    driver_consistency_to_left_offset_dev = profile_value(0x0074b520), // 004F7159
+    pitcrew_speed_to_pitcrew_speed = profile_value(0x0074b538), // 004F717B
+    pitcrew_consistency_to_pitcrew_consistency = profile_value(0x0074b550), // 004F7199
+    driver_finishing_to_driver_consistency = profile_value(0x0074b568), // 004F70F6
+};
+
+} // namespace
 
 // NR2003.exe 004F6E90, 799 bytes. Keep extended accumulators across native FLOAT stores.
 void __thiscall ModelPreparationWeights::finalize_004f6e90() {
@@ -69,7 +101,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         }
     }
     __asm {
-        fld dword ptr [model_weight_response_0074b4a0]
+        fld dword ptr [coefficient_records_0074aa70 + vehicle_chassis_to_traction_circle]
         fld st(3)
         fcomp dword ptr [track_one_006e97d8]
         fnstsw status
@@ -78,7 +110,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         __asm {
             fld st(3)
             fsub dword ptr [track_one_006e97d8]
-            fmul dword ptr [model_weight_response_0074b380]
+            fmul dword ptr [coefficient_records_0074aa70 + ai_strength_to_traction_circle_spread]
             fsubr dword ptr [track_one_006e97d8]
             fmulp st(1), st(0)
         }
@@ -95,7 +127,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         fmul dword ptr [ecx + 0124h]
         fstp dword ptr [ecx + 0138h]
         fstp st(0)
-        fld dword ptr [model_weight_response_0074b4a0]
+        fld dword ptr [coefficient_records_0074aa70 + vehicle_chassis_to_traction_circle]
         fld st(1)
         fcomp dword ptr [track_one_006e97d8]
         fnstsw status
@@ -104,7 +136,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         __asm {
             fld st(1)
             fsub dword ptr [track_one_006e97d8]
-            fmul dword ptr [model_weight_response_0074b380]
+            fmul dword ptr [coefficient_records_0074aa70 + ai_strength_to_traction_circle_spread]
             fsubr dword ptr [track_one_006e97d8]
             fmulp st(1), st(0)
         }
@@ -123,7 +155,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
     if (mode == 4) {
         __asm fmul dword ptr [surface_quarter_006ea50c]
     } else {
-        __asm fmul dword ptr [model_weight_response_0074b338]
+        __asm fmul dword ptr [coefficient_records_0074aa70 + ai_strength_to_traction_circle]
     }
     __asm {
         mov ecx, model
@@ -131,7 +163,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         fmul st(0), st(1)
         fstp dword ptr [ecx + 0134h]
         fstp st(0)
-        fld dword ptr [model_weight_response_0074b470]
+        fld dword ptr [coefficient_records_0074aa70 + vehicle_aero_to_aero_drag]
         fld dword ptr first
         fcomp dword ptr [track_one_006e97d8]
         fnstsw status
@@ -140,7 +172,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         __asm {
             fld dword ptr first
             fsub dword ptr [track_one_006e97d8]
-            fmul dword ptr [model_weight_response_0074b3b0]
+            fmul dword ptr [coefficient_records_0074aa70 + ai_strength_to_aero_drag_spread]
             fsubr dword ptr [track_one_006e97d8]
             fmulp st(1), st(0)
         }
@@ -156,12 +188,12 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         fmul st(0), st(1)
         fsubr dword ptr [track_one_006e97d8]
         fld dword ptr scratch
-        fmul dword ptr [model_weight_response_0074b350]
+        fmul dword ptr [coefficient_records_0074aa70 + ai_strength_to_aero_drag]
         fsubr dword ptr [track_one_006e97d8]
         fmulp st(1), st(0)
         fstp dword ptr [ecx + 012ch]
         fstp st(0)
-        fld dword ptr [model_weight_response_0074b488]
+        fld dword ptr [coefficient_records_0074aa70 + vehicle_engine_to_engine_power]
         fld dword ptr first
         fcomp dword ptr [track_one_006e97d8]
         fnstsw status
@@ -169,7 +201,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
     if (((status ^ (status >> 2)) & 0x100u) != 0) {
         __asm {
             fld dword ptr scratch
-            fmul dword ptr [model_weight_response_0074b398]
+            fmul dword ptr [coefficient_records_0074aa70 + ai_strength_to_engine_power_spread]
             fsubr dword ptr [track_one_006e97d8]
             fmulp st(1), st(0)
         }
@@ -182,7 +214,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         fmulp st(1), st(0)
         fadd dword ptr [track_one_006e97d8]
         fld dword ptr scratch
-        fmul dword ptr [model_weight_response_0074b368]
+        fmul dword ptr [coefficient_records_0074aa70 + ai_strength_to_engine_power]
         fadd dword ptr [track_one_006e97d8]
         fmulp st(1), st(0)
         fst dword ptr [ecx + 0130h]
@@ -202,17 +234,17 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         fstp st(0)
         fld dword ptr [ecx + 044h]
         fsub dword ptr [track_one_006e97d8]
-        fmul dword ptr [model_weight_response_0074b4d0]
+        fmul dword ptr [coefficient_records_0074aa70 + driver_consistency]
         fsubr dword ptr [track_one_006e97d8]
         fxch st(1)
         fsub dword ptr [track_one_006e97d8]
         fsub dword ptr [track_half_006ea44c]
-        fmul dword ptr [model_weight_response_0074b578]
+        fmul dword ptr [coefficient_records_0074aa70 + driver_finishing_to_driver_consistency]
         fsubr dword ptr [track_one_006e97d8]
         fmulp st(1), st(0)
         fxch st(1)
         fsub dword ptr [track_one_006e97d8]
-        fmul dword ptr [model_weight_response_0074b4b8]
+        fmul dword ptr [coefficient_records_0074aa70 + ai_strength_to_driver_consistency_spread]
         fsubr dword ptr [track_one_006e97d8]
         fmulp st(1), st(0)
         fcom dword ptr [track_zero_006ea454]
@@ -226,28 +258,28 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
     }
     __asm {
         mov ecx, model
-        fld dword ptr [model_weight_response_0074b4e8]
+        fld dword ptr [coefficient_records_0074aa70 + driver_consistency_to_driver_commitment_dev]
         fmul st(0), st(1)
         fstp dword ptr [ecx + 0148h]
-        fld dword ptr [model_weight_response_0074b500]
+        fld dword ptr [coefficient_records_0074aa70 + driver_consistency_to_dlong_lookahead_dev]
         fmul st(0), st(1)
         fstp dword ptr [ecx + 016ch]
-        fld dword ptr [model_weight_response_0074b518]
+        fld dword ptr [coefficient_records_0074aa70 + driver_consistency_to_dlat_lookahead_dev]
         fmul st(0), st(1)
         fstp dword ptr [ecx + 0170h]
-        fld dword ptr [model_weight_response_0074b530]
+        fld dword ptr [coefficient_records_0074aa70 + driver_consistency_to_left_offset_dev]
         fmul st(0), st(1)
         fstp dword ptr [ecx + 0174h]
         fstp st(0)
         fld dword ptr [ecx + 0d4h]
         fsub dword ptr [track_one_006e97d8]
         fsub dword ptr [track_lower_limit_006e981c]
-        fmul dword ptr [model_weight_response_0074b548]
+        fmul dword ptr [coefficient_records_0074aa70 + pitcrew_speed_to_pitcrew_speed]
         fsubr dword ptr [track_one_006e97d8]
         fstp dword ptr [ecx + 0140h]
         fld dword ptr [ecx + 0c8h]
         fsub dword ptr [track_one_006e97d8]
-        fmul dword ptr [model_weight_response_0074b560]
+        fmul dword ptr [coefficient_records_0074aa70 + pitcrew_consistency_to_pitcrew_consistency]
         fsubr dword ptr [track_one_006e97d8]
         fstp dword ptr [ecx + 0144h]
     }

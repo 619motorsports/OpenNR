@@ -3,6 +3,8 @@
 #include "core/game_server_track_initialize.h"
 
 namespace nr2003::server {
+extern const std::uint32_t model_render_scale_006f4d00;
+extern const std::uint32_t model_render_extent_006ed584;
 void __cdecl model_render_wheel_point_00562f70(void*, void*, std::uint32_t);
 }
 

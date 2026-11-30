@@ -1,7 +1,9 @@
 #include "protocol_stream.h"
+#include "core/game_server_view_selection.h"
 #include "core/native_protocol_strings.h"
 #include "menus/audio_object_allocate.h"
 #include "menus/audio_backend_two.h"
+#include <cstddef>
 #include <windows.h>
 #include <intrin.h>
 #undef InterlockedIncrement
@@ -10,6 +12,107 @@ using namespace nr2003::core;
 using namespace nr2003::menus;
 #pragma runtime_checks("", off)
 namespace nr2003::network {
+namespace {
+// Main 0062BF70. Capture the low flag byte before restoring the RefCount table.
+__declspec(noinline) std::uint32_t __fastcall delete_ref_count_0062bf70(
+    void* object, void*, std::uint32_t) {
+    const auto* flag = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
+    const bool release = (*flag & 1u) != 0;
+    *static_cast<volatile std::uint32_t*>(object) = reinterpret_cast<std::uint32_t>(protocol_stream_view_006fc674);
+    if (release) delete_no_track_object_00401cf0(object);
+    return reinterpret_cast<std::uint32_t>(object);
+}
+}
+
+namespace protocol_stream_detail {
+struct TypeDescriptor {
+    const void* type_info_table;
+    void* cached_name;
+};
+
+template<std::size_t NameBytes> struct EncodedTypeDescriptor {
+    TypeDescriptor header;
+    char encoded_name[NameBytes];
+};
+
+struct Displacement {
+    std::int32_t member;
+    std::int32_t virtual_base_pointer;
+    std::int32_t virtual_base_offset;
+};
+
+struct BaseClass {
+    TypeDescriptor* type;
+    std::uint32_t contained_bases;
+    Displacement displacement;
+    std::uint32_t attributes;
+};
+
+struct Hierarchy {
+    std::uint32_t signature;
+    std::uint32_t attributes;
+    std::uint32_t base_count;
+    const BaseClass* const* bases;
+};
+
+struct Locator {
+    std::uint32_t signature;
+    std::uint32_t offset;
+    std::uint32_t constructor_displacement;
+    TypeDescriptor* type;
+    const Hierarchy* hierarchy;
+};
+
+static_assert(sizeof(EncodedTypeDescriptor<24>) == 0x20 &&
+              sizeof(EncodedTypeDescriptor<32>) == 0x28 &&
+              offsetof(TypeDescriptor, cached_name) == 4 &&
+              offsetof(EncodedTypeDescriptor<24>, encoded_name) == 8);
+static_assert(sizeof(BaseClass) == 0x18 && offsetof(BaseClass, displacement) == 8);
+static_assert(sizeof(Hierarchy) == 0x10 && offsetof(Hierarchy, bases) == 0xc);
+static_assert(sizeof(Locator) == 0x14 && offsetof(Locator, hierarchy) == 0x10);
+static_assert(sizeof(Table) == 8 && offsetof(Table, slots) == 4);
+static_assert(sizeof(BufferTables) == 16 && offsetof(BufferTables, offset_byte_buffer) == 8);
+
+namespace {
+// The shared type_info destructor at 006C821A can free the cached name.
+EncodedTypeDescriptor<24> ref_count_type_00756ea4{
+    {game_view_type_info_table_006ffaf0, nullptr}, ".?AVRefCount@WONAPI@@"};
+EncodedTypeDescriptor<24> byte_buffer_type_0075797c{
+    {game_view_type_info_table_006ffaf0, nullptr}, ".?AVByteBuffer@WONAPI@@"};
+EncodedTypeDescriptor<32> offset_byte_buffer_type_0075799c{
+    {game_view_type_info_table_006ffaf0, nullptr}, ".?AVOffsetByteBuffer@WONAPI@@"};
+
+constexpr Displacement primary_base{0, -1, 0};
+constexpr BaseClass ref_count_base_00700bbc{&ref_count_type_00756ea4.header, 0, primary_base, 0};
+constexpr BaseClass byte_buffer_base_00701b30{&byte_buffer_type_0075797c.header, 1, primary_base, 0};
+constexpr BaseClass offset_byte_buffer_base_00701b78{
+    &offset_byte_buffer_type_0075799c.header, 2, primary_base, 0};
+
+constexpr const BaseClass* ref_count_bases_00700b90[]{&ref_count_base_00700bbc, nullptr};
+constexpr const BaseClass* byte_buffer_bases_00701b48[]{
+    &byte_buffer_base_00701b30, &ref_count_base_00700bbc, nullptr};
+constexpr const BaseClass* offset_byte_buffer_bases_00701b90[]{
+    &offset_byte_buffer_base_00701b78, &byte_buffer_base_00701b30, &ref_count_base_00700bbc, nullptr};
+
+constexpr Hierarchy ref_count_hierarchy_00700b98{0, 0, 1, ref_count_bases_00700b90};
+constexpr Hierarchy byte_buffer_hierarchy_00701b54{0, 0, 2, byte_buffer_bases_00701b48};
+constexpr Hierarchy offset_byte_buffer_hierarchy_00701ba0{0, 0, 3, offset_byte_buffer_bases_00701b90};
+
+constexpr Locator ref_count_locator_00700ba8{
+    0, 0, 0, &ref_count_type_00756ea4.header, &ref_count_hierarchy_00700b98};
+constexpr Locator byte_buffer_locator_00701b64{
+    0, 0, 0, &byte_buffer_type_0075797c.header, &byte_buffer_hierarchy_00701b54};
+constexpr Locator offset_byte_buffer_locator_00701bb0{
+    0, 0, 0, &offset_byte_buffer_type_0075799c.header, &offset_byte_buffer_hierarchy_00701ba0};
+}
+
+// Main 006FC670 and 006FCB54. The VC6 cast helper reads the locator at slot -1.
+const Table ref_count_table_006fc670{&ref_count_locator_00700ba8, {delete_ref_count_0062bf70}};
+const BufferTables buffer_tables_006fcb54{
+    {&byte_buffer_locator_00701b64, {delete_protocol_result_0064de40}},
+    {&offset_byte_buffer_locator_00701bb0, {delete_owned_protocol_result_0064dfd0}}};
+}
+
 // Main 0064DEF0, 144 bytes. Keep native publication order and unwind table reset.
 __declspec(noinline) std::uint32_t __fastcall construct_protocol_result_0064def0(void* object,void*,std::uint32_t,std::uint32_t,std::uint32_t) {
  using U=std::uint32_t;

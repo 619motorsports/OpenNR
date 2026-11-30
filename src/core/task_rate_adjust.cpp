@@ -3,24 +3,22 @@
 namespace nr2003::core {
 
 void __cdecl set_task_rate_adjust_005f7b30(float value) {
+    auto& margin = task_rate_margin_007559a0;
     if (task_scheduler_00f72154.rate_initialized == 0) {
         task_scheduler_00f72154.rate_initialized = 1;
-        if (0.05f <= task_rate_margin_007559a0) {
-            if (0.5f < task_rate_margin_007559a0) {
-                task_rate_margin_007559a0 = 0.5f;
-            }
-        } else {
-            task_rate_margin_007559a0 = 0.05f;
+        if (margin < 0.05f) {
+            margin = 0.05f;
+        } else if (margin > 0.5f) {
+            margin = 0.5f;
         }
     }
-    if (task_rate_margin_007559a0 + 1.0f < value) {
-        value = task_rate_margin_007559a0 + 1.0f;
+    const double upper = 1.0 + margin;
+    if (value > upper) {
+        value = static_cast<float>(upper);
     }
-    if (1.0f - task_rate_margin_007559a0 <= value) {
-        task_signals_007559b8.rate_adjust = value;
-        return;
-    }
-    task_signals_007559b8.rate_adjust = 1.0f - task_rate_margin_007559a0;
-}
+    const double lower = 1.0 - margin;
+    task_signals_007559b8.rate_adjust = value < lower ? static_cast<float>(lower) : value;
 
 }
+
+} // namespace nr2003::core

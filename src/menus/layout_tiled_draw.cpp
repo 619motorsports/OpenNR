@@ -1,15 +1,18 @@
-#include "layout_tiled_button.h"
-#include "layout_text_methods.h"
 #include "bff_draw.h"
-#include "view_manager.h"
 #include "graphics/main_bitmap.h"
 #include "graphics/startup_window.h"
-#include "core/task_clock_math.h"
+#include "layout_text_methods.h"
+#include "layout_tiled_button.h"
+#include "view_manager.h"
+#include <cstdint>
 
 namespace nr2003::menus {
-// These packets expose caller words, pending arguments, and the native x87 sequence.
-__declspec(naked) void __cdecl tile_button_surface_0060cc60(void*, void*) {
-    __asm {
+extern "C" std::int64_t __cdecl ftol_006c5018();
+
+// These packets expose caller words, pending arguments, and the native x87
+// sequence.
+__declspec(naked) void __cdecl tile_button_surface_0060cc60(void *, void *) {
+  __asm {
         sub	esp, 08h
         push	ebx
         push	ebp
@@ -71,10 +74,11 @@ __declspec(naked) void __cdecl tile_button_surface_0060cc60(void*, void*) {
         pop	ebx
         add	esp, 08h
         ret
-    }
+  }
 }
-__declspec(naked) void __fastcall draw_tiled_sprite_0060ab30(void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
+__declspec(naked) void __fastcall
+draw_tiled_sprite_0060ab30(void *, void *, std::uint32_t, std::uint32_t) {
+  __asm {
         push	ebx
         mov	ebx, dword ptr [esp + 08h]
         push	ebp
@@ -140,10 +144,13 @@ __declspec(naked) void __fastcall draw_tiled_sprite_0060ab30(void*, void*, std::
         pop	ebp
         pop	ebx
         ret	08h
-    }
+  }
 }
-__declspec(naked) void __cdecl draw_scaled_tiled_bitmap_0061a920(std::uint32_t, std::uint32_t, void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
+__declspec(naked) void __cdecl
+draw_scaled_tiled_bitmap_0061a920(std::uint32_t, std::uint32_t, void *,
+                                  std::uint32_t, std::uint32_t, std::uint32_t,
+                                  std::uint32_t, std::uint32_t) {
+  __asm {
         sub	esp, 08h
         push	esi
         push	edi
@@ -157,11 +164,11 @@ __declspec(naked) void __cdecl draw_scaled_tiled_bitmap_0061a920(std::uint32_t, 
         mov	edi, dword ptr [esi]
         mov	dword ptr [esp + 08h], ecx
         fmul	dword ptr [esp + 08h]
-        call nr2003::core::_ftol
+        call ftol_006c5018
         fild	dword ptr [esp + 02ch]
         push	eax
         fmul	dword ptr [esp + 010h]
-        call nr2003::core::_ftol
+        call ftol_006c5018
         mov	edx, dword ptr [esp + 02ch]
         mov	ecx, dword ptr [esp + 0ch]
         push	eax
@@ -194,20 +201,32 @@ __declspec(naked) void __cdecl draw_scaled_tiled_bitmap_0061a920(std::uint32_t, 
         pop	esi
         add	esp, 08h
         ret
-    }
+  }
 }
 // These complete native services intentionally provide no surface backend.
-__declspec(naked) void __cdecl copy_tiled_surface_0061a910(void*, std::uint32_t, std::uint32_t, void*) { __asm {
+__declspec(naked) void __cdecl
+copy_tiled_surface_0061a910(void *, std::uint32_t, std::uint32_t, void *) {
+  __asm {
        _emit 0xc3
-    } }
-__declspec(naked) void __cdecl clear_tiled_surface_0061a9d0(void*, std::uint32_t) { __asm {
+  }
+}
+__declspec(naked) void __cdecl clear_tiled_surface_0061a9d0(void *,
+                                                            std::uint32_t) {
+  __asm {
        _emit 0xc3
-    } }
-__declspec(naked) void __cdecl free_tiled_surface_0061a9e0(void*) { __asm {
+  }
+}
+__declspec(naked) void __cdecl free_tiled_surface_0061a9e0(void *) {
+  __asm {
        _emit 0xc3
-    } }
-__declspec(naked) std::uint32_t __cdecl allocate_tiled_surface_0061a9f0(void**, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) { __asm {
+  }
+}
+__declspec(naked) std::uint32_t __cdecl
+allocate_tiled_surface_0061a9f0(void **, std::uint32_t, std::uint32_t,
+                                std::uint32_t, std::uint32_t) {
+  __asm {
        xor eax, eax
         _emit 0xc3
-    } }
+  }
 }
+} // namespace nr2003::menus

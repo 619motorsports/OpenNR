@@ -1,4 +1,5 @@
 #include "lap_time_class.h"
+#include "../core/game_server_session_advance.h"
 namespace nr2003::menus {
 // Main 004354D0, 211 bytes. Keep native published words and raw results.
 __declspec(naked) std::uint32_t __cdecl lap_class_localized_duration_unit_formatting_004354d0(std::uint32_t , std::uint32_t , std::uint32_t , std::uint32_t , std::uint32_t ) {
@@ -111,7 +112,7 @@ __declspec(naked) std::uint32_t __cdecl lap_class_localized_normalized_compass_d
         and eax, 0100h
         jne lap_label_004356d2
     lap_label_00435613:
-        fcom qword ptr [lap_class_data_006ee720]
+        fcom qword ptr [core::session_advance_cosine_scale_006ee720]
         fnstsw ax
         test ah, 05h
         jp lap_label_004356d2
@@ -119,7 +120,7 @@ __declspec(naked) std::uint32_t __cdecl lap_class_localized_normalized_compass_d
         fnstsw ax
         and eax, 0100h
         jne lap_label_00435688
-        fcom qword ptr [lap_class_data_006ee718]
+        fcom qword ptr [core::session_advance_sine_scale_006ee718]
         fnstsw ax
         test ah, 05h
         jp lap_label_00435688
@@ -149,7 +150,7 @@ __declspec(naked) std::uint32_t __cdecl lap_class_localized_normalized_compass_d
         call lap_class_provider_005f9730
         _emit 0xc3
     lap_label_00435688:
-        fcom qword ptr [lap_class_data_006ee718]
+        fcom qword ptr [core::session_advance_sine_scale_006ee718]
         fnstsw ax
         and eax, 0100h
         jne lap_label_004356ba
@@ -173,7 +174,7 @@ __declspec(naked) std::uint32_t __cdecl lap_class_localized_normalized_compass_d
         add edx, 02929h
         jmp lap_label_00435778
     lap_label_004356d2:
-        fcom qword ptr [lap_class_data_006ee720]
+        fcom qword ptr [core::session_advance_cosine_scale_006ee720]
         fnstsw ax
         and eax, 0100h
         jne lap_label_00435736

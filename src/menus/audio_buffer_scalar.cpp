@@ -46,10 +46,4 @@ namespace nr2003::server {
 std::uint8_t __fastcall set_audio_buffer_volume_006c3b00(menus::AudioBuffer* buffer, void*, float volume) {
     return menus::set_audio_buffer_volume_006c3ff0(buffer, nullptr, volume);
 }
-
-// 006C3B60 uses the same clamp, scale and DirectSound slot as Main.
-std::uint8_t __fastcall set_audio_buffer_pan_006c3b60(menus::AudioBuffer* buffer, void*, float pan) {
-    return menus::set_audio_buffer_pan_006c4050(buffer, nullptr, pan);
-}
-
 }

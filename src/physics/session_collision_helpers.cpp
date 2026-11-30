@@ -1,12 +1,17 @@
 #include "session_collision_helpers.h"
 #include "session_collision_primitive_delete.h"
 #include "core/game_server_session_transition.h"
+#include "core/session_model_geometry.h"
 #include <intrin.h>
 
 #pragma intrinsic(_AddressOfReturnAddress)
 #pragma optimize("", off)
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+#else
 namespace nr2003::physics {
+#endif
 using U=CollisionWord;
 namespace {
 template<class T=U> __forceinline volatile T& word(void* p,U offset=0) {
@@ -14,8 +19,10 @@ template<class T=U> __forceinline volatile T& word(void* p,U offset=0) {
 }
 }
 
-// Main 00577520, 91 bytes. Read each public word at its native store epoch.
-__declspec(noinline) void* __fastcall initialize_collision_bounds_00577520(void* object,void*,U,U,U,U,U,U,U) {
+// Main 00577520 / Server 00577030. Read each public word at its native store epoch.
+__declspec(noinline) void* __fastcall
+SESSION_MODEL_PROFILE(initialize_collision_bounds_00577520, initialize_collision_bounds_00577030)
+    (void* object,void*,U,U,U,U,U,U,U) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
     const U owner=home[6],x=home[0];
     word(object,4)=owner;
@@ -23,7 +30,7 @@ __declspec(noinline) void* __fastcall initialize_collision_bounds_00577520(void*
     word(object,12)=0;
     auto* values=reinterpret_cast<std::uint8_t*>(object)+0x10;
     word(object,0x28)=x;
-    word(object)=reinterpret_cast<U>(collision_bounds_table_006f6100);
+    word(object)=reinterpret_cast<U>(SESSION_MODEL_PROFILE(collision_bounds_table_006f6100, physics::server_collision_bounds_table_006f5100));
     word(object,0x40)=reinterpret_cast<U>(values);
     word(values)=x;
     U value=home[1];word(object,0x2c)=value;word(object,0x14)=value;
@@ -34,8 +41,10 @@ __declspec(noinline) void* __fastcall initialize_collision_bounds_00577520(void*
     return object;
 }
 
-// Main 00577580, 45 bytes. EAX retains the captured fifth word.
-__declspec(noinline) U __fastcall set_collision_bounds_00577580(void* object,void*,U,U,U,U,U,U) {
+// Main 00577580 / Server 00577090. EAX retains the captured fifth word.
+__declspec(noinline) U __fastcall
+SESSION_MODEL_PROFILE(set_collision_bounds_00577580, set_collision_bounds_00577090)
+    (void* object,void*,U,U,U,U,U,U) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
     U first=home[0],second=home[1];
     word(object,0x28)=first;
@@ -47,8 +56,10 @@ __declspec(noinline) U __fastcall set_collision_bounds_00577580(void* object,voi
     return first;
 }
 
-// Main 00577B80, 168 bytes. Optional vector copies use ordered, fresh word reads.
-__declspec(noinline) void* __fastcall initialize_collision_link_00577b80(void* object,void*,void*,void*,const void*,U) {
+// Main 00577B80 / Server 00577690. Optional vectors copy with ordered, fresh reads.
+__declspec(noinline) void* __fastcall
+SESSION_MODEL_PROFILE(initialize_collision_link_00577b80, initialize_collision_link_00577690)
+    (void* object,void*,void*,void*,const void*,U) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
     const U right=home[1],left=home[0];
     word(object,8)=right;
@@ -56,7 +67,7 @@ __declspec(noinline) void* __fastcall initialize_collision_link_00577b80(void* o
     word(object,4)=left;
     word(object,0x40)=tag;
     word(object,0x3c)=0;
-    word(object)=reinterpret_cast<U>(collision_link_table_006f6118);
+    word(object)=reinterpret_cast<U>(SESSION_MODEL_PROFILE(&collision_link_table_006f6118, physics::server_collision_link_table_006f5118));
     word<std::uint8_t>(object,0x58)=0;
     word<std::uint8_t>(object,0x59)=0;
     word<std::uint8_t>(object,0x5a)=0;
@@ -86,9 +97,14 @@ __declspec(noinline) void* __fastcall initialize_collision_link_00577b80(void* o
     return object;
 }
 
-// Main 00577C80, 20 bytes. The descriptor pointer is an existing bank interior.
-__declspec(noinline) void* __cdecl take_collision_link_00577c80(U) {
+// Main 00577C80 / Server 00577790. The descriptor pointer is inside the bank.
+__declspec(noinline) void* __cdecl
+SESSION_MODEL_PROFILE(take_collision_link_00577c80, take_collision_link_00577790)(U) {
+#if defined(NR2003_SERVER_FOREGROUND)
+    auto* pool=word<void*>(server_zero_state_00760000,0x00c7d7f8-0x00760000);
+#else
     auto* pool=word<void*>(core::server_model_bank_00c74e20,0x9968);
+#endif
     const U result=word(pool);
     if (result) {
         const U next=word(reinterpret_cast<void*>(result));
@@ -97,6 +113,63 @@ __declspec(noinline) void* __cdecl take_collision_link_00577c80(U) {
     return reinterpret_cast<void*>(result);
 }
 
+#if defined(NR2003_SERVER_FOREGROUND)
+using physics::server_collision_normal_table_006f509c;
+
+// Server 00575290. Radius is reread after extended normalization.
+__declspec(noinline) void* __fastcall initialize_collision_normal_00575290(
+    void* object,void*,U,U,U,U,U,U,U) {
+    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
+    __asm {
+        mov esi, home
+        mov eax, object
+        mov edx, [esi]
+        mov ecx, [esi+14h]
+        mov [eax+24h], edx
+        mov [eax+14h], edx
+        mov edx, [esi+4]
+        mov [eax+4], ecx
+        mov [eax+28h], edx
+        mov [eax+18h], edx
+        mov edx, [esi+8]
+        xor ecx, ecx
+        mov [eax+8], ecx
+        mov [eax+0ch], ecx
+        mov [eax+40h], cl
+        mov dword ptr [eax], offset server_collision_normal_table_006f509c
+        mov [eax+2ch], edx
+        mov [eax+1ch], edx
+        fld dword ptr [eax+1ch]
+        fld dword ptr [eax+18h]
+        fld dword ptr [eax+14h]
+        fld st(0)
+        fmul st, st(1)
+        fld st(2)
+        fmul st, st(3)
+        mov edx, [esi+0ch]
+        mov [eax+3ch], ecx
+        mov [eax+30h], edx
+        mov edx, [esi+18h]
+        faddp st(1), st
+        fld st(3)
+        fmul st, st(4)
+        mov [eax+10h], edx
+        mov edx, [esi+10h]
+        mov [eax+38h], edx
+        faddp st(1), st
+        fsqrt
+        fstp st(3)
+        fstp st(0)
+        fstp st(0)
+        fdivr dword ptr session_one_006e87d8
+        fstp dword ptr [eax+20h]
+        fld dword ptr [esi+0ch]
+        fmul dword ptr [esi+0ch]
+        fstp dword ptr [eax+34h]
+    }
+    return object;
+}
+#else
 // Main 00517C2A, 20 bytes. The native size argument is unused.
 void* __cdecl take_collision_query_record_00517c2a(U) {
     auto* pool=word<void*>(collision_query_pool_00bb3f58);
@@ -194,6 +267,7 @@ void* __fastcall initialize_collision_record_00519690(void* object,void*,U) {
     word(object)=reinterpret_cast<U>(collision_base_table_006ee630);
     return object;
 }
+#endif
 
 }
 #pragma optimize("", on)

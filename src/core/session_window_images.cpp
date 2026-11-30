@@ -7,6 +7,9 @@
 namespace nr2003::core {
 
 const char session_layout_directory_007564dc[] = "layout";
+const char session_loading_image_007564e4[] = "art\\loading_message.stp";
+const char session_cursor_image_007564fc[] = "cursor_nrml.stp";
+const char session_busy_image_0075650c[] = "cursor_busy.stp";
 
 namespace {
 void* volatile& image_slot(void** address) {

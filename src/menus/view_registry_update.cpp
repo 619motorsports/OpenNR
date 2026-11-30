@@ -3,6 +3,10 @@
 
 namespace nr2003::menus {
 
+// Main .data 0075651D and 0075651E; corresponding Server witnesses 00755585 and 00755586.
+std::uint8_t registry_secondary_recursion_0075651d[1] = {1};
+std::uint8_t registry_identity_recursion_0075651e[1] = {1};
+
 using RegistryQuery = std::uint8_t (__thiscall*)(void*);
 using RegistryReset = void (__thiscall*)(void*);
 using RegistryUpdate = std::uint8_t (__thiscall*)(void*, std::uint32_t);

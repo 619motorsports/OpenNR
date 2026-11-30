@@ -1,9 +1,29 @@
 #include "crt_x87_error.h"
 
+#if defined(NR2003_SERVER_FOREGROUND)
+#define NR2003_X87_HANDLE_MASKED crt_x87_handle_masked_006ccd82
+#define NR2003_X87_RAISE_FLAGS crt_x87_raise_flags_006cd295
+#define NR2003_X87_DECOMPOSE crt_x87_decompose_006cd194
+#define NR2003_X87_COMPARISON_ZERO crt_x87_zero_006feab8
+#define NR2003_X87_INFINITY crt_x87_infinity_0075c5d0
+#define NR2003_X87_MAXIMUM crt_x87_maximum_0075c5e0
+#define NR2003_X87_LARGE crt_x87_large_0075c5f8
+#define NR2003_X87_TINY crt_x87_tiny_0075c604
+namespace nr2003::server {
+#else
+#define NR2003_X87_HANDLE_MASKED crt_x87_handle_masked_006cd272
+#define NR2003_X87_RAISE_FLAGS crt_x87_raise_flags_006cd785
+#define NR2003_X87_DECOMPOSE crt_x87_decompose_006cd684
+#define NR2003_X87_COMPARISON_ZERO crt_x87_zero_006ffab8
+#define NR2003_X87_INFINITY crt_x87_infinity_0075d560
+#define NR2003_X87_MAXIMUM crt_x87_maximum_0075d570
+#define NR2003_X87_LARGE crt_x87_large_0075d588
+#define NR2003_X87_TINY crt_x87_tiny_0075d594
 namespace nr2003::core {
+#endif
 
-// NR2003.exe 0x006CD272, complete original body.
-__declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint32_t, double*, std::uint32_t) {
+// Main 006CD272 / Server 006CCD82: identical instructions apart from data addresses.
+__declspec(naked) std::uint8_t __cdecl NR2003_X87_HANDLE_MASKED(std::uint32_t, double*, std::uint32_t) {
     __asm {
         PUSH EBP
         MOV EBP,ESP
@@ -20,7 +40,7 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
         TEST byte ptr [EBP + 0x10],BL
         JZ err_006cd29d
         PUSH EBX
-        CALL crt_x87_raise_flags_006cd785
+        CALL NR2003_X87_RAISE_FLAGS
         POP ECX
         AND EDI,0xfffffff7
         JMP err_006cd467
@@ -30,7 +50,7 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
         TEST byte ptr [EBP + 0x10],0x4
         JZ err_006cd2b7
         PUSH 0x4
-        CALL crt_x87_raise_flags_006cd785
+        CALL NR2003_X87_RAISE_FLAGS
         POP ECX
         AND EDI,0xfffffffb
         JMP err_006cd467
@@ -42,7 +62,7 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
         TEST byte ptr [EBP + 0x10],0x8
         JZ err_006cd391
         PUSH 0x8
-        CALL crt_x87_raise_flags_006cd785
+        CALL NR2003_X87_RAISE_FLAGS
         POP ECX
         MOV EAX,0xc00
         MOV ECX,dword ptr [EBP + 0x10]
@@ -56,8 +76,8 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
         JNZ err_006cd389
         MOV ECX,dword ptr [EBP + 0xc]
         FLD qword ptr [ECX]
-        FCOMP qword ptr [crt_x87_zero_006ffab8]
-        FLD qword ptr [crt_x87_maximum_0075d570]
+        FCOMP qword ptr [NR2003_X87_COMPARISON_ZERO]
+        FLD qword ptr [NR2003_X87_MAXIMUM]
         FNSTSW AX
         SAHF
         JA err_006cd311
@@ -69,14 +89,14 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
     err_006cd319:
         MOV ECX,dword ptr [EBP + 0xc]
         FLD qword ptr [ECX]
-        FCOMP qword ptr [crt_x87_zero_006ffab8]
+        FCOMP qword ptr [NR2003_X87_COMPARISON_ZERO]
         FNSTSW AX
         SAHF
         JBE err_006cd331
-        FLD qword ptr [crt_x87_infinity_0075d560]
+        FLD qword ptr [NR2003_X87_INFINITY]
         JMP err_006cd339
     err_006cd331:
-        FLD qword ptr [crt_x87_maximum_0075d570]
+        FLD qword ptr [NR2003_X87_MAXIMUM]
         FCHS
     err_006cd339:
         FSTP qword ptr [EBP + -0xc]
@@ -85,14 +105,14 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
     err_006cd341:
         MOV ECX,dword ptr [EBP + 0xc]
         FLD qword ptr [ECX]
-        FCOMP qword ptr [crt_x87_zero_006ffab8]
+        FCOMP qword ptr [NR2003_X87_COMPARISON_ZERO]
         FNSTSW AX
         SAHF
         JBE err_006cd359
-        FLD qword ptr [crt_x87_maximum_0075d570]
+        FLD qword ptr [NR2003_X87_MAXIMUM]
         JMP err_006cd361
     err_006cd359:
-        FLD qword ptr [crt_x87_infinity_0075d560]
+        FLD qword ptr [NR2003_X87_INFINITY]
         FCHS
     err_006cd361:
         FSTP qword ptr [EBP + -0xc]
@@ -101,8 +121,8 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
     err_006cd369:
         MOV ECX,dword ptr [EBP + 0xc]
         FLD qword ptr [ECX]
-        FCOMP qword ptr [crt_x87_zero_006ffab8]
-        FLD qword ptr [crt_x87_infinity_0075d560]
+        FCOMP qword ptr [NR2003_X87_COMPARISON_ZERO]
+        FLD qword ptr [NR2003_X87_INFINITY]
         FNSTSW AX
         SAHF
         JA err_006cd381
@@ -130,7 +150,7 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
         FLD qword ptr [EAX]
         FSTP qword ptr [EBP + -0xc]
         FLD qword ptr [EBP + -0xc]
-        FCOMP qword ptr [crt_x87_zero_006ffab8]
+        FCOMP qword ptr [NR2003_X87_COMPARISON_ZERO]
         FNSTSW AX
         SAHF
         JZ err_006cd455
@@ -140,7 +160,7 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
         PUSH ECX
         PUSH ECX
         FSTP qword ptr [ESP]
-        CALL crt_x87_decompose_006cd684
+        CALL NR2003_X87_DECOMPOSE
         MOV EAX,dword ptr [EBP + -0x4]
         ADD ESP,0xc
         FSTP qword ptr [EBP + -0xc]
@@ -153,7 +173,7 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
         JMP err_006cd44b
     err_006cd3f7:
         FLD qword ptr [EBP + -0xc]
-        FCOMP qword ptr [crt_x87_zero_006ffab8]
+        FCOMP qword ptr [NR2003_X87_COMPARISON_ZERO]
         FNSTSW AX
         SAHF
         JNC err_006cd409
@@ -203,7 +223,7 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
         POP ESI
         JZ err_006cd464
         PUSH 0x10
-        CALL crt_x87_raise_flags_006cd785
+        CALL NR2003_X87_RAISE_FLAGS
         POP ECX
     err_006cd464:
         AND EDI,0xfffffffd
@@ -213,7 +233,7 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
         TEST byte ptr [EBP + 0x10],0x20
         JZ err_006cd47e
         PUSH 0x20
-        CALL crt_x87_raise_flags_006cd785
+        CALL NR2003_X87_RAISE_FLAGS
         POP ECX
         AND EDI,0xffffffef
     err_006cd47e:
@@ -227,8 +247,8 @@ __declspec(naked) std::uint8_t __cdecl crt_x87_handle_masked_006cd272(std::uint3
     }
 }
 
-// NR2003.exe 0x006CD785, complete original body.
-__declspec(naked) void __cdecl crt_x87_raise_flags_006cd785(std::uint32_t) {
+// Main 006CD785 / Server 006CD295: identical instructions apart from data addresses.
+__declspec(naked) void __cdecl NR2003_X87_RAISE_FLAGS(std::uint32_t) {
     __asm {
         PUSH EBP
         MOV EBP,ESP
@@ -237,21 +257,21 @@ __declspec(naked) void __cdecl crt_x87_raise_flags_006cd785(std::uint32_t) {
         MOV CL,byte ptr [EBP + 0x8]
         TEST CL,0x1
         JZ err_006cd79c
-        FLD tbyte ptr [crt_x87_large_0075d588]
+        FLD tbyte ptr [NR2003_X87_LARGE]
         FISTP dword ptr [EBP + 0x8]
         WAIT
     err_006cd79c:
         TEST CL,0x8
         JZ err_006cd7b1
         FSTSW AX
-        FLD tbyte ptr [crt_x87_large_0075d588]
+        FLD tbyte ptr [NR2003_X87_LARGE]
         FSTP qword ptr [EBP + -0x8]
         WAIT
         FSTSW AX
     err_006cd7b1:
         TEST CL,0x10
         JZ err_006cd7c0
-        FLD tbyte ptr [crt_x87_tiny_0075d594]
+        FLD tbyte ptr [NR2003_X87_TINY]
         FSTP qword ptr [EBP + -0x8]
         WAIT
     err_006cd7c0:
@@ -275,4 +295,13 @@ __declspec(naked) void __cdecl crt_x87_raise_flags_006cd785(std::uint32_t) {
 }
 
 }
+
+#undef NR2003_X87_HANDLE_MASKED
+#undef NR2003_X87_RAISE_FLAGS
+#undef NR2003_X87_DECOMPOSE
+#undef NR2003_X87_COMPARISON_ZERO
+#undef NR2003_X87_INFINITY
+#undef NR2003_X87_MAXIMUM
+#undef NR2003_X87_LARGE
+#undef NR2003_X87_TINY
 

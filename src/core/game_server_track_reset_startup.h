@@ -13,3 +13,7 @@ void __cdecl start_track_reset_angular_scale_005a1ac0();
 extern const std::uint8_t track_reset_range_006f6edc[];
 extern const std::uint8_t track_reset_range_006f6ee0[];
 }
+
+namespace nr2003::server {
+void __cdecl initialize_track_reset_descriptor_005be550(void*, float, float, std::uint32_t, std::uint32_t);
+}

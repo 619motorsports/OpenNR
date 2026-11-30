@@ -84,14 +84,28 @@ float __cdecl model_frame_channel_00579970(std::uint32_t channel, std::uint32_t 
     return read_channel(material_table[first_channel], channel, kind);
 }
 
-// 00579990 reads the lane that 005797E0 writes.
-float __cdecl model_frame_channel_00579990(std::uint32_t channel, std::uint32_t kind) {
-    return read_channel(server_zero_state_00760000 + (0x00d34a88 - 0x00760000), channel, kind);
+// The x87 caller can have live operands beneath the single new ST(0).
+// The DIR32 addends select the same Server lanes written by 005797E0.
+__declspec(naked) float __cdecl model_frame_channel_00579990(std::uint32_t, std::uint32_t) {
+    __asm {
+        mov eax, [esp + 4]
+        mov ecx, [esp + 8]
+        lea eax, [eax + eax*4 - 55h]
+        lea edx, [ecx + eax*4]
+        fld dword ptr [server_zero_state_00760000 + edx*4 + 5d4a88h]
+        ret
+    }
 }
 
-// 005799B0 reads the other writable lane.
-float __cdecl model_frame_channel_005799b0(std::uint32_t channel, std::uint32_t kind) {
-    return read_channel(server_zero_state_00760000 + (0x00d34998 - 0x00760000), channel, kind);
+__declspec(naked) float __cdecl model_frame_channel_005799b0(std::uint32_t, std::uint32_t) {
+    __asm {
+        mov eax, [esp + 4]
+        mov ecx, [esp + 8]
+        lea eax, [eax + eax*4 - 55h]
+        lea edx, [ecx + eax*4]
+        fld dword ptr [server_zero_state_00760000 + edx*4 + 5d4998h]
+        ret
+    }
 }
 
 // 005799D0 reads the second set of material defaults.

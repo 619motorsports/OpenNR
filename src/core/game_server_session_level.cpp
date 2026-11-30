@@ -8,6 +8,9 @@ using nr::physics::track_constant_006e9808;
 using nr::physics::track_half_006ea44c;
 using nr::physics::track_edge_constant_006ea668;
 
+const double session_advance_cosine_scale_006ee720 = 0x1.921fb53c8d4f1p+1;
+static const float session_advance_phase_frequency_006f53c0 = 0x1.555556p-4f;
+
 // The original public words and sixteen-byte scratch stay outside the readable helper frame.
 static void __cdecl update_level_packet(void* object,volatile U* incoming,volatile U* packet) {
     __asm {

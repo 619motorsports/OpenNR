@@ -3,6 +3,7 @@
 #include "session_protected_double.h"
 #include "core/game_background.h"
 #include "core/game_server_track_updates.h"
+#include "physics/track_initialization.h"
 #include <cstring>
 
 #pragma runtime_checks("", off)
@@ -22,6 +23,25 @@ std::int32_t __cdecl recorded_session_index_005aa800() {
 }
 std::int32_t __cdecl recorded_session_row_005aa810() {
     return recording_word(recording_reset_words_00e56d08 + 0x0c);
+}
+// Main 005AA820: signed bounds on the packed session count, then one x87 load.
+// 005AA810 is a separate dword row accessor, not the configured duration.
+__declspec(naked) double __cdecl recorded_session_duration_005aa820() {
+    using core::background_configuration_0055a680;
+    using nr::physics::track_constant_006ea4b0;
+    __asm {
+        call background_configuration_0055a680
+        mov ecx, dword ptr [recording_reset_words_00e56d08 + 8]
+        test ecx, ecx
+        jl no_duration
+        cmp ecx, dword ptr [eax + 67h]
+        jge no_duration
+        fld dword ptr [eax + 8*ecx + 6fh]
+        ret
+    no_duration:
+        fld qword ptr [track_constant_006ea4b0]
+        ret
+    }
 }
 std::int32_t __cdecl recorded_lap_key_005aa860() {
     return recording_word(recording_reset_words_00e56d08 + 0x14);

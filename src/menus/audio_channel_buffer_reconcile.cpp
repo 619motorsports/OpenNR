@@ -34,15 +34,18 @@ void reconcile_audio_channel_buffers(const volatile AudioChannelRecord* record, 
 
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 void __cdecl reconcile_audio_channel_buffers_004efc90(std::uint8_t include_special) {
     reconcile_audio_channel_buffers<distribute_audio_channel_targets_004efa10,
         allocate_audio_channel_buffer_004efaa0, trim_audio_channel_buffers_004efbb0>(audio_channels_00a68880,
         static_cast<const volatile std::int32_t&>(audio_channel_count_00a6c1f8),
         audio_backend_00a6c244, audio_voice_capacity_00a6c254, include_special);
 }
+#endif
 
 }
 
+#if defined(NR2003_SERVER_AUDIO)
 namespace nr2003::server {
 
 void __cdecl reconcile_audio_channel_buffers_004ef7a0(std::uint8_t include_special) {
@@ -53,3 +56,4 @@ void __cdecl reconcile_audio_channel_buffers_004ef7a0(std::uint8_t include_speci
 }
 
 }
+#endif

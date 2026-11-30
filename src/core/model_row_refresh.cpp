@@ -11,6 +11,10 @@
 #include "physics/track_material_profile.h"
 #include "server_material_state.h"
 
+#if defined(NR2003_SERVER_FOREGROUND)
+#include "recorded_model_activation.h"
+#endif
+
 #pragma runtime_checks("", off)
 // Inline assembly refers to C++ locals while native calls have pushed arguments.
 #pragma optimize("y", off)
@@ -63,6 +67,17 @@ using nr::physics::track_material_grip_005100c0;
 #define ROW_REFRESH_GRIP track_material_grip_005100c0
 #define ROW_REFRESH_FORCE update_force_0054f260
 #define ROW_REFRESH_WEAR update_damage_0054e9f0
+#endif
+
+#if !defined(NR2003_SERVER_FOREGROUND)
+namespace {
+#endif
+// Share the native Float32 words with Server's recorded bank configuration.
+const std::uint32_t threshold_bias_006ed350 = 0x43889333;
+const std::uint32_t response_base_006f48e4 = 0x3f9ae148;
+const std::uint32_t wear_interval_006e8824 = 0x3e4ccccd;
+#if !defined(NR2003_SERVER_FOREGROUND)
+} // namespace
 #endif
 
 namespace {
@@ -259,7 +274,6 @@ bool less(Word left, Word right) {
 const Word zero = 0;
 const Word one = 0x3f800000;
 const Word half = 0x3f000000;
-const Word threshold_bias_006ed350 = 0x43889333;
 const Word speed_floor_006e94cc = 0x3dcccccd;
 const Word speed_blend_006e9470 = 0x3ecccccd;
 const Word thermal_average_006f4938 = 0x3eaaaa3b;
@@ -269,7 +283,6 @@ const Word speed_scale_006f488c = 0x3cd013a9;
 const Word low_speed_divisor_006f43c0 = 0x3daaaaab;
 const Word response_floor_006ec020 = 0x3f666666;
 const Word response_decay_006f4934 = 0x3974aa50;
-const Word response_base_006f48e4 = 0x3f9ae148;
 const Word slip_floor_006e962c = 0x40400000;
 const Word slip_ceiling_006e9478 = 0x41200000;
 const Word slip_ramp_006f4930 = 0x3e124925;
@@ -300,7 +313,6 @@ const Word dust_rate_scale_006f48d0 = 0x43aa0000;
 const Word dust_floor_006f48c8 = 0x42b40000;
 const Word dust_ceiling_006f48cc = 0x43520000;
 const Word effect_floor_006e94a4 = 0x3c23d70a;
-const Word wear_interval_006e8824 = 0x3e4ccccd;
 const Word quarter_006e950c = 0x3e800000;
 const volatile Byte edge_surface_006f5508[]{
     0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0

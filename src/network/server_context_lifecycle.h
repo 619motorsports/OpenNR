@@ -12,6 +12,7 @@ std::int32_t __cdecl acquire_alternative_context_005c2450(std::uint8_t**);
 // Both attach functions require a socket and its timeouts from the transport owner.
 void __cdecl attach_alternative_context_005c24f0(std::uint8_t*, float connect_seconds,
                                                 float close_seconds, void* socket);
+void __cdecl close_race_context_005c2530(std::uint8_t*);
 void __cdecl attach_context_socket_005c2560(std::uint8_t*, float connect_seconds,
                                            float close_seconds, void* socket);
 std::int32_t __cdecl context_index_005c2920(const std::uint8_t*);

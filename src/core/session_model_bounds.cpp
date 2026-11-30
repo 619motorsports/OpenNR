@@ -5,7 +5,22 @@ namespace nr2003::core {
 using U=std::uint32_t;
 using integer_lifecycle_detail::word;
 
-// Main 004339C0, 288 bytes. Preserve the public scratch words and x87 rounding.
+// Main and Server 00433AE0. Retain the native store order when outputs overlap.
+void __cdecl initialize_session_model_bounds_00433ae0(
+    U* lower_x,U* upper_x,U* lower_y,U* upper_y,U* lower_z,U* upper_z,const void* rows,std::int32_t count) {
+    // Outputs can overwrite the incoming argument words.
+    struct Capture {U* lower_x;U* upper_x;U* lower_y;U* upper_y;U* lower_z;U* upper_z;const void* rows;std::int32_t count;};
+    volatile Capture saved={lower_x,upper_x,lower_y,upper_y,lower_z,upper_z,rows,count};
+    word(saved.lower_y)=0x60ad78ec;
+    word(saved.lower_x)=0x60ad78ec;
+    word(saved.lower_z)=0x60ad78ec;
+    word(saved.upper_x)=0xe0ad78ec;
+    word(saved.upper_y)=0xe0ad78ec;
+    word(saved.upper_z)=0xe0ad78ec;
+    expand_session_model_bounds_004339c0(saved.lower_x,saved.upper_x,saved.lower_y,saved.upper_y,saved.lower_z,saved.upper_z,saved.rows,saved.count);
+}
+
+// Main and Server 004339C0. Preserve public scratch words and x87 rounding.
 __declspec(noinline) void __cdecl expand_session_model_bounds_004339c0(
     U*,U*,U*,U*,U*,U*,const void*,std::int32_t) {
     volatile U* homes;

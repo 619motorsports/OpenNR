@@ -8,6 +8,9 @@
 namespace nr2003::menus {
 using pump_detail::field;
 
+// Keep the original 64-bit limit for the x87 comparison.
+const double renderer_mode_aspect_limit_006f85d0 = 0x1.570a3d70a3d71p+0;
+
 // NR2003.exe 005D35A0..005D35EA.
 __declspec(noinline) std::uint32_t __cdecl query_renderer_modes_005d35a0(void** output, std::uint32_t refresh) {
     auto* modes = static_cast<void* volatile&>(renderer_auxiliary_00f5e858);

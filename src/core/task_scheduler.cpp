@@ -44,8 +44,8 @@ void __cdecl task_start_005f8560(TaskFunction first, TaskFunction second, TaskFu
     task_callbacks_007559a8[2] = third;
     network::task_rate_value_007559b4 = rate;
     signals.rate_adjust = 1.0f;
-    network::task_rate_override_00755a18 = option;
     signals.running = 0;
+    static_cast<volatile std::int32_t&>(network::task_rate_override_00755a18) = option;
     signals.execution_mode = 0;
     register_task_communication_005f7a80(nullptr);
     register_interrupt_005f7c10(nullptr);

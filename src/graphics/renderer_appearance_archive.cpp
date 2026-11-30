@@ -1,216 +1,107 @@
 #include "renderer_appearance.h"
 
+#include <intrin.h>
+
 #if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
+#error These recovered functions require the MSVC x86 ABI.
 #endif
 
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+using menus::RendererAppearance;
+extern std::uint8_t server_zero_state_00760000[0x84f000];
+#else
 namespace nr2003::menus {
+#endif
 
-// NR2003.exe 0x005e2df0. See docs/graphics.md.
-__declspec(naked) std::uint32_t __fastcall archive_appearance_005e2df0(void*, void*, Archive*) {
-    __asm {
-        PUSH ESI
-        PUSH EDI
-        MOV EDI,dword ptr [ESP + 0ch]
-        MOV ESI,ECX
-        PUSH EDI
-        CALL archive_renderer_object_005e0300
-        CMP EAX,01h
-        JZ loc_005e2e0a
-        POP EDI
-        XOR EAX,EAX
-        POP ESI
-        RET 04h
-    loc_005e2e0a:
-        LEA EAX,[ESP + 0ch]
-        PUSH 04h
-        PUSH EAX
-        MOV ECX,EDI
-        MOV dword ptr [ESP + 014h],02h
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2e29
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2e29:
-        MOV EAX,dword ptr [EDI + 05h]
-        TEST EAX,EAX
-        JNZ loc_005e2e3e
-        CMP dword ptr [ESP + 0ch],02h
-        JLE loc_005e2e3e
-        POP EDI
-        XOR EAX,EAX
-        POP ESI
-        RET 04h
-    loc_005e2e3e:
-        LEA ECX,[ESI + 0ch]
-        PUSH ECX
-        MOV ECX,EDI
-        CALL Archive::transferPersistentObject
-        TEST EAX,EAX
-        JNZ loc_005e2e52
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2e52:
-        LEA EDX,[ESI + 010h]
-        MOV ECX,EDI
-        PUSH EDX
-        CALL Archive::transferPersistentObject
-        TEST EAX,EAX
-        JNZ loc_005e2e66
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2e66:
-        LEA EAX,[ESI + 014h]
-        MOV ECX,EDI
-        PUSH EAX
-        CALL Archive::transferPersistentObject
-        TEST EAX,EAX
-        JNZ loc_005e2e7a
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2e7a:
-        LEA ECX,[ESI + 018h]
-        PUSH ECX
-        MOV ECX,EDI
-        CALL Archive::transferPersistentObject
-        TEST EAX,EAX
-        JNZ loc_005e2e8e
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2e8e:
-        LEA EDX,[ESI + 01ch]
-        MOV ECX,EDI
-        PUSH EDX
-        CALL Archive::transferPersistentObject
-        TEST EAX,EAX
-        JNZ loc_005e2ea2
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2ea2:
-        LEA EAX,[ESI + 020h]
-        MOV ECX,EDI
-        PUSH EAX
-        CALL Archive::transferPersistentObject
-        TEST EAX,EAX
-        JNZ loc_005e2eb6
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2eb6:
-        MOV EAX,dword ptr [EDI + 05h]
-        TEST EAX,EAX
-        JNZ loc_005e2ee1
-        CMP dword ptr [ESP + 0ch],02h
-        JGE loc_005e2ee1
-        MOV dword ptr [ESI + 024h],00h
-    loc_005e2ecb:
-        LEA EDX,[ESI + 028h]
-        PUSH 018h
-        PUSH EDX
-        MOV ECX,EDI
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2ef5
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2ee1:
-        LEA ECX,[ESI + 024h]
-        PUSH ECX
-        MOV ECX,EDI
-        CALL Archive::transferPersistentObject
-        TEST EAX,EAX
-        JNZ loc_005e2ecb
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2ef5:
-        LEA EAX,[ESI + 040h]
-        PUSH 018h
-        PUSH EAX
-        MOV ECX,EDI
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2f0b
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2f0b:
-        LEA ECX,[ESI + 058h]
-        PUSH 018h
-        PUSH ECX
-        MOV ECX,EDI
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2f21
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2f21:
-        LEA EDX,[ESI + 070h]
-        PUSH 08h
-        PUSH EDX
-        MOV ECX,EDI
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2f37
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2f37:
-        LEA EAX,[ESI + 078h]
-        PUSH 08h
-        PUSH EAX
-        MOV ECX,EDI
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2f4d
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2f4d:
-        LEA ECX,[ESI + 080h]
-        PUSH 08h
-        PUSH ECX
-        MOV ECX,EDI
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2f66
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2f66:
-        LEA EDX,[ESI + 088h]
-        PUSH 04h
-        PUSH EDX
-        MOV ECX,EDI
-        CALL Archive::transferBytes
-        TEST EAX,EAX
-        JNZ loc_005e2f7f
-        POP EDI
-        POP ESI
-        RET 04h
-    loc_005e2f7f:
-        MOV dword ptr [ESI + 08ch],0ffffffffh
-        MOV EAX,[appearance_archive_callback_00f6e3e0]
-        TEST EAX,EAX
-        JZ loc_005e2f98
-        PUSH ESI
-        CALL EAX
-        ADD ESP,04h
-    loc_005e2f98:
-        POP EDI
-        MOV EAX,01h
-        POP ESI
-        RET 04h
-    }
-}
+namespace {
+using AppearanceCallback = void(__cdecl *)(void *);
 
+#pragma pack(push, 1)
+struct ArchiveMode {
+  unsigned char prefix[5];
+  std::uint32_t mode;
+};
+#pragma pack(pop)
+} // namespace
+
+#pragma runtime_checks("", off)
+#if defined(NR2003_SERVER_FOREGROUND)
+// server.exe 005E2900.
+__declspec(noinline) std::uint32_t __fastcall
+archive_appearance_005e2900(void *object, void *inherited_edx, Archive *) {
+  constexpr auto archive_base = archive_renderer_object_005dfe10;
+#else
+// NR2003.exe 005E2DF0.
+__declspec(noinline) std::uint32_t __fastcall
+archive_appearance_005e2df0(void *object, void *inherited_edx, Archive *) {
+  constexpr auto archive_base = archive_renderer_object_005e0300;
+#endif
+  // The one stack argument is also the version home, after the base call.
+  auto *const version =
+      static_cast<volatile std::int32_t *>(_AddressOfReturnAddress()) + 1;
+  auto *const archive = reinterpret_cast<Archive *>(
+      *reinterpret_cast<const volatile std::uintptr_t *>(version));
+  if (archive_base(object, inherited_edx, archive) != 1)
+    return 0;
+
+  *version = 2;
+  if (!archive->transferBytes(const_cast<std::int32_t *>(version),
+                              sizeof(*version)))
+    return 0;
+
+  auto *const mode = reinterpret_cast<const volatile ArchiveMode *>(archive);
+  if (mode->mode == 0 && *version > 2)
+    return 0;
+
+  auto *const appearance = static_cast<RendererAppearance *>(object);
+  const auto transfer_object = [archive](void *&field) {
+    return archive->transferPersistentObject(
+        reinterpret_cast<PersistentObject **>(&field));
+  };
+  if (!transfer_object(appearance->base_texture) ||
+      !transfer_object(appearance->detail_texture) ||
+      !transfer_object(appearance->light_map) ||
+      !transfer_object(appearance->bump_map) ||
+      !transfer_object(appearance->environment_map) ||
+      !transfer_object(appearance->specular_map))
+    return 0;
+
+  if (mode->mode == 0 && *version < 2)
+    appearance->morph_texture = nullptr;
+  else if (!transfer_object(appearance->morph_texture))
+    return 0;
+
+  if (!archive->transferBytes(appearance->ambient,
+                              sizeof(appearance->ambient)) ||
+      !archive->transferBytes(appearance->diffuse,
+                              sizeof(appearance->diffuse)) ||
+      !archive->transferBytes(appearance->specular,
+                              sizeof(appearance->specular)) ||
+      !archive->transferBytes(&appearance->shininess,
+                              sizeof(appearance->shininess)) ||
+      !archive->transferBytes(&appearance->reflectivity,
+                              sizeof(appearance->reflectivity)) ||
+      !archive->transferBytes(&appearance->opacity,
+                              sizeof(appearance->opacity)) ||
+      !archive->transferBytes(&appearance->unknown_88,
+                              sizeof(appearance->unknown_88)))
+    return 0;
+
+  appearance->environment_index = -1;
+#if defined(NR2003_SERVER_FOREGROUND)
+  constexpr auto callback_offset = 0x00f6d450u - 0x00760000u;
+  const auto callback = *reinterpret_cast<AppearanceCallback const volatile *>(
+      server_zero_state_00760000 + callback_offset);
+#else
+  // COFF view of main_zero_state_00761000 + (00F6E3E0 - 00761000).
+  const auto callback = reinterpret_cast<AppearanceCallback>(
+      static_cast<void *volatile &>(appearance_archive_callback_00f6e3e0));
+#endif
+  if (callback)
+    callback(object);
+  return 1;
 }
+#pragma runtime_checks("", restore)
+
+} // namespace nr2003::<edition>

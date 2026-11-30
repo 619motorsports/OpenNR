@@ -3,6 +3,11 @@
 
 namespace nr2003::menus {
 
+alignas(4) char streaming_profile_description_00733528[64] =
+    "set to 1 to enable SPCC streaming (reduces memory footprint)";
+alignas(4) char streaming_profile_key_00733568[16] = "EnableStreaming";
+alignas(4) char streaming_profile_section_00733578[8] = "SPCC";
+
 void __cdecl initialize_streaming_profile_00452f00() {
     auto* profile = reinterpret_cast<nr2003::graphics::ProfileSingleValueBool*>(sound_dispatch_profile_008a3940);
     nr2003::core::construct_profile_005cfd02(&profile->value, nullptr, 10,

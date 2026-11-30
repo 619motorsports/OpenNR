@@ -48,6 +48,19 @@ The transform deletion entries at `10022B90` and `10023530` use genuine thiscall
 
 Both configurations pass 3,780 finite root comparisons and 1,890 terminal-tail packet checks. The eighteen other ordinary providers, auxiliary code, two checked record windows, and genuine helper bindings remain intact. Destructor and free algorithms receive no new qualification from these boundary checks.
 
+The Main quad codec uses three read-only words at `006F7424`, `006F7428`, and `006F687C`. The Release object keeps their original bytes and ten four-byte x87 reads. See `.local/startup-integration-check/main-quad-codec-constant-owners.json` and `.local/startup-integration-check/release-replay-contact-closure-coff.json`.
+
+Main's particle emitter at `005835B0` uses the four-byte spacing value at `006F6878`. Release keeps the square root, multiply, and conversion in that order.
+The renderer mode selector at `005D3600` reads the eight-byte aspect limit at `006F85D0`. Release keeps the divide and comparison without a store between them. The second native reader at `00613B0C` remains unbound. See `.local/startup-integration-check/release-render-sound-stage-coff.json`.
+
+Main `00565830` and `00565840` use four read-only style tables from `006F5D30` through `006F5DA3`. The Release object matches the table bytes and preserves the first store before the late argument reads. See `.local/startup-integration-check/release-render-protocol-context-coff.json`.
+
+Main `005D3E50` and `005D3E80` keep their single memory increment. The C++ version compiled to a separate load and store. The final Release object matches the eight stock bytes at each entry.
+
+Main `00574840` and Server `00574350` select and cache the crew texture for a replay row. Both call the loader at `004288E0`. The Release objects keep the live signed divide, the 32-bit x87 timestamp stores, and the timestamp restore after the bind call. On failure, the loader queries the shared texture at Main `00BD786C` or Server `00BD68DC`. See `.local/startup-integration-check/release-paired-crew-texture-final-coff.json`.
+
+The loader reads a float through renderer slot `+0xF0` before it adjusts the timestamp. The stock DirectX and OpenGL tables read their texture priority values. The dedicated renderer table returns zero. The configuration selects the DLL. The static check does not establish which DLL the game uses or that the bind runs. See `.local/paired-crew-texture-renderer-slot-native.json`.
+
 ## Character search
 
 The C++ search at `1005C640` preserves byte alignment, low-byte targets, DWORD probes, repeated reads, and match-before-NUL order. The native packet contains 193 instruction bytes and eleven unreachable alignment bytes.

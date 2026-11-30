@@ -27,3 +27,10 @@ double __cdecl crt_pow_double(double, double);
 void check_crt_curve_math();
 
 }
+
+namespace nr2003::server {
+
+double __cdecl crt_round_x87_006cd09b(double);
+std::int32_t __cdecl crt_special_type_006cd13a(double);
+
+}

@@ -6,6 +6,10 @@
 
 namespace nr2003::menus {
 
+using RegistryConsoleQuery = const std::uint16_t*(__thiscall*)(void*);
+// Main IAT 006E9608 (Server 006E8608): named DATA import rts.dll!mgetDebugMemory.
+extern "C" __declspec(dllimport) RegistryConsoleQuery mgetDebugMemory;
+
 // NR2003.exe 006112A0..006115D0.
 void __fastcall draw_view_registry_006112a0(ViewRegistry* registry, void*) {
     ViewRegistry* volatile captured_registry = registry;
@@ -144,8 +148,8 @@ void __fastcall draw_view_registry_006112a0(ViewRegistry* registry, void*) {
         auto bounds_x = static_cast<std::uint32_t>(saved.screen_left) + saved.offset;
         set_registry_renderer_bounds_005d43c0(bounds_x, saved.screen_top, width, height);
         set_registry_renderer_viewport_005d4380(saved.screen_left, saved.screen_top, width, height);
-        auto* query = *reinterpret_cast<RegistryConsoleQuery* volatile*>(registry_console_query_006e9608);
-        auto* console = (*query)(query);
+        auto* query = &mgetDebugMemory;
+        auto* console = (*static_cast<RegistryConsoleQuery volatile*>(query))(query);
         if (reinterpret_cast<std::uintptr_t>(console) != 0xB0000) {
             std::int32_t y = 0;
             do {

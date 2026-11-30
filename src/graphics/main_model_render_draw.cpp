@@ -170,7 +170,12 @@ constexpr float zero = 0.0f, one = 1.0f;
 constexpr float input_decay = 0x1.99999ap-3f;
 constexpr float scalar_gain = 0x1.99999ap-5f;
 constexpr float transient_threshold = 0x1.a36e2ep-14f;
-constexpr double mix_threshold = 0.0001;
+#if defined(NR2003_SERVER_FOREGROUND)
+constexpr double server_mix_threshold = 0.0001;
+constexpr const void* mix_threshold = &server_mix_threshold;
+#else
+constexpr const void* mix_threshold = menus::sound_bank_mix_threshold_006ef6d8;
+#endif
 constexpr float pitch_offset = 0x1.666666p-1f;
 constexpr U effect_voice_flags[]{1, 0, 0, 0};
 
@@ -194,11 +199,6 @@ static U float_word(long double value) {
 static std::uint16_t compare_value(long double value, const volatile float& bound) {
     std::uint16_t status;
     __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound) : "st");
-    return status;
-}
-static std::uint16_t compare_value(long double value, const double& bound) {
-    std::uint16_t status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound) : "st");
     return status;
 }
 static std::uint16_t compare(U left, U right) { return compare_value(real(left), float_field(right)); }
@@ -472,7 +472,7 @@ static void transient_voices(U model,U q) {
                 const U old=word(slot+0x80);
                 word(slot+0x70)=0xBE800000u;word(slot+0x10)=old;
             }
-            if (less(compare_value(real(slot + 0x60), mix_threshold))) {
+            if (core::binding_compare_double(real(slot + 0x60), mix_threshold) == core::X87Order::less) {
                 clear(slot,q+0x18);
                 word(slot+0x40)=word(slot+0x50);
             }

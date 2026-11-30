@@ -3,6 +3,7 @@
 #include "../network/discovery_configuration.h"
 
 namespace nr2003::core {
+using nr::physics::coefficient_records_0074aa70;
 using nr::physics::track_one_006e97d8;
 using nr::physics::track_zero_006ea454;
 using nr::physics::track_half_006ea44c;
@@ -10,7 +11,6 @@ using nr::physics::track_edge_constant_006ecfc8;
 using menus::audio_percent_scale_006ea4a4;
 using network::discovery_minimum_interval_006e9804;
 extern const std::uint8_t track_finish_limit_006ef678[];
-extern std::uint8_t track_child_alternate_0074b290[];
 extern const std::uint8_t track_child_update_front_006f527c[];
 extern const std::uint8_t track_child_update_back_006f5274[];
 extern const std::uint8_t track_child_update_speed_bias_006efe48[];
@@ -814,7 +814,7 @@ __declspec(noinline) void __thiscall SessionTrackFinishChild::update_00530ca0(vo
             }
         } else {
             __asm {
-                fld dword ptr [track_child_alternate_0074b290]
+                fld dword ptr [coefficient_records_0074aa70 + ai_drafting_distance_offset]
                 fmul dword ptr [track_pair_three_006ea448]
                 fstp scratch.width
             }

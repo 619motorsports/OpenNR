@@ -4,8 +4,6 @@
 static_assert(__LDBL_MANT_DIG__ == 64);
 
 namespace nr2003 {
-namespace core { extern unsigned char main_zero_state_00761000[0x84f000]; }
-namespace server { extern unsigned char server_zero_state_00760000[0x84f000]; }
 
 namespace {
 using menus::SoundBankResource;
@@ -88,6 +86,9 @@ std::uint32_t mix_one_phase(SoundBankResource* resource, unsigned char* scratch,
 }
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
+namespace core { extern unsigned char main_zero_state_00761000[0x84f000]; }
+
 namespace menus {
 std::uint32_t __fastcall mix_sound_bank_zero_phase_004ec8d0(
     SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options) {
@@ -104,7 +105,10 @@ std::uint32_t __fastcall mix_sound_bank_one_phase_004ec970(
 }
 }
 
+#else
 namespace server {
+extern unsigned char server_zero_state_00760000[0x84f000];
+
 std::uint32_t __fastcall mix_sound_bank_zero_phase_004ec3e0(
     menus::SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options) {
     return mix_zero_phase<sound_bank_time_004ee700, transition_sound_bank_parent_004efde0>(
@@ -119,4 +123,5 @@ std::uint32_t __fastcall mix_sound_bank_one_phase_004ec480(
             resource, scratch, output, frames, static_cast<std::uint8_t>(options));
 }
 }
+#endif
 }

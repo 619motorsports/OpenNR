@@ -1,4 +1,11 @@
 #include "layout_multiline.h"
+#include "layout_button_shared.h"
+#include "layout_control_state.h"
+#include "layout_radio_group.h"
+#include "layout_slider.h"
+#include "resource_objects.h"
+#include "view_tables.h"
+#include "window_dialog_commands.h"
 #include "../core/task_thread.h"
 
 namespace nr2003::menus {
@@ -86,6 +93,65 @@ __declspec(noinline) void* __fastcall initialize_multiline_base_005fdb60(void* c
 __declspec(noinline) std::uint32_t __fastcall layout_control_kind_00609e80(void* control, void*) {
     return field<std::uint32_t>(control, 0x191);
 }
+
+// NR2003.exe 005FF900..005FF922 (end exclusive).
+__declspec(naked) void* __fastcall destroy_multiline_base_005ff900(void*, void*, std::uint32_t) {
+    __asm {
+        push esi
+        mov esi, ecx
+        call dispose_multiline_base_005fdbe0
+        test byte ptr [esp + 08h], 01h
+        je loc_005ff91c
+        test esi, esi
+        je loc_005ff91c
+        push esi
+        call mem_free_005cfccc
+        add esp, 04h
+    loc_005ff91c:
+        mov eax, esi
+        pop esi
+        ret 04h
+    }
+}
+
+void* const layout_multiline_base_table_006f9010[36] = {
+    reinterpret_cast<void*>(layout_control_ready_005fdab0),
+    reinterpret_cast<void*>(destroy_multiline_base_005ff900),
+    reinterpret_cast<void*>(pure_call_006c4ac0),
+    reinterpret_cast<void*>(enter_layout_group_005fd960),
+    reinterpret_cast<void*>(leave_layout_group_005fd970),
+    reinterpret_cast<void*>(acquire_layout_focus_00609cb0),
+    reinterpret_cast<void*>(release_layout_focus_00609ce0),
+    reinterpret_cast<void*>(layout_control_false_005fd980),
+    reinterpret_cast<void*>(layout_control_false_005fd990),
+    reinterpret_cast<void*>(bind_layout_event_view_00609d10),
+    reinterpret_cast<void*>(apply_control_child_configuration_00609d40),
+    reinterpret_cast<void*>(forward_multiline_selection_005fdac0),
+    reinterpret_cast<void*>(dialog_control_noop_005fd9a0),
+    reinterpret_cast<void*>(read_multiline_selection_005fdad0),
+    reinterpret_cast<void*>(default_layout_selection_005fd9b0),
+    reinterpret_cast<void*>(set_layout_selection_005fd9c0),
+    reinterpret_cast<void*>(layout_selection_005fd9d0),
+    reinterpret_cast<void*>(enable_multiline_control_005fd9e0),
+    reinterpret_cast<void*>(disable_multiline_control_005fd9f0),
+    reinterpret_cast<void*>(clear_layout_control_state_00609e20),
+    reinterpret_cast<void*>(set_layout_control_state_00609e40),
+    reinterpret_cast<void*>(multiline_state_005fda00),
+    reinterpret_cast<void*>(layout_control_focus_byte_005fda10),
+    reinterpret_cast<void*>(multiline_has_focus_children_005fda20),
+    reinterpret_cast<void*>(multiline_focus_event_005fda30),
+    reinterpret_cast<void*>(layout_control_rectangle_00609eb0),
+    reinterpret_cast<void*>(layout_child_bounds_00609f30),
+    reinterpret_cast<void*>(offset_multiline_control_005fda40),
+    reinterpret_cast<void*>(invalidate_layout_child_00609e70),
+    reinterpret_cast<void*>(pure_call_006c4ac0),
+    reinterpret_cast<void*>(pure_call_006c4ac0),
+    reinterpret_cast<void*>(pure_call_006c4ac0),
+    reinterpret_cast<void*>(pure_call_006c4ac0),
+    reinterpret_cast<void*>(pure_call_006c4ac0),
+    reinterpret_cast<void*>(fix_multiline_selection_005fdaf0),
+    reinterpret_cast<void*>(pure_call_006c4ac0),
+};
 }
 
 #pragma runtime_checks("", off)

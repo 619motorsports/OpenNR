@@ -2,9 +2,8 @@
 #pragma optimize("", off)
 #include "game_server_session_shutdown.h"
 #include "protected_integer_lifecycle.h"
-#include "protected_integer_lifecycle_internal.h"
 #include "protected_integer_pool.h"
-#include <initializer_list>
+#if !defined(NR2003_SERVER_FOREGROUND)
 
 namespace nr2003::core {
 namespace {
@@ -84,6 +83,9 @@ std::int32_t __cdecl start_primary_session_engine_005a3630() {
   return register_primary_session_exit_005a3650();
 }
 } // namespace nr2003::core
+#else
+#include "protected_integer_lifecycle_internal.h"
+#include <initializer_list>
 
 namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
@@ -193,3 +195,4 @@ void __cdecl cpp_initializer_005a3140() {
   register_exit_006c4a50(destroy_primary_session_engine_005a3170);
 }
 } // namespace nr2003::server
+#endif

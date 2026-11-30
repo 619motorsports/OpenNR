@@ -51,6 +51,7 @@ __forceinline std::uint32_t process_sound_bank_one(
 
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
 namespace menus {
 std::uint32_t __fastcall process_sound_bank_zero_004ec530(
     SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options) {
@@ -64,6 +65,7 @@ std::uint32_t __fastcall process_sound_bank_one_004ecd60(
 }
 }
 
+#else
 namespace server {
 std::uint32_t __fastcall process_sound_bank_zero_004ec040(
     SoundBankResource* resource, void*, void* output, std::uint32_t frames, std::uint32_t options) {
@@ -76,4 +78,5 @@ std::uint32_t __fastcall process_sound_bank_one_004ec870(
     return process_sound_bank_one<mix_sound_bank_primary_004eafe0>(resource, output, frames, options);
 }
 }
+#endif
 }

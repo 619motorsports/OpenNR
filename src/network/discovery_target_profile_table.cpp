@@ -1,25 +1,37 @@
 #include "discovery_target_profile.h"
-#include "core/method_address.h"
+#include "core/profile_cstring_exports.h"
 
 namespace nr2003::network {
 
-using core::method_address;
 using core::SeriesProfileValue;
 
-void* discovery_target_profile_table_006ed758[13] = {
-    method_address(&DiscoveryTargetProfile::delete_00423020),
-    method_address(&SeriesProfileValue::initialize_005cfcc6),
-    method_address(&SeriesProfileValue::uninitialize_005cfcc0),
-    method_address(&DiscoveryTargetProfile::set_value_00422eb0),
-    method_address(&DiscoveryTargetProfile::restore_default_00422f50),
-    method_address(&DiscoveryTargetProfile::equals_default_00422f70),
-    method_address(&DiscoveryTargetProfile::value_string_00422f90),
-    method_address(&DiscoveryTargetProfile::default_string_00422fa0),
-    method_address(&DiscoveryTargetProfile::parsed_string_00422fb0),
-    method_address(&SeriesProfileValue::set_found_in_file_00401170),
-    method_address(&SeriesProfileValue::set_found_on_command_line_00401180),
-    method_address(&DiscoveryTargetProfile::initialize_00422e30),
-    method_address(&DiscoveryTargetProfile::reset_default_00422e90)
+extern "C" {
+DiscoveryTargetProfile* __fastcall discovery_target_delete(DiscoveryTargetProfile*, void*, std::uint8_t);
+void __fastcall discovery_target_base_initialize(SeriesProfileValue*, void*, int, const char*, const char*, const char*, int, int);
+void __fastcall discovery_target_base_uninitialize(SeriesProfileValue*, void*);
+void __fastcall discovery_target_base_found_file(SeriesProfileValue*, void*, bool);
+void __fastcall discovery_target_base_found_command(SeriesProfileValue*, void*, bool);
+}
+#pragma comment(linker, "/alternatename:@discovery_target_delete@12=?delete_00423020@DiscoveryTargetProfile@network@nr2003@@QAEPAU123@E@Z")
+#pragma comment(linker, "/alternatename:@discovery_target_base_initialize@32=?initialize_005cfcc6@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z")
+#pragma comment(linker, "/alternatename:@discovery_target_base_uninitialize@8=?uninitialize_005cfcc0@SeriesProfileValue@core@nr2003@@QAEXXZ")
+#pragma comment(linker, "/alternatename:@discovery_target_base_found_file@12=?set_found_in_file_00401170@SeriesProfileValue@core@nr2003@@QAEX_N@Z")
+#pragma comment(linker, "/alternatename:@discovery_target_base_found_command@12=?set_found_on_command_line_00401180@SeriesProfileValue@core@nr2003@@QAEX_N@Z")
+
+void* const discovery_target_profile_table_006ed758[13] = {
+    reinterpret_cast<void*>(&discovery_target_delete),
+    reinterpret_cast<void*>(&discovery_target_base_initialize),
+    reinterpret_cast<void*>(&discovery_target_base_uninitialize),
+    reinterpret_cast<void*>(&core::nr_cstring_main_set_128),
+    reinterpret_cast<void*>(&core::nr_cstring_main_restore_128),
+    reinterpret_cast<void*>(&core::nr_cstring_main_equals_128),
+    reinterpret_cast<void*>(&core::nr_cstring_main_live_128),
+    reinterpret_cast<void*>(&core::nr_cstring_main_saved_128),
+    reinterpret_cast<void*>(&core::nr_cstring_main_parsed_128),
+    reinterpret_cast<void*>(&discovery_target_base_found_file),
+    reinterpret_cast<void*>(&discovery_target_base_found_command),
+    reinterpret_cast<void*>(&core::nr_cstring_main_initialize_128),
+    reinterpret_cast<void*>(&core::nr_cstring_main_reset_128)
 };
 
 }

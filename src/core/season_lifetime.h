@@ -72,22 +72,6 @@ void __cdecl season_initialize_005810c0();
 void __cdecl season_register_005810f0();
 void __cdecl season_destroy_00581100();
 SeasonNameProfile* __fastcall season_delete_00412e70(SeasonNameProfile*, void*, std::uint8_t);
-void __fastcall season_set_value_00412d60(SeasonNameProfile*, void*, char*, bool);
-void __fastcall season_restore_default_00412e00(SeasonNameProfile*, void*);
-bool __fastcall season_equals_default_00412e20(SeasonNameProfile*, void*);
-const char* __fastcall season_value_string_00412e40(SeasonNameProfile*, void*, char*, std::uint32_t);
-const char* __fastcall season_default_string_00412e50(SeasonNameProfile*, void*, char*, std::uint32_t);
-const char* __fastcall season_parsed_string_00412e60(SeasonNameProfile*, void*, char*, std::uint32_t);
-void __fastcall season_initialize_00412ce0(SeasonNameProfile*, void*, std::int32_t, const char*, const char*, const char*, char*, std::int32_t, std::int32_t);
-void __fastcall season_reset_default_00412d40(SeasonNameProfile*, void*);
 SeasonEventNameProfile* __fastcall season_delete_00582020(SeasonEventNameProfile*, void*, std::uint8_t);
-void __fastcall season_set_value_00581f20(SeasonEventNameProfile*, void*, char*, bool);
-void __fastcall season_restore_default_00581fb0(SeasonEventNameProfile*, void*);
-bool __fastcall season_equals_default_00581fd0(SeasonEventNameProfile*, void*);
-const char* __fastcall season_value_string_00581ff0(SeasonEventNameProfile*, void*, char*, std::uint32_t);
-const char* __fastcall season_default_string_00582000(SeasonEventNameProfile*, void*, char*, std::uint32_t);
-const char* __fastcall season_parsed_string_00582010(SeasonEventNameProfile*, void*, char*, std::uint32_t);
-void __fastcall season_initialize_00581eb0(SeasonEventNameProfile*, void*, std::int32_t, const char*, const char*, const char*, char*, std::int32_t, std::int32_t);
-void __fastcall season_reset_default_00581f00(SeasonEventNameProfile*, void*);
 
 }

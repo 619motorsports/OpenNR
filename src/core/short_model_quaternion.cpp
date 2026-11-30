@@ -1,9 +1,23 @@
 #include "short_model_decode.h"
 
+#if defined(NR2003_SERVER_FOREGROUND)
+#include "session_model_geometry.h"
+
+namespace nr2003::server {
+using core::track_reset_field;
+#define QUATERNION_MULTIPLY multiply_track_quaternions_005f6b60
+#define QUATERNION_BUILD build_track_quaternion_005f6d10
+#define QUATERNION_HALF session_half_006e944c
+#else
 namespace nr2003::core {
 using nr::physics::track_half_006ea44c;
-// NR2003.exe 005F7050, 252 bytes. The scalar replaces the actual third incoming word.
-__declspec(noinline) std::uint32_t __cdecl multiply_track_quaternions_005f7050(void*, const void*, const void*) {
+#define QUATERNION_MULTIPLY multiply_track_quaternions_005f7050
+#define QUATERNION_BUILD build_track_quaternion_005f7200
+#define QUATERNION_HALF track_half_006ea44c
+#endif
+
+// Main 005F7050 / Server 005F6B60, 252 bytes. The scalar replaces the actual third incoming word.
+__declspec(noinline) std::uint32_t __cdecl QUATERNION_MULTIPLY(void*, const void*, const void*) {
     struct Capture { volatile std::uint32_t* incoming; void* output; const void* left; const void* right; } volatile saved;
     volatile std::uint32_t partial[6];
     __asm {
@@ -95,8 +109,8 @@ __declspec(noinline) std::uint32_t __cdecl multiply_track_quaternions_005f7050(v
     return result;
 }
 
-// NR2003.exe 005F7200, 223 bytes. Incoming words are the native half-angle scratch.
-__declspec(noinline) std::uint32_t __cdecl build_track_quaternion_005f7200(void*, std::uint32_t, std::uint32_t, std::uint32_t) {
+// Main 005F7200 / Server 005F6D10, 223 bytes. Incoming words are the native half-angle scratch.
+__declspec(noinline) std::uint32_t __cdecl QUATERNION_BUILD(void*, std::uint32_t, std::uint32_t, std::uint32_t) {
     volatile std::uint32_t* incoming;
     void* volatile output;
     volatile std::uint32_t scratch[10];
@@ -104,7 +118,7 @@ __declspec(noinline) std::uint32_t __cdecl build_track_quaternion_005f7200(void*
         lea eax, [ebp + 8]
         mov incoming, eax
         fld dword ptr [eax + 4]
-        fmul dword ptr [track_half_006ea44c]
+        fmul dword ptr [QUATERNION_HALF]
         fstp dword ptr [eax + 4]
         fld dword ptr [eax + 4]
         fsincos
@@ -116,7 +130,7 @@ __declspec(noinline) std::uint32_t __cdecl build_track_quaternion_005f7200(void*
         mov edx, scratch[4]
         fstp dword ptr [esi + 8]
         fld dword ptr [eax + 8]
-        fmul dword ptr [track_half_006ea44c]
+        fmul dword ptr [QUATERNION_HALF]
         mov [esi + 0ch], edx
         fstp dword ptr [eax + 4]
         fld dword ptr [eax + 4]
@@ -124,7 +138,7 @@ __declspec(noinline) std::uint32_t __cdecl build_track_quaternion_005f7200(void*
         fstp dword ptr [eax + 8]
         fstp dword ptr [eax]
         fld dword ptr [eax + 0ch]
-        fmul dword ptr [track_half_006ea44c]
+        fmul dword ptr [QUATERNION_HALF]
     }
     scratch[3] = incoming[0];
     scratch[5] = incoming[2];
@@ -153,13 +167,13 @@ __declspec(noinline) std::uint32_t __cdecl build_track_quaternion_005f7200(void*
     track_reset_field<std::uint32_t>(output, 4) = 0;
     std::uint32_t result;
     __asm {
-        call multiply_track_quaternions_005f7050
+        call QUATERNION_MULTIPLY
         lea edx, scratch[8]
         push edx
         mov esi, output
         push esi
         push esi
-        call multiply_track_quaternions_005f7050
+        call QUATERNION_MULTIPLY
         add esp, 018h
         mov result, eax
     }

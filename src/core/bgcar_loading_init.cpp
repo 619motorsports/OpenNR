@@ -3,6 +3,12 @@
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)
 namespace nr2003::core {
+
+// Main 00752F24 is the registration name. The class getter uses a separate copy.
+#pragma section(".data$bgcar_descriptor", read, write)
+__declspec(allocate(".data$bgcar_descriptor")) alignas(4)
+const char bgcar_descriptor_name_00752f24[16] = "BGCarDescriptor";
+
 // NR2003.exe 005BEEC0..005BEEE7. The receiver link precedes head publication.
 __declspec(noinline) void** __cdecl initialize_bgcar_loading_005beec0() {
     *reinterpret_cast<const char* volatile*>(bgcar_loading_info_00ee1058 + 4) = bgcar_descriptor_name_00752f24;

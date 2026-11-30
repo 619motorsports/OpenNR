@@ -2,8 +2,6 @@
 #include <intrin.h>
 
 namespace nr2003 {
-namespace core { extern unsigned char main_zero_state_00761000[0x84f000]; }
-namespace server { extern unsigned char server_zero_state_00760000[0x84f000]; }
 
 namespace {
 using menus::SoundBankPending;
@@ -19,12 +17,18 @@ using Pcm = void (__cdecl*)(void*, const void*, Word, float);
 
 struct MixerConstants {
     Word zero, one, fadeStart, fadeScale;
-    std::uint64_t quietGain, quietChannel;
+    std::uint64_t quietChannel;
 };
 
 // Both images store the same constant words at different addresses.
 constexpr MixerConstants mixerConstants{0, 0x3f800000, 0x3f19999a, 0x40200001,
-    0x3f1a36e2eb1c432d, 0x3f50624dd2f1a9fc};
+    0x3f50624dd2f1a9fc};
+
+#if defined(NR2003_SERVER_AUDIO)
+constexpr std::uint64_t quietGain = 0x3f1a36e2eb1c432d;
+#else
+constexpr const auto& quietGain = menus::sound_bank_mix_threshold_006ef6d8;
+#endif
 
 VoiceTable voice_table(WaveVoice* voice) {
     return static_cast<volatile WaveVoice*>(voice)->table;
@@ -128,9 +132,9 @@ std::int32_t primary_count(const SoundBankResource* resource) {
     return static_cast<std::int32_t>(resource->values_790[1]);
 }
 
-template<class Gain>
-bool above_threshold(const volatile Gain& gain, const std::uint64_t& threshold) {
-    static_assert(sizeof(Gain) == 4);
+template<class Gain, class Threshold>
+__forceinline bool above_threshold(const volatile Gain& gain, const Threshold& threshold) {
+    static_assert(sizeof(Gain) == 4 && sizeof(Threshold) == 8);
     std::uint16_t status;
     __asm__ volatile("flds %1; fcompl %2; fnstsw %%ax"
         : "=a"(status) : "m"(gain), "m"(threshold) : "memory");
@@ -139,7 +143,7 @@ bool above_threshold(const volatile Gain& gain, const std::uint64_t& threshold) 
 
 bool audible(const SoundBankResource* resource, SampleList sample, const SoundBankPending& pending,
     const MixerConstants& constants, Word& index) {
-    if (!above_threshold(pending.state, constants.quietGain)) return false;
+    if (!above_threshold(pending.state, quietGain)) return false;
     const auto* entry = *sample;
     if (!entry->flag_b8) return false;
     index = entry->index;
@@ -248,6 +252,9 @@ Word mix_primary(SoundBankResource* resource, void* output, Word frames, Word op
 }
 }
 
+#if !defined(NR2003_SERVER_AUDIO)
+namespace core { extern unsigned char main_zero_state_00761000[0x84f000]; }
+
 namespace menus {
 std::uint32_t __fastcall mix_sound_bank_primary_004eb4d0(
     SoundBankResource* resource, void*, void* output, Word frames, Word options) {
@@ -258,7 +265,10 @@ std::uint32_t __fastcall mix_sound_bank_primary_004eb4d0(
 }
 }
 
+#else
 namespace server {
+extern unsigned char server_zero_state_00760000[0x84f000];
+
 std::uint32_t __fastcall mix_sound_bank_primary_004eafe0(
     SoundBankResource* resource, void*, void* output, Word frames, Word options) {
     return mix_primary<copy_sound_pcm_004eb470, copy_sound_pcm_stereo_mono_004eb520,
@@ -267,4 +277,5 @@ std::uint32_t __fastcall mix_sound_bank_primary_004eafe0(
         server_zero_state_00760000 + (0x00996c80 - 0x00760000), mixerConstants);
 }
 }
+#endif
 }

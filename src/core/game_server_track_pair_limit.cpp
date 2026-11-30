@@ -1,6 +1,7 @@
 #include "game_server_track_reactions.h"
 
 namespace nr2003::core {
+using nr::physics::coefficient_records_0074aa70;
 using nr::physics::track_zero_006ea454;
 using nr::physics::track_one_006e97d8;
 using nr::physics::track_three_halves_006ea494;
@@ -80,7 +81,7 @@ void __cdecl track_pair_limit_0052b120(void* input_model, void* input_other, std
     }
     __asm {
         mov edi, captured.model
-        fld dword ptr [track_pair_time_0074b080]
+        fld dword ptr [coefficient_records_0074aa70 + pace_speed_limit_offset]
         fmul dword ptr [track_pair_rate_006ea500]
         fadd dword ptr [track_pair_two_006ea450]
         fsubr dword ptr [edi + 01872h]

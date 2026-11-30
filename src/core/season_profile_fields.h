@@ -50,6 +50,7 @@ struct BoundedStringProfile {
 };
 #pragma pack(pop)
 static_assert(sizeof(BoundedStringProfile<24>) == 0x56);
+static_assert(sizeof(BoundedStringProfile<64>) == 0xa6);
 static_assert(offsetof(BoundedStringProfile<race_profile_string_size>, current_value) == 0x127);
 
 enum class StartupProfile { Boolean, Integer, Float, Name, LongName, RaceName };

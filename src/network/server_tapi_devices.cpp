@@ -1,4 +1,5 @@
 #include "tapi_devices.h"
+#include "tapi_static_startup.h"
 #include "../runtime/rts.h"
 
 #include <cstddef>
@@ -24,9 +25,8 @@ constexpr std::size_t name_offset = 4;
 constexpr std::size_t name_size = 0x40;
 constexpr std::size_t configuration_offset = name_offset + name_size;
 constexpr std::size_t version_offset = 0xbc;
-constexpr std::uintptr_t first_connection_in_use = 0x00f53980;
-constexpr std::size_t connection_stride = 0xb02;
-constexpr unsigned connection_count = 4;
+constexpr auto* tapi_records_00f53978 = server_zero_state_00760000 + (0x00f53978 - zero_base);
+constexpr std::size_t connection_in_use_offset = 8;
 constexpr char modem_class_00752a3c[] = "comm/datamodem";
 
 static_assert(sizeof(HANDLE) == 4 && sizeof(DCB) == 28);
@@ -117,6 +117,11 @@ bool query_open_line(DWORD device, std::uint8_t* slot, HLINE line,
 
 } // namespace
 
+// Server CRT row 3394: 005C8150 jumps to 005C8160, which returns at 005C81B2.
+void __cdecl start_tapi_records_005c8150() {
+    network::detail::initialize_tapi_record_bank(tapi_records_00f53978);
+}
+
 std::int32_t __cdecl query_tapi_device_005c8e50(std::uint32_t device, std::uint8_t* slot) {
     constexpr DWORD version_1_4 = 0x10004;
     const auto& application = static_cast<const volatile HLINEAPP&>(tapi_application_00f5660c);
@@ -171,9 +176,9 @@ std::int32_t __cdecl enumerate_tapi_devices_005c82e0() {
         hardware_count = total;
         if (device + 1 < hardware_count) slot = accepted;
     }
-    auto* const in_use = server_zero_state_00760000 + (first_connection_in_use - zero_base);
-    for (unsigned index = 0; index != connection_count; ++index)
-        static_cast<volatile std::uint8_t&>(in_use[index * connection_stride]) = 0;
+    auto* const in_use = tapi_records_00f53978 + connection_in_use_offset;
+    for (unsigned index = 0; index != network::detail::tapi_record_count; ++index)
+        static_cast<volatile std::uint8_t&>(in_use[index * network::detail::tapi_record_stride]) = 0;
     image_cell<0x00f56608, std::uint8_t>() = 1;
     return 1;
 }

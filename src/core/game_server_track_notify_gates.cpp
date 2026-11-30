@@ -1,6 +1,7 @@
 #include "game_server_track_notify_gates.h"
 
 namespace nr2003::core {
+using nr::physics::coefficient_records_0074aa70;
 using nr::physics::track_half_006ea44c;
 using nr::physics::surface_three_quarters_006ed6c8;
 
@@ -9,7 +10,7 @@ __declspec(noinline) void __thiscall TrackNotifyModel::limit_00401a00() {
     auto* volatile model = reinterpret_cast<std::uint8_t*>(this);
     if (nr::physics::race_mode_005099b0() == 7 && track_session_rules_00415210()->mode_00417fc0() != 7) {
         __asm {
-            fld dword ptr [track_pair_time_0074b080]
+            fld dword ptr [coefficient_records_0074aa70 + pace_speed_limit_offset]
             fmul dword ptr [track_pair_scale_006e9810]
         }
         return;

@@ -13,8 +13,6 @@ void* __fastcall construct_physical_model_bank_00578590(void*);
 std::int32_t __cdecl register_physical_model_bank_exit_00579770();
 void __cdecl destroy_physical_model_bank_00579780();
 
-// Bank tree cleanup and observed dispatch storage.
+// Bank tree cleanup.
 void __fastcall destroy_physical_model_bank_tree_00579ab0(void*,void*,void*);
-struct PhysicalModelBankDispatchStorage;
-extern const PhysicalModelBankDispatchStorage physical_model_bank_table_006f611c;
 }
