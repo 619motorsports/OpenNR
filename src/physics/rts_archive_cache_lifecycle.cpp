@@ -156,9 +156,9 @@ void __cdecl rts_archive_cache_end_100039d0() {
     rts_archive_buffers_clear_10003960();
 }
 
-// rts.dll 10006B00, 5 bytes. The public entry is the actual native tail.
-__declspec(naked) void __cdecl rts_archive_flush_10006b00() {
-    __asm jmp rts_archive_cache_flush_10003940
+// rts.dll 10006B00, 5 bytes.
+void __cdecl rts_archive_flush_10006b00() {
+    rts_archive_cache_flush_10003940();
 }
 
 }

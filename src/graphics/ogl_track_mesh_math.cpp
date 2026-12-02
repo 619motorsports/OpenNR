@@ -43,16 +43,11 @@ float rounded(long double value) {
 }
 
 long double root(long double value) {
-    __asm__ volatile("fsqrt" : "+t"(value));
-    return value;
+    return __builtin_sqrtl(value);
 }
 
 std::int32_t truncate(long double value) {
-    // 10059614 consumes ST(0) and returns EDX:EAX.
-    Word low, high;
-    __asm__ volatile("call *%2" : "=&a"(low), "=&d"(high)
-                     : "r"(&truncate_ogl_x87_10059614), "t"(value) : "ecx", "cc", "memory", "st");
-    return static_cast<std::int32_t>(low);
+    return static_cast<std::int32_t>(static_cast<Word>(static_cast<std::int64_t>(value)));
 }
 
 void add_bounds(void* mesh, long double x, long double y, long double z) {

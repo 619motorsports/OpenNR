@@ -240,33 +240,14 @@ void identify_lane(StartupTrackRules* self, LanePacket& packet, Index lane) {
 }
 
 bool lane_deadline_elapsed(const double* start) {
-    static const double delay = 10.0;
-    Half status;
-    __asm {
-        call race_clock_00509530
-        mov edx, start
-        fld qword ptr [edx]
-        fadd qword ptr [delay]
-        fcompp
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x0500) == 0x0100;
+    static constexpr double delay = 10.0;
+    const long double clock = race_clock_00509530();
+    return (static_cast<long double>(*start) + static_cast<long double>(delay)) < clock;
 }
 
 bool lane_gap_below_limit(Word first, Word second) {
-    static const float limit = 20.0f;
-    Half status;
-    __asm {
-        push second
-        push first
-        call track_pair_forward_wrap_005168ba
-        fcomp dword ptr [limit]
-        add esp, 8
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x0500) == 0x0100;
+    static constexpr float limit = 20.0f;
+    return track_pair_forward_wrap_005168ba(first, second) < static_cast<long double>(limit);
 }
 
 bool restrict_laps(StartupTrackRules* self, Index lane) {
@@ -391,13 +372,8 @@ void update_lane_order(StartupTrackRules* self, Index lane) {
 
 // Server 004167B0–00416845, track-rule table 006EBCF8 + 0x24.
 void __thiscall update_track_rule_lanes_004167b0(StartupTrackRules* self) {
-    auto* const time = reinterpret_cast<Byte*>(self) + 0x14;
-    __asm {
-        call race_clock_00509530
-        mov edx, time
-        fadd qword ptr [edx]
-        fstp qword ptr [edx + 8]
-    }
+    const long double clock = race_clock_00509530();
+    store<double>(self, 0x1c, static_cast<double>(clock + static_cast<long double>(load<double>(self, 0x14))));
     // 004167BD–004167F5 only computes and discards 0054AE50's damage score.
     // The damage accessor and score readers have no memory writes.
     for (Index lane = 0; lane != lane_count; ++lane) {

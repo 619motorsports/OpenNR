@@ -14,26 +14,13 @@ template<class T> volatile T& field(void* base,std::uint32_t offset=0) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(base)+offset);
 }
 void* model_and_class(std::uint32_t identity,std::uint32_t* classification) {
-    void* model;
-    std::uint32_t state;
-    __asm { push identity
-        call nr::physics::get_model_record_004f5970
-        mov model,eax
-        push identity
-        call network::recorded_result_class_00594f10
-        mov state,eax
-        add esp,8 }
-    *classification=state;
+    void* model=nr::physics::get_model_record_004f5970(static_cast<int>(identity));
+    *classification=network::recorded_result_class_00594f10(identity);
     return model;
 }
 std::uint8_t session_flag(std::uint32_t identity) {
-    std::uint8_t flag;
-    __asm { push identity
-        call server_session_interface_00538ac0
-        mov ecx,eax
-        call ResultSessionFlags::flag_0053b630
-        mov flag,al }
-    return flag;
+    auto* flags=static_cast<ResultSessionFlags*>(server_session_interface_00538ac0());
+    return flags->flag_0053b630(identity);
 }
 }
 // Main 0053B630, 14 bytes. The native interface returns AL and removes one argument.

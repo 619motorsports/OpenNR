@@ -53,15 +53,11 @@ std::uint32_t __fastcall update_embedded_car_004f6200(void* car) {
     build_embedded_car_packet_005a2040(packet);
     return static_cast<ServerModelReceiver*>(car)->receive_extended_005a1740(packet);
 }
-// Main 004F62D0, 14 bytes. Keep the native call packets and public words.
-__declspec(naked) std::uint32_t __fastcall restore_embedded_car_damage_004f62d0(void*) {
-    __asm {
-        mov	eax, dword ptr [ecx + 05b2h]
-        push	eax
-        call nr::physics::restore_model_damage_00567660
-        pop	ecx
-        ret
-    }
+// Main 004F62D0, 14 bytes.
+std::uint32_t __fastcall restore_embedded_car_damage_004f62d0(void* car) {
+    nr::physics::restore_model_damage_00567660(
+        static_cast<int>(read_car_word<std::uint32_t>(car, 0x5b2)));
+    return 0;
 }
 // Main 005A2040 builds the embedded-car packet.
 void __cdecl build_embedded_car_packet_005a2040(void* output) {

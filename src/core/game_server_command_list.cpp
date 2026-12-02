@@ -91,16 +91,16 @@ std::uint32_t __cdecl list_body(ListScratch* scratch) {
 }
 
 #if !defined(NR2003_SERVER_FOREGROUND)
-// Main 004FDB60..004FDB65, six bytes. Keep the ignored public text pending through the no-argument callback.
-__declspec(naked) std::uint32_t __fastcall invoke_server_command_004fdb60(void*,void*,char*) {
-    __asm { call dword ptr [ecx+0ch]
-        ret 4 }
+// Main 004FDB60..004FDB65, six bytes.
+std::uint32_t __fastcall invoke_server_command_004fdb60(void* command, void*, char*) {
+    using Callback = std::uint32_t (__cdecl*)();
+    return reinterpret_cast<Callback>(field(command, 0x0c))();
 }
 
-// Main 005A6130..005A6139, ten bytes. The entry returns the actual exit-registration result.
-__declspec(naked) std::int32_t __cdecl start_list_command_005a6130() {
-    __asm { call initialize_list_command_005a6140
-        jmp register_list_command_exit_005a6170 }
+// Main 005A6130..005A6139, ten bytes.
+std::int32_t __cdecl start_list_command_005a6130() {
+    initialize_list_command_005a6140();
+    return register_list_command_exit_005a6170();
 }
 
 // Main 005A6140..005A6167, 40 bytes. Preserve the existing next word until the actual attach method updates it.
@@ -126,74 +126,38 @@ void __cdecl finalize_list_command_005a6180() {
 }
 #endif
 
-// Main 005A6290..005A63D0 / Server 005A5DA0..005A5EE0. The visible text
-// starts eight bytes into the 88-byte scratch at the command entry.
+// Main 005A6290..005A63D0 / Server 005A5DA0..005A5EE0.
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) std::int32_t __cdecl list_server_commands_005a5da0() {
-#else
-__declspec(naked) std::uint32_t __cdecl list_server_commands_005a6290() {
-#endif
-    __asm {
-        sub esp,58h
-        push ebx
-        push ebp
-        push edi
-        lea eax,[esp+0ch]
-        push eax
-        call list_body
-        add esp,4
-        pop edi
-        pop ebp
-        pop ebx
-        add esp,58h
-        ret
-    }
+std::int32_t __cdecl list_server_commands_005a5da0() {
+    ListScratch scratch{};
+    return static_cast<std::int32_t>(list_body(&scratch));
 }
+#else
+std::uint32_t __cdecl list_server_commands_005a6290() {
+    ListScratch scratch{};
+    return list_body(&scratch);
+}
+#endif
 
-// Main 005A6670..005A66BC / Server 005A6180..005A61CC. Keep the three
-// copy arguments pending through submit. The 84-byte packet is a DWORD
-// type followed by 80 text bytes, including the final forced terminator.
+// Main 005A6670..005A66BC / Server 005A6180..005A61CC.
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) void __cdecl report_server_command_text_005a6180(const char*) {
+void __cdecl report_server_command_text_005a6180(const char* text) {
 #else
-__declspec(naked) void __cdecl report_server_command_text_005a6670(const char*) {
+void __cdecl report_server_command_text_005a6670(const char* text) {
 #endif
-    __asm {
-        sub esp,54h
-        mov eax,[esp+58h]
-        push edi
-        push 4fh
-        lea ecx,[esp+0ch]
-        push eax
-        push ecx
-        call copy_n_006c4b00
-        lea edi,[esp+14h]
-        or ecx,-1
-        xor eax,eax
-        mov byte ptr [esp+63h],0
-        mov dword ptr [esp+10h],1
-        lea edx,[esp+10h]
-        repne scasb
+    struct CommandTextPacket {
+        std::uint32_t kind;
+        char text[80];
+    } packet;
+    copy_n_006c4b00(packet.text, text, 0x4fu);
+    packet.text[0x4f] = '\0';
+    packet.kind = 1u;
+    const auto packet_length = length(packet.text) + 5u;
 #if defined(NR2003_SERVER_FOREGROUND)
-        mov eax,dword ptr [server_zero_state_00760000+6aaf44h] // 00E0AF44
+    auto* const context = *reinterpret_cast<std::uint8_t* const*>(server_zero_state_00760000 + 0x6aaf44u);
+    submit_context_transfer_005c33c0(context, 0x41u, packet_length, &packet);
 #else
-        mov eax,dword ptr [server_chat_context_00e0bed4]
+    submit_context_transfer_005c38b0(server_chat_context_00e0bed4, 0x41u, packet_length, &packet);
 #endif
-        push edx
-        not ecx
-        add ecx,4
-        push ecx
-        push 41h
-        push eax
-#if defined(NR2003_SERVER_FOREGROUND)
-        call submit_context_transfer_005c33c0
-#else
-        call submit_context_transfer_005c38b0
-#endif
-        add esp,1ch
-        pop edi
-        add esp,54h
-        ret
-    }
 }
 }

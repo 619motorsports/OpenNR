@@ -309,9 +309,7 @@ bool refresh_stage(Receiver self) {
 
 bool active_weight(const float& weight) {
     constexpr float epsilon = __builtin_bit_cast(float, 0x2edbe6ffu);
-    std::uint16_t status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax" : "=a"(status) : "m"(weight), "m"(epsilon) : "st");
-    return !(status & 0x4100u);
+    return weight > epsilon;
 }
 
 void blend_spans(Receiver self, float* output, Word width, float* const* spans, bool normal) {
@@ -365,9 +363,10 @@ void __fastcall bind_optimized_spanning_10027a50(Receiver self) {
 }
 
 std::uint16_t compare_weight(const double& sample, const double& limit) {
-    std::uint16_t status;
-    __asm__ volatile("fldl %1; fcompl %2; fnstsw %%ax" : "=a"(status) : "m"(sample), "m"(limit) : "st");
-    return status;
+    if (sample > limit) return 0x0000u;
+    if (sample < limit) return 0x0100u;
+    if (sample == limit) return 0x4000u;
+    return 0x4500u;
 }
 
 bool choose_spans(void* desc, Word* selected, Word count) {

@@ -44,39 +44,21 @@ __declspec(noinline) void* __fastcall load_bitmap_name_00611f50(ResourceManager*
 }
 
 // NR2003.exe 006146A0..00614741.
-__declspec(noinline) std::uint8_t __fastcall load_profile_image_006146a0(void*, void*, void**, void**, const char*, std::uint32_t) {
-    struct Capture { void** output; void** raw_output; void* raw; std::uint32_t height; }; volatile Capture saved;
-    const char* name;
-    std::int32_t suffix;
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov saved.output, eax
-    }
-    if (!saved.output) return 0;
-    __asm {
-        mov eax, dword ptr [ebp+10h]
-        mov name, eax
-    }
+__declspec(noinline) std::uint8_t __fastcall load_profile_image_006146a0(void*, void*, void** output, void** raw_output, const char* name, std::uint32_t suffix_word) {
+    if (!output) return 0;
     if (!name || !*reinterpret_cast<const volatile char*>(name)) return 0;
-    __asm {
-        movsx eax, byte ptr [ebp+14h]
-        mov suffix, eax
-    }
+    const std::int32_t suffix = static_cast<std::int8_t>(suffix_word & 0xffu);
     if (!suffix) return 0;
     char buffer[32];
     core::format_006c4f81(buffer, image_suffix_format_007565fc, name, suffix);
     auto* manager = resource_manager_00611db0();
     auto* resource = load_bitmap_name_00611f50(manager, nullptr, buffer);
-    *saved.output = resource;
+    *output = resource;
     if (!resource) return 0;
-    __asm {
-        mov eax, dword ptr [ebp+0Ch]
-        mov saved.raw_output, eax
-    }
-    if (!saved.raw_output) return 1;
-    saved.raw = field<void*>(resource, 0xC);
-    saved.height = bitmap_height_0061a8d0(saved.raw);
-    auto width = bitmap_width_0061a8c0(saved.raw);
-    return store_profile_bitmap_0061aa20(saved.raw_output, saved.raw, 0, 0, width, saved.height) != 0;
+    if (!raw_output) return 1;
+    auto* raw = field<void*>(resource, 0xC);
+    const auto height = bitmap_height_0061a8d0(raw);
+    const auto width = bitmap_width_0061a8c0(raw);
+    return store_profile_bitmap_0061aa20(raw_output, raw, 0, 0, width, height) != 0;
 }
 }

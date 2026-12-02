@@ -53,17 +53,8 @@ __declspec(noinline) std::uint8_t __cdecl external_transfer_available_005c3870(
     captured.context = input_context;
     if (::ringbufHead(captured.context + 0xB6) == nullptr)
         return 0;
-    // The native caller passes the complete identifier word to this BYTE consumer.
-    __asm {
-        mov eax, identifier
-        mov ecx, captured.context
-        push 0
-        push eax
-        push ecx
-        call matching_context_transfer_005c37f0
-        add esp, 12
-        mov captured.matched, eax
-    }
+    captured.matched = matching_context_transfer_005c37f0(
+        captured.context, static_cast<std::uint8_t>(identifier), nullptr);
     return static_cast<std::uint8_t>(captured.matched) == 0 ? 1 : 0;
 }
 

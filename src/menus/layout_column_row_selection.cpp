@@ -5,7 +5,6 @@
 #include <intrin.h>
 
 namespace nr2003::menus {
-#pragma runtime_checks("", off)
 // Retain native callback packets and the published iterator and range outputs.
 // Main 00608F80..00609046, 199 bytes. Retain the slot across clear and the child across removal.
 __declspec(noinline) std::uint32_t __fastcall remove_column_control_row_00608f80(void* control, void*, std::int32_t) {
@@ -213,12 +212,11 @@ __declspec(noinline) std::uint32_t __fastcall notify_column_row_scroll_00608ca0(
     const Word row = reinterpret_cast<Selection>(selection_method)(control);
     return notify_multiline_selection_005fdc00(control, nullptr, row);
 }
-__declspec(naked) std::uint32_t __fastcall set_column_control_first_row_006088e0(void*, void*, std::int32_t) {
-    __asm {
-        mov	ecx, dword ptr [ecx + 1b6h]
-        mov	ecx, dword ptr [ecx]
-        jmp set_column_first_row_00607920
-    }
+// Main 006088E0..006088EC. Forward to the linked column child.
+std::uint32_t __fastcall set_column_control_first_row_006088e0(void* control, void*, std::int32_t row) {
+    auto* const slot = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(control) + 0x1B6u);
+    auto* const child = *static_cast<void* const volatile*>(slot);
+    return set_column_first_row_00607920(child, nullptr, row);
 }
 
 // Main 00607920..00607973, 84 bytes. Read the requested row after the count call.
@@ -263,7 +261,6 @@ __declspec(noinline) std::uint32_t* __fastcall column_control_scroll_range_00608
     return reinterpret_cast<Word*>(output);
 }
 
-#pragma runtime_checks("", restore)
 std::int32_t __fastcall column_control_visible_count_006090c0(void* control, void*) {
     auto* slot = *reinterpret_cast<void* volatile*>(static_cast<unsigned char*>(control) + 0x1B6);
     auto* child = *reinterpret_cast<void* volatile*>(slot);

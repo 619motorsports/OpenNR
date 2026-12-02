@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <cstring>
 
 namespace nr2003::network {
 struct RecordedGridView;
@@ -233,18 +234,12 @@ __forceinline void write_lane_field(std::uintptr_t address, T value) {
 
 __forceinline std::int32_t read_model_lane_lap(std::int32_t lane) {
   auto *const model = model_interface_005385c0();
-  std::int32_t count;
-  // The slot takes no stack arguments and leaves this lane for 00543ED0.
-  __asm {
-    mov ecx, model
-    mov edx, dword ptr [ecx]
-    push lane
-    call dword ptr [edx + 030h]
-    mov ecx, eax
-    call server_result_lap_count
-    mov count, eax
-  }
-  return count;
+  using GetRecords = const StartupLapRecords *(__thiscall *)(StartupModel *);
+  const auto *const table =
+      *reinterpret_cast<const std::uintptr_t *const *>(model);
+  const auto *const records =
+      reinterpret_cast<GetRecords>(table[0x30u / sizeof(void *)])(model);
+  return server_result_lap_count(records, nullptr, lane);
 }
 } // namespace
 
@@ -258,12 +253,11 @@ read_lap_values_00543ef0(const StartupLapRecords *records, void *,
   return read_lane_field<std::int32_t>(base + 0x20u);
 }
 
-namespace {
-__declspec(noinline) void __cdecl
-record_session_lane_lap_body(StartupSession *session, std::uintptr_t lane_home,
-                             std::uintptr_t flag_residue) {
+// Server 0053B530.
+void __fastcall record_session_lane_lap_0053b530(StartupSession *session, void *,
+                                                 std::int32_t lane,
+                                                 double timestamp) {
   const auto base = reinterpret_cast<std::uintptr_t>(session);
-  const auto lane = read_lane_field<std::int32_t>(lane_home);
   const auto index = static_cast<std::uint32_t>(lane);
   const auto lane_base = base + index;
   if (read_lane_field<std::uint8_t>(lane_base + 0x308u) == 0)
@@ -292,37 +286,21 @@ record_session_lane_lap_body(StartupSession *session, std::uintptr_t lane_home,
       static_cast<std::uint32_t>(
           server_result_lap_count(read_records(), nullptr, lane)) +
       1u);
-  // 0053D100 reuses the low byte of the incoming lane home as its output.
-  auto *const flags = reinterpret_cast<std::uint8_t *>(lane_home);
-  server_read_lane_race_flags(track_rules_interface_00bdfea4, nullptr, flags,
-                              index);
-  const auto rule_flags = read_lane_field<std::uint8_t>(lane_home);
-  write_lane_field<std::uint8_t>(flag_residue, 0);
+  std::uint8_t rule_flags = 0;
+  server_read_lane_race_flags(track_rules_interface_00bdfea4, nullptr,
+                              &rule_flags, index);
   const std::uint32_t fourth = (rule_flags & 3u) != 0;
-  if (fourth)
-    write_lane_field<std::uint8_t>(flag_residue, 1);
-  // Only bit 31 from the untouched upper bytes can survive the summary
-  // provider's gap-fill mask and forced bit 28.
-  std::uint32_t first_high;
-  __asm {
-    mov eax, flag_residue
-    mov eax, dword ptr [eax]
-    mov first_high, eax
-  }
   const std::uint32_t third = read_lane_field<std::uint8_t>(lane_base + 0x2d8u);
   const std::uint32_t second =
       read_lane_field<std::uint8_t>(lane_base + 0x2a8u);
-  const std::uint32_t first = (first_high & 0x80000000u) |
-                              read_lane_field<std::uint8_t>(lane_base + 0x278u);
-  // 0053B610 and 0053B615 forward the high then low DWORD, with no FP math.
-  const auto high = read_lane_field<std::uint32_t>(lane_home + 8u);
-  const auto low = read_lane_field<std::uint32_t>(lane_home + 4u);
+  const std::uint32_t first = read_lane_field<std::uint8_t>(lane_base + 0x278u);
+  std::uint32_t words[2];
+  std::memcpy(words, &timestamp, sizeof(words));
   auto *const grid =
       reinterpret_cast<network::RecordedGridView *>(read_records());
-  server_apply_summary_grid_words(grid, nullptr, lane, lap, low, high, first,
-                                  second, third, fourth);
+  server_apply_summary_grid_words(grid, nullptr, lane, lap, words[0], words[1],
+                                  first, second, third, fourth);
 
-  // 004F5480: ((lane * 17 * 32 + lane) * 4 + lane) * 4.
   const auto model_row =
       reinterpret_cast<std::uintptr_t>(rule_model_records_00acbaa0) +
       index * 0x2214u;
@@ -346,42 +324,12 @@ record_session_lane_lap_body(StartupSession *session, std::uintptr_t lane_home,
     write_lane_field<std::uint8_t>(lane_base + 0x338u, 1);
   }
 }
-} // namespace
-
-// Server 0053B530. The direct callers discard EAX. Keep the native argument
-// homes and the untouched local at entry ESP - 0x14 outside the C++ frame.
-__declspec(naked) void __fastcall
-record_session_lane_lap_0053b530(StartupSession *, void *, std::int32_t,
-                                 double) {
-  __asm {
-    sub esp, 014h
-    mov eax, esp
-    lea edx, [esp + 018h]
-    push eax
-    push edx
-    push ecx
-    call record_session_lane_lap_body
-    add esp, 020h
-    ret 0ch
-  }
-}
 
 namespace {
-// Round ST0 into the recorder's outgoing binary64 stack slot.
-__declspec(naked) void __fastcall record_transfer_lane_lap(std::int32_t) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call race_clock_00509530
-    sub esp, 8
-    fstp qword ptr [esp]
-    push esi
-    call server_session_interface_005385d0
-    mov ecx, eax
-    call record_session_lane_lap_0053b530
-    pop esi
-    ret
-  }
+void record_transfer_lane_lap(std::int32_t lane) {
+  const double now = static_cast<double>(race_clock_00509530());
+  record_session_lane_lap_0053b530(server_session_interface_005385d0(), nullptr,
+                                   lane, now);
 }
 } // namespace
 
@@ -466,10 +414,10 @@ std::uint32_t __fastcall simulation_reset_transfer_lane_state_three_0041ae40(
   return result;
 }
 
-__declspec(naked) std::uint32_t __fastcall
-simulation_complete_transfer_lane_0041ae60(StartupTransferSimulation *, void *,
-                                           std::int32_t, const std::uint8_t *) {
-  __asm jmp complete_transfer_lane_0053e6d0
+std::uint32_t __fastcall simulation_complete_transfer_lane_0041ae60(
+    StartupTransferSimulation *self, void *edx, std::int32_t lane,
+    const std::uint8_t *payload) {
+  return complete_transfer_lane_0053e6d0(self, edx, lane, payload);
 }
 
 } // namespace nr2003::server

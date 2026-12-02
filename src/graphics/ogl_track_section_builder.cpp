@@ -112,11 +112,9 @@ void store_interval_end(OglTrackTreeEntry* entry, const void* descriptor) {
 }
 
 bool ordered_float_equal(const void* a, const void* b) {
-    std::uint16_t status;
     const auto left = static_cast<long double>(ogl_module_field<float>(a, 0));
     const auto right = ogl_module_field<float>(b, 0);
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return (status & 0x4500u) == 0x4000u;
+    return left == static_cast<long double>(right);
 }
 
 // 10042B10: tree predecessor. 1002DDC0 supplies the symmetric native successor.

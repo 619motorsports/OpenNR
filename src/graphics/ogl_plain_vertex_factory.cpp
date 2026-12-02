@@ -207,9 +207,11 @@ bool copy_plain_coordinates_1002b2e0(PlainVertexList* self, void* descriptor, bo
 }
 
 std::uint16_t compare_vertex_axis(long double value, const volatile float& limit) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(limit));
-    return status;
+    const long double rhs = static_cast<long double>(limit);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool below_vertex_limit(std::uint16_t status) {

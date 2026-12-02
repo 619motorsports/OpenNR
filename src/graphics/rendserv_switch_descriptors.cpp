@@ -3,6 +3,7 @@
 #include "../core/x87_trig.h"
 #include "../runtime/rts_startup.h"
 
+#include <cmath>
 #include <cstring>
 #include <new>
 
@@ -131,9 +132,11 @@ constexpr std::uint16_t equal = 0x4000;
 // The native branches distinguish unordered from both less and greater.
 template<class Right>
 std::uint16_t compare_x87(long double left, Right right) {
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status)
-                     : "t"(left), "u"(static_cast<long double>(right)) : "st", "st(1)");
+    const auto rhs = static_cast<long double>(right);
+    std::uint16_t status = 0x4500u;
+    if (left > rhs) status = 0x0000u;
+    else if (left < rhs) status = 0x0100u;
+    else if (left == rhs) status = 0x4000u;
     return status & unordered;
 }
 
@@ -468,11 +471,7 @@ Count select_lod_100118e0(CompiledLodSwitch& node, float distance) {
 
 // 10029B24. The clock and period enter as binary32; FPREM can take several steps.
 long double state_remainder(float clock, float period) {
-    long double result;
-    __asm__ volatile("1: fprem; fstsw %%ax; testw $0x0400, %%ax; jnz 1b; fstp %%st(1)"
-                     : "=t"(result) : "0"(static_cast<long double>(clock)), "u"(static_cast<long double>(period))
-                     : "ax", "cc", "st(1)");
-    return result;
+    return static_cast<long double>(std::fmod(static_cast<double>(clock), static_cast<double>(period)));
 }
 
 Count select_state_10011ec0(CompiledStateSwitch& node) {

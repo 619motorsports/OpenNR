@@ -7,84 +7,33 @@ namespace nr2003::network {
 using namespace grid_detail;
 using nr::physics::track_constant_006ea4b0;
 
-// NR2003.exe 00543AC0, 132 bytes. Compare the extended sample before the binary64 reload.
-double __thiscall RecordedGridView::earliest_time_00543ac0(std::int32_t*, std::uint32_t) {
-    const std::uint32_t missing[2]{0, 0xbff00000u};
-    auto* incoming = reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    auto* original = this;
-    word(pointer(incoming[0])) = 0xffffffffu;
-    const auto last = original->last_row_00543d50();
-    const std::uint32_t maximum[2]{maximum_low, maximum_high};
-    Extended best;
-    __asm { fld qword ptr maximum
-        fstp tbyte ptr best }
+// NR2003.exe 00543AC0, 132 bytes.
+double __thiscall RecordedGridView::earliest_time_00543ac0(std::int32_t* output_row, std::uint32_t column) {
+    word(output_row) = 0xffffffffu;
+    const auto last = last_row_00543d50();
+    const double maximum = pack_cutoff(maximum_low, maximum_high);
+    double best = maximum;
+    const double zero = read_double(track_constant_006ea4b0);
     for (std::int32_t row = 0; row <= last; ++row) {
-        const auto column = incoming[1];
-        double stored;
-        std::uint32_t selected = 0;
-        __asm {
-            fld tbyte ptr best
-            push column
-            push row
-            mov ecx, original
-            call RecordedGridView::cell_time_00543880
-            fcom qword ptr [track_constant_006ea4b0]
-            fst qword ptr stored
-            fnstsw ax
-            test ax, 04100h
-            jnz discard_sample
-            fcomp st(1)
-            fnstsw ax
-            test ah, 5
-            jp keep_minimum
-            fstp st(0)
-            fld qword ptr stored
-            mov selected, 1
-            jmp keep_minimum
-        discard_sample:
-            fstp st(0)
-        keep_minimum:
-            fstp tbyte ptr best
-        }
-        if (selected != 0) {
-            word(pointer(incoming[0])) = static_cast<std::uint32_t>(row);
+        const double sample = cell_time_00543880(row, column);
+        if (sample > zero && sample < best) {
+            best = sample;
+            word(output_row) = static_cast<std::uint32_t>(row);
         }
     }
-    const auto status = grid_detail::compare(best, maximum);
-    if (last < 0 || (status & 0x0500u) != 0x0100u) {
-        __asm { fld qword ptr missing }
-    } else {
-        __asm { fld tbyte ptr best }
+    if (last < 0 || !(best < maximum)) {
+        return -1.0;
     }
+    return best;
 }
-// NR2003.exe 00543BE0, 78 bytes. The second incoming word is the native scratch output home.
-double __thiscall RecordedGridView::gap_to_earliest_00543be0(std::uint32_t row, std::uint32_t) {
-    const std::uint32_t missing[2]{0, 0xbff00000u};
-    auto* incoming = reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    auto* original = this;
-    const auto column = incoming[1];
-    double stored;
-    std::uint16_t status;
-    __asm {
-        push column
-        push row
-        mov ecx, original
-        call RecordedGridView::cell_time_00543880
-        fst qword ptr stored
-        fcomp qword ptr [track_constant_006ea4b0]
-        fnstsw ax
-        mov status, ax
+// NR2003.exe 00543BE0, 78 bytes.
+double __thiscall RecordedGridView::gap_to_earliest_00543be0(std::uint32_t row, std::uint32_t column) {
+    const double stored = cell_time_00543880(row, column);
+    if (stored <= read_double(track_constant_006ea4b0)) {
+        return -1.0;
     }
-    if ((status & 0x4100u) == 0x0100u || (status & 0x4100u) == 0x4000u) {
-        __asm { fld qword ptr missing }
-    } else {
-        auto* output = const_cast<std::uint32_t*>(incoming + 1);
-        __asm { push column
-            push output
-            mov ecx, original
-            call RecordedGridView::earliest_time_00543ac0
-            fsubr qword ptr stored }
-    }
+    std::int32_t earliest_row = 0;
+    return stored - earliest_time_00543ac0(&earliest_row, column);
 }
 // NR2003.exe 005443A0/005443B0/00544410/00544430/00544450, 4/4/24/19/4 bytes.
 std::int32_t __thiscall RecordedGridView::cached_last_row_005443a0() { return word(this, 0x1c); }

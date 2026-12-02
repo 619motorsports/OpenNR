@@ -1128,10 +1128,9 @@ std::int32_t start_configured_profile(volatile Integer &destination, int file,
             flags)
             ->value;
     profile->destination = live;
-    __asm__ volatile("movb %%ah, %0; movb %%ah, %1"
-                     : "=m"(profile->default_value), "=m"(profile->parsed_value)
-                     : "a"(word)
-                     : "memory");
+    const auto high_byte = static_cast<Value>((word >> 8) & 0xffu);
+    profile->default_value = high_byte;
+    profile->parsed_value = high_byte;
   } else {
     const Value value = destination;
     profile->destination = live;
@@ -2519,15 +2518,12 @@ constexpr RuleMethods259 CRT_IMAGE(rule_methods_006ed0d0,
     rule259_clear_lane,
     rule259_supports_lane};
 
-// Main 006ED6C0 / Server 006EC6C0. FCOMP rejects unordered values.
+// Main 006ED6C0 / Server 006EC6C0. Rejects unordered values (NaN -> false).
 bool rule241_damage_exceeds_threshold(const unsigned char *field) {
-  static const double threshold = 0.15;
-  std::uint16_t status;
-  __asm__ volatile("flds (%1); fcompl %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "r"(field), "m"(threshold)
-                   : "st", "memory");
-  return (status & 0x4100u) == 0;
+  const float value =
+      reinterpret_cast<const volatile StartupRecordField<float> *>(field)
+          ->value;
+  return static_cast<double>(value) > 0.15;
 }
 
 // 0041CF30 and 0041D0F0 differ only in their damage-snapshot gate.
@@ -2568,14 +2564,10 @@ void __thiscall update_damage_rule_lane(RuleReceiver259 *self,
 
   const auto *const state =
       startup_record_field<unsigned char *>(model, 0x5ae).value;
-  // Main 006ED00C / Server 006EC00C. FCOMP excludes unordered via C0/C3.
-  static const float threshold = 100.0f;
-  std::uint16_t status;
-  __asm__ volatile("flds 0x3c(%1); fcomps %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "r"(state), "m"(threshold)
-                   : "st", "memory");
-  if (status & 0x4100u)
+  // Main 006ED00C / Server 006EC00C. Rejects <= 100.0f and unordered (NaN).
+  if (!(reinterpret_cast<const volatile StartupRecordField<float> *>(state +
+                                                                     0x3c)
+            ->value > 100.0f))
     return;
 
   auto &word = rule259_lane_word(self, lane);
@@ -3758,10 +3750,7 @@ void __cdecl CRT_IMAGE(start_poll_pass_percent_005a8120,
                                 nr2003::server::session_percent_006e94a4);
   auto &fraction = *reinterpret_cast<volatile float *>(
       startup_zero_storage<CRT_IMAGE(0x00e0c1d8u, 0x00e0b248u)>());
-  __asm__ volatile("fildl %[percentage]; fmuls %[scale]; fstps %[fraction]"
-                   : [fraction] "=m"(fraction)
-                   : [percentage] "m"(percentage), [scale] "m"(scale)
-                   : "st", "memory");
+  fraction = static_cast<float>(percentage) * scale;
 
   static char section[] = "SERVER";
   static char key[] = "poll_pass_percent";
@@ -3998,16 +3987,8 @@ namespace {
 void copy_service_path(unsigned char *destination,
                        const volatile char16_t *source,
                        std::uint32_t code_units) {
-  // The two-byte allocation prefix leaves the payload unaligned for DWORDs.
-  __asm {
-    mov edi, destination
-    mov esi, source
-    mov ecx, code_units
-    shr ecx, 1
-    rep movsd
-    adc ecx, ecx
-    rep movsw
-  }
+  std::memcpy(destination, const_cast<const char16_t *>(source),
+              static_cast<std::size_t>(code_units) * sizeof(char16_t));
 }
 
 template <std::uint32_t Address, auto &Seed>
@@ -4250,15 +4231,10 @@ namespace {
 }
 } // namespace
 
-__declspec(naked) void __cdecl CRT_IMAGE(cpp_initializer_0064e1a0,
-                                         cpp_initializer_0064dcb0)() {
-  __asm {
-    call initialize_startup_lock_3542
-    push offset CRT_IMAGE(delete_startup_lock_0064e1d0, delete_startup_lock_0064dce0)
-    call CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)
-    pop ecx
-    ret
-  }
+void __cdecl CRT_IMAGE(cpp_initializer_0064e1a0, cpp_initializer_0064dcb0)() {
+  initialize_startup_lock_3542();
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      &CRT_IMAGE(delete_startup_lock_0064e1d0, delete_startup_lock_0064dce0));
 }
 
 static constexpr char
@@ -4561,11 +4537,609 @@ void __cdecl CRT_IMAGE(cpp_initializer_005b6c00, cpp_initializer_005b6710)() {
             register_exit_006c4a50)(finish_session_shared_rings);
 }
 
+// Forward declarations for SessionResults virtual getters defined below (00415310..00539720).
+unsigned char *__thiscall record_grid_for_session_00415310(unsigned char *, std::int32_t);
+unsigned char *__thiscall record_current_grid_00415350(unsigned char *);
+std::int32_t __thiscall CRT_IMAGE(record_session_index_005396a0, record_session_index_005391b0)(unsigned char *);
+std::int32_t __thiscall CRT_IMAGE(record_session_position_005396b0, record_session_position_005391c0)(unsigned char *);
+std::int32_t __thiscall CRT_IMAGE(record_session_kind_005396c0, record_session_kind_005391d0)(unsigned char *);
+std::int32_t __thiscall CRT_IMAGE(record_session_stage_005396d0, record_session_stage_005391e0)(unsigned char *);
+std::int32_t __thiscall CRT_IMAGE(record_session_limit_005396e0, record_session_limit_005391f0)(unsigned char *);
+long double __thiscall CRT_IMAGE(record_session_duration_005396f0, record_session_duration_00539200)(unsigned char *);
+long double __thiscall CRT_IMAGE(record_session_clock_00539700, record_session_clock_00539210)(unsigned char *);
+std::int32_t __thiscall CRT_IMAGE(record_session_count_00539710, record_session_count_00539220)(unsigned char *);
+unsigned char *__thiscall CRT_IMAGE(record_configuration_00539720, record_configuration_00539230)(unsigned char *);
+
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+struct MainSessionResultsBridge {
+  void __thiscall reset_results_00539730() __asm__("?reset_results_00539730@SessionResults@network@nr2003@@QAEXXZ");
+  void __thiscall reset_clocks_005397e0() __asm__("?reset_clocks_005397e0@SessionResults@network@nr2003@@QAEXXZ");
+  void __thiscall refresh_005398f0() __asm__("?refresh_005398f0@SessionResults@network@nr2003@@QAEXXZ");
+  void __thiscall clear_mode_flags_005397d0() __asm__("?clear_mode_flags_005397d0@SessionResultTransport@network@nr2003@@QAEXXZ");
+};
+std::int32_t __cdecl main_selected_model_0055ab00() __asm__("?selected_server_model_0055ab00@core@nr2003@@YAHXZ");
+#endif
+
+namespace {
+// Exact x86 __fastcall (= __thiscall) stack-cleanup helpers for gameplay/session vtables
+// (Main 006ECC20..006ECF98 / Server 006EBC20..006EBF98).
+std::uint32_t __fastcall gameplay_vtbl_ret0(void *, void *) { return 0; }
+std::uint32_t __fastcall gameplay_vtbl_ret4(void *, void *, std::uint32_t) { return 0; }
+std::uint32_t __fastcall gameplay_vtbl_ret8(void *, void *, std::uint32_t, std::uint32_t) { return 0; }
+std::uint8_t __fastcall gameplay_vtbl_flag_2c0(void *self, void *) {
+  return *reinterpret_cast<const std::uint8_t *>(static_cast<const std::uint8_t *>(self) + 0x2c0);
+}
+
+// Generic phase-4 tick helper: advances the scheduled due time (+0x0C) by the
+// period (+0x04) using the background session clock (0041B420), preventing
+// infinite zero-delay re-entry every tick.
+void __fastcall gameplay_phase4_tick_due(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  const double period = load_startup_record<double>(base, 0x04);
+  const double step = (period > 0.0) ? period : 0.25;
+  const double now = static_cast<double>(environment_clock_0041b420(base));
+  store_startup_record<double>(base, 0x0c, now + step);
+}
+
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+// Main-only SessionResults / StartupSession / StartupTransferSimulation /
+// StartupTrackRules vtable implementations (006ECC20..006ECD68).
+
+// Main 004152F0 -> 0053A760: SessionResults full reset (vtable 006ECD68[0]).
+void __fastcall main_session_results_reset_all_0053a760(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  reinterpret_cast<MainSessionResultsBridge *>(base)->reset_results_00539730();
+  for (unsigned i = 0; i != 6; ++i)
+    reinterpret_cast<network::RecordedGridView *>(base + 0x10328 + i * 0x18b44)->clear_00543410();
+  for (unsigned i = 0; i != 8; ++i)
+    reinterpret_cast<network::RecordedGridView *>(base + 0xa46c0 + i * 0x1054)->clear_00543410();
+  store_startup_record<double>(base, 0xac960, -1.0);
+  store_startup_record<std::uint8_t>(base, 0xac968, 0);
+}
+
+// Main 0053A860 -> 005397D0: SessionResults clear mode flags (vtable 006ECD68[1]).
+void __fastcall main_session_results_clear_flags_0053a860(void *self, void *) {
+  reinterpret_cast<MainSessionResultsBridge *>(self)->clear_mode_flags_005397d0();
+}
+
+// Main 00415300 -> 0053A870: SessionResults session-level reset (vtable 006ECD68[2]).
+void __fastcall main_session_results_reset_session_0053a870(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  reinterpret_cast<MainSessionResultsBridge *>(base)->reset_clocks_005397e0();
+  const auto idx = static_cast<std::uint32_t>(background_session_index());
+  if (idx < 6u) {
+    store_startup_record<std::uint8_t>(base, 0x1274 + idx, 0);
+    reinterpret_cast<network::RecordedGridView *>(base + 0x10328 + idx * 0x18b44)->clear_00543410();
+  }
+  if (idx < 8u) {
+    reinterpret_cast<network::RecordedGridView *>(base + 0xa46c0 + idx * 0x1054)->clear_00543410();
+  }
+  store_startup_record<std::uint8_t>(base, 0x127d, 0);
+  store_startup_record<double>(base, 0x24, 0.0);
+}
+
+// Main 0053A990: SessionResults finalize current session snapshot (vtable 006ECD68[3]).
+void __fastcall main_session_results_finalize_0053a990(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  if (load_startup_record<std::uint8_t>(base, 0x127d) != 0)
+    return;
+  const auto idx = static_cast<std::uint32_t>(background_session_index());
+  if (idx < 6u) {
+    auto *const cur = reinterpret_cast<network::RecordedGridView *>(record_current_grid_00415350(base));
+    if (cur != nullptr) {
+      const auto sel = static_cast<std::uint32_t>(main_selected_model_0055ab00());
+      reinterpret_cast<network::RecordedGridView *>(base + 0xa46c0 + idx * 0x1054)->copy_rows_00543470(cur, sel);
+    }
+  }
+  store_startup_record<std::uint8_t>(base, 0x127d, 1);
+}
+
+// Main 0053AA40: SessionResults periodic tick (vtable 006ECD68[8]).
+void __fastcall main_session_results_tick_0053aa40(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  const double now = static_cast<double>(environment_clock_0041b420(base));
+  const double period = load_startup_record<double>(base, 0x04);
+  store_startup_record<double>(base, 0x0c, now + ((period > 0.0) ? period : 0.25));
+  if (background_session_stage() == 6 && load_startup_record<std::uint8_t>(base, 0x127d) == 0)
+    main_session_results_finalize_0053a990(self, nullptr);
+  const double next_refresh = load_startup_record<double>(base, 0x24);
+  if (now >= next_refresh) {
+    store_startup_record<double>(base, 0x24, now + 0.5);
+    reinterpret_cast<MainSessionResultsBridge *>(base)->refresh_005398f0();
+  }
+}
+
+// Main 0053B400: StartupSession reset single car slot (vtable 006ECC78[4]).
+void __fastcall main_startup_session_reset_car_0053b400(void *self, void *, std::uint32_t lane) {
+  if (lane >= 48u)
+    return;
+  auto *const base = static_cast<unsigned char *>(self);
+  store_startup_record<double>(base, 0x38 + lane * 8u, 0.0);
+  store_startup_record<std::uint32_t>(base, 0x1b8 + lane * 4u, 0xca989680u); // -5000000.0f
+  store_startup_record<std::uint8_t>(base, 0x278 + lane, 0);
+  store_startup_record<std::uint8_t>(base, 0x2a8 + lane, 0);
+  store_startup_record<std::uint8_t>(base, 0x2d8 + lane, 0);
+  store_startup_record<std::uint8_t>(base, 0x308 + lane, 0);
+  store_startup_record<std::uint8_t>(base, 0x338 + lane, 0);
+  store_startup_record<std::uint8_t>(base, 0x368 + lane, 0);
+  store_startup_record<std::uint8_t>(base, 0x398 + lane, 0);
+  store_startup_record<std::uint32_t>(base, 0x3c8 + lane * 4u, 0);
+}
+
+// Main 0053B470: StartupSession forward slot 5 -> slot 4 (vtable 006ECC78[5]).
+void __fastcall main_startup_session_forward_car_0053b470(void *self, void *, std::uint32_t lane) {
+  auto *const vtbl = load_startup_record<void *const *>(static_cast<unsigned char *>(self), 0);
+  using ResetCarFn = void(__thiscall *)(void *, std::uint32_t);
+  reinterpret_cast<ResetCarFn>(vtbl[4])(self, lane);
+}
+
+// Main 0053B370: StartupSession reset (vtable 006ECC78[2]).
+void __fastcall main_startup_session_reset_0053b370(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  store_startup_record<double>(base, 0x04, 0.1);
+  store_startup_record<double>(base, 0x0c, 0.0);
+  store_startup_record<double>(base, 0x14, 1.0);
+  store_startup_record<double>(base, 0x1c, 0.0);
+  auto *const results = static_cast<unsigned char *>(nr::physics::model_interface_00538ab0());
+  auto *const grid = results ? record_current_grid_00415350(results) : nullptr;
+  store_startup_record<unsigned char *>(base, 0x24, grid);
+  if (grid != nullptr)
+    reinterpret_cast<network::RecordedGridView *>(grid)->clear_00543410();
+  store_startup_record<std::int32_t>(base, 0x28, -1);
+  store_startup_record<std::int32_t>(base, 0x2c, -1);
+  store_startup_record<std::int32_t>(base, 0x30, -1);
+  store_startup_record<std::uint32_t>(base, 0x34, 0);
+  for (std::uint32_t lane = 0; lane != 48u; ++lane)
+    main_startup_session_reset_car_0053b400(self, nullptr, lane);
+}
+
+// Main 0053BC70: StartupSession periodic tick (vtable 006ECC78[8]).
+// Advances next-due clock, detects lap crossings, and updates leader indices (+0x28/+0x2C/+0x30).
+void __fastcall main_startup_session_tick_0053bc70(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  const double now = static_cast<double>(penalty_race_clock_st0());
+  const double period = load_startup_record<double>(base, 0x04);
+  store_startup_record<double>(base, 0x0c, now + ((period > 0.0) ? period : 0.1));
+
+  const float track_len = static_cast<float>(penalty_track_length_st0());
+  auto *const results = static_cast<unsigned char *>(nr::physics::model_interface_00538ab0());
+  auto *const grid = results ? record_current_grid_00415350(results) : nullptr;
+
+  float best_race = -1.0f;
+  float best_all = -1.0f;
+  float best_ai = -1.0f;
+  std::int32_t race_leader = -1;
+  std::int32_t all_leader = -1;
+  std::int32_t ai_leader = -1;
+
+  for (std::uint32_t lane = 0; lane != 48u; ++lane) {
+    auto *const model = nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(lane));
+    if (model == nullptr || load_startup_record<std::uint32_t>(model, 4) == 0)
+      continue;
+    auto *const phys = load_startup_record<const unsigned char *>(model, 0x5ae);
+    if (phys == nullptr)
+      continue;
+    const float cur_s = load_startup_record<float>(phys, 0x3c);
+    const float prev_s = load_startup_record<float>(base, 0x1b8 + lane * 4u);
+    if (track_len > 1.0f && prev_s >= 0.0f &&
+        prev_s > track_len * 0.75f && cur_s < track_len * 0.25f) {
+      // Car crossed the start/finish line forward.
+      const auto prev_laps = load_startup_record<std::uint32_t>(base, 0x3c8 + lane * 4u);
+      store_startup_record<std::uint32_t>(base, 0x3c8 + lane * 4u, prev_laps + 1u);
+      store_startup_record<double>(base, 0x38 + lane * 8u, now);
+    }
+    store_startup_record<float>(base, 0x1b8 + lane * 4u, cur_s);
+
+    if (nr::physics::race_mode_005099b0() == 7 && track_len > 1.0f) {
+      std::int32_t laps = static_cast<std::int32_t>(load_startup_record<std::uint32_t>(base, 0x3c8 + lane * 4u));
+      if (grid != nullptr) {
+        const auto grid_laps = read_cut_course_lap_count(
+            reinterpret_cast<const nr::physics::ModelLapRecords *>(grid),
+            static_cast<std::int32_t>(lane));
+        if (grid_laps > laps)
+          laps = grid_laps;
+      }
+      const float progress = static_cast<float>(laps) + (cur_s / track_len);
+      if (progress > best_race) {
+        best_race = progress;
+        race_leader = static_cast<std::int32_t>(lane);
+      }
+      if (progress > best_all) {
+        best_all = progress;
+        all_leader = static_cast<std::int32_t>(lane);
+      }
+      if (load_startup_record<std::uint8_t>(model, 0x59b) != 0 && progress > best_ai) {
+        best_ai = progress;
+        ai_leader = static_cast<std::int32_t>(lane);
+      }
+    }
+  }
+  if (nr::physics::race_mode_005099b0() == 7) {
+    store_startup_record<std::int32_t>(base, 0x28, race_leader);
+    store_startup_record<std::int32_t>(base, 0x2c, all_leader);
+    store_startup_record<std::int32_t>(base, 0x30, ai_leader);
+  }
+}
+
+// Main 0053BDD0: StartupSession secondary tick (vtable 006ECC78[9]).
+void __fastcall main_startup_session_tick2_0053bdd0(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  const double now = static_cast<double>(penalty_race_clock_st0());
+  const double period = load_startup_record<double>(base, 0x14);
+  store_startup_record<double>(base, 0x1c, now + ((period > 0.0) ? period : 1.0));
+}
+
+// Main 0053EC80: StartupTransferSimulation reset (vtable 006ECCB0[2]).
+void __fastcall main_transfer_sim_reset_0053ec80(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  store_startup_record<double>(base, 0x04, 0.15);
+  store_startup_record<double>(base, 0x0c, 0.0);
+  store_startup_record<double>(base, 0x14, 0.15);
+  store_startup_record<double>(base, 0x1c, 0.0);
+  store_startup_record<std::uint32_t>(base, 0x42c, 0x429fd8e2u);
+}
+
+// Main 0053F8E0: StartupTransferSimulation tick (vtable 006ECCB0[8]).
+void __fastcall main_transfer_sim_tick_0053f8e0(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  const double now = static_cast<double>(penalty_race_clock_st0());
+  const double period = load_startup_record<double>(base, 0x04);
+  store_startup_record<double>(base, 0x0c, now + ((period > 0.0) ? period : 0.15));
+}
+
+// Main 0053F020: StartupTransferSimulation tick2 (vtable 006ECCB0[9]).
+void __fastcall main_transfer_sim_tick2_0053f020(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  const double now = static_cast<double>(penalty_race_clock_st0());
+  const double period = load_startup_record<double>(base, 0x14);
+  store_startup_record<double>(base, 0x1c, now + ((period > 0.0) ? period : 0.15));
+}
+
+// Main 00415480: StartupTrackRules select local context lane (vtable 006ECCF8[0]).
+void __fastcall main_track_rules_select_lane_00415480(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  store_startup_record<std::int32_t>(base, 0x43db, main_selected_model_0055ab00());
+}
+
+// Main 00415500: StartupTrackRules reset (vtable 006ECCF8[2]).
+void __fastcall main_track_rules_reset_00415500(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  store_startup_record<double>(base, 0x04, 0.25);
+  store_startup_record<double>(base, 0x0c, 0.0);
+  store_startup_record<double>(base, 0x14, 0.25);
+  store_startup_record<double>(base, 0x1c, 0.0);
+  store_startup_record<std::uint8_t>(base, 0x24, 0); // session_complete = false
+  const auto mode = nr::physics::race_mode_005099b0();
+  store_startup_record<std::uint32_t>(base, 0x4333, (mode == 7) ? 0u : 2u);
+  store_startup_record<std::uint32_t>(base, 0x4337, (mode == 7) ? 0u : 2u);
+  store_startup_record<std::uint32_t>(base, 0x436b, 0x201u);
+  for (std::uint32_t lane = 0; lane != 48u; ++lane) {
+    store_startup_record<std::uint16_t>(base, 0x436f + lane * 2u, 0);
+    store_startup_record<std::uint8_t>(base, 0x4061 + lane, 0);
+    store_startup_record<double>(base, 0x4095 + lane * 12u, -1.0);
+    store_startup_record<std::uint8_t>(base, 0x42d1 + lane, 0);
+    store_startup_record<std::uint8_t>(base, 0x4301 + lane, 1);
+    store_startup_record<std::uint8_t>(base, 0x4025 + lane, 0);
+  }
+  store_startup_record<std::int32_t>(base, 0x3f50, -1);
+  store_startup_record<std::int32_t>(base, 0x3f58, -1);
+  store_startup_record<std::int32_t>(base, 0x3f60, -1);
+  store_startup_record<std::int32_t>(base, 0x43d3, -1);
+  store_startup_record<std::int32_t>(base, 0x43d7, -1);
+  store_startup_record<std::int32_t>(base, 0x9d4, -10);
+  store_startup_record<std::int32_t>(base, 0x3f54, 5);
+  store_startup_record<float>(base, 0x3f5c, -1.0f);
+  store_startup_record<std::uint32_t>(base, 0x43df, 0);
+  store_startup_record<std::uint32_t>(base, 0x43e3, 0);
+}
+
+// Main 004157A0: StartupTrackRules periodic tick (vtable 006ECCF8[8]).
+// Drives green/white/checkered flags and session completion (+0x24) for offline Main sessions.
+void __fastcall main_track_rules_tick_004157a0(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  const double now = static_cast<double>(penalty_race_clock_st0());
+  const double period = load_startup_record<double>(base, 0x04);
+  store_startup_record<double>(base, 0x0c, now + ((period > 0.0) ? period : 0.25));
+
+  const auto mode = nr::physics::race_mode_005099b0();
+  if (mode == 7) {
+    // Race mode: transition pre-start/pace (0) -> green flag (2) once clock starts.
+    if (load_startup_record<std::uint32_t>(base, 0x4333) == 0u && now >= 1.0) {
+      store_startup_record<std::uint32_t>(base, 0x4333, 2u);
+      store_startup_record<std::uint32_t>(base, 0x4337, 2u);
+    }
+    // Check leader laps against session lap limit.
+    auto *const sess = startup_zero_storage<0x007a7ef0u, 1>();
+    const auto leader = load_startup_record<std::int32_t>(sess, 0x28);
+    if (leader >= 0 && leader < 48) {
+      const auto laps = static_cast<std::int32_t>(
+          load_startup_record<std::uint32_t>(sess, 0x3c8 + static_cast<std::uint32_t>(leader) * 4u));
+      const auto limit = record_session_limit_005396e0(nullptr);
+      if (limit > 0) {
+        if (laps >= limit) {
+          store_startup_record<std::uint32_t>(base, 0x4333, 5u); // checkered
+          store_startup_record<std::uint8_t>(base, 0x24, 1);     // session complete
+        } else if (laps == limit - 1) {
+          store_startup_record<std::uint32_t>(base, 0x4333, 4u); // white flag
+        }
+      }
+    }
+  } else {
+    // Practice / Qualifying / Happy Hour: keep green flag active until duration elapses.
+    if (load_startup_record<std::uint32_t>(base, 0x4333) == 0u) {
+      store_startup_record<std::uint32_t>(base, 0x4333, 2u);
+      store_startup_record<std::uint32_t>(base, 0x4337, 2u);
+    }
+    const double duration = static_cast<double>(record_session_duration_005396f0(nullptr));
+    if (duration > 0.0 && now >= duration) {
+      store_startup_record<std::uint32_t>(base, 0x4333, 5u);
+      store_startup_record<std::uint8_t>(base, 0x24, 1);
+    }
+  }
+}
+
+// Main 004167B0: StartupTrackRules per-lane tick (vtable 006ECCF8[9]).
+void __fastcall main_track_rules_lane_tick_004167b0(void *self, void *) {
+  auto *const base = static_cast<unsigned char *>(self);
+  const double now = static_cast<double>(penalty_race_clock_st0());
+  const double period = load_startup_record<double>(base, 0x14);
+  store_startup_record<double>(base, 0x1c, now + ((period > 0.0) ? period : 0.25));
+}
+
+// Main 00417E10: StartupTrackRules select lane (vtable 006ECCF8[13]).
+std::int32_t __fastcall main_track_rules_select_00417e10(void *self, void *) {
+  return load_startup_record<std::int32_t>(static_cast<unsigned char *>(self), 0x43db);
+}
+
+// Main 00417F00: StartupTrackRules flag class getter (vtable 006ECCF8[14]).
+std::uint32_t __fastcall main_track_rules_flag_class_00417f00(void *self, void *) {
+  return load_startup_record<std::uint32_t>(static_cast<unsigned char *>(self), 0x4333);
+}
+
+// Main 00417900: StartupTrackRules clear lane (vtable 006ECCF8[15]).
+void __fastcall main_track_rules_clear_lane_00417900(void *self, void *, std::uint32_t lane) {
+  if (lane >= 48u)
+    return;
+  auto *const base = static_cast<unsigned char *>(self);
+  store_startup_record<std::uint16_t>(base, 0x436f + lane * 2u, 0);
+  store_startup_record<std::uint8_t>(base, 0x4061 + lane, 0);
+  store_startup_record<std::uint8_t>(base, 0x42d1 + lane, 0);
+  store_startup_record<std::uint8_t>(base, 0x4025 + lane, 0);
+}
+#endif
+
+// Main 006ECC20 / Server 006EBC20: base SessionResults vtable (22 slots).
+void *const gameplay_vtable_006ecc20[22] = {
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+    reinterpret_cast<void *>(&main_session_results_reset_all_0053a760),   // [ 0] +0x00 (00539730)
+    reinterpret_cast<void *>(&main_session_results_clear_flags_0053a860), // [ 1] +0x04 (005397D0)
+    reinterpret_cast<void *>(&main_session_results_reset_session_0053a870), // [ 2] +0x08 (005397E0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),                        // [ 3] +0x0C (00539830)
+#else
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 0] +0x00
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 1] +0x04
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 2] +0x08
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 3] +0x0C
+#endif
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 4] +0x10
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 5] +0x14
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 6] +0x18
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 7] +0x1C
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 8] +0x20
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 9] +0x24
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [10] +0x28
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [11] +0x2C
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [12] +0x30
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [13] +0x34
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [14] +0x38
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [15] +0x3C
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [16] +0x40
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [17] +0x44
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [18] +0x48
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [19] +0x4C
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [20] +0x50
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [21] +0x54
+};
+
+// Main 006ECC78 / Server 006EBC78: StartupSession vtable (13 slots).
+void *const gameplay_vtable_006ecc78[13] = {
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 0] +0x00 (0041B3E0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 1] +0x04 (0041B3F0)
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+    reinterpret_cast<void *>(&main_startup_session_reset_0053b370),       // [ 2] +0x08 (0053B370)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),                        // [ 3] +0x0C (0053B360)
+    reinterpret_cast<void *>(&main_startup_session_reset_car_0053b400),   // [ 4] +0x10 (0053B400)
+    reinterpret_cast<void *>(&main_startup_session_forward_car_0053b470), // [ 5] +0x14 (0053B470)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                        // [ 6] +0x18 (0053B510)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                        // [ 7] +0x1C (0053B480)
+    reinterpret_cast<void *>(&main_startup_session_tick_0053bc70),        // [ 8] +0x20 (0053BC70)
+    reinterpret_cast<void *>(&main_startup_session_tick2_0053bdd0),       // [ 9] +0x24 (0053BDD0)
+#else
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 2] +0x08 (0053B370)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 3] +0x0C (0053B360)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 4] +0x10 (0053B400)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 5] +0x14 (0053B470)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 6] +0x18 (0053B510)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 7] +0x1C (0053B480)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 8] +0x20 (0053BC70)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 9] +0x24 (0053BDD0)
+#endif
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [10] +0x28 (0041B3D0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [11] +0x2C (0053B640)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [12] +0x30 (0041ADE0)
+};
+
+// Main 006ECCB0 / Server 006EBCB0: StartupTransferSimulation vtable (16 slots).
+void *const gameplay_vtable_006eccb0[16] = {
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 0] +0x00 (0053E970)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 1] +0x04 (0053E9E0)
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+    reinterpret_cast<void *>(&main_transfer_sim_reset_0053ec80), // [ 2] +0x08 (0053EC80)
+#else
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 2] +0x08 (0053EC80)
+#endif
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 3] +0x0C (0041B400)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 4] +0x10 (0053ECD0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 5] +0x14 (0053EDF0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 6] +0x18 (0053EE60)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 7] +0x1C (0041B3A0)
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+    reinterpret_cast<void *>(&main_transfer_sim_tick_0053f8e0),  // [ 8] +0x20 (0053F8E0)
+    reinterpret_cast<void *>(&main_transfer_sim_tick2_0053f020), // [ 9] +0x24 (0053F020)
+#else
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 8] +0x20 (0053F8E0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 9] +0x24 (0053F020)
+#endif
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [10] +0x28 (0041B3D0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [11] +0x2C (0053E9F0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [12] +0x30 (0041AE00)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [13] +0x34 (0041AE20)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [14] +0x38 (0041AE40)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret8), // [15] +0x3C (0041AE60)
+};
+
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+// Main 006ECCF8: StartupTrackRules vtable (16 slots; Server uses track_rule_methods_006ebcf8).
+void *const gameplay_vtable_006eccf8[16] = {
+    reinterpret_cast<void *>(&main_track_rules_select_lane_00415480), // [ 0] +0x00 (00415480)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),                    // [ 1] +0x04 (0041B3F0)
+    reinterpret_cast<void *>(&main_track_rules_reset_00415500),       // [ 2] +0x08 (00415500)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),                    // [ 3] +0x0C (0053D110)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                    // [ 4] +0x10 (0053D120)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                    // [ 5] +0x14 (0053D2D0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                    // [ 6] +0x18 (0053D360)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                    // [ 7] +0x1C (004178C0)
+    reinterpret_cast<void *>(&main_track_rules_tick_004157a0),        // [ 8] +0x20 (004157A0)
+    reinterpret_cast<void *>(&main_track_rules_lane_tick_004167b0),   // [ 9] +0x24 (004167B0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                    // [10] +0x28 (0053D4D0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                    // [11] +0x2C (00419660)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),                    // [12] +0x30 (004196F0)
+    reinterpret_cast<void *>(&main_track_rules_select_00417e10),      // [13] +0x34 (00417E10)
+    reinterpret_cast<void *>(&main_track_rules_flag_class_00417f00),  // [14] +0x38 (00417F00)
+    reinterpret_cast<void *>(&main_track_rules_clear_lane_00417900),  // [15] +0x3C (00417900)
+};
+#endif
+
+// Main 006ECD68 / Server 006EBD68: SessionResults primary vtable (25 slots),
+// wired to the real recovered reset/tick/grid/session/clock/config methods.
+void *const gameplay_vtable_006ecd68[25] = {
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+    reinterpret_cast<void *>(&main_session_results_reset_all_0053a760),     // [ 0] +0x00 (004152F0 -> 0053A760)
+    reinterpret_cast<void *>(&main_session_results_clear_flags_0053a860),   // [ 1] +0x04 (0053A860 -> 005397D0)
+    reinterpret_cast<void *>(&main_session_results_reset_session_0053a870), // [ 2] +0x08 (00415300 -> 0053A870)
+    reinterpret_cast<void *>(&main_session_results_finalize_0053a990),      // [ 3] +0x0C (0053A990)
+#else
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 0] +0x00
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 1] +0x04
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 2] +0x08
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 3] +0x0C
+#endif
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 4] +0x10 (0041B370)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 5] +0x14 (0041B380)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 6] +0x18 (0041B390)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 7] +0x1C (0041B3A0)
+#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+    reinterpret_cast<void *>(&main_session_results_tick_0053aa40), // [ 8] +0x20 (0053AA40)
+#else
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 8] +0x20 (0053AA40)
+#endif
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),                                         // [ 9] +0x24 (0041B3C0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                                         // [10] +0x28 (0041B3D0)
+    reinterpret_cast<void *>(&record_grid_for_session_00415310),                           // [11] +0x2C (00415310)
+    reinterpret_cast<void *>(&record_current_grid_00415350),                               // [12] +0x30 (00415350)
+    reinterpret_cast<void *>(&CRT_IMAGE(record_session_index_005396a0, record_session_index_005391b0)),       // [13] +0x34
+    reinterpret_cast<void *>(&CRT_IMAGE(record_session_position_005396b0, record_session_position_005391c0)), // [14] +0x38
+    reinterpret_cast<void *>(&CRT_IMAGE(record_session_kind_005396c0, record_session_kind_005391d0)),         // [15] +0x3C
+    reinterpret_cast<void *>(&CRT_IMAGE(record_session_stage_005396d0, record_session_stage_005391e0)),       // [16] +0x40
+    reinterpret_cast<void *>(&CRT_IMAGE(record_session_limit_005396e0, record_session_limit_005391f0)),       // [17] +0x44
+    reinterpret_cast<void *>(&CRT_IMAGE(record_session_duration_005396f0, record_session_duration_00539200)), // [18] +0x48
+    reinterpret_cast<void *>(&CRT_IMAGE(record_session_clock_00539700, record_session_clock_00539210)),       // [19] +0x4C
+    reinterpret_cast<void *>(&CRT_IMAGE(record_session_count_00539710, record_session_count_00539220)),       // [20] +0x50
+    reinterpret_cast<void *>(&CRT_IMAGE(record_configuration_00539720, record_configuration_00539230)),       // [21] +0x54
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),                                         // [22] +0x58 (00415450)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                                         // [23] +0x5C (00415370)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),                                         // [24] +0x60 (004153F0)
+};
+
+// Main 006ECDCC / Server 006EBDCC: vtable (12 slots).
+void *const gameplay_vtable_006ecdcc[12] = {
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 0] +0x00 (0041B3E0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 1] +0x04 (0041B3F0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 2] +0x08 (0053C200)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 3] +0x0C (0053B360)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 4] +0x10 (0053C250)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 5] +0x14 (0053C260)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 6] +0x18 (0041B390)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 7] +0x1C (0041B3A0)
+    reinterpret_cast<void *>(&gameplay_phase4_tick_due), // [ 8] +0x20 (0041B3B0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 9] +0x24 (0041B3C0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [10] +0x28 (0041B3D0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [11] +0x2C (0053C400)
+};
+
+// Main 006ECE88 / Server 006EBE88: spotter/radio phase interface (16 slots).
+void *const gameplay_vtable_006ece88[16] = {
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),     // [ 0] +0x00 (0041B3E0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),     // [ 1] +0x04 (0041B3F0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),     // [ 2] +0x08 (0041AF10)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),     // [ 3] +0x0C (0041B400)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),     // [ 4] +0x10 (0041B370)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),     // [ 5] +0x14 (0041B380)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),     // [ 6] +0x18 (0041B390)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),     // [ 7] +0x1C (0041B3A0)
+    reinterpret_cast<void *>(&gameplay_phase4_tick_due), // [ 8] +0x20 (0041AFA0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),     // [ 9] +0x24 (0041B3C0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),     // [10] +0x28 (0041B3D0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret8),     // [11] +0x2C (0041B340)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),     // [12] +0x30 (0041B330 -> 0044D1F0, ret 0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0),     // [13] +0x34 (0053E4A0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4),     // [14] +0x38 (0041AF50)
+    reinterpret_cast<void *>(&gameplay_vtbl_flag_2c0), // [15] +0x3C (0041B430)
+};
+
+// Main 006ECEC8 / Server 006EBEC8: vtable (16 slots).
+void *const gameplay_vtable_006ecec8[16] = {
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 0] +0x00 (0041B3E0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 1] +0x04 (0041B3F0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 2] +0x08 (0041AE70)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 3] +0x0C (0041AEA0 -> 00450330, ret 0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 4] +0x10 (0041B370)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 5] +0x14 (0041B380)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 6] +0x18 (0041B390)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 7] +0x1C (0041B3A0)
+    reinterpret_cast<void *>(&gameplay_phase4_tick_due), // [ 8] +0x20 (0041AEB0 -> 0044C6C0, ret 0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 9] +0x24 (0041B3C0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [10] +0x28 (0041B3D0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret8), // [11] +0x2C (0041AEE0 -> 0044E6E0, ret 8)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret8), // [12] +0x30 (0041B440)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [13] +0x34 (0041AEF0)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [14] +0x38 (0041B450)
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [15] +0x3C (0041AF00)
+};
+
+// Main 006ECF08 / 006ECF38 / 006ECF68 / 006ECF98 (Server 006EBF08..006EBF98):
+// 12-slot phase-four record interface vtable (exact ret N per slot).
+void *const gameplay_vtable_phase4_12[12] = {
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 0] +0x00
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 1] +0x04
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 2] +0x08
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 3] +0x0C
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 4] +0x10
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 5] +0x14
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 6] +0x18
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [ 7] +0x1C
+    reinterpret_cast<void *>(&gameplay_phase4_tick_due), // [ 8] +0x20
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [ 9] +0x24
+    reinterpret_cast<void *>(&gameplay_vtbl_ret4), // [10] +0x28
+    reinterpret_cast<void *>(&gameplay_vtbl_ret0), // [11] +0x2C
+};
+} // namespace
+
 // Main/Server 00414E80. The binary writes one pointer word.
 void __cdecl cpp_initializer_00414e80() {
-  store_startup_record<std::uint32_t>(
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x007a7ef0u, 0x007a6f60u), 1>(), 0,
-      CRT_IMAGE(0x006ecc78u, 0x006ebc78u));
+      &gameplay_vtable_006ecc78[0]);
 }
 // Main/Server 00414F80 initializes six 48x512 grids and eight 1x512 grids.
 void __cdecl cpp_initializer_00414f80() {
@@ -4573,9 +5147,9 @@ void __cdecl cpp_initializer_00414f80() {
       startup_zero_storage<CRT_IMAGE(0x007c0676u, 0x007bf6e6u), 1>(), 0, 0);
   auto *const primary =
       startup_zero_storage<CRT_IMAGE(0x007e775cu, 0x007e67ccu), 1>();
-  store_startup_record<std::uint32_t>(
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x007bf3f0u, 0x007be460u), 1>(), 0,
-      CRT_IMAGE(0x006ecc20u, 0x006ebc20u));
+      &gameplay_vtable_006ecc20[0]);
   for (unsigned i = 0; i != 6; ++i) {
     auto *const row = primary + i * 0x18b44;
     reinterpret_cast<network::RecordedGridView *>(row - 0x18044)
@@ -4589,26 +5163,27 @@ void __cdecl cpp_initializer_00414f80() {
     reinterpret_cast<network::RecordedGridView *>(row - 0x844)
         ->initialize_005433c0(row - 0x800, row, row + 0x10, 1, 0x200);
   }
-  store_startup_record<std::uint32_t>(
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x007bf3f0u, 0x007be460u), 1>(), 0,
-      CRT_IMAGE(0x006ecd68u, 0x006ebd68u));
+      &gameplay_vtable_006ecd68[0]);
 }
 
 // Main/Server 00414EA0. The binary writes the value-table pointer into two
 // 48-entry clock arrays, then writes one more pointer word.
 void __cdecl cpp_initializer_00414ea0() {
-  constexpr std::uint32_t value_table = CRT_IMAGE(0x006eccf0u, 0x006ebcf0u);
+  const auto *const value_table = CRT_IMAGE(
+      network::value_table_006eccf0, startup_flag_timer_methods_006ebcf0);
   auto *const first =
       startup_zero_storage<CRT_IMAGE(0x007a7258u, 0x007a62c8u), 1>();
   auto *const second =
       startup_zero_storage<CRT_IMAGE(0x007a7498u, 0x007a6508u), 1>();
   for (std::uint32_t i = 0; i != 48; ++i)
-    store_startup_record<std::uint32_t>(first, i * 12, value_table);
+    store_startup_record(first, i * 12, value_table);
   for (std::uint32_t i = 0; i != 48; ++i)
-    store_startup_record<std::uint32_t>(second, i * 12, value_table);
-  store_startup_record<std::uint32_t>(
+    store_startup_record(second, i * 12, value_table);
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x007a6e28u, 0x007a5e98u), 1>(), 0,
-      CRT_IMAGE(0x006eccb0u, 0x006ebcb0u));
+      &gameplay_vtable_006eccb0[0]);
 }
 
 // Main/Server 00414EF0. The binary fills 12- and 48-entry clock arrays and
@@ -4634,16 +5209,16 @@ void __cdecl cpp_initializer_00414ef0() {
   store_startup_record(startup_zero_storage<0x0076a2a0u, 1>(), 0,
                        &track_rule_methods_006ebcf8);
 #else
-  store_startup_record<std::uint32_t>(startup_zero_storage<0x0076b230u, 1>(), 0,
-                                      0x006eccf8u);
+  store_startup_record(startup_zero_storage<0x0076b230u, 1>(), 0,
+                       &gameplay_vtable_006eccf8[0]);
 #endif
 }
 
 // Main/Server 00415020. The binary writes one pointer word.
 void __cdecl cpp_initializer_00415020() {
-  store_startup_record<std::uint32_t>(
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x0076b140u, 0x0076a1b0u), 1>(), 0,
-      CRT_IMAGE(0x006ecdccu, 0x006ebdccu));
+      &gameplay_vtable_006ecdcc[0]);
 }
 
 // CRT row 218 in both images; 004150A0 tail-enters 004150B0.
@@ -4659,16 +5234,16 @@ void __cdecl cpp_initializer_004150a0() {
 }
 // Main/Server 004150E0 writes one method-table pointer.
 void __cdecl cpp_initializer_004150e0() {
-  store_startup_record<std::uint32_t>(
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x007a6998u, 0x007a5a08u), 1>(), 0,
-      CRT_IMAGE(0x006ece88u, 0x006ebe88u));
+      &gameplay_vtable_006ece88[0]);
 }
 
 // Main/Server 00415100 writes one method-table pointer.
 void __cdecl cpp_initializer_00415100() {
-  store_startup_record<std::uint32_t>(
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x0086be08u, 0x0086ae78u), 1>(), 0,
-      CRT_IMAGE(0x006ecec8u, 0x006ebec8u));
+      &gameplay_vtable_006ecec8[0]);
 }
 
 // Main/Server 00415120 writes two table pointers in each of two records.
@@ -4677,10 +5252,8 @@ void __cdecl cpp_initializer_00415120() {
       startup_zero_storage<CRT_IMAGE(0x007a67c0u, 0x007a5830u), 1>();
   for (unsigned i = 0; i != 2; ++i) {
     auto *const record = records + i * 0x9b;
-    store_startup_record<std::uint32_t>(record, 0,
-                                        CRT_IMAGE(0x006ecf08u, 0x006ebf08u));
-    store_startup_record<std::uint32_t>(record, 0x8b,
-                                        CRT_IMAGE(0x006ece80u, 0x006ebe80u));
+    store_startup_record(record, 0, &gameplay_vtable_phase4_12[0]);
+    store_startup_record(record, 0x8b, &environment_timer_methods[0]);
   }
 }
 
@@ -4691,10 +5264,8 @@ void __cdecl cpp_initializer_00415160() {
       startup_zero_storage<CRT_IMAGE(0x007a6c60u, 0x007a5cd0u), 1>();
   for (unsigned i = 0; i != 2; ++i) {
     auto *const record = records + i * 0x9b;
-    store_startup_record<std::uint32_t>(record, 0x8b,
-                                        CRT_IMAGE(0x006ece80u, 0x006ebe80u));
-    store_startup_record<std::uint32_t>(record, 0,
-                                        CRT_IMAGE(0x006ecf38u, 0x006ebf38u));
+    store_startup_record(record, 0x8b, &environment_timer_methods[0]);
+    store_startup_record(record, 0, &gameplay_vtable_phase4_12[0]);
   }
 }
 
@@ -4704,21 +5275,19 @@ void __cdecl cpp_initializer_004151a0() {
       startup_zero_storage<CRT_IMAGE(0x007be430u, 0x007bd4a0u), 1>();
   for (unsigned i = 0; i != 26; ++i) {
     auto *const record = records + i * 0x9b;
-    store_startup_record<std::uint32_t>(record, 0x8b,
-                                        CRT_IMAGE(0x006ece80u, 0x006ebe80u));
-    store_startup_record<std::uint32_t>(record, 0,
-                                        CRT_IMAGE(0x006ecf68u, 0x006ebf68u));
+    store_startup_record(record, 0x8b, &environment_timer_methods[0]);
+    store_startup_record(record, 0, &gameplay_vtable_phase4_12[0]);
   }
 }
 
 // Main/Server 004151E0 writes two method-table pointers.
 void __cdecl cpp_initializer_004151e0() {
-  store_startup_record<std::uint32_t>(
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x007a6983u, 0x007a59f3u), 1>(), 0,
-      CRT_IMAGE(0x006ece80u, 0x006ebe80u));
-  store_startup_record<std::uint32_t>(
+      &environment_timer_methods[0]);
+  store_startup_record(
       startup_zero_storage<CRT_IMAGE(0x007a68f8u, 0x007a5968u), 1>(), 0,
-      CRT_IMAGE(0x006ecf98u, 0x006ebf98u));
+      &gameplay_vtable_phase4_12[0]);
 }
 
 // CRT row 844, 0044FD60 -> 0044FD70: publish only the spotter clock table.

@@ -179,15 +179,14 @@ void rebalance(Tree& tree, TreeLinks* node) {
 }
 
 bool key_less(const double& key, const double& other) {
-    std::uint16_t status;
-    asm volatile("fldl %1\n\tfcompl %2\n\tfnstsw %%ax" : "=a"(status) : "m"(key), "m"(other));
-    return (status & 0x0500u) == 0x0100u;
+    return key < other;
 }
 
 std::uint16_t compare_x87(long double first, long double second) {
-    std::uint16_t status;
-    asm volatile("fcompp\n\tfnstsw %%ax" : "=a"(status) : "t"(first), "u"(second) : "st", "st(1)");
-    return status;
+    if (first > second) return 0x0000u;
+    if (first < second) return 0x0100u;
+    if (first == second) return 0x4000u;
+    return 0x4500u;
 }
 
 bool ordered_greater(long double first, long double second) {

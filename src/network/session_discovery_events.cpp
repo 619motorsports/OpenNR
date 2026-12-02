@@ -43,19 +43,14 @@ __declspec(noinline) void __cdecl close_client_activation_005bae90(void* volatil
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
 
-// NR2003.exe 005BAF20, 24 bytes. Preserve the partial early result and real close tail.
-__declspec(naked) std::uint32_t __cdecl stop_activation_discovery_005baf20() {
-    __asm {
-        call discovery_enabled_005cc7b0
-        test al, al
-        jz done
-        call discovery_socket_count_005cc7e0
-        test eax, eax
-        jle done
-        jmp close_discovery_sockets_005cc900
-    done:
-        ret
-    }
+// NR2003.exe 005BAF20, 24 bytes.
+std::uint32_t __cdecl stop_activation_discovery_005baf20() {
+    const auto enabled = discovery_enabled_005cc7b0();
+    if (enabled == 0) return enabled;
+    const auto count = discovery_socket_count_005cc7e0();
+    if (count <= 0) return static_cast<std::uint32_t>(count);
+    close_discovery_sockets_005cc900();
+    return 0;
 }
 
 }

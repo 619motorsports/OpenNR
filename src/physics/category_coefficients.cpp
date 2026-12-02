@@ -18,9 +18,7 @@ struct StackProfile {
 static_assert(sizeof(StackProfile) == sizeof(PhysicsFloatProfile));
 
 __forceinline long double read_coefficient(const volatile float& cell) {
-    long double value = cell;
-    __asm__ volatile("" : "+t"(value));
-    return value;
+    return static_cast<long double>(cell);
 }
 }
 

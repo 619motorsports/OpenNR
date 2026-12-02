@@ -139,36 +139,6 @@ __declspec(noinline) std::uint32_t __cdecl send_model_result_00539550(
     return submit_context_transfer_005c38b0(context, packet_type, size, packet);
 }
 
-// Main 005365C0 and 00536510 use the live pit directory.
-bool car_in_pit_lane(const void* position) {
-    using core::X87Order;
-    auto& map = nr::physics::pit_lane_map_00bdbd98;
-    if (!position || map.count_00536160() <= 0) return false;
-    const auto kind = named_field<std::uint32_t>(position, 0x50);
-    for (std::int32_t i = 0; ; ) {
-        if (kind == 2 || kind == 4) {
-            const auto offset = static_cast<std::uint32_t>(i) * 0x394u;
-            const auto direction = named_field<std::uint8_t>(&map, offset + 0x16);
-            const auto in_segment = [&] {
-                if (direction > 1) return false;
-                const float distance = named_field<float>(position, 0x3c);
-                const auto start = core::binding_compare_float(distance, named_field<float>(&map, offset + 0x17));
-                if (start == X87Order::greater && direction == 1) return true;
-                if (start != X87Order::greater && direction == 0) return false;
-                const auto end = core::binding_compare_float(distance, named_field<float>(&map, offset + 0x1b));
-                return end == X87Order::less || end == X87Order::equal;
-            };
-            if (in_segment()) {
-                constexpr float zero = 0.0f;
-                const auto side = core::binding_compare_float(named_field<float>(position, 0x40), zero);
-                const bool left = named_field<std::uint8_t>(&map, offset + 0x14) != 0;
-                if (side == (left ? X87Order::less : X87Order::greater)) return true;
-            }
-        }
-        if (++i >= map.count_00536160()) return false;
-    }
-}
-
 // Main 0053D8E0/20 and 0053D990/D0 share the signed bitmap addressing.
 void set_race_result_bit(std::int32_t id, unsigned field, bool enabled) {
     auto* const race = nr::physics::race_interface_00538ae0();
@@ -343,7 +313,8 @@ void __thiscall MainNamedResultRow::update_0053c770() {
         const auto* const position = named_field<void*>(model, 0x5ae);
         const float distance = named_field<float>(position, 0x3c);
         const float speed = named_field<float>(position, 0x44);
-        if (!within_result_range(row, distance, wraps) || car_in_pit_lane(position)) continue;
+        if (!within_result_range(row, distance, wraps) ||
+            nr::physics::pit_lane_map_00bdbd98.find_directional_segment_005365c0(position, nullptr)) continue;
 
         const long double rate = task_rate_005f7c50();
         const auto rate_scale = static_cast<const volatile nr::physics::CoefficientRecord&>(

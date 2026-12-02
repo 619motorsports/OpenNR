@@ -1,9 +1,10 @@
 #include "serial_fields.h"
+#include <cstring>
 
 namespace nr2003::network {
 // NR2003.exe 005CAAC0, 292 bytes. Public cdecl entry requires DF clear.
 __declspec(noinline) int __cdecl create_serial_object_005caac0(
-    SocketObject**, const std::uint8_t*) {
+    SocketObject** output, const std::uint8_t* configuration) {
     struct Capture {
         SocketObject* object;
         std::uint8_t* data;
@@ -12,10 +13,7 @@ __declspec(noinline) int __cdecl create_serial_object_005caac0(
         HANDLE event;
         std::int32_t result;
     } volatile captured;
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov captured.output, eax
-    }
+    captured.output = output;
     *captured.output = nullptr;
     captured.object = acquire_serial_object_005cbb40();
     if (captured.object == nullptr) return 0;
@@ -23,10 +21,7 @@ __declspec(noinline) int __cdecl create_serial_object_005caac0(
     captured.data = serial_field<std::uint8_t*>(captured.object, 8);
     serial_field<HANDLE>(captured.data, 0x8C) = captured.event;
     if (captured.event == nullptr) return 0;
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov captured.configuration, eax
-    }
+    captured.configuration = configuration;
     captured.result = open_serial_object_005cabf0(captured.object, captured.configuration);
     if (captured.result != 1) {
         captured.data = serial_field<std::uint8_t*>(captured.object, 8);
@@ -55,32 +50,14 @@ __declspec(noinline) int __cdecl create_serial_object_005caac0(
     serial_field<std::uint32_t>(captured.data, 0x4A4) = 0;
     serial_field<std::uint32_t>(captured.data, 0x490) = 0;
     serial_field<SerialDispatch*>(captured.object, 4) = &serial_dispatch_00753a50;
-    __asm {
-        mov edi, captured.data
-        add edi, 090h
-        mov ecx, 0100h
-        or eax, -1
-        rep stosd
-    }
+    std::memset(captured.data + 0x90, 0xFF, 0x100u * 4u);
     serial_field<std::uint32_t>(captured.data, 0x8A8) = 0;
     serial_field<std::uint32_t>(captured.data, 0x8B5) = 0;
     serial_field<std::uint32_t>(captured.data, 0x8B9) = 0;
     serial_field<std::uint8_t>(captured.data, 0x8B4) = 0;
-    __asm {
-        mov edi, captured.data
-        add edi, 04a8h
-        mov ecx, 0100h
-        or eax, -1
-        rep stosd
-        mov edi, captured.data
-        add edi, 01fh
-        mov esi, captured.configuration
-        mov ecx, 8
-        rep movsd
-        mov eax, dword ptr [ebp + 8]
-        mov captured.output, eax
-        movsb
-    }
+    std::memset(captured.data + 0x4A8, 0xFF, 0x100u * 4u);
+    std::memcpy(captured.data + 0x1F, captured.configuration, 33u);
+    captured.output = output;
     *captured.output = captured.object;
     return 1;
 }

@@ -1,7 +1,4 @@
-#include "game_main.h"
-#include "game_server_track_initialize.h"
-#include "recorded_model_activation.h"
-#include "graphics/main_model_render_selection.h"
+#include <cstdint>
 #include "network/context_protected_values.h"
 #include "network/context_protocol.h"
 
@@ -133,18 +130,6 @@ std::int32_t __cdecl register_recorded_banks_exit_0054baf0() {
 std::int32_t __cdecl cpp_initializer_0054b8e0() {
     construct_recorded_banks_0054b8f0();
     return register_recorded_banks_exit_0054baf0();
-}
-
-// Server 005506D0..0055074F leaves the second argument unused.
-void __cdecl configure_selected_recorded_banks_005506d0(void* object, const void*) {
-    const Word model = field<Word>(object, 0x5b2);
-    if (model != selected_model_index_0055a610()) return;
-
-    for (Word slot = 0; slot != bank_count; ++slot) {
-        auto* const geometry = field<TrackInitialGeometry*>(object, 0x58a);
-        const Word bank = geometry->bank_0056e870(slot);
-        configure_recorded_bank_0054bcd0(banks + slot * bank_stride, nullptr, slot, bank);
-    }
 }
 
 } // namespace nr2003::server

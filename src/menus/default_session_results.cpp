@@ -21,25 +21,14 @@ void __cdecl initialize(void* object,void* cursor) {
     network::session_initialize_detail::register_models(object,cursor,true);
 }
 }
-// Main 0041AB20, 5 bytes. Preserve the original receiver and return address.
-__declspec(naked) void __thiscall DefaultSessionResults::reset_0041ab20() {
-    __asm jmp network::SessionResults::reset_00539af0
+// Main 0041AB20, 5 bytes.
+void __thiscall DefaultSessionResults::reset_0041ab20() {
+    reinterpret_cast<network::SessionResults*>(this)->reset_00539af0();
 }
-// Main 0041AB30, 91 bytes. The native model cursor is the return-adjacent S-4 word.
-__declspec(naked) void __thiscall DefaultSessionResults::initialize_0041ab30() {
-    __asm {
-        push ecx
-        push esi
-        mov esi,ecx
-        lea eax,[esp+4]
-        push eax
-        push esi
-        call default_session_detail::initialize
-        add esp,8
-        pop esi
-        pop ecx
-        ret
-    }
+// Main 0041AB30, 91 bytes.
+void __thiscall DefaultSessionResults::initialize_0041ab30() {
+    void* cursor = this;
+    default_session_detail::initialize(this, &cursor);
 }
 // Main 0041AB90, 217 bytes. Capture identity now; read the original mode word only at its native use.
 std::uint32_t __thiscall DefaultSessionResults::allocate_0041ab90(std::uint32_t,std::uint32_t) {

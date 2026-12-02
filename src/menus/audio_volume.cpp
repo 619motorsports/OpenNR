@@ -1,39 +1,20 @@
 #include "audio_backend_dispatch.h"
 
+#include <cmath>
 #include <cstring>
 
 namespace nr2003::menus {
 
-// Main and Server use the same threshold, multiplier, and x87 truncation.
+// Main 006C3B70 / Server: log10 volume conversion with [-9586, 0] clamp.
 std::int32_t convert_audio_volume_bits(std::uint32_t volume_bits) {
-    // The x87 status distinguishes ordered input above the threshold.
-    std::uint16_t status;
-    __asm {
-        fld dword ptr [volume_bits]
-        fcomp qword ptr [audio_volume_threshold_006f3c68]
-        fnstsw ax
-        mov status, ax
-    }
+    float volume = 0.0f;
+    std::memcpy(&volume, &volume_bits, sizeof(volume));
     constexpr std::int32_t minimum = -9586;
-    if (status & 0x4100) return minimum;
-
-    std::uint16_t saved_control;
-    std::int64_t integral_volume;
-    __asm {
-        fldlg2
-        fld dword ptr [volume_bits]
-        fyl2x
-        fmul qword ptr [audio_volume_scale_006ee688]
-        fstcw word ptr [saved_control]
-        fwait
+    if (!(static_cast<double>(volume) > audio_volume_threshold_006f3c68)) {
+        return minimum;
     }
-    const auto truncate_control = static_cast<std::uint16_t>(saved_control | 0x0c00);
-    __asm {
-        fldcw word ptr [truncate_control]
-        fistp qword ptr [integral_volume]
-        fldcw word ptr [saved_control]
-    }
-    const auto converted = static_cast<std::int32_t>(integral_volume);
+    const auto converted = static_cast<std::int32_t>(
+        static_cast<std::int64_t>(std::log10(static_cast<double>(volume)) * audio_volume_scale_006ee688));
     if (converted > 0) return 0;
     return converted < minimum ? minimum : converted;
 }

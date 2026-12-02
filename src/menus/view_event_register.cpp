@@ -13,12 +13,7 @@ std::uint8_t __fastcall register_view_resource_0060f910(ViewManager* view, void*
     if (!mem_allocate_005cfce4(&allocation, 8) || !allocation) return 0;
     auto* fields = static_cast<volatile ViewManager*>(captured.view);
     auto* head = fields->resources;
-    void* incoming_resource;
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov incoming_resource, eax
-    }
-    captured.resource = incoming_resource;
+    captured.resource = resource;
     auto* added = static_cast<volatile ViewListNode*>(allocation);
     added->next = head;
     added->value = captured.resource;

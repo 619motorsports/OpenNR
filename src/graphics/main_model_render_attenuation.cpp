@@ -55,9 +55,11 @@ const volatile T& field(const void* object, unsigned offset) {
 }
 
 __forceinline unsigned compare(long double left, const volatile float& right) {
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = binding_load_float(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 bool greater(long double left, const volatile float& right) {
     return (compare(left, right) & 0x4100) == 0;

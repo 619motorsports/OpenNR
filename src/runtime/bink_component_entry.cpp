@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <cfloat>
 #include <cstdint>
 #include <cstring>
 
@@ -100,17 +101,14 @@ BOOL __cdecl detect_fdiv_3002d61a() {
 
 // 3002D5CA. Set 53-bit x87 precision without changing rounding or masks.
 void __cdecl select_bink_precision_3002d5ca() {
-    std::uint16_t control;
-    __asm__ volatile("fstcw %0" : "=m"(control));
-    control = static_cast<std::uint16_t>((control & ~0x0300u) | 0x0200u);
-    __asm__ volatile("fldcw %0" : : "m"(control) : "memory");
+    _control87(_PC_53, _MCW_PC);
 }
 
 // 3002BFC4. Clear pending exceptions after applying Bink's x87 mode.
 void __cdecl initialize_crt_floating_point_3002bfc4() {
     crt_fdiv_erratum_3004f1ec = detect_fdiv_3002d61a();
     select_bink_precision_3002d5ca();
-    __asm__ volatile("fnclex");
+    _clearfp();
 }
 
 } // namespace bink

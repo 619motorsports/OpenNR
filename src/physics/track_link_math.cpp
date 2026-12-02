@@ -13,9 +13,10 @@ namespace {
 using namespace nr2003::core;
 
 __forceinline std::uint16_t compare_ordered(long double left, long double right) {
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right) : "st", "st(1)");
-    return status;
+    if (left < right) return 0x0100u;
+    if (left > right) return 0x0000u;
+    if (left == right) return 0x4000u;
+    return 0x4500u;
 }
 
 template<class T> const volatile T& field(const void* data, unsigned offset) {
@@ -27,8 +28,8 @@ template<class T> const volatile T& field(const void* data, unsigned offset) {
 // Main 00519540 / Server 00519050. Straight sections reload the arguments after writing X.
 void __fastcall calculate_track_point_00519540(const void* row, void*, float along_arg, float across_arg,
                                               float* x_arg, float* y_arg) {
-    __asm__ volatile("" : : "m"(along_arg), "m"(across_arg), "m"(x_arg), "m"(y_arg));
-    auto* homes = static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8;
+    struct { float along; float across; float* x; float* y; } home_storage{along_arg, across_arg, x_arg, y_arg};
+    auto* homes = reinterpret_cast<std::uint8_t*>(&home_storage);
     const auto kind = field<std::uint32_t>(row, 0);
     const auto along = binding_load_float(field<float>(homes, 0));
     if (kind == 1) {
@@ -62,9 +63,7 @@ void __fastcall calculate_track_point_00519540(const void* row, void*, float alo
 
 // Main 005F6A70 / Server 005F6580.
 __declspec(noinline) void __cdecl normalize_track_vector_005f6a70(float* vector_arg) {
-    __asm__ volatile("" : : "m"(vector_arg));
-    auto* home = static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8;
-    normalize_vector_x87(field<float*>(home, 0), *reinterpret_cast<const volatile float*>(track_link_constant_006f8b88),
+    normalize_vector_x87(vector_arg, *reinterpret_cast<const volatile float*>(track_link_constant_006f8b88),
                          track_one_006e97d8);
 }
 

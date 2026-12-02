@@ -110,9 +110,11 @@ CompiledGroup* allocate_group() {
 
 // FCOM, unlike FUCOM, sets invalid for a quiet NaN.
 std::uint16_t compare_bound(long double value, const float& limit) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(limit));
-    return status;
+    const long double rhs = static_cast<long double>(limit);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 // 10021B60 compares the first double with the rounded second coordinate.

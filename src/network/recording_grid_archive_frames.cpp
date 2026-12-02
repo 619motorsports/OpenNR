@@ -203,28 +203,22 @@ GRID_ARCHIVE_NOINLINE void __fastcall GRID_ARCHIVE_BODY(void *object, void *,
 // Main 00544790 / Server 005442A0. Retain the native callback homes.
 namespace nr2003::network {
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) int __cdecl
-read_recorded_grid_chunk_005442a0(void *, unsigned long, unsigned long, long,
-                                  ::PapyFile *) {
-#else
-__declspec(naked) std::uint32_t __cdecl
-read_recorded_grid_chunk_00544790(void *, std::uint32_t, std::uint32_t,
-                                  std::int32_t, void *) {
-#endif
-  __asm {
-  mov eax, dword ptr [esp + 014h]
-  mov ecx, dword ptr [esp + 010h]
-  mov edx, dword ptr [esp + 0ch]
-  push eax
-  mov eax, dword ptr [esp + 0ch]
-  push ecx
-  mov ecx, dword ptr [esp + 0ch]
-  push edx
-  push eax
-  call nr2003::network::GRID_ARCHIVE_CHUNK_BODY
-  ret
-  }
+int __cdecl
+read_recorded_grid_chunk_005442a0(void *object, unsigned long arg1,
+                                  unsigned long arg2, long arg3,
+                                  ::PapyFile *file) {
+  return static_cast<int>(GRID_ARCHIVE_CHUNK_BODY(
+      object, nullptr, static_cast<std::uint32_t>(arg1),
+      static_cast<std::uint32_t>(arg2), static_cast<std::int32_t>(arg3), file));
 }
+#else
+std::uint32_t __cdecl
+read_recorded_grid_chunk_00544790(void *object, std::uint32_t arg1,
+                                  std::uint32_t arg2, std::int32_t arg3,
+                                  void *file) {
+  return GRID_ARCHIVE_CHUNK_BODY(object, nullptr, arg1, arg2, arg3, file);
+}
+#endif
 } // namespace nr2003::network
 
 // Main 005446F0 / Server 00544200. The four original homes are backend output

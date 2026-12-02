@@ -31,10 +31,6 @@ extern std::uint8_t server_zero_state_00760000[0x84f000];
 std::int32_t __cdecl register_exit_006c4a50(void(__cdecl *)());
 
 HWND __cdecl main_window_005f4bc0();
-std::uint32_t __cdecl configure_renderer_005d2d00(std::uint32_t, std::uint32_t,
-                                                  std::uint32_t, std::uint32_t,
-                                                  std::uint32_t, std::uint32_t,
-                                                  std::uint32_t);
 void __cdecl configure_renderer_ec_005d2fb0(std::uint32_t, std::uint32_t);
 void __cdecl set_renderer_100_005d3570(std::uint32_t);
 void __cdecl set_renderer_callbacks_005d3f90(void *, void *, void *);
@@ -47,7 +43,6 @@ std::uint8_t __cdecl begin_window_dialogs_00603900();
 void __cdecl end_resource_manager_006125e0();
 void __cdecl reset_renderer_005d31d0();
 std::int32_t __cdecl close_renderer_context_005d2ef0();
-void __cdecl end_window_dialogs_006039e0();
 void __cdecl cleanup_view_manager_0060e760();
 void __cdecl end_primary_registry_00611490();
 void __cdecl release_session_window_images_0060e310();
@@ -105,6 +100,13 @@ template <std::uint32_t Address, class T> volatile T &session_state() {
                                        sizeof(server_zero_state_00760000));
   return *reinterpret_cast<volatile T *>(server_zero_state_00760000 +
                                          (Address - base));
+}
+
+__forceinline void release_dialog_slot(void *volatile &slot) {
+  if (auto *dialog = slot) {
+    call_mode_slot<void *>(dialog, 0x1c, 1u);
+    slot = nullptr;
+  }
 }
 
 // The two registered Server teardown callbacks contain only RET.
@@ -398,6 +400,17 @@ reset_renderer:
 close_context:
   close_renderer_context_005d2ef0();
   return 0;
+}
+
+// Server 006039E0..00603A75. Release each object before clearing its slot.
+__declspec(noinline) void __cdecl end_window_dialogs_006039e0() {
+  release_dialog_slot(session_state<0x00f7183c, void *>());
+  release_dialog_slot(session_state<0x00f71840, void *>());
+  release_dialog_slot(session_state<0x00f71844, void *>());
+  release_dialog_slot(session_state<0x00f71848, void *>());
+  release_dialog_slot(session_state<0x00f7184c, void *>());
+  release_dialog_slot(session_state<0x00f71834, void *>());
+  session_state<0x00f71830, void *>() = nullptr;
 }
 
 // Server 0060E2D0..0060E303.

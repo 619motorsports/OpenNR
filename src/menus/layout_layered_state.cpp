@@ -88,12 +88,9 @@ __declspec(noinline) void __fastcall apply_label_button_state_0060be20(void* but
     set_text_layer_color_00616bf0(sprite, nullptr, 4, color);
     set_text_layer_color_00616bf0(sprite, nullptr, 2, color);
     // The actual invalidation boundary receives the late public word in EDX.
-    __asm {
-        mov edx, mode
-        mov ecx, button
-        mov eax, dword ptr [ecx]
-        mov dword ptr [ecx+1B2h], edx
-        call dword ptr [eax+70h]
-    }
+    const auto final_mode = static_cast<volatile std::uint32_t&>(mode);
+    field<std::uint32_t>(button, 0x1B2) = final_mode;
+    auto* table = field<const volatile std::uintptr_t*>(button, 0);
+    reinterpret_cast<void(__fastcall*)(void*, std::uint32_t)>(table[0x70 / 4])(button, final_mode);
 }
 }

@@ -41,15 +41,10 @@ __declspec(noinline) void __cdecl force_close_serial_connection_005cb210(SocketO
         report_socket_005c2ff0(captured.object, 0x412, nullptr);
     set_comm_state_005cbb90(captured.object, 0);
 }
-// NR2003.exe 005CB4F0, 19 bytes. Tail forwarding retains the actual argument word.
-__declspec(naked) void __cdecl poll_serial_completion_005cb4f0(SocketObject*) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        mov ecx, dword ptr [eax + 8]
-        add ecx, 070h
-        mov dword ptr [esp + 4], ecx
-        jmp poll_comm_completion_005cb510
-    }
+// NR2003.exe 005CB4F0, 19 bytes.
+void __cdecl poll_serial_completion_005cb4f0(SocketObject* object) {
+    auto* data = serial_field<std::uint8_t*>(object, 8);
+    poll_comm_completion_005cb510(data + 0x70);
 }
 // NR2003.exe 005CB260, 22 bytes. Return the actual BYTE, not a normalized bool.
 __declspec(noinline) std::uint8_t __cdecl serial_ready_005cb260(SocketObject* object) {
@@ -132,7 +127,7 @@ __declspec(noinline) void __cdecl send_serial_identity_005cb8f0(SocketObject* ob
     serial_field<SocketSender>(serial_field<void*>(captured.object, 4), 0x40)(captured.object, captured.count);
 }
 // NR2003.exe 005CB9D0..9E5 and 005CB9F0..BB13, 314 code bytes; ten NOP bytes are excluded.
-__declspec(noinline) void __cdecl second_serial_tick_005cb9d0(SocketObject*) {
+__declspec(noinline) void __cdecl second_serial_tick_005cb9d0(SocketObject* object) {
     struct Capture {
         SocketObject* object;
         std::uint8_t* data;
@@ -141,28 +136,17 @@ __declspec(noinline) void __cdecl second_serial_tick_005cb9d0(SocketObject*) {
         std::uint32_t phase;
         std::uint8_t flag;
     } volatile captured;
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov captured.object, eax
-    }
+    captured.object = object;
     captured.data = serial_field<std::uint8_t*>(captured.object, 8);
     if (serial_field<std::int32_t>(captured.data, 0) != 1) return;
-    __asm {
-        mov eax, captured.object
-        mov dword ptr [ebp + 8], eax
-        mov eax, dword ptr [ebp + 8]
-        mov captured.object, eax
-    }
     captured.data = serial_field<std::uint8_t*>(captured.object, 8);
     captured.payload = captured.data + 0x8BD;
     captured.phase = comm_phase_005cbbc0(captured.object);
     if (captured.phase == 1) {
         captured.data = serial_field<std::uint8_t*>(captured.object, 8);
         captured.flag = serial_field<std::uint8_t>(captured.data, 0x71);
-        __asm {
-            lea eax, [ebp + 8]
-            mov captured.output, eax
-        }
+        std::uint32_t received = 0;
+        captured.output = &received;
         if (captured.flag != 0) {
             if (!receive_serial_005cb560(captured.object, captured.output)) return;
             if (compare_packet_text_006d8090(captured.payload, comm_client_identity_00753a20, 0x19) != 0) return;

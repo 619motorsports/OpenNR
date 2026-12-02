@@ -2,90 +2,52 @@
 
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_write_float_fixed_006cbedf(char*, std::int32_t, void*, std::int32_t) {
-    __asm {
-            PUSH EBP
-            MOV EBP,ESP
-            PUSH EBX
-            PUSH ESI
-            MOV ESI,dword ptr [EBP + 0x10]
-            MOV EBX,dword ptr [EBP + 0x8]
-            PUSH EDI
-            MOV EAX,dword ptr [ESI + 0x4]
-            DEC EAX
-            CMP byte ptr [EBP + 0x14],0x0
-            JZ loc_006cbf0f
-            CMP EAX,dword ptr [EBP + 0xc]
-            JNZ loc_006cbf0f
-            XOR ECX,ECX
-            CMP dword ptr [ESI],0x2d
-            SETZ CL
-            ADD ECX,EAX
-            ADD ECX,EBX
-            MOV EAX,ECX
-            MOV byte ptr [EAX],0x30
-            AND byte ptr [EAX + 0x1],0x0
-        loc_006cbf0f:
-            CMP dword ptr [ESI],0x2d
-            MOV EDI,EBX
-            JNZ loc_006cbf1c
-            MOV byte ptr [EBX],0x2d
-            LEA EDI,[EBX + 0x1]
-        loc_006cbf1c:
-            MOV EAX,dword ptr [ESI + 0x4]
-            TEST EAX,EAX
-            JG loc_006cbf33
-            PUSH 0x1
-            PUSH EDI
-            CALL crt_shift_float_text_006cc06a
-            POP ECX
-            MOV byte ptr [EDI],0x30
-            POP ECX
-            INC EDI
-            JMP loc_006cbf35
-        loc_006cbf33:
-            ADD EDI,EAX
-        loc_006cbf35:
-            CMP dword ptr [EBP + 0xc],0x0
-            JLE loc_006cbf7f
-            PUSH 0x1
-            PUSH EDI
-            CALL crt_shift_float_text_006cc06a
-            MOV AL,[crt_decimal_point_0075d460]
-            POP ECX
-            MOV byte ptr [EDI],AL
-            MOV ESI,dword ptr [ESI + 0x4]
-            INC EDI
-            POP ECX
-            TEST ESI,ESI
-            JGE loc_006cbf7f
-            CMP byte ptr [EBP + 0x14],0x0
-            JZ loc_006cbf5e
-            NEG ESI
-            JMP loc_006cbf65
-        loc_006cbf5e:
-            NEG ESI
-            CMP dword ptr [EBP + 0xc],ESI
-            JL loc_006cbf68
-        loc_006cbf65:
-            MOV dword ptr [EBP + 0xc],ESI
-        loc_006cbf68:
-            PUSH dword ptr [EBP + 0xc]
-            PUSH EDI
-            CALL crt_shift_float_text_006cc06a
-            PUSH dword ptr [EBP + 0xc]
-            PUSH 0x30
-            PUSH EDI
-            CALL crt_fill_006d5d40
-            ADD ESP,0x14
-        loc_006cbf7f:
-            POP EDI
-            MOV EAX,EBX
-            POP ESI
-            POP EBX
-            POP EBP
-            RET
+namespace {
+struct FloatDigits {
+  std::int32_t sign;
+  std::int32_t decpt;
+  std::int32_t flag;
+  char *mantissa;
+};
+} // namespace
+
+// NR2003.exe 0x006CBEDF (_cftof2).
+void __cdecl crt_write_float_fixed_006cbedf(char *buffer,
+                                            std::int32_t precision,
+                                            void *info_ptr,
+                                            std::int32_t from_general) {
+  auto *const info = static_cast<FloatDigits *>(info_ptr);
+  const bool g_fmt = (static_cast<std::uint8_t>(from_general) != 0);
+  if (g_fmt && (info->decpt - 1) == precision) {
+    const std::int32_t sign_off = (info->sign == '-') ? 1 : 0;
+    char *tail = buffer + sign_off + (info->decpt - 1);
+    tail[0] = '0';
+    tail[1] = '\0';
+  }
+
+  char *p = buffer;
+  if (info->sign == '-') {
+    *p++ = '-';
+  }
+
+  if (info->decpt <= 0) {
+    crt_shift_float_text_006cc06a(p, 1);
+    *p++ = '0';
+  } else {
+    p += info->decpt;
+  }
+
+  if (precision > 0) {
+    crt_shift_float_text_006cc06a(p, 1);
+    *p++ = crt_decimal_point_0075d460;
+    if (info->decpt < 0) {
+      const std::int32_t neg_decpt = -info->decpt;
+      const std::int32_t zeros =
+          (g_fmt || precision >= neg_decpt) ? neg_decpt : precision;
+      crt_shift_float_text_006cc06a(p, zeros);
+      crt_fill_006d5d40(p, '0', static_cast<std::uint32_t>(zeros));
     }
+  }
 }
 
-}
+} // namespace nr2003::core

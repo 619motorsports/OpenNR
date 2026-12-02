@@ -75,4 +75,10 @@ std::int32_t first_nonzero_class_with_state(std::int32_t selected,
 void check_series_classes();
 
 }
+
+namespace server {
+const char* __cdecl series_root_0056bb30();
+char* __cdecl series_directory_0056bbd0(std::int32_t index);
+}
+
 }

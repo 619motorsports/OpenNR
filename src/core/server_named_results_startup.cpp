@@ -193,11 +193,11 @@ Byte* next_model(Byte* model) {
     return next == head ? nullptr : next;
 }
 
-// Both operands are already in x87 registers at these native FCOMPP sites.
 X87Order compare_extended(long double left, long double right) {
-    unsigned short status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right) : "st", "st(1)");
-    return static_cast<X87Order>(status & 0x4500u);
+    if (left < right) return X87Order::less;
+    if (left > right) return X87Order::greater;
+    if (left == right) return X87Order::equal;
+    return X87Order::unordered;
 }
 
 bool model_old_enough(const Byte* model) {
@@ -433,12 +433,11 @@ void __thiscall reset_compact_named_result_0053c970(void* receiver) {
     auto& row = *static_cast<volatile CompactNamedResult*>(receiver);
     reset_result_timing(row);
 
-    long double initial;
-    __asm__ volatile("fildl %1" : "=t"(initial) : "m"(row.initial_value) : "memory");
+    const float initial = static_cast<float>(row.initial_value);
     row.tick_interval.high = 0x3fe00000;
     row.pending_revision = 0;
     row.state_38 = 0;
-    __asm__ volatile("fstps %0" : "=m"(row.current_value) : "t"(initial) : "st", "memory");
+    row.current_value = initial;
     row.state_3a = 0;
     row.tick_interval.low = 0;
     clear_clock(row.clock);

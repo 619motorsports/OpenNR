@@ -29,18 +29,10 @@ __declspec(noinline) void __fastcall move_view_object_bridge_0060fc60(ViewManage
     reinterpret_cast<void(__thiscall*)(void*, std::uint32_t*)>(table[9])(resource, point);
 }
 
-// NR2003.exe 0060EA60..0060EA7F. Arguments are captured after the first getter.
+// NR2003.exe 0060EA60..0060EA7F.
 __declspec(noinline) void __cdecl move_view_object_0060ea60(void* resource, std::uint32_t* point) {
     if (!get_view_manager_0060ebc0()) return;
-    struct Capture { void* resource; std::uint32_t* point; };
-    volatile Capture saved;
-    __asm {
-        mov eax, dword ptr [ebp+12]
-        mov saved.point, eax
-        mov eax, dword ptr [ebp+8]
-        mov saved.resource, eax
-    }
-    move_view_object_bridge_0060fc60(get_view_manager_0060ebc0(), nullptr, saved.resource, saved.point);
+    move_view_object_bridge_0060fc60(get_view_manager_0060ebc0(), nullptr, resource, point);
 }
 
 // NR2003.exe 0060F220..0060F287.
@@ -69,10 +61,7 @@ __declspec(noinline) void __fastcall drag_view_object_0060f290(ViewManager* view
     saved.receiver = view;
     saved.x = scaled_pointer_x_00619ab0(core::game_foreground_view_00f75168, nullptr);
     saved.y = scaled_pointer_y_00619af0(core::game_foreground_view_00f75168, nullptr);
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov saved.resource, eax
-    }
+    saved.resource = resource;
     saved.done = 0;
     std::uint32_t event[5];
     do {

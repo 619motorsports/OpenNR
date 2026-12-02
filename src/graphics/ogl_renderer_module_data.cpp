@@ -1,7 +1,21 @@
 #include "ogl_renderer_module.h"
-#include "surface_conversion.h"
+#include "ogl_renderer_factories.h"
+#include "ogl_drawable.h"
+#include "ogl_effect_textures.h"
+#include "ogl_material_factory.h"
+#include "ogl_named_resource_destroy.h"
 #include "ogl_perspective_view.h"
-
+#include "ogl_point_light.h"
+#include "ogl_resource_hierarchy.h"
+#include "ogl_resource_factory_lists.h"
+#include "ogl_resource_partition_rebuild.h"
+#include "ogl_resource_reader_cache.h"
+#include "ogl_shader_cache.h"
+#include "ogl_white_resource.h"
+#include <initializer_list>
+#include <intrin.h>
+#include "ogl_compiled_state.h"
+#include "surface_conversion.h"
 #include <algorithm>
 
 namespace nr::graphics {
@@ -78,3 +92,4 @@ void __cdecl initialize_ogl_static_10023640() {
 }
 
 }
+

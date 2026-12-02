@@ -1,14 +1,7 @@
 #include "wave_voice_mono_22050_16.h"
 #include <intrin.h>
-#include "core/task_clock_math.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
 
 namespace nr2003::menus {
-
-using nr2003::core::_ftol;
 
 namespace {
 // Native REP MOVSD precedes REP MOVSB, including for overlapping ranges.
@@ -104,70 +97,22 @@ __declspec(noinline) std::uint32_t __fastcall skip_mono_22050_16_voice_004f1850(
 }
 #pragma runtime_checks("", restore)
 
-__declspec(naked) void __fastcall seek_mono_22050_16_voice_004f18e0(WaveVoice*, void*, float) {
-    __asm {
-        sub esp, 0x8
-        push esi
-        mov esi, ecx
-        mov eax, dword ptr [esi + 0x10]
-        test eax, eax
-        je mono16_4f18f2
-        mov eax, dword ptr [eax + 0x4]
-        jmp mono16_4f18f4
-    mono16_4f18f2:
-        xor eax, eax
-    mono16_4f18f4:
-        mov dword ptr [esp + 0x4], eax
-        mov dword ptr [esp + 0x8], 0x0
-        fild qword ptr [esp + 0x4]
-        fmul dword ptr [esp + 0x10]
-        call _ftol
-        mov ecx, dword ptr [esi + 0x10]
-        and al, -0x2
-        lea edx, [eax + ecx + 0x6]
-        mov dword ptr [esi + 0x14], edx
-        pop esi
-        add esp, 0x8
-        ret 0x4
-    }
+// Main 004F18E0.
+void __fastcall seek_mono_22050_16_voice_004f18e0(WaveVoice* voice, void*, float position) {
+    const auto size = voice->input.block ? static_cast<std::uint32_t>(voice->input.block->size) : 0u;
+    const auto seek_offset = static_cast<std::uint32_t>(
+        static_cast<std::int32_t>(static_cast<double>(size) * static_cast<double>(position))) & ~1u;
+    voice->data = reinterpret_cast<std::uint8_t*>(
+        reinterpret_cast<std::uintptr_t>(voice->input.block) + seek_offset + 6u);
 }
 
-__declspec(naked) float __fastcall mono_22050_16_voice_position_004f1920(WaveVoice*) {
-    __asm {
-        mov eax, dword ptr [ecx + 0x10]
-        mov edx, dword ptr [ecx + 0x14]
-        mov ecx, dword ptr [ecx + 0x10]
-        sub esp, 0x8
-        add eax, 0x8
-        test ecx, ecx
-        je mono16_4f1938
-        mov ecx, dword ptr [ecx + 0x4]
-        jmp mono16_4f193a
-    mono16_4f1938:
-        xor ecx, ecx
-    mono16_4f193a:
-        sub edx, eax
-        mov dword ptr [esp + 0x4], 0x0
-        // Keep the original explicit zero displacements.
-        _emit 0x89
-        _emit 0x54
-        _emit 0x24
-        _emit 0x00
-        _emit 0xdb
-        _emit 0x44
-        _emit 0x24
-        _emit 0x00
-        _emit 0x89
-        _emit 0x4c
-        _emit 0x24
-        _emit 0x00
-        _emit 0xda
-        _emit 0x74
-        _emit 0x24
-        _emit 0x00
-        add esp, 0x8
-        ret
-    }
+// Main 004F1920.
+float __fastcall mono_22050_16_voice_position_004f1920(WaveVoice* voice) {
+    const auto block = reinterpret_cast<std::uintptr_t>(voice->input.block);
+    const auto cursor = reinterpret_cast<std::uintptr_t>(voice->data);
+    const auto size = voice->input.block ? static_cast<std::int32_t>(voice->input.block->size) : 0;
+    const auto delta = static_cast<std::int32_t>(cursor - (block + 8u));
+    return static_cast<float>(static_cast<double>(delta) / static_cast<double>(size));
 }
 
 }

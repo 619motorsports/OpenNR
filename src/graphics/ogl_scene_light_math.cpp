@@ -1,452 +1,151 @@
 #include "ogl_scene_lighting.h"
-#include <Windows.h>
-#include <GL/gl.h>
+#include <cmath>
+
 namespace nr::graphics {
+
 const float ogl_scene_light_view_100673bc = 0x1.79ca1p-67f;
 const float ogl_scene_light_view_100673c0 = 0x1.921fb6p+1f;
 const double ogl_scene_light_view_100673c8 = 0x1.47ae147ae147bp-7;
 char ogl_scene_light_view_100724d0[5] = "acos";
 
-// rend_ogl.dll 10058430, 252 bytes; published vectors and native x87 state.
-__declspec(naked) void __cdecl multiply_ogl_light_quaternions_10058430(void*, void*, void*) {
-    __asm {
-    loc_10058430:
-        sub esp, 018h
-    loc_10058433:
-        mov ecx, dword ptr [esp + 024h]
-    loc_10058437:
-        mov eax, dword ptr [esp + 020h]
-    loc_1005843b:
-        mov edx, dword ptr [esp + 01ch]
-    loc_1005843f:
-        push ebx
-    loc_10058440:
-        fld dword ptr [ecx + 0ch]
-    loc_10058443:
-        fmul dword ptr [eax + 0ch]
-    loc_10058446:
-        fld dword ptr [eax + 08h]
-    loc_10058449:
-        fmul dword ptr [ecx + 08h]
-    loc_1005844c:
-        fld dword ptr [ecx + 04h]
-    loc_1005844f:
-        fmul dword ptr [eax + 04h]
-    loc_10058452:
-        faddp st(1), st(0)
-    loc_10058454:
-        fld dword ptr [eax]
-    loc_10058456:
-        fmul dword ptr [ecx]
-    loc_10058458:
-        faddp st(1), st(0)
-    loc_1005845a:
-        fsubp st(1), st(0)
-    loc_1005845c:
-        fstp dword ptr [esp + 028h]
-    loc_10058460:
-        fld dword ptr [ecx + 0ch]
-    loc_10058463:
-        fld st(0)
-    loc_10058465:
-        fmul dword ptr [eax]
-    loc_10058467:
-        fstp dword ptr [esp + 04h]
-    loc_1005846b:
-        fld st(0)
-    loc_1005846d:
-        fmul dword ptr [eax + 04h]
-    loc_10058470:
-        fstp dword ptr [esp + 08h]
-    loc_10058474:
-        fmul dword ptr [eax + 08h]
-    loc_10058477:
-        fstp dword ptr [esp + 0ch]
-    loc_1005847b:
-        fld dword ptr [ecx + 04h]
-    loc_1005847e:
-        fmul dword ptr [eax]
-    loc_10058480:
-        fld dword ptr [eax + 04h]
-    loc_10058483:
-        fmul dword ptr [ecx]
-    loc_10058485:
-        fsubp st(1), st(0)
-    loc_10058487:
-        fstp dword ptr [esp + 018h]
-    loc_1005848b:
-        fld dword ptr [eax + 04h]
-    loc_1005848e:
-        fmul dword ptr [ecx + 08h]
-    loc_10058491:
-        fld dword ptr [eax + 08h]
-    loc_10058494:
-        fmul dword ptr [ecx + 04h]
-    loc_10058497:
-        fsubp st(1), st(0)
-    loc_10058499:
-        fstp dword ptr [esp + 010h]
-    loc_1005849d:
-        fld dword ptr [eax + 08h]
-    loc_100584a0:
-        fmul dword ptr [ecx]
-    loc_100584a2:
-        fld dword ptr [eax]
-    loc_100584a4:
-        fmul dword ptr [ecx + 08h]
-    loc_100584a7:
-        fsubp st(1), st(0)
-    loc_100584a9:
-        fstp dword ptr [esp + 014h]
-    loc_100584ad:
-        fld dword ptr [eax + 0ch]
-    loc_100584b0:
-        fld st(0)
-    loc_100584b2:
-        fmul dword ptr [ecx]
-    loc_100584b4:
-        lea eax, [esp + 04h]
-    loc_100584b8:
-        mov dword ptr [esp + 024h], eax
-    loc_100584bc:
-        fstp dword ptr [edx]
-    loc_100584be:
-        fld st(0)
-    loc_100584c0:
-        fmul dword ptr [ecx + 04h]
-    loc_100584c3:
-        fstp dword ptr [edx + 04h]
-    loc_100584c6:
-        fmul dword ptr [ecx + 08h]
-    loc_100584c9:
-        fstp dword ptr [edx + 08h]
-    loc_100584cc:
-        mov eax, dword ptr [esp + 020h]
-    loc_100584d0:
-        mov ebx, dword ptr [esp + 020h]
-    loc_100584d4:
-        mov ecx, dword ptr [esp + 024h]
-    loc_100584d8:
-        fld dword ptr [ebx]
-    loc_100584da:
-        fadd dword ptr [ecx]
-    loc_100584dc:
-        fld dword ptr [ebx + 04h]
-    loc_100584df:
-        fadd dword ptr [ecx + 04h]
-    loc_100584e2:
-        fld dword ptr [ebx + 08h]
-    loc_100584e5:
-        fadd dword ptr [ecx + 08h]
-    loc_100584e8:
-        fxch st(2)
-    loc_100584ea:
-        fstp dword ptr [eax]
-    loc_100584ec:
-        fstp dword ptr [eax + 04h]
-    loc_100584ef:
-        fstp dword ptr [eax + 08h]
-    loc_100584f2:
-        lea ecx, [esp + 010h]
-    loc_100584f6:
-        mov dword ptr [esp + 024h], ecx
-    loc_100584fa:
-        mov eax, dword ptr [esp + 020h]
-    loc_100584fe:
-        mov ebx, dword ptr [esp + 020h]
-    loc_10058502:
-        mov ecx, dword ptr [esp + 024h]
-    loc_10058506:
-        fld dword ptr [ebx]
-    loc_10058508:
-        fadd dword ptr [ecx]
-    loc_1005850a:
-        fld dword ptr [ebx + 04h]
-    loc_1005850d:
-        fadd dword ptr [ecx + 04h]
-    loc_10058510:
-        fld dword ptr [ebx + 08h]
-    loc_10058513:
-        fadd dword ptr [ecx + 08h]
-    loc_10058516:
-        fxch st(2)
-    loc_10058518:
-        fstp dword ptr [eax]
-    loc_1005851a:
-        fstp dword ptr [eax + 04h]
-    loc_1005851d:
-        fstp dword ptr [eax + 08h]
-    loc_10058520:
-        mov eax, dword ptr [esp + 028h]
-    loc_10058524:
-        pop ebx
-    loc_10058525:
-        mov dword ptr [edx + 0ch], eax
-    loc_10058528:
-        add esp, 018h
-    loc_1005852b:
-        _emit 0c3h
-    }
+// rend_ogl.dll 10058430..1005852B.
+void __cdecl multiply_ogl_light_quaternions_10058430(void* out_ptr, void* lhs_ptr, void* rhs_ptr) {
+    auto* out = static_cast<float*>(out_ptr);
+    const auto* a = static_cast<const float*>(lhs_ptr);
+    const auto* b = static_cast<const float*>(rhs_ptr);
+
+    const float w = b[3] * a[3] - ((a[2] * b[2] + b[1] * a[1]) + a[0] * b[0]);
+
+    const float s0x = b[3] * a[0];
+    const float s0y = b[3] * a[1];
+    const float s0z = b[3] * a[2];
+
+    const float cx = a[1] * b[2] - a[2] * b[1];
+    const float cy = a[2] * b[0] - a[0] * b[2];
+    const float cz = b[1] * a[0] - a[1] * b[0];
+
+    const float s1x = a[3] * b[0];
+    const float s1y = a[3] * b[1];
+    const float s1z = a[3] * b[2];
+
+    out[0] = (s1x + s0x) + cx;
+    out[1] = (s1y + s0y) + cy;
+    out[2] = (s1z + s0z) + cz;
+    out[3] = w;
 }
-// rend_ogl.dll 100588A0, 171 bytes; published vectors and native x87 state.
-__declspec(naked) void __cdecl extract_ogl_light_angles_100588a0(void*, void*, void*, void*) {
-    __asm {
-    loc_100588a0:
-        mov ecx, dword ptr [esp + 010h]
-    loc_100588a4:
-        mov edx, dword ptr [esp + 04h]
-    loc_100588a8:
-        mov eax, dword ptr [esp + 08h]
-    loc_100588ac:
-        fld dword ptr [ecx + 0ch]
-    loc_100588af:
-        fld dword ptr [ecx]
-    loc_100588b1:
-        fpatan
-    loc_100588b3:
-        fstp dword ptr [edx]
-    loc_100588b5:
-        fld dword ptr [ecx + 0ch]
-    loc_100588b8:
-        fld dword ptr [ecx]
-    loc_100588ba:
-        fld st(0)
-    loc_100588bc:
-        fmul st(0), st(1)
-    loc_100588be:
-        fld st(2)
-    loc_100588c0:
-        fmul st(0), st(3)
-    loc_100588c2:
-        faddp st(1), st(0)
-    loc_100588c4:
-        fsqrt
-    loc_100588c6:
-        fstp st(2)
-    loc_100588c8:
-        fstp st(0)
-    loc_100588ca:
-        fld dword ptr [ecx + 018h]
-    loc_100588cd:
-        fchs
-    loc_100588cf:
-        fld st(1)
-    loc_100588d1:
-        fpatan
-    loc_100588d3:
-        fstp dword ptr [eax]
-    loc_100588d5:
-        fcom qword ptr [ogl_scene_light_view_100673c8]
-    loc_100588db:
-        fnstsw ax
-    loc_100588dd:
-        test ah, 05h
-    loc_100588e0:
-        jp loc_10058915
-    loc_100588e2:
-        fstp st(0)
-    loc_100588e4:
-        fld dword ptr [ecx + 014h]
-    loc_100588e7:
-        fld dword ptr [ecx + 08h]
-    loc_100588ea:
-        fpatan
-    loc_100588ec:
-        fsubr dword ptr [edx]
-    loc_100588ee:
-        mov edx, dword ptr [esp + 0ch]
-    loc_100588f2:
-        fld st(0)
-    loc_100588f4:
-        fstp dword ptr [edx]
-    loc_100588f6:
-        fld dword ptr [ecx + 018h]
-    loc_100588f9:
-        fcomp dword ptr [ogl_image_zero_10065820]
-    loc_100588ff:
-        fnstsw ax
-    loc_10058901:
-        and eax, 04100h
-    loc_10058906:
-        jne loc_10058912
-    loc_10058908:
-        fld dword ptr [ogl_scene_light_view_100673c0]
-    loc_1005890e:
-        fsub st(0), st(1)
-    loc_10058910:
-        fstp dword ptr [edx]
-    loc_10058912:
-        fstp st(0)
-    loc_10058914:
-        _emit 0c3h
-    loc_10058915:
-        fdivr dword ptr [ogl_upload_one_100653d0]
-    loc_1005891b:
-        fld st(0)
-    loc_1005891d:
-        fmul dword ptr [ecx + 0ch]
-    loc_10058920:
-        fchs
-    loc_10058922:
-        fxch st(1)
-    loc_10058924:
-        fmul dword ptr [ecx]
-    loc_10058926:
-        fld st(0)
-    loc_10058928:
-        fmul dword ptr [ecx + 014h]
-    loc_1005892b:
-        fld st(2)
-    loc_1005892d:
-        fmul dword ptr [ecx + 08h]
-    loc_10058930:
-        faddp st(1), st(0)
-    loc_10058932:
-        fchs
-    loc_10058934:
-        fxch st(1)
-    loc_10058936:
-        fmul dword ptr [ecx + 010h]
-    loc_10058939:
-        fxch st(2)
-    loc_1005893b:
-        fmul dword ptr [ecx + 04h]
-    loc_1005893e:
-        mov ecx, dword ptr [esp + 0ch]
-    loc_10058942:
-        faddp st(2), st(0)
-    loc_10058944:
-        fxch st(1)
-    loc_10058946:
-        fpatan
-    loc_10058948:
-        fstp dword ptr [ecx]
-    loc_1005894a:
-        _emit 0c3h
+
+// rend_ogl.dll 100588A0..1005894A.
+void __cdecl extract_ogl_light_angles_100588a0(void* yaw_ptr, void* pitch_ptr, void* roll_ptr, void* mat_ptr) {
+    auto* yaw = static_cast<float*>(yaw_ptr);
+    auto* pitch = static_cast<float*>(pitch_ptr);
+    auto* roll = static_cast<float*>(roll_ptr);
+    const auto* m = static_cast<const float*>(mat_ptr);
+
+    *yaw = static_cast<float>(std::atan2(static_cast<double>(m[3]), static_cast<double>(m[0])));
+
+    const double m0 = static_cast<double>(m[0]);
+    const double m3 = static_cast<double>(m[3]);
+    const double horiz = std::sqrt(m0 * m0 + m3 * m3);
+
+    *pitch = static_cast<float>(std::atan2(-static_cast<double>(m[6]), horiz));
+
+    if (horiz < ogl_scene_light_view_100673c8) {
+        const double r = static_cast<double>(*yaw) -
+            std::atan2(static_cast<double>(m[5]), static_cast<double>(m[2]));
+        *roll = static_cast<float>(r);
+        if (m[6] > ogl_image_zero_10065820) {
+            *roll = static_cast<float>(static_cast<double>(ogl_scene_light_view_100673c0) - r);
+        }
+        return;
     }
+
+    const double inv_h = static_cast<double>(ogl_upload_one_100653d0) / horiz;
+    const double s = -(inv_h * m3);
+    const double c = inv_h * m0;
+    const double y_arg = -(c * static_cast<double>(m[5]) + s * static_cast<double>(m[2]));
+    const double x_arg = c * static_cast<double>(m[4]) + s * static_cast<double>(m[1]);
+    *roll = static_cast<float>(std::atan2(y_arg, x_arg));
 }
-// rend_ogl.dll 10059860, 20 bytes; published vectors and native x87 state.
+
+// rend_ogl.dll 10059860..10059873 (20 bytes).
+// Irreproducible custom x87 ST(0)->ST(0) ABI: MSVCRT _CIacos entry point.
 __declspec(naked) void __cdecl acos_ogl_light_st0_10059860() {
     __asm {
-    loc_10059860:
         sub esp, 08h
-    loc_10059863:
         fst qword ptr [esp]
-    loc_10059866:
         call classify_ogl_light_double_1005b4b8
-    loc_1005986b:
         call acos_ogl_light_kernel_1005987d
-    loc_10059870:
         add esp, 08h
-    loc_10059873:
-        _emit 0c3h
+        ret
     }
 }
-// rend_ogl.dll 1005987D, 174 bytes; published vectors and native x87 state.
+
+// rend_ogl.dll 1005987D..1005992A (174 bytes).
+// Irreproducible custom x87/register/EFLAGS ABI: MSVCRT _CIacos kernel called
+// directly after classify_ogl_light_double_1005b4b8 with input in ST(0),
+// high word in EAX, ZF flag set on Inf/NaN, and saved double on caller stack.
 __declspec(naked) void __cdecl acos_ogl_light_kernel_1005987d() {
     __asm {
-    loc_1005987d:
         push edx
-    loc_1005987e:
         wait
-    loc_1005987f:
         fnstcw word ptr [esp]
-    loc_10059882:
-        je loc_100598f1
-    loc_10059884:
+        je handle_inf_or_nan
         cmp word ptr [esp], 027fh
-    loc_1005988a:
-        je loc_10059891
-    loc_1005988c:
+        je cw_ready
         call ogl_pow_set_precision_1005b445
-    loc_10059891:
+    cw_ready:
         cmp eax, 03ff00000h
-    loc_10059896:
-        jae loc_100598c5
-    loc_10059898:
+        jae check_boundary
         fld1
-    loc_1005989a:
         fadd st(0), st(1)
-    loc_1005989c:
         fld1
-    loc_1005989e:
         fsub st(0), st(2)
-    loc_100598a0:
         fmulp st(1), st(0)
-    loc_100598a2:
         fsqrt
-    loc_100598a4:
         fxch st(1)
-    loc_100598a6:
         fpatan
-    loc_100598a8:
+    finish_valid:
         cmp dword ptr [ogl_pow_fast_mode_1017a978], 00h
-    loc_100598af:
         jne ogl_pow_control_exit_1005b4ce
-    loc_100598b5:
         mov edx, 0dh
-    loc_100598ba:
         lea ecx, [ogl_scene_light_view_100724d0]
-    loc_100598c0:
         jmp exit_ogl_light_math_1005b4db
-    loc_100598c5:
-        ja loc_100598ff
-    loc_100598c7:
+    check_boundary:
+        ja domain_error
         mov eax, dword ptr [esp + 0ch]
-    loc_100598cb:
         mov ecx, eax
-    loc_100598cd:
         and eax, 0fffffh
-    loc_100598d2:
         or eax, dword ptr [esp + 08h]
-    loc_100598d6:
-        jne loc_100598ff
-    loc_100598d8:
+        jne domain_error
         and ecx, 080000000h
-    loc_100598de:
         fstp st(0)
-    loc_100598e0:
-        je loc_100598e6
-    loc_100598e2:
+        je result_zero
         fldpi
-    loc_100598e4:
-        jmp loc_100598a8
-    loc_100598e6:
+        jmp finish_valid
+    result_zero:
         fldz
-    loc_100598e8:
-        jmp loc_100598a8
-    loc_100598ea:
+        jmp finish_valid
+    handle_nan:
         call classify_ogl_light_nan_1005b45c
-    loc_100598ef:
-        jmp loc_1005990c
-    loc_100598f1:
+        jmp report_error
+    handle_inf_or_nan:
         test eax, 0fffffh
-    loc_100598f6:
-        jne loc_100598ea
-    loc_100598f8:
+        jne handle_nan
         cmp dword ptr [esp + 08h], 00h
-    loc_100598fd:
-        jne loc_100598ea
-    loc_100598ff:
+        jne handle_nan
+    domain_error:
         fstp st(0)
-    loc_10059901:
         fld tbyte ptr [ogl_pow_nan_10072870]
-    loc_10059907:
         mov eax, 01h
-    loc_1005990c:
+    report_error:
         cmp dword ptr [ogl_pow_fast_mode_1017a978], 00h
-    loc_10059913:
         jne ogl_pow_control_exit_1005b4ce
-    loc_10059919:
         mov edx, 0dh
-    loc_1005991e:
         lea ecx, [ogl_scene_light_view_100724d0]
-    loc_10059924:
         call ogl_pow_unary_error_frame_1005b3e7
-    loc_10059929:
         pop edx
-    loc_1005992a:
-        _emit 0c3h
+        ret
     }
 }
+
 }

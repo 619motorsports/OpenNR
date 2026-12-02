@@ -2,19 +2,9 @@
 #include "internet_client_fields.h"
 #include <intrin.h>
 
-// Server 0051C0E0 and Main 0051C5D0 share the instruction layout.
+#if !defined(NR2003_SERVER_FOREGROUND)
+// Main 0051C5D0.
 // The incoming cell's stack home is reused to hold atomic addresses.
-#if defined(NR2003_SERVER_FOREGROUND)
-namespace nr2003::server {
-using network::client_field;
-using network::ProtectedPoolBucket;
-__declspec(noinline) void* __fastcall relocate_protected_0051c0e0(void* receiver, void*, void*) {
-    volatile auto* pool = protected_values::pool();
-    auto* storage = protected_values::storage();
-    auto* ready_byte = protected_values::ready();
-    auto* mask_word = protected_values::mask();
-    constexpr auto refill_key = refill_key_004f63d0;
-#else
 namespace nr2003::network {
 __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver, void*, void*) {
     volatile auto* pool = &protected_pool_00f6eafc;
@@ -22,7 +12,6 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
     auto* ready_byte = &protected_pool_ready_00f7212a;
     auto* mask_word = &protected_mask_00f72118;
     constexpr auto refill_key = refill_key_004f68c0;
-#endif
     using U = std::uint32_t;
     auto* home = reinterpret_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
     volatile auto& ready = *ready_byte;
@@ -149,3 +138,4 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
 }
 
 }
+#endif

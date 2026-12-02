@@ -273,19 +273,6 @@ void __thiscall clear_pair_0041c7d0(const void *, Word lane) {
   cell<Byte>(storage(0x0086f9c8), 0x6f7 + lane).value = 0;
 }
 
-// 00536510 uses the raw fixed-stride segments (no segment-index clamp).
-bool range_contains(float distance, Index index) {
-  const auto offset = 0x394u * static_cast<Word>(index);
-  const auto *map = &nr::physics::pit_lane_map_00bdbd98;
-  const auto wrap = cell<Byte>(map, offset + 0x16).value;
-  if (wrap > 1)
-    return false;
-  const bool after = distance > cell<float>(map, offset + 0x17).value;
-  if (after == (wrap != 0))
-    return after;
-  return distance <= cell<float>(map, offset + 0x1b).value;
-}
-
 bool pit_ready(Word lane) {
   return static_cast<Byte>(
              static_cast<SessionResultGate *>(
@@ -343,7 +330,7 @@ void update_lane(const Byte *self, Word lane) {
   if (cell<const Byte *>(model, 0x5ae).value) {
     for (index = 0; index < map.count_00536160(); ++index) {
       const auto *pose = cell<const Byte *>(model, 0x5ae).value;
-      if (range_contains(cell<float>(pose, 0x3c).value, index))
+      if (map.contains_range_00536510(cell<float>(pose, 0x3c).value, index))
         break;
     }
   }

@@ -9,16 +9,9 @@ volatile std::uint32_t& word(std::uint32_t base, std::uint32_t offset = 0) {
     return recording_word(pointer(base + offset));
 }
 bool precedes(std::uint32_t current, std::uint32_t incoming) {
-    const auto current_value = word(current, 0x5ae) + 0x3cu;
-    const auto incoming_value = word(incoming, 0x5ae) + 0x3cu;
-    std::uint16_t status;
-    __asm { mov eax, current_value
-        mov ecx, incoming_value
-        fld dword ptr [eax]
-        fcomp dword ptr [ecx]
-        fnstsw ax
-        mov status, ax }
-    return (status & 0x100u) != 0;
+    const auto current_value = *reinterpret_cast<const volatile float*>(word(current, 0x5ae) + 0x3cu);
+    const auto incoming_value = *reinterpret_cast<const volatile float*>(word(incoming, 0x5ae) + 0x3cu);
+    return !(current_value >= incoming_value);
 }
 }
 void __cdecl set_recorded_model_phase_005632e0(void* record, std::uint32_t phase) {

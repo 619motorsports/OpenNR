@@ -8,142 +8,48 @@
 namespace nr2003::network {
 using namespace grid_detail;
 namespace session_result_detail {
-std::uint32_t invoke(SessionResults* owner,std::uint32_t slot) {
-    std::uint32_t result;
-    __asm {mov ecx,owner
-        mov eax,[ecx]
-        add eax,slot
-        call dword ptr [eax]
-        mov result,eax}
-    return result;
+std::uint32_t invoke(SessionResults* owner, std::uint32_t slot) {
+    using Method = std::uint32_t(__thiscall*)(SessionResults*);
+    auto* vtable = pointer(word(owner));
+    return reinterpret_cast<Method>(word(vtable, slot))(owner);
 }
 void build(SessionResults* owner) {
-    // The ten-word result packet grows across actual no-argument virtual callbacks.
-    __asm {
-        mov ecx,owner
-        mov eax,[ecx]
-        call dword ptr [eax+44h]
-        push eax
-        mov ecx,owner
-        mov eax,[ecx]
-        call dword ptr [eax+54h]
-        mov ecx,[eax+4ch]
-        shr ecx,9
-        and ecx,1
-        push ecx
-        push 1
-        push 04110624dh
-        push 0d1eb851fh
-        mov ecx,owner
-        mov eax,[ecx]
-        call dword ptr [eax+3ch]
-        push eax
-        mov ecx,owner
-        mov eax,[ecx]
-        call dword ptr [eax+38h]
-        push eax
-        mov ecx,owner
-        mov eax,[ecx]
-        call dword ptr [eax+34h]
-        push eax
-        mov ecx,owner
-        mov eax,[ecx]
-        call dword ptr [eax+30h]
-        push eax
-        mov ecx,owner
-        mov eax,[ecx]
-        call dword ptr [eax+34h]
-        push eax
-        mov ecx,owner
-        call SessionResults::row_00539860
-        push eax
-        call build_recorded_results_005946b0
-        add esp,28h
+    const auto arg9 = invoke(owner, 0x44);
+    const auto config = invoke(owner, 0x54);
+    const auto arg8 = (word(pointer(config), 0x4c) >> 9) & 1u;
+    const auto arg4 = invoke(owner, 0x3c);
+    const auto arg3 = invoke(owner, 0x38);
+    const auto arg2 = invoke(owner, 0x34);
+    auto* const grid = reinterpret_cast<RecordedGridView*>(invoke(owner, 0x30));
+    const auto row_index = invoke(owner, 0x34);
+    auto* const row = owner->row_00539860(row_index);
+    build_recorded_results_005946b0(row, grid, arg2, arg3, arg4, maximum_low, maximum_high, 1u, arg8, arg9);
+}
+void merge(SessionResults* owner, void* output, volatile std::uint32_t* rows, bool quotas) {
+    if (quotas) {
+        const auto quota3 = word(pointer(invoke(owner, 0x54)), 0x4c) & 0x7fu;
+        const auto row3 = rows[3];
+        const auto quota2 = (word(pointer(invoke(owner, 0x54)), 0x48) >> 23) & 0x7fu;
+        const auto row2 = rows[2];
+        const auto quota1 = static_cast<std::uint32_t>(recording_byte(invoke(owner, 0x54) + 0x4au)) & 0x7fu;
+        const auto row1 = rows[1];
+        const auto quota0 = (word(pointer(invoke(owner, 0x54)), 0x48) >> 9) & 0x7fu;
+        const auto row0 = rows[0];
+        const auto limit = static_cast<std::int32_t>(recording_byte(invoke(owner, 0x54) + 0x65u));
+        merge_recorded_quotas_00594950(output, limit, row0, quota0, row1, quota1, row2, quota2, row3, quota3, 0u);
+    } else {
+        const auto row3 = rows[3];
+        const auto row2 = rows[2];
+        const auto row1 = rows[1];
+        const auto row0 = rows[0];
+        const auto limit = static_cast<std::int32_t>(recording_byte(invoke(owner, 0x54) + 0x65u));
+        merge_recorded_best_00594780(output, limit, row0, row1, row2, row3, 0u);
     }
 }
-void merge(SessionResults* owner,void* output,volatile std::uint32_t* rows,bool quotas) {
-    __asm push 0
-    if(quotas){
-        __asm {
-            mov ecx,owner
-            mov eax,[ecx]
-            call dword ptr [eax+54h]
-            mov eax,[eax+4ch]
-            and eax,7fh
-            push eax
-            mov eax,rows
-            push dword ptr [eax+0ch]
-            mov ecx,owner
-            mov eax,[ecx]
-            call dword ptr [eax+54h]
-            mov eax,[eax+48h]
-            shr eax,23
-            and eax,7fh
-            push eax
-            mov eax,rows
-            push dword ptr [eax+8]
-            mov ecx,owner
-            mov eax,[ecx]
-            call dword ptr [eax+54h]
-            mov al,[eax+4ah]
-            and eax,7fh
-            push eax
-            mov eax,rows
-            push dword ptr [eax+4]
-            mov ecx,owner
-            mov eax,[ecx]
-            call dword ptr [eax+54h]
-            mov eax,[eax+48h]
-            shr eax,9
-            and eax,7fh
-            push eax
-            mov eax,rows
-            push dword ptr [eax]
-            mov ecx,owner
-            mov eax,[ecx]
-            call dword ptr [eax+54h]
-            movzx ecx,byte ptr [eax+65h]
-            push ecx
-            push output
-            call merge_recorded_quotas_00594950
-            add esp,2ch
-        }
-    }else {
-        __asm {
-            mov eax,rows
-            push dword ptr [eax+0ch]
-            push dword ptr [eax+8]
-            push dword ptr [eax+4]
-            push dword ptr [eax]
-            mov ecx,owner
-            mov eax,[ecx]
-            call dword ptr [eax+54h]
-            movzx ecx,byte ptr [eax+65h]
-            push ecx
-            push output
-            call merge_recorded_best_00594780
-            add esp,1ch
-        }
-    }
-}
-void fill(SessionResults* owner,void* output) {
-    // Preserve the callback's ECX high bytes when the native code changes only CL.
-    __asm {
-        mov ecx,owner
-        mov eax,[ecx]
-        call dword ptr [eax+54h]
-        mov cl,[eax+4eh]
-        and cl,1
-        push ecx
-        mov ecx,owner
-        mov eax,[ecx]
-        call dword ptr [eax+54h]
-        movzx ecx,byte ptr [eax+65h]
-        push ecx
-        push output
-        call fill_missing_recorded_rows_00594be0
-        add esp,0ch
-    }
+void fill(SessionResults* owner, void* output) {
+    const auto flag = static_cast<std::uint32_t>(recording_byte(invoke(owner, 0x54) + 0x4eu) & 1u);
+    const auto limit = static_cast<std::int32_t>(recording_byte(invoke(owner, 0x54) + 0x65u));
+    fill_missing_recorded_rows_00594be0(output, limit, flag);
 }
 }
 // NR2003.exe 00539860, 18 bytes. This view claims no complete session-object allocation.

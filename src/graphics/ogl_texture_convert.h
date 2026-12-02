@@ -10,16 +10,9 @@ std::uint8_t* __fastcall average_ogl_surface_color_10001830(PixelSurface*, void*
 void __cdecl decode_ogl_upload_block_10008ea0(const void*, PixelSurface*, std::int32_t, std::int32_t);
 void __cdecl decode_ogl_upload_alpha_block_10009340(const void*, PixelSurface*, std::int32_t, std::int32_t);
 
+#include <cstring>
+
 inline void copy_ogl_tile_row(std::uintptr_t destination, std::uintptr_t source, std::uint32_t byte_count) {
-    __asm {
-        MOV EDI, destination
-        MOV ESI, source
-        MOV ECX, byte_count
-        SHR ECX, 2
-        REP MOVSD
-        MOV ECX, byte_count
-        AND ECX, 3
-        REP MOVSB
-    }
+    std::memcpy(reinterpret_cast<void*>(destination), reinterpret_cast<const void*>(source), byte_count);
 }
 }

@@ -1,9 +1,38 @@
 #include "track_path_startup_state.h"
 #include "track_frame.h"
 #include "core/crt_formatted_output.h"
+#include "core/recorded_model_activation.h"
+#include "core/task_scheduler.h"
+#include "network/recording_events.h"
+#include "network/session_protected_double.h"
+#include "runtime/rts.h"
+#include "runtime/rts_startup.h"
+#include "track_path_geometry.h"
+#include <cmath>
+#include <cstring>
 #include <intrin.h>
+#include <utility>
 
 #pragma intrinsic(__stosd, _ReadWriteBarrier)
+
+// Keep the foreground callback's direct calls to the named RTS code thunks.
+// dllimport or __imp_ aliases would instead call indirectly through the IAT.
+extern "C" const char *__cdecl reflap_rts_file_get_home_dir();
+extern "C" success __cdecl reflap_rts_file_change_dir(const char *);
+extern "C" bool __cdecl reflap_rts_file_exists(const char *);
+extern "C" success __cdecl reflap_rts_file_delete(const char *);
+extern "C" success __cdecl reflap_rts_file_create(PapyFile **, const char *);
+extern "C" success __cdecl reflap_rts_file_write_int32(PapyFile *, long);
+extern "C" success __cdecl reflap_rts_file_write(PapyFile *, const void *, unsigned long);
+extern "C" success __cdecl reflap_rts_file_close(PapyFile *);
+#pragma comment(linker, "/alternatename:_reflap_rts_file_get_home_dir=?fileGetHomeDir@@YAPBDXZ")
+#pragma comment(linker, "/alternatename:_reflap_rts_file_change_dir=?fileChDir@@YA?AW4success@@PBD@Z")
+#pragma comment(linker, "/alternatename:_reflap_rts_file_exists=?fileExists@@YA_NPBD@Z")
+#pragma comment(linker, "/alternatename:_reflap_rts_file_delete=?fileDelete@@YA?AW4success@@PBD@Z")
+#pragma comment(linker, "/alternatename:_reflap_rts_file_create=?fileCreate@@YA?AW4success@@PAPAVPapyFile@@PBD@Z")
+#pragma comment(linker, "/alternatename:_reflap_rts_file_write_int32=?fileWriteInt32@@YA?AW4success@@PAVPapyFile@@J@Z")
+#pragma comment(linker, "/alternatename:_reflap_rts_file_write=?fileWrite@@YA?AW4success@@PAVPapyFile@@PBXK@Z")
+#pragma comment(linker, "/alternatename:_reflap_rts_file_close=?fileClose@@YA?AW4success@@PAVPapyFile@@@Z")
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
@@ -14,8 +43,22 @@ extern std::uint8_t track_path_selected_00748490[];
 extern std::uint8_t track_path_none_007485a4[];
 extern std::uint8_t track_path_status_format_007485ac[];
 std::int32_t __cdecl format_006c4a91(char*, const char*, ...);
+extern std::uint8_t *volatile track_notify_rows_007483e0;
+struct TrackRangeFrame;
+void __cdecl calculate_track_range_frame_005f5470(
+    TrackRangeFrame *, std::uint32_t, std::uint32_t, std::uint32_t);
+std::uint32_t __cdecl sampled_input_is_one_0057aa50(std::int32_t);
+void __cdecl request_foreground_action_005f74b0(RtsForegroundAction, void *, void *);
+void __cdecl stop_recording_00501640();
+void __cdecl release_after_refresh_pending_0050d220();
+void __cdecl release_track_slot_0050d290(std::uint32_t);
 #else
-namespace nr2003::core { extern std::uint8_t main_zero_state_00761000[0x84f000]; }
+namespace nr2003::core {
+extern std::uint8_t main_zero_state_00761000[0x84f000];
+std::uint32_t __cdecl sampled_input_is_one_0057af40(std::int32_t);
+void __cdecl release_track_pending_0050d710();
+void __cdecl release_track_slot_0050d780(std::uint32_t);
+}
 namespace nr::physics {
 #endif
 
@@ -162,4 +205,22 @@ void __cdecl release_track_path_scratch_0050d370() {
 }
 #endif
 #pragma runtime_checks("", restore)
+
+#include "track_path_after_refresh.inc"
+
+// Main 0050E280 / Server 0050DD90.
+#if defined(NR2003_SERVER_FOREGROUND)
+void __cdecl phase_four_provider_0050dd90() {
+    after_refresh_body();
 }
+#endif
+}
+
+#if !defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::core {
+using nr::physics::after_refresh_body;
+void __cdecl phase_four_provider_0050e280() {
+    after_refresh_body();
+}
+}
+#endif

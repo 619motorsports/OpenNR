@@ -5504,5 +5504,3067 @@ void* const game_view_timer_worker_table_006fcb38[7]{
     reinterpret_cast<void*>(signal_view_worker_stop_006562d0),
 };
 
+// Main 006C86EC: CRT __RTDynamicCast.
+extern "C" void* __cdecl __RTDynamicCast(void*, long, void*, void*, int);
+void* __cdecl game_view_dynamic_cast_006c86ec(
+    void* inptr, int vfdelta, const void* src_type, const void* target_type,
+    int is_reference) {
+    return __RTDynamicCast(inptr, vfdelta, const_cast<void*>(src_type),
+                           const_cast<void*>(target_type), is_reference);
+}
+
+// Main 00636CE0..00636D54, 117 bytes: invokes optional close callback, locks
+// connection, calls virtual close (slot 2), and closes the underlying socket.
+void __fastcall close_game_view_connection_00636ce0(void* object, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(object);
+    if (auto* callback = view_field<void(__cdecl*)(void*)>(self, 0x6c))
+        callback(object);
+    ViewLockScope lock(self + 8u);
+    invoke_view_method(self, 8u);
+    close_game_view_socket_00636c20(object, nullptr);
+}
+
+// Main 0064C4C0..0064C568, 169 bytes: transitions a socket operation to pending
+// completion (100000) if not already completed, then completes the timer.
+void __fastcall finish_game_view_socket_operation_0064c4c0(
+    void* object, void*, std::uint32_t status) {
+    const auto self = reinterpret_cast<std::uintptr_t>(object);
+    if (view_field(self, 0x34) != 100000u) {
+        ViewLockScope lock(self + 8u);
+        if (view_field<std::uint8_t>(self, 0x38) != 0)
+            return;
+        view_field(self, 0x34) = 100000u;
+        view_field<std::uint8_t>(self, 0x39) = 0;
+        lock.release();
+    }
+    complete_game_view_timer_0064c420(object, nullptr, status);
+}
+
+// Main 00624780..006248D9, 346 bytes: initializes game server view state,
+// releases any pending model, parses the configured remote endpoint, and
+// enables server discovery messages.
+void __cdecl begin_game_server_view_00624780() {
+    extern std::uint8_t main_zero_state_00761000[];
+    auto* const endpoint_text =
+        reinterpret_cast<const char*>(main_zero_state_00761000 + (0x00f9cdce - 0x00761000));
+    initialize_task_signal_005f8f30(startup_log_signal_007566fc);
+    const auto now = static_cast<ViewWord>(network::interrupt_count_005f7cd0());
+    view_field(reinterpret_cast<std::uintptr_t>(game_view_discovery_deadline_00f99a70)) = now;
+    *server_discovery_initial_00f9cd8d = 0;
+    *game_view_connection_pending_00f9cd8f = 0;
+
+    if (auto* pending = *reinterpret_cast<std::uint8_t* volatile*>(game_view_pending_model_00f78a59)) {
+        if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(pending + 4)) <= 0) {
+            auto* const vtable = *reinterpret_cast<void** const*>(pending);
+            using DeletingDtor = void(__thiscall*)(void*, std::uint32_t);
+            reinterpret_cast<DeletingDtor>(vtable[0])(pending, 1);
+        }
+        *reinterpret_cast<void* volatile*>(game_view_pending_model_00f78a59) = nullptr;
+    }
+
+    struct LocalString {
+        std::uint8_t allocator;
+        std::uint8_t pad[3];
+        char* data;
+        std::uint32_t length;
+        std::uint32_t capacity;
+    } endpoint{};
+    std::uint32_t len = 0;
+    while (endpoint_text[len] != '\0')
+        ++len;
+    if ((reserve_native_string_00630f30(&endpoint, nullptr, len, 1) & 0xffu) != 0) {
+        __movsb(reinterpret_cast<unsigned char*>(endpoint.data),
+                reinterpret_cast<const unsigned char*>(endpoint_text),
+                len);
+        endpoint.length = len;
+        endpoint.data[len] = '\0';
+    }
+    parse_game_view_endpoint_00638d80(game_view_remote_address_00f78970, nullptr, &endpoint);
+    if (endpoint.data != nullptr) {
+        auto* const header = reinterpret_cast<std::uint8_t*>(endpoint.data - 1);
+        if (*header != 0)
+            --(*header);
+        else
+            menus::delete_no_track_object_00401cf0(header);
+    }
+
+    __stosd(reinterpret_cast<unsigned long*>(game_view_pending_scratch_00f78998), 0, 0x30);
+    *game_view_pending_active_00f78a58 = 0;
+    *reinterpret_cast<volatile std::uint16_t*>(game_view_remote_port_00f78a5d) =
+        *reinterpret_cast<const volatile std::uint16_t*>(game_view_default_port_00756698);
+    *reinterpret_cast<volatile std::uint32_t*>(game_view_deadline_00f99a7c) = 0x7fffffffu;
+    *reinterpret_cast<volatile std::uint32_t*>(
+        reinterpret_cast<std::uintptr_t>(&game_view_interrupt_007566f4) + 4u) =
+        static_cast<ViewWord>(network::interrupt_count_005f7cd0());
+    *server_messages_enabled_00f9cd85 = 1;
+}
+
+// Main 0062D280: no-op async operation cleanup slot.
+static void __fastcall game_view_async_noop_0062d280(void*, void*) {}
+
+// Main 006371E0: virtual dispatch to slot 4 (+0x10).
+static void __fastcall game_view_socket_op_dispatch_006371e0(void* object, void*) {
+    invoke_view_method(reinterpret_cast<std::uintptr_t>(object), 0x10u);
+}
+
+// Main 0063A7C0: closes the socket connection at +0x54 and returns 0.
+static std::uint32_t __fastcall game_view_close_op_execute_0063a7c0(void* object, void*) {
+    auto* const conn = view_field<void*>(reinterpret_cast<std::uintptr_t>(object), 0x54);
+    close_game_view_connection_00636ce0(conn, nullptr);
+    return 0;
+}
+
+// Main 006371F0: default socket operation predicate returning 0.
+static std::uint32_t __fastcall game_view_socket_op_zero_006371f0(void*, void*) {
+    return 0;
+}
+
+// Main 006FC5FC: 2-slot vtable for game view completion callbacks.
+void* const game_view_completion_table_006fc5fc[2]{
+    reinterpret_cast<void*>(delete_game_view_callback_0062e010),
+    reinterpret_cast<void*>(invoke_game_view_callback_0062dde0),
+};
+
+// Main 006FCB0C: 3-slot vtable for base async operations.
+void* const game_view_async_operation_table_006fcb0c[3]{
+    reinterpret_cast<void*>(delete_game_view_async_operation_0064c1d0),
+    reinterpret_cast<void*>(notify_view_client_transport_0064c1c0),
+    reinterpret_cast<void*>(game_view_async_noop_0062d280),
+};
+
+// Main 006FC7A4: 6-slot vtable for socket close operations.
+void* const game_view_close_operation_table_006fc7a4[6]{
+    reinterpret_cast<void*>(delete_game_view_close_operation_0063a7d0),
+    reinterpret_cast<void*>(run_game_view_socket_operation_0063d1e0),
+    reinterpret_cast<void*>(cleanup_game_view_socket_operation_0063d230),
+    reinterpret_cast<void*>(game_view_socket_op_dispatch_006371e0),
+    reinterpret_cast<void*>(game_view_close_op_execute_0063a7c0),
+    reinterpret_cast<void*>(game_view_socket_op_zero_006371f0),
+};
+
+// Main 00637250: releases socket connection at +0x54 then destroys async base.
+static void __fastcall destroy_game_view_socket_op_base_00637250(void* object, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(object);
+    if (auto* conn = view_field<std::uint8_t*>(self, 0x54)) {
+        if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(conn + 4)) <= 0) {
+            auto* const vtable = *reinterpret_cast<void** const*>(conn);
+            using DeletingDtor = void(__thiscall*)(void*, std::uint32_t);
+            reinterpret_cast<DeletingDtor>(vtable[0])(conn, 1);
+        }
+    }
+    destroy_game_view_async_operation_0064c1f0(object, nullptr);
+}
+
+// Main 00637200: scalar deleting destructor for base socket operation.
+static void* __fastcall delete_game_view_socket_op_base_00637200(
+    void* object, void*, std::uint32_t flags) {
+    destroy_game_view_socket_op_base_00637250(object, nullptr);
+    if ((flags & 1u) != 0)
+        menus::delete_no_track_object_00401cf0(object);
+    return object;
+}
+
+// Main 006FC6B0: 6-slot vtable for base socket operations.
+static void* const game_view_socket_op_base_table_006fc6b0[6]{
+    reinterpret_cast<void*>(delete_game_view_socket_op_base_00637200),
+    reinterpret_cast<void*>(run_game_view_socket_operation_0063d1e0),
+    reinterpret_cast<void*>(cleanup_game_view_socket_operation_0063d230),
+    reinterpret_cast<void*>(game_view_socket_op_dispatch_006371e0),
+    reinterpret_cast<void*>(menus::pure_call_006c4ac0),
+    reinterpret_cast<void*>(game_view_socket_op_zero_006371f0),
+};
+
+// Main 00637150..006371DE, 143 bytes: constructs base socket operation with
+// ref-counted connection pointer at +0x54 and 3 completion slots at +0x48/+0x58.
+void* __fastcall construct_game_view_socket_operation_00637150(
+    void* object, void*, void* connection) {
+    extern std::uint8_t main_zero_state_00761000[];
+    const auto self = reinterpret_cast<std::uintptr_t>(object);
+    construct_view_client_async_base_0064c170(object);
+    view_field<std::uint8_t>(self, 0x44) = 0;
+    if (connection != nullptr) {
+        InterlockedIncrement(
+            reinterpret_cast<volatile LONG*>(static_cast<std::uint8_t*>(connection) + 4));
+    }
+    view_field<void*>(self, 0x54) = connection;
+    view_field(self, 0) = reinterpret_cast<ViewWord>(game_view_socket_op_base_table_006fc6b0);
+    view_field<std::uint8_t>(self, 0x3a) =
+        main_zero_state_00761000[0x00f9cdf0 - 0x00761000];
+    for (std::uint32_t i = 0; i < 3; ++i) {
+        view_field<std::uint8_t>(self, 0x58 + i) = 0;
+        view_field(self, 0x48 + i * 4u) = 0xffffffffu;
+    }
+    return object;
+}
+
+namespace {
+struct GameViewRbNode {
+    GameViewRbNode* left;
+    GameViewRbNode* parent;
+    GameViewRbNode* right;
+};
+
+struct GameViewRbTree {
+    std::uint32_t allocator_or_pad;
+    GameViewRbNode* head;
+    GameViewRbNode* nil;
+    std::uint32_t pad;
+    std::uint32_t size;
+};
+
+GameViewRbNode* rb_next_node(GameViewRbNode* node, GameViewRbNode* nil) {
+    if (node->right != nil) {
+        node = node->right;
+        while (node->left != nil)
+            node = node->left;
+        return node;
+    }
+    GameViewRbNode* parent = node->parent;
+    while (node == parent->right) {
+        node = parent;
+        parent = parent->parent;
+    }
+    if (node->right != parent)
+        node = parent;
+    return node;
+}
+
+template <class DestroyPayload>
+void rb_erase_subtree(GameViewRbNode* node, GameViewRbNode* nil,
+                      DestroyPayload&& destroy_payload) {
+    while (node != nil) {
+        rb_erase_subtree(node->right, nil, destroy_payload);
+        GameViewRbNode* const left = node->left;
+        destroy_payload(reinterpret_cast<std::uint8_t*>(node) + 0x0c);
+        menus::delete_no_track_object_00401cf0(node);
+        node = left;
+    }
+}
+
+template <class DestroyPayload>
+void* erase_game_view_rb_range(void* tree_raw, void* out_raw,
+                               std::uint32_t first_word,
+                               std::uint32_t last_word,
+                               DestroyPayload&& destroy_payload) {
+    auto* const tree = static_cast<GameViewRbTree*>(tree_raw);
+    auto* const head = tree->head;
+    auto* const nil = tree->nil;
+    auto* first = reinterpret_cast<GameViewRbNode*>(first_word);
+    auto* const last = reinterpret_cast<GameViewRbNode*>(last_word);
+
+    if (tree->size != 0 && first == head->left && last == head) {
+        rb_erase_subtree(head->parent, nil, destroy_payload);
+        tree->size = 0;
+        head->parent = nil;
+        head->left = head;
+        head->right = head;
+        *static_cast<GameViewRbNode**>(out_raw) = head->left;
+        return out_raw;
+    }
+
+    while (first != last) {
+        GameViewRbNode* const next = rb_next_node(first, nil);
+        // Unlink and destroy single node from RB-tree.
+        GameViewRbNode* target = first;
+        GameViewRbNode* fix = nullptr;
+        if (target->left == nil) {
+            fix = target->right;
+        } else if (target->right == nil) {
+            fix = target->left;
+        } else {
+            target = next;
+            fix = target->right;
+        }
+        if (target == first) {
+            if (fix != nil)
+                fix->parent = first->parent;
+            if (head->parent == first)
+                head->parent = fix;
+            else if (first->parent->left == first)
+                first->parent->left = fix;
+            else
+                first->parent->right = fix;
+            if (head->left == first)
+                head->left = (fix == nil) ? first->parent : fix;
+            if (head->right == first)
+                head->right = (fix == nil) ? first->parent : fix;
+        } else {
+            first->left->parent = target;
+            target->left = first->left;
+            if (target != first->right) {
+                if (fix != nil)
+                    fix->parent = target->parent;
+                target->parent->left = fix;
+                target->right = first->right;
+                first->right->parent = target;
+            }
+            if (head->parent == first)
+                head->parent = target;
+            else if (first->parent->left == first)
+                first->parent->left = target;
+            else
+                first->parent->right = target;
+            target->parent = first->parent;
+        }
+        destroy_payload(reinterpret_cast<std::uint8_t*>(first) + 0x0c);
+        menus::delete_no_track_object_00401cf0(first);
+        if (tree->size > 0)
+            --tree->size;
+        first = next;
+    }
+    *static_cast<GameViewRbNode**>(out_raw) = first;
+    return out_raw;
+}
+} // namespace
+
+// Main 0062F940: erases cache RB-tree range releasing ref-counted value at +0x04.
+void* __fastcall erase_game_view_cache_range_0062f940(
+    void* tree, void*, void* out, std::uint32_t first, std::uint32_t last) {
+    return erase_game_view_rb_range(tree, out, first, last, [](std::uint8_t* payload) {
+        if (auto* p = *reinterpret_cast<std::uint8_t**>(payload + 4)) {
+            if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(p + 4)) <= 0) {
+                auto* const vtable = *reinterpret_cast<void** const*>(p);
+                using DeletingDtor = void(__thiscall*)(void*, std::uint32_t);
+                reinterpret_cast<DeletingDtor>(vtable[0])(p, 1);
+            }
+        }
+    });
+}
+
+// Main 00630270: erases POD cache RB-tree range.
+void* __fastcall erase_game_view_cache_range_00630270(
+    void* tree, void*, void* out, std::uint32_t first, std::uint32_t last) {
+    return erase_game_view_rb_range(tree, out, first, last, [](std::uint8_t*) {});
+}
+
+// Main 00630660: erases POD cache RB-tree range.
+void* __fastcall erase_game_view_cache_range_00630660(
+    void* tree, void*, void* out, std::uint32_t first, std::uint32_t last) {
+    return erase_game_view_rb_range(tree, out, first, last, [](std::uint8_t*) {});
+}
+
+// Main 00630A70: erases string-keyed cache RB-tree range.
+void* __fastcall erase_game_view_cache_range_00630a70(
+    void* tree, void*, void* out, std::uint32_t first, std::uint32_t last) {
+    return erase_game_view_rb_range(tree, out, first, last, [](std::uint8_t* payload) {
+        network::lower_protocol_0062e820(payload, nullptr, 1);
+    });
+}
+
+extern std::uint8_t main_zero_state_00761000[];
+
+namespace {
+std::uint8_t* view_bss_base() {
+    return main_zero_state_00761000;
+}
+
+template <class T = std::uint32_t>
+volatile T& view_bss(std::uint32_t va) {
+    return *reinterpret_cast<volatile T*>(view_bss_base() + (va - 0x00761000u));
+}
+
+void* view_bss_ptr(std::uint32_t va) {
+    return view_bss_base() + (va - 0x00761000u);
+}
+
+void view_ref_release(std::uintptr_t obj) {
+    if (obj != 0) {
+        if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(obj + 4u)) <= 0) {
+            const auto vtable = view_field(obj);
+            const auto dtor = view_field(vtable);
+            reinterpret_cast<void(__thiscall*)(void*, std::uint32_t)>(dtor)(
+                reinterpret_cast<void*>(obj), 1u);
+        }
+    }
+}
+
+void view_ref_assign(std::uintptr_t slot_addr, std::uintptr_t incoming) {
+    const auto previous = view_field(slot_addr);
+    if (previous != incoming) {
+        if (previous != 0) view_ref_release(previous);
+        if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
+        view_field(slot_addr) = static_cast<ViewWord>(incoming);
+    }
+}
+
+void view_free_cow_string(std::uintptr_t str_addr) {
+    const auto data = view_field(str_addr, 4u);
+    if (data != 0) {
+        auto* const ref = reinterpret_cast<volatile std::uint8_t*>(data - 1u);
+        if (*ref == 0) {
+            menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 1u));
+        } else {
+            *ref = static_cast<std::uint8_t>(*ref - 1u);
+        }
+    }
+    view_field(str_addr, 4u) = 0;
+    view_field(str_addr, 8u) = 0;
+    view_field(str_addr, 0xcu) = 0;
+}
+
+void view_free_cow_wstring(std::uintptr_t wstr_addr) {
+    const auto data = view_field(wstr_addr, 4u);
+    if (data != 0) {
+        auto* const ref = reinterpret_cast<volatile std::uint8_t*>(data - 1u);
+        if (*ref == 0) {
+            menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data - 2u));
+        } else {
+            *ref = static_cast<std::uint8_t>(*ref - 1u);
+        }
+    }
+    view_field(wstr_addr, 4u) = 0;
+    view_field(wstr_addr, 8u) = 0;
+    view_field(wstr_addr, 0xcu) = 0;
+}
+
+// Main 0063B1C0 / 00640E20: destructor for OpCompletionWithParam (vtable 006FC78C).
+void* __fastcall delete_game_view_param_completion_00640e20(
+    void* receiver, void*, std::uint32_t flags) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_ref_release(view_field(self, 0xcu));
+    view_field(self) = reinterpret_cast<ViewWord>(network::protocol_stream_view_006fc674);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+// Main 00640A40: invokes param completion callback(op, param) with owned references.
+void __fastcall invoke_game_view_param_completion_00640a40(
+    void* receiver, void*, void* op) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto param = view_field(self, 0xcu);
+    if (param != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(param + 4u));
+    const auto op_addr = reinterpret_cast<std::uintptr_t>(op);
+    if (op_addr != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(op_addr + 4u));
+    const auto fn = view_field(self, 8u);
+    reinterpret_cast<void(__cdecl*)(void*, void*)>(fn)(op, reinterpret_cast<void*>(param));
+    view_ref_release(op_addr);
+}
+
+static void* const game_view_param_completion_table_006fc78c[2]{
+    reinterpret_cast<void*>(delete_game_view_param_completion_00640e20),
+    reinterpret_cast<void*>(invoke_game_view_param_completion_00640a40),
+};
+
+std::uintptr_t allocate_game_view_param_completion(void* fn, std::uintptr_t param) {
+    const auto item = reinterpret_cast<std::uintptr_t>(
+        menus::allocate_no_track_object_00401d10(0x10));
+    if (item == 0) return 0;
+    view_field(item, 4u) = 0;
+    view_field(item, 8u) = reinterpret_cast<ViewWord>(fn);
+    if (param != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(param + 4u));
+    view_field(item, 0xcu) = static_cast<ViewWord>(param);
+    view_field(item) = reinterpret_cast<ViewWord>(game_view_param_completion_table_006fc78c);
+    return item;
+}
+
+// Main 00641040: unlinks and destroys a socket queue list node.
+void erase_game_view_socket_queue_node_00641040(std::uintptr_t list_addr, std::uintptr_t node) {
+    const auto next = view_field(node);
+    const auto prev = view_field(node, 4u);
+    view_field(prev) = next;
+    view_field(next, 4u) = prev;
+    view_ref_release(view_field(node, 8u));
+    menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(node));
+    view_field(list_addr, 8u) = view_field(list_addr, 8u) - 1u;
+}
+
+// Main 00651670: reads 1/2/4 byte length prefix from protocol buffer reader.
+std::int32_t read_game_view_protocol_length_00651670(void* reader, std::uint8_t width) {
+    if (width == 1) return static_cast<std::int8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+    if (width == 2) return static_cast<std::int16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    if (width == 4) return static_cast<std::int32_t>(network::read_protocol_dword_00651650(reader, nullptr));
+    return 0;
+}
+
+// Main 006516B0 / 006517D0: reads a length-prefixed ASCII string from protocol buffer reader.
+void read_game_view_protocol_string_006517d0(void* reader, void* out_str, std::uint8_t width) {
+    const auto length = static_cast<std::uint32_t>(read_game_view_protocol_length_00651670(reader, width));
+    const auto str = reinterpret_cast<std::uintptr_t>(out_str);
+    const auto old_len = view_field(str, 8u);
+    if (old_len != 0) {
+        const auto buf = view_field(str, 4u);
+        if (buf != 0 && view_field<std::uint8_t>(buf - 1u) != 0) {
+            reserve_native_string_00630f30(out_str, nullptr, old_len, 0);
+        }
+        const auto cur_buf = view_field(str, 4u);
+        if (cur_buf != 0) view_field<std::uint8_t>(cur_buf - 1u) = 0;
+        if (reserve_native_string_00630f30(out_str, nullptr, 0, 0) != 0) {
+            const auto b = view_field(str, 4u);
+            view_field(str, 8u) = 0;
+            view_field<std::uint8_t>(b) = 0;
+        }
+    }
+    const void* const raw = network::take_protocol_bytes_006514f0(reader, nullptr, length);
+    if (length == 0) return;
+    if (length > 0xfffffffdu) throw_native_string_length_006d9d10();
+    const auto cur_buf = view_field(str, 4u);
+    if ((cur_buf != 0 && view_field<std::uint8_t>(cur_buf - 1u) != 0) ||
+        view_field(str, 0xcu) < length) {
+        grow_native_string_006335d0(out_str, nullptr, length);
+    }
+    const auto dst = view_field(str, 4u);
+    crt_move_006c5390(reinterpret_cast<void*>(dst), raw, length);
+    view_field(str, 8u) = length;
+    view_field<std::uint8_t>(dst + length) = 0;
+}
+
+// Main 006A0370: generates a random Blowfish key of length key_len (5..56) and initializes Blowfish.
+std::uint8_t create_game_view_blowfish_key_006a0370(void* blowfish, std::int32_t key_len) {
+    if (key_len < 5 || key_len > 56) return 0;
+    std::uint8_t key_bytes[56]{};
+    LARGE_INTEGER qpc{};
+    QueryPerformanceCounter(&qpc);
+    std::uint64_t state = static_cast<std::uint64_t>(qpc.QuadPart) ^
+        (static_cast<std::uint64_t>(GetTickCount()) << 32) ^
+        (static_cast<std::uint64_t>(GetCurrentProcessId()) << 16) ^
+        static_cast<std::uint64_t>(GetCurrentThreadId());
+    if (state == 0) state = 0x9e3779b97f4a7c15ull;
+    for (std::int32_t i = 0; i < key_len; ++i) {
+        state ^= state >> 12;
+        state ^= state << 25;
+        state ^= state >> 27;
+        key_bytes[i] = static_cast<std::uint8_t>((state * 0x2545f4914f6cdd1dull) >> 56);
+    }
+    return static_cast<std::uint8_t>(network::lower_protocol_0069ee00(
+        blowfish, nullptr, reinterpret_cast<ViewWord>(key_bytes), static_cast<ViewWord>(key_len)));
+}
+
+// Main 0066A140: encrypts session key challenge response and writes output ByteBuffer.
+std::uint32_t build_game_view_worker_challenge_0066a140(void* receiver, void* output_slot) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field(self, 0x217cu) = 2;
+    std::uint8_t outer_buf[0x1c]{};
+    std::uint8_t inner_buf[0x1c]{};
+    network::lower_protocol_00658c10(outer_buf, nullptr, view_field<std::uint8_t>(self, 0x2170u), 1);
+    network::lower_protocol_00658e80(outer_buf, nullptr, 0xcbu);
+    network::lower_protocol_00658e80(outer_buf, nullptr, 0x34u);
+    network::lower_protocol_00658c10(inner_buf, nullptr, 0, 1);
+    const auto peer_len = view_field(self, 0x211cu);
+    network::lower_protocol_00658e70(inner_buf, nullptr, peer_len);
+    const auto peer_ptr = view_field(self, 0x2118u);
+    network::lower_protocol_00658db0(inner_buf, nullptr,
+        peer_ptr != 0 ? peer_ptr : reinterpret_cast<ViewWord>(network::worker_protocol_view_006fc618),
+        peer_len);
+    const auto secret_ptr = view_field(self, 0x1064u);
+    const auto secret_len = view_field(self, 0x1068u);
+    network::lower_protocol_00658db0(inner_buf, nullptr,
+        secret_ptr != 0 ? secret_ptr : reinterpret_cast<ViewWord>(network::worker_protocol_view_006fc618),
+        secret_len);
+
+    const auto inner_data = view_field(reinterpret_cast<std::uintptr_t>(inner_buf), 0x10u);
+    const auto inner_size = view_field(reinterpret_cast<std::uintptr_t>(inner_buf), 0x0cu);
+    const auto peer_cert = view_field(self, 0x2174u);
+    ViewWord encrypted_buf = 0;
+    network::lower_protocol_006a0bf0(reinterpret_cast<void*>(peer_cert + 0x20u), nullptr,
+        reinterpret_cast<ViewWord>(&encrypted_buf), inner_data, inner_size);
+    if (encrypted_buf == 0) {
+        network::lower_protocol_00658c60(inner_buf, nullptr);
+        network::lower_protocol_00658c60(outer_buf, nullptr);
+        return 0x186bfu;
+    }
+    const auto enc_len = view_field(encrypted_buf, 0x0cu);
+    const auto enc_data = view_field(encrypted_buf, 0x08u);
+    network::lower_protocol_00658e70(outer_buf, nullptr, static_cast<std::uint16_t>(enc_len));
+    network::lower_protocol_00658db0(outer_buf, nullptr, enc_data, enc_len);
+    ViewWord final_buf = 0;
+    network::lower_protocol_00659070(outer_buf, nullptr, reinterpret_cast<ViewWord>(&final_buf), 1);
+    view_ref_assign(reinterpret_cast<std::uintptr_t>(output_slot), final_buf);
+    view_ref_release(final_buf);
+    view_ref_release(encrypted_buf);
+    network::lower_protocol_00658c60(inner_buf, nullptr);
+    network::lower_protocol_00658c60(outer_buf, nullptr);
+    return 0;
+}
+
+// Main 006393E0: sets big-endian port in IPAddr+0x16.
+void set_game_view_address_port_006393e0(void* addr, std::uint16_t port) {
+    view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(addr), 0x16u) = htons(port);
+}
+
+// Main 005C8530: parses an IPv4 (or IPX) endpoint string into address struct.
+std::int32_t parse_game_view_endpoint_text_005c8530(void* dest, const char* text) {
+    auto* const raw = static_cast<std::uint8_t*>(dest);
+    if (network::parse_ipv4_005c8050(
+            reinterpret_cast<std::uint32_t*>(raw + 4), text,
+            reinterpret_cast<std::uint16_t*>(raw + 0x0e)) != 0) {
+        *reinterpret_cast<std::uint32_t*>(raw) = 0;
+        return 1;
+    }
+    return 0;
+}
+
+// Main 00624F10: pairwise skill-point delta table (006FC568 win, 006FC584 loss).
+std::int32_t game_view_rating_pair_delta_00624f10(
+    std::uint8_t beat_opponent, std::int32_t self_rating, std::int32_t other_rating) {
+    static constexpr std::int32_t kWinDelta[7] = {0, 1, 2, 3, 4, 5, 5};
+    static constexpr std::int32_t kLossDelta[7] = {-5, -5, -4, -3, -2, -1, 0};
+    std::int32_t diff = other_rating - self_rating;
+    if (diff > 3) diff = 3;
+    else if (diff < -3) diff = -3;
+    const std::int32_t index = diff + 3;
+    return beat_opponent != 0 ? kWinDelta[index] : kLossDelta[index];
+}
+
+// Main 00624F50: incident penalty (-3 * incidents).
+std::int32_t game_view_incident_penalty_00624f50(std::int32_t, std::int32_t incidents) {
+    return -3 * incidents;
+}
+
+// Main 00624F60: promotion (+1) / demotion (-1) check against thresholds 006FC5A0 / 006FC5CC.
+static constexpr std::int32_t kRatingPromoteThreshold_006fc5a0[11] = {
+    6, 6, 6, 15, 15, 24, 24, 33, 33, 45, 45
+};
+static constexpr std::int32_t kRatingDemoteThreshold_006fc5cc[11] = {
+    -45, -45, -45, -33, -33, -24, -24, -15, -15, -6, -6
+};
+
+std::int32_t game_view_rating_step_00624f60(std::int32_t rating, std::int32_t avg_points) {
+    if (rating < 0 || rating > 10) return 0;
+    if (avg_points <= kRatingDemoteThreshold_006fc5cc[rating] && rating > 0) return -1;
+    if (avg_points >= kRatingPromoteThreshold_006fc5a0[rating] && rating < 10) return 1;
+    return 0;
+}
+} // namespace
+
+// Main 0063ACC0, 389 bytes: arms the persistent socket receive operation.
+void __fastcall start_game_view_socket_receive_0063acc0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    const auto recv_op = view_field(self, 0x84u);
+    if (recv_op == 0 || view_field(recv_op, 0x34u) == 100000u) return;
+    const auto completion = allocate_game_view_param_completion(
+        reinterpret_cast<void*>(&game_view_socket_operation_complete_0063a890), self);
+    view_ref_assign(recv_op + 0x20u, completion);
+    view_ref_assign(recv_op + 0x54u, self);
+    reinterpret_cast<GameViewClient*>(recv_op)->timeout_0064c8a0(0xffffffffu);
+}
+
+// Main 0063B2B0, 405 bytes: pops and starts the next queued socket operation.
+void __fastcall start_game_view_socket_queue_0063b2b0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    if (view_field(self, 0x88u) != 0) return;
+    if (view_field(self, 0x98u) == 0) return;
+    const auto head = view_field(self, 0x94u);
+    const auto first = view_field(head);
+    const auto op = view_field(first, 8u);
+    replace_game_view_socket_operation_reference_00640fe0(
+        reinterpret_cast<void*>(self + 0x88u), nullptr, reinterpret_cast<void*>(op));
+    erase_game_view_socket_queue_node_00641040(self + 0x90u, first);
+    const auto active = view_field(self, 0x88u);
+    replace_game_view_completion_reference_0062e2a0(
+        reinterpret_cast<void*>(self + 0x78u), nullptr,
+        reinterpret_cast<void*>(view_field(active, 0x20u)));
+    const auto completion = allocate_game_view_param_completion(
+        reinterpret_cast<void*>(&game_view_socket_operation_complete_0063a890), self);
+    replace_game_view_completion_reference_0062e2a0(
+        reinterpret_cast<void*>(active + 0x20u), nullptr,
+        reinterpret_cast<void*>(completion));
+    view_ref_assign(active + 0x54u, self);
+    const auto duration = view_field(active, 0x2cu);
+    reinterpret_cast<GameViewClient*>(active)->timeout_0064c8a0(duration);
+}
+
+// Main 00669DE0, 854 bytes: consumes peer auth payload, verifies peer cert, builds challenge.
+std::uint32_t __fastcall consume_game_view_worker_payload_00669de0(
+    void* receiver, void*, void* reader, void* output) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto enc_len = network::read_protocol_word_00651640(reader, nullptr) & 0xffffu;
+    const void* const enc_bytes = network::take_protocol_bytes_006514f0(reader, nullptr, enc_len);
+    const auto context = view_field(self);
+    ViewWord decrypted = 0;
+    network::lower_protocol_006a1040(reinterpret_cast<void*>(context + 0x18u), nullptr,
+        reinterpret_cast<ViewWord>(&decrypted), reinterpret_cast<ViewWord>(enc_bytes), enc_len);
+    if (decrypted == 0) return 0x186bau;
+    const auto dec_data = view_field(decrypted, 8u);
+    const auto dec_size = view_field(decrypted, 0x0cu);
+    const std::uint16_t key_len = static_cast<std::uint16_t>(
+        static_cast<std::int8_t>(view_field<std::uint8_t>(dec_data)) |
+        (static_cast<std::uint32_t>(view_field<std::uint8_t>(dec_data, 1u)) << 8));
+    if (dec_size < 2u || static_cast<std::uint32_t>(key_len) > dec_size - 2u) {
+        view_ref_release(decrypted);
+        return 0x186bbu;
+    }
+    create_game_view_blowfish_key_006a0370(
+        reinterpret_cast<void*>(self + 8u), view_field<std::uint8_t>(self, 0x2172u));
+    const auto set_ok = static_cast<std::uint8_t>(network::lower_protocol_0069ee00(
+        reinterpret_cast<void*>(self + 0x10bcu), nullptr,
+        static_cast<ViewWord>(dec_data + 2u), key_len));
+    if (set_ok == 0) {
+        view_ref_release(decrypted);
+        return 0x186bcu;
+    }
+    const auto cert_len = network::read_protocol_word_00651640(reader, nullptr) & 0xffffu;
+    const auto use_extended = view_field<std::uint8_t>(self, 0x2173u);
+    std::uintptr_t cert = 0;
+    if (use_extended != 0) {
+        cert = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x228));
+        if (cert != 0) {
+            const void* const cert_bytes = network::take_protocol_bytes_006514f0(reader, nullptr, cert_len);
+            network::lower_protocol_006652b0(reinterpret_cast<void*>(cert), nullptr,
+                reinterpret_cast<ViewWord>(cert_bytes), cert_len);
+            network::lower_protocol_0062e820(reinterpret_cast<void*>(cert + 0x1c8u), nullptr, 0);
+            std::uint8_t scratch[8]{};
+            network::lower_protocol_0066f490(reinterpret_cast<void*>(cert + 0x1d8u), nullptr,
+                reinterpret_cast<ViewWord>(&scratch[0]), reinterpret_cast<ViewWord>(&scratch[1]));
+            network::lower_protocol_0066f500(reinterpret_cast<void*>(cert + 0x1ecu), nullptr,
+                reinterpret_cast<ViewWord>(&scratch[2]), reinterpret_cast<ViewWord>(&scratch[3]));
+            network::lower_protocol_0066f630(reinterpret_cast<void*>(cert + 0x200u), nullptr,
+                reinterpret_cast<ViewWord>(&scratch[4]), reinterpret_cast<ViewWord>(&scratch[5]));
+            network::lower_protocol_0066f6a0(reinterpret_cast<void*>(cert + 0x214u), nullptr,
+                reinterpret_cast<ViewWord>(&scratch[6]), reinterpret_cast<ViewWord>(&scratch[7]));
+            view_field(cert) = reinterpret_cast<ViewWord>(network::worker_protocol_view_006fcc4c);
+            network::lower_protocol_0065f320(reinterpret_cast<void*>(cert), nullptr);
+        }
+    } else {
+        cert = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x1d0));
+        if (cert != 0) {
+            const void* const cert_bytes = network::take_protocol_bytes_006514f0(reader, nullptr, cert_len);
+            network::lower_protocol_006652b0(reinterpret_cast<void*>(cert), nullptr,
+                reinterpret_cast<ViewWord>(cert_bytes), cert_len);
+            view_field(cert, 0x1c8u) = 0;
+            view_field<std::uint16_t>(cert, 0x1ccu) = 0;
+            view_field(cert) = reinterpret_cast<ViewWord>(network::worker_protocol_view_006fcc3c);
+            network::lower_protocol_0065f320(reinterpret_cast<void*>(cert), nullptr);
+        }
+    }
+    network::lower_protocol_006724d0(reinterpret_cast<void*>(self + 0x2174u), nullptr,
+        static_cast<ViewWord>(cert));
+    const auto stored_cert = view_field(self, 0x2174u);
+    if (view_field<std::uint8_t>(stored_cert, 0x18u) == 0) {
+        view_ref_release(decrypted);
+        return 0x186bdu;
+    }
+    if (static_cast<std::uint8_t>(network::lower_protocol_006657d0(
+            reinterpret_cast<void*>(view_field(self)), nullptr, stored_cert)) == 0) {
+        view_ref_release(decrypted);
+        return 0x186beu;
+    }
+    const auto result = build_game_view_worker_challenge_0066a140(receiver, output);
+    view_ref_release(decrypted);
+    return result;
+}
+
+// Main 0066A360, 632 bytes: consumes peer auth response and creates PeerAuthSession.
+std::uint32_t __fastcall consume_game_view_worker_response_0066a360(
+    void* receiver, void*, void* reader) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto status = static_cast<std::int16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    const auto count_or_len = network::read_protocol_word_00651640(reader, nullptr) & 0xffffu;
+    if (status < 0) {
+        for (std::uint32_t i = 0; i < count_or_len; ++i) {
+            std::uint8_t err_str[0x10]{};
+            reset_native_string_0062e250(err_str, nullptr, 0);
+            read_game_view_protocol_string_006517d0(reader, err_str, 2);
+            reset_native_string_0062e250(err_str, nullptr, 1);
+        }
+        return static_cast<std::uint32_t>(static_cast<std::int32_t>(status));
+    }
+    const auto context = view_field(self);
+    const void* const enc_bytes = network::take_protocol_bytes_006514f0(reader, nullptr, count_or_len);
+    ViewWord decrypted = 0;
+    network::lower_protocol_006a1040(reinterpret_cast<void*>(context + 0x18u), nullptr,
+        reinterpret_cast<ViewWord>(&decrypted), reinterpret_cast<ViewWord>(enc_bytes), count_or_len);
+    if (decrypted == 0) return 0x186c0u;
+    const auto dec_size = view_field(decrypted, 0x0cu);
+    if (dec_size < 2u) {
+        view_ref_release(decrypted);
+        return 0x186c1u;
+    }
+    const auto dec_data = view_field(decrypted, 8u);
+    const std::uint16_t secret_len = static_cast<std::uint16_t>(
+        static_cast<std::int8_t>(view_field<std::uint8_t>(dec_data)) |
+        (static_cast<std::uint32_t>(view_field<std::uint8_t>(dec_data, 1u)) << 8));
+    if (static_cast<std::uint32_t>(secret_len) > dec_size - 2u ||
+        static_cast<std::uint32_t>(secret_len) != view_field(self, 0x1068u)) {
+        view_ref_release(decrypted);
+        return 0x186c2u;
+    }
+    const auto expected_ptr = view_field(self, 0x1064u);
+    const auto* const expected = reinterpret_cast<const std::uint8_t*>(
+        expected_ptr != 0 ? expected_ptr : reinterpret_cast<ViewWord>(network::worker_protocol_view_006fc618));
+    const auto* const actual = reinterpret_cast<const std::uint8_t*>(dec_data + 2u);
+    for (std::uint32_t i = 0; i < secret_len; ++i) {
+        if (expected[i] != actual[i]) {
+            view_ref_release(decrypted);
+            return 0x186c2u;
+        }
+    }
+    std::uint32_t session_id = 0;
+    if (view_field(self, 4u) == 1u) {
+        session_id = network::read_protocol_word_00651640(reader, nullptr);
+    }
+    if (view_field(self, 4u) != 3u) {
+        const auto session = reinterpret_cast<std::uintptr_t>(
+            menus::allocate_no_track_object_00401d10(0x10cc));
+        if (session != 0) {
+            const auto key_src = view_field<std::uint8_t>(self, 0x2171u) != 0
+                ? (self + 8u) : (self + 0x10bcu);
+            network::ProtocolNativePacket10b4 key_copy{};
+            network::lower_protocol_0066a5e0(&key_copy, nullptr, static_cast<ViewWord>(key_src));
+            network::lower_protocol_00665cb0(reinterpret_cast<void*>(session), nullptr,
+                view_field(self, 4u), session_id, key_copy,
+                view_field<std::uint8_t>(self, 0x2170u));
+        }
+        view_ref_assign(self + 0x2178u, session);
+    }
+    view_ref_release(decrypted);
+    return 0;
+}
+
+// Main 00623CE0, 596 bytes: completion callback for AddEntityOp probe discovery.
+void __cdecl game_view_discovery_complete_00623ce0(void* operation) {
+    const auto op = reinterpret_cast<std::uintptr_t>(operation);
+    const auto gate_addr = reinterpret_cast<std::uintptr_t>(game_view_gate_00f99a74);
+    const auto deadline_addr = reinterpret_cast<std::uintptr_t>(game_view_discovery_deadline_00f99a70);
+    if (view_field(gate_addr) == 0) {
+        view_field(deadline_addr) = static_cast<ViewWord>(network::interrupt_count_005f7cd0());
+        if (op != 0) reinterpret_cast<GameViewChannel*>(op)->release_0062bf50();
+        return;
+    }
+    if (view_field(op, 0x34u) != 0) {
+        const auto rate = network::task_rate_005f7c50();
+        const auto now = network::interrupt_count_005f7cd0();
+        view_field(deadline_addr) = static_cast<ViewWord>(now + rate * 10);
+    } else if (view_bss<std::uint8_t>(0x00f9cd53) == 0) {
+        std::uint8_t addr_buf[0x28]{};
+        construct_game_view_address_00638770(addr_buf, nullptr);
+        const auto cur_gate = view_field(gate_addr);
+        const auto entity_buf = view_field(cur_gate, 0x138u);
+        const auto raw_addr = entity_buf != 0 ? view_field(entity_buf, 8u) : 0u;
+        set_game_view_address_00638ea0(addr_buf, nullptr, reinterpret_cast<const void*>(raw_addr));
+        const auto local_port = game_view_address_port_006396a0(view_bss_ptr(0x00f78544), nullptr);
+        set_game_view_address_port_006393e0(addr_buf, local_port);
+        if (equal_game_view_address_00639790(addr_buf, nullptr, view_bss_ptr(0x00f7856c)) == 0) {
+            report_game_view_status_0061ce00(0x18, nullptr);
+            view_bss<std::uint8_t>(0x00f7856c) = addr_buf[0];
+            assign_native_substring_0062e040(view_bss_ptr(0x00f78570), nullptr, addr_buf + 4, 0, 0xffffffffu);
+            view_bss<std::uint32_t>(0x00f78580) = *reinterpret_cast<std::uint32_t*>(addr_buf + 0x14);
+            view_bss<std::uint32_t>(0x00f78584) = *reinterpret_cast<std::uint32_t*>(addr_buf + 0x18);
+            view_bss<std::uint32_t>(0x00f78588) = *reinterpret_cast<std::uint32_t*>(addr_buf + 0x1c);
+            view_bss<std::uint32_t>(0x00f7858c) = *reinterpret_cast<std::uint32_t*>(addr_buf + 0x20);
+            view_bss<std::uint8_t>(0x00f78590) = addr_buf[0x24];
+            std::uint8_t formatted[0x10]{};
+            format_game_view_address_00639570(addr_buf, nullptr, formatted, 1);
+            const auto fmt_ptr = view_field(reinterpret_cast<std::uintptr_t>(formatted), 4u);
+            const char* const text = fmt_ptr != 0
+                ? reinterpret_cast<const char*>(fmt_ptr)
+                : reinterpret_cast<const char*>(protocol_native_view_006fc5f8);
+            parse_game_view_endpoint_text_005c8530(view_bss_ptr(0x00f78a68), text);
+            view_free_cow_string(reinterpret_cast<std::uintptr_t>(formatted));
+        } else {
+            report_game_view_status_0061ce00(0x19, nullptr);
+        }
+        view_field(deadline_addr) = static_cast<ViewWord>(network::interrupt_count_005f7cd0());
+        view_bss<std::uint8_t>(0x00f9cd53) = 1;
+        view_free_cow_string(reinterpret_cast<std::uintptr_t>(addr_buf + 4));
+    }
+    const auto old_gate = view_field(gate_addr);
+    if (old_gate != 0) {
+        view_ref_release(old_gate);
+        view_field(gate_addr) = 0;
+    }
+    view_ref_release(op);
+}
+
+// Main 006249E0, 1324 bytes: computes updated online skill ratings and messages from race results.
+void __cdecl build_game_view_results_006249e0(void* history_results, const void* race_packet) {
+    const auto* const packet = static_cast<const std::uint8_t*>(race_packet);
+    auto* const histories = static_cast<std::uint8_t*>(history_results);
+    const std::int32_t track_type = *reinterpret_cast<const std::int32_t*>(packet + 0x0c);
+    const std::int32_t driver_count = *reinterpret_cast<const std::int32_t*>(packet + 0x10);
+    auto* const log_table = static_cast<char*>(view_bss_ptr(0x00f99a80));
+    std::memset(log_table, 0, 0xc00u * 4u);
+
+    std::int16_t race_points[64]{};
+    const auto verbose = *static_cast<volatile std::uint8_t*>(game_view_verbose_00f9cd50);
+    for (std::int32_t i = 0; i < driver_count; ++i) {
+        const auto self_rating = static_cast<std::int8_t>(histories[i * 0x64 + track_type + 0x18]);
+        char* const log_line = log_table + i * 0xc0;
+        if (verbose != 0) {
+            char tmp[64]{};
+            format_006c4f81(tmp, "...[%2d:R%d", i, static_cast<std::int32_t>(self_rating));
+            std::strcat(log_line, tmp);
+        }
+        std::uint8_t beat_flag = 0;
+        std::int16_t pts = 0;
+        for (std::int32_t j = 0; j < driver_count; ++j) {
+            if (i == j) {
+                beat_flag = 1;
+            } else {
+                const auto other_rating = static_cast<std::int8_t>(histories[j * 0x64 + track_type + 0x18]);
+                pts = static_cast<std::int16_t>(pts +
+                    game_view_rating_pair_delta_00624f10(beat_flag, self_rating, other_rating));
+            }
+        }
+        const std::int32_t incidents = *reinterpret_cast<const std::int32_t*>(packet + 0x1c + i * 0x0d);
+        pts = static_cast<std::int16_t>(pts + game_view_incident_penalty_00624f50(self_rating, incidents));
+        race_points[i] = pts;
+        if (verbose != 0) {
+            char tmp[64]{};
+            format_006c4f81(tmp, ",P%d[", static_cast<std::int32_t>(pts));
+            std::strcat(log_line, tmp);
+        }
+    }
+
+    const std::int32_t race_laps = *reinterpret_cast<const std::int32_t*>(packet + 8);
+    auto* const summary_base = static_cast<std::uint8_t*>(view_bss_ptr(0x00f96ead));
+    for (std::int32_t i = 0; i < driver_count; ++i) {
+        auto* const hist_entry = histories + i * 0x64;
+        auto* const rating_slot = reinterpret_cast<std::int8_t*>(hist_entry + track_type + 0x18);
+        auto* const pts_history = reinterpret_cast<std::int16_t*>(hist_entry + track_type * 18 + 0x1c);
+        char* const log_line = log_table + i * 0xc0;
+        std::int32_t min1 = 10000;
+        std::int32_t min2 = 10000;
+        std::int32_t sum = 0;
+        for (std::int32_t k = 0; k < 9; ++k) {
+            const std::int32_t v = pts_history[k];
+            if (verbose != 0) {
+                char tmp[32]{};
+                format_006c4f81(tmp, "%d,", v);
+                std::strcat(log_line, tmp);
+            }
+            if (v < min1) { min2 = min1; min1 = v; }
+            else if (v < min2) { min2 = v; }
+            sum += v;
+        }
+        const std::int32_t cur_pts = race_points[i];
+        if (cur_pts < min1) { min2 = min1; min1 = cur_pts; }
+        else if (cur_pts < min2) { min2 = cur_pts; }
+        sum = sum + cur_pts - min1 - min2;
+        const std::int32_t avg = sum / 8;
+        const std::int32_t old_rating = *rating_slot;
+        std::int32_t new_rating = old_rating + game_view_rating_step_00624f60(old_rating, avg);
+        if (new_rating < 0) new_rating = 0;
+        else if (new_rating > 10) new_rating = 10;
+        if (verbose != 0) {
+            char tmp[64]{};
+            format_006c4f81(tmp, ")X(%d,%d)S(%d),A(%d)N(%d)", min1, min2, sum, avg, new_rating);
+            std::strcat(log_line, tmp);
+        }
+        bool changed = false;
+        std::int32_t reported_avg = avg;
+        if (new_rating != old_rating) {
+            *rating_slot = static_cast<std::int8_t>(new_rating);
+            changed = true;
+            std::memset(pts_history, 0, 18);
+            reported_avg = 0;
+        } else {
+            std::memmove(pts_history, pts_history + 1, 16);
+            pts_history[8] = static_cast<std::int16_t>(cur_pts);
+        }
+        const auto* const pkt_driver = packet + 0x1c + i * 0x0d;
+        const std::int32_t driver_laps = *reinterpret_cast<const std::int32_t*>(pkt_driver - 4);
+        const std::int32_t driver_incidents = *reinterpret_cast<const std::int32_t*>(pkt_driver);
+        const std::uint8_t driver_finished = pkt_driver[4];
+        *reinterpret_cast<std::int32_t*>(hist_entry + 0x04) += 1;
+        *reinterpret_cast<std::int32_t*>(hist_entry + 0x08) += (driver_finished != 0 ? 1 : 0);
+        *reinterpret_cast<std::int32_t*>(hist_entry + 0x0c) += race_laps;
+        *reinterpret_cast<std::int32_t*>(hist_entry + 0x10) += driver_laps;
+        *reinterpret_cast<std::int32_t*>(hist_entry + 0x14) += driver_incidents;
+        if (verbose != 0) {
+            menus::write_race_result_report_0061ce50(log_line);
+        }
+        auto* const out_rec = summary_base + i * 0xa4;
+        *reinterpret_cast<std::uint32_t*>(out_rec) = *reinterpret_cast<const std::uint32_t*>(hist_entry);
+        static const std::uint16_t kNewPrefix[] = {'N', 'e', 'w', ' ', 0};
+        static const std::uint16_t kEmptyPrefix[] = {0};
+        static const std::uint16_t kResultFmt[] = {
+            'I','n','c','i','d','e','n','t','s','(','%','d',')',',',' ',
+            'P','o','i','n','t','s','(','%','d',')',':',' ','%','s',
+            'R','a','t','i','n','g','(','%','d',')',',',' ',
+            'A','v','e','r','a','g','e','(','%','d',')','.',' ',
+            'U','p','@','(','%','d',')',' ','D','o','w','n','@','(','%','d',')', 0
+        };
+        format_wide_006c5990(
+            reinterpret_cast<std::uint16_t*>(out_rec + 4),
+            kResultFmt,
+            driver_incidents, cur_pts,
+            changed ? kNewPrefix : kEmptyPrefix,
+            static_cast<std::int32_t>(*rating_slot),
+            reported_avg,
+            kRatingPromoteThreshold_006fc5a0[new_rating],
+            kRatingDemoteThreshold_006fc5cc[new_rating]);
+    }
+}
+
+namespace {
+// Main 00658F20: writes length-prefixed UTF-16LE string to WriteBuffer.
+void write_game_view_wstring_00658f20(void* writer, const void* wstr_ptr, std::uint32_t len_width) {
+    const auto ws = reinterpret_cast<std::uintptr_t>(wstr_ptr);
+    const auto len = view_field(ws, 8u);
+    network::write_protocol_stream_length_00658ea0(writer, nullptr, len, len_width);
+    const auto data = view_field(ws, 4u);
+    const auto src = data != 0 ? data : reinterpret_cast<ViewWord>(game_view_empty_wide_text_006fc614);
+    network::lower_protocol_00658db0(writer, nullptr, src, len * 2u);
+}
+
+// Main 00658F60: writes length-prefixed ByteBuffer to WriteBuffer.
+void write_game_view_bytebuf_00658f60(void* writer, const void* buf_ptr, std::uint32_t len_width) {
+    const auto buf = reinterpret_cast<std::uintptr_t>(buf_ptr);
+    const auto len = buf != 0 ? view_field(buf, 0x0cu) : 0u;
+    network::write_protocol_stream_length_00658ea0(writer, nullptr, len, len_width);
+    if (buf != 0 && len != 0) {
+        network::lower_protocol_00658db0(writer, nullptr, view_field(buf, 8u), len);
+    }
+}
+
+// Main 006518D0: reads length-prefixed UTF-16LE string from ReadBuffer into COW wstring.
+void read_game_view_protocol_wstring_006518d0(void* reader, void* out_wstr, std::uint8_t width) {
+    const auto char_count = static_cast<std::uint32_t>(read_game_view_protocol_length_00651670(reader, width));
+    const void* const raw = network::take_protocol_bytes_006514f0(reader, nullptr, char_count * 2u);
+    reinterpret_cast<GameViewWideString*>(out_wstr)->assign_00631250(raw, char_count);
+}
+
+// Main 006518F0: reads length-prefixed ByteBuffer from ReadBuffer.
+std::uintptr_t read_game_view_protocol_bytebuf_006518f0(void* reader, std::uint8_t width) {
+    const auto len = static_cast<std::uint32_t>(read_game_view_protocol_length_00651670(reader, width));
+    const void* const raw = network::take_protocol_bytes_006514f0(reader, nullptr, len);
+    const auto obj = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x10));
+    if (obj == 0) return 0;
+    construct_game_view_binary_value_0064def0(reinterpret_cast<void*>(obj), nullptr, raw, len, 0);
+    InterlockedIncrement(reinterpret_cast<volatile LONG*>(obj + 4u));
+    return obj;
+}
+
+// Main 0067CD30: tracks consistent error code across server retries.
+void server_request_set_error_0067cd30(std::uintptr_t self, std::uint32_t err) {
+    const auto prev = view_field(self, 0xf4u);
+    if (prev == 0x186a4u) {
+        view_field<std::uint8_t>(self, 0xf0u) = 1;
+    } else if (err != prev) {
+        view_field<std::uint8_t>(self, 0xf0u) = 0;
+    }
+    view_field(self, 0xf4u) = err;
+}
+
+// Main 0067CD70: records invalid-reply error (0x186e0) and returns retry code (0x186da).
+std::uint32_t server_request_bad_reply_0067cd70(std::uintptr_t self) {
+    server_request_set_error_0067cd30(self, 0x186e0u);
+    return 0x186dau;
+}
+
+// Main 0064C8D0: remaining milliseconds for a blocking AsyncOp.
+std::uint32_t async_op_time_left_0064c8d0(std::uintptr_t self) {
+    if (view_field(self, 0x30u) == 1u) return 0;
+    const auto elapsed = GetTickCount() - view_field(self, 0x28u);
+    const auto limit = view_field(self, 0x2cu);
+    return elapsed >= limit ? 0u : (limit - elapsed);
+}
+
+// Main 0064C8B0: runs an AsyncOp synchronously with timeout, returning true on status==0.
+std::uint8_t async_op_run_block_0064c8b0(std::uintptr_t self, std::uint32_t timeout) {
+    return schedule_game_view_timer_0064c6d0(
+        reinterpret_cast<void*>(self), nullptr, 2, timeout) == 0 ? 1u : 0u;
+}
+
+std::uint32_t server_request_timeout_0067c360(std::uintptr_t self, std::uint32_t field_off) {
+    const auto configured = view_field(self, field_off);
+    if (view_field(self, 0x30u) == 1u) return configured;
+    const auto left = async_op_time_left_0064c8d0(self);
+    return left < configured ? left : configured;
+}
+
+// Main 0064D600 / 0064D670: OpTrackerCompletion (vtable 006FCB2C).
+void* __fastcall delete_op_tracker_completion_0064d670(void* receiver, void*, std::uint32_t flags) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_ref_release(view_field(self, 8u));
+    view_field(self) = reinterpret_cast<ViewWord>(network::protocol_stream_view_006fc674);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+void __fastcall invoke_op_tracker_completion_0064d600(void* receiver, void*, void* op) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto owner = view_field(self, 8u);
+    const auto tag = view_field(self, 0x0cu);
+    if (owner != 0) {
+        const auto vt = view_field(owner);
+        const auto cb = view_field(vt, 0x0cu);
+        reinterpret_cast<std::uint8_t(__thiscall*)(void*, void*, std::uint32_t)>(cb)(
+            reinterpret_cast<void*>(owner), op, tag);
+    }
+    view_ref_release(reinterpret_cast<std::uintptr_t>(op));
+}
+
+static void* const op_tracker_completion_table_006fcb2c[2]{
+    reinterpret_cast<void*>(delete_op_tracker_completion_0064d670),
+    reinterpret_cast<void*>(invoke_op_tracker_completion_0064d600),
+};
+
+// Main 0064D560: attaches OpTrackerCompletion(owner, tag) to child_op.
+void server_request_track_op_0064d560(std::uintptr_t owner, std::uintptr_t child_op, std::uint32_t tag) {
+    const auto comp = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x10));
+    if (comp != 0) {
+        view_field(comp, 4u) = 0;
+        if (owner != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(owner + 4u));
+        view_field(comp, 8u) = static_cast<ViewWord>(owner);
+        view_field(comp, 0x0cu) = tag;
+        view_field(comp) = reinterpret_cast<ViewWord>(op_tracker_completion_table_006fcb2c);
+    }
+    view_ref_assign(child_op + 0x20u, comp);
+}
+
+// Main 0063AE50: queues a SocketOp onto an AsyncSocket and starts the queue.
+void async_socket_queue_op_0063ae50(std::uintptr_t sock, std::uintptr_t op, std::uint32_t timeout) {
+    if (sock == 0 || op == 0) return;
+    ViewLockScope lock(sock + 8u);
+    if (view_field(op, 0x34u) != 100000u) {
+        view_field(op, 0x2cu) = timeout;
+    }
+    const auto head = view_field(sock, 0x94u);
+    const auto prev = view_field(head, 4u);
+    const auto node = reinterpret_cast<std::uintptr_t>(
+        allocate_game_view_queue_node_0065a290(reinterpret_cast<void*>(head), reinterpret_cast<void*>(prev)));
+    view_field(head, 4u) = static_cast<ViewWord>(node);
+    view_field(view_field(node, 4u)) = static_cast<ViewWord>(node);
+    InterlockedIncrement(reinterpret_cast<volatile LONG*>(op + 4u));
+    view_field(node, 8u) = static_cast<ViewWord>(op);
+    view_field(sock, 0x98u) = view_field(sock, 0x98u) + 1u;
+    start_game_view_socket_queue_0063b2b0(reinterpret_cast<void*>(sock), nullptr);
+}
+
+// Main 0067D0E0: tracks and queues a SocketOp on ServerRequestOp's socket.
+void server_request_queue_socket_op_0067d0e0(std::uintptr_t self, std::uintptr_t op, std::uint32_t timeout) {
+    server_request_track_op_0064d560(self, op, 1u);
+    async_socket_queue_op_0063ae50(view_field(self, 0x88u), op, timeout);
+}
+
+// Main 006353C0 / 00639EA0 / 00636DE0: constructs AsyncSocket (0xA0 bytes).
+void* __fastcall delete_async_socket_00636e70(void* receiver, void*, std::uint32_t flags) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    close_game_view_socket_00636c20(receiver, nullptr);
+    DeleteCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(self + 8u));
+    view_free_cow_string(self + 0x2cu);
+    if (const auto head = view_field(self, 0x64u)) {
+        menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(head));
+        view_field(self, 0x64u) = 0;
+    }
+    if (const auto qhead = view_field(self, 0x94u)) {
+        menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(qhead));
+        view_field(self, 0x94u) = 0;
+    }
+    view_field(self) = reinterpret_cast<ViewWord>(network::protocol_stream_view_006fc674);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+void __fastcall async_socket_noop_0063b620(void*, void*) {}
+
+void __fastcall async_socket_clear_queue_0063b630(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    const auto head = view_field(self, 0x94u);
+    if (head != 0) {
+        auto cur = view_field(head);
+        while (cur != head) {
+            const auto next = view_field(cur);
+            erase_game_view_socket_queue_node_00641040(self + 0x90u, cur);
+            cur = next;
+        }
+    }
+    const auto active = view_field(self, 0x88u);
+    if (active != 0) {
+        cancel_game_view_timer_0064c3e0(reinterpret_cast<void*>(active), nullptr, 1);
+        view_ref_release(active);
+        view_field(self, 0x88u) = 0;
+    }
+    const auto recv_op = view_field(self, 0x84u);
+    if (recv_op != 0) {
+        cancel_game_view_timer_0064c3e0(reinterpret_cast<void*>(recv_op), nullptr, 1);
+        view_ref_release(recv_op);
+        view_field(self, 0x84u) = 0;
+    }
+}
+
+void __fastcall async_socket_close_hook_00636e00(void* receiver, void*) {
+    async_socket_clear_queue_0063b630(receiver, nullptr);
+}
+
+static void* const async_socket_table_006fc67c[5]{
+    reinterpret_cast<void*>(delete_async_socket_00636e70),
+    reinterpret_cast<void*>(async_socket_noop_0063b620),
+    reinterpret_cast<void*>(async_socket_clear_queue_0063b630),
+    reinterpret_cast<void*>(async_socket_noop_0063b620),
+    reinterpret_cast<void*>(async_socket_close_hook_00636e00),
+};
+
+std::uintptr_t construct_async_socket_00636de0(void* mem, std::uint32_t sock_type) {
+    const auto self = reinterpret_cast<std::uintptr_t>(mem);
+    std::memset(mem, 0, 0xa0);
+    InitializeCriticalSection(reinterpret_cast<LPCRITICAL_SECTION>(self + 8u));
+    construct_game_view_address_00638770(reinterpret_cast<void*>(self + 0x28u), nullptr);
+    const auto filter_head = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x0c));
+    view_field(filter_head) = static_cast<ViewWord>(filter_head);
+    view_field(filter_head, 4u) = static_cast<ViewWord>(filter_head);
+    view_field(self, 0x64u) = static_cast<ViewWord>(filter_head);
+    view_field(self, 0x20u) = 0xffffffffu;
+    view_field<std::uint8_t>(self, 0x50u) = 4;
+    view_field(self, 0x24u) = sock_type;
+    view_field(self, 0x54u) = 0x186a4u;
+    const auto qhead = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x0c));
+    view_field(qhead) = static_cast<ViewWord>(qhead);
+    view_field(qhead, 4u) = static_cast<ViewWord>(qhead);
+    view_field(self, 0x94u) = static_cast<ViewWord>(qhead);
+    view_field(self) = reinterpret_cast<ViewWord>(async_socket_table_006fc67c);
+    return self;
+}
+
+// Forward declarations for ServerRequestOp state machine.
+std::uint8_t server_request_try_next_0067d380(std::uintptr_t self);
+std::uint32_t server_request_send_next_0067d640(std::uintptr_t self);
+
+// Main 0067CC80: finishes ServerRequestOp and releases/caches auth session.
+void server_request_finish_0067cc80(std::uintptr_t self, std::uint32_t status) {
+    complete_game_view_timer_0064c420(reinterpret_cast<void*>(self), nullptr, status);
+    const auto session = view_field(self, 0xb4u);
+    view_ref_assign(self + 0xb8u, session);
+    if (session != 0) {
+        view_ref_release(session);
+        view_field(self, 0xb4u) = 0;
+    }
+}
+
+// Main 0067D7F0: checks if server returned auth-expired (service=1, msg=15).
+std::uint8_t server_request_check_auth_expired_0067d7f0(std::uintptr_t self) {
+    if (view_field<std::uint8_t>(self, 0xbcu) == 0) return 0;
+    const auto reply = view_field(self, 0x100u);
+    if (reply == 0 || view_field(reply, 0x0cu) < 0x0au) return 0;
+    std::uint8_t reader[0x10]{};
+    network::construct_protocol_reader_006514b0(reader, nullptr,
+        reinterpret_cast<const void*>(view_field(reply, 8u)), view_field(reply, 0x0cu));
+    const auto service = network::read_protocol_dword_00651650(reader, nullptr);
+    const auto msg_type = network::read_protocol_dword_00651650(reader, nullptr);
+    if (service == 1u && msg_type == 0x0fu) {
+        view_field<std::uint8_t>(self, 0xbdu) = 1;
+        const auto cur = view_field(self, 0xb0u);
+        view_field(self, 0xb0u) = view_field(cur, 4u);
+        return 1;
+    }
+    return 0;
+}
+
+// Main 0067D380: advances to next server in ServerContext address list.
+std::uint8_t server_request_try_next_0067d380(std::uintptr_t self) {
+    if (view_field(self, 0x34u) != 100000u) return 0;
+    cancel_view_transport_timers_0064d3f0(self + 0x44u);
+    invoke_view_method(self, 0x18u);
+    const auto old_sock = view_field(self, 0x88u);
+    if (old_sock != 0) {
+        close_game_view_connection_00636ce0(reinterpret_cast<void*>(old_sock), nullptr);
+        view_ref_release(old_sock);
+        view_field(self, 0x88u) = 0;
+    }
+    const auto addr_head = view_field(self, 0xa8u);
+    const auto cursor = view_field(self, 0xb0u);
+    if (cursor != view_field(addr_head) && view_field<std::uint8_t>(self, 0xbdu) == 0) {
+        const auto ctx = view_field(self, 0xf8u);
+        if (ctx != 0) {
+            requeue_view_cached_address_0067bdc0(ctx, self + 0xc0u);
+        }
+    }
+    if (cursor == addr_head) {
+        const auto err = view_field<std::uint8_t>(self, 0xf0u) != 0
+            ? view_field(self, 0xf4u) : 0x186d7u;
+        complete_game_view_timer_0064c420(reinterpret_cast<void*>(self), nullptr, err);
+        return 0;
+    }
+    void* const sock_mem = menus::allocate_no_track_object_00401d10(0xa0);
+    const auto sock = sock_mem != nullptr ? construct_async_socket_00636de0(sock_mem, 0) : 0u;
+    view_ref_assign(self + 0x88u, sock);
+    if (sock != 0) view_field<std::uint8_t>(sock, 0x50u) = view_field<std::uint8_t>(self, 0x94u);
+
+    const auto src_addr = cursor + 8u;
+    view_field<std::uint8_t>(self, 0xc0u) = view_field<std::uint8_t>(src_addr);
+    assign_native_substring_0062e040(reinterpret_cast<void*>(self + 0xc4u), nullptr,
+        reinterpret_cast<const void*>(src_addr + 4u), 0, 0xffffffffu);
+    std::memcpy(reinterpret_cast<void*>(self + 0xd4u),
+        reinterpret_cast<const void*>(src_addr + 0x14u), 0x11u);
+    view_field<std::uint8_t>(self, 0xbcu) = 0;
+    view_field<std::uint8_t>(self, 0xbdu) = 0;
+    view_field(self, 0xb0u) = view_field(cursor);
+    if (view_field(self, 0xb4u) != 0) {
+        view_ref_release(view_field(self, 0xb4u));
+        view_field(self, 0xb4u) = 0;
+    }
+    if (view_field(self, 0x30u) == 1u) {
+        server_request_send_next_0067d640(self);
+    }
+    return 1;
+}
+
+// Main 0067D640: invokes virtual GetNextRequest (+0x10) and queues send/recv ops.
+std::uint32_t server_request_send_next_0067d640(std::uintptr_t self) {
+    for (;;) {
+        const auto vt = view_field(self);
+        const auto get_next = view_field(vt, 0x10u);
+        const auto rc = reinterpret_cast<std::uint32_t(__thiscall*)(void*)>(get_next)(
+            reinterpret_cast<void*>(self));
+        if (rc != 0x186dbu && rc != 0x186dcu) return rc;
+        if (rc == 0x186dcu) return 0x186dcu;
+    }
+}
+
+// Main 0067D110: ServerRequestOp::CallbackHook (vtable slot 3).
+std::uint8_t __fastcall server_request_callback_0067d110(
+    void* receiver, void*, void* child_op, std::uint32_t tag) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto child = reinterpret_cast<std::uintptr_t>(child_op);
+    if (view_field<std::uint8_t>(child, 0x39u) != 0) {
+        cancel_game_view_timer_0064c3e0(receiver, nullptr, 1);
+        return 1;
+    }
+    const auto status = view_field(child, 0x34u);
+    if (status != 0) {
+        if (tag == 2u && status == 0x186d6u) {
+            view_field(self, 0xecu) = view_field(child, 0xccu);
+            complete_game_view_timer_0064c420(receiver, nullptr, 0x186dfu);
+            return 1;
+        }
+        server_request_set_error_0067cd30(self, status);
+        server_request_try_next_0067d380(self);
+        return 1;
+    }
+    if (tag == 2u) {
+        view_ref_assign(self + 0xb4u, view_field(child, 0x224cu));
+        server_request_send_next_0067d640(self);
+        return 1;
+    }
+    if (tag == 1u) {
+        const auto reply_buf = view_field(child, 0xb0u);
+        view_ref_assign(self + 0x100u, reply_buf);
+        if (server_request_check_auth_expired_0067d7f0(self) != 0) {
+            server_request_try_next_0067d380(self);
+            return 1;
+        }
+        const auto vt = view_field(self);
+        const auto check_resp = view_field(vt, 0x14u);
+        const auto rc = reinterpret_cast<std::uint32_t(__thiscall*)(void*)>(check_resp)(receiver);
+        if (rc == 0x186dau) {
+            server_request_try_next_0067d380(self);
+        } else if (rc == 0x186dbu) {
+            server_request_send_next_0067d640(self);
+        } else if (rc != 0x186dcu && rc != 0x186ddu) {
+            server_request_finish_0067cc80(self, rc);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// Main 0067D980: ServerRequestOp::RunHook (vtable slot 1).
+void __fastcall server_request_run_0067d980(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_field(self, 0xecu) = 0x186a4u;
+    view_field(self, 0xf4u) = 0x186a4u;
+    view_field<std::uint8_t>(self, 0xf0u) = 0;
+    const auto prev_session = view_field(self, 0xb8u);
+    if (prev_session != 0) {
+        view_ref_release(prev_session);
+        view_field(self, 0xb8u) = 0;
+    }
+    if (view_field(self, 0xacu) == 0) {
+        complete_game_view_timer_0064c420(receiver, nullptr, 0x186d8u);
+        return;
+    }
+    const auto addr_head = view_field(self, 0xa8u);
+    view_field<std::uint8_t>(self, 0xbcu) = 0;
+    view_field(self, 0xb0u) = view_field(addr_head);
+    view_field<std::uint8_t>(self, 0xbdu) = 0;
+    if (view_field(self, 0x90u) != 0 && view_field(self, 0x8cu) == 0) {
+        complete_game_view_timer_0064c420(receiver, nullptr, 0x186d9u);
+        return;
+    }
+    if (view_field(self, 0x30u) == 1u) {
+        server_request_try_next_0067d380(self);
+        return;
+    }
+    while (server_request_try_next_0067d380(self) != 0) {
+        const auto rc = server_request_send_next_0067d640(self);
+        if (rc != 0x186dau && rc != 0x186deu) {
+            server_request_finish_0067cc80(self, rc);
+            return;
+        }
+        if (async_op_time_left_0064c8d0(self) == 0) {
+            complete_game_view_timer_0064c420(receiver, nullptr, 0x186a1u);
+            return;
+        }
+    }
+}
+
+// Main 0062CA60 / 00643B00: AddEntityOp destructor.
+void destroy_add_entity_op_00643b00(std::uintptr_t self) {
+    const auto head = view_field(self, 0x144u);
+    if (head != 0) {
+        auto cur = view_field(head);
+        while (cur != head) {
+            const auto next = view_field(cur);
+            destroy_game_view_key_value_0062c9c0(reinterpret_cast<void*>(cur + 8u), nullptr);
+            menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(cur));
+            cur = next;
+        }
+        menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(head));
+        view_field(self, 0x144u) = 0;
+        view_field(self, 0x148u) = 0;
+    }
+    view_ref_release(view_field(self, 0x138u));
+    view_free_cow_wstring(self + 0x128u);
+    view_free_cow_wstring(self + 0x118u);
+    view_free_cow_wstring(self + 0x108u);
+    destroy_game_view_client_base_0067c7f0(reinterpret_cast<void*>(self), nullptr);
+}
+
+void* __fastcall delete_add_entity_op_00643ae0(void* receiver, void*, std::uint32_t flags) {
+    destroy_add_entity_op_00643b00(reinterpret_cast<std::uintptr_t>(receiver));
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+void* __fastcall delete_discovery_add_entity_op_0062ca40(void* receiver, void*, std::uint32_t flags) {
+    destroy_add_entity_op_00643b00(reinterpret_cast<std::uintptr_t>(receiver));
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+// Main 00643E50: AddEntityOp::GetNextRequest (vtable slot 4).
+std::uint32_t __fastcall add_entity_op_get_next_request_00643e50(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    std::uint8_t writer[0x1c]{};
+    network::lower_protocol_00658c10(writer, nullptr, view_field<std::uint8_t>(self, 0x94u), 1);
+    network::write_protocol_stream_byte_00658e40(writer, nullptr, 5);
+    network::lower_protocol_00658e70(writer, nullptr, 2);
+    const auto is_service = view_field<std::uint8_t>(self, 0x14cu) != 0 ? 1u : 0u;
+    network::lower_protocol_00658e70(writer, nullptr, 0xd6u + is_service);
+    network::write_protocol_stream_byte_00658e40(writer, nullptr, view_field<std::uint8_t>(self, 0x104u));
+    write_game_view_wstring_00658f20(writer, reinterpret_cast<const void*>(self + 0x108u), 2);
+    write_game_view_wstring_00658f20(writer, reinterpret_cast<const void*>(self + 0x118u), 2);
+    if (is_service != 0) {
+        write_game_view_bytebuf_00658f60(writer, reinterpret_cast<const void*>(view_field(self, 0x138u)), 1);
+    }
+    write_game_view_wstring_00658f20(writer, reinterpret_cast<const void*>(self + 0x128u), 2);
+    network::lower_protocol_00658e80(writer, nullptr, view_field(self, 0x13cu));
+    network::lower_protocol_00658e70(writer, nullptr, view_field(self, 0x148u));
+    const auto head = view_field(self, 0x144u);
+    if (head != 0) {
+        for (auto cur = view_field(head); cur != head; cur = view_field(cur)) {
+            network::lower_protocol_00658ee0(writer, nullptr, static_cast<ViewWord>(cur + 8u), 1);
+            write_game_view_bytebuf_00658f60(writer,
+                reinterpret_cast<const void*>(view_field(cur, 0x18u)), 2);
+        }
+    }
+    network::lower_protocol_00658e70(writer, nullptr, 0);
+    ViewWord out_buf = 0;
+    network::lower_protocol_00659070(writer, nullptr, reinterpret_cast<ViewWord>(&out_buf), 1);
+    view_ref_assign(self + 0xfcu, out_buf);
+    view_ref_release(out_buf);
+    network::lower_protocol_00658c60(writer, nullptr);
+    return 0x186dcu;
+}
+
+// Main 00644030: AddEntityOp::CheckResponse (vtable slot 5).
+std::uint32_t __fastcall add_entity_op_check_response_00644030(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto reply = view_field(self, 0x100u);
+    std::uint8_t reader[0x10]{};
+    network::construct_protocol_reader_006514b0(reader, nullptr,
+        reply != 0 ? reinterpret_cast<const void*>(view_field(reply, 8u)) : nullptr,
+        reply != 0 ? view_field(reply, 0x0cu) : 0u);
+    const auto hdr_type = static_cast<std::uint8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+    const auto svc = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    const auto msg = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    if (hdr_type != 5 || svc != 2 || msg != 1) return server_request_bad_reply_0067cd70(self);
+    const auto status = static_cast<std::int16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    if (status >= 0 && view_field<std::uint8_t>(self, 0x14cu) != 0 &&
+        (view_field<std::uint8_t>(self, 0x104u) & 0x10u) != 0) {
+        const auto addr_len = network::read_protocol_byte_00651630(reader, nullptr) & 0xffu;
+        const auto obj = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x10));
+        if (obj != 0) {
+            const void* const raw = network::take_protocol_bytes_006514f0(reader, nullptr, addr_len);
+            construct_game_view_binary_value_0064def0(reinterpret_cast<void*>(obj), nullptr, raw, addr_len, 0);
+        }
+        view_ref_assign(self + 0x138u, obj);
+    }
+    return static_cast<std::uint32_t>(static_cast<std::int32_t>(status));
+}
+
+// Main 0062CBF0 / 006496D0: RemoveEntityOp destructor.
+void destroy_remove_entity_op_006496d0(std::uintptr_t self) {
+    view_ref_release(view_field(self, 0x124u));
+    view_free_cow_wstring(self + 0x114u);
+    view_free_cow_wstring(self + 0x104u);
+    destroy_game_view_client_base_0067c7f0(reinterpret_cast<void*>(self), nullptr);
+}
+
+void* __fastcall delete_remove_entity_op_006496b0(void* receiver, void*, std::uint32_t flags) {
+    destroy_remove_entity_op_006496d0(reinterpret_cast<std::uintptr_t>(receiver));
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+void* __fastcall delete_initial_remove_entity_op_0062cbd0(void* receiver, void*, std::uint32_t flags) {
+    destroy_remove_entity_op_006496d0(reinterpret_cast<std::uintptr_t>(receiver));
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+// Main 00649820: RemoveEntityOp::GetNextRequest (vtable slot 4).
+std::uint32_t __fastcall remove_entity_op_get_next_request_00649820(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    std::uint8_t writer[0x1c]{};
+    network::lower_protocol_00658c10(writer, nullptr, view_field<std::uint8_t>(self, 0x94u), 1);
+    network::write_protocol_stream_byte_00658e40(writer, nullptr, 5);
+    network::lower_protocol_00658e70(writer, nullptr, 2);
+    const auto is_service = view_field<std::uint8_t>(self, 0x128u) != 0 ? 1u : 0u;
+    network::lower_protocol_00658e70(writer, nullptr, 0xd0u + is_service);
+    write_game_view_wstring_00658f20(writer, reinterpret_cast<const void*>(self + 0x104u), 2);
+    if (is_service != 0) {
+        write_game_view_wstring_00658f20(writer, reinterpret_cast<const void*>(self + 0x114u), 2);
+        write_game_view_bytebuf_00658f60(writer,
+            reinterpret_cast<const void*>(view_field(self, 0x124u)), 1);
+    }
+    ViewWord out_buf = 0;
+    network::lower_protocol_00659070(writer, nullptr, reinterpret_cast<ViewWord>(&out_buf), 1);
+    view_ref_assign(self + 0xfcu, out_buf);
+    view_ref_release(out_buf);
+    network::lower_protocol_00658c60(writer, nullptr);
+    return 0x186dcu;
+}
+
+// Main 00649970: RemoveEntityOp::CheckResponse (vtable slot 5).
+std::uint32_t __fastcall remove_entity_op_check_response_00649970(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto reply = view_field(self, 0x100u);
+    std::uint8_t reader[0x10]{};
+    network::construct_protocol_reader_006514b0(reader, nullptr,
+        reply != 0 ? reinterpret_cast<const void*>(view_field(reply, 8u)) : nullptr,
+        reply != 0 ? view_field(reply, 0x0cu) : 0u);
+    const auto hdr_type = static_cast<std::uint8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+    const auto svc = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    const auto msg = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    if (hdr_type != 5 || svc != 2 || msg != 1) return server_request_bad_reply_0067cd70(self);
+    const auto status = static_cast<std::int16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    return static_cast<std::uint32_t>(static_cast<std::int32_t>(status));
+}
+
+// Main 006441C0: constructs a WONAPI::DirEntity (0x7C bytes).
+void* __fastcall delete_dir_entity_006442a0(void* receiver, void*, std::uint32_t flags) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    if (const auto acl_head = view_field(self, 0x74u)) {
+        auto cur = view_field(acl_head);
+        while (cur != acl_head) {
+            const auto next = view_field(cur);
+            menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(cur));
+            cur = next;
+        }
+        menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(acl_head));
+        view_field(self, 0x74u) = 0;
+        view_field(self, 0x78u) = 0;
+    }
+    if (const auto data_head = view_field(self, 0x68u)) {
+        auto cur = view_field(data_head);
+        while (cur != data_head) {
+            const auto next = view_field(cur);
+            destroy_game_view_key_value_0062c9c0(reinterpret_cast<void*>(cur + 8u), nullptr);
+            menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(cur));
+            cur = next;
+        }
+        menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(data_head));
+        view_field(self, 0x68u) = 0;
+        view_field(self, 0x6cu) = 0;
+    }
+    view_ref_release(view_field(self, 0x60u));
+    view_free_cow_wstring(self + 0x2cu);
+    view_free_cow_wstring(self + 0x1cu);
+    view_free_cow_wstring(self + 0x0cu);
+    view_field(self) = reinterpret_cast<ViewWord>(network::protocol_stream_view_006fc674);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+static void* const dir_entity_table_006fc978[1]{
+    reinterpret_cast<void*>(delete_dir_entity_006442a0),
+};
+
+std::uintptr_t construct_dir_entity_006441c0(void* mem) {
+    const auto self = reinterpret_cast<std::uintptr_t>(mem);
+    std::memset(mem, 0, 0x7c);
+    const auto data_head = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x1c));
+    view_field(data_head) = static_cast<ViewWord>(data_head);
+    view_field(data_head, 4u) = static_cast<ViewWord>(data_head);
+    view_field(self, 0x68u) = static_cast<ViewWord>(data_head);
+    const auto acl_head = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x18));
+    view_field(acl_head) = static_cast<ViewWord>(acl_head);
+    view_field(acl_head, 4u) = static_cast<ViewWord>(acl_head);
+    view_field(self, 0x74u) = static_cast<ViewWord>(acl_head);
+    view_field(self) = reinterpret_cast<ViewWord>(dir_entity_table_006fc978);
+    return self;
+}
+
+// Main 00645730: DirEntityRequest::Pack into WriteBuffer.
+void dir_entity_pack_00645730(std::uintptr_t req, void* writer, std::uint32_t mode) {
+    auto flags = view_field(req, 8u);
+    if ((flags & 2u) != 0 && (flags & 5u) != 0) flags |= 0x10u;
+    network::lower_protocol_00658e80(writer, nullptr, flags);
+    if (mode == 0) {
+        network::lower_protocol_00658e70(writer, nullptr, 0);
+    } else if (mode == 1) {
+        network::write_protocol_stream_byte_00658e40(writer, nullptr, 0x44);
+    }
+    write_game_view_wstring_00658f20(writer, reinterpret_cast<const void*>(req + 0x0cu), 2);
+    network::lower_protocol_00658e70(writer, nullptr, view_field<std::uint16_t>(req, 0x2cu));
+    const auto set_head = view_field(req, 0x20u);
+    if (set_head != 0) {
+        auto* const head = reinterpret_cast<GameViewRbNode*>(set_head);
+        auto* node = head->left;
+        while (node != head) {
+            network::lower_protocol_00658ee0(writer, nullptr,
+                reinterpret_cast<ViewWord>(node) + 0x0cu, 1);
+            auto* next = node->right;
+            if (*reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(next) + 0x1du) == 0) {
+                node = next;
+                while (*reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(node->left) + 0x1du) == 0) {
+                    node = node->left;
+                }
+            } else {
+                auto* parent = node->parent;
+                while (node == parent->right) {
+                    node = parent;
+                    parent = parent->parent;
+                }
+                if (node->right != parent) node = parent;
+            }
+        }
+    }
+}
+
+// Main 00644530: unpacks DirEntity list from directory reply buffer.
+std::uint32_t dir_entity_unpack_00644530(
+    const void* raw_data, std::uint32_t raw_len, void* out_list, std::uint8_t* out_seq) {
+    std::uint8_t reader[0x10]{};
+    network::construct_protocol_reader_006514b0(reader, nullptr, raw_data, raw_len);
+    const auto hdr_type = static_cast<std::uint8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+    const auto svc = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    const auto msg = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    if (hdr_type != 5 || svc != 2 || msg != 3) return 0x186e0u;
+    const auto status = static_cast<std::int16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    if (status < 0) return static_cast<std::uint32_t>(static_cast<std::int32_t>(status));
+    const auto seq = static_cast<std::uint8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+    if (out_seq != nullptr) *out_seq = seq;
+    const bool more_packets = (seq & 0x80u) == 0;
+    const auto flags = network::read_protocol_dword_00651650(reader, nullptr);
+    const bool default_dir = ((~flags) >> 1) & 1u;
+    const bool default_svc = (flags & 5u) == 0;
+    const auto count = network::read_protocol_word_00651640(reader, nullptr) & 0xffffu;
+    const auto list_addr = reinterpret_cast<std::uintptr_t>(out_list);
+
+    for (std::uint32_t i = 0; i < count; ++i) {
+        void* const mem = menus::allocate_no_track_object_00401d10(0x7c);
+        const auto ent = mem != nullptr ? construct_dir_entity_006441c0(mem) : 0u;
+        if (ent == 0) continue;
+        InterlockedIncrement(reinterpret_cast<volatile LONG*>(ent + 4u));
+        if ((flags & 0x10u) != 0) {
+            view_field<std::uint8_t>(ent, 8u) =
+                static_cast<std::uint8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+        }
+        const auto etype = view_field<std::uint8_t>(ent, 8u);
+        const bool is_svc = (etype == 0x53u) || default_svc;
+        const bool is_dir = (etype == 0x44u) || default_dir;
+        if (is_svc) {
+            if ((flags & 0x01000000u) != 0)
+                read_game_view_protocol_wstring_006518d0(reader, reinterpret_cast<void*>(ent + 0x0cu), 2);
+            if ((flags & 0x02000000u) != 0)
+                read_game_view_protocol_wstring_006518d0(reader, reinterpret_cast<void*>(ent + 0x1cu), 2);
+            if ((flags & 0x04000000u) != 0) {
+                const auto bb = read_game_view_protocol_bytebuf_006518f0(reader, 1);
+                view_ref_assign(ent + 0x60u, bb);
+                view_ref_release(bb);
+            }
+        } else if (is_dir) {
+            if ((flags & 0x00010000u) != 0)
+                read_game_view_protocol_wstring_006518d0(reader, reinterpret_cast<void*>(ent + 0x0cu), 2);
+            if ((flags & 0x00020000u) != 0)
+                read_game_view_protocol_wstring_006518d0(reader, reinterpret_cast<void*>(ent + 0x1cu), 2);
+            if ((flags & 0x00040000u) != 0)
+                view_field<std::uint8_t>(ent, 0x5cu) =
+                    network::read_protocol_byte_00651630(reader, nullptr) != 0 ? 1u : 0u;
+        }
+        if ((flags & 0x20u) != 0)
+            read_game_view_protocol_wstring_006518d0(reader, reinterpret_cast<void*>(ent + 0x2cu), 2);
+        if ((flags & 0x100u) != 0) view_field(ent, 0x3cu) = network::read_protocol_dword_00651650(reader, nullptr);
+        if ((flags & 0x40u) != 0) view_field(ent, 0x44u) = network::read_protocol_dword_00651650(reader, nullptr);
+        if ((flags & 0x80u) != 0) view_field(ent, 0x50u) = network::read_protocol_dword_00651650(reader, nullptr);
+        if ((flags & 0x2000u) != 0) view_field(ent, 0x40u) = network::read_protocol_dword_00651650(reader, nullptr);
+        if ((flags & 0x8000u) != 0) {
+            view_field(ent, 0x48u) = network::read_protocol_dword_00651650(reader, nullptr);
+            view_field(ent, 0x54u) = network::read_protocol_dword_00651650(reader, nullptr);
+        }
+        if ((flags & 0x4000u) != 0) {
+            view_field(ent, 0x4cu) = network::read_protocol_dword_00651650(reader, nullptr);
+            view_field(ent, 0x58u) = network::read_protocol_dword_00651650(reader, nullptr);
+        }
+        if ((flags & 0x800u) != 0) {
+            const auto dobj_count = network::read_protocol_word_00651640(reader, nullptr) & 0xffffu;
+            for (std::uint32_t d = 0; d < dobj_count; ++d) {
+                std::uint8_t kv[0x14]{};
+                reset_native_string_0062e250(kv, nullptr, 0);
+                if ((flags & 0x200u) != 0) read_game_view_protocol_string_006517d0(reader, kv, 1);
+                if ((flags & 0x400u) != 0) {
+                    const auto bb = read_game_view_protocol_bytebuf_006518f0(reader, 2);
+                    view_ref_assign(reinterpret_cast<std::uintptr_t>(kv + 0x10), bb);
+                    view_ref_release(bb);
+                }
+                const auto dhead = view_field(ent, 0x68u);
+                const auto dprev = view_field(dhead, 4u);
+                const auto dnode = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x1c));
+                view_field(dnode) = dhead;
+                view_field(dnode, 4u) = dprev != 0 ? dprev : static_cast<ViewWord>(dnode);
+                view_field(dhead, 4u) = static_cast<ViewWord>(dnode);
+                view_field(view_field(dnode, 4u)) = static_cast<ViewWord>(dnode);
+                copy_game_view_key_value_00634c90(reinterpret_cast<void*>(dnode + 8u), kv);
+                view_field(ent, 0x6cu) = view_field(ent, 0x6cu) + 1u;
+                destroy_game_view_key_value_0062c9c0(kv, nullptr);
+            }
+        }
+        if ((flags & 0x1000u) != 0) {
+            const auto acl_groups = network::read_protocol_word_00651640(reader, nullptr) & 0xffffu;
+            for (std::uint32_t g = 0; g < acl_groups; ++g) {
+                const auto perm = static_cast<std::uint8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+                const auto entries = network::read_protocol_word_00651640(reader, nullptr) & 0xffffu;
+                for (std::uint32_t e = 0; e < entries; ++e) {
+                    const auto a0 = network::read_protocol_dword_00651650(reader, nullptr);
+                    const auto a1 = network::read_protocol_dword_00651650(reader, nullptr);
+                    const auto a2 = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+                    const auto ahead = view_field(ent, 0x74u);
+                    const auto aprev = view_field(ahead, 4u);
+                    const auto anode = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x18));
+                    view_field(anode) = ahead;
+                    view_field(anode, 4u) = aprev != 0 ? aprev : static_cast<ViewWord>(anode);
+                    view_field(ahead, 4u) = static_cast<ViewWord>(anode);
+                    view_field(view_field(anode, 4u)) = static_cast<ViewWord>(anode);
+                    view_field<std::uint8_t>(anode, 8u) = perm;
+                    view_field(anode, 0x0cu) = a0;
+                    view_field(anode, 0x10u) = a1;
+                    view_field<std::uint16_t>(anode, 0x14u) = a2;
+                    view_field(ent, 0x78u) = view_field(ent, 0x78u) + 1u;
+                }
+            }
+        }
+        const auto lhead = view_field(list_addr, 4u);
+        const auto lprev = view_field(lhead, 4u);
+        const auto lnode = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x0c));
+        view_field(lnode) = lhead;
+        view_field(lnode, 4u) = lprev != 0 ? lprev : static_cast<ViewWord>(lnode);
+        view_field(lhead, 4u) = static_cast<ViewWord>(lnode);
+        view_field(view_field(lnode, 4u)) = static_cast<ViewWord>(lnode);
+        InterlockedIncrement(reinterpret_cast<volatile LONG*>(ent + 4u));
+        view_field(lnode, 8u) = static_cast<ViewWord>(ent);
+        view_field(list_addr, 8u) = view_field(list_addr, 8u) + 1u;
+        view_ref_release(ent);
+    }
+    return more_packets ? 0x186dcu : 0u;
+}
+
+// Main 006474E0: GetDirOp::GetNextRequest (vtable slot 4).
+std::uint32_t __fastcall get_dir_op_get_next_request_006474e0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    std::uint8_t writer[0x1c]{};
+    network::lower_protocol_00658c10(writer, nullptr, view_field<std::uint8_t>(self, 0x94u), 1);
+    network::write_protocol_stream_byte_00658e40(writer, nullptr, 5);
+    network::lower_protocol_00658e70(writer, nullptr, 2);
+    network::lower_protocol_00658e70(writer, nullptr, 0x67);
+    dir_entity_pack_00645730(view_field(self, 0x104u), writer, 0);
+    ViewWord out_buf = 0;
+    network::lower_protocol_00659070(writer, nullptr, reinterpret_cast<ViewWord>(&out_buf), 1);
+    view_ref_assign(self + 0xfcu, out_buf);
+    view_ref_release(out_buf);
+    network::lower_protocol_00658c60(writer, nullptr);
+    return 0x186dcu;
+}
+
+// Main 006475F0: GetDirOp::CheckResponse (vtable slot 5).
+std::uint32_t __fastcall get_dir_op_check_response_006475f0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto reply = view_field(self, 0x100u);
+    const auto req = view_field(self, 0x104u);
+    const auto rc = dir_entity_unpack_00644530(
+        reply != 0 ? reinterpret_cast<const void*>(view_field(reply, 8u)) : nullptr,
+        reply != 0 ? view_field(reply, 0x0cu) : 0u,
+        reinterpret_cast<void*>(req + 0x30u), nullptr);
+    view_field(req, 0x50u) = rc;
+    if (rc == 0x186e0u) return server_request_bad_reply_0067cd70(self);
+    return rc;
+}
+
+// Main 006474D0 / 006457F0: GetDirOp::Reset (vtable slot 6).
+void __fastcall get_dir_op_reset_006474d0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto req = view_field(self, 0x104u);
+    if (req == 0) return;
+    const auto head = view_field(req, 0x34u);
+    if (head != 0) {
+        auto cur = view_field(head);
+        while (cur != head) {
+            const auto next = view_field(cur);
+            view_ref_release(view_field(cur, 8u));
+            menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(cur));
+            cur = next;
+        }
+        view_field(head) = head;
+        view_field(head, 4u) = head;
+        view_field(req, 0x38u) = 0;
+    }
+}
+
+// Main 0068F440 / 00698460: DBProxyOp destructor.
+void* __fastcall delete_db_proxy_op_00698460(void* receiver, void*, std::uint32_t flags) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_free_cow_string(self + 0x130u);
+    view_ref_release(view_field(self, 0x12cu));
+    network::lower_protocol_00658c60(reinterpret_cast<void*>(self + 0x110u), nullptr);
+    view_ref_release(view_field(self, 0x10cu));
+    destroy_game_view_client_base_0067c7f0(receiver, nullptr);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+// Main 006985C0: DBProxyOp::GetNextRequest.
+std::uint32_t __fastcall db_proxy_op_get_next_request_006985c0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    std::uint8_t writer[0x1c]{};
+    network::lower_protocol_00658c10(writer, nullptr, view_field<std::uint8_t>(self, 0x94u), 1);
+    network::write_protocol_stream_byte_00658e40(writer, nullptr, 5);
+    network::lower_protocol_00658e70(writer, nullptr, 0x0e);
+    network::lower_protocol_00658e70(writer, nullptr, view_field<std::uint16_t>(self, 0x104u));
+    network::lower_protocol_00658e70(writer, nullptr, view_field<std::uint16_t>(self, 0x108u));
+    write_game_view_bytebuf_00658f60(writer, reinterpret_cast<const void*>(view_field(self, 0x10cu)), 0);
+    ViewWord out_buf = 0;
+    network::lower_protocol_00659070(writer, nullptr, reinterpret_cast<ViewWord>(&out_buf), 1);
+    view_ref_assign(self + 0xfcu, out_buf);
+    view_ref_release(out_buf);
+    network::lower_protocol_00658c60(writer, nullptr);
+    return 0x186dcu;
+}
+
+// Main 006986F0: DBProxyOp::CheckResponse.
+std::uint32_t __fastcall db_proxy_op_check_response_006986f0(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto reply = view_field(self, 0x100u);
+    std::uint8_t reader[0x10]{};
+    network::construct_protocol_reader_006514b0(reader, nullptr,
+        reply != 0 ? reinterpret_cast<const void*>(view_field(reply, 8u)) : nullptr,
+        reply != 0 ? view_field(reply, 0x0cu) : 0u);
+    const auto hdr_type = static_cast<std::uint8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+    const auto svc = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    view_field<std::uint16_t>(self, 0x106u) = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    view_field<std::uint16_t>(self, 0x10au) = static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    const auto status = static_cast<std::int16_t>(network::read_protocol_word_00651640(reader, nullptr));
+    read_game_view_protocol_string_006517d0(reader, reinterpret_cast<void*>(self + 0x130u), 2);
+    const auto seq = static_cast<std::int8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+    if (hdr_type != 5 || svc != 0x0e) return server_request_bad_reply_0067cd70(self);
+    const auto pos = view_field(reinterpret_cast<std::uintptr_t>(reader), 0u);
+    const auto end = view_field(reinterpret_cast<std::uintptr_t>(reader), 8u);
+    if (static_cast<std::int32_t>(pos) < static_cast<std::int32_t>(end)) {
+        const auto base_ptr = view_field(reinterpret_cast<std::uintptr_t>(reader), 4u);
+        network::lower_protocol_00658db0(reinterpret_cast<void*>(self + 0x110u), nullptr,
+            base_ptr + pos, end - pos);
+    }
+    if (seq < 0) {
+        ViewWord out_buf = 0;
+        network::lower_protocol_00659070(reinterpret_cast<void*>(self + 0x110u), nullptr,
+            reinterpret_cast<ViewWord>(&out_buf), 1);
+        view_ref_assign(self + 0x12cu, out_buf);
+        view_ref_release(out_buf);
+        return static_cast<std::uint32_t>(static_cast<std::int32_t>(status));
+    }
+    return 0x186dcu;
+}
+
+void __fastcall db_proxy_op_reset_006988b0(void*, void*) {}
+
+static void* const db_proxy_op_table_006fcf84[7]{
+    reinterpret_cast<void*>(delete_db_proxy_op_00698460),
+    reinterpret_cast<void*>(server_request_run_0067d980),
+    reinterpret_cast<void*>(finish_game_view_client_0067daa0),
+    reinterpret_cast<void*>(server_request_callback_0067d110),
+    reinterpret_cast<void*>(db_proxy_op_get_next_request_006985c0),
+    reinterpret_cast<void*>(db_proxy_op_check_response_006986f0),
+    reinterpret_cast<void*>(db_proxy_op_reset_006988b0),
+};
+
+// Main 00698320: constructs WONAPI::DBProxyOp (0x140 bytes).
+std::uintptr_t construct_db_proxy_op_00698320(void* mem, void* context) {
+    const auto self = reinterpret_cast<std::uintptr_t>(mem);
+    construct_game_view_client_base_0067c650(mem, nullptr, context);
+    view_field<std::uint16_t>(self, 0x104u) = 0;
+    view_field<std::uint16_t>(self, 0x106u) = 0;
+    view_field<std::uint16_t>(self, 0x108u) = 0;
+    view_field<std::uint16_t>(self, 0x10au) = 0;
+    view_field(self, 0x10cu) = 0;
+    network::lower_protocol_00658c10(reinterpret_cast<void*>(self + 0x110u), nullptr, 0, 1);
+    view_field(self, 0x12cu) = 0;
+    view_field(self, 0x130u) = 0;
+    view_field(self, 0x134u) = 0;
+    view_field(self, 0x138u) = 0;
+    view_field(self, 0x13cu) = 0;
+    view_field(self) = reinterpret_cast<ViewWord>(db_proxy_op_table_006fcf84);
+    return self;
+}
+
+// Main 00625230: completion callback for request_game_view_histories_00624fa0.
+void __cdecl game_view_histories_complete_00625230(void* operation) {
+    const auto op = reinterpret_cast<std::uintptr_t>(operation);
+    const auto gate_addr = reinterpret_cast<std::uintptr_t>(game_view_gate_00f997ad);
+    const auto status = view_field(op, 0x34u);
+    if (status == 0 && view_field(gate_addr) != 0) {
+        const auto cur_op = view_field(gate_addr);
+        const auto reply = view_field(cur_op, 0x12cu);
+        if (reply != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(reply + 4u));
+        std::uint8_t reader[0x10]{};
+        network::construct_protocol_reader_006514b0(reader, nullptr,
+            reply != 0 ? reinterpret_cast<const void*>(view_field(reply, 8u)) : nullptr,
+            reply != 0 ? view_field(reply, 0x0cu) : 0u);
+        view_ref_release(reply);
+        const auto has_hist = network::read_protocol_byte_00651630(reader, nullptr);
+        if (has_hist != 0) {
+            const auto count = static_cast<std::int8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+            const auto base_idx = static_cast<std::int32_t>(view_bss<std::uint32_t>(0x00f95248));
+            for (std::int32_t i = 0; i < count; ++i) {
+                const auto idx = base_idx + i;
+                auto* const dst = game_view_history_results_00f955a8 + idx * 0x64;
+                *reinterpret_cast<std::uint32_t*>(dst) = view_bss<std::uint32_t>(0x00f95268 + idx * 0x0d);
+                *reinterpret_cast<std::uint32_t*>(dst + 0x04) = network::read_protocol_dword_00651650(reader, nullptr);
+                *reinterpret_cast<std::uint32_t*>(dst + 0x08) = network::read_protocol_dword_00651650(reader, nullptr);
+                *reinterpret_cast<std::uint32_t*>(dst + 0x0c) = network::read_protocol_dword_00651650(reader, nullptr);
+                *reinterpret_cast<std::uint32_t*>(dst + 0x10) = network::read_protocol_dword_00651650(reader, nullptr);
+                *reinterpret_cast<std::uint32_t*>(dst + 0x14) = network::read_protocol_dword_00651650(reader, nullptr);
+                for (std::int32_t t = 0; t < 4; ++t) {
+                    dst[0x18 + t] = static_cast<std::uint8_t>(network::read_protocol_byte_00651630(reader, nullptr));
+                }
+                for (std::int32_t t = 0; t < 4; ++t) {
+                    for (std::int32_t k = 0; k < 9; ++k) {
+                        *reinterpret_cast<std::uint16_t*>(dst + 0x1c + (t * 9 + k) * 2) =
+                            static_cast<std::uint16_t>(network::read_protocol_word_00651640(reader, nullptr));
+                    }
+                }
+            }
+            view_bss<std::uint32_t>(0x00f95248) = static_cast<std::uint32_t>(base_idx + count);
+        } else {
+            view_bss<std::uint32_t>(0x00f95248) = 0;
+            view_bss<std::uint32_t>(0x00f95240) = view_bss<std::uint32_t>(0x00f95240) + 1u;
+            menus::write_race_result_report_0061ce50("...ReadBufferException getting skill histories.");
+        }
+    } else {
+        view_bss<std::uint32_t>(0x00f95248) = 0;
+        view_bss<std::uint32_t>(0x00f95240) = view_bss<std::uint32_t>(0x00f95240) + 1u;
+        const auto err_str = reinterpret_cast<const char*>(network::lower_protocol_00696800(status));
+        char msg[128]{};
+        format_006c4f81(msg, "...(%.50s) - get skill info", err_str);
+        menus::write_race_result_report_0061ce50(msg);
+    }
+    const auto state = view_bss<std::uint32_t>(0x00f95238);
+    if (view_bss<std::uint32_t>(0x00f95248) == 0) {
+        if (state != 7u) {
+            view_bss<std::uint32_t>(0x00f95238) = 2u;
+            const auto rate = network::task_rate_005f7c50();
+            const auto now = network::interrupt_count_005f7cd0();
+            view_bss<std::uint32_t>(0x00f95244) = static_cast<std::uint32_t>(now + rate * 10);
+            report_game_view_status_0061ce00(0x22, nullptr);
+        }
+    } else if (state != 7u) {
+        view_bss<std::uint32_t>(0x00f95238) = 1u;
+    }
+    if (const auto old_gate = view_field(gate_addr)) {
+        view_ref_release(old_gate);
+        view_field(gate_addr) = 0;
+    }
+    view_ref_release(op);
+}
+
+// Main 00625580: completion callback for request_game_view_summaries_00625710.
+void __cdecl game_view_summaries_complete_00625580(void* operation) {
+    const auto op = reinterpret_cast<std::uintptr_t>(operation);
+    const auto gate_addr = reinterpret_cast<std::uintptr_t>(game_view_gate_00f997ad);
+    const auto status = view_field(op, 0x34u);
+    if (status == 0 && view_field(gate_addr) != 0) {
+        const auto batch = view_bss<std::uint32_t>(0x00f95250);
+        const auto done = view_bss<std::uint32_t>(0x00f9524c) + batch;
+        view_bss<std::uint32_t>(0x00f9524c) = done;
+        if (view_bss<std::uint32_t>(0x00f95238) != 7u) {
+            view_bss<std::uint32_t>(0x00f95238) = 4u;
+            if (*static_cast<volatile std::uint8_t*>(game_view_verbose_00f9cd50) != 0) {
+                char msg[128]{};
+                format_006c4f81(msg, "...Succeeded putting records [%d..%d]",
+                    static_cast<std::int32_t>(done - batch), static_cast<std::int32_t>(done - 1u));
+                menus::write_race_result_report_0061ce50(msg);
+            }
+        }
+    } else {
+        view_bss<std::uint32_t>(0x00f95240) = view_bss<std::uint32_t>(0x00f95240) + 1u;
+        if (view_bss<std::uint32_t>(0x00f95238) != 7u) {
+            view_bss<std::uint32_t>(0x00f95238) = 5u;
+            const auto rate = network::task_rate_005f7c50();
+            const auto now = network::interrupt_count_005f7cd0();
+            view_bss<std::uint32_t>(0x00f95244) = static_cast<std::uint32_t>(now + rate * 10);
+        }
+        const auto err_str = reinterpret_cast<const char*>(network::lower_protocol_00696800(status));
+        char msg[128]{};
+        format_006c4f81(msg, "...wonPutSkillInfoDone failed - %.50s", err_str);
+        menus::write_race_result_report_0061ce50(msg);
+        if (const auto cur_gate = view_field(gate_addr)) {
+            const auto detail = view_field(cur_gate, 0x134u);
+            menus::write_race_result_report_0061ce50(detail != 0
+                ? reinterpret_cast<const char*>(detail)
+                : reinterpret_cast<const char*>(protocol_native_view_006fc5f8));
+        }
+    }
+    if (const auto old_gate = view_field(gate_addr)) {
+        view_ref_release(old_gate);
+        view_field(gate_addr) = 0;
+    }
+    view_ref_release(op);
+}
+
+struct InitGameViewVtables {
+    InitGameViewVtables() {
+        auto copy_slots = [](std::uint8_t* dst, void* const (&src)[7]) {
+            std::memcpy(dst, src, sizeof(src));
+        };
+        void* const discovery_slots[7]{
+            reinterpret_cast<void*>(delete_discovery_add_entity_op_0062ca40),
+            reinterpret_cast<void*>(server_request_run_0067d980),
+            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
+            reinterpret_cast<void*>(server_request_callback_0067d110),
+            reinterpret_cast<void*>(add_entity_op_get_next_request_00643e50),
+            reinterpret_cast<void*>(add_entity_op_check_response_00644030),
+            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        };
+        void* const initial_slots[7]{
+            reinterpret_cast<void*>(delete_initial_remove_entity_op_0062cbd0),
+            reinterpret_cast<void*>(server_request_run_0067d980),
+            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
+            reinterpret_cast<void*>(server_request_callback_0067d110),
+            reinterpret_cast<void*>(remove_entity_op_get_next_request_00649820),
+            reinterpret_cast<void*>(remove_entity_op_check_response_00649970),
+            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        };
+        void* const discovery_base_slots[7]{
+            reinterpret_cast<void*>(delete_add_entity_op_00643ae0),
+            reinterpret_cast<void*>(server_request_run_0067d980),
+            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
+            reinterpret_cast<void*>(server_request_callback_0067d110),
+            reinterpret_cast<void*>(add_entity_op_get_next_request_00643e50),
+            reinterpret_cast<void*>(add_entity_op_check_response_00644030),
+            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        };
+        void* const client_slots[7]{
+            reinterpret_cast<void*>(delete_game_view_client_006473b0),
+            reinterpret_cast<void*>(server_request_run_0067d980),
+            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
+            reinterpret_cast<void*>(server_request_callback_0067d110),
+            reinterpret_cast<void*>(get_dir_op_get_next_request_006474e0),
+            reinterpret_cast<void*>(get_dir_op_check_response_006475f0),
+            reinterpret_cast<void*>(get_dir_op_reset_006474d0),
+        };
+        void* const initial_base_slots[7]{
+            reinterpret_cast<void*>(delete_remove_entity_op_006496b0),
+            reinterpret_cast<void*>(server_request_run_0067d980),
+            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
+            reinterpret_cast<void*>(server_request_callback_0067d110),
+            reinterpret_cast<void*>(remove_entity_op_get_next_request_00649820),
+            reinterpret_cast<void*>(remove_entity_op_check_response_00649970),
+            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        };
+        void* const client_base_slots[7]{
+            reinterpret_cast<void*>(delete_game_view_client_base_0067c720),
+            reinterpret_cast<void*>(server_request_run_0067d980),
+            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
+            reinterpret_cast<void*>(server_request_callback_0067d110),
+            reinterpret_cast<void*>(game_view_client_default_handshake_0067c700),
+            reinterpret_cast<void*>(game_view_client_default_reply_0067c710),
+            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        };
+        copy_slots(game_view_discovery_table_006fc61c, discovery_slots);
+        copy_slots(game_view_initial_table_006fc638, initial_slots);
+        copy_slots(game_view_discovery_base_table_006fc958, discovery_base_slots);
+        copy_slots(game_view_client_table_006fca08, client_slots);
+        copy_slots(game_view_initial_base_table_006fcaa8, initial_base_slots);
+        copy_slots(game_view_client_base_table_006fcdb4, client_base_slots);
+    }
+};
+static InitGameViewVtables g_init_game_view_vtables;
+} // namespace
+
+// Main 006FC61C, 006FC638, 006FC958, 006FCA08, 006FCAA8, 006FCDB4: 7-slot WONAPI op vtables.
+alignas(4) std::uint8_t game_view_discovery_table_006fc61c[28]{};
+alignas(4) std::uint8_t game_view_initial_table_006fc638[28]{};
+alignas(4) std::uint8_t game_view_discovery_base_table_006fc958[28]{};
+alignas(4) std::uint8_t game_view_client_table_006fca08[28]{};
+alignas(4) std::uint8_t game_view_initial_base_table_006fcaa8[28]{};
+alignas(4) std::uint8_t game_view_client_base_table_006fcdb4[28]{};
+
+// Main 00624FA0, 647 bytes: requests driver skill histories batch via DBProxyOp.
+void __cdecl request_game_view_histories_00624fa0() {
+    std::uint8_t writer[0x1c]{};
+    network::lower_protocol_00658c10(writer, nullptr, 0, 1);
+    network::write_protocol_stream_byte_00658e40(writer, nullptr, 1);
+    const auto total = static_cast<std::int32_t>(view_bss<std::uint32_t>(0x00f95264));
+    const auto done = static_cast<std::int32_t>(view_bss<std::uint32_t>(0x00f95248));
+    std::int32_t batch = total - done;
+    if (batch > 0x13) batch = 0x13;
+    network::write_protocol_stream_byte_00658e40(writer, nullptr, static_cast<std::uint32_t>(batch));
+    for (std::int32_t i = 0; i < batch; ++i) {
+        const auto driver_id = view_bss<std::uint32_t>(0x00f95268 + (done + i) * 0x0d);
+        network::lower_protocol_00658e80(writer, nullptr, driver_id);
+    }
+    void* const mem = menus::allocate_no_track_object_00401d10(0x140);
+    const auto op = mem != nullptr
+        ? construct_db_proxy_op_00698320(mem, reinterpret_cast<void*>(view_bss<std::uint32_t>(0x00f9521c)))
+        : 0u;
+    const auto gate_addr = reinterpret_cast<std::uintptr_t>(game_view_gate_00f997ad);
+    view_ref_assign(gate_addr, op);
+    if (op != 0) {
+        const auto active = view_field(gate_addr);
+        view_bss<std::uint32_t>(0x00f95250) = static_cast<std::uint32_t>(batch);
+        view_field(active, 0x90u) = 1;
+        view_ref_assign(active + 0x8cu,
+            view_field(reinterpret_cast<std::uintptr_t>(network::worker_record_view_00f95228)));
+        view_field<std::uint16_t>(active, 0x104u) = 0x3edu;
+        view_field<std::uint16_t>(active, 0x108u) = 1u;
+        ViewWord req_buf = 0;
+        network::lower_protocol_00659070(writer, nullptr, reinterpret_cast<ViewWord>(&req_buf), 1);
+        view_ref_assign(active + 0x10cu, req_buf);
+        view_ref_release(req_buf);
+        const auto cb = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x0c));
+        if (cb != 0) {
+            view_field(cb, 4u) = 0;
+            view_field(cb, 8u) = reinterpret_cast<ViewWord>(&game_view_histories_complete_00625230);
+            view_field(cb) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+        }
+        view_ref_assign(active + 0x20u, cb);
+        reinterpret_cast<GameViewClient*>(active)->timeout_0064c8a0(0x7530u);
+        view_bss<std::uint32_t>(0x00f95238) = 3u;
+        if (*static_cast<volatile std::uint8_t*>(game_view_verbose_00f9cd50) != 0) {
+            char msg[128]{};
+            format_006c4f81(msg, "...Getting skill histories for drivers [%d..%d]",
+                done, done + batch - 1);
+            menus::write_race_result_report_0061ce50(msg);
+        }
+    } else {
+        view_bss<std::uint32_t>(0x00f95240) = view_bss<std::uint32_t>(0x00f95240) + 1u;
+        menus::write_race_result_report_0061ce50("...FAILED new DBProxyOp(...)");
+    }
+    network::lower_protocol_00658c60(writer, nullptr);
+}
+
+// Main 00625710, 1564 bytes: submits updated driver skill summaries batch via DBProxyOp.
+void __cdecl request_game_view_summaries_00625710() {
+    std::uint8_t writer[0x1c]{};
+    network::lower_protocol_00658c10(writer, nullptr, 0, 1);
+    const auto track_type = view_bss<std::uint32_t>(0x00f95260);
+    network::write_protocol_stream_byte_00658e40(writer, nullptr, track_type);
+    network::lower_protocol_00658e80(writer, nullptr, view_bss<std::uint32_t>(0x00f9525c));
+    const auto total = static_cast<std::int32_t>(view_bss<std::uint32_t>(0x00f95264));
+    const auto sent = static_cast<std::int32_t>(view_bss<std::uint32_t>(0x00f9524c));
+    std::int32_t batch = total - sent;
+    if (batch > 0x77) batch = 0x77;
+    network::write_protocol_stream_byte_00658e40(writer, nullptr, static_cast<std::uint32_t>(batch));
+    const auto verbose = *static_cast<volatile std::uint8_t*>(game_view_verbose_00f9cd50);
+    for (std::int32_t i = 0; i < batch; ++i) {
+        const auto idx = sent + i;
+        const auto* const pkt_drv = static_cast<const std::uint8_t*>(view_bss_ptr(0x00f95268 + idx * 0x0d));
+        const auto* const hist = game_view_history_results_00f955a8 + idx * 0x64;
+        const auto driver_id = *reinterpret_cast<const std::uint32_t*>(pkt_drv);
+        const auto finished = pkt_drv[0x0c] != 0 ? 1u : 0u;
+        const auto laps = *reinterpret_cast<const std::uint32_t*>(pkt_drv + 4);
+        const auto incidents = *reinterpret_cast<const std::uint32_t*>(pkt_drv + 8);
+        const auto rating = hist[track_type + 0x18];
+        auto last_pts = *reinterpret_cast<const std::int16_t*>(hist + track_type * 18 + 0x2c);
+        if (last_pts == 0x7fff) {
+            last_pts = 0x7ffe;
+        } else if (last_pts == 0) {
+            bool all_zero = true;
+            for (std::int32_t k = 0; k < 9; ++k) {
+                if (*reinterpret_cast<const std::int16_t*>(hist + track_type * 18 + 0x1c + k * 2) != 0) {
+                    all_zero = false;
+                    break;
+                }
+            }
+            if (all_zero) last_pts = 0x7fff;
+        }
+        network::lower_protocol_00658e80(writer, nullptr, driver_id);
+        network::write_protocol_stream_byte_00658e40(writer, nullptr, finished);
+        network::lower_protocol_00658e80(writer, nullptr, laps);
+        network::lower_protocol_00658e80(writer, nullptr, incidents);
+        network::write_protocol_stream_byte_00658e40(writer, nullptr, rating);
+        network::lower_protocol_00658e70(writer, nullptr, static_cast<std::uint16_t>(last_pts));
+        if (verbose != 0) {
+            char msg[128]{};
+            format_006c4f81(msg, "...record:[%2d]F(%d),LC(%d),NI(%d),R(%d),SP(%d)",
+                idx, static_cast<std::int32_t>(finished), static_cast<std::int32_t>(laps),
+                static_cast<std::int32_t>(incidents), static_cast<std::int32_t>(static_cast<std::int8_t>(rating)),
+                static_cast<std::int32_t>(last_pts));
+            menus::write_race_result_report_0061ce50(msg);
+        }
+    }
+    void* const mem = menus::allocate_no_track_object_00401d10(0x140);
+    const auto op = mem != nullptr
+        ? construct_db_proxy_op_00698320(mem, reinterpret_cast<void*>(view_bss<std::uint32_t>(0x00f9521c)))
+        : 0u;
+    const auto gate_addr = reinterpret_cast<std::uintptr_t>(game_view_gate_00f997ad);
+    view_ref_assign(gate_addr, op);
+    if (op == 0) {
+        menus::write_race_result_report_0061ce50("...Could not new ContextCallOp() to put new records");
+        network::lower_protocol_00658c60(writer, nullptr);
+        return;
+    }
+    const auto active = view_field(gate_addr);
+    view_field(active, 0x90u) = 1;
+    view_bss<std::uint32_t>(0x00f95250) = static_cast<std::uint32_t>(batch);
+    view_ref_assign(active + 0x8cu,
+        view_field(reinterpret_cast<std::uintptr_t>(network::worker_record_view_00f95228)));
+    view_field<std::uint16_t>(active, 0x104u) = 0x3edu;
+    view_field<std::uint16_t>(active, 0x108u) = 3u;
+    ViewWord req_buf = 0;
+    network::lower_protocol_00659070(writer, nullptr, reinterpret_cast<ViewWord>(&req_buf), 1);
+    view_ref_assign(active + 0x10cu, req_buf);
+    view_ref_release(req_buf);
+    const auto cb = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x0c));
+    if (cb != 0) {
+        view_field(cb, 4u) = 0;
+        view_field(cb, 8u) = reinterpret_cast<ViewWord>(&game_view_summaries_complete_00625580);
+        view_field(cb) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+    }
+    view_ref_assign(active + 0x20u, cb);
+    reinterpret_cast<GameViewClient*>(active)->timeout_0064c8a0(0x7530u);
+    view_bss<std::uint32_t>(0x00f95238) = 6u;
+    if (verbose != 0) {
+        char msg[128]{};
+        format_006c4f81(msg, "...Putting skill records [%d..%d]", sent, sent + batch - 1);
+        menus::write_race_result_report_0061ce50(msg);
+    }
+    network::lower_protocol_00658c60(writer, nullptr);
+}
+
+namespace {
+// RB-tree lookup by uint16_t key at node+0x0c (payload ptr at node+0x10).
+GameViewRbNode* rb_find_u16(void* tree_raw, std::uint16_t key) {
+    auto* const tree = static_cast<GameViewRbTree*>(tree_raw);
+    if (tree->head == nullptr || tree->nil == nullptr) return tree->head;
+    auto* cur = tree->head->parent;
+    auto* best = tree->head;
+    while (cur != tree->nil) {
+        const auto cur_key = *reinterpret_cast<const std::uint16_t*>(
+            reinterpret_cast<const std::uint8_t*>(cur) + 0x0cu);
+        if (cur_key < key) {
+            cur = cur->right;
+        } else {
+            best = cur;
+            cur = cur->left;
+        }
+    }
+    if (best != tree->head) {
+        const auto best_key = *reinterpret_cast<const std::uint16_t*>(
+            reinterpret_cast<const std::uint8_t*>(best) + 0x0cu);
+        if (best_key == key) return best;
+    }
+    return tree->head;
+}
+
+// RB-tree insert/update for uint16_t key at node+0x0c, ref-counted ptr at node+0x10.
+GameViewRbNode* rb_find_or_insert_u16(void* tree_raw, std::uint16_t key) {
+    auto* const tree = static_cast<GameViewRbTree*>(tree_raw);
+    auto* const existing = rb_find_u16(tree_raw, key);
+    if (existing != tree->head) return existing;
+    auto* const head = tree->head;
+    auto* const nil = tree->nil;
+    auto* parent = head;
+    auto* cur = head->parent;
+    bool go_left = true;
+    while (cur != nil) {
+        parent = cur;
+        const auto cur_key = *reinterpret_cast<const std::uint16_t*>(
+            reinterpret_cast<const std::uint8_t*>(cur) + 0x0cu);
+        if (key < cur_key) {
+            go_left = true;
+            cur = cur->left;
+        } else {
+            go_left = false;
+            cur = cur->right;
+        }
+    }
+    auto* const node = static_cast<GameViewRbNode*>(menus::allocate_no_track_object_00401d10(0x18));
+    std::memset(node, 0, 0x18);
+    node->left = nil;
+    node->right = nil;
+    node->parent = parent;
+    *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(node) + 0x0cu) = key;
+    if (parent == head) {
+        head->parent = node;
+        head->left = node;
+        head->right = node;
+    } else if (go_left) {
+        parent->left = node;
+        if (parent == head->left) head->left = node;
+    } else {
+        parent->right = node;
+        if (parent == head->right) head->right = node;
+    }
+    ++tree->size;
+    return node;
+}
+
+// Main 006267A0: closes stale routing connection if timeout has elapsed.
+void close_stale_routing_connection_006267a0(std::uintptr_t conn) {
+    if (conn == 0) return;
+    bool timed_out = false;
+    if (*static_cast<volatile std::uint8_t*>(server_messages_enabled_00f9cd85) != 0) {
+        const auto now = network::interrupt_count_005f7cd0();
+        const auto rate = network::task_rate_005f7c50();
+        if (now - static_cast<std::int32_t>(game_view_interrupt_007566f4) > rate * 10) {
+            timed_out = true;
+        }
+    }
+    if (timed_out) {
+        reinterpret_cast<GameViewModelService*>(conn)->stop_00636d60();
+    }
+}
+
+// Main 006276E0: formats mute/ban duration into (number_buf, unit_buf).
+void format_game_view_duration_006276e0(std::int32_t seconds, char* num_buf, char* unit_buf) {
+    if (seconds == 0) {
+        num_buf[0] = '\0';
+        std::strcpy(unit_buf, "forever");
+        return;
+    }
+    if (seconds < 60) {
+        format_006c4f81(num_buf, " %d", seconds);
+        format_006c4f81(unit_buf, "%s%s", " second", seconds > 1 ? "s" : "");
+        return;
+    }
+    std::int32_t minutes = seconds / 60;
+    if (minutes < 60) {
+        format_006c4f81(num_buf, " %d", minutes);
+        format_006c4f81(unit_buf, "%s%s", " minute", minutes > 1 ? "s" : "");
+        return;
+    }
+    std::int32_t hours = minutes / 60;
+    if (hours < 24) {
+        format_006c4f81(num_buf, " %d", hours);
+        format_006c4f81(unit_buf, "%s%s", " hour", hours > 1 ? "s" : "");
+        return;
+    }
+    std::int32_t days = hours / 24;
+    if (days < 7) {
+        format_006c4f81(num_buf, " %d", days);
+        format_006c4f81(unit_buf, "%s%s", " day", days > 1 ? "s" : "");
+        return;
+    }
+    std::int32_t weeks = days / 7;
+    format_006c4f81(num_buf, " %d", weeks);
+    format_006c4f81(unit_buf, "%s%s", " week", weeks > 1 ? "s" : "");
+}
+
+// Main 00627360 (key 6): GroupFlagsChanged routing callback.
+void __cdecl pending_cb_group_flags_00627360(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    if (op != 0 && view_field(op, 0x34u) == 0) {
+        const auto cur_conn = view_field(reinterpret_cast<std::uintptr_t>(game_view_connection_00f999b3));
+        if (cur_conn != 0 && view_field(op, 0x64u) == cur_conn) {
+            const auto id = view_field<std::uint16_t>(op, 0x68u);
+            auto* const node = rb_find_u16(game_view_cache_first_00f999b7, id);
+            auto* const tree = reinterpret_cast<GameViewRbTree*>(game_view_cache_first_00f999b7);
+            if (node != tree->head) {
+                const auto entry = view_field(reinterpret_cast<std::uintptr_t>(node), 0x10u);
+                if (entry != 0) {
+                    auto flags = view_field(entry, 0x1eu);
+                    if ((view_field<std::uint8_t>(op, 0x6cu) & 1u) != 0) flags |= 1u;
+                    else flags &= ~1u;
+                    view_field(entry, 0x1eu) = flags;
+                    view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) =
+                        view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) + 1u;
+                }
+            }
+        } else {
+            close_stale_routing_connection_006267a0(view_field(op, 0x64u));
+        }
+    }
+    view_ref_release(op);
+}
+
+// Main 00627460 (key 7): ClientJoinedGroup routing callback.
+void __cdecl pending_cb_client_joined_group_00627460(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    if (op != 0 && view_field(op, 0x34u) == 0) {
+        const auto cur_conn = view_field(reinterpret_cast<std::uintptr_t>(game_view_connection_00f999b3));
+        const auto group_id = view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_value_00f9997a));
+        if (cur_conn != 0 && view_field(op, 0x64u) == cur_conn &&
+            view_field<std::uint16_t>(op, 0x68u) == group_id) {
+            const auto client_id = view_field<std::uint16_t>(op, 0x6au);
+            auto* const node = rb_find_or_insert_u16(game_view_cache_fifth_00f99a07, client_id);
+            const auto slot = reinterpret_cast<std::uintptr_t>(node) + 0x10u;
+            if (const auto old = view_field(slot)) {
+                view_ref_release(old);
+                view_field(slot) = 0;
+            }
+            view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) =
+                view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) + 1u;
+        } else {
+            close_stale_routing_connection_006267a0(view_field(op, 0x64u));
+        }
+    }
+    view_ref_release(op);
+}
+
+// Main 00626F80 (key 8): ClientJoinedServer routing callback.
+void* __fastcall delete_client_record_00626f60(void* receiver, void*, std::uint32_t flags) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_free_cow_wstring(self + 8u);
+    view_field(self) = reinterpret_cast<ViewWord>(network::protocol_stream_view_006fc674);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+static void* const client_record_table_006fc654[1]{
+    reinterpret_cast<void*>(delete_client_record_00626f60),
+};
+
+void __cdecl pending_cb_client_joined_server_00626f80(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    if (op != 0 && view_field(op, 0x34u) == 0) {
+        const auto cur_conn = view_field(reinterpret_cast<std::uintptr_t>(game_view_connection_00f999b3));
+        if (cur_conn != 0 && view_field(op, 0x64u) == cur_conn) {
+            const auto info = view_field(op, 0x68u);
+            const auto id = info != 0 ? view_field<std::uint16_t>(info, 0x18u) : 0u;
+            auto* const tree = reinterpret_cast<GameViewRbTree*>(game_view_cache_first_00f999b7);
+            if (rb_find_u16(tree, id) == tree->head) {
+                const auto rec = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x22));
+                if (rec != 0) {
+                    std::memset(reinterpret_cast<void*>(rec), 0, 0x22);
+                    view_field(rec) = reinterpret_cast<ViewWord>(client_record_table_006fc654);
+                    if (info != 0) {
+                        reinterpret_cast<GameViewWideString*>(rec + 8u)->substring_0062e600(
+                            reinterpret_cast<const void*>(info + 8u), 0, 0xffffffffu);
+                        view_field<std::uint16_t>(rec, 0x18u) = view_field<std::uint16_t>(info, 0x18u);
+                        view_field(rec, 0x1eu) = view_field(info, 0x1cu);
+                    }
+                    auto* const node = rb_find_or_insert_u16(tree, id);
+                    view_ref_assign(reinterpret_cast<std::uintptr_t>(node) + 0x10u, rec);
+                    view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) =
+                        view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) + 1u;
+                }
+            }
+        } else {
+            close_stale_routing_connection_006267a0(view_field(op, 0x64u));
+        }
+    }
+    view_ref_release(op);
+}
+
+// Main 00627D10 (key 9): ClientLeftGroup routing callback.
+void __cdecl pending_cb_client_left_group_00627d10(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    if (op != 0 && view_field(op, 0x34u) == 0) {
+        const auto cur_conn = view_field(reinterpret_cast<std::uintptr_t>(game_view_connection_00f999b3));
+        const auto group_id = view_field<std::uint16_t>(reinterpret_cast<std::uintptr_t>(game_view_value_00f9997a));
+        if (cur_conn != 0 && view_field(op, 0x64u) == cur_conn &&
+            view_field<std::uint16_t>(op, 0x68u) == group_id) {
+            const auto client_id = view_field<std::uint16_t>(op, 0x6au);
+            auto* const tree = reinterpret_cast<GameViewRbTree*>(game_view_cache_fifth_00f99a07);
+            auto* const node = rb_find_u16(tree, client_id);
+            if (node != tree->head) {
+                void* out_it = nullptr;
+                auto* const next = rb_next_node(node, tree->nil);
+                erase_game_view_cache_range_0062f940(tree, nullptr, &out_it,
+                    reinterpret_cast<std::uint32_t>(node), reinterpret_cast<std::uint32_t>(next));
+                view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) =
+                    view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) + 1u;
+            }
+        }
+    }
+    view_ref_release(op);
+}
+
+// Main 00627220 (key 10): ClientLeftServer routing callback.
+void __cdecl pending_cb_client_left_server_00627220(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    if (op != 0 && view_field(op, 0x34u) == 0) {
+        const auto cur_conn = view_field(reinterpret_cast<std::uintptr_t>(game_view_connection_00f999b3));
+        if (cur_conn != 0 && view_field(op, 0x64u) == cur_conn) {
+            const auto client_id = view_field<std::uint16_t>(op, 0x68u);
+            auto* const t1 = reinterpret_cast<GameViewRbTree*>(game_view_cache_first_00f999b7);
+            auto* const n1 = rb_find_u16(t1, client_id);
+            if (n1 != t1->head) {
+                void* out_it = nullptr;
+                erase_game_view_cache_range_0062f940(t1, nullptr, &out_it,
+                    reinterpret_cast<std::uint32_t>(n1),
+                    reinterpret_cast<std::uint32_t>(rb_next_node(n1, t1->nil)));
+                view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) =
+                    view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) + 1u;
+            }
+            auto* const t2 = reinterpret_cast<GameViewRbTree*>(game_view_cache_second_00f999cb);
+            auto* const n2 = rb_find_u16(t2, client_id);
+            if (n2 != t2->head) {
+                void* out_it = nullptr;
+                erase_game_view_cache_range_00630270(t2, nullptr, &out_it,
+                    reinterpret_cast<std::uint32_t>(n2),
+                    reinterpret_cast<std::uint32_t>(rb_next_node(n2, t2->nil)));
+            }
+        } else {
+            close_stale_routing_connection_006267a0(view_field(op, 0x64u));
+        }
+    }
+    view_ref_release(op);
+}
+
+// Main 00627990 (key 13): DataObjectModified routing callback (updates client rating).
+void __cdecl pending_cb_data_object_00627990(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    if (op != 0 && view_field(op, 0x34u) == 0 &&
+        view_field(reinterpret_cast<std::uintptr_t>(game_view_connection_00f999b3)) != 0) {
+        const auto key_ptr = view_bss<std::uint32_t>(0x00f7851c);
+        const auto key_len = view_bss<std::uint32_t>(0x00f78520);
+        const char* const key_str = key_ptr != 0
+            ? reinterpret_cast<const char*>(key_ptr)
+            : reinterpret_cast<const char*>(protocol_native_view_006fc5f8);
+        if (compare_game_view_character_span_00635290(
+                reinterpret_cast<const void*>(op + 0x6cu), nullptr, 0,
+                view_field(op, 0x74u), key_str, key_len) == 0) {
+            const auto client_id = view_field<std::uint16_t>(op, 0x68u);
+            const auto data_buf = view_field(op, 0x7cu);
+            if (data_buf != 0 && view_field(data_buf, 0x0cu) >= 4u) {
+                const auto val = *reinterpret_cast<const std::uint32_t*>(view_field(data_buf, 8u));
+                auto* const t1 = reinterpret_cast<GameViewRbTree*>(game_view_cache_first_00f999b7);
+                auto* const node = rb_find_u16(t1, client_id);
+                if (node != t1->head) {
+                    const auto entry = view_field(reinterpret_cast<std::uintptr_t>(node), 0x10u);
+                    if (entry != 0) {
+                        view_field(entry, 0x1au) = val;
+                        view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) =
+                            view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) + 1u;
+                    }
+                }
+            }
+        }
+    }
+    view_ref_release(op);
+}
+
+// Main 00626A20 (key 20): GroupCreated routing callback.
+void __cdecl pending_cb_group_created_00626a20(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    if (op != 0 && view_field(op, 0x34u) == 0) {
+        const auto cur_conn = view_field(reinterpret_cast<std::uintptr_t>(game_view_connection_00f999b3));
+        if (cur_conn == 0 || view_field(op, 0x64u) != cur_conn) {
+            close_stale_routing_connection_006267a0(view_field(op, 0x64u));
+        } else {
+            view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) =
+                view_field(reinterpret_cast<std::uintptr_t>(game_view_cache_epoch_00f99a23)) + 1u;
+        }
+    }
+    view_ref_release(op);
+}
+
+// Main 00626CA0 (key 22): no-op routing callback releasing its op.
+void __cdecl pending_cb_noop_00626ca0(void* op_raw) {
+    view_ref_release(reinterpret_cast<std::uintptr_t>(op_raw));
+}
+
+// Main 00626CD0 (key 39): PeerChat routing callback.
+void __cdecl pending_cb_peer_chat_00626cd0(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    if (op != 0 && view_field(op, 0x34u) == 0) {
+        const auto display_cb = view_field(reinterpret_cast<std::uintptr_t>(game_view_cleanup_00f9cdb4));
+        if (display_cb != 0) {
+            const auto sender_id = view_field<std::uint16_t>(op, 0x68u);
+            const auto cur_conn = view_field(reinterpret_cast<std::uintptr_t>(game_view_connection_00f999b3));
+            std::uint8_t formatted[0x10]{};
+            network::lower_protocol_0062e820(formatted, nullptr, 0);
+            bool found_sender = false;
+            if (cur_conn != 0 && view_field(op, 0x64u) == cur_conn) {
+                auto* const t1 = reinterpret_cast<GameViewRbTree*>(game_view_cache_first_00f999b7);
+                auto* const node = rb_find_u16(t1, sender_id);
+                if (node != t1->head) {
+                    const auto entry = view_field(reinterpret_cast<std::uintptr_t>(node), 0x10u);
+                    if (entry != 0) {
+                        std::uint8_t sep[0x10]{};
+                        network::lower_protocol_0062e820(sep, nullptr, 0);
+                        static const std::uint16_t kColonSpace[] = {':', ' ', 0};
+                        reinterpret_cast<GameViewWideString*>(sep)->assign_00631250(kColonSpace, 2);
+                        std::uint8_t prefix[0x10]{};
+                        concatenate_game_view_strings_00634a20(prefix,
+                            reinterpret_cast<const void*>(entry + 8u), sep);
+                        concatenate_game_view_strings_00634a20(formatted, prefix,
+                            reinterpret_cast<const void*>(op + 0x6cu));
+                        view_free_cow_wstring(reinterpret_cast<std::uintptr_t>(prefix));
+                        view_free_cow_wstring(reinterpret_cast<std::uintptr_t>(sep));
+                        found_sender = true;
+                    }
+                }
+            }
+            if (!found_sender) {
+                static const std::uint16_t kUnknownPrefix[] = {'?', ':', ' ', 0};
+                std::uint8_t tmp[0x10]{};
+                concatenate_game_view_prefix_00634b40(tmp, kUnknownPrefix,
+                    reinterpret_cast<const void*>(op + 0x6cu));
+                reinterpret_cast<GameViewWideString*>(formatted)->substring_0062e600(tmp, 0, 0xffffffffu);
+                view_free_cow_wstring(reinterpret_cast<std::uintptr_t>(tmp));
+            }
+            const auto text_ptr = view_field(reinterpret_cast<std::uintptr_t>(formatted), 4u);
+            const auto is_whisper = (view_field<std::uint8_t>(op, 0x6au) >> 2) & 1u;
+            reinterpret_cast<void(__cdecl*)(const void*, std::uint32_t, std::uint32_t)>(display_cb)(
+                text_ptr != 0 ? reinterpret_cast<const void*>(text_ptr) : game_view_empty_wide_text_006fc614,
+                is_whisper, 0);
+            view_free_cow_wstring(reinterpret_cast<std::uintptr_t>(formatted));
+        }
+    }
+    view_ref_release(op);
+}
+
+// Main 006275D0 (key 58) & 00627890 (key 59): ClientMuted / ClientBanned callbacks.
+void handle_game_view_moderation_cb(void* op_raw, std::int32_t msg_id, bool check_flag) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    if (op != 0 && view_field(op, 0x34u) == 0 &&
+        (!check_flag || view_field<std::uint8_t>(op, 0x6au) != 0)) {
+        const auto display_cb = view_field(reinterpret_cast<std::uintptr_t>(game_view_cleanup_00f9cdb4));
+        if (display_cb != 0) {
+            char num_buf[32]{};
+            char unit_buf[32]{};
+            format_game_view_duration_006276e0(
+                static_cast<std::int32_t>(view_field(op, 0x6cu)), num_buf, unit_buf);
+            char base_msg[256]{};
+            network::format_network_message_00619640(base_msg, 256, server_error_code_0061cdf0(msg_id), nullptr);
+            std::uint16_t wide_msg[256]{};
+            static const std::uint16_t kModFmt[] = {'%', 'S', '%', 'S', '%', 'S', '.', 0};
+            format_wide_006c5990(wide_msg, kModFmt, base_msg, num_buf, unit_buf);
+            auto fn = reinterpret_cast<void(__cdecl*)(const void*, std::uint32_t, std::uint32_t)>(display_cb);
+            fn(wide_msg, 0, 1);
+            const auto comment = view_field(op, 0x74u);
+            if (comment != 0 && *reinterpret_cast<const std::uint16_t*>(comment) != 0) {
+                fn(reinterpret_cast<const void*>(comment), 0, 1);
+            }
+        }
+    }
+    view_ref_release(op);
+}
+
+void __cdecl pending_cb_muted_006275d0(void* op_raw) {
+    handle_game_view_moderation_cb(op_raw, 0x42, true);
+}
+
+void __cdecl pending_cb_banned_00627890(void* op_raw) {
+    handle_game_view_moderation_cb(op_raw, 0x43, false);
+}
+
+// Main 0067A790: PeerAuthOp completion thunk calling vtable[5] on RoutingConnection.
+void __cdecl pending_client_auth_complete_0067a790(void* op_raw, void* conn_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    const auto conn = reinterpret_cast<std::uintptr_t>(conn_raw);
+    if (conn != 0) {
+        const auto vt = view_field(conn);
+        const auto fn = view_field(vt, 0x14u);
+        reinterpret_cast<void(__thiscall*)(void*, void*)>(fn)(conn_raw, op_raw);
+    }
+    view_ref_release(op);
+    view_ref_release(conn);
+}
+
+// Main 0066AB40 / 006FCCC4: constructs PeerAuthOp (0x2254 bytes).
+void* __fastcall delete_peer_auth_op_0066acb0(void* receiver, void*, std::uint32_t flags) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_ref_release(view_field(self, 0x224cu));
+    view_ref_release(view_field(self, 0x2248u));
+    view_free_cow_string(self + 0xa8u);
+    view_ref_release(view_field(self, 0x8cu));
+    view_ref_release(view_field(self, 0x88u));
+    destroy_game_view_async_operation_0064c1f0(receiver, nullptr);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+void __fastcall peer_auth_op_run_0066b750(void* receiver, void*) {
+    complete_game_view_timer_0064c420(receiver, nullptr, 0x186a4u);
+}
+
+void __fastcall peer_auth_op_cleanup_0066be50(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    cancel_view_transport_timers_0064d3f0(self + 0x44u);
+}
+
+std::uint8_t __fastcall peer_auth_op_callback_0066aff0(void*, void*, void*, std::uint32_t) {
+    return 1;
+}
+
+static void* const peer_auth_op_table_006fccc4[4]{
+    reinterpret_cast<void*>(delete_peer_auth_op_0066acb0),
+    reinterpret_cast<void*>(peer_auth_op_run_0066b750),
+    reinterpret_cast<void*>(peer_auth_op_cleanup_0066be50),
+    reinterpret_cast<void*>(peer_auth_op_callback_0066aff0),
+};
+
+std::uintptr_t construct_peer_auth_op_0066ab40(
+    void* mem, const void* addr, void* auth_ctx, std::uint32_t auth_type,
+    void* socket_ptr, std::uint8_t use_session) {
+    const auto self = reinterpret_cast<std::uintptr_t>(mem);
+    std::memset(mem, 0, 0x2254);
+    construct_view_client_transport_0067c230(mem);
+    const auto src = reinterpret_cast<std::uintptr_t>(addr);
+    view_field<std::uint8_t>(self, 0xa4u) = view_field<std::uint8_t>(src);
+    reset_native_string_0062e250(reinterpret_cast<void*>(self + 0xa8u), nullptr, 0);
+    assign_native_substring_0062e040(reinterpret_cast<void*>(self + 0xa8u), nullptr,
+        reinterpret_cast<const void*>(src + 4u), 0, 0xffffffffu);
+    std::memcpy(reinterpret_cast<void*>(self + 0xb8u),
+        reinterpret_cast<const void*>(src + 0x14u), 0x11u);
+    view_field(self, 0xd0u) = 0;
+    view_field(self) = reinterpret_cast<ViewWord>(peer_auth_op_table_006fccc4);
+    view_ref_assign(self + 0x8cu, reinterpret_cast<std::uintptr_t>(auth_ctx));
+    view_field(self, 0x90u) = auth_type;
+    view_ref_assign(self + 0x88u, reinterpret_cast<std::uintptr_t>(socket_ptr));
+    view_field<std::uint8_t>(self, 0x2247u) = use_session;
+    return self;
+}
+
+// Main 006FE0B8: RoutingConnection vtable.
+void* __fastcall delete_routing_connection_006a5330(void* receiver, void*, std::uint32_t flags) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_ref_release(view_field(self, 0x1bcu));
+    for (std::uint32_t i = 0; i < 0x3du; ++i) {
+        view_ref_release(view_field(self, 0xc8u + i * 4u));
+        view_field(self, 0xc8u + i * 4u) = 0;
+    }
+    if (const auto head = view_field(self, 0xbcu)) {
+        menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(head));
+        view_field(self, 0xbcu) = 0;
+        view_field(self, 0xc0u) = 0;
+    }
+    view_ref_release(view_field(self, 0xb0u));
+    view_ref_release(view_field(self, 0xacu));
+    view_ref_release(view_field(self, 0xa8u));
+    view_ref_release(view_field(self, 0xa0u));
+    delete_async_socket_00636e70(receiver, nullptr, 0);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+void __fastcall routing_connection_auth_hook_0067a810(void* receiver, void*, void* op_raw) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto cb = view_field(self, 0xacu);
+    if (cb != 0) {
+        const auto vt = view_field(cb);
+        const auto fn = view_field(vt, 4u);
+        if (op_raw != nullptr) InterlockedIncrement(reinterpret_cast<volatile LONG*>(
+            reinterpret_cast<std::uintptr_t>(op_raw) + 4u));
+        reinterpret_cast<void(__thiscall*)(void*, void*)>(fn)(reinterpret_cast<void*>(cb), op_raw);
+    }
+}
+
+void __fastcall routing_connection_noop_006a5320(void*, void*) {}
+
+static void* const routing_connection_table_006fe0b8[12]{
+    reinterpret_cast<void*>(delete_routing_connection_006a5330),
+    reinterpret_cast<void*>(async_socket_noop_0063b620),
+    reinterpret_cast<void*>(async_socket_clear_queue_0063b630),
+    reinterpret_cast<void*>(async_socket_noop_0063b620),
+    reinterpret_cast<void*>(async_socket_close_hook_00636e00),
+    reinterpret_cast<void*>(routing_connection_auth_hook_0067a810),
+    reinterpret_cast<void*>(routing_connection_noop_006a5320),
+    reinterpret_cast<void*>(routing_connection_noop_006a5320),
+    reinterpret_cast<void*>(routing_connection_noop_006a5320),
+    reinterpret_cast<void*>(routing_connection_noop_006a5320),
+    reinterpret_cast<void*>(routing_connection_noop_006a5320),
+    reinterpret_cast<void*>(routing_connection_noop_006a5320),
+};
+
+// Main 006288B0: completion callback for RoutingRegisterClientOp.
+void __cdecl game_view_register_complete_006288b0(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    const auto model_addr = reinterpret_cast<std::uintptr_t>(game_view_pending_model_00f78a59);
+    const auto status = view_field(op, 0x34u);
+    if (view_field(model_addr) == 0 || status != 0) {
+        const auto err_str = reinterpret_cast<const char*>(network::lower_protocol_00696800(status));
+        char msg[128]{};
+        format_006c4f81(msg, "<%.50s>", err_str);
+        report_game_view_status_0061ce00(0x1b, msg);
+        const auto conn = view_field(model_addr);
+        if (conn != 0) {
+            reinterpret_cast<GameViewModelService*>(conn)->stop_00636d60();
+            const auto cur = view_field(model_addr);
+            if (cur != 0) {
+                view_ref_release(cur);
+                view_field(model_addr) = 0;
+            }
+        }
+        const auto rate = network::task_rate_005f7c50();
+        const auto now = network::interrupt_count_005f7cd0();
+        view_field(reinterpret_cast<std::uintptr_t>(game_view_reset_deadline_00f78a5f)) =
+            static_cast<ViewWord>(now + rate * 60);
+    }
+    view_ref_release(op);
+}
+
+// Main 006B7360 / 006B74A0 / 006FE7D8: RoutingRegisterClientOp (0xB8 bytes).
+void* __fastcall delete_routing_register_op_006b7360(void* receiver, void*, std::uint32_t flags) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    view_free_cow_wstring(self + 0x78u);
+    view_free_cow_wstring(self + 0x68u);
+    view_ref_release(view_field(self, 0x64u));
+    network::lower_protocol_00658c60(reinterpret_cast<void*>(self + 0x44u), nullptr);
+    destroy_game_view_async_operation_0064c1f0(receiver, nullptr);
+    if ((flags & 1u) != 0) menus::delete_no_track_object_00401cf0(receiver);
+    return receiver;
+}
+
+void __fastcall routing_register_op_run_006b69f0(void* receiver, void*) {
+    complete_game_view_timer_0064c420(receiver, nullptr, 0);
+}
+
+void __fastcall routing_register_op_noop_0062d280(void*, void*) {}
+
+static void* const routing_register_op_table_006fe7d8[6]{
+    reinterpret_cast<void*>(delete_routing_register_op_006b7360),
+    reinterpret_cast<void*>(routing_register_op_run_006b69f0),
+    reinterpret_cast<void*>(routing_register_op_noop_0062d280),
+    reinterpret_cast<void*>(routing_register_op_noop_0062d280),
+    reinterpret_cast<void*>(routing_register_op_noop_0062d280),
+    reinterpret_cast<void*>(routing_register_op_noop_0062d280),
+};
+
+// Main 006A7C80: allocates and runs RoutingRegisterClientOp on a RoutingConnection.
+void routing_register_client_006a7c80(
+    std::uintptr_t conn, const void* name_wstr, const void* pass_wstr,
+    std::uint32_t host_id, std::uint32_t setup_flags, std::uint32_t client_flags,
+    std::uint32_t reg_flags, void* completion) {
+    void* const mem = menus::allocate_no_track_object_00401d10(0xb8);
+    if (mem == nullptr) return;
+    const auto op = reinterpret_cast<std::uintptr_t>(mem);
+    std::memset(mem, 0, 0xb8);
+    construct_view_client_async_base_0064c170(mem);
+    network::lower_protocol_00658c10(reinterpret_cast<void*>(op + 0x44u), nullptr,
+        conn != 0 ? view_field<std::uint8_t>(conn, 0x50u) : 2u, 1);
+    view_ref_assign(op + 0x64u, conn);
+    reinterpret_cast<GameViewWideString*>(op + 0x68u)->substring_0062e600(name_wstr, 0, 0xffffffffu);
+    reinterpret_cast<GameViewWideString*>(op + 0x78u)->substring_0062e600(pass_wstr, 0, 0xffffffffu);
+    view_field(op, 0x88u) = host_id;
+    view_field(op, 0x8cu) = setup_flags;
+    view_field(op, 0x90u) = client_flags;
+    view_field(op, 0x94u) = reg_flags;
+    view_field(op) = reinterpret_cast<ViewWord>(routing_register_op_table_006fe7d8);
+    InterlockedIncrement(reinterpret_cast<volatile LONG*>(op + 4u));
+    view_ref_assign(op + 0x20u, reinterpret_cast<std::uintptr_t>(completion));
+    reinterpret_cast<GameViewClient*>(op)->timeout_0064c8a0(0xffffffffu);
+    view_ref_release(op);
+}
+
+// Main 00629A80: clears game_view_model_bank_00f9cd9c and releases game_view_gate_00f997b4.
+void clear_game_view_refresh_state_00629a80() {
+    const auto bank_addr = reinterpret_cast<std::uintptr_t>(game_view_model_bank_00f9cd9c);
+    const auto count_addr = reinterpret_cast<std::uintptr_t>(game_view_model_count_00f9cd98);
+    const auto cap_addr = reinterpret_cast<std::uintptr_t>(game_view_model_capacity_00f9cda0);
+    const auto gate_addr = reinterpret_cast<std::uintptr_t>(game_view_gate_00f997b4);
+    const auto bank = view_field(bank_addr);
+    view_field(count_addr) = 0;
+    if (bank != 0) {
+        const auto count = view_field(bank - 4u);
+        destroy_game_view_array_006c8126(reinterpret_cast<void*>(bank), 0xf8u, count,
+            reinterpret_cast<void*>(&destroy_game_view_record_0062d1f0));
+        menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(bank - 4u));
+    }
+    view_field(bank_addr) = 0;
+    if (const auto gate = view_field(gate_addr)) {
+        view_ref_release(gate);
+        view_field(gate_addr) = 0;
+    }
+    view_field(cap_addr) = 0;
+}
+
+struct InitGameViewPendingCallbacks {
+    InitGameViewPendingCallbacks() {
+        struct Pair { std::uint32_t key; void* fn; };
+        const Pair pairs[11] = {
+            {6u,  reinterpret_cast<void*>(&pending_cb_group_flags_00627360)},
+            {7u,  reinterpret_cast<void*>(&pending_cb_client_joined_group_00627460)},
+            {8u,  reinterpret_cast<void*>(&pending_cb_client_joined_server_00626f80)},
+            {9u,  reinterpret_cast<void*>(&pending_cb_client_left_group_00627d10)},
+            {10u, reinterpret_cast<void*>(&pending_cb_client_left_server_00627220)},
+            {13u, reinterpret_cast<void*>(&pending_cb_data_object_00627990)},
+            {20u, reinterpret_cast<void*>(&pending_cb_group_created_00626a20)},
+            {22u, reinterpret_cast<void*>(&pending_cb_noop_00626ca0)},
+            {39u, reinterpret_cast<void*>(&pending_cb_peer_chat_00626cd0)},
+            {58u, reinterpret_cast<void*>(&pending_cb_muted_006275d0)},
+            {59u, reinterpret_cast<void*>(&pending_cb_banned_00627890)},
+        };
+        std::memcpy(game_view_pending_callbacks_00756700, pairs, sizeof(pairs));
+    }
+};
+static InitGameViewPendingCallbacks g_init_game_view_pending_callbacks;
+} // namespace
+
+// Main 00756700: 11-entry (event_id, callback) table (0x58 bytes) for RoutingConnection.
+alignas(4) std::uint8_t game_view_pending_callbacks_00756700[0x58]{};
+
+// Main 006A4F10, 161 bytes: constructs WONAPI::RoutingConnection (0x1C0 bytes).
+void* __fastcall construct_game_view_pending_client_006a4f10(void* receiver, void*) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    construct_async_socket_00636de0(receiver, 0);
+    view_field(self, 0xa0u) = 0;
+    view_field(self, 0xa4u) = 0;
+    view_field(self, 0xa8u) = 0;
+    view_field(self, 0xacu) = 0;
+    view_field(self, 0xb0u) = 0;
+    view_field(self, 0xb4u) = 0x12cu;
+    const auto head = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x0c));
+    view_field(head) = static_cast<ViewWord>(head);
+    view_field(head, 4u) = static_cast<ViewWord>(head);
+    view_field(self, 0xbcu) = static_cast<ViewWord>(head);
+    view_field(self, 0xc0u) = 0;
+    for (std::uint32_t i = 0; i < 0x3du; ++i) {
+        view_field(self, 0xc8u + i * 4u) = 0;
+    }
+    view_field(self, 0x1bcu) = 0;
+    view_field(self) = reinterpret_cast<ViewWord>(routing_connection_table_006fe0b8);
+    view_field<std::uint8_t>(self, 0x50u) = 2;
+    view_field<std::uint8_t>(self, 0xc4u) = 1;
+    return receiver;
+}
+
+// Main 0067ADD0, 425 bytes: closes existing connection and starts PeerAuthOp connect.
+std::uint32_t __fastcall connect_game_view_pending_client_0067add0(
+    void* receiver, void*, const void* address, std::uint32_t timeout) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    ViewLockScope lock(self + 8u);
+    close_game_view_connection_00636ce0(receiver, nullptr);
+    void* const mem = menus::allocate_no_track_object_00401d10(0x2254);
+    const auto auth_op = mem != nullptr
+        ? construct_peer_auth_op_0066ab40(
+            mem, address,
+            reinterpret_cast<void*>(view_field(self, 0xa0u)),
+            view_field(self, 0xa4u), receiver, 1)
+        : 0u;
+    view_ref_assign(self + 0xa8u, auth_op);
+    const auto comp = allocate_game_view_param_completion(
+        reinterpret_cast<void*>(&pending_client_auth_complete_0067a790), self);
+    const auto active = view_field(self, 0xa8u);
+    if (active != 0) {
+        view_ref_assign(active + 0x20u, comp);
+        reinterpret_cast<GameViewClient*>(active)->timeout_0064c8a0(timeout);
+    }
+    return view_field(self, 0xa8u);
+}
+
+// Main 00628FA0, 583 bytes: completion callback for pending RoutingConnection connect/reset.
+void __cdecl game_view_reset_complete_00628fa0(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    reset_game_server_view_00629f90();
+    const auto status = view_field(op, 0x34u);
+    const auto model_addr = reinterpret_cast<std::uintptr_t>(game_view_pending_model_00f78a59);
+    const auto conn = view_field(model_addr);
+    if (status == 0 && conn != 0 && view_field(op, 0x88u) == conn) {
+        const auto cb = reinterpret_cast<std::uintptr_t>(menus::allocate_no_track_object_00401d10(0x0c));
+        if (cb != 0) {
+            view_field(cb, 4u) = 0;
+            view_field(cb, 8u) = reinterpret_cast<ViewWord>(&game_view_register_complete_006288b0);
+            view_field(cb) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+        }
+        std::uint8_t pass_wstr[0x10]{};
+        network::lower_protocol_0062e820(pass_wstr, nullptr, 0);
+        const auto* const pass_src = static_cast<const std::uint16_t*>(view_bss_ptr(0x00f9cde0));
+        reinterpret_cast<GameViewWideString*>(pass_wstr)->assign_00631250(
+            pass_src, menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<ViewWord>(pass_src)));
+
+        std::uint8_t fallback_name[0x10]{};
+        const void* name_ptr = nullptr;
+        bool used_fallback = false;
+        const auto auth_ctx = view_field(reinterpret_cast<std::uintptr_t>(network::worker_record_view_00f95228));
+        if (auth_ctx != 0) {
+            name_ptr = reinterpret_cast<const void*>(auth_ctx + 0x60u);
+        } else {
+            network::lower_protocol_0062e820(fallback_name, nullptr, 0);
+            const auto* const name_src = static_cast<const std::uint16_t*>(view_bss_ptr(0x00f9cde2));
+            reinterpret_cast<GameViewWideString*>(fallback_name)->assign_00631250(
+                name_src, menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<ViewWord>(name_src)));
+            name_ptr = fallback_name;
+            used_fallback = true;
+        }
+        routing_register_client_006a7c80(conn, name_ptr, pass_wstr, 0, 0, 5, 0, reinterpret_cast<void*>(cb));
+        if (used_fallback) network::lower_protocol_0062e820(fallback_name, nullptr, 1);
+        network::lower_protocol_0062e820(pass_wstr, nullptr, 1);
+        view_ref_release(op);
+        return;
+    }
+    const auto err_str = reinterpret_cast<const char*>(network::lower_protocol_00696800(status));
+    char msg[128]{};
+    format_006c4f81(msg, "<%.50s>", err_str);
+    report_game_view_status_0061ce00(0x1b, msg);
+    if (conn != 0) {
+        reinterpret_cast<GameViewModelService*>(conn)->stop_00636d60();
+        if (const auto cur = view_field(model_addr)) {
+            view_ref_release(cur);
+            view_field(model_addr) = 0;
+        }
+    }
+    const auto rate = network::task_rate_005f7c50();
+    const auto now = network::interrupt_count_005f7cd0();
+    view_field(reinterpret_cast<std::uintptr_t>(game_view_reset_deadline_00f78a5f)) =
+        static_cast<ViewWord>(now + rate * 60);
+    view_ref_release(op);
+}
+
+// Main 00629280, 1512 bytes: completion callback for GetDirOp server list refresh.
+void __cdecl game_view_refresh_complete_00629280(void* op_raw) {
+    const auto op = reinterpret_cast<std::uintptr_t>(op_raw);
+    const auto gate_addr = reinterpret_cast<std::uintptr_t>(game_view_gate_00f997b4);
+    const auto gate = view_field(gate_addr);
+    const auto status = view_field(op, 0x34u);
+    if (gate == 0 || view_bss<std::uint32_t>(0x00f9cd74) != 2u) {
+        clear_game_view_refresh_state_00629a80();
+    } else if (status == 0) {
+        const auto req = view_field(gate, 0x104u);
+        const auto list_head = req != 0 ? view_field(req, 0x34u) : 0u;
+        const auto count = req != 0 ? view_field(req, 0x38u) : 0u;
+        if (list_head != 0 && count != 0) {
+            void* const raw_alloc = menus::allocate_no_track_object_00401d10(count * 0xf8u + 4u);
+            if (raw_alloc != nullptr) {
+                *static_cast<std::uint32_t*>(raw_alloc) = count;
+                auto* const records = static_cast<std::uint8_t*>(raw_alloc) + 4;
+                std::memset(records, 0, count * 0xf8u);
+                for (std::uint32_t i = 0; i < count; ++i) {
+                    construct_game_view_address_00638770(records + i * 0xf8u + 0xc4u, nullptr);
+                }
+                view_field(reinterpret_cast<std::uintptr_t>(game_view_model_bank_00f9cd9c)) =
+                    reinterpret_cast<ViewWord>(records);
+                view_field(reinterpret_cast<std::uintptr_t>(game_view_model_count_00f9cd98)) = count;
+                std::uint32_t idx = 0;
+                for (auto node = view_field(list_head); node != list_head && idx < count;
+                     node = view_field(node), ++idx) {
+                    const auto ent = view_field(node, 8u);
+                    if (ent == 0) continue;
+                    auto* const rec = records + idx * 0xf8u;
+                    std::uint8_t peer_addr[0x28]{};
+                    game_view_peer_address_00644430(reinterpret_cast<void*>(ent), nullptr, peer_addr);
+                    rec[0xc4] = peer_addr[0];
+                    assign_native_substring_0062e040(rec + 0xc8, nullptr, peer_addr + 4, 0, 0xffffffffu);
+                    std::memcpy(rec + 0xd8, peer_addr + 0x14, 0x11u);
+                    view_free_cow_string(reinterpret_cast<std::uintptr_t>(peer_addr + 4));
+                }
+                view_bss<std::uint32_t>(0x00f9cda8) = idx;
+                view_bss<std::uint32_t>(0x00f9cdac) = 0;
+                view_bss<std::uint32_t>(0x00f9cdb0) = 0;
+                view_field(reinterpret_cast<std::uintptr_t>(game_view_model_capacity_00f9cda0)) = 1;
+                view_ref_release(gate);
+                view_field(gate_addr) = 0;
+                view_ref_release(op);
+                return;
+            }
+        }
+    }
+    if (const auto old_gate = view_field(gate_addr)) {
+        view_ref_release(old_gate);
+        view_field(gate_addr) = 0;
+    }
+    const auto rate = network::task_rate_005f7c50();
+    const auto now = network::interrupt_count_005f7cd0();
+    view_bss<std::uint32_t>(0x00f9522c) = static_cast<std::uint32_t>(now + rate * 10);
+    view_ref_release(op);
+}
+
 #pragma runtime_checks("", restore)
 }

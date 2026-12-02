@@ -5,10 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__)
-#error Server BillboardDescriptor requires Win32 MSVC.
-#endif
+#include <cstring>
 
 #pragma runtime_checks("", off)
 namespace nr2003::server {
@@ -23,6 +20,7 @@ char billboard_axis_format_00753a48[29] = "%saxis x, y, z = %f, %f, %f\n";
 namespace {
 using Word = std::uint32_t;
 using nr::physics::persistent_detail::add;
+using nr::physics::persistent_detail::pointer;
 using nr::physics::persistent_detail::word;
 
 struct BillboardMethods {
@@ -41,61 +39,32 @@ static_assert(offsetof(BillboardMethods, describe) == 0x0c);
 static_assert(offsetof(BillboardMethods, query) == 0x10);
 static_assert(offsetof(BillboardMethods, clone) == 0x14);
 extern const BillboardMethods billboard_descriptor_table_006f76bc;
+
+inline std::uint64_t read_raw_double_bits(const void *ptr) {
+  std::uint64_t bits = 0;
+  std::memcpy(&bits, ptr, sizeof(bits));
+  return bits;
+}
 } // namespace
 
-// The GroupingNode constructor leaves the receiver in EDX as well as EAX.
-__declspec(naked) void *__fastcall construct_model_billboard_005d9620(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call construct_grouping_node_005d88b0
-    xor eax, eax
-    mov dword ptr [esi], offset billboard_descriptor_table_006f76bc
-    mov [esi + 3ch], eax
-    mov [esi + 40h], eax
-    mov [esi + 44h], eax
-    mov [esi + 48h], eax
-    mov [esi + 4ch], eax
-    mov [esi + 50h], eax
-    mov [esi + 54h], eax
-    mov [esi + 58h], eax
-    mov [esi + 5ch], eax
-    mov [esi + 60h], eax
-    mov [esi + 64h], eax
-    mov [esi + 68h], eax
-    mov [esi + 6ch], eax
-    mov eax, esi
-    pop esi
-    ret
-  }
+// 005D9620.
+void *__fastcall construct_model_billboard_005d9620(void *object) {
+  construct_grouping_node_005d88b0(object);
+  *static_cast<const BillboardMethods **>(object) =
+      &billboard_descriptor_table_006f76bc;
+  std::memset(static_cast<unsigned char *>(object) + 0x3c, 0, 0x34);
+  return object;
 }
 
-// The allocator output word starts as the incoming ECX and is popped back.
-__declspec(naked) void *__cdecl create_model_billboard_005d7b70() {
-  __asm {
-    push ecx
-    lea eax, [esp]
-    push 70h
-    push eax
-    call _memAlloc
-    add esp, 8
-    test eax, eax
-    je allocation_failed
-    mov ecx, [esp]
-    test ecx, ecx
-    je allocation_failed
-    call construct_model_billboard_005d9620
-    test eax, eax
-    je allocation_done
-    inc dword ptr [eax + 4]
-  allocation_done:
-    pop ecx
-    ret
-  allocation_failed:
-    xor eax, eax
-    pop ecx
-    ret
-  }
+// 005D7B70.
+void *__cdecl create_model_billboard_005d7b70() {
+  void *allocation = nullptr;
+  if (_memAlloc(&allocation, 0x70) == 0 || !allocation)
+    return nullptr;
+  void *const object = construct_model_billboard_005d9620(allocation);
+  if (object)
+    word(object, 4) = word(object, 4) + 1u;
+  return object;
 }
 
 __declspec(noinline) void __fastcall
@@ -120,206 +89,81 @@ void *__fastcall delete_model_billboard_005e3810(void *object, void *,
   return object;
 }
 
-// AL is the status; the untouched EAX high bytes and EDX depend on the path.
-__declspec(naked) std::uint8_t __fastcall
-copy_model_billboard_005d9690(void *, void *, void *, void *) {
-  __asm {
-    mov eax, [esp + 8]
-    push ebx
-    push esi
-    push edi
-    mov edi, [esp + 10h]
-    push eax
-    push edi
-    mov esi, ecx
-    call copy_grouping_node_data_005d88e0
-    mov bl, al
-    test bl, bl
-    je copy_done
-    mov ecx, [esi + 3ch]
-    mov [edi + 3ch], ecx
-    mov edx, [esi + 40h]
-    mov [edi + 40h], edx
-    mov eax, [esi + 44h]
-    mov [edi + 44h], eax
-    mov ecx, [esi + 48h]
-    mov [edi + 48h], ecx
-    mov edx, [esi + 4ch]
-    mov [edi + 4ch], edx
-    mov eax, [esi + 50h]
-    mov [edi + 50h], eax
-    mov ecx, [esi + 54h]
-    mov [edi + 54h], ecx
-    mov edx, [esi + 58h]
-    mov [edi + 58h], edx
-    mov eax, [esi + 5ch]
-    mov [edi + 5ch], eax
-    mov ecx, [esi + 60h]
-    mov [edi + 60h], ecx
-    mov edx, [esi + 64h]
-    mov [edi + 64h], edx
-    mov eax, [esi + 68h]
-    mov [edi + 68h], eax
-    mov ecx, [esi + 6ch]
-    test ecx, ecx
-    je copy_done
-    mov eax, [esp + 14h]
-    mov edx, [ecx]
-    push eax
-    call dword ptr [edx + 14h]
-    test eax, eax
-    mov [edi + 6ch], eax
-    jne copy_done
-    xor bl, bl
-  copy_done:
-    pop edi
-    mov al, bl
-    pop esi
-    pop ebx
-    ret 8
+// 005D9690.
+std::uint8_t __fastcall copy_model_billboard_005d9690(void *source, void *edx,
+                                                      void *dest,
+                                                      void *context) {
+  if (!copy_grouping_node_data_005d88e0(source, edx, dest, context))
+    return 0;
+  std::memcpy(static_cast<unsigned char *>(dest) + 0x3c,
+              static_cast<const unsigned char *>(source) + 0x3c, 0x30);
+  if (void *const child = pointer(word(source, 0x6c))) {
+    using CloneFn = void *(__fastcall *)(void *, void *, void *);
+    auto *const table = *reinterpret_cast<void ***>(child);
+    void *const cloned = reinterpret_cast<CloneFn>(table[5])(child, table, context);
+    word(dest, 0x6c) = reinterpret_cast<std::uintptr_t>(cloned);
+    if (!cloned)
+      return 0;
   }
+  return 1;
 }
 
-// Two pending cdecl packets; use integer pushes to keep all binary64 bits.
-__declspec(naked) void __fastcall
-describe_model_billboard_005d9720(void *, void *, void *) {
-  __asm {
-    push ebp
-    mov ebp, esp
-    and esp, -8
-    push ecx
-    push ebx
-    mov ebx, [ebp + 8]
-    push esi
-    mov esi, ecx
-    push edi
-    push esi
-    push ebx
-    lea ecx, [esp + 14h]
-    call begin_renderer_description_005d86a0
-
-    mov eax, [esi + 50h]
-    mov ecx, [esi + 4ch]
-    mov edx, [esi + 48h]
-    push eax
-    mov eax, [esi + 44h]
-    push ecx
-    mov ecx, [esi + 40h]
-    push edx
-    mov edx, [esi + 3ch]
-    push eax
-    lea edi, [ebx + 4]
-    push ecx
-    push edx
-    push edi
-    push offset billboard_translation_format_00753a24
-    call renderer_diagnostic_006c70b5
-
-    mov eax, [esi + 68h]
-    mov ecx, [esi + 64h]
-    mov edx, [esi + 60h]
-    push eax
-    mov eax, [esi + 5ch]
-    push ecx
-    mov ecx, [esi + 58h]
-    push edx
-    mov edx, [esi + 54h]
-    push eax
-    push ecx
-    push edx
-    push edi
-    push offset billboard_axis_format_00753a48
-    call renderer_diagnostic_006c70b5
-
-    mov ecx, [esi + 6ch]
-    add esp, 40h
-    test ecx, ecx
-    je describe_end
-    mov eax, [ecx]
-    push ebx
-    call dword ptr [eax + 0ch]
-  describe_end:
-    lea ecx, [esp + 0ch]
-    call end_renderer_description_005d86f0
-    pop edi
-    pop esi
-    pop ebx
-    mov esp, ebp
-    pop ebp
-    ret 4
+// 005D9720.
+void __fastcall describe_model_billboard_005d9720(void *object, void *edx,
+                                                  void *context) {
+  void *scope = nullptr;
+  begin_renderer_description_005d86a0(&scope, edx, context, object);
+  auto *const indent = static_cast<unsigned char *>(context) + 4;
+  renderer_diagnostic_006c70b5(
+      billboard_translation_format_00753a24, indent,
+      read_raw_double_bits(add(object, 0x3c)),
+      read_raw_double_bits(add(object, 0x44)),
+      read_raw_double_bits(add(object, 0x4c)));
+  renderer_diagnostic_006c70b5(
+      billboard_axis_format_00753a48, indent,
+      read_raw_double_bits(add(object, 0x54)),
+      read_raw_double_bits(add(object, 0x5c)),
+      read_raw_double_bits(add(object, 0x64)));
+  if (void *const child = pointer(word(object, 0x6c))) {
+    using DescribeFn = void(__fastcall *)(void *, void *, void *);
+    auto *const table = *reinterpret_cast<void ***>(child);
+    reinterpret_cast<DescribeFn>(table[3])(child, table, context);
   }
+  end_renderer_description_005d86f0(&scope);
 }
 
-// First call inherits EDX; the second gets the child's table in EDX.
-__declspec(naked) Word __fastcall query_model_billboard_005d97b0(void *, void *,
-                                                                 void *) {
-  __asm {
-    push esi
-    push edi
-    mov edi, [esp + 0ch]
-    mov esi, ecx
-    push esi
-    mov ecx, edi
-    mov eax, [edi]
-    call dword ptr [eax + 8]
-    test eax, eax
-    jne query_done
-    mov ecx, [esi + 6ch]
-    test ecx, ecx
-    je query_done
-    mov edx, [ecx]
-    push edi
-    call dword ptr [edx + 10h]
-  query_done:
-    pop edi
-    pop esi
-    ret 4
+// 005D97B0.
+Word __fastcall query_model_billboard_005d97b0(void *object, void *edx,
+                                               void *visitor) {
+  using VisitFn = Word(__fastcall *)(void *, void *, void *);
+  auto *const visitor_table = *reinterpret_cast<void ***>(visitor);
+  if (const Word hit = reinterpret_cast<VisitFn>(visitor_table[2])(visitor, edx, object))
+    return hit;
+  if (void *const child = pointer(word(object, 0x6c))) {
+    auto *const child_table = *reinterpret_cast<void ***>(child);
+    return reinterpret_cast<VisitFn>(child_table[4])(child, child_table, visitor);
   }
+  return 0;
 }
 
-// Keep lookup's ECX into the allocator path and factory's EDX into copy.
-__declspec(naked) void *__fastcall
-clone_model_billboard_005d97e0(void *, void *, void *) {
-  __asm {
-    push ebx
-    push esi
-    mov esi, [esp + 0ch]
-    mov ebx, ecx
-    push ebx
-    mov ecx, esi
-    mov eax, [esi]
-    call dword ptr [eax + 0ch]
-    test eax, eax
-    jne clone_hit
-    push edi
-    call create_model_billboard_005d7b70
-    mov edi, eax
-    test edi, edi
-    je clone_done
-    push esi
-    push edi
-    mov ecx, ebx
-    call copy_model_billboard_005d9690
-    test al, al
-    push edi
-    jne clone_insert
-    call PersistentObject::release
-    add esp, 4
-    xor edi, edi
-    jmp clone_done
-  clone_insert:
-    mov edx, [esi]
-    push ebx
-    mov ecx, esi
-    call dword ptr [edx + 8]
-  clone_done:
-    mov eax, edi
-    pop edi
-  clone_hit:
-    pop esi
-    pop ebx
-    ret 4
+// 005D97E0.
+void *__fastcall clone_model_billboard_005d97e0(void *object, void *edx,
+                                                void *context) {
+  using LookupFn = void *(__fastcall *)(void *, void *, void *);
+  using InsertFn = void(__fastcall *)(void *, void *, void *, void *);
+  auto *const table = *reinterpret_cast<void ***>(context);
+  if (void *const existing = reinterpret_cast<LookupFn>(table[3])(context, edx, object))
+    return existing;
+  void *const copy = create_model_billboard_005d7b70();
+  if (!copy)
+    return nullptr;
+  if (!copy_model_billboard_005d9690(object, nullptr, copy, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
   }
+  auto *const insert_table = *reinterpret_cast<void ***>(context);
+  reinterpret_cast<InsertFn>(insert_table[2])(context, insert_table, object, copy);
+  return copy;
 }
 
 __declspec(noinline) Word __fastcall
@@ -364,8 +208,9 @@ register_model_billboard_005d7bb0() {
   return head;
 }
 
-__declspec(naked) void __cdecl cpp_initializer_005d7ba0() {
-  __asm { jmp register_model_billboard_005d7bb0 }
+// 005D7BA0.
+void __cdecl cpp_initializer_005d7ba0() {
+  register_model_billboard_005d7bb0();
 }
 } // namespace nr2003::server
 #pragma runtime_checks("", restore)

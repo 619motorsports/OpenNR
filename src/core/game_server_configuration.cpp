@@ -2,6 +2,7 @@
 #include "../network/socket_startup.h"
 #include "../network/communication.h"
 #include "../network/socket_service.h"
+#include <cstring>
 #include <intrin.h>
 
 namespace nr2003::core {
@@ -26,43 +27,24 @@ void copy_configuration(void* source) {
 }
 void duration_sum(void* configuration,std::uint32_t kind,volatile std::uint32_t* home) {
     const auto count=field<std::int32_t>(configuration,0x67);
-    const auto row=reinterpret_cast<std::uintptr_t>(configuration)+0x6fu;
-    using nr::physics::track_zero_006ea454;
-    // Keep the sum in ST(0) until the native final binary32 store.
-    __asm {
-        mov edx,home
-        fld dword ptr [track_zero_006ea454]
-        fst dword ptr [edx]
-        mov esi,count
-        test esi,esi
-        jle empty_sum
-        mov ecx,row
-        mov eax,kind
-    next_row:
-        cmp word ptr [ecx-4],4
-        jne advance_row
-        cmp dword ptr [ecx],4913a800h
-        je lap_duration
-        fadd dword ptr [ecx]
-        jmp advance_row
-    lap_duration:
-        movsx edi,word ptr [ecx-2]
-        cmp edi,7fffh
-        je advance_row
-        mov [edx],edi
-        fild dword ptr [edx]
-        fmul dword ptr [configuration_duration_weights_006f3e64+eax*4]
-        faddp st(1),st(0)
-    advance_row:
-        add ecx,8
-        dec esi
-        jne next_row
-        fstp dword ptr [edx]
-        jmp sum_done
-    empty_sum:
-        fstp st(0)
-    sum_done:
+    auto row=reinterpret_cast<std::uintptr_t>(configuration)+0x6fu;
+    double sum=static_cast<double>(nr::physics::track_zero_006ea454);
+    float stored=static_cast<float>(sum);
+    std::memcpy(const_cast<std::uint32_t*>(home),&stored,sizeof(stored));
+    if (count<=0) return;
+    for (std::int32_t i=0;i<count;++i,row+=8) {
+        if (*reinterpret_cast<const std::int16_t*>(row-4)!=4) continue;
+        if (*reinterpret_cast<const std::uint32_t*>(row)==0x4913a800u) {
+            const auto laps=static_cast<std::int32_t>(*reinterpret_cast<const std::int16_t*>(row-2));
+            if (laps!=0x7fff) {
+                sum+=static_cast<double>(laps)*static_cast<double>(configuration_duration_weights_006f3e64[kind]);
+            }
+        } else {
+            sum+=static_cast<double>(*reinterpret_cast<const float*>(row));
+        }
     }
+    stored=static_cast<float>(sum);
+    std::memcpy(const_cast<std::uint32_t*>(home),&stored,sizeof(stored));
 }
 using network::format_network_message_00619640;
 using network::submit_context_transfer_005c38b0;
@@ -92,42 +74,18 @@ __declspec(noinline) void __cdecl apply_server_configuration_004f9780(void*,std:
     field(game_server_session_00bebd38,0xad)=field(output);
 }
 
-// Main 004F9E70..004F9EBB, 76 bytes. Formatter arguments remain pending through submission.
-__declspec(naked) std::uint32_t __cdecl report_server_model_004f9e70(std::uint8_t*,std::uint32_t,std::uint32_t,const char*) {
-    __asm {
-        sub esp,54h
-        mov eax,[esp+5ch]
-        mov ecx,[esp+64h]
-        mov edx,[esp+60h]
-        push edi
-        mov [esp+4],eax
-        push ecx
-        push edx
-        lea eax,[esp+10h]
-        push 50h
-        push eax
-        call format_network_message_00619640
-        lea ecx,[esp+14h]
-        lea edi,[esp+18h]
-        push ecx
-        or ecx,-1
-        xor eax,eax
-        mov edx,[esp+70h]
-        repne scasb
-        not ecx
-        add ecx,4
-        push ecx
-        push 41h
-        push edx
-        call submit_context_transfer_005c38b0
-        add esp,20h
-        pop edi
-        add esp,54h
-        ret
-    }
+// Main 004F9E70..004F9EBB, 76 bytes.
+std::uint32_t __cdecl report_server_model_004f9e70(std::uint8_t* target,std::uint32_t kind,std::uint32_t message_id,const char* arg) {
+    struct ServerMessagePacket {
+        std::uint32_t kind;
+        char text[80];
+    } packet;
+    packet.kind=kind;
+    format_network_message_00619640(packet.text,0x50,message_id,arg);
+    return submit_context_transfer_005c38b0(target,0x41u,static_cast<std::uint32_t>(std::strlen(packet.text)+5u),&packet);
 }
 
-// Main 004F9EC0..004F9F93, 212 bytes. Both actual public words become native scratch homes.
+// Main 004F9EC0..004F9F93, 212 bytes.
 __declspec(noinline) std::uint32_t __cdecl validate_server_configuration_004f9ec0(void*,std::uint32_t*) {
     auto* homes=reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
     auto* output=pointer(homes[1]);
@@ -143,17 +101,10 @@ __declspec(noinline) std::uint32_t __cdecl validate_server_configuration_004f9ec
     if (!server_duration_limit_0056e190()) return 1;
     const auto kind=configuration_track_kind_00595670(configuration);
     duration_sum(configuration,kind,homes+1);
-    homes[0]=static_cast<std::uint32_t>(server_duration_limit_0056e190())*60u;
-    std::uint32_t status;
-    __asm {
-        mov ecx,homes
-        fild dword ptr [ecx]
-        fcomp dword ptr [ecx+4]
-        fnstsw ax
-        movzx eax,ax
-        mov status,eax
-    }
-    if (status&0x100u) {field(output)=0x88e;return 0;}
+    const auto limit_seconds=static_cast<std::int32_t>(server_duration_limit_0056e190()*60u);
+    float sum_seconds=0.0f;
+    std::memcpy(&sum_seconds,const_cast<std::uint32_t*>(homes+1),sizeof(sum_seconds));
+    if (static_cast<float>(limit_seconds)<sum_seconds) {field(output)=0x88e;return 0;}
     return 1;
 }
 

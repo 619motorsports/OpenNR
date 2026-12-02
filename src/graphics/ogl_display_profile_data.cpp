@@ -1,4 +1,18 @@
+#include "ogl_display_modes.h"
+#include "ogl_texture_interface.h"
+#include "ogl_crt_error.h"
+#include <GL/gl.h>
+#include <intrin.h>
+#include "ogl_profile_export_leaves.h"
+#include "ogl_compiled_state.h"
+#include "ogl_display_adapter.h"
+#include "ogl_named_resource_destroy.h"
+#include "ogl_named_resource_virtuals.h"
+#include "ogl_screenshot.h"
 #include "ogl_display_profile.h"
+#include "ogl_startup_profile.h"
+#include "ogl_crt_format.h"
+#include "ogl_rts_program_profile.h"
 
 namespace nr::graphics {
 char ogl_display_profile_text_100711d8[13] = "rend_ogl.ini";

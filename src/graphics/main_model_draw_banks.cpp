@@ -49,17 +49,17 @@ static volatile std::uint8_t& byte(std::uintptr_t p) { return *reinterpret_cast<
 static inline long double read_float(std::uintptr_t p) {
     return core::binding_load_float(*reinterpret_cast<const volatile float*>(p));
 }
+static inline std::uint16_t compare_x87(long double left, long double right) {
+    if (left > right) return 0x0000u;
+    if (left < right) return 0x0100u;
+    if (left == right) return 0x4000u;
+    return 0x4500u;
+}
 static inline std::uint16_t compare_float(std::uintptr_t left, std::uintptr_t right) {
-    std::uint16_t status;
-    const auto value = read_float(left);
-    const auto& bound = *reinterpret_cast<const volatile float*>(right);
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound) : "st");
-    return status;
+    return compare_x87(read_float(left), read_float(right));
 }
 static inline std::uint16_t compare_double(long double value, const volatile double& bound) {
-    std::uint16_t status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound) : "st");
-    return status;
+    return compare_x87(value, static_cast<long double>(bound));
 }
 static std::uint16_t compare_delta(std::uintptr_t left, std::uintptr_t origin) {
 #if defined(NR2003_SERVER_FOREGROUND)

@@ -18,21 +18,12 @@ using network::auxiliary_fp::multiply_float;
 // Main 006EA44C / Server 006E944C both contain the float word 3F000000.
 constexpr float half_step = 0.5f;
 
-// Direct memory operands keep Clang from staging binary32 values through
-// scratch slots.
 long double read_float(const volatile void *base, unsigned offset = 0) {
-  long double value;
-  __asm__ volatile("flds %1"
-                   : "=t"(value)
-                   : "m"(field<float>(base, offset)->value));
-  return value;
+  return static_cast<long double>(field<float>(base, offset)->value);
 }
 
 void store_float(volatile void *base, unsigned offset, long double value) {
-  __asm__ volatile("fstps %0"
-                   : "=m"(field<float>(base, offset)->value)
-                   : "t"(value)
-                   : "st");
+  field<float>(base, offset)->value = static_cast<float>(value);
 }
 
 void sum_vector(void *output, const void *left, const void *right) {
@@ -126,12 +117,7 @@ void *__cdecl apply_car_samples_005f6320(void *object, std::uint32_t step) {
   sum_vector(delta, car + 0x8c, car + 0x124);
   const auto angular_scale = multiply_float(read_float(&step), &half_step);
   for (unsigned lane = 0; lane != 12; lane += 4) {
-    auto component = read_float(delta, lane);
-    // The native multiply takes the component in ST(0) and the live scale in
-    // ST(1).
-    __asm__ volatile("fmul %%st(1), %%st"
-                     : "+t"(component)
-                     : "u"(angular_scale));
+    const auto component = read_float(delta, lane) * angular_scale;
     store_float(delta, lane, component);
   }
   integrate_orientation(car, delta);

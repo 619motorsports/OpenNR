@@ -1377,7 +1377,7 @@ void __fastcall draw_material_passes(CompiledMaterialReference* reference) {
         if (auto callback = dxg_traversal_appearance_callback_100b6bdc) callback();
         if constexpr (Detail) apply_material_detail(*reference);
         const auto flags = read_field<Word>(dxg_material_pass_record_100b6bcc, 0);
-        if (mask & flags) {
+        if (!(mask & flags)) {
             if (flags & 4u) mask |= 8u;
             call_group_child<void>(reference->child, Detail ? 0x0c : 0x10);
         }
@@ -1396,7 +1396,7 @@ Byte __fastcall test_material_passes_1002ac10(CompiledMaterialReference* referen
     for (GroupCount i = 0; i < count;) {
         select_material_pass(material_passes(*reference), i);
         const auto flags = read_field<Word>(dxg_material_pass_record_100b6bcc, 0);
-        if ((mask & flags) && (flags & 0x31u))
+        if (!(mask & flags) && (flags & 0x31u))
             result |= call_group_child<Byte>(reference->child, 0x14);
         i = static_cast<GroupCount>(static_cast<Word>(dxg_material_pass_index_100b6bc8) + 1u);
         dxg_material_pass_index_100b6bc8 = i;
@@ -1559,12 +1559,8 @@ int compare_appearance_colors(const AppearancePassList& a, const AppearancePassL
 }
 
 int compare_appearance_float(const float& a, const float& b) {
-    // The deleting path can compare a partially initialized candidate after registration fails.
-    // Read the original storage with the same ordered x87 comparison as 1002DE20.
-    unsigned short status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax" : "=a"(status) : "m"(a), "m"(b) : "st");
-    if ((status & 0x0500u) == 0x0100u) return -1;
-    return (status & 0x4100u) == 0 ? 1 : 0;
+    if (a < b) return -1;
+    return a > b ? 1 : 0;
 }
 
 // 1002DE20 orders only material state. Texture identity belongs to the root.
@@ -2819,9 +2815,11 @@ void* __fastcall finalize_lod_10019ae0(CompiledLod* lod) {
 
 // FCOM reports unordered as well as less/equal, and signals for quiet NaNs.
 std::uint16_t compare_lod_distance(long double value, const float& bound) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound));
-    return status;
+    const long double rhs = static_cast<long double>(bound);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 void sort_lod_children(CompiledLod& lod) {
@@ -4582,15 +4580,19 @@ void* __fastcall finalize_billboard_10019e70(CompiledBillboard* object) {
 }
 
 std::uint16_t billboard_compare(long double left, const float& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 std::uint16_t billboard_compare(long double left, const double& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool billboard_less(std::uint16_t status) { return (status & 0x0500u) == 0x0100u; }
@@ -4614,10 +4616,7 @@ void normalize_billboard_10060510(BillboardVector& vector) {
     const auto length = __builtin_sqrtl((x * x + y * y) + z * z);
     constexpr long double minimum_length_1009adc4 = 0x1.79ca1p-67f;
     const auto magnitude = __builtin_fabsl(length);
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax"
-                     : "=a"(status) : "t"(minimum_length_1009adc4), "u"(magnitude) : "st", "st(1)");
-    if (billboard_greater(status)) {
+    if (static_cast<long double>(minimum_length_1009adc4) > magnitude) {
         vector[0] = 1;
         vector[1] = vector[2] = 0;
     } else {
@@ -4772,10 +4771,7 @@ bool billboard_bounds_smaller_10025828(const GroupBounds& source, const void* ch
     binding_store_float(&sz, extent(&source, 2)); // Only the proposed Z extent spills to binary32.
     const auto child_area = (cz * cy + cz * cx) + cy * cx;
     const auto source_area = (sz * sy + sz * sx) + sy * sx;
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax"
-                     : "=a"(status) : "t"(source_area), "u"(child_area) : "st", "st(1)");
-    return billboard_less(status);
+    return source_area < child_area;
 }
 } // namespace
 
@@ -4960,9 +4956,7 @@ bool self_lighting_bounds_smaller(const GroupBounds& source, const Byte* child) 
     const volatile float sz = static_cast<float>(self_lighting_extent(&source, 2));
     const auto child_area = (cz * cy + cz * cx) + cy * cx;
     const auto source_area = (static_cast<long double>(sz) * sy + static_cast<long double>(sz) * sx) + sy * sx;
-    std::uint16_t status;
-    __asm__ volatile("fcom %%st(1); fnstsw %%ax" : "=a"(status) : "t"(source_area), "u"(child_area));
-    return (status & 0x4500u) == 0x0100u;
+    return source_area < child_area;
 }
 }
 

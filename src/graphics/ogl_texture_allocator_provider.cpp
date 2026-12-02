@@ -1,4 +1,6 @@
+#include "ogl_texture_upload.h"
 #include "ogl_texture_interface.h"
+#include "ogl_texture_runtime.h"
 
 namespace nr::graphics {
 
@@ -86,3 +88,4 @@ __declspec(noinline) int __cdecl register_ogl_exit_callback_100595d3(void (__cde
 }
 
 }
+

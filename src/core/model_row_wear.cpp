@@ -13,6 +13,8 @@
 #include "network/session_protected_double.h"
 #include "physics/model_wear.h"
 #include "physics/tire_condition.h"
+#include <cmath>
+#include <cstring>
 #include <intrin.h>
 
 #pragma runtime_checks("", off)
@@ -102,6 +104,24 @@ volatile T& field(const void* base, Word offset = 0) {
     return reinterpret_cast<volatile Packed<T>*>(reinterpret_cast<Word>(base) + offset)->value;
 }
 
+float bits_to_float(Word bits) {
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+Word float_to_bits(float value) {
+    Word bits;
+    std::memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+
+double bits_to_double(std::uint64_t bits) {
+    double value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
 #if defined(NR2003_SERVER_FOREGROUND)
 std::uint8_t* state(Word address) {
     return server_zero_state_00760000 + (address - 0x00760000u);
@@ -112,13 +132,7 @@ std::int32_t selected_session_kind() {
     const auto* selector = state(0xc05848);
     const auto base = reinterpret_cast<Word>(state(0xc05a05));
     const Word packet = field(selector) == 0xffffffffu ? 0u : base + field(selector) * 8u;
-    std::int32_t kind;
-    __asm {
-        mov eax, packet
-        movsx eax, word ptr [eax]
-        mov kind, eax
-    }
-    return kind;
+    return static_cast<std::int32_t>(field<std::int16_t>(reinterpret_cast<const void*>(packet)));
 }
 #endif
 
@@ -177,23 +191,14 @@ void __thiscall ModelDamageState::set_surface_state_0054b480(Word index, Word va
     flags = static_cast<std::uint16_t>(kept | ((value << shift) & 0xfffu));
 }
 
-// Server 0054EA20. Round the power in the argument home, not the final ST0 result.
-__declspec(naked) float __cdecl tire_wear_grip_0054ea20(Word) {
-    __asm {
-        sub esp, 8
-        fld dword ptr [esp + 0ch]
-        fstp qword ptr [esp]
-        fld dword ptr [track_tire_wear_exponent_0074aa4c]
-        fld qword ptr [esp]
-        fxch st(1)
-        call particle_power_x87
-        fstp dword ptr [esp + 0ch]
-        fld dword ptr [track_tire_wear_loss_0074aa48]
-        fmul dword ptr [esp + 0ch]
-        fsubr dword ptr [one]
-        add esp, 8
-        ret
-    }
+// Server 0054EA20. Round the power before scaling.
+float __cdecl tire_wear_grip_0054ea20(Word wear) {
+    const double base = static_cast<double>(bits_to_float(wear));
+    const float powered = static_cast<float>(
+        std::pow(base, static_cast<double>(track_tire_wear_exponent_0074aa4c)));
+    return static_cast<float>(
+        1.0 - static_cast<double>(track_tire_wear_loss_0074aa48) *
+                  static_cast<double>(powered));
 }
 #endif
 
@@ -217,204 +222,90 @@ __declspec(noinline) void __thiscall ModelRowCondition::ROW_WEAR_ENTRY(Word, Wor
         return;
     }
 
-    Word increment;
-    // Native scratch holds the multiplier, then the threshold, wear and chance.
-    struct { Word low, high; } scratch;
-    Word peak;
-    if (selected_session_kind() == 5) {
-        __asm fld dword ptr [one]
-    } else {
-        const Word multiplier = (field(configuration(), 0x50) & 3u) + 1u;
-        __asm {
-            mov eax, multiplier
-            mov dword ptr [scratch + 4], 0
-            mov dword ptr [scratch], eax
-            fild qword ptr [scratch]
+    const double base_multiplier = selected_session_kind() == 5
+        ? 1.0
+        : static_cast<double>((field(configuration(), 0x50) & 3u) + 1u);
+    float increment = static_cast<float>(
+        base_multiplier * static_cast<double>(bits_to_float(field(row, 0x40))));
+    const float base_temp = bits_to_float(field(row, 0x54));
+    const float ceiling_temp = bits_to_float(field(row, 0x58));
+    const float threshold = static_cast<float>(
+        static_cast<double>(base_temp) -
+        (static_cast<double>(ceiling_temp) - static_cast<double>(base_temp)) *
+            static_cast<double>(bits_to_float(threshold_blend)));
+
+    float peak = static_cast<float>(ROW_WEAR_SESSION(row + 0x160));
+    if (ROW_WEAR_SESSION(row + 0x18c) > static_cast<double>(peak))
+        peak = static_cast<float>(ROW_WEAR_SESSION(row + 0x18c));
+    if (ROW_WEAR_SESSION(row + 0x1b8) > static_cast<double>(peak))
+        peak = static_cast<float>(ROW_WEAR_SESSION(row + 0x1b8));
+
+    if (peak > threshold) {
+        const double scaled =
+            (static_cast<double>(peak) - static_cast<double>(threshold)) *
+            static_cast<double>(bits_to_float(field(row, 0x44)));
+        double delta = scaled * scaled * scaled;
+        const float load = bits_to_float(field(row, 0x2cc));
+        if (load < bits_to_float(load_limit)) {
+            delta *= (1.0 / (static_cast<double>(load) + 1.0)) *
+                         static_cast<double>(bits_to_float(load_scale)) -
+                     1.0;
         }
-    }
-    __asm {
-        mov edx, row
-        fmul dword ptr [edx + 40h]
-        fstp dword ptr [increment]
-        fld dword ptr [edx + 58h]
-        fsub dword ptr [edx + 54h]
-        fmul dword ptr [threshold_blend]
-        fsubr dword ptr [edx + 54h]
-        fstp dword ptr [scratch]
-
-        lea ecx, [edx + 160h]
-        call ROW_WEAR_SESSION
-        fstp dword ptr [peak]
-        mov ecx, row
-        add ecx, 18ch
-        call ROW_WEAR_SESSION
-        fcomp dword ptr [peak]
-        fnstsw ax
-        test ax, 4100h
-        jnz next_sample
-        mov ecx, row
-        add ecx, 18ch
-        call ROW_WEAR_SESSION
-        fstp dword ptr [peak]
-    next_sample:
-        mov ecx, row
-        add ecx, 1b8h
-        call ROW_WEAR_SESSION
-        fcomp dword ptr [peak]
-        fnstsw ax
-        test ax, 4100h
-        jnz test_peak
-        mov ecx, row
-        add ecx, 1b8h
-        call ROW_WEAR_SESSION
-        fstp dword ptr [peak]
-    test_peak:
-        fld dword ptr [peak]
-        fcomp dword ptr [scratch]
-        fnstsw ax
-        test ax, 4100h
-        jnz scale_increment
-        mov edx, row
-        fld dword ptr [peak]
-        fsub dword ptr [scratch]
-        fmul dword ptr [edx + 44h]
-        fld st(0)
-        fmul st(0), st(1)
-        fmulp st(1), st(0)
-        fld dword ptr [edx + 2cch]
-        fcomp dword ptr [load_limit]
-        fnstsw ax
-        test ah, 5
-        jp add_increment
-        fld dword ptr [edx + 2cch]
-        fadd dword ptr [one]
-        fdivr dword ptr [one]
-        fmul dword ptr [load_scale]
-        fsub dword ptr [one]
-        fmulp st(1), st(0)
-    add_increment:
-        fadd dword ptr [increment]
-        fstp dword ptr [increment]
-    scale_increment:
+        increment = static_cast<float>(delta + static_cast<double>(increment));
     }
 
-    unsigned char positive;
-    __asm {
-        call ROW_WEAR_RATE
-        mov edx, home
-        fmul dword ptr [increment]
-        fmul dword ptr [edx + 4]
-        fmul qword ptr [wear_step_scale]
-        fst dword ptr [edx + 4]
-        fmul dword ptr [edx]
-        fst dword ptr [scratch]
-        fcomp dword ptr [zero]
-        fnstsw ax
-        test ax, 4100h
-        setz positive
-    }
-    if (!positive) return;
+    const double wear_rate =
+        static_cast<double>(ROW_WEAR_RATE()) *
+        static_cast<double>(increment) *
+        static_cast<double>(bits_to_float(home[1])) *
+        bits_to_double(wear_step_scale);
+    home[1] = float_to_bits(static_cast<float>(wear_rate));
+    const double wear_delta = wear_rate * static_cast<double>(bits_to_float(home[0]));
+    const float wear_delta_f = static_cast<float>(wear_delta);
+    if (!(wear_delta > 0.0)) return;
 
-    __asm {
-        mov ecx, record
-        call ROW_WEAR_SESSION
-        fadd dword ptr [scratch]
-        fstp dword ptr [increment]
-        lea eax, increment
-        mov ecx, record
-        push eax
-        call ROW_WEAR_STORE
-        fstp st(0)
-    }
+    const float updated_wear = static_cast<float>(
+        ROW_WEAR_SESSION(record) + static_cast<double>(wear_delta_f));
+    (void)ROW_WEAR_STORE(record, nullptr, &updated_wear);
 
-    unsigned char above_threshold;
-    decode_wear(record, &scratch.low);
-    __asm {
-        fld dword ptr [scratch]
-        fcomp dword ptr [failure_threshold]
-        fnstsw ax
-        test ax, 4100h
-        setz above_threshold
-    }
-    if (above_threshold) {
-        unsigned char below_full;
-        decode_wear(record, &scratch.low);
-        __asm {
-            fld dword ptr [scratch]
-            fcomp dword ptr [one]
-            fnstsw ax
-            test ah, 5
-            setnp below_full
-        }
-        if (below_full) {
-            __asm {
-                mov edx, home
-                fld qword ptr [failure_exponent]
-                fld dword ptr [failure_scale]
-                fdiv dword ptr [edx + 4]
-                fdiv dword ptr [edx]
-                fdivr dword ptr [one]
-                call ROW_WEAR_POWER
-                fsubr qword ptr [probability_one]
-                fstp qword ptr [scratch]
-            }
-            if (lane == 1) {
-                __asm {
-                    fld qword ptr [scratch]
-                    _emit 0xdc
-                    _emit 0xc0  // FADD ST(0), ST(0) with the native encoding.
-                    fstp qword ptr [scratch]
-                }
-            }
-            unsigned char failed;
-            __asm {
-                push 0
-                call ROW_WEAR_RANDOM
-                fcomp qword ptr [scratch]
-                add esp, 4
-                fnstsw ax
-                test ah, 5
-                setnp failed
-            }
-            if (failed) publish_failed_wear(record, home);
+    Word decoded_bits = 0;
+    decode_wear(record, &decoded_bits);
+    if (bits_to_float(decoded_bits) > bits_to_float(failure_threshold)) {
+        decode_wear(record, &decoded_bits);
+        if (bits_to_float(decoded_bits) < 1.0f) {
+            const double exponent =
+                1.0 / ((static_cast<double>(bits_to_float(failure_scale)) /
+                        static_cast<double>(bits_to_float(home[1]))) /
+                       static_cast<double>(bits_to_float(home[0])));
+            double chance = bits_to_double(probability_one) -
+                            std::pow(bits_to_double(failure_exponent), exponent);
+            if (lane == 1) chance += chance;
+            const double roll =
+                reinterpret_cast<double(__cdecl*)(std::uint32_t)>(&ROW_WEAR_RANDOM)(0);
+            if (roll < chance) publish_failed_wear(record, home);
         }
     }
 
     auto* time_home = const_cast<Word*>(home);
     decode_wear(record, time_home);
-    unsigned char less_bit;
-    __asm {
-        mov edx, time_home
-        fld dword ptr [edx]
-        fcomp dword ptr [one]
-        fnstsw ax
-        test ax, 100h
-        setnz less_bit
-    }
     // C0 alone is set on both less-than and unordered. Read the value again.
-    if (less_bit) {
+    if (!(bits_to_float(*time_home) >= 1.0f)) {
         decode_wear(record, time_home);
         const Word grip_wear = *home;
-        __asm {
-            push grip_wear
-            call ROW_WEAR_GRIP
-            mov edx, row
-            fstp dword ptr [edx + 0cch]
-            add esp, 4
-        }
+#if defined(NR2003_SERVER_FOREGROUND)
+        const float grip = ROW_WEAR_GRIP(grip_wear);
+#else
+        const float grip = ROW_WEAR_GRIP(bits_to_float(grip_wear));
+#endif
+        field(row, 0xcc) = float_to_bits(grip);
     } else {
         const Word wheel_index = field(row, 0x6c);
         field(row) = 0;
         packet->ROW_WEAR_SET_LANE(wheel_index, 2);
         *home = one;
-        __asm {
-            mov ecx, record
-            push time_home
-            call ROW_WEAR_STORE
-            mov edx, row
-            mov dword ptr [edx + 0cch], 3f19999ah
-            fstp st(0)
-        }
+        const float full_wear = 1.0f;
+        (void)ROW_WEAR_STORE(record, nullptr, &full_wear);
+        field(row, 0xcc) = failed_grip;
     }
 }
 } // namespace nr2003::{core, server}

@@ -3,6 +3,7 @@
 #include "../physics/model_damage_totals.h"
 #include "../physics/model_wear.h"
 #include "../physics/pit_lane_query.h"
+#include "../physics/track_coordinates.h"
 #include "game_server_session_step.h"
 #include "game_server_session_transition.h"
 #include "game_server_status_packets.h"
@@ -14,7 +15,108 @@
 #include <cstddef>
 #include <cstdint>
 
+namespace nr::physics {
+
+// Clang requires free functions for naked bodies. Bind them to the member
+// symbols.
+std::int32_t __thiscall pit_lane_count_00536160(PitLaneMap *) __asm__(
+    "?count_00536160@PitLaneMap@physics@nr@@QAEHXZ");
+std::uint8_t __thiscall
+contains_range_00536510(PitLaneMap *, float, std::int32_t) __asm__(
+    "?contains_range_00536510@PitLaneMap@physics@nr@@QAEEMH@Z");
+std::uint8_t __thiscall find_directional_segment_005365c0(
+    PitLaneMap *, const void *,
+    std::int32_t *) __asm__("?find_directional_segment_005365c0@PitLaneMap@"
+                            "physics@nr@@QAEEPBXPAH@Z");
+
+// Main [00536510, 00536579): raw wrapped index, and a separate argument-home
+// load for each x87 comparison that is reached.
+std::uint8_t __thiscall
+contains_range_00536510(PitLaneMap *self, float value, std::int32_t index) {
+  auto *const entry = reinterpret_cast<const std::uint8_t *>(self) +
+                      static_cast<std::uint32_t>(index) * 0x394u;
+  const auto mode = entry[0x16];
+  const auto &start = *reinterpret_cast<const volatile float *>(entry + 0x17);
+  const auto &end = *reinterpret_cast<const volatile float *>(entry + 0x1b);
+  auto is_le_end = [&]() {
+    const auto order = nr2003::core::binding_compare_float(
+        nr2003::core::binding_load_float(value), end);
+    return order == nr2003::core::X87Order::less ||
+           order == nr2003::core::X87Order::equal;
+  };
+  if (mode == 0) {
+    if (nr2003::core::binding_compare_float(
+            nr2003::core::binding_load_float(value), start) !=
+        nr2003::core::X87Order::greater) {
+      return 0;
+    }
+    return is_le_end() ? 1 : 0;
+  }
+  if (mode == 1) {
+    if (nr2003::core::binding_compare_float(
+            nr2003::core::binding_load_float(value), start) ==
+        nr2003::core::X87Order::greater) {
+      return 1;
+    }
+    return is_le_end() ? 1 : 0;
+  }
+  return 0;
+}
+
+// Main [005365C0, 00536651): scan pit-lane segments matching pose kind, range,
+// and lateral side.
+std::uint8_t __thiscall
+find_directional_segment_005365c0(PitLaneMap *self, const void *pose,
+                                  std::int32_t *out_index) {
+  if (!pose)
+    return 0;
+  if (pit_lane_count_00536160(self) <= 0)
+    return 0;
+  const auto *const pose_bytes = static_cast<const std::uint8_t *>(pose);
+  const auto kind = *reinterpret_cast<const std::uint32_t *>(pose_bytes + 0x50);
+  const auto *const self_bytes = reinterpret_cast<const std::uint8_t *>(self);
+  std::int32_t index = 0;
+  for (;;) {
+    if (kind == 2 || kind == 4) {
+      const auto pos = *reinterpret_cast<const float *>(pose_bytes + 0x3c);
+      if (contains_range_00536510(self, pos, index)) {
+        const auto &lateral =
+            *reinterpret_cast<const volatile float *>(pose_bytes + 0x40);
+        const auto order = nr2003::core::binding_compare_float(
+            nr2003::core::binding_load_float(lateral), track_zero_006ea454);
+        const auto side =
+            self_bytes[0x14u + static_cast<std::uint32_t>(index) * 0x394u];
+        const bool matches = side == 0 ? (order == nr2003::core::X87Order::greater)
+                                       : (order == nr2003::core::X87Order::less);
+        if (matches) {
+          if (out_index)
+            *out_index = index;
+          return 1;
+        }
+      }
+    }
+    ++index;
+    if (index >= pit_lane_count_00536160(self))
+      return 0;
+  }
+}
+
+} // namespace nr::physics
+
 namespace nr2003::core {
+using nr::physics::find_directional_segment_005365c0;
+using nr::physics::pit_lane_map_00bdbd98;
+
+// Main [0052E780, 0052E79E): a clear car+4 gate skips the live pose load.
+std::uint8_t __thiscall
+pit_exit_direction_allowed_0052e780(std::uint8_t *car) {
+  if (*reinterpret_cast<const std::uint32_t *>(car + 4) == 0)
+    return 1;
+  const auto *const pose = *reinterpret_cast<const void *const *>(car + 0x5ae);
+  return find_directional_segment_005365c0(&pit_lane_map_00bdbd98, pose,
+                                           nullptr);
+}
+
 extern unsigned char main_zero_state_00761000[0x84f000];
 
 long double __cdecl remaining_rules_track_wrap(
@@ -156,12 +258,8 @@ void update_active_lanes(Byte *self) {
 }
 
 X87Order compare_float_cell(long double left, void *receiver, Word offset) {
-  unsigned short status;
-  __asm__ volatile("fcomps %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(left), "m"(cell<float>(receiver, offset))
-                   : "st");
-  return static_cast<X87Order>(status & 0x4500u);
+  const float right = cell<float>(receiver, offset).value;
+  return binding_compare_float(left, right);
 }
 
 void set_penalty(Byte *self, Word lane, Word kind, Word amount) {
@@ -514,42 +612,6 @@ constexpr RuleMethods shared_timer_methods_006ed400{
     supports_00422860,
 };
 
-// 00536510 and 005365C0 read the directory itself, not a clamped segment
-// accessor.
-bool in_pit_range(void *map, Word offset, float distance) {
-  const auto direction = cell<Byte>(map, offset + 0x16).value;
-  if (direction > 1)
-    return false;
-  const bool after =
-      compare_float_cell(distance, map, offset + 0x17) == X87Order::greater;
-  if (after == (direction != 0))
-    return after;
-  const auto end = compare_float_cell(distance, map, offset + 0x1b);
-  return end == X87Order::less || end == X87Order::equal;
-}
-bool find_pit_segment_005365c0(Byte *pose, Index &index) {
-  auto &map = nr::physics::pit_lane_map_00bdbd98;
-  if (!pose || map.count_00536160() <= 0)
-    return false;
-  const auto kind = cell<Word>(pose, 0x50).value;
-  Index i = 0;
-  do {
-    const auto offset = static_cast<Word>(i) * 0x394u;
-    if ((kind == 2 || kind == 4) &&
-        in_pit_range(&map, offset, cell<float>(pose, 0x3c).value)) {
-      constexpr float zero = 0.0f;
-      const auto side =
-          binding_compare_float(cell<float>(pose, 0x40).value, zero);
-      const bool left = cell<Byte>(&map, offset + 0x14).value != 0;
-      if (side == (left ? X87Order::less : X87Order::greater)) {
-        index = i;
-        return true;
-      }
-    }
-  } while (++i < map.count_00536160());
-  return false;
-}
-
 // 0041BFA0: no catalog call; the constructor writes only the vptr and
 // terminator.
 Byte __thiscall filter_pit_exit_00421e30(Byte *self, Word lane) {
@@ -580,11 +642,11 @@ void __thiscall update_pit_exit_lane_00421e70(Byte *self, Word lane) {
   const auto target = cell<Index>(self, 0xf7).value;
   Index remainder = 0;
   Index actual;
-  const bool in_target =
-      map.select_00536180(cell<Index>(model, 0x1397).value, &remainder) ==
-          target &&
-      find_pit_segment_005365c0(cell<Byte *>(model, 0x5ae).value, actual) &&
-      actual == target;
+  const bool in_target = map.select_00536180(cell<Index>(model, 0x1397).value,
+                                             &remainder) == target &&
+                         map.find_directional_segment_005365c0(
+                             cell<Byte *>(model, 0x5ae).value, &actual) &&
+                         actual == target;
   auto &state = cell<Word>(self, 0xfb + 4 * lane);
   switch (state.value) {
   case 0:
@@ -782,8 +844,8 @@ void capture_pit_visit_masks(Byte *self) {
     auto *record = nr::physics::model_records_00acca30[lane];
     if (!cell<Word>(record, 0xd).value || !cell<Byte>(record, 0x123c).value)
       continue;
-    Index segment;
-    if (!find_pit_segment_005365c0(cell<Byte *>(record, 0x5ae).value, segment))
+    if (!pit_lane_map_00bdbd98.find_directional_segment_005365c0(
+            cell<Byte *>(record, 0x5ae).value, nullptr))
       continue;
     auto &mask = pit_visit_mask(self, lane);
     mask.value = mask.value | (1u << (lane % 32));
@@ -813,8 +875,8 @@ void __thiscall update_visit_lane_0041fd50(Byte *self, Word lane) {
   const Word bit = 1u << (lane % 32);
   auto *record = nr::physics::model_records_00acca30[lane];
   auto *pose = cell<Byte *>(record, 0x5ae).value;
-  Index segment;
-  const bool in_pit = find_pit_segment_005365c0(pose, segment);
+  const bool in_pit =
+      pit_lane_map_00bdbd98.find_directional_segment_005365c0(pose, nullptr);
   auto *deadline = self + 0x130 + 8 * lane;
   if (inside.value) {
     if (!in_pit ||
@@ -934,10 +996,11 @@ void __thiscall update_pit_clock_lane_00421260(Byte *self, Word lane) {
   const auto pose = [&] {
     return cell<Byte *>(nr::physics::model_records_00acca30[lane], 0x5ae).value;
   };
+  auto &map = pit_lane_map_00bdbd98;
   Index segment = -1;
   switch (state.value) {
   case 0:
-    if (find_pit_segment_005365c0(pose(), segment)) {
+    if (map.find_directional_segment_005365c0(pose(), &segment)) {
       state.value = 1;
       const auto now = remaining_rules_model_time();
       entry.value = static_cast<Word>(segment);
@@ -948,14 +1011,13 @@ void __thiscall update_pit_clock_lane_00421260(Byte *self, Word lane) {
   case 1:
     if (expired())
       state.value = 2;
-    else if (!find_pit_segment_005365c0(pose(), segment))
+    else if (!map.find_directional_segment_005365c0(pose(), &segment))
       state.value = 0;
     break;
   case 2:
     if (!active.value && ready()) {
       active.value = 1;
       auto *position = pose();
-      auto &map = nr::physics::pit_lane_map_00bdbd98;
       constexpr double projection = 1.5;
       double distance;
       binding_store_double(
@@ -972,7 +1034,7 @@ void __thiscall update_pit_clock_lane_00421260(Byte *self, Word lane) {
         state.value = 3;
         binding_store_double(deadline, binding_add_double(now, &delay));
       }
-    } else if (!find_pit_segment_005365c0(pose(), segment)) {
+    } else if (!map.find_directional_segment_005365c0(pose(), &segment)) {
       if (!ready())
         state.value = 0;
       else {
@@ -985,7 +1047,7 @@ void __thiscall update_pit_clock_lane_00421260(Byte *self, Word lane) {
   case 3:
     if (!expired())
       break;
-    if (!find_pit_segment_005365c0(pose(), segment))
+    if (!map.find_directional_segment_005365c0(pose(), &segment))
       state.value = 0;
     else {
       active.value = ready();
@@ -994,7 +1056,7 @@ void __thiscall update_pit_clock_lane_00421260(Byte *self, Word lane) {
     break;
   case 4:
     if (expired()) {
-      if (!find_pit_segment_005365c0(pose(), segment) && ready() &&
+      if (!map.find_directional_segment_005365c0(pose(), &segment) && ready() &&
           !cell<Byte>(nr::physics::get_model_record_004f5970(
                           __builtin_bit_cast(Index, lane)),
                       0x59b)
@@ -1006,7 +1068,7 @@ void __thiscall update_pit_clock_lane_00421260(Byte *self, Word lane) {
         state.value = 0;
       }
       state.value = 0;
-    } else if (find_pit_segment_005365c0(pose(), segment)) {
+    } else if (map.find_directional_segment_005365c0(pose(), &segment)) {
       active.value = ready();
       state.value = 2;
     }
@@ -1312,8 +1374,7 @@ bool track_cut_sample_valid(Byte *point) {
   const auto dot = (cell<float>(point, 0x70).value * z +
                     cell<float>(point, 0x64).value * y) +
                    cell<float>(point, 0x58).value * x;
-  auto norm = (x * x + y * y) + z * z;
-  __asm__ volatile("fsqrt" : "+t"(norm));
+  const auto norm = __builtin_elementwise_sqrt((x * x + y * y) + z * z);
   return !(dot / norm <= 0.5f);
 }
 
@@ -1410,7 +1471,7 @@ void __thiscall update_track_cut_lane(Byte *self, std::uint32_t lane) {
   case 1:
     // 0041F220 is identically false; 005365C0 is still called here.
     if (road && enable_sample()) {
-      find_pit_segment_005365c0(point, range);
+      pit_lane_map_00bdbd98.find_directional_segment_005365c0(point, &range);
       set_timed(2, 2.0);
     } else if (in_gate_bank(0x337)) {
       set_state(5);
@@ -1424,7 +1485,8 @@ void __thiscall update_track_cut_lane(Byte *self, std::uint32_t lane) {
   case 2:
   case 6: {
     const bool second = cell<std::uint32_t>(self, state_offset).value == 6;
-    if (!find_pit_segment_005365c0(point, range)) {
+    if (!pit_lane_map_00bdbd98.find_directional_segment_005365c0(point,
+                                                                 &range)) {
       set_state(second ? 5 : 1);
     } else if (elapsed()) {
       set_state(3);
@@ -1451,7 +1513,8 @@ void __thiscall update_track_cut_lane(Byte *self, std::uint32_t lane) {
       set_timed(8, 3.0);
     else if (in_gate_bank(0x399) || (road && !enable_sample()))
       set_state(7);
-    else if (find_pit_segment_005365c0(point, range))
+    else if (pit_lane_map_00bdbd98.find_directional_segment_005365c0(point,
+                                                                     &range))
       set_timed(6, 2.0);
     break;
   case 7:
@@ -1589,8 +1652,7 @@ X87Order compare_two_clock_reference(Word lane) {
           static_cast<Byte *>(nr::physics::race_interface_00538ae0()) + 0x45c +
           8 * lane));
   constexpr double half = 0.5;
-  auto elapsed = remaining_rules_model_time();
-  __asm__ volatile("fsubl %1" : "+t"(elapsed) : "m"(reference));
+  const auto elapsed = remaining_rules_model_time() - reference;
   return binding_compare_double(elapsed, &half);
 }
 void set_two_clock_deadline(Byte *timer, double delay) {
@@ -1607,10 +1669,11 @@ void __thiscall update_two_clock_lane_0041f4a0(Byte *self, Word lane) {
   if (state.value > 3)
     return;
   auto *pose = cell<Byte *>(model, 0x5ae).value;
+  auto &map = pit_lane_map_00bdbd98;
   Index segment;
   switch (state.value) {
   case 0:
-    if (find_pit_segment_005365c0(pose, segment) &&
+    if (map.find_directional_segment_005365c0(pose, &segment) &&
         compare_two_clock_reference(lane) == X87Order::less) {
       set_two_clock_deadline(entry, 2);
       saved.value = static_cast<Word>(segment);
@@ -1625,15 +1688,15 @@ void __thiscall update_two_clock_lane_0041f4a0(Byte *self, Word lane) {
       cell<Word>(exit, 4).value = 0;
       state.value = 2;
       recent.value = 0;
-    } else if (!find_pit_segment_005365c0(pose, segment) ||
+    } else if (!map.find_directional_segment_005365c0(pose, nullptr) ||
                compare_two_clock_reference(lane) == X87Order::greater)
       state.value = 0;
     break;
   case 2: {
     const auto position = cell<float>(pose, 0x3c).value;
     const auto index = saved.value;
-    const bool inside = in_pit_range(&nr::physics::pit_lane_map_00bdbd98,
-                                     index * 0x394u, position);
+    const bool inside =
+        map.contains_range_00536510(position, __builtin_bit_cast(Index, index));
     if (inside || pit_lateral_window(position, index, true)) {
       if (!inside)
         recent.value = 1;
@@ -1643,7 +1706,7 @@ void __thiscall update_two_clock_lane_0041f4a0(Byte *self, Word lane) {
         clear_timer(exit);
       const auto excluded = [&] {
         if (inside)
-          return find_pit_segment_005365c0(pose, segment);
+          return map.find_directional_segment_005365c0(pose, nullptr) != 0;
         const auto kind = cell<Word>(pose, 0x50).value;
         return kind >= 2 && kind <= 5;
       };
@@ -1675,8 +1738,8 @@ void __thiscall update_two_clock_lane_0041f4a0(Byte *self, Word lane) {
     break;
   }
   case 3:
-    if (in_pit_range(&nr::physics::pit_lane_map_00bdbd98, saved.value * 0x394u,
-                     cell<float>(pose, 0x3c).value))
+    if (map.contains_range_00536510(cell<float>(pose, 0x3c).value,
+                                    __builtin_bit_cast(Index, saved.value)))
       clear_timer(entry);
     else if (timer_unset(entry))
       set_two_clock_deadline(entry, 2);

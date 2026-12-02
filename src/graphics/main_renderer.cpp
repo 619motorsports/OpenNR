@@ -113,13 +113,11 @@ std::int32_t __cdecl configure_renderer_005d31f0(std::uint32_t attach, std::uint
     return result;
 }
 
-// NR2003.exe 0x005d36c0 retains the native tail call.
-__declspec(naked) void __cdecl reset_renderer_005d36c0() {
-    __asm {
-        mov ecx, renderer_00f5e874
-        mov eax, [ecx]
-        jmp dword ptr [eax + 044h]
-    }
+// NR2003.exe 0x005d36c0.
+void __cdecl reset_renderer_005d36c0() {
+    using Reset = void (__thiscall*)(void*);
+    const auto table = *static_cast<void***>(renderer_00f5e874);
+    reinterpret_cast<Reset>(table[0x44 / 4])(renderer_00f5e874);
 }
 
 // NR2003.exe 0x005d33e0. See docs/graphics.md.

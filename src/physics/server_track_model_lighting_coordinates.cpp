@@ -4,9 +4,7 @@
 #include "track_model_descriptor_startup.h"
 #include "track_model_grouping_node.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__)
-#error Server SelfLighting and TextureCoords require Win32 MSVC.
-#endif
+#include <cstring>
 
 #pragma runtime_checks("", off)
 namespace nr2003::server {
@@ -32,6 +30,7 @@ char ambient_format_00753af8[] =
 namespace {
 using Word = std::uint32_t;
 using nr::physics::persistent_detail::add;
+using nr::physics::persistent_detail::pointer;
 using nr::physics::persistent_detail::word;
 using ArchiveSlot = Word(__fastcall *)(void *, void *, Archive *);
 using NameSlot = const char *(__fastcall *)(void *);
@@ -56,6 +55,12 @@ static_assert(sizeof(TextureCoordsMethods) == 0x1c);
 static_assert(offsetof(TextureCoordsMethods, secondary_destroy) == 0x18);
 extern const PrimaryMethods self_lighting_table_006f76d4;
 extern const TextureCoordsMethods texture_coords_table_006f7740;
+
+inline std::uint64_t read_raw_double_bits(const void *ptr) {
+  std::uint64_t bits = 0;
+  std::memcpy(&bits, ptr, sizeof(bits));
+  return bits;
+}
 
 __declspec(noinline) void *__fastcall initialize_lighting_fields(void *object) {
   auto *bytes = static_cast<volatile unsigned char *>(object);
@@ -85,74 +90,46 @@ PersistentLoadingInfo **register_descriptor(Word address, char *name,
 }
 } // namespace
 
-__declspec(naked) void *__fastcall construct_self_lighting_005d9830(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call construct_grouping_node_005d88b0
-    push edx
-    mov ecx, esi
-    call initialize_lighting_fields
-    pop edx
-    mov ecx, 3FF00000h
-    pop esi
-    ret
-  }
+// 005D9830.
+void *__fastcall construct_self_lighting_005d9830(void *object) {
+  construct_grouping_node_005d88b0(object);
+  return initialize_lighting_fields(object);
 }
 
-__declspec(naked) void *__fastcall construct_texture_coords_005dab40(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    mov edx, ecx
-    call initialize_renderer_object_005d8710
-    mov edx, esi // stock base leaves EDX undisturbed
-    add esi, 0Ch
-    mov ecx, esi
-    call initialize_vertex_channels_005d9b90
-    mov eax, offset texture_coords_table_006f7740
-    lea ecx, [eax + 18h]
-    mov [esi], ecx
-    mov dword ptr [edx + 70h], 0
-    mov [edx], eax
-    mov eax, edx
-    xor ecx, ecx
-    pop esi
-    ret
-  }
+// 005DAB40.
+void *__fastcall construct_texture_coords_005dab40(void *object) {
+  initialize_renderer_object_005d8710(object);
+  void *const channels = add(object, 0x0c);
+  initialize_vertex_channels_005d9b90(channels);
+  *static_cast<const DeleteSlot **>(channels) =
+      &texture_coords_table_006f7740.secondary_destroy;
+  word(object, 0x70) = 0;
+  *static_cast<const PrimaryMethods **>(object) =
+      &texture_coords_table_006f7740.primary;
+  return object;
 }
 
-#define DESCRIPTOR_FACTORY(NAME, SIZE, CONSTRUCTOR)                            \
-  __declspec(naked) void *__cdecl NAME() {                                     \
-    __asm { push ecx }                                                           \
-    __asm { lea eax, [esp] }                                                   \
-    __asm { push SIZE }                                                          \
-    __asm { push eax }                                                         \
-    __asm { call _memAlloc }                                                     \
-    __asm {add esp, 8} __asm { test eax, eax }                                 \
-    __asm { je factory_null }                                                    \
-    __asm { mov ecx, [esp] }                                                   \
-    __asm { test ecx, ecx }                                                       \
-    __asm { je factory_null }                                                  \
-    __asm { call CONSTRUCTOR }                                                   \
-    __asm { test eax, eax }                                                    \
-    __asm { je factory_done }                                                    \
-    __asm { inc dword ptr[eax + 4] }                                           \
-    __asm { factory_done: }                                                     \
-    __asm { pop ecx }                                                          \
-    __asm { ret }                                                               \
-    __asm {                                                                    \
-    factory_null:                                                              \
-    }                                                                          \
-    __asm { xor eax, eax }                                                        \
-    __asm { pop ecx }                                                          \
-    __asm { ret }                                                               \
-  }
-DESCRIPTOR_FACTORY(create_self_lighting_005d7be0, 8Bh,
-                   construct_self_lighting_005d9830)
-DESCRIPTOR_FACTORY(create_texture_coords_005d7c60, 74h,
-                   construct_texture_coords_005dab40)
-#undef DESCRIPTOR_FACTORY
+// 005D7BE0.
+void *__cdecl create_self_lighting_005d7be0() {
+  void *allocation = nullptr;
+  if (_memAlloc(&allocation, 0x8b) == 0 || !allocation)
+    return nullptr;
+  void *const object = construct_self_lighting_005d9830(allocation);
+  if (object)
+    word(object, 4) = word(object, 4) + 1u;
+  return object;
+}
+
+// 005D7C60.
+void *__cdecl create_texture_coords_005d7c60() {
+  void *allocation = nullptr;
+  if (_memAlloc(&allocation, 0x74) == 0 || !allocation)
+    return nullptr;
+  void *const object = construct_texture_coords_005dab40(allocation);
+  if (object)
+    word(object, 4) = word(object, 4) + 1u;
+  return object;
+}
 
 __declspec(noinline) void __fastcall
 dispose_self_lighting_005d98a0(void *object) {
@@ -196,259 +173,131 @@ void *__fastcall destroy_texture_coords_005e3970(void *object, void *,
     _memFree(object);
   return object;
 }
-__declspec(naked) void *__fastcall
-adjust_destroy_texture_coords_005e4550(void *, void *, Word) {
-  __asm {
-    sub ecx, 0Ch
-    jmp destroy_texture_coords_005e3970
-  }
+
+// 005E4550.
+void *__fastcall adjust_destroy_texture_coords_005e4550(void *embedded,
+                                                        void *edx, Word flags) {
+  return destroy_texture_coords_005e3970(
+      static_cast<unsigned char *>(embedded) - 0x0c, edx, flags);
 }
 
-#define COPY_LIGHT_TRIPLE(A, B, C)                                             \
-  __asm { mov ecx, [esi + A] }                                                      \
-  __asm { mov[edi + A], ecx }                                                  \
-  __asm { mov edx, [esi + B] }                                                      \
-  __asm { mov[edi + B], edx }                                                  \
-  __asm { mov eax, [esi + C] }                                                      \
-  __asm { mov[edi + C], eax }
-
-__declspec(naked) std::uint8_t __fastcall
-copy_self_lighting_005d98d0(void *, void *, void *, void *) {
-  __asm {
-    mov eax, [esp + 8]
-    push ebx
-    push esi
-    push edi
-    mov edi, [esp + 10h]
-    push eax
-    push edi
-    mov esi, ecx
-    call copy_grouping_node_data_005d88e0
-    mov bl, al
-    test bl, bl
-    je copy_done
-    mov cl, [esi + 3Ch]
-    mov [edi + 3Ch], cl
-    mov dl, [esi + 3Dh]
-    mov [edi + 3Dh], dl
-    mov al, [esi + 3Eh]
-    mov [edi + 3Eh], al
+// 005D98D0.
+std::uint8_t __fastcall copy_self_lighting_005d98d0(void *source, void *edx,
+                                                    void *dest, void *context) {
+  if (!copy_grouping_node_data_005d88e0(source, edx, dest, context))
+    return 0;
+  std::memcpy(static_cast<unsigned char *>(dest) + 0x3c,
+              static_cast<const unsigned char *>(source) + 0x3c, 0x87 - 0x3c);
+  if (void *const child = pointer(word(source, 0x87))) {
+    using CloneFn = void *(__fastcall *)(void *, void *, void *);
+    auto *const table = *reinterpret_cast<void ***>(child);
+    void *const cloned = reinterpret_cast<CloneFn>(table[5])(child, table, context);
+    word(dest, 0x87) = reinterpret_cast<std::uintptr_t>(cloned);
+    if (!cloned)
+      return 0;
   }
-  COPY_LIGHT_TRIPLE(3Fh, 43h, 47h)
-  COPY_LIGHT_TRIPLE(4Bh, 4Fh, 53h)
-  COPY_LIGHT_TRIPLE(57h, 5Bh, 5Fh)
-  COPY_LIGHT_TRIPLE(63h, 67h, 6Bh)
-  COPY_LIGHT_TRIPLE(6Fh, 73h, 77h)
-  COPY_LIGHT_TRIPLE(7Bh, 7Fh, 83h)
-  __asm {
-    mov ecx, [esi + 87h]
-    test ecx, ecx
-    je copy_done
-    mov eax, [esp + 14h]
-    mov edx, [ecx]
-    push eax
-    call dword ptr [edx + 14h]
-    mov [edi + 87h], eax
-    test eax, eax
-    jne copy_done
-    xor bl, bl
-  copy_done:
-    mov al, bl
-    pop edi
-    pop esi
-    pop ebx
-    ret 8
-  }
-}
-#undef COPY_LIGHT_TRIPLE
-
-__declspec(naked) bool __fastcall copy_texture_coords_005daba0(void *, void *,
-                                                               void *, void *) {
-  __asm {
-    push ebx
-    mov ebx, [esp + 0Ch]
-    push esi
-    push edi
-    mov edi, [esp + 10h]
-    push ebx
-    push edi
-    mov esi, ecx
-    call copy_renderer_object_data_005d8800
-    test al, al
-    je copy_done
-    mov eax, [esi + 70h]
-    mov [edi + 70h], eax
-    mov ecx, [esi + 70h]
-    push ecx
-    add edi, 0Ch
-    push ebx
-    push edi
-    lea ecx, [esi + 0Ch]
-    call copy_vertex_channels_005d9dd0
-  copy_done:
-    pop edi
-    pop esi
-    pop ebx
-    ret 8
-  }
+  return 1;
 }
 
-// Push raw binary64 words high then low, ending with ECX=high and EDX=low of
-// the first value.
-#define PUSH_LIGHT_DIAGNOSTIC(BASE, FMT)                                       \
-  __asm { mov ecx, [esi + BASE + 14h] }                                               \
-  __asm { mov edx, [esi + BASE + 10h] }                                        \
-  __asm { push ecx }                                                             \
-  __asm { mov ecx, [esi + BASE + 0Ch] }                                        \
-  __asm { push edx }                                                             \
-  __asm { mov edx, [esi + BASE + 08h] }                                        \
-  __asm { push ecx }                                                             \
-  __asm { mov ecx, [esi + BASE + 04h] }                                        \
-  __asm { push edx }                                                             \
-  __asm { mov edx, [esi + BASE] }                                              \
-  __asm { push ecx }                                                             \
-  __asm { push edx }                                                           \
-  __asm { push eax }                                                             \
-  __asm { push edi }                                                           \
-  __asm { push offset FMT }                                                       \
-  __asm { call renderer_diagnostic_006c70b5 }                                  \
-  __asm { add esp, 24h }
-
-__declspec(naked) void __fastcall
-describe_self_lighting_005d99a0(void *, void *, void *) {
-  __asm {
-    push ebp
-    mov ebp, esp
-    and esp, -8
-    push ecx
-    push ebx
-    mov ebx, [ebp + 8]
-    push esi
-    mov esi, ecx
-    push edi
-    push esi
-    push ebx
-    lea ecx, [esp + 14h]
-    call begin_renderer_description_005d86a0
-    lea edi, [ebx + 4]
-    cmp byte ptr [esi + 3Ch], 0
-    mov eax, offset diffuse_true_00753a68
-    jne diffuse_ready
-    mov eax, offset diffuse_false_00753a70
-  diffuse_ready:
-  }
-  PUSH_LIGHT_DIAGNOSTIC(3Fh, diffuse_format_00753a78)
-  __asm {
-    cmp byte ptr [esi + 3Dh], 0
-    mov eax, offset specular_true_00753aa8
-    jne specular_ready
-    mov eax, offset specular_false_00753ab0
-  specular_ready:
-  }
-  PUSH_LIGHT_DIAGNOSTIC(57h, specular_format_00753ab8)
-  __asm {
-    cmp byte ptr [esi + 3Eh], 0
-    mov eax, offset ambient_true_00753ae8
-    jne ambient_ready
-    mov eax, offset ambient_false_00753af0
-  ambient_ready:
-  }
-  PUSH_LIGHT_DIAGNOSTIC(6Fh, ambient_format_00753af8)
-  __asm {
-    mov ecx, [esi + 87h]
-    test ecx, ecx
-    je describe_close
-    mov eax, [ecx]
-    push ebx
-    call dword ptr [eax + 0Ch]
-  describe_close:
-    lea ecx, [esp + 0Ch]
-    call end_renderer_description_005d86f0
-    pop edi
-    pop esi
-    pop ebx
-    mov esp, ebp
-    pop ebp
-    ret 4
-  }
-}
-#undef PUSH_LIGHT_DIAGNOSTIC
-
-__declspec(naked) Word __fastcall query_self_lighting_005d9a90(void *, void *,
-                                                               void *) {
-  __asm {
-    push esi
-    push edi
-    mov edi, [esp + 0Ch]
-    mov esi, ecx
-    push esi
-    mov ecx, edi
-    mov eax, [edi]
-    call dword ptr [eax + 8]
-    test eax, eax
-    jne query_done
-    mov ecx, [esi + 87h]
-    test ecx, ecx
-    je query_done
-    mov edx, [ecx]
-    push edi
-    call dword ptr [edx + 10h]
-  query_done:
-    pop edi
-    pop esi
-    ret 4
-  }
+// 005DABA0.
+bool __fastcall copy_texture_coords_005daba0(void *source, void *edx,
+                                             void *dest, void *context) {
+  if (!copy_renderer_object_data_005d8800(source, edx, dest, context))
+    return false;
+  const Word count = word(source, 0x70);
+  word(dest, 0x70) = count;
+  return copy_vertex_channels_005d9dd0(add(source, 0x0c), nullptr,
+                                       add(dest, 0x0c), context, count);
 }
 
-#define DESCRIPTOR_CLONE(NAME, FACTORY, COPY)                                  \
-  __declspec(naked) void *__fastcall NAME(void *, void *, void *) {            \
-    __asm { push ebx }                                                           \
-    __asm { push esi }                                                         \
-    __asm { mov esi, [esp + 0Ch] }                                                  \
-    __asm { mov ebx, ecx }                                                     \
-    __asm { push ebx }                                                           \
-    __asm { mov ecx, esi }                                                     \
-    __asm { mov eax, [esi] }                                                      \
-    __asm { call dword ptr[eax + 0Ch] }                                        \
-    __asm { test eax, eax }                                                       \
-    __asm { jne clone_hit }                                                    \
-    __asm { push edi }                                                           \
-    __asm { call FACTORY }                                                     \
-    __asm { mov edi, eax }                                                        \
-    __asm { test edi, edi }                                                    \
-    __asm { je clone_done }                                                      \
-    __asm { push esi }                                                         \
-    __asm { push edi }                                                           \
-    __asm { mov ecx, ebx }                                                     \
-    __asm { call COPY }                                                          \
-    __asm { test al, al }                                                      \
-    __asm { push edi }                                                           \
-    __asm { jne clone_insert }                                                 \
-    __asm { call PersistentObject::release }                                     \
-    __asm {add esp, 4} __asm { xor edi, edi }                                  \
-    __asm { jmp clone_done }                                                     \
-    __asm {                                                                    \
-    clone_insert:                                                              \
-    }                                                                          \
-    __asm { mov edx, [esi] }                                                      \
-    __asm { push ebx }                                                         \
-    __asm { mov ecx, esi }                                                        \
-    __asm { call dword ptr[edx + 8] }                                          \
-    __asm { clone_done: }                                                       \
-    __asm { mov eax, edi }                                                     \
-    __asm { pop edi }                                                            \
-    __asm {                                                                    \
-    clone_hit:                                                                 \
-    }                                                                          \
-    __asm { pop esi }                                                            \
-    __asm { pop ebx }                                                          \
-    __asm { ret 4 }                                                              \
+// 005D99A0.
+void __fastcall describe_self_lighting_005d99a0(void *object, void *edx,
+                                                void *context) {
+  void *scope = nullptr;
+  begin_renderer_description_005d86a0(&scope, edx, context, object);
+  auto *const indent = static_cast<unsigned char *>(context) + 4;
+  const auto *const bytes = static_cast<const unsigned char *>(object);
+
+  renderer_diagnostic_006c70b5(
+      diffuse_format_00753a78, indent,
+      bytes[0x3c] ? diffuse_true_00753a68 : diffuse_false_00753a70,
+      read_raw_double_bits(add(object, 0x3f)),
+      read_raw_double_bits(add(object, 0x47)),
+      read_raw_double_bits(add(object, 0x4f)));
+  renderer_diagnostic_006c70b5(
+      specular_format_00753ab8, indent,
+      bytes[0x3d] ? specular_true_00753aa8 : specular_false_00753ab0,
+      read_raw_double_bits(add(object, 0x57)),
+      read_raw_double_bits(add(object, 0x5f)),
+      read_raw_double_bits(add(object, 0x67)));
+  renderer_diagnostic_006c70b5(
+      ambient_format_00753af8, indent,
+      bytes[0x3e] ? ambient_true_00753ae8 : ambient_false_00753af0,
+      read_raw_double_bits(add(object, 0x6f)),
+      read_raw_double_bits(add(object, 0x77)),
+      read_raw_double_bits(add(object, 0x7f)));
+
+  if (void *const child = pointer(word(object, 0x87))) {
+    using DescribeFn = void(__fastcall *)(void *, void *, void *);
+    auto *const table = *reinterpret_cast<void ***>(child);
+    reinterpret_cast<DescribeFn>(table[3])(child, table, context);
   }
-DESCRIPTOR_CLONE(clone_self_lighting_005d9ac0, create_self_lighting_005d7be0,
-                 copy_self_lighting_005d98d0)
-DESCRIPTOR_CLONE(clone_texture_coords_005dabe0, create_texture_coords_005d7c60,
-                 copy_texture_coords_005daba0)
-#undef DESCRIPTOR_CLONE
+  end_renderer_description_005d86f0(&scope);
+}
+
+// 005D9A90.
+Word __fastcall query_self_lighting_005d9a90(void *object, void *edx,
+                                             void *visitor) {
+  using VisitFn = Word(__fastcall *)(void *, void *, void *);
+  auto *const visitor_table = *reinterpret_cast<void ***>(visitor);
+  if (const Word hit = reinterpret_cast<VisitFn>(visitor_table[2])(visitor, edx, object))
+    return hit;
+  if (void *const child = pointer(word(object, 0x87))) {
+    auto *const child_table = *reinterpret_cast<void ***>(child);
+    return reinterpret_cast<VisitFn>(child_table[4])(child, child_table, visitor);
+  }
+  return 0;
+}
+
+// 005D9AC0.
+void *__fastcall clone_self_lighting_005d9ac0(void *object, void *edx,
+                                              void *context) {
+  using LookupFn = void *(__fastcall *)(void *, void *, void *);
+  using InsertFn = void(__fastcall *)(void *, void *, void *, void *);
+  auto *const table = *reinterpret_cast<void ***>(context);
+  if (void *const existing = reinterpret_cast<LookupFn>(table[3])(context, edx, object))
+    return existing;
+  void *const copy = create_self_lighting_005d7be0();
+  if (!copy)
+    return nullptr;
+  if (!copy_self_lighting_005d98d0(object, nullptr, copy, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
+  }
+  auto *const insert_table = *reinterpret_cast<void ***>(context);
+  reinterpret_cast<InsertFn>(insert_table[2])(context, insert_table, object, copy);
+  return copy;
+}
+
+// 005DABE0.
+void *__fastcall clone_texture_coords_005dabe0(void *object, void *edx,
+                                               void *context) {
+  using LookupFn = void *(__fastcall *)(void *, void *, void *);
+  using InsertFn = void(__fastcall *)(void *, void *, void *, void *);
+  auto *const table = *reinterpret_cast<void ***>(context);
+  if (void *const existing = reinterpret_cast<LookupFn>(table[3])(context, edx, object))
+    return existing;
+  void *const copy = create_texture_coords_005d7c60();
+  if (!copy)
+    return nullptr;
+  if (!copy_texture_coords_005daba0(object, nullptr, copy, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
+  }
+  auto *const insert_table = *reinterpret_cast<void ***>(context);
+  reinterpret_cast<InsertFn>(insert_table[2])(context, insert_table, object, copy);
+  return copy;
+}
 
 __declspec(noinline) Word __fastcall
 archive_self_lighting_005e0580(void *object, void *edx,
@@ -523,11 +372,15 @@ register_texture_coords_005d7ca0() {
                              texture_coords_registration_name_00753788,
                              create_texture_coords_005d7c60);
 }
-__declspec(naked) void __cdecl cpp_initializer_005d7c20() {
-  __asm { jmp register_self_lighting_005d7c30 }
+
+// 005D7C20.
+void __cdecl cpp_initializer_005d7c20() {
+  register_self_lighting_005d7c30();
 }
-__declspec(naked) void __cdecl cpp_initializer_005d7c90() {
-  __asm { jmp register_texture_coords_005d7ca0 }
+
+// 005D7C90.
+void __cdecl cpp_initializer_005d7c90() {
+  register_texture_coords_005d7ca0();
 }
 } // namespace nr2003::server
 #pragma runtime_checks("", restore)

@@ -5,6 +5,7 @@
 #include "network/server_context_protocol.h"
 #include "runtime/rts.h"
 #include "server_race_restore_providers.h"
+#include "series_flag.h"
 #include "session_result_native_startup.h"
 #include "task_thread.h"
 #include <intrin.h>
@@ -58,12 +59,25 @@ std::uint8_t __cdecl discovery_enabled_005cc2c0();
 void __cdecl close_discovery_sockets_005cc410();
 std::uint32_t __cdecl set_discovery_payload_005ccd50(const void *,
                                                      std::uint32_t);
+std::int32_t __cdecl discovery_socket_count_005cc2f0();
+std::uint16_t __cdecl socket_port_005c7b00();
+std::uint32_t __cdecl mode_0056ddc0();
+float __cdecl session_seconds_005094f0();
+long double __cdecl race_clock_00509530();
+void __cdecl format_server_discovery_sessions_005464d0(char *, int, int,
+                                                       const void *);
+void __cdecl format_server_discovery_options_00546730(char *, int,
+                                                      const void *);
 void __cdecl initialize_session_configuration_0056e190(std::uint8_t *);
 void __cdecl update_game_session_0057a6d0();
 void __cdecl update_game_background_0055c340();
 void *__fastcall reset_model_aux_0059f5a0(void *);
 std::int32_t __cdecl race_phase_00544970();
 std::int32_t __cdecl race_mode_005094c0();
+std::int32_t __cdecl game_server_model_mode_00509670(std::int32_t);
+bool __cdecl recording_playing_00501f70();
+std::uint64_t __cdecl task_cpu_rate_005f7ac0();
+std::uint64_t __cdecl rdtsc_005cf80c();
 bool __cdecl next_enabled_model_004f5a80(void **);
 void __cdecl initialize_session_packets_00551310();
 void __fastcall end_model_bank_session_00578140(void *);
@@ -544,11 +558,8 @@ void restore_race_model_004f5980(std::uint8_t *profile, std::uint8_t *owner) {
   at<std::uint32_t>(statistics + 0x68) = at<std::uint32_t>(profile + 0x68);
   at<std::uint32_t>(statistics + 0x6c) = at<std::uint32_t>(profile + 0x6c);
   copy_text(statistics + 0x70, profile + 0x70, 0x1f);
-  const auto series = image<std::int32_t>(0x00c5b350); // 0056BBD0(-1).
   copy_text(statistics + 0x90,
-            series < image<std::int32_t>(0x00c5ba90)
-                ? cell(0x00c5b3f4 + static_cast<std::uint32_t>(series) * 0x6c)
-                : cell(0x00c5bb66),
+            reinterpret_cast<const std::uint8_t *>(series_directory_0056bbd0(-1)),
             0x1f);
   at<std::uint32_t>(statistics + 0xb0) = at<std::uint32_t>(profile + 0x9c);
   std::memcpy(statistics + 0xb4, profile + 0x90, 0xc);
@@ -1298,6 +1309,240 @@ void __cdecl task_callback_00546a90() {
     visit_claimed_contexts_00544930(release_race_context_005c24e0);
   }
   ::testStackUsageEnd(race_stack_end_0074b968, 0x3c00ul);
+}
+
+namespace {
+
+// server.exe 005469B0 (85 bytes): format 4 paired bytes and 1 trailing byte as hex.
+void format_race_discovery_limits_005469b0(char *output, const std::uint8_t *first,
+                                           const std::uint8_t *second,
+                                           std::uint8_t trailing) {
+  for (int i = 0; i != 4; ++i, output += 4)
+    format_006c4a91(output, "%02x%02x", first[i], second[i]);
+  format_006c4a91(output, "%02x", trailing);
+}
+
+// server.exe 00624450: publish discovery payload and 16-byte checksum header under spinlock 00755764.
+bool publish_race_discovery_00624450(const std::uint32_t *header,
+                                     const char *payload,
+                                     std::uint32_t payload_size,
+                                     std::uint8_t locked) {
+  bool published = false;
+  if (::InterlockedExchange(&startup_log_signal_00755764, 1) == 0) {
+    if (static_cast<std::int32_t>(payload_size) <= 0x180) {
+      std::memcpy(cell(0x00f77748), payload, payload_size);
+      image<std::uint32_t>(0x00f9bdf8) = payload_size;
+      if (std::memcmp(startup_log_path_00f778c8.session_checksum, header, 16) != 0) {
+        std::memcpy(startup_log_path_00f778c8.session_checksum, header, 16);
+        image<std::uint8_t>(0x00f9bdf6) = 1;
+      }
+      image<std::uint8_t>(0x00f9bdfc) = locked;
+      published = true;
+    }
+    ::InterlockedExchange(&startup_log_signal_00755764, 0);
+  }
+  return published;
+}
+
+} // namespace
+
+// server.exe 00546E70 (995 bytes): format and publish server discovery advertisement.
+void __cdecl advertise_race_00546e70() {
+  if (discovery_socket_count_005cc2f0() <= 0 && race_view_ready_0061d460() == 0)
+    return;
+
+  std::int32_t total_sockets = 0;
+  std::int32_t active_mode_count = 0;
+  std::int32_t connected_count = 0;
+  std::uint8_t *socket_context = nullptr;
+  while (next_claimed_context_005c2870(&socket_context)) {
+    ++total_sockets;
+    if (context_mode_005c2830(socket_context) == 2)
+      ++active_mode_count;
+    if (context_state_005c2850(socket_context) == 2)
+      ++connected_count;
+  }
+
+  if (static_cast<std::uint8_t>(mode_0056ddc0()) != 0) {
+    if (total_sockets > 0)
+      --total_sockets;
+    if (connected_count > 0)
+      --connected_count;
+  }
+  if (active_mode_count <= 0)
+    return;
+
+  const auto socket_port = socket_port_005c7b00();
+  // server.exe 005C6630: call 005C7B00; inc eax; ret.
+  const auto discovery_port = static_cast<std::uint16_t>(socket_port + 1u);
+
+  // server.exe 004F8A60 returns 0x00BEAE69.
+  auto *const limits = cell(0x00beae69);
+  const bool has_password =
+      limits[0] != '\0' && limits[0] != '/' && limits[0] != '=';
+  // server.exe 006EFE78 = 1000.0f.
+  const auto difficulty_pct = static_cast<std::int32_t>(
+      at<float>(limits + 0x40) * 1000.0f);
+
+  const bool in_session = (race_phase_00544970() == 2 && race_subphase() >= 1);
+
+  const char *track_name = nullptr;
+  const char *track_dir = nullptr;
+  char sessions_text[64]{};
+  char options_text[32]{};
+  std::uint32_t session_index = 0;
+  char remaining_unit = ' ';
+  std::int32_t remaining_value = 0;
+
+  auto *const session_cfg = race_configuration_00beada8;
+  if (at<std::int32_t>(session_cfg + 64) != 0) {
+    track_name = reinterpret_cast<const char *>(session_cfg);
+    track_dir = reinterpret_cast<const char *>(session_cfg + 32);
+    const auto session_count = at<std::int32_t>(session_cfg + 103);
+    format_server_discovery_sessions_005464d0(sessions_text, 64, session_count,
+                                              session_cfg + 107);
+    format_server_discovery_options_00546730(options_text, 32,
+                                             session_cfg + 68);
+    if (in_session) {
+      session_index = current_session_index_005094a0();
+      const auto lap_limit =
+          at<std::int16_t>(session_cfg + 109 + session_index * 8u);
+      bool used_laps = false;
+      if (lap_limit != 0x7fff) {
+        auto *const iface = model_interface_005385c0();
+        using GetLapRecords = void *(__thiscall *)(void *);
+        auto *const get_lap_records = reinterpret_cast<GetLapRecords>(
+            (*reinterpret_cast<void *const *volatile *>(iface))[0x30 / 4]);
+        if (void *const lap_records = get_lap_records(iface)) {
+          remaining_unit = 'L';
+          // server.exe 00543EF0 reads [ecx + 0x20] as completed laps.
+          const auto completed = at<std::int32_t>(
+              static_cast<std::uint8_t *>(lap_records) + 0x20);
+          const auto clamped = completed < 0 ? 0 : completed;
+          remaining_value = static_cast<std::int32_t>(lap_limit) - clamped;
+          used_laps = true;
+        }
+      }
+      if (!used_laps) {
+        remaining_unit = 'S';
+        const double seconds = static_cast<double>(session_seconds_005094f0());
+        const double elapsed = static_cast<double>(race_clock_00509530());
+        remaining_value = static_cast<std::int32_t>(seconds - elapsed);
+        if (remaining_value < 0)
+          remaining_value = 0;
+      }
+    }
+  } else {
+    track_name = reinterpret_cast<const char *>(cell(0x00bee3e4));
+    track_dir = reinterpret_cast<const char *>(cell(0x00bee3e5));
+    sessions_text[0] = '\0';
+    options_text[0] = '\0';
+  }
+
+  char limits_text[20]{};
+  format_race_discovery_limits_005469b0(limits_text, limits + 68, limits + 72,
+                                        limits[76]);
+
+  const char *host_name = reinterpret_cast<const char *>(cell(0x00bead38));
+  auto *const host_ctx = acquired_context();
+  auto *const host_model =
+      at<std::uint8_t *>(context_row(host_ctx) + 0x18f);
+  if (host_name[0] == '\0' && host_model != nullptr) {
+    const auto *const alias =
+        reinterpret_cast<const char *>(host_model + 0x11aa);
+    host_name =
+        alias[0] != '\0' ? alias : reinterpret_cast<const char *>(host_model + 0x1196);
+  }
+
+  // server.exe 006F3164 = 1.1f; track grip scalar at 00B8EACC.
+  const auto track_grip = static_cast<std::int32_t>(
+      image<float>(0x00b8eacc) * 1.1f);
+
+  const char limits_flag = enforce_lobby_limits_0056dc40() ? 'y' : 'n';
+  const char dedicated_flag =
+      static_cast<std::uint8_t>(mode_0056ddc0()) != 0 ? 'y' : 'n';
+
+  char advertisement[256]{};
+  format_006c4a91(
+      advertisement,
+      "%s\x01%d\x01%d\x01%s\x01%s\x01%s\x01%s\x01%s\x01%d/%d\x01%s\x01%s\x01%c"
+      "\x01%d\x01%c%d\x01%c\x01%c\x01%c\x01%d\x01%s\x01%d",
+      ::productVersionString(), static_cast<std::uint32_t>(socket_port),
+      static_cast<std::uint32_t>(discovery_port), host_name,
+      reinterpret_cast<const char *>(cell(0x00bead38) + 32),
+      reinterpret_cast<const char *>(cell(0x00bead38) + 16), track_name,
+      track_dir, connected_count, total_sockets, sessions_text, options_text,
+      in_session ? 'y' : 'n', session_index, remaining_unit, remaining_value,
+      dedicated_flag, limits_flag, has_password ? 'y' : 'n', difficulty_pct,
+      limits_text, track_grip);
+
+  const auto payload_size =
+      static_cast<std::uint32_t>(std::strlen(advertisement) + 1);
+  if (discovery_socket_count_005cc2f0() > 0)
+    set_discovery_payload_005ccd50(advertisement, payload_size);
+
+  if (race_view_ready_0061d460() != 0) {
+    std::uint32_t snapshot_header[4]{};
+    snapshot_header[0] = at<std::uint32_t>(session_cfg + 64);
+    snapshot_header[1] = in_session ? session_index : 0xffffffffu;
+    snapshot_header[2] = static_cast<std::uint32_t>(connected_count);
+    std::uint8_t locked = 0;
+    if (in_session) {
+      const auto mode = race_mode_005094c0();
+      if (mode == 7 || mode == 5 || mode == 6)
+        locked = 1;
+    }
+    publish_race_discovery_00624450(snapshot_header, advertisement,
+                                    payload_size, locked);
+  }
+}
+
+namespace {
+
+// server.exe 00545990: advance one simulation tick of the active server race session.
+void step_server_session_00545990() {
+  update_session_track_timing_0050edf0();
+  update_race_views_004fa8e0();
+}
+
+} // namespace
+
+// server.exe 00545DC0 (254 bytes): advance race simulation subphase 1 (single tick)
+// or subphase 2 (time-budgeted fast-forward loop using 0.4 / 0.65 CPU scale factors).
+void __cdecl advance_race_simulation_00545dc0() {
+  const auto subphase = race_subphase();
+  if (subphase == 1) {
+    step_server_session_00545990();
+    return;
+  }
+  if (subphase != 2)
+    return;
+
+  const bool playing = recording_playing_00501f70();
+  const double cycles = static_cast<double>(
+      static_cast<std::int64_t>(task_cpu_rate_005f7ac0()));
+  const auto rate = task_get_rate_005f7760();
+  // server.exe 006EC6D0 = 0.4, 006F44C8 = 0.65.
+  const double scale = playing ? 0.4 : 0.65;
+  const auto budget = rate > 0
+      ? static_cast<std::uint64_t>((cycles / static_cast<double>(rate)) * scale)
+      : 0ull;
+
+  std::uint64_t elapsed = 0;
+  if (budget != 0) {
+    for (;;) {
+      const auto before = rdtsc_005cf80c();
+      step_server_session_00545990();
+      const auto after = rdtsc_005cf80c();
+      const auto delta = after - before;
+      elapsed += delta;
+      if (elapsed + delta >= budget)
+        break;
+    }
+  }
+
+  if (race_mode_005094c0() == 7 && game_server_model_mode_00509670(-1) == 6)
+    return_to_race_subphase_one_005462f0();
 }
 
 } // namespace nr2003::server

@@ -2,109 +2,45 @@
 
 namespace nr2003::menus {
 using pump_detail::field;
-namespace {
-__declspec(noinline) std::uint32_t __fastcall apply_configuration_body(void* control, void*, std::uint32_t incoming) {
-    struct Capture {
-        void* control; void* child; std::uint32_t result;
-        float scalar_87, scalar_8b, scalar_7f, scalar_83;
-    }; volatile Capture saved;
-    saved.control = control;
-    saved.child = field<void*>(control, 0x12);
-    saved.result = incoming;
-    if (!saved.child) return saved.result;
-    __asm {
-        mov esi, saved.control
-        mov edi, saved.child
-        mov ecx, [esi+195h]
-        mov eax, [edi]
-        push ecx
-        mov ecx, edi
-        call dword ptr [eax+0Ch]
-    }
-    // The seventeen words retain the native load, push, table-capture and x87 order.
-    __asm {
-        mov ecx, [esi+7Bh]
-        mov eax, [esi+77h]
-        fld dword ptr [esi+87h]
-        mov ebx, [esi+73h]
-        mov edx, [esi+6Fh]
-        push ecx
-        push eax
-        mov eax, [esi+6Bh]
-        push ebx
-        fstp saved.scalar_87
-        fld dword ptr [esi+8Bh]
-        push edx
-        push eax
-        mov eax, [esi+67h]
-        mov edx, [esi+5Bh]
-        fstp saved.scalar_8b
-        fld dword ptr [esi+7Fh]
-        push eax
-        mov eax, [esi+63h]
-        mov ecx, [esi+53h]
-        push eax
-        mov eax, [esi+5Fh]
-        mov ebx, [edi]
-        fstp saved.scalar_7f
-        fld dword ptr [esi+83h]
-        push eax
-        mov eax, [esi+57h]
-        push edx
-        mov edx, saved.scalar_8b
-        fstp saved.scalar_83
-        push eax
-        mov eax, saved.scalar_87
-        push ecx
-        mov ecx, saved.scalar_83
-        push edx
-        mov edx, saved.scalar_7f
-        push eax
-        mov eax, [esi+4Fh]
-        push ecx
-        mov ecx, [esi+4Bh]
-        push edx
-        push eax
-        push ecx
-        mov ecx, edi
-        call dword ptr [ebx+3Ch]
-    }
-    // The last four words occupy their actual pending argument area.
-    __asm {
-        mov eax, [esi+3Bh]
-        mov ecx, [esi+3Fh]
-        sub esp, 10h
-        mov edx, [esi+43h]
-        mov ebx, [edi]
-        mov [esp], eax
-        mov eax, [esi+47h]
-        mov [esp+4], ecx
-        mov ecx, [esi+2Fh]
-        mov [esp+8], edx
-        mov edx, [esi+37h]
-        push edx
-        mov edx, [esi+2Bh]
-        mov [esp+10h], eax
-        mov eax, [esi+33h]
-        push eax
-        mov eax, [esi+27h]
-        push ecx
-        push edx
-        push eax
-        mov ecx, edi
-        call dword ptr [ebx+30h]
-        mov saved.result, eax
-    }
-    return saved.result;
-}
-}
+using profile_detail::invoke;
 
-// Main 00609D40..00609E15 retains incoming EAX on the null-child path.
-__declspec(naked) std::uint32_t __fastcall apply_control_child_configuration_00609d40(void*, void*) {
-    __asm {
-        push eax
-        call apply_configuration_body
-        ret
-    }
+// NR2003.exe 00609D40..00609E15.
+std::uint32_t __fastcall apply_control_child_configuration_00609d40(void* control, void*) {
+    auto* child = field<void*>(control, 0x12);
+    if (!child) return 0;
+
+    invoke<void>(child, 0x0C, field<std::uint32_t>(control, 0x195));
+
+    invoke<void>(
+        child, 0x3C,
+        field<std::uint32_t>(control, 0x4B),
+        field<std::uint32_t>(control, 0x4F),
+        field<float>(control, 0x7F),
+        field<float>(control, 0x83),
+        field<float>(control, 0x87),
+        field<float>(control, 0x8B),
+        field<std::uint32_t>(control, 0x53),
+        field<std::uint32_t>(control, 0x57),
+        field<std::uint32_t>(control, 0x5B),
+        field<std::uint32_t>(control, 0x5F),
+        field<std::uint32_t>(control, 0x63),
+        field<std::uint32_t>(control, 0x67),
+        field<std::uint32_t>(control, 0x6B),
+        field<std::uint32_t>(control, 0x6F),
+        field<std::uint32_t>(control, 0x73),
+        field<std::uint32_t>(control, 0x77),
+        field<std::uint32_t>(control, 0x7B));
+
+    return invoke<std::uint32_t>(
+        child, 0x30,
+        field<std::uint32_t>(control, 0x27),
+        field<std::uint32_t>(control, 0x2B),
+        field<std::uint32_t>(control, 0x2F),
+        field<std::uint32_t>(control, 0x33),
+        field<std::uint32_t>(control, 0x37),
+        field<std::uint32_t>(control, 0x3B),
+        field<std::uint32_t>(control, 0x3F),
+        field<std::uint32_t>(control, 0x43),
+        field<std::uint32_t>(control, 0x47));
 }
 }

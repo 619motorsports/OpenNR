@@ -221,10 +221,7 @@ bool controller_value_below(Byte* car, float limit) {
     using ControllerValue = long double (__thiscall*)(void*, Byte*);
     const auto query = field<ControllerValue>(field<void*>(controller), 0x34);
     const auto value = query(controller, car);
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status)
-        : "t"(value), "m"(limit) : "st");
-    return (status & 0x0500u) == 0x0100u;
+    return value < static_cast<long double>(limit);
 }
 
 Word __thiscall non_ai_status_0051cc00(void*, Byte* car) {
@@ -274,20 +271,13 @@ constexpr NonAICarMethods non_ai_car_methods_006f38f8{
 };
 constexpr char non_ai_car_name_0074aaac[] = "NonAICar";
 
-// The two crash queries are distinct from each other and from 00409040.
-// The native entries leave the upper bits of EAX unchanged.
-__declspec(naked) Byte __thiscall crash_status_004090d0(void*, Byte*) {
-    __asm {
-        mov al, 1
-        ret 4
-    }
+// Server 004090D0 and 004090E0.
+__declspec(noinline) Byte __thiscall crash_status_004090d0(void*, Byte*) {
+    return 1;
 }
 
-__declspec(naked) Byte __thiscall crash_stopped_004090e0(void*, Byte*) {
-    __asm {
-        mov al, 1
-        ret 4
-    }
+__declspec(noinline) Byte __thiscall crash_stopped_004090e0(void*, Byte*) {
+    return 1;
 }
 
 struct CrashStateMethods {

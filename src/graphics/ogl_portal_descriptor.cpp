@@ -169,11 +169,7 @@ const char* __fastcall portal_name_1001a1e0(void*) { return ogl_value_name_10070
 void* __fastcall portal_identity_10016b50(void* object) { return object; }
 
 Count trunc_screen_coordinate(float value) {
-    Word low, high;
-    __asm__ volatile("call *%2" : "=&a"(low), "=&d"(high)
-                     : "r"(&truncate_ogl_x87_10059614), "t"(static_cast<long double>(value))
-                     : "ecx", "cc", "memory", "st");
-    return static_cast<Count>(low);
+    return static_cast<Count>(static_cast<Word>(static_cast<std::int64_t>(static_cast<long double>(value))));
 }
 
 Count subtract(Count a, Count b) { return static_cast<Count>(Word(a) - Word(b)); }

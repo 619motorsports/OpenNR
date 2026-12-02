@@ -7,7 +7,10 @@
 #include "game_server_track_updates.h"
 #include "interface_startup.h"
 #include "vehicle_state_startup.h"
+#include "x87_trig.h"
 #include "graphics/main_model_render_selection.h"
+#include "network/recording_session_results.h"
+#include "physics/model_lap_discovery_value.h"
 #include "physics/model_wear.h"
 #include "physics/track_frame.h"
 #endif
@@ -354,6 +357,95 @@ void publish_laps(void* receiver) {
     }
 }
 
+#if !defined(NR2003_SERVER_FOREGROUND)
+
+struct SessionInfoPacket {
+    std::int32_t session, session_count, session_kind, stage, environment_mode;
+    float time, environment_time;
+    std::uint32_t lap_limit;
+};
+
+struct StandingsRow {
+    std::uint32_t driver, time_bits, value_10, next_10, value_6, next_6;
+};
+
+constexpr std::uint32_t standings_driver_slots = 48;
+struct StandingsPacket {
+    std::uint32_t flags;
+    std::int32_t session;
+    std::uint32_t race_totals[5];
+    StandingsRow overall;
+    StandingsRow drivers[standings_driver_slots];
+};
+
+static_assert(sizeof(SessionInfoPacket) == 0x20 &&
+              offsetof(SessionInfoPacket, time) == 0x14 &&
+              offsetof(SessionInfoPacket, lap_limit) == 0x1c);
+static_assert(sizeof(StandingsRow) == 0x18 && offsetof(StandingsRow, next_6) == 0x14);
+static_assert(sizeof(StandingsPacket) == 0x4b4 &&
+              offsetof(StandingsPacket, race_totals) == 0x08 &&
+              offsetof(StandingsPacket, overall) == 0x1c &&
+              offsetof(StandingsPacket, drivers) == 0x34);
+
+template<std::uint32_t offset, class Result, class Object>
+Result background_virtual(Object* object) {
+    using Slot = Result (__thiscall*)(Object*);
+    const auto* table = read_at<const void*>(object, 0);
+    return read_at<Slot>(table, offset)(object);
+}
+
+// Unchecked native indices and row cursors advance as 32-bit addresses.
+template<class T>
+T read_background_at(std::uintptr_t address) {
+    return read_at<T>(reinterpret_cast<const void*>(address), 0);
+}
+
+template<class T>
+volatile PackedValue<T>& background_field(std::uintptr_t address) {
+    return *reinterpret_cast<volatile PackedValue<T>*>(address);
+}
+
+bool background_record_enabled(std::uint8_t field) {
+    return primary_voice_connected_005b0540() && field_enabled(field) &&
+        game_background_phase_0055a5a0() >= 4 && game_background_phase_0055a5a0() <= 5;
+}
+
+bool background_time_exceeds(long double now, std::uintptr_t deadline) {
+    return now > static_cast<long double>(background_field<double>(deadline).value);
+}
+
+bool session_info_matches(const SessionInfoPacket& packet, std::uintptr_t previous) {
+    const auto* source = reinterpret_cast<const std::uint32_t*>(&packet);
+    const auto* cached = reinterpret_cast<const volatile std::uint32_t*>(previous);
+    for (std::uint32_t i = 0; i < sizeof(packet) / sizeof(std::uint32_t); ++i) {
+        if (source[i] != cached[i]) return false;
+    }
+    return true;
+}
+
+// Preserve the native low-to-high DWORD write order in the live cache.
+void copy_session_info(void* destination, const SessionInfoPacket& packet) {
+    const auto* source = reinterpret_cast<const std::uint32_t*>(&packet);
+    auto* target = reinterpret_cast<volatile std::uint32_t*>(destination);
+    for (std::uint32_t i = 0; i < sizeof(packet) / sizeof(std::uint32_t); ++i) {
+        target[i] = source[i];
+    }
+}
+
+// 0053AFE0: the packed counter word is live for each expanded field.
+__declspec(noinline) void __cdecl expand_background_row(std::uintptr_t destination, std::uintptr_t source) {
+    auto& output = background_field<StandingsRow>(destination).value;
+    const auto driver = read_background_at<std::uint8_t>(source + 9);
+    output.driver = driver == 0xff ? 0xffffffffu : driver;
+    output.time_bits = read_background_at<std::uint32_t>(source);
+    output.value_10 = read_background_at<std::uint32_t>(source + 4) & 0x3ffu;
+    output.next_10 = (read_background_at<std::uint32_t>(source + 4) >> 10) & 0x3ffu;
+    output.value_6 = (read_background_at<std::uint32_t>(source + 4) >> 20) & 0x3fu;
+    output.next_6 = read_background_at<std::uint32_t>(source + 4) >> 26;
+}
+
+#endif
+
 } // namespace
 
 // Main 0055C830 / Server 0055C340. Poll before reading the peer's enabled fields.
@@ -385,6 +477,139 @@ void __fastcall update_background_second_object_0053bf50(StartupInterface76a1b0*
 void __thiscall BackgroundSecondObject::update_0053c440() {
     publish_laps(this);
 }
+#endif
+
+#if !defined(NR2003_SERVER_FOREGROUND)
+
+// 0053AB70: compare the unaugmented image, but publish the live values.
+void __thiscall BackgroundFirstObject::update_0053ab70() {
+    constexpr std::uint8_t field = 0x87;
+    if (!background_record_enabled(field)) return;
+
+    SessionInfoPacket packet{};
+    if (background_virtual<0x34, std::int32_t>(this) != -1) {
+        packet.session = background_virtual<0x34, std::int32_t>(this);
+        packet.session_count = background_virtual<0x38, std::int32_t>(this);
+        constexpr std::int32_t kinds[]{1, 0, 2, 3, 4, 5};
+        const auto kind = background_virtual<0x3c, std::uint32_t>(this) - 2u;
+        if (kind < 6) packet.session_kind = kinds[kind];
+        const auto stage = background_virtual<0x40, std::int32_t>(this);
+        if (stage >= 1 && stage <= 6) packet.stage = stage;
+        const auto mode = background_virtual<0x34, std::int32_t>(network::client_race_interface_00538b30());
+        packet.environment_mode = mode == 0 ? 0 : mode == 1 ? 1 : 2;
+    }
+
+    const auto base = reinterpret_cast<std::uintptr_t>(this);
+    const auto deadline = base + 0xac969;
+    const auto previous = base + 0xac972;
+    const auto now = background_virtual<0x4c, long double>(this);
+    if (!background_time_exceeds(now, deadline) && session_info_matches(packet, previous)) return;
+
+    SessionInfoPacket comparison_image;
+    copy_session_info(&comparison_image, packet);
+    binding_store_float(&packet.time, background_virtual<0x4c, long double>(this));
+    binding_store_float(&packet.environment_time,
+                        background_virtual<0x30, long double>(network::client_race_interface_00538b30()));
+    if (background_virtual<0x44, std::uint32_t>(this) == 0x7fff) {
+        packet.lap_limit = 0x7fff;
+    } else {
+        auto* grid = background_virtual<0x30, void*>(background_first_object_00538b00());
+        std::uint32_t scratch;
+        const auto laps = nr::physics::read_model_lap_value_005443e0(grid, nullptr, &scratch);
+        packet.lap_limit = background_virtual<0x44, std::uint32_t>(this) - laps;
+    }
+    if (!publish(field, sizeof(packet), &packet)) return;
+
+    const auto sent_at = background_virtual<0x4c, long double>(this);
+    const volatile auto& period = startup_scalar_0074c6ec;
+    const long double next_deadline = sent_at + static_cast<long double>(period);
+    background_field<std::uint8_t>(base + 0xac971).value = 1;
+    background_field<double>(deadline).value = static_cast<double>(next_deadline);
+    copy_session_info(reinterpret_cast<void*>(previous), comparison_image);
+}
+
+// 0053ADD0: send unsent completed standings before the current-session sample.
+void __thiscall BackgroundFirstObject::update_0053add0() {
+    constexpr std::uint8_t field = 0x89;
+    if (!background_record_enabled(field)) return;
+
+    const auto base = reinterpret_cast<std::uintptr_t>(this);
+    const auto sent = base + 0xac99a;
+    const auto deadline = base + 0xac992;
+    auto* const results = reinterpret_cast<network::SessionResults*>(this);
+    const auto current = background_virtual<0x34, std::int32_t>(this);
+    std::uint32_t session = 0;
+    const void* row = nullptr;
+    bool completed = false;
+    for (; static_cast<std::int32_t>(session) <= background_virtual<0x34, std::int32_t>(this); ++session) {
+        if (read_background_at<std::uint8_t>(base + 0x1274 + session) &&
+            !read_background_at<std::uint8_t>(sent + session)) {
+            row = results->row_00539860(session);
+            completed = true;
+            break;
+        }
+    }
+    if (!row) {
+        session = static_cast<std::uint32_t>(current);
+        if (read_background_at<std::uint8_t>(sent + session)) return;
+        const auto now = background_virtual<0x4c, long double>(this);
+        if (!background_time_exceeds(now, deadline)) return;
+        row = results->row_00539860(session);
+        if (!row) return;
+        // A failed completed-row lookup does not clear the completed flag.
+    }
+
+    StandingsPacket packet{};
+    packet.flags = completed;
+    packet.session = static_cast<std::int32_t>(session);
+    const auto configuration = reinterpret_cast<std::uintptr_t>(background_configuration_0055a680());
+    if (read_background_at<std::uint16_t>(configuration + 0x6b + 8u * session) == 7) {
+        volatile auto& output = packet;
+        const auto flags = output.flags;
+        const auto total0 = read_at<std::uint32_t>(row, 0x1f2);
+        const auto total1 = read_at<std::uint32_t>(row, 0x1f6);
+        output.flags = flags | 2u;
+        const auto total2 = read_at<std::uint32_t>(row, 0x1fa);
+        output.race_totals[0] = total0;
+        const auto total3 = read_at<std::uint32_t>(row, 0x1fe);
+        output.race_totals[1] = total1;
+        const auto total4 = read_at<std::uint32_t>(row, 0x202);
+        output.race_totals[2] = total2;
+        output.race_totals[3] = total3;
+        output.race_totals[4] = total4;
+    }
+
+    const auto packet_address = reinterpret_cast<std::uintptr_t>(&packet);
+    auto source = reinterpret_cast<std::uintptr_t>(row);
+    expand_background_row(packet_address + offsetof(StandingsPacket, overall), source + 0x1e0);
+    auto destination = packet_address + offsetof(StandingsPacket, drivers);
+    std::uint32_t count = 0;
+    auto driver = read_background_at<std::uint8_t>(source + 9);
+    while (driver != 0xff) {
+        expand_background_row(destination, source);
+        driver = read_background_at<std::uint8_t>(source + 10 + 9);
+        source += 10;
+        ++count;
+        destination += sizeof(StandingsRow);
+    }
+    // The sentinel ends conversion; 48 controls padding only.
+    if (static_cast<std::int32_t>(count) < static_cast<std::int32_t>(standings_driver_slots)) {
+        for (auto remaining = standings_driver_slots - count; remaining != 0; --remaining) {
+            background_field<std::uint32_t>(destination).value = 0xffffffffu;
+            destination += sizeof(StandingsRow);
+        }
+    }
+
+    if (!publish(field, sizeof(packet), &packet)) return;
+    if (completed) {
+        background_field<std::uint8_t>(sent + session).value = 1;
+    } else {
+        const auto sent_at = background_virtual<0x4c, long double>(this);
+        const auto next = binding_add_float(sent_at, static_cast<const volatile float&>(startup_scalar_0074c6f0));
+        binding_store_double(reinterpret_cast<volatile void*>(deadline), next);
+    }
+}
+
 #endif
 
 } // namespace nr2003::core or nr2003::server

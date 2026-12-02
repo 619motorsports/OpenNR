@@ -11,7 +11,6 @@ namespace nr2003::network {
 using nr::physics::default_model_word_00b70db0;
 
 // Main 00B70DB8..00B70DBB: loader-zero-fill address word, not the recorded buffer.
-// Static mapping and all retained writers: .local/network/recording-lifecycle-source-v1/native.json.
 
 // Main 00501EE0, 50 bytes. Subtract before reading the wrap boundaries.
 __declspec(noinline) std::uint32_t __cdecl previous_record_00501ee0(std::uint32_t address) {

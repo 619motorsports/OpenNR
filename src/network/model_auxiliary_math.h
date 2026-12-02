@@ -32,25 +32,20 @@ inline void store_float(volatile void* base, unsigned offset, long double value)
     field<float>(base, offset)->value = static_cast<float>(value);
 }
 
-// A separate FLD would raise denormal even when the memory operation sees a NaN.
 inline long double multiply_float(long double value, const volatile void* base, unsigned offset = 0) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(field<float>(base, offset)->value));
-    return value;
+    return value * field<float>(base, offset)->value;
 }
 
 inline long double add_float(long double value, const volatile void* base, unsigned offset = 0) {
-    __asm__ volatile("fadds %1" : "+t"(value) : "m"(field<float>(base, offset)->value));
-    return value;
+    return value + field<float>(base, offset)->value;
 }
 
 inline long double subtract_float(long double value, const volatile void* base, unsigned offset = 0) {
-    __asm__ volatile("fsubs %1" : "+t"(value) : "m"(field<float>(base, offset)->value));
-    return value;
+    return value - field<float>(base, offset)->value;
 }
 
 inline long double subtract_from_float(long double value, const volatile void* base, unsigned offset = 0) {
-    __asm__ volatile("fsubrs %1" : "+t"(value) : "m"(field<float>(base, offset)->value));
-    return value;
+    return field<float>(base, offset)->value - value;
 }
 }
 #endif

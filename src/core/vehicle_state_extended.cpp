@@ -554,9 +554,10 @@ __declspec(noinline) float __thiscall VehicleAuxiliaryParameters::read_float_005
 namespace {
 // Native ordered comparisons signal invalid for quiet NaNs.
 inline std::uint16_t compare_ordered(long double left, long double right) {
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right) : "st", "st(1)");
-    return status;
+    if (left < right) return 0x0100u;
+    if (left > right) return 0x0000u;
+    if (left == right) return 0x4000u;
+    return 0x4500u;
 }
 }
 
@@ -1370,26 +1371,16 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::bind_position_0052
     const Word current_index = *reinterpret_cast<const volatile Word*>(self + 0x65u);
     const long double track_angle = nr::physics::pit_lane_map_00bdbd98.entry_angle_00536200(
         static_cast<std::int32_t>(current_index));
-    Word segment_index;
-    // Consume the getter's ST0 in place. The index reload and flag write precede
-    // the first rounding store, and both trig instructions use the unrounded sum.
-    __asm__ volatile(
-        "flds 0x38(%[control])\n\t"
-        "flds 0x34(%[control])\n\t"
-        "fpatan\n\t"
-        "movl 0x65(%[control]), %[segment_index]\n\t"
-        "movb $1, 0x64(%[control])\n\t"
-        "fsts %[direction_home]\n\t"
-        "faddp %%st, %%st(1)\n\t"
-        "fsts 0x60(%[control])\n\t"
-        "fld %%st(0)\n\t"
-        "fcos\n\t"
-        "fstps 0x58(%[control])\n\t"
-        "fsin\n\t"
-        "fstps 0x5c(%[control])"
-        : [segment_index] "=&r"(segment_index), [direction_home] "=m"(*home)
-        : [control] "r"(self), "t"(track_angle)
-        : "st", "st(1)", "st(2)", "memory");
+    const long double dir_y = *reinterpret_cast<const volatile float*>(self + 0x38u);
+    const long double dir_x = *reinterpret_cast<const volatile float*>(self + 0x34u);
+    const long double heading = binding_atan(dir_y, dir_x);
+    const Word segment_index = *reinterpret_cast<const volatile Word*>(self + 0x65u);
+    *reinterpret_cast<volatile std::uint8_t*>(self + 0x64u) = 1;
+    binding_store_float(const_cast<Word*>(home), heading);
+    const long double combined = heading + track_angle;
+    binding_store_float(reinterpret_cast<void*>(self + 0x60u), combined);
+    binding_store_float(reinterpret_cast<void*>(self + 0x58u), binding_cos(combined));
+    binding_store_float(reinterpret_cast<void*>(self + 0x5cu), binding_sin(combined));
     auto* segment_output = reinterpret_cast<std::int32_t*>(const_cast<Word*>(home + 1));
     const auto segment = nr::physics::pit_lane_map_00bdbd98.select_00536180(static_cast<std::int32_t>(segment_index), segment_output);
     const auto entry = reinterpret_cast<Word>(nr::physics::pit_lane_map_00bdbd98.segment_00536260(segment));

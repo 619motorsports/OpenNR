@@ -23,6 +23,7 @@ void __cdecl timer_service_005f7220();
 void __cdecl service_tasks_005f7290(bool interrupts, bool communication);
 void* __cdecl primary_context_005c2860();
 std::int32_t __cdecl context_mode_005c2830(void*);
+bool __cdecl in_server_005f83a0();
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 std::int32_t __cdecl format_006c4a91(char*, const char*, ...);
 void __cdecl dispatch_game_task_update_005ba890(std::uint32_t command, std::uint32_t payload);
@@ -120,11 +121,6 @@ bool __cdecl in_foreground_005f8360() {
 
 bool __cdecl in_background_005f8380() {
     const auto thread_id = task_scheduler_00f711c4.background.thread_id;
-    return GetCurrentThreadId() == thread_id;
-}
-
-bool __cdecl in_server_005f83a0() {
-    const auto thread_id = task_scheduler_00f711c4.server.thread_id;
     return GetCurrentThreadId() == thread_id;
 }
 

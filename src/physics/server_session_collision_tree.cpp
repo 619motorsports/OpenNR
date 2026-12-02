@@ -11,6 +11,7 @@
 namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 std::int32_t __cdecl register_exit_006c4a50(void (__cdecl*)());
+extern const char node_allocation_name_0073373c[] = "Node";
 
 namespace {
 using Word = std::uint32_t;
@@ -40,7 +41,6 @@ constexpr Word pool_record_address = 0x00fad5c0;
 constexpr Word pool_capacity = 576;
 constexpr Word node_stride = 0x20;
 constexpr Word pool_bytes = pool_capacity * node_stride;
-constexpr char node_allocation_name_0073373c[] = "Node";
 
 static_assert(sizeof(Tree) == 0x14 && offsetof(Tree, sentinel) == 4);
 static_assert(offsetof(Links, parent) == 4 && offsetof(Links, left) == 8 && offsetof(Links, right) == 12);

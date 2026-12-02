@@ -10,6 +10,7 @@
 #include "physics/track_coordinates.h"
 #include "core/x87_integer.h"
 #include "core/x87_trig.h"
+#include <cstring>
 
 namespace nr2003::network {
 float ambient_voice_fade_00750988 = 1.0f;
@@ -188,13 +189,12 @@ __declspec(noinline) long double __cdecl ambient_gain_00593a00() {
     return core::binding_add_float(mixed, state<float>(target_gain));
 }
 
-// 00593A20: commit has no argument but must inherit the original gain word and return address.
-__declspec(naked) void __cdecl publish_ambient_gain_00593a20(std::uint32_t) {
-    __asm {
-        lea ecx, [esp+4]
-        call write_gain_event
-        jmp commit_controller_event_00501a40
-    }
+// 00593A20.
+__declspec(noinline) void __cdecl publish_ambient_gain_00593a20(std::uint32_t gain_bits) {
+    float gain;
+    std::memcpy(&gain, &gain_bits, sizeof(gain));
+    write_gain_event(&gain);
+    commit_controller_event_00501a40();
 }
 
 // 00593510: reuse the incoming mode word for the rounded gain and the publish tail.
@@ -251,17 +251,10 @@ __declspec(noinline) void __cdecl update_ambient_voices_00593510(std::uint32_t) 
 }
 }
 namespace nr2003::menus {
-// 004ED190: keep the caller's gain word, return address, and the setter's raw EAX result.
-__declspec(naked) void __fastcall set_voice_holder_gain_004ed190(void**, void*, std::uint32_t) {
-    __asm {
-        mov ecx, [ecx]
-        test ecx, ecx
-        jz empty_holder
-        mov eax, [esp+4]
-        mov [esp+4], eax
-        jmp set_menu_voice_gain_004f0790
-    empty_holder:
-        ret 4
-    }
+// 004ED190.
+void __fastcall set_voice_holder_gain_004ed190(void** holder, void*, std::uint32_t gain) {
+    void* const voice = *holder;
+    if (voice == nullptr) return;
+    set_menu_voice_gain_004f0790(voice, nullptr, gain);
 }
 }

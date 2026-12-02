@@ -9,6 +9,7 @@
 #include "ogl_resource_partition_rebuild.h"
 #include "ogl_texture_refresh.h"
 #include "runtime/rts_startup.h"
+#include <cmath>
 #include <initializer_list>
 
 namespace nr::graphics {
@@ -185,14 +186,8 @@ void load_element_texture(Byte* element) {
 
 struct SinCos { float sin, cos; };
 SinCos sincos_x87(float radians) {
-    float sine, cosine;
-    __asm {
-        fld radians
-        fsincos
-        fstp cosine
-        fstp sine
-    }
-    return {sine, cosine};
+    const double angle = static_cast<double>(radians);
+    return {static_cast<float>(std::sin(angle)), static_cast<float>(std::cos(angle))};
 }
 
 constexpr double draw_threshold = 0.0001; // 10066EA0 (binary64)
@@ -269,13 +264,7 @@ void project_samples_100324a0(void* samples, Byte* owner) {
 }
 
 int truncate_x87(double value) {
-    int result;
-    __asm {
-        fld value
-        call truncate_ogl_x87_10059614
-        mov result, eax
-    }
-    return result;
+    return static_cast<int>(value);
 }
 Byte color_byte(double value) { return static_cast<Byte>(truncate_x87(value * 255.0)); }
 
@@ -540,41 +529,14 @@ void smooth_occlusion_10031ca0(void* object, int count) {
     const auto elapsed = static_cast<float>(static_cast<double>(increment) + field<float>(object, 0x49));
     store(object, 0x49, elapsed);
     const float old_value = field<float>(object, 0x35), next_value = field<float>(object, 0x41);
-    const double half = 0.5;
-    const float one = 1.0f, scale_elapsed = 32.0f, scale_increment = 4.0f;
-    const float threshold = 0.001f, interpolate_scale = 999.99994f;
-    float rounded_power, mix, result;
-    __asm {
-        fld half
-        fld elapsed
-        fmul scale_elapsed
-        call ogl_x87_power_10059640
-        fcom threshold
-        fst rounded_power
-        fnstsw ax
-        and eax, 4100h
-        je interpolate_done
-        fmul interpolate_scale
-        fstp mix
-        fld half
-        fld increment
-        fmul scale_increment
-        call ogl_x87_power_10059640
-        fld one
-        fsub mix
-        fmulp st(1), st
-        fld mix
-        fmul rounded_power
-        faddp st(1), st
-    interpolate_done:
-        fld one
-        fsub st, st(1)
-        fmul next_value
-        fxch st(1)
-        fmul old_value
-        faddp st(1), st
-        fstp result
+    double weight = std::pow(0.5, static_cast<double>(elapsed) * 32.0);
+    const float rounded_power = static_cast<float>(weight);
+    if (!(weight > 0.001f)) {
+        const float mix = static_cast<float>(weight * 999.99994f);
+        const double step_power = std::pow(0.5, static_cast<double>(increment) * 4.0);
+        weight = step_power * (1.0 - mix) + static_cast<double>(mix) * rounded_power;
     }
+    const float result = static_cast<float>((1.0 - weight) * next_value + weight * old_value);
     store(object, 0x35, result);
 }
 
@@ -807,17 +769,10 @@ Word __attribute__((thiscall)) allocate_ogl_scene_shared_samples_10032b10(void* 
 void __attribute__((thiscall)) set_ogl_scene_shared_sample_10032b20(void* object, Word index, const float* input) {
     if (auto* const array = field<void*>(object, 0x65)) {
         auto* const point = at(array, index * 0x10u);
-        __asm {
-            mov eax, point
-            mov ecx, input
-            fld dword ptr [ecx]
-            fstp dword ptr [eax]
-            fld dword ptr [ecx + 4]
-            fstp dword ptr [eax + 4]
-            fld dword ptr [ecx + 8]
-            fstp dword ptr [eax + 8]
-            mov dword ptr [eax + 0ch], 3f800000h
-        }
+        store(point, 0, input[0]);
+        store(point, 4, input[1]);
+        store(point, 8, input[2]);
+        store(point, 0xc, 1.0f);
     }
 }
 

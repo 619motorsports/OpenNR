@@ -3,7 +3,7 @@
 #include "core/x87_trig.h"
 #include "core/server_material_state.h"
 #include "track_frame.h"
-#include <intrin.h>
+#include <cmath>
 
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64);
@@ -104,8 +104,7 @@ const volatile float& cell(const void* address) {
 }
 
 long double multiply(long double value, const volatile float& factor) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(factor));
-    return value;
+    return value * static_cast<long double>(factor);
 }
 
 long double curve(const ResponseCells& fields, const float& input) {
@@ -118,24 +117,19 @@ long double curve(const ResponseCells& fields, const float& input) {
 }
 
 long double divide(long double value, const volatile float& divisor) {
-    __asm__ volatile("fdivs %1" : "+t"(value) : "m"(divisor));
-    return value;
+    return value / static_cast<long double>(divisor);
 }
 
 long double difference(const volatile float& left, long double right) {
-    __asm__ volatile("fsubrs %1" : "+t"(right) : "m"(left));
-    return right;
+    return static_cast<long double>(left) - right;
 }
 
 long double square_root(long double value) {
-    __asm__ volatile("fsqrt" : "+t"(value));
-    return value;
+    return static_cast<long double>(std::sqrt(static_cast<double>(value)));
 }
 
 bool greater(long double left, long double right) {
-    unsigned short status;
-    __asm__ volatile("fcom %%st(1); fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right));
-    return (status & 0x4100u) == 0;
+    return left > right;
 }
 
 float rounded(long double value) {
@@ -193,7 +187,6 @@ __forceinline void* build_axes(void* const volatile* words) {
 void sample(ResponseFrame& frame, const volatile ResponseRow* rows, std::int32_t index) {
     const auto lateral = rounded(binding_load_float(rows[index].lateral));
     const auto position = rounded(static_cast<long double>(index) * 3.0L);
-    __asm__ volatile("" : "=m"(frame.hint));
 #if defined(NR2003_SERVER_FOREGROUND)
     calculate_track_range_frame_005f5470(reinterpret_cast<TrackRangeFrame*>(&frame),
         __builtin_bit_cast(std::uint32_t, position), __builtin_bit_cast(std::uint32_t, lateral), 0);
@@ -214,10 +207,9 @@ long double evaluate_response(std::uint32_t rows_word, std::uint32_t station, co
     const auto at_speed = [&speed](long double value) { return multiply(multiply(value, speed), speed); };
     const auto drag = rounded(at_speed(binding_load_float(cell(aero_force))));
 
-    ResponseFrame current;
+    ResponseFrame current{};
     sample(current, rows, index);
-    ResponseVector axis{current.axis_x, current.axis_y, 0.0f}, across;
-    __asm__ volatile("" : "=m"(across));
+    ResponseVector axis{current.axis_x, current.axis_y, 0.0f}, across{};
     build_path_axes(&axis, &across, &current.normal);
     const auto lateral = rounded(binding_load_float(profile(lateral_profile, index)));
     const auto load = rounded(at_speed(binding_load_float(profile(load_profile, index))));
@@ -252,7 +244,7 @@ long double evaluate_response(std::uint32_t rows_word, std::uint32_t station, co
         if (greater(binding_load_float(drive), cap)) drive = rounded(cap);
     }
 
-    ResponseFrame next;
+    ResponseFrame next{};
     const auto following = static_cast<std::int32_t>(station + 1u) %
                            *reinterpret_cast<const volatile std::int32_t*>(row_count);
     sample(next, rows, following);
@@ -303,25 +295,19 @@ long double __cdecl evaluate_track_path_front_0050a1f0(float input) {
     return curve(front, input);
 }
 
-// Main 0050B4C0 / Server 0050AFD0. Both rounded values reuse the first argument word.
+// Main 0050B4C0 / Server 0050AFD0.
 #if defined(NR2003_SERVER_FOREGROUND)
 long double __cdecl evaluate_track_path_lift_0050afd0(float force, float load) {
 #else
 long double __cdecl evaluate_track_path_lift_0050b4c0(float force, float load) {
 #endif
     constexpr float divisor = -0x1.39999ap+3f, decay = -0x1.4bd3eep-12f, gain = 0x1.e147aep-1f;
-    __asm__ volatile("" : : "m"(force), "m"(load));
-    auto* const homes = static_cast<volatile float*>(_AddressOfReturnAddress()) + 1;
-    auto scaled = binding_load_float(homes[0]);
-    __asm__ volatile("fdivs %1; fchs" : "+t"(scaled) : "m"(divisor));
-    auto* const first = const_cast<float*>(homes);
-    binding_store_float(first, scaled);
-    const float input = homes[0];
-    binding_store_float(first, evaluate_front(input));
+    const float input = rounded(-(binding_load_float(force) / static_cast<long double>(divisor)));
+    const float front_value = rounded(evaluate_front(input));
     const auto rear_value = evaluate_rear(input);
-    const auto sum = binding_add_float(rear_value, homes[0]);
+    const auto sum = binding_add_float(rear_value, front_value);
     const auto response = multiply(sum, cell(mix)) * 0.5L;
-    const auto bias = nr2003::core::binding_exp(multiply(binding_load_float(homes[1]), decay));
+    const auto bias = nr2003::core::binding_exp(multiply(binding_load_float(load), decay));
     return multiply(response * bias, gain);
 }
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -330,8 +316,8 @@ long double __cdecl evaluate_track_path_response_0050b600(std::uint32_t rows, st
     return evaluate_response(rows, station, speed);
 }
 void* __cdecl build_track_reset_axes_005f57f0(void* axis, void* across, const void* basis) {
-    __asm__ volatile("" : : "m"(axis), "m"(across), "m"(basis));
-    return build_axes(static_cast<void* const volatile*>(_AddressOfReturnAddress()) + 1);
+    void* const volatile words[3] = {axis, across, const_cast<void*>(basis)};
+    return build_axes(words);
 }
 }
 #else
@@ -344,8 +330,8 @@ long double __cdecl evaluate_track_path_response_0050baf0(std::uint32_t rows, st
 namespace nr2003::core {
 // Main 005F5CE0.
 void* __cdecl build_track_reset_axes_005f5ce0(void* axis, void* across, const void* basis) {
-    __asm__ volatile("" : : "m"(axis), "m"(across), "m"(basis));
-    return nr::physics::build_axes(static_cast<void* const volatile*>(_AddressOfReturnAddress()) + 1);
+    void* const volatile words[3] = {axis, across, const_cast<void*>(basis)};
+    return nr::physics::build_axes(words);
 }
 }
 #endif

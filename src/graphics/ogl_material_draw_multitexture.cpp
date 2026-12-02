@@ -1,1343 +1,540 @@
 #include "ogl_material_draw.h"
 #include <Windows.h>
 #include <GL/gl.h>
+#include <cstring>
+
 namespace nr::graphics {
-// 10048400..100489FA. Preserve native x87 and callback homes.
-__declspec(naked) void __cdecl submit_ogl_expanded_material_patch_10048400(void*, std::uint32_t) {
-    __asm {
-        sub esp, 010h
-        mov eax, dword ptr [ogl_material_draw_view_1017a76c]
-        mov ecx, dword ptr [esp + 018h]
-        push ebx
-        push ebp
-        lea ebp, [eax + 05ch]
-        lea edx, [8*ecx]
-        sub edx, ecx
-        mov dword ptr [esp + 0ch], eax
-        mov ecx, dword ptr [ebp]
-        push esi
-        push edi
-        lea edx, [ecx + 4*edx + 024h]
-        lea ecx, [eax + 038h]
-        mov eax, dword ptr [ogl_material_draw_view_10071aa0]
-        mov dword ptr [esp + 018h], ecx
-        mov ecx, dword ptr [esp + 024h]
-        mov dword ptr [esp + 010h], edx
-        mov edx, dword ptr [ebp]
-        mov esi, dword ptr [ecx + 08h]
-        mov edi, dword ptr [ecx + 04h]
-        mov ecx, dword ptr [ogl_configuration_masks_1016d960 + 08h]
-        mov ebx, dword ptr [edx + 4*eax + 08h]
-        cmp ecx, ebx
-        mov dword ptr [esp + 01ch], edi
-        je loc_1004849e
-        xor ebx, ebx
-        test eax, eax
-        jl loc_1004848e
-        mov dword ptr [esp + 028h], 08h
-    loc_10048464:
-        mov edx, dword ptr [ebp]
-        mov ecx, dword ptr [esp + 028h]
-        cmp ebx, eax
-        mov ecx, dword ptr [ecx + edx]
-        setne al
-        mov edx, dword ptr [ecx]
-        push eax
-        call dword ptr [edx + 0ch]
-        mov edx, dword ptr [esp + 028h]
-        mov eax, dword ptr [ogl_material_draw_view_10071aa0]
-        inc ebx
-        add edx, 04h
-        cmp ebx, eax
-        mov dword ptr [esp + 028h], edx
-        jle loc_10048464
-    loc_1004848e:
-        mov ecx, dword ptr [esp + 014h]
-        mov edx, dword ptr [ecx + 05ch]
-        mov eax, dword ptr [edx + 4*eax + 08h]
-        mov dword ptr [ogl_configuration_masks_1016d960 + 08h], eax
-    loc_1004849e:
-        cmp dword ptr [ogl_capabilities_10075d60 + 07fh], 06h
-        jne loc_100484d3
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 019h]
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 043h]
-        cmp ecx, 01h
-        jle loc_100484f9
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test ecx, ecx
-        je loc_100484f9
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], eax
-        add edx, eax
-        push edx
-        call ecx
-        jmp loc_100484f9
-    loc_100484d3:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_100484f9
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_100484f9
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], 01h
-        inc ecx
-        push ecx
-        call eax
-    loc_100484f9:
-        mov edx, dword ptr [esp + 010h]
-        mov ecx, dword ptr [esp + 018h]
-        mov eax, dword ptr [edx + 010h]
-        mov edx, dword ptr [ecx + 4*eax]
-        mov eax, dword ptr [edx + 08ch]
-        mov ecx, dword ptr [4*eax + ogl_texture_names_1016d9d0]
-        push ecx
-        push 0de1h
-        call glBindTexture
-        mov ebx, dword ptr [esp + 024h]
-        mov eax, dword ptr [ebx + 010h]
-        cmp eax, 040h
-        jb loc_10048531
-        mov eax, 040h
-    loc_10048531:
-        mov dword ptr [esp + 028h], eax
-        mov ecx, dword ptr [ogl_material_draw_view_1017a768]
-        fild dword ptr [esp + 028h]
-        cmp esi, ecx
-        mov dword ptr [ogl_material_draw_view_10179dfc], eax
-        fdivr dword ptr [ogl_upload_one_100653d0]
-        fstp dword ptr [esp + 028h]
-        mov ebp, dword ptr [esp + 028h]
-        je loc_100485b9
-        mov edx, dword ptr [esi]
-        push offset ogl_material_draw_view_10179be4
-        push offset ogl_material_draw_view_101789e4
-        push ebp
-        inc eax
-        push 00h
-        push eax
-        mov ecx, esi
-        mov dword ptr [ogl_material_draw_view_10179de8], offset ogl_material_draw_view_101789e4
-        mov dword ptr [ogl_material_draw_view_10179de4], offset ogl_material_draw_view_101785e4
-        mov dword ptr [ogl_material_draw_view_10179df0], offset ogl_material_draw_view_101794e4
-        mov dword ptr [ogl_material_draw_view_10179dec], offset ogl_material_draw_view_101791e4
-        mov dword ptr [ogl_material_draw_view_10179df8], offset ogl_material_draw_view_10179be4
-        mov dword ptr [ogl_material_draw_view_10179df4], offset ogl_material_draw_view_10179ae4
-        call dword ptr [edx + 04h]
-        mov dword ptr [ogl_material_draw_view_10179e34], eax
-        mov byte ptr [ogl_material_draw_view_10179e40], 01h
-        jmp loc_1004863f
-    loc_100485b9:
-        mov ecx, dword ptr [ogl_material_draw_view_10179df0]
-        mov eax, offset ogl_material_draw_view_101794e4
-        cmp ecx, eax
-        jne loc_10048601
-        mov dword ptr [ogl_material_draw_view_10179de8], offset ogl_material_draw_view_101785e4
-        mov dword ptr [ogl_material_draw_view_10179df0], offset ogl_material_draw_view_101791e4
-        mov dword ptr [ogl_material_draw_view_10179df8], offset ogl_material_draw_view_10179ae4
-        mov dword ptr [ogl_material_draw_view_10179dec], eax
-        mov dword ptr [ogl_material_draw_view_10179de4], offset ogl_material_draw_view_101789e4
-        mov dword ptr [ogl_material_draw_view_10179df4], offset ogl_material_draw_view_10179be4
-        jmp loc_10048638
-    loc_10048601:
-        mov dword ptr [ogl_material_draw_view_10179de8], offset ogl_material_draw_view_101789e4
-        mov dword ptr [ogl_material_draw_view_10179df0], eax
-        mov dword ptr [ogl_material_draw_view_10179df8], offset ogl_material_draw_view_10179be4
-        mov dword ptr [ogl_material_draw_view_10179dec], offset ogl_material_draw_view_101791e4
-        mov dword ptr [ogl_material_draw_view_10179de4], offset ogl_material_draw_view_101785e4
-        mov dword ptr [ogl_material_draw_view_10179df4], offset ogl_material_draw_view_10179ae4
-    loc_10048638:
-        mov byte ptr [ogl_material_draw_view_10179e40], 00h
-    loc_1004863f:
-        mov ecx, dword ptr [ogl_material_draw_view_10179df0]
-        mov edx, dword ptr [ogl_material_draw_view_10179df8]
-        mov eax, dword ptr [esi]
-        push ecx
-        mov ecx, dword ptr [edx]
-        mov edx, dword ptr [ogl_material_draw_view_10179e34]
-        push ebp
-        push ecx
-        push edx
-        mov ecx, esi
-        call dword ptr [eax + 014h]
-        mov ecx, dword ptr [ogl_material_draw_view_10179df4]
-        mov edx, dword ptr [ogl_material_draw_view_10179de4]
-        mov eax, dword ptr [edi]
-        push ecx
-        mov ecx, dword ptr [ogl_material_draw_view_10179dfc]
-        push edx
-        push ebp
-        inc ecx
-        push 00h
-        push ecx
-        mov ecx, edi
-        call dword ptr [eax + 04h]
-        mov ecx, dword ptr [ogl_material_draw_view_10179dec]
-        mov edx, dword ptr [edi]
-        push ecx
-        mov ecx, dword ptr [ogl_material_draw_view_10179df4]
-        mov dword ptr [ogl_material_draw_view_10179e34], eax
-        push ebp
-        mov ecx, dword ptr [ecx]
-        push ecx
-        push eax
-        mov ecx, edi
-        call dword ptr [edx + 018h]
-        mov ebp, dword ptr [esp + 010h]
-        mov edx, dword ptr [ebx + 024h]
-        mov dword ptr [ogl_material_draw_view_10179e04], esi
-        mov dword ptr [ogl_material_draw_view_10179e08], edi
-        mov ecx, dword ptr [ebp + 0ch]
-        mov dword ptr [ogl_material_draw_view_10179e30], edx
-        mov eax, ecx
-        add ecx, 07h
-        shl eax, 05h
-        shl ecx, 05h
-        fld dword ptr [eax + edi + 0d4h]
-        fstp dword ptr [ogl_material_draw_view_10179e10]
-        fld dword ptr [eax + edi + 0d8h]
-        fstp dword ptr [ogl_material_draw_view_10179e14]
-        fld dword ptr [eax + edi + 0dch]
-        fstp dword ptr [ogl_material_draw_view_10179e18]
-        fld dword ptr [ecx + edi]
-        fstp dword ptr [ogl_material_draw_view_10179e1c]
-        fld dword ptr [eax + esi + 0c4h]
-        fstp dword ptr [ogl_material_draw_view_10179e20]
-        fld dword ptr [eax + esi + 0c8h]
-        fstp dword ptr [ogl_material_draw_view_10179e24]
-        fld dword ptr [eax + esi + 0cch]
-        fstp dword ptr [ogl_material_draw_view_10179e28]
-        fld dword ptr [eax + esi + 0d0h]
-        mov eax, dword ptr [ebx + 02ch]
-        xor esi, esi
-        fstp dword ptr [ogl_material_draw_view_10179e2c]
-        mov ecx, dword ptr [eax]
-        mov eax, dword ptr [ogl_material_draw_view_10179e34]
-        cmp eax, esi
-        mov dword ptr [ogl_material_draw_view_10179e38], ecx
-        mov dword ptr [ogl_material_draw_view_10179e00], esi
-        mov dword ptr [ogl_material_draw_view_10179e3c], esi
-        mov dword ptr [ogl_material_draw_view_101785e0], esi
-        jle loc_100488e7
-        xor edi, edi
-        xor ebx, ebx
-        mov dword ptr [esp + 028h], ebx
-    loc_1004875b:
-        mov edx, dword ptr [ogl_material_draw_view_10179de4]
-        mov eax, dword ptr [ogl_material_draw_view_10179e00]
-        add ebx, edx
-        mov edx, eax
-        shl edx, 04h
-        mov ebp, dword ptr [ebx]
-        add edx, offset ogl_material_draw_view_101749e0
-        lea ecx, [eax + 01h]
-        mov dword ptr [edx], ebp
-        mov ebp, dword ptr [ebx + 04h]
-        mov dword ptr [edx + 04h], ebp
-        mov ebp, dword ptr [ebx + 08h]
-        mov dword ptr [edx + 08h], ebp
-        mov ebx, dword ptr [ebx + 0ch]
-        mov dword ptr [edx + 0ch], ebx
-        mov ebx, dword ptr [edi + ogl_material_draw_view_101791e4]
-        lea edx, [eax + 2*eax]
-        lea edx, [4*edx + ogl_material_draw_view_101759e0]
-        mov dword ptr [edx], ebx
-        mov ebx, dword ptr [edi + ogl_material_draw_view_101791e4 + 4]
-        mov dword ptr [edx + 04h], ebx
-        mov ebx, dword ptr [edi + ogl_material_draw_view_101791e4 + 8]
-        mov dword ptr [edx + 08h], ebx
-        mov edx, dword ptr [ogl_material_draw_view_10179df4]
-        fld dword ptr [ogl_material_draw_view_10179e14]
-        fmul dword ptr [edx + 4*esi]
-        mov ebx, dword ptr [esp + 028h]
-        fadd dword ptr [ogl_material_draw_view_10179e10]
-        fstp dword ptr [8*eax + ogl_material_draw_view_101741e0]
-        mov edx, dword ptr [ogl_material_draw_view_10179df4]
-        fld dword ptr [ogl_material_draw_view_10179e1c]
-        fmul dword ptr [edx + 4*esi]
-        fadd dword ptr [ogl_material_draw_view_10179e18]
-        fstp dword ptr [8*eax + ogl_material_draw_view_101741e0 + 4]
-        mov eax, dword ptr [ogl_material_draw_view_10179de8]
-        lea edx, [ebx + eax]
-        mov eax, ecx
-        shl eax, 04h
-        mov ebp, dword ptr [edx]
-        add eax, offset ogl_material_draw_view_101749e0
-        mov dword ptr [eax], ebp
-        mov ebp, dword ptr [edx + 04h]
-        mov dword ptr [eax + 04h], ebp
-        mov ebp, dword ptr [edx + 08h]
-        mov dword ptr [eax + 08h], ebp
-        mov edx, dword ptr [edx + 0ch]
-        mov dword ptr [eax + 0ch], edx
-        mov eax, dword ptr [ogl_material_draw_view_10179df0]
-        lea edx, [ecx + 2*ecx]
-        add eax, edi
-        mov ebp, dword ptr [eax]
-        lea edx, [4*edx + ogl_material_draw_view_101759e0]
-        mov dword ptr [edx], ebp
-        mov ebp, dword ptr [eax + 04h]
-        mov dword ptr [edx + 04h], ebp
-        mov eax, dword ptr [eax + 08h]
-        mov dword ptr [edx + 08h], eax
-        mov edx, dword ptr [ogl_material_draw_view_10179df8]
-        fld dword ptr [ogl_material_draw_view_10179e24]
-        fmul dword ptr [edx + 4*esi]
-        fadd dword ptr [ogl_material_draw_view_10179e20]
-        fstp dword ptr [8*ecx + ogl_material_draw_view_101741e0]
-        mov eax, dword ptr [ogl_material_draw_view_10179df8]
-        fld dword ptr [ogl_material_draw_view_10179e2c]
-        fmul dword ptr [eax + 4*esi]
-        fadd dword ptr [ogl_material_draw_view_10179e28]
-        fstp dword ptr [8*ecx + ogl_material_draw_view_101741e0 + 4]
-        mov edx, dword ptr [ogl_material_draw_view_101785e0]
-        mov ecx, dword ptr [ogl_material_draw_view_10179e00]
-        mov dword ptr [4*edx + ogl_material_draw_view_10177de0], ecx
-        mov eax, dword ptr [ogl_material_draw_view_10179e00]
-        mov ecx, dword ptr [ogl_material_draw_view_101785e0]
-        inc eax
-        mov dword ptr [4*ecx + ogl_material_draw_view_10177de0 + 4], eax
-        mov edx, dword ptr [ogl_material_draw_view_101785e0]
-        mov ecx, dword ptr [ogl_material_draw_view_10179e00]
-        mov eax, 02h
-        add edx, eax
-        add ecx, eax
-        mov dword ptr [ogl_material_draw_view_101785e0], edx
-        mov dword ptr [ogl_material_draw_view_10179e00], ecx
-        mov ecx, offset ogl_material_draw_view_101741e0
-        mov dword ptr [ogl_material_draw_view_10179e0c], esi
-        call expand_ogl_material_patch_10046980
-        mov eax, dword ptr [ogl_material_draw_view_10179e34]
-        inc esi
-        add ebx, 010h
-        add edi, 0ch
-        cmp esi, eax
-        mov dword ptr [esp + 028h], ebx
-        jl loc_1004875b
-        mov edi, dword ptr [esp + 01ch]
-        mov ebx, dword ptr [esp + 024h]
-        mov ebp, dword ptr [esp + 010h]
-    loc_100488e7:
-        mov eax, dword ptr [ebx + 030h]
-        test eax, eax
-        je loc_10048922
-        mov edx, dword ptr [ogl_material_draw_view_1017a76c]
-        push offset ogl_material_draw_view_101765e0
-        push offset ogl_material_draw_view_101775e0
-        push offset ogl_material_draw_view_101741e0
-        mov ecx, dword ptr [edx + 05ch]
-        push offset ogl_material_draw_view_101749e0
-        push 01h
-        mov edx, dword ptr [ecx + 0f8h]
-        push edx
-        push ebp
-        push 00h
-        push 00h
-        push eax
-        call draw_ogl_effect_material_polygon_10049430
-        add esp, 028h
-    loc_10048922:
-        mov ebx, dword ptr [ebx + 034h]
-        test ebx, ebx
-        je loc_1004895c
-        mov eax, dword ptr [ogl_material_draw_view_1017a76c]
-        push offset ogl_material_draw_view_101765e0
-        push offset ogl_material_draw_view_101775e0
-        push offset ogl_material_draw_view_101741e0
-        mov ecx, dword ptr [eax + 05ch]
-        push offset ogl_material_draw_view_101749e0
-        push 00h
-        mov edx, dword ptr [ecx + 0f8h]
-        push edx
-        push ebp
-        push 00h
-        push 00h
-        push ebx
-        call draw_ogl_effect_material_polygon_10049430
-        add esp, 028h
-    loc_1004895c:
-        mov eax, dword ptr [ogl_material_draw_view_10179e00]
-        push eax
-        push offset ogl_material_draw_view_101775e0
-        push offset ogl_material_draw_view_101759e0
-        push offset ogl_material_draw_view_101749e0
-        call build_ogl_material_reflection_uv_10045e40
-        mov ecx, dword ptr [ogl_material_draw_view_1017a76c]
-        add esp, 010h
-        mov edx, dword ptr [ecx + 05ch]
-        xor ecx, ecx
-        mov eax, dword ptr [edx + 0f8h]
-        mov dword ptr [esp + 024h], eax
-        mov eax, dword ptr [ogl_material_draw_view_10179e00]
-        test eax, eax
-        jle loc_100489b9
-        mov eax, offset ogl_material_draw_view_101765e0 + 4
-    loc_1004899c:
-        mov edx, dword ptr [esp + 024h]
-        inc ecx
-        mov dword ptr [eax - 04h], edx
-        mov dword ptr [eax], edx
-        mov dword ptr [eax + 04h], edx
-        mov dword ptr [eax + 08h], edx
-        mov edx, dword ptr [ogl_material_draw_view_10179e00]
-        add eax, 010h
-        cmp ecx, edx
-        jl loc_1004899c
-    loc_100489b9:
-        push 05h
-        call glBegin
-        mov eax, dword ptr [ogl_material_draw_view_101785e0]
-        xor esi, esi
-        test eax, eax
-        jle loc_100489e6
-        mov ebx, glArrayElement
-    loc_100489d2:
-        mov eax, dword ptr [4*esi + ogl_material_draw_view_10177de0]
-        push eax
-        call ebx
-        mov eax, dword ptr [ogl_material_draw_view_101785e0]
-        inc esi
-        cmp esi, eax
-        jl loc_100489d2
-    loc_100489e6:
-        call glEnd
-        mov dword ptr [ogl_material_draw_view_1017a768], edi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 010h
-        ret
+namespace {
+using StateApplyFn = void (__thiscall*)(void*, std::uint32_t);
+using EdgeEvalRangeFn = std::int32_t (__thiscall*)(void*, std::uint32_t, std::uint32_t, float*, float*);
+using EdgeEvalSubdivFn = std::int32_t (__thiscall*)(void*, std::uint32_t, std::uint32_t, float, float*, float*);
+using EdgeEvalPairFn = void (__thiscall*)(void*, float*, float*);
+using EdgeNormalRangeFn = void (__thiscall*)(void*, std::uint32_t, std::uint32_t, float*);
+using EdgeNormalSubdivFn = void (__thiscall*)(void*, std::int32_t, float, float, float*);
+using EdgeNormalBuildFn = void (__thiscall*)(void*, float*, std::uint32_t);
+
+inline void apply_material_pass_state(const std::uint8_t* owner) {
+    std::int32_t active_pass = *reinterpret_cast<const std::int32_t*>(ogl_material_draw_view_10071aa0);
+    const auto* mat_state = *reinterpret_cast<const std::uint8_t* const*>(owner + 0x5c);
+    const std::uint32_t current_mask = *reinterpret_cast<const std::uint32_t*>(ogl_configuration_masks_1016d960 + 8);
+    if (current_mask == *reinterpret_cast<const std::uint32_t*>(mat_state + active_pass * 4 + 8)) {
+        return;
+    }
+    for (std::int32_t i = 0; i <= active_pass; ++i) {
+        const auto* state_table = *reinterpret_cast<const std::uint8_t* const*>(owner + 0x5c);
+        void* const state_obj = *reinterpret_cast<void* const*>(state_table + 8 + i * 4);
+        void* const* const vtable = *reinterpret_cast<void* const* const*>(state_obj);
+        reinterpret_cast<StateApplyFn>(vtable[0x0c / 4])(state_obj, static_cast<std::uint32_t>(i != active_pass));
+        active_pass = *reinterpret_cast<const std::int32_t*>(ogl_material_draw_view_10071aa0);
+    }
+    const auto* final_state = *reinterpret_cast<const std::uint8_t* const*>(owner + 0x5c);
+    *reinterpret_cast<std::uint32_t*>(ogl_configuration_masks_1016d960 + 8) =
+        *reinterpret_cast<const std::uint32_t*>(final_state + active_pass * 4 + 8);
+}
+
+inline void select_effect_texture_unit_and_bind(const std::uint8_t* owner, const std::uint8_t* pass_desc) {
+    const std::uint32_t mode = ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x7f);
+    const std::uint32_t unit = (mode == 6u) ? ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x43) : 1u;
+    if (ogl_frame_field<std::int32_t>(ogl_capabilities_10075d60, 0x19) > 1) {
+        if (const auto select = ogl_frame_field<OglTextureUnit>(ogl_capabilities_10075d60, 0x2b)) {
+            const std::uint32_t base = ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x27);
+            ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x0c) = unit;
+            select(base + unit);
+        }
+    }
+
+    const std::uint32_t tex_slot = *reinterpret_cast<const std::uint32_t*>(pass_desc + 0x10);
+    const auto* const tex_obj = *reinterpret_cast<const std::uint8_t* const*>(owner + 0x38 + tex_slot * 4);
+    const std::uint32_t tex_idx = *reinterpret_cast<const std::uint32_t*>(tex_obj + 0x8c);
+    const GLuint gl_name = static_cast<GLuint>(ogl_texture_names_1016d9d0[tex_idx]);
+    glBindTexture(GL_TEXTURE_2D, gl_name);
+}
+
+inline void select_active_and_client_unit(std::uint32_t unit) {
+    if (ogl_frame_field<std::int32_t>(ogl_capabilities_10075d60, 0x19) <= 1) {
+        return;
+    }
+    if (const auto active_tex = ogl_frame_field<OglTextureUnit>(ogl_capabilities_10075d60, 0x2b)) {
+        const std::uint32_t base = ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x27);
+        ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x0c) = unit;
+        active_tex(base + unit);
+    }
+    if (ogl_frame_field<std::int32_t>(ogl_capabilities_10075d60, 0x19) > 1) {
+        if (const auto client_tex = ogl_frame_field<OglTextureUnit>(ogl_capabilities_10075d60, 0x2f)) {
+            const std::uint32_t base = ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x27);
+            client_tex(base + unit);
+        }
     }
 }
-// 10048A00..10048E73. Preserve native x87 and callback homes.
-__declspec(naked) void __cdecl submit_ogl_effect_material_chain_10048a00(void*, std::uint32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 04h]
-        push ebx
-        xor edx, edx
-        push ebp
-        push esi
-        cmp eax, edx
-        push edi
-        mov dword ptr [ogl_material_draw_view_1017a75c], edx
-        mov dword ptr [ogl_material_draw_view_1017a768], edx
-        mov bl, 01h
-        je loc_10048e6e
-        mov ebp, glVertexPointer
-        mov edi, glTexCoordPointer
-    loc_10048a2c:
-        mov esi, dword ptr [esp + 014h]
-        mov eax, dword ptr [esi]
-        mov dword ptr [ogl_material_draw_view_1017a76c], eax
-        mov ecx, dword ptr [eax + 050h]
-        mov dword ptr [ogl_material_draw_view_1017a760], ecx
-        mov eax, dword ptr [eax + 038h]
-        cmp ecx, edx
-        mov dword ptr [ogl_material_draw_view_1017a764], eax
-        je loc_10048d21
-        cmp eax, edx
-        je loc_10048d21
-        mov eax, dword ptr [esi + 028h]
-        cmp byte ptr [eax], 00h
-        jne loc_10048bbc
-        test bl, bl
-        jne loc_10048ba6
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 019h]
-        mov esi, 01h
-        cmp eax, esi
-        mov dword ptr [ogl_material_draw_view_1017a768], edx
-        jle loc_10048ab4
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        cmp eax, edx
-        je loc_10048a9a
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], edx
-        push ecx
-        call eax
-        xor edx, edx
-    loc_10048a9a:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048ab4
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02fh]
-        cmp eax, edx
-        je loc_10048ab4
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        push edx
-        call eax
-    loc_10048ab4:
-        push offset ogl_material_draw_view_1016fac0
-        push 010h
-        push 01406h
-        push 04h
-        call ebp
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 07fh]
-        cmp eax, 04h
-        je loc_10048ada
-        cmp eax, 05h
-        je loc_10048ada
-        push offset ogl_material_draw_view_101726d0
-        jmp loc_10048adf
-    loc_10048ada:
-        push offset ogl_material_draw_view_10179e48
-    loc_10048adf:
-        push 08h
-        push 01406h
-        push 02h
-        call edi
-        mov ebx, glColorPointer
-        push offset ogl_material_draw_view_10172cd0
-        push 010h
-        push 01406h
-        push 04h
-        call ebx
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048b3c
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_10048b21
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], esi
-        inc ecx
-        push ecx
-        call eax
-    loc_10048b21:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048b3c
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02fh]
-        test eax, eax
-        je loc_10048b3c
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        inc edx
-        push edx
-        call eax
-    loc_10048b3c:
-        push offset ogl_material_draw_view_1016fac0
-        push 010h
-        push 01406h
-        push 04h
-        call ebp
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 07fh]
-        cmp eax, 04h
-        je loc_10048b62
-        cmp eax, 05h
-        je loc_10048b62
-        push offset ogl_material_draw_view_10179e48
-        jmp loc_10048b67
-    loc_10048b62:
-        push offset ogl_material_draw_view_101726d0
-    loc_10048b67:
-        push 08h
-        push 01406h
-        push 02h
-        call edi
-        push offset ogl_material_draw_view_10172cd0
-        push 010h
-        push 01406h
-        push 04h
-        call ebx
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048ba6
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_10048ba6
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], 00h
-        push ecx
-        call eax
-    loc_10048ba6:
-        mov edx, dword ptr [esp + 018h]
-        mov eax, dword ptr [esp + 014h]
-        push edx
-        push eax
-        mov bl, 01h
-        call draw_ogl_material_strip_1004aca0
-        jmp loc_10048d0f
-    loc_10048bbc:
-        test bl, bl
-        je loc_10048cfe
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 019h]
-        mov esi, 01h
-        cmp eax, esi
-        mov dword ptr [ogl_material_draw_view_1017a768], edx
-        jle loc_10048c0c
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        cmp eax, edx
-        je loc_10048bf2
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], edx
-        push ecx
-        call eax
-        xor edx, edx
-    loc_10048bf2:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048c0c
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02fh]
-        cmp eax, edx
-        je loc_10048c0c
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        push edx
-        call eax
-    loc_10048c0c:
-        push offset ogl_material_draw_view_101749e0
-        push 010h
-        push 01406h
-        push 04h
-        call ebp
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 07fh]
-        cmp eax, 04h
-        je loc_10048c32
-        cmp eax, 05h
-        je loc_10048c32
-        push offset ogl_material_draw_view_101775e0
-        jmp loc_10048c37
-    loc_10048c32:
-        push offset ogl_material_draw_view_101741e0
-    loc_10048c37:
-        push 08h
-        push 01406h
-        push 02h
-        call edi
-        mov ebx, glColorPointer
-        push offset ogl_material_draw_view_101765e0
-        push 010h
-        push 01406h
-        push 04h
-        call ebx
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048c94
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_10048c79
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], esi
-        inc ecx
-        push ecx
-        call eax
-    loc_10048c79:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048c94
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02fh]
-        test eax, eax
-        je loc_10048c94
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        inc edx
-        push edx
-        call eax
-    loc_10048c94:
-        push offset ogl_material_draw_view_101749e0
-        push 010h
-        push 01406h
-        push 04h
-        call ebp
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 07fh]
-        cmp eax, 04h
-        je loc_10048cba
-        cmp eax, 05h
-        je loc_10048cba
-        push offset ogl_material_draw_view_101741e0
-        jmp loc_10048cbf
-    loc_10048cba:
-        push offset ogl_material_draw_view_101775e0
-    loc_10048cbf:
-        push 08h
-        push 01406h
-        push 02h
-        call edi
-        push offset ogl_material_draw_view_101765e0
-        push 010h
-        push 01406h
-        push 04h
-        call ebx
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048cfe
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_10048cfe
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], 00h
-        push ecx
-        call eax
-    loc_10048cfe:
-        mov edx, dword ptr [esp + 018h]
-        mov eax, dword ptr [esp + 014h]
-        push edx
-        push eax
-        xor bl, bl
-        call submit_ogl_expanded_material_patch_10048400
-    loc_10048d0f:
-        mov ecx, dword ptr [esp + 01ch]
-        add esp, 08h
-        mov edx, dword ptr [ecx + 01ch]
-        mov dword ptr [esp + 014h], edx
-        xor edx, edx
-        jmp loc_10048d28
-    loc_10048d21:
-        mov eax, dword ptr [esi + 01ch]
-        mov dword ptr [esp + 014h], eax
-    loc_10048d28:
-        cmp dword ptr [esp + 014h], edx
-        jne loc_10048a2c
-        test bl, bl
-        jne loc_10048e6e
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 019h]
-        mov esi, 01h
-        cmp eax, esi
-        jle loc_10048d7c
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        cmp eax, edx
-        je loc_10048d62
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], edx
-        push ecx
-        call eax
-        xor edx, edx
-    loc_10048d62:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048d7c
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02fh]
-        cmp eax, edx
-        je loc_10048d7c
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        push edx
-        call eax
-    loc_10048d7c:
-        push offset ogl_material_draw_view_1016fac0
-        push 010h
-        push 01406h
-        push 04h
-        call ebp
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 07fh]
-        cmp eax, 04h
-        je loc_10048da2
-        cmp eax, 05h
-        je loc_10048da2
-        push offset ogl_material_draw_view_101726d0
-        jmp loc_10048da7
-    loc_10048da2:
-        push offset ogl_material_draw_view_10179e48
-    loc_10048da7:
-        push 08h
-        push 01406h
-        push 02h
-        call edi
-        mov ebx, glColorPointer
-        push offset ogl_material_draw_view_10172cd0
-        push 010h
-        push 01406h
-        push 04h
-        call ebx
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048e04
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_10048de9
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], esi
-        inc ecx
-        push ecx
-        call eax
-    loc_10048de9:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048e04
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02fh]
-        test eax, eax
-        je loc_10048e04
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        inc edx
-        push edx
-        call eax
-    loc_10048e04:
-        push offset ogl_material_draw_view_1016fac0
-        push 010h
-        push 01406h
-        push 04h
-        call ebp
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 07fh]
-        cmp eax, 04h
-        je loc_10048e2a
-        cmp eax, 05h
-        je loc_10048e2a
-        push offset ogl_material_draw_view_10179e48
-        jmp loc_10048e2f
-    loc_10048e2a:
-        push offset ogl_material_draw_view_101726d0
-    loc_10048e2f:
-        push 08h
-        push 01406h
-        push 02h
-        call edi
-        push offset ogl_material_draw_view_10172cd0
-        push 010h
-        push 01406h
-        push 04h
-        call ebx
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], esi
-        jle loc_10048e6e
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_10048e6e
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], 00h
-        push ecx
-        call eax
-    loc_10048e6e:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
+
+inline void bind_effect_vertex_arrays(
+    const void* positions, const void* uv_when_4_or_5, const void* uv_other, const void* colors) {
+    const auto swapped = [] {
+        const std::uint32_t mode = ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x7f);
+        return mode == 4u || mode == 5u;
+    };
+
+    select_active_and_client_unit(0u);
+    glVertexPointer(4, GL_FLOAT, 16, positions);
+    glTexCoordPointer(2, GL_FLOAT, 8, swapped() ? uv_when_4_or_5 : uv_other);
+    glColorPointer(4, GL_FLOAT, 16, colors);
+
+    select_active_and_client_unit(1u);
+    glVertexPointer(4, GL_FLOAT, 16, positions);
+    glTexCoordPointer(2, GL_FLOAT, 8, swapped() ? uv_other : uv_when_4_or_5);
+    glColorPointer(4, GL_FLOAT, 16, colors);
+
+    if (ogl_frame_field<std::int32_t>(ogl_capabilities_10075d60, 0x19) > 1) {
+        if (const auto active_tex = ogl_frame_field<OglTextureUnit>(ogl_capabilities_10075d60, 0x2b)) {
+            const std::uint32_t base = ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x27);
+            ogl_frame_field<std::uint32_t>(ogl_capabilities_10075d60, 0x0c) = 0u;
+            active_tex(base);
+        }
     }
 }
-// 1004ACA0..1004B3A2. Preserve native x87 and callback homes.
-__declspec(naked) void __cdecl draw_ogl_material_strip_1004aca0(void*, std::uint32_t) {
-    __asm {
-        sub esp, 01ch
-        mov ecx, dword ptr [esp + 020h]
-        push ebx
-        push ebp
-        push esi
-        mov eax, dword ptr [ecx + 04h]
-        mov ebx, dword ptr [ecx + 010h]
-        mov dword ptr [esp + 010h], eax
-        xor eax, eax
-        mov ax, word ptr [ecx + 0dh]
-        inc ebx
-        imul eax, ebx
-        mov ebp, dword ptr [ecx + 08h]
-        push edi
-        lea edx, [eax + 2*eax]
-        mov eax, dword ptr [ecx + 014h]
-        lea esi, [eax + 8*edx]
-        mov al, byte ptr [ecx + 0ch]
-        test al, al
-        jne loc_1004ace0
-        mov al, byte ptr [ogl_material_draw_view_10072414]
-        mov byte ptr [esp + 013h], 00h
-        test al, al
-        jne loc_1004ace5
-    loc_1004ace0:
-        mov byte ptr [esp + 013h], 01h
-    loc_1004ace5:
-        mov eax, dword ptr [ogl_material_draw_view_1017a76c]
-        mov edx, dword ptr [esp + 034h]
-        mov dword ptr [esp + 020h], eax
-        lea ecx, [eax + 05ch]
-        lea edi, [8*edx]
-        sub edi, edx
-        mov dword ptr [esp + 024h], ecx
-        mov edx, dword ptr [ecx]
-        lea edx, [edx + 4*edi + 024h]
-        mov edi, dword ptr [ogl_configuration_masks_1016d960 + 08h]
-        mov dword ptr [esp + 01ch], edx
-        lea edx, [eax + 038h]
-        mov eax, dword ptr [ogl_material_draw_view_10071aa0]
-        mov dword ptr [esp + 028h], edx
-        mov edx, dword ptr [ecx]
-        cmp edi, dword ptr [edx + 4*eax + 08h]
-        je loc_1004ad73
-        xor edi, edi
-        test eax, eax
-        jl loc_1004ad63
-        mov dword ptr [esp + 018h], 08h
-        jmp loc_1004ad3a
-    loc_1004ad36:
-        mov ecx, dword ptr [esp + 024h]
-    loc_1004ad3a:
-        mov ecx, dword ptr [ecx]
-        mov edx, dword ptr [esp + 018h]
-        cmp edi, eax
-        mov ecx, dword ptr [edx + ecx]
-        setne al
-        mov edx, dword ptr [ecx]
-        push eax
-        call dword ptr [edx + 0ch]
-        mov edx, dword ptr [esp + 018h]
-        mov eax, dword ptr [ogl_material_draw_view_10071aa0]
-        inc edi
-        add edx, 04h
-        cmp edi, eax
-        mov dword ptr [esp + 018h], edx
-        jle loc_1004ad36
-    loc_1004ad63:
-        mov ecx, dword ptr [esp + 020h]
-        mov edx, dword ptr [ecx + 05ch]
-        mov eax, dword ptr [edx + 4*eax + 08h]
-        mov dword ptr [ogl_configuration_masks_1016d960 + 08h], eax
-    loc_1004ad73:
-        cmp dword ptr [ogl_capabilities_10075d60 + 07fh], 06h
-        jne loc_1004ada8
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 019h]
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 043h]
-        cmp ecx, 01h
-        jle loc_1004adce
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test ecx, ecx
-        je loc_1004adce
-        mov edx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], eax
-        add edx, eax
-        push edx
-        call ecx
-        jmp loc_1004adce
-    loc_1004ada8:
-        cmp dword ptr [ogl_capabilities_10075d60 + 019h], 01h
-        jle loc_1004adce
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_1004adce
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], 01h
-        inc ecx
-        push ecx
-        call eax
-    loc_1004adce:
-        mov edx, dword ptr [esp + 01ch]
-        mov ecx, dword ptr [esp + 028h]
-        mov eax, dword ptr [edx + 010h]
-        mov edx, dword ptr [ecx + 4*eax]
-        mov eax, dword ptr [edx + 08ch]
-        mov ecx, dword ptr [4*eax + ogl_texture_names_1016d9d0]
-        push ecx
-        push 0de1h
-        call glBindTexture
-        mov eax, dword ptr [ogl_material_draw_view_1017a768]
-        cmp ebx, 02h
-        jne loc_1004b00e
-        cmp ebp, eax
-        je loc_1004ae23
-        mov edx, dword ptr [ebp]
-        push offset ogl_material_draw_view_10179e48 + 680h
-        push offset ogl_material_draw_view_1016fac0 + 200h
-        mov ecx, ebp
-        mov dword ptr [ogl_material_draw_view_10072408], 020h
-        call dword ptr [edx + 08h]
-    loc_1004ae23:
-        mov al, byte ptr [esp + 013h]
-        test al, al
-        je loc_1004ae35
-        mov eax, dword ptr [ogl_material_draw_view_10072408]
-        lea edi, [eax - 01h]
-        jmp loc_1004ae3e
-    loc_1004ae35:
-        mov ecx, dword ptr [ogl_material_draw_view_10072408]
-        lea edi, [ecx + 01h]
-    loc_1004ae3e:
-        mov ecx, dword ptr [esp + 014h]
-        lea eax, [4*edi + ogl_material_draw_view_10179e48 + 600h]
-        push eax
-        mov eax, edi
-        mov edx, dword ptr [ecx]
-        shl eax, 04h
-        add eax, offset ogl_material_draw_view_1016fac0
-        push eax
-        call dword ptr [edx + 08h]
-        mov eax, dword ptr [esp + 034h]
-        test eax, eax
-        jne loc_1004ae87
-        mov ecx, dword ptr [esp + 030h]
-        mov al, byte ptr [ecx + 0fh]
-        test al, al
-        je loc_1004ae87
-        mov edx, dword ptr [ebp]
-        push 01h
-        push esi
-        mov ecx, ebp
-        call dword ptr [edx + 01ch]
-        mov ecx, dword ptr [esp + 014h]
-        lea edx, [esi + 018h]
-        push 01h
-        push edx
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 020h]
-    loc_1004ae87:
-        mov ecx, dword ptr [ogl_material_draw_view_10072408]
-        mov edx, dword ptr [esi]
-        lea eax, [ecx + 2*ecx]
-        shl eax, 02h
-        mov dword ptr [eax + ogl_material_draw_view_101738e0], edx
-        mov edx, dword ptr [esi + 04h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 4], edx
-        mov edx, dword ptr [esi + 08h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 8], edx
-        mov edx, dword ptr [esi + 0ch]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 18h], edx
-        mov edx, dword ptr [esi + 010h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 1Ch], edx
-        mov edx, dword ptr [esi + 014h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 20h], edx
-        mov edx, dword ptr [esi + 018h]
-        lea eax, [edi + 2*edi]
-        shl eax, 02h
-        mov dword ptr [eax + ogl_material_draw_view_101738e0], edx
-        mov edx, dword ptr [esi + 01ch]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 4], edx
-        mov edx, dword ptr [esi + 020h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 8], edx
-        mov edx, dword ptr [esi + 024h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 18h], edx
-        mov edx, dword ptr [esi + 028h]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 1Ch], edx
-        mov edx, dword ptr [esi + 02ch]
-        mov dword ptr [eax + ogl_material_draw_view_101738e0 + 20h], edx
-        mov eax, dword ptr [esp + 01ch]
-        mov edx, dword ptr [eax + 04h]
-        test edx, edx
-        jle loc_1004b242
-        mov edx, dword ptr [eax + 0ch]
-        mov esi, dword ptr [esp + 014h]
-        mov eax, edx
-        add edx, 07h
-        shl eax, 05h
-        shl edx, 05h
-        fld dword ptr [eax + ebp + 0c4h]
-        fld dword ptr [eax + ebp + 0c8h]
-        fld dword ptr [eax + ebp + 0cch]
-        fstp dword ptr [esp + 018h]
-        fld dword ptr [eax + ebp + 0d0h]
-        fstp dword ptr [esp + 034h]
-        fld st(0)
-        fmul dword ptr [4*ecx + ogl_material_draw_view_10179e48 + 600h]
-        fadd st(0), st(2)
-        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e48]
-        fld dword ptr [esp + 034h]
-        fmul dword ptr [4*ecx + ogl_material_draw_view_10179e48 + 600h]
-        fadd dword ptr [esp + 018h]
-        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e48 + 4h]
-        fmul dword ptr [4*ecx + ogl_material_draw_view_10179e48 + 608h]
-        fadd st(0), st(1)
-        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e48 + 10h]
-        fstp st(0)
-        fld dword ptr [esp + 034h]
-        fmul dword ptr [4*ecx + ogl_material_draw_view_10179e48 + 608h]
-        fadd dword ptr [esp + 018h]
-        fstp dword ptr [8*ecx + ogl_material_draw_view_10179e48 + 14h]
-        fld dword ptr [eax + esi + 0d4h]
-        fld dword ptr [eax + esi + 0d8h]
-        fld dword ptr [eax + esi + 0dch]
-        fstp dword ptr [esp + 018h]
-        fld dword ptr [edx + esi]
-        fstp dword ptr [esp + 034h]
-        fld st(0)
-        fmul dword ptr [4*edi + ogl_material_draw_view_10179e48 + 600h]
-        fadd st(0), st(2)
-        fstp dword ptr [8*edi + ogl_material_draw_view_10179e48]
-        fld dword ptr [esp + 034h]
-        fmul dword ptr [4*edi + ogl_material_draw_view_10179e48 + 600h]
-        fadd dword ptr [esp + 018h]
-        fstp dword ptr [8*edi + ogl_material_draw_view_10179e48 + 4h]
-        fmul dword ptr [4*edi + ogl_material_draw_view_10179e48 + 608h]
-        fadd st(0), st(1)
-        fstp dword ptr [8*edi + ogl_material_draw_view_10179e48 + 10h]
-        fstp st(0)
-        fld dword ptr [esp + 034h]
-        fmul dword ptr [4*edi + ogl_material_draw_view_10179e48 + 608h]
-        fadd dword ptr [esp + 018h]
-        fstp dword ptr [8*edi + ogl_material_draw_view_10179e48 + 14h]
-        jmp loc_1004b242
-    loc_1004b00e:
-        cmp ebp, eax
-        je loc_1004b039
-        mov eax, dword ptr [esp + 030h]
-        mov edx, dword ptr [ebp]
-        push offset ogl_material_draw_view_10179e48 + 680h
-        push offset ogl_material_draw_view_1016fac0 + 200h
-        mov ecx, dword ptr [eax + 018h]
-        mov eax, dword ptr [eax + 010h]
-        push ecx
-        push eax
-        mov ecx, ebp
-        mov dword ptr [ogl_material_draw_view_10072408], 020h
-        call dword ptr [edx]
-    loc_1004b039:
-        mov al, byte ptr [esp + 013h]
-        mov ecx, dword ptr [ogl_material_draw_view_10072408]
-        test al, al
-        lea edi, [ecx - 01h]
-        jne loc_1004b04d
-        lea edi, [ecx + 01h]
-    loc_1004b04d:
-        mov eax, dword ptr [esp + 034h]
-        test eax, eax
-        jne loc_1004b0c6
-        mov eax, dword ptr [esp + 030h]
-        mov dl, byte ptr [eax + 0fh]
-        test dl, dl
-        je loc_1004b0c6
-        mov eax, dword ptr [eax + 010h]
-        mov edx, dword ptr [ebp]
-        push eax
-        push esi
-        mov ecx, ebp
-        call dword ptr [edx + 01ch]
-        mov edx, dword ptr [esp + 014h]
-        lea ecx, [ebx + 2*ebx]
-        mov edx, dword ptr [edx]
-        lea eax, [esi + 4*ecx]
-        mov ecx, dword ptr [esp + 030h]
-        mov dword ptr [esp + 034h], eax
-        mov ecx, dword ptr [ecx + 010h]
-        push ecx
-        mov ecx, dword ptr [esp + 018h]
-        push eax
-        call dword ptr [edx + 020h]
-        mov eax, dword ptr [esp + 030h]
-        mov edx, dword ptr [ebp]
-        push esi
-        mov ecx, dword ptr [eax + 018h]
-        mov eax, dword ptr [eax + 010h]
-        push ecx
-        push eax
-        mov ecx, ebp
-        call dword ptr [edx + 0ch]
-        mov eax, dword ptr [esp + 034h]
-        mov ecx, dword ptr [esp + 014h]
-        push eax
-        mov eax, dword ptr [esp + 034h]
-        mov edx, dword ptr [ecx]
-        mov ecx, dword ptr [eax + 018h]
-        mov eax, dword ptr [eax + 010h]
-        push ecx
-        mov ecx, dword ptr [esp + 01ch]
-        push eax
-        call dword ptr [edx + 010h]
-        mov ecx, dword ptr [ogl_material_draw_view_10072408]
-    loc_1004b0c6:
-        test ebx, ebx
-        jle loc_1004b124
-        lea edx, [ebx + 2*ebx]
-        lea eax, [esi + 08h]
-        lea ecx, [ecx + 2*ecx]
-        mov dword ptr [esp + 034h], ebx
-        lea esi, [esi + 4*edx + 08h]
-        lea edx, [edi + 2*edi]
-        lea ecx, [4*ecx + ogl_material_draw_view_101738e0 + 8]
-        lea edx, [4*edx + ogl_material_draw_view_101738e0 + 8]
-    loc_1004b0ec:
-        mov ebx, dword ptr [eax - 08h]
-        add eax, 0ch
-        mov dword ptr [ecx - 08h], ebx
-        mov ebx, dword ptr [eax - 010h]
-        mov dword ptr [ecx - 04h], ebx
-        mov ebx, dword ptr [eax - 0ch]
-        mov dword ptr [ecx], ebx
-        mov ebx, dword ptr [esi - 08h]
-        mov dword ptr [edx - 08h], ebx
-        mov ebx, dword ptr [esi - 04h]
-        mov dword ptr [edx - 04h], ebx
-        mov ebx, dword ptr [esi]
-        mov dword ptr [edx], ebx
-        mov ebx, dword ptr [esp + 034h]
-        add esi, 0ch
-        add ecx, 018h
-        add edx, 018h
-        dec ebx
-        mov dword ptr [esp + 034h], ebx
-        jne loc_1004b0ec
-    loc_1004b124:
-        lea eax, [4*edi + ogl_material_draw_view_10179e48 + 600h]
-        mov esi, dword ptr [esp + 014h]
-        push eax
-        mov eax, edi
-        shl eax, 04h
-        mov edx, dword ptr [esi]
-        add eax, offset ogl_material_draw_view_1016fac0
-        push eax
-        mov eax, dword ptr [esp + 038h]
-        mov ecx, dword ptr [eax + 018h]
-        mov eax, dword ptr [eax + 010h]
-        push ecx
-        push eax
-        mov ecx, esi
-        call dword ptr [edx]
-        mov ebx, eax
-        mov eax, dword ptr [esp + 01ch]
-        mov ecx, dword ptr [eax + 04h]
-        test ecx, ecx
-        mov ecx, dword ptr [ogl_material_draw_view_10072408]
-        jle loc_1004b242
-        mov edx, dword ptr [eax + 0ch]
-        mov eax, edx
-        mov dword ptr [esp + 028h], edx
-        shl eax, 05h
-        test ebx, ebx
-        fld dword ptr [eax + ebp + 0c4h]
-        fstp dword ptr [esp + 018h]
-        fld dword ptr [eax + ebp + 0c8h]
-        fstp dword ptr [esp + 034h]
-        fld dword ptr [eax + ebp + 0cch]
-        fstp dword ptr [esp + 024h]
-        fld dword ptr [eax + ebp + 0d0h]
-        fstp dword ptr [esp + 020h]
-        jle loc_1004b1dc
-        lea ebp, [8*ecx + ogl_material_draw_view_10179e48 + 4h]
-        lea edx, [4*ecx + ogl_material_draw_view_10179e48 + 600h]
-        mov esi, ebx
-    loc_1004b1b0:
-        fld dword ptr [esp + 034h]
-        fmul dword ptr [edx]
-        add edx, 08h
-        add ebp, 010h
-        dec esi
-        fadd dword ptr [esp + 018h]
-        fstp dword ptr [ebp - 014h]
-        fld dword ptr [esp + 020h]
-        fmul dword ptr [edx - 08h]
-        fadd dword ptr [esp + 024h]
-        fstp dword ptr [ebp - 010h]
-        jne loc_1004b1b0
-        mov edx, dword ptr [esp + 028h]
-        mov esi, dword ptr [esp + 014h]
-    loc_1004b1dc:
-        fld dword ptr [eax + esi + 0d4h]
-        add edx, 07h
-        fstp dword ptr [esp + 018h]
-        fld dword ptr [eax + esi + 0d8h]
-        shl edx, 05h
-        fstp dword ptr [esp + 034h]
-        fld dword ptr [eax + esi + 0dch]
-        test ebx, ebx
-        fstp dword ptr [esp + 024h]
-        fld dword ptr [edx + esi]
-        fstp dword ptr [esp + 020h]
-        jle loc_1004b242
-        lea edx, [8*edi + ogl_material_draw_view_10179e48 + 4h]
-        lea eax, [4*edi + ogl_material_draw_view_10179e48 + 600h]
-        mov esi, ebx
-    loc_1004b21e:
-        fld dword ptr [esp + 034h]
-        fmul dword ptr [eax]
-        add eax, 08h
-        add edx, 010h
-        dec esi
-        fadd dword ptr [esp + 018h]
-        fstp dword ptr [edx - 014h]
-        fld dword ptr [esp + 020h]
-        fmul dword ptr [eax - 08h]
-        fadd dword ptr [esp + 024h]
-        fstp dword ptr [edx - 010h]
-        jne loc_1004b21e
-    loc_1004b242:
-        mov al, byte ptr [esp + 013h]
-        lea edx, [ebx + ebx]
-        test al, al
-        mov dword ptr [esp + 034h], edx
-        mov ebp, edi
-        jne loc_1004b255
-        mov ebp, ecx
-    loc_1004b255:
-        mov esi, dword ptr [esp + 030h]
-        mov eax, dword ptr [esi + 030h]
-        test eax, eax
-        je loc_1004b29c
-        mov edx, dword ptr [ogl_material_draw_view_1017a76c]
-        push offset ogl_material_draw_view_10172cd0
-        push offset ogl_material_draw_view_101726d0
-        push offset ogl_material_draw_view_10179e48
-        mov edx, dword ptr [edx + 05ch]
-        push offset ogl_material_draw_view_1016fac0
-        push 01h
-        mov edx, dword ptr [edx + 0f8h]
-        push edx
-        mov edx, dword ptr [esp + 034h]
-        push edx
-        push ecx
-        push edi
-        push eax
-        call draw_ogl_effect_material_polygon_10049430
-        mov ecx, dword ptr [ogl_material_draw_view_10072408]
-        add esp, 028h
-    loc_1004b29c:
-        mov eax, dword ptr [esi + 034h]
-        test eax, eax
-        je loc_1004b2e1
-        mov edx, dword ptr [ogl_material_draw_view_1017a76c]
-        push offset ogl_material_draw_view_10172cd0
-        push offset ogl_material_draw_view_101726d0
-        push offset ogl_material_draw_view_10179e48
-        mov edx, dword ptr [edx + 05ch]
-        push offset ogl_material_draw_view_1016fac0
-        push 00h
-        lea ecx, [ecx + 2*ebx - 02h]
-        mov edx, dword ptr [edx + 0f8h]
-        push edx
-        mov edx, dword ptr [esp + 034h]
-        push edx
-        lea edx, [edi + 2*ebx - 02h]
-        push ecx
-        push edx
-        push eax
-        call draw_ogl_effect_material_polygon_10049430
-        add esp, 028h
-    loc_1004b2e1:
-        mov eax, dword ptr [esp + 034h]
-        cmp eax, 02h
-        jle loc_1004b38a
-        mov esi, ebp
-        mov ebx, eax
-        lea ecx, [ebp + 2*ebp]
-        lea eax, [8*ebp + ogl_material_draw_view_101726d0]
-        shl esi, 04h
-        push ebx
-        push eax
-        lea edx, [4*ecx + ogl_material_draw_view_101738e0]
-        lea eax, [esi + ogl_material_draw_view_1016fac0]
-        push edx
-        push eax
-        call build_ogl_material_reflection_uv_10045e40
-        mov ecx, dword ptr [ogl_material_draw_view_1017a76c]
-        add ebx, ebp
-        add esp, 010h
-        cmp ebp, ebx
-        mov edx, dword ptr [ecx + 05ch]
-        mov eax, dword ptr [edx + 0f8h]
-        mov dword ptr [esp + 030h], eax
-        jge loc_1004b351
-        mov ecx, ebx
-        lea eax, [esi + ogl_material_draw_view_10172cd0 + 4]
-        sub ecx, ebp
-    loc_1004b33c:
-        mov edx, dword ptr [esp + 030h]
-        mov dword ptr [eax - 04h], edx
-        mov dword ptr [eax], edx
-        mov dword ptr [eax + 04h], edx
-        mov dword ptr [eax + 08h], edx
-        add eax, 010h
-        dec ecx
-        jne loc_1004b33c
-    loc_1004b351:
-        push 05h
-        call glBegin
-        cmp ebp, ebx
-        mov esi, ebp
-        jge loc_1004b36d
-        mov ebp, glArrayElement
-    loc_1004b365:
-        push esi
-        call ebp
-        inc esi
-        cmp esi, ebx
-        jl loc_1004b365
-    loc_1004b36d:
-        call glEnd
-        mov eax, dword ptr [esp + 014h]
-        mov dword ptr [ogl_material_draw_view_10072408], edi
-        pop edi
-        pop esi
-        pop ebp
-        mov dword ptr [ogl_material_draw_view_1017a768], eax
-        pop ebx
-        add esp, 01ch
-        ret
-    loc_1004b38a:
-        mov ecx, dword ptr [esp + 014h]
-        mov dword ptr [ogl_material_draw_view_10072408], edi
-        pop edi
-        pop esi
-        pop ebp
-        mov dword ptr [ogl_material_draw_view_1017a768], ecx
-        pop ebx
-        add esp, 01ch
-        ret
+} // namespace
+
+// 10048400..100489FA. Expand and submit a tessellated effect material patch.
+void __cdecl submit_ogl_expanded_material_patch_10048400(void* node_ptr, std::uint32_t pass_index) {
+    const auto* const node = static_cast<const std::uint8_t*>(node_ptr);
+    const auto* const owner = *reinterpret_cast<const std::uint8_t* const*>(ogl_material_draw_view_1017a76c);
+    const auto* const mat_state = *reinterpret_cast<const std::uint8_t* const*>(owner + 0x5c);
+    const auto* const pass_desc = mat_state + pass_index * 28u + 0x24;
+
+    void* const right_edge = *reinterpret_cast<void* const*>(node + 0x04);
+    void* const left_edge = *reinterpret_cast<void* const*>(node + 0x08);
+
+    apply_material_pass_state(owner);
+    select_effect_texture_unit_and_bind(owner, pass_desc);
+
+    std::uint32_t segs = *reinterpret_cast<const std::uint32_t*>(node + 0x10);
+    if (segs >= 0x40u) {
+        segs = 0x40u;
+    }
+    *reinterpret_cast<std::uint32_t*>(ogl_material_draw_view_10179dfc) = segs;
+    const float inv_segs = ogl_upload_one_100653d0 / static_cast<float>(static_cast<std::int32_t>(segs));
+
+    auto& right_pos_ptr = *reinterpret_cast<float**>(ogl_material_draw_view_10179de4);
+    auto& left_pos_ptr = *reinterpret_cast<float**>(ogl_material_draw_view_10179de8);
+    auto& right_nrm_ptr = *reinterpret_cast<float**>(ogl_material_draw_view_10179dec);
+    auto& left_nrm_ptr = *reinterpret_cast<float**>(ogl_material_draw_view_10179df0);
+    auto& right_t_ptr = *reinterpret_cast<float**>(ogl_material_draw_view_10179df4);
+    auto& left_t_ptr = *reinterpret_cast<float**>(ogl_material_draw_view_10179df8);
+    auto& sample_count = *reinterpret_cast<std::int32_t*>(ogl_material_draw_view_10179e34);
+
+    auto* const buf_pos_a = reinterpret_cast<float*>(ogl_material_draw_view_101785e4);
+    auto* const buf_pos_b = reinterpret_cast<float*>(ogl_material_draw_view_101789e4);
+    auto* const buf_nrm_a = reinterpret_cast<float*>(ogl_material_draw_view_101791e4);
+    auto* const buf_nrm_b = reinterpret_cast<float*>(ogl_material_draw_view_101794e4);
+    auto* const buf_t_a = reinterpret_cast<float*>(ogl_material_draw_view_10179ae4);
+    auto* const buf_t_b = reinterpret_cast<float*>(ogl_material_draw_view_10179be4);
+
+    if (left_edge != *reinterpret_cast<void* const*>(ogl_material_draw_view_1017a768)) {
+        left_pos_ptr = buf_pos_b;
+        right_pos_ptr = buf_pos_a;
+        left_nrm_ptr = buf_nrm_b;
+        right_nrm_ptr = buf_nrm_a;
+        left_t_ptr = buf_t_b;
+        right_t_ptr = buf_t_a;
+
+        void* const* const left_vtbl = *reinterpret_cast<void* const* const*>(left_edge);
+        sample_count = reinterpret_cast<EdgeEvalSubdivFn>(left_vtbl[0x04 / 4])(
+            left_edge, segs + 1u, 0u, inv_segs, buf_pos_b, buf_t_b);
+        ogl_material_draw_view_10179e40[0] = 1;
+    } else {
+        if (left_nrm_ptr == buf_nrm_b) {
+            left_pos_ptr = buf_pos_a;
+            left_nrm_ptr = buf_nrm_a;
+            left_t_ptr = buf_t_a;
+            right_nrm_ptr = buf_nrm_b;
+            right_pos_ptr = buf_pos_b;
+            right_t_ptr = buf_t_b;
+        } else {
+            left_pos_ptr = buf_pos_b;
+            left_nrm_ptr = buf_nrm_b;
+            left_t_ptr = buf_t_b;
+            right_nrm_ptr = buf_nrm_a;
+            right_pos_ptr = buf_pos_a;
+            right_t_ptr = buf_t_a;
+        }
+        ogl_material_draw_view_10179e40[0] = 0;
+    }
+
+    void* const* const left_vtbl = *reinterpret_cast<void* const* const*>(left_edge);
+    reinterpret_cast<EdgeNormalSubdivFn>(left_vtbl[0x14 / 4])(
+        left_edge, sample_count, left_t_ptr[0], inv_segs, left_nrm_ptr);
+
+    void* const* const right_vtbl = *reinterpret_cast<void* const* const*>(right_edge);
+    sample_count = reinterpret_cast<EdgeEvalSubdivFn>(right_vtbl[0x04 / 4])(
+        right_edge,
+        *reinterpret_cast<const std::uint32_t*>(ogl_material_draw_view_10179dfc) + 1u,
+        0u,
+        inv_segs,
+        right_pos_ptr,
+        right_t_ptr);
+    reinterpret_cast<EdgeNormalSubdivFn>(right_vtbl[0x18 / 4])(
+        right_edge, sample_count, right_t_ptr[0], inv_segs, right_nrm_ptr);
+
+    *reinterpret_cast<void**>(ogl_material_draw_view_10179e04) = left_edge;
+    *reinterpret_cast<void**>(ogl_material_draw_view_10179e08) = right_edge;
+    *reinterpret_cast<std::uint32_t*>(ogl_material_draw_view_10179e30) =
+        *reinterpret_cast<const std::uint32_t*>(node + 0x24);
+
+    const std::uint32_t ch = *reinterpret_cast<const std::uint32_t*>(pass_desc + 0x0c);
+    const auto* const right_uv_src = reinterpret_cast<const float*>(
+        static_cast<const std::uint8_t*>(right_edge) + (ch << 5) + 0xd4);
+    const auto* const left_uv_src = reinterpret_cast<const float*>(
+        static_cast<const std::uint8_t*>(left_edge) + (ch << 5) + 0xc4);
+    auto& right_u0 = *reinterpret_cast<float*>(ogl_material_draw_view_10179e10);
+    auto& right_du = *reinterpret_cast<float*>(ogl_material_draw_view_10179e14);
+    auto& right_v0 = *reinterpret_cast<float*>(ogl_material_draw_view_10179e18);
+    auto& right_dv = *reinterpret_cast<float*>(ogl_material_draw_view_10179e1c);
+    auto& left_u0 = *reinterpret_cast<float*>(ogl_material_draw_view_10179e20);
+    auto& left_du = *reinterpret_cast<float*>(ogl_material_draw_view_10179e24);
+    auto& left_v0 = *reinterpret_cast<float*>(ogl_material_draw_view_10179e28);
+    auto& left_dv = *reinterpret_cast<float*>(ogl_material_draw_view_10179e2c);
+    right_u0 = right_uv_src[0];
+    right_du = right_uv_src[1];
+    right_v0 = right_uv_src[2];
+    right_dv = right_uv_src[3];
+    left_u0 = left_uv_src[0];
+    left_du = left_uv_src[1];
+    left_v0 = left_uv_src[2];
+    left_dv = left_uv_src[3];
+
+    const auto* const subdiv_ptr = *reinterpret_cast<const std::uint32_t* const*>(node + 0x2c);
+    *reinterpret_cast<std::uint32_t*>(ogl_material_draw_view_10179e38) = *subdiv_ptr;
+
+    auto& vert_count = *reinterpret_cast<std::int32_t*>(ogl_material_draw_view_10179e00);
+    auto& patch_count = *reinterpret_cast<std::int32_t*>(ogl_material_draw_view_10179e3c);
+    auto& idx_count = *reinterpret_cast<std::int32_t*>(ogl_material_draw_view_101785e0);
+    vert_count = 0;
+    patch_count = 0;
+    idx_count = 0;
+
+    auto* const uv_out = reinterpret_cast<float*>(ogl_material_draw_view_101741e0);
+    auto* const pos_out = reinterpret_cast<float*>(ogl_material_draw_view_101749e0);
+    auto* const nrm_out = reinterpret_cast<float*>(ogl_material_draw_view_101759e0);
+    auto* const idx_out = reinterpret_cast<std::int32_t*>(ogl_material_draw_view_10177de0);
+
+    for (std::int32_t i = 0; i < sample_count; ++i) {
+        const std::int32_t v0 = vert_count;
+        const std::int32_t v1 = v0 + 1;
+
+        std::memcpy(pos_out + v0 * 4, right_pos_ptr + i * 4, 16);
+        std::memcpy(nrm_out + v0 * 3, buf_nrm_a + i * 3, 12);
+        uv_out[v0 * 2 + 0] = right_du * right_t_ptr[i] + right_u0;
+        uv_out[v0 * 2 + 1] = right_dv * right_t_ptr[i] + right_v0;
+
+        std::memcpy(pos_out + v1 * 4, left_pos_ptr + i * 4, 16);
+        std::memcpy(nrm_out + v1 * 3, left_nrm_ptr + i * 3, 12);
+        uv_out[v1 * 2 + 0] = left_du * left_t_ptr[i] + left_u0;
+        uv_out[v1 * 2 + 1] = left_dv * left_t_ptr[i] + left_v0;
+
+        idx_out[idx_count] = v0;
+        idx_out[idx_count + 1] = v1;
+        idx_count += 2;
+        vert_count = v0 + 2;
+
+        *reinterpret_cast<std::int32_t*>(ogl_material_draw_view_10179e0c) = i;
+        expand_ogl_material_patch_10046980(ogl_material_draw_view_101741e0, nullptr);
+    }
+
+    if (void* const poly0 = *reinterpret_cast<void* const*>(node + 0x30)) {
+        const auto* const cur_owner = *reinterpret_cast<const std::uint8_t* const*>(ogl_material_draw_view_1017a76c);
+        const auto* const cur_state = *reinterpret_cast<const std::uint8_t* const*>(cur_owner + 0x5c);
+        const std::uint32_t alpha = *reinterpret_cast<const std::uint32_t*>(cur_state + 0xf8);
+        draw_ogl_effect_material_polygon_10049430(
+            poly0, 0u, 0u,
+            reinterpret_cast<std::uint32_t>(pass_desc),
+            alpha, 1u,
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101749e0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101741e0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101775e0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101765e0));
+    }
+    if (void* const poly1 = *reinterpret_cast<void* const*>(node + 0x34)) {
+        const auto* const cur_owner = *reinterpret_cast<const std::uint8_t* const*>(ogl_material_draw_view_1017a76c);
+        const auto* const cur_state = *reinterpret_cast<const std::uint8_t* const*>(cur_owner + 0x5c);
+        const std::uint32_t alpha = *reinterpret_cast<const std::uint32_t*>(cur_state + 0xf8);
+        draw_ogl_effect_material_polygon_10049430(
+            poly1, 0u, 0u,
+            reinterpret_cast<std::uint32_t>(pass_desc),
+            alpha, 0u,
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101749e0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101741e0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101775e0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101765e0));
+    }
+
+    build_ogl_material_reflection_uv_10045e40(
+        ogl_material_draw_view_101749e0,
+        ogl_material_draw_view_101759e0,
+        ogl_material_draw_view_101775e0,
+        static_cast<std::uint32_t>(vert_count));
+
+    const auto* const cur_owner = *reinterpret_cast<const std::uint8_t* const*>(ogl_material_draw_view_1017a76c);
+    const auto* const cur_state = *reinterpret_cast<const std::uint8_t* const*>(cur_owner + 0x5c);
+    const std::uint32_t color_word = *reinterpret_cast<const std::uint32_t*>(cur_state + 0xf8);
+    auto* const color_out = reinterpret_cast<std::uint32_t*>(ogl_material_draw_view_101765e0);
+    for (std::int32_t i = 0; i < vert_count; ++i) {
+        color_out[i * 4 + 0] = color_word;
+        color_out[i * 4 + 1] = color_word;
+        color_out[i * 4 + 2] = color_word;
+        color_out[i * 4 + 3] = color_word;
+    }
+
+    glBegin(GL_TRIANGLE_STRIP);
+    for (std::int32_t i = 0; i < idx_count; ++i) {
+        glArrayElement(static_cast<GLint>(idx_out[i]));
+    }
+    glEnd();
+
+    *reinterpret_cast<void**>(ogl_material_draw_view_1017a768) = right_edge;
+}
+
+// 10048A00..10048E73. Submit a linked chain of effect strips and expanded patches.
+void __cdecl submit_ogl_effect_material_chain_10048a00(void* node_ptr, std::uint32_t pass_index) {
+    *reinterpret_cast<std::uint32_t*>(ogl_material_draw_view_1017a75c) = 0u;
+    *reinterpret_cast<void**>(ogl_material_draw_view_1017a768) = nullptr;
+
+    auto* node = static_cast<std::uint8_t*>(node_ptr);
+    if (!node) {
+        return;
+    }
+
+    bool using_strip_arrays = true;
+    while (node) {
+        const auto* const owner = *reinterpret_cast<const std::uint8_t* const*>(node + 0x00);
+        *reinterpret_cast<const std::uint8_t**>(ogl_material_draw_view_1017a76c) = owner;
+        void* const field50 = *reinterpret_cast<void* const*>(owner + 0x50);
+        void* const field38 = *reinterpret_cast<void* const*>(owner + 0x38);
+        *reinterpret_cast<void**>(ogl_material_draw_view_1017a760) = field50;
+        *reinterpret_cast<void**>(ogl_material_draw_view_1017a764) = field38;
+
+        if (field50 && field38) {
+            const auto* const expanded_flag = *reinterpret_cast<const std::uint8_t* const*>(node + 0x28);
+            if (*expanded_flag == 0) {
+                if (!using_strip_arrays) {
+                    *reinterpret_cast<void**>(ogl_material_draw_view_1017a768) = nullptr;
+                    bind_effect_vertex_arrays(
+                        ogl_material_draw_view_1016fac0,
+                        ogl_material_draw_view_10179e48,
+                        ogl_material_draw_view_101726d0,
+                        ogl_material_draw_view_10172cd0);
+                }
+                using_strip_arrays = true;
+                draw_ogl_material_strip_1004aca0(node, pass_index);
+            } else {
+                if (using_strip_arrays) {
+                    *reinterpret_cast<void**>(ogl_material_draw_view_1017a768) = nullptr;
+                    bind_effect_vertex_arrays(
+                        ogl_material_draw_view_101749e0,
+                        ogl_material_draw_view_101741e0,
+                        ogl_material_draw_view_101775e0,
+                        ogl_material_draw_view_101765e0);
+                }
+                using_strip_arrays = false;
+                submit_ogl_expanded_material_patch_10048400(node, pass_index);
+            }
+        }
+
+        node = *reinterpret_cast<std::uint8_t* const*>(node + 0x1c);
+    }
+
+    if (!using_strip_arrays) {
+        bind_effect_vertex_arrays(
+            ogl_material_draw_view_1016fac0,
+            ogl_material_draw_view_10179e48,
+            ogl_material_draw_view_101726d0,
+            ogl_material_draw_view_10172cd0);
     }
 }
+
+// 1004ACA0..1004B3A2. Draw a single effect material strip with reflection UVs and attached polygons.
+void __cdecl draw_ogl_material_strip_1004aca0(void* node_ptr, std::uint32_t pass_index) {
+    const auto* const node = static_cast<const std::uint8_t*>(node_ptr);
+    void* const right_edge = *reinterpret_cast<void* const*>(node + 0x04);
+    void* const left_edge = *reinterpret_cast<void* const*>(node + 0x08);
+    std::int32_t count = *reinterpret_cast<const std::int32_t*>(node + 0x10) + 1;
+    const std::uint32_t normal_index =
+        static_cast<std::uint32_t>(*reinterpret_cast<const std::uint16_t*>(node + 0x0d)) *
+        static_cast<std::uint32_t>(count);
+    auto* const normal_src = reinterpret_cast<float*>(
+        *reinterpret_cast<std::uint8_t* const*>(node + 0x14) + normal_index * 24u);
+    const bool reverse_winding =
+        (*reinterpret_cast<const std::uint8_t*>(node + 0x0c) != 0) ||
+        (ogl_material_draw_view_10072414[0] == 0);
+
+    const auto* const owner = *reinterpret_cast<const std::uint8_t* const*>(ogl_material_draw_view_1017a76c);
+    const auto* const mat_state = *reinterpret_cast<const std::uint8_t* const*>(owner + 0x5c);
+    const auto* const pass_desc = mat_state + pass_index * 28u + 0x24;
+
+    apply_material_pass_state(owner);
+    select_effect_texture_unit_and_bind(owner, pass_desc);
+
+    auto* const pos_buf = reinterpret_cast<float*>(ogl_material_draw_view_1016fac0);
+    auto* const nrm_buf = reinterpret_cast<float*>(ogl_material_draw_view_101738e0);
+    auto* const uv_buf = reinterpret_cast<float*>(ogl_material_draw_view_10179e48);
+    auto* const t_buf = reinterpret_cast<float*>(ogl_material_draw_view_10179e48 + 0x600);
+    auto& base_index = *reinterpret_cast<std::int32_t*>(ogl_material_draw_view_10072408);
+    void* const cached_edge = *reinterpret_cast<void* const*>(ogl_material_draw_view_1017a768);
+
+    std::int32_t left_idx = 0;
+    std::int32_t right_idx = 0;
+
+    if (count == 2) {
+        if (left_edge != cached_edge) {
+            base_index = 0x20;
+            void* const* const left_vtbl = *reinterpret_cast<void* const* const*>(left_edge);
+            reinterpret_cast<EdgeEvalPairFn>(left_vtbl[0x08 / 4])(left_edge, pos_buf + 0x20 * 4, t_buf + 0x20);
+        }
+        right_idx = reverse_winding ? (base_index - 1) : (base_index + 1);
+        void* const* const right_vtbl = *reinterpret_cast<void* const* const*>(right_edge);
+        reinterpret_cast<EdgeEvalPairFn>(right_vtbl[0x08 / 4])(right_edge, pos_buf + right_idx * 4, t_buf + right_idx);
+
+        if (pass_index == 0 && *reinterpret_cast<const std::uint8_t*>(node + 0x0f) != 0) {
+            void* const* const left_vtbl = *reinterpret_cast<void* const* const*>(left_edge);
+            reinterpret_cast<EdgeNormalBuildFn>(left_vtbl[0x1c / 4])(left_edge, normal_src, 1u);
+            reinterpret_cast<EdgeNormalBuildFn>(right_vtbl[0x20 / 4])(right_edge, normal_src + 6, 1u);
+        }
+
+        left_idx = base_index;
+        std::memcpy(nrm_buf + left_idx * 3, normal_src, 12);
+        std::memcpy(nrm_buf + (left_idx + 2) * 3, normal_src + 3, 12);
+        std::memcpy(nrm_buf + right_idx * 3, normal_src + 6, 12);
+        std::memcpy(nrm_buf + (right_idx + 2) * 3, normal_src + 9, 12);
+
+        if (*reinterpret_cast<const std::int32_t*>(pass_desc + 4) > 0) {
+            const std::uint32_t ch = *reinterpret_cast<const std::uint32_t*>(pass_desc + 0x0c);
+            const auto* const left_uv = reinterpret_cast<const float*>(
+                static_cast<const std::uint8_t*>(left_edge) + (ch << 5) + 0xc4);
+            uv_buf[left_idx * 2 + 0] = left_uv[1] * t_buf[left_idx] + left_uv[0];
+            uv_buf[left_idx * 2 + 1] = left_uv[3] * t_buf[left_idx] + left_uv[2];
+            uv_buf[(left_idx + 2) * 2 + 0] = left_uv[1] * t_buf[left_idx + 2] + left_uv[0];
+            uv_buf[(left_idx + 2) * 2 + 1] = left_uv[3] * t_buf[left_idx + 2] + left_uv[2];
+
+            const auto* const right_uv = reinterpret_cast<const float*>(
+                static_cast<const std::uint8_t*>(right_edge) + (ch << 5) + 0xd4);
+            uv_buf[right_idx * 2 + 0] = right_uv[1] * t_buf[right_idx] + right_uv[0];
+            uv_buf[right_idx * 2 + 1] = right_uv[3] * t_buf[right_idx] + right_uv[2];
+            uv_buf[(right_idx + 2) * 2 + 0] = right_uv[1] * t_buf[right_idx + 2] + right_uv[0];
+            uv_buf[(right_idx + 2) * 2 + 1] = right_uv[3] * t_buf[right_idx + 2] + right_uv[2];
+        }
+    } else {
+        const std::uint32_t seg_count = *reinterpret_cast<const std::uint32_t*>(node + 0x10);
+        const std::uint32_t seg_param = *reinterpret_cast<const std::uint32_t*>(node + 0x18);
+        if (left_edge != cached_edge) {
+            base_index = 0x20;
+            void* const* const left_vtbl = *reinterpret_cast<void* const* const*>(left_edge);
+            reinterpret_cast<EdgeEvalRangeFn>(left_vtbl[0x00 / 4])(
+                left_edge, seg_count, seg_param, pos_buf + 0x20 * 4, t_buf + 0x20);
+        }
+        right_idx = reverse_winding ? (base_index - 1) : (base_index + 1);
+
+        if (pass_index == 0 && *reinterpret_cast<const std::uint8_t*>(node + 0x0f) != 0) {
+            void* const* const left_vtbl = *reinterpret_cast<void* const* const*>(left_edge);
+            void* const* const right_vtbl = *reinterpret_cast<void* const* const*>(right_edge);
+            float* const right_normal_src = normal_src + count * 3;
+            reinterpret_cast<EdgeNormalBuildFn>(left_vtbl[0x1c / 4])(left_edge, normal_src, seg_count);
+            reinterpret_cast<EdgeNormalBuildFn>(right_vtbl[0x20 / 4])(right_edge, right_normal_src, seg_count);
+            reinterpret_cast<EdgeNormalRangeFn>(left_vtbl[0x0c / 4])(left_edge, seg_count, seg_param, normal_src);
+            reinterpret_cast<EdgeNormalRangeFn>(right_vtbl[0x10 / 4])(right_edge, seg_count, seg_param, right_normal_src);
+        }
+
+        left_idx = base_index;
+        for (std::int32_t i = 0; i < count; ++i) {
+            std::memcpy(nrm_buf + (left_idx + 2 * i) * 3, normal_src + i * 3, 12);
+            std::memcpy(nrm_buf + (right_idx + 2 * i) * 3, normal_src + (count + i) * 3, 12);
+        }
+
+        void* const* const right_vtbl = *reinterpret_cast<void* const* const*>(right_edge);
+        count = reinterpret_cast<EdgeEvalRangeFn>(right_vtbl[0x00 / 4])(
+            right_edge, seg_count, seg_param, pos_buf + right_idx * 4, t_buf + right_idx);
+        left_idx = base_index;
+
+        if (*reinterpret_cast<const std::int32_t*>(pass_desc + 4) > 0) {
+            const std::uint32_t ch = *reinterpret_cast<const std::uint32_t*>(pass_desc + 0x0c);
+            const auto* const left_uv = reinterpret_cast<const float*>(
+                static_cast<const std::uint8_t*>(left_edge) + (ch << 5) + 0xc4);
+            for (std::int32_t i = 0; i < count; ++i) {
+                const std::int32_t idx = left_idx + 2 * i;
+                uv_buf[idx * 2 + 0] = left_uv[1] * t_buf[idx] + left_uv[0];
+                uv_buf[idx * 2 + 1] = left_uv[3] * t_buf[idx] + left_uv[2];
+            }
+
+            const auto* const right_uv = reinterpret_cast<const float*>(
+                static_cast<const std::uint8_t*>(right_edge) + (ch << 5) + 0xd4);
+            for (std::int32_t i = 0; i < count; ++i) {
+                const std::int32_t idx = right_idx + 2 * i;
+                uv_buf[idx * 2 + 0] = right_uv[1] * t_buf[idx] + right_uv[0];
+                uv_buf[idx * 2 + 1] = right_uv[3] * t_buf[idx] + right_uv[2];
+            }
+        }
+    }
+
+    const std::int32_t strip_verts = count * 2;
+    const std::int32_t start_idx = reverse_winding ? right_idx : left_idx;
+
+    if (void* const poly0 = *reinterpret_cast<void* const*>(node + 0x30)) {
+        const auto* const cur_owner = *reinterpret_cast<const std::uint8_t* const*>(ogl_material_draw_view_1017a76c);
+        const auto* const cur_state = *reinterpret_cast<const std::uint8_t* const*>(cur_owner + 0x5c);
+        const std::uint32_t alpha = *reinterpret_cast<const std::uint32_t*>(cur_state + 0xf8);
+        draw_ogl_effect_material_polygon_10049430(
+            poly0,
+            static_cast<std::uint32_t>(right_idx),
+            static_cast<std::uint32_t>(left_idx),
+            reinterpret_cast<std::uint32_t>(pass_desc),
+            alpha, 1u,
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_1016fac0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_10179e48),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101726d0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_10172cd0));
+        left_idx = base_index;
+    }
+    if (void* const poly1 = *reinterpret_cast<void* const*>(node + 0x34)) {
+        const auto* const cur_owner = *reinterpret_cast<const std::uint8_t* const*>(ogl_material_draw_view_1017a76c);
+        const auto* const cur_state = *reinterpret_cast<const std::uint8_t* const*>(cur_owner + 0x5c);
+        const std::uint32_t alpha = *reinterpret_cast<const std::uint32_t*>(cur_state + 0xf8);
+        draw_ogl_effect_material_polygon_10049430(
+            poly1,
+            static_cast<std::uint32_t>(right_idx + 2 * count - 2),
+            static_cast<std::uint32_t>(left_idx + 2 * count - 2),
+            reinterpret_cast<std::uint32_t>(pass_desc),
+            alpha, 0u,
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_1016fac0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_10179e48),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_101726d0),
+            reinterpret_cast<std::uint32_t>(ogl_material_draw_view_10172cd0));
+    }
+
+    if (strip_verts > 2) {
+        auto* const refl_uv_buf = reinterpret_cast<float*>(ogl_material_draw_view_101726d0);
+        build_ogl_material_reflection_uv_10045e40(
+            pos_buf + start_idx * 4,
+            nrm_buf + start_idx * 3,
+            refl_uv_buf + start_idx * 2,
+            static_cast<std::uint32_t>(strip_verts));
+
+        const auto* const cur_owner = *reinterpret_cast<const std::uint8_t* const*>(ogl_material_draw_view_1017a76c);
+        const auto* const cur_state = *reinterpret_cast<const std::uint8_t* const*>(cur_owner + 0x5c);
+        const std::uint32_t color_word = *reinterpret_cast<const std::uint32_t*>(cur_state + 0xf8);
+        auto* const color_buf = reinterpret_cast<std::uint32_t*>(ogl_material_draw_view_10172cd0);
+        for (std::int32_t i = start_idx; i < start_idx + strip_verts; ++i) {
+            color_buf[i * 4 + 0] = color_word;
+            color_buf[i * 4 + 1] = color_word;
+            color_buf[i * 4 + 2] = color_word;
+            color_buf[i * 4 + 3] = color_word;
+        }
+
+        glBegin(GL_TRIANGLE_STRIP);
+        for (std::int32_t i = start_idx; i < start_idx + strip_verts; ++i) {
+            glArrayElement(static_cast<GLint>(i));
+        }
+        glEnd();
+    }
+
+    base_index = right_idx;
+    *reinterpret_cast<void**>(ogl_material_draw_view_1017a768) = right_edge;
 }
+} // namespace nr::graphics

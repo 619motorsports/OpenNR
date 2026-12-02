@@ -1,4 +1,6 @@
 #include "ogl_texture_upload.h"
+#include "ogl_texture_interface.h"
+#include "ogl_texture_runtime.h"
 
 namespace nr::graphics {
 // rend_ogl.dll 100347E0, 944 bytes.
@@ -43,26 +45,12 @@ std::uint32_t __fastcall update_ogl_texture_100347e0(void* object, void*, void* 
     ogl_frame_field<std::int32_t>(object, 0xB4) = mip;
     if (mip < 0) return 0;
     const auto base = ogl_frame_field<std::int32_t>(object, 0xB8);
-    std::int32_t adjusted = 0, replacement;
-    __asm {
-        MOV ECX, object
-        FILD DWORD PTR base
-        FADD DWORD PTR [ECX + 60h]
-        FSUBR DWORD PTR [ogl_texture_accounting_1016fa1c + 8]
-        FILD DWORD PTR mip
-        FLD ST(1)
-        FCOMPP
-        FNSTSW AX
-        AND EAX, 4100h
-        JNZ keep_mip
-        FADD DWORD PTR [ogl_upload_one_100653d0]
-        CALL truncate_ogl_x87_10059614
-        MOV replacement, EAX
-        MOV adjusted, 1
-        JMP mip_ready
-    keep_mip:
-        FSTP ST(0)
-    mip_ready:
+    const double limit = static_cast<double>(ogl_frame_field<float>(ogl_texture_accounting_1016fa1c, 8)) -
+                         (static_cast<double>(base) + static_cast<double>(ogl_frame_field<float>(object, 0x60)));
+    std::int32_t adjusted = 0, replacement = 0;
+    if (limit > static_cast<double>(mip)) {
+        replacement = static_cast<std::int32_t>(static_cast<std::int64_t>(limit + 1.0));
+        adjusted = 1;
     }
     if (adjusted) {
         const auto current_levels = ogl_frame_field<std::int32_t>(object, 0x78);
@@ -166,3 +154,4 @@ std::uint32_t __fastcall update_ogl_texture_100347e0(void* object, void*, void* 
     return 0;
 }
 }
+

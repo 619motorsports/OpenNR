@@ -1,6 +1,16 @@
+#include "ogl_display_modes.h"
+#include "ogl_texture_interface.h"
+#include "ogl_crt_error.h"
+#include <GL/gl.h>
+#include <intrin.h>
+#include "ogl_profile_export_leaves.h"
+#include "ogl_compiled_state.h"
+#include "ogl_display_adapter.h"
+#include "ogl_named_resource_destroy.h"
+#include "ogl_named_resource_virtuals.h"
+#include "ogl_screenshot.h"
 #include "ogl_display_profile.h"
 #include "ogl_startup_profile.h"
-#include "ogl_texture_interface.h"
 #include "ogl_crt_format.h"
 #include "ogl_rts_program_profile.h"
 
@@ -117,14 +127,9 @@ std::uint32_t __fastcall write_ogl_display_profile_1001ae30(void* object) {
             ogl_display_profile_text_1007147c, ogl_frame_field<std::uint8_t>(renderer, 0x7C) != 0, 0) != 1) goto failed;
     }
     {
-        double value;
-        auto* input = static_cast<void*>(owner);
-        __asm {
-            mov eax, input
-            fld dword ptr [eax+1Ch]
-            fstp qword ptr value
-        }
-        format_ogl_effect_name_10059e2e(scratch.text, ogl_display_profile_text_100714a8, value);
+        float raw_value;
+        std::memcpy(&raw_value, static_cast<const std::uint8_t*>(owner) + 0x1c, sizeof(raw_value));
+        format_ogl_effect_name_10059e2e(scratch.text, ogl_display_profile_text_100714a8, static_cast<double>(raw_value));
     }
     if (ogl_rts_program_profile_set_text(&scratch.profile, nullptr, ogl_display_profile_text_100714bc,
         ogl_display_profile_text_100714b0, scratch.text, 0) != 1) goto failed;
@@ -139,3 +144,5 @@ failed:
 }
 }
 #pragma optimize("", on)
+#pragma optimize("", on)
+

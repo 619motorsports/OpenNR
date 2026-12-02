@@ -95,32 +95,19 @@ dispose_shape_descriptor_005df0b0(void *object) {
   dispose_child_node_005d88a0(object);
 }
 
-// Incoming saved ECX is the allocator's out word; do not discard live EDX.
-__declspec(naked) void *__cdecl create_shape_descriptor_005d8300() {
-  __asm {
-    push ecx
-    lea eax, [esp]
-    push 14h
-    push eax
-    call _memAlloc
-    add esp, 8
-    test eax, eax
-    jz allocation_failed
-    mov ecx, [esp]
-    test ecx, ecx
-    jz allocation_failed
-    call initialize_shape_descriptor_005df090
-    test eax, eax
-    jz created
-    inc dword ptr [eax + 4]
-  created:
-    pop ecx
-    ret
-  allocation_failed:
-    xor eax, eax
-    pop ecx
-    ret
+// Server 005D8300.
+void *__cdecl create_shape_descriptor_005d8300() {
+  void *allocation = nullptr;
+  if (static_cast<int>(_memAlloc(&allocation, 0x14u)) != 0 &&
+      allocation != nullptr) {
+    auto *const shape = reinterpret_cast<void *>(
+        static_cast<Word>(initialize_shape_descriptor_005df090(allocation)));
+    if (shape != nullptr) {
+      ++*reinterpret_cast<Word *>(static_cast<std::uint8_t *>(shape) + 4);
+    }
+    return shape;
   }
+  return nullptr;
 }
 
 __declspec(noinline) PersistentLoadingInfo **__cdecl
@@ -139,9 +126,9 @@ initialize_shape_registration_005d8340() {
   return head;
 }
 
-// Retain direct void CRT binding while forwarding the body's actual EAX.
-__declspec(naked) void __cdecl cpp_initializer_005d8330() {
-  __asm { jmp initialize_shape_registration_005d8340 }
+// Server 005D8330.
+void __cdecl cpp_initializer_005d8330() {
+  initialize_shape_registration_005d8340();
 }
 
 const char *__fastcall shape_descriptor_name_005e3ef0(void *) {
@@ -176,169 +163,98 @@ archive_shape_descriptor_005e2ac0(void *object, void *edx,
   return archive->transferPersistentObject(&shape->second) != 0;
 }
 
-// Preserve the stack scope home and the live EDX on the first virtual call.
-__declspec(naked) void __fastcall
-describe_shape_descriptor_005df140(void *, void *, void *) {
-  __asm {
-    push esi
-    push edi
-    mov edi, [esp + 0Ch]
-    mov esi, ecx
-    push esi
-    push edi
-    lea ecx, [esp + 14h]
-    call begin_renderer_description_005d86a0
-    mov ecx, [esi + 0Ch]
-    test ecx, ecx
-    jz describe_second
-    mov eax, [ecx]
-    push edi
-    call dword ptr [eax + 0Ch]
-  describe_second:
-    mov ecx, [esi + 10h]
-    test ecx, ecx
-    jz close_scope
-    mov edx, [ecx]
-    push edi
-    call dword ptr [edx + 0Ch]
-  close_scope:
-    lea ecx, [esp + 0Ch]
-    call end_renderer_description_005d86f0
-    pop edi
-    pop esi
-    ret 4
+// Server 005DF140.
+void __fastcall describe_shape_descriptor_005df140(void *object, void *edx,
+                                                   void *context) {
+  void *scope = nullptr;
+  begin_renderer_description_005d86a0(&scope, edx, context, object);
+  const auto *const shape = static_cast<const ShapeDescriptor *>(object);
+  using DescribeChild = void(__thiscall *)(void *, void *);
+  if (shape->first != nullptr) {
+    const auto table = *reinterpret_cast<void ***>(shape->first);
+    reinterpret_cast<DescribeChild>(table[3])(shape->first, context);
   }
+  if (shape->second != nullptr) {
+    const auto table = *reinterpret_cast<void ***>(shape->second);
+    reinterpret_cast<DescribeChild>(table[3])(shape->second, context);
+  }
+  end_renderer_description_005d86f0(&scope);
 }
 
-// Preserve both callback return words on each of the three possible exits.
-__declspec(naked) Word __fastcall
-query_shape_descriptor_005df180(void *, void *, void *) {
-  __asm {
-    push esi
-    push edi
-    mov edi, [esp + 0Ch]
-    mov esi, ecx
-    push esi
-    mov ecx, edi
-    mov eax, [edi]
-    call dword ptr [eax + 8]
-    test eax, eax
-    jnz query_done
-    mov ecx, [esi + 0Ch]
-    test ecx, ecx
-    jz query_second
-    mov edx, [ecx]
-    push edi
-    call dword ptr [edx + 10h]
-    test eax, eax
-    jnz query_done
-  query_second:
-    mov ecx, [esi + 10h]
-    test ecx, ecx
-    jz query_done
-    mov eax, [ecx]
-    push edi
-    call dword ptr [eax + 10h]
-  query_done:
-    pop edi
-    pop esi
-    ret 4
+// Server 005DF180.
+Word __fastcall query_shape_descriptor_005df180(void *object, void *,
+                                                void *graph) {
+  using Query = Word(__thiscall *)(void *, void *);
+  const auto graph_table = *static_cast<void ***>(graph);
+  Word result = reinterpret_cast<Query>(graph_table[2])(graph, object);
+  if (result != 0) {
+    return result;
   }
+  const auto *const shape = static_cast<const ShapeDescriptor *>(object);
+  if (shape->first != nullptr) {
+    const auto table = *reinterpret_cast<void ***>(shape->first);
+    result = reinterpret_cast<Query>(table[4])(shape->first, graph);
+    if (result != 0) {
+      return result;
+    }
+  }
+  if (shape->second != nullptr) {
+    const auto table = *reinterpret_cast<void ***>(shape->second);
+    result = reinterpret_cast<Query>(table[4])(shape->second, graph);
+  }
+  return result;
 }
 
-// AL alone is the copy result. EAX's high bytes and EDX remain live.
-__declspec(naked) bool __fastcall
-copy_shape_descriptor_data_005df0e0(void *, void *, void *, void *) {
-  __asm {
-    push ebx
-    push ebp
-    mov ebp, [esp + 0Ch]
-    push esi
-    push edi
-    mov edi, [esp + 18h]
-    push edi
-    push ebp
-    mov esi, ecx
-    call copy_renderer_object_data_005d8800
-    mov bl, al
-    test bl, bl
-    jz copy_done
-    mov ecx, [esi + 0Ch]
-    test ecx, ecx
-    jz copy_second
-    mov eax, [ecx]
-    push edi
-    call dword ptr [eax + 14h]
-    test eax, eax
-    mov [ebp + 0Ch], eax
-    jnz copy_second
-    xor bl, bl
-  copy_second:
-    mov ecx, [esi + 10h]
-    test ecx, ecx
-    jz copy_done
-    test bl, bl
-    jz copy_done
-    mov edx, [ecx]
-    push edi
-    call dword ptr [edx + 14h]
-    test eax, eax
-    mov [ebp + 10h], eax
-    jnz copy_done
-    xor bl, bl
-  copy_done:
-    pop edi
-    pop esi
-    mov al, bl
-    pop ebp
-    pop ebx
-    ret 8
+// Server 005DF0E0.
+bool __fastcall copy_shape_descriptor_data_005df0e0(void *source, void *edx,
+                                                    void *destination,
+                                                    void *graph) {
+  bool ok = copy_renderer_object_data_005d8800(source, edx, destination, graph);
+  if (!ok) {
+    return false;
   }
+  const auto *const input = static_cast<const ShapeDescriptor *>(source);
+  auto *const output = static_cast<ShapeDescriptor *>(destination);
+  using CloneChild = PersistentObject *(__thiscall *)(void *, void *);
+  if (input->first != nullptr) {
+    const auto table = *reinterpret_cast<void ***>(input->first);
+    output->first = reinterpret_cast<CloneChild>(table[5])(input->first, graph);
+    if (output->first == nullptr) {
+      ok = false;
+    }
+  }
+  if (input->second != nullptr && ok) {
+    const auto table = *reinterpret_cast<void ***>(input->second);
+    output->second =
+        reinterpret_cast<CloneChild>(table[5])(input->second, graph);
+    if (output->second == nullptr) {
+      ok = false;
+    }
+  }
+  return ok;
 }
 
-// Lookup, factory, copy, release, and insertion form one register chain.
-__declspec(naked) void *__fastcall
-copy_shape_descriptor_graph_005df1c0(void *, void *, void *) {
-  __asm {
-    push ebx
-    push esi
-    mov esi, [esp + 0Ch]
-    mov ebx, ecx
-    push ebx
-    mov ecx, esi
-    mov eax, [esi]
-    call dword ptr [eax + 0Ch]
-    test eax, eax
-    jnz lookup_hit
-    push edi
-    call create_shape_descriptor_005d8300
-    mov edi, eax
-    test edi, edi
-    jz return_clone
-    push esi
-    push edi
-    mov ecx, ebx
-    call copy_shape_descriptor_data_005df0e0
-    test al, al
-    push edi
-    jnz publish_clone
-    call PersistentObject::release
-    add esp, 4
-    xor edi, edi
-    jmp return_clone
-  publish_clone:
-    mov edx, [esi]
-    push ebx
-    mov ecx, esi
-    call dword ptr [edx + 8]
-  return_clone:
-    mov eax, edi
-    pop edi
-  lookup_hit:
-    pop esi
-    pop ebx
-    ret 4
+// Server 005DF1C0.
+void *__fastcall copy_shape_descriptor_graph_005df1c0(void *object, void *,
+                                                      void *graph) {
+  using Lookup = void *(__thiscall *)(void *, void *);
+  using Insert = void(__thiscall *)(void *, void *, void *);
+  const auto lookup_table = *static_cast<void ***>(graph);
+  if (void *const existing =
+          reinterpret_cast<Lookup>(lookup_table[3])(graph, object)) {
+    return existing;
   }
+  void *const copy = create_shape_descriptor_005d8300();
+  if (copy == nullptr) {
+    return nullptr;
+  }
+  if (!copy_shape_descriptor_data_005df0e0(object, nullptr, copy, graph)) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
+  }
+  const auto insert_table = *static_cast<void ***>(graph);
+  reinterpret_cast<Insert>(insert_table[2])(graph, object, copy);
+  return copy;
 }
 
 } // namespace nr2003::server

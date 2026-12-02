@@ -17,320 +17,201 @@ using pump_detail::field;
 using profile_detail::invoke;
 
 // NR2003.exe 00613BB0..00613C52.
-__declspec(noinline) void* __fastcall initialize_layout_control_00613bb0(void* control, void*, LayoutCursor* cursor) {
-    struct Capture { void* control; LayoutCursor* cursor; void* record; void* resource; void** output; const char* font; std::uint32_t text, mode, height, width, y, x; }; volatile Capture saved;
-    saved.control = control;
-    saved.cursor = cursor;
-    initialize_layout_base_00609880(saved.control, nullptr, saved.cursor);
-    saved.record = field<void*>(saved.cursor, 4);
-    __asm {
-        lea eax, [ebp+8]
-        mov saved.output, eax
+void* __fastcall initialize_layout_control_00613bb0(void* control, void*, LayoutCursor* cursor) {
+    initialize_layout_base_00609880(control, nullptr, cursor);
+    auto* record = field<void*>(cursor, 4);
+    field<std::uint8_t>(control, 0x1AD) = 0;
+    field<void*>(control, 0x1AE) = static_cast<std::uint8_t*>(control) + 0x12;
+    field<void* const*>(control, 0) = layout_text_control_table_006fa130;
+    void* resource = nullptr;
+    if (mem_allocate_005cfce4(&resource, 0x6B) && resource) {
+        const auto* font = static_cast<const char*>(record) + 0x305;
+        const auto text = field<std::uint32_t>(record, 0x327);
+        const auto mode = field<std::uint32_t>(record, 0x431);
+        const auto height = field<std::uint32_t>(record, 0x110);
+        const auto width = field<std::uint32_t>(record, 0x10C);
+        const auto y = field<std::uint32_t>(record, 0x108);
+        const auto x = field<std::uint32_t>(record, 0x104);
+        resource = initialize_layout_text_sprite_00615260(resource, nullptr, x, y, width, height, mode, text, font);
+    } else {
+        resource = nullptr;
     }
-    field<std::uint8_t>(saved.control, 0x1AD) = 0;
-    field<void*>(saved.control, 0x1AE) = static_cast<std::uint8_t*>(saved.control) + 0x12;
-    field<void* const*>(saved.control, 0) = layout_text_control_table_006fa130;
-    saved.resource = nullptr;
-    if (mem_allocate_005cfce4(saved.output, 0x6B)) {
-        __asm {
-            mov eax, dword ptr [ebp+8]
-            mov saved.resource, eax
-        }
-        if (saved.resource) {
-            saved.font = static_cast<const char*>(saved.record) + 0x305;
-            saved.text = field<std::uint32_t>(saved.record, 0x327);
-            saved.mode = field<std::uint32_t>(saved.record, 0x431);
-            saved.height = field<std::uint32_t>(saved.record, 0x110);
-            saved.width = field<std::uint32_t>(saved.record, 0x10C);
-            saved.y = field<std::uint32_t>(saved.record, 0x108);
-            saved.x = field<std::uint32_t>(saved.record, 0x104);
-            saved.resource = initialize_layout_text_sprite_00615260(saved.resource, nullptr, saved.x, saved.y, saved.width, saved.height, saved.mode, saved.text, saved.font);
-        }
+    field<void*>(control, 0x12) = resource;
+    if (resource) {
+        const auto style = field<std::uint32_t>(record, 0x43D);
+        invoke<void>(resource, 0x84, style);
     }
-    field<void*>(saved.control, 0x12) = saved.resource;
-    if (saved.resource) {
-        auto style = field<std::uint32_t>(saved.record, 0x43D);
-        invoke<void>(saved.resource, 0x84, style);
-    }
-    apply_layout_text_color_00613d00(saved.control, nullptr);
-    return saved.control;
+    apply_layout_text_color_00613d00(control, nullptr);
+    return control;
 }
 
 // NR2003.exe 00613E10..00613E9E.
-__declspec(noinline) void* __fastcall initialize_layout_control_00613e10(void* control, void*, LayoutCursor* cursor) {
-    struct Capture { void* control; LayoutCursor* cursor; void* record; void* resource; void** output; }; volatile Capture saved;
-    saved.control = control;
-    saved.cursor = cursor;
-    initialize_layout_base_00609880(saved.control, nullptr, saved.cursor);
-    saved.record = field<void*>(saved.cursor, 4);
-    __asm {
-        lea eax, [ebp+8]
-        mov saved.output, eax
+void* __fastcall initialize_layout_control_00613e10(void* control, void*, LayoutCursor* cursor) {
+    initialize_layout_base_00609880(control, nullptr, cursor);
+    auto* record = field<void*>(cursor, 4);
+    field<void* const*>(control, 0) = layout_rectangle_control_table_006fa230;
+    void* resource = nullptr;
+    if (mem_allocate_005cfce4(&resource, 0x4B) && resource) {
+        const auto low = field<std::uint8_t>(record, 0x2F9);
+        const auto second = field<std::uint8_t>(record, 0x2FA);
+        const auto third = field<std::uint8_t>(record, 0x2FB);
+        const auto fourth = field<std::uint8_t>(record, 0x2FC);
+        const std::uint32_t color = low | (static_cast<std::uint32_t>(second) << 8)
+            | (static_cast<std::uint32_t>(third) << 16) | (static_cast<std::uint32_t>(fourth) << 24);
+        const auto height = field<std::uint32_t>(record, 0x110);
+        const auto width = field<std::uint32_t>(record, 0x10C);
+        const auto y = field<std::uint32_t>(record, 0x108);
+        const auto x = field<std::uint32_t>(record, 0x104);
+        resource = initialize_layout_rectangle_sprite_00615640(resource, nullptr, x, y, width, height, color);
+    } else {
+        resource = nullptr;
     }
-    field<void* const*>(saved.control, 0) = layout_rectangle_control_table_006fa230;
-    saved.resource = nullptr;
-    if (mem_allocate_005cfce4(saved.output, 0x4B)) {
-        __asm {
-            mov eax, dword ptr [ebp+8]
-            mov saved.resource, eax
-        }
-        if (saved.resource) {
-            std::uint32_t color;
-            auto low = field<std::uint8_t>(saved.record, 0x2F9);
-            auto second = field<std::uint8_t>(saved.record, 0x2FA);
-            auto third = field<std::uint8_t>(saved.record, 0x2FB);
-            auto fourth = field<std::uint8_t>(saved.record, 0x2FC);
-            color = low | (static_cast<std::uint32_t>(second) << 8) | (static_cast<std::uint32_t>(third) << 16) | (static_cast<std::uint32_t>(fourth) << 24);
-            auto height = field<std::uint32_t>(saved.record, 0x110);
-            auto width = field<std::uint32_t>(saved.record, 0x10C);
-            auto y = field<std::uint32_t>(saved.record, 0x108);
-            auto x = field<std::uint32_t>(saved.record, 0x104);
-            saved.resource = initialize_layout_rectangle_sprite_00615640(saved.resource, nullptr, x, y, width, height, color);
-        }
-    }
-    field<void*>(saved.control, 0x12) = saved.resource;
-    return saved.control;
+    field<void*>(control, 0x12) = resource;
+    return control;
 }
 
 // NR2003.exe 006143C0..00614428.
-__declspec(noinline) void* __fastcall initialize_layout_control_006143c0(void* control, void*, LayoutCursor* cursor) {
-    struct Capture { void* control; LayoutCursor* cursor; void* record; void* resource; void** output; }; volatile Capture saved;
-    saved.control = control;
-    saved.cursor = cursor;
-    initialize_layout_base_00609880(saved.control, nullptr, saved.cursor);
-    saved.record = field<void*>(saved.cursor, 4);
-    __asm {
-        lea eax, [ebp+8]
-        mov saved.output, eax
+void* __fastcall initialize_layout_control_006143c0(void* control, void*, LayoutCursor* cursor) {
+    initialize_layout_base_00609880(control, nullptr, cursor);
+    auto* record = field<void*>(cursor, 4);
+    field<void* const*>(control, 0) = layout_empty_control_table_006fa340;
+    void* resource = nullptr;
+    if (mem_allocate_005cfce4(&resource, 0x4F) && resource) {
+        const auto height = field<std::uint32_t>(record, 0x110);
+        const auto width = field<std::uint32_t>(record, 0x10C);
+        const auto y = field<std::uint32_t>(record, 0x108);
+        const auto x = field<std::uint32_t>(record, 0x104);
+        resource = initialize_layout_empty_sprite_00613980(resource, nullptr, x, y, width, height);
+    } else {
+        resource = nullptr;
     }
-    field<void* const*>(saved.control, 0) = layout_empty_control_table_006fa340;
-    saved.resource = nullptr;
-    if (mem_allocate_005cfce4(saved.output, 0x4F)) {
-        __asm {
-            mov eax, dword ptr [ebp+8]
-            mov saved.resource, eax
-        }
-        if (saved.resource) {
-            auto height = field<std::uint32_t>(saved.record, 0x110);
-            auto width = field<std::uint32_t>(saved.record, 0x10C);
-            auto y = field<std::uint32_t>(saved.record, 0x108);
-            auto x = field<std::uint32_t>(saved.record, 0x104);
-            saved.resource = initialize_layout_empty_sprite_00613980(saved.resource, nullptr, x, y, width, height);
-        }
-    }
-    field<void*>(saved.control, 0x12) = saved.resource;
-    return saved.control;
+    field<void*>(control, 0x12) = resource;
+    return control;
 }
 
 // NR2003.exe 00613F50..00614074.
-__declspec(noinline) void* __fastcall initialize_layout_control_00613f50(void* control, void*, LayoutCursor* cursor, std::uint32_t) {
-    struct Capture { void* control; LayoutCursor* cursor; void* record; void* bitmap; void* resource; void** output; const char* name; }; volatile Capture saved;
-    saved.control = control;
-    saved.cursor = cursor;
-    initialize_layout_base_00609880(saved.control, nullptr, saved.cursor);
-    saved.record = field<void*>(saved.cursor, 4);
-    field<void* const*>(saved.control, 0) = layout_bitmap_control_table_006fa2b0;
-    field<std::uint32_t>(saved.control, 0x1B5) = 0;
-    auto present = field<std::uint8_t>(saved.record, 0x32F);
-    saved.name = static_cast<const char*>(saved.record) + 0x32F;
-    field<void*>(saved.control, 0x1B1) = nullptr;
-    field<void*>(saved.control, 0x1AD) = nullptr;
-    if (!present) return saved.control;
-    __asm {
-        mov eax, saved.name
-        push eax
-        call resource_manager_00611db0
-        mov ecx, eax
-        call load_bitmap_name_00611f50
-        mov saved.bitmap, eax
-    }
-    field<void*>(saved.control, 0x1B1) = saved.bitmap;
-    if (!saved.bitmap) return saved.control;
-    auto scaled = field<std::uint8_t>(saved.record, 0x181);
-    __asm {
-        lea eax, [ebp+8]
-        mov saved.output, eax
-    }
-    saved.resource = nullptr;
+void* __fastcall initialize_layout_control_00613f50(void* control, void*, LayoutCursor* cursor, std::uint32_t) {
+    initialize_layout_base_00609880(control, nullptr, cursor);
+    auto* record = field<void*>(cursor, 4);
+    field<void* const*>(control, 0) = layout_bitmap_control_table_006fa2b0;
+    field<std::uint32_t>(control, 0x1B5) = 0;
+    const auto present = field<std::uint8_t>(record, 0x32F);
+    const auto* name = static_cast<const char*>(record) + 0x32F;
+    field<void*>(control, 0x1B1) = nullptr;
+    field<void*>(control, 0x1AD) = nullptr;
+    if (!present) return control;
+
+    auto* bitmap = load_bitmap_name_00611f50(resource_manager_00611db0(), nullptr, name);
+    field<void*>(control, 0x1B1) = bitmap;
+    if (!bitmap) return control;
+
+    const auto scaled = field<std::uint8_t>(record, 0x181);
+    void* resource = nullptr;
     if (scaled) {
-        if (mem_allocate_005cfce4(saved.output, 0xF0)) {
-            __asm {
-                mov eax, dword ptr [ebp+8]
-                mov saved.resource, eax
-            }
-            if (saved.resource) {
-                auto height = field<std::uint32_t>(saved.record, 0x110);
-                auto* pixels = field<void*>(saved.bitmap, 0xC);
-                auto width = field<std::uint32_t>(saved.record, 0x10C);
-                auto x = field<std::uint32_t>(saved.record, 0x104);
-                auto y = field<std::uint32_t>(saved.record, 0x108);
-                saved.resource = initialize_layout_scaled_bitmap_sprite_00615940(saved.resource, nullptr, x, y, 0, 0, pixels, width, height);
-            }
+        if (mem_allocate_005cfce4(&resource, 0xF0) && resource) {
+            const auto height = field<std::uint32_t>(record, 0x110);
+            auto* pixels = field<void*>(bitmap, 0xC);
+            const auto width = field<std::uint32_t>(record, 0x10C);
+            const auto x = field<std::uint32_t>(record, 0x104);
+            const auto y = field<std::uint32_t>(record, 0x108);
+            resource = initialize_layout_scaled_bitmap_sprite_00615940(resource, nullptr, x, y, 0, 0, pixels, width, height);
+        } else {
+            resource = nullptr;
         }
     } else {
-        if (mem_allocate_005cfce4(saved.output, 0xF0)) {
-            __asm {
-                mov eax, dword ptr [ebp+8]
-                mov saved.resource, eax
-            }
-            if (saved.resource) {
-                auto* pixels = field<void*>(saved.bitmap, 0xC);
-                auto y = field<std::uint32_t>(saved.record, 0x108);
-                auto x = field<std::uint32_t>(saved.record, 0x104);
-                saved.resource = initialize_layout_bitmap_sprite_00615880(saved.resource, nullptr, x, y, 0, 0, pixels);
-            }
+        if (mem_allocate_005cfce4(&resource, 0xF0) && resource) {
+            auto* pixels = field<void*>(bitmap, 0xC);
+            const auto y = field<std::uint32_t>(record, 0x108);
+            const auto x = field<std::uint32_t>(record, 0x104);
+            resource = initialize_layout_bitmap_sprite_00615880(resource, nullptr, x, y, 0, 0, pixels);
+        } else {
+            resource = nullptr;
         }
     }
-    field<void*>(saved.control, 0x12) = saved.resource;
-    if (saved.resource) {
-        auto enabled = field<std::uint8_t>(saved.record, 0x180);
-        field<void*>(saved.control, 0x1AD) = saved.bitmap;
-        if (enabled) enable_layout_identity_00609c90(saved.control, nullptr, 1);
+
+    field<void*>(control, 0x12) = resource;
+    if (resource) {
+        const auto enabled = field<std::uint8_t>(record, 0x180);
+        field<void*>(control, 0x1AD) = bitmap;
+        if (enabled) enable_layout_identity_00609c90(control, nullptr, 1);
     } else {
-        __asm {
-            mov eax, saved.bitmap
-            push eax
-            call resource_manager_00611db0
-            mov ecx, eax
-            call ResourceManager::release_00612950
-        }
-        field<void*>(saved.control, 0x1B1) = nullptr;
+        resource_manager_00611db0()->release_00612950(bitmap);
+        field<void*>(control, 0x1B1) = nullptr;
     }
-    return saved.control;
+    return control;
 }
 
-// NR2003.exe 00609C90..00609CA6. Keep the real incoming word for the virtual tail.
-__declspec(naked) void __fastcall enable_layout_identity_00609c90(void*, void*, std::uint32_t) {
-    __asm {
-        mov ecx, dword ptr [ecx+12h]
-        test ecx, ecx
-        jz no_identity
-        mov edx, dword ptr [esp+4]
-        mov eax, dword ptr [ecx]
-        mov dword ptr [esp+4], edx
-        jmp dword ptr [eax+50h]
-    no_identity:
-        ret 4
+// NR2003.exe 00609C90..00609CA6.
+void __fastcall enable_layout_identity_00609c90(void* control, void*, std::uint32_t enabled) {
+    if (auto* child = field<void*>(control, 0x12)) {
+        invoke<void>(child, 0x50, enabled);
     }
 }
 
 // NR2003.exe 00613D00..00613D31.
-__declspec(noinline) void __fastcall apply_layout_text_color_00613d00(void* control, void*) {
-    struct Capture { const char* color; void* slot; void* resource; const volatile std::uintptr_t* table; }; volatile Capture saved;
+void __fastcall apply_layout_text_color_00613d00(void* control, void*) {
     auto* record = field<void*>(control, 0xE);
-    saved.color = reinterpret_cast<const char*>(reinterpret_cast<std::uint32_t>(record) + 0x1CCu);
-    if (!*reinterpret_cast<const volatile char*>(saved.color)) return;
-    saved.slot = field<void*>(control, 0x1AE);
-    saved.resource = field<void*>(saved.slot, 0);
-    if (!saved.resource) return;
-    saved.table = field<const volatile std::uintptr_t*>(saved.resource, 0);
-    __asm {
-        mov ecx, saved.slot
-        push ecx
-        mov edx, esp
-        mov eax, saved.color
-        push eax
-        push edx
-        call parse_layout_color_005fa970
-        add esp, 8
-        mov ecx, saved.resource
-        mov edi, saved.table
-        call dword ptr [edi+78h]
-    }
+    const auto* color = static_cast<const char*>(record) + 0x1CC;
+    if (!*color) return;
+    auto* slot = field<void*>(control, 0x1AE);
+    auto* resource = field<void*>(slot, 0);
+    if (!resource) return;
+    std::uint32_t parsed = 0;
+    parse_layout_color_005fa970(&parsed, color);
+    invoke<void>(resource, 0x78, parsed);
 }
 
 namespace {
 extern void* const layout_sprite_control_table_006fa1b0[31];
 
-// Main 00613C60..00613CB0. Keep the holder, not its pointee, across the pair-out call.
-__declspec(noinline) std::uint32_t __fastcall offset_layout_text_control_00613c60(
-    void* control, void*, std::uint32_t, std::uint32_t) {
+// NR2003.exe 00613C60..00613CB0. Keep the holder, not its pointee, across the pair-out call.
+std::uint32_t __fastcall offset_layout_text_control_00613c60(
+    void* control, void*, std::uint32_t dx, std::uint32_t dy) {
     auto* holder = field<void*>(control, 0x1AE);
-    std::uint32_t x, y;
-    field<std::uint32_t>(&x, 0) = 0;
-    field<std::uint32_t>(&y, 0) = 0;
+    std::uint32_t x = 0;
+    std::uint32_t y = 0;
     auto* sprite = field<void*>(holder, 0);
     invoke<std::uint32_t>(sprite, 0x7C, &x, &y);
-
-    const auto* deltas = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    const auto left = field<std::uint32_t>(&x, 0);
-    const auto dx = deltas[0];
-    const auto dy = deltas[1];
-    const auto top = field<std::uint32_t>(&y, 0);
-    field<std::uint32_t>(&x, 0) = left + dx;
-    field<std::uint32_t>(&y, 0) = top + dy;
+    x += dx;
+    y += dy;
     sprite = field<void*>(holder, 0);
-
-    // Like the shared offset slot, forward the move call's raw EAX.
-    std::uint32_t result;
-    __asm {
-        mov ecx, sprite
-        mov eax, x
-        mov edx, y
-        push edx
-        push eax
-        mov esi, dword ptr [ecx]
-        call dword ptr [esi+20h]
-        mov result, eax
-    }
-    return result;
+    return invoke<std::uint32_t>(sprite, 0x20, x, y);
 }
 
-// Main 00613CC0..00613CEB.
-__declspec(noinline) void __fastcall dispose_layout_text_control_00613cc0(void* control, void*) {
+// NR2003.exe 00613CC0..00613CEB.
+void __fastcall dispose_layout_text_control_00613cc0(void* control, void*) {
     auto* sprite = field<void*>(control, 0x12);
     field<void* const*>(control, 0) = layout_text_control_table_006fa130;
     if (sprite) invoke<void*>(sprite, 4, std::uint32_t{1});
     field<void*>(control, 0x12) = nullptr;
     field<void* const*>(control, 0) = layout_sprite_control_table_006fa1b0;
-    [[clang::musttail]] return dispose_layout_control_base_00609c30(control, nullptr);
+    dispose_layout_control_base_00609c30(control, nullptr);
 }
 
-// Main 00613CF0..00613CFF. Preserve the incoming EAX to the base call.
-__declspec(naked) void __fastcall configure_layout_text_control_00613cf0(void*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call apply_control_child_configuration_00609d40
-        mov ecx, esi
-        pop esi
-        jmp apply_layout_text_color_00613d00
-    }
+// NR2003.exe 00613CF0..00613CFF.
+void __fastcall configure_layout_text_control_00613cf0(void* control, void*) {
+    apply_control_child_configuration_00609d40(control, nullptr);
+    apply_layout_text_color_00613d00(control, nullptr);
 }
 
-// Main 00613D80..00613DB1. The parser writes directly into the pending virtual argument.
-__declspec(noinline) void __fastcall apply_layout_text_alternate_color_00613d80(void* control, void*) {
-    struct Capture { const char* color; void* slot; void* resource; const volatile std::uintptr_t* table; }; volatile Capture saved;
+// NR2003.exe 00613D80..00613DB1.
+void __fastcall apply_layout_text_alternate_color_00613d80(void* control, void*) {
     auto* record = field<void*>(control, 0xE);
-    saved.color = reinterpret_cast<const char*>(reinterpret_cast<std::uint32_t>(record) + 0x22Fu);
-    if (!*reinterpret_cast<const volatile char*>(saved.color)) return;
-    saved.slot = field<void*>(control, 0x1AE);
-    saved.resource = field<void*>(saved.slot, 0);
-    if (!saved.resource) return;
-    saved.table = field<const volatile std::uintptr_t*>(saved.resource, 0);
-    __asm {
-        mov ecx, saved.slot
-        push ecx
-        mov edx, esp
-        mov eax, saved.color
-        push eax
-        push edx
-        call parse_layout_color_005fa970
-        add esp, 8
-        mov ecx, saved.resource
-        mov edi, saved.table
-        call dword ptr [edi+78h]
-    }
+    const auto* color = static_cast<const char*>(record) + 0x22F;
+    if (!*color) return;
+    auto* slot = field<void*>(control, 0x1AE);
+    auto* resource = field<void*>(slot, 0);
+    if (!resource) return;
+    std::uint32_t parsed = 0;
+    parse_layout_color_005fa970(&parsed, color);
+    invoke<void>(resource, 0x78, parsed);
 }
 
-// Main 00613E00..00613E0C. Leave the incoming stack to the sprite slot.
-__declspec(naked) void __fastcall forward_layout_text_control_00613e00() {
-    __asm {
-        mov eax, dword ptr [ecx+1AEh]
-        mov ecx, dword ptr [eax]
-        mov edx, dword ptr [ecx]
-        jmp dword ptr [edx+70h]
-    }
+// NR2003.exe 00613E00..00613E0C.
+std::uint32_t __fastcall forward_layout_text_control_00613e00(void* control, void*, std::uint32_t text_id) {
+    auto* slot = field<void*>(control, 0x1AE);
+    auto* sprite = field<void*>(slot, 0);
+    return invoke<std::uint32_t>(sprite, 0x70, text_id);
 }
 
 // Main 00613F20..00613F4B.
@@ -447,20 +328,18 @@ __declspec(noinline) std::uint32_t __fastcall layout_sprite_control_code_006144f
 __declspec(noinline) void __fastcall layout_sprite_control_noop_00614500() {}
 __declspec(noinline) void __fastcall layout_sprite_control_noop_00614510() {}
 
-__declspec(naked) void __fastcall forward_layout_sprite_control_00614520() {
-    __asm {
-        mov eax, [ecx]
-        jmp dword ptr [eax+70h]
-    }
+// NR2003.exe 00614520.
+std::uint32_t __fastcall forward_layout_sprite_control_00614520(void* control, void*) {
+    return invoke<std::uint32_t>(control, 0x70);
 }
 
-// Main 00614530..00614534 and 00614540..00614544.
-__declspec(naked) void __fastcall disable_layout_text_control_00614530(void*, void*) {
-    __asm { jmp apply_layout_text_alternate_color_00613d80 }
+// NR2003.exe 00614530..00614534 and 00614540..00614544.
+void __fastcall disable_layout_text_control_00614530(void* control, void*) {
+    apply_layout_text_alternate_color_00613d80(control, nullptr);
 }
 
-__declspec(naked) void __fastcall enable_layout_text_control_00614540(void*, void*) {
-    __asm { jmp apply_layout_text_color_00613d00 }
+void __fastcall enable_layout_text_control_00614540(void* control, void*) {
+    apply_layout_text_color_00613d00(control, nullptr);
 }
 
 // Main 00614550..00614571. Disposal can change the caller's low flag byte.

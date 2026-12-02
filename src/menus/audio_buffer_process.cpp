@@ -66,36 +66,24 @@ std::uint32_t process_native_audio_buffer(AudioBuffer *storage) {
       float product;
       std::int32_t rate;
       if (!marked) {
-        __asm {
-                    fild channels
-                    mov eax, buffer
-                    fmul dword ptr [eax + 44h]
-                    fmul dword ptr [audio_buffer_byte_rate_006ffa1c]
-                    fstp product
-        }
+        const float factor = *reinterpret_cast<const volatile float *>(
+            reinterpret_cast<const volatile std::uint8_t *>(buffer) + 0x44);
+        product = static_cast<float>(
+            static_cast<double>(static_cast<std::int32_t>(channels)) *
+            static_cast<double>(factor) *
+            static_cast<double>(audio_buffer_byte_rate_006ffa1c));
         rate = TaskRate();
-        __asm {
-                    fild rate
-                    fdivr product
-                    call _ftol
-                    mov minimum, eax
-        }
+        minimum = static_cast<std::uint32_t>(static_cast<std::int32_t>(
+            static_cast<double>(product) / static_cast<double>(rate)));
       }
       const std::uint64_t bytes = buffer->value_40 * channels * 44100;
-      // Keep the float store before the second rate query and x87 division.
-      __asm {
-                fild bytes
-                mov eax, buffer
-                fmul dword ptr [eax + 10h]
-                fstp product
-      }
+      const float actual_rate = *reinterpret_cast<const volatile float *>(
+          reinterpret_cast<const volatile std::uint8_t *>(buffer) + 0x10);
+      product = static_cast<float>(static_cast<double>(bytes) *
+                                   static_cast<double>(actual_rate));
       rate = TaskRate();
-      __asm {
-                fild rate
-                fdivr product
-                call _ftol
-                mov target, eax
-      }
+      target = static_cast<std::uint32_t>(static_cast<std::int32_t>(
+          static_cast<double>(product) / static_cast<double>(rate)));
       if (!marked && target < minimum) target = minimum;
     }
     if (marked)

@@ -171,86 +171,37 @@ __declspec(noinline) void __cdecl submit_task_update_005f8e20(std::uint8_t* inpu
     }
 }
 
-// Main 00571040..005710FF: commands 78–81 share the storage registered at
-// 0056F884..0056F8C7. Do not read the incoming argument until availability succeeds.
-__declspec(naked) std::int32_t __cdecl publish_braking_help_00571040(std::uint8_t) {
-    __asm {
-        push offset main_zero_state_00761000 + braking_help_request_offset
-        call task_update_available_005f8da0
-        add esp, 4
-        test al, al
-        jz unavailable
-        mov al, byte ptr [esp + 4]
-        push offset main_zero_state_00761000 + braking_help_request_offset
-        mov byte ptr [main_zero_state_00761000 + braking_help_payload_offset], al
-        call submit_task_update_005f8e20
-        add esp, 4
-        mov eax, 1
-        ret
-    unavailable:
-        xor eax, eax
-        ret
-    }
+// Main 00571040..005710FF: commands 78-81 share the storage registered at 0056F884..0056F8C7.
+std::int32_t __cdecl publish_braking_help_00571040(std::uint8_t value) {
+    auto* const request = main_zero_state_00761000 + braking_help_request_offset;
+    if (!task_update_available_005f8da0(request)) return 0;
+    main_zero_state_00761000[braking_help_payload_offset] = value;
+    submit_task_update_005f8e20(request);
+    return 1;
 }
 
-__declspec(naked) std::int32_t __cdecl publish_traction_help_00571070(std::uint8_t) {
-    __asm {
-        push offset main_zero_state_00761000 + traction_help_request_offset
-        call task_update_available_005f8da0
-        add esp, 4
-        test al, al
-        jz unavailable
-        mov al, byte ptr [esp + 4]
-        push offset main_zero_state_00761000 + traction_help_request_offset
-        mov byte ptr [main_zero_state_00761000 + traction_help_payload_offset], al
-        call submit_task_update_005f8e20
-        add esp, 4
-        mov eax, 1
-        ret
-    unavailable:
-        xor eax, eax
-        ret
-    }
+std::int32_t __cdecl publish_traction_help_00571070(std::uint8_t value) {
+    auto* const request = main_zero_state_00761000 + traction_help_request_offset;
+    if (!task_update_available_005f8da0(request)) return 0;
+    main_zero_state_00761000[traction_help_payload_offset] = value;
+    submit_task_update_005f8e20(request);
+    return 1;
 }
 
-__declspec(naked) std::int32_t __cdecl publish_stability_control_005710a0(std::uint8_t) {
-    __asm {
-        push offset main_zero_state_00761000 + stability_control_request_offset
-        call task_update_available_005f8da0
-        add esp, 4
-        test al, al
-        jz unavailable
-        mov al, byte ptr [esp + 4]
-        push offset main_zero_state_00761000 + stability_control_request_offset
-        mov byte ptr [main_zero_state_00761000 + stability_control_payload_offset], al
-        call submit_task_update_005f8e20
-        add esp, 4
-        mov eax, 1
-        ret
-    unavailable:
-        xor eax, eax
-        ret
-    }
+std::int32_t __cdecl publish_stability_control_005710a0(std::uint8_t value) {
+    auto* const request = main_zero_state_00761000 + stability_control_request_offset;
+    if (!task_update_available_005f8da0(request)) return 0;
+    main_zero_state_00761000[stability_control_payload_offset] = value;
+    submit_task_update_005f8e20(request);
+    return 1;
 }
 
-__declspec(naked) std::int32_t __cdecl publish_steering_assist_005710d0(std::int32_t) {
-    __asm {
-        push offset main_zero_state_00761000 + steering_assist_request_offset
-        call task_update_available_005f8da0
-        add esp, 4
-        test al, al
-        jz unavailable
-        mov eax, dword ptr [esp + 4]
-        push offset main_zero_state_00761000 + steering_assist_request_offset
-        mov dword ptr [main_zero_state_00761000 + steering_assist_payload_offset], eax
-        call submit_task_update_005f8e20
-        add esp, 4
-        mov eax, 1
-        ret
-    unavailable:
-        xor eax, eax
-        ret
-    }
+std::int32_t __cdecl publish_steering_assist_005710d0(std::int32_t value) {
+    auto* const request = main_zero_state_00761000 + steering_assist_request_offset;
+    if (!task_update_available_005f8da0(request)) return 0;
+    *reinterpret_cast<std::int32_t*>(main_zero_state_00761000 + steering_assist_payload_offset) = value;
+    submit_task_update_005f8e20(request);
+    return 1;
 }
 
 // NR2003.exe 00571530..00571578. Read the original path argument only after availability succeeds.
@@ -294,17 +245,10 @@ __declspec(noinline) std::uint32_t __cdecl task_update_complete_005f8e80(std::ui
     return field<std::uint8_t>(captured.request, 8) == 0 ? 1u : 0u;
 }
 
-// NR2003.exe 005F8EC0, 57 bytes. Keep the actual PUSH ECX scratch, including a zero-byte ring read.
-__declspec(naked) void __cdecl drain_task_updates_005f8ec0() {
-    __asm {
-        push ecx
-        mov eax, esp
-        push eax
-        call drain
-        add esp, 4
-        pop ecx
-        _emit 0c3h
-    }
+// NR2003.exe 005F8EC0, 57 bytes.
+void __cdecl drain_task_updates_005f8ec0() {
+    volatile std::uint32_t scratch = 0;
+    drain(&scratch);
 }
 
 // NR2003.exe 005F8F00, 42 bytes. Capture the callback before the request and retain the request after callback.

@@ -3,6 +3,7 @@
 #include "core/x87_trig.h"
 
 #include <cstddef>
+#include <cstring>
 
 #if defined(NR2003_SERVER_TRACK_INITIALIZE)
 #include "runtime/rts_startup.h"
@@ -63,7 +64,7 @@ __forceinline X87Order compare_band_position(const volatile float& start,
                                            const volatile float& next) {
     auto delta = binding_add_float(binding_load_float(start), change);
     delta = binding_subtract_float(delta, next);
-    __asm__ volatile("fabs" : "+t"(delta));
+    delta = __builtin_fabsl(delta);
     return binding_compare_double(delta, track_link_constant_006ed098);
 }
 
@@ -116,11 +117,9 @@ __forceinline EdgeWindow compare_edge_window(Word current_edge, Word next_edge) 
     const auto delta = binding_subtract_float(binding_load_float(field<float>(current_edge, 0x54)),
                                              field<float>(next_edge, 0x50));
     // Server 006F3650 and 006EE4C8 match Main's binary64 operands.
-    const auto& lower = *reinterpret_cast<const volatile X87DoubleBytes*>(track_link_constant_006f4650);
-    unsigned short status;
-    __asm__ volatile("fcoml %2; fnstsw %%ax" : "=a"(status) : "t"(delta), "m"(lower));
-    if (status & 0x0100u) { // Less than the lower limit, or unordered.
-        __asm__ volatile("fstp %%st(0)" : : "t"(delta) : "st");
+    double lower;
+    std::memcpy(&lower, track_link_constant_006f4650, sizeof(lower));
+    if (!(delta >= static_cast<long double>(lower))) { // Less than the lower limit, or unordered.
         return EdgeWindow::before;
     }
     const auto order = binding_compare_double(delta, track_link_constant_006ef4c8);
@@ -199,9 +198,8 @@ __declspec(noinline) void __cdecl build_track_links_0051208a(std::int32_t index_
     const volatile Index& count_cell = track_segment_count_00bad920;
     auto* volatile& base_cell = track_segments_00bcf734;
 #endif
-    __asm__ volatile("" : : "m"(index_arg));
-    const auto* home = reinterpret_cast<const volatile Word*>(
-        static_cast<const unsigned char*>(__builtin_frame_address(0)) + 8);
+    const volatile Word index_slot = static_cast<Word>(index_arg);
+    const auto* home = &index_slot;
     const Index initial_count = count_cell;
     const Word initial_index = *home;
     const Word following_index = initial_index + 1u;

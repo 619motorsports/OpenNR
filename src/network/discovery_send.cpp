@@ -4,8 +4,6 @@
 
 namespace nr2003::network {
 
-using nr2003::core::_ftol;
-
 void __cdecl poll_first_tick_005ccb40() {
     if (!discovery_enabled_005cc7b0() || discovery_socket_count_005cc7e0() <= 0) {
         if (discovery_enabled_005cc7b0()) {
@@ -46,14 +44,7 @@ void __cdecl poll_first_tick_005ccb40() {
     discovery_countdown_00f5a25c = countdown;
     if (countdown <= 0 && discovery_payload_size_00f5a380 > 1) {
         const auto rate = task_rate_005f7c50();
-        std::int32_t reset;
-        __asm {
-            fild rate
-            call discovery_interval_005cc7c0
-            fmulp st(1), st(0)
-            call _ftol
-            mov reset, eax
-        }
+        const auto reset = static_cast<std::int32_t>(static_cast<double>(rate) * discovery_interval_005cc7c0());
         discovery_countdown_00f5a25c = reset;
         for (std::int32_t index = 0; index < discovery_socket_count_005cc7e0(); ++index) {
             auto* entry = &discovery_sockets_00f5a548[index];

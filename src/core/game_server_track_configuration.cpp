@@ -856,15 +856,7 @@ void __fastcall load_gilligan_00421d30(std::uint8_t *rule) {
 
 bool missing_pit_gate_coordinate(const float *value) {
   constexpr float cutoff = -10000.0f;
-  std::uint16_t status;
-  __asm {
-        mov eax, value
-        fld dword ptr [eax]
-        fcomp dword ptr [cutoff]
-        fnstsw ax
-        mov status, ax
-  }
-  return (status & 0x0500) == 0x0100;
+  return *value < cutoff;
 }
 
 // 0041E070 loads both ends of each gate before deriving its circular bounds.
@@ -1624,16 +1616,10 @@ struct GateProfileRow {
 bool missing_main_pit_gate_coordinate(
     const MainRuleWord<std::uint32_t> *coordinate) {
   constexpr float cutoff = -10000.0f; // Main 006ED6E4.
-  std::uint16_t status;
-  __asm {
-    mov edx, coordinate
-    fld dword ptr [edx]
-    fcomp dword ptr [cutoff]
-    fnstsw ax
-    mov status, ax
-  }
-  // The native parity test rejects less-than, but not unordered.
-  return (status & 0x0500) == 0x0100;
+  const std::uint32_t raw = coordinate->value;
+  float value = 0.0f;
+  std::memcpy(&value, &raw, sizeof(value));
+  return value < cutoff;
 }
 
 void __fastcall load_enter_pits_0041e070(std::uint8_t *rule) {
@@ -1883,36 +1869,19 @@ std::int32_t select_checkpoint(const Checkpoint *entries, std::int32_t count,
   // Index the shared model records using the native 32-bit byte offset.
   const auto *const model =
       &named_section_state<std::uint8_t, 0xacca30, 0xacbaa0>();
-  const auto record = reinterpret_cast<std::uintptr_t>(model) +
-                      static_cast<std::uint32_t>(lane) * 0x2214u;
-  std::uint32_t available;
-  __asm {
-        mov ecx, record
-        mov eax, dword ptr [ecx + 4]
-        mov available, eax
-  }
+  const auto *const record = model + static_cast<std::uint32_t>(lane) * 0x2214u;
+  std::uint32_t available = 0;
+  std::memcpy(&available, record + 4, sizeof(available));
   if (!available) return -1;
 
-  const std::uint8_t *pose;
-  __asm {
-        mov ecx, record
-        mov eax, dword ptr [ecx + 0x5ae]
-        mov pose, eax
-  }
-  auto entry = reinterpret_cast<std::uintptr_t>(entries);
-  for (std::int32_t index = 0; index < count;
-       ++index, entry += sizeof(Checkpoint)) {
-    unsigned short status;
-    __asm {
-            mov edx, entry
-            mov ecx, pose
-            fld dword ptr [edx]
-            fcomp dword ptr [ecx + 0x3c]
-            fnstsw ax
-            mov status, ax
-    }
-    // C3 and C0 are both clear only when the checkpoint is strictly ahead.
-    if ((status & 0x4100) == 0) return index;
+  const std::uint8_t *pose = nullptr;
+  std::memcpy(&pose, record + 0x5ae, sizeof(pose));
+  float pose_pos = 0.0f;
+  std::memcpy(&pose_pos, pose + 0x3c, sizeof(pose_pos));
+  for (std::int32_t index = 0; index < count; ++index) {
+    float checkpoint_pos = 0.0f;
+    std::memcpy(&checkpoint_pos, &entries[index], sizeof(checkpoint_pos));
+    if (checkpoint_pos > pose_pos) return index;
   }
   return 0;
 }
@@ -2010,16 +1979,7 @@ void insert_named_section_00450b30(std::int32_t index, std::int32_t first,
   while (first <= last) {
     const auto middle = (first + last) / 2;
     const auto *other = sorted[middle];
-    unsigned short status;
-    __asm {
-            mov ecx, entry
-            mov edx, other
-            fld qword ptr [ecx]
-            fcomp qword ptr [edx]
-            fnstsw ax
-            mov status, ax
-    }
-    if ((status & 0x0500) == 0x0100) last = middle - 1;
+    if (entry->start < other->start) last = middle - 1;
     else first = middle + 1;
   }
   if (first < index)
@@ -2176,7 +2136,7 @@ std::int32_t __fastcall select_checkpoint_0041c9c0(void *, void *,
 namespace nr::physics {
 #endif
 
-// 00450DD0. Keep the query on the x87 stack until the search ends.
+// 00450DD0.
 std::int32_t __cdecl find_named_track_section_00450dd0(double position,
                                                        std::int32_t first,
                                                        std::int32_t last) {
@@ -2186,55 +2146,26 @@ std::int32_t __cdecl find_named_track_section_00450dd0(double position,
       named_section_state<NamedTrackSection *[profile_capacity], 0x89e2c8,
                           0x89d338>();
   std::int32_t result = -1;
-  __asm { fld qword ptr [position] }
   while (first <= last) {
     const auto sum =
         static_cast<std::uint32_t>(first) + static_cast<std::uint32_t>(last);
     const auto middle = static_cast<std::int32_t>(sum) >> 1;
     const auto *record = sorted[middle];
-    unsigned short intervalBits, startBits;
-    __asm {
-            mov edx, record
-            fld qword ptr [edx]
-            fcomp qword ptr [edx + 8]
-            fnstsw ax
-            mov intervalBits, ax
-            fcom qword ptr [edx]
-            fnstsw ax
-            mov startBits, ax
-    }
-    constexpr unsigned less = 0x0100, unordered = 0x0400, equal = 0x4000;
-    const bool wrapped =
-        (intervalBits & unordered) || !(intervalBits & (less | equal));
-    const bool atOrAfterStart = !(startBits & less);
+    const bool wrapped = !(record->start <= record->end);
+    const bool atOrAfterStart = position >= record->start;
     if (wrapped && atOrAfterStart) {
       result = middle;
       break;
     }
     if (wrapped || atOrAfterStart) {
-      unsigned short endBits;
-      __asm {
-                mov edx, record
-                fcom qword ptr [edx + 8]
-                fnstsw ax
-                mov endBits, ax
-      }
-      if (!(endBits & unordered) && (endBits & (less | equal))) {
+      if (position <= record->end) {
         result = middle;
         break;
       }
     }
-    // Stock repeats the start comparison when it picks the next half.
-    __asm {
-            mov edx, record
-            fcom qword ptr [edx]
-            fnstsw ax
-            mov startBits, ax
-    }
-    if ((startBits & (less | unordered)) == less) last = middle - 1;
+    if (position < record->start) last = middle - 1;
     else first = middle + 1;
   }
-  __asm { fstp st(0) }
   return result;
 }
 

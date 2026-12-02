@@ -4,23 +4,12 @@ namespace nr::physics {
 using archive_detail::field;
 using archive_detail::add;
 
-// rts.dll 10015540, 412 bytes. Preserve the native parameter captures before each work store.
-__declspec(noinline) std::uint32_t __cdecl rts_implode_10015540(RtsExplodeInput, RtsExplodeOutput, void*, void*, std::uint32_t*, std::uint32_t*) {
-    volatile std::uint32_t* words;
-    __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
-    }
-    const auto input = words[0];
-    const auto output = words[1];
-    auto* work = reinterpret_cast<void*>(words[2]);
-    auto* dictionary = reinterpret_cast<void*>(words[5]);
-    field<std::uint32_t>(work, 0x9b4) = input;
-    field<std::uint32_t>(work, 0x9b8) = output;
-    auto* mode = reinterpret_cast<void*>(words[4]);
+// rts.dll 10015540, 412 bytes.
+__declspec(noinline) std::uint32_t __cdecl rts_implode_10015540(RtsExplodeInput input, RtsExplodeOutput output, void* work, void* data, std::uint32_t* mode, std::uint32_t* dictionary) {
+    field<RtsExplodeInput>(work, 0x9b4) = input;
+    field<RtsExplodeOutput>(work, 0x9b8) = output;
     const auto size = field<std::uint32_t>(dictionary);
     field<std::uint32_t>(work, 0x18) = size;
-    auto* data = reinterpret_cast<void*>(words[3]);
     const auto kind = field<std::uint32_t>(mode);
     field<std::uint32_t>(work, 0x14) = kind;
     field<void*>(work, 0x9b0) = data;

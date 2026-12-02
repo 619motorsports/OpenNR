@@ -57,9 +57,7 @@ __declspec(naked) std::int64_t __cdecl truncate_ogl_x87_10059614() {
 void fill_ogl_noise_pixels(std::uint8_t* pixels) {
     for (std::uint32_t i = 0; i != 0x10000; ++i) {
         const auto value = normal_ogl_random_10059470(0) * ogl_initial_math_10065e48;
-        std::uint32_t low, high;
-        __asm__ volatile("call *%2" : "=&a"(low), "=&d"(high)
-                         : "r"(&truncate_ogl_x87_10059614), "t"(value) : "ecx", "cc", "memory", "st");
+        const auto low = static_cast<std::uint32_t>(static_cast<std::int64_t>(value));
         static_cast<volatile std::uint8_t*>(pixels)[i] = static_cast<std::uint8_t>(low);
     }
 }

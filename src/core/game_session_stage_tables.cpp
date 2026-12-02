@@ -12,11 +12,13 @@
 #include "race_crash_providers.h"
 #include "vehicle_state_startup.h"
 #include "x87_trig.h"
+#include <cmath>
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
 #include "../graphics/main_model_render_selection.h"
 #include "../network/context_protected.h"
 #include "game_server_track_wrap.h"
 #else
+#include "../menus/sound_curves.h"
 #include "../network/context_protocol.h"
 #include "game_server_session_transition.h"
 #include "../physics/track_coordinates.h"
@@ -34,17 +36,6 @@ static_assert(__LDBL_MANT_DIG__ == 64);
 namespace nr2003::session_stage {
 using Byte = std::uint8_t;
 using Word = std::uint32_t;
-
-namespace {
-bool track_range_contains(float position, float start, float end) {
-  if (start < end)
-    return position > start && position < end;
-  if (start > end)
-    return position > start || position < end;
-  // Equal or unordered endpoints do not define a range.
-  return false;
-}
-} // namespace
 
 // x86 __fastcall with an unused EDX has the native __thiscall layout:
 // ECX carries the receiver, and the callee pops the remaining arguments.
@@ -101,17 +92,30 @@ void __fastcall ignore_pace_car_auxiliary_0040bd90(void *, void *, Byte *);
 void __fastcall change_vehicle_state(void *, void *, void *);
 } // namespace nr2003::session_stage
 
-#if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+namespace nr2003::server {
+#else
 namespace nr::physics {
+#endif
 
-// Main 0052F2C0. Native callers read AL, including on the unordered path.
-bool __cdecl compare_track_path_range_0052f2c0(float position, float start,
-                                               float end) {
-  return nr2003::session_stage::track_range_contains(position, start, end);
+// Main [0052F2C0, 0052F32C) and Server [0052EDD0, 0052EE3C) are identical.
+// Equal or unordered endpoints return false.
+bool __cdecl
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+compare_track_path_range_0052edd0(float value, float start, float end) {
+#else
+compare_track_path_range_0052f2c0(float value, float start, float end) {
+#endif
+  if (start < end) {
+    return value > start && value < end;
+  }
+  if (start > end) {
+    return value > start || value < end;
+  }
+  return false;
 }
 
-} // namespace nr::physics
-#endif
+} // namespace
 
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
 namespace nr2003::server {
@@ -611,7 +615,12 @@ bool in_track_range(Byte *car, std::size_t position_offset, const void *track,
   const auto wrapped_end = wrapped_position(end);
   const auto start = field<float>(track, 0x34);
   const auto position = field<float>(car, position_offset);
-  return track_range_contains(position, start, wrapped_end);
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  return compare_track_path_range_0052edd0(position, start, wrapped_end);
+#else
+  return nr::physics::compare_track_path_range_0052f2c0(position, start,
+                                                       wrapped_end);
+#endif
 }
 
 // The two images use the same state IDs, but their state objects move by 0xf90.
@@ -837,7 +846,11 @@ bool stage_switches_active(Byte *car) {
 
 bool stage_range(Byte *car, float start, float end) {
   const auto position = field<float>(car, 0x186a);
-  return track_range_contains(position, start, end);
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  return compare_track_path_range_0052edd0(position, start, end);
+#else
+  return nr::physics::compare_track_path_range_0052f2c0(position, start, end);
+#endif
 }
 
 float wrap_stage_position(long double position) {
@@ -863,10 +876,9 @@ const volatile float &stage_coefficient(Word address) {
 __attribute__((always_inline)) inline void
 snapshot_stage_coefficient(float &value, Word address) {
   // The coefficient is copied as a DWORD, without an early x87 float load.
-  __asm__ volatile("movl %1, %%eax; movl %%eax, %0"
-                   : "=m"(value)
-                   : "m"(stage_coefficient(address))
-                   : "eax", "memory");
+  const Word bits =
+      *reinterpret_cast<const volatile Word *>(&stage_coefficient(address));
+  value = __builtin_bit_cast(float, bits);
 }
 
 __attribute__((always_inline)) inline long double
@@ -903,15 +915,14 @@ __attribute__((
 
   // Keep both adds in the x87 stack under the caller's control word, then
   // round once to binary32 before any of the gates (even if yaw will fail).
-  float alignment;
-  __asm__ volatile(
-      "flds %1; fmuls %2; flds %3; fmuls %4; faddp; "
-      "flds %5; fmuls %6; faddp; fstps %0"
-      : "=m"(alignment)
-      : "m"(field<float>(pose, 0x78)), "m"(field<float>(pose, 0x2c)),
-        "m"(field<float>(pose, 0x6c)), "m"(field<float>(pose, 0x28)),
-        "m"(field<float>(pose, 0x60)), "m"(field<float>(pose, 0x24))
-      : "st", "st(1)", "memory");
+  const long double dot =
+      static_cast<long double>(field<float>(pose, 0x78)) *
+          static_cast<long double>(field<float>(pose, 0x2c)) +
+      static_cast<long double>(field<float>(pose, 0x6c)) *
+          static_cast<long double>(field<float>(pose, 0x28)) +
+      static_cast<long double>(field<float>(pose, 0x60)) *
+          static_cast<long double>(field<float>(pose, 0x24));
+  const float alignment = static_cast<float>(dot);
   static constexpr float departure_limit = 0x1.fc3b5p-4f;
   if (binding_compare_float(restore_absolute_input(field<float>(car, 0x197e)),
                             yaw_limit) != X87Order::less &&
@@ -1070,12 +1081,10 @@ bool in_pit_entry_window(Byte *car, const Byte *segment) {
   return distance < forward_track_distance(first, last) && first != position;
 }
 
-#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
 } // namespace
-#endif
 
-// Main 005164DA / Server 00515FEA. Probe every boundary at the same track
-// position.
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+// Server 00515FEA. Probe every boundary at the same track position.
 bool __cdecl lateral_crosses_boundary(const void *pose, float lower,
                                       float upper) {
   const auto index = field<Word>(pose, 0x54) & 0x7fffu;
@@ -1102,21 +1111,75 @@ bool __cdecl lateral_crosses_boundary(const void *pose, float lower,
   }
   return false;
 }
-#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
-namespace {
+#else
+using menus::exponential_curve_negative_one_006ea4a8;
+using nr::physics::track_length_value_00bad918;
+using nr::physics::track_segment_count_00bad920;
+using nr::physics::track_segments_00bcf734;
+
+// Main [005164DA, 00516581).
+Byte __cdecl lateral_crosses_boundary_005164da(const void *pose, float low,
+                                               float high) {
+  const auto *const pose_bytes = static_cast<const Byte *>(pose);
+  const std::int32_t segment_index =
+      static_cast<std::int32_t>(field<Word>(pose_bytes, 0x54) & 0x7fffu);
+  if (segment_index < 0 ||
+      segment_index >= static_cast<std::int32_t>(track_segment_count_00bad920))
+    return 0;
+  const auto *const segment =
+      reinterpret_cast<const Byte *>(track_segments_00bcf734) +
+      static_cast<Word>(segment_index) * 0x1550u;
+  long double relative =
+      static_cast<long double>(field<float>(pose_bytes, 0x3c)) -
+      static_cast<long double>(field<float>(segment, 4));
+  const float neg_one =
+      *reinterpret_cast<const float *>(&exponential_curve_negative_one_006ea4a8);
+  if (relative < static_cast<long double>(neg_one)) {
+    relative += static_cast<long double>(
+        *reinterpret_cast<const float *>(&track_length_value_00bad918));
+  }
+  const float fraction = static_cast<float>(
+      relative * static_cast<long double>(field<float>(segment, 0x0c)));
+  const std::int32_t first_edge = field<std::int32_t>(segment, 0x60);
+  const std::int32_t last_edge = field<std::int32_t>(segment, 0x64);
+  if (first_edge > last_edge)
+    return 0;
+  for (std::int32_t edge_index = first_edge; edge_index <= last_edge;
+       ++edge_index) {
+    const auto *const edge =
+        segment + 0x928u + static_cast<Word>(edge_index) * 0x108u;
+    const long double start_y = static_cast<long double>(field<float>(edge, 0));
+    const long double end_y = static_cast<long double>(field<float>(edge, 4));
+    const long double interpolated =
+        (end_y - start_y) * static_cast<long double>(fraction) + start_y;
+    if (interpolated > static_cast<long double>(low) &&
+        interpolated < static_cast<long double>(high))
+      return 1;
+  }
+  return 0;
+}
 #endif
+namespace {
 
 bool crosses_path_boundary(Byte *car, const void *path, Word index) {
   const auto offset = index * 0x1cu + 0x14u;
   const auto high = field<float>(field<void *>(path, 0x10), offset);
   const auto low = field<float>(field<void *>(path, 0x14), offset);
   if (field<float>(car, 0x1886) > high &&
-      lateral_crosses_boundary(field<void *>(car, 0x5ae), high,
-                               field<float>(car, 0x1886)))
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+      lateral_crosses_boundary(
+#else
+      lateral_crosses_boundary_005164da(
+#endif
+          field<void *>(car, 0x5ae), high, field<float>(car, 0x1886)))
     return true;
   return field<float>(car, 0x1886) < low &&
-         lateral_crosses_boundary(field<void *>(car, 0x5ae),
-                                  field<float>(car, 0x1886), low);
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+         lateral_crosses_boundary(
+#else
+         lateral_crosses_boundary_005164da(
+#endif
+             field<void *>(car, 0x5ae), field<float>(car, 0x1886), low);
 }
 
 // 004098B0: ask the active path twice, then use its lane boundaries.
@@ -1814,11 +1877,11 @@ void reset_garage_auxiliary_slot(Byte *control, RaceParameters *parameters,
   const auto clamp = [](float &value, const volatile float &bound,
                         core::X87Order replace) {
     const auto limit = core::binding_load_float(bound);
-    unsigned short status;
-    __asm__ volatile("flds %2; fcomp %%st(1); fnstsw %%ax"
-                     : "=a"(status)
-                     : "t"(limit), "m"(value));
-    if (static_cast<core::X87Order>(status & 0x4500u) == replace)
+    const auto current = core::binding_load_float(value);
+    const bool should_replace = (replace == core::X87Order::less)
+                                    ? (current < limit)
+                                    : (current > limit);
+    if (should_replace)
       core::binding_store_float(&value, limit);
   };
   float value = 0.0f;
@@ -1869,13 +1932,11 @@ void apply_auxiliary_event_delay(StageAuxiliaryControl *control, Word bits) {
 }
 
 void copy_stage_row(void *output, Word base, Word index) {
-  auto *input = pit_slot_state(base, index * 0x34u);
-  Word count = 13;
-  // Native REP MOVSD propagates writes into later reads when rows overlap.
-  __asm__ volatile("rep movsl"
-                   : "+D"(output), "+S"(input), "+c"(count)
-                   :
-                   : "memory");
+  auto *const input =
+      reinterpret_cast<const volatile Word *>(pit_slot_state(base, index * 0x34u));
+  auto *const dst = reinterpret_cast<volatile Word *>(output);
+  for (Word i = 0; i < 13; ++i)
+    dst[i] = input[i];
 }
 
 void copy_grouped_stage_row(void *output, Word base, Word model,
@@ -1913,10 +1974,12 @@ void read_stage_auxiliary_status(const volatile core::X87DoubleBytes &now,
   if (!active && field<Byte>(control, 0xb3b)) {
     const auto &start =
         *reinterpret_cast<const volatile core::X87DoubleBytes *>(control + 0x9f);
-    long double elapsed;
-    // The incoming qword is not loaded as a floating-point value on other paths.
-    __asm__ volatile("fldl %1; fsubl %2"
-                     : "=t"(elapsed) : "m"(now), "m"(start));
+    const double now_value = *reinterpret_cast<const volatile double *>(&now);
+    const double start_value =
+        *reinterpret_cast<const volatile double *>(&start);
+    const long double elapsed =
+        static_cast<long double>(now_value) -
+        static_cast<long double>(start_value);
     active = core::binding_compare_float(elapsed, delay_window) == core::X87Order::less;
   }
 
@@ -2038,23 +2101,35 @@ void __cdecl set_model_pit_slot_00524af0(Word model, Word slot) {
       auxiliary_turn_006ee484);
 #endif
 
-  // FST rounds the first angle without popping it or changing the comparison.
-  // The subtraction loop starts from the reloaded 32-bit angle.
-  __asm__ volatile(
-      "flds %[y]; flds %[x]; fpatan; fadds %[point]; "
-      "fcoms %[zero]; fsts %[angle]; fnstsw %%ax; testb $5, %%ah; jp 2f; "
-      "1: fadds %[turn]; fcoms %[zero]; fnstsw %%ax; testb $5, %%ah; jnp 1b; "
-      "fstps %[angle]; jmp 3f; "
-      "2: fstp %%st(0); "
-      "3: flds %[angle]; fcoms %[turn]; fnstsw %%ax; andl $0x100, %%eax; jnz 5f; "
-      "4: fsubs %[turn]; fcoms %[turn]; fnstsw %%ax; andl $0x100, %%eax; jz 4b; "
-      "fstps %[angle]; jmp 6f; "
-      "5: fstp %%st(0); "
-      "6:"
-      : [angle] "+m"(field<Word>(frame, 0x58))
-      : [y] "m"(field<Word>(frame, 0x38)), [x] "m"(field<Word>(frame, 0x34)),
-        [point] "m"(point_angle), [zero] "m"(zero), [turn] "m"(turn)
-      : "eax", "st", "st(1)", "cc", "memory");
+  // Round the first angle before the subtraction loop starts from the reloaded
+  // 32-bit angle.
+  const float y_val = __builtin_bit_cast(float, field<Word>(frame, 0x38));
+  const float x_val = __builtin_bit_cast(float, field<Word>(frame, 0x34));
+  const float point_val = __builtin_bit_cast(float, point_angle);
+  const float zero_val = *reinterpret_cast<const float *>(&zero);
+  const float turn_val = *reinterpret_cast<const float *>(&turn);
+  long double angle_val =
+      static_cast<long double>(
+          std::atan2(static_cast<double>(y_val), static_cast<double>(x_val))) +
+      static_cast<long double>(point_val);
+  field<Word>(frame, 0x58) =
+      __builtin_bit_cast(Word, static_cast<float>(angle_val));
+  if (angle_val < static_cast<long double>(zero_val)) {
+    do {
+      angle_val += static_cast<long double>(turn_val);
+    } while (angle_val < static_cast<long double>(zero_val));
+    field<Word>(frame, 0x58) =
+        __builtin_bit_cast(Word, static_cast<float>(angle_val));
+  }
+  long double wrapped = static_cast<long double>(
+      __builtin_bit_cast(float, field<Word>(frame, 0x58)));
+  if (wrapped >= static_cast<long double>(turn_val)) {
+    do {
+      wrapped -= static_cast<long double>(turn_val);
+    } while (wrapped >= static_cast<long double>(turn_val));
+    field<Word>(frame, 0x58) =
+        __builtin_bit_cast(Word, static_cast<float>(wrapped));
+  }
 
   const auto x = field<Word>(frame, 0);
   const auto y = field<Word>(frame, 4);
@@ -2241,11 +2316,6 @@ void __fastcall start_garage_auxiliary_005216d0(Byte *auxiliary) {
     field<Word>(bound, 0x18ee) = 0;
     field<Word>(bound, 0x1af2) = value;
   }
-}
-
-bool __cdecl compare_track_path_range_0052edd0(float position, float start,
-                                               float end) {
-  return track_range_contains(position, start, end);
 }
 
 Byte __fastcall check_remaining_practice_time_0052e0f0(Byte *car) {

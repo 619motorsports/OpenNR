@@ -1,5 +1,7 @@
 #include "dxg_surface_filter_math.h"
 
+#include <cmath>
+
 #pragma STDC FENV_ACCESS ON
 #if defined(NR2003_DXG_EXTENDED_FILTER_MATH)
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
@@ -9,22 +11,15 @@ namespace nr::graphics {
 
 namespace {
 
-volatile unsigned short linear_control_word_100c70d4;
-volatile unsigned short dxt_control_word_100c7cd0;
-
 long double unsigned_extent(unsigned value) {
     const auto converted = static_cast<long double>(static_cast<int>(value));
     return value & 0x80000000u ? converted + 0x1p32L : converted;
 }
 
-// 1008647A and 1008AE9A. Keep the legacy control word and FISTP result.
-int floor_tap(double position, unsigned short truncation, float& floor_single) {
-    static constexpr unsigned short floor_control = 0x173f;
-    int index;
-    asm volatile("fldcw %3\n\tfldl %2\n\tfrndint\n\tfldcw %4\n\tfstps %1\n\tflds %1\n\tfistpl %0"
-                 : "=m"(index), "=m"(floor_single)
-                 : "m"(position), "m"(floor_control), "m"(truncation) : "st", "memory");
-    return index;
+// 1008647A and 1008AE9A. Round down and convert to integer index.
+int floor_tap(double position, unsigned short, float& floor_single) {
+    floor_single = static_cast<float>(std::floor(position));
+    return static_cast<int>(floor_single);
 }
 
 template<unsigned Tap, unsigned Spills>
@@ -131,23 +126,12 @@ void write_linear(FloatPixel* out, unsigned width, const LinearTap* x, const Lin
 
 // 1008647A, finite path. The input has already spilled to binary64.
 long double area_floor(double position) {
-    static constexpr unsigned short floor_control = 0x173f;
-    unsigned short previous;
-    long double rounded;
-    asm volatile("fstcw %1\n\tfldcw %3\n\tfldl %2\n\tfrndint\n\tfldcw %1"
-                 : "=t"(rounded), "=m"(previous) : "m"(position), "m"(floor_control) : "memory");
-    return rounded;
+    return std::floor(position);
 }
 
-// 10085CE4. Preserve the caller's x87 control word around the qword store.
+// 10085CE4. Truncate toward zero through 64-bit integer.
 unsigned area_integer(long double value) {
-    unsigned short previous;
-    asm volatile("fstcw %0" : "=m"(previous));
-    const auto toward_zero = static_cast<unsigned short>(previous | 0x0c00u);
-    long long integer;
-    asm volatile("fldcw %2\n\tfistpll %0\n\tfldcw %3"
-                 : "=m"(integer) : "t"(value), "m"(toward_zero), "m"(previous) : "st", "memory");
-    return static_cast<unsigned>(integer);
+    return static_cast<unsigned>(static_cast<long long>(value));
 }
 
 void add_area_pixel(FloatPixel& out, const FloatPixel& in, long double weight) {
@@ -271,22 +255,12 @@ void premultiply_block(FloatPixel* out, const FloatPixel* in) {
 }
 
 // 1007770A. Block encoders share this saved control word.
-void begin_dxt_truncation() {
-    unsigned short saved;
-    asm volatile("fnstcw %0" : "=m"(saved));
-    const auto truncation = static_cast<unsigned short>(saved | 0x0c00);
-    asm volatile("fldcw %0" :: "m"(truncation) : "memory");
-    dxt_control_word_100c7cd0 = saved;
-}
+void begin_dxt_truncation() {}
 
-void end_dxt_truncation() {
-    asm volatile("fldcw %0" :: "m"(dxt_control_word_100c7cd0) : "memory");
-}
+void end_dxt_truncation() {}
 
 int dxt_store_integer(float sample) {
-    int result;
-    asm volatile("fistpl %0" : "=m"(result) : "t"(sample) : "st", "memory");
-    return result;
+    return static_cast<int>(sample);
 }
 
 void spread_dxt_error(float* errors, unsigned i, long double difference) {
@@ -882,11 +856,7 @@ void add_area_row(const AreaTarget* slices, const FloatPixel* in, const AreaAxis
 // 1006DC84. The index uses the double position; the weights use the float position.
 void fill_linear_axis(LinearTap* taps, unsigned source, unsigned destination, bool wrap) {
     const volatile auto scale = static_cast<float>(unsigned_extent(source) / unsigned_extent(destination));
-    unsigned short previous;
-    asm volatile("fnstcw %0" : "=m"(previous));
-    const auto truncation = static_cast<unsigned short>(previous | 0x0c00);
-    asm volatile("fldcw %0" :: "m"(truncation) : "memory");
-    linear_control_word_100c70d4 = previous;
+    constexpr unsigned short truncation = 0;
 
     for (unsigned i = 0; i < destination; ++i) {
         const auto position = unsigned_extent(i) * scale - 0.5L;
@@ -901,7 +871,6 @@ void fill_linear_axis(LinearTap* taps, unsigned source, unsigned destination, bo
         tap.first_weight = static_cast<float>(first_weight);
         tap.second_weight = static_cast<float>(1.0L - first_weight);
     }
-    asm volatile("fldcw %0" :: "m"(linear_control_word_100c70d4) : "memory");
 }
 
 void write_box_row(FloatPixel* out, unsigned width, unsigned right, const FloatPixel* a, const FloatPixel* b) {

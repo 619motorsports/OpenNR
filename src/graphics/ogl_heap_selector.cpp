@@ -1,3 +1,9 @@
+#include "ogl_heap_producers.h"
+#include "ogl_heap_realloc.h"
+#include "ogl_heap_size.h"
+#include "ogl_heap_runtime.h"
+#include <intrin.h>
+#include "ogl_texture_runtime.h"
 #include "ogl_heap_selector.h"
 
 namespace nr::graphics {
@@ -69,3 +75,4 @@ int __cdecl select_ogl_heap_mode_1005f2db() {
 }
 
 }
+

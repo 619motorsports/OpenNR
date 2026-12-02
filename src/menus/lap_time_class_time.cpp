@@ -99,75 +99,36 @@ CrtCalendar* __cdecl lap_class_crt_localtime_wrapper_006c56c5(const Signed* seco
     }
     return result;
 }
-// Main 006C59FF, 153 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __cdecl lap_class_crt_wide_time_formatter_wrapper_006c59ff(std::uint32_t , std::uint32_t , std::uint32_t , std::uint32_t ) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        push ecx
-        push ecx
-        and dword ptr [ebp - 04h], 00h
-        push ebx
-        push esi
-        push edi
-        push dword ptr [ebp + 010h]
-        call lap_crt_wide_length_006c5c1a
-        mov ebx, dword ptr [ebp + 0ch]
-        mov esi, eax
-        inc esi
-        lea edi, [ebx + ebx]
-        push edi
-        call lap_class_provider_006c683a
-        pop ecx
-        mov dword ptr [ebp + 0ch], eax
-        test eax, eax
-        pop ecx
-        je lap_label_006c5a93
-        add esi, esi
-        push esi
-        call lap_class_provider_006c683a
-        test eax, eax
-        pop ecx
-        mov dword ptr [ebp - 08h], eax
-        je lap_label_006c5a7e
-        push esi
-        push dword ptr [ebp + 010h]
-        push eax
-        call lap_crt_wide_to_bytes_locked_006cf839
-        add esp, 0ch
-        cmp eax, -01h
-        je lap_label_006c5a7e
-        push dword ptr [ebp + 014h]
-        push dword ptr [ebp - 08h]
-        push edi
-        push dword ptr [ebp + 0ch]
-        call lap_crt_strftime_006c9d14
-        add esp, 010h
-        test eax, eax
-        je lap_label_006c5a7e
-        push ebx
-        push dword ptr [ebp + 0ch]
-        push dword ptr [ebp + 08h]
-        call lap_crt_bytes_to_wide_locked_006c638e
-        add esp, 0ch
-        cmp eax, -01h
-        mov dword ptr [ebp - 04h], eax
-        jne lap_label_006c5a7e
-        and dword ptr [ebp - 04h], 00h
-    lap_label_006c5a7e:
-        push dword ptr [ebp + 0ch]
-        call lap_class_provider_006c6751
-        push dword ptr [ebp - 08h]
-        call lap_class_provider_006c6751
-        mov eax, dword ptr [ebp - 04h]
-        pop ecx
-        pop ecx
-    lap_label_006c5a93:
-        pop edi
-        pop esi
-        pop ebx
-        leave
-        _emit 0xc3
+// Main 006C59FF, 153 bytes.
+std::uint32_t __cdecl lap_class_crt_wide_time_formatter_wrapper_006c59ff(
+    std::uint32_t out_addr, std::uint32_t max_chars,
+    std::uint32_t fmt_addr, std::uint32_t calendar_addr) {
+    using AllocFn = void*(__cdecl*)(std::uint32_t);
+    using FreeFn = void(__cdecl*)(void*);
+    auto crt_alloc = reinterpret_cast<AllocFn>(&lap_class_provider_006c683a);
+    auto crt_free = reinterpret_cast<FreeFn>(&lap_class_provider_006c6751);
+
+    std::uint32_t result = 0;
+    const std::uint32_t fmt_chars = lap_crt_wide_length_006c5c1a(fmt_addr) + 1u;
+    const std::uint32_t out_bytes = max_chars * 2u;
+    void* narrow_out = crt_alloc(out_bytes);
+    if (!narrow_out) return 0;
+
+    const std::uint32_t fmt_bytes = fmt_chars * 2u;
+    void* narrow_fmt = crt_alloc(fmt_bytes);
+    if (narrow_fmt) {
+        if (lap_crt_wide_to_bytes_locked_006cf839(
+                reinterpret_cast<std::uint32_t>(narrow_fmt), fmt_addr, fmt_bytes) != UINT32_MAX &&
+            lap_crt_strftime_006c9d14(
+                reinterpret_cast<std::uint32_t>(narrow_out), out_bytes,
+                reinterpret_cast<std::uint32_t>(narrow_fmt), calendar_addr) != 0) {
+            result = lap_crt_bytes_to_wide_locked_006c638e(
+                out_addr, reinterpret_cast<std::uint32_t>(narrow_out), max_chars);
+            if (result == UINT32_MAX) result = 0;
+        }
     }
+    crt_free(narrow_out);
+    crt_free(narrow_fmt);
+    return result;
 }
 }

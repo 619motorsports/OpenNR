@@ -1,6 +1,7 @@
 #include "game_server_receive.h"
 #include "crt_formatted_output.h"
 #include "../network/socket_startup.h"
+#include <cstring>
 
 namespace nr2003::core {
 char server_message_format_0074c874[7] = "%%.%dS";
@@ -39,16 +40,8 @@ void __cdecl prepare_server_phase_messages_005463b0() {
             format_006c4f81(format, server_message_format_0074c874, 0x4F);
             format_006c4f81(packet.text, format, messages + offset + 8);
             packet.type = 1;
-            const char* text = packet.text;
-            std::uint32_t remaining;
-            __asm {
-                mov edi, text
-                or ecx, -1
-                xor eax, eax
-                repne scasb
-                mov remaining, ecx
-            }
-            network::submit_context_transfer_005c38b0(context, 0x41, ~remaining + 4u, &packet);
+            const auto length = static_cast<std::uint32_t>(std::strlen(packet.text) + 5u);
+            network::submit_context_transfer_005c38b0(context, 0x41, length, &packet);
             break;
         }
         ++entry;

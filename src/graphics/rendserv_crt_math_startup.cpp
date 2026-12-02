@@ -1,5 +1,6 @@
 #include "../physics/rts_native_float_binary.h"
 
+#include <cfloat>
 #include <cstdint>
 #include <cstring>
 #include <windows.h>
@@ -88,9 +89,7 @@ void __cdecl convert_float(const double* input, char* text, std::int32_t format,
                            std::int32_t precision, std::int32_t capitals) {
     char digits[24];
     RtsStrflt value;
-    double home;
-    // Keep the native binary64 store and its x87 exception behavior.
-    __asm__ volatile("fldl %1; fstpl %0" : "=m"(home) : "m"(*input) : "st");
+    const double home = *input;
     nr::physics::rts_fltout_1001f287(home, &value, digits);
     auto* rounded = text + (value.sign == '-');
     if (format == 'e' || format == 'E') {
@@ -211,11 +210,7 @@ void __cdecl force_decimal(char* text) {
 
 // 1002A034. x87's C0 bit rejects less-than and unordered, but not signed zero.
 std::int32_t __cdecl is_nonnegative(const double* value) {
-    constexpr double zero = 0.0;
-    std::uint16_t status;
-    __asm__ volatile("fldl %1; fcompl %2; fnstsw %%ax"
-                     : "=a"(status) : "m"(*value), "m"(zero) : "st");
-    return (status & 0x0100u) == 0;
+    return *value >= 0.0;
 }
 
 } // namespace
@@ -263,7 +258,7 @@ extern "C" void __cdecl rendserv_crt_initialize_math_10029110() {
     rendserv_crt_fdiv_bug_10042de8 = rendserv_crt_detect_fdiv_10029f63();
     // 10029F13 -> 1002E60A. The RTS copy has the same x87 control-word translations.
     nr::physics::rts_controlfp(0x10000, 0x30000);
-    __asm__ volatile("fnclex" : : : "memory");
+    _clearfp();
 }
 
 } // namespace nr::graphics

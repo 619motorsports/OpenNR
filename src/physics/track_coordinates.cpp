@@ -38,9 +38,11 @@ struct TrackRecord {
 
 // Keep the ordered x87 comparison, including its unordered status bits.
 __forceinline unsigned compare_track(long double left, float right) {
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = right;
+    if (left < rhs) return 0x0100u;
+    if (left > rhs) return 0x0000u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 __forceinline bool track_less(long double left, float right) {

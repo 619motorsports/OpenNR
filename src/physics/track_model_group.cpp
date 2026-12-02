@@ -33,15 +33,9 @@ void* __fastcall construct_model_group_005d8e00(void* object) {
     word(original, 0x40) = 0;
     return original;
 }
-std::uint8_t __fastcall copy_model_group_005d8e20(void* object, void*, void*, void*) {
+std::uint8_t __fastcall copy_model_group_005d8e20(void* object, void*, void* destination, void* context) {
     auto* source = object;
-    volatile std::uint32_t* incoming;
-    __asm { lea eax, [ebp + 8]
-        mov incoming, eax }
-    auto* destination = pointer(incoming[0]);
-    auto* context = pointer(incoming[1]);
     const auto copied = copy_grouping_node_data_005d8dd0(source, nullptr, destination, context);
-    *reinterpret_cast<volatile std::uint8_t*>(incoming + 1) = static_cast<std::uint8_t>(copied);
     if (!copied) return 0;
     word(destination, 0x3c) = word(source, 0x3c);
     const auto children = allocate_model_child_array_005d8d50(word(source, 0x3c));
@@ -60,7 +54,7 @@ std::uint8_t __fastcall copy_model_group_005d8e20(void* object, void*, void*, vo
             ++index;
         } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(count));
     }
-    return *reinterpret_cast<volatile std::uint8_t*>(incoming + 1);
+    return static_cast<std::uint8_t>(copied);
 }
 void __fastcall dispose_model_group_005d8ea0(void* object) {
     auto* original = object;

@@ -8,28 +8,14 @@ namespace {
 bool key_matches(std::uint32_t hotkey, std::uint32_t key) {
     const auto hotkey_byte = hotkey & 0xffu;
     if (!hotkey || !core::is_alpha_006c4bfe(static_cast<std::int32_t>(hotkey_byte))) return key == hotkey;
-    std::uint32_t first, second;
-    const auto key_byte = key & 0xffu;
-    // The first lowercase argument remains pending until the second call returns.
-    __asm {
-        push key_byte
-        call core::lower_char_006c6254
-        push hotkey_byte
-        mov first, eax
-        call core::lower_char_006c6254
-        add esp, 8
-        mov second, eax
-    }
+    const auto first = core::lower_char_006c6254(static_cast<std::int32_t>(key & 0xffu));
+    const auto second = core::lower_char_006c6254(static_cast<std::int32_t>(hotkey_byte));
     return first == second;
 }
 void apply_current_state(void* control) {
-    __asm {
-        mov ecx, control
-        mov eax, [ecx+1AEh]
-        mov edx, [ecx]
-        push eax
-        call dword ptr [edx+80h]
-    }
+    using ApplyStateFn = void(__thiscall*)(void*, std::uint32_t);
+    auto* vtable = field<const std::uintptr_t*>(control, 0);
+    reinterpret_cast<ApplyStateFn>(vtable[0x80 / 4])(control, field<std::uint32_t>(control, 0x1ae));
 }
 constexpr std::uint32_t handled = 0xf00d, unhandled = 0xf00e;
 }
@@ -121,24 +107,13 @@ std::uint32_t __fastcall button_input_mode_two_0060b080(void* control, void*, co
     return unhandled;
 }
 
-// Tail calls retain the actual public event-pointer word and the native incoming EAX.
-__declspec(naked) std::uint32_t __fastcall dispatch_button_input_0060b1a0(void*, void*, const std::uint32_t*) {
-    __asm {
-        mov eax, [ecx+1C2h]
-        sub eax, 0
-        je mode_zero
-        dec eax
-        je mode_one
-        dec eax
-        je mode_two
-        mov eax, 0F00Eh
-        ret 4
-    mode_two:
-        jmp button_input_mode_two_0060b080
-    mode_one:
-        jmp button_input_mode_one_0060af80
-    mode_zero:
-        jmp button_input_mode_zero_0060ae30
+// NR2003.exe 0060B1A0.
+std::uint32_t __fastcall dispatch_button_input_0060b1a0(void* control, void*, const std::uint32_t* event) {
+    switch (field<std::uint32_t>(control, 0x1c2)) {
+        case 0: return button_input_mode_zero_0060ae30(control, nullptr, event);
+        case 1: return button_input_mode_one_0060af80(control, nullptr, event);
+        case 2: return button_input_mode_two_0060b080(control, nullptr, event);
+        default: return unhandled;
     }
 }
 }

@@ -20,10 +20,6 @@ __declspec(noinline) void __cdecl run_application_views_005fb6a0() {
 __declspec(noinline) void __cdecl route_application_event_005fb6e0(std::uint32_t* event) {
     auto* receiver = *active_view_profile_00f7279c;
     if (!receiver) return;
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov event, eax
-    }
     auto* table = field<const volatile std::uintptr_t*>(receiver, 0);
     reinterpret_cast<void(__thiscall*)(void*, std::uint32_t*)>(table[0x40 / 4])(receiver, event);
 }
@@ -32,10 +28,6 @@ __declspec(noinline) void __cdecl route_application_event_005fb6e0(std::uint32_t
 __declspec(noinline) void __cdecl set_view_resource_hook_0060e850(std::uint32_t hook) {
     if (!get_view_manager_0060ebc0()) return;
     auto* receiver = get_view_manager_0060ebc0();
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov hook, eax
-    }
     field<std::uint32_t>(receiver, 8) = hook;
 }
 
@@ -43,10 +35,6 @@ __declspec(noinline) void __cdecl set_view_resource_hook_0060e850(std::uint32_t 
 __declspec(noinline) void __cdecl set_view_event_hook_0060e890(std::uint32_t hook) {
     if (!get_view_manager_0060ebc0()) return;
     auto* receiver = get_view_manager_0060ebc0();
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov hook, eax
-    }
     field<std::uint32_t>(receiver, 0xC) = hook;
 }
 

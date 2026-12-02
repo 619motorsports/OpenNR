@@ -1,3 +1,5 @@
+#include "ogl_texture_upload.h"
+#include "ogl_texture_interface.h"
 #include "ogl_texture_runtime.h"
 
 namespace nr::graphics {
@@ -40,3 +42,4 @@ __declspec(noinline) std::uint32_t __cdecl classify_ogl_character_1005d34b(
 #pragma optimize("",on)
 
 }
+#pragma optimize("", on)

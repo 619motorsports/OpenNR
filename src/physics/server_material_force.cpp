@@ -3,187 +3,135 @@
 #include "core/model_frame_lookups.h"
 #include "core/session_model_geometry.h"
 
+#include <cmath>
+#include <cstring>
+
 #if !defined(__clang__) || !defined(_M_IX86) || !defined(NR2003_EXTENDED_X87)
 #error Server material force requires the Clang i686 x87 profile.
 #endif
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
 
 namespace nr2003::server {
-extern const std::uint32_t material_force_cap_006f5614;
-extern const std::uint32_t material_force_quarter_006e950c;
 
-// The data definitions follow the asm so these are memory operands.
+extern const std::uint32_t material_force_cap_006f5614 = 0x471c4000;
+extern const std::uint32_t material_force_quarter_006e950c = 0x3e800000;
 
-// 00579A20..00579C29. Main 00579F10 has the same instruction bytes except
-// for the three absolute operands, and its relative calls select Main lanes.
-// Keep Server's native stack homes: the normal term is rounded for Y/Z but
-// not X, and the second comparison/divide use the unsigned, capped limit.
-__declspec(naked) long double __cdecl solve_material_force_00579a20(
-    void*, void*, void*, std::uint32_t, std::uint32_t, float,
-    const void*, const void*, const void*, float, float, std::uint32_t, float, float) {
-    __asm {
-        sub esp, 1ch
-        fld dword ptr [esp + 54h]
-        fmul dword ptr [esp + 54h]
-        mov eax, [esp + 24h]
-        push ebx
-        push esi
-        mov esi, [esp + 38h]
-        push edi
-        mov edi, [esp + 38h]
-        fstp dword ptr [esp + 0ch]
-        push esi
-        push edi
-        mov dword ptr [eax], 0
-        call model_frame_channel_00579990
-        fmul dword ptr [esp + 14h]
-        push esi
-        push edi
-        fmul dword ptr [esp + 68h]
-        call model_frame_channel_005799b0
-        fmul dword ptr [esp + 60h]
-        mov eax, [esp + 54h]
-        mov ecx, [esp + 3ch]
-        push esi
-        push edi
-        fmul dword ptr [esp + 78h]
-        faddp st(1), st(0)
-        fst dword ptr [esp + 48h]
-        fmul dword ptr [eax]
-        fstp dword ptr [ecx]
-        fld dword ptr [esp + 48h]
-        fmul dword ptr [eax + 4]
-        fstp dword ptr [ecx + 4]
-        fld dword ptr [esp + 48h]
-        fmul dword ptr [eax + 8]
-        fstp dword ptr [ecx + 8]
-        call model_frame_channel_00579990
-        fmul dword ptr [esp + 24h]
-        mov eax, [esp + 64h]
-        push esi
-        push edi
-        fmul dword ptr [esp + 7ch]
-        fld st(0)
-        fmul dword ptr [eax]
-        fstp dword ptr [esp + 30h]
-        fld st(0)
-        fmul dword ptr [eax + 4]
-        fstp dword ptr [esp + 34h]
-        fmul dword ptr [eax + 8]
-        fstp dword ptr [esp + 38h]
-        call model_frame_channel_005799b0
-        fmul dword ptr [esp + 74h]
-        mov eax, [esp + 68h]
-        lea ecx, [esp + 3ch]
-        lea edx, [esp + 30h]
-        add esp, 20h
-        fmul dword ptr [esp + 60h]
-        mov [esp + 60h], ecx
-        mov [esp + 3ch], edx
-        fld st(0)
-        fmul dword ptr [eax]
-        fstp dword ptr [esp + 1ch]
-        fld st(0)
-        fmul dword ptr [eax + 4]
-        fstp dword ptr [esp + 20h]
-        fmul dword ptr [eax + 8]
-        lea eax, [esp + 10h]
-        mov [esp + 38h], eax
-        fstp dword ptr [esp + 24h]
-        mov eax, [esp + 38h]
-        mov ebx, [esp + 3ch]
-        mov ecx, [esp + 60h]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 4]
-        fadd dword ptr [ecx + 4]
-        fld dword ptr [ebx + 8]
-        fadd dword ptr [ecx + 8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 4]
-        fstp dword ptr [eax + 8]
-        fld dword ptr [esp + 18h]
-        fmul dword ptr [esp + 18h]
-        fld dword ptr [esp + 14h]
-        fmul dword ptr [esp + 14h]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 10h]
-        fmul dword ptr [esp + 10h]
-        faddp st(1), st(0)
-        fsqrt
-        fstp dword ptr [esp + 3ch]
-        fld dword ptr [esp + 30h]
-        fmul dword ptr [esp + 40h]
-        fstp dword ptr [esp + 60h]
-        mov eax, [esp + 60h]
-        and eax, 7fffffffh
-        mov [esp + 38h], eax
-        fld dword ptr [esp + 38h]
-        fcomp dword ptr [material_force_cap_006f5614]
-        mov ecx, [esp + 38h]
-        mov [esp + 60h], ecx
-        fnstsw ax
-        and eax, 4100h
-        jne load_unit_scale
-        mov dword ptr [esp + 60h], 471c4000h
-    load_unit_scale:
-        fld dword ptr [session_one_006e87d8]
-        fld dword ptr [esp + 3ch]
-        fcomp dword ptr [esp + 60h]
-        fnstsw ax
-        and eax, 4100h
-        jne write_response
-        fstp st(0)
-        fld dword ptr [esp + 60h]
-        fdiv dword ptr [esp + 3ch]
-        mov edx, [esp + 60h]
-        mov [esp + 3ch], edx
-        fld dword ptr [esp + 10h]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 10h]
-        fld dword ptr [esp + 14h]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 14h]
-        fld dword ptr [esp + 18h]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 18h]
-    write_response:
-        fmul dword ptr [esp + 0ch]
-        mov eax, [esp + 34h]
-        lea ecx, [esp + 10h]
-        mov [esp + 60h], ecx
-        fmul dword ptr [esp + 5ch]
-        fstp dword ptr [eax]
-        mov eax, [esp + 2ch]
-        mov ebx, [esp + 2ch]
-        mov ecx, [esp + 60h]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 4]
-        fadd dword ptr [ecx + 4]
-        fld dword ptr [ebx + 8]
-        fadd dword ptr [ecx + 8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 4]
-        fstp dword ptr [eax + 8]
-        mov edx, [esp + 30h]
-        mov [esp + 60h], edx
-        mov eax, [esp + 60h]
-        and eax, 7fffffffh
-        mov [esp + 5ch], eax
-        fld dword ptr [esp + 3ch]
-        fmul dword ptr [material_force_quarter_006e950c]
-        pop edi
-        pop esi
-        pop ebx
-        fadd dword ptr [esp + 50h]
-        add esp, 1ch
-        ret
-    }
+namespace {
+float read_f32(const void *base, std::size_t offset = 0) {
+  float v{};
+  std::memcpy(&v, static_cast<const std::uint8_t *>(base) + offset, sizeof(v));
+  return v;
+}
+void write_f32(void *base, std::size_t offset, float v) {
+  std::memcpy(static_cast<std::uint8_t *>(base) + offset, &v, sizeof(v));
+}
+} // namespace
+
+// Server 00579A20..00579C29 (matches Main 00579F10..0057A119).
+long double __cdecl solve_material_force_00579a20(
+    void *accumulated, void *normal_out, void *response_out,
+    std::uint32_t channel, std::uint32_t kind, float load,
+    const void *normal_dir, const void *response_dir, const void *force_dir,
+    float normal_response, float tangent_response,
+    std::uint32_t normal_force_bits, float tangent_force, float speed) {
+  const float speed_sq =
+      static_cast<float>(static_cast<long double>(speed) * speed);
+  write_f32(normal_out, 0, 0.0f);
+
+  float normal_force_f{};
+  std::memcpy(&normal_force_f, &normal_force_bits, sizeof(normal_force_f));
+
+  const long double ch_force =
+      static_cast<long double>(model_frame_channel_00579990(channel, kind));
+  const long double ch_resp =
+      static_cast<long double>(model_frame_channel_005799b0(channel, kind));
+  const long double normal_sum =
+      ch_force * speed_sq * normal_force_f +
+      ch_resp * normal_response * speed;
+  const float normal_rounded = static_cast<float>(normal_sum);
+
+  write_f32(accumulated, 0,
+            static_cast<float>(normal_sum * read_f32(normal_dir, 0)));
+  write_f32(accumulated, 4,
+            static_cast<float>(static_cast<long double>(normal_rounded) *
+                               read_f32(normal_dir, 4)));
+  write_f32(accumulated, 8,
+            static_cast<float>(static_cast<long double>(normal_rounded) *
+                               read_f32(normal_dir, 8)));
+
+  const long double ch_force2 =
+      static_cast<long double>(model_frame_channel_00579990(channel, kind));
+  const long double tangent_scale = ch_force2 * speed_sq * tangent_force;
+  float tangent[3] = {
+      static_cast<float>(tangent_scale * read_f32(force_dir, 0)),
+      static_cast<float>(tangent_scale * read_f32(force_dir, 4)),
+      static_cast<float>(tangent_scale * read_f32(force_dir, 8)),
+  };
+
+  const long double ch_resp2 =
+      static_cast<long double>(model_frame_channel_005799b0(channel, kind));
+  const long double damping_scale = ch_resp2 * tangent_response * speed;
+  const float damping[3] = {
+      static_cast<float>(damping_scale * read_f32(response_dir, 0)),
+      static_cast<float>(damping_scale * read_f32(response_dir, 4)),
+      static_cast<float>(damping_scale * read_f32(response_dir, 8)),
+  };
+
+  tangent[0] = static_cast<float>(static_cast<long double>(tangent[0]) +
+                                  damping[0]);
+  tangent[1] = static_cast<float>(static_cast<long double>(tangent[1]) +
+                                  damping[1]);
+  tangent[2] = static_cast<float>(static_cast<long double>(tangent[2]) +
+                                  damping[2]);
+
+  const long double mag_sq =
+      static_cast<long double>(tangent[2]) * tangent[2] +
+      static_cast<long double>(tangent[1]) * tangent[1] +
+      static_cast<long double>(tangent[0]) * tangent[0];
+  float tangent_mag =
+      static_cast<float>(std::sqrt(static_cast<double>(mag_sq)));
+
+  float limit = static_cast<float>(static_cast<long double>(normal_rounded) *
+                                   load);
+  if (limit < 0.0f)
+    limit = -limit;
+  float cap_f{};
+  std::memcpy(&cap_f, &material_force_cap_006f5614, sizeof(cap_f));
+  if (limit > cap_f)
+    limit = cap_f;
+
+  long double scale = 1.0L;
+  if (tangent_mag > limit) {
+    scale = static_cast<long double>(limit) / tangent_mag;
+    tangent_mag = limit;
+    tangent[0] = static_cast<float>(static_cast<long double>(tangent[0]) *
+                                    scale);
+    tangent[1] = static_cast<float>(static_cast<long double>(tangent[1]) *
+                                    scale);
+    tangent[2] = static_cast<float>(static_cast<long double>(tangent[2]) *
+                                    scale);
+  }
+
+  write_f32(response_out, 0,
+            static_cast<float>(scale * speed_sq * tangent_force));
+
+  write_f32(accumulated, 0,
+            static_cast<float>(
+                static_cast<long double>(read_f32(accumulated, 0)) +
+                tangent[0]));
+  write_f32(accumulated, 4,
+            static_cast<float>(
+                static_cast<long double>(read_f32(accumulated, 4)) +
+                tangent[1]));
+  write_f32(accumulated, 8,
+            static_cast<float>(
+                static_cast<long double>(read_f32(accumulated, 8)) +
+                tangent[2]));
+
+  const float abs_normal =
+      (normal_rounded < 0.0f) ? -normal_rounded : normal_rounded;
+  return static_cast<long double>(tangent_mag) * 0.25L +
+         static_cast<long double>(abs_normal);
 }
 
-const std::uint32_t material_force_cap_006f5614 = 0x471c4000;
-const std::uint32_t material_force_quarter_006e950c = 0x3e800000;
 } // namespace nr2003::server

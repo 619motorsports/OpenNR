@@ -28,18 +28,13 @@ __declspec(noinline) void __cdecl acquire_view_profile_005fb5b0() {
         field<std::uint32_t>(profile, 0x10) = elapsed.low;
         field<std::uint32_t>(profile, 0x14) = elapsed.high;
     }
-    __asm {
-        mov eax, profile
-        fild qword ptr elapsed
-        fadd qword ptr [eax+4]
-        fstp qword ptr [eax+4]
-        inc dword ptr [eax+0Ch]
-        fld qword ptr [eax+18h]
-        fmul qword ptr view_profile_decay_006f8e38
-        fild qword ptr elapsed
-        faddp st(1), st(0)
-        fstp qword ptr [eax+18h]
-    }
+    const auto elapsed_ticks = static_cast<std::int64_t>(
+        (static_cast<std::uint64_t>(elapsed.high) << 32) | elapsed.low);
+    const double elapsed_double = static_cast<double>(elapsed_ticks);
+    field<double>(profile, 0x04) = field<double>(profile, 0x04) + elapsed_double;
+    field<std::uint32_t>(profile, 0x0C) = field<std::uint32_t>(profile, 0x0C) + 1u;
+    field<double>(profile, 0x18) =
+        field<double>(profile, 0x18) * view_profile_decay_006f8e38[0] + elapsed_double;
 }
 
 // NR2003.exe 005FB630..005FB647.

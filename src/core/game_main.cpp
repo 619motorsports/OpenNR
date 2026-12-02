@@ -28,15 +28,8 @@ char game_text_0072c58c[] = "main";
 namespace {
 
 bool game_expired() {
-    std::uint16_t status;
-    // Compare the RTS result in ST(0) without rounding it to memory.
-    __asm {
-        call seconds_past_expiration_005cfdaa
-        fcomp qword ptr [track_constant_006ea4b0]
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x4100u) == 0;
+    return seconds_past_expiration_005cfdaa() >
+           *reinterpret_cast<const double*>(track_constant_006ea4b0);
 }
 
 template <std::size_t N>

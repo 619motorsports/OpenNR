@@ -15,6 +15,8 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cfloat>
+#include <cmath>
 #include <cstdarg>
 #include <cstdio>
 #include <cstddef>
@@ -1415,13 +1417,7 @@ using nr::physics::rts_strcpy;
 
 // The three formatters stage binary64 on x87 before calling 00497C8C.
 void load_float_digits(const double* value, RtsStrflt& record, char* digits) {
-    double argument;
-    __asm {
-        mov eax, value
-        fld qword ptr [eax]
-        fstp qword ptr [argument]
-    }
-    rts_fltout_1001f287(argument, &record, digits);
+    rts_fltout_1001f287(*value, &record, digits);
 }
 
 // 00493449: general mode already has its rounded digits at the start.
@@ -1706,16 +1702,7 @@ void __cdecl crt_float_decimal_004932ea(char* text) {
 }
 
 int __cdecl crt_float_nonnegative_00493392(const double* value) {
-    static const double zero = 0.0;
-    std::uint16_t status;
-    __asm {
-        mov eax, value
-        fld qword ptr [eax]
-        fcomp qword ptr [zero]
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x0100) == 0;
+    return *value >= 0.0;
 }
 
 void __cdecl crt_install_float_entries_0048dd05() {
@@ -1731,7 +1718,7 @@ void crt_float_init_0048dced() {
     crt_install_float_entries_0048dd05();
     crt_fdiv_flag_004c9e54 = core::crt_processor_fdiv_flag_006cbc40();
     core::crt_initialize_precision_006cbbf0();
-    __asm fnclex
+    _clearfp();
 }
 
 UINT crt_multibyte_page_004ca22c;
@@ -8483,38 +8470,14 @@ void __fastcall fill_image_ellipse_00435a30(ImageGraphics* graphics, void*,
     Ellipse(graphics->dc, x, y, x + width, y + height);
 }
 
-// 00435A60 uses x87 sine and cosine and truncates through a 64-bit integer.
+// 00435A60 computes the arc endpoint and truncates toward zero.
 POINT image_arc_endpoint(LONG x, LONG y, LONG degrees) {
-    static const double pi = 3.14159, degreesScale = 1.0 / 180.0, radius = 100.0;
-    double radians;
-    std::int64_t convertedX, convertedY;
-    WORD oldControl, truncateControl;
-    __asm {
-        fild degrees
-        fmul pi
-        fmul degreesScale
-        fstp radians
-        fnstcw oldControl
-        mov ax, oldControl
-        or ax, 0c00h
-        mov truncateControl, ax
-        fild y
-        fld radians
-        fsin
-        fmul radius
-        fsubp st(1), st(0)
-        fldcw truncateControl
-        fistp convertedY
-        fldcw oldControl
-        fild x
-        fld radians
-        fcos
-        fmul radius
-        faddp st(1), st(0)
-        fldcw truncateControl
-        fistp convertedX
-        fldcw oldControl
-    }
+    constexpr double pi = 3.14159;
+    constexpr double degreesScale = 1.0 / 180.0;
+    constexpr double radius = 100.0;
+    const double radians = static_cast<double>(degrees) * pi * degreesScale;
+    const auto convertedY = static_cast<std::int64_t>(static_cast<double>(y) - std::sin(radians) * radius);
+    const auto convertedX = static_cast<std::int64_t>(static_cast<double>(x) + std::cos(radians) * radius);
     return {static_cast<LONG>(convertedX), static_cast<LONG>(convertedY)};
 }
 

@@ -157,24 +157,13 @@ __declspec(noinline) void __fastcall update_ogl_instance_scalars_1001e330(void* 
         auto* row = static_cast<std::uint8_t*>(ogl_frame_field<void*>(object, 0x3C)) + offset;
         auto* scalar = ogl_frame_field<void*>(row, 0);
         if (scalar) {
-            const auto setter = method_at<void (__thiscall*)(void*, std::uint32_t)>(scalar, 0);
+            const auto setter = method_at<void (__thiscall*)(void*, float)>(scalar, 0);
             const auto stamp = timer;
-            std::int32_t remainder;
-            __asm {
-                mov esi, row
-                mov edx, stamp
-                fld dword ptr [esi + 8]
-                fmul qword ptr [edx]
-                call truncate_ogl_x87_10059614
-                cdq
-                idiv dword ptr [esi + 4]
-                mov remainder, edx
-                push ecx
-                mov ecx, scalar
-                fild remainder
-                fstp dword ptr [esp]
-                call setter
-            }
+            const double scaled = static_cast<double>(ogl_frame_field<float>(row, 8)) * (*stamp);
+            const std::int32_t truncated = static_cast<std::int32_t>(static_cast<std::int64_t>(scaled));
+            const std::int32_t divisor = ogl_frame_field<std::int32_t>(row, 4);
+            const std::int32_t remainder = truncated % divisor;
+            setter(scalar, static_cast<float>(remainder));
         }
         const auto count = ogl_frame_field<std::int32_t>(object, 0x40);
         ++index;

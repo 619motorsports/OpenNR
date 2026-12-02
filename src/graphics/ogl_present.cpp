@@ -5,27 +5,18 @@
 #include "ogl_crt_format.h"
 #include "ogl_immediate.h"
 #include <GL/gl.h>
+#include <cstring>
 
 #pragma optimize("", off)
 namespace nr::graphics {
 namespace {
 void overlay(void* table, const char* text, std::int32_t y) {
-    __asm {
-        mov edi, table
-        push 0
-        push ecx
-        mov ecx, esp
-        push 255
-        push 0
-        push 0
-        push 255
-        call construct_ogl_upload_color_100039d0
-        mov ecx, dword ptr [ogl_renderer_interface_10079e64]
-        push text
-        push y
-        push 5
-        call dword ptr [edi+8Ch]
-    }
+    std::uint8_t color_bytes[4]{};
+    construct_ogl_upload_color_100039d0(color_bytes, nullptr, 255, 0, 0, 255);
+    std::uint32_t color_word = 0;
+    std::memcpy(&color_word, color_bytes, sizeof(color_word));
+    using DrawOverlayText = void (__thiscall*)(void*, std::int32_t, std::int32_t, const char*, std::uint32_t, std::uint32_t);
+    ogl_frame_field<DrawOverlayText>(table, 0x8C)(ogl_renderer_interface_10079e64, 5, y, text, color_word, 0);
 }
 }
 
@@ -37,21 +28,13 @@ void __fastcall present_ogl_frame_10012a30(void* object, void*,
     update_ogl_frame_timing_1001cce0(ogl_frame_timing_10079f40);
     if (ogl_frame_field<void*>(owner, 0xAA) != nullptr) {
         if (ogl_frame_field<std::uint8_t>(ogl_configuration_10079ed0, 0x3D) != 0) {
-            double value;
-            __asm {
-                fld dword ptr [ogl_frame_timing_10079f40]
-                fstp qword ptr value
-            }
+            double value = static_cast<double>(ogl_frame_field<float>(ogl_frame_timing_10079f40, 0));
             format_ogl_effect_name_10059e2e(text, ogl_present_text_10070db4, value);
             auto* current = *reinterpret_cast<void* volatile*>(&ogl_renderer_interface_10079e64);
             auto* table = ogl_frame_field<void*>(current, 0);
             overlay(table, text, 5);
             current = *reinterpret_cast<void* volatile*>(&ogl_renderer_interface_10079e64);
-            __asm {
-                mov eax, current
-                fld dword ptr [eax+6Bh]
-                fstp qword ptr value
-            }
+            value = static_cast<double>(ogl_frame_field<float>(current, 0x6B));
             format_ogl_effect_name_10059e2e(text, ogl_present_text_10070dc0, value);
             current = *reinterpret_cast<void* volatile*>(&ogl_renderer_interface_10079e64);
             table = ogl_frame_field<void*>(current, 0);
@@ -61,37 +44,11 @@ void __fastcall present_ogl_frame_10012a30(void* object, void*,
         const auto dc = ogl_frame_field<HDC>(drawable, 0x0C);
         SwapBuffers(dc);
         if (*reinterpret_cast<const volatile std::uint8_t*>(&mask_home) != 0) {
-            auto* input = color_home;
-            auto* scratch = &mask_home;
-            float alpha, blue, green, red;
-            __asm {
-                mov eax, input
-                mov esi, scratch
-                xor ecx, ecx
-                xor edx, edx
-                mov cl, byte ptr [eax+3]
-                mov dl, byte ptr [eax]
-                mov dword ptr [esi], ecx
-                xor ecx, ecx
-                fild dword ptr [esi]
-                mov dword ptr [esi], edx
-                mov cl, byte ptr [eax+1]
-                xor edx, edx
-                fmul dword ptr [ogl_color_scale_100659a0]
-                mov dl, byte ptr [eax+2]
-                fstp dword ptr alpha
-                fild dword ptr [esi]
-                mov dword ptr [esi], ecx
-                fmul dword ptr [ogl_color_scale_100659a0]
-                fstp dword ptr blue
-                fild dword ptr [esi]
-                mov dword ptr [esi], edx
-                fmul dword ptr [ogl_color_scale_100659a0]
-                fstp dword ptr green
-                fild dword ptr [esi]
-                fmul dword ptr [ogl_color_scale_100659a0]
-                fstp dword ptr red
-            }
+            const auto* input = color_home;
+            const float alpha = static_cast<float>(input[3]) * ogl_color_scale_100659a0;
+            const float blue = static_cast<float>(input[0]) * ogl_color_scale_100659a0;
+            const float green = static_cast<float>(input[1]) * ogl_color_scale_100659a0;
+            const float red = static_cast<float>(input[2]) * ogl_color_scale_100659a0;
             glClearColor(red, green, blue, alpha);
             glDisable(GL_SCISSOR_TEST);
             glClear(GL_COLOR_BUFFER_BIT);

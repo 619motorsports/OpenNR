@@ -35,23 +35,15 @@ std::uint8_t __cdecl send_server_pending_packet_00545290(std::uint8_t* context) 
     return 1;
 }
 
-// NR2003.exe 005451F0, 146 bytes. The x87 status test retains unordered behavior.
+// NR2003.exe 005451F0, 146 bytes.
 void __cdecl send_server_model_status_005451f0(std::uint8_t* context) {
     if (network::context_send_available_005c2e40(context) < 1) return;
     const auto index = static_cast<std::uint32_t>(network::context_index_005c2e10(context));
     if (send_server_pending_packet_00545290(context) != 0) return;
     auto* previous = &server_record_field<double>(index, -0x18F);
-    std::uint16_t status;
-    using nr::physics::model_time_00509a20;
-    __asm {
-        call model_time_00509a20
-        mov edx, previous
-        fsub qword ptr [edx]
-        fcomp qword ptr [random_five_006ed050]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x4100) == 0 || server_record_field<std::uint8_t>(index, -0x187) != 0) {
+    const double now_time = reinterpret_cast<double (__cdecl*)()>(nr::physics::model_time_00509a20)();
+    const double interval_limit = *reinterpret_cast<const double*>(random_five_006ed050);
+    if ((now_time - *previous) > interval_limit || server_record_field<std::uint8_t>(index, -0x187) != 0) {
         send_server_status_00544eb0(context);
         if (game_server_phase_count_00544e90() < 2) return;
         if (network::context_send_available_005c2e40(context) < 1) return;
@@ -60,7 +52,7 @@ void __cdecl send_server_model_status_005451f0(std::uint8_t* context) {
         send_server_model_packet_00545310(context);
 }
 
-// NR2003.exe 00545310, 308 bytes. The selected age stays extended until the native comparison.
+// NR2003.exe 00545310, 308 bytes.
 std::uint8_t __cdecl send_server_model_packet_00545310(std::uint8_t* context) {
     if (network::context_send_available_005c2e40(context) < 1) return 0;
     const auto index = static_cast<std::uint32_t>(network::context_index_005c2e10(context));
@@ -74,34 +66,15 @@ std::uint8_t __cdecl send_server_model_packet_00545310(std::uint8_t* context) {
         if (selected != nullptr) {
             const auto now = static_cast<std::uint32_t>(network::interrupt_count_005f7cd0());
             std::int32_t delta = static_cast<std::int32_t>(now - *reinterpret_cast<volatile std::uint32_t*>(candidate + 0x1323));
-            float elapsed;
-            __asm {
-                fild delta
-                fstp elapsed
-            }
+            const float elapsed = static_cast<float>(delta);
             std::int32_t rate = network::task_rate_005f7c50();
-            float candidate_age;
-            __asm {
-                fild rate
-                fdivr elapsed
-                fstp candidate_age
-            }
+            const float candidate_age = static_cast<float>(static_cast<double>(elapsed) / static_cast<double>(rate));
             const auto selected_now = static_cast<std::uint32_t>(network::interrupt_count_005f7cd0());
             delta = static_cast<std::int32_t>(selected_now - *reinterpret_cast<volatile std::uint32_t*>(selected + 0x1323));
-            __asm {
-                fild delta
-                fstp elapsed
-            }
+            const float selected_elapsed = static_cast<float>(delta);
             rate = network::task_rate_005f7c50();
-            std::uint16_t status;
-            __asm {
-                fild rate
-                fdivr elapsed
-                fcomp candidate_age
-                fnstsw ax
-                mov status, ax
-            }
-            if ((status & 0x4100) != 0) continue;
+            const double selected_age = static_cast<double>(selected_elapsed) / static_cast<double>(rate);
+            if (!(selected_age > static_cast<double>(candidate_age))) continue;
             candidate = *reinterpret_cast<std::uint8_t* volatile*>(&cursor);
         }
         selected = candidate;

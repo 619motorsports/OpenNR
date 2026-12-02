@@ -69,9 +69,11 @@ T* allocate(Word bytes) {
 }
 
 std::uint16_t compare(long double value, const float& bound) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound));
-    return status;
+    const long double rhs = static_cast<long double>(bound);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 void push_state_weight(long double value) {

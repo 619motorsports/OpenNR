@@ -16,9 +16,13 @@ template<class T> volatile T& config(unsigned offset) {
 }
 
 std::uint16_t compare_budget(long double value, const Bits& limit) {
-    std::uint16_t status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(limit) : "st");
-    return status;
+    double rhs_d;
+    __builtin_memcpy(&rhs_d, &limit, sizeof(rhs_d));
+    const long double rhs = static_cast<long double>(rhs_d);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 Bits read_scale() {
@@ -28,10 +32,7 @@ Bits read_scale() {
 }
 
 Word truncate_budget(long double scaled) {
-    Word low, high;
-    __asm__ volatile("call *%2" : "=&a"(low), "=&d"(high)
-                     : "r"(&truncate_ogl_x87_10059614), "t"(scaled) : "ecx", "cc", "memory", "st");
-    return low;
+    return static_cast<Word>(static_cast<std::int64_t>(scaled));
 }
 }
 

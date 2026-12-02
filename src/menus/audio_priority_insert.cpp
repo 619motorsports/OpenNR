@@ -48,46 +48,24 @@ const float* priority_time(const void* voice, const float& zero) {
 
 enum class Placement { tail, before_lower_score, before_earlier_time };
 
+double voice_priority_score(const void* voice) {
+    const auto* fields = static_cast<const std::uint8_t*>(voice);
+    const double product =
+        static_cast<double>(*reinterpret_cast<const volatile float*>(fields + 0x30)) *
+        static_cast<double>(*reinterpret_cast<const volatile float*>(fields + 0x2c));
+    const double floor =
+        static_cast<double>(*reinterpret_cast<const volatile float*>(fields + 0x34));
+    return floor < product ? product : floor;
+}
+
 template <auto Begin, auto Allocate, auto Initialize, auto InitializeReference, auto StoreCursor, auto Erase>
 void insert_priority_voice(AudioChannelList* storage, void* const* input,
     const void* threshold, const float& zero, const char* node_label) {
     auto* voice = *static_cast<void* const volatile*>(input);
-    double score;
-    unsigned char status;
-    // Select the larger of gain * scale and the floor (the floor also wins
-    // for unordered operands). Spill only the incoming score to double.
-    __asm {
-        mov ecx, voice
-        fld dword ptr [ecx + 30h]
-        fmul dword ptr [ecx + 2ch]
-        fld dword ptr [ecx + 34h]
-        fcompp
-        fnstsw ax
-        test ah, 05h
-        jp incoming_floor
-        fld dword ptr [ecx + 30h]
-        fmul dword ptr [ecx + 2ch]
-        jmp incoming_score
-    incoming_floor:
-        fld dword ptr [ecx + 34h]
-    incoming_score:
-        fst score
-        mov ecx, threshold
-        fcomp qword ptr [ecx]
-        fnstsw ax
-        mov status, ah
-    }
-    const auto threshold_status = status & 0x41;
-    // Reject ordered negative/zero scores, but still enqueue unordered scores.
-    if (threshold_status == 0x01 || threshold_status == 0x40) return;
+    const double score = voice_priority_score(voice);
+    if (score <= *static_cast<const double*>(threshold)) return;
 
-    const auto* incoming_time = priority_time(voice, zero);
-    double time_snapshot;
-    __asm {
-        mov ecx, incoming_time
-        fld dword ptr [ecx]
-        fstp time_snapshot
-    }
+    const double time_snapshot = static_cast<double>(*priority_time(voice, zero));
     auto& list = *static_cast<volatile AudioChannelList*>(storage);
     auto* const sentinel = reinterpret_cast<AudioChannelNode*>(storage);
     AudioChannelNode* position;
@@ -96,52 +74,15 @@ void insert_priority_voice(AudioChannelList* storage, void* const* input,
     while (position != sentinel) {
         auto* pending = static_cast<volatile AudioChannelNode*>(position)->payload;
         if (pending) {
-            __asm {
-                mov ecx, pending
-                fld dword ptr [ecx + 30h]
-                fmul dword ptr [ecx + 2ch]
-                fld dword ptr [ecx + 34h]
-                fcompp
-                fnstsw ax
-                test ah, 05h
-                jp pending_floor
-                fld dword ptr [ecx + 30h]
-                fmul dword ptr [ecx + 2ch]
-                jmp pending_score
-            pending_floor:
-                fld dword ptr [ecx + 34h]
-            pending_score:
-                fcom score
-                fnstsw ax
-                test ah, 05h
-                jnp lower_score
-                fcomp score
-                fnstsw ax
-                and ah, 44h
-                jmp score_compared
-            lower_score:
-                fstp st(0)
-                mov ah, 01h
-            score_compared:
-                mov status, ah
-            }
-            if (status == 0x01) {
+            const double pending_score = voice_priority_score(pending);
+            if (pending_score < score) {
                 placement = Placement::before_lower_score;
                 break;
             }
-            if (status == 0x40) {
-                const auto* pending_time = priority_time(pending, zero);
-                __asm {
-                    mov ecx, pending_time
-                    fld dword ptr [ecx]
-                    fcomp time_snapshot
-                    fnstsw ax
-                    mov status, ah
-                }
-                if ((status & 0x05) == 0x01) {
-                    placement = Placement::before_earlier_time;
-                    break;
-                }
+            if (pending_score == score &&
+                static_cast<double>(*priority_time(pending, zero)) < time_snapshot) {
+                placement = Placement::before_earlier_time;
+                break;
             }
         }
         position = audio_links(position).previous;

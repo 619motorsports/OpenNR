@@ -79,61 +79,26 @@ constexpr auto audio_poll_buffers = server_zero_state_00760000 + (0x00a6b2a4 - 0
 
 } // namespace
 
-// 004F0320: keep the x87 unordered tests, not just the ordered float relation.
+// Server 004F0320.
 std::uint32_t __fastcall audio_voice_time_active_004f0320(void* voice) {
-    std::uint32_t active;
-    __asm {
-        mov edx, voice
-        fld dword ptr [edx + 18h]
-        fcomp dword ptr [voice_duration_sentinel_006f2a2c]
-        fnstsw ax
-        test ah, 44h
-        jnp inactive
-        fld dword ptr [edx + 1ch]
-        fcomp dword ptr [edx + 18h]
-        fnstsw ax
-        test ah, 5
-        jp inactive
-        mov active, 1
-        jmp finished
-    inactive:
-        mov active, 0
-    finished:
+    const float duration = audio_field<float, 0x18>(voice);
+    if (duration == voice_duration_sentinel_006f2a2c) {
+        return 0;
     }
-    return active;
+    return audio_field<float, 0x1c>(voice) < duration ? 1u : 0u;
 }
 
-// 004F0350: store elapsed time as a float but compare the unrounded x87 sum.
+// Server 004F0350: store elapsed time as float and compare against duration.
 void __fastcall advance_audio_voice_time_004f0350(void* voice, void*, float step) {
     if (audio_field<std::uint8_t, 0x155>(voice)) return;
     using Completion = void (__cdecl*)(void*);
-    Completion completion;
-    __asm {
-        mov edx, voice
-        fld step
-        fadd dword ptr [edx + 1ch]
-        fst dword ptr [edx + 1ch]
-        fld dword ptr [edx + 18h]
-        fcomp dword ptr [voice_duration_sentinel_006f2a2c]
-        fnstsw ax
-        test ah, 44h
-        jnp discard_elapsed
-        mov ecx, dword ptr [edx + 0ch]
-        test ecx, ecx
-        jz discard_elapsed
-        fcomp dword ptr [edx + 18h]
-        fnstsw ax
-        test ah, 1
-        jnz skip_completion
-        mov completion, ecx
-        jmp finished
-    discard_elapsed:
-        fstp st(0)
-    skip_completion:
-        mov completion, 0
-    finished:
-    }
-    if (completion) {
+    const double elapsed = static_cast<double>(step) +
+        static_cast<double>(audio_field<float, 0x1c>(voice));
+    audio_field<float, 0x1c>(voice) = static_cast<float>(elapsed);
+    const float duration = audio_field<float, 0x18>(voice);
+    if (duration == voice_duration_sentinel_006f2a2c) return;
+    auto* completion = audio_field<Completion, 0x0c>(voice);
+    if (completion && elapsed >= static_cast<double>(duration)) {
         completion(audio_field<void*, 0x10>(voice));
         audio_field<Completion, 0x0c>(voice) = nullptr;
     }
@@ -237,54 +202,21 @@ struct ServerChannelTick {
 
 std::int32_t initialize_poll_clock(std::uint64_t cpu_rate, const volatile std::int32_t* channel_count,
                                   const void* unit, double* cycle_scale) {
-    const auto magnitude = cpu_rate & UINT64_C(0x7fffffffffffffff);
-    const auto sign_bit = cpu_rate & UINT64_C(0x8000000000000000);
-    std::int32_t channel;
-    __asm {
-        fild magnitude
-        fild sign_bit
-        mov ecx, channel_count
-        mov ecx, dword ptr [ecx]
-        dec ecx
-        mov channel, ecx
-        fchs
-        faddp st(1), st(0)
-        mov eax, unit
-        fdivr qword ptr [eax]
-        mov eax, cycle_scale
-        fstp qword ptr [eax]
-    }
+    const std::int32_t channel = *channel_count - 1;
+    *cycle_scale = *static_cast<const double*>(unit) / static_cast<double>(cpu_rate);
     return channel;
 }
 
 void initialize_tick_step(std::int32_t rate, const float* unit, void* step) {
-    __asm {
-        fild rate
-        mov eax, unit
-        fdivr dword ptr [eax]
-        mov eax, step
-        fstp dword ptr [eax]
-    }
+    *static_cast<float*>(step) = static_cast<float>(
+        static_cast<double>(*unit) / static_cast<double>(rate));
 }
 
 bool poll_budget_exceeded(std::uint32_t scaled_cycles, const double* cycle_scale,
                           double* elapsed, const double* limit) {
-    // Native zero-extends the wrapped clock delta, stores a double, and compares before rounding.
-    const std::int64_t cycles = scaled_cycles;
-    std::uint16_t status;
-    __asm {
-        fild cycles
-        mov ecx, cycle_scale
-        fmul qword ptr [ecx]
-        mov eax, elapsed
-        fadd qword ptr [eax]
-        fst qword ptr [eax]
-        mov eax, limit
-        fcomp qword ptr [eax]
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x4100) == 0; // Stop only for an ordered value above the limit.
+    const double total = static_cast<double>(scaled_cycles) * (*cycle_scale) + (*elapsed);
+    *elapsed = total;
+    return total > *limit;
 }
 
 AudioChannelNode* list_end(AudioChannelList& list) {

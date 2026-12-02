@@ -3,6 +3,7 @@
 #include "paintkit_vectorgfx_subdivision.h"
 #include "../core/x87_trig.h"
 
+#include <cmath>
 #include <cstring>
 #include <new>
 #include <utility>
@@ -50,37 +51,23 @@ void editRecord(VectorRecord* record, VectorStyleState& style, const Word* words
     if (mask & 0x20) std::memcpy(&record->squared_threshold, words + 8, sizeof(float));
 }
 
-// 1000C595 receives a binary64 argument and rounds it down under 0x173f.
+// 1000C595 receives a binary64 argument and rounds it down.
 double roundGrid(long double coordinate) noexcept {
-    double argument;
-    __asm__ volatile("fstpl %0" : "=m"(argument) : "t"(coordinate + 0.5L) : "st");
-
-    static constexpr unsigned short floor_control = 0x173f;
-    unsigned short saved;
-    double rounded;
-    __asm__ volatile("fwait; fnstcw %0; fldcw %3; fldl %2; frndint; fstpl %1; fldcw %0"
-                     : "=&m"(saved), "=m"(rounded) : "m"(argument), "m"(floor_control) : "st");
-    return rounded;
+    const double argument = static_cast<double>(coordinate + 0.5L);
+    return std::floor(argument);
 }
 
 // 1000CB58 stores a truncated signed 64-bit integer and returns its low word in EAX.
 std::int32_t truncateWord(long double value) noexcept {
-    unsigned short saved;
-    __asm__ volatile("fwait; fnstcw %0" : "=m"(saved));
-    const auto chop = static_cast<unsigned short>(saved | 0x0c00);
-    std::int64_t integer;
-    __asm__ volatile("fldcw %3; fistpll %0; fldcw %2"
-                     : "=m"(integer) : "t"(value), "m"(saved), "m"(chop) : "st");
-    return static_cast<std::int32_t>(static_cast<Word>(integer));
+    return static_cast<std::int32_t>(static_cast<Word>(static_cast<std::int64_t>(value)));
 }
 
 // Report the x87 condition bits that the sampler tests after its compares with +0.
 unsigned short compareZero(long double value) noexcept {
-    constexpr float zero = 0;
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status)
-                     : "t"(value), "m"(zero) : "st");
-    return status;
+    if (value > 0.0L) return 0x0000u;
+    if (value < 0.0L) return 0x0100u;
+    if (value == 0.0L) return 0x4000u;
+    return 0x4500u;
 }
 
 PolylinePoint roundPoint(const PolylinePoint& point) noexcept {
@@ -90,9 +77,7 @@ PolylinePoint roundPoint(const PolylinePoint& point) noexcept {
 float gridLength(const PolylinePoint& first, const PolylinePoint& last) noexcept {
     const long double dx = static_cast<long double>(last.x) - first.x;
     const long double dy = static_cast<long double>(last.y) - first.y;
-    long double length;
-    __asm__ volatile("fsqrt" : "=t"(length) : "0"(dy * dy + dx * dx));
-    return storeFloat(length);
+    return storeFloat(__builtin_sqrtl(dy * dy + dx * dx));
 }
 
 void writeSample(const PolylinePoint& first, const PolylinePoint& last, float distance,

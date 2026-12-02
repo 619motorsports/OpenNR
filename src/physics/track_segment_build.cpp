@@ -1,5 +1,6 @@
 #include "track_initialization.h"
 #include "core/x87_trig.h"
+#include <cstring>
 
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
@@ -87,33 +88,36 @@ __forceinline DoubleWords capture_double(const std::uint8_t* record, Word offset
     return {read_word(record, offset), read_word(record, offset + 4)};
 }
 
+__forceinline double load_volatile_double(const volatile void* operand) {
+    const auto* src = static_cast<const volatile unsigned char*>(operand);
+    unsigned char raw[sizeof(double)];
+    for (std::size_t i = 0; i < sizeof(double); ++i) raw[i] = src[i];
+    double value;
+    std::memcpy(&value, raw, sizeof(value));
+    return value;
+}
+
 __forceinline void store_float(volatile float& field, long double value) {
-    __asm__ volatile("fstps %0" : "=m"(field) : "t"(value) : "st");
+    field = static_cast<float>(value);
 }
 
 __forceinline long double subtract_double(long double value, const volatile void* operand) {
-    __asm__ volatile("fsubl %1" : "+t"(value)
-        : "m"(*static_cast<const volatile nr2003::core::X87DoubleBytes*>(operand)));
-    return value;
+    return value - static_cast<long double>(load_volatile_double(operand));
 }
 
 __forceinline long double multiply_double(long double value, const volatile void* operand) {
-    __asm__ volatile("fmull %1" : "+t"(value)
-        : "m"(*static_cast<const volatile nr2003::core::X87DoubleBytes*>(operand)));
-    return value;
+    return value * static_cast<long double>(load_volatile_double(operand));
 }
 
 __forceinline long double divide_double(long double value, const volatile void* operand) {
-    __asm__ volatile("fdivl %1" : "+t"(value)
-        : "m"(*static_cast<const volatile nr2003::core::X87DoubleBytes*>(operand)));
-    return value;
+    return value / static_cast<long double>(load_volatile_double(operand));
 }
 
 __forceinline long double negate(long double value) {
-    __asm__ volatile("fchs" : "+t"(value));
-    return value;
+    return -value;
 }
 
+// Custom x87 ABI edge case: MSVC 6.0 CRT _CIsqrt/_CIcos/_CIsin take input in ST(0) and return in ST(0).
 template<void (__cdecl* Entry)()>
 __forceinline long double call_st0(long double value) {
     __asm__ volatile("call %P[entry]" : "+t"(value)
@@ -208,7 +212,7 @@ __forceinline void build_arc(volatile Segment& segment, const std::uint8_t* inpu
     const auto vertical = multiply_double(binding_load_double(&dy), &axis_x);
     const auto horizontal = multiply_double(binding_load_double(&dx), &axis_y);
     auto cross = vertical - horizontal;
-    __asm__ volatile("fadd %%st(0), %%st" : "+t"(cross));
+    cross = cross + cross;
     binding_store_double(&diameter_term, cross);
     binding_store_double(&radius, divide_double(binding_load_double(&chord_squared), &diameter_term));
     binding_store_double(&length, multiply_double(binding_load_double(&sweep), &radius));
@@ -230,16 +234,16 @@ __forceinline void build_arc(volatile Segment& segment, const std::uint8_t* inpu
         store_float(segment.position_y, negate(binding_load_float(segment.position_y)));
         segment.turn_sign = 0xbf800000u;
     }
-    auto absolute_radius = binding_load_double(&radius);
-    __asm__ volatile("fabs" : "+t"(absolute_radius));
+    auto absolute_radius = __builtin_fabsl(binding_load_double(&radius));
     store_float(segment.basis_y_or_abs_radius, absolute_radius);
     store_float(segment.length, binding_load_double(&length));
     store_float(segment.inverse_length, divide_double(binding_load_double(&one), &length));
     store_float(segment.length_ratio,
         divide_double(binding_add_double(binding_load_double(&length), &length_margin), &length));
-    // No integer branch consumes the native FCOMP, but it still affects the x87 status.
+    // No integer branch consumes the native FCOMP.
     const auto radius_for_status = binding_load_float(segment.basis_y_or_abs_radius);
-    __asm__ volatile("fcomps %1" : : "t"(radius_for_status), "m"(radius_compare) : "st");
+    const volatile bool unused_radius_compare = radius_for_status < radius_compare;
+    (void)unused_radius_compare;
 }
 }
 

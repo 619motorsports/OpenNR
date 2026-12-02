@@ -2,6 +2,33 @@
 
 namespace nr2003::core {
 
+#if !defined(NR2003_CONFIG_SEH_IMPORT)
+// Main 006C8038: _global_unwind2 wrapper preserving callee-saved registers across RtlUnwind.
+__declspec(naked) void __cdecl crt_seh_global_unwind_006c8038(void*) {
+    __asm {
+        push ebp
+        mov ebp, esp
+        push ebx
+        push esi
+        push edi
+        push ebp
+        push 0
+        push 0
+        push offset unwind_resume
+        push dword ptr [ebp + 8]
+        call RtlUnwind
+    unwind_resume:
+        pop ebp
+        pop edi
+        pop esi
+        pop ebx
+        mov esp, ebp
+        pop ebp
+        ret
+    }
+}
+#endif
+
 __declspec(naked) std::int32_t __cdecl crt_seh_handler_006ca5d0(EXCEPTION_RECORD*, void*, CONTEXT*, void*) {
     __asm {
         push ebp
@@ -41,7 +68,11 @@ __declspec(naked) std::int32_t __cdecl crt_seh_handler_006ca5d0(EXCEPTION_RECORD
         js short loc_6ca662
         mov edi, dword ptr [ebx + 0x8]
         push ebx
+#if defined(NR2003_CONFIG_SEH_IMPORT)
         call _global_unwind2
+#else
+        call crt_seh_global_unwind_006c8038
+#endif
         add esp, 0x4
         lea ebp, [ebx + 0x10]
         push esi

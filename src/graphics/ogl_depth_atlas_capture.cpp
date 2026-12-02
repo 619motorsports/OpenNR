@@ -1,4 +1,5 @@
 #include "ogl_depth_atlas.h"
+#include <cstring>
 
 namespace nr::graphics {
 // BEGIN SELECTED NATIVE FRAMES
@@ -69,18 +70,10 @@ inline void finish_capture_view(void* resource, void* saved, void* record) {
     capture_method<void (__thiscall*)(void*)>(pbuffer, 8)(pbuffer);
 }
 inline bool capture_fog_test() {
-    std::uint32_t status;
-    __asm {
-        fld dword ptr ogl_depth_atlas_view_1017a918
-        fcomp dword ptr ogl_image_zero_10065820
-        fnstsw ax
-        and eax, 4100h
-        mov status, eax
-    }
-    return status == 0;
+    return ogl_frame_field<float>(ogl_depth_atlas_view_1017a918, 0) > ogl_image_zero_10065820;
 }
 }
-// rend_ogl.dll 1004FCB0, 1457 bytes. The two modes reuse different public homes.
+// rend_ogl.dll 1004FCB0, 1457 bytes.
 __declspec(noinline) std::uint8_t __fastcall execute_ogl_atlas_capture_1004fcb0(
     void* resource, void*, void* volatile record_word, void* volatile excluded_word) {
     if (!ogl_frame_field<void*>(resource, 0xC)) return 0;
@@ -91,18 +84,7 @@ __declspec(noinline) std::uint8_t __fastcall execute_ogl_atlas_capture_1004fcb0(
     std::uint8_t result = 0;
     if (mode == 1) {
         const auto fog = capture_method<std::uint8_t (__thiscall*)(void*)>(renderer, 0x218)(renderer);
-        if (fog) {
-            std::uint32_t status;
-            __asm {
-                fld dword ptr ogl_depth_atlas_view_1017a918
-                fcomp dword ptr ogl_image_zero_10065820
-                mov byte ptr record_word, 1
-                fnstsw ax
-                and eax, 4100h
-                mov status, eax
-            }
-            if (status) *reinterpret_cast<volatile std::uint8_t*>(&record_word) = 0;
-        } else *reinterpret_cast<volatile std::uint8_t*>(&record_word) = 0;
+        const bool restore_fog_mode1 = fog && capture_fog_test();
         capture_unit(1);
         auto volatile disable = &glDisable;
         disable(GL_TEXTURE_2D);
@@ -133,7 +115,7 @@ __declspec(noinline) std::uint8_t __fastcall execute_ogl_atlas_capture_1004fcb0(
             apply_ogl_ambient_lighting_1004c810();
             finish_capture_view(resource, saved_view, record);
         }
-        if (*reinterpret_cast<volatile std::uint8_t*>(&record_word)) glEnable(GL_FOG);
+        if (restore_fog_mode1) glEnable(GL_FOG);
         glEnable(GL_DEPTH_TEST);
         disable(GL_BLEND);
         glFrontFace(GL_CW);
@@ -194,6 +176,7 @@ __declspec(noinline) std::uint8_t __fastcall execute_ogl_atlas_capture_1004fcb0(
 }
 
 #include "ogl_depth_atlas.h"
+#include <cstring>
 #include <intrin.h>
 
 namespace nr::graphics {
@@ -201,118 +184,29 @@ namespace {
 using Word = std::uint32_t;
 using BoundReader = float (__fastcall*)(void*);
 
-// Each native getter leaves ST0; consume it without a compiler float spill.
-__declspec(noinline) Word bound_word(void* bounds, BoundReader reader) {
-    Word result;
-    __asm {
-        mov ecx, bounds
-        call reader
-        fstp dword ptr [result]
-    }
-    return result;
-}
+struct Extrema { float high_y, low_y, high_z, low_z; };
 
-// Preserve native unordered comparisons and the final x87 status word.
-__declspec(noinline) bool above(const Word* value, const Word* limit) {
-    Word status;
-    __asm {
-        mov ecx, value
-        mov edx, limit
-        fld dword ptr [ecx]
-        fcomp dword ptr [edx]
-        fnstsw ax
-        movzx eax, ax
-        mov status, eax
-    }
-    return (status & 0x4100) == 0;
-}
-
-__declspec(noinline) bool below(const Word* value, const Word* limit) {
-    Word status;
-    __asm {
-        mov ecx, value
-        mov edx, limit
-        fld dword ptr [ecx]
-        fcomp dword ptr [edx]
-        fnstsw ax
-        movzx eax, ax
-        mov status, eax
-    }
-    return (status & 0x0500) == 0x0100 || (status & 0x0500) == 0x0400;
-}
-
-struct Extrema { Word high_y, low_y, high_z, low_z; };
-
-// Native 100151BD..10015286: ordered x87 stores and actual public-home reloads.
-__declspec(noinline) void store_extents(void* volatile* homes, const Extrema* extrema) {
-    std::uint64_t divisor;
-    Word step_y, step_z;
-    __asm {
-        mov ecx, homes
-        mov edx, extrema
-        fld dword ptr [edx]
-        fsub dword ptr [edx+4]
-        mov eax, dword ptr [ecx+8]
-        fstp dword ptr [eax+14h]
-        fld dword ptr [edx+8]
-        fsub dword ptr [edx+12]
-        mov eax, dword ptr [ecx+8]
-        fstp dword ptr [eax+18h]
-
-        mov eax, dword ptr [ecx+8]
-        mov eax, dword ptr [eax+0Ch]
-        sub eax, 1
-        mov dword ptr [divisor], eax
-        mov dword ptr [divisor+4], 0
-        fild qword ptr [divisor]
-        mov eax, dword ptr [ecx+8]
-        fdivr dword ptr [eax+14h]
-        fstp dword ptr [step_y]
-        mov eax, dword ptr [ecx+8]
-        mov eax, dword ptr [eax+10h]
-        sub eax, 1
-        mov dword ptr [divisor], eax
-        mov dword ptr [divisor+4], 0
-        fild qword ptr [divisor]
-        mov eax, dword ptr [ecx+8]
-        fdivr dword ptr [eax+18h]
-        fstp dword ptr [step_z]
-
-        fld dword ptr [step_y]
-        fadd st(0), st(0)
-        mov eax, dword ptr [ecx+8]
-        fadd dword ptr [eax+14h]
-        mov eax, dword ptr [ecx+8]
-        fstp dword ptr [eax+14h]
-        fld dword ptr [step_z]
-        fadd st(0), st(0)
-        mov eax, dword ptr [ecx+8]
-        fadd dword ptr [eax+18h]
-        mov eax, dword ptr [ecx+8]
-        fstp dword ptr [eax+18h]
-
-        fld dword ptr [edx]
-        fadd dword ptr [edx+4]
-        fdiv dword ptr [ogl_region_extent_pad_10065f48]
-        mov eax, dword ptr [ecx+8]
-        fstp dword ptr [eax+20h]
-        fld dword ptr [edx+8]
-        fadd dword ptr [edx+12]
-        fdiv dword ptr [ogl_region_extent_pad_10065f48]
-        mov eax, dword ptr [ecx+8]
-        fstp dword ptr [eax+24h]
-    }
+void store_extents(void* record, const Extrema& extrema) {
+    const float span_y = extrema.high_y - extrema.low_y;
+    const float span_z = extrema.high_z - extrema.low_z;
+    const auto cols = ogl_frame_field<std::uint32_t>(record, 0x0C) - 1u;
+    const auto rows = ogl_frame_field<std::uint32_t>(record, 0x10) - 1u;
+    const float step_y = static_cast<float>(static_cast<double>(span_y) / static_cast<double>(cols));
+    const float step_z = static_cast<float>(static_cast<double>(span_z) / static_cast<double>(rows));
+    ogl_frame_field<float>(record, 0x14) = static_cast<float>((static_cast<double>(step_y) + step_y) + span_y);
+    ogl_frame_field<float>(record, 0x18) = static_cast<float>((static_cast<double>(step_z) + step_z) + span_z);
+    ogl_frame_field<float>(record, 0x20) = static_cast<float>((static_cast<double>(extrema.high_y) + extrema.low_y) / ogl_region_extent_pad_10065f48);
+    ogl_frame_field<float>(record, 0x24) = static_cast<float>((static_cast<double>(extrema.high_z) + extrema.low_z) / ogl_region_extent_pad_10065f48);
 }
 }
 
-// 10014E9B..100152DC, 1089 native bytes. Private readability candidate only.
+// 10014E9B..100152DC, 1089 native bytes.
 __declspec(noinline) bool __fastcall capture_ogl_depth_record_10014e9b(
-    void* renderer, void*, void*, void*, void*) {
-    auto homes = reinterpret_cast<void* volatile*>(_AddressOfReturnAddress()) + 1;
-    if (!homes[2] || !homes[0] || !homes[1]) return false;
+    void* renderer, void*, void* instance, void* resource, void* record) {
+    if (!record || !instance || !resource) return false;
 
     Word bounds[7];
-    auto source = static_cast<const Word*>(read_ogl_instance_geometry_bounds_10015c40(homes[0]));
+    auto source = static_cast<const Word*>(read_ogl_instance_geometry_bounds_10015c40(instance));
     for (unsigned i = 0; i != 7; ++i) bounds[i] = source[i];
 
     const BoundReader readers[6] = {
@@ -324,194 +218,94 @@ __declspec(noinline) bool __fastcall capture_ogl_depth_record_10014e9b(
         {0,1,2}, {0,1,5}, {0,4,5}, {0,4,2},
         {3,1,2}, {3,1,5}, {3,4,5}, {3,4,2}
     };
-    Word corners[8][3];
+    float corners[8][3];
     for (unsigned corner = 0; corner != 8; ++corner)
         for (unsigned axis = 0; axis != 3; ++axis)
-            corners[corner][axis] = bound_word(bounds, readers[corner_readers[corner][axis]]);
+            corners[corner][axis] = readers[corner_readers[corner][axis]](bounds);
 
-    Extrema extrema = {0xc97423f0, 0x497423f0, 0xc7c34f80, 0x497423f0};
+    Extrema extrema = {-999999.0f, 999999.0f, -99999.0f, 999999.0f};
     Word matrix[9];
-    void* state = read_ogl_instance_state_10015c50(homes[0]);
+    void* state = read_ogl_instance_state_10015c50(instance);
     if (state) {
-        // The native code latches the record matrix before calling the state getter.
-        auto record_matrix = static_cast<const Word*>(homes[2]) + 13;
+        auto record_matrix = static_cast<const Word*>(record) + 13;
         void* state_matrix = read_ogl_instance_matrix_10015c30(state);
         multiply_ogl_atlas_matrix_10058070(matrix, state_matrix, record_matrix);
     } else {
-        auto record_matrix = static_cast<const Word*>(homes[2]) + 13;
+        auto record_matrix = static_cast<const Word*>(record) + 13;
         for (unsigned i = 0; i != 9; ++i) matrix[i] = record_matrix[i];
     }
 
-    Word transformed[8][3];
+    float transformed[8][3];
     for (unsigned corner = 0; corner != 8; ++corner) {
-        auto value = transformed[corner];
+        auto* value = transformed[corner];
         transform_ogl_transposed_vector_100581a0(value, matrix, corners[corner]);
-        if (above(value+1, &extrema.high_y)) extrema.high_y = value[1];
-        if (below(value+1, &extrema.low_y)) extrema.low_y = value[1];
-        if (above(value+2, &extrema.high_z)) extrema.high_z = value[2];
-        if (below(value+2, &extrema.low_z)) extrema.low_z = value[2];
+        if (value[1] > extrema.high_y) extrema.high_y = value[1];
+        if (value[1] < extrema.low_y) extrema.low_y = value[1];
+        if (value[2] > extrema.high_z) extrema.high_z = value[2];
+        if (value[2] < extrema.low_z) extrema.low_z = value[2];
     }
-    store_extents(homes, &extrema);
+    store_extents(record, extrema);
 
-    Word mode = *reinterpret_cast<const Word*>(static_cast<char*>(renderer)+0x6c9);
-    void* record = homes[2];
-    void* instance = homes[0];
+    const Word mode = *reinterpret_cast<const Word*>(static_cast<char*>(renderer) + 0x6c9);
     project_ogl_depth_record_10014d2e(renderer, nullptr, instance, record, reinterpret_cast<void*>(mode));
 
-    record = homes[2];
-    *static_cast<Word*>(record) = *reinterpret_cast<const Word*>(static_cast<char*>(renderer)+0x6c1);
-    // This store can change an incoming home. Reload in native push order.
-    instance = homes[0];
-    record = homes[2];
-    void* resource = homes[1];
+    *static_cast<Word*>(record) = *reinterpret_cast<const Word*>(static_cast<char*>(renderer) + 0x6c1);
     return execute_ogl_atlas_capture_1004fcb0(resource, nullptr, record, instance) != 0;
 }
 }
 
-#include "ogl_depth_atlas.h"
-#include <intrin.h>
-
 namespace nr::graphics {
 namespace {
-using ProjectWord = std::uint32_t;
-
-// Zero-extend the native unsigned renderer dimension before each FILD.
-__declspec(noinline) void projection_steps(void* renderer, void* volatile* homes, ProjectWord* steps) {
-    std::uint64_t dimension;
-    __asm {
-        mov ecx,renderer
-        mov edx,homes
-        mov eax,dword ptr [ecx+6E2h]
-        mov dword ptr [dimension],eax
-        mov dword ptr [dimension+4],0
-        fild qword ptr [dimension]
-        mov eax,dword ptr [edx+4]
-        fdivr dword ptr [eax+14h]
-        mov eax,steps
-        fstp dword ptr [eax]
-        mov eax,dword ptr [ecx+6E2h]
-        mov dword ptr [dimension],eax
-        mov dword ptr [dimension+4],0
-        fild qword ptr [dimension]
-        mov eax,dword ptr [edx+4]
-        fdivr dword ptr [eax+18h]
-        mov eax,steps
-        fstp dword ptr [eax+4]
-    }
-}
-
-// Native sum order is (transformed+position)+(extent/pad).
-__declspec(noinline) void projection_centers(void* volatile* homes, const ProjectWord* transformed,
-    const ProjectWord* position, ProjectWord* centers) {
-    __asm {
-        mov ecx,transformed
-        mov edx,position
-        fld dword ptr [ecx+4]
-        fadd dword ptr [edx+4]
-        mov eax,homes
-        mov eax,dword ptr [eax+4]
-        fld dword ptr [eax+14h]
-        fdiv dword ptr [ogl_region_extent_pad_10065f48]
-        faddp st(1),st(0)
-        mov eax,centers
-        fstp dword ptr [eax]
-        fld dword ptr [ecx+8]
-        fadd dword ptr [edx+8]
-        mov eax,homes
-        mov eax,dword ptr [eax+4]
-        fld dword ptr [eax+18h]
-        fdiv dword ptr [ogl_region_extent_pad_10065f48]
-        faddp st(1),st(0)
-        mov eax,centers
-        fstp dword ptr [eax+4]
-    }
-}
-
-// Keep the single spill without popping ST0 before the double floor call packet.
-__declspec(noinline) ProjectWord projection_fraction(const ProjectWord* center, const ProjectWord* step) {
-    ProjectWord ratio, floor_spill, fraction;
-    __asm {
-        mov ecx,center
-        mov edx,step
-        fld dword ptr [ecx]
-        fdiv dword ptr [edx]
-        fst dword ptr [ratio]
-        sub esp,8
-        fstp qword ptr [esp]
-        call floor_ogl_atlas_value_1005a15a
-        add esp,8
-        fst dword ptr [floor_spill]
-        fsubr dword ptr [ratio]
-        fstp dword ptr [fraction]
-    }
-    return fraction;
-}
-
-__declspec(noinline) void align_projection_position(ProjectWord* position, const ProjectWord* fraction,
-    const ProjectWord* step) {
-    __asm {
-        mov ecx,position
-        mov edx,fraction
-        mov eax,step
-        fld dword ptr [edx]
-        fmul dword ptr [eax]
-        fsubr dword ptr [ecx+4]
-        fstp dword ptr [ecx+4]
-        fld dword ptr [edx+4]
-        fmul dword ptr [eax+4]
-        fsubr dword ptr [ecx+8]
-        fstp dword ptr [ecx+8]
-    }
-}
-
-// Load all three sums before storing: output may overlap bounds.
-__declspec(noinline) void store_projection_position(void* output, const void* bounds, const void* transformed) {
-    __asm {
-        mov eax,output
-        mov edx,bounds
-        mov ecx,transformed
-        fld dword ptr [edx]
-        fadd dword ptr [ecx]
-        fld dword ptr [edx+4]
-        fadd dword ptr [ecx+4]
-        fld dword ptr [edx+8]
-        fadd dword ptr [ecx+8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax+4]
-        fstp dword ptr [eax+8]
-    }
+float projection_fraction(float center, float step) {
+    const double ratio = static_cast<double>(center) / static_cast<double>(step);
+    const float rounded_ratio = static_cast<float>(ratio);
+    const double floored = floor_ogl_atlas_value_1005a15a(ratio);
+    return static_cast<float>(static_cast<double>(rounded_ratio) - floored);
 }
 }
 
 // 10014D2E..10014E9B, 365 native bytes. Return the latched record+0x28 address.
 __declspec(noinline) std::uint32_t __fastcall project_ogl_depth_record_10014d2e(
-    void* renderer, void*, void*, void*, void*) {
-    auto homes=reinterpret_cast<void* volatile*>(_AddressOfReturnAddress())+1;
-    auto initial=static_cast<const volatile ProjectWord*>(homes[1])+7;
-    ProjectWord position[3]={initial[0],initial[1],initial[2]};
-    position[0]=reinterpret_cast<ProjectWord>(homes[2])==1 ? 0xbf800000 : 0xc1a00000;
+    void* renderer, void*, void* instance, void* record, void* mode_arg) {
+    float position[3] = {
+        reinterpret_cast<std::uintptr_t>(mode_arg) == 1u ? -1.0f : -20.0f,
+        ogl_frame_field<float>(record, 0x20),
+        ogl_frame_field<float>(record, 0x24),
+    };
 
-    ProjectWord steps[2];
-    projection_steps(renderer,homes,steps);
-    void* bounds=read_ogl_instance_bounds_10015be0(homes[0]);
-    ProjectWord transformed[3];
-    transform_ogl_transposed_vector_100581a0(transformed,static_cast<const char*>(homes[1])+0x34,bounds);
+    const auto dimension = static_cast<double>(ogl_frame_field<std::uint32_t>(renderer, 0x6E2));
+    const float steps[2] = {
+        static_cast<float>(static_cast<double>(ogl_frame_field<float>(record, 0x14)) / dimension),
+        static_cast<float>(static_cast<double>(ogl_frame_field<float>(record, 0x18)) / dimension),
+    };
+    auto* bounds = static_cast<const float*>(read_ogl_instance_bounds_10015be0(instance));
+    float transformed[3];
+    transform_ogl_transposed_vector_100581a0(transformed, static_cast<const char*>(record) + 0x34, bounds);
 
-    ProjectWord centers[2],fraction[2];
-    projection_centers(homes,transformed,position,centers);
-    fraction[0]=projection_fraction(centers,steps);
-    fraction[1]=projection_fraction(centers+1,steps+1);
-    align_projection_position(position,fraction,steps);
-    transform_ogl_vector_10058100(transformed,static_cast<const char*>(homes[1])+0x34,position);
+    const float centers[2] = {
+        static_cast<float>((static_cast<double>(transformed[1]) + position[1]) +
+            (static_cast<double>(ogl_frame_field<float>(record, 0x14)) / ogl_region_extent_pad_10065f48)),
+        static_cast<float>((static_cast<double>(transformed[2]) + position[2]) +
+            (static_cast<double>(ogl_frame_field<float>(record, 0x18)) / ogl_region_extent_pad_10065f48)),
+    };
+    const float fraction[2] = {
+        projection_fraction(centers[0], steps[0]),
+        projection_fraction(centers[1], steps[1]),
+    };
+    position[1] = static_cast<float>(static_cast<double>(position[1]) - static_cast<double>(fraction[0]) * steps[0]);
+    position[2] = static_cast<float>(static_cast<double>(position[2]) - static_cast<double>(fraction[1]) * steps[1]);
+    transform_ogl_vector_10058100(transformed, static_cast<const char*>(record) + 0x34, position);
 
-    void* output=static_cast<char*>(homes[1])+0x28;
-    store_projection_position(output,bounds,transformed);
-    return reinterpret_cast<ProjectWord>(output);
+    auto* output = reinterpret_cast<float*>(static_cast<char*>(record) + 0x28);
+    const float out_x = bounds[0] + transformed[0];
+    const float out_y = bounds[1] + transformed[1];
+    const float out_z = bounds[2] + transformed[2];
+    output[0] = out_x;
+    output[1] = out_y;
+    output[2] = out_z;
+    return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(output));
 }
 }
-
-#include "ogl_depth_atlas.h"
 
 namespace nr::graphics {
 namespace {
@@ -530,36 +324,21 @@ template<class Method> Method prepare_slot(const unsigned char* table, unsigned 
     return *reinterpret_cast<Method const volatile*>(table+slot);
 }
 
-// Four products remain pending during the real getter, then extend to six setter words.
-__declspec(noinline) void prepare_projection_parameters(void* resource, const void* record) {
-    __asm {
-        mov esi,record
-        fld dword ptr [esi+18h]
-        fmul dword ptr [ogl_depth_atlas_view_10066e6c]
-        sub esp,10h
-        mov ecx,dword ptr [ogl_renderer_interface_10079e64]
-        mov eax,resource
-        mov eax,dword ptr [eax+0Ch]
-        fstp dword ptr [esp+0Ch]
-        fld dword ptr [esi+18h]
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-        mov edx,dword ptr [ecx]
-        mov ebx,dword ptr [eax]
-        fstp dword ptr [esp+8]
-        fld dword ptr [esi+14h]
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-        fstp dword ptr [esp+4]
-        fld dword ptr [esi+14h]
-        fmul dword ptr [ogl_depth_atlas_view_10066e6c]
-        fstp dword ptr [esp]
-        call dword ptr [edx+20Ch]
-        push ecx
-        mov eax,resource
-        mov ecx,dword ptr [eax+0Ch]
-        fstp dword ptr [esp]
-        push 3A83126Fh
-        call dword ptr [ebx+20h]
-    }
+void prepare_projection_parameters(void* resource, const void* record) {
+    float neg_half = 0.0f;
+    std::memcpy(&neg_half, ogl_depth_atlas_view_10066e6c, sizeof(neg_half));
+    const float extent_x = ogl_frame_field<float>(const_cast<void*>(record), 0x14);
+    const float extent_y = ogl_frame_field<float>(const_cast<void*>(record), 0x18);
+    const float p3 = extent_y * neg_half;
+    const float p2 = extent_y * ogl_region_offset_scale_10065558;
+    const float p1 = extent_x * ogl_region_offset_scale_10065558;
+    const float p0 = extent_x * neg_half;
+    auto* renderer = ogl_renderer_interface_10079e64;
+    using GetFarPlane = float (__thiscall*)(void*);
+    const float far_plane = prepare_slot<GetFarPlane>(prepare_table(renderer), 0x20C)(renderer);
+    void* view = prepare_view(resource);
+    using SetProjection = void (__thiscall*)(void*, float, float, float, float, float, float);
+    prepare_slot<SetProjection>(prepare_table(view), 0x20)(view, 0.001f, far_plane, p0, p1, p2, p3);
 }
 }
 

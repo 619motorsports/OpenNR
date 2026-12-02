@@ -1,4 +1,5 @@
 #include "track_path_geometry_dependencies.h"
+#include "core/x87_integer.h"
 
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64);
@@ -18,8 +19,9 @@ T controller_cell(const void* table, std::uint32_t offset) {
 __declspec(noinline) long double __fastcall controller_curve(const void* table, std::uint32_t input) {
     const long double offset = static_cast<long double>(__builtin_bit_cast(float, input)) - controller_cell<float>(table, 0);
     const long double position = offset * controller_cell<float>(table, 4);
-    std::int32_t index;
-    __asm__ volatile("fistl %0" : "=m"(index) : "t"(position));
+    std::uint32_t rounded_word = 0;
+    nr2003::core::binding_store_rounded_integer(rounded_word, position);
+    std::int32_t index = static_cast<std::int32_t>(rounded_word);
 
     long double anchor;
     if (index < 0) {
@@ -79,11 +81,7 @@ const void* controller_at(const void* model, unsigned offset) {
 }
 
 bool below_zero(long double value) {
-    std::uint16_t status;
-    // FCOM, unlike FUCOM, raises invalid for a quiet NaN.
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status)
-                     : "t"(value), "m"(input_zero) : "st");
-    return (status & 0x0500u) == 0x0100u;
+    return value < static_cast<long double>(input_zero);
 }
 
 float clamped_travel(float input) {

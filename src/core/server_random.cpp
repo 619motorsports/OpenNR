@@ -7,6 +7,8 @@ extern std::uint8_t server_zero_state_00760000[0x84f000];
 
 namespace nr2003::core {
 namespace {
+const std::uint64_t uniform_scale_006f7b68 = 0x3e00000000000000ull;
+
 // server.exe 00F6DB54..00F6DB5B.
 random_sampling::Seeds& seeds() {
     return *reinterpret_cast<random_sampling::Seeds*>(server::server_zero_state_00760000 + (0xf6db54 - 0x760000));
@@ -25,7 +27,8 @@ std::int32_t __cdecl server_random_integer_005f5180(std::uint32_t index) {
 
 // server.exe rndUniform, ordinal 263 at 005F51C0.
 double __cdecl server_random_uniform_005f51c0(std::uint32_t index) {
-    return random_sampling::uniform(seeds(), index);
+    const auto value = static_cast<std::int32_t>((server_random_integer_005f5180(index) & 0x7ffffffe) | 1);
+    return static_cast<double>(value) * __builtin_bit_cast(double, uniform_scale_006f7b68);
 }
 
 // server.exe rndNormal, ordinal 261 at 005F51F0.

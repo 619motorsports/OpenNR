@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <utility>
 
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
@@ -40,7 +41,6 @@ template<unsigned Row>
 volatile RecordWord* calibration_record() {
     static_assert(Row >= 349 && Row <= 370);
     if constexpr (Row == 354) {
-        // The configuration map already points into this same live, loader-zero row.
         return reinterpret_cast<volatile RecordWord*>(zero_storage + active_offset);
     } else {
         constexpr auto offset = (Row - 349 - (Row > 354)) * stride;
@@ -55,14 +55,20 @@ constexpr std::size_t slot() {
     return Offset / sizeof(Word);
 }
 
+constexpr long double f32(Word bits) {
+    return static_cast<long double>(__builtin_bit_cast(float, bits));
+}
+
+inline Word to_bits(long double value) {
+    return __builtin_bit_cast(Word, static_cast<float>(value));
+}
+
 struct RecordTuning {
     std::uint8_t indices[4]; // +04c/+050/+054/+058
     Word word_048, word_074, word_094, word_0a8, word_0ac, word_0b0;
     Word word_0d8, word_0dc, word_0e0;
 };
 
-// Irregular immediate stores, indexed by CRT row. The other words are shared
-// by the recorded groups below, not filled from a presumed default record.
 constexpr RecordTuning tuning[] = {
     {{2, 3, 2, 3}, 0x3ef1eb85, 0x3ecccccd, 0x461c4000, 0x3ea8f5c3, 0xbe6147ae,
      0xbccaf4f1, 0x3d9d0369, 0xbd1374bc, 0x3d4ccccc}, // 349
@@ -111,8 +117,6 @@ constexpr RecordTuning tuning[] = {
 };
 static_assert(sizeof(tuning) / sizeof(*tuning) == 22);
 
-// +0ec through +144, in store order. The last bank intentionally repeats the
-// same prime+1d20 target for +0f0, +0fc and +108.
 constexpr std::uint16_t prime_full[] = {
     0x160, 0x200, 0x2a0, 0x340, 0x620, 0x6c0, 0x760, 0xa40, 0xae0, 0xb80,
     0xc38, 0xc98, 0xcf0, 0xda8, 0xe08, 0xec0, 0xf44, 0xfb0, 0x1020, 0, 0x58, 0xb0, 0x108,
@@ -135,7 +139,6 @@ __forceinline void install_prime_pointers(volatile RecordWord* record, std::inde
           reinterpret_cast<std::uintptr_t>(recording_prime + Targets[I])), ...);
 }
 
-// Common interval endpoints at +148 through +1b4, stored as native words.
 constexpr Word intervals[] = {
     0, 0x461c4000, 0xc2e80000, 0x430d0000, // 0, 10000; -116, 141
     0, 0x461c4000, 0xc2e80000, 0x430d0000,
@@ -162,16 +165,7 @@ __forceinline void store_coefficient_range(volatile RecordWord* record) {
     }
 }
 
-// Explicit x87 operations retain ST(0)/ST(1) intermediates and distinguish FST
-// from FSTP, including the otherwise-unused +06c multiplication by zero. The
-// intervening C++ operations write only volatile integer words.
-template<Word Bits>
-constexpr Word single_operand = Bits;
 #define STORE(offset, value) (record[slot<offset>()] = (value))
-#define X87_INPUT(op, value) __asm__ volatile(op " %0" : : "m"(value) : "memory")
-#define X87_LITERAL(op, ...) X87_INPUT(op, (single_operand<(__VA_ARGS__)>))
-#define X87_STORE(op, offset) __asm__ volatile(op " %0" : "=m"(record[slot<offset>()]) : : "memory")
-#define X87_MUL_PREVIOUS() __asm__ volatile("fmul %%st(1), %%st" : : : "memory")
 
 template<unsigned Row>
 void initialize_calibration() {
@@ -193,105 +187,65 @@ void initialize_calibration() {
                                      repeat || Row == 369 ? 0xbf6b851f :
                                      split ? 0xbf4ccccd : 0xbf3851ec;
 
-    X87_LITERAL("flds", 0x40c851ec);
-    X87_LITERAL("fmuls", rpm_factor);
     STORE(0x010, last ? 0x3e666666 : 0x3e99999a);
-    if constexpr (split) {
-        STORE(0x04c, t.indices[0]);
-        STORE(0x050, t.indices[1]);
-        X87_LITERAL("fsubrs", subtract_base);
-    }
     STORE(0x014, last ? 0x3fa2f1aa : 0x3fc83127);
-    if constexpr (!split && !repeat) X87_LITERAL("fsubrs", subtract_base);
     STORE(0x018, last ? 0x3fb18937 : 0x3fdbc6a8);
-    if constexpr (repeat) X87_LITERAL("fsubrs", subtract_base);
     STORE(0x01c, 0);
-    if constexpr (split) X87_LITERAL("fmuls", 0x3ee83e42);
     STORE(0x020, last ? 0x42480000 : 0x4286999a);
     STORE(0x028, 0x3dcccccd);
-    if constexpr (!split && !repeat) X87_LITERAL("fmuls", 0x3ee83e42);
     STORE(0x02c, last ? 0xbfcccccd : 0xbff9999a);
-    if constexpr (repeat) X87_LITERAL("fmuls", 0x3ee83e42);
     STORE(0x030, 0);
     STORE(0x034, 0xbd4ccccd);
     STORE(0x044, 0x40a00000);
-    if constexpr (!split) {
-        STORE(0x048, t.word_048);
-        STORE(0x04c, t.indices[0]);
-        if constexpr (repeat) STORE(0x050, t.indices[1]);
-    }
-    X87_STORE("fstps", 0x008);
-    X87_LITERAL("flds", 0x3ee83e42);
-    X87_LITERAL("fmuls", limit);
-    if constexpr (split) STORE(0x048, t.word_048);
-    if constexpr (!split && !repeat) STORE(0x050, t.indices[1]);
+    STORE(0x048, t.word_048);
+    STORE(0x04c, t.indices[0]);
+    STORE(0x050, t.indices[1]);
     STORE(0x054, t.indices[2]);
     STORE(0x058, t.indices[3]);
     STORE(0x070, 0x3ecccccd);
     STORE(0x074, t.word_074);
     STORE(0x084, 0);
-    if constexpr (repeat) STORE(0x088, 0);
-    X87_STORE("fstps", 0x00c);
-    X87_LITERAL("flds", 0x3ee83e42);
-    X87_LITERAL("fmuls", 0x40c851ec);
-    if constexpr (!repeat) STORE(0x088, 0);
+    STORE(0x088, 0);
     STORE(0x08c, 0);
     STORE(0x094, t.word_094);
     STORE(0x098, 0x3f800000);
-    if constexpr (repeat) STORE(0x09c, 2);
-    X87_LITERAL("fmuls", rpm_factor);
-    if constexpr (!repeat) STORE(0x09c, last ? 1 : 2);
+    STORE(0x09c, repeat ? 2u : (last ? 1u : 2u));
     STORE(0x0a8, t.word_0a8);
     STORE(0x0ac, t.word_0ac);
     STORE(0x0b0, t.word_0b0);
-    if constexpr ((!derived && Row < 361) || Row == 364) STORE(0x0b4, 0);
-    if constexpr (!derived && Row < 361) STORE(0x0b8, 0x3cf5c28f);
-    if constexpr (repeat && Row < 361) STORE(0x0bc, 0xbe428f5c);
-    X87_STORE("fstps", 0x024);
 
-    X87_LITERAL("flds", 0x3cd013a9);
-    X87_LITERAL("fmuls", last ? 0x42c40000 : middle ? 0x42e00000 : second ? 0x42d20000 : 0x42dc0000);
-    X87_STORE("fsts", 0x038);
-    X87_LITERAL("flds", 0x3cd013a9);
-    X87_LITERAL("fmuls", last ? 0x42800000 : middle ? 0x42728000 : derived ? 0x426e0000 : 0x42720000);
+    STORE(0x008, to_bits((f32(subtract_base) - f32(0x40c851ec) * f32(rpm_factor)) * f32(0x3ee83e42)));
+    STORE(0x00c, to_bits(f32(0x3ee83e42) * f32(limit)));
+    STORE(0x024, to_bits((f32(0x3ee83e42) * f32(0x40c851ec)) * f32(rpm_factor)));
+
+    const long double wheelbase =
+        f32(0x3cd013a9) * f32(last ? 0x42c40000 : middle ? 0x42e00000 : second ? 0x42d20000 : 0x42dc0000);
+    STORE(0x038, to_bits(wheelbase));
+
+    const long double front_track =
+        f32(0x3cd013a9) * f32(last ? 0x42800000 : middle ? 0x42728000 : derived ? 0x426e0000 : 0x42720000);
+    STORE(0x03c, to_bits(front_track));
     if constexpr (middle || last) {
-        X87_STORE("fstps", 0x03c);
-        X87_LITERAL("flds", 0x3cd013a9);
-        X87_LITERAL("fmuls", last ? 0x427c0000 : 0x42720000);
+        STORE(0x040, to_bits(f32(0x3cd013a9) * f32(last ? 0x427c0000 : 0x42720000)));
     } else {
-        X87_STORE("fsts", 0x03c);
+        STORE(0x040, to_bits(front_track));
     }
-    X87_STORE("fstps", 0x040);
-    X87_LITERAL("flds", 0x3f800000);
-    X87_LITERAL("fdivs", 0x421d7ae1);
-    X87_LITERAL("flds", last ? 0x41400000 : middle ? 0x41940000 : 0x41840000);
-    X87_MUL_PREVIOUS();
-    X87_STORE("fstps", 0x05c);
-    X87_LITERAL("flds", last ? 0x40d00000 : middle ? 0x41500000 : 0x41300000);
-    X87_MUL_PREVIOUS();
-    X87_STORE("fsts", 0x060);
-    X87_STORE("fstps", 0x064);
-    X87_LITERAL("flds", larger_068 ? 0x40200000 : Row >= 369 ? 0x3e800000 : 0x3f400000);
-    X87_MUL_PREVIOUS();
-    X87_STORE("fstps", 0x068);
-    X87_LITERAL("flds", last ? 0xc0000000 : 0);
-    X87_MUL_PREVIOUS();
-    X87_STORE("fstps", 0x06c);
-    X87_LITERAL("flds", 0x3c8efa39);
-    X87_LITERAL("fmuls", 0x41000000);
-    X87_STORE("fstps", 0x078);
-    X87_LITERAL("flds", 0x3c8efa39);
-    X87_LITERAL("fmuls", 0x421d7ae1);
-    X87_LITERAL("fmuls", negative_factor);
-    X87_STORE("fsts", 0x07c);
-    X87_STORE("fstps", 0x080);
-    X87_LITERAL("fmuls", 0x40a00000);
-    X87_STORE("fstps", 0x090);
-    X87_LITERAL("flds", 0x4051eb85);
-    X87_LITERAL("fmuls", 0x4051eb85);
-    X87_LITERAL("fdivrs", last ? 0x41a00000 : middle ? 0x41c80000 : 0x41b00000);
-    X87_STORE("fstps", 0x0a0);
-    X87_STORE("fstps", 0x0a4);
+
+    const long double inv_div = f32(0x3f800000) / f32(0x421d7ae1);
+    STORE(0x05c, to_bits(f32(last ? 0x41400000 : middle ? 0x41940000 : 0x41840000) * inv_div));
+    const Word h60 = to_bits(f32(last ? 0x40d00000 : middle ? 0x41500000 : 0x41300000) * inv_div);
+    STORE(0x060, h60);
+    STORE(0x064, h60);
+    STORE(0x068, to_bits(f32(larger_068 ? 0x40200000 : Row >= 369 ? 0x3e800000 : 0x3f400000) * inv_div));
+    STORE(0x06c, to_bits(f32(last ? 0xc0000000 : 0u) * inv_div));
+    STORE(0x078, to_bits(f32(0x3c8efa39) * f32(0x41000000)));
+    const Word w7c = to_bits((f32(0x3c8efa39) * f32(0x421d7ae1)) * f32(negative_factor));
+    STORE(0x07c, w7c);
+    STORE(0x080, w7c);
+    STORE(0x090, to_bits(inv_div * f32(0x40a00000)));
+    STORE(0x0a0, to_bits(f32(last ? 0x41a00000 : middle ? 0x41c80000 : 0x41b00000) /
+                         (f32(0x4051eb85) * f32(0x4051eb85))));
+    STORE(0x0a4, to_bits(wheelbase));
 
     static constexpr Word coefficients[13] = {
         !last && derived ? 0x3d5d2f1b : 0x3cf5c28f,
@@ -307,27 +261,16 @@ void initialize_calibration() {
         last ? 0x3d99999a : (derived || repeat) ? 0x3dcccccd : 0x3d8a3d71,
     };
     if constexpr (derived) {
-        X87_LITERAL("flds", 0x42652ee1);
-        X87_LITERAL("fmuls", 0xbb449ba6);
-        if constexpr (Row == 361) store_coefficient_range<0x0b8, 0x0d0, coefficients>(record);
-        if constexpr (Row == 366) store_coefficient_range<0x0b8, 0x0cc, coefficients>(record);
-        X87_STORE("fstps", 0x0b4);
+        STORE(0x0b4, to_bits(f32(0x42652ee1) * f32(0xbb449ba6)));
+    } else {
+        STORE(0x0b4, 0);
     }
+    store_coefficient_range<0x0b8, 0x0ec, coefficients>(record);
 
     // Slot 342 writes the same live scale cell earlier in the CRT order.
-    X87_INPUT("flds", zero_storage[scale_offset]);
-    X87_LITERAL("fmuls", derived ? 0x3db2ca58 : 0x3e0d1b71);
-    if constexpr (!derived && (Row >= 362 && Row != 364)) STORE(0x0b4, 0);
-    constexpr std::size_t begin = Row == 361 ? 0x0d0 : Row == 366 ? 0x0cc :
-                                  early_derived || Row >= 362 ? 0x0b8 :
-                                  repeat ? 0x0c0 : 0x0bc;
-    constexpr std::size_t finish = Row == 361 ? 0x0e8 : Row == 366 ? 0x0e4 :
-                                   last ? 0x0c8 : Row == 362 || Row == 363 || Row == 365 ? 0x0cc :
-                                   early_derived || Row == 364 ? 0x0d0 :
-                                   repeat ? 0x0d8 : 0x0d4;
-    store_coefficient_range<begin, finish, coefficients>(record);
-    X87_STORE("fstps", 0x1c0);
-    store_coefficient_range<finish, 0x0ec, coefficients>(record);
+    float live_scale = 0.0f;
+    std::memcpy(&live_scale, zero_storage + scale_offset, sizeof(live_scale));
+    STORE(0x1c0, to_bits(static_cast<long double>(live_scale) * f32(derived ? 0x3db2ca58 : 0x3e0d1b71)));
 
     if constexpr (last) install_prime_pointers<prime_last>(record, std::make_index_sequence<prime_slots>{});
     else if constexpr (derived) install_prime_pointers<prime_full>(record, std::make_index_sequence<prime_slots>{});
@@ -336,10 +279,6 @@ void initialize_calibration() {
     STORE(0x1b8, Row == 361 ? 65u : 0xffffffffu);
     STORE(0x1bc, last ? 0x45610000 : repeat ? 0x459c4000 : 0x456d8000);
 }
-#undef X87_MUL_PREVIOUS
-#undef X87_STORE
-#undef X87_LITERAL
-#undef X87_INPUT
 #undef STORE
 } // namespace
 

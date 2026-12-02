@@ -31,16 +31,9 @@ void decimal(RtsErrorRegisters* r, bool signed_value, bool wide) {
     do {
         const auto next_high = high / 10u;
         auto remainder = high % 10u;
-        std::uint32_t next_low;
-        // The native two-DIV wide step keeps the second quotient within one DWORD.
-        __asm {
-            mov eax, low_word
-            mov edx, remainder
-            mov ecx, 10
-            div ecx
-            mov next_low, eax
-            mov remainder, edx
-        }
+        const std::uint64_t combined = (static_cast<std::uint64_t>(remainder) << 32) | low_word;
+        const auto next_low = static_cast<std::uint32_t>(combined / 10u);
+        remainder = static_cast<std::uint32_t>(combined % 10u);
         digits[count++] = static_cast<std::uint8_t>(remainder + '0');
         low_word = next_low;
         high = next_high;

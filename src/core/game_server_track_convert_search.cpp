@@ -100,9 +100,11 @@ struct Projection {
 };
 
 __forceinline unsigned compare(long double left, const volatile float& right) {
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left < rhs) return c0;
+    if (left > rhs) return 0u;
+    if (left == rhs) return c3;
+    return c0 | c2 | c3;
 }
 
 __forceinline bool less(unsigned status) { return (status & (c0 | c2)) == c0; }
@@ -113,28 +115,23 @@ __forceinline bool within_end(unsigned status) {
 }
 
 __forceinline long double add(long double value, const volatile float& operand) {
-    __asm__ volatile("fadds %1" : "+t"(value) : "m"(operand));
-    return value;
+    return value + static_cast<long double>(operand);
 }
 
 __forceinline long double subtract(long double value, const volatile float& operand) {
-    __asm__ volatile("fsubs %1" : "+t"(value) : "m"(operand));
-    return value;
+    return value - static_cast<long double>(operand);
 }
 
 __forceinline long double multiply(long double value, const volatile float& operand) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(operand));
-    return value;
+    return value * static_cast<long double>(operand);
 }
 
 __forceinline long double subtract_from(long double value, const volatile float& operand) {
-    __asm__ volatile("fsubrs %1" : "+t"(value) : "m"(operand));
-    return value;
+    return static_cast<long double>(operand) - value;
 }
 
 __forceinline long double reciprocal(long double value) {
-    __asm__ volatile("fdivrs %1" : "+t"(value) : "m"(one));
-    return value;
+    return static_cast<long double>(one) / value;
 }
 
 __forceinline void store(volatile float& output, long double value) {
@@ -142,9 +139,7 @@ __forceinline void store(volatile float& output, long double value) {
 }
 
 __forceinline long double signed_value(const volatile Signed& word) {
-    long double value;
-    __asm__ volatile("fildl %1" : "=t"(value) : "m"(word));
-    return value;
+    return static_cast<long double>(word);
 }
 
 __forceinline Word wrap_segment(Word index) {
@@ -459,10 +454,7 @@ __declspec(noinline) Word __cdecl search_track_position_005144fa(
                 const long double past_end = subtract(binding_load_float(point.along), one);
                 score = add(multiply(past_end, row.real(8)), magnitude);
             }
-            unsigned short status;
-            __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status), "+t"(score)
-                : "m"(home.real(score_or_fraction)));
-            if (less(status)) {
+            if (less(compare(score, home.real(score_or_fraction)))) {
                 store(home.real(score_or_fraction), score);
                 home[best_or_inverse_width] = segment_index;
             }

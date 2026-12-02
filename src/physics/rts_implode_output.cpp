@@ -5,42 +5,25 @@ using archive_detail::field;
 using archive_detail::add;
 
 // rts.dll 10015E30, 55 bytes. Copies progress forward in DWORDs, then BYTES.
-__declspec(noinline) void __cdecl rts_implode_copy_10015e30(void*, const void*, std::uint32_t) {
-    volatile std::uint32_t* words;
-    __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
-    }
-    struct Capture { const void* volatile input; void* volatile output; volatile std::uint32_t count; } capture;
-    capture.input = reinterpret_cast<const void*>(words[1]);
-    capture.output = reinterpret_cast<void*>(words[0]);
-    capture.count = words[2];
-    auto dwords = capture.count >> 2;
+__declspec(noinline) void __cdecl rts_implode_copy_10015e30(void* output, const void* input, std::uint32_t count) {
+    auto dwords = count >> 2;
     while (dwords--) {
-        const auto value = field<std::uint32_t>(const_cast<void*>(capture.input));
-        capture.input = add(const_cast<void*>(capture.input), 4);
-        field<std::uint32_t>(capture.output) = value;
-        capture.output = add(capture.output, 4);
+        const auto value = field<std::uint32_t>(const_cast<void*>(input));
+        input = add(const_cast<void*>(input), 4);
+        field<std::uint32_t>(output) = value;
+        output = add(output, 4);
     }
-    auto bytes = capture.count & 3;
+    auto bytes = count & 3;
     while (bytes--) {
-        const auto value = field<std::uint8_t>(const_cast<void*>(capture.input));
-        capture.input = add(const_cast<void*>(capture.input), 1);
-        field<std::uint8_t>(capture.output) = value;
-        capture.output = add(capture.output, 1);
+        const auto value = field<std::uint8_t>(const_cast<void*>(input));
+        input = add(const_cast<void*>(input), 1);
+        field<std::uint8_t>(output) = value;
+        output = add(output, 1);
     }
 }
 
 // rts.dll 10015E70, 110 bytes. Only the low input BYTE supplies the fill value.
-__declspec(noinline) void __cdecl rts_implode_fill_10015e70(void*, std::uint32_t, std::uint32_t) {
-    volatile std::uint32_t* words;
-    __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
-    }
-    void* volatile output = reinterpret_cast<void*>(words[0]);
-    const auto value = words[1];
-    const auto count = words[2];
+__declspec(noinline) void __cdecl rts_implode_fill_10015e70(void* output, std::uint32_t value, std::uint32_t count) {
     const auto byte = value & 255;
     const auto word = byte | (byte << 8) | (byte << 16) | (byte << 24);
     auto dwords = count >> 2;
@@ -76,19 +59,7 @@ __declspec(noinline) void __cdecl rts_implode_flush_10015ee0(void* work) {
 }
 
 // rts.dll 10015DA0, 139 bytes. Recursive low-byte output precedes the late work-field reads.
-__declspec(noinline) void __cdecl rts_implode_bits_10015da0(void*, std::uint32_t, std::uint32_t) {
-    volatile std::uint32_t* words;
-    __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
-    }
-    struct Capture { void* volatile work; volatile std::uint32_t count, value; } capture;
-    capture.count = words[1];
-    capture.work = reinterpret_cast<void*>(words[0]);
-    capture.value = words[2];
-    auto* work = capture.work;
-    auto& count = capture.count;
-    auto& value = capture.value;
+__declspec(noinline) void __cdecl rts_implode_bits_10015da0(void* work, std::uint32_t count, std::uint32_t value) {
     if (count > 8) {
         const auto low = value;
         count -= 8;

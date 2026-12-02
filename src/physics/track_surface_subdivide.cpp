@@ -45,12 +45,9 @@ void __cdecl subdivide_surface_samples_005101c0(
     constexpr auto midpoint = midpoint_surface_sample_005102e0;
     constexpr auto subdivide = subdivide_surface_samples_005101c0;
 #endif
-    __asm__ volatile("" : : "m"(samples), "m"(start_height), "m"(start_tangent), "m"(end_height),
-                            "m"(end_tangent), "m"(boundary), "m"(span));
-    auto* const homes = static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8;
-    auto* const values = reinterpret_cast<float*>(homes + 4);
+    float values[6] = {start_height, start_tangent, end_height, end_tangent, boundary, span};
     const volatile float* const live = values;
-    auto& sample_home = *reinterpret_cast<void* const volatile*>(homes);
+    void* const volatile sample_home = samples;
     // Only strictly less is terminal; equality and unordered span take the split.
     if (binding_compare_float(binding_load_float(live[5]), sample_step) == X87Order::less) {
         auto* const output = sample_home;

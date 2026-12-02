@@ -8,9 +8,11 @@
 namespace nr::graphics {
 namespace {
 std::uint16_t compare_priority(long double priority, const volatile float& threshold) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(priority), "m"(threshold) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(threshold);
+    if (priority > rhs) return 0x0000u;
+    if (priority < rhs) return 0x0100u;
+    if (priority == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool below_priority(long double priority, const volatile float& threshold) {

@@ -7,10 +7,17 @@
 #include "protected_integer_lifecycle_internal.h"
 #include "physics/session_collision_helpers.h"
 #include "physics/track_coordinates.h"
-#include <intrin.h>
+#include <cstring>
 
-#pragma intrinsic(_AddressOfReturnAddress)
-#pragma optimize("", off)
+namespace {
+template <class To, class From>
+inline To bit_cast_u32(From src) {
+    static_assert(sizeof(To) == sizeof(From));
+    To dst;
+    std::memcpy(&dst, &src, sizeof(To));
+    return dst;
+}
+}
 
 #define MODEL_HALF SESSION_MODEL_PROFILE(track_half_006ea44c, session_half_006e944c)
 #define MODEL_ZERO SESSION_MODEL_PROFILE(track_zero_006ea454, session_zero_006e9454)
@@ -25,7 +32,7 @@
 #define TAKE_LINK SESSION_MODEL_PROFILE(take_collision_link_00577c80, take_collision_link_00577790)
 
 namespace SESSION_MODEL_NAMESPACE {
-using U=std::uint32_t;
+using U = std::uint32_t;
 using core::integer_lifecycle_detail::word;
 using core::expand_session_model_bounds_004339c0;
 using core::initialize_session_model_bounds_00433ae0;
@@ -54,336 +61,194 @@ constexpr auto* selected_model = server_zero_state_00760000 + (0x00893800 - 0x00
 constexpr auto* model_bank = server_zero_state_00760000 + (0x00c73e90 - 0x00760000);
 #endif
 
-U height(void* geometry,U index) {
-    void* record=session_model_bank_record(geometry,index);U result;
-    __asm {mov eax,record
-        mov ecx,geometry
-        fld dword ptr [eax]
-        fsub dword ptr [ecx+5ch]
-        fstp result}
-    return result;
+float height(void* geometry, U index) {
+    void* record = session_model_bank_record(geometry, index);
+    return word<float>(record, 0) - word<float>(geometry, 0x5c);
 }
-U weight(void* geometry,U index) {
-    void* record=session_model_bank_record(geometry,index);U result;
-    __asm {mov eax,record
-        fld dword ptr [eax+10h]
-        fstp result}
-    return result;
+
+float weight(void* geometry, U index) {
+    void* record = session_model_bank_record(geometry, index);
+    return word<float>(record, 0x10);
 }
 }
 
 // Main and Server 00432D90. The profiles differ in their storage and providers.
-__declspec(noinline) U __cdecl copy_selected_session_model_00432d90(U,U,U,void*) {
-    auto* homes=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    const U initial_kind=homes[2];
-    if(!prepare_session_model_type_00433610(initial_kind))return 0;
-    const U model=homes[0];
-    auto* previous=word<void*>(SESSION_MODEL_PROFILE(server_model_objects_00883500, model_objects),model*4u);
-    if(previous) {
-        const U count=word<U>(previous,0x3c)-1u;word(previous,0x3c)=count;
-        if(static_cast<std::int32_t>(count)<=0) {
-            using Delete=void(__fastcall*)(void*,void*,U);
-            word<Delete>(word<void*>(previous))(previous,nullptr,1);
+U __cdecl copy_selected_session_model_00432d90(U model, U context, U initial_kind, void* auxiliary) {
+    if (!prepare_session_model_type_00433610(initial_kind)) return 0;
+
+    auto* previous = word<void*>(SESSION_MODEL_PROFILE(server_model_objects_00883500, model_objects), model * 4u);
+    if (previous) {
+        const U count = word<U>(previous, 0x3c) - 1u;
+        word(previous, 0x3c) = count;
+        if (static_cast<std::int32_t>(count) <= 0) {
+            using Delete = void (__fastcall*)(void*, void*, U);
+            word<Delete>(word<void*>(previous))(previous, nullptr, 1);
         }
-        word(SESSION_MODEL_PROFILE(server_model_objects_00883500, model_objects),model*4u)=0;
-        word(SESSION_MODEL_PROFILE(server_model_states_008903c8, model_states),model*4u)=0;
+        word(SESSION_MODEL_PROFILE(server_model_objects_00883500, model_objects), model * 4u) = 0;
+        word(SESSION_MODEL_PROFILE(server_model_states_008903c8, model_states), model * 4u) = 0;
     }
     release_selected_session_model_00432d30();
-    auto* geometry=word<std::uint8_t*>(SESSION_MODEL_PROFILE(car_configuration_map_00725ab8, car_configuration_map_00724ab8),(initial_kind+homes[1]*6u)*4u);
-    auto* const rows=reinterpret_cast<std::uint8_t*>(SESSION_MODEL_PROFILE(session_contact_rows_00725b30, session_contact_rows_00724b30));
-    auto* const parts_slots=SESSION_MODEL_PROFILE(selected_collision_parts_0089477c, selected_parts);
-    auto* const selected_slot=SESSION_MODEL_PROFILE(selected_collision_model_00894790, selected_model);
-    U front_long,front_half,rear_long,rear_half,height0,height1,height2,height3,weight0,weight1,weight2;
-    U front_half_squared,mass,inertia_x,inertia_y,inertia_z;
-    void* auxiliary;
-    __asm {
-        mov esi,geometry
-        fld dword ptr [esi+48h]
-        fmul dword ptr [esi+38h]
-        fstp front_long
-        fld dword ptr [esi+3ch]
-        fmul dword ptr MODEL_HALF
-        fstp front_half
-    }
-    height0=height(geometry,0);height1=height(geometry,1);
-    __asm {
-        mov esi,geometry
-        fld dword ptr [esi+38h]
-        fsub front_long
-        fstp rear_long
-        fld dword ptr [esi+40h]
-        fmul dword ptr MODEL_HALF
-        fstp rear_half
-    }
-    height2=height(geometry,2);height3=height(geometry,3);
-    weight0=weight(geometry,0);weight2=weight(geometry,2);weight1=weight(geometry,1);
-    void* last_bank=session_model_bank_record(geometry,3);
-    // Main 00432EF9..00433013. Preserve extended values and every native 32-bit spill.
-    __asm {
-        mov esi,geometry
-        mov edx,last_bank
-        fld dword ptr [edx + 010h]
-        fld rear_half
-        fmul rear_half
-        fld rear_long
-        fmul rear_long
-        fld front_half
-        fmul front_half
-        fstp front_half_squared
-        fld front_long
-        fmul front_long
-        fld dword ptr [esi + 024h]
-        fmul dword ptr MODEL_HALF
-        fadd dword ptr [esi + 08h]
-        fadd dword ptr MASS_BIAS
-        fstp mass
-        fld height3
-        fmul height3
-        fstp height3
-        fld height2
-        fmul height2
-        fstp height2
-        fld height1
-        fmul height1
-        fstp height1
-        fld height0
-        fmul height0
-        fstp height0
-        fld st(1)
-        fadd st, st(3)
-        fld st(4)
-        fadd weight2
-        fmulp st(1), st
-        fld st(1)
-        fadd front_half_squared
-        fld weight1
-        fadd weight0
-        fmulp st(1), st
-        faddp st(1), st
-        fld mass
-        fmul dword ptr [esi + 018h]
-        faddp st(1), st
-        fstp inertia_z
-        fld height0
-        fadd st, st(1)
-        fmul weight0
-        fxch st(1)
-        fadd height1
-        fmul weight1
-        faddp st(1), st
-        fld st(1)
-        fadd height2
-        fmul weight2
-        faddp st(1), st
-        fxch st(1)
-        fadd height3
-        fmul st, st(3)
-        faddp st(1), st
-        fld mass
-        fmul dword ptr [esi + 014h]
-        faddp st(1), st
-        fstp inertia_y
-        fld front_half_squared
-        fadd height0
-        fmul weight0
-        fld front_half_squared
-        fadd height1
-        mov eax,homes
-        mov eax,[eax+0ch]
-        mov auxiliary,eax
-        fmul weight1
-        faddp st(1), st
-        fld st(1)
-        fadd height2
-        fmul weight2
-        faddp st(1), st
-        fxch st(1)
-        fadd height3
-        fmul st, st(2)
-        faddp st(1), st
-        fld mass
-        fmul dword ptr [esi + 010h]
-        faddp st(1), st
-        fstp inertia_x
-        fstp st(0)
-    }
-    SESSION_MODEL_PROFILE(initialize_model_reciprocals_005f5fa0, initialize_model_reciprocals_005f5ab0)(auxiliary,mass,inertia_x,inertia_y,inertia_z);
-    U parts[9]={};U lower_x,upper_x,lower_y,upper_y,lower_z,upper_z,z_offset;
-    __asm {
-        mov esi,geometry
-        fld dword ptr RESPONSE_BASELINE
-        fdiv dword ptr HEIGHT_DIVISOR
-        fsub dword ptr [esi+5ch]
-        fstp z_offset
-    }
-    initialize_session_model_bounds_00433ae0(&lower_x,&upper_x,&lower_y,&upper_y,&lower_z,&upper_z,rows,16);
-    __asm {fld upper_z
-        fadd z_offset
-        fstp upper_z
-        fld lower_z
-        fadd z_offset
-        fstp lower_z}
-    void* inner=MAKE_BOUNDS(SESSION_MODEL_PROFILE(session_selected_inner_bounds_00893868, selected_inner),nullptr,upper_x,lower_x,upper_y,lower_y,upper_z,lower_z,reinterpret_cast<U>(auxiliary));
-    U tail=word<U>(inner,12);
-    for(U index=0;index<16;++index) {
-        auto* row=rows+index*20u;U z,status;
-        __asm {mov eax,row
-            fld z_offset
-            fadd dword ptr [eax+8]
-            fstp z}
-        void* normal=MAKE_NORMAL(SESSION_MODEL_PROFILE(session_selected_normals_008842a0, selected_normals)+index*0x41u,nullptr,word<U>(row),word<U>(row,4),z,word<U>(row,12),word<U>(row,16),reinterpret_cast<U>(auxiliary),0x11);
-        __asm {mov eax,row
-            fld dword ptr [eax+10h]
-            fcomp dword ptr MODEL_ZERO}
-        word(normal,8)=tail;tail=reinterpret_cast<U>(normal);
-        __asm {fnstsw ax
-            movzx eax,ax
-            mov status,eax}
-        if(!(status&0x4100u)) {
-            const auto selected=SESSION_MODEL_PROFILE(session_contact_parts_006ee520, session_contact_parts_006ed520)[index];
-            if(selected!=-1)parts[4+selected]=reinterpret_cast<U>(normal);
+
+    auto* geometry = word<std::uint8_t*>(
+        SESSION_MODEL_PROFILE(car_configuration_map_00725ab8, car_configuration_map_00724ab8),
+        (initial_kind + context * 6u) * 4u);
+    auto* const rows = reinterpret_cast<std::uint8_t*>(
+        SESSION_MODEL_PROFILE(session_contact_rows_00725b30, session_contact_rows_00724b30));
+    auto* const parts_slots = SESSION_MODEL_PROFILE(selected_collision_parts_0089477c, selected_parts);
+    auto* const selected_slot = SESSION_MODEL_PROFILE(selected_collision_model_00894790, selected_model);
+
+    const float half = *reinterpret_cast<const float*>(&MODEL_HALF);
+    const float zero = *reinterpret_cast<const float*>(&MODEL_ZERO);
+    const float mass_bias = *reinterpret_cast<const float*>(&MASS_BIAS);
+    const float height_divisor = *reinterpret_cast<const float*>(&HEIGHT_DIVISOR);
+    const float contact_margin = *reinterpret_cast<const float*>(&CONTACT_MARGIN);
+    const float response_baseline = *reinterpret_cast<const float*>(&RESPONSE_BASELINE);
+
+    const float front_long = word<float>(geometry, 0x48) * word<float>(geometry, 0x38);
+    const float front_half = word<float>(geometry, 0x3c) * half;
+    const float h0 = height(geometry, 0);
+    const float h1 = height(geometry, 1);
+    const float rear_long = word<float>(geometry, 0x38) - front_long;
+    const float rear_half = word<float>(geometry, 0x40) * half;
+    const float h2 = height(geometry, 2);
+    const float h3 = height(geometry, 3);
+    const float w0 = weight(geometry, 0);
+    const float w2 = weight(geometry, 2);
+    const float w1 = weight(geometry, 1);
+    void* last_bank = session_model_bank_record(geometry, 3);
+    const float w3 = word<float>(last_bank, 0x10);
+
+    const float rh2 = rear_half * rear_half;
+    const float rl2 = rear_long * rear_long;
+    const float fh2 = front_half * front_half;
+    const float fl2 = front_long * front_long;
+    const float mass = word<float>(geometry, 0x24) * half + word<float>(geometry, 0x08) + mass_bias;
+    const float h0_2 = h0 * h0;
+    const float h1_2 = h1 * h1;
+    const float h2_2 = h2 * h2;
+    const float h3_2 = h3 * h3;
+
+    const float inertia_z =
+        (rl2 + rh2) * (w3 + w2) + (fl2 + fh2) * (w1 + w0) + mass * word<float>(geometry, 0x18);
+    const float inertia_y =
+        (h0_2 + fl2) * w0 + (fl2 + h1_2) * w1 + (rl2 + h2_2) * w2 + (rl2 + h3_2) * w3 +
+        mass * word<float>(geometry, 0x14);
+    const float inertia_x =
+        (fh2 + h0_2) * w0 + (fh2 + h1_2) * w1 + (rh2 + h2_2) * w2 + (rh2 + h3_2) * w3 +
+        mass * word<float>(geometry, 0x10);
+
+    SESSION_MODEL_PROFILE(initialize_model_reciprocals_005f5fa0, initialize_model_reciprocals_005f5ab0)(
+        auxiliary, bit_cast_u32<U>(mass), bit_cast_u32<U>(inertia_x),
+        bit_cast_u32<U>(inertia_y), bit_cast_u32<U>(inertia_z));
+
+    U parts[9] = {};
+    U lower_x, upper_x, lower_y, upper_y, lower_z, upper_z;
+    const float z_offset = response_baseline / height_divisor - word<float>(geometry, 0x5c);
+    initialize_session_model_bounds_00433ae0(&lower_x, &upper_x, &lower_y, &upper_y, &lower_z, &upper_z, rows, 16);
+    upper_z = bit_cast_u32<U>(bit_cast_u32<float>(upper_z) + z_offset);
+    lower_z = bit_cast_u32<U>(bit_cast_u32<float>(lower_z) + z_offset);
+
+    void* inner = MAKE_BOUNDS(
+        SESSION_MODEL_PROFILE(session_selected_inner_bounds_00893868, selected_inner), nullptr,
+        upper_x, lower_x, upper_y, lower_y, upper_z, lower_z, reinterpret_cast<U>(auxiliary));
+    U tail = word<U>(inner, 12);
+    for (U index = 0; index < 16; ++index) {
+        auto* row = rows + index * 20u;
+        const U z = bit_cast_u32<U>(z_offset + word<float>(row, 8));
+        void* normal = MAKE_NORMAL(
+            SESSION_MODEL_PROFILE(session_selected_normals_008842a0, selected_normals) + index * 0x41u,
+            nullptr, word<U>(row), word<U>(row, 4), z, word<U>(row, 12), word<U>(row, 16),
+            reinterpret_cast<U>(auxiliary), 0x11);
+        const float row_flag = word<float>(row, 0x10);
+        word(normal, 8) = tail;
+        tail = reinterpret_cast<U>(normal);
+        if (row_flag > zero) {
+            const auto selected = SESSION_MODEL_PROFILE(session_contact_parts_006ee520, session_contact_parts_006ed520)[index];
+            if (selected != -1) parts[4 + selected] = reinterpret_cast<U>(normal);
         }
     }
-    word(inner,12)=tail;
-    write_session_model_geometry_rows_00433b40(rows,homes[1],homes[2]);
+    word(inner, 12) = tail;
+    write_session_model_geometry_rows_00433b40(rows, context, initial_kind);
+
     U special[4][5];
-#if defined(NR2003_SERVER_FOREGROUND)
-    for(U index=0;index<4;++index) {
-        special[index][0]=word<U>(rows,0x140+index*20u);
-        U y;
-        if(index<2) {__asm {mov esi,geometry
-            fld dword ptr [esi+3ch]
-            fmul dword ptr MODEL_HALF
-            fsub dword ptr CONTACT_MARGIN}}
-        else {__asm {mov esi,geometry
-            fld dword ptr [esi+40h]
-            fmul dword ptr MODEL_HALF
-            fsub dword ptr CONTACT_MARGIN}}
-        if(index&1u){__asm fchs}
-        __asm fstp y
-        special[index][1]=y;special[index][2]=height(geometry,index);
-        special[index][3]=word<U>(rows,0x190+index*4u);special[index][4]=0;
+    for (U index = 0; index < 4; ++index) {
+        special[index][0] = word<U>(rows, 0x140 + index * 20u);
+        float y = (index < 2 ? word<float>(geometry, 0x3c) : word<float>(geometry, 0x40)) * half - contact_margin;
+        if (index & 1u) y = -y;
+        special[index][1] = bit_cast_u32<U>(y);
+        special[index][2] = bit_cast_u32<U>(height(geometry, index));
+        special[index][3] = word<U>(rows, 0x190 + index * 4u);
+        special[index][4] = 0;
     }
-#else
-    // Main 00433186..004332D3. Keep each live row read on its native side of the bank lookup.
-    __asm {
-        mov eax, dword ptr session_contact_rows_00725b30[140h]
-        mov dword ptr special[00h], eax
-        mov esi,geometry
-        fld dword ptr [esi+3ch]
-        fmul dword ptr MODEL_HALF
-        fsub dword ptr CONTACT_MARGIN
-        fstp dword ptr special[04h]
-        mov dword ptr special[10h], 0
+
+    expand_session_model_bounds_004339c0(&lower_x, &upper_x, &lower_y, &upper_y, &lower_z, &upper_z, special, 4);
+    void* outer = MAKE_BOUNDS(
+        SESSION_MODEL_PROFILE(session_selected_outer_bounds_00894570, selected_outer), nullptr,
+        upper_x, lower_x, upper_y, lower_y, upper_z, lower_z, reinterpret_cast<U>(auxiliary));
+    word(inner, 8) = word<U>(outer, 12);
+    word(outer, 12) = reinterpret_cast<U>(inner);
+
+    for (U index = 0; index < 4; ++index) {
+        const auto* row = special[index];
+        void* variant = MAKE_VARIANT(
+            SESSION_MODEL_PROFILE(session_selected_variants_008833e8, selected_variants) + index * 0x45u,
+            nullptr, row[0], row[1], row[2], row[3], reinterpret_cast<U>(auxiliary), 0x13, index);
+        parts[index] = reinterpret_cast<U>(variant);
+        word(variant, 8) = word<U>(outer, 12);
+        word(outer, 12) = reinterpret_cast<U>(variant);
     }
-    const void* bank=session_model_bank_record(geometry,0);
-    __asm {
-        mov eax, dword ptr session_contact_rows_00725b30[190h]
-        mov edx, dword ptr session_contact_rows_00725b30[154h]
-        mov dword ptr special[0ch], eax
-        mov dword ptr special[14h], edx
-        mov eax,bank
-        mov esi,geometry
-        fld dword ptr [eax]
-        fsub dword ptr [esi+5ch]
-        fstp dword ptr special[08h]
-        fld dword ptr [esi+3ch]
-        fmul dword ptr MODEL_HALF
-        fsub dword ptr CONTACT_MARGIN
-        fchs
-        fstp dword ptr special[18h]
-        mov dword ptr special[24h], 0
+
+    void* selected = TAKE_LINK(0x5b);
+    if (selected) selected = MAKE_LINK(selected, nullptr, outer, nullptr, nullptr, 0);
+    word(selected_slot) = reinterpret_cast<U>(selected);
+    if (!selected) return 0;
+
+    for (U index = 0; index < 9; ++index) word(selected, 0x18 + index * 4u) = parts[index];
+    word(selected, 0x3c) = word<U>(selected, 0x3c) + 1u;
+
+    const U order[] = {4, 0, 1, 2, 3};
+    U acquired = 0;
+    for (; acquired < 5; ++acquired) {
+        const U index = order[acquired];
+        void* node = TAKE_LINK(0x5b);
+        if (node) {
+            node = MAKE_LINK(
+                node, nullptr,
+                index == 4 ? inner : reinterpret_cast<void*>(parts[index]),
+                nullptr, index == 4 ? nullptr : special[index], 0);
+        }
+        word(parts_slots, index * 4u) = reinterpret_cast<U>(node);
+        if (!node) break;
+        word(node, 0x3c) = word<U>(node, 0x3c) + 1u;
     }
-    bank=session_model_bank_record(geometry,1);
-    __asm {
-        mov eax, dword ptr session_contact_rows_00725b30[194h]
-        mov edx, dword ptr session_contact_rows_00725b30[168h]
-        mov dword ptr special[20h], eax
-        mov dword ptr special[28h], edx
-        mov eax,bank
-        mov esi,geometry
-        fld dword ptr [eax]
-        fsub dword ptr [esi+5ch]
-        fstp dword ptr special[1ch]
-        fld dword ptr [esi+40h]
-        fmul dword ptr MODEL_HALF
-        fsub dword ptr CONTACT_MARGIN
-        fstp dword ptr special[2ch]
-        mov dword ptr special[38h], 0
-    }
-    bank=session_model_bank_record(geometry,2);
-    __asm {
-        mov eax, dword ptr session_contact_rows_00725b30[198h]
-        mov edx, dword ptr session_contact_rows_00725b30[17ch]
-        mov dword ptr special[34h], eax
-        mov dword ptr special[3ch], edx
-        mov eax,bank
-        mov esi,geometry
-        fld dword ptr [eax]
-        fsub dword ptr [esi+5ch]
-        fstp dword ptr special[30h]
-        fld dword ptr [esi+40h]
-        fmul dword ptr MODEL_HALF
-        fsub dword ptr CONTACT_MARGIN
-        fchs
-        fstp dword ptr special[40h]
-        mov dword ptr special[4ch], 0
-    }
-    bank=session_model_bank_record(geometry,3);
-    __asm {
-        mov eax,bank
-        mov esi,geometry
-        fld dword ptr [eax]
-        fsub dword ptr [esi+5ch]
-        fstp dword ptr special[44h]
-        mov eax, dword ptr session_contact_rows_00725b30[19ch]
-        mov dword ptr special[48h], eax
-    }
-#endif
-    expand_session_model_bounds_004339c0(&lower_x,&upper_x,&lower_y,&upper_y,&lower_z,&upper_z,special,4);
-    void* outer=MAKE_BOUNDS(SESSION_MODEL_PROFILE(session_selected_outer_bounds_00894570, selected_outer),nullptr,upper_x,lower_x,upper_y,lower_y,upper_z,lower_z,reinterpret_cast<U>(auxiliary));
-    word(inner,8)=word<U>(outer,12);word(outer,12)=reinterpret_cast<U>(inner);
-    for(U index=0;index<4;++index) {
-        // The native code reloads this public auxiliary word for each variant.
-        const auto* row=special[index];
-        void* variant=MAKE_VARIANT(SESSION_MODEL_PROFILE(session_selected_variants_008833e8, selected_variants)+index*0x45u,nullptr,row[0],row[1],row[2],row[3],homes[3],0x13,index);
-        parts[index]=reinterpret_cast<U>(variant);word(variant,8)=word<U>(outer,12);word(outer,12)=reinterpret_cast<U>(variant);
-    }
-    void* selected=TAKE_LINK(0x5b);
-    if(selected)selected=MAKE_LINK(selected,nullptr,outer,nullptr,nullptr,0);
-    word(selected_slot)=reinterpret_cast<U>(selected);
-    if(!selected)return 0;
-    for(U index=0;index<9;++index)word(selected,0x18+index*4u)=parts[index];
-    word(selected,0x3c)=word<U>(selected,0x3c)+1u;
-    const U order[]={4,0,1,2,3};U acquired=0;
-    for(;acquired<5;++acquired) {
-        const U index=order[acquired];void* node=TAKE_LINK(0x5b);
-        if(node)node=MAKE_LINK(node,nullptr,index==4?inner:reinterpret_cast<void*>(parts[index]),nullptr,index==4?nullptr:special[index],0);
-        word(parts_slots,index*4u)=reinterpret_cast<U>(node);
-        if(!node)break;
-        word(node,0x3c)=word<U>(node,0x3c)+1u;
-    }
-    if(acquired==5) {
+
+    if (acquired == 5) {
         SESSION_MODEL_PROFILE(attach_selected_session_model_00578e80, attach_selected_session_model_00578990)(
-            SESSION_MODEL_PROFILE(server_model_bank_00c74e20, model_bank),nullptr,homes[0],word<void*>(selected_slot),parts_slots);
+            SESSION_MODEL_PROFILE(server_model_bank_00c74e20, model_bank),
+            nullptr, model, word<void*>(selected_slot), parts_slots);
         return 1;
     }
-    while(acquired) {
-        const U index=order[--acquired];void* node=word<void*>(parts_slots,index*4u);
-        const U count=word<U>(node,0x3c)-1u;word(node,0x3c)=count;
-        if(static_cast<std::int32_t>(count)<=0) {
-            using Delete=void(__fastcall*)(void*,void*,U);
-            word<Delete>(word<void*>(node))(node,nullptr,1);
+
+    while (acquired) {
+        const U index = order[--acquired];
+        void* node = word<void*>(parts_slots, index * 4u);
+        const U count = word<U>(node, 0x3c) - 1u;
+        word(node, 0x3c) = count;
+        if (static_cast<std::int32_t>(count) <= 0) {
+            using Delete = void (__fastcall*)(void*, void*, U);
+            word<Delete>(word<void*>(node))(node, nullptr, 1);
         }
-        word(parts_slots,index*4u)=0;
+        word(parts_slots, index * 4u) = 0;
     }
-    selected=word<void*>(selected_slot);
-    const U count=word<U>(selected,0x3c)-1u;word(selected,0x3c)=count;
-    if(static_cast<std::int32_t>(count)<=0) {
-        using Delete=void(__fastcall*)(void*,void*,U);
-        word<Delete>(word<void*>(selected))(selected,nullptr,1);
+
+    selected = word<void*>(selected_slot);
+    const U count = word<U>(selected, 0x3c) - 1u;
+    word(selected, 0x3c) = count;
+    if (static_cast<std::int32_t>(count) <= 0) {
+        using Delete = void (__fastcall*)(void*, void*, U);
+        word<Delete>(word<void*>(selected))(selected, nullptr, 1);
     }
-    word(selected_slot)=0;return 0;
+    word(selected_slot) = 0;
+    return 0;
 }
 }
-#pragma optimize("", on)

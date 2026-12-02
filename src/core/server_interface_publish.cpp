@@ -63,11 +63,15 @@ StartupSession* __cdecl server_session_interface_005385d0() {
     return session_interface_00bdfe9c;
 }
 
+extern std::uint8_t server_zero_state_00760000[0x84f000];
 std::int32_t __cdecl game_background_phase_0055a0b0();
 std::uint8_t* __cdecl background_recorder_00538630();
+std::uint32_t __cdecl mode_0056ddc0();
+std::int32_t __cdecl task_get_rate_005f7760();
 
 float startup_scalar_0074b754 = 10.0f;
 float startup_scalar_0074b758 = 10.0f;
+std::uint32_t published_interface_session_0074b760 = UINT32_MAX;
 extern const float startup_scalar_threshold_006e944c = 0.5f;
 
 namespace {
@@ -163,9 +167,102 @@ void __cdecl reset_background_interfaces_00538bf0() {
     visit_background_interfaces<1>();
 }
 
+// server.exe 00538C90: initialize background interfaces (vtable slot 2) and record live session index.
+void __cdecl stage_provider_00538c90() {
+    call_background_interface<2>(records_interface_00bdfea8);
+    call_background_interface<2>(startup_slot_00bdfeac);
+    call_background_interface<2>(startup_slot_00bdfeb4);
+    call_background_interface<2>(startup_slot_00bdfeb8);
+    call_background_interface<2>(startup_slot_00bdfebc);
+    call_background_interface<2>(background_interface_00bdfeb0);
+    call_background_interface<2>(startup_slot_00bdfed0);
+    for (unsigned i = 0; i != 2; ++i) call_background_interface<2>(startup_slot_00bdfec0[i]);
+    for (unsigned i = 0; i != 2; ++i) call_background_interface<2>(startup_slot_00bdfec4[i]);
+    for (unsigned i = 0; i != 26; ++i) call_background_interface<2>(startup_slot_00bdfecc[i]);
+    // 00566D70 -> 0055A1B0 reads DWORD [0x00C05848] into [0x0074B760].
+    std::uint32_t session_index = 0;
+    std::memcpy(&session_index,
+                server_zero_state_00760000 + (0x00c05848u - 0x00760000u),
+                sizeof(session_index));
+    static_cast<volatile std::uint32_t&>(published_interface_session_0074b760) = session_index;
+}
+
 // Server 00538D40 skips the two player interfaces.
 void __cdecl finalize_background_interfaces_00538d40() {
     visit_background_interfaces<3>();
+}
+
+namespace {
+
+double read_interface_clock(const void* receiver, std::uint32_t offset) {
+    double value = 0.0;
+    std::memcpy(&value, static_cast<const std::uint8_t*>(receiver) + offset, sizeof(value));
+    return value;
+}
+
+// server.exe 00524460 -> 00522010: update non-dedicated auxiliary clock and timer at 00BD01A0.
+void step_non_dedicated_auxiliary_00524460(double view_clock) {
+    auto* const aux = server_zero_state_00760000 + (0x00bd01a0u - 0x00760000u);
+    const auto rate = task_get_rate_005f7760();
+    std::memcpy(aux + 0xbd, &view_clock, sizeof(view_clock));
+    if (rate > 0) {
+        const float dt = 1.0f / static_cast<float>(rate);
+        std::memcpy(aux + 0xaf, &dt, sizeof(dt));
+        float timer = 0.0f;
+        std::memcpy(&timer, aux + 0xc5, sizeof(timer));
+        if (timer > 0.0f) {
+            timer -= dt;
+            std::memcpy(aux + 0xc5, &timer, sizeof(timer));
+        }
+    }
+}
+
+} // namespace
+
+// server.exe 00538EA0 (444 bytes): advance background interfaces whose clock >= live view clock.
+void __cdecl phase_four_provider_00538ea0() {
+    double view_clock = 0.0;
+    // 00566DE0 -> 0055A270 loads double [0x00C05854].
+    std::memcpy(&view_clock,
+                server_zero_state_00760000 + (0x00c05854u - 0x00760000u),
+                sizeof(view_clock));
+
+    if (!(read_interface_clock(startup_slot_00bdfecc[0], 0x0c) < view_clock)) {
+        for (unsigned i = 0; i != 26; ++i)
+            call_background_interface<8>(startup_slot_00bdfecc[i]);
+    }
+    if (!(read_interface_clock(startup_slot_00bdfec0[0], 0x0c) < view_clock)) {
+        for (unsigned i = 0; i != 2; ++i)
+            call_background_interface<8>(startup_slot_00bdfec0[i]);
+    }
+    if (!(read_interface_clock(startup_slot_00bdfec4[0], 0x0c) < view_clock)) {
+        for (unsigned i = 0; i != 2; ++i)
+            call_background_interface<8>(startup_slot_00bdfec4[i]);
+    }
+    if (!(read_interface_clock(startup_slot_00bdfed0, 0x0c) < view_clock))
+        call_background_interface<8>(startup_slot_00bdfed0);
+    if (!(read_interface_clock(startup_slot_00bdfebc, 0x0c) < view_clock))
+        call_background_interface<8>(startup_slot_00bdfebc);
+    if (!(read_interface_clock(background_interface_00bdfeb0, 0x0c) < view_clock))
+        call_background_interface<8>(background_interface_00bdfeb0);
+    if (!(read_interface_clock(startup_slot_00bdfeb8, 0x0c) < view_clock))
+        call_background_interface<8>(startup_slot_00bdfeb8);
+    if (!(read_interface_clock(startup_slot_00bdfeb4, 0x0c) < view_clock))
+        call_background_interface<8>(startup_slot_00bdfeb4);
+    if (!(read_interface_clock(startup_slot_00bdfeac, 0x0c) < view_clock))
+        call_background_interface<8>(startup_slot_00bdfeac);
+    if (!(read_interface_clock(records_interface_00bdfea8, 0x0c) < view_clock))
+        call_background_interface<8>(records_interface_00bdfea8);
+    if (!(read_interface_clock(background_interface_00bdfeb0, 0x1c) < view_clock))
+        call_background_interface<9>(background_interface_00bdfeb0);
+
+    if (static_cast<std::uint8_t>(mode_0056ddc0()) == 0) {
+        double refreshed_clock = 0.0;
+        std::memcpy(&refreshed_clock,
+                    server_zero_state_00760000 + (0x00c05854u - 0x00760000u),
+                    sizeof(refreshed_clock));
+        step_non_dedicated_auxiliary_00524460(refreshed_clock);
+    }
 }
 
 #pragma runtime_checks("", off)

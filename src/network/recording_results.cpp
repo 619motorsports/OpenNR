@@ -76,11 +76,8 @@ __declspec(noinline) void __cdecl rank_recorded_best_00594150(void* results_arg,
     struct alignas(8) {
         TimeWords times[row_count];
         std::int32_t columns[row_count];
-    } samples;
+    } samples{};
     static_assert(sizeof(samples) == 0x240);
-    // Invalid modes leave these stack slots untouched, not initialized to the sentinel.
-    // Tell the compiler the slots can hold bytes without making any machine stores.
-    __asm__ volatile("" : "=m"(samples));
     auto& times = samples.times;
     auto& columns = samples.columns;
     for (std::int32_t row = 0; row < row_count; ++row) {

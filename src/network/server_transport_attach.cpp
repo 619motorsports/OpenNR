@@ -18,7 +18,7 @@ __declspec(noinline) void __cdecl bind_game_server_context_004fa760(std::uint8_t
 namespace nr2003::network {
 
 // NR2003.exe 004FA790, 251 bytes. Acquisition rewrites the actual first incoming word.
-__declspec(noinline) void __cdecl attach_server_transports_004fa790(std::uint8_t*, void*) {
+__declspec(noinline) void __cdecl attach_server_transports_004fa790(std::uint8_t* context, void* config) {
     struct Capture {
         std::uint8_t* volatile* incoming;
         std::uint8_t* config;
@@ -27,18 +27,9 @@ __declspec(noinline) void __cdecl attach_server_transports_004fa790(std::uint8_t
         std::int32_t index;
         std::int32_t result;
     } volatile captured;
-    std::uint8_t* initial_context;
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov initial_context, eax
-    }
-    if (context_mode_005c2d20(initial_context) != 1) return;
-    __asm {
-        lea eax, [ebp + 8]
-        mov dword ptr captured.incoming, eax
-        mov eax, dword ptr [ebp + 0Ch]
-        mov captured.config, eax
-    }
+    if (context_mode_005c2d20(context) != 1) return;
+    captured.incoming = &context;
+    captured.config = static_cast<std::uint8_t*>(config);
     captured.options = captured.config + 4;
     if (client_field<std::int32_t>(captured.config, 4) == 2 && discovery_enabled_005cc7b0() != 0) {
         captured.index = 0;
@@ -63,27 +54,10 @@ __declspec(noinline) void __cdecl attach_server_transports_004fa790(std::uint8_t
     do {
         if (acquire_alternative_context_005c2940(const_cast<std::uint8_t**>(captured.incoming)) == 0) return;
         core::bind_game_server_context_004fa760(*captured.incoming);
-        // The index call leaves its second word pending for the selector.
-        __asm {
-            mov ebx, dword ptr captured.incoming
-            mov eax, dword ptr [ebx]
-            push captured.options
-            push eax
-            call context_index_005c2e10
-            mov ecx, eax
-            add esp, 4
-            shl ecx, 6
-            sub ecx, eax
-            shl ecx, 2
-            sub ecx, eax
-            lea edx, [ecx * 4]
-            add edx, offset core::game_server_records_00be11a7
-            add edx, 0C8h
-            push edx
-            call create_server_transport_005c35a0
-            add esp, 8
-            mov captured.result, eax
-        }
+        const auto slot_index = static_cast<std::uint32_t>(context_index_005c2e10(*captured.incoming));
+        auto* record = reinterpret_cast<SocketObject**>(
+            reinterpret_cast<std::uintptr_t>(core::game_server_records_00be11a7) + slot_index * 0x3ECu + 0xC8u);
+        captured.result = create_server_transport_005c35a0(record, captured.options);
         if (captured.result == 0) {
             release_alternative_context_005c29d0(*captured.incoming);
             return;

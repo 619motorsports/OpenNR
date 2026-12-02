@@ -41,12 +41,7 @@ void __cdecl construct_physical_models_004f55d0() {
         network::xor_bytes_00425e80(field,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
         auto* lock_address=field+12;
         // The native second word remains pending at the Win32 lock initializer.
-        __asm {
-            push 20h
-            push lock_address
-            call network::initialize_protected_lock_005f5870
-            add esp,8
-        }
+        network::initialize_protected_lock_005f5870(lock_address,0x20u);
         initialize_session_float_record_004f6320(object+0x4e0);
         construct_protected_double_record_004f6560(object+0x518);
         word(object,0x131b)=0xffffffffu;

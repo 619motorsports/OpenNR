@@ -90,12 +90,7 @@ void publish_parameter() {
     auto *const setup = reinterpret_cast<Setup *>(startup_zero_storage<setup_address>());
     auto result = (setup->*Read)(Index);
     auto &output = *reinterpret_cast<volatile decltype(result) *>(startup_zero_storage<Output>());
-    if constexpr (std::is_same_v<decltype(result), float>) {
-        // The stock caller stores and pops the binary32 x87 result directly.
-        __asm__ volatile("fstps %0" : "=m"(output) : "t"(result) : "st");
-    } else {
-        output = result;
-    }
+    output = result;
 }
 } // namespace
 

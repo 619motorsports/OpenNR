@@ -27,25 +27,22 @@ constexpr auto& relative_rate_scale = audio_relative_rate_scale_006f39f0;
 #endif
 constexpr std::uint32_t relative_rate_one = 0x3f800000; // Main 006E97D8 / Server 006E87D8
 
-std::uint16_t compare_x87(std::uint32_t input, const std::uint32_t (&limit)[2]) {
-    std::uint16_t status;
-    __asm__ volatile("flds %1; fcompl %2; fnstsw %0"
-        : "=a"(status) : "m"(input), "m"(limit) : "st");
-    return status;
+float float_from_bits(std::uint32_t raw) {
+    float value;
+    std::memcpy(&value, &raw, sizeof value);
+    return value;
+}
+
+double double_from_words(const std::uint32_t (&words)[2]) {
+    double value;
+    std::memcpy(&value, words, sizeof value);
+    return value;
 }
 
 std::uint32_t scale_and_truncate(std::uint32_t input, const std::uint32_t& scale) {
-    std::uint16_t previous, towardZero;
-    std::uint64_t integer;
-    // Keep the x87 multiply and the private CRT's signed qword conversion.
-    __asm__ volatile(
-        "flds %[input]; fmuls %[scale]; fstcw %[previous]; fwait;"
-        "movw %[previous], %%ax; orw $0x0c00, %%ax; movw %%ax, %[chop];"
-        "fldcw %[chop]; fistpll %[integer]; fldcw %[previous]"
-        : [previous] "=m"(previous), [chop] "=m"(towardZero), [integer] "=m"(integer)
-        : [input] "m"(input), [scale] "m"(scale)
-        : "ax", "cc", "st");
-    return static_cast<std::uint32_t>(integer);
+    const auto product = static_cast<long double>(float_from_bits(input)) *
+        static_cast<long double>(float_from_bits(scale));
+    return static_cast<std::uint32_t>(static_cast<std::int64_t>(product));
 }
 
 std::uint32_t bits(float value) {
@@ -60,13 +57,9 @@ std::uint32_t buffer_rate_bits(const AudioBuffer* buffer) {
     return raw;
 }
 
-bool odd_condition(std::uint16_t status, std::uint16_t first, std::uint16_t second) {
-    return ((status & first) != 0) != ((status & second) != 0);
-}
-
 std::uint32_t convert_audio_rate(std::uint32_t input, const volatile std::uint32_t& minimum,
     const volatile std::uint32_t& maximum) {
-    if (odd_condition(compare_x87(input, rate_limit), 0x0400, 0x4000))
+    if (static_cast<double>(float_from_bits(input)) == double_from_words(rate_limit))
         return 0;
     const auto rate = scale_and_truncate(input, rate_scale);
     const auto lo = minimum;
@@ -76,22 +69,20 @@ std::uint32_t convert_audio_rate(std::uint32_t input, const volatile std::uint32
 }
 
 std::int32_t convert_audio_pan(std::uint32_t raw) {
-    if (!odd_condition(compare_x87(raw, pan_zero), 0x0100, 0x0400) &&
-        (compare_x87(raw, pan_zero) & 0x4100) != 0) return 0;
+    const double value = static_cast<double>(float_from_bits(raw));
+    const double zero = double_from_words(pan_zero);
+    if (!(value < zero) && !(value > zero)) return 0;
     const auto pan = static_cast<std::int32_t>(scale_and_truncate(raw, pan_scale));
     return pan < -10000 ? -10000 : pan > 10000 ? 10000 : pan;
 }
 
 // 004F4330 and 004F3E40 return the unrounded product in ST0.
 long double relative_audio_rate(std::uint32_t rate) {
-    long double result;
     if (rate) {
-        __asm__ volatile("fildl %1; fmuls %2"
-            : "=t"(result) : "m"(rate), "m"(relative_rate_scale));
-    } else {
-        __asm__ volatile("flds %1" : "=t"(result) : "m"(relative_rate_one));
+        return static_cast<long double>(static_cast<std::int32_t>(rate)) *
+            static_cast<long double>(float_from_bits(relative_rate_scale));
     }
-    return result;
+    return static_cast<long double>(float_from_bits(relative_rate_one));
 }
 
 } // namespace

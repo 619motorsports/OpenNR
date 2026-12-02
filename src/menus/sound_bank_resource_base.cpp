@@ -1,5 +1,5 @@
 #include "sound_bank_resource.h"
-#include "wave_voice_fields.h"
+#include "wave_voice.h"
 
 namespace nr2003 {
 namespace {
@@ -81,13 +81,14 @@ std::uint32_t __fastcall finish_sound_bank_base_004ec2a0(SoundBankResource*, voi
 
 namespace server {
 
-extern void* const wave_voice_table_006f2938[11];
+menus::WaveVoice* __fastcall initialize_voice_base_004ecaa0(
+    menus::WaveVoice*, void*, std::uint32_t scale_bits, std::uint32_t mode);
 
-// Server 004EA320 and 004ECAA0. Both images use the same field order.
+// Server 004EA32E calls the same base initializer as the PCM voice.
 SoundBankResource* __fastcall initialize_sound_bank_base_004ea320(
     SoundBankResource* resource, void*, SoundBank* bank) {
-    menus::initialize_wave_base_fields(reinterpret_cast<menus::WaveVoice*>(resource),
-        const_cast<void**>(wave_voice_table_006f2938), 0x3f800000, 0);
+    initialize_voice_base_004ecaa0(reinterpret_cast<menus::WaveVoice*>(resource),
+        nullptr, 0x3F800000u, 0u);
     return initialize_sound_bank_fields(resource, bank, sound_bank_base_table_006f28fc);
 }
 

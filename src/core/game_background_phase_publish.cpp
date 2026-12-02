@@ -16,6 +16,7 @@
 #include "x87_integer.h"
 #include "x87_trig.h"
 
+#include <cmath>
 #include <cstdint>
 #include <intrin.h>
 
@@ -654,11 +655,8 @@ void publish_background_setup_scale() {
     rate = binding_multiply_float(rate, rate_units);
 
     // Compare and store without rounding the x87 value used for the inverse.
-    unsigned short status;
-    __asm__ volatile("fcoms %3; fsts %1; fnstsw %%ax"
-                     : "=a"(status), "=m"(field<float>(rates, 4u * gear))
-                     : "t"(rate), "m"(zero));
-    if ((status & 0x4400u) == 0x4000u)
+    field<float>(rates, 4u * gear) = static_cast<float>(rate);
+    if (rate == static_cast<long double>(zero))
       field<std::uint32_t>(inverse_rates, 4u * gear) = 0;
     else
       binding_store_float(inverse_rates + 4u * gear,
@@ -1768,20 +1766,10 @@ void live_record_clock() {
     bits = (bits & ~0xf0u) | ((stage << 4) & 0xf0u);
     field<std::uint32_t>(output, 0) = bits;
     static constexpr double scale = 100.0;
-    long double clock;
-    __asm__ volatile("fldl %1; fmull %2"
-                     : "=t"(clock)
-                     : "m"(field<double>(cell(background_start_clock), 0)),
-                       "m"(scale));
-    // Both CRT variants wait after saving the control word as well as before.
-    std::uint16_t control;
-    __asm__ volatile("fstcw %0; fwait" : "=m"(control) : "t"(clock) : "memory");
-    const auto truncate = static_cast<std::uint16_t>(control | 0x0c00u);
-    std::int64_t ticks;
-    __asm__ volatile("fldcw %2; fistpll %0; fldcw %3"
-                     : "=m"(ticks)
-                     : "t"(clock), "m"(truncate), "m"(control)
-                     : "st", "memory");
+    const long double clock =
+        static_cast<long double>(field<double>(cell(background_start_clock), 0)) *
+        static_cast<long double>(scale);
+    const auto ticks = static_cast<std::int64_t>(clock);
     field<std::uint32_t>(output, 0) =
         (field<std::uint32_t>(output, 0) & 0xffu) |
         (static_cast<std::uint32_t>(ticks) << 8);
@@ -2037,7 +2025,7 @@ void live_publish_measurements(char *status) {
   if (static_cast<std::int32_t>(next) >= 0 || !status_requested())
     return;
   auto delay = latency();
-  __asm__ volatile("fadd %%st(0), %%st(0)" : "+t"(delay));
+  delay += delay;
   format_measurement(status, 0x464, static_cast<double>(delay));
   status_queue()->write(1, status);
   format_measurement(status, 0x465, static_cast<double>(receive_ratio()));
@@ -2267,61 +2255,52 @@ extern const std::uint32_t model_reset_curve_20_factor_006f4b1c = 0x421d7ae1u;
 extern const std::uint32_t model_reset_curve_20_factor_006f4b2c = 0x408e5604u;
 extern const std::uint32_t model_reset_curve_20_factor_006f4cd0 = 0xc4bb8000u;
 
-__declspec(naked) void __cdecl build_model_reset_curve_20_0055dfa0(
+void __cdecl build_model_reset_curve_20_0055dfa0(
 #else
 extern const std::uint32_t model_reset_curve_20_factor_006f5b1c = 0x421d7ae1u;
 extern const std::uint32_t model_reset_curve_20_factor_006f5b2c = 0x408e5604u;
 extern const std::uint32_t model_reset_curve_20_factor_006f5cd0 = 0xc4bb8000u;
 
-__declspec(naked) void __cdecl build_model_reset_curve_20_0055e490(
+void __cdecl build_model_reset_curve_20_0055e490(
 #endif
     void *output, float slope, float knee, float width, float correction) {
-  // The incoming knee home alternates between the signed index and rounded
-  // x. Use the original homes throughout, even if a sample write aliases one.
-  __asm {
-        mov eax, dword ptr [esp + curve_20_output_home]
-        push esi
-        fld dword ptr [esp + curve_20_knee_home]
-        fsub dword ptr [esp + curve_20_width_home]
-        xor ecx, ecx
-        lea esi, [eax + curve_20_first_sample]
-        mov dword ptr [esp + curve_20_knee_home], ecx
-        mov edx, esi
-    sample_loop:
-        fild dword ptr [esp + curve_20_knee_home]
-        fmul dword ptr [SESSION_MODEL_PROFILE(menus::audio_percent_scale_006ea4a4, session_percent_006e94a4)]
-        fst dword ptr [esp + curve_20_knee_home]
-        fmul dword ptr [esp + curve_20_slope_home]
-        fld dword ptr [esp + curve_20_knee_home]
-        fcomp st(2)
-        fnstsw ax
-        and eax, curve_20_compare_mask
-        jne store_sample
-        fld dword ptr [esp + curve_20_knee_home]
-        fsub st(0), st(2)
-        fdiv dword ptr [esp + curve_20_width_home]
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(1)
-        fmul dword ptr [esp + curve_20_correction_home]
-        faddp st(2), st(0)
-        fstp st(0)
-    store_sample:
-        fstp dword ptr [edx]
-        inc ecx
-        add edx, curve_20_sample_stride
-        cmp ecx, curve_20_sample_count
-        mov dword ptr [esp + curve_20_knee_home], ecx
-        jl sample_loop
-        fstp st(0)
-        fld dword ptr [SESSION_MODEL_PROFILE(model_reset_curve_20_factor_006f5b1c, model_reset_curve_20_factor_006f4b1c)]
-        fmul dword ptr [SESSION_MODEL_PROFILE(model_reset_curve_20_factor_006f5b2c, model_reset_curve_20_factor_006f4b2c)]
-        fmul dword ptr [SESSION_MODEL_PROFILE(model_reset_curve_20_factor_006f5cd0, model_reset_curve_20_factor_006f4cd0)]
-        fmul dword ptr [SESSION_MODEL_PROFILE(session_geometry_scale_006ee5e4, session_geometry_scale_006ed5e4)]
-        fstp dword ptr [esi]
-        pop esi
-        ret
+  const long double threshold =
+      static_cast<long double>(knee) - static_cast<long double>(width);
+  const float percent = *reinterpret_cast<const float *>(
+      &SESSION_MODEL_PROFILE(menus::audio_percent_scale_006ea4a4,
+                             session_percent_006e94a4));
+  auto *const out = static_cast<std::uint8_t *>(output);
+  for (std::int32_t i = 0; i < static_cast<std::int32_t>(curve_20_sample_count);
+       ++i) {
+    const long double x_ext =
+        static_cast<long double>(i) * static_cast<long double>(percent);
+    const float x_rounded = static_cast<float>(x_ext);
+    long double sample = x_ext * static_cast<long double>(slope);
+    if (static_cast<long double>(x_rounded) > threshold) {
+      const long double t =
+          (static_cast<long double>(x_rounded) - threshold) /
+          static_cast<long double>(width);
+      sample += (t * t * t) * static_cast<long double>(correction);
+    }
+    field<float>(out, curve_20_first_sample +
+                          static_cast<std::uint32_t>(i) *
+                              curve_20_sample_stride) =
+        static_cast<float>(sample);
   }
+  const long double f1 = static_cast<long double>(__builtin_bit_cast(
+      float, SESSION_MODEL_PROFILE(model_reset_curve_20_factor_006f5b1c,
+                                   model_reset_curve_20_factor_006f4b1c)));
+  const long double f2 = static_cast<long double>(__builtin_bit_cast(
+      float, SESSION_MODEL_PROFILE(model_reset_curve_20_factor_006f5b2c,
+                                   model_reset_curve_20_factor_006f4b2c)));
+  const long double f3 = static_cast<long double>(__builtin_bit_cast(
+      float, SESSION_MODEL_PROFILE(model_reset_curve_20_factor_006f5cd0,
+                                   model_reset_curve_20_factor_006f4cd0)));
+  const long double geom = static_cast<long double>(*reinterpret_cast<const float *>(
+      &SESSION_MODEL_PROFILE(session_geometry_scale_006ee5e4,
+                             session_geometry_scale_006ed5e4)));
+  field<float>(out, curve_20_first_sample) =
+      static_cast<float>(f1 * f2 * f3 * geom);
 }
 
 namespace {
@@ -2361,98 +2340,60 @@ extern const std::uint32_t SESSION_MODEL_PROFILE(
     model_reset_interpolated_curve_factor_006ed488) = 0xbf19999au;
 
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) void __cdecl build_model_reset_interpolated_curve_0055e020(
+void __cdecl build_model_reset_interpolated_curve_0055e020(
 #else
-__declspec(naked) void __cdecl build_model_reset_interpolated_curve_0055e510(
+void __cdecl build_model_reset_interpolated_curve_0055e510(
 #endif
     void *output, float angle_scale, float upper_multiplier,
-    std::uint32_t unused_fourth, float lower_multiplier,
-    std::uint32_t unused_sixth) {
-  // The saved ECX slot is the rounded angle home. Reload the original
-  // argument homes even when an output store aliases one of them.
-  __asm__ volatile(
-      "pushl %%ecx\n\t"
-      "pushl %%ebx\n\t"
-      "movl %c[output_home](%%esp), %%ebx\n\t"
-      "pushl %%esi\n\t"
-      "pushl %%edi\n\t"
-      "movl $0xbeb33333, %c[angle_home](%%esp)\n\t"
-      "leal %c[first_sample](%%ebx), %%esi\n\t"
-      "movl $%c[lower_count], %%edi\n"
-      "1:\n\t"
-      "flds %c[angle_home](%%esp)\n\t"
-      "fmuls %c[scale_home](%%esp)\n\t"
-      "pushl %%ecx\n\t"
-      "fchs\n\t"
-      "fstps (%%esp)\n\t"
-      "pushl $%c[table]\n\t"
-      "call %P[entry]\n\t"
-      "fmuls %c[scale_before_cleanup](%%esp)\n\t"
-      "addl $%c[call_args], %%esp\n\t"
-      "addl $%c[stride], %%esi\n\t"
-      "decl %%edi\n\t"
-      "fmuls %c[lower_home](%%esp)\n\t"
-      "fstps -%c[stride](%%esi)\n\t"
-      "flds %c[angle_home](%%esp)\n\t"
-      "fadds %[step]\n\t"
-      "fstps %c[angle_home](%%esp)\n\t"
-      "jne 1b\n\t"
-      "flds %c[angle_home](%%esp)\n\t"
-      "fadds %[step]\n\t"
-      "movl $0, %c[center](%%ebx)\n\t"
-      "leal %c[upper_start](%%ebx), %%esi\n\t"
-      "movl $%c[upper_count], %%edi\n\t"
-      "fstps %c[angle_home](%%esp)\n"
-      "2:\n\t"
-      "flds %c[angle_home](%%esp)\n\t"
-      "fmuls %c[scale_home](%%esp)\n\t"
-      "pushl %%ecx\n\t"
-      "fstps (%%esp)\n\t"
-      "pushl $%c[table]\n\t"
-      "call %P[entry]\n\t"
-      "fmuls %c[scale_before_cleanup](%%esp)\n\t"
-      "addl $%c[call_args], %%esp\n\t"
-      "addl $%c[stride], %%esi\n\t"
-      "decl %%edi\n\t"
-      "fmuls %c[upper_home](%%esp)\n\t"
-      "fmuls %[factor]\n\t"
-      "fstps -%c[stride](%%esi)\n\t"
-      "flds %c[angle_home](%%esp)\n\t"
-      "fadds %[step]\n\t"
-      "fstps %c[angle_home](%%esp)\n\t"
-      "jne 2b\n\t"
-      "popl %%edi\n\t"
-      "popl %%esi\n\t"
-      "popl %%ebx\n\t"
-      "popl %%ecx\n\t"
-      "ret"
-      :
-      : [output_home] "i"(interpolated_curve_output_home),
-        [angle_home] "i"(interpolated_curve_angle_home),
-        [scale_home] "i"(interpolated_curve_scale_home),
-        [upper_home] "i"(interpolated_curve_upper_home),
-        [lower_home] "i"(interpolated_curve_lower_home),
-        [scale_before_cleanup] "i"(interpolated_curve_scale_before_cleanup),
-        [call_args] "i"(interpolated_curve_call_args),
-        [stride] "i"(interpolated_curve_stride),
-        [lower_count] "i"(interpolated_curve_lower_count),
-        [upper_count] "i"(interpolated_curve_upper_count),
-        [first_sample] "i"(interpolated_curve_first_sample),
-        [center] "i"(interpolated_curve_center),
-        [upper_start] "i"(interpolated_curve_upper_start),
-        [table] "i"(&SESSION_MODEL_PROFILE(
-            model_reset_interpolated_curve_table_006f5b50,
-            model_reset_interpolated_curve_table_006f4b50)[0]),
-        [entry] "i"(
-            &SESSION_MODEL_PROFILE(interpolate_track_controller_005677d1,
-                                   interpolate_track_controller_005672e1)),
-        [step] "m"(SESSION_MODEL_PROFILE(menus::audio_percent_scale_006ea4a4,
-                                         session_percent_006e94a4)),
-        [factor] "m"(SESSION_MODEL_PROFILE(
-            model_reset_interpolated_curve_factor_006ee488,
-            model_reset_interpolated_curve_factor_006ed488))
-      : "eax", "ecx", "edx", "cc", "memory", "st", "st(1)", "st(2)", "st(3)",
-        "st(4)", "st(5)", "st(6)", "st(7)");
+    std::uint32_t, float lower_multiplier, std::uint32_t) {
+  auto *const out = static_cast<std::uint8_t *>(output);
+  const void *const table = &SESSION_MODEL_PROFILE(
+      model_reset_interpolated_curve_table_006f5b50,
+      model_reset_interpolated_curve_table_006f4b50)[0];
+  constexpr auto interpolate = &SESSION_MODEL_PROFILE(
+      interpolate_track_controller_005677d1,
+      interpolate_track_controller_005672e1);
+  const float step = *reinterpret_cast<const float *>(
+      &SESSION_MODEL_PROFILE(menus::audio_percent_scale_006ea4a4,
+                             session_percent_006e94a4));
+  const float factor = __builtin_bit_cast(
+      float, SESSION_MODEL_PROFILE(
+                 model_reset_interpolated_curve_factor_006ee488,
+                 model_reset_interpolated_curve_factor_006ed488));
+
+  float angle = __builtin_bit_cast(float, 0xbeb33333u);
+  for (unsigned i = 0; i < interpolated_curve_lower_count; ++i) {
+    const float query = static_cast<float>(
+        -(static_cast<long double>(angle) *
+          static_cast<long double>(angle_scale)));
+    const long double sample =
+        static_cast<long double>(interpolate(table, query)) *
+        static_cast<long double>(angle_scale) *
+        static_cast<long double>(lower_multiplier);
+    field<float>(out, interpolated_curve_first_sample +
+                          i * interpolated_curve_stride) =
+        static_cast<float>(sample);
+    angle = static_cast<float>(static_cast<long double>(angle) +
+                               static_cast<long double>(step));
+  }
+  angle = static_cast<float>(static_cast<long double>(angle) +
+                             static_cast<long double>(step));
+  field<std::uint32_t>(out, interpolated_curve_center) = 0;
+  for (unsigned i = 0; i < interpolated_curve_upper_count; ++i) {
+    const float query = static_cast<float>(
+        static_cast<long double>(angle) *
+        static_cast<long double>(angle_scale));
+    const long double sample =
+        static_cast<long double>(interpolate(table, query)) *
+        static_cast<long double>(angle_scale) *
+        static_cast<long double>(upper_multiplier) *
+        static_cast<long double>(factor);
+    field<float>(out, interpolated_curve_upper_start +
+                          i * interpolated_curve_stride) =
+        static_cast<float>(sample);
+    angle = static_cast<float>(static_cast<long double>(angle) +
+                               static_cast<long double>(step));
+  }
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -2487,67 +2428,34 @@ build_model_reset_shape_curve_0055e8f0(void *output, float floor, float width) {
   constexpr int second_sample = first_sample + sample_stride;
   constexpr int penultimate_sample = last_sample - sample_stride;
 
-  // Keep x, the range and the exponent coefficient live on the x87 stack.
-  // GNU fdivrp with these operands encodes the native DE F9.
-  __asm__ volatile(
-      "flds %[width]\n\t"
-      "fmuls %[width_coefficient]\n\t"
-      "fldln2\n\t"
-      "movl %[output], %%edx\n\t"
-      "movl %[sample_count], %%ecx\n\t"
-      "fldl %[logarithm_input]\n\t"
-      "leal %c[first_sample](%%edx), %%eax\n\t"
-      "fyl2x\n\t"
-      "fld %%st(1)\n\t"
-      "fmul %%st(2), %%st\n\t"
-      "fdivrp %%st, %%st(1)\n\t"
-      "fchs\n\t"
-      "fstp %%st(1)\n\t"
-      "flds %[one]\n\t"
-      "fsubs %[floor]\n\t"
-      "flds %[x_origin]\n"
-      "1:\n\t"
-      "fld %%st(0)\n\t"
-      "fmul %%st(1), %%st\n\t"
-      "addl %[sample_stride], %%eax\n\t"
-      "decl %%ecx\n\t"
-      "fmul %%st(3), %%st\n\t"
-      "fchs\n\t"
-      "fldl2e\n\t"
-      "fmulp %%st, %%st(1)\n\t"
-      "fld %%st(0)\n\t"
-      "frndint\n\t"
-      "fxch %%st(1)\n\t"
-      "fsub %%st(1), %%st\n\t"
-      "f2xm1\n\t"
-      "fld1\n\t"
-      "faddp %%st, %%st(1)\n\t"
-      "fscale\n\t"
-      "fstp %%st(1)\n\t"
-      "fld %%st(2)\n\t"
-      "fmulp %%st, %%st(1)\n\t"
-      "fadds %[floor]\n\t"
-      "fstps %c[previous](%%eax)\n\t"
-      "fadds %[x_step]\n\t"
-      "jne 1b\n\t"
-      "movl %c[second_sample](%%edx), %%eax\n\t"
-      "movl %c[penultimate_sample](%%edx), %%ecx\n\t"
-      "fstp %%st(0)\n\t"
-      "fstp %%st(0)\n\t"
-      "movl %%eax, %c[first_sample](%%edx)\n\t"
-      "movl %%ecx, %c[last_sample](%%edx)\n\t"
-      "fstp %%st(0)"
-      :
-      : [output] "m"(output), [floor] "m"(floor), [width] "m"(width),
-        [width_coefficient] "m"(width_coefficient),
-        [logarithm_input] "m"(logarithm_input), [one] "m"(one),
-        [x_origin] "m"(x_origin), [x_step] "m"(x_step),
-        [sample_count] "i"(sample_count), [sample_stride] "i"(sample_stride),
-        [previous] "i"(-sample_stride), [first_sample] "i"(first_sample),
-        [second_sample] "i"(second_sample), [last_sample] "i"(last_sample),
-        [penultimate_sample] "i"(penultimate_sample)
-      : "eax", "ecx", "edx", "cc", "memory", "st", "st(1)", "st(2)", "st(3)",
-        "st(4)", "st(5)");
+  const long double scaled_width =
+      static_cast<long double>(width) *
+      static_cast<long double>(__builtin_bit_cast(float, width_coefficient));
+  const double log_in = *reinterpret_cast<const double *>(&logarithm_input);
+  const long double ln_val = static_cast<long double>(std::log(log_in));
+  const long double coeff = -(ln_val / (scaled_width * scaled_width));
+  const long double range =
+      static_cast<long double>(*reinterpret_cast<const float *>(&one)) -
+      static_cast<long double>(floor);
+  long double x =
+      static_cast<long double>(*reinterpret_cast<const float *>(&x_origin));
+  const long double step =
+      static_cast<long double>(*reinterpret_cast<const float *>(&x_step));
+  auto *const out = static_cast<std::uint8_t *>(output);
+  for (int i = 0; i < sample_count; ++i) {
+    const double exponent = static_cast<double>(-(x * x * coeff));
+    const long double sample =
+        static_cast<long double>(std::exp(exponent)) * range +
+        static_cast<long double>(floor);
+    field<float>(out, static_cast<std::uint32_t>(first_sample +
+                                                 i * sample_stride)) =
+        static_cast<float>(sample);
+    x += step;
+  }
+  field<std::uint32_t>(out, first_sample) =
+      field<std::uint32_t>(out, second_sample);
+  field<std::uint32_t>(out, last_sample) =
+      field<std::uint32_t>(out, penultimate_sample);
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -2577,18 +2485,13 @@ reset_callback_record_slots_005bcdd0() {
 #endif
   constexpr std::uint32_t first_count = 0x5dc;
   constexpr std::uint32_t slot_count = 0x190;
-  auto *destination = cell(count_flags);
-  auto count = first_count;
-  __asm__ volatile("rep stosl"
-                   : "+D"(destination), "+c"(count)
-                   : "a"(0u)
-                   : "memory");
-  destination = cell(clear_following);
-  count = slot_count;
-  __asm__ volatile("rep stosl"
-                   : "+D"(destination), "+c"(count)
-                   : "a"(0u)
-                   : "memory");
+  auto *const flags_dst = reinterpret_cast<volatile std::uint32_t *>(cell(count_flags));
+  for (std::uint32_t i = 0; i < first_count; ++i)
+    flags_dst[i] = 0;
+  auto *const following_dst =
+      reinterpret_cast<volatile std::uint32_t *>(cell(clear_following));
+  for (std::uint32_t i = 0; i < slot_count; ++i)
+    following_dst[i] = 0;
 
   field<std::uint32_t>(cell(next_slot_index), 0) = 1;
   auto *const indices = cell(active_slot_indices);
@@ -2632,12 +2535,10 @@ __declspec(noinline) std::uint32_t __cdecl reset_callback_dispatch_0057c440() {
 #else
 __declspec(noinline) std::uint32_t __cdecl reset_callback_dispatch_0057c930() {
 #endif
-  auto *destination = dispatch_slots;
-  std::uint32_t count = 0x1388;
-  __asm__ volatile("rep stosl"
-                   : "+D"(destination), "+c"(count)
-                   : "a"(0u)
-                   : "memory");
+  auto *const slots_dst =
+      reinterpret_cast<volatile std::uint32_t *>(dispatch_slots);
+  for (std::uint32_t i = 0; i < 0x1388u; ++i)
+    slots_dst[i] = 0;
 
   auto *cursor = callback_dispatch_cursors.cursor;
   while (cursor != dispatch_cursor_origin) {
@@ -3050,14 +2951,11 @@ void __fastcall receive_race_value_0053e850(void *owner, void *,
 #endif
   if (phase() < 4 || phase() > 5)
     return;
-  __asm {
-        mov edx, owner
-        mov eax, payload
-        fld qword ptr [eax + 2]
-        movsx eax, word ptr [eax]
-        lea eax, [eax + 2 * eax]
-        fstp qword ptr [edx + 4 * eax + 09Fh]
-  }
+  const auto *const packet = static_cast<const std::uint8_t *>(payload);
+  const double value = field<double>(packet, 2);
+  const auto index = static_cast<std::int32_t>(field<std::int16_t>(packet, 0));
+  field<double>(static_cast<std::uint8_t *>(owner),
+                static_cast<std::uint32_t>(index * 12 + 0x9f)) = value;
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)

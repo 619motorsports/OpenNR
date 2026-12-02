@@ -3,7 +3,7 @@
 namespace nr::graphics {
 // rend_ogl.dll 1000CA50, 443 bytes. The incoming base word becomes the success flag.
 __declspec(noinline) std::uint32_t __fastcall load_ogl_effect_sequence_1000ca50(
-    void*, void*, const char* volatile base, void**, volatile std::int32_t count) {
+    void*, void*, const char* volatile base, void** volatile output_arg, volatile std::int32_t count) {
     struct Scratch {
         void* volatile output;
         PapyFile* volatile file;
@@ -16,12 +16,7 @@ __declspec(noinline) std::uint32_t __fastcall load_ogl_effect_sequence_1000ca50(
     static_assert(offsetof(Scratch, file) == 4 && offsetof(Scratch, allocation) == 8);
     static_assert(offsetof(Scratch, length) == 12 && offsetof(Scratch, next) == 16);
     static_assert(offsetof(Scratch, filename) == 20);
-    void** volatile* output_word;
-    // /GS shadows pointer parameters; this word must remain the actual incoming packet.
-    __asm {
-        lea eax, [ebp + 0xC]
-        mov output_word, eax
-    }
+    void** volatile* output_word = &output_arg;
     copy_ogl_image_text(scratch.filename, base);
     scratch.length = scan_ogl_image_text(scratch.filename) - 1u;
     const auto home = fileGetHomeDir();
@@ -43,12 +38,6 @@ __declspec(noinline) std::uint32_t __fastcall load_ogl_effect_sequence_1000ca50(
         auto destination = scratch.filename + length;
         auto filename = scratch.filename;
         auto file_output = const_cast<PapyFile**>(&scratch.file);
-        // Keep the actual formatter words live during the remaining image stores.
-        __asm {
-            push next
-            push offset ogl_effect_format_1006ec94
-            push destination
-        }
         ogl_frame_field<std::uint32_t>(image, 0xC) = 0;
         ogl_frame_field<std::uint32_t>(image, 0x10) = 0;
         ogl_frame_field<std::uint32_t>(image, 0x14) = 0;
@@ -61,16 +50,8 @@ __declspec(noinline) std::uint32_t __fastcall load_ogl_effect_sequence_1000ca50(
         ogl_frame_field<std::uint8_t>(image, 0x41) = 0;
         ogl_frame_field<const void*>(image, 0) = ogl_image_table_10065830;
         scratch.next = next;
-        std::uint32_t opened;
-        // The three formatter words remain pending below the two file-open words.
-        __asm {
-            call format_ogl_effect_name_10059e2e
-            push filename
-            push file_output
-            call libfileOpenRead
-            add esp, 0x14
-            mov opened, eax
-        }
+        format_ogl_effect_name_10059e2e(destination, ogl_effect_format_1006ec94, next);
+        const std::uint32_t opened = static_cast<std::uint32_t>(libfileOpenRead(file_output, filename));
         if (opened) {
             if (load_ogl_image_100114e0(image, nullptr, scratch.filename, scratch.file, 0, 0, 1)) {
                 auto renderer = ogl_renderer_interface_10079e64;

@@ -27,6 +27,9 @@ void *__cdecl create_background_track_005bee30();
 void *__cdecl create_background_session_005bef50();
 void *__cdecl create_background_car_005bea70();
 
+// Server 0059CFC0: shared secondary-pool exit callback.
+__declspec(noinline) void __cdecl second_service_pool_exit_0059cfc0() {}
+
 namespace {
 template <class T>
 const volatile T &read_field(const void *base, std::size_t offset) {
@@ -166,7 +169,8 @@ bool has_background_request_005c3300(std::uint8_t *context,
   return false;
 }
 
-// Server 005C3270 (external) and the zero-payload case of 005C33C0 (internal).
+// Server 005C3270 (external) and the zero-payload case of 005C33C0
+// (internal).
 bool submit_empty_transfer(std::uint8_t *context, std::uint8_t identifier,
                            bool internal) {
   auto *queue = context + 0xB6;
@@ -195,8 +199,7 @@ bool submit_empty_transfer(std::uint8_t *context, std::uint8_t identifier,
   return true;
 }
 
-// The native callbacks at 0059CFC0 and 0059CFD0 consist of a single RET.
-void __cdecl second_service_pool_exit_0059cfc0() {}
+// Server 0059CFD0 is the separate primary-pool callback.
 void __cdecl first_service_pool_exit_0059cfd0() {}
 
 void touch_service_pool(std::uint32_t address, ExitCallback callback) {
@@ -279,10 +282,11 @@ namespace {
 using Word = std::uint32_t;
 
 // Separate native owners: prefix, then interior views at +10, +12 and +16.
-alignas(4) const char background_file_name_literals_007503f4[] =
-    "players\\" "\0\0.\0.svg";
-alignas(4) const char background_replay_name_literals_00750408[] =
-    "players\\" "\0\0.\0.svg";
+alignas(4) const char background_file_name_literals_007503f4[] = "players\\"
+                                                                 "\0\0.\0.svg";
+alignas(4) const
+    char background_replay_name_literals_00750408[] = "players\\"
+                                                      "\0\0.\0.svg";
 static_assert(sizeof(background_file_name_literals_007503f4) == 17 &&
               sizeof(background_replay_name_literals_00750408) == 17);
 
@@ -341,14 +345,16 @@ __declspec(noinline) void build_background_names(const volatile Word *homes,
   const Word path = homes[4];
   const Word required = terminated_name_bytes(path) + 4u;
   const Word capacity = homes[3];
-  if (static_cast<std::int32_t>(required) >= static_cast<std::int32_t>(capacity))
+  if (static_cast<std::int32_t>(required) >=
+      static_cast<std::int32_t>(capacity))
     return;
 
   copy_terminated_name(filename, path);
   const Word separator_at = filename + terminated_name_bytes(filename) - 1u;
   const auto separator = read_field<std::uint16_t>(literals, 10);
   field<std::uint16_t>(reinterpret_cast<void *>(separator_at), 0) = separator;
-  const Word category = reinterpret_cast<Word>(series_category_name_0056bc00(-1));
+  const Word category =
+      reinterpret_cast<Word>(series_category_name_0056bc00(-1));
   append_counted_name(filename, category);
   const Word extension_at = filename + terminated_name_bytes(filename) - 1u;
   const auto suffix = read_field<Word>(literals, 12);
@@ -362,15 +368,15 @@ __declspec(noinline) void build_background_names(const volatile Word *homes,
 // Server 0059C4A0 and 0059C5A0 use the caller's original argument homes.
 __declspec(noinline) void __cdecl
 build_background_file_names_0059c4a0(char *, char *, std::int32_t, std::int32_t,
-                                    const char *) {
+                                     const char *) {
   const auto *homes =
       static_cast<const volatile Word *>(_AddressOfReturnAddress()) + 1;
   build_background_names(homes, background_file_name_literals_007503f4);
 }
 
 __declspec(noinline) void __cdecl
-build_background_replay_names_0059c5a0(char *, char *, std::int32_t, std::int32_t,
-                                      const char *) {
+build_background_replay_names_0059c5a0(char *, char *, std::int32_t,
+                                       std::int32_t, const char *) {
   const auto *homes =
       static_cast<const volatile Word *>(_AddressOfReturnAddress()) + 1;
   build_background_names(homes, background_replay_name_literals_00750408);
@@ -427,128 +433,160 @@ local_background_file_data_0059c950(void **, std::uint32_t *) {
 }
 
 bool __cdecl in_background_005f8380();
-void __cdecl request_foreground_action_005f74b0(RtsForegroundAction, void*, void*);
-void __cdecl read_background_driver_action_00574be0(void*, void*);
-int __cdecl read_background_driver_chunk_00574c50(void*, unsigned long, unsigned long, long, PapyFile*);
-std::uint32_t __cdecl read_opponent_names_0048d890(void*, std::int32_t, std::uint32_t);
+void __cdecl request_foreground_action_005f74b0(RtsForegroundAction, void *,
+                                                void *);
+void __cdecl read_background_driver_action_00574be0(void *, void *);
+int __cdecl read_background_driver_chunk_00574c50(void *, unsigned long,
+                                                  unsigned long, long,
+                                                  PapyFile *);
+std::uint32_t __cdecl read_opponent_names_0048d890(void *, std::int32_t,
+                                                   std::uint32_t);
 
 // Server 0074E688. Writable RTS parse table.
 static piffParseList driver_parse_table_0074e688[1]{
-    {0x44524E54u, read_background_driver_chunk_00574c50}
-};
+    {0x44524E54u, read_background_driver_chunk_00574c50}};
 static_assert(sizeof(driver_parse_table_0074e688) == 8);
 
 // Server 00574B60. Write the count before reloading the status home.
-__declspec(noinline) __declspec(safebuffers) std::uint32_t __cdecl read_background_driver_list_00574b60(
-        std::uint32_t*, void*, std::uint32_t, void*) {
-    using Word = std::uint32_t;
-    auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const Word destination = homes[1];
-    const Word capacity = homes[2];
-    const Word file = homes[3];
-    Word packet[4]{0, destination, capacity, file};
-    auto* status = const_cast<Word*>(homes + 1);
-    if (in_background_005f8380()) {
-        request_foreground_action_005f74b0(read_background_driver_action_00574be0, status, packet);
-    } else {
-        read_background_driver_action_00574be0(status, packet);
-    }
-    const Word output = homes[0];
-    const Word count = packet[0];
-    *reinterpret_cast<volatile Word*>(output) = count;
-    return homes[1];
+__declspec(noinline) __declspec(safebuffers) std::uint32_t __cdecl
+read_background_driver_list_00574b60(std::uint32_t *, void *, std::uint32_t,
+                                     void *) {
+  using Word = std::uint32_t;
+  auto *homes = static_cast<volatile Word *>(_AddressOfReturnAddress()) + 1;
+  const Word destination = homes[1];
+  const Word capacity = homes[2];
+  const Word file = homes[3];
+  Word packet[4]{0, destination, capacity, file};
+  auto *status = const_cast<Word *>(homes + 1);
+  if (in_background_005f8380()) {
+    request_foreground_action_005f74b0(read_background_driver_action_00574be0,
+                                       status, packet);
+  } else {
+    read_background_driver_action_00574be0(status, packet);
+  }
+  const Word output = homes[0];
+  const Word count = packet[0];
+  *reinterpret_cast<volatile Word *>(output) = count;
+  return homes[1];
 }
 
 // Server 00574BE0. Peek overwrites the second home, not the saved packet.
-__declspec(noinline) __declspec(safebuffers) void __cdecl read_background_driver_action_00574be0(void*, void*) {
-    using Word = std::uint32_t;
-    auto* homes = static_cast<volatile unsigned long*>(_AddressOfReturnAddress()) + 1;
-    const Word packet = homes[1];
-    const Word file = *reinterpret_cast<const volatile Word*>(packet + 12u);
-    long size;
-    unsigned long version;
-    const auto peeked = ::piffPeekChunkHeader(
-        const_cast<unsigned long*>(homes + 1),
-        &version, &size, reinterpret_cast<PapyFile*>(file));
-    Word status = 0;
-    if (peeked != 0 && homes[1] == 0x44524C53u) {
-        const Word current_file = *reinterpret_cast<const volatile Word*>(packet + 12u);
-        status = ::piffParseContainer(reinterpret_cast<void*>(packet), driver_parse_table_0074e688,
-            1, reinterpret_cast<PapyFile*>(current_file)) != 0 ? 1u : 0u;
-    }
-    const Word output = homes[0];
-    *reinterpret_cast<volatile Word*>(output) = status;
+__declspec(noinline) __declspec(safebuffers) void __cdecl
+read_background_driver_action_00574be0(void *, void *) {
+  using Word = std::uint32_t;
+  auto *homes =
+      static_cast<volatile unsigned long *>(_AddressOfReturnAddress()) + 1;
+  const Word packet = homes[1];
+  const Word file = *reinterpret_cast<const volatile Word *>(packet + 12u);
+  long size;
+  unsigned long version;
+  const auto peeked =
+      ::piffPeekChunkHeader(const_cast<unsigned long *>(homes + 1), &version,
+                            &size, reinterpret_cast<PapyFile *>(file));
+  Word status = 0;
+  if (peeked != 0 && homes[1] == 0x44524C53u) {
+    const Word current_file =
+        *reinterpret_cast<const volatile Word *>(packet + 12u);
+    status = ::piffParseContainer(
+                 reinterpret_cast<void *>(packet), driver_parse_table_0074e688,
+                 1, reinterpret_cast<PapyFile *>(current_file)) != 0
+                 ? 1u
+                 : 0u;
+  }
+  const Word output = homes[0];
+  *reinterpret_cast<volatile Word *>(output) = status;
 }
 
 // Server 00574C50. Header outputs alias three actual homes.
-__declspec(noinline) __declspec(safebuffers) int __cdecl read_background_driver_chunk_00574c50(
-        void*, unsigned long, unsigned long, long, PapyFile*) {
-    using Word = std::uint32_t;
-    auto* homes = static_cast<volatile unsigned long*>(_AddressOfReturnAddress()) + 1;
-    auto* file = reinterpret_cast<PapyFile*>(homes[4]);
-    const auto header = ::piffReadChunkHeader(
-        const_cast<unsigned long*>(homes + 1), const_cast<unsigned long*>(homes + 2),
-        reinterpret_cast<long*>(const_cast<unsigned long*>(homes + 3)), file);
-    if (header == 0 || homes[1] != 0x44524E54u || homes[3] != 175u) return 0;
-    alignas(4) std::uint8_t record[175];
-    if (::_fileReadExact(file, record, 175u) == 0) return 0;
-    const auto index = *reinterpret_cast<const volatile std::int32_t*>(record + 168u);
-    if (index < 0 || index >= 48) return 0;
-    const Word packet = homes[0];
-    const Word count = *reinterpret_cast<const volatile Word*>(packet);
-    const Word capacity = *reinterpret_cast<const volatile Word*>(packet + 8u);
-    if (static_cast<std::int32_t>(count) >= static_cast<std::int32_t>(capacity)) return 0;
-    const Word base = *reinterpret_cast<const volatile Word*>(packet + 4u);
-    const Word output = base + count * 175u;
-    __movsd(reinterpret_cast<unsigned long*>(output),
-        reinterpret_cast<const unsigned long*>(record), 43u);
-    const auto tail = *reinterpret_cast<const volatile std::uint16_t*>(record + 172u);
-    *reinterpret_cast<volatile std::uint16_t*>(output + 172u) = tail;
-    const auto last = *reinterpret_cast<const volatile std::uint8_t*>(record + 174u);
-    *reinterpret_cast<volatile std::uint8_t*>(output + 174u) = last;
-    const Word current_count = *reinterpret_cast<const volatile Word*>(packet);
-    *reinterpret_cast<volatile Word*>(packet) = current_count + 1u;
-    return 1;
+__declspec(noinline) __declspec(safebuffers) int __cdecl
+read_background_driver_chunk_00574c50(void *, unsigned long, unsigned long,
+                                      long, PapyFile *) {
+  using Word = std::uint32_t;
+  auto *homes =
+      static_cast<volatile unsigned long *>(_AddressOfReturnAddress()) + 1;
+  auto *file = reinterpret_cast<PapyFile *>(homes[4]);
+  const auto header = ::piffReadChunkHeader(
+      const_cast<unsigned long *>(homes + 1),
+      const_cast<unsigned long *>(homes + 2),
+      reinterpret_cast<long *>(const_cast<unsigned long *>(homes + 3)), file);
+  if (header == 0 || homes[1] != 0x44524E54u || homes[3] != 175u)
+    return 0;
+  alignas(4) std::uint8_t record[175];
+  if (::_fileReadExact(file, record, 175u) == 0)
+    return 0;
+  const auto index =
+      *reinterpret_cast<const volatile std::int32_t *>(record + 168u);
+  if (index < 0 || index >= 48)
+    return 0;
+  const Word packet = homes[0];
+  const Word count = *reinterpret_cast<const volatile Word *>(packet);
+  const Word capacity = *reinterpret_cast<const volatile Word *>(packet + 8u);
+  if (static_cast<std::int32_t>(count) >= static_cast<std::int32_t>(capacity))
+    return 0;
+  const Word base = *reinterpret_cast<const volatile Word *>(packet + 4u);
+  const Word output = base + count * 175u;
+  __movsd(reinterpret_cast<unsigned long *>(output),
+          reinterpret_cast<const unsigned long *>(record), 43u);
+  const auto tail =
+      *reinterpret_cast<const volatile std::uint16_t *>(record + 172u);
+  *reinterpret_cast<volatile std::uint16_t *>(output + 172u) = tail;
+  const auto last =
+      *reinterpret_cast<const volatile std::uint8_t *>(record + 174u);
+  *reinterpret_cast<volatile std::uint8_t *>(output + 174u) = last;
+  const Word current_count = *reinterpret_cast<const volatile Word *>(packet);
+  *reinterpret_cast<volatile Word *>(packet) = current_count + 1u;
+  return 1;
 }
 
 // Server 00594CA0. Normalize the full RTS status to 0 or 1.
-__declspec(noinline) std::uint32_t __cdecl read_player_result_record_00594ca0(void*, void*) {
-    const auto* homes = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    auto* file = reinterpret_cast<PapyFile*>(homes[1]);
-    auto* output = reinterpret_cast<void*>(homes[0]);
-    return ::piffReadChunk(output, 0x52455320ul, 0, 0x208, file) != 0;
+__declspec(noinline) std::uint32_t __cdecl
+read_player_result_record_00594ca0(void *, void *) {
+  const auto *homes =
+      static_cast<const volatile std::uint32_t *>(_AddressOfReturnAddress()) +
+      1;
+  auto *file = reinterpret_cast<PapyFile *>(homes[1]);
+  auto *output = reinterpret_cast<void *>(homes[0]);
+  return ::piffReadChunk(output, 0x52455320ul, 0, 0x208, file) != 0;
 }
 
 // Server 0048D890. Read the low option byte only after the counted records.
-__declspec(noinline) std::uint32_t __cdecl read_opponent_names_0048d890(
-        void*, std::int32_t, std::uint32_t) {
-    using Word = std::uint32_t;
-    const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const auto count = static_cast<std::int32_t>(homes[1]);
-    auto* file = reinterpret_cast<void*>(homes[0]);
-    std::int32_t index = 0;
-    if (count > 0) {
-        Word record = reinterpret_cast<Word>(server_zero_state_00760000 + (0x008c9d30u - 0x00760000u));
-        do {
-            if (read_player_result_record_00594ca0(reinterpret_cast<void*>(record), file) == 0) return 0;
-            ++index;
-            record += 0x209u;
-        } while (index < count);
-    }
-    const auto optional = *reinterpret_cast<const volatile std::uint8_t*>(homes + 2);
-    if (optional != 0 && read_player_result_record_00594ca0(
-            server_zero_state_00760000 + (0x008c9728u - 0x00760000u), file) == 0) return 0;
-    return 1;
+__declspec(noinline) std::uint32_t __cdecl
+read_opponent_names_0048d890(void *, std::int32_t, std::uint32_t) {
+  using Word = std::uint32_t;
+  const auto *homes =
+      static_cast<const volatile Word *>(_AddressOfReturnAddress()) + 1;
+  const auto count = static_cast<std::int32_t>(homes[1]);
+  auto *file = reinterpret_cast<void *>(homes[0]);
+  std::int32_t index = 0;
+  if (count > 0) {
+    Word record = reinterpret_cast<Word>(server_zero_state_00760000 +
+                                         (0x008c9d30u - 0x00760000u));
+    do {
+      if (read_player_result_record_00594ca0(reinterpret_cast<void *>(record),
+                                             file) == 0)
+        return 0;
+      ++index;
+      record += 0x209u;
+    } while (index < count);
+  }
+  const auto optional =
+      *reinterpret_cast<const volatile std::uint8_t *>(homes + 2);
+  if (optional != 0 &&
+      read_player_result_record_00594ca0(
+          server_zero_state_00760000 + (0x008c9728u - 0x00760000u), file) == 0)
+    return 0;
+  return 1;
 }
 
 // Server 0048D820. Forward the original homes after a full-word store.
 #pragma optimize("gty", on)
-__declspec(noinline) std::uint32_t __cdecl read_background_opponent_names_0048d820(
-        void* file, std::int32_t count, std::uint32_t optional) {
-    auto* home = static_cast<volatile std::uint32_t*>(&optional);
-    const auto flag = *home;
-    *home = flag;
-    return read_opponent_names_0048d890(file, count, optional);
+__declspec(noinline) std::uint32_t __cdecl
+read_background_opponent_names_0048d820(void *file, std::int32_t count,
+                                        std::uint32_t optional) {
+  auto *home = static_cast<volatile std::uint32_t *>(&optional);
+  const auto flag = *home;
+  *home = flag;
+  return read_opponent_names_0048d890(file, count, optional);
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
@@ -563,7 +601,8 @@ read_background_header_0059c6d0(void *, PapyFile *) {
   return ::piffReadChunk(output, 0x5356474d, 0, 0x30, file) != 0;
 }
 
-// Server 0059C770..0059C7E4. Reread the file for each record and both homes for the optional tail.
+// Server 0059C770..0059C7E4. Reread the file for each record and both homes for
+// the optional tail.
 __declspec(noinline) std::uint32_t __cdecl
 read_background_player_records_0059c770(void *, std::int32_t, void *, void *) {
   const auto *homes =
@@ -579,7 +618,7 @@ read_background_player_records_0059c770(void *, std::int32_t, void *, void *) {
         break;
       auto *const file = reinterpret_cast<void *>(homes[3]);
       if (read_player_result_record_00594ca0(reinterpret_cast<void *>(record),
-                                            file) == 0)
+                                             file) == 0)
         return 0;
       count = read_field<std::int32_t>(header, 0x28);
       ++index;
@@ -612,8 +651,8 @@ read_background_result_records_0059c840(void *, std::int32_t, void *, void *) {
       if (static_cast<std::int32_t>(index) >=
           static_cast<std::int32_t>(homes[1]))
         break;
-      if (network::read_recorded_grid_00544180(
-              reinterpret_cast<void *>(record), nullptr, file) == 0)
+      if (network::read_recorded_grid_00544180(reinterpret_cast<void *>(record),
+                                               nullptr, file) == 0)
         return 0;
       count = read_field<std::int32_t>(header, 0x28);
       ++index;
@@ -679,19 +718,19 @@ read_background_file_action_0059c140(void *, void *) {
   {
     auto *const header = server_cell(0x00DA28DC);
     if (read_background_header_0059c6d0(header, file) == 0 ||
-        read_weekend_configuration_0056e210(server_cell(0x00DA8B58), file) ==
-            0)
+        read_weekend_configuration_0056e210(server_cell(0x00DA8B58), file) == 0)
       goto close_failed_read;
 
     auto *const driver_count =
         reinterpret_cast<Word *>(server_cell(0x00DA8B54));
     auto *const driver_records = server_cell(0x00DA8C05);
     if (read_background_driver_list_00574b60(driver_count, driver_records,
-                                              0x3318u, file) == 0)
+                                             0x3318u, file) == 0)
       goto close_failed_read;
     const Word drivers = *static_cast<volatile Word *>(driver_count);
     auto *const player_file = file;
-    const Word players = reinterpret_cast<Word>(driver_records) + 175u * drivers;
+    const Word players =
+        reinterpret_cast<Word>(driver_records) + 175u * drivers;
     if (read_background_player_records_0059c770(
             reinterpret_cast<void *>(players), 9, header, player_file) == 0)
       goto close_failed_read;
@@ -700,14 +739,14 @@ read_background_file_action_0059c140(void *, void *) {
     const auto count = read_field<std::int32_t>(server_cell(0x00DA2904), 0);
     auto *const opponent_file = file;
     if (read_background_opponent_names_0048d820(opponent_file, count,
-                                                 optional != 0) == 0)
+                                                optional != 0) == 0)
       goto close_failed_read;
 
     auto *const result_file = file;
     auto *const result_home =
         reinterpret_cast<Word *const volatile *>(directory + 0x80u);
     if (read_background_result_records_0059c840(*result_home, 9, header,
-                                                 result_file) == 0)
+                                                result_file) == 0)
       goto close_failed_read;
 
     const Word flags = read_field<Word>(server_cell(0x00DA8BA4), 0);
@@ -741,7 +780,7 @@ prepare_named_background_file_0059c2e0(const char *) {
                                        64, path);
   packet.configuration = server_cell(0x00DA2918);
   request_foreground_action_005f74b0(read_background_file_action_0059c140,
-                                    &packet.status, packet.directory);
+                                     &packet.status, packet.directory);
   return static_cast<const volatile Word &>(packet.status);
 }
 
@@ -755,7 +794,7 @@ prepare_named_background_replay_0059c330(const char *) {
                                          64, path);
   packet.configuration = server_cell(0x00DA2918);
   request_foreground_action_005f74b0(read_background_file_action_0059c140,
-                                    &packet.status, packet.directory);
+                                     &packet.status, packet.directory);
   return static_cast<const volatile Word &>(packet.status);
 }
 #pragma runtime_checks("", restore)

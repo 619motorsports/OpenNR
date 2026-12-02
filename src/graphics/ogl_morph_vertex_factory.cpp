@@ -61,15 +61,15 @@ constexpr float zero = 0.0f, one = 1.0f;
 constexpr double normal_minimum = __builtin_bit_cast(double, std::uint64_t{0x3ddb7cdfd9d7bdbb}); // 10066A50
 
 std::uint16_t compare(long double left, const float& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right));
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool normal_length_is_large(long double length) {
-    std::uint16_t status;
-    __asm__ volatile("fcoml %2; fnstsw %%ax" : "=a"(status) : "t"(length), "m"(normal_minimum));
-    return !(status & 0x4100u);
+    return length > static_cast<long double>(normal_minimum);
 }
 
 template<class T> T* allocate_words(Word count) {

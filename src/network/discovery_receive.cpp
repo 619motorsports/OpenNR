@@ -43,20 +43,11 @@ void __cdecl poll_second_tick_005cced0() {
                 if (discovery_no_ping_00f5bb4e == 0 && size == 7) {
                     const auto previous = read_tapi_field<std::uint16_t>(discovery_received_00f5ba40, 1) & 0x3FF;
                     const auto elapsed = difference10_005ceb90(count10_005cebb0(interrupt_count_005f7cd0()), previous);
-                    float elapsed_float;
-                    __asm {
-                        fild elapsed
-                        fstp elapsed_float
-                    }
+                    const float elapsed_float = static_cast<float>(elapsed);
                     const auto rate = task_rate_005f7c50();
                     const auto tag = read_tapi_field<std::uint16_t>(discovery_received_00f5ba40, 3);
                     write_tapi_field(ping, 4, tag);
-                    float seconds;
-                    __asm {
-                        fild rate
-                        fdivr elapsed_float
-                        fstp seconds
-                    }
+                    const float seconds = static_cast<float>(static_cast<double>(elapsed_float) / static_cast<double>(rate));
                     write_tapi_field(ping, 0, seconds);
                     decode_discovery_address_005c6c20(ping + 6, reinterpret_cast<std::uint16_t*>(ping + 20), &sender);
                     write_tapi_field(ping, 20, read_tapi_field<std::uint16_t>(discovery_received_00f5ba40, 5));

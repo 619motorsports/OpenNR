@@ -1,5 +1,15 @@
 #include "wave_voice_fields.h"
 #include <intrin.h>
+#include "wave_voice.h"
+#include "wave_voice_pool.h"
+#include "core/crt_startup.h"
+#include "wave_voice_methods.h"
+#include "sound_dispatch_voice.h"
+#include "wave_voice_mono_22050.h"
+#include "wave_voice_mono_5500.h"
+#include "../core/task_clock_math.h"
+#include "wave_voice_mono_22050_16.h"
+
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #error These recovered constructors require MSVC x86 argument homes.
 #endif
@@ -51,4 +61,6 @@ __declspec(noinline) WaveVoice* __fastcall initialize_wave_voice_004f20b0(
 }
 
 }
+#pragma runtime_checks("", restore)
+#pragma optimize("", on)
 

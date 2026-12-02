@@ -81,7 +81,8 @@ void build_curve(void* sample, const void* source, Edge left, Edge right, Byte f
     const Point2 b{static_cast<float>(read<double>(source, 0x28)), static_cast<float>(read<double>(source, 0x30))};
     const auto p = offset_point(a, left.station, -ay, ax);
     const auto s = offset_point(b, right.station, -by, bx);
-    put(sample, 0x40, Point4{0, 0, 0, 1});
+    put(sample, 0x40, Point4{0, 0, 0, 0});
+    put(sample, 0x50, 1.0f);
     put(sample, 0x178, point(p, left.height));
     if (read<std::uint32_t>(source, 0xc) && !flags) {
         const auto q = offset_point(b, left.station, -by, bx);

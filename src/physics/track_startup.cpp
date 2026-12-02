@@ -101,6 +101,7 @@ void __cdecl release_track_sections_00598070(std::int32_t);
 void __cdecl release_track_paths_0050cb60();
 
 const std::uint8_t *__cdecl background_configuration_0055a190();
+std::uint32_t __cdecl track_settings_mode_0055a280();
 void __cdecl configure_renderer_ec_005d2fb0(std::uint32_t, std::uint32_t);
 void __cdecl load_track_bump_map_index_00586630();
 void __cdecl assign_track_bump_map_00586b20(void *);
@@ -150,13 +151,12 @@ set_track_bump_map_callback_005d4b80(TrackBumpMapCallback callback) {
   *track_startup_cell<TrackBumpMapCallback volatile>(0x00f6d4d4) = callback;
 }
 
-// 0056BB40/50/D0 and 0056BCA0: the count is sampled again between candidates.
+// 0056BCA0 reads count in the loop guard and again in the directory getter.
 bool find_series_track_0056bca0(const char *name, std::int32_t *index) {
   const auto &count =
       *track_startup_cell<const volatile std::int32_t>(0x00c5ba90);
   for (std::int32_t candidate = 0; candidate < count; ++candidate) {
-    const auto *const entry = track_startup_cell<const char>(
-        candidate >= count ? 0x00c5bb66u : 0x00c5b3f4u + 108u * candidate);
+    const auto *const entry = series_directory_0056bbd0(candidate);
     if (compare_strings_006c6040(name, entry) == 0) {
       *index = candidate;
       return true;
@@ -188,14 +188,6 @@ void report_track_load_error(int message, const char *detail) {
   std::sprintf(text, "@#%d%s%s", message, prefix, detail ? detail : empty);
   track_startup_cell<messageQueue>(0x00c0585c)
       ->write(2, text); // 0055C310 / RTS 005CF9C8.
-}
-
-std::uint32_t track_settings_mode_0055a280() {
-  const auto *const configuration = background_configuration_0055a190();
-  return (*reinterpret_cast<const volatile std::uint32_t *>(configuration +
-                                                            0x4c) >>
-          25) &
-         1u;
 }
 
 void append_settings_text(char *output, const char *text, unsigned count) {

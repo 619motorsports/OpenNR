@@ -9,70 +9,46 @@ std::int32_t __cdecl file_open_read_005cfd0e(PapyFile**, const char*);
 std::int32_t __cdecl file_close_005cfd08(PapyFile*);
 
 // NR2003.exe 005FC5A0..005FC711.
-__declspec(noinline) std::uint8_t __cdecl load_profile_cache_005fc5a0(void*) {
-    struct Capture { void* cache; const char* name; void* header; void* view; }; volatile Capture saved;
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov saved.cache, eax
-    }
-    saved.name = field<const char*>(saved.cache, 0);
-    if (!saved.name) return 0;
+__declspec(noinline) std::uint8_t __cdecl load_profile_cache_005fc5a0(void* cache) {
+    const auto* name = field<const char*>(cache, 0);
+    if (!name) return 0;
     if (!file_chdir_005cfd14(file_home_005cfd1a())) return 0;
     if (!file_chdir_005cfd14(profile_directory_00755e60)) return 0;
-    PapyFile** incoming;
-    // The native open callback replaces the actual incoming cache word with its file handle.
-    __asm {
-        lea eax, [ebp+8]
-        mov incoming, eax
-    }
-    if (file_open_read_005cfd0e(incoming, saved.name) != 1) return 0;
-    void* allocation;
-    saved.header = mem_allocate_005cfce4(&allocation, 0x8C) && allocation ? allocation : nullptr;
-    field<void*>(saved.cache, 4) = saved.header;
-    PapyFile* file;
-    if (saved.header) {
-        __asm {
-        mov eax, dword ptr [ebp+8]
-        mov file, eax
-    }
-        if (core::file_read_exact_005cfdb6(reinterpret_cast<core::PapyFile*>(file), saved.header, 0x8C)) {
-            __asm {
-        mov eax, dword ptr [ebp+8]
-        mov file, eax
-    }
+    PapyFile* file = nullptr;
+    if (file_open_read_005cfd0e(&file, name) != 1) return 0;
+    void* allocation = nullptr;
+    void* header = mem_allocate_005cfce4(&allocation, 0x8C) && allocation ? allocation : nullptr;
+    field<void*>(cache, 4) = header;
+    if (header) {
+        if (core::file_read_exact_005cfdb6(reinterpret_cast<core::PapyFile*>(file), header, 0x8C)) {
             file_close_005cfd08(file);
-            field<std::uint8_t>(saved.header, 0x7B) = 0;
-            auto mode = field<std::uint32_t>(saved.header, 0x77);
+            field<std::uint8_t>(header, 0x7B) = 0;
+            const auto mode = field<std::uint32_t>(header, 0x77);
             if (mode == 2) {
                 if (mem_allocate_005cfce4(&allocation, 0x88) && allocation) {
-                    field<void*>(saved.header, 0x7C) = initialize_nine_image_view_00614750(allocation, nullptr, profile_image_name_00755e68, 0);
+                    field<void*>(header, 0x7C) = initialize_nine_image_view_00614750(allocation, nullptr, profile_image_name_00755e68, 0);
                 } else {
-                    field<void*>(saved.header, 0x7C) = nullptr;
+                    field<void*>(header, 0x7C) = nullptr;
                 }
             } else if (mode == 0) {
+                void* view = nullptr;
                 if (mem_allocate_005cfce4(&allocation, 0x4F) && allocation) {
-                    saved.view = allocation;
-                    initialize_view_resource_base_00614fd0(saved.view, nullptr, 0, 0, 0, 0, 0, 0);
-                    field<std::uint32_t>(saved.view, 0x47) = 0;
-                    field<std::uint32_t>(saved.view, 0x4B) = 0;
-                    field<void* const*>(saved.view, 0) = cached_view_base_table_006f8e90;
-                } else {
-                    saved.view = nullptr;
+                    view = allocation;
+                    initialize_view_resource_base_00614fd0(view, nullptr, 0, 0, 0, 0, 0, 0);
+                    field<std::uint32_t>(view, 0x47) = 0;
+                    field<std::uint32_t>(view, 0x4B) = 0;
+                    field<void* const*>(view, 0) = cached_view_base_table_006f8e90;
                 }
-                field<void*>(saved.header, 0x7C) = saved.view;
+                field<void*>(header, 0x7C) = view;
             } else {
                 // Native failure retains the loaded header in the cache.
                 return 0;
             }
-            if (!field<std::uint32_t>(saved.header, 0x88)) field<std::uint32_t>(saved.header, 0x88) = 0x80;
+            if (!field<std::uint32_t>(header, 0x88)) field<std::uint32_t>(header, 0x88) = 0x80;
             return 1;
         }
-        mem_free_005cfccc(saved.header);
-        field<void*>(saved.cache, 4) = nullptr;
-    }
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov file, eax
+        mem_free_005cfccc(header);
+        field<void*>(cache, 4) = nullptr;
     }
     file_close_005cfd08(file);
     return 0;

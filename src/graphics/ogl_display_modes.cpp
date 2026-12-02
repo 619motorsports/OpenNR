@@ -3,6 +3,16 @@
 #include "ogl_crt_error.h"
 #include <GL/gl.h>
 #include <intrin.h>
+#include "ogl_profile_export_leaves.h"
+#include "ogl_compiled_state.h"
+#include "ogl_display_adapter.h"
+#include "ogl_named_resource_destroy.h"
+#include "ogl_named_resource_virtuals.h"
+#include "ogl_screenshot.h"
+#include "ogl_display_profile.h"
+#include "ogl_startup_profile.h"
+#include "ogl_crt_format.h"
+#include "ogl_rts_program_profile.h"
 
 #pragma optimize("", off)
 namespace nr::graphics {
@@ -10,32 +20,12 @@ namespace {
 template<class T> volatile T& word(void* p, std::uint32_t offset=0) {return ogl_frame_field<T>(p,offset);}
 using Query = std::uint32_t (__thiscall*)(void*);
 bool accepted_aspect(std::uint32_t width, std::uint32_t height) {
-    const std::uint64_t numerator=width;
-    std::uint16_t a,b=0,c,d=0,e;
-    __asm {
-        fild qword ptr numerator
-        fidiv dword ptr height
-        fcom dword ptr ogl_display_aspect_100657bc
-        fnstsw ax
-        mov a,ax
-    }
-    if (!(a&0x4100)) {
-        __asm {fcom dword ptr ogl_display_aspect_100657b8
-               fnstsw ax
-               mov b,ax}
-    }
-    __asm {fcom dword ptr ogl_display_aspect_100657b4
-           fnstsw ax
-           mov c,ax}
-    if (!(c&0x4100)) {
-        __asm {fcom dword ptr ogl_display_aspect_100657b0
-               fnstsw ax
-               mov d,ax}
-    }
-    __asm {fcomp dword ptr ogl_display_aspect_100657b8
-           fnstsw ax
-           mov e,ax}
-    return !(e&0x4100) || (!(a&0x4100) && (b&0x500)==0x100) || (!(c&0x4100) && (d&0x500)==0x100);
+    const double ratio = static_cast<double>(width) / static_cast<double>(static_cast<std::int32_t>(height));
+    const double lo_a = static_cast<double>(ogl_display_aspect_100657bc);
+    const double hi_a = static_cast<double>(ogl_display_aspect_100657b8);
+    const double lo_c = static_cast<double>(ogl_display_aspect_100657b4);
+    const double hi_c = static_cast<double>(ogl_display_aspect_100657b0);
+    return (ratio > hi_a) || (ratio > lo_a && ratio < hi_a) || (ratio > lo_c && ratio < hi_c);
 }
 struct ModeScratch {
     std::uint32_t index,count;
@@ -169,3 +159,5 @@ std::uint32_t __fastcall enumerate_ogl_display_modes_1000a4c0(void* object) {
     return 0;
 }
 }
+#pragma optimize("", on)
+

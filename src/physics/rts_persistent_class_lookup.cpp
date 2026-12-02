@@ -65,29 +65,13 @@ std::uint32_t* __thiscall RtsPersistentIdTree::find_100028a0(
     word(destination) = address(this) + 4u;
     return destination;
 }
-// Keep the captured source distinct from its writable public argument home.
-#pragma optimize("", off)
-// RTS 10002BC0: 33 bytes. Preserve original public words and nested call packets.
-__declspec(naked) void* __thiscall RtsPersistentNamePair::copy_10002bc0(const void*) {
-    __asm {
-        push esi
-        push edi
-        mov edi, dword ptr [esp + 0ch]
-        mov esi, ecx
-        push 20h
-        push edi
-        push esi
-        call rts_strncpy
-        mov eax, dword ptr [edi + 20h]
-        add esp, 0ch
-        mov dword ptr [esi + 20h], eax
-        mov eax, esi
-        pop edi
-        pop esi
-        ret 4h
-    }
+// RTS 10002BC0: 33 bytes.
+void* __thiscall RtsPersistentNamePair::copy_10002bc0(const void* source) {
+    rts_strncpy(reinterpret_cast<char*>(this), static_cast<const char*>(source), 32);
+    word(this, 32) = *reinterpret_cast<const std::uint32_t*>(
+        static_cast<const std::uint8_t*>(source) + 32);
+    return this;
 }
-#pragma optimize("", on)
 bool __thiscall RtsPersistentNamePair::less_10002c90(const void* other) {
     return this == other || rts_strncmp(reinterpret_cast<const char*>(this), static_cast<const char*>(other), 32) < 0;
 }

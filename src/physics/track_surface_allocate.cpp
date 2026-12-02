@@ -111,8 +111,7 @@ namespace nr::physics {
 // Main 005108F0.
 std::uint32_t __cdecl allocate_track_surface_samples_005108f0(const void* request) {
 #endif
-    __asm__ volatile("" : : "m"(request));
-    const auto* const home = static_cast<const Byte*>(__builtin_frame_address(0)) + 8;
-    return allocate_surface_samples(cell<const void*>(home));
+    const void* volatile live_request = request;
+    return allocate_surface_samples(live_request);
 }
 }

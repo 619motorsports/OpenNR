@@ -206,199 +206,263 @@ void __stdcall raise_native_cpp_exception_006c843b(void *exception,
   RaiseException(0xe06d7363, EXCEPTION_NONCONTINUABLE, 3, arguments);
 }
 
-// Main 006D9D10, 89 bytes; retain published native homes.
-__declspec(naked) void __cdecl throw_native_string_length_006d9d10() {
-  __asm {
-    loc_006d9d10:
-        mov eax, offset protocol_native_handler_006e8174
-    loc_006d9d15:
-        call native_cpp_exception_prolog_006dad1c
-    loc_006d9d1a:
-        sub esp, 030h
-    loc_006d9d1d:
-        mov al, byte ptr [ebp - 0dh]
-    loc_006d9d20:
-        push esi
-    loc_006d9d21:
-        push 00h
-    loc_006d9d23:
-        lea ecx, [ebp - 020h]
-    loc_006d9d26:
-        mov byte ptr [ebp - 020h], al
-    loc_006d9d29:
-        call reset_native_string_0062e250
-    loc_006d9d2e:
-        mov esi, offset protocol_native_view_00700b08
-    loc_006d9d33:
-        push esi
-    loc_006d9d34:
-        call crt_strlen_006cbb00
-    loc_006d9d39:
-        pop ecx
-    loc_006d9d3a:
-        push eax
-    loc_006d9d3b:
-        push esi
-    loc_006d9d3c:
-        lea ecx, [ebp - 020h]
-    loc_006d9d3f:
-        call assign_native_text_00630d80
-    loc_006d9d44:
-        and dword ptr [ebp - 04h], 00h
-    loc_006d9d48:
-        lea eax, [ebp - 020h]
-    loc_006d9d4b:
-        push eax
-    loc_006d9d4c:
-        lea ecx, [ebp - 03ch]
-    loc_006d9d4f:
-        call construct_native_string_exception_006d9d6a
-    loc_006d9d54:
-        lea eax, [ebp - 03ch]
-    loc_006d9d57:
-        push offset protocol_native_view_00712c60
-    loc_006d9d5c:
-        push eax
-    loc_006d9d5d:
-        mov dword ptr [ebp - 03ch], offset protocol_native_view_00700afc
-    loc_006d9d64:
-        call raise_native_cpp_exception_006c843b
-  }
+namespace {
+struct NativeStringStorage {
+  std::uint8_t allocator;
+  std::uint8_t pad[3];
+  char *data;
+  std::uint32_t length;
+  std::uint32_t capacity;
+};
+static_assert(sizeof(NativeStringStorage) == 0x10);
+
+struct NativeStringExceptionFields {
+  NativeExceptionFields base;
+  NativeStringStorage text;
+};
+static_assert(sizeof(NativeStringExceptionFields) == 0x1c);
+
+struct NativeStringExceptionMethods {
+  NativeStringExceptionFields *(__fastcall *deletingDestructor)(
+      NativeStringExceptionFields *, void *, std::uint32_t);
+  const char *(__fastcall *what)(const NativeStringExceptionFields *, void *);
+  void(__fastcall *raise)(const NativeStringExceptionFields *, void *);
+};
+
+struct Vc6CatchableTypeArray2 {
+  std::int32_t count;
+  const Vc6CatchableType *types[2];
+};
+struct Vc6CatchableTypeArray3 {
+  std::int32_t count;
+  const Vc6CatchableType *types[3];
+};
+struct Vc6ThrowInfo {
+  std::uint32_t attributes;
+  void(__fastcall *unwind)(void *, void *);
+  void *forwardCompat;
+  const void *catchableTypeArray;
+};
+
+struct LogicErrorType {
+  const void *typeInfoTable;
+  void *cachedName;
+  char encodedName[sizeof(".?AVlogic_error@std@@")];
+};
+struct LengthErrorType {
+  const void *typeInfoTable;
+  void *cachedName;
+  char encodedName[sizeof(".?AVlength_error@std@@")];
+};
+struct OutOfRangeType {
+  const void *typeInfoTable;
+  void *cachedName;
+  char encodedName[sizeof(".?AVout_of_range@std@@")];
+};
+
+LogicErrorType logicErrorType_00756f00{game_view_type_info_table_006ffaf0,
+                                       nullptr, ".?AVlogic_error@std@@"};
+LengthErrorType lengthErrorType_00756f20{game_view_type_info_table_006ffaf0,
+                                         nullptr, ".?AVlength_error@std@@"};
+OutOfRangeType outOfRangeType_00756f40{game_view_type_info_table_006ffaf0,
+                                       nullptr, ".?AVout_of_range@std@@"};
+
+extern const NativeStringExceptionMethods logicErrorTable_00700b1c;
+extern const NativeStringExceptionMethods lengthErrorTable_00700afc;
+extern const NativeStringExceptionMethods outOfRangeTable_00700b30;
+extern const Vc6ThrowInfo logicErrorThrowInfo_00712cd0;
+extern const Vc6ThrowInfo lengthErrorThrowInfo_00712c60;
+extern const Vc6ThrowInfo outOfRangeThrowInfo_00712d88;
+
+// Main 006D9DCE: returns string data or empty narrow string.
+const char *__fastcall
+native_string_exception_what_006d9dce(const NativeStringExceptionFields *self,
+                                      void *) {
+  return self->text.data ? self->text.data : "";
 }
-// Main 006D9F3C, 89 bytes; retain published native homes.
-__declspec(naked) void __cdecl throw_native_string_position_006d9f3c() {
-  __asm {
-    loc_006d9f3c:
-        mov eax, offset protocol_native_handler_006e81d8
-    loc_006d9f41:
-        call native_cpp_exception_prolog_006dad1c
-    loc_006d9f46:
-        sub esp, 030h
-    loc_006d9f49:
-        mov al, byte ptr [ebp - 0dh]
-    loc_006d9f4c:
-        push esi
-    loc_006d9f4d:
-        push 00h
-    loc_006d9f4f:
-        lea ecx, [ebp - 020h]
-    loc_006d9f52:
-        mov byte ptr [ebp - 020h], al
-    loc_006d9f55:
-        call reset_native_string_0062e250
-    loc_006d9f5a:
-        mov esi, offset protocol_native_view_00700b3c
-    loc_006d9f5f:
-        push esi
-    loc_006d9f60:
-        call crt_strlen_006cbb00
-    loc_006d9f65:
-        pop ecx
-    loc_006d9f66:
-        push eax
-    loc_006d9f67:
-        push esi
-    loc_006d9f68:
-        lea ecx, [ebp - 020h]
-    loc_006d9f6b:
-        call assign_native_text_00630d80
-    loc_006d9f70:
-        and dword ptr [ebp - 04h], 00h
-    loc_006d9f74:
-        lea eax, [ebp - 020h]
-    loc_006d9f77:
-        push eax
-    loc_006d9f78:
-        lea ecx, [ebp - 03ch]
-    loc_006d9f7b:
-        call construct_native_string_exception_006d9d6a
-    loc_006d9f80:
-        lea eax, [ebp - 03ch]
-    loc_006d9f83:
-        push offset protocol_native_view_00712d88
-    loc_006d9f88:
-        push eax
-    loc_006d9f89:
-        mov dword ptr [ebp - 03ch], offset protocol_native_view_00700b30
-    loc_006d9f90:
-        call raise_native_cpp_exception_006c843b
-  }
+
+// Main 006D9DF8 / 006D9EAE / 006D9F96: releases embedded string then base exception.
+void __fastcall destroy_native_string_exception_006d9df8(void *raw, void *) {
+  auto *self = static_cast<NativeStringExceptionFields *>(raw);
+  self->base.table =
+      reinterpret_cast<const NativeExceptionMethods *>(&logicErrorTable_00700b1c);
+  reset_native_string_0062e250(&self->text, nullptr, 1);
+  destroy_native_exception_006c8418(&self->base);
 }
-// Main 006D9D6A, 100 bytes; retain published native homes.
-__declspec(naked) void *__fastcall
-construct_native_string_exception_006d9d6a(void *, void *, const void *) {
-  __asm {
-    loc_006d9d6a:
-        mov eax, offset protocol_native_handler_006e8188
-    loc_006d9d6f:
-        call native_cpp_exception_prolog_006dad1c
-    loc_006d9d74:
-        push ecx
-    loc_006d9d75:
-        push ecx
-    loc_006d9d76:
-        push ebx
-    loc_006d9d77:
-        push esi
-    loc_006d9d78:
-        lea eax, [ebp - 010h]
-    loc_006d9d7b:
-        push edi
-    loc_006d9d7c:
-        mov esi, ecx
-    loc_006d9d7e:
-        push eax
-    loc_006d9d7f:
-        mov dword ptr [ebp - 014h], esi
-    loc_006d9d82:
-        mov dword ptr [ebp - 010h], offset layout_default_selection_008ce020
-    loc_006d9d89:
-        call copy_native_exception_message_006c8372
-    loc_006d9d8e:
-        mov ebx, dword ptr [ebp + 08h]
-    loc_006d9d91:
-        and dword ptr [ebp - 04h], 00h
-    loc_006d9d95:
-        lea edi, [esi + 0ch]
-    loc_006d9d98:
-        push 00h
-    loc_006d9d9a:
-        mov al, byte ptr [ebx]
-    loc_006d9d9c:
-        mov ecx, edi
-    loc_006d9d9e:
-        mov byte ptr [edi], al
-    loc_006d9da0:
-        call reset_native_string_0062e250
-    loc_006d9da5:
-        push dword ptr [protocol_native_view_00700b28]
-    loc_006d9dab:
-        mov ecx, edi
-    loc_006d9dad:
-        push 00h
-    loc_006d9daf:
-        push ebx
-    loc_006d9db0:
-        call assign_native_substring_0062e040
-    loc_006d9db5:
-        mov ecx, dword ptr [ebp - 0ch]
-    loc_006d9db8:
-        mov dword ptr [esi], offset protocol_native_view_00700b1c
-    loc_006d9dbe:
-        mov eax, esi
-    loc_006d9dc0:
-        pop edi
-    loc_006d9dc1:
-        pop esi
-    loc_006d9dc2:
-        pop ebx
-    loc_006d9dc3:
-        mov dword ptr fs:[00h], ecx
-    loc_006d9dca:
-        leave
-    loc_006d9dcb:
-        ret 04h
-  }
+
+NativeStringExceptionFields *__fastcall
+delete_logic_error_006d9e35(NativeStringExceptionFields *self, void *,
+                            std::uint32_t flags) {
+  destroy_native_string_exception_006d9df8(self, nullptr);
+  if ((flags & 1u) != 0)
+    delete_no_track_object_00401cf0(self);
+  return self;
+}
+
+NativeStringExceptionFields *__fastcall
+delete_length_error_006d9f08(NativeStringExceptionFields *self, void *,
+                             std::uint32_t flags) {
+  destroy_native_string_exception_006d9df8(self, nullptr);
+  if ((flags & 1u) != 0)
+    delete_no_track_object_00401cf0(self);
+  return self;
+}
+
+NativeStringExceptionFields *__fastcall
+delete_out_of_range_006d9ff0(NativeStringExceptionFields *self, void *,
+                             std::uint32_t flags) {
+  destroy_native_string_exception_006d9df8(self, nullptr);
+  if ((flags & 1u) != 0)
+    delete_no_track_object_00401cf0(self);
+  return self;
+}
+
+// Main 006D9E51: copy constructor for std::logic_error.
+NativeExceptionFields *__fastcall
+copy_logic_error_006d9e51(NativeExceptionFields *raw, void *,
+                          const NativeExceptionFields *rawSource) {
+  auto *self = reinterpret_cast<NativeStringExceptionFields *>(raw);
+  const auto *source =
+      reinterpret_cast<const NativeStringExceptionFields *>(rawSource);
+  copy_native_exception_006c83af(&self->base, nullptr, &source->base);
+  self->text.allocator = source->text.allocator;
+  reset_native_string_0062e250(&self->text, nullptr, 0);
+  assign_native_substring_0062e040(&self->text, nullptr, &source->text, 0,
+                                   protocol_native_view_00700b28);
+  self->base.table =
+      reinterpret_cast<const NativeExceptionMethods *>(&logicErrorTable_00700b1c);
+  return &self->base;
+}
+
+// Main 006D9F24: copy constructor for std::length_error.
+NativeExceptionFields *__fastcall
+copy_length_error_006d9f24(NativeExceptionFields *raw, void *,
+                           const NativeExceptionFields *rawSource) {
+  copy_logic_error_006d9e51(raw, nullptr, rawSource);
+  raw->table = reinterpret_cast<const NativeExceptionMethods *>(
+      &lengthErrorTable_00700afc);
+  return raw;
+}
+
+// Main 006DA00C: copy constructor for std::out_of_range.
+NativeExceptionFields *__fastcall
+copy_out_of_range_006da00c(NativeExceptionFields *raw, void *,
+                           const NativeExceptionFields *rawSource) {
+  copy_logic_error_006d9e51(raw, nullptr, rawSource);
+  raw->table = reinterpret_cast<const NativeExceptionMethods *>(
+      &outOfRangeTable_00700b30);
+  return raw;
+}
+
+void __fastcall raise_logic_error_006d9ddb(const NativeStringExceptionFields *self,
+                                           void *) {
+  NativeStringExceptionFields copy{};
+  copy_logic_error_006d9e51(&copy.base, nullptr, &self->base);
+  raise_native_cpp_exception_006c843b(&copy, &logicErrorThrowInfo_00712cd0);
+}
+
+void __fastcall
+raise_length_error_006d9eeb(const NativeStringExceptionFields *self, void *) {
+  NativeStringExceptionFields copy{};
+  copy_length_error_006d9f24(&copy.base, nullptr, &self->base);
+  raise_native_cpp_exception_006c843b(&copy, &lengthErrorThrowInfo_00712c60);
+}
+
+void __fastcall
+raise_out_of_range_006d9fd3(const NativeStringExceptionFields *self, void *) {
+  NativeStringExceptionFields copy{};
+  copy_out_of_range_006da00c(&copy.base, nullptr, &self->base);
+  raise_native_cpp_exception_006c843b(&copy, &outOfRangeThrowInfo_00712d88);
+}
+
+constexpr NativeStringExceptionMethods logicErrorTable_00700b1c{
+    delete_logic_error_006d9e35, native_string_exception_what_006d9dce,
+    raise_logic_error_006d9ddb};
+constexpr NativeStringExceptionMethods lengthErrorTable_00700afc{
+    delete_length_error_006d9f08, native_string_exception_what_006d9dce,
+    raise_length_error_006d9eeb};
+constexpr NativeStringExceptionMethods outOfRangeTable_00700b30{
+    delete_out_of_range_006d9ff0, native_string_exception_what_006d9dce,
+    raise_out_of_range_006d9fd3};
+
+const Vc6CatchableType logicErrorCatchable{
+    0, reinterpret_cast<const Vc6ExceptionType *>(&logicErrorType_00756f00),
+    primaryBase, sizeof(NativeStringExceptionFields), copy_logic_error_006d9e51};
+const Vc6CatchableType lengthErrorCatchable{
+    0, reinterpret_cast<const Vc6ExceptionType *>(&lengthErrorType_00756f20),
+    primaryBase, sizeof(NativeStringExceptionFields),
+    copy_length_error_006d9f24};
+const Vc6CatchableType outOfRangeCatchable{
+    0, reinterpret_cast<const Vc6ExceptionType *>(&outOfRangeType_00756f40),
+    primaryBase, sizeof(NativeStringExceptionFields),
+    copy_out_of_range_006da00c};
+
+constexpr Vc6CatchableTypeArray2 logicErrorCatchableArray{
+    2, {&logicErrorCatchable, &protocol_native_view_00705d1c}};
+constexpr Vc6CatchableTypeArray3 lengthErrorCatchableArray{
+    3,
+    {&lengthErrorCatchable, &logicErrorCatchable,
+     &protocol_native_view_00705d1c}};
+constexpr Vc6CatchableTypeArray3 outOfRangeCatchableArray{
+    3,
+    {&outOfRangeCatchable, &logicErrorCatchable,
+     &protocol_native_view_00705d1c}};
+
+constexpr Vc6ThrowInfo logicErrorThrowInfo_00712cd0{
+    0, destroy_native_string_exception_006d9df8, nullptr,
+    &logicErrorCatchableArray};
+constexpr Vc6ThrowInfo lengthErrorThrowInfo_00712c60{
+    0, destroy_native_string_exception_006d9df8, nullptr,
+    &lengthErrorCatchableArray};
+constexpr Vc6ThrowInfo outOfRangeThrowInfo_00712d88{
+    0, destroy_native_string_exception_006d9df8, nullptr,
+    &outOfRangeCatchableArray};
+} // namespace
+
+// Main 006D9D10, 89 bytes: throws std::length_error("string too long").
+void __cdecl throw_native_string_length_006d9d10() {
+  NativeStringStorage message{};
+  reset_native_string_0062e250(&message, nullptr, 0);
+  assign_native_text_00630d80(&message, nullptr, protocol_native_view_00700b08,
+                              crt_strlen_006cbb00(protocol_native_view_00700b08));
+  NativeStringExceptionFields exception{};
+  construct_native_string_exception_006d9d6a(&exception, nullptr, &message);
+  reset_native_string_0062e250(&message, nullptr, 1);
+  exception.base.table = reinterpret_cast<const NativeExceptionMethods *>(
+      &lengthErrorTable_00700afc);
+  raise_native_cpp_exception_006c843b(&exception,
+                                      &lengthErrorThrowInfo_00712c60);
+}
+
+// Main 006D9F3C, 89 bytes: throws std::out_of_range("invalid string position").
+void __cdecl throw_native_string_position_006d9f3c() {
+  NativeStringStorage message{};
+  reset_native_string_0062e250(&message, nullptr, 0);
+  assign_native_text_00630d80(&message, nullptr, protocol_native_view_00700b3c,
+                              crt_strlen_006cbb00(protocol_native_view_00700b3c));
+  NativeStringExceptionFields exception{};
+  construct_native_string_exception_006d9d6a(&exception, nullptr, &message);
+  reset_native_string_0062e250(&message, nullptr, 1);
+  exception.base.table = reinterpret_cast<const NativeExceptionMethods *>(
+      &outOfRangeTable_00700b30);
+  raise_native_cpp_exception_006c843b(&exception,
+                                      &outOfRangeThrowInfo_00712d88);
+}
+
+// Main 006D9D6A, 100 bytes: constructs std::logic_error from a native string.
+void *__fastcall construct_native_string_exception_006d9d6a(void *storage,
+                                                            void *,
+                                                            const void *source) {
+  auto *self = static_cast<NativeStringExceptionFields *>(storage);
+  const char *empty = reinterpret_cast<const char *>(layout_default_selection_008ce020);
+  copy_native_exception_message_006c8372(&self->base, nullptr, &empty);
+  self->text.allocator = *static_cast<const std::uint8_t *>(source);
+  reset_native_string_0062e250(&self->text, nullptr, 0);
+  assign_native_substring_0062e040(&self->text, nullptr, source, 0,
+                                   protocol_native_view_00700b28);
+  self->base.table = reinterpret_cast<const NativeExceptionMethods *>(
+      &logicErrorTable_00700b1c);
+  return self;
 }
 // Main 006DAD1C, 31 bytes; retain published native homes.
 __declspec(naked) void __cdecl native_cpp_exception_prolog_006dad1c() {

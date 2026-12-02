@@ -75,44 +75,21 @@ __declspec(noinline) std::uint32_t __cdecl submit_client_timed_text_005bb420(con
     return submit_context_transfer_005c38b0(context, 0x40, ~remaining, scratch.output);
 }
 
-// NR2003.exe 005BB530..005BB580. Boolean providers still leave a complete EAX word.
-__declspec(noinline) std::uint32_t __cdecl submit_client_local_text_005bb530(const void*) {
-    std::uint32_t result;
+// NR2003.exe 005BB530..005BB580.
+__declspec(noinline) std::uint32_t __cdecl submit_client_local_text_005bb530(const void* input) {
     auto* context = core::game_background_context_00c08194;
-    __asm {
-        push context
-        call valid_context_005c2cf0
-        add esp, 4
-        mov result, eax
-    }
-    if (!(result & 0xFFu)) return result;
-    struct Capture { const std::uint8_t* packet; const char* text; } volatile saved;
-    __asm {
-        mov eax, [ebp + 8]
-        mov saved.packet, eax
-    }
-    saved.text = reinterpret_cast<const char*>(saved.packet + 4);
-    const auto* cursor = saved.text;
+    if (!valid_context_005c2cf0(context)) return 0;
+    const auto* packet = static_cast<const std::uint8_t*>(input);
+    const auto* text = reinterpret_cast<const char*>(packet + 4);
+    const auto* cursor = text;
     std::uint32_t remaining = 0xFFFFFFFFu;
     do {
         --remaining;
         if (*reinterpret_cast<const volatile char*>(cursor++) == 0) break;
     } while (remaining);
     context = core::game_background_context_00c08194;
-    submit_context_transfer_005c38b0(context, 0x41, ~remaining + 4u, saved.packet);
-    const auto kind = *reinterpret_cast<const volatile std::uint32_t*>(saved.packet);
-    const auto text = saved.text;
-    const auto writer = static_cast<bool (__thiscall messageQueue::*)(unsigned long, const char*)>(&messageQueue::write);
-    static_assert(sizeof(writer) == 4);
-    // The writer's two words remain pending across the queue getter.
-    __asm {
-        push text
-        push kind
-        call client_local_queue_0055c800
-        mov ecx, eax
-        call dword ptr writer
-        mov result, eax
-    }
-    return result;
+    submit_context_transfer_005c38b0(context, 0x41, ~remaining + 4u, packet);
+    const auto kind = *reinterpret_cast<const volatile std::uint32_t*>(packet);
+    return client_local_queue_0055c800()->write(kind, text) ? 1u : 0u;
 }
 }

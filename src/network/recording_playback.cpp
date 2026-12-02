@@ -265,13 +265,12 @@ std::uint32_t replay_record_index_00502210(std::uint32_t record) {
 }
 
 void update_marker_seek_effects(std::int32_t direction) {
-  std::uint32_t step_bits;
-  __asm__ volatile("fildl %1; fmuls %2; fstps %0"
-                   : "=m"(step_bits)
-                   : "m"(direction),
-                     "m"(recording_word(recording_initial_step_00b715c0))
-                   : "st");
-  update_replay_effects_00507c90(step_bits, 1);
+  const float initial_step = __builtin_bit_cast(
+      float,
+      static_cast<std::uint32_t>(recording_word(recording_initial_step_00b715c0)));
+  const float step =
+      static_cast<float>(static_cast<long double>(direction) * initial_step);
+  update_replay_effects_00507c90(__builtin_bit_cast(std::uint32_t, step), 1);
 }
 
 // Main 00502260..00502457. Scan away from the requested record, then
@@ -470,9 +469,11 @@ seek_recording_backward_00502690(std::uint32_t, std::uint32_t, float) {
 // Main 00503480..00503694, 533 bytes. Float stores retain the native rounding
 // boundaries.
 __declspec(noinline) bool __cdecl
-advance_controller_playback_00503480(std::int32_t) {
-  auto *direction = reinterpret_cast<const volatile std::int32_t *>(
-      static_cast<const unsigned char *>(__builtin_frame_address(0)) + 8);
+advance_controller_playback_00503480(std::int32_t direction_arg) {
+  if (*static_cast<const volatile std::uint8_t *>(&nr::physics::default_model_ready_00b8f15c) == 0)
+    return false;
+  volatile std::int32_t direction_slot = direction_arg;
+  const auto *direction = &direction_slot;
   auto current = recording_word(recording_playback_cursor_00b8e59e);
   std::int32_t selected_direction;
   for (;;) {
@@ -482,14 +483,16 @@ advance_controller_playback_00503480(std::int32_t) {
       if (next == 0)
         return false;
       const auto old = recording_word(recording_playback_cursor_00b8e59e);
-      if ((recording_byte(old + 6u) & 1u) != 0) {
+      if (old != 0 && (recording_byte(old + 6u) & 1u) != 0) {
         reset_recorded_state_005020e0(1);
         const auto fresh = recording_word(recording_playback_cursor_00b8e59e);
-        const auto linked = (recording_byte(fresh + 6u) & 4u) == 0;
-        auto *transition = recording_transition_00503470();
-        const auto state =
-            recording_word(reinterpret_cast<std::uint8_t *>(transition) + 4u);
-        transition->set_linked_00568d10(state, linked, 0.1f);
+        if (fresh != 0) {
+          const auto linked = (recording_byte(fresh + 6u) & 4u) == 0;
+          auto *transition = recording_transition_00503470();
+          const auto state =
+              recording_word(reinterpret_cast<std::uint8_t *>(transition) + 4u);
+          transition->set_linked_00568d10(state, linked, 0.1f);
+        }
       }
       recording_word(recording_playback_remaining_00b8e5a2) =
           recording_word(recording_playback_remaining_00b8e5a2) + 1u;
@@ -514,7 +517,8 @@ advance_controller_playback_00503480(std::int32_t) {
     }
     if (selected_direction == 0)
       break;
-    if (current == 0)
+    if (current == 0 ||
+        *static_cast<const volatile std::uint8_t *>(&nr::physics::default_model_ready_00b8f15c) == 0)
       return false;
     if ((recording_byte(current + 6u) & 2u) == 0)
       break;
@@ -716,15 +720,12 @@ namespace {
 constexpr auto *recording_resource_free_00b725f6 =
     core::main_zero_state_00761000 + (0x00b725f6u - 0x00761000u);
 
-// Main 005085F0..005085F8. Keep the scheduler's two cdecl argument homes under
-// the virtual tail jump.
-__declspec(naked) void __cdecl
-foreground_release_recorded_resource_005085f0(void *, void *) {
-  __asm {
-        mov ecx, dword ptr [esp + 8]
-        mov eax, dword ptr [ecx]
-        jmp dword ptr [eax + 4]
-  }
+// Main 005085F0..005085F8.
+void __cdecl foreground_release_recorded_resource_005085f0(void *,
+                                                           void *resource) {
+  const auto table = recording_word(resource);
+  const auto release = recording_word(effect_pointer(table + 4u));
+  reinterpret_cast<void(__thiscall *)(void *)>(release)(resource);
 }
 
 // Main 005085D0..005085E9. Use the scheduler even when the callback can run on
@@ -932,20 +933,15 @@ __declspec(noinline) long double __cdecl replay_clock_multiplier_00500860() {
   const auto speed = recording_word(recording_speed_00b8e5aa);
   if (speed == 0)
     return core::binding_load_float(nr::physics::track_zero_006ea454);
-  long double value;
   if (recording_byte(reinterpret_cast<std::uintptr_t>(
           recording_reciprocal_00b8e5ae)) == 0) {
-    __asm__ volatile("fildl %1"
-                     : "=t"(value)
-                     : "m"(recording_word(recording_speed_00b8e5aa)));
-  } else {
-    const auto adjusted =
-        speed + (static_cast<std::int32_t>(speed) < 0 ? -1u : 1u);
-    __asm__ volatile("fildl %1; fdivrs %2"
-                     : "=t"(value)
-                     : "m"(adjusted), "m"(nr::physics::track_one_006e97d8));
+    return static_cast<long double>(
+        static_cast<std::int32_t>(recording_word(recording_speed_00b8e5aa)));
   }
-  return value;
+  const auto adjusted = static_cast<std::int32_t>(
+      speed + (static_cast<std::int32_t>(speed) < 0 ? -1u : 1u));
+  return static_cast<long double>(nr::physics::track_one_006e97d8) /
+         static_cast<long double>(adjusted);
 }
 
 __declspec(noinline) bool __cdecl
@@ -958,21 +954,12 @@ template <bool AboveSaved>
 __forceinline bool
 replay_clock_outside_margin(const volatile core::X87FloatBytes &saved) {
   const auto current = replay_clock_multiplier_00500860();
-  unsigned short status;
+  const auto saved_value =
+      core::binding_load_float(*reinterpret_cast<const volatile float *>(&saved));
   if constexpr (AboveSaved) {
-    __asm__ volatile("flds %2; fadds %3; fcompp; fnstsw %%ax"
-                     : "=a"(status)
-                     : "t"(current), "m"(saved),
-                       "m"(replay_clock_margin_006f3fe8)
-                     : "st");
-    return (status & 0x0500u) == 0x0100u;
+    return (saved_value + replay_clock_margin_006f3fe8) < current;
   } else {
-    __asm__ volatile("flds %2; fsubs %3; fcompp; fnstsw %%ax"
-                     : "=a"(status)
-                     : "t"(current), "m"(saved),
-                       "m"(replay_clock_margin_006f3fe8)
-                     : "st");
-    return (status & 0x4100u) == 0;
+    return (saved_value - replay_clock_margin_006f3fe8) > current;
   }
 }
 
@@ -1015,12 +1002,9 @@ update_replay_lap_search_005053c0(void *receiver) {
 
   const auto &saved =
       *reinterpret_cast<const volatile core::X87FloatBytes *>(bytes + 0x21u);
-  unsigned short sign;
-  long double value;
-  __asm__ volatile("flds %2; fcomps %3; flds %2; fnstsw %%ax"
-                   : "=a"(sign), "=t"(value)
-                   : "m"(saved), "m"(nr::physics::track_zero_006ea454));
-  if ((sign & 0x4100u) == 0) {
+  const auto value =
+      core::binding_load_float(*reinterpret_cast<const volatile float *>(&saved));
+  if (value > nr::physics::track_zero_006ea454) {
     if (core::binding_compare_float(value, replay_normal_forward_006f3fec) ==
         core::X87Order::greater) {
       while (replay_clock_outside_margin<false>(saved))
@@ -1033,12 +1017,9 @@ update_replay_lap_search_005053c0(void *receiver) {
                                          nr::physics::track_zero_006ea454) ==
              core::X87Order::less) {
     accelerate_replay_reverse_00502ad0();
-    unsigned short reverse;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                     : "=a"(reverse)
-                     : "m"(saved), "m"(replay_normal_reverse_006f3fe4)
-                     : "st");
-    if ((reverse & 0x0500u) == 0x0100u) {
+    const auto saved_reverse =
+        core::binding_load_float(*reinterpret_cast<const volatile float *>(&saved));
+    if (saved_reverse < replay_normal_reverse_006f3fe4) {
       while (replay_clock_outside_margin<true>(saved))
         accelerate_replay_reverse_00502ad0();
     } else {
@@ -1052,9 +1033,7 @@ update_replay_lap_search_005053c0(void *receiver) {
 }
 
 // Main 00508F20 is a single RET in the state-two slot.
-__declspec(naked) void __thiscall update_replay_lap_terminal_00508f20(void *) {
-  __asm { ret }
-}
+void __thiscall update_replay_lap_terminal_00508f20(void *) {}
 
 const ReplayObserverMethod replay_lap_methods_006f3fd0[]{
     update_replay_lap_search_005053c0,
@@ -1214,13 +1193,8 @@ finish_replay_incident_search_005050c0(void *receiver) {
     const auto secondary = incident_link_distance(incident_word(model, 8));
     const auto first_gap = incident_track_gap(primary, distance);
     const auto second_gap = incident_track_gap(distance, secondary);
-    unsigned short status;
-    __asm__ volatile("flds %1; flds %2; fcompp; fnstsw %%ax"
-                     : "=a"(status)
-                     : "m"(first_gap), "m"(second_gap)
-                     : "st", "st(1)");
     const auto current = recording_word(bytes + 0x18u);
-    const auto link = incident_word(current, (status & 0x4100u) == 0 ? 4u : 8u);
+    const auto link = incident_word(current, second_gap > first_gap ? 4u : 8u);
     if (link)
       chosen = link - 4u;
   } else {

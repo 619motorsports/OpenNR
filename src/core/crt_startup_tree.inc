@@ -338,7 +338,13 @@ __declspec(naked) void __cdecl CRT_IMAGE(cpp_initializer_0064e080,
     push ecx
     call construct_startup_tree_3541
     pop ecx
-    push offset CRT_IMAGE(finish_startup_tree_0064e0c0, finish_startup_tree_0064dbd0)
+  }
+  // Clang's MS asm cannot encode this function address as a COFF push immediate.
+  __asm__ volatile("pushl $%c0"
+                   :
+                   : "i"(&CRT_IMAGE(finish_startup_tree_0064e0c0,
+                                    finish_startup_tree_0064dbd0)));
+  __asm {
     call CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)
     pop ecx
     ret

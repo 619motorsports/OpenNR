@@ -29,78 +29,27 @@ void* __fastcall clone_model_morph_vertices_005dc7e0(void* object, void*, void* 
     return clone;
 }
 
-// The six allocator homes and three-word visitor share the original entry frame.
-__declspec(naked) void* __fastcall build_model_morph_vertices_005dba00(void*, void*, void*) {
-    __asm {
-        sub esp, 0ch
-        push ebx
-        push esi
-        mov ebx, ecx
-        call create_model_morph_vertices_005d82c0
-        mov esi, eax
-        test esi, esi
-        jz finished
-        push ebp
-        mov ebp, [esp+1ch]
-        push edi
-        mov ecx, ebp
-        mov eax, [ebp]
-        call dword ptr [eax+8]
-        mov [esi+0ch], eax
-        mov ecx, [ebx+10h]
-        mov [esi+10h], ecx
-        mov eax, [ebx+10h]
-        xor edi, edi
-        test eax, eax
-        jle visit
-    next_row:
-        push dword ptr [esi+0ch]
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov ecx, [esi+14h]
-        mov [ecx+edi*4], eax
-        push dword ptr [esi+0ch]
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov ecx, [esi+18h]
-        mov [ecx+edi*4], eax
-        push dword ptr [esi+0ch]
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov ecx, [esi+1ch]
-        mov [ecx+edi*4], eax
-        push dword ptr [esi+0ch]
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov ecx, [esi+24h]
-        mov [ecx+edi*4], eax
-        push dword ptr [esi+0ch]
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov ecx, [esi+28h]
-        mov [ecx+edi*4], eax
-        push dword ptr [esi+0ch]
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov ecx, [esi+2ch]
-        add esp, 18h
-        mov [ecx+edi*4], eax
-        mov eax, [ebx+10h]
-        inc edi
-        cmp edi, eax
-        jl next_row
-    visit:
-        mov edx, [ebp]
-        lea eax, [esp+10h]
-        push eax
-        mov ecx, ebp
-        mov [esp+18h], esi
-        mov [esp+1ch], ebx
-        mov dword ptr [esp+14h], offset morph_vertex_visitor_table_006f8780
-        call dword ptr [edx+0ch]
-        pop edi
-        pop ebp
-    finished:
-        mov eax, esi
-        pop esi
-        pop ebx
-        add esp, 0ch
-        ret 4
+// Main 005DBA00.
+void* __fastcall build_model_morph_vertices_005dba00(void* object, void*, void* builder) {
+    auto* target = create_model_morph_vertices_005d82c0();
+    if (!target) return nullptr;
+    using GetCount = U(__thiscall*)(void*);
+    word(target, 0x0c) = method<GetCount>(builder, 8)(builder);
+    word(target, 0x10) = word(object, 0x10);
+    for (U row = 0; static_cast<std::int32_t>(row) < static_cast<std::int32_t>(word(object, 0x10)); ++row) {
+        for (const U channel_offset : {0x14u, 0x18u, 0x1cu, 0x24u, 0x28u, 0x2cu}) {
+            auto* channel = nr2003::menus::allocate_vertex_channel_005da010(word(target, 0x0c));
+            word(pointer(word(target, channel_offset)), row * 4u) = address(channel);
+        }
     }
+    struct Visitor {
+        void* const* table;
+        void* target;
+        void* source;
+    } visitor{ morph_vertex_visitor_table_006f8780, target, object };
+    using Visit = void(__thiscall*)(void*, void*);
+    method<Visit>(builder, 0x0c)(builder, &visitor);
+    return target;
 }
 
 __declspec(noinline) void __fastcall visit_morph_vertices_005db950(void* object, void*, U, U, U, U) {
@@ -142,27 +91,14 @@ __declspec(noinline) void __fastcall visit_morph_vertices_005db950(void* object,
 }
 U __fastcall morph_vertices_count_005dbad0(void* object) { return word(object, 0xc); }
 
-// Retain the native x87 conversion and its interleaved field reads and stores.
-__declspec(naked) void __fastcall morph_vertices_coordinates_005dbae0(void*, void*, U, float*) {
-    __asm {
-        mov edx, [ecx+14h]
-        mov eax, [esp+4]
-        push esi
-        mov edx, [edx]
-        fld qword ptr [edx+eax*8]
-        mov edx, [esp+0ch]
-        fstp dword ptr [edx]
-        mov esi, [ecx+18h]
-        mov esi, [esi]
-        fld qword ptr [esi+eax*8]
-        fstp dword ptr [edx+4]
-        mov ecx, [ecx+1ch]
-        pop esi
-        mov ecx, [ecx]
-        fld qword ptr [ecx+eax*8]
-        fstp dword ptr [edx+8]
-        ret 8
-    }
+// Main 005DBAE0.
+void __fastcall morph_vertices_coordinates_005dbae0(void* object, void*, U index, float* out) {
+    const auto* x_channel = reinterpret_cast<const double*>(word(pointer(word(object, 0x14))));
+    out[0] = static_cast<float>(x_channel[index]);
+    const auto* y_channel = reinterpret_cast<const double*>(word(pointer(word(object, 0x18))));
+    out[1] = static_cast<float>(y_channel[index]);
+    const auto* z_channel = reinterpret_cast<const double*>(word(pointer(word(object, 0x1c))));
+    out[2] = static_cast<float>(z_channel[index]);
 }
 
 __declspec(noinline) void __fastcall describe_model_morph_vertices_005dc790(void* object, void*, void*) {
@@ -170,23 +106,9 @@ __declspec(noinline) void __fastcall describe_model_morph_vertices_005dc790(void
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
     auto* context = pointer(home[0]);
     nr2003::menus::begin_renderer_description_005d8b90(const_cast<U*>(home), nullptr, context, original);
-    // Both original variadic packets remain pending until the second call returns.
-    __asm {
-        mov esi, original
-        mov edi, context
-        mov eax, [esi+0ch]
-        add edi, 4
-        push eax
-        push edi
-        push offset morph_vertices_count_format_00754ad8
-        call nr2003::menus::renderer_diagnostic_006c75a5
-        mov ecx, [esi+10h]
-        push ecx
-        push edi
-        push offset morph_keyframes_count_format_00754af0
-        call nr2003::menus::renderer_diagnostic_006c75a5
-        add esp, 18h
-    }
+    auto* indent = add(context, 4);
+    nr2003::menus::renderer_diagnostic_006c75a5(morph_vertices_count_format_00754ad8, indent, word(original, 0x0c));
+    nr2003::menus::renderer_diagnostic_006c75a5(morph_keyframes_count_format_00754af0, indent, word(original, 0x10));
     nr2003::menus::end_renderer_description_005d8be0(const_cast<U*>(home));
 }
 }

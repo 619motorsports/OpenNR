@@ -24,17 +24,15 @@ template <class T> volatile T &field(std::uint8_t *car, std::uint32_t offset) {
   constexpr double upper = __builtin_bit_cast(double, 0x400921fb54441c5full);
   constexpr double lower = -upper;
   constexpr float turn = __builtin_bit_cast(float, 0x40c90fdbu);
-  __asm__ volatile(
-      "fcoml %[upper]; fnstsw %%ax; testw $0x4100, %%ax; jnz 2f\n\t"
-      "1: fsubs %[turn]; fcoml %[upper]; fnstsw %%ax; testw $0x4100, %%ax; jz "
-      "1b; jmp 4f\n\t"
-      "2: fcoml %[lower]; fnstsw %%ax; testb $5, %%ah; jp 4f\n\t"
-      "3: fadds %[turn]; fcoml %[lower]; fnstsw %%ax; testb $5, %%ah; jnp "
-      "3b\n\t"
-      "4:"
-      : "+t"(heading)
-      : [upper] "m"(upper), [lower] "m"(lower), [turn] "m"(turn)
-      : "ax", "cc");
+  if (heading > upper) {
+    do {
+      heading -= static_cast<long double>(turn);
+    } while (heading > upper);
+  } else if (heading < lower) {
+    do {
+      heading += static_cast<long double>(turn);
+    } while (heading < lower);
+  }
   return heading;
 }
 } // namespace pit_stall_detail
@@ -57,20 +55,13 @@ finish_pit_stall(std::uint8_t *car, const PitStallOutputs *outputs,
   heading_offset = zero;
   auto lateral = binding_load_float(zero);
   if (pending) {
-    Byte *lane;
-    __asm__ volatile("movl %1, %0; fstp %%st(0)"
-                     : "=r"(lane)
-                     : "m"(field<Byte *>(car, 0x21e8)), "t"(lateral)
-                     : "st");
+    Byte *const lane = field<Byte *>(car, 0x21e8);
     const auto inside = lane_flag(lane);
-    heading_offset = 0.25f;
-    if (!inside)
-      heading_offset = 0.75f;
+    heading_offset = inside ? 0.25f : 0.75f;
     const auto first = binding_subtract_float(draw(0), heading_offset);
     binding_store_float(argument_home,
                         binding_multiply_float(first, heading_scale));
-    lateral = draw(0);
-    __asm__ volatile("fsubl %1" : "+t"(lateral) : "m"(lateral_center));
+    lateral = draw(0) - static_cast<long double>(lateral_center);
     field<Byte>(car, 0x1b60) = 0;
   }
 

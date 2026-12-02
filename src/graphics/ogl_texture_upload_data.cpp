@@ -1,4 +1,19 @@
+#include "ogl_texture_dimensions.h"
+#include "ogl_texture_budget.h"
+#include "ogl_framebuffer.h"
+#include <GL/gl.h>
+#include "ogl_texture_create.h"
 #include "ogl_texture_upload.h"
+#include "ogl_texture_convert.h"
+#include "ogl_texture_pressure.h"
+#include "ogl_texture_refresh.h"
+#include "ogl_texture_residency.h"
+#include "ogl_named_resource_destroy.h"
+#include "ogl_startup_fallback.h"
+#include <intrin.h>
+#include "ogl_texture_interface.h"
+#include "ogl_texture_runtime.h"
+#include <Windows.h>
 
 namespace nr::graphics {
 // rend_ogl.dll 100653D0, complete readonly float.
@@ -15,3 +30,4 @@ char ogl_upload_path_10072270[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\ren
 char ogl_upload_path_100722b8[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
 char ogl_upload_path_10072300[66] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\render\\OpenGL\\src\\texture.cpp";
 }
+

@@ -229,127 +229,45 @@ const float result_sample_one = 1.0f;
 const float result_sample_lower = -4.0f;
 const float result_sample_upper = 4.0f;
 
-// Server 004F6920 with the no-write argument used by 005946F0. Its gate has no
-// native writers.
-__declspec(naked) void __cdecl sample_result_weight(const void *, Word) {
-  __asm {
-        push esi
-        mov esi, [esp + 8]
-        mov eax, [esp + 0ch]
-        lea eax, [eax + eax * 2 + 0ch]
-        lea esi, [esi + eax * 4]
-        push 0
-        call core::server_random_normal_005f51f0
-        add esp, 4
-    accept_sample:
-        fcom dword ptr [result_sample_lower]
-        fnstsw ax
-        test ah, 5
-        jnp reject_sample
-        fcom dword ptr [result_sample_upper]
-        fnstsw ax
-        and eax, 4100h
-        jnz scale_sample
-    reject_sample:
-        fstp st(0)
-        push 0
-        call core::server_random_normal_005f51f0
-        add esp, 4
-        jmp accept_sample
-    scale_sample:
-        fmul dword ptr [esi + 4]
-        fadd dword ptr [esi]
-        fsub dword ptr [result_sample_one]
-        pop esi
-        ret
-  }
-}
-
-// Server 006C4B28: consume ST0 using the x87 control word and return EDX:EAX.
-__declspec(naked) void __cdecl truncate_result_weight() {
-  __asm {
-        sub esp, 12
-        fstcw word ptr [esp + 10]
-        mov ax, [esp + 10]
-        or ah, 0ch
-        mov [esp + 8], ax
-        fldcw word ptr [esp + 8]
-        fistp qword ptr [esp]
-        fldcw word ptr [esp + 10]
-        mov eax, [esp]
-        mov edx, [esp + 4]
-        add esp, 12
-        ret
-  }
+// Server 004F6920 with the no-write argument used by 005946F0.
+double sample_result_weight(const void *weights, Word index) {
+  const auto *const entry =
+      reinterpret_cast<const float *>(weights) + (index * 3u + 12u);
+  double value;
+  do {
+    value = static_cast<double>(core::server_random_normal_005f51f0(0));
+  } while (value < static_cast<double>(result_sample_lower) ||
+           value > static_cast<double>(result_sample_upper));
+  return value * static_cast<double>(entry[1]) + static_cast<double>(entry[0]) -
+         static_cast<double>(result_sample_one);
 }
 
 std::int32_t sampled_result_weight(const void *weights) {
-  float a, b, c, d;
   const float one_and_half = 1.5f, pair_scale = 1.2f, scale = -320.0f;
-  __asm {
-        push 8
-        push weights
-        call sample_result_weight
-        add esp, 8
-        fstp dword ptr a
-        push 10
-        push weights
-        call sample_result_weight
-        add esp, 8
-        fstp dword ptr b
-        push 9
-        push weights
-        call sample_result_weight
-        add esp, 8
-        fstp dword ptr c
-        push 3
-        push weights
-        call sample_result_weight
-        add esp, 8
-        fstp dword ptr d
-  }
+  const float a = static_cast<float>(sample_result_weight(weights, 8));
+  const float b = static_cast<float>(sample_result_weight(weights, 10));
+  const float c = static_cast<float>(sample_result_weight(weights, 9));
+  const float d = static_cast<float>(sample_result_weight(weights, 3));
   const auto mode = server_word(0x00bdad70);
   constexpr Word sample_by_mode[]{5, 6, 6, 6, 7, 4};
-  if (mode < 6) {
-    const auto index = sample_by_mode[mode];
-    __asm {
-            push index
-            push weights
-            call sample_result_weight
-            add esp, 8
-    }
-  } else {
-    __asm fld dword ptr[result_sample_zero]
-  }
-  Word converted;
-  __asm {
-        fadd dword ptr d
-        fmul dword ptr one_and_half
-        fld dword ptr c
-        fadd dword ptr b
-        fmul dword ptr pair_scale
-        faddp st(1), st(0)
-        fadd dword ptr a
-        fmul dword ptr scale
-        call truncate_result_weight
-        mov converted, eax
-  }
+  const double fifth =
+      mode < 6 ? sample_result_weight(weights, sample_by_mode[mode])
+               : static_cast<double>(result_sample_zero);
+  const double total =
+      ((fifth + static_cast<double>(d)) * static_cast<double>(one_and_half) +
+       (static_cast<double>(c) + static_cast<double>(b)) *
+           static_cast<double>(pair_scale) +
+       static_cast<double>(a)) *
+      static_cast<double>(scale);
+  const auto converted = static_cast<Word>(static_cast<std::int64_t>(total));
   const auto bonus = static_cast<std::int32_t>(50u - converted);
   return bonus < 0 ? 0 : bonus > 99 ? 99 : bonus;
 }
 
 std::int32_t uniform_result_weight(bool positive) {
   const double scale = positive ? 99.0 : -99.0;
-  std::int32_t converted;
-  __asm {
-        push 0
-        call core::server_random_uniform_005f51c0
-        fmul qword ptr scale
-        add esp, 4
-        call truncate_result_weight
-        mov converted, eax
-  }
-  return converted;
+  return static_cast<std::int32_t>(
+      static_cast<std::int64_t>(core::server_random_uniform_005f51c0(0) * scale));
 }
 
 // Server 005946F0. Candidates tie in identity order and the first empty row
@@ -689,62 +607,29 @@ void __cdecl initialize_race_interfaces_005387d0() {
       static_cast<std::int32_t>(server_word(0x00beae59));
 }
 
-// The two reset entries and the initializer expose their original S-4 cursor.
-__declspec(naked) void __thiscall ServerResults::reset_base_00539240() {
-  __asm {
-        push ecx
-        mov eax, esp
-        push eax
-        push ecx
-        call reset_base
-        add esp, 8
-        pop ecx
-        ret
-  }
+void __thiscall ServerResults::reset_base_00539240() {
+  Byte *cursor = nullptr;
+  reset_base(this, &cursor);
 }
 
-__declspec(naked) void __thiscall ServerResults::reset_0041ab20() {
-  __asm jmp ServerResults::reset_00539600
+void __thiscall ServerResults::reset_0041ab20() { reset_00539600(); }
+
+void __thiscall ServerResults::reset_00539600() {
+  void *cursor = nullptr;
+  reset_default(this, &cursor);
 }
 
-__declspec(naked) void __thiscall ServerResults::reset_00539600() {
-  __asm {
-        push ecx
-        mov eax, esp
-        push eax
-        push ecx
-        call reset_default
-        add esp, 8
-        pop ecx
-        ret
-  }
+void __thiscall ServerResults::initialize_0041ab30() {
+  void *cursor = nullptr;
+  initialize_default(this, &cursor);
 }
 
-__declspec(naked) void __thiscall ServerResults::initialize_0041ab30() {
-  __asm {
-        push ecx
-        mov eax, esp
-        push eax
-        push ecx
-        call initialize_default
-        add esp, 8
-        pop ecx
-        ret
-  }
+void __thiscall ServerResults::clear_mode_flags_005392e0() {
+  byte(this, 0x1286) = 0;
+  byte(this, 0x10327) = 0;
 }
 
-__declspec(naked) void __thiscall ServerResults::clear_mode_flags_005392e0() {
-  __asm {
-        xor al, al
-        mov byte ptr [ecx + 1286h], al
-        mov byte ptr [ecx + 10327h], al
-        ret
-  }
-}
-
-__declspec(naked) void __thiscall ServerResults::release_00539680() {
-  __asm jmp ServerResults::clear_mode_flags_005392e0
-}
+void __thiscall ServerResults::release_00539680() { clear_mode_flags_005392e0(); }
 
 void __thiscall ServerResults::reset_clocks_005392f0() {
   word(this, 0x1c) = 0;
@@ -824,25 +709,9 @@ void __cdecl initialize_stage(ServerResults *results, volatile Word *cursor) {
 }
 } // namespace
 
-__declspec(naked) void __thiscall ServerResults::initialize_stage_005396d0() {
-  __asm {
-        push ecx
-        push ebx
-        push ebp
-        push esi
-        push edi
-        lea eax, [esp + 10h]
-        push eax
-        push ecx
-        call initialize_stage
-        add esp, 8
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        pop ecx
-        ret
-  }
+void __thiscall ServerResults::initialize_stage_005396d0() {
+  volatile Word cursor = 0;
+  initialize_stage(this, &cursor);
 }
 
 void __thiscall ServerResults::enter_finalize_00539870() {
@@ -1100,18 +969,9 @@ void submit_result_statistics(const void *statistics) { // 00625790
   }
 }
 bool long_enough(Word laps) {
-  const auto *const reference = result_cell(0x00b8eacc);
+  const float scale = *reinterpret_cast<const volatile float *>(result_cell(0x00b8eacc));
   const float minimum = 600.0f;
-  std::uint16_t status;
-  __asm {
-        mov edx, reference
-        fild dword ptr laps
-        fmul dword ptr [edx]
-        fcomp dword ptr minimum
-        fnstsw ax
-        mov status, ax
-  }
-  return (status & 0x500) != 0x100;
+  return !(static_cast<float>(static_cast<std::int32_t>(laps)) * scale < minimum);
 }
 void race_statistics(void *frame, const void *output) {
   if (server_word(0x00f9bde4) != 2 ||
@@ -1298,25 +1158,10 @@ Word __cdecl record_session_completion_00535100(Word event, Word identity,
   return 1;
 }
 
-// Server 005399E0 preserves the original frame, including unfilled packet
-// bytes.
-__declspec(naked) void __thiscall ServerResults::finalize_005399e0() {
-  __asm {
-        sub esp, 3e4h
-        push ebp
-        push esi
-        push edi
-        mov eax, esp
-        push eax
-        push ecx
-        call finalize_result
-        add esp, 8
-        pop edi
-        pop esi
-        pop ebp
-        add esp, 3e4h
-        ret
-  }
+// Server 005399E0.
+void __thiscall ServerResults::finalize_005399e0() {
+  alignas(4) Byte frame[0x3f0]{};
+  finalize_result(this, frame);
 }
 
 void *__thiscall ServerResults::grid_005398a0(Word) {
@@ -1341,48 +1186,35 @@ void *__thiscall ServerResults::clear_context_005398e0(Word index) {
   return add(this, offset);
 }
 
-// Server 0053AD80: read the original stack argument after calling the clock.
-__declspec(naked) void __thiscall
-ServerResults::receive_time_0053ad80(std::uint32_t, std::uint64_t) {
-  __asm {
-        push esi
-        push edi
-        mov edi, [esp + 0ch]
-        mov esi, ecx
-        mov byte ptr [edi + esi + 290c6h], 1
-        call race_clock_00509530
-        fsub qword ptr [esp + 10h]
-        fstp qword ptr [esi + edi * 8 + 290f6h]
-        pop edi
-        pop esi
-        ret 0ch
-  }
+// Server 0053AD80.
+void __thiscall ServerResults::receive_time_0053ad80(std::uint32_t index,
+                                                     std::uint64_t timestamp_bits) {
+  byte(this, 0x290c6u + index) = 1;
+  double timestamp;
+  std::memcpy(&timestamp, &timestamp_bits, sizeof(timestamp));
+  using ClockFn = double(__cdecl *)();
+  const double delta = reinterpret_cast<ClockFn>(&race_clock_00509530)() - timestamp;
+  *reinterpret_cast<volatile double *>(add(this, 0x290f6u + index * 8u)) = delta;
 }
 
-__declspec(naked) void *__thiscall ServerResults::forward_clear_00539910(Word) {
-  __asm {
-        mov eax, [ecx]
-        jmp dword ptr [eax + 10h]
-  }
+void *__thiscall ServerResults::forward_clear_00539910(Word index) {
+  using ClearFn = void *(__thiscall *)(ServerResults *, Word);
+  return method<ClearFn>(word(this), 0x10)(this, index);
 }
 
 void __thiscall ServerResults::empty_00539920(Word) {}
 
-__declspec(naked) void *__thiscall ServerResults::forward_clear_00539930(Word) {
-  __asm {
-        mov eax, [ecx]
-        jmp dword ptr [eax + 10h]
-  }
+void *__thiscall ServerResults::forward_clear_00539930(Word index) {
+  using ClearFn = void *(__thiscall *)(ServerResults *, Word);
+  return method<ClearFn>(word(this), 0x10)(this, index);
 }
 
 void __thiscall ServerResults::update_finalize_00539940() {
-  const auto *const results = this;
-  __asm {
-        call race_clock_00509530
-        mov eax, results
-        fadd qword ptr [eax + 4]
-        fstp qword ptr [eax + 0ch]
-  }
+  using ClockFn = double(__cdecl *)();
+  const double next =
+      reinterpret_cast<ClockFn>(&race_clock_00509530)() +
+      *reinterpret_cast<const volatile double *>(add(this, 4));
+  *reinterpret_cast<volatile double *>(add(this, 0x0c)) = next;
   for (Word model = 0; model != 48; ++model) {
     if (byte(this, 0x290c6u + model) && !valid_model_range_0053a170(model))
       byte(this, 0x290c6u + model) = 0;
@@ -1396,12 +1228,11 @@ void __thiscall ServerResults::update_finalize_00539940() {
 namespace {
 void __cdecl update_results(ServerResults *results, volatile Word *home) {
   home[0] = address(results);
-  __asm {
-        call race_clock_00509530
-        mov eax, results
-        fadd qword ptr [eax + 14h]
-        fstp qword ptr [eax + 1ch]
-  }
+  using ClockFn = double(__cdecl *)();
+  const double next =
+      reinterpret_cast<ClockFn>(&race_clock_00509530)() +
+      *reinterpret_cast<const volatile double *>(add(results, 0x14));
+  *reinterpret_cast<volatile double *>(add(results, 0x1c)) = next;
   home[2] = address(results) + 0x293f6u;
   for (Word index = 0; index != 48; ++index, home[2] = home[2] + 1) {
     const auto *const model = add(rule_model_records_00acbaa0, index * 0x2214u);
@@ -1457,25 +1288,9 @@ void __cdecl update_results(ServerResults *results, volatile Word *home) {
 }
 } // namespace
 
-__declspec(naked) void __thiscall ServerResults::update_0053ab50() {
-  __asm {
-        sub esp, 10h
-        push ebx
-        push ebp
-        push esi
-        push edi
-        lea eax, [esp + 10h]
-        push eax
-        push ecx
-        call update_results
-        add esp, 8
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 10h
-        ret
-  }
+void __thiscall ServerResults::update_0053ab50() {
+  volatile Word home[4]{};
+  update_results(this, home);
 }
 
 // Server 0053A170 checks for an active record before touching its point.
@@ -1523,12 +1338,18 @@ std::int32_t __thiscall ServerResults::session_laps_00539160() {
   return server_session_laps_00509510();
 }
 
-__declspec(naked) void __thiscall ServerResults::session_seconds_00539170() {
-  __asm jmp session_seconds_005094f0
+// Exported as void __thiscall while returning float/double in x87 ST(0).
+void __thiscall ServerResults::session_seconds_00539170() {
+  using SecondsFn = float(__cdecl *)();
+  const float result = reinterpret_cast<SecondsFn>(&session_seconds_005094f0)();
+  __asm { fld dword ptr [result] }
 }
 
-__declspec(naked) void __thiscall ServerResults::race_clock_00539180(){
-    __asm jmp race_clock_00509530}
+void __thiscall ServerResults::race_clock_00539180() {
+  using ClockFn = double(__cdecl *)();
+  const double result = reinterpret_cast<ClockFn>(&race_clock_00509530)();
+  __asm { fld qword ptr [result] }
+}
 
 Word __thiscall ServerResults::session_count_00539190() {
   return server_word(0x00beae0f); // Server 005094E0

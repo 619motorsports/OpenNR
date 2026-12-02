@@ -4,6 +4,7 @@
 #include <intrin.h>
 
 #include "network/recording_playback_reset.h"
+#include "server_flag_rule_common.h"
 
 namespace nr2003::server {
 struct StartupTrackRules;
@@ -13,7 +14,6 @@ struct StartupModel;
 
 extern StartupFlagFields *volatile model_reset_interface_00bdaa48;
 extern std::uint8_t rule_model_records_00acbaa0[];
-extern std::uint8_t track_range_directory_00bdae08[];
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 StartupSession *__cdecl server_session_interface_005385d0();
 std::uint32_t __fastcall query_session_lane_0053b1b0(StartupSession *, void *,
@@ -76,28 +76,6 @@ void *model_row(Word lane) {
   return rule_model_records_00acbaa0 + 0x2214u * lane;
 }
 
-// Server 005360D0 with a null optional range-index output.
-bool point_crosses_range(const void *point) {
-  auto *const directory = track_range_directory_00bdae08;
-  for (Int i = 0; i < load<Int>(directory); ++i) {
-    const Word type = load<Word>(point, 0x50);
-    if (type != 2 && type != 4)
-      continue;
-    const Byte *const range = directory + 0x394u * i;
-    const float along = load<float>(point, 0x3c);
-    const Byte mode = load<Byte>(range, 0x16);
-    const float lower = load<float>(range, 0x17);
-    const float upper = load<float>(range, 0x1b);
-    if (mode == 0 ? along > lower && along <= upper
-                  : mode == 1 && (along > lower || along <= upper)) {
-      const float cross = load<float>(point, 0x40);
-      if (load<Byte>(range, 0x14) ? cross < 0.0f : cross > 0.0f)
-        return true;
-    }
-  }
-  return false;
-}
-
 // 00534A50/AB0/B10 differ only in the per-rule predicate slot.
 bool any_active_rule(StartupFlagFields *flags, Word slot, Word lane) {
   for (Int i = 0; i < load<Int>(flags, 8); ++i) {
@@ -148,7 +126,8 @@ void __thiscall refresh_track_rule_models_0053d120(StartupTrackRules *self) {
     if (speed_squared > 6.0f)
       stamp(self, 0x2dc + lane * 8);
 
-    const bool crossing = point_crosses_range(point);
+    const bool crossing = select_directional_rule_range_005360d0(
+        track_range_directory_00bdae08, point, nullptr);
     if (!load<Byte>(self, 0x8dc + lane) && crossing) {
       const Word settings =
           load<Word>(server_zero_state_00760000, 0x00beadf4 - 0x00760000);

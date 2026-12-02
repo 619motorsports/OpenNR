@@ -31,10 +31,7 @@ void copy_words(void* output, const void* input, unsigned words) {
 }
 
 bool exceeds_one(long double value) {
-    constexpr float one = 1.0f;
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(one));
-    return !(status & 0x4100u);
+    return !(value > 1.0L);
 }
 
 long double light_sum(unsigned offset) {
@@ -189,9 +186,7 @@ bool archive_bounds_are_smaller(const void* archive, const void* child) {
     const volatile float az = extent(archive, 2);
     const auto child_area = (cz * cy + cz * cx) + cy * cx;
     const auto archive_area = (static_cast<long double>(az) * ay + static_cast<long double>(az) * ax) + ay * ax;
-    std::uint16_t status;
-    __asm__ volatile("fcom %%st(1); fnstsw %%ax" : "=a"(status) : "t"(archive_area), "u"(child_area));
-    return (status & 0x4500u) == 0x0100u;
+    return archive_area < child_area;
 }
 
 void* compile_self_lighting_10021090(void* descriptor, Word first, Word second) {

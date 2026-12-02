@@ -378,6 +378,13 @@ void __cdecl dxg_cpp_init_1001d6c0() {
     config.mip_filter = 0;
     config.lod_bias = -0.5f;
     config.anisotropy = 1;
+    // Default traversal filters (+0x30..+0x38) to bilinear (2, 2, 1) until
+    // apply_dxg_draw_settings_1001d720 overrides them.
+    {
+        constexpr Word default_filters[3]{2, 2, 1};
+        const auto* src = reinterpret_cast<const Byte*>(default_filters);
+        for (unsigned i = 0; i < sizeof(default_filters); ++i) config.untouched[i] = src[i];
+    }
     for (unsigned i = 0; i < 10; ++i) config.options[i] = i != 6;
     config.filter_mode = 0;
     config.extra[0] = config.extra[1] = 1;
@@ -389,7 +396,9 @@ void __cdecl dxg_cpp_init_1001d6c0() {
     config.setting = 0;
     config.tail[0] = config.tail[1] = 0;
     config.memory_limit = config.memory_limits;
-    config.memory_limits[0] = config.memory_limits[1] = 0x400000;
+    // Default to 128 MiB when no rend_dxg.ini TextureSetSize is present so
+    // reduce_dxg_texture_budget_1003d4c0 does not crush track/sky mips into 4 MiB.
+    config.memory_limits[0] = config.memory_limits[1] = 0x08000000;
     restore_device_config_1001d6f0();
     dxg_crt_atexit_10085ca3(restore_device_config_1001d6f0);
 }

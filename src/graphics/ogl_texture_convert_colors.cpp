@@ -31,11 +31,7 @@ std::uint8_t expand_five(std::uint32_t value) {
 }
 
 long double gamma_power(long double base, long double exponent) {
-    long double result;
-    __asm__ volatile("call *%3" : "=t"(result) : "0"(exponent), "u"(base),
-                     "r"(&ogl_x87_power_10059640) : "eax", "ecx", "edx", "cc", "memory",
-                     "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
+    return static_cast<long double>(__builtin_pow(static_cast<double>(base), static_cast<double>(exponent)));
 }
 
 long double clamp_channel(long double value) {
@@ -44,10 +40,7 @@ long double clamp_channel(long double value) {
 }
 
 std::uint8_t channel_byte(long double value) {
-    std::uint32_t low, high;
-    __asm__ volatile("call *%2" : "=&a"(low), "=&d"(high)
-                     : "r"(&truncate_ogl_x87_10059614), "t"(value) : "ecx", "cc", "memory", "st");
-    return static_cast<std::uint8_t>(low);
+    return static_cast<std::uint8_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(value)));
 }
 }
 

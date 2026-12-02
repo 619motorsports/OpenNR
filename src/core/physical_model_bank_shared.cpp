@@ -9,16 +9,9 @@ namespace nr2003::core {
 using U=std::uint32_t;
 using integer_lifecycle_detail::word;
 
-// These stock bodies match byte-for-byte (Main = Server + 0x4F0), with no
-// image-bound operands. Frame update's two calls reach the matching cdecl
-// math leaves: Server 005F67A0 and 005F68D0. The visitor's only call uses
-// its cdecl callback; the recursive traversal calls only the list leaves below.
-// Server entries: frame 00577AB0, visitor 00578930, traversal 00577C50.
-// List entries: active 005794B0, iterator 005794D0, first begin/end
-// 005794E0/00579500, second begin/end 00579520/00579540, queue 00579560,
-// model/link append 00579580/005795A0. Keep both native append entries.
-// The fastcall stack homes are callee-popped: 20 bytes for traversal, four
-// for visitor and list operations with a stack argument, zero otherwise.
+// Main = Server + 0x4F0; math leaves Server 005F67A0/005F68D0.
+// Server entries: frame 00577AB0, visitor 00578930, traversal 00577C50;
+// list ops 005794B0..005795A0 (callee-popped fastcall stack homes).
 namespace {
 #pragma float_control(except,off,push)
 #pragma float_control(precise,off)

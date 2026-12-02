@@ -193,10 +193,7 @@ std::int32_t step_mesh(void* mesh) {
 __declspec(noinline) void __fastcall set_ogl_progressive_mesh_level_10027ec0(void* mesh, void*, float ratio) {
     const auto range = static_cast<std::int32_t>(ogl_frame_field<std::uint32_t>(mesh, 0x34) - 1u);
     const auto value = static_cast<long double>(range) * ratio + 0.49f;
-    std::int32_t target;
-    std::uint32_t high;
-    __asm__ volatile("call *%2" : "=&a"(target), "=&d"(high)
-                     : "r"(&truncate_ogl_x87_10059614), "t"(value) : "ecx", "cc", "memory", "st");
+    const auto target = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(value)));
     const auto previous = ogl_frame_field<std::int32_t>(mesh, 0x38);
     if (previous < target) {
         while (step_mesh<true>(mesh) < target) {}

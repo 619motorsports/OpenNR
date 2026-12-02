@@ -97,17 +97,10 @@ std::int32_t selected_lane() {
 }
 
 bool below_qualification_cutoff(const float *position) {
-  static const float cutoff_scale = 0.5f;
-  std::uint16_t status;
-  __asm {
-        call track_length_0051692a
-        fmul dword ptr [cutoff_scale]
-        mov edx, position
-        fcomp dword ptr [edx]
-        fnstsw ax
-        mov status, ax
-  }
-  return (status & 0x4100u) != 0;
+  static constexpr float cutoff_scale = 0.5f;
+  return !(static_cast<long double>(track_length_0051692a()) *
+               static_cast<long double>(cutoff_scale) >
+           static_cast<long double>(*position));
 }
 
 void set_qualification_lane(std::int32_t lane, bool rejected) {
@@ -160,15 +153,10 @@ void __thiscall reset_track_rules_00415500(StartupTrackRules *self) {
 
   invoke<void>(model_reset_interface_00bdaa48, 0);
   auto *const timer = reinterpret_cast<Byte *>(self) + 0x4055;
-  static const double clock_delay = 2.0;
-  __asm {
-        mov ecx, timer
-        mov eax, [ecx]
-        call dword ptr [eax]
-        fadd qword ptr [clock_delay]
-        mov edx, timer
-        fstp qword ptr [edx + 4]
-  }
+  static constexpr double clock_delay = 2.0;
+  field<double>(timer, 4) =
+      static_cast<double>(invoke<long double>(timer, 0) +
+                          static_cast<long double>(clock_delay));
   for (Word lane = 0; lane != 48; ++lane) {
     field<std::uint16_t>(self, 0x436f + lane * 2) = 0;
     field<Byte>(self, 0x4061 + lane) = 0;

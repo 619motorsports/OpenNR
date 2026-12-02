@@ -41,6 +41,10 @@ void update_rule_models(Rule *);
 void initialize_rule_label(Rule *, std::uint32_t);
 std::int32_t damage_rule_lap(std::uint32_t);
 void set_flag_word(volatile std::uint32_t *, std::uint32_t, std::uint32_t);
+extern std::uint8_t track_range_directory_00bdae08[];
+std::uint8_t __thiscall select_directional_rule_range_005360d0(
+    const std::uint8_t *directory, const void *pose, std::int32_t *selected);
+std::uint8_t __thiscall pit_exit_direction_allowed_0052e290(std::uint8_t *car);
 bool select_directional_rule_range(const void *, std::int32_t &);
 const std::uint8_t *rule_model(std::uint32_t);
 std::int32_t track_range_count();
@@ -48,7 +52,7 @@ bool range_contains(std::int32_t, float);
 
 struct TrackRangeDirectory;
 std::uint32_t __thiscall test_slow_range_00536470(TrackRangeDirectory *,
-                                                 const void *, std::int32_t);
+                                                  const void *, std::int32_t);
 
 struct StartupFlagTimer;
 using StartupFlagClock = long double(__thiscall *)(StartupFlagTimer *);

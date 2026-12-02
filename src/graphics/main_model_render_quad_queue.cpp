@@ -155,21 +155,11 @@ void *__thiscall ModelRenderQuadStage::STAGE_APPEND(void *input) {
 // and the size capture.
 void __thiscall ModelRenderQuadStage::flush_005b5010() {
   const std::uintptr_t volatile self = address(this);
-  std::uint32_t payload;
-  std::uintptr_t allocation;
-  __asm {
-        push 0Eh
-        call begin_controller_event_00501870
-        mov edx, self
-        movzx eax, word ptr [edx]
-        imul eax, eax, 23h
-        mov payload, eax
-        add eax, 4
-        push eax
-        call reserve_controller_event_00501a20
-        add esp, 8
-        mov allocation, eax
-  }
+  begin_controller_event_00501870(0x0E);
+  const std::uint32_t payload =
+      static_cast<std::uint32_t>(*reinterpret_cast<const volatile std::uint16_t*>(self)) * 0x23u;
+  const auto allocation = reinterpret_cast<std::uintptr_t>(
+      reserve_controller_event_00501a20(static_cast<std::int32_t>(payload + 4u)));
   if (allocation != 0) {
     word(allocation) = word(address(model_render_quad_tick_00eab1cc));
     auto source = self + 2u;

@@ -30,22 +30,18 @@ const auto& one = nr::physics::track_one_006e97d8;
 #endif
 
 long double multiply(long double value, const volatile float& scale) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(scale));
-    return value;
+    return value * binding_load_float(scale);
 }
 
 void write_model_component(std::uint8_t* damage, std::uint8_t* object, std::uint32_t source, std::uint32_t target) {
     auto value = binding_load_float(server_packet_field<float>(damage, source));
-    unsigned short status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status), "+t"(value) : "m"(one));
-    if ((status & 0x4100u) == 0) value = one;
+    if (value > static_cast<long double>(one)) value = static_cast<long double>(one);
 
     auto* const component = server_packet_field<std::uint8_t*>(object, target);
-    __asm__ volatile("fsts %1" : "+t"(value), "=m"(server_packet_field<float>(component, 0x3c)));
+    binding_store_float(component + 0x3c, value);
     const auto scaled = multiply(binding_load_float(server_packet_field<float>(component, 0x38)),
         server_packet_field<float>(component, 0x20));
-    auto factor = value * scaled;
-    __asm__ volatile("fsubrs %1" : "+t"(factor) : "m"(one));
+    const auto factor = static_cast<long double>(one) - value * scaled;
     for (std::uint32_t i = 0; i != 12; i += 4)
         binding_store_float(component + 0x24 + i, multiply(factor, server_packet_field<float>(component, 0x14 + i)));
 }
@@ -80,18 +76,18 @@ constexpr auto one_third = __builtin_bit_cast(float, 0x3eaaaaabu);       // 006F
 constexpr auto one_sixty_third = __builtin_bit_cast(float, 0x3c820821u); // 006F4834
 
 __forceinline void store_damage_ratio(volatile float& target, std::uint64_t value, Word divisor) {
-    __asm__ volatile("fildll %1; fidivl %2; fstps %0"
-        : "=m"(target) : "m"(value), "m"(divisor) : "st", "memory");
+    target = static_cast<float>(static_cast<long double>(static_cast<std::int64_t>(value))
+                                / static_cast<long double>(static_cast<std::int32_t>(divisor)));
 }
 
 template<class Integer>
 __forceinline void store_scaled_damage(volatile float& target, Integer value, const volatile float& scale) {
     if constexpr (sizeof(Integer) == sizeof(Word)) {
-        __asm__ volatile("fildl %1; fmuls %2; fstps %0"
-            : "=m"(target) : "m"(value), "m"(scale) : "st", "memory");
+        target = static_cast<float>(static_cast<long double>(static_cast<std::int32_t>(value))
+                                    * static_cast<long double>(scale));
     } else {
-        __asm__ volatile("fildll %1; fmuls %2; fstps %0"
-            : "=m"(target) : "m"(value), "m"(scale) : "st", "memory");
+        target = static_cast<float>(static_cast<long double>(static_cast<std::int64_t>(value))
+                                    * static_cast<long double>(scale));
     }
 }
 
@@ -102,8 +98,7 @@ __declspec(noinline) void __thiscall expand_model_damage_0054af20(Byte* damage) 
         const auto value = (server_packet_field<Word>(damage, 8) >> (3 * i)) & mask;
         auto& target = server_packet_field<float>(damage, 0x10 + 4 * i);
         if (i < 7 && value == mask) {
-            __asm__ volatile("flds %1; fstps %0"
-                : "=m"(target) : "m"(reserved_damage) : "st", "memory");
+            target = reserved_damage;
         } else {
             store_damage_ratio(target, value, mask - (i < 7));
         }
@@ -130,37 +125,25 @@ __declspec(noinline) void __thiscall expand_model_damage_0054af20(Byte* damage) 
 }
 }
 
-// 005479F0. The index home is read after the count call and the packed DWORD load.
-__declspec(noinline) void __cdecl reset_packed_damage_packet_005479f0(Byte* damage, Word) {
-    auto* const home = static_cast<Byte*>(_AddressOfReturnAddress());
+// 005479F0.
+__declspec(noinline) void __cdecl reset_packed_damage_packet_005479f0(Byte* damage, Word index) {
     for (unsigned offset = 0; offset != 0x10; offset += 4)
         server_packet_field<Word>(damage, offset) = 0;
     set_packet_count_005c3180(damage, 0x10);
     const auto packed = server_packet_field<Word>(damage, 4);
-    const auto index = server_packet_field<Word>(home, 8);
     server_packet_field<Word>(damage, 4) = packed ^ ((packed ^ index) & 0x7fu);
 }
 
-// 0054AED0. The header accesses its physical index home, not a compiler-visible formal.
+// 0054AED0.
 __declspec(noinline) void __thiscall reset_model_damage_packet_0054aed0(Byte* damage, Word index) {
-    auto* header = damage;
-    __asm__ volatile("pushl %[index]; pushl %[header]; call %P[entry]; addl $8, %%esp"
-        : [index] "+a"(index), [header] "+c"(header)
-        : [entry] "i"(&reset_packed_damage_packet_005479f0)
-        : "edx", "cc", "memory");
+    reset_packed_damage_packet_005479f0(damage, index);
     expand_model_damage_0054af20(damage);
 }
 
-// 00562B90. Capture the low flag byte before reading the model home.
-__declspec(noinline) void __cdecl stage_provider_00562b90(void*, Word) {
-    auto* const home = static_cast<Byte*>(_AddressOfReturnAddress());
-    Byte flag;
-    Byte* model;
-    __asm__ volatile("movb %[flag_home], %[flag]; movl %[model_home], %[model]"
-        : [flag] "=&q"(flag), [model] "=r"(model)
-        : [flag_home] "m"(server_packet_field<Byte>(home, 8)),
-          [model_home] "m"(server_packet_field<Byte*>(home, 4))
-        : "memory");
+// 00562B90.
+__declspec(noinline) void __cdecl stage_provider_00562b90(void* model_arg, Word flag_word) {
+    const auto flag = static_cast<Byte>(flag_word & 0xffu);
+    auto* const model = static_cast<Byte*>(model_arg);
     if (flag != 0) {
         server_packet_field<Word>(model, 0x15b4) = 0; // 00562B80
         const auto index = server_packet_field<Word>(model, 0x5b2);
@@ -174,12 +157,7 @@ __declspec(noinline) void __cdecl stage_provider_00562b90(void*, Word) {
     auto* destination = server_packet_field<void*>(server_zero_state_00760000, 0x00c7d7ccu - 0x00760000u);
     if (destination == nullptr) return;
 
-    // The writer's enable byte is also read directly from the stack.
-    auto* damage = model + 0x1493;
-    __asm__ volatile("pushl $1; pushl %[destination]; pushl %[damage]; call %P[entry]; addl $12, %%esp"
-        : [destination] "+a"(destination), [damage] "+c"(damage)
-        : [entry] "i"(&write_session_model_packet_0054abe0)
-        : "edx", "cc", "memory");
+    write_session_model_packet_0054abe0(model + 0x1493, destination, 1u);
 }
 #endif
 }

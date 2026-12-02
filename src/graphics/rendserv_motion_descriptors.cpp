@@ -170,9 +170,11 @@ void initialize_bounds(volatile Bounds& bounds) {
 }
 
 std::uint16_t compare_float(long double left, const float& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 long double box_surface(const volatile Bounds& bounds, bool round_z) {
@@ -191,10 +193,7 @@ bool smaller_bounds(const Bounds& proposed, const volatile Bounds& current) {
     if (!current.valid) return true;
     const auto current_surface = box_surface(current, false);
     const auto proposed_surface = box_surface(proposed, true);
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status)
-                     : "t"(proposed_surface), "u"(current_surface) : "st", "st(1)");
-    return (status & 0x0500u) == 0x0100u;
+    return proposed_surface < current_surface;
 }
 
 void apply_motion_bounds(void* object, RendservRefCounted* child, const void* archive_bounds) {

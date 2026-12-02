@@ -59,19 +59,19 @@ void* notification_rows() { return field<void*>(core::track_notify_rows_00749378
 #endif
 
 long double add(long double value, const volatile float& operand) {
-    __asm__ volatile("fadds %1" : "+t"(value) : "m"(operand));
-    return value;
+    return value + binding_load_float(operand);
 }
 
 long double subtract(long double value, const volatile float& operand) {
-    __asm__ volatile("fsubs %1" : "+t"(value) : "m"(operand));
-    return value;
+    return value - binding_load_float(operand);
 }
 
 unsigned compare(long double value, const volatile float& operand) {
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(operand) : "st");
-    return status;
+    const long double rhs = binding_load_float(operand);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool less(unsigned status) { return (status & 0x500u) == 0x100u; }
@@ -171,33 +171,20 @@ constexpr auto* limit_baseline = core::track_response_baseline_006ee5e0;
 
 template<bool Upper>
 __attribute__((always_inline)) inline void initialize_render_limits() {
-    using Dword = std::uint8_t[4];
-    auto* const lanes = reinterpret_cast<volatile Dword*>(Upper ? limits_high : limits_low);
-    // Subtract the two products in x87 precision; each lane narrows directly from ST0.
-    __asm__ volatile(
-        "flds %[scale]\n\t"
-        "fmuls %[extent]\n\t"
-        "flds %[scale]\n\t"
-        "fmuls %[baseline]\n\t"
-        ".intel_syntax noprefix\n\t"
-        "fsubp st(1), st(0)\n\t"
-        ".att_syntax prefix\n\t"
-        ".if %c[upper]\n\t"
-        "fadds %[margin]\n\t"
-        ".else\n\t"
-        "fsubs %[margin]\n\t"
-        ".endif\n\t"
-        "fsts %[lane0]\n\t"
-        "fsts %[lane1]\n\t"
-        "fsts %[lane2]\n\t"
-        "fstps %[lane3]"
-        : [lane0] "=m"(lanes[0]), [lane1] "=m"(lanes[1]),
-          [lane2] "=m"(lanes[2]), [lane3] "=m"(lanes[3])
-        : [scale] "m"(*reinterpret_cast<const Dword*>(limit_scale)),
-          [extent] "m"(*reinterpret_cast<const Dword*>(limit_extent)),
-          [baseline] "m"(*reinterpret_cast<const Dword*>(limit_baseline)),
-          [margin] "m"(menus::audio_fade_step_006ea4cc), [upper] "i"(Upper)
-        : "st", "st(1)");
+    auto* const lanes = reinterpret_cast<volatile float*>(Upper ? limits_high : limits_low);
+    const auto load_word_float = [](const void* p) -> long double {
+        return binding_load_float(*reinterpret_cast<const float*>(p));
+    };
+    const long double scale = load_word_float(limit_scale);
+    const long double extent = load_word_float(limit_extent);
+    const long double baseline = load_word_float(limit_baseline);
+    const long double margin = load_word_float(&menus::audio_fade_step_006ea4cc);
+    const long double diff = (scale * extent) - (scale * baseline);
+    const float value = static_cast<float>(Upper ? (diff + margin) : (diff - margin));
+    lanes[0] = value;
+    lanes[1] = value;
+    lanes[2] = value;
+    lanes[3] = value;
 }
 }
 }

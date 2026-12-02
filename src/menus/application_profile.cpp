@@ -99,15 +99,9 @@ __declspec(noinline) void* __fastcall initialize_application_profile_005fb380(vo
 }
 
 // NR2003.exe 005FB750..005FB771.
-__declspec(noinline) void* __fastcall destroy_application_profile_005fb750(void* view, void*, std::uint32_t) {
-    struct Capture { void* view; std::uint32_t flags; }; volatile Capture saved;
-    saved.view = view;
-    dispose_application_profile_005fae60(saved.view, nullptr);
-    __asm {
-        movzx eax, byte ptr [ebp+8]
-        mov saved.flags, eax
-    }
-    if ((saved.flags & 1) && saved.view) mem_free_005cfccc(saved.view);
-    return saved.view;
+__declspec(noinline) void* __fastcall destroy_application_profile_005fb750(void* view, void*, std::uint32_t flags) {
+    dispose_application_profile_005fae60(view, nullptr);
+    if ((static_cast<std::uint8_t>(flags) & 1u) && view) mem_free_005cfccc(view);
+    return view;
 }
 }

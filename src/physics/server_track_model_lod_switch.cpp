@@ -6,10 +6,7 @@
 
 #include <cstddef>
 #include <cstdint>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__)
-#error Server LodSwitchDescriptor requires the Win32 MSVC ABI.
-#endif
+#include <cstring>
 
 #pragma runtime_checks("", off)
 
@@ -64,77 +61,41 @@ static_assert(offsetof(LodFields, position_y) == 0x50);
 static_assert(offsetof(LodFields, position_z) == 0x58);
 static_assert(offsetof(LodFields, option) == 0x60);
 
+inline std::uint64_t read_raw_double_bits(const void *ptr) {
+  std::uint64_t bits = 0;
+  std::memcpy(&bits, ptr, sizeof(bits));
+  return bits;
+}
 } // namespace
 
-// Caller's live EDX from the base constructor survives untouched.
-__declspec(naked) void *__fastcall construct_model_lod_005d8ae0(void *) {
-  __asm {
-        push esi
-        mov esi, ecx
-        call construct_grouping_node_005d88b0
-        xor eax, eax
-        mov dword ptr [esi], offset lod_descriptor_table_006f7654
-        mov [esi + 3ch], eax
-        mov [esi + 40h], eax
-        mov [esi + 44h], eax
-        mov [esi + 48h], eax
-        mov [esi + 4ch], eax
-        mov [esi + 50h], eax
-        mov [esi + 54h], eax
-        mov [esi + 58h], eax
-        mov [esi + 5ch], eax
-        mov [esi + 60h], al
-        mov eax, esi
-        pop esi
-        ret
-  }
+// 005D8AE0.
+void *__fastcall construct_model_lod_005d8ae0(void *object) {
+  construct_grouping_node_005d88b0(object);
+  auto *const lod = static_cast<LodFields *>(object);
+  lod->table = &lod_descriptor_table_006f7654;
+  std::memset(static_cast<unsigned char *>(object) + 0x3c, 0,
+              sizeof(LodFields) - 0x3c);
+  return object;
 }
 
-// The allocator's output home starts as the saved ECX word.
-__declspec(naked) void *__cdecl create_model_lod_005d79b0() {
-  __asm {
-        push ecx
-        lea eax, [esp]
-        push 61h
-        push eax
-        call _memAlloc
-        add esp, 8h
-        test eax, eax
-        je create_failed
-        mov ecx, [esp]
-        test ecx, ecx
-        je create_failed
-        call construct_model_lod_005d8ae0
-        test eax, eax
-        je create_done
-        inc dword ptr [eax + 4h]
-    create_done:
-        pop ecx
-        ret
-    create_failed:
-        xor eax, eax
-        pop ecx
-        ret
-  }
+// 005D79B0.
+void *__cdecl create_model_lod_005d79b0() {
+  void *allocation = nullptr;
+  if (_memAlloc(&allocation, sizeof(LodFields)) == 0 || !allocation)
+    return nullptr;
+  void *const object = construct_model_lod_005d8ae0(allocation);
+  if (object)
+    word(object, 4) = word(object, 4) + 1u;
+  return object;
 }
 
-// The sample allocation uses the actual caller stack word as out storage.
-__declspec(naked) Word __fastcall
-allocate_model_lod_samples_005d8b20(void *, void *, Word) {
-  __asm {
-        mov eax, [esp + 4h]
-        lea edx, [esp + 4h]
-        lea ecx, [eax * 8]
-        push ecx
-        push edx
-        call _memAlloc
-        mov ecx, [esp + 0ch]
-        add esp, 8h
-        neg eax
-        sbb eax, eax
-        and eax, ecx
-        ret 4h
-  }
+// 005D8B20.
+Word __fastcall allocate_model_lod_samples_005d8b20(void *, void *,
+                                                    Word count) {
+  void *allocation = nullptr;
+  return _memAlloc(&allocation, count * 8u) != 0
+             ? reinterpret_cast<std::uintptr_t>(allocation)
+             : 0;
 }
 
 __declspec(noinline) void __fastcall dispose_model_lod_005d8b50(void *object) {
@@ -156,264 +117,100 @@ __declspec(noinline) void __fastcall dispose_model_lod_005d8b50(void *object) {
   dispose_grouping_node_005d88d0(object);
 }
 
-// Keep EDX and byte-return semantics on each branch; reload the live stack
-// context and destination child slot around the child table dispatch.
-__declspec(naked) std::uint8_t __fastcall
-copy_model_lod_005d8bc0(void *, void *, void *, void *) {
-  __asm {
-        push ebp
-        mov ebp, esp
-        and esp, -8
-        push ecx
-        mov eax, [ebp + 0ch]
-        push ebx
-        mov ebx, [ebp + 8h]
-        push esi
-        push edi
-        push eax
-        push ebx
-        mov edi, ecx
-        call copy_grouping_node_data_005d88e0
-        test al, al
-        mov byte ptr [esp + 0fh], al
-        je copy_done
+// 005D8BC0.
+std::uint8_t __fastcall copy_model_lod_005d8bc0(void *source, void *edx,
+                                                void *dest, void *context) {
+  if (!copy_grouping_node_data_005d88e0(source, edx, dest, context))
+    return 0;
+  auto *const src = static_cast<const LodFields *>(source);
+  auto *const dst = static_cast<LodFields *>(dest);
+  dst->count = src->count;
+  std::memcpy(dst->position_x, src->position_x, sizeof(dst->position_x));
+  std::memcpy(dst->position_y, src->position_y, sizeof(dst->position_y));
+  std::memcpy(dst->position_z, src->position_z, sizeof(dst->position_z));
+  dst->option = src->option;
 
-        mov ecx, [edi + 3ch]
-        mov [ebx + 3ch], ecx
-        mov edx, [edi + 48h]
-        mov [ebx + 48h], edx
-        mov eax, [edi + 4ch]
-        mov [ebx + 4ch], eax
-        mov ecx, [edi + 50h]
-        mov [ebx + 50h], ecx
-        mov edx, [edi + 54h]
-        mov [ebx + 54h], edx
-        mov eax, [edi + 58h]
-        mov [ebx + 58h], eax
-        mov ecx, [edi + 5ch]
-        mov [ebx + 5ch], ecx
-        mov dl, [edi + 60h]
-        mov [ebx + 60h], dl
+  dst->samples = reinterpret_cast<void *>(allocate_model_lod_samples_005d8b20(
+      source, nullptr, static_cast<Word>(src->count)));
+  dst->children = reinterpret_cast<PersistentObject **>(
+      allocate_model_child_array_005d8860(static_cast<Word>(src->count)));
+  if (!dst->samples || !dst->children)
+    return 0;
 
-        mov eax, [edi + 3ch]
-        push eax
-        mov ecx, edi
-        call allocate_model_lod_samples_005d8b20
-        mov [ebx + 40h], eax
-        mov ecx, [edi + 3ch]
-        push ecx
-        call allocate_model_child_array_005d8860
-        mov ecx, [ebx + 40h]
-        add esp, 4h
-        test ecx, ecx
-        mov [ebx + 44h], eax
-        je copy_failed
-        test eax, eax
-        je copy_failed
-        mov eax, [edi + 3ch]
-        xor esi, esi
-        test eax, eax
-        jle copy_success
-    copy_child:
-        mov edx, [edi + 40h]
-        mov eax, [ebx + 40h]
-        mov ecx, [edx + esi * 8]
-        mov [eax + esi * 8], ecx
-        mov edx, [edx + esi * 8 + 4h]
-        mov [eax + esi * 8 + 4h], edx
-        mov eax, [edi + 44h]
-        mov ecx, [eax + esi * 4]
-        mov eax, [ebp + 0ch]
-        push eax
-        mov edx, [ecx]
-        call dword ptr [edx + 14h]
-        mov ecx, [ebx + 44h]
-        mov [ecx + esi * 4], eax
-        mov edx, [ebx + 44h]
-        cmp dword ptr [edx + esi * 4], 0
-        je copy_failed
-        mov eax, [edi + 3ch]
-        inc esi
-        cmp esi, eax
-        jl copy_child
-    copy_success:
-        mov al, byte ptr [esp + 0fh]
-    copy_done:
-        pop edi
-        pop esi
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret 8h
-    copy_failed:
-        pop edi
-        pop esi
-        xor al, al
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret 8h
+  using CloneFn = void *(__fastcall *)(void *, void *, void *);
+  for (std::int32_t i = 0; i < src->count; ++i) {
+    std::memcpy(static_cast<unsigned char *>(dst->samples) + i * 8,
+                static_cast<const unsigned char *>(src->samples) + i * 8, 8);
+    void *const child = src->children[i];
+    auto *const table = *reinterpret_cast<void ***>(child);
+    void *const cloned = reinterpret_cast<CloneFn>(table[5])(child, table, context);
+    dst->children[i] = static_cast<PersistentObject *>(cloned);
+    if (!dst->children[i])
+      return 0;
   }
+  return 1;
 }
 
-// Two raw vararg packets and a shared native local scope. This deliberately
-// does not load any sample or position into a floating-point register.
-__declspec(naked) void __fastcall describe_model_lod_005d8ca0(void *, void *,
-                                                              void *) {
-  __asm {
-        push ebp
-        mov ebp, esp
-        and esp, -8
-        push ecx
-        push ebx
-        mov ebx, [ebp + 8h]
-        push esi
-        mov esi, ecx
-        push edi
-        push esi
-        push ebx
-        lea ecx, [esp + 14h]
-        call begin_renderer_description_005d86a0
-
-        mov ecx, [esi + 5ch]
-        mov edx, [esi + 58h]
-        push ecx
-        mov ecx, [esi + 54h]
-        push edx
-        mov edx, [esi + 50h]
-        push ecx
-        mov ecx, [esi + 4ch]
-        push edx
-        mov edx, [esi + 48h]
-        lea eax, [ebx + 4h]
-        push ecx
-        push edx
-        push eax
-        push offset lod_position_format_007539c0
-        call renderer_diagnostic_006c70b5
-        mov eax, [esi + 3ch]
-        add esp, 20h
-        xor edi, edi
-        test eax, eax
-        jle describe_end
-    describe_child:
-        mov eax, [esi + 40h]
-        mov ecx, [eax + edi * 8 + 4h]
-        push ecx
-        mov edx, [eax + edi * 8]
-        lea eax, [ebx + 4h]
-        push edx
-        push eax
-        push offset lod_distance_format_007539d8
-        call renderer_diagnostic_006c70b5
-        mov eax, [esi + 44h]
-        add esp, 10h
-        mov ecx, [eax + edi * 4]
-        push ebx
-        mov edx, [ecx]
-        call dword ptr [edx + 0ch]
-        mov eax, [esi + 3ch]
-        inc edi
-        cmp edi, eax
-        jl describe_child
-    describe_end:
-        lea ecx, [esp + 0ch]
-        call end_renderer_description_005d86f0
-        pop edi
-        pop esi
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret 4h
+// 005D8CA0.
+void __fastcall describe_model_lod_005d8ca0(void *object, void *edx,
+                                            void *context) {
+  void *scope = nullptr;
+  begin_renderer_description_005d86a0(&scope, edx, context, object);
+  auto *const lod = static_cast<const LodFields *>(object);
+  auto *const indent = static_cast<unsigned char *>(context) + 4;
+  renderer_diagnostic_006c70b5(
+      lod_position_format_007539c0, indent,
+      read_raw_double_bits(lod->position_x),
+      read_raw_double_bits(lod->position_y),
+      read_raw_double_bits(lod->position_z));
+  using DescribeFn = void(__fastcall *)(void *, void *, void *);
+  for (std::int32_t i = 0; i < lod->count; ++i) {
+    renderer_diagnostic_006c70b5(
+        lod_distance_format_007539d8, indent,
+        read_raw_double_bits(static_cast<const unsigned char *>(lod->samples) +
+                             i * 8));
+    void *const child = lod->children[i];
+    auto *const table = *reinterpret_cast<void ***>(child);
+    reinterpret_cast<DescribeFn>(table[3])(child, table, context);
   }
+  end_renderer_description_005d86f0(&scope);
 }
 
-// The visitor inherits EDX; the children receive their own method tables.
-__declspec(naked) Word __fastcall query_model_lod_005d8d30(void *, void *,
-                                                           void *) {
-  __asm {
-        push ebx
-        mov ebx, [esp + 8h]
-        push esi
-        mov esi, ecx
-        mov eax, [ebx]
-        push edi
-        push esi
-        mov ecx, ebx
-        call dword ptr [eax + 8h]
-        test eax, eax
-        jne query_done
-        mov ecx, [esi + 3ch]
-        xor edi, edi
-        test ecx, ecx
-        jle query_done
-    query_child:
-        mov ecx, [esi + 44h]
-        push ebx
-        mov ecx, [ecx + edi * 4]
-        mov edx, [ecx]
-        call dword ptr [edx + 10h]
-        test eax, eax
-        jne query_done
-        mov ecx, [esi + 3ch]
-        inc edi
-        cmp edi, ecx
-        jl query_child
-    query_done:
-        pop edi
-        pop esi
-        pop ebx
-        ret 4h
+// 005D8D30.
+Word __fastcall query_model_lod_005d8d30(void *object, void *edx,
+                                         void *visitor) {
+  using VisitFn = Word(__fastcall *)(void *, void *, void *);
+  auto *const visitor_table = *reinterpret_cast<void ***>(visitor);
+  if (const Word hit = reinterpret_cast<VisitFn>(visitor_table[2])(visitor, edx, object))
+    return hit;
+  auto *const lod = static_cast<const LodFields *>(object);
+  for (std::int32_t i = 0; i < lod->count; ++i) {
+    void *const child = lod->children[i];
+    auto *const child_table = *reinterpret_cast<void ***>(child);
+    if (const Word hit = reinterpret_cast<VisitFn>(child_table[4])(child, child_table, visitor))
+      return hit;
   }
+  return 0;
 }
 
-// Keep the register flow between lookup, construction, and AL-only copy.
-__declspec(naked) void *__fastcall clone_model_lod_005d8d70(void *, void *,
-                                                            void *) {
-  __asm {
-        push ebx
-        push esi
-        mov esi, [esp + 0ch]
-        mov ebx, ecx
-        push ebx
-        mov ecx, esi
-        mov eax, [esi]
-        call dword ptr [eax + 0ch]
-        test eax, eax
-        jne clone_hit
-        push edi
-        call create_model_lod_005d79b0
-        mov edi, eax
-        test edi, edi
-        je clone_done
-        push esi
-        push edi
-        mov ecx, ebx
-        call copy_model_lod_005d8bc0
-        test al, al
-        push edi
-        jne clone_insert
-        call PersistentObject::release
-        add esp, 4h
-        xor edi, edi
-        mov eax, edi
-        pop edi
-        pop esi
-        pop ebx
-        ret 4h
-    clone_insert:
-        mov edx, [esi]
-        push ebx
-        mov ecx, esi
-        call dword ptr [edx + 8h]
-    clone_done:
-        mov eax, edi
-        pop edi
-    clone_hit:
-        pop esi
-        pop ebx
-        ret 4h
+// 005D8D70.
+void *__fastcall clone_model_lod_005d8d70(void *object, void *edx,
+                                          void *context) {
+  using LookupFn = void *(__fastcall *)(void *, void *, void *);
+  using InsertFn = void(__fastcall *)(void *, void *, void *, void *);
+  auto *const table = *reinterpret_cast<void ***>(context);
+  if (void *const existing = reinterpret_cast<LookupFn>(table[3])(context, edx, object))
+    return existing;
+  void *const copy = create_model_lod_005d79b0();
+  if (!copy)
+    return nullptr;
+  if (!copy_model_lod_005d8bc0(object, nullptr, copy, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
   }
+  auto *const insert_table = *reinterpret_cast<void ***>(context);
+  reinterpret_cast<InsertFn>(insert_table[2])(context, insert_table, object, copy);
+  return copy;
 }
 
 __declspec(noinline) Word __fastcall
@@ -492,8 +289,9 @@ register_model_lod_005d79f0() {
   return head;
 }
 
-__declspec(naked) void __cdecl cpp_initializer_005d79e0() {
-  __asm { jmp register_model_lod_005d79f0 }
+// 005D79E0.
+void __cdecl cpp_initializer_005d79e0() {
+  register_model_lod_005d79f0();
 }
 
 } // namespace nr2003::server

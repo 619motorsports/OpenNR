@@ -35,11 +35,8 @@ std::uint32_t __fastcall archive_texture_descriptor_005e29e0(void* object, void*
     *static_cast<volatile Callback*>(callback) = nullptr;
     fileGetFailedLoadCallback(callback);
 
-    Word flags;
-    // Stock writes only the low byte of this stack word.
-    __asm__ volatile("" : "=m"(flags));
     const auto load = [&] {
-        reinterpret_cast<volatile std::uint8_t&>(flags) = bytes[0x0a];
+        const Word flags = bytes[0x0a];
         auto* table = *static_cast<void** volatile*>(object);
         using Load = Word (__fastcall*)(void*, void*, Word, Word);
         return reinterpret_cast<Load>(table[6])(object, table, 0, flags) == 1;

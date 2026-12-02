@@ -1,6 +1,8 @@
 #include "game_server_track_geometry.h"
 #include "crt_curve_math.h"
 #include "../menus/audio_buffer_layout.h"
+#include <cmath>
+#include <cstring>
 
 namespace nr2003::core {
 using nr::physics::track_length_00516e1a;
@@ -12,333 +14,202 @@ using nr::physics::track_edge_constant_006ecfc8;
 using nr::physics::track_edge_constant_006e9838;
 using menus::audio_fade_step_006ea4cc;
 
+namespace {
+inline float read_f32(const void* ptr) {
+    float value;
+    std::memcpy(&value, ptr, sizeof(value));
+    return value;
+}
+
+inline float read_f32(float value) { return value; }
+
+inline double read_f64(const void* ptr) {
+    double value;
+    std::memcpy(&value, ptr, sizeof(value));
+    return value;
+}
+
+inline double read_f64(double value) { return value; }
+
+inline float u32_to_f32(std::uint32_t bits) {
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+inline double call_track_length() {
+    using LengthFn = double (__cdecl*)();
+    return reinterpret_cast<LengthFn>(&track_length_00516e1a)();
+}
+
+inline double call_segment_radius(std::uint32_t segment) {
+    using RadiusFn = double (__cdecl*)(std::uint32_t);
+    return reinterpret_cast<RadiusFn>(&track_segment_radius_00516f1a)(segment);
+}
+
+inline double call_pair_wrap(std::uint32_t first_pos, std::uint32_t second_pos) {
+    using WrapFn = double (__cdecl*)(std::uint32_t, std::uint32_t);
+    return reinterpret_cast<WrapFn>(&track_pair_wrap_00516d3a)(first_pos, second_pos);
+}
+}
+
 // NR2003.exe 0052ACD0, 924 bytes. Incoming words retain their native scratch aliases.
 void __cdecl track_pair_curve_0052acd0(void* input_model, void* input_other,
     std::uint32_t value, std::uint32_t grip, std::uint32_t ceiling, std::uint32_t range,
     std::uint32_t near_gain, std::uint32_t near_brake, std::uint32_t overlap_gain,
     std::uint32_t overlap_brake, std::uint32_t overlap_speed, std::uint32_t scaled) {
-    struct Receivers { std::uint8_t* model; std::uint8_t* other; };
-    volatile Receivers captured = {static_cast<std::uint8_t*>(input_model), nullptr};
-    std::uint32_t distance, response;
-    std::uint16_t status;
-    if ((server_packet_field<std::uint32_t>(captured.model, 0x139F) & 0x400u) != 0) {
-        __asm {
-            call track_length_00516e1a
-            mov esi, captured.model
-            fdivr dword ptr [esi + 0186ah]
-            fstp input_model
-        }
-        if (track_model_special_00535490(captured.model)) {
-            __asm {
-                fld input_model
-                fmul dword ptr [track_half_006ea44c]
-                fadd dword ptr [track_one_006e97d8]
-                fmul value
-                fstp value
-            }
+    auto* model = static_cast<std::uint8_t*>(input_model);
+    auto* other = static_cast<std::uint8_t*>(input_other);
+
+    const float zero = read_f32(track_zero_006ea454);
+    const float one = read_f32(track_one_006e97d8);
+    const float half = read_f32(track_half_006ea44c);
+
+    float value_f = u32_to_f32(value);
+    if ((server_packet_field<std::uint32_t>(model, 0x139F) & 0x400u) != 0) {
+        const float ratio = static_cast<float>(
+            static_cast<double>(server_packet_field<float>(model, 0x186A)) / call_track_length());
+        if (track_model_special_00535490(model)) {
+            value_f = static_cast<float>((static_cast<double>(ratio) * half + one) * value_f);
         }
     }
-    const auto scale_mode = *reinterpret_cast<volatile std::uint8_t*>(&scaled);
-    captured.other = static_cast<std::uint8_t*>(*reinterpret_cast<void* volatile*>(&input_other));
-    if (scale_mode != 0) {
-        __asm {
-            mov edi, captured.other
-            push dword ptr [edi + 01866h]
-            call track_segment_radius_00516f1a
-            fst scaled
-            fcomp dword ptr [track_zero_006ea454]
-            add esp, 4
-            fnstsw status
-        }
-        if (((status ^ (status >> 4)) & 0x400u) != 0) {
-            __asm fld dword ptr [track_one_006e97d8]
+
+    float grip_f = u32_to_f32(grip);
+    float rel_speed;
+    if (static_cast<std::uint8_t>(scaled) != 0) {
+        const double radius_ext = call_segment_radius(server_packet_field<std::uint32_t>(other, 0x1866));
+        const float radius = static_cast<float>(radius_ext);
+        double radius_factor;
+        if (radius_ext == zero) {
+            radius_factor = one;
         } else {
-            __asm {
-                mov esi, captured.model
-                fld scaled
-                fsub dword ptr [esi + 01886h]
-                fld scaled
-                fdivr st(0), st(1)
-                fcomp dword ptr [audio_fade_step_006ea4cc]
-                fnstsw status
-            }
-            if ((status & 0x4100u) == 0) {
-                __asm fdivr scaled
+            const double shifted = static_cast<double>(radius) - server_packet_field<float>(model, 0x1886);
+            if ((shifted / radius) > read_f32(audio_fade_step_006ea4cc)) {
+                radius_factor = static_cast<double>(radius) / shifted;
             } else {
-                __asm {
-                    fstp st(0)
-                    fld dword ptr [track_constant_006ea478]
-                }
+                radius_factor = read_f32(track_constant_006ea478);
             }
         }
-        __asm {
-            mov edi, captured.other
-            mov esi, captured.model
-            fdivr dword ptr [edi + 01abeh]
-            fld grip
-            fmul st(0), st(1)
-            fstp grip
-            fmul dword ptr [edi + 01872h]
-            fsubr dword ptr [esi + 01872h]
-        }
+        const double speed_scale = static_cast<double>(server_packet_field<float>(other, 0x1ABE)) / radius_factor;
+        grip_f = static_cast<float>(static_cast<double>(grip_f) * speed_scale);
+        rel_speed = static_cast<float>(
+            static_cast<double>(server_packet_field<float>(model, 0x1872)) -
+            speed_scale * server_packet_field<float>(other, 0x1872));
     } else {
-        __asm {
-            mov esi, captured.model
-            mov edi, captured.other
-            fld dword ptr [esi + 01872h]
-            fsub dword ptr [edi + 01872h]
-        }
+        rel_speed = static_cast<float>(
+            static_cast<double>(server_packet_field<float>(model, 0x1872)) -
+            server_packet_field<float>(other, 0x1872));
     }
-    __asm {
-        mov esi, captured.model
-        mov edi, captured.other
-        mov ecx, dword ptr [esi + 013b3h]
-        mov eax, dword ptr [edi + 0186ah]
-        fstp input_other
-        mov edx, dword ptr [ecx]
-        push eax
-        push esi
-        call dword ptr [edx + 03ch]
-        mov edi, captured.other
-        mov esi, captured.model
-        mov ecx, dword ptr [edi + 0186ah]
-        mov edx, dword ptr [esi + 0186ah]
-        fstp response
-        push ecx
-        push edx
-        call track_pair_wrap_00516d3a
-        fst scaled
-        fstp distance
-        add esp, 8
-        mov eax, distance
-        and eax, 07fffffffh
-        mov input_model, eax
-        fld input_model
-        fcomp dword ptr [track_edge_constant_006ecfc8]
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm fld dword ptr [track_zero_006ea454]
+
+    auto* receiver = server_packet_field<std::uint8_t*>(model, 0x13B3);
+    auto* vtable = server_packet_field<std::uint8_t*>(receiver, 0);
+    using ResponseQuery = double (__thiscall*)(void*, void*, std::uint32_t);
+    const float response = static_cast<float>(server_packet_field<ResponseQuery>(vtable, 0x3C)(
+        receiver, model, server_packet_field<std::uint32_t>(other, 0x186A)));
+
+    const double wrapped = call_pair_wrap(
+        server_packet_field<std::uint32_t>(model, 0x186A),
+        server_packet_field<std::uint32_t>(other, 0x186A));
+    const float wrapped_f = static_cast<float>(wrapped);
+    const float abs_dist = std::fabs(wrapped_f);
+
+    double blend;
+    if (abs_dist < read_f32(track_edge_constant_006ecfc8)) {
+        blend = zero;
+    } else if (abs_dist < read_f32(track_pair_blend_upper_006f51a4)) {
+        blend = (static_cast<double>(abs_dist) - read_f32(track_edge_constant_006ecfc8)) *
+            read_f32(track_pair_blend_scale_006f51a0);
     } else {
-        __asm {
-            fld input_model
-            fcomp dword ptr [track_pair_blend_upper_006f51a4]
-            fnstsw status
+        blend = one;
+    }
+
+    const double width_sum = static_cast<double>(server_packet_field<float>(model, 0x1AC2)) +
+        server_packet_field<float>(other, 0x1AC2);
+    const double gap_ext =
+        width_sum * (one - blend) * wrapped_f * half + blend * response - value_f;
+    const float gap = static_cast<float>(gap_ext);
+
+    const float range_f = u32_to_f32(range);
+    const float ceiling_f = u32_to_f32(ceiling);
+    double result;
+    bool do_soften = true;
+    bool store_value = true;
+
+    if (gap_ext < zero) {
+        double denom = static_cast<double>(read_f32(track_pair_three_006ea448)) - value_f;
+        const float braking_base = read_f32(track_pair_braking_base_006e9820);
+        if (denom > braking_base) {
+            denom = braking_base;
         }
-        if (((status ^ (status >> 2)) & 0x100u) != 0) {
-            __asm {
-                fld input_model
-                fsub dword ptr [track_edge_constant_006ecfc8]
-                fmul dword ptr [track_pair_blend_scale_006f51a0]
-            }
+        double t = static_cast<double>(gap) / denom;
+        const float other_grip = server_packet_field<float>(other, 0x1876);
+        if (t > one) {
+            t = one;
+            grip_f = other_grip;
         } else {
-            __asm fld dword ptr [track_one_006e97d8]
+            grip_f = static_cast<float>((one - t) * grip_f + t * other_grip);
         }
-    }
-    __asm {
-        mov esi, captured.model
-        mov edi, captured.other
-        fld dword ptr [esi + 01ac2h]
-        fadd dword ptr [edi + 01ac2h]
-        fld dword ptr [track_one_006e97d8]
-        fsub st(0), st(2)
-        fmulp st(1), st(0)
-        fmul scaled
-        fmul dword ptr [track_half_006ea44c]
-        fxch st(1)
-        fmul response
-        faddp st(1), st(0)
-        fsub value
-        fst scaled
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) == 0) goto separated;
-    __asm {
-        fld dword ptr [track_pair_three_006ea448]
-        fsub value
-        fcom dword ptr [track_pair_braking_base_006e9820]
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) {
-        __asm {
-            fstp st(0)
-            fld dword ptr [track_pair_braking_base_006e9820]
+        if (grip_f < zero) {
+            t *= (one - static_cast<double>(grip_f) * read_f32(track_curve_overlap_scale_006f49b0));
         }
-    }
-    __asm {
-        fdivr scaled
-        fcom dword ptr [track_one_006e97d8]
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) {
-        __asm {
-            mov edi, captured.other
-            mov eax, dword ptr [edi + 01876h]
-            fstp st(0)
-            fld dword ptr [track_one_006e97d8]
-            mov grip, eax
-        }
+        const double weight = t * t + one;
+        result =
+            (static_cast<double>(u32_to_f32(overlap_gain)) * weight *
+                read_f32(model_prepare_numerator_006e9818) * gap -
+            weight * u32_to_f32(overlap_brake) *
+                read_f32(track_curve_brake_scale_006f519c) * rel_speed) +
+            static_cast<double>(grip_f) * u32_to_f32(overlap_speed);
+    } else if (gap < read_f32(track_constant_006ea478)) {
+        result =
+            (static_cast<double>(u32_to_f32(near_gain)) *
+                read_f32(model_prepare_numerator_006e9818) * gap -
+            static_cast<double>(u32_to_f32(near_brake)) *
+                read_f32(track_curve_brake_scale_006f519c) * rel_speed) +
+            (static_cast<double>(range_f) - gap) * (static_cast<double>(grip_f) / range_f);
+    } else if (rel_speed < zero) {
+        result = read_f32(track_curve_negative_limit_006ea498);
+        do_soften = false;
     } else {
-        __asm {
-            mov edi, captured.other
-            fld dword ptr [track_one_006e97d8]
-            fsub st(0), st(1)
-            fmul grip
-            fld st(1)
-            fmul dword ptr [edi + 01876h]
-            faddp st(1), st(0)
-            fstp grip
+        result = -((static_cast<double>(rel_speed) * rel_speed) / (static_cast<double>(gap) + gap));
+        value_f = static_cast<float>(result);
+        if (gap < range_f) {
+            result += (static_cast<double>(range_f) - gap) * (static_cast<double>(grip_f) / range_f);
+            value_f = static_cast<float>(result);
+        }
+        if (!(result > ceiling_f)) {
+            store_value = false;
+        } else {
+            const double limit_threshold =
+                static_cast<double>(ceiling_f) + read_f32(track_curve_limit_bias_006f5198);
+            if (result > limit_threshold) {
+                result = read_f32(track_curve_negative_limit_006ea498);
+                do_soften = false;
+            } else {
+                result = (result - limit_threshold) * ceiling_f * read_f32(track_curve_limit_scale_006f5194);
+            }
         }
     }
-    __asm {
-        fld grip
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm {
-            fld grip
-            fmul dword ptr [track_curve_overlap_scale_006f49b0]
-            fsubr dword ptr [track_one_006e97d8]
-            fmulp st(1), st(0)
+
+    if (do_soften) {
+        if (store_value) {
+            value_f = static_cast<float>(result);
+        }
+        if (result < read_f32(track_curve_power_limit_006f5190)) {
+            const double base = read_f64(track_curve_power_exponent_006ed078);
+            const double exponent =
+                static_cast<double>(value_f) * read_f32(track_curve_overlap_scale_006f49b0) +
+                read_f64(track_edge_constant_006e9838);
+            result = crt_pow_double(base, exponent) * read_f32(track_curve_power_scale_006f518c) -
+                read_f32(track_curve_power_bias_006f5188);
         }
     }
-    __asm {
-        fld st(0)
-        fmulp st(1), st(0)
-        fadd dword ptr [track_one_006e97d8]
-        fld overlap_gain
-        fmul st(0), st(1)
-        fmul dword ptr [model_prepare_numerator_006e9818]
-        fmul scaled
-        fxch st(1)
-        fmul overlap_brake
-        fmul dword ptr [track_curve_brake_scale_006f519c]
-        fmul input_other
-        fsubp st(1), st(0)
-        fld grip
-        fmul overlap_speed
-        faddp st(1), st(0)
+
+    const float model_speed = server_packet_field<float>(model, 0x1872);
+    if (result + model_speed < zero) {
+        result = -static_cast<double>(model_speed);
     }
-    goto store_response;
-separated:
-    __asm {
-        fld scaled
-        fcomp dword ptr [track_constant_006ea478]
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) == 0) goto distant;
-    __asm {
-        fld near_gain
-        fmul dword ptr [model_prepare_numerator_006e9818]
-        fmul scaled
-        fld near_brake
-        fmul dword ptr [track_curve_brake_scale_006f519c]
-        fmul input_other
-        fsubp st(1), st(0)
-        fld range
-        fsub scaled
-        fld grip
-        fdiv range
-        fmulp st(1), st(0)
-        faddp st(1), st(0)
-    }
-    goto store_response;
-distant:
-    __asm {
-        fld input_other
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm fld dword ptr [track_curve_negative_limit_006ea498]
-        goto finish;
-    }
-    __asm {
-        fld input_other
-        fmul input_other
-        fld scaled
-        fadd st(0), st(0)
-        fdivp st(1), st(0)
-        fchs
-        fst value
-        fld scaled
-        fcomp range
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm {
-            fld range
-            fsub scaled
-            fld grip
-            fdiv range
-            fmulp st(1), st(0)
-            faddp st(1), st(0)
-            fst value
-        }
-    }
-    __asm {
-        fcom ceiling
-        fnstsw status
-    }
-    if ((status & 0x4100u) != 0) goto soften;
-    __asm {
-        fld ceiling
-        fadd dword ptr [track_curve_limit_bias_006f5198]
-        fld st(1)
-        fcomp
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) {
-        __asm {
-            fstp st(0)
-            fstp st(0)
-            fld dword ptr [track_curve_negative_limit_006ea498]
-        }
-        goto finish;
-    }
-    __asm {
-        fxch st(1)
-        fsub st(0), st(1)
-        fmul ceiling
-        fmul dword ptr [track_curve_limit_scale_006f5194]
-        fstp st(1)
-    }
-store_response:
-    __asm fst value
-soften:
-    __asm {
-        fcom dword ptr [track_curve_power_limit_006f5190]
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm {
-            fstp st(0)
-            fld qword ptr [track_curve_power_exponent_006ed078]
-            fld value
-            fmul dword ptr [track_curve_overlap_scale_006f49b0]
-            fadd qword ptr [track_edge_constant_006e9838]
-            call crt_x87_pow_006c5c40
-            fmul dword ptr [track_curve_power_scale_006f518c]
-            fsub dword ptr [track_curve_power_bias_006f5188]
-        }
-    }
-finish:
-    __asm {
-        mov esi, captured.model
-        fld st(0)
-        fadd dword ptr [esi + 01872h]
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm {
-            mov esi, captured.model
-            fstp st(0)
-            fld dword ptr [esi + 01872h]
-            fchs
-        }
-    }
+
+    // ABI: void-declared helper returns live floating-point value in x87 ST(0).
+    __asm fld qword ptr [result]
 }
 }

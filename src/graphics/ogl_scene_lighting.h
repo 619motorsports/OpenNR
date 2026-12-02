@@ -25,7 +25,8 @@ void __cdecl classify_ogl_light_nan_1005b45c();
 void __cdecl exit_ogl_light_math_1005b4db();
 
 #if defined(__clang__) && defined(NR2003_EXTENDED_X87)
-// The recovered CRT takes and returns this operand in ST(0).
+// Irreproducible custom x87 ST(0)->ST(0) ABI: the recovered MSVCRT _CIacos
+// entry point (10059860) accepts its operand in ST(0) and returns in ST(0).
 inline long double acos_ogl_float_bits(std::uint32_t scalar) {
     long double angle;
     __asm__ volatile("flds %1; call *%2; fstpt %0" : "=m"(angle)

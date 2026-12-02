@@ -179,11 +179,7 @@ constexpr int upper_offset = 2;  // 100670B0
 constexpr int lower_offset = -2; // 10065730
 
 void normalize_offsets(double* offsets) {
-    std::int32_t whole;
-    __asm__ volatile("fldl %[first]; call *%[ftol]"
-        : "=&a"(whole)
-        : [first] "m"(offsets[0]), [ftol] "r"(&truncate_ogl_x87_10059614)
-        : "ecx", "edx", "cc", "memory", "st");
+    const auto whole = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(offsets[0])));
     // FTOL returns 64 bits. Stock reloads only EAX as a signed 32-bit integer.
     if (whole <= upper_offset && whole >= lower_offset) return;
     auto* const values = static_cast<volatile double*>(offsets);

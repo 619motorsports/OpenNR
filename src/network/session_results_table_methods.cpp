@@ -210,18 +210,13 @@ std::int32_t __thiscall SessionResultTransport::session_laps_00539650() {
 }
 
 // Main 00539660.
-__declspec(naked) void __thiscall SessionResultTransport::
-    session_seconds_00539660() {
-  __asm {
-        jmp core::session_seconds_005099e0
-  }
+void __thiscall SessionResultTransport::session_seconds_00539660() {
+  core::session_seconds_005099e0();
 }
 
 // Main 00539670.
-__declspec(naked) void __thiscall SessionResultTransport::time_00539670() {
-  __asm {
-        jmp nr::physics::model_time_00509a20
-  }
+void __thiscall SessionResultTransport::time_00539670() {
+  nr::physics::model_time_00509a20();
 }
 
 // Main 00539680..00539684.

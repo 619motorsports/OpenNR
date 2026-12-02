@@ -1,199 +1,103 @@
 #include "ogl_frustum_planes.h"
+
 namespace nr::graphics {
-// rend_ogl.dll 1004C090..1004C12E. Preserve original public words, exposed packet, and x87 order.
-__declspec(naked) std::uint32_t __fastcall create_ogl_frustum_plane_1004c090(void*, void*, const void*, const void*, const void*) {
-    __asm {
-        sub esp, 018h
-        mov eax, dword ptr [esp + 020h]
-        push esi
-        mov esi, ecx
-        mov ecx, dword ptr [esp + 028h]
-        push edi
-        mov edi, dword ptr [esp + 024h]
-        fld dword ptr [ecx]
-        fsub dword ptr [eax]
-        fld dword ptr [ecx + 04h]
-        fsub dword ptr [eax + 04h]
-        fld dword ptr [ecx + 08h]
-        fsub dword ptr [eax + 08h]
-        push esi
-        fstp dword ptr [esp + 020h]
-        fld dword ptr [edi]
-        fsub dword ptr [eax]
-        fstp dword ptr [esp + 0ch]
-        fld dword ptr [edi + 04h]
-        fsub dword ptr [eax + 04h]
-        fld dword ptr [edi + 08h]
-        fsub dword ptr [eax + 08h]
-        fstp dword ptr [esp + 014h]
-        fld st(0)
-        fmul st(0), st(3)
-        fld dword ptr [esp + 0ch]
-        fmul st(0), st(3)
-        fsubp st(1), st
-        fstp dword ptr [esi + 08h]
-        fld dword ptr [esp + 014h]
-        fmul st(0), st(2)
-        fxch st(1)
-        fmul dword ptr [esp + 020h]
-        fsubp st(1), st
-        fstp dword ptr [esi]
-        fstp st(0)
-        fld dword ptr [esp + 020h]
-        fmul dword ptr [esp + 0ch]
-        fld dword ptr [esp + 014h]
-        fmul st(0), st(2)
-        fsubp st(1), st
-        fstp dword ptr [esi + 04h]
-        fstp st(0)
-        call normalize_ogl_vector_10057e50
-        fld dword ptr [edi]
-        fmul dword ptr [esi]
-        fld dword ptr [edi + 04h]
-        fmul dword ptr [esi + 04h]
-        add esp, 04h
-        faddp st(1), st
-        fld dword ptr [edi + 08h]
-        fmul dword ptr [esi + 08h]
-        pop edi
-        faddp st(1), st
-        fchs
-        fstp dword ptr [esi + 0ch]
-        pop esi
-        add esp, 018h
-        ret 0ch
-    }
+
+// rend_ogl.dll 1004C090..1004C12E.
+std::uint32_t __fastcall create_ogl_frustum_plane_1004c090(
+    void* out_plane_ptr,
+    void*,
+    const void* p0_ptr,
+    const void* p1_ptr,
+    const void* p2_ptr) {
+    auto* plane = static_cast<float*>(out_plane_ptr);
+    const auto* p0 = static_cast<const float*>(p0_ptr);
+    const auto* p1 = static_cast<const float*>(p1_ptr);
+    const auto* p2 = static_cast<const float*>(p2_ptr);
+
+    const float ux = p2[0] - p1[0];
+    const float uy = p2[1] - p1[1];
+    const float uz = p2[2] - p1[2];
+
+    const float vx = p0[0] - p1[0];
+    const float vy = p0[1] - p1[1];
+    const float vz = p0[2] - p1[2];
+
+    plane[2] = vy * ux - vx * uy;
+    plane[0] = vz * uy - vy * uz;
+    plane[1] = uz * vx - vz * ux;
+
+    normalize_ogl_vector_10057e50(plane);
+    plane[3] = -((p0[0] * plane[0] + p0[1] * plane[1]) + p0[2] * plane[2]);
+    return 0;
 }
-// rend_ogl.dll 1004C130..1004C168. Preserve original public words, exposed packet, and x87 order.
-__declspec(naked) std::uint32_t __fastcall transform_ogl_frustum_plane_1004c130(void*, void*, const void*, const void*) {
-    __asm {
-        push ebx
-        push esi
-        mov esi, dword ptr [esp + 0ch]
-        push edi
-        mov edi, dword ptr [esp + 014h]
-        mov ebx, ecx
-        push esi
-        push edi
-        push ebx
-        call transform_ogl_transposed_vector_100581a0
-        fld dword ptr [edi + 02ch]
-        fmul dword ptr [esi + 08h]
-        fld dword ptr [edi + 028h]
-        fmul dword ptr [esi + 04h]
-        add esp, 0ch
-        faddp st(1), st
-        fld dword ptr [edi + 024h]
-        fmul dword ptr [esi]
-        pop edi
-        faddp st(1), st
-        fadd dword ptr [esi + 0ch]
-        pop esi
-        fstp dword ptr [ebx + 0ch]
-        pop ebx
-        ret 08h
-    }
+
+// rend_ogl.dll 1004C130..1004C168.
+std::uint32_t __fastcall transform_ogl_frustum_plane_1004c130(
+    void* out_plane_ptr,
+    void*,
+    const void* src_plane_ptr,
+    const void* frame_ptr) {
+    auto* out = static_cast<float*>(out_plane_ptr);
+    const auto* src = static_cast<const float*>(src_plane_ptr);
+    const auto* frame = static_cast<const float*>(frame_ptr);
+
+    transform_ogl_transposed_vector_100581a0(out, frame, src);
+    out[3] = ((frame[11] * src[2] + frame[10] * src[1]) + frame[9] * src[0]) + src[3];
+    return 0;
 }
-// rend_ogl.dll 10057EC0..10057F2F. Preserve original public words, exposed packet, and x87 order.
-__declspec(naked) void* __cdecl transpose_ogl_matrix3_10057ec0(void*, const void*) {
-    __asm {
-        mov eax, dword ptr [esp + 04h]
-        mov ecx, dword ptr [esp + 08h]
-        cmp eax, ecx
-        je loc_10057f01
-        mov edx, dword ptr [ecx]
-        mov dword ptr [eax], edx
-        mov edx, dword ptr [ecx + 0ch]
-        mov dword ptr [eax + 04h], edx
-        mov edx, dword ptr [ecx + 018h]
-        mov dword ptr [eax + 08h], edx
-        mov edx, dword ptr [ecx + 04h]
-        mov dword ptr [eax + 0ch], edx
-        mov edx, dword ptr [ecx + 010h]
-        mov dword ptr [eax + 010h], edx
-        mov edx, dword ptr [ecx + 01ch]
-        mov dword ptr [eax + 014h], edx
-        mov edx, dword ptr [ecx + 08h]
-        mov dword ptr [eax + 018h], edx
-        mov edx, dword ptr [ecx + 014h]
-        mov dword ptr [eax + 01ch], edx
-        mov ecx, dword ptr [ecx + 020h]
-        mov dword ptr [eax + 020h], ecx
-        ret
-    loc_10057f01:
-        mov edx, dword ptr [ecx + 014h]
-        fld dword ptr [ecx + 04h]
-        fld dword ptr [ecx + 08h]
-        fxch st(1)
-        mov dword ptr [esp + 04h], edx
-        mov edx, dword ptr [ecx + 0ch]
-        mov dword ptr [eax + 04h], edx
-        mov edx, dword ptr [ecx + 018h]
-        mov dword ptr [eax + 08h], edx
-        mov ecx, dword ptr [ecx + 01ch]
-        fstp dword ptr [eax + 0ch]
-        mov edx, dword ptr [esp + 04h]
-        mov dword ptr [eax + 014h], ecx
-        fstp dword ptr [eax + 018h]
-        mov dword ptr [eax + 01ch], edx
-        ret
+
+// rend_ogl.dll 10057EC0..10057F2F.
+void* __cdecl transpose_ogl_matrix3_10057ec0(void* dst_ptr, const void* src_ptr) {
+    auto* dst = static_cast<float*>(dst_ptr);
+    const auto* src = static_cast<const float*>(src_ptr);
+
+    if (dst != src) {
+        dst[0] = src[0];
+        dst[1] = src[3];
+        dst[2] = src[6];
+        dst[3] = src[1];
+        dst[4] = src[4];
+        dst[5] = src[7];
+        dst[6] = src[2];
+        dst[7] = src[5];
+        dst[8] = src[8];
+        return dst;
     }
+
+    const float m01 = dst[1];
+    const float m02 = dst[2];
+    const float m12 = dst[5];
+    dst[1] = dst[3];
+    dst[2] = dst[6];
+    dst[3] = m01;
+    dst[5] = dst[7];
+    dst[6] = m02;
+    dst[7] = m12;
+    return dst;
 }
-// rend_ogl.dll 100581A0..10058218. Preserve original public words, exposed packet, and x87 order.
-__declspec(naked) std::uint32_t __cdecl transform_ogl_transposed_vector_100581a0(void*, const void*, const void*) {
-    __asm {
-        mov eax, dword ptr [esp + 0ch]
-        sub esp, 0ch
-        _emit 08dh
-        _emit 054h
-        _emit 024h
-        _emit 000h
-        push esi
-        mov esi, dword ptr [esp + 014h]
-        cmp esi, eax
-        je loc_100581b6
-        mov edx, esi
-    loc_100581b6:
-        mov ecx, dword ptr [esp + 018h]
-        cmp edx, esi
-        fld dword ptr [ecx + 018h]
-        fmul dword ptr [eax + 08h]
-        fld dword ptr [ecx + 0ch]
-        fmul dword ptr [eax + 04h]
-        faddp st(1), st
-        fld dword ptr [ecx]
-        fmul dword ptr [eax]
-        faddp st(1), st
-        fstp dword ptr [edx]
-        fld dword ptr [ecx + 04h]
-        fmul dword ptr [eax]
-        fld dword ptr [ecx + 01ch]
-        fmul dword ptr [eax + 08h]
-        faddp st(1), st
-        fld dword ptr [ecx + 010h]
-        fmul dword ptr [eax + 04h]
-        faddp st(1), st
-        fstp dword ptr [edx + 04h]
-        fld dword ptr [ecx + 08h]
-        fmul dword ptr [eax]
-        fld dword ptr [ecx + 020h]
-        fmul dword ptr [eax + 08h]
-        faddp st(1), st
-        fld dword ptr [ecx + 014h]
-        fmul dword ptr [eax + 04h]
-        faddp st(1), st
-        fstp dword ptr [edx + 08h]
-        je loc_10058214
-        mov eax, dword ptr [edx]
-        mov dword ptr [esi], eax
-        mov ecx, dword ptr [edx + 04h]
-        mov dword ptr [esi + 04h], ecx
-        mov edx, dword ptr [edx + 08h]
-        mov dword ptr [esi + 08h], edx
-    loc_10058214:
-        pop esi
-        add esp, 0ch
-        ret
+
+// rend_ogl.dll 100581A0..10058218.
+std::uint32_t __cdecl transform_ogl_transposed_vector_100581a0(
+    void* out_ptr,
+    const void* matrix_ptr,
+    const void* vec_ptr) {
+    auto* out = static_cast<float*>(out_ptr);
+    const auto* m = static_cast<const float*>(matrix_ptr);
+    const auto* v = static_cast<const float*>(vec_ptr);
+
+    float temp[3];
+    float* dst = (out == v) ? temp : out;
+
+    dst[0] = (m[6] * v[2] + m[3] * v[1]) + m[0] * v[0];
+    dst[1] = (m[1] * v[0] + m[7] * v[2]) + m[4] * v[1];
+    dst[2] = (m[2] * v[0] + m[8] * v[2]) + m[5] * v[1];
+
+    if (dst != out) {
+        out[0] = dst[0];
+        out[1] = dst[1];
+        out[2] = dst[2];
     }
+    return 0;
 }
+
 }

@@ -84,133 +84,75 @@ void __thiscall SessionTrackModel::update_0052b930() {
     notify_neighbors_0052b420();
     clear_track_response_00533820(captured);
     prepare_track_response_00533830(captured);
-    __asm {
-        mov esi, captured
-        mov ecx, dword ptr [esi + 013b3h]
-        mov eax, dword ptr [esi + 0186eh]
-        mov edx, dword ptr [ecx]
-        push eax
-        push esi
-        call dword ptr [edx + 040h]
-        fst scratch.capacity
-        fld st(0)
-        xor eax, eax
-        fchs
-        fstp dword ptr [esi + 01bb5h]
-        mov dword ptr [esi + 01bb9h], eax
-        mov dword ptr [esi + 01bbdh], eax
-        mov al, byte ptr [esi + 01bcdh]
-        fst dword ptr [esi + 01bc1h]
-        fst dword ptr [esi + 01bc5h]
-        fstp dword ptr [esi + 01bc9h]
-        and al, 0fch
-        mov byte ptr [esi + 01bcdh], al
-    }
+
+    using CapacityFn = double (__thiscall*)(void*, void*, std::uint32_t);
+    using RatesFn = void (__thiscall*)(void*, void*, std::uint32_t, float*, float*);
+    using PathTableFn = std::uint8_t* (__thiscall*)(void*, void*);
+    using EvalFn = double (__thiscall*)(void*, void*, std::uint32_t, float, float);
+    using FloatGetterFn = double (__cdecl*)();
+
     {
-        std::uint32_t last_eax, last_ecx;
+        receiver = server_packet_field<std::uint8_t*>(captured, 0x13B3);
+        auto* recv_vt = server_packet_field<std::uint8_t*>(receiver, 0);
+        const double cap_ext = server_packet_field<CapacityFn>(recv_vt, 0x40)(
+            receiver, captured, server_packet_field<std::uint32_t>(captured, 0x186E));
+        const float capacity = static_cast<float>(cap_ext);
+        server_packet_field<float>(captured, 0x1BB5) = static_cast<float>(-cap_ext);
+        server_packet_field<std::uint32_t>(captured, 0x1BB9) = 0;
+        server_packet_field<std::uint32_t>(captured, 0x1BBD) = 0;
+        server_packet_field<float>(captured, 0x1BC1) = capacity;
+        server_packet_field<float>(captured, 0x1BC5) = capacity;
+        server_packet_field<float>(captured, 0x1BC9) = capacity;
+        server_packet_field<std::uint8_t>(captured, 0x1BCD) &= 0xFCu;
+
         auto child = reinterpret_cast<std::uintptr_t>(captured) + 0x13C3u;
         for (std::uint32_t remaining = 8; remaining != 0; --remaining, child += 0x5Du) {
-            __asm {
-                mov esi, captured
-                mov ecx, child
-                push esi
-                call SessionTrackFinishChild::update_00530ca0
-                mov last_eax, eax
-                mov last_ecx, ecx
-            }
+            reinterpret_cast<SessionTrackFinishChild*>(child)->update_00530ca0(captured);
         }
-        // The native packet retains the last callback's upper register bits.
-        __asm {
-            mov esi, captured
-            mov eax, last_eax
-            mov ecx, last_ecx
-            mov al, byte ptr [esi + 01bcdh]
-            mov edx, dword ptr [esi + 01bc1h]
-            mov cl, al
-            and al, 1
-            shr cl, 1
-            and cl, 1
-            push ecx
-            push eax
-            mov eax, dword ptr [esi + 01bb5h]
-            push edx
-            push eax
-            push esi
-            call apply_track_response_00534050
-            call track_response_value_00534650
-            fstp scratch.value
-            lea ecx, [esi + 01ba5h]
-            lea edx, [esi + 01ba1h]
-            push ecx
-            push edx
-            call track_response_pair_00534660
-            mov ecx, dword ptr [esi + 013b3h]
-            add esp, 01ch
-            lea edx, scratch.second
-            mov eax, dword ptr [ecx]
-            push edx
-            lea edx, scratch.first
-            push edx
-            mov edx, dword ptr [esi + 0186eh]
-            push edx
-            push esi
-            call dword ptr [eax + 048h]
-            fld scratch.value
-            fcomp dword ptr [track_zero_006ea454]
-            fnstsw status
+        const auto flags_byte = server_packet_field<std::uint8_t>(captured, 0x1BCD);
+        apply_track_response_00534050(
+            captured,
+            server_packet_field<std::uint32_t>(captured, 0x1BB5),
+            server_packet_field<std::uint32_t>(captured, 0x1BC1),
+            static_cast<std::uint32_t>(flags_byte & 1u),
+            static_cast<std::uint32_t>((flags_byte >> 1) & 1u));
+
+        const float response_value = static_cast<float>(
+            reinterpret_cast<FloatGetterFn>(&track_response_value_00534650)());
+        track_response_pair_00534660(captured + 0x1BA1, captured + 0x1BA5);
+
+        float first_rate = 0.0f;
+        float second_rate = 0.0f;
+        receiver = server_packet_field<std::uint8_t*>(captured, 0x13B3);
+        recv_vt = server_packet_field<std::uint8_t*>(receiver, 0);
+        server_packet_field<RatesFn>(recv_vt, 0x48)(
+            receiver, captured, server_packet_field<std::uint32_t>(captured, 0x186E), &first_rate, &second_rate);
+
+        if (response_value < track_zero_006ea454) {
+            server_packet_field<float>(captured, 0x1B95) =
+                static_cast<float>(static_cast<double>(response_value) / static_cast<double>(second_rate));
+            const double val_1b99 = static_cast<double>(second_rate) * static_cast<double>(capacity) +
+                                    static_cast<double>(server_packet_field<float>(captured, 0x1BBD));
+            server_packet_field<float>(captured, 0x1B99) =
+                (val_1b99 < static_cast<double>(track_zero_006ea454)) ? 0.0f : static_cast<float>(val_1b99);
+        } else {
+            const double val_1b95 = static_cast<double>(server_packet_field<float>(captured, 0x1BB9)) -
+                                    static_cast<double>(first_rate) * static_cast<double>(capacity);
+            server_packet_field<float>(captured, 0x1B95) =
+                (val_1b95 < static_cast<double>(track_zero_006ea454)) ? 0.0f : static_cast<float>(val_1b95);
+            server_packet_field<float>(captured, 0x1B99) =
+                static_cast<float>(static_cast<double>(response_value) / static_cast<double>(first_rate));
         }
+
+        if (server_packet_field<float>(captured, 0x1B95) > capacity)
+            server_packet_field<float>(captured, 0x1B95) = capacity;
+        if (server_packet_field<float>(captured, 0x1B99) > capacity)
+            server_packet_field<float>(captured, 0x1B99) = capacity;
     }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm {
-            mov esi, captured
-            fld scratch.value
-            fdiv scratch.second
-            fstp dword ptr [esi + 01b95h]
-            fld scratch.second
-            fmul scratch.capacity
-            fadd dword ptr [esi + 01bbdh]
-            fst dword ptr [esi + 01b99h]
-            fcomp dword ptr [track_zero_006ea454]
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) != 0) server_packet_field<std::uint32_t>(captured, 0x1B99) = 0;
-    } else {
-        __asm {
-            mov esi, captured
-            fld scratch.first
-            fmul scratch.capacity
-            fsubr dword ptr [esi + 01bb9h]
-            fst dword ptr [esi + 01b95h]
-            fcomp dword ptr [track_zero_006ea454]
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) != 0) server_packet_field<std::uint32_t>(captured, 0x1B95) = 0;
-        __asm {
-            mov esi, captured
-            fld scratch.value
-            fdiv scratch.first
-            fstp dword ptr [esi + 01b99h]
-        }
-    }
-    __asm {
-        mov esi, captured
-        fld dword ptr [esi + 01b95h]
-        fcomp scratch.capacity
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) server_packet_field<std::uint32_t>(captured, 0x1B95) = scratch.capacity;
-    __asm {
-        mov esi, captured
-        fld dword ptr [esi + 01b99h]
-        fcomp scratch.capacity
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) server_packet_field<std::uint32_t>(captured, 0x1B99) = scratch.capacity;
-    __asm {
-        call track_response_limit_00534640
-        mov esi, captured
-        fstp dword ptr [esi + 01b9dh]
-    }
+
+    server_packet_field<float>(captured, 0x1B9D) = static_cast<float>(
+        reinterpret_cast<FloatGetterFn>(&track_response_limit_00534640)());
+
     server_packet_field<std::uint32_t>(captured, 0x16AF) = 0;
     server_packet_field<std::uint32_t>(captured, 0x16B3) = 0;
     {
@@ -225,14 +167,11 @@ void __thiscall SessionTrackModel::update_0052b930() {
             }
         }
         const auto count = server_packet_field<std::uint32_t>(captured, 0x16AF);
-        scratch.value = static_cast<std::uint32_t>(static_cast<std::int32_t>(count * count) / 64);
-        __asm {
-            mov esi, captured
-            fild scratch.value
-            fmul dword ptr [track_half_006ea44c]
-            fadd dword ptr [esi + 01beah]
-            fstp dword ptr [esi + 01beeh]
-        }
+        const std::int32_t scaled_count = static_cast<std::int32_t>(count * count) / 64;
+        server_packet_field<float>(captured, 0x1BEE) = static_cast<float>(
+            static_cast<double>(scaled_count) * static_cast<double>(track_half_006ea44c) +
+            static_cast<double>(server_packet_field<float>(captured, 0x1BEA)));
+
         child = reinterpret_cast<std::uintptr_t>(captured) + 0x13C3u;
         for (std::uint32_t remaining = 8; remaining != 0; --remaining, child += 0x5Du)
             reinterpret_cast<SessionTrackFinishChild*>(child)->rank_00533560(captured);
@@ -255,61 +194,31 @@ void __thiscall SessionTrackModel::update_0052b930() {
         server_packet_field<std::uint8_t>(captured, 0x16B8) = 0;
         if (flags != 0) goto clear_flag;
     }
-    __asm {
-        mov esi, captured
-        mov ecx, dword ptr [esi + 01b91h]
-        mov edi, dword ptr [esi + 0186eh]
-        push esi
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 04ch]
-        mov edx, dword ptr [eax + 010h]
-        lea ecx, [edi * 8]
-        mov eax, dword ptr [eax + 014h]
-        sub ecx, edi
-        shl ecx, 2
-        fld dword ptr [edx + ecx + 014h]
-        fstp scratch.value
-        fld dword ptr [eax + ecx + 014h]
-        fstp scratch.capacity
-        fld dword ptr [esi + 01886h]
-        fcomp scratch.value
-        fnstsw status
+    {
+        auto* path_ctrl = server_packet_field<std::uint8_t*>(captured, 0x1B91);
+        auto* path_vt = server_packet_field<std::uint8_t*>(path_ctrl, 0);
+        const std::uint32_t row = server_packet_field<std::uint32_t>(captured, 0x186E);
+        auto* tables = server_packet_field<PathTableFn>(path_vt, 0x4C)(path_ctrl, captured);
+        auto* table_lo = server_packet_field<std::uint8_t*>(tables, 0x10);
+        auto* table_hi = server_packet_field<std::uint8_t*>(tables, 0x14);
+        const std::uint32_t row_offset = row * 28u;
+        const float bound_lo = server_packet_field<float>(table_lo, row_offset + 0x14u);
+        const float bound_hi = server_packet_field<float>(table_hi, row_offset + 0x14u);
+        const float cur_lat = server_packet_field<float>(captured, 0x1886);
+        if (!(cur_lat < bound_lo) || !(cur_lat > bound_hi)) goto clear_flag;
+
+        receiver = server_packet_field<std::uint8_t*>(captured, 0x13B3);
+        auto* recv_vt = server_packet_field<std::uint8_t*>(receiver, 0);
+        const double eval_lat = server_packet_field<EvalFn>(recv_vt, 0x18)(
+            receiver, captured, server_packet_field<std::uint32_t>(captured, 0x186E),
+            server_packet_field<float>(captured, 0x1B95),
+            server_packet_field<float>(captured, 0x1B99));
+        if (!(eval_lat < static_cast<double>(bound_lo))) goto clear_flag;
+        server_packet_field<std::uint8_t>(captured, 0x16B9) = 0;
+        if (eval_lat > static_cast<double>(bound_hi))
+            server_packet_field<std::uint8_t>(captured, 0x16B8) = 1;
+        return;
     }
-    if (((status ^ (status >> 2)) & 0x100u) == 0) goto clear_flag;
-    __asm {
-        mov esi, captured
-        fld dword ptr [esi + 01886h]
-        fcomp scratch.capacity
-        fnstsw status
-    }
-    if ((status & 0x4100u) != 0) goto clear_flag;
-    __asm {
-        mov esi, captured
-        mov eax, dword ptr [esi + 01b99h]
-        mov ecx, dword ptr [esi + 013b3h]
-        push eax
-        mov eax, dword ptr [esi + 01b95h]
-        mov edx, dword ptr [ecx]
-        push eax
-        mov eax, dword ptr [esi + 0186eh]
-        push eax
-        push esi
-        call dword ptr [edx + 018h]
-        fcom scratch.value
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) == 0) {
-        __asm fstp st(0)
-        goto clear_flag;
-    }
-    __asm {
-        mov esi, captured
-        fcomp scratch.capacity
-        mov byte ptr [esi + 016b9h], 0
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) server_packet_field<std::uint8_t>(captured, 0x16B8) = 1;
-    return;
 clear_flag:
     server_packet_field<std::uint8_t>(captured, 0x16B9) = 0;
 }

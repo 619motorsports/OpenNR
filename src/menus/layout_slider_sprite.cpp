@@ -7,23 +7,11 @@
 namespace nr2003::menus {
 using pump_detail::field;
 namespace {
-__declspec(naked) void* __cdecl load_slider_bitmap(const char*) {
-    __asm {
-        push dword ptr [esp+4]
-        call resource_manager_00611db0
-        mov ecx, eax
-        call load_bitmap_name_00611f50
-        _emit 0xc3
-    }
+void* __cdecl load_slider_bitmap(const char* name) {
+    return load_bitmap_name_00611f50(resource_manager_00611db0(), nullptr, name);
 }
-__declspec(naked) void __cdecl release_slider_resource(void*) {
-    __asm {
-        push dword ptr [esp+4]
-        call resource_manager_00611db0
-        mov ecx, eax
-        call ResourceManager::release_00612950
-        _emit 0xc3
-    }
+void __cdecl release_slider_resource(void* resource) {
+    resource_manager_00611db0()->release_00612950(resource);
 }
 }
 __declspec(noinline) void* __fastcall initialize_slider_sprite_005fdf70(void* sprite, void*, std::uint32_t, std::uint32_t,

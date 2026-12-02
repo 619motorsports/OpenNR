@@ -1,6 +1,15 @@
 #include "rts_runtime_startup.h"
 #include "../physics/rts_profile_construction.h"
 #include <windows.h>
+#include "rts_message_format.h"
+#include "../physics/rts_startup_providers.h"
+#include <cstdarg>
+#include "../physics/rts_native_scan.h"
+#include "../physics/rts_profile_command_line.h"
+#include <intrin.h>
+#include "../physics/rts_custom_memory.h"
+#include "rts_runtime_file_lifecycle.h"
+#include "../physics/rts_tree_lifecycle.h"
 
 enum success : int;
 
@@ -105,3 +114,4 @@ void __cdecl rtsEnd() {
     rts_runtime_error_end_10004cb0();
     rts_runtime_handle_1004ea44 = nullptr;
 }
+

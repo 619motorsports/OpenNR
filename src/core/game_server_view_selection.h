@@ -179,11 +179,11 @@ void __fastcall finish_game_view_socket_operation_0064c4c0(void*, void*, std::ui
 void* __cdecl game_view_dynamic_cast_006c86ec(void*, std::int32_t, const void*, const void*, std::int32_t);
 extern std::uint8_t game_view_completion_base_type_007570d0[];
 extern std::uint8_t game_view_queue_fast_completion_type_007571b0[];
-extern std::uint8_t game_view_close_operation_table_006fc7a4[];
+extern void* const game_view_close_operation_table_006fc7a4[6];
 extern std::uint8_t game_view_type_info_table_006ffaf0[];
 void __fastcall destroy_game_view_type_info_006c821a(void*, void*);
 void* __fastcall delete_game_view_type_info_006c8243(void*, void*, std::uint32_t);
-extern std::uint8_t game_view_async_operation_table_006fcb0c[];
+extern void* const game_view_async_operation_table_006fcb0c[3];
 void __fastcall destroy_game_view_async_operation_0064c1f0(void*, void*);
 void* __fastcall delete_game_view_async_operation_0064c1d0(void*, void*, std::uint32_t);
 void __fastcall destroy_game_view_close_operation_0063a7f0(void*, void*);

@@ -567,17 +567,11 @@ extern "C" void __fastcall rendserv_clear_scene_heap_tree_100273b0(void* tree) {
 namespace {
 
 bool has_archive_bound(const volatile double& value) {
-    constexpr double zero = 0.0;
-    std::uint16_t status;
-    __asm__ volatile("fldl %1; fcompl %2; fnstsw %%ax"
-                     : "=a"(status) : "m"(value), "m"(zero) : "st");
-    return (status & 0x4400u) != 0x4000u;
+    return value != 0.0;
 }
 
 bool lower_exceeds_upper(long double lower, float upper) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(lower), "m"(upper));
-    return (status & 0x4100u) == 0;
+    return lower > static_cast<long double>(upper);
 }
 
 } // namespace
@@ -969,10 +963,7 @@ bool smaller_transform_bounds(const Bounds& bounds, const volatile Bounds& child
     if (!child.valid) return true;
     const auto child_surface = box_surface(child, false);
     const auto proposed_surface = box_surface(bounds, true);
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status)
-                     : "t"(proposed_surface), "u"(child_surface) : "st", "st(1)");
-    return (status & 0x0500u) == 0x0100u;
+    return proposed_surface < child_surface;
 }
 
 // 10013FF0 -> 10012270. The child owns the best available bounds.

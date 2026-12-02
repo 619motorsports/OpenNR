@@ -1,7 +1,7 @@
 #include "layout_row_append.h"
-#include <intrin.h>
-namespace nr2003::menus {
-// Preserve published allocation words, partial growth state, and the native child packets.
+#include <intrin.h>
+namespace nr2003::menus {
+// Preserve published allocation words, partial growth state, and the native child packets.
 #pragma runtime_checks("", off)
 // Main 00605640..0060588A keeps the original text home as later allocation output.
 __declspec(noinline) std::int32_t __fastcall append_row_list_text_00605640(void* list, void*, const std::uint16_t*) {
@@ -143,31 +143,25 @@ bind_child:
 }
 #pragma runtime_checks("", restore)
 
-__declspec(naked) void* __fastcall row_text_end_00607390(void*, void*, void**) {
-    __asm {
-        mov	eax, dword ptr [ecx]
-        mov	ecx, dword ptr [ecx + 0ch]
-        lea	edx, [ecx + 4*eax]
-        mov	eax, dword ptr [esp + 04h]
-        mov	dword ptr [eax], edx
-        ret	04h
-    }
-}
-__declspec(naked) void* __fastcall row_child_end_006073b0(void*, void*, void**) {
-    __asm {
-        mov	eax, dword ptr [ecx]
-        mov	ecx, dword ptr [ecx + 0ch]
-        lea	edx, [ecx + 4*eax]
-        mov	eax, dword ptr [esp + 04h]
-        mov	dword ptr [eax], edx
-        ret	04h
-    }
-}
-__declspec(naked) void __fastcall discard_row_elements_006073d0(void*, void*, void*, std::uint32_t) {
-    __asm {
-        ret	08h
-    }
-}
+// Main 00607390 returns the end pointer of the row text pointer array.
+void* __fastcall row_text_end_00607390(void* vec, void*, void** out) {
+    const auto count = pump_detail::field<std::uint32_t>(vec, 0);
+    auto* begin = pump_detail::field<std::uint32_t*>(vec, 0xC);
+    *out = begin + count;
+    return out;
+}
+
+// Main 006073B0 returns the end pointer of the row child pointer array.
+void* __fastcall row_child_end_006073b0(void* vec, void*, void** out) {
+    const auto count = pump_detail::field<std::uint32_t>(vec, 0);
+    auto* begin = pump_detail::field<std::uint32_t*>(vec, 0xC);
+    *out = begin + count;
+    return out;
+}
+
+// Main 006073D0 no-op element disposer.
+void __fastcall discard_row_elements_006073d0(void*, void*, void*, std::uint32_t) {}
+
 #pragma runtime_checks("", off)
 // Main 00606460..00606497 returns a full zero or one after the child append.
 __declspec(noinline) std::uint32_t __fastcall append_file_list_text_00606460(void* list, void*, const std::uint16_t*) {
@@ -185,14 +179,9 @@ __declspec(noinline) std::uint32_t __fastcall append_file_list_text_00606460(voi
     return 1;
 }
 #pragma runtime_checks("", restore)
-__declspec(naked) void __fastcall refresh_cached_layout_005fbca0(void*, void*) {
-    __asm {
-        mov	eax, dword ptr [ecx + 029h]
-        push	ecx
-        push	eax
-        call position_layout_0060d4d0
-        add	esp, 08h
-        _emit 0c3h
-    }
-}
-}
+
+// Main 005FBCA0 repositions the cached layout using its descriptor at +0x29.
+void __fastcall refresh_cached_layout_005fbca0(void* self, void*) {
+    position_layout_0060d4d0(pump_detail::field<void*>(self, 0x29), self);
+}
+}

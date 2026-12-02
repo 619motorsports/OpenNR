@@ -40,14 +40,10 @@ void __cdecl set_stability_assist_005501c0(std::uint8_t value) {
 
 // 00550210 multiplies the Float32 argument by Float32 0x3C23D70A in x87
 // and rounds only on the Float32 store to 00BF6F08.
-__declspec(naked) void __cdecl set_steering_assist_00550210(float) {
-    using menus::audio_percent_scale_006ea4a4;
-    __asm {
-        fld dword ptr [esp + 4]
-        fmul dword ptr [audio_percent_scale_006ea4a4]
-        fstp dword ptr [steering_assist_00bf6f08]
-        ret
-    }
+void __cdecl set_steering_assist_00550210(float percentage) {
+    const float scale = *reinterpret_cast<const float*>(menus::audio_percent_scale_006ea4a4);
+    steering_assist_00bf6f08 = static_cast<float>(
+        static_cast<double>(percentage) * static_cast<double>(scale));
 }
 
 // Native readers test AL at 00553331, 00552EE4, and 00561EBA/00561F7D.
@@ -64,76 +60,31 @@ std::uint8_t __cdecl get_stability_assist_005501d0() {
 }
 
 // 00552419 and 0055282C consume the returned ST(0) directly.
-__declspec(naked) float __cdecl get_steering_assist_00550230() {
-    using nr::physics::race_configuration_00544bf0;
-    using nr::physics::track_zero_006ea454;
-    __asm {
-        call in_server_005f8890
-        test al, al
-        jz check_background
-        call race_configuration_00544bf0
-        jmp check_flags
-    check_background:
-        call in_background_005f8870
-        test al, al
-        jz read_applied
-        call background_configuration_0055a680
-    check_flags:
-        test eax, eax
-        jz read_applied
-        test dword ptr [eax + 4ch], 20000000h
-        jz read_applied
-        fld dword ptr [track_zero_006ea454]
-        ret
-    read_applied:
-        fld dword ptr [steering_assist_00bf6f08]
-        ret
+float __cdecl get_steering_assist_00550230() {
+    if (assists_disabled()) {
+        return nr::physics::track_zero_006ea454;
     }
+    return steering_assist_00bf6f08;
 }
 
 // Main table rows 007525E0/E8/F0/F8 contain 00009201h and these adapters.
 // The first three setters consume AL-equivalent byte values, not bools.
-__declspec(naked) void __cdecl apply_braking_assist_005bb100(std::uint32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        movzx ecx, byte ptr [eax]
-        mov dword ptr [esp + 4], ecx
-        jmp set_braking_assist_00550120
-    }
+void __cdecl apply_braking_assist_005bb100(std::uint32_t payload) {
+    set_braking_assist_00550120(*reinterpret_cast<const std::uint8_t*>(payload));
 }
 
-__declspec(naked) void __cdecl apply_traction_assist_005bb110(std::uint32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        movzx ecx, byte ptr [eax]
-        mov dword ptr [esp + 4], ecx
-        jmp set_traction_assist_00550170
-    }
+void __cdecl apply_traction_assist_005bb110(std::uint32_t payload) {
+    set_traction_assist_00550170(*reinterpret_cast<const std::uint8_t*>(payload));
 }
 
-__declspec(naked) void __cdecl apply_stability_assist_005bb120(std::uint32_t) {
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        movzx ecx, byte ptr [eax]
-        mov dword ptr [esp + 4], ecx
-        jmp set_stability_assist_005501c0
-    }
+void __cdecl apply_stability_assist_005bb120(std::uint32_t payload) {
+    set_stability_assist_005501c0(*reinterpret_cast<const std::uint8_t*>(payload));
 }
 
 // Command 81 publishes a DWORD, but the adapter zero-extends only byte +0.
-__declspec(naked) void __cdecl apply_steering_assist_005bb130(std::uint32_t) {
-    __asm {
-        mov ecx, dword ptr [esp + 4]
-        xor eax, eax
-        push ecx
-        mov al, byte ptr [ecx]
-        mov dword ptr [esp + 8], eax
-        fild dword ptr [esp + 8]
-        fstp dword ptr [esp]
-        call set_steering_assist_00550210
-        pop ecx
-        ret
-    }
+void __cdecl apply_steering_assist_005bb130(std::uint32_t payload) {
+    const std::uint32_t value = *reinterpret_cast<const std::uint8_t*>(payload);
+    set_steering_assist_00550210(static_cast<float>(value));
 }
 
 } // namespace nr2003::core

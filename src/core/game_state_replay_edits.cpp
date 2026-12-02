@@ -69,35 +69,17 @@ Byte* first_edit() { return pointer(recording_word(edits_begin)); }
 
 // Main 00508EA0 / Server 005089B0. On equal or unordered time, order by
 // descending unsigned header address. Even identical headers return +1.
-__declspec(naked) int __cdecl REPLAY_EDIT(compare_replay_edits_00508ea0, compare_replay_edits_005089b0)(
-    const void*, const void*) {
-    __asm {
-        mov ecx, [esp + 4]
-        mov edx, [esp + 8]
-        fld dword ptr [ecx]
-        fcomp dword ptr [edx]
-        fnstsw ax
-        and eax, 4100h
-        jne compare_reverse
-        or eax, -1
-        ret
-    compare_reverse:
-        fld dword ptr [ecx]
-        fcomp dword ptr [edx]
-        fnstsw ax
-        test ah, 5
-        jp compare_header
-        mov eax, 1
-        ret
-    compare_header:
-        mov eax, [ecx + 16h]
-        mov ecx, [edx + 16h]
-        cmp ecx, eax
-        sbb eax, eax
-        and al, 0feh
-        inc eax
-        ret
-    }
+int __cdecl REPLAY_EDIT(compare_replay_edits_00508ea0, compare_replay_edits_005089b0)(
+    const void* lhs, const void* rhs) {
+    const float left_time = *static_cast<const float*>(lhs);
+    const float right_time = *static_cast<const float*>(rhs);
+    if (left_time > right_time) return -1;
+    if (left_time < right_time) return 1;
+    const auto left_header = *reinterpret_cast<const Word*>(
+        static_cast<const Byte*>(lhs) + 0x16);
+    const auto right_header = *reinterpret_cast<const Word*>(
+        static_cast<const Byte*>(rhs) + 0x16);
+    return right_header < left_header ? -1 : 1;
 }
 
 void materialize_edits() {
@@ -141,15 +123,10 @@ void materialize_edits() {
         const auto* const duration_payload = event + 4;
         const auto* const current_row_home = edits_begin;
         remaining -= static_cast<std::int32_t>(payload_width);
-        __asm {
-            push duration_payload
-            push duration_type
-            call REPLAY_DURATION
-            mov ecx, current_row_home
-            mov ecx, [ecx]
-            add esp, 8
-            fstp dword ptr [ecx + 4]
-        }
+        const float duration =
+            static_cast<float>(REPLAY_DURATION(duration_type, duration_payload));
+        auto* const duration_row = pointer(recording_word(current_row_home));
+        *reinterpret_cast<volatile float*>(duration_row + 4) = duration;
 
         event = effect_event(effect);
         auto* const kind_row = first_edit();
@@ -190,16 +167,13 @@ void materialize_marker_times() {
     const auto* const target_home = times_begin;
     const auto* const divisor = recorded_count;
     for (std::int32_t index = 0;; marker += 0x125) {
-        __asm {
-            mov ecx, marker
-            fild dword ptr [ecx]
-            mov edx, target_home
-            mov edx, [edx]
-            mov ecx, divisor
-            fidiv dword ptr [ecx]
-            mov eax, index
-            fstp dword ptr [edx + 4 * eax]
-        }
+        const auto numerator = static_cast<double>(
+            *reinterpret_cast<const volatile std::int32_t*>(marker));
+        const auto denominator = static_cast<double>(
+            *reinterpret_cast<const volatile std::int32_t*>(divisor));
+        auto* const target =
+            reinterpret_cast<volatile float*>(pointer(recording_word(target_home)));
+        target[index] = static_cast<float>(numerator / denominator);
         if (++index >= static_cast<std::int32_t>(recording_word(times_count))) break;
     }
 }

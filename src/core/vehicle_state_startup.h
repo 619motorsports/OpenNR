@@ -317,10 +317,10 @@ extern std::uint8_t auxiliary_model_groups_00bd44a8[];
 extern std::uint32_t auxiliary_group_selectors_0074ba58[];
 void __cdecl copy_live_shared_stage_row_005249e0(void *, std::uint32_t);
 void __cdecl copy_live_model_stage_row_00524a10(void *, std::uint32_t,
-                                              std::uint32_t);
+                                                std::uint32_t);
 void __cdecl copy_replay_shared_stage_row_00524a70(void *, std::uint32_t);
 void __cdecl copy_replay_model_stage_row_00524aa0(void *, std::uint32_t,
-                                                std::uint32_t);
+                                                  std::uint32_t);
 std::uint8_t __cdecl auxiliary_first_flag_00441750(std::int32_t);
 std::uint8_t __cdecl auxiliary_second_flag_00441770(std::int32_t);
 std::uint32_t __cdecl auxiliary_all_flags_0040edc0();
@@ -349,13 +349,88 @@ extern std::uint32_t vehicle_garage_jitter_00bd79c4[];
 extern const float vehicle_garage_floor_006f5218;
 extern const float vehicle_garage_scale_006f521c;
 
+#if defined(NR2003_EXTENDED_X87)
+void __thiscall no_action_005296b0(std::uint8_t *, std::uint32_t);
+std::uint32_t __thiscall zero_005296c0(std::uint8_t *);
+void __thiscall forward_00526740(std::uint8_t *, std::uint8_t *, std::uint32_t,
+                                 std::uint32_t, std::uint32_t, std::uint32_t);
+void __thiscall forward_00526770(std::uint8_t *, std::uint8_t *, std::uint32_t,
+                                 std::uint32_t, std::uint32_t, std::uint32_t);
+void __thiscall forward_00526800(std::uint8_t *, std::uint8_t *, std::uint32_t,
+                                 std::uint32_t, std::uint32_t, std::uint32_t);
+void __thiscall forward_00526830(std::uint8_t *, std::uint8_t *, std::uint32_t,
+                                 std::uint32_t, std::uint32_t);
+void __thiscall forward_00526860(std::uint8_t *, std::uint8_t *, std::uint32_t);
+void __thiscall forward_005268c0(std::uint8_t *, std::uint8_t *, std::uint32_t,
+                                 std::uint32_t);
+void __thiscall forward_005268f0(std::uint8_t *, std::uint8_t *, std::uint32_t);
+void __thiscall forward_00526910(std::uint8_t *, std::uint8_t *, std::uint32_t);
+void __thiscall forward_00526930(std::uint8_t *, std::uint8_t *, std::uint32_t,
+                                 std::uint32_t, std::uint32_t);
+std::uint32_t __thiscall stop_kind_005296d0(std::uint8_t *, std::uint32_t);
+std::uint8_t __thiscall false_005296e0(std::uint8_t *, std::uint32_t);
+std::uint32_t __thiscall identity_005296f0(std::uint8_t *, std::uint32_t);
+std::uint32_t __thiscall identity_00529700(std::uint8_t *, std::uint32_t);
+std::uint32_t __thiscall identity_00529710(std::uint8_t *, std::uint32_t);
+std::uint32_t __thiscall identity_00529720(std::uint8_t *, std::uint32_t);
+
+std::uint8_t *__cdecl select_pit_path_00526400(std::uint8_t *);
+std::uint8_t *__thiscall pit_spline_reference_00527b10(std::uint8_t *,
+                                                       std::uint8_t *);
+std::uint8_t *__thiscall panic_spline_reference_00526960(std::uint8_t *,
+                                                         std::uint8_t *);
+std::uint8_t __thiscall path_is_spline_00529760(std::uint8_t *);
+void __thiscall race_path_steering_00527680(std::uint8_t *, std::uint8_t *,
+                                            float *, float *, float *);
+void __thiscall race_path_speed_00527790(std::uint8_t *, std::uint8_t *,
+                                         float *);
+extern const float stall_entry_progress_006efac8;
+
+long double __thiscall
+stall_segment_speed_00526880(std::uint8_t *, std::uint8_t *, std::uint32_t);
+long double __thiscall stall_speed_ratio_005268a0(std::uint8_t *,
+                                                  std::uint8_t *);
+void __thiscall build_stall_cubic_00526970(std::uint8_t *, std::uint8_t *,
+                                           std::uint32_t, std::uint32_t,
+                                           std::uint32_t, std::uint32_t,
+                                           std::uint32_t, std::uint32_t);
+void __thiscall advance_stall_cubic_005269e0(std::uint8_t *, std::uint8_t *);
+void __thiscall evaluate_stall_cubic_00526a40(std::uint8_t *, std::uint8_t *,
+                                              float *, float *, float *);
+void __thiscall stall_cubic_direction_00526ae0(std::uint8_t *, std::uint8_t *,
+                                               float *, float *);
+std::uint8_t *__thiscall stall_path_00526b50(std::uint8_t *, std::uint8_t *);
+std::uint8_t *__thiscall stall_path_00526b60(std::uint8_t *, std::uint8_t *);
+void __cdecl update_stall_distance_00528040(std::uint8_t *);
+void __cdecl cap_stall_approach_speed_00528260(std::uint8_t *, float *,
+                                               std::uint8_t);
+void __cdecl cap_stall_exit_speed_005286c0(std::uint8_t *, float *);
+
+void __thiscall begin_pit_stall_enter_00527ec0(std::uint8_t *, std::uint8_t *);
+void __thiscall step_pit_stall_enter_00527fb0(std::uint8_t *, std::uint8_t *);
+void __thiscall steer_pit_stall_enter_005280e0(std::uint8_t *, std::uint8_t *,
+                                               float *, float *, float *);
+void __thiscall speed_pit_stall_enter_00528450(std::uint8_t *, std::uint8_t *,
+                                               float *);
+
+struct MainPitStallEnterMethods {
+  std::uint32_t callbacks[27];
+  float lookahead;
+};
+static_assert(offsetof(MainPitStallEnterMethods, lookahead) == 0x6c);
+static_assert(sizeof(MainPitStallEnterMethods) == 0x70);
+extern const MainPitStallEnterMethods pit_stall_enter_methods_006f4b90;
+long double __thiscall stall_overlay_lookahead_00529770(std::uint8_t *,
+                                                        std::uint32_t);
+#endif
+
 } // namespace nr2003::core
 
 namespace nr2003::server {
 void __cdecl copy_live_shared_stage_row_005244f0(void *, std::uint32_t);
 void __cdecl copy_live_model_stage_row_00524520(void *, std::uint32_t,
-                                              std::uint32_t);
+                                                std::uint32_t);
 void __cdecl copy_replay_shared_stage_row_00524580(void *, std::uint32_t);
 void __cdecl copy_replay_model_stage_row_005245b0(void *, std::uint32_t,
-                                                std::uint32_t);
+                                                  std::uint32_t);
 } // namespace nr2003::server

@@ -34,37 +34,34 @@ void* current_frame(void* model) {
     return track_reset_field<GetFrame>(table, 0x1c)(model);
 }
 
-__forceinline Word write_position_words(void* frame, const volatile Word* incoming) {
+__forceinline Word write_position_words(void* frame, void* first_out, volatile Word* second_out) {
     const auto along = __builtin_bit_cast(float, static_cast<Word>(track_reset_field<Word>(frame, 0x3c)));
     const auto first = quantize_position(along);
-    track_reset_field<Word>(reinterpret_cast<void*>(incoming[0]), 0) = first;
+    track_reset_field<Word>(first_out, 0) = first;
 
     const auto scale = binding_load_float(track_reset_field<float>(linear_scale, 0));
     const auto scaled = binding_multiply_float(scale, track_reset_field<float>(frame, 0x40));
     const auto second = static_cast<Word>(binding_truncate_integer(scaled));
-    track_reset_field<Word>(reinterpret_cast<void*>(incoming[1]), 0) = second;
+    *second_out = second;
     return second;
 }
 }
 
-// Main 005A2BC0 / Server 005A26D0. Reload each output pointer at its write.
+// Main 005A2BC0 / Server 005A26D0.
 #if defined(NR2003_SERVER_TRACK_RESET)
 __declspec(noinline) Word __cdecl build_track_reset_three_005a26d0(
 #else
 __declspec(noinline) Word __cdecl build_track_reset_three_005a2bc0(
 #endif
     void* first_arg, volatile Word* second_arg, void* third_arg, void* model_arg) {
-    __asm__ volatile("" : : "m"(first_arg), "m"(second_arg), "m"(third_arg), "m"(model_arg));
-    const auto* const incoming = reinterpret_cast<volatile Word*>(
-        static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8);
-    auto* const frame = current_frame(reinterpret_cast<void*>(incoming[3]));
-    write_position_words(frame, incoming);
+    auto* const frame = current_frame(model_arg);
+    write_position_words(frame, first_arg, second_arg);
 
     const auto y = binding_load_float(track_reset_field<float>(frame, 0x64));
     const auto x = binding_load_float(track_reset_field<float>(frame, 0x58));
     const auto scaled = binding_multiply_float(binding_atan(y, x), track_reset_field<float>(angular_scale, 0));
     const auto third = static_cast<Word>(binding_truncate_integer(scaled));
-    track_reset_field<Word>(reinterpret_cast<void*>(incoming[2]), 0) = third;
+    track_reset_field<Word>(third_arg, 0) = third;
     return third;
 }
 
@@ -75,10 +72,7 @@ __declspec(noinline) Word __cdecl build_track_reset_two_005a2720(
 __declspec(noinline) Word __cdecl build_track_reset_two_005a2c10(
 #endif
     void* first_arg, volatile Word* second_arg, void* model_arg) {
-    __asm__ volatile("" : : "m"(first_arg), "m"(second_arg), "m"(model_arg));
-    const auto* const incoming = reinterpret_cast<volatile Word*>(
-        static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8);
-    auto* const frame = current_frame(reinterpret_cast<void*>(incoming[2]));
-    return write_position_words(frame, incoming);
+    auto* const frame = current_frame(model_arg);
+    return write_position_words(frame, first_arg, second_arg);
 }
 }

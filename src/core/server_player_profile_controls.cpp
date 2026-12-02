@@ -283,13 +283,8 @@ void reopen_control_input() {
 }
 
 float control_percentage(std::int32_t value) {
-  float result;
-  __asm {
-        fild value
-        fmul dword ptr [session_percent_006e94a4]
-        fstp result
-  }
-  return result;
+  return static_cast<float>(value) *
+         *reinterpret_cast<const float *>(&session_percent_006e94a4);
 }
 
 void publish_loaded_control_options() {
@@ -367,96 +362,40 @@ __declspec(noinline) float __cdecl read_track_spacing_00516bba() {
   return profile_cell<0x00bce768, float>();
 }
 
-// Server 005876D0 and 00587780 leave the clamped projections in x87
-// registers, including the unordered path. Only bounds and results spill.
+// Server 005876D0.
 __declspec(noinline) void __cdecl
 set_draw_ahead_distance_005876d0(float weight) {
   draw_ahead_weight_0074f1f4 = weight;
-  float lower, upper;
-  __asm {
-        call read_track_spacing_00516bba
-        fld dword ptr [ahead_base]
-        fadd st(0), st(0)
-        fstp lower
-        fcom lower
-        fnstsw ax
-        test ah, 5
-        jp ahead_check_upper
-        fstp st(0)
-        fld lower
-    ahead_check_upper:
-        fld dword ptr [ahead_max_offset]
-        fadd dword ptr [ahead_base]
-        fstp upper
-        fcom upper
-        fnstsw ax
-        test ax, 4100h
-        jne ahead_in_range
-        fstp st(0)
-        fld upper
-    ahead_in_range:
-        fld dword ptr [ahead_base]
-        fmul dword ptr [session_half_006e944c]
-        fstp upper
-        fld lower
-        fsubr st(0), st(1)
-        fmul dword ptr [distance_tenth]
-        fadd upper
-        fcom upper
-        fnstsw ax
-        test ah, 5
-        jp ahead_check_final
-        fstp st(0)
-        fld upper
-    ahead_check_final:
-        fcom dword ptr [ahead_base]
-        fnstsw ax
-        test ax, 4100h
-        jne ahead_scale
-        fstp st(0)
-        fld dword ptr [ahead_base]
-    ahead_scale:
-        fxch st(1)
-        fsub st(0), st(1)
-        fmul weight
-        fadd st(0), st(1)
-        fstp dword ptr [draw_ahead_distance_0074f1ec]
-        fstp st(0)
-  }
+  float spacing = read_track_spacing_00516bba();
+  const float min_spacing = ahead_base + ahead_base;
+  if (spacing < min_spacing)
+    spacing = min_spacing;
+  const float max_spacing = ahead_max_offset + ahead_base;
+  if (spacing > max_spacing)
+    spacing = max_spacing;
+  const float half_base =
+      ahead_base * *reinterpret_cast<const float *>(&session_half_006e944c);
+  float near_distance = (spacing - min_spacing) * distance_tenth + half_base;
+  if (near_distance < half_base)
+    near_distance = half_base;
+  if (near_distance > ahead_base)
+    near_distance = ahead_base;
+  draw_ahead_distance_0074f1ec =
+      (spacing - near_distance) * weight + near_distance;
 }
 
+// Server 00587780.
 __declspec(noinline) void __cdecl
 set_draw_behind_distance_00587780(float weight) {
   draw_behind_weight_0074f1f8 = weight;
-  float limit;
-  __asm {
-        call read_track_spacing_00516bba
-        fmul dword ptr [behind_spacing_scale]
-        fld dword ptr [behind_base]
-        fmul dword ptr [behind_min_multiple]
-        fstp limit
-        fcom limit
-        fnstsw ax
-        test ah, 5
-        jp behind_check_upper
-        fstp st(0)
-        fld limit
-    behind_check_upper:
-        fld dword ptr [behind_max_offset]
-        fadd dword ptr [behind_base]
-        fstp limit
-        fcom limit
-        fnstsw ax
-        test ax, 4100h
-        jne behind_scale
-        fstp st(0)
-        fld limit
-    behind_scale:
-        fsub dword ptr [behind_base]
-        fmul weight
-        fadd dword ptr [behind_base]
-        fstp dword ptr [draw_behind_distance_0074f1f0]
-  }
+  float spacing = read_track_spacing_00516bba() * behind_spacing_scale;
+  const float min_spacing = behind_base * behind_min_multiple;
+  if (spacing < min_spacing)
+    spacing = min_spacing;
+  const float max_spacing = behind_max_offset + behind_base;
+  if (spacing > max_spacing)
+    spacing = max_spacing;
+  draw_behind_distance_0074f1f0 = (spacing - behind_base) * weight + behind_base;
 }
 
 // Server 004417B0, 00441900, and 00441950 sanitize their live profile cells.
@@ -540,12 +479,7 @@ void publish_particle_graphics() {
 
 void set_graphics_render_weight() {
   const auto weight = clamp_graphics_percentage<3>();
-  double detail;
-  __asm {
-        fild weight
-        fmul qword ptr [renderer_detail_percent]
-        fstp detail
-  }
+  const double detail = static_cast<double>(weight) * renderer_detail_percent;
   control_renderer_call<0xbc, void>(detail); // 005D3BA0
 }
 

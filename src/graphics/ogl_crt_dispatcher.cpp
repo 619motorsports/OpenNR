@@ -1,3 +1,20 @@
+#include "ogl_crt_error.h"
+#include "ogl_crt_stream.h"
+#include "ogl_crt_lowio.h"
+#include "ogl_crt_output.h"
+#include "ogl_crt_input.h"
+#include "ogl_space_bridge_10059edb.h"
+#include "ogl_integer_runtime.h"
+#include "ogl_text_wrappers.h"
+#include "ogl_fp_startup.h"
+#include "ogl_float_conversion.h"
+#include "../core/crt_scan.h"
+#include "../core/crt_c_initializers.h"
+#include <cstring>
+#include <cstdarg>
+#include "ogl_crt_format.h"
+#include "ogl_crt_tls.h"
+#include <initializer_list>
 #include "ogl_crt_dispatcher.h"
 
 namespace nr::graphics {
@@ -55,3 +72,4 @@ void __cdecl terminate_ogl_crt_callbacks_1005997a() {
 }
 
 }
+

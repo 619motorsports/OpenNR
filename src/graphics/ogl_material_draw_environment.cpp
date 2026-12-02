@@ -1,276 +1,108 @@
 #include "ogl_material_draw.h"
 #include <Windows.h>
 #include <GL/gl.h>
+#include <cstring>
 #include <intrin.h>
 namespace nr::graphics {
-// 10045E40..10045FD5. Preserve native x87 and callback homes.
-__declspec(naked) void __cdecl build_ogl_material_reflection_uv_10045e40(void*, void*, void*, std::uint32_t) {
-    __asm {
-        sub esp, 028h
-        mov ecx, dword ptr [ogl_material_draw_view_1017a90c]
-        push ebp
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 018h]
-        mov ecx, dword ptr [eax]
-        mov edx, dword ptr [eax + 04h]
-        mov eax, dword ptr [eax + 08h]
-        mov dword ptr [esp + 014h], ecx
-        mov ecx, dword ptr [ogl_renderer_interface_10079e64]
-        mov dword ptr [esp + 01ch], eax
-        mov eax, dword ptr [esp + 03ch]
-        mov dword ptr [esp + 018h], edx
-        test eax, eax
-        lea ebp, [ecx + 024h]
-        je loc_10045fd0
-        push ebx
-        mov ebx, dword ptr [esp + 03ch]
-        push esi
-        mov esi, dword ptr [esp + 03ch]
-        push edi
-        mov edi, dword ptr [esp + 03ch]
-        mov dword ptr [esp + 010h], eax
-    loc_10045e8b:
-        fld dword ptr [edi]
-        fsub dword ptr [esp + 020h]
-        fld dword ptr [edi + 04h]
-        fsub dword ptr [esp + 024h]
-        fld dword ptr [edi + 08h]
-        fsub dword ptr [esp + 028h]
-        mov edx, 0be7ffffdh
-        fst dword ptr [esp + 01ch]
-        fmul dword ptr [esp + 01ch]
-        fld st(1)
-        fmul st(0), st(2)
-        faddp st(1), st(0)
-        fld st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        fadd dword ptr [ogl_material_draw_view_1006667c]
-        fstp dword ptr [esp + 044h]
-        mov ecx, dword ptr [esp + 044h]
-        fld dword ptr [esp + 044h]
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-        sub edx, ecx
-        shr edx, 1
-        mov dword ptr [esp + 048h], edx
-        fld dword ptr [esp + 048h]
-        fmul dword ptr [esp + 048h]
-        fmul st(0), st(1)
-        fsubr dword ptr [ogl_timing_low_scale_10065818]
-        fmul dword ptr [esp + 048h]
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [ogl_timing_low_scale_10065818]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 048h]
-        fstp st(0)
-        fstp st(0)
-        fld dword ptr [esp + 048h]
-        fmul st(0), st(2)
-        fstp dword ptr [esp + 014h]
-        fld dword ptr [esp + 048h]
-        fmul st(0), st(1)
-        fstp st(2)
-        fstp st(0)
-        fld dword ptr [esp + 048h]
-        fmul dword ptr [esp + 01ch]
-        fld dword ptr [esp + 014h]
-        fmul dword ptr [esi]
-        fld st(1)
-        fmul dword ptr [esi + 08h]
-        faddp st(1), st(0)
-        fld st(2)
-        fmul dword ptr [esi + 04h]
-        faddp st(1), st(0)
-        fmul dword ptr [ogl_material_draw_view_10066678]
-        fld st(0)
-        fmul dword ptr [esi]
-        fadd dword ptr [esp + 014h]
-        fstp dword ptr [esp + 014h]
-        fld st(0)
-        fmul dword ptr [esi + 04h]
-        fadd st(0), st(3)
-        fstp dword ptr [esp + 018h]
-        fmul dword ptr [esi + 08h]
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 01ch]
-        fstp st(0)
-        fstp st(0)
-        lea eax, [esp + 014h]
-        lea ecx, [esp + 02ch]
-        push eax
-        push ebp
-        push ecx
-        call transform_ogl_vector_10058100
-        fld dword ptr [esp + 040h]
-        fadd dword ptr [ogl_material_draw_view_100670fc]
-        mov eax, dword ptr [esp + 01ch]
-        add esp, 0ch
-        add edi, 010h
-        add esi, 0ch
-        fdivr dword ptr [ogl_upload_one_100653d0]
-        add ebx, 08h
-        dec eax
-        mov dword ptr [esp + 010h], eax
-        fld dword ptr [esp + 034h]
-        fadd dword ptr [ogl_upload_one_100653d0]
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-        fld dword ptr [esp + 02ch]
-        fmul dword ptr [ogl_noise_span_10065e38]
-        fadd st(0), st(1)
-        fmul st(0), st(2)
-        fstp dword ptr [ebx - 08h]
-        fld dword ptr [esp + 030h]
-        fmul dword ptr [ogl_noise_span_10065e38]
-        fadd st(0), st(1)
-        fmul st(0), st(2)
-        fstp dword ptr [ebx - 04h]
-        fstp st(0)
-        fstp st(0)
-        jne loc_10045e8b
-        pop edi
-        pop esi
-        pop ebx
-    loc_10045fd0:
-        pop ebp
-        add esp, 028h
-        ret
+namespace {
+using GetCameraPositionFn = const float* (__thiscall*)(void*);
+
+template<class To, class From>
+inline To bit_copy(const From& src) {
+    static_assert(sizeof(To) == sizeof(From));
+    To dst{};
+    std::memcpy(&dst, &src, sizeof(To));
+    return dst;
+}
+
+inline void project_reflection_uv(
+    const float* position,
+    const float* normal,
+    const float* camera_pos,
+    const void* view_matrix,
+    float* out_uv) {
+    const float dx = position[0] - camera_pos[0];
+    const float dy = position[1] - camera_pos[1];
+    const float dz = position[2] - camera_pos[2];
+
+    const float dist_sq = dz * dz + dy * dy + dx * dx +
+        *reinterpret_cast<const float*>(ogl_material_draw_view_1006667c);
+    const float half_dist_sq = dist_sq * ogl_region_offset_scale_10065558;
+    const std::uint32_t guess_bits = (0xbe7ffffdu - bit_copy<std::uint32_t>(dist_sq)) >> 1;
+    float inv_len = bit_copy<float>(guess_bits);
+    inv_len = (ogl_timing_low_scale_10065818 - inv_len * inv_len * half_dist_sq) * inv_len;
+    inv_len = (ogl_timing_low_scale_10065818 - inv_len * inv_len * half_dist_sq) * inv_len;
+
+    const float vx = dx * inv_len;
+    const float vy = dy * inv_len;
+    const float vz = dz * inv_len;
+
+    const float dot_scale = (vx * normal[0] + vz * normal[2] + vy * normal[1]) *
+        *reinterpret_cast<const float*>(ogl_material_draw_view_10066678);
+    const float reflected[3] = {
+        dot_scale * normal[0] + vx,
+        dot_scale * normal[1] + vy,
+        dot_scale * normal[2] + vz,
+    };
+
+    float transformed[3];
+    transform_ogl_vector_10058100(transformed, view_matrix, reflected);
+
+    const float inv_denom = ogl_upload_one_100653d0 /
+        (transformed[2] + *reinterpret_cast<const float*>(ogl_material_draw_view_100670fc));
+    const float bias = (transformed[2] + ogl_upload_one_100653d0) * ogl_region_offset_scale_10065558;
+    const float span = bit_copy<float>(ogl_noise_span_10065e38);
+    out_uv[0] = (transformed[0] * span + bias) * inv_denom;
+    out_uv[1] = (transformed[1] * span + bias) * inv_denom;
+}
+} // namespace
+
+// 10045E40..10045FD5. Compute spherical reflection UVs for contiguous 4-float vertices.
+void __cdecl build_ogl_material_reflection_uv_10045e40(
+    void* vertices_ptr, void* normals_ptr, void* uvs_ptr, std::uint32_t count) {
+    void* const camera = *reinterpret_cast<void* const*>(ogl_material_draw_view_1017a90c);
+    void* const* const vtable = *reinterpret_cast<void* const* const*>(camera);
+    const float* const cam_src = reinterpret_cast<GetCameraPositionFn>(vtable[0x18 / 4])(camera);
+    const float camera_pos[3] = {cam_src[0], cam_src[1], cam_src[2]};
+
+    const auto* const renderer = *reinterpret_cast<const std::uint8_t* const*>(ogl_renderer_interface_10079e64);
+    const void* const view_matrix = renderer + 0x24;
+    if (count == 0) {
+        return;
+    }
+
+    const auto* vertex = static_cast<const float*>(vertices_ptr);
+    const auto* normal = static_cast<const float*>(normals_ptr);
+    auto* uv = static_cast<float*>(uvs_ptr);
+    for (std::uint32_t i = 0; i < count; ++i) {
+        project_reflection_uv(vertex, normal, camera_pos, view_matrix, uv);
+        vertex += 4;
+        normal += 3;
+        uv += 2;
     }
 }
-// 10045FE0..1004617D. Preserve native x87 and callback homes.
-__declspec(naked) void __cdecl build_ogl_material_indexed_reflection_uv_10045fe0(void*, void*, void*, std::uint32_t) {
-    __asm {
-        sub esp, 028h
-        mov ecx, dword ptr [ogl_material_draw_view_1017a90c]
-        push ebp
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 018h]
-        mov ecx, dword ptr [eax]
-        mov edx, dword ptr [eax + 04h]
-        mov eax, dword ptr [eax + 08h]
-        mov dword ptr [esp + 014h], ecx
-        mov ecx, dword ptr [ogl_renderer_interface_10079e64]
-        mov dword ptr [esp + 01ch], eax
-        mov eax, dword ptr [esp + 03ch]
-        mov dword ptr [esp + 018h], edx
-        test eax, eax
-        lea ebp, [ecx + 024h]
-        je loc_10046178
-        push ebx
-        mov ebx, dword ptr [esp + 034h]
-        push esi
-        mov esi, dword ptr [esp + 03ch]
-        push edi
-        mov edi, dword ptr [esp + 044h]
-        mov dword ptr [esp + 010h], eax
-    loc_1004602b:
-        mov eax, dword ptr [ebx]
-        mov edx, 0be7ffffdh
-        fld dword ptr [eax]
-        fsub dword ptr [esp + 020h]
-        fstp dword ptr [esp + 014h]
-        fld dword ptr [eax + 04h]
-        fsub dword ptr [esp + 024h]
-        fstp dword ptr [esp + 018h]
-        fld dword ptr [eax + 08h]
-        fsub dword ptr [esp + 028h]
-        fld st(0)
-        fmul st(0), st(1)
-        fld dword ptr [esp + 018h]
-        fmul dword ptr [esp + 018h]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 014h]
-        fmul dword ptr [esp + 014h]
-        faddp st(1), st(0)
-        fadd dword ptr [ogl_material_draw_view_1006667c]
-        fstp dword ptr [esp + 044h]
-        mov ecx, dword ptr [esp + 044h]
-        fld dword ptr [esp + 044h]
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-        sub edx, ecx
-        shr edx, 1
-        mov dword ptr [esp + 048h], edx
-        fld dword ptr [esp + 048h]
-        fmul dword ptr [esp + 048h]
-        fmul st(0), st(1)
-        fsubr dword ptr [ogl_timing_low_scale_10065818]
-        fmul dword ptr [esp + 048h]
-        fld st(0)
-        fmul st(0), st(1)
-        fmulp st(2), st(0)
-        fxch st(1)
-        fsubr dword ptr [ogl_timing_low_scale_10065818]
-        fmul st(0), st(1)
-        fxch st(1)
-        fstp st(0)
-        fld dword ptr [esp + 014h]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 014h]
-        fld dword ptr [esp + 018h]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 018h]
-        fmulp st(1), st(0)
-        fld dword ptr [esp + 018h]
-        fmul dword ptr [esi + 04h]
-        fld dword ptr [esp + 014h]
-        fmul dword ptr [esi]
-        faddp st(1), st(0)
-        fld st(1)
-        fmul dword ptr [esi + 08h]
-        faddp st(1), st(0)
-        fmul dword ptr [ogl_material_draw_view_10066678]
-        fld st(0)
-        fmul dword ptr [esi]
-        fadd dword ptr [esp + 014h]
-        fstp dword ptr [esp + 014h]
-        fld st(0)
-        fmul dword ptr [esi + 04h]
-        fadd dword ptr [esp + 018h]
-        fstp dword ptr [esp + 018h]
-        fmul dword ptr [esi + 08h]
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 01ch]
-        fstp st(0)
-        lea eax, [esp + 014h]
-        lea ecx, [esp + 02ch]
-        push eax
-        push ebp
-        push ecx
-        call transform_ogl_vector_10058100
-        fld dword ptr [esp + 040h]
-        fadd dword ptr [ogl_material_draw_view_100670fc]
-        mov eax, dword ptr [esp + 01ch]
-        add esp, 0ch
-        add ebx, 04h
-        add esi, 0ch
-        fdivr dword ptr [ogl_upload_one_100653d0]
-        add edi, 08h
-        dec eax
-        mov dword ptr [esp + 010h], eax
-        fld dword ptr [esp + 034h]
-        fadd dword ptr [ogl_upload_one_100653d0]
-        fmul dword ptr [ogl_region_offset_scale_10065558]
-        fld dword ptr [esp + 02ch]
-        fmul dword ptr [ogl_noise_span_10065e38]
-        fadd st(0), st(1)
-        fmul st(0), st(2)
-        fstp dword ptr [edi - 08h]
-        fld dword ptr [esp + 030h]
-        fmul dword ptr [ogl_noise_span_10065e38]
-        fadd st(0), st(1)
-        fmul st(0), st(2)
-        fstp dword ptr [edi - 04h]
-        fstp st(0)
-        fstp st(0)
-        jne loc_1004602b
-        pop edi
-        pop esi
-        pop ebx
-    loc_10046178:
-        pop ebp
-        add esp, 028h
-        ret
+
+// 10045FE0..1004617D. Compute spherical reflection UVs for pointer-indexed vertices.
+void __cdecl build_ogl_material_indexed_reflection_uv_10045fe0(
+    void* vertex_ptrs_ptr, void* normals_ptr, void* uvs_ptr, std::uint32_t count) {
+    void* const camera = *reinterpret_cast<void* const*>(ogl_material_draw_view_1017a90c);
+    void* const* const vtable = *reinterpret_cast<void* const* const*>(camera);
+    const float* const cam_src = reinterpret_cast<GetCameraPositionFn>(vtable[0x18 / 4])(camera);
+    const float camera_pos[3] = {cam_src[0], cam_src[1], cam_src[2]};
+
+    const auto* const renderer = *reinterpret_cast<const std::uint8_t* const*>(ogl_renderer_interface_10079e64);
+    const void* const view_matrix = renderer + 0x24;
+    if (count == 0) {
+        return;
+    }
+
+    const auto* const* vertex_ptrs = static_cast<const float* const*>(vertex_ptrs_ptr);
+    const auto* normal = static_cast<const float*>(normals_ptr);
+    auto* uv = static_cast<float*>(uvs_ptr);
+    for (std::uint32_t i = 0; i < count; ++i) {
+        project_reflection_uv(vertex_ptrs[i], normal, camera_pos, view_matrix, uv);
+        normal += 3;
+        uv += 2;
     }
 }
 // rend_ogl.dll 1004A470..1004A79D. Keep cached APIs and late pointer homes.

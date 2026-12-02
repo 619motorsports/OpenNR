@@ -1,5 +1,6 @@
 #include "record_controller_phase.h"
 #include "record_bank_trim_callers.h"
+#include <cstring>
 
 namespace {
 #pragma pack(push, 1)
@@ -340,45 +341,30 @@ Address track_range(Address directory, std::int32_t index) {
     return directory + 0xc + static_cast<Word>(index) * 0x394u; // 00535D70
 }
 
-// No integer or C++ float load precedes the native pair of x87 memory reads.
-__forceinline Half track_float_status(Address left, Address right) {
-    Half status;
-    __asm {
-        mov ecx, left
-        mov edx, right
-        fld dword ptr [ecx]
-        fcomp dword ptr [edx]
-        fnstsw ax
-        mov status, ax
-    }
-    return status;
-}
-
 bool changed_track_float(Address previous, Address incoming) {
-    // TEST AH,44h / JNP skips equal, but not unordered (both bits set).
-    const auto side = track_float_status(previous, incoming) & 0x4400u;
-    return side == 0 || side == 0x4400u;
+    return track_field<float>(previous) != track_field<float>(incoming);
 }
 
 // 0053FD30. Round incoming - previous into the second home, then reload
-// the sign-cleared word from the first. C0 rejects both less and unordered.
+// the sign-cleared word from the first.
 __declspec(noinline) Word __cdecl reaches_track_limit_0053fd30(Word, Word, Word) {
     auto* const homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
-    Half status;
-    __asm {
-        mov ecx, homes
-        fld dword ptr [ecx + 4]
-        fsub dword ptr [ecx]
-        fstp dword ptr [ecx + 4]
-        mov eax, dword ptr [ecx + 4]
-        and eax, 7fffffffh
-        mov dword ptr [ecx], eax
-        fld dword ptr [ecx]
-        fcomp dword ptr [ecx + 8]
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x0100u) == 0;
+    const Word prev_bits = homes[0];
+    const Word inc_bits = homes[1];
+    const Word lim_bits = homes[2];
+    float previous, incoming, limit;
+    std::memcpy(&previous, &prev_bits, sizeof(previous));
+    std::memcpy(&incoming, &inc_bits, sizeof(incoming));
+    std::memcpy(&limit, &lim_bits, sizeof(limit));
+    const float delta = incoming - previous;
+    Word delta_bits;
+    std::memcpy(&delta_bits, &delta, sizeof(delta_bits));
+    homes[1] = delta_bits;
+    const Word abs_bits = delta_bits & 0x7fffffffu;
+    homes[0] = abs_bits;
+    float magnitude;
+    std::memcpy(&magnitude, &abs_bits, sizeof(magnitude));
+    return magnitude >= limit ? 1u : 0u;
 }
 
 bool changed_track_words(Address previous, Address incoming, Word bytes) {
@@ -478,8 +464,8 @@ __declspec(noinline) Word __fastcall compare_record_controller_track_0053f880(
             if (field < 8) {
                 const auto range = track_range(directory, index);
                 // Re-read live endpoints after this store, including the one just written.
-                const auto side = track_float_status(range + 0xb, range + 0xf);
-                track_field<Byte>(range, 0xa) = (side & 0x4100u) == 0;
+                track_field<Byte>(range, 0xa) =
+                    track_field<float>(range + 0xb) > track_field<float>(range + 0xf);
             }
         }
     }

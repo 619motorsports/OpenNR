@@ -1530,12 +1530,10 @@ bool stage_next_recorded(void *&cursor) {
 
 void stage_reset_auxiliary_clock() {
   const auto rate = stage_rate();
-  auto &stored_rate = field<float>(cell(stage_clock), 4);
-  auto &stored_step = field<float>(cell(stage_clock));
-  __asm__ volatile("fildl %2; fstps %0; flds %3; fdivs %0; fstps %1"
-                   : "=m"(stored_rate), "=m"(stored_step)
-                   : "m"(rate), "m"(stage_one)
-                   : "st");
+  const float rate_f = static_cast<float>(rate);
+  field<float>(cell(stage_clock), 4) = rate_f;
+  field<float>(cell(stage_clock)) =
+      static_cast<float>(static_cast<long double>(stage_one) / static_cast<long double>(rate_f));
   auto *aux = cell(stage_aux);
   for (std::uint32_t i = 0; i != stage_row_count;
        ++i, aux += stage_aux_stride) {
@@ -1568,23 +1566,15 @@ void stage_initialize_model(std::uint8_t *model) {
 }
 
 void stage_update_distance(std::uint8_t *model) {
-  const auto scale_bits = field<std::uint32_t>(model, 0x586);
+  const auto scale = field<float>(model, 0x586);
   auto *const configuration = const_cast<std::uint8_t *>(stage_configuration());
   const std::int64_t units =
       (field<std::uint32_t>(configuration, 0x50) & 3u) + 1u;
-  float multiplier;
-  __asm__ volatile("fildll %1; fstps %0"
-                   : "=m"(multiplier)
-                   : "m"(units)
-                   : "st");
-  auto length = static_cast<long double>(stage_track_length());
-  __asm__ volatile("fmuls %1" : "+t"(length) : "m"(multiplier) : "memory");
+  const float multiplier = static_cast<float>(units);
+  auto length = static_cast<long double>(stage_track_length()) * static_cast<long double>(multiplier);
   field<std::uint32_t>(model, 0x550) = 0;
   constexpr auto milli = __builtin_bit_cast(float, 0x3a83126fu);
-  __asm__ volatile("fmuls %1; fmuls %2"
-                   : "+t"(length)
-                   : "m"(scale_bits), "m"(milli)
-                   : "memory");
+  length = length * static_cast<long double>(scale) * static_cast<long double>(milli);
   core::binding_store_float(model + 0x54c, length);
 }
 
@@ -1678,12 +1668,10 @@ void __cdecl request_background_replay_0055a450(std::int32_t request) {
 }
 
 // Server 0056B220 returns the stored byte, not a normalized bool.
-__declspec(naked) std::uint8_t __fastcall
-background_view_snapshot_ready_0056b220(const void *) {
-  __asm {
-        mov al, byte ptr [ecx + 162h]
-        ret
-  }
+std::uint8_t __fastcall
+background_view_snapshot_ready_0056b220(const void *view) {
+  return *reinterpret_cast<const volatile std::uint8_t *>(
+      static_cast<const std::uint8_t *>(view) + 0x162u);
 }
 
 // Server 00566DE0 tail-jumps to the qword load at 0055A270.
@@ -1733,12 +1721,10 @@ void __cdecl request_background_replay_0055a940(std::int32_t request) {
 }
 
 // Main 0056B710 returns the stored byte, not a normalized bool.
-__declspec(naked) std::uint8_t __fastcall
-background_view_snapshot_ready_0056b710(const void *) {
-  __asm {
-        mov al, byte ptr [ecx + 162h]
-        ret
-  }
+std::uint8_t __fastcall
+background_view_snapshot_ready_0056b710(const void *view) {
+  return *reinterpret_cast<const volatile std::uint8_t *>(
+      static_cast<const std::uint8_t *>(view) + 0x162u);
 }
 
 // Main 005672D0 tail-jumps to the qword load at 0055A760.

@@ -2,6 +2,8 @@
 #include "session_collision_primitive_delete.h"
 #include "core/game_server_session_transition.h"
 #include "core/session_model_geometry.h"
+#include <cmath>
+#include <cstring>
 #include <intrin.h>
 
 #pragma intrinsic(_AddressOfReturnAddress)
@@ -116,57 +118,34 @@ SESSION_MODEL_PROFILE(take_collision_link_00577c80, take_collision_link_00577790
 #if defined(NR2003_SERVER_FOREGROUND)
 using physics::server_collision_normal_table_006f509c;
 
-// Server 00575290. Radius is reread after extended normalization.
+// Server 00575290. Initialize collision normal object and precompute 1/|n| and r^2.
 __declspec(noinline) void* __fastcall initialize_collision_normal_00575290(
-    void* object,void*,U,U,U,U,U,U,U) {
-    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    __asm {
-        mov esi, home
-        mov eax, object
-        mov edx, [esi]
-        mov ecx, [esi+14h]
-        mov [eax+24h], edx
-        mov [eax+14h], edx
-        mov edx, [esi+4]
-        mov [eax+4], ecx
-        mov [eax+28h], edx
-        mov [eax+18h], edx
-        mov edx, [esi+8]
-        xor ecx, ecx
-        mov [eax+8], ecx
-        mov [eax+0ch], ecx
-        mov [eax+40h], cl
-        mov dword ptr [eax], offset server_collision_normal_table_006f509c
-        mov [eax+2ch], edx
-        mov [eax+1ch], edx
-        fld dword ptr [eax+1ch]
-        fld dword ptr [eax+18h]
-        fld dword ptr [eax+14h]
-        fld st(0)
-        fmul st, st(1)
-        fld st(2)
-        fmul st, st(3)
-        mov edx, [esi+0ch]
-        mov [eax+3ch], ecx
-        mov [eax+30h], edx
-        mov edx, [esi+18h]
-        faddp st(1), st
-        fld st(3)
-        fmul st, st(4)
-        mov [eax+10h], edx
-        mov edx, [esi+10h]
-        mov [eax+38h], edx
-        faddp st(1), st
-        fsqrt
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        fdivr dword ptr session_one_006e87d8
-        fstp dword ptr [eax+20h]
-        fld dword ptr [esi+0ch]
-        fmul dword ptr [esi+0ch]
-        fstp dword ptr [eax+34h]
-    }
+    void* object, void*, U nx, U ny, U nz, U radius, U arg4, U arg5, U arg6) {
+    auto* const bytes = static_cast<std::uint8_t*>(object);
+    *reinterpret_cast<const void* const**>(bytes) = server_collision_normal_table_006f509c;
+    *reinterpret_cast<U*>(bytes + 0x04) = arg5;
+    *reinterpret_cast<U*>(bytes + 0x08) = 0u;
+    *reinterpret_cast<U*>(bytes + 0x0c) = 0u;
+    *reinterpret_cast<U*>(bytes + 0x10) = arg6;
+    *reinterpret_cast<U*>(bytes + 0x14) = nx;
+    *reinterpret_cast<U*>(bytes + 0x18) = ny;
+    *reinterpret_cast<U*>(bytes + 0x1c) = nz;
+    *reinterpret_cast<U*>(bytes + 0x24) = nx;
+    *reinterpret_cast<U*>(bytes + 0x28) = ny;
+    *reinterpret_cast<U*>(bytes + 0x2c) = nz;
+    *reinterpret_cast<U*>(bytes + 0x30) = radius;
+    *reinterpret_cast<U*>(bytes + 0x38) = arg4;
+    *reinterpret_cast<U*>(bytes + 0x3c) = 0u;
+    bytes[0x40] = 0u;
+    float fx{}, fy{}, fz{}, fr{};
+    std::memcpy(&fx, &nx, sizeof(fx));
+    std::memcpy(&fy, &ny, sizeof(fy));
+    std::memcpy(&fz, &nz, sizeof(fz));
+    std::memcpy(&fr, &radius, sizeof(fr));
+    const float inv_len = 1.0f / std::sqrt(fx * fx + fy * fy + fz * fz);
+    const float r_sq = fr * fr;
+    std::memcpy(bytes + 0x20, &inv_len, sizeof(inv_len));
+    std::memcpy(bytes + 0x34, &r_sq, sizeof(r_sq));
     return object;
 }
 #else

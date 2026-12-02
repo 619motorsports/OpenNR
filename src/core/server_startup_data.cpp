@@ -34,4 +34,10 @@ using TrackBankOrder = core::track_initial_detail::TrackBankOrder<server_zero_st
 // Server 00733368 selects from the 26 pointers at 00733300.
 core::TrackInitialBankDirectory track_initial_banks_00733368{TrackBankOrder::records, TrackBankOrder::count, 0xffff};
 
+// Fallback for setup_angle_word offsets past server.exe 006EC7E0..006ECD27 (setup_ratios).
+// Valid angle and gear indices stay within setup_ratios; out-of-range offsets return 0 safely.
+std::int32_t __cdecl read_setup_angle_image_word(std::uint32_t) {
+    return 0;
+}
+
 }

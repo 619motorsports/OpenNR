@@ -346,9 +346,10 @@ template<class T> T named_device_config(unsigned offset) {
 
 enum class NamedOrder : unsigned { Greater = 0, Less = 0x0100, Equal = 0x4000, Unordered = 0x4500 };
 NamedOrder compare_named_coordinates(long double first, long double second) {
-    unsigned short status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(first), "u"(second) : "st", "st(1)");
-    return static_cast<NamedOrder>(status & 0x4500u);
+    if (first > second) return NamedOrder::Greater;
+    if (first < second) return NamedOrder::Less;
+    if (first == second) return NamedOrder::Equal;
+    return NamedOrder::Unordered;
 }
 
 bool empty_named_extent(long double extent) {
@@ -534,12 +535,13 @@ Word skid_sample_index(const Byte* strip, Word index) {
 
 // Ordered binary32 FCOMP, including its invalid flag and unordered status on NaNs.
 unsigned compare_skid_lanes(const Byte* left, const Byte* right) {
-    struct [[gnu::packed, gnu::may_alias]] Lane { Word bits; };
-    std::uint16_t status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax" : "=a"(status)
-                     : "m"(*reinterpret_cast<const Lane*>(left)),
-                       "m"(*reinterpret_cast<const Lane*>(right)) : "st");
-    return status;
+    float a, b;
+    std::memcpy(&a, left, sizeof(a));
+    std::memcpy(&b, right, sizeof(b));
+    if (a > b) return 0x0000u;
+    if (a < b) return 0x0100u;
+    if (a == b) return 0x4000u;
+    return 0x4500u;
 }
 
 // 10026A40. Keep the input bits, including signed zero and any first-point NaN.

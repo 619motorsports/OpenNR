@@ -1,3 +1,4 @@
+#include <cstring>
 #if defined(NR2003_SERVER_FOREGROUND)
 
 #include "game_main.h"
@@ -362,11 +363,9 @@ __declspec(noinline) void __fastcall restore_finish_session(Byte *descriptor) {
   finish_field(finish_cell(replay_session), 8) = finish_field(descriptor, 0xc);
   const auto rate = task_rate();
   const auto quotient = finish_field<std::int32_t>(descriptor, 0x10) / rate;
+  const double replay_time = static_cast<double>(quotient);
   Word words[2];
-  __asm {
-        fild dword ptr [quotient]
-        fstp qword ptr [words]
-  }
+  std::memcpy(words, &replay_time, sizeof(words));
   finish_field(finish_cell(replay_session), 0xc) = words[0];
   finish_field(finish_cell(replay_session), 0x10) = words[1];
 }
@@ -590,29 +589,19 @@ prepare_finish_recording(nr2003::core::BackgroundStateServicePrefix *service) {
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
 // Server 0059BC20, jumped to by 005B64BF.
-__declspec(naked) void __cdecl finish_client_recording_0059bc20() {
-  __asm {
-        call acquire_background_state_service_0059b2b0
-        mov ecx, eax
-        call prepare_finish_recording
-        call acquire_background_state_service_0059b2b0
-        mov ecx, eax
-        jmp clear_background_state_0059b5f0
-  }
+void __cdecl finish_client_recording_0059bc20() {
+  prepare_finish_recording(acquire_background_state_service_0059b2b0());
+  clear_background_state_0059b5f0(acquire_background_state_service_0059b2b0());
 }
 } // namespace nr2003::server
 #else
 namespace nr2003::core {
 // Main 0059C110, jumped to by 005B69AF.
-__declspec(naked) void __cdecl finish_client_recording_0059c110() {
-  __asm {
-        call acquire_background_state_service_0059b7a0
-        mov ecx, eax
-        call prepare_finish_recording
-        call acquire_background_state_service_0059b7a0
-        mov ecx, eax
-        jmp BackgroundStateUpdateView::clear_0059bae0
-  }
+void __cdecl finish_client_recording_0059c110() {
+  prepare_finish_recording(acquire_background_state_service_0059b7a0());
+  reinterpret_cast<BackgroundStateUpdateView *>(
+      acquire_background_state_service_0059b7a0())
+      ->clear_0059bae0();
 }
 } // namespace nr2003::core
 #endif

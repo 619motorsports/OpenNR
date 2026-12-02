@@ -3,26 +3,18 @@
 namespace nr2003::core {
 using nr::physics::track_half_006ea44c;
 
-// NR2003.exe 00533560, 613 bytes. The two endpoint arrays retain their native FLOAT rounding.
+// NR2003.exe 00533560, 613 bytes.
 void __thiscall SessionTrackFinishChild::rank_00533560(void* input) {
-    auto* volatile child = reinterpret_cast<std::uint8_t*>(this);
-    struct Scratch {
-        std::uint32_t direction, cursor_width, temporary, base, child;
-        std::uint8_t enabled[8];
-        std::uint32_t upper[8], lower[8], ranks[8];
-    };
-    static_assert(sizeof(Scratch) == 124);
-    static_assert(offsetof(Scratch, enabled) == 20 && offsetof(Scratch, upper) == 28);
-    static_assert(offsetof(Scratch, lower) == 60 && offsetof(Scratch, ranks) == 92);
-    volatile Scratch scratch;
-    scratch.child = reinterpret_cast<std::uintptr_t>(child);
-    scratch.direction = 0x3F800000;
+    auto* child = reinterpret_cast<std::uint8_t*>(this);
+    auto* model = static_cast<std::uint8_t*>(input);
+
+    float direction = 1.0f;
     const auto kind = server_packet_field<std::uint32_t>(child, 0x14);
-    server_packet_field<std::uint32_t>(child, 0x38) = 0x3F800000;
+    server_packet_field<float>(child, 0x38) = 1.0f;
     switch (kind) {
     case 6:
     case 8:
-        scratch.direction = 0xBF800000;
+        direction = -1.0f;
         break;
     case 5:
     case 7:
@@ -30,183 +22,89 @@ void __thiscall SessionTrackFinishChild::rank_00533560(void* input) {
     default:
         return;
     }
-    std::uint8_t* volatile model;
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov model, eax
-    }
-    scratch.base = reinterpret_cast<std::uintptr_t>(model) + 0x13DFu;
-    scratch.temporary = scratch.base;
-    std::uint16_t status;
-    std::uint32_t index = 0;
-    std::uint32_t row, row_offset, tables;
-    do {
-        auto* volatile other = *reinterpret_cast<std::uint8_t* volatile*>(scratch.temporary);
-        if (other) {
-            __asm {
-                mov ebx, child
-                mov esi, other
-                mov eax, dword ptr [ebx + 01ch]
-                push ecx
-                fld dword ptr [eax + 01ac2h]
-                fadd dword ptr [esi + 01ac2h]
-                mov eax, dword ptr [eax + 0186ah]
-                fmul dword ptr [track_half_006ea44c]
-                fstp scratch.cursor_width
-                fld dword ptr [esi + 0186ah]
-                fsub dword ptr [track_rank_position_bias_006f52c0]
-                fstp dword ptr [esp]
-                push eax
-                call track_pair_wrap_00516d3a
-                fmul scratch.cursor_width
-                mov ebx, child
-                mov ecx, dword ptr [ebx + 01ch]
-                add esp, 4
-                mov edx, dword ptr [ecx + 0186ah]
-                mov edi, index
-                fstp scratch.lower[edi * 4]
-                fld dword ptr [esi + 0186ah]
-                fadd dword ptr [track_rank_position_bias_006f52c0]
-                fstp dword ptr [esp]
-                push edx
-                call track_pair_wrap_00516d3a
-                fmul scratch.cursor_width
-                mov ebx, model
-                mov ecx, dword ptr [ebx + 013b3h]
-                mov edi, index
-                mov eax, dword ptr [esi + 0186eh]
-                mov row, eax
-                add esp, 8
-                mov scratch.ranks[edi * 4], 1
-                mov eax, dword ptr [ecx]
-                fstp scratch.upper[edi * 4]
-                push ebx
-                call dword ptr [eax + 04ch]
-                mov tables, eax
-                fld dword ptr [esi + 01886h]
-                fsub dword ptr [track_rank_lateral_bias_006f52bc]
-                mov ecx, row
-                lea edx, [ecx * 8]
-                sub edx, ecx
-                shl edx, 2
-                mov row_offset, edx
-                mov eax, dword ptr [eax + 010h]
-                fld dword ptr [eax + edx + 014h]
-                fcompp
-                fnstsw status
+
+    using PairWrapFn = double (__cdecl*)(float, float);
+    auto* const pair_wrap = reinterpret_cast<PairWrapFn>(&track_pair_wrap_00516d3a);
+    using PathTableFn = std::uint8_t* (__thiscall*)(void*, void*);
+
+    const float pos_bias = *reinterpret_cast<const float*>(track_rank_position_bias_006f52c0);
+    const float lat_bias = *reinterpret_cast<const float*>(track_rank_lateral_bias_006f52bc);
+    const float step_limit = *reinterpret_cast<const float*>(controller_step_constant_006ed000);
+    const float forward_limit = *reinterpret_cast<const float*>(track_rank_forward_limit_006f52b8);
+
+    std::uint8_t enabled[8]{};
+    float upper[8]{};
+    float lower[8]{};
+    std::int32_t ranks[8]{};
+
+    const auto base = reinterpret_cast<std::uintptr_t>(model) + 0x13DFu;
+    for (std::uint32_t index = 0; index < 8; ++index) {
+        auto* other = *reinterpret_cast<std::uint8_t* volatile*>(base + index * 0x5Du);
+        if (other != nullptr) {
+            auto* target_car = server_packet_field<std::uint8_t*>(child, 0x1C);
+            const float cursor_width =
+                (server_packet_field<float>(target_car, 0x1AC2) + server_packet_field<float>(other, 0x1AC2)) *
+                track_half_006ea44c;
+            const float target_pos = server_packet_field<float>(target_car, 0x186A);
+            const float other_pos = server_packet_field<float>(other, 0x186A);
+
+            lower[index] = static_cast<float>(pair_wrap(target_pos, other_pos - pos_bias) * static_cast<double>(cursor_width));
+            upper[index] = static_cast<float>(pair_wrap(target_pos, other_pos + pos_bias) * static_cast<double>(cursor_width));
+            ranks[index] = 1;
+
+            auto* controller = server_packet_field<std::uint8_t*>(model, 0x13B3);
+            auto* vtable = server_packet_field<std::uint8_t*>(controller, 0);
+            auto* tables = server_packet_field<PathTableFn>(vtable, 0x4C)(controller, model);
+
+            const auto row = server_packet_field<std::uint32_t>(other, 0x186E);
+            const std::uint32_t row_offset = row * 28u;
+            const float other_lat = server_packet_field<float>(other, 0x1886);
+            auto* table_lo = server_packet_field<std::uint8_t*>(tables, 0x10);
+            auto* table_hi = server_packet_field<std::uint8_t*>(tables, 0x14);
+            const float bound_lo = server_packet_field<float>(table_lo, row_offset + 0x14);
+            const float bound_hi = server_packet_field<float>(table_hi, row_offset + 0x14);
+
+            std::uint8_t is_enabled = 0;
+            if (static_cast<double>(bound_lo) > static_cast<double>(other_lat) - static_cast<double>(lat_bias) &&
+                static_cast<double>(bound_hi) < static_cast<double>(other_lat) + static_cast<double>(lat_bias)) {
+                is_enabled = 1;
             }
-            volatile std::uint32_t enabled = 0;
-            if ((status & 0x4100u) == 0) {
-                __asm {
-                    mov esi, other
-                    fld dword ptr [esi + 01886h]
-                    mov edx, tables
-                    mov edx, dword ptr [edx + 014h]
-                    fadd dword ptr [track_rank_lateral_bias_006f52bc]
-                    mov ecx, row_offset
-                    fld dword ptr [edx + ecx + 014h]
-                    fcompp
-                    fnstsw status
-                }
-                if (((status ^ (status >> 2)) & 0x100u) != 0) enabled = 1;
-            }
-            scratch.enabled[index] = static_cast<std::uint8_t>(enabled);
+            enabled[index] = is_enabled;
         }
-        ++index;
-        scratch.temporary = scratch.temporary + 0x5Du;
-    } while (static_cast<std::int32_t>(index) < 8);
-    auto* volatile target = server_packet_field<std::uint8_t*>(child, 0x1C);
-    volatile std::uint8_t changed;
+    }
+
+    auto* target = server_packet_field<std::uint8_t*>(child, 0x1C);
+    bool changed;
     do {
-        scratch.cursor_width = scratch.base;
-        changed = 0;
-        index = 0;
-        do {
-            auto* volatile candidate = *reinterpret_cast<std::uint8_t* volatile*>(scratch.cursor_width);
+        changed = false;
+        for (std::uint32_t index = 0; index < 8; ++index) {
+            auto* candidate = *reinterpret_cast<std::uint8_t* volatile*>(base + index * 0x5Du);
             if (candidate != target) {
-                if (!candidate) goto next_candidate;
-                __asm {
-                    mov edi, index
-                    fld scratch.lower[edi * 4]
-                    fcomp dword ptr [controller_step_constant_006ed000]
-                    fnstsw status
-                }
-                if (((status ^ (status >> 2)) & 0x100u) == 0) goto next_candidate;
-                __asm {
-                    mov edi, index
-                    fld scratch.upper[edi * 4]
-                    fcomp dword ptr [track_rank_forward_limit_006f52b8]
-                    fnstsw status
-                }
-                if ((status & 0x4100u) != 0) goto next_candidate;
-                __asm {
-                    mov esi, candidate
-                    mov ebx, target
-                    fld scratch.direction
-                    fmul dword ptr [esi + 01886h]
-                    fld scratch.direction
-                    fmul dword ptr [ebx + 01886h]
-                    fcompp
-                    fnstsw status
-                }
-                if (((status ^ (status >> 2)) & 0x100u) == 0) goto next_candidate;
+                if (candidate == nullptr) continue;
+                if (!(lower[index] < step_limit)) continue;
+                if (!(upper[index] > forward_limit)) continue;
+                const double target_dir = static_cast<double>(direction) * static_cast<double>(server_packet_field<float>(target, 0x1886));
+                const double cand_dir = static_cast<double>(direction) * static_cast<double>(server_packet_field<float>(candidate, 0x1886));
+                if (!(target_dir < cand_dir)) continue;
             }
-            {
-                std::uint32_t inner = 0;
-                auto cursor = scratch.base;
-                do {
-                    auto* other = *reinterpret_cast<std::uint8_t* volatile*>(cursor);
-                    if (other && candidate != other && scratch.enabled[inner]) {
-                        __asm {
-                            mov eax, other
-                            mov esi, candidate
-                            fld scratch.direction
-                            fmul dword ptr [eax + 01886h]
-                            fld scratch.direction
-                            fmul dword ptr [esi + 01886h]
-                            fcompp
-                            fnstsw status
-                        }
-                        if (((status ^ (status >> 2)) & 0x100u) == 0) goto next_inner;
-                        __asm {
-                            mov ecx, inner
-                            mov edi, index
-                            fld scratch.lower[ecx * 4]
-                            fcomp scratch.upper[edi * 4]
-                            fnstsw status
-                        }
-                        if (((status ^ (status >> 2)) & 0x100u) == 0) goto next_inner;
-                        __asm {
-                            mov ecx, inner
-                            mov edi, index
-                            fld scratch.upper[ecx * 4]
-                            fcomp scratch.lower[edi * 4]
-                            fnstsw status
-                        }
-                        if ((status & 0x4100u) != 0) goto next_inner;
-                        const auto previous = scratch.ranks[inner];
-                        if (static_cast<std::int32_t>(scratch.ranks[index]) <= static_cast<std::int32_t>(previous)) {
-                            scratch.temporary = previous + 1u;
-                            changed = 1;
-                            scratch.ranks[index] = scratch.temporary;
-                            if (candidate == target) {
-                                __asm {
-                                    fild scratch.temporary
-                                    mov eax, scratch.child
-                                    fstp dword ptr [eax + 038h]
-                                }
-                            }
-                        }
-                    }
-                next_inner:
-                    ++inner;
-                    cursor += 0x5Du;
-                } while (static_cast<std::int32_t>(inner) < 8);
+            for (std::uint32_t inner = 0; inner < 8; ++inner) {
+                auto* other = *reinterpret_cast<std::uint8_t* volatile*>(base + inner * 0x5Du);
+                if (other == nullptr || candidate == other || enabled[inner] == 0) continue;
+                const double cand_dir = static_cast<double>(direction) * static_cast<double>(server_packet_field<float>(candidate, 0x1886));
+                const double other_dir = static_cast<double>(direction) * static_cast<double>(server_packet_field<float>(other, 0x1886));
+                if (!(cand_dir < other_dir)) continue;
+                if (!(lower[inner] < upper[index])) continue;
+                if (!(upper[inner] > lower[index])) continue;
+                const std::int32_t previous = ranks[inner];
+                if (ranks[index] <= previous) {
+                    const std::int32_t next_rank = previous + 1;
+                    changed = true;
+                    ranks[index] = next_rank;
+                    if (candidate == target)
+                        server_packet_field<float>(child, 0x38) = static_cast<float>(next_rank);
+                }
             }
-        next_candidate:
-            ++index;
-            scratch.cursor_width = scratch.cursor_width + 0x5Du;
-        } while (static_cast<std::int32_t>(index) < 8);
+        }
     } while (changed);
 }
 }

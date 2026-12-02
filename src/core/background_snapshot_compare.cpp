@@ -76,16 +76,15 @@ U string_compare(const void* first, const void* second) {
     }
 }
 
-U __cdecl matches(void* left, const void* right, volatile U* frame) {
+U __cdecl matches(void* left, const void* right) {
     U raw = string_compare(left, right);
     if (raw) return low(raw, 0);
     raw = string_compare(reinterpret_cast<void*>(reinterpret_cast<U>(left) + 0x20u),
                          reinterpret_cast<void*>(reinterpret_cast<U>(right) + 0x20u));
     if (raw) return low(raw, 0);
     const auto right_options = reinterpret_cast<U>(right) + 0x44u;
-    frame[-1] = right_options;
     raw = options(reinterpret_cast<void*>(reinterpret_cast<U>(left) + 0x44u),
-                  reinterpret_cast<void*>(frame[-1]));
+                  reinterpret_cast<void*>(right_options));
     if (!(raw & 255u)) return low(raw, 0);
     raw = load(left, 0x67);
     if (raw != load(right, 0x67)) return low(raw, 0);
@@ -94,15 +93,14 @@ U __cdecl matches(void* left, const void* right, volatile U* frame) {
     U cursor = reinterpret_cast<U>(left) + 0x6bu;
     const U delta = reinterpret_cast<U>(right) - reinterpret_cast<U>(left);
     for (;;) {
-        frame[-1] = delta + cursor;
+        const U right_pair = delta + cursor;
         raw = different_weekend_pair_0056ea60(reinterpret_cast<const void*>(cursor), nullptr,
-                                             reinterpret_cast<const void*>(frame[-1]));
+                                             reinterpret_cast<const void*>(right_pair));
         if (raw & 255u) return low(raw, 0);
-        const auto receiver = frame[4];
         ++index;
         cursor += 8;
         if (static_cast<std::int32_t>(index) >=
-            static_cast<std::int32_t>(load(reinterpret_cast<void*>(receiver), 0x67))) return low(raw, 1);
+            static_cast<std::int32_t>(load(left, 0x67))) return low(raw, 1);
     }
 }
 }
@@ -117,54 +115,17 @@ U __fastcall compare_weekend_options_0056e8e0(void* left, void*, const void* rig
     return options(left, right);
 }
 
-// 0056EA60. AL is the result; the upper EAX bytes retain the pointer and x87 status.
-__declspec(naked) U __fastcall different_weekend_pair_0056ea60(const void*, void*, const void*) {
-    __asm {
-        mov eax, [esp+4]
-        mov dx, [ecx]
-        cmp dx, [eax]
-        jne different
-        mov dx, [ecx+2]
-        cmp dx, [eax+2]
-        jne different
-        fld dword ptr [ecx+4]
-        fcomp dword ptr [eax+4]
-        fnstsw ax
-        test ah, 44h
-        jp different
-        xor al, al
-        ret 4
-    different:
-        mov al, 1
-        ret 4
-    }
+// 0056EA60. AL is the result; compares two 16-bit fields and a float (unordered counts as different).
+U __fastcall different_weekend_pair_0056ea60(const void* left, void*, const void* right) {
+    if (load<std::uint16_t>(left, 0) != load<std::uint16_t>(right, 0)) return 1u;
+    if (load<std::uint16_t>(left, 2) != load<std::uint16_t>(right, 2)) return 1u;
+    if (load<float>(left, 4) != load<float>(right, 4)) return 1u;
+    return 0u;
 }
 
-// The receiver home S-4 and pending leaf argument S-24 remain on the native frame.
-__declspec(naked) bool __thiscall BackgroundTrackCompareView::matches_0056e810(const void*) {
-    __asm {
-        push ecx
-        push ebx
-        mov ebx, [esp+0ch]
-        push ebp
-        mov ebp, ecx
-        push esi
-        push edi
-        mov [esp+10h], ebp
-        mov edi, esp
-        sub esp, 4
-        push edi
-        push ebx
-        push ebp
-        call matches
-        mov esp, edi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        pop ecx
-        ret 4
-    }
+// 0056E810.
+bool __thiscall BackgroundTrackCompareView::matches_0056e810(const void* right) {
+    return (matches(this, right) & 0xffu) != 0;
 }
 }
 #pragma optimize("", on)

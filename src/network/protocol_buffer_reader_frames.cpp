@@ -39,172 +39,113 @@ __declspec(noinline) std::uint32_t __fastcall reset_protocol_reader_006514d0(
     return data&0xffffff00u;
 }
 
-// Main 006514F0, 252 bytes; retain published native homes.
-__declspec(naked) void* __fastcall take_protocol_bytes_006514f0(void*, void*, std::uint32_t) {
-    __asm {
-    loc_006514f0:
-        mov eax, dword ptr fs:[00h]
-    loc_006514f6:
-        push -01h
-    loc_006514f8:
-        push offset protocol_native_handler_006dee78
-    loc_006514fd:
-        push eax
-    loc_006514fe:
-        mov dword ptr fs:[00h], esp
-    loc_00651505:
-        mov eax, dword ptr [ecx + 08h]
-    loc_00651508:
-        mov edx, dword ptr [ecx]
-    loc_0065150a:
-        sub esp, 02ch
-    loc_0065150d:
-        sub eax, edx
-    loc_0065150f:
-        push esi
-    loc_00651510:
-        mov esi, dword ptr [esp + 040h]
-    loc_00651514:
-        cmp eax, esi
-    loc_00651516:
-        jae loc_006515d1
-    loc_0065151c:
-        mov al, byte ptr [esp + 040h]
-    loc_00651520:
-        push ebx
-    loc_00651521:
-        push ebp
-    loc_00651522:
-        push edi
-    loc_00651523:
-        mov byte ptr [esp + 010h], al
-    loc_00651527:
-        mov edi, offset protocol_native_view_00757aec
-    loc_0065152c:
-        or ecx, -01h
-    loc_0065152f:
-        xor eax, eax
-    loc_00651531:
-        xor ebx, ebx
-    loc_00651533:
-        push 01h
-    loc_00651535:
-        repne scasb
-    loc_00651537:
-        not ecx
-    loc_00651539:
-        dec ecx
-    loc_0065153a:
-        mov dword ptr [esp + 018h], ebx
-    loc_0065153e:
-        mov ebp, ecx
-    loc_00651540:
-        lea ecx, [esp + 014h]
-    loc_00651544:
-        push ebp
-    loc_00651545:
-        mov dword ptr [esp + 020h], ebx
-    loc_00651549:
-        mov dword ptr [esp + 024h], ebx
-    loc_0065154d:
-        call reserve_native_string_00630f30
-    loc_00651552:
-        test al, al
-    loc_00651554:
-        je loc_00651579
-    loc_00651556:
-        mov edi, dword ptr [esp + 014h]
-    loc_0065155a:
-        mov ecx, ebp
-    loc_0065155c:
-        mov edx, ecx
-    loc_0065155e:
-        mov esi, offset protocol_native_view_00757aec
-    loc_00651563:
-        shr ecx, 02h
-    loc_00651566:
-        rep movsd
-    loc_00651568:
-        mov ecx, edx
-    loc_0065156a:
-        push ebp
-    loc_0065156b:
-        and ecx, 03h
-    loc_0065156e:
-        rep movsb
-    loc_00651570:
-        lea ecx, [esp + 014h]
-    loc_00651574:
-        call terminate_native_string_00630f10
-    loc_00651579:
-        lea ecx, [esp + 020h]
-    loc_0065157d:
-        mov dword ptr [esp + 044h], ebx
-    loc_00651581:
-        call construct_native_exception_006c8345
-    loc_00651586:
-        mov al, byte ptr [esp + 04ch]
-    loc_0065158a:
-        push ebx
-    loc_0065158b:
-        lea ecx, [esp + 030h]
-    loc_0065158f:
-        mov byte ptr [esp + 048h], 01h
-    loc_00651594:
-        mov byte ptr [esp + 030h], al
-    loc_00651598:
-        call reset_native_string_0062e250
-    loc_0065159d:
-        push -01h
-    loc_0065159f:
-        lea ecx, [esp + 014h]
-    loc_006515a3:
-        push ebx
-    loc_006515a4:
-        push ecx
-    loc_006515a5:
-        lea ecx, [esp + 038h]
-    loc_006515a9:
-        mov byte ptr [esp + 050h], 02h
-    loc_006515ae:
-        mov dword ptr [esp + 02ch], offset protocol_native_view_006fcb80
-    loc_006515b6:
-        call assign_native_substring_0062e040
-    loc_006515bb:
-        lea edx, [esp + 020h]
-    loc_006515bf:
-        push offset protocol_native_view_00705d60
-    loc_006515c4:
-        push edx
-    loc_006515c5:
-        mov byte ptr [esp + 04ch], bl
-    loc_006515c9:
-        call raise_native_cpp_exception_006c843b
-    loc_006515ce:
-        pop edi
-    loc_006515cf:
-        pop ebp
-    loc_006515d0:
-        pop ebx
-    loc_006515d1:
-        mov eax, dword ptr [ecx + 04h]
-    loc_006515d4:
-        add eax, edx
-    loc_006515d6:
-        add edx, esi
-    loc_006515d8:
-        mov dword ptr [ecx], edx
-    loc_006515da:
-        mov ecx, dword ptr [esp + 030h]
-    loc_006515de:
-        pop esi
-    loc_006515df:
-        mov dword ptr fs:[00h], ecx
-    loc_006515e6:
-        add esp, 038h
-    loc_006515e9:
-        ret 04h
+namespace {
+struct ReadBufferExceptionStorage {
+  void *vtable;
+  const char *message;
+  std::uint32_t owns_message;
+  std::uint8_t allocator;
+  std::uint8_t pad[3];
+  char *text_data;
+  std::uint32_t text_length;
+  std::uint32_t text_capacity;
+};
+static_assert(sizeof(ReadBufferExceptionStorage) == 0x1c);
+
+// Main 0062CE50: destroys ReadBufferException string and base exception.
+void __fastcall destroy_read_buffer_exception_0062ce50(void *raw, void *) {
+  auto *self = static_cast<ReadBufferExceptionStorage *>(raw);
+  if (self->text_data != nullptr) {
+    auto *const header = reinterpret_cast<std::uint8_t *>(self->text_data - 1);
+    if (*header != 0)
+      --(*header);
+    else
+      delete_no_track_object_00401cf0(header);
+  }
+  self->text_data = nullptr;
+  self->text_length = 0;
+  self->text_capacity = 0;
+  if (self->owns_message != 0)
+    delete_no_track_object_00401cf0(const_cast<char *>(self->message));
+}
+
+// Main 0062CE30: scalar deleting destructor for ReadBufferException.
+void *__fastcall delete_read_buffer_exception_0062ce30(void *raw, void *,
+                                                       std::uint32_t flags) {
+  destroy_read_buffer_exception_0062ce50(raw, nullptr);
+  if ((flags & 1u) != 0)
+    delete_no_track_object_00401cf0(raw);
+  return raw;
+}
+
+const char *__fastcall read_buffer_exception_what(const void *raw, void *) {
+  const auto *self = static_cast<const ReadBufferExceptionStorage *>(raw);
+  return self->message ? self->message : "Unknown exception";
+}
+
+void *const read_buffer_exception_vtable_006fcb80[2]{
+    reinterpret_cast<void *>(&delete_read_buffer_exception_0062ce30),
+    reinterpret_cast<void *>(&read_buffer_exception_what)};
+
+struct ReadBufferThrowInfo {
+  std::uint32_t attributes;
+  void(__fastcall *unwind)(void *, void *);
+  void *forward_compat;
+  const void *catchable_array;
+};
+struct ReadBufferCatchableArray {
+  std::int32_t count;
+  const void *types[1];
+};
+} // namespace
+extern "C" extern const std::uint8_t protocol_native_view_00705d1c[];
+namespace {
+constexpr ReadBufferCatchableArray read_buffer_catchables{
+    1, {protocol_native_view_00705d1c}};
+constexpr ReadBufferThrowInfo read_buffer_throw_info_00705d60{
+    0, destroy_read_buffer_exception_0062ce50, nullptr,
+    &read_buffer_catchables};
+} // namespace
+
+// Main 006514F0, 252 bytes: advances protocol buffer reader or throws ReadBufferException.
+void *__fastcall take_protocol_bytes_006514f0(void *object, void *,
+                                              std::uint32_t requested) {
+  auto *const base = static_cast<std::uint8_t *>(object);
+  auto &offset = *reinterpret_cast<std::uint32_t *>(base + 0x00);
+  auto *const data = *reinterpret_cast<std::uint8_t **>(base + 0x04);
+  const auto length = *reinterpret_cast<const std::uint32_t *>(base + 0x08);
+
+  if (length - offset < requested) {
+    struct LocalString {
+      std::uint8_t allocator;
+      std::uint8_t pad[3];
+      char *ptr;
+      std::uint32_t len;
+      std::uint32_t cap;
+    } msg{};
+    const char *const text =
+        reinterpret_cast<const char *>(protocol_native_view_00757aec);
+    std::uint32_t text_len = 0;
+    while (text[text_len] != '\0')
+      ++text_len;
+    if ((reserve_native_string_00630f30(&msg, nullptr, text_len, 1) & 0xffu) != 0) {
+      for (std::uint32_t i = 0; i < text_len; ++i)
+        msg.ptr[i] = text[i];
+      terminate_native_string_00630f10(&msg, nullptr, text_len);
     }
+    ReadBufferExceptionStorage ex{};
+    construct_native_exception_006c8345(&ex, nullptr);
+    reset_native_string_0062e250(&ex.allocator, nullptr, 0);
+    ex.vtable = const_cast<void **>(read_buffer_exception_vtable_006fcb80);
+    assign_native_substring_0062e040(&ex.allocator, nullptr, &msg, 0,
+                                     0xffffffffu);
+    reset_native_string_0062e250(&msg, nullptr, 1);
+    raise_native_cpp_exception_006c843b(&ex, &read_buffer_throw_info_00705d60);
+  }
+
+  void *const result = data + offset;
+  offset += requested;
+  return result;
 }
 // Main 00651630, 10 bytes. Only AL replaces the returned pointer bits.
 __declspec(noinline) std::uint32_t __fastcall read_protocol_byte_00651630(void* object, void* secondary) {
@@ -224,13 +165,8 @@ __declspec(noinline) std::uint32_t __fastcall read_protocol_dword_00651650(void*
     return *static_cast<const volatile std::uint32_t*>(address);
 }
 // Main 006519A0, 7 bytes; retain published native homes.
-__declspec(naked) void __fastcall rewind_protocol_reader_006519a0(void*, void*) {
-    __asm {
-    loc_006519a0:
-        mov dword ptr [ecx], 00h
-    loc_006519a6:
-        ret
-    }
+void __fastcall rewind_protocol_reader_006519a0(void* object, void*) {
+    *static_cast<volatile std::uint32_t*>(object) = 0;
 }
 }
 #pragma runtime_checks("", restore)

@@ -43,24 +43,15 @@ std::uint8_t source_format(WaveVoice* voice) {
     return reinterpret_cast<Format>(voice_table(voice)[9])(voice);
 }
 
-// Slot 3 comes from the table captured before slot 9, but its receiver is
-// looked up again after slot 9. Stock changes only one byte of the option word.
+// Slot 3 comes from the table captured before slot 9, while its receiver is
+// looked up again after slot 9.
 template<bool First>
 __declspec(noinline) void read_voice(SoundBankResource* resource, SampleList sample,
     Word index, void* scratch, Word frames) {
     auto* voice = resource->voices[index];
     const auto table = voice_table(voice);
-    const auto format = table[9];
-    auto receiverWord = reinterpret_cast<Word>(voice);
-    Word optionWord;
-    if constexpr (First) {
-        __asm__ volatile("call *%2; testb %%al, %%al; setz %%al"
-            : "=a"(optionWord), "+c"(receiverWord) : "r"(format) : "edx", "cc", "memory");
-    } else {
-        __asm__ volatile("call *%1; testb %%al, %%al; setz %%cl"
-            : "+c"(receiverWord) : "r"(format) : "eax", "edx", "cc", "memory");
-        optionWord = receiverWord;
-    }
+    using Format = std::uint8_t (__thiscall*)(WaveVoice*);
+    const Word optionWord = reinterpret_cast<Format>(table[9])(voice) == 0 ? 1u : 0u;
     auto* receiver = resource->voices[(*sample)->index];
     reinterpret_cast<Read>(table[3])(receiver, scratch, frames, optionWord);
 }
@@ -78,54 +69,37 @@ Word render_fade(SoundBankResource* resource, void* output, Word frames,
         resource, output, frames, options, gainBits, 1, metric);
 }
 
-// Keep the stock x87 stack operations, including their effects on the
-// physical registers shared with MMX. Do not insert a spill or EMMS here.
-__forceinline void discard_fade_gain() {
-    __asm__ volatile("fstp %%st(0)" : : : "memory");
+float float_from_word(Word bits) {
+    return __builtin_bit_cast(float, bits);
 }
 
-__forceinline void load_fade_gain(const Word& bits) {
-    __asm__ volatile("flds %0" : : "m"(bits) : "memory");
+double double_from_qword(std::uint64_t bits) {
+    return __builtin_bit_cast(double, bits);
 }
 
-__forceinline void query_fade_gain(SoundBankResource* resource) {
-    auto* method = resource->table[13];
-    __asm__ volatile("call *%1" : "+c"(resource) : "r"(method) : "eax", "edx", "cc", "memory");
-}
+Word prepare_fade(SoundBankResource* resource, const MixerConstants& constants, long double& fadeGain) {
+    fadeGain = static_cast<long double>(float_from_word(constants.one));
+    if (!resource->flag) return 0;
 
-__forceinline Word prepare_fade(SoundBankResource* resource, const MixerConstants& constants) {
-    const auto fading = resource->flag;
-    load_fade_gain(constants.one);
-    if (!fading) return 0;
-
-    discard_fade_gain();
-    query_fade_gain(resource);
-    std::uint16_t status;
-    __asm__ volatile("fsubs %1; fmuls %2; fcoms %3; fnstsw %%ax"
-        : "=a"(status) : "m"(constants.fadeStart), "m"(constants.fadeScale),
-          "m"(constants.zero) : "memory");
-    // Less than or equal to zero clamps down. Unordered does not clamp.
-    if ((status & 0x0500) == 0x0100 || (status & 0x0500) == 0x0400) {
-        discard_fade_gain();
-        load_fade_gain(constants.zero);
-    } else {
-        __asm__ volatile("fcoms %1; fnstsw %%ax"
-            : "=a"(status) : "m"(constants.one) : "memory");
-        if (!(status & 0x4100)) {
-            discard_fade_gain();
-            load_fade_gain(constants.one);
-        }
+    using QueryFade = long double (__thiscall*)(SoundBankResource*);
+    long double value = (reinterpret_cast<QueryFade>(resource->table[13])(resource) -
+        static_cast<long double>(float_from_word(constants.fadeStart))) *
+        static_cast<long double>(float_from_word(constants.fadeScale));
+    if (value <= static_cast<long double>(float_from_word(constants.zero))) {
+        value = static_cast<long double>(float_from_word(constants.zero));
+    } else if (value > static_cast<long double>(float_from_word(constants.one))) {
+        value = static_cast<long double>(float_from_word(constants.one));
     }
-
-    Word complement;
-    __asm__ volatile("flds %1; fsub %%st(1), %%st(0); fstps %0"
-        : "=m"(complement) : "m"(constants.one) : "memory");
-    return complement;
+    fadeGain = value;
+    const auto complement = static_cast<float>(
+        static_cast<long double>(float_from_word(constants.one)) - fadeGain);
+    return __builtin_bit_cast(Word, complement);
 }
 
-__forceinline void scale_pending_gain(SoundBankPending& pending) {
-    __asm__ volatile("fld %%st(0); fmuls %0; fstps %0"
-        : "+m"(pending.state) : : "memory");
+void scale_pending_gain(SoundBankPending& pending, long double fadeGain) {
+    const auto raw = reinterpret_cast<Word>(pending.state);
+    const auto scaled = static_cast<float>(fadeGain * static_cast<long double>(float_from_word(raw)));
+    pending.state = reinterpret_cast<void*>(__builtin_bit_cast(Word, scaled));
 }
 
 std::int32_t primary_count(const SoundBankResource* resource) {
@@ -133,12 +107,11 @@ std::int32_t primary_count(const SoundBankResource* resource) {
 }
 
 template<class Gain, class Threshold>
-__forceinline bool above_threshold(const volatile Gain& gain, const Threshold& threshold) {
+bool above_threshold(const volatile Gain& gain, const Threshold& threshold) {
     static_assert(sizeof(Gain) == 4 && sizeof(Threshold) == 8);
-    std::uint16_t status;
-    __asm__ volatile("flds %1; fcompl %2; fnstsw %%ax"
-        : "=a"(status) : "m"(gain), "m"(threshold) : "memory");
-    return !(status & 0x4100);
+    const Word rawGain = __builtin_bit_cast(Word, static_cast<Gain>(gain));
+    const std::uint64_t rawThreshold = __builtin_bit_cast(std::uint64_t, threshold);
+    return static_cast<double>(float_from_word(rawGain)) > double_from_qword(rawThreshold);
 }
 
 bool audible(const SoundBankResource* resource, SampleList sample, const SoundBankPending& pending,
@@ -184,9 +157,9 @@ Word mix_primary(SoundBankResource* resource, void* output, Word frames, Word op
         } while (--skipped);
     }
 
-    const auto fade = prepare_fade(resource, constants);
+    long double fadeGain = 1.0L;
+    const auto fade = prepare_fade(resource, constants, fadeGain);
     if (primary_count(resource) <= 0) {
-        discard_fade_gain();
         return 0;
     }
 
@@ -195,12 +168,11 @@ Word mix_primary(SoundBankResource* resource, void* output, Word frames, Word op
         std::int32_t i = 0;
         do {
             savedGains[i] = resource->pending[i].state;
-            scale_pending_gain(resource->pending[i]);
+            scale_pending_gain(resource->pending[i], fadeGain);
         } while (++i < primary_count(resource));
     }
     auto sample = reinterpret_cast<SampleList>(resource->values_790[0]);
     const auto* first = *sample;
-    discard_fade_gain();
 
     const auto monoOutput = static_cast<std::uint8_t>(options);
     const auto outputSamplesPerFrame = monoOutput ? 1u : 2u;
@@ -240,9 +212,7 @@ Word mix_primary(SoundBankResource* resource, void* output, Word frames, Word op
         if (primary_count(resource) > 0) {
             std::int32_t i = 0;
             do {
-                // Read raw stack bytes even if a callback changed the count.
-                __asm__ volatile("movl (%1), %%eax; movl %%eax, %0"
-                    : "=m"(resource->pending[i].state) : "r"(&savedGains[i]) : "eax", "memory");
+                resource->pending[i].state = savedGains[i];
             } while (++i < primary_count(resource));
         }
         if (render_fade(resource, output, frames, options, fade, &metric) < frames)

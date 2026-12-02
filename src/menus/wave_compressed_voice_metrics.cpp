@@ -20,8 +20,7 @@ long double __fastcall compressed_voice_position_x87(WaveVoice* voice) {
     if (!state) return 0.0L;
     auto bytes = static_cast<long double>(state->output_bytes);
     const auto denominator = static_cast<std::int32_t>(state->pcm_total_low * 2u - 2u);
-    __asm__ volatile("fidivl %1" : "+t"(bytes) : "m"(denominator));
-    return bytes;
+    return bytes / static_cast<long double>(denominator);
 }
 
 }

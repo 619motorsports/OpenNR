@@ -65,9 +65,11 @@ Word word(const void* record, unsigned offset = 0) {
 }
 
 unsigned compare(long double value, const volatile float& limit) {
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(limit) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(limit);
+    if (value < rhs) return 0x0100u;
+    if (value > rhs) return 0x0000u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 Word rounded(long double value) {

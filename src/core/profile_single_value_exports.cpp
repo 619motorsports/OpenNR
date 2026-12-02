@@ -118,8 +118,7 @@ Word set_value(SingleValue<T>* profile, char* input, const char* format, int* in
 template<class T>
 const char* string_rep(char* output, const char* format, const T& value) {
     if constexpr (std::is_same_v<T, float>) {
-        double promoted;
-        __asm__ volatile("flds %1; fstpl %0" : "=m"(promoted) : "m"(value) : "st");
+        const double promoted = static_cast<double>(value);
         format_value(output, format, promoted);
     } else {
         format_value(output, format, value);
@@ -129,36 +128,16 @@ const char* string_rep(char* output, const char* format, const T& value) {
 
 template<class T>
 Word equals_default(SingleValue<T>* profile) {
-    if constexpr (std::is_same_v<T, float> || std::is_same_v<T, double>) {
-        std::uint16_t status;
-        if constexpr (std::is_same_v<T, float>)
-            __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                : "=a"(status) : "m"(*profile->destination), "m"(profile->default_value) : "st");
-        else
-            __asm__ volatile("fldl %1; fcompl %2; fnstsw %%ax"
-                : "=a"(status) : "m"(*profile->destination), "m"(profile->default_value) : "st");
-        // Ordered, equal: C3 is set and C2 (unordered) is clear.
-        return (status & 0x4400) == 0x4000;
-    } else {
-        return *profile->destination == profile->default_value;
-    }
+    return *profile->destination == profile->default_value ? 1u : 0u;
 }
 
 template<class T>
 void initialize_payload(SingleValue<T>* profile, T* destination) {
     static_cast<T* volatile&>(profile->destination) = destination;
-    if constexpr (std::is_same_v<T, float>)
-        __asm__ volatile("flds %2; fsts %0; fstps %1"
-            : "=m"(profile->default_value), "=m"(profile->parsed_value) : "m"(*destination) : "st", "memory");
-    else if constexpr (std::is_same_v<T, double>)
-        __asm__ volatile("fldl %2; fstl %0; fstpl %1"
-            : "=m"(profile->default_value), "=m"(profile->parsed_value) : "m"(*destination) : "st", "memory");
-    else {
-        const T seed = *static_cast<volatile T*>(destination);
-        auto* fields = static_cast<volatile SingleValue<T>*>(profile);
-        fields->default_value = seed;
-        fields->parsed_value = seed;
-    }
+    const T seed = *static_cast<volatile T*>(destination);
+    auto* fields = static_cast<volatile SingleValue<T>*>(profile);
+    fields->default_value = seed;
+    fields->parsed_value = seed;
 }
 
 void install_table(SeriesProfileValue& value, const void* table) {

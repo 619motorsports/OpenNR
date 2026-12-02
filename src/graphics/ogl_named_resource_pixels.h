@@ -12,16 +12,12 @@ void __stdcall convert_ogl_named_rgb_1002f720(PixelSurface*, void*, std::int32_t
 void __stdcall convert_ogl_named_alpha_1002fae0(PixelSurface*, void*, std::int32_t, std::int32_t, std::int32_t, std::int32_t, std::uint32_t, std::int32_t, std::uint32_t);
 
 inline void fill_ogl_named_pixels(std::uintptr_t destination, std::uint32_t bytes, std::uint32_t value) {
-    __asm {
-        mov edi, destination
-        mov eax, value
-        mov ecx, bytes
-        shr ecx, 2
-        rep stosd
-        mov ecx, bytes
-        and ecx, 3
-        rep stosb
-    }
+    auto* dst32 = reinterpret_cast<std::uint32_t*>(destination);
+    const std::uint32_t dwords = bytes >> 2;
+    for (std::uint32_t i = 0; i < dwords; ++i) dst32[i] = value;
+    auto* dst8 = reinterpret_cast<std::uint8_t*>(dst32 + dwords);
+    const std::uint8_t low = static_cast<std::uint8_t>(value);
+    for (std::uint32_t i = 0; i < (bytes & 3u); ++i) dst8[i] = low;
 }
 
 }

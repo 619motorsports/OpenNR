@@ -90,26 +90,22 @@ template <class T> void store(void *base, Word offset, T value) {
 }
 
 long double load_float(const void *base, Word offset) {
-  long double result;
-  __asm__ volatile("flds %1" : "=t"(result) : "m"(field<float>(base, offset)));
-  return result;
+  return static_cast<long double>(load<float>(base, offset));
 }
 
 X87Order compare_float(long double left, const void *base, Word offset) {
-  Half status;
-  __asm__ volatile("fcomps %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(left), "m"(field<float>(base, offset))
-                   : "st");
-  return static_cast<X87Order>(status & 0x4500u);
+  const long double right = static_cast<long double>(load<float>(base, offset));
+  if (left > right)
+    return X87Order::greater;
+  if (left < right)
+    return X87Order::less;
+  if (left == right)
+    return X87Order::equal;
+  return X87Order::unordered;
 }
 
 long double subtract_double(long double left, const void *right) {
-  __asm__ volatile(
-      "fsubl %1"
-      : "+t"(left)
-      : "m"(*static_cast<const volatile core::X87DoubleBytes *>(right)));
-  return left;
+  return left - static_cast<long double>(load<double>(right, 0));
 }
 
 template <class R, class... Args>
@@ -137,12 +133,13 @@ Index truncate(long double value) {
 }
 
 X87Order compare_extended(long double left, long double right) {
-  Half status;
-  __asm__ volatile("fcompp; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(left), "u"(right)
-                   : "st", "st(1)");
-  return static_cast<X87Order>(status & 0x4500u);
+  if (left > right)
+    return X87Order::greater;
+  if (left < right)
+    return X87Order::less;
+  if (left == right)
+    return X87Order::equal;
+  return X87Order::unordered;
 }
 
 float round_float(long double value) {

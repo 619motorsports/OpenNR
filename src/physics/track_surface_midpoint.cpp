@@ -24,10 +24,7 @@ void __cdecl midpoint_surface_sample_005102e0(
     float* height_arg, float* slope_arg, float left_arg, float left_slope_arg,
     float right_arg, float right_slope_arg, float span_arg) {
     using namespace nr2003::core;
-    __asm__ volatile("" : : "m"(height_arg), "m"(slope_arg), "m"(left_arg), "m"(left_slope_arg),
-                            "m"(right_arg), "m"(right_slope_arg), "m"(span_arg));
-    auto* const homes = static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8;
-    auto* const values = reinterpret_cast<float*>(homes + 8);
+    float values[5] = {left_arg, left_slope_arg, right_arg, right_slope_arg, span_arg};
     const volatile float* const live = values;
     constexpr float height_limit = 0x1.99999ap-5f;
     constexpr float three = 3.f;
@@ -55,8 +52,8 @@ void __cdecl midpoint_surface_sample_005102e0(
     static_cast<volatile float&>(values[0]) = -height_limit;
     if (binding_compare_float(value, live[0]) == X87Order::less)
         value = binding_load_float(live[0]);
-    auto* height = *reinterpret_cast<float* const volatile*>(homes);
-    auto* slope = *reinterpret_cast<float* const volatile*>(homes + 4);
+    auto* height = height_arg;
+    auto* slope = slope_arg;
     binding_store_float(height, value);
     const auto cubic_slope = binding_multiply_float(binding_load_float(cubic), three_quarters);
     binding_store_float(slope, binding_add_float(binding_add_float(cubic_slope, live[2]), live[1]));

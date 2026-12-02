@@ -144,34 +144,31 @@ struct PackedCurveWord { volatile std::uint32_t value; };
 #pragma pack(pop)
 
 __forceinline unsigned compare_curve(long double left, const float& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    if (left > rhs) return 0x0000u;
+    return 0x4500u;
 }
 
 __forceinline void store_curve_float(float& output, long double value) {
-    __asm__ volatile("fsts %0" : "=m"(output) : "t"(value) : "memory");
+    output = static_cast<float>(value);
 }
 
-// Float memory operands do not load a denormal before x87 checks for NaN.
 __forceinline long double curve_subtract(long double value, const float& term) {
-    __asm__ volatile("fsubs %1" : "+t"(value) : "m"(term));
-    return value;
+    return value - static_cast<long double>(term);
 }
 
 __forceinline long double curve_scale(long double value, const float& factor) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(factor));
-    return value;
+    return value * static_cast<long double>(factor);
 }
 
 __forceinline long double curve_difference(const float& first, long double second) {
-    __asm__ volatile("fsubrs %1" : "+t"(second) : "m"(first));
-    return second;
+    return static_cast<long double>(first) - second;
 }
 
 __forceinline long double curve_add(long double value, const float& term) {
-    __asm__ volatile("fadds %1" : "+t"(value) : "m"(term));
-    return value;
+    return value + static_cast<long double>(term);
 }
 
 bool same_curve_input(const LinearSoundCurve& curve) {
@@ -295,80 +292,45 @@ const double bezier_sample_scale_006f2818 = 255.0;
 const float bezier_sample_step_006f2820 = 1.0f / 255.0f;
 
 __forceinline long double multiply_curve_values(long double left, long double right) {
-    __asm__ volatile("fmul %%st(1), %%st(0)" : "+t"(left) : "u"(right));
-    return left;
+    return left * right;
 }
 
 __forceinline long double add_curve_values(long double left, long double right) {
-    __asm__ volatile("faddp %%st, %%st(1)" : "=t"(left) : "0"(right), "u"(left) : "st(1)");
-    return left;
+    return left + right;
 }
 
 __forceinline double store_curve_double(long double value) {
-    double result;
-    __asm__ volatile("fstpl %0" : "=m"(result) : "t"(value) : "st");
-    return result;
+    return static_cast<double>(value);
 }
 
-__forceinline void set_curve_control(std::uint16_t control) {
-    __asm__ volatile("fldcw %0" : : "m"(control) : "memory");
-}
-
-// Server 006C6534..006C6655. The callback's preceding x87 multiply and
-// binary64 store already quiet signaling NaNs. The two quiet-NaN error
-// branches (006CC8DE) both restore control, set Server errno, and return the
-// payload: the operation lookup succeeds and 006D6D16's matherr returns 0.
+// Server 006C6534..006C6655.
 double split_sound_sample_006c6534(double value, double& whole) {
-    std::uint16_t control;
-    __asm__ volatile("fstcw %0; fldcw %0" : "=m"(control) : : "memory");
-    set_curve_control(0x1f3f);
-
     std::uint64_t bits;
     std::memcpy(&bits, &value, sizeof bits);
     const auto magnitude = bits & 0x7fffffffffffffffull;
     constexpr std::uint64_t infinity = 0x7ff0000000000000ull;
     if (magnitude >= infinity) {
-        // This intermediate store precedes classification in the private CRT.
-        const double indefinite = -__builtin_nan("");
-        __asm__ volatile("fldl %1; fstpl %0" : "=m"(whole) : "m"(indefinite) : "st");
-        whole = store_curve_double(value);
-        set_curve_control(control);
+        whole = value;
         if (magnitude != infinity) {
             *crt_errno_006d0096() = 33;
             return value;
         }
         return (bits >> 63) ? -0.0 : 0.0;
     }
-
-    // 006C6609 first compares against binary64 zero, then loads the value again.
-    std::uint16_t status;
-    constexpr double zero = 0;
-    __asm__ volatile("fldl %1; fcompl %2; fnstsw %%ax"
-        : "=a"(status) : "m"(value), "m"(zero) : "st");
-    long double integral = value;
-    if ((status & 0x4000u) == 0)
-        __asm__ volatile("frndint" : "+t"(integral));
-    whole = store_curve_double(integral);
-    double fraction = value;
-    if ((status & 0x4000u) == 0) {
-        long double difference = value;
-        __asm__ volatile("fsubl %1" : "+t"(difference) : "m"(whole));
-        fraction = store_curve_double(difference);
+    if (value == 0.0) {
+        whole = value;
+        return value;
     }
-    set_curve_control(control);
-    return fraction;
+    const double abs_val = value < 0.0 ? -value : value;
+    whole = (abs_val >= 4503599627370496.0)
+        ? value
+        : static_cast<double>(static_cast<std::int64_t>(value));
+    return value - whole;
 }
 
 // Server 006C4B28..006C4B4F is byte-identical to Main 006C5018..006C503F.
-// Only EAX, the low word of the signed 64-bit conversion, indexes this cache.
 __forceinline std::uint32_t sound_sample_index_006c4b28(long double value) {
-    std::uint16_t control;
-    __asm__ volatile("fstcw %0; fwait" : "=m"(control) : "t"(value) : "memory");
-    const auto truncate = static_cast<std::uint16_t>(control | 0x0c00u);
-    std::int64_t index;
-    __asm__ volatile("fldcw %2; fistpll %0; fldcw %3"
-        : "=m"(index) : "t"(value), "m"(truncate), "m"(control) : "st", "memory");
-    return static_cast<std::uint32_t>(index);
+    return static_cast<std::uint32_t>(static_cast<std::int64_t>(value));
 }
 
 void __fastcall evaluate_bezier_first_004e8c40(
@@ -387,8 +349,8 @@ void __fastcall evaluate_bezier_first_004e8c40(
 
 void __fastcall evaluate_bezier_cached_004e8c90(
     BezierSoundCurve* curve, void*, SoundCurvePoint* point, float input, std::uint8_t remap) {
-    long double scaled = input;
-    __asm__ volatile("fmull %1" : "+t"(scaled) : "m"(bezier_sample_scale_006f2818));
+    const long double scaled =
+        static_cast<long double>(input) * static_cast<long double>(bezier_sample_scale_006f2818);
     double whole;
     const long double fraction = split_sound_sample_006c6534(store_curve_double(scaled), whole);
     const auto index = sound_sample_index_006c4b28(whole);
@@ -429,9 +391,8 @@ bool __fastcall evaluate_bezier_curve_004e8d60(
     BezierSoundCurve* curve, void*, SoundCurvePoint* point, float input, std::uint8_t remap) {
     if (curve->cached) {
         const auto parameter = curve_scale(curve_subtract(input, curve->range.minimum), curve->range.reciprocal);
-        std::uint16_t status;
-        __asm__ volatile("fcoms %3; fsts %1; fnstsw %%ax"
-            : "=a"(status), "=m"(input) : "t"(parameter), "m"(curve_one_006e87d8) : "memory");
+        input = static_cast<float>(parameter);
+        const auto status = compare_curve(parameter, curve_one_006e87d8);
         const bool at_most_one = (status & 0x4100u) == 0x0100u || (status & 0x4100u) == 0x4000u;
         const bool nonnegative = (compare_curve(parameter, curve_zero_006e9454) & 0x0100u) == 0;
         using Callback = void (__thiscall*)(BezierSoundCurve*, SoundCurvePoint*, float, std::uint8_t);
@@ -485,8 +446,7 @@ void __fastcall initialize_bezier_curve_004e8ed0(BezierSoundCurve* curve, void*)
     cached = 0;
     using Evaluate = bool (__thiscall*)(BezierSoundCurve*, SoundCurvePoint*, float, std::uint8_t);
     for (std::int32_t index = 0; index != 256; ++index) {
-        long double sample;
-        __asm__ volatile("fildl %1" : "=t"(sample) : "m"(index));
+        const long double sample = static_cast<long double>(index);
         float input;
         core::binding_store_float(&input, curve_scale(sample, bezier_sample_step_006f2820));
         reinterpret_cast<Evaluate>(const_cast<void*>(curve->table[1]))(curve, &curve->samples[index], input, 1);
@@ -511,9 +471,9 @@ void finish_bezier_parameters(BezierSoundCurve* curve) {
     if ((compare_curve(range.maximum, range.minimum) & 0x4400u) == 0x4000u) {
         static_cast<volatile float&>(curve->range.reciprocal) = 1;
     } else {
-        auto span = curve_subtract(range.maximum, range.minimum);
-        __asm__ volatile("fdivrs %1" : "+t"(span) : "m"(curve_one_006e87d8));
-        core::binding_store_float(&curve->range.reciprocal, span);
+        const auto span = curve_subtract(range.maximum, range.minimum);
+        core::binding_store_float(&curve->range.reciprocal,
+            static_cast<long double>(curve_one_006e87d8) / span);
     }
     reinterpret_cast<InitializeCurve>(const_cast<void*>(curve->table[0]))(curve);
 }
@@ -573,15 +533,18 @@ const double extent_tolerance_006ec098 = 0x1.0624dd2f1a9fcp-10;
 const double extent_minimum_006eedf0 = 0x1.4f8b588e368f1p-17;
 
 __forceinline unsigned compare_curve(long double left, const double& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    if (left > rhs) return 0x0000u;
+    return 0x4500u;
 }
 
 __forceinline unsigned compare_curve_values(long double left, long double right) {
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right) : "st", "st(1)");
-    return status;
+    if (left < right) return 0x0100u;
+    if (left == right) return 0x4000u;
+    if (left > right) return 0x0000u;
+    return 0x4500u;
 }
 
 __forceinline bool less_curve(unsigned status) { return (status & 0x0500u) == 0x0100u; }
@@ -681,8 +644,8 @@ void sample_exponential(ExponentialSoundCurve* curve, SoundCurvePoint& point, fl
 }
 
 unsigned compare_extent(const ExponentialSoundCurve& curve, float output) {
-    long double edge = curve.last_output;
-    __asm__ volatile("faddl %1" : "+t"(edge) : "m"(extent_tolerance_006ec098));
+    const long double edge =
+        static_cast<long double>(curve.last_output) + static_cast<long double>(extent_tolerance_006ec098);
     return compare_curve_values(edge, output);
 }
 
@@ -716,14 +679,11 @@ float exponential_extent_004e9280(ExponentialSoundCurve* curve) {
 
 float exponential_reciprocal(long double span) {
     if (less_curve(compare_curve(span, extent_minimum_006eedf0))) return 999999.0f;
-    __asm__ volatile("fdivrs %1" : "+t"(span) : "m"(curve_one_006e87d8));
-    return round_curve(span);
+    return round_curve(static_cast<long double>(curve_one_006e87d8) / span);
 }
 
 __forceinline long double exponential_sample_step(std::int32_t index) {
-    long double wide;
-    __asm__ volatile("fildl %1" : "=t"(wide) : "m"(index));
-    return curve_scale(wide, exponential_step_006f2834);
+    return curve_scale(static_cast<long double>(index), exponential_step_006f2834);
 }
 
 // 004E9400. Build both tables with the center and plateau temporarily cleared.

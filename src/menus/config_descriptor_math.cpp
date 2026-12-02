@@ -1,5 +1,7 @@
 #include "../core/x87_trig.h"
 
+#include <cfloat>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <fpieee.h>
@@ -16,37 +18,76 @@ constexpr double angle_limit_0042f2f8 = 0x1.921fb54441c5fp+2;
 constexpr double chord_tolerance_0042f330 = 0x1.1df46a2529155p-7;
 
 std::uint16_t x87_control() {
-    std::uint16_t word;
-    __asm__ volatile("fstcw %0" : "=m"(word));
+    const unsigned cw = _control87(0u, 0u);
+    std::uint16_t word = 0;
+    if (cw & _EM_INVALID) word |= 0x0001u;
+    if (cw & _EM_DENORMAL) word |= 0x0002u;
+    if (cw & _EM_ZERODIVIDE) word |= 0x0004u;
+    if (cw & _EM_OVERFLOW) word |= 0x0008u;
+    if (cw & _EM_UNDERFLOW) word |= 0x0010u;
+    if (cw & _EM_INEXACT) word |= 0x0020u;
+    switch (cw & _MCW_PC) {
+    case _PC_24: break;
+    case _PC_53: word |= 0x0200u; break;
+    default: word |= 0x0300u; break;
+    }
+    switch (cw & _MCW_RC) {
+    case _RC_DOWN: word |= 0x0400u; break;
+    case _RC_UP: word |= 0x0800u; break;
+    case _RC_CHOP: word |= 0x0c00u; break;
+    default: break;
+    }
     return word;
 }
 
 void set_x87_control(std::uint16_t word) {
-    __asm__ volatile("fldcw %0" : : "m"(word) : "memory");
+    unsigned cw = 0;
+    if (word & 0x0001u) cw |= _EM_INVALID;
+    if (word & 0x0002u) cw |= _EM_DENORMAL;
+    if (word & 0x0004u) cw |= _EM_ZERODIVIDE;
+    if (word & 0x0008u) cw |= _EM_OVERFLOW;
+    if (word & 0x0010u) cw |= _EM_UNDERFLOW;
+    if (word & 0x0020u) cw |= _EM_INEXACT;
+    switch (word & 0x0300u) {
+    case 0x0000u: cw |= _PC_24; break;
+    case 0x0200u: cw |= _PC_53; break;
+    default: cw |= _PC_64; break;
+    }
+    switch (word & 0x0c00u) {
+    case 0x0400u: cw |= _RC_DOWN; break;
+    case 0x0800u: cw |= _RC_UP; break;
+    case 0x0c00u: cw |= _RC_CHOP; break;
+    default: cw |= _RC_NEAR; break;
+    }
+    _control87(cw, _MCW_EM | _MCW_PC | _MCW_RC);
 }
 
 std::uint16_t x87_status() {
-    std::uint16_t word;
-    __asm__ volatile("fstsw %%ax" : "=a"(word));
+    const unsigned sw = _status87();
+    std::uint16_t word = 0;
+    if (sw & _SW_INVALID) word |= 0x0001u;
+    if (sw & _SW_DENORMAL) word |= 0x0002u;
+    if (sw & _SW_ZERODIVIDE) word |= 0x0004u;
+    if (sw & _SW_OVERFLOW) word |= 0x0008u;
+    if (sw & _SW_UNDERFLOW) word |= 0x0010u;
+    if (sw & _SW_INEXACT) word |= 0x0020u;
     return word;
 }
 
 std::uint16_t x87_compare(long double value, const double& bound) {
-    std::uint16_t word;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(word) : "t"(value), "m"(bound) : "st");
-    return word;
+    const long double rhs = static_cast<long double>(bound);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 long double x87_pi() {
-    long double result;
-    __asm__ volatile("fldpi" : "=t"(result));
-    return result;
+    return 3.141592653589793238462643383279502884L;
 }
 
 long double x87_sqrt(long double value) {
-    long double result;
-    __asm__ volatile("fsqrt" : "=t"(result) : "0"(value));
-    return result;
+    return __builtin_sqrtl(value);
 }
 
 // Config's 32-bit record passed to RaiseException.
@@ -99,7 +140,7 @@ std::uint16_t raise_acos_domain(std::uint16_t control, double argument, double& 
     record.result.format = _FpFormatFp64;
     record.operand1.binary64 = argument;
     record.result.binary64 = result;
-    __asm__ volatile("fnclex" : : : "memory");
+    _clearfp();
     const ULONG_PTR parameter = reinterpret_cast<ULONG_PTR>(&record);
     RaiseException(EXCEPTION_FLT_INVALID_OPERATION, 0, 1, &parameter);
 
@@ -127,12 +168,11 @@ long double report_acos(AcosStatus status, std::uint16_t control, double argumen
     if (status == AcosStatus::inexact) {
         volatile double inexact = static_cast<double>(x87_pi());
         (void)inexact;
-        __asm__ volatile("fwait");
     } else if (status == AcosStatus::domain) {
         if ((control & 1u) != 0) {
-            constexpr long double out_of_integer_range_00433cf0 = 0x1p1041L;
-            std::int32_t ignored;
-            __asm__ volatile("fistpl %0; fwait" : "=m"(ignored) : "t"(out_of_integer_range_00433cf0) : "st");
+            volatile double invalid = 0.0;
+            invalid = invalid / invalid;
+            (void)invalid;
         } else {
             control = raise_acos_domain(control, argument, rounded);
         }

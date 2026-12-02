@@ -56,3 +56,7 @@ int compare_locale(const char* left, const char* right) {
 void check_crt_string_search();
 
 }
+
+namespace nr2003::server {
+const char* __cdecl find_string_006c5420(const char*, const char*);
+}

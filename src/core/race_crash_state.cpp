@@ -122,11 +122,7 @@ void __thiscall enter_crashing(void *, Byte *car) {
   suspend_model<true>(car);
   auto *output = sample(field<Word>(car, 0x5b2) * sample_stride);
   auto *input = output + 0x98;
-  Word count = 38;
-  __asm__ volatile("rep movsl"
-                   : "+D"(output), "+S"(input), "+c"(count)
-                   :
-                   : "memory");
+  __builtin_memcpy(output, input, 38u * sizeof(Word));
   field<Byte>(car, 0x1b32) = 0;
 }
 
@@ -142,7 +138,7 @@ Word __thiscall leave_crash_state(void *, Byte *car) {
 // Main 0051D300 / Server 0051CE10.
 __declspec(noinline) void __thiscall finish_crashing(void *state, Byte *car) {
   // Crashed calls this with the Crashing receiver in ECX.
-  __asm__ volatile("" : : "c"(state));
+  (void)state;
   const auto age = field<Word>(car, 0x1b0e);
   field<Word>(car, 0x1b12) = 0x48;
   field<Word>(car, 0x1b0e) = age + 1u;
@@ -212,12 +208,8 @@ Word __thiscall update_crash_frame(void *state, Byte *car) {
       index, frame, tick, mode);
   field<Word>(row, 0x19c) = 1;
 
-  unsigned short age_status;
-  __asm__ volatile("fildl %1; fcomps %2; fnstsw %%ax"
-                   : "=a"(age_status)
-                   : "m"(field<std::int32_t>(car, 0x1b0e)), "m"(coasting_ticks)
-                   : "st");
-  if ((age_status & 0x4100u) == 0) {
+  const auto age = static_cast<long double>(field<std::int32_t>(car, 0x1b0e));
+  if (binding_compare_float(age, coasting_ticks) == X87Order::greater) {
     field<Word>(car, 0x1876) = 0xbbf7caa7u;
     field<Word>(car, 0x1902) = __builtin_bit_cast(
         Word, static_cast<const volatile float &>(idle_power.value));
@@ -255,44 +247,21 @@ void __thiscall finish_crashed(void *, Byte *car) {
     session_stage::change_vehicle_state(car, nullptr, crashing);
 }
 
-// Main 0051F7F0 / Server 0051F300. Keep upper EAX from the predicate or
-// callback.
-#define PIT_STRINGIFY_INNER(value) #value
-#define PIT_STRINGIFY(value) PIT_STRINGIFY_INNER(value)
-#define PIT_CRASH_PUSH                                                         \
-  "pushl $\"" PIT_CRASH_STORAGE "\"+" PIT_STRINGIFY(PIT_CRASH_OFFSET) "\n\t"
-#define PIT_CRASH_TRANSITION                                                   \
-  "calll \"?change_vehicle_state@session_stage@nr2003@@YIXPAX00@Z\"\n\t"
+// Main 0051F7F0 / Server 0051F300.
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
-__declspec(naked) Byte __cdecl
-dispatch_crash_if_pit_motion_cannot_continue_0051f300(Byte *) {
+Byte __cdecl dispatch_crash_if_pit_motion_cannot_continue_0051f300(Byte *car) {
 #else
-__declspec(naked) Byte __cdecl
-dispatch_crash_if_pit_motion_cannot_continue_0051f7f0(Byte *) {
+Byte __cdecl dispatch_crash_if_pit_motion_cannot_continue_0051f7f0(Byte *car) {
 #endif
-  __asm__ volatile("pushl %esi\n\t"
-                   "movl 8(%esp), %esi\n\t"
-                   "movl %esi, %ecx\n\t"
-                   "calll \"" PIT_CRASH_RESTORE "\"\n\t"
-                   "testb %al, %al\n\t"
-                   "jne 1f\n\t" PIT_CRASH_PUSH
-                   "movl %esi, %ecx\n\t" PIT_CRASH_TRANSITION
-                   "movl 0x13a7(%esi), %ecx\n\t"
-                   "pushl %esi\n\t"
-                   "movl (%ecx), %eax\n\t"
-                   "calll *0xc(%eax)\n\t"
-                   "movb $1, %al\n\t"
-                   "popl %esi\n\t"
-                   "retl\n"
-                   "1:\n\t"
-                   "xorb %al, %al\n\t"
-                   "popl %esi\n\t"
-                   "retl");
+  if (reinterpret_cast<CrashRestoreState *>(car)
+          ->can_restore_previous_state()) {
+    return 0;
+  }
+  session_stage::change_vehicle_state(car, nullptr, crashing);
+  auto *const state = field<void *>(car, 0x13a7);
+  field<Action>(field<void *>(state), 0x0c)(state, car);
+  return 1;
 }
-#undef PIT_CRASH_TRANSITION
-#undef PIT_CRASH_PUSH
-#undef PIT_STRINGIFY
-#undef PIT_STRINGIFY_INNER
 #undef PIT_CRASH_OFFSET
 #undef PIT_CRASH_STORAGE
 #undef PIT_CRASH_RESTORE

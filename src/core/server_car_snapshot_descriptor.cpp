@@ -15,7 +15,6 @@
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
-#include <intrin.h>
 
 namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
@@ -301,8 +300,6 @@ Word __fastcall restore_embedded_car_damage_004f5de0(void *car) {
   return restore_model_damage_00567170(
       static_cast<std::int32_t>(field(car, 0x5b2)));
 }
-bool __fastcall embedded_car_false_004f5da0(void *) { return false; }
-float __fastcall embedded_car_zero_004f5db0(void *) { return 0.0f; } // 006E9454
 
 std::uint8_t *auxiliary_record(void *car) {
   return server_cell(0x00b31e90) + field(car, 0x5b2) * 0x32cu;
@@ -400,45 +397,6 @@ void __cdecl auxiliary_client_startup_00562960() {
   core::publish_auxiliary_rows(server_cell(0x00c07818),
                                auxiliary_client_table_006f4e18);
 }
-
-// Server 0051A240. The incoming stack words remain live through the stores.
-#pragma runtime_checks("", off)
-#pragma intrinsic(_AddressOfReturnAddress, __movsd)
-__declspec(noinline)
-Word __thiscall EmbeddedCarGeometry::initialize_0051a240(Word, Word, Word) {
-  const auto *const arguments =
-      static_cast<const volatile Word *>(_AddressOfReturnAddress()) + 1;
-  const auto receiver = reinterpret_cast<Word>(this);
-  field(this, 0x56e) = arguments[0];
-  const Word template_index = arguments[1];
-  field(this, 0x566) = template_index;
-
-  const Word map_offset = template_index * 4u;
-  Word map = field(car_template_head_00726280);
-  field(this, 0x56a) = field(reinterpret_cast<void *>(map + map_offset));
-  map = field(car_template_head_00726280);
-  const Word row = field(reinterpret_cast<void *>(map + map_offset));
-  // 0051A282 uses the clear DF from the calling convention, even on overlap.
-  __movsd(reinterpret_cast<unsigned long *>(receiver + 0x444u),
-          reinterpret_cast<const unsigned long *>(row + 0x44u), 10);
-
-  // 00557870 only forms the word address; each load reads the live owner.
-  const auto config = reinterpret_cast<Word>(server_cell(0x00c023c0));
-  for (Word i = 0; static_cast<std::int32_t>(i) <
-                   static_cast<std::int32_t>(field(this, 0x444) + 2u);
-       ++i) {
-    const Word value =
-        field(reinterpret_cast<void *>(config + (0x66u + i) * 4u));
-    field(reinterpret_cast<void *>(receiver + 0x448u + i * 4u)) = value;
-  }
-
-  const Word final = field(reinterpret_cast<void *>(config + 0x6eu * 4u));
-  const Word setup = arguments[2];
-  field(this, 0x468) = final;
-  field(this, 0x46c) = setup;
-  return final;
-}
-#pragma runtime_checks("", restore)
 
 // Server 004F5CA0 / 0051A240. Keep the live table reads in native order.
 std::uint32_t __fastcall prepare_embedded_car_004f5ca0(void *car) {

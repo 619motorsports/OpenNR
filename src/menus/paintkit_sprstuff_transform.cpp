@@ -3,6 +3,7 @@
 #include "../core/x87_trig.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace nr2003::paintkit::sprstuff {
@@ -71,22 +72,11 @@ AxisBounds bounds(Int width, Int height, float a, float b, float x, float y, boo
 
 // The native CRT rounds down under 0x173f and restores the caller's control word.
 double floorCoordinate(double value) {
-    constexpr unsigned short down = 0x173f;
-    unsigned short previous;
-    double rounded;
-    __asm__ volatile("fnstcw %0; fldcw %2; fldl %3; frndint; fstpl %1; fldcw %0"
-                     : "=&m"(previous), "=m"(rounded) : "m"(down), "m"(value) : "st");
-    return rounded;
+    return std::floor(value);
 }
 
 Int integerCoordinate(long double value, bool round_down) {
-    unsigned short previous;
-    __asm__ volatile("fnstcw %0" : "=m"(previous));
-    const auto control = static_cast<unsigned short>(round_down ? 0x173f : previous | 0x0c00);
-    std::int64_t converted;
-    __asm__ volatile("fldcw %3; fistpll %0; fldcw %2"
-                     : "=m"(converted) : "t"(value), "m"(previous), "m"(control) : "st");
-    return static_cast<Int>(converted);
+    return static_cast<Int>(static_cast<std::int64_t>(round_down ? std::floor(static_cast<double>(value)) : static_cast<double>(value)));
 }
 
 Word channel(Int topLeft, Int bottomLeft, Int topRight, Int bottomRight,

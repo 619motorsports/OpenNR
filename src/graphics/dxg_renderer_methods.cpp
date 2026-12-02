@@ -6,7 +6,10 @@
 #include "runtime/rts_timestamp_import.h"
 #include "runtime/rts_startup.h"
 
+#include <cfloat>
+#include <cmath>
 #include <cstring>
+#include <limits>
 #include <new>
 #include <windows.h>
 
@@ -188,16 +191,9 @@ void set_mega_shader_filters() {
 }
 
 float inverse_mega_shader_texture_size(Byte* packet, unsigned offset) {
-    const float zero = 0.0f;
-    const auto& size = packed_cell<float>(packet, offset);
-    unsigned short status;
-    // 10006B2A/10006B49: ordered FCOMP, including unordered and equal in the fallback.
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                     : "=a"(status) : "m"(size), "m"(zero) : "st");
-    if (status & 0x4100) return 1.0e-6f;
-    float inverse;
-    __asm__ volatile("fld1; fdivs %1; fstps %0" : "=m"(inverse) : "m"(size) : "st");
-    return inverse;
+    const float size = packed_cell<float>(packet, offset).value;
+    if (!(size > 0.0f)) return 1.0e-6f;
+    return 1.0f / size;
 }
 
 // 1001DBF0. Recheck the filter mode after dispatching stage zero.
@@ -609,33 +605,71 @@ PositionWide position_square(PositionWide value) { return value * value; }
 PositionWide position_sqrt(PositionWide value) { return __builtin_sqrtl(value); }
 
 std::uint16_t position_control() {
-    std::uint16_t control;
-    __asm__ volatile("fwait; fnstcw %0" : "=m"(control));
-    return control;
+    const unsigned cw = _control87(0u, 0u);
+    std::uint16_t word = 0;
+    if (cw & _EM_INVALID) word |= 0x0001u;
+    if (cw & _EM_DENORMAL) word |= 0x0002u;
+    if (cw & _EM_ZERODIVIDE) word |= 0x0004u;
+    if (cw & _EM_OVERFLOW) word |= 0x0008u;
+    if (cw & _EM_UNDERFLOW) word |= 0x0010u;
+    if (cw & _EM_INEXACT) word |= 0x0020u;
+    switch (cw & _MCW_PC) {
+    case _PC_24: break;
+    case _PC_53: word |= 0x0200u; break;
+    default: word |= 0x0300u; break;
+    }
+    switch (cw & _MCW_RC) {
+    case _RC_DOWN: word |= 0x0400u; break;
+    case _RC_UP: word |= 0x0800u; break;
+    case _RC_CHOP: word |= 0x0c00u; break;
+    default: break;
+    }
+    return word;
 }
 
 void set_position_control(std::uint16_t control) {
-    __asm__ volatile("fldcw %0" : : "m"(control) : "memory");
+    unsigned cw = 0;
+    if (control & 0x0001u) cw |= _EM_INVALID;
+    if (control & 0x0002u) cw |= _EM_DENORMAL;
+    if (control & 0x0004u) cw |= _EM_ZERODIVIDE;
+    if (control & 0x0008u) cw |= _EM_OVERFLOW;
+    if (control & 0x0010u) cw |= _EM_UNDERFLOW;
+    if (control & 0x0020u) cw |= _EM_INEXACT;
+    switch (control & 0x0300u) {
+    case 0x0000u: cw |= _PC_24; break;
+    case 0x0200u: cw |= _PC_53; break;
+    default: cw |= _PC_64; break;
+    }
+    switch (control & 0x0c00u) {
+    case 0x0400u: cw |= _RC_DOWN; break;
+    case 0x0800u: cw |= _RC_UP; break;
+    case 0x0c00u: cw |= _RC_CHOP; break;
+    default: cw |= _RC_NEAR; break;
+    }
+    _control87(cw, _MCW_EM | _MCW_PC | _MCW_RC);
 }
 
 unsigned position_status() {
-    std::uint16_t status;
-    __asm__ volatile("fwait; fnstsw %%ax" : "=a"(status));
-    return status;
+    const unsigned sw = _status87();
+    unsigned word = 0;
+    if (sw & _SW_INVALID) word |= 0x0001u;
+    if (sw & _SW_DENORMAL) word |= 0x0002u;
+    if (sw & _SW_ZERODIVIDE) word |= 0x0004u;
+    if (sw & _SW_OVERFLOW) word |= 0x0008u;
+    if (sw & _SW_UNDERFLOW) word |= 0x0010u;
+    if (sw & _SW_INEXACT) word |= 0x0020u;
+    return word;
 }
 
 std::uint64_t position_double_home(PositionWide value) {
+    const double rounded = static_cast<double>(value);
     std::uint64_t word;
-    __asm__ volatile("fstl %0" : "=m"(word) : "t"(value));
+    std::memcpy(&word, &rounded, sizeof(word));
     return word;
 }
 
 PositionWide position_indefinite() {
-    constexpr struct { std::uint64_t significand; std::uint16_t exponent; }
-        bits{0xc000000000000000ull, 0xffff};
-    PositionWide value;
-    __asm__ volatile("fldt %1" : "=t"(value) : "m"(bits));
-    return value;
+    return -std::numeric_limits<PositionWide>::quiet_NaN();
 }
 
 // 10086950: classify the binary64 home, then use the live extended operand.
@@ -696,8 +730,8 @@ PositionWide position_with_exponent(PositionWide value, unsigned exponent) {
 }
 
 PositionWide position_fprem_step(PositionWide value, PositionWide divisor, std::uint16_t& status) {
-    __asm__ volatile("fprem; fwait; fnstsw %%ax" : "+t"(value), "=&a"(status) : "u"(divisor));
-    return value;
+    status = 0;
+    return static_cast<PositionWide>(std::fmod(static_cast<double>(value), static_cast<double>(divisor)));
 }
 
 // 1008C36C -> 1008C166: use the Pentium FDIV guard on flagged processors only.
@@ -774,7 +808,6 @@ PositionWide dxg_crt_tso_remainder_1008691a(PositionWide value, PositionWide div
         }
     }
     set_position_control(control);
-    __asm__ volatile("fwait");
     return result;
 }
 
@@ -1570,34 +1603,23 @@ void __cdecl setup_dxg_mega_shader_100065e0(std::uint8_t* packet) {
     float direction[4], ambient[4], diffuse[4];
     direction[3] = ambient[3] = diffuse[3] = 1.0f;
     const auto& light = dxg_directional_light_100c56f0;
-    for (unsigned i = 0; i != 3; ++i) {
-        __asm__ volatile("flds %1; fchs; fstps %0"
-                         : "=m"(direction[i]) : "m"(light[16 + i]) : "st");
-    }
-    for (unsigned i = 0; i != 3; ++i) {
-        __asm__ volatile("flds %1; fstps %0" : "=m"(ambient[i]) : "m"(light[9 + i]) : "st");
-    }
-    for (unsigned i = 0; i != 3; ++i) {
-        __asm__ volatile("flds %1; fstps %0" : "=m"(diffuse[i]) : "m"(light[1 + i]) : "st");
-    }
+    for (unsigned i = 0; i != 3; ++i) direction[i] = -light[16 + i];
+    for (unsigned i = 0; i != 3; ++i) ambient[i] = light[9 + i];
+    for (unsigned i = 0; i != 3; ++i) diffuse[i] = light[1 + i];
     upload(16, direction, 1);
     upload(17, ambient, 1);
     upload(18, diffuse, 1);
 
     const auto* const eye = method<const void*>(dxg_scene_view_100c589c, 0x20);
     float eye_position[4];
-    __asm__ volatile("flds 8(%3); flds 4(%3); flds (%3); fstps %0; fstps %1; fstps %2"
-                     : "=m"(eye_position[0]), "=m"(eye_position[1]), "=m"(eye_position[2])
-                     : "r"(eye) : "memory", "st", "st(1)", "st(2)");
+    std::memcpy(eye_position, eye, 3 * sizeof(float));
     eye_position[3] = 1.0f;
     upload(19, eye_position, 1);
     // Native sets only c20.x; the embedded shader never reads c20.yzw.
     upload_scalar(20, 0x1.400002p+2f);
 
     float environment_rotation[16];
-    float roll;
-    __asm__ volatile("flds %1; fstps %0"
-                     : "=m"(roll) : "m"(packed_cell<float>(dxg_active_renderer_100b5aa0, 0x11)) : "st");
+    const float roll = packed_cell<float>(dxg_active_renderer_100b5aa0, 0x11).value;
     dxg_traversal_roll_matrix_10063220(environment_rotation, roll);
     transpose_dxg_projection_1006296d(environment_rotation, environment_rotation);
     upload(21, environment_rotation, 4);
@@ -1611,10 +1633,7 @@ void __cdecl setup_dxg_mega_shader_100065e0(std::uint8_t* packet) {
     transpose_dxg_projection_1006296d(lightmap_orientation, lightmap_orientation);
     upload(25, lightmap_orientation, 4);
     float lightmap_position[4];
-    for (unsigned i = 0; i != 3; ++i) {
-        __asm__ volatile("flds %1; fchs; fstps %0"
-                         : "=m"(lightmap_position[i]) : "m"(lightmap_origin[i]) : "st");
-    }
+    for (unsigned i = 0; i != 3; ++i) lightmap_position[i] = -lightmap_origin[i];
     lightmap_position[3] = 1.0f;
     upload(29, lightmap_position, 1);
     upload_scalar(30, 0.1f);

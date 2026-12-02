@@ -104,24 +104,18 @@ AppearanceRegisters make_pair(Word low, Word high) {
 }
 Word address(const void *pointer) { return reinterpret_cast<Word>(pointer); }
 
-// Table dispatch through EAX must not replace the caller's EDX.
 template <unsigned Slot>
-__declspec(naked) AppearanceRegisters __fastcall call_graph_slot(void *, void *,
-                                                                 void *) {
-  enum { displacement = Slot * sizeof(void *) };
-  __asm {
-        mov eax, [ecx]
-        jmp dword ptr [eax + displacement]
-  }
+AppearanceRegisters __fastcall call_graph_slot(void *object, void *edx,
+                                               void *argument) {
+  const auto table = methods(object);
+  return reinterpret_cast<GraphMethod>(table[Slot])(object, edx, argument);
 }
 
-// The renderer base copies the graph carrier into AL on the unnamed path.
-__declspec(naked) AppearanceRegisters __fastcall
-copy_appearance_base(void *, void *, void *, void *) {
-  __asm {
-        mov eax, [esp + 8]
-        jmp copy_renderer_object_data_005d8800
-  }
+AppearanceRegisters __fastcall
+copy_appearance_base(void *source, void *edx, void *destination, void *graph) {
+  const bool ok =
+      copy_renderer_object_data_005d8800(source, edx, destination, graph);
+  return make_pair(ok ? 1u : 0u, address(edx));
 }
 
 AppearanceRegisters diagnostic_double_words(const volatile Word *words) {
@@ -174,33 +168,19 @@ AppearanceRegisters __fastcall initialize_appearance_005de840(void *object) {
   return make_pair(address(object), address(object));
 }
 
-// 005D8280. The allocator uses the saved ECX word. Keep the returned EDX
-// on failure and the constructor's EDX on success for the clone path.
-__declspec(naked) void *__cdecl create_appearance_005d8280() {
-  __asm {
-        push ecx
-        lea eax, [esp]
-        push 09Dh
-        push eax
-        call _memAlloc
-        add esp, 8
-        test eax, eax
-        jz no_appearance
-        mov ecx, [esp]
-        test ecx, ecx
-        jz no_appearance
-        call initialize_appearance_005de840
-        test eax, eax
-        jz done
-        inc dword ptr [eax + 4]
-    done:
-        pop ecx
-        ret
-    no_appearance:
-        xor eax, eax
-        pop ecx
-        ret
+// Server 005D8280.
+void *__cdecl create_appearance_005d8280() {
+  void *allocation = nullptr;
+  if (static_cast<int>(_memAlloc(&allocation, 0x9du)) != 0 &&
+      allocation != nullptr) {
+    auto *const appearance = reinterpret_cast<void *>(
+        eax_word(initialize_appearance_005de840(allocation)));
+    if (appearance != nullptr) {
+      ++*reinterpret_cast<Word *>(static_cast<std::uint8_t *>(appearance) + 4);
+    }
+    return appearance;
   }
+  return nullptr;
 }
 
 __declspec(noinline) PersistentLoadingInfo **__cdecl
@@ -217,8 +197,9 @@ initialize_appearance_registration_005d82d0() {
   return head;
 }
 
-__declspec(naked) void __cdecl cpp_initializer_005d82c0() {
-  __asm { jmp initialize_appearance_registration_005d82d0 }
+// Server 005D82C0.
+void __cdecl cpp_initializer_005d82c0() {
+  initialize_appearance_registration_005d82d0();
 }
 
 const char *__fastcall appearance_name_005e3eb0(void *) {
@@ -378,50 +359,26 @@ copy_appearance_data_005debc0(void *source, void *edx, void *destination,
   return make_pair((luminosity & ~0xffu) | status, normal_scale);
 }
 
-// Preserve lookup ECX/EDX into the factory, factory EDX into copy, and
-// the last callback's EDX alongside the EAX result.
-__declspec(naked) AppearanceRegisters __fastcall
-copy_appearance_graph_005df040(void *, void *, void *) {
-  __asm {
-        push ebx
-        push esi
-        mov esi, [esp + 0Ch]
-        mov ebx, ecx
-        push ebx
-        mov ecx, esi
-        mov eax, [esi]
-        call dword ptr [eax + 0Ch]
-        test eax, eax
-        jnz lookup_hit
-        push edi
-        call create_appearance_005d8280
-        mov edi, eax
-        test edi, edi
-        jz return_copy
-        push esi
-        push edi
-        mov ecx, ebx
-        call copy_appearance_data_005debc0
-        test al, al
-        push edi
-        jnz publish
-        call PersistentObject::release
-        add esp, 4
-        xor edi, edi
-        jmp return_copy
-    publish:
-        mov edx, [esi]
-        push ebx
-        mov ecx, esi
-        call dword ptr [edx + 8]
-    return_copy:
-        mov eax, edi
-        pop edi
-    lookup_hit:
-        pop esi
-        pop ebx
-        ret 4
+// Server 005DF040.
+AppearanceRegisters __fastcall
+copy_appearance_graph_005df040(void *object, void *edx, void *graph) {
+  const auto existing = call_graph_slot<3>(graph, edx, object);
+  if (eax_word(existing) != 0) {
+    return existing;
   }
+  void *const copy = create_appearance_005d8280();
+  if (copy == nullptr) {
+    return make_pair(0, edx_word(existing));
+  }
+  const auto copied = copy_appearance_data_005debc0(object, nullptr, copy, graph);
+  if (static_cast<std::uint8_t>(copied) == 0) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return make_pair(0, edx_word(copied));
+  }
+  using Publish = void(__fastcall *)(void *, Table, void *, void *);
+  const auto table = methods(graph);
+  reinterpret_cast<Publish>(table[2])(graph, table, object, copy);
+  return make_pair(address(copy), address(table));
 }
 
 } // namespace nr2003::server

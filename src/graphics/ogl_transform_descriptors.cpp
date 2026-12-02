@@ -204,9 +204,11 @@ void* __fastcall finalize_animated_10016b90(void* object) {
 }
 
 std::uint16_t compare_float(long double left, const float& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 long double bounds_extent(const void* bounds, unsigned axis) {
@@ -225,10 +227,7 @@ bool __cdecl ogl_archive_bounds_smaller(const void* proposed, const void* curren
     const auto current_area = (cz * cy + cz * cx) + cy * cx;
     const auto proposed_z = static_cast<long double>(az);
     const auto proposed_area = (proposed_z * ay + proposed_z * ax) + ay * ax;
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status)
-                     : "t"(proposed_area), "u"(current_area) : "st", "st(1)");
-    return (status & 0x0500u) == 0x0100u;
+    return proposed_area < current_area;
 }
 
 namespace {
@@ -302,8 +301,7 @@ bool install_keys(AnimatedTransform& object, const volatile AnimatedDescriptor& 
 void normalize_quaternion_100583d0(Quaternion& rotation) {
     auto& q = rotation.xyzw;
     const long double w = q[3], z = q[2], y = q[1], x = q[0];
-    auto length = ((x * x + y * y) + z * z) + w * w;
-    __asm__ volatile("fsqrt" : "=t"(length) : "0"(length));
+    const auto length = __builtin_sqrtl(((x * x + y * y) + z * z) + w * w);
     const auto inverse = 1.0L / length;
     for (float& component : q) binding_store_float(&component, inverse * component);
 }

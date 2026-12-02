@@ -11,9 +11,19 @@ alignas(4) std::uint8_t ogl_saved_light_vector_1017a8a0[16];
 alignas(4) std::uint8_t ogl_saved_light_vector_1017a88c[16];
 
 namespace {
+using ActiveTextureFn = void(__stdcall*)(GLenum);
+
 void initialize_light(std::uint8_t* channels) {
     for (unsigned offset = 0; offset < 12; offset += 4) ogl_module_store(channels, offset, 0.0f);
     ogl_module_store(channels, 12, 1.0f);
+}
+
+void apply_tex_env_mode(std::uint32_t mode) {
+    if (mode == 1) {
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+    } else if (mode == 2) {
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    }
 }
 }
 
@@ -33,211 +43,95 @@ void __cdecl initialize_ogl_static_1004c510() { initialize_light(ogl_saved_light
 void __cdecl initialize_ogl_static_1004c550() { initialize_light(ogl_saved_light_vector_1017a8a0); }
 void __cdecl initialize_ogl_static_1004c590() { initialize_light(ogl_saved_light_vector_1017a88c); }
 
-// rend_ogl.dll 1002A8E0..1002A9BD. Preserve sampled APIs and native public packets.
-__declspec(naked) std::uint32_t __fastcall apply_ogl_material_lighting_1002a8e0(void*, void*, std::uint32_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call publish_ogl_fog_color_1004c610
-        push eax
-        push 0b66h
-        call glFogfv
-        mov eax, dword ptr [esi + 014h]
-        push eax
-        call glCallList
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 019h]
-        cmp eax, 01h
-        jle loc_1002a924
-        mov eax, dword ptr [ogl_capabilities_10075d60 + 02bh]
-        test eax, eax
-        je loc_1002a924
-        mov ecx, dword ptr [ogl_capabilities_10075d60 + 027h]
-        mov dword ptr [ogl_capabilities_10075d60 + 0ch], 00h
-        push ecx
-        call eax
-    loc_1002a924:
-        mov eax, dword ptr [esi + 08h]
-        test eax, eax
-        jne loc_1002a95d
-        mov esi, dword ptr [esi + 0ch]
-        cmp esi, 01h
-        jne loc_1002a93a
-        push 01e01h
-        jmp loc_1002a944
-    loc_1002a93a:
-        cmp esi, 02h
-        jne loc_1002a954
-        push 02100h
-    loc_1002a944:
-        push 02200h
-        push 02300h
-        call glTexEnvi
-    loc_1002a954:
-        call disable_ogl_lighting_1004c7d0
-        pop esi
-        ret 04h
-    loc_1002a95d:
-        mov cl, byte ptr [ogl_lighting_inputs_10072430]
-        test cl, cl
-        je loc_1002a97a
-        cmp eax, 01h
-        jne loc_1002a973
-        call apply_ogl_ambient_lighting_1004c810
-        jmp loc_1002a9a5
-    loc_1002a973:
-        call apply_ogl_stored_lighting_1004c900
-        jmp loc_1002a9a5
-    loc_1002a97a:
-        call disable_ogl_lighting_1004c7d0
-        mov esi, dword ptr [esi + 010h]
-        cmp esi, 01h
-        jne loc_1002a9a0
-        push 01e01h
-        push 02200h
-        push 02300h
-        call glTexEnvi
-        pop esi
-        ret 04h
-    loc_1002a9a0:
-        cmp esi, 02h
-        jne loc_1002a9ba
-    loc_1002a9a5:
-        push 02100h
-        push 02200h
-        push 02300h
-        call glTexEnvi
-    loc_1002a9ba:
-        pop esi
-        ret 04h
+// rend_ogl.dll 1002A8E0..1002A9BD.
+std::uint32_t __fastcall apply_ogl_material_lighting_1002a8e0(void* self, void*, std::uint32_t) {
+    const auto* obj = static_cast<const std::uint8_t*>(self);
+    glFogfv(GL_FOG_COLOR, static_cast<const GLfloat*>(publish_ogl_fog_color_1004c610()));
+    glCallList(*reinterpret_cast<const GLuint*>(obj + 0x14));
+
+    if (*reinterpret_cast<const std::int32_t*>(ogl_capabilities_10075d60 + 0x19) > 1) {
+        const auto active_texture = *reinterpret_cast<const ActiveTextureFn*>(ogl_capabilities_10075d60 + 0x2b);
+        if (active_texture != nullptr) {
+            const auto base_unit = *reinterpret_cast<const std::uint32_t*>(ogl_capabilities_10075d60 + 0x27);
+            *reinterpret_cast<std::uint32_t*>(ogl_capabilities_10075d60 + 0x0c) = 0;
+            active_texture(base_unit);
+        }
     }
+
+    const auto light_mode = *reinterpret_cast<const std::uint32_t*>(obj + 0x08);
+    if (light_mode == 0) {
+        apply_tex_env_mode(*reinterpret_cast<const std::uint32_t*>(obj + 0x0c));
+        disable_ogl_lighting_1004c7d0();
+        return 0;
+    }
+
+    if (ogl_lighting_inputs_10072430[0] != 0) {
+        if (light_mode == 1) {
+            apply_ogl_ambient_lighting_1004c810();
+        } else {
+            apply_ogl_stored_lighting_1004c900();
+        }
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+        return 0;
+    }
+
+    disable_ogl_lighting_1004c7d0();
+    apply_tex_env_mode(*reinterpret_cast<const std::uint32_t*>(obj + 0x10));
+    return 0;
 }
-// rend_ogl.dll 1004C7D0..1004C802. Preserve sampled APIs and native public packets.
-__declspec(naked) std::uint32_t __cdecl disable_ogl_lighting_1004c7d0() {
-    __asm {
-        mov al, byte ptr [ogl_lighting_inputs_10072430 + 03ch]
-        test al, al
-        je loc_1004c7ed
-        mov eax, dword ptr [ogl_light_registry_1017a910 + 0ch]
-        cmp eax, 01h
-        je loc_1004c7ed
-        cmp eax, 03h
-        je loc_1004c7ed
-        cmp eax, 04h
-        jne loc_1004c802
-    loc_1004c7ed:
-        push 0b50h
-        call glDisable
-        mov dword ptr [ogl_light_registry_1017a910 + 0ch], 02h
-    loc_1004c802:
-        _emit 0C3h
+
+// rend_ogl.dll 1004C7D0..1004C802.
+std::uint32_t __cdecl disable_ogl_lighting_1004c7d0() {
+    auto& state = *reinterpret_cast<std::uint32_t*>(ogl_light_registry_1017a910 + 0x0c);
+    if (ogl_lighting_inputs_10072430[0x3c] == 0 || state == 1 || state == 3 || state == 4) {
+        glDisable(GL_LIGHTING);
+        state = 2;
     }
+    return 0;
 }
-// rend_ogl.dll 1004C810..1004C8F2. Preserve sampled APIs and native public packets.
-__declspec(naked) std::uint32_t __cdecl apply_ogl_ambient_lighting_1004c810() {
-    __asm {
-        mov al, byte ptr [ogl_lighting_inputs_10072430 + 011h]
-        sub esp, 020h
-        test al, al
-        je loc_1004c8da
-        mov al, byte ptr [ogl_lighting_inputs_10072430 + 03ch]
-        test al, al
-        je loc_1004c841
-        mov eax, dword ptr [ogl_light_registry_1017a910 + 0ch]
-        cmp eax, 01h
-        je loc_1004c841
-        cmp eax, 02h
-        je loc_1004c841
-        cmp eax, 04h
-        jne loc_1004c8ef
-    loc_1004c841:
-        push esi
-        push 0b50h
-        call glEnable
-        mov eax, dword ptr [ogl_lighting_inputs_10072430 + 04h]
-        mov ecx, dword ptr [ogl_lighting_inputs_10072430 + 08h]
-        mov edx, dword ptr [ogl_lighting_inputs_10072430 + 0ch]
-        mov esi, glLightfv
-        mov dword ptr [esp + 014h], eax
-        lea eax, [esp + 014h]
-        push eax
-        push 01200h
-        push 04000h
-        mov dword ptr [esp + 024h], ecx
-        mov dword ptr [esp + 028h], edx
-        mov dword ptr [esp + 02ch], 03f800000h
-        mov dword ptr [esp + 010h], 00h
-        mov dword ptr [esp + 014h], 00h
-        mov dword ptr [esp + 018h], 00h
-        mov dword ptr [esp + 01ch], 00h
-        call esi
-        lea ecx, [esp + 04h]
-        push ecx
-        push 01201h
-        push 04000h
-        call esi
-        lea edx, [esp + 04h]
-        push edx
-        push 01202h
-        push 04000h
-        call esi
-        pop esi
-        mov dword ptr [ogl_light_registry_1017a910 + 0ch], 03h
-        add esp, 020h
-        _emit 0C3h
-    loc_1004c8da:
-        push 0b50h
-        call glDisable
-        mov dword ptr [ogl_light_registry_1017a910 + 0ch], 03h
-    loc_1004c8ef:
-        add esp, 020h
-        _emit 0C3h
+
+// rend_ogl.dll 1004C810..1004C8F2.
+std::uint32_t __cdecl apply_ogl_ambient_lighting_1004c810() {
+    auto& state = *reinterpret_cast<std::uint32_t*>(ogl_light_registry_1017a910 + 0x0c);
+    if (ogl_lighting_inputs_10072430[0x11] == 0) {
+        glDisable(GL_LIGHTING);
+        state = 3;
+        return 0;
     }
+
+    if (ogl_lighting_inputs_10072430[0x3c] == 0 || state == 1 || state == 2 || state == 4) {
+        glEnable(GL_LIGHTING);
+        const float ambient[4] = {
+            *reinterpret_cast<const float*>(ogl_lighting_inputs_10072430 + 0x04),
+            *reinterpret_cast<const float*>(ogl_lighting_inputs_10072430 + 0x08),
+            *reinterpret_cast<const float*>(ogl_lighting_inputs_10072430 + 0x0c),
+            1.0f,
+        };
+        const float zero[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+        glLightfv(GL_LIGHT0, GL_AMBIENT, ambient);
+        glLightfv(GL_LIGHT0, GL_DIFFUSE, zero);
+        glLightfv(GL_LIGHT0, GL_SPECULAR, zero);
+        state = 3;
+    }
+    return 0;
 }
-// rend_ogl.dll 1004C900..1004C98F. Preserve sampled APIs and native public packets.
-__declspec(naked) std::uint32_t __cdecl apply_ogl_stored_lighting_1004c900() {
-    __asm {
-        mov al, byte ptr [ogl_lighting_inputs_10072430 + 03ch]
-        test al, al
-        je loc_1004c91d
-        mov eax, dword ptr [ogl_light_registry_1017a910 + 0ch]
-        cmp eax, 01h
-        je loc_1004c91d
-        cmp eax, 02h
-        je loc_1004c91d
-        cmp eax, 03h
-        jne loc_1004c98f
-    loc_1004c91d:
-        mov al, byte ptr [ogl_light_registry_1017a910 + 010h]
-        test al, al
-        jne loc_1004c980
-        push esi
-        mov esi, glLightfv
-        push offset ogl_stored_ambient_1017a82c
-        push 01200h
-        push 04000h
-        call esi
-        push offset ogl_stored_diffuse_1017a804
-        push 01201h
-        push 04000h
-        call esi
-        push offset ogl_stored_diffuse_1017a804
-        push 01202h
-        push 04000h
-        call esi
-        mov al, byte ptr [ogl_lighting_inputs_10072430 + 011h]
-        pop esi
-        test al, al
-        je loc_1004c985
-        push 0b50h
-        call glEnable
-        mov dword ptr [ogl_light_registry_1017a910 + 0ch], 04h
-        _emit 0C3h
-    loc_1004c980:
-        call apply_ogl_ambient_lighting_1004c810
-    loc_1004c985:
-        mov dword ptr [ogl_light_registry_1017a910 + 0ch], 04h
-    loc_1004c98f:
-        _emit 0C3h
+
+// rend_ogl.dll 1004C900..1004C98F.
+std::uint32_t __cdecl apply_ogl_stored_lighting_1004c900() {
+    auto& state = *reinterpret_cast<std::uint32_t*>(ogl_light_registry_1017a910 + 0x0c);
+    if (ogl_lighting_inputs_10072430[0x3c] == 0 || state == 1 || state == 2 || state == 3) {
+        if (ogl_light_registry_1017a910[0x10] == 0) {
+            glLightfv(GL_LIGHT0, GL_AMBIENT, reinterpret_cast<const GLfloat*>(ogl_stored_ambient_1017a82c));
+            glLightfv(GL_LIGHT0, GL_DIFFUSE, reinterpret_cast<const GLfloat*>(ogl_stored_diffuse_1017a804));
+            glLightfv(GL_LIGHT0, GL_SPECULAR, reinterpret_cast<const GLfloat*>(ogl_stored_diffuse_1017a804));
+            if (ogl_lighting_inputs_10072430[0x11] != 0) {
+                glEnable(GL_LIGHTING);
+            }
+        } else {
+            apply_ogl_ambient_lighting_1004c810();
+        }
+        state = 4;
     }
+    return 0;
 }
 }

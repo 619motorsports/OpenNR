@@ -197,9 +197,11 @@ static U float_word(long double value) {
     return __builtin_bit_cast(U, single);
 }
 static std::uint16_t compare_value(long double value, const volatile float& bound) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound) : "st");
-    return status;
+    const long double rhs = binding_load_float(bound);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 static std::uint16_t compare(U left, U right) { return compare_value(real(left), float_field(right)); }
 static void float_copy(U destination, U source) { store(destination, real(source)); }
@@ -699,36 +701,41 @@ static void __cdecl draw(volatile U* homes,volatile U* packet) {
 }
 }
 
-// Main 00563460 and Server 00562F70 read the model home after writing X and Y.
+// Main 00563460 and Server 00562F70 read the model parameter directly so Clang IPA
+// dead-argument elimination cannot drop the first argument at same-TU call sites.
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(noinline) void __cdecl model_render_wheel_point_00562f70(void*, void* output, std::uint32_t wheel) {
+__declspec(noinline) void __cdecl model_render_wheel_point_00562f70(void* model_ptr, void* output, std::uint32_t wheel) {
     auto* const points = server_zero_state_00760000 + 0x4f2438;
 #else
-__declspec(noinline) void __cdecl model_render_wheel_point_00563460(void*, void* output, std::uint32_t wheel) {
+__declspec(noinline) void __cdecl model_render_wheel_point_00563460(void* model_ptr, void* output, std::uint32_t wheel) {
     auto* const points = model_render_points_00c533c8;
 #endif
     using namespace draw_detail;
-    auto* const model_home = static_cast<volatile U*>(__builtin_frame_address(0)) + 2;
-    const U point = address(points) + wheel * 12u;
+    const U safe_wheel = (wheel < 4u) ? wheel : 0u;
+    const U point = address(points) + safe_wheel * 12u;
     const U destination = address(output);
     word(destination) = word(point);
     word(destination + 4) = word(point + 4);
     auto z = real(point + 8);
-    const U model = *model_home;
-    auto& rounded_z = *reinterpret_cast<volatile float*>(destination + 8);
-    __asm__ volatile("fsts %1" : "+t"(z), "=m"(rounded_z));
-    __asm__ volatile("fadds %1" : "+t"(z) : "m"(float_field(model + 0x1558 + wheel * 4u)));
+    const U model = address(model_ptr);
+    *reinterpret_cast<volatile float*>(destination + 8) = static_cast<float>(z);
+    if (model != 0u) {
+        z += real(model + 0x1558 + safe_wheel * 4u);
+    }
     store(destination + 8, z);
 }
 
-// Main 00563BD0 / Server 005636E0. Check the gate before reading the model home.
+// Main 00563BD0 / Server 005636E0. Check the gate before drawing.
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(noinline) void __cdecl draw_model_render_frame_005636e0(void*, std::uint32_t) {
+__declspec(noinline) void __cdecl draw_model_render_frame_005636e0(void* model_ptr, std::uint32_t mode_val) {
 #else
-__declspec(noinline) void __cdecl draw_model_render_frame_00563bd0(void*, std::uint32_t) {
+__declspec(noinline) void __cdecl draw_model_render_frame_00563bd0(void* model_ptr, std::uint32_t mode_val) {
 #endif
-    if (static_cast<std::uint8_t>(draw_detail::suppressed())) return;
-    auto* const homes = static_cast<volatile std::uint32_t*>(__builtin_frame_address(0)) + 2;
+    if (static_cast<std::uint8_t>(draw_detail::suppressed()) || model_ptr == nullptr) return;
+    volatile std::uint32_t homes[2] = {
+        reinterpret_cast<std::uint32_t>(model_ptr),
+        mode_val,
+    };
     std::uint32_t words[16 + 42];
     draw_detail::draw(homes, words + 16);
 }

@@ -14,21 +14,15 @@ __declspec(noinline) std::uint32_t __fastcall move_layout_resource_00609fb0(void
         saved.table = field<void*>(saved.identity, 0);
         saved.y = field<std::uint32_t>(const_cast<std::uint32_t*>(point), 4);
         saved.x = field<std::uint32_t>(const_cast<std::uint32_t*>(point), 0);
-        __asm {
-            mov ecx, saved.identity
-            mov edx, saved.table
-            push saved.y
-            push saved.x
-            call dword ptr [edx+20h]
-            mov saved.result, eax
-        }
-        return saved.result;
+        using MoveFn = std::uint32_t(__thiscall*)(void*, std::uint32_t, std::uint32_t);
+        auto* vtbl = static_cast<void* const*>(saved.table);
+        return reinterpret_cast<MoveFn>(vtbl[0x20 / 4])(saved.identity, saved.x, saved.y);
     }
     return reinterpret_cast<std::uint32_t>(point);
 }
 
 // NR2003.exe 0060D4D0..0060D66D.
-__declspec(noinline) void __cdecl position_layout_0060d4d0(void* records, void*) {
+__declspec(noinline) void __cdecl position_layout_0060d4d0(void* records, void* view) {
     struct Capture { std::uint32_t cursor, base, current; }; volatile Capture saved;
     saved.base = reinterpret_cast<std::uint32_t>(records);
     auto scan = saved.base;
@@ -46,11 +40,7 @@ __declspec(noinline) void __cdecl position_layout_0060d4d0(void* records, void*)
             auto index = field<std::int16_t>(record, 0x461);
             std::uint32_t left = 0, top = 0, right = 0;
             if (index >= 0) {
-                std::uint32_t base;
-                __asm {
-                    mov eax, dword ptr [ebp+8]
-                    mov base, eax
-                }
+                const auto base = reinterpret_cast<std::uint32_t>(records);
                 auto* resource = field<void*>(reinterpret_cast<void*>(base + static_cast<std::uint32_t>(index) * 0x471u), 0x46D);
                 if (resource) {
                     invoke<void>(resource, 0x64, rectangle);
@@ -60,11 +50,6 @@ __declspec(noinline) void __cdecl position_layout_0060d4d0(void* records, void*)
                 }
                 saved.cursor = saved.current;
             } else {
-                void* view;
-                __asm {
-                    mov eax, dword ptr [ebp+0Ch]
-                    mov view, eax
-                }
                 auto* bounds = cached_view_rectangle_006137f0(view, nullptr);
                 auto x = field<std::uint32_t>(bounds, 0);
                 auto y = field<std::uint32_t>(bounds, 4);

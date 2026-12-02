@@ -2,6 +2,7 @@
 #include "../runtime/rts.h"
 #include "car_resources.h"
 #include "season_profile_fields.h"
+#include "series_flag.h"
 #include "session_model_geometry.h"
 #include "task_thread.h"
 
@@ -62,20 +63,10 @@ std::int32_t series_count_0056bb40() {
   return *reinterpret_cast<const volatile std::int32_t *>(at(0x00c5ba90));
 }
 
-const char *series_root_0056bb30() { return "series"; }
 const char *cars_directory_004fdd60() { return "cars"; }
 const char *profile_series_directory_00445140() { return text(0x008962a0); }
 
 constexpr std::int32_t series_record_size = 0x6c;
-
-__declspec(noinline) const char *__cdecl
-series_directory_0056bbd0(std::int32_t index) {
-  if (index <= -1)
-    index = series_index_0056bb50();
-  return index < series_count_0056bb40()
-             ? text(0x00c5b3f4 + series_record_size * index)
-             : text(0x00c5bb66);
-}
 
 std::int32_t series_car_category_0056bc30(std::int32_t index) {
   if (index <= -1)

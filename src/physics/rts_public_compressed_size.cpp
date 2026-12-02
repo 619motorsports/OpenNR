@@ -28,14 +28,7 @@ std::uint32_t __cdecl rts_file_compressed_size_100030d0(const void* input, std::
 }
 
 // rts.dll 10003130, 79 bytes. Both cursor and remaining updates follow all forward copies.
-__declspec(noinline) std::uint32_t __cdecl rts_public_implode_input_10003130(void*, std::uint32_t*, void*) {
-    volatile std::uint32_t* words;
-    __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
-    }
-    auto* data = reinterpret_cast<void*>(words[2]);
-    auto* count = reinterpret_cast<void*>(words[1]);
+__declspec(noinline) std::uint32_t __cdecl rts_public_implode_input_10003130(void* output, std::uint32_t* count, void* data) {
     const auto remaining = field<std::uint32_t>(data, 12);
     const auto requested = field<std::uint32_t>(count);
     const auto amount = remaining > requested ? requested : remaining;
@@ -43,7 +36,6 @@ __declspec(noinline) std::uint32_t __cdecl rts_public_implode_input_10003130(voi
     const auto* base = field<const void*>(data, 4);
     const auto cursor = field<std::uint32_t>(data, 8);
     const void* input = add(const_cast<void*>(base), cursor);
-    void* output = reinterpret_cast<void*>(words[0]);
     implode_detail::copy_words(output, input, amount >> 2);
     implode_detail::copy_bytes(output, input, amount & 3);
     const auto late_cursor = field<std::uint32_t>(data, 8);

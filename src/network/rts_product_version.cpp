@@ -1,7 +1,12 @@
 #include "rts_product_version.h"
 #include "rts_message_format.h"
+#include "rts_product_version_queries.h"
+#include "physics/rts_deferred_loader.h"
+#include "physics/rts_profile_native_error.h"
+#include <Windows.h>
+#include <intrin.h>
+#include "rts_product_startup.h"
 
-// rts.dll 10014980, 64 bytes. Retain the native reverse-order version reads.
 const char* __cdecl productVersionString() {
     using namespace nr2003::network;
     if (*reinterpret_cast<volatile char*>(rts_product_version_text_1002bba8) == 0) {
@@ -24,3 +29,4 @@ int __cdecl productMajorVersion() {
 int __cdecl productMinorVersion() {
     return nr2003::network::rts_product_version_numbers_10058b30[1];
 }
+

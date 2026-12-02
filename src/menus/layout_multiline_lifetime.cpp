@@ -14,97 +14,66 @@ namespace nr2003::menus {
 using pump_detail::field;
 
 // NR2003.exe 005FCA70..005FCABE.
-__declspec(noinline) void __fastcall dispose_multiline_sprite_005fca70(void* sprite, void*) {
-    struct Capture { void* sprite; void* font; } volatile saved;
-    saved.sprite = sprite;
-    field<void* const*>(saved.sprite, 0) = layout_multiline_sprite_table_006f8f10;
-    clear_multiline_rows_005fcee0(saved.sprite, nullptr);
-    saved.font = field<void*>(saved.sprite, 0x6F);
-    if (saved.font) {
-        __asm {
-            push saved.font
-            call resource_manager_00611db0
-            mov ecx, eax
-            call ResourceManager::release_00612950
-        }
+void __fastcall dispose_multiline_sprite_005fca70(void* sprite, void*) {
+    field<void* const*>(sprite, 0) = layout_multiline_sprite_table_006f8f10;
+    clear_multiline_rows_005fcee0(sprite, nullptr);
+
+    void* const font = field<void*>(sprite, 0x6F);
+    if (font != nullptr) {
+        resource_manager_00611db0()->release_00612950(font);
     }
-    const auto rows = field<void*>(saved.sprite, 0x53);
-    if (rows) {
+
+    void* const rows = field<void*>(sprite, 0x53);
+    if (rows != nullptr) {
         mem_free_005cfccc(rows);
-        field<void*>(saved.sprite, 0x53) = nullptr;
-        field<std::uint32_t>(saved.sprite, 0x47) = 0;
-        field<std::uint32_t>(saved.sprite, 0x4B) = 0;
+        field<void*>(sprite, 0x53) = nullptr;
+        field<std::uint32_t>(sprite, 0x47) = 0;
+        field<std::uint32_t>(sprite, 0x4B) = 0;
     }
-    dispose_view_resource_base_00615080(saved.sprite, nullptr);
+
+    dispose_view_resource_base_00615080(sprite, nullptr);
 }
 
 // NR2003.exe 005FD930..005FD951.
-__declspec(noinline) void* __fastcall destroy_multiline_sprite_005fd930(void* sprite, void*, std::uint32_t) {
-    struct Capture { void* sprite; std::uint32_t flags; } volatile saved;
-    saved.sprite = sprite;
-    dispose_multiline_sprite_005fca70(saved.sprite, nullptr);
-    __asm {
-        movzx eax, byte ptr [ebp + 8]
-        mov saved.flags, eax
+void* __fastcall destroy_multiline_sprite_005fd930(void* sprite, void*, std::uint32_t flags) {
+    dispose_multiline_sprite_005fca70(sprite, nullptr);
+    if ((flags & 1u) != 0 && sprite != nullptr) {
+        mem_free_005cfccc(sprite);
     }
-    if ((saved.flags & 1u) && saved.sprite) mem_free_005cfccc(saved.sprite);
-    return saved.sprite;
+    return sprite;
 }
 
-// NR2003.exe 005FCB50..005FCB84. Keep EDX untouched between native calls
-// and restore the caller's frame before tail-jumping to the base disposal.
-__declspec(naked) void __fastcall dispose_multiline_control_005fcb50(void*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        push edi
-        mov dword ptr [esi], offset layout_multiline_control_table_006f8f78
-        mov byte ptr [esi + 16h], 0
-        call clear_dialog_message_005fce80
+// NR2003.exe 005FCB50..005FCB84.
+void __fastcall dispose_multiline_control_005fcb50(void* control, void*) {
+    using DestroyChildFn = void* (__fastcall*)(void*, void*, std::uint32_t);
 
-        mov edi, dword ptr [esi + 1B2h]
-        mov ecx, dword ptr [edi]
-        test ecx, ecx
-        je clear_holder
-        mov eax, dword ptr [ecx]
-        push 1
-        call dword ptr [eax + 4]
-    clear_holder:
-        mov dword ptr [edi], 0
-        mov ecx, esi
-        pop edi
-        pop esi
-        jmp dispose_multiline_base_005fdbe0
+    field<void* const*>(control, 0) = layout_multiline_control_table_006f8f78;
+    field<std::uint8_t>(control, 0x16) = 0;
+    clear_dialog_message_005fce80(control, nullptr);
+
+    auto** const holder = field<void**>(control, 0x1B2);
+    if (void* const child = *holder) {
+        auto* const vtable = *static_cast<void* const* const*>(child);
+        reinterpret_cast<DestroyChildFn>(vtable[0x04 / 4])(child, nullptr, 1);
     }
+    *holder = nullptr;
+
+    dispose_multiline_base_005fdbe0(control, nullptr);
 }
 
-// Separate stock entries: both return without changing registers or popping an argument.
-__declspec(naked) void __fastcall multiline_control_noop_005fdb00(void*, void*) {
-    __asm { _emit 0xC3 }
-}
+// NR2003.exe 005FDB00.
+void __fastcall multiline_control_noop_005fdb00(void*, void*) {}
 
-__declspec(naked) void __fastcall multiline_control_noop_005fdb10(void*, void*) {
-    __asm { _emit 0xC3 }
-}
+// NR2003.exe 005FDB10.
+void __fastcall multiline_control_noop_005fdb10(void*, void*) {}
 
-// NR2003.exe 005FDB20..005FDB41. Read the first stack-home byte after disposal.
-__declspec(naked) void* __fastcall destroy_multiline_control_005fdb20(void*, void*, std::uint32_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call dispose_multiline_control_005fcb50
-        test byte ptr [esp + 8], 1
-        je return_receiver
-        test esi, esi
-        je return_receiver
-        push esi
-        call mem_free_005cfccc
-        add esp, 4
-    return_receiver:
-        mov eax, esi
-        pop esi
-        ret 4
+// NR2003.exe 005FDB20..005FDB41.
+void* __fastcall destroy_multiline_control_005fdb20(void* control, void*, std::uint32_t flags) {
+    dispose_multiline_control_005fcb50(control, nullptr);
+    if ((flags & 1u) != 0 && control != nullptr) {
+        mem_free_005cfccc(control);
     }
+    return control;
 }
 
 void* const layout_multiline_sprite_table_006f8f10[26] = {

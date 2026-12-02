@@ -81,12 +81,11 @@ void draw_instance_pass(void* instance, Word flag, unsigned slot) {
 }
 
 template<class T> unsigned compare_x87(long double left, T right) {
-    std::uint16_t status;
-    if constexpr (sizeof(T) == sizeof(float))
-        __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    else
-        __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status & 0x4500u;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 float peak_channel(void* rgb) {

@@ -2,8 +2,6 @@
 #include "embedded_car_interface.h"
 #include "physical_model_contact_pass.h"
 
-#pragma runtime_checks("", off)
-
 namespace nr2003::server {
 using core::PhysicalBankLookup;
 using core::PhysicalBankNext;
@@ -40,82 +38,44 @@ enum : std::uint32_t {
 }
 
 // Server 00554C50: read the live chassis iteration limit.
-__declspec(naked) std::uint32_t __cdecl session_contact_iteration_limit_00554c50() {
-    __asm {
-        mov eax, dword ptr [server_zero_state_00760000 + iteration_limit]
-        ret
-    }
+std::uint32_t __cdecl session_contact_iteration_limit_00554c50() {
+    return *reinterpret_cast<const volatile std::uint32_t*>(server_zero_state_00760000 + iteration_limit);
 }
 
-// Server 005B1CA0..005B1DB3. Both caller homes survive the pass and final tail jump.
-// Server 00578930 has no relocations and uses the shared 00578E20 visitor.
-__declspec(naked) std::uint32_t __cdecl visit_session_models_005b1ca0(PhysicalBankLookup, PhysicalBankNext) {
-    __asm {
-        push esi
-        mov esi, [esp + 0ch]
-        push edi
-        mov edi, [esp + 0ch]
-        push esi
-        push edi
-        mov ecx, offset server_zero_state_00760000 + bank
-        call begin_physical_contact_pass_005784d0
-        mov ecx, offset server_zero_state_00760000 + bank
-        call prepare_physical_contacts_00578570
-        push offset prepare_contact_model_005b1dc0
-        mov ecx, offset server_zero_state_00760000 + bank
-        call visit_other_model_payloads_00578e20
-        call prepare_session_contacts_00551990
-        mov dword ptr [server_zero_state_00760000 + iteration], 0
-        call session_contact_iteration_limit_00554c50
-        cmp dword ptr [server_zero_state_00760000 + iteration], eax
-        jge finish
-    repeat_iteration:
-        push offset advance_contact_model_005b1f00
-        mov ecx, offset server_zero_state_00760000 + bank
-        mov byte ptr [server_zero_state_00760000 + phase], 1
-        call visit_other_model_payloads_00578e20
-        call solve_session_contacts_005534d0
-        mov ecx, offset server_zero_state_00760000 + bank
-        call solve_physical_contact_links_005788b0
-        push offset update_contact_model_005b1f40
-        mov ecx, offset server_zero_state_00760000 + bank
-        call visit_other_model_payloads_00578e20
-        call refresh_session_contacts_00553fe0
-        push offset apply_contact_model_005b1f20
-        mov ecx, offset server_zero_state_00760000 + bank
-        mov byte ptr [server_zero_state_00760000 + phase], 0
-        call visit_other_model_payloads_00578e20
-        call apply_session_contacts_00553ff0
-        mov ecx, offset server_zero_state_00760000 + bank
-        call apply_physical_contact_links_005788f0
-        push offset update_contact_model_005b1f40
-        mov ecx, offset server_zero_state_00760000 + bank
-        call visit_other_model_payloads_00578e20
-        call refresh_session_contacts_00553fe0
-        // Server 005F5B30 is the same relocation-free sample copy as Main 005F6020.
-        push offset restore_car_samples_005f6020
-        mov ecx, offset server_zero_state_00760000 + bank
-        call visit_other_model_payloads_00578e20
-        call restore_session_contacts_00554020
-        push esi
-        push edi
-        call update_contact_session_models_005543e0
-        mov edx, dword ptr [server_zero_state_00760000 + iteration]
-        add esp, 8
-        inc edx
-        mov dword ptr [server_zero_state_00760000 + iteration], edx
-        call session_contact_iteration_limit_00554c50
-        cmp dword ptr [server_zero_state_00760000 + iteration], eax
-        jl repeat_iteration
-    finish:
-        push offset finish_contact_model_005b20b0
-        mov ecx, offset server_zero_state_00760000 + bank
-        call visit_other_model_payloads_00578e20
-        pop edi
-        pop esi
-        jmp finish_session_contacts_00554030
+// Server 005B1CA0..005B1DB3.
+std::uint32_t __cdecl visit_session_models_005b1ca0(PhysicalBankLookup lookup, PhysicalBankNext next) {
+    auto* const bank_ptr = server_zero_state_00760000 + bank;
+    auto& iter = *reinterpret_cast<volatile std::int32_t*>(server_zero_state_00760000 + iteration);
+    auto& phase_flag = server_zero_state_00760000[phase];
+
+    begin_physical_contact_pass_005784d0(bank_ptr, nullptr, lookup, next);
+    prepare_physical_contacts_00578570(bank_ptr, nullptr);
+    visit_other_model_payloads_00578e20(bank_ptr, nullptr, &prepare_contact_model_005b1dc0);
+    prepare_session_contacts_00551990();
+
+    iter = 0;
+    while (iter < static_cast<std::int32_t>(session_contact_iteration_limit_00554c50())) {
+        phase_flag = 1;
+        visit_other_model_payloads_00578e20(bank_ptr, nullptr, &advance_contact_model_005b1f00);
+        solve_session_contacts_005534d0();
+        solve_physical_contact_links_005788b0(bank_ptr, nullptr);
+        visit_other_model_payloads_00578e20(bank_ptr, nullptr, &update_contact_model_005b1f40);
+        refresh_session_contacts_00553fe0();
+
+        phase_flag = 0;
+        visit_other_model_payloads_00578e20(bank_ptr, nullptr, &apply_contact_model_005b1f20);
+        apply_session_contacts_00553ff0();
+        apply_physical_contact_links_005788f0(bank_ptr, nullptr);
+        visit_other_model_payloads_00578e20(bank_ptr, nullptr, &update_contact_model_005b1f40);
+        refresh_session_contacts_00553fe0();
+
+        visit_other_model_payloads_00578e20(bank_ptr, nullptr, &restore_car_samples_005f6020);
+        restore_session_contacts_00554020();
+        update_contact_session_models_005543e0(lookup, next);
+        iter = iter + 1;
     }
+
+    visit_other_model_payloads_00578e20(bank_ptr, nullptr, &finish_contact_model_005b20b0);
+    return finish_session_contacts_00554030();
 }
 } // namespace nr2003::server
-
-#pragma runtime_checks("", restore)

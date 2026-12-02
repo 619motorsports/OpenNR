@@ -408,17 +408,9 @@ void __thiscall complete_track_rule_lane_00416940(StartupTrackRules *self,
     *field(0xfbu + lane) = 1;
 }
 
-// Server 0041ADE0: ignores the session receiver and copies the lane before
-// calling the getter. The completion leaf pops that copy, not the original.
-__declspec(naked) void __thiscall complete_session_lane_0041ade0(
-    StartupSession *, Index) {
-  __asm {
-    mov eax, dword ptr [esp + 4]
-    push eax
-    call track_session_rules_00415210
-    mov ecx, eax
-    call complete_track_rule_lane_00416940
-    ret 4
-  }
+// Server 0041ADE0: ignores the session receiver and forwards the lane to the
+// track-session rules object.
+void __thiscall complete_session_lane_0041ade0(StartupSession *, Index lane) {
+  complete_track_rule_lane_00416940(track_session_rules_00415210(), lane);
 }
 } // namespace nr2003::server

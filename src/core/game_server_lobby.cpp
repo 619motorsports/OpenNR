@@ -33,36 +33,17 @@ std::uint32_t __cdecl close_body(volatile std::uint32_t* cursor) {
         clear_selected_server_model_0050f1b0();
     }
     release_active_server_models_004f9930();
-    // The phase word stays pending through sequence selection and the context visitor.
-    __asm {
-        push 1
-        call set_game_server_phase_00544e70
-        call next_server_sequence_00544bc0
-        push offset reset_server_context_phase_00544c50
-        mov dword ptr [game_server_session_00bebd38+40h],eax
-        call visit_server_state_contexts_00544de0
-        add esp,8
-    }
+    set_game_server_phase_00544e70(1);
+    field(game_server_session_00bebd38, 0x40) = next_server_sequence_00544bc0();
+    visit_server_state_contexts_00544de0(reset_server_context_phase_00544c50);
     if (field(game_server_session_00bebd38,0xad)) {
         const auto identity=field(game_server_session_00bebd38,0x112);
         auto* model=reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(nr::physics::model_records_00acca30)+identity*0x2214u);
         auto* sender=context(field(model,0x138f));
-        std::uint32_t index;
-        using network::context_index_005c2e10;
-        __asm {
-            push model
-            call clear_server_model_004f5ef0
-            push sender
-            push offset server_local_model_configuration_00bef23b
-            call install_server_model_004f5e70
-            push identity
-            push sender
-            call mark_server_model_removed_004f7fe0
-            push sender
-            call context_index_005c2e10
-            mov index,eax
-            add esp,18h
-        }
+        clear_server_model_004f5ef0(model);
+        install_server_model_004f5e70(server_local_model_configuration_00bef23b, sender);
+        mark_server_model_removed_004f7fe0(sender, identity);
+        const auto index = static_cast<std::uint32_t>(network::context_index_005c2e10(sender));
         reset_model_bits(record(index),identity);
         field(game_server_session_00bebd38,0xad)=0;
     }
@@ -162,21 +143,12 @@ __declspec(noinline) void __cdecl mark_server_model_removed_004f7fe0(std::uint8_
 }
 #pragma runtime_checks("", restore)
 
-// Main 004F9CD0..004F9E6D, 414 bytes. Refresh limits through the native final tail boundary.
-__declspec(naked) void __cdecl close_game_server_models_004f9cd0() {
-    __asm {push ecx
-        push esi
-        lea eax,[esp+4]
-        push eax
-        call close_body
-        add esp,4
-        test eax,eax
-        pop esi
-        lea esp,[esp+4]
-        jz done
-        jmp refresh_server_selection_limits_004f8dc0
-    done:
-        ret}
+// Main 004F9CD0..004F9E6D, 414 bytes.
+void __cdecl close_game_server_models_004f9cd0() {
+    volatile std::uint32_t cursor = 0;
+    if (close_body(&cursor)) {
+        refresh_server_selection_limits_004f8dc0();
+    }
 }
 
 // Main 004FA2C0..004FA344, 133 bytes. The captured sender survives both context-index queries.

@@ -233,6 +233,14 @@ Word __cdecl decode_mass_00424020(Word word) {
   return biased_integer(static_cast<long double>(as_float(word)) *
                         inverse_mass_scale);
 }
+
+// These callbacks use the same conversions but have distinct stock addresses.
+Word __cdecl encode_mass_00424110(Word word) {
+  return encode_mass_00424000(word);
+}
+Word __cdecl decode_mass_00424130(Word word) {
+  return decode_mass_00424020(word);
+}
 Word __cdecl convert_00424050(Word word) {
   return float_bits(static_cast<long double>(as_integer(word)) /
                     0x1.68db8cp-2f);
@@ -327,8 +335,7 @@ constexpr ParameterDescriptor descriptors[]{
     integer_range(1, 9, 1, 4),
     integer_range(-50, 150, 5, 0, encode_mass_00424000,
                   decode_mass_00424020), // 004240C0/E0
-    integer_range(-200, 150, 5, 0, encode_mass_00424000,
-                  decode_mass_00424020), // 00424110/30
+    integer_range(-200, 150, 5, 0, encode_mass_00424110, decode_mass_00424130),
     integer_range(-150, 150, 5, 0, encode_mass_00424000, decode_mass_00424020),
     integer_range(0, 9, 1, 4),
     integer_range(0, 0, 1, 0),
@@ -362,6 +369,16 @@ static_assert(sizeof descriptors / sizeof *descriptors == 51);
 // Like the native initialized descriptor, this is shared by all setup objects.
 ParameterDescriptor model_limit_descriptor =
     integer_range(1, 22, 1, 1, convert_00424050, convert_00424070);
+
+constexpr auto background_damper_3 = integer_range(3, 3, 1, 3);
+constexpr auto background_damper_4 = integer_range(4, 4, 1, 4);
+constexpr auto background_spring =
+    integer_range(350, 350, 25, 350, convert_00423f30, convert_00423f50);
+constexpr auto background_mass =
+    integer_range(-200, 0, 5, 0, encode_mass_00424110, decode_mass_00424130);
+// Main 00721FD8 / Server 00720FD8: the selector updates this separate limit.
+ParameterDescriptor background_car_limit_descriptor =
+    integer_range(55, 55, 1, 55, convert_004241d0, convert_004241f0);
 
 constexpr auto integer(unsigned descriptor) { return descriptor | 0x80u; }
 // The row type can differ from its descriptor type. The last 55 rows have no
@@ -465,6 +482,83 @@ volatile T &replay_field(const void *object, Word offset = 0) {
 
 Byte *replay_cell(Word address) { return state + (address - base); }
 
+// Paired 00424690.
+void reset_background_car_setup_00424690(volatile ParameterEntry *entries) {
+  entries[6].kind = 3;
+  entries[6].descriptor = &descriptors[23];
+  entries[7].kind = 3;
+  entries[7].descriptor = &descriptors[23];
+  entries[14].kind = 3;
+  entries[14].descriptor = &descriptors[23];
+  entries[15].kind = 3;
+  entries[15].descriptor = &descriptors[23];
+  entries[22].kind = 4;
+  entries[22].descriptor = &descriptors[13];
+  entries[23].kind = 4;
+  entries[23].descriptor = &descriptors[13];
+  entries[63].kind = 4;
+  entries[63].descriptor = &descriptors[25];
+  entries[61].kind = 4;
+  entries[61].descriptor = &descriptors[37];
+}
+
+const void *lookup_background_car_configuration_00432cd0(std::int32_t car_class,
+                                                         Word context) {
+#if defined(NR2003_SERVER_FOREGROUND)
+  constexpr auto *map = car_configuration_map_00724ab8;
+#else
+  constexpr auto *map = car_configuration_map_00725ab8;
+#endif
+  // On Win32, class -1 and context 1 read the live word 20 bytes before
+  // the map. Use a wrapping byte offset, not an array index.
+  const Word offset = (static_cast<Word>(car_class) * 6u + context) * 4u;
+  return reinterpret_cast<const void *>(replay_field<Word>(map, offset));
+}
+
+} // namespace
+
+void __cdecl select_background_car_setup_00424710(std::int32_t car_class,
+                                                  std::uint32_t selection) {
+  volatile auto *const entries = parameter_entries();
+  if (selection != 1) {
+    reset_background_car_setup_00424690(entries);
+    return;
+  }
+
+  entries[6].kind = 3;
+  entries[7].kind = 3;
+  entries[14].kind = 3;
+  entries[15].kind = 3;
+  entries[22].descriptor = &background_spring;
+  entries[23].descriptor = &background_spring;
+  entries[6].descriptor = &background_damper_3;
+  entries[7].descriptor = &background_damper_3;
+  entries[14].descriptor = &background_damper_4;
+  entries[15].descriptor = &background_damper_4;
+  entries[22].kind = 4;
+  entries[23].kind = 4;
+  entries[63].kind = 4;
+  entries[63].descriptor = &background_mass;
+
+  const auto *const configuration =
+      lookup_background_car_configuration_00432cd0(car_class, 1);
+  std::int32_t limit = 55;
+  if (configuration != nullptr) {
+    const auto value = replay_field<std::int32_t>(configuration, 0x1b8);
+    if (value != -1)
+      limit = value;
+  }
+
+  entries[61].kind = 4;
+  volatile auto &descriptor = background_car_limit_descriptor;
+  descriptor.minimum = static_cast<Word>(limit);
+  descriptor.maximum = static_cast<Word>(limit);
+  descriptor.initial = static_cast<Word>(limit);
+  entries[61].descriptor = &background_car_limit_descriptor;
+}
+
+namespace {
+
 void append_setup_name(char *output, const char *source, unsigned limit) {
   while (*output)
     ++output;
@@ -526,9 +620,7 @@ std::int32_t session_kind() {
   const auto address = reinterpret_cast<std::uintptr_t>(replay_cell(0xc05a05));
   const auto row =
       session_index() == 0xffffffffu ? 0u : address + session_index() * 8u;
-  std::int32_t kind;
-  __asm__ volatile("movswl (%1), %0" : "=r"(kind) : "r"(row) : "memory");
-  return kind;
+  return *reinterpret_cast<const volatile std::int16_t *>(row);
 }
 #else
 constexpr Word active_setup = 0xc055c0, track_setup = 0xc03350,
@@ -1299,9 +1391,6 @@ prepare_setup_geometry_00424570(const Byte *setup) {
   const auto *const mapped = calibration_configuration(setup);
   const auto template_index =
       replay_field<Word>(mapped, selector == 0 ? 4 : 0); // 00424210
-  // Keep this load before the compiler builds the geometry call's stack
-  // arguments.
-  __asm__ volatile("" : : "r"(template_index) : "memory");
   auto *const live_config = replay_field<void *>(car, 0x58a);
   const auto raw_setup = replay_field<Word>(live_config, 0x98);
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -1800,22 +1889,25 @@ Word __cdecl refresh_live_setup_00425c20(Byte *setup) {
   // Main/Server 006ED7AC/006EC7AC contain 3EB46DC6 (model_limit_scale).
   const auto controller_scale =
       replay_field<Word>(calibration_controller(), 0x540);
-  __asm__ volatile(
-      "flds %1; fdivs %2; flds %3; fmuls %4; fdivrp %%st, %%st(1); fstps %0"
-      : "=m"(setup_parameter<float>(setup, 0x5b))
-      : "m"(replay_field<float>(replay_cell(refresh_numerator_address))),
-        "m"(replay_field<float>(replay_cell(calibration_scale_address))),
-        "m"(model_limit_scale), "m"(controller_scale)
-      : "st", "st(1)");
+  const float limit_scale = __builtin_bit_cast(float, model_limit_scale);
+  const float controller_scale_f = __builtin_bit_cast(float, controller_scale);
+  const long double ratio =
+      static_cast<long double>(
+          replay_field<float>(replay_cell(refresh_numerator_address))) /
+      static_cast<long double>(
+          replay_field<float>(replay_cell(calibration_scale_address)));
+  const long double denom =
+      static_cast<long double>(limit_scale) *
+      static_cast<long double>(controller_scale_f);
+  setup_parameter<float>(setup, 0x5b) = static_cast<float>(ratio / denom);
 
   // 00425C80 reselects the controller, takes +50C's lock and decodes a double.
   auto *const controller = const_cast<Byte *>(calibration_controller());
   const auto decoded =
       read_protected_setup_sample<std::uint64_t>(controller + 0x50c);
-  __asm__ volatile("fldl %1; fmuls %2; fstps %0"
-                   : "=m"(setup_parameter<float>(setup, 0x5c))
-                   : "m"(decoded), "m"(model_limit_scale)
-                   : "st");
+  setup_parameter<float>(setup, 0x5c) = static_cast<float>(
+      static_cast<long double>(__builtin_bit_cast(double, decoded)) *
+      static_cast<long double>(limit_scale));
 
   auto *bank = replay_cell(refresh_wheel_banks_address);
   for (Word wheel = 0; wheel != 4; ++wheel, bank += 0xa39) {
@@ -1838,17 +1930,14 @@ Word __cdecl refresh_live_setup_00425c20(Byte *setup) {
     const auto encoded = replay_field<Word>(data);
     const auto bits = encoded ^ replay_field<Word>(key);
     unlock_setup_sample(lock);
-    __asm__ volatile("flds %1; fstps %0"
-                     : "=m"(setup_parameter<float>(setup, 0x57 + wheel))
-                     : "m"(bits)
-                     : "st");
+    setup_parameter<float>(setup, 0x57 + wheel) = __builtin_bit_cast(float, bits);
   }
   return 4; // EAX at the native loop exit.
 }
 
 // Live reset of one constructed lane: Main 00550F10 / Server 00550A20.
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(noinline) void __cdecl reset_recorded_bank_00550a20(Word) {
+__declspec(noinline) void __cdecl reset_recorded_bank_00550a20(Word index) {
   constexpr Word weather_address = 0x00e0a8a4;
   constexpr auto store_sample = store_protected_float_0051bf00;
   constexpr auto timestamp = rdtsc_005cf80c;
@@ -1862,7 +1951,7 @@ __declspec(noinline) void __cdecl reset_recorded_bank_00550a20(Word) {
   const bool warmer =
       mode == 7u && replay_field<std::int32_t>(replay_cell(0xc05850)) < 4;
 #else
-__declspec(noinline) void __cdecl reset_recorded_bank_00550f10(Word) {
+__declspec(noinline) void __cdecl reset_recorded_bank_00550f10(Word index) {
   constexpr Word weather_address = 0x00e0b834;
   constexpr auto store_sample = network::store_protected_float_0051c3f0;
   constexpr auto timestamp = rdtsc_005cfcfc;
@@ -1874,10 +1963,6 @@ __declspec(noinline) void __cdecl reset_recorded_bank_00550f10(Word) {
                           network::selected_double_mode_0055a690()) == 7u &&
                       network::record_controller_stage_0055a730() < 4;
 #endif
-  // The incoming index home becomes the shared Float32 sample after the raw
-  // setup load.
-  auto *const home = static_cast<Byte *>(__builtin_frame_address(0)) + 8;
-  const auto index = replay_field<Word>(home);
   Word scratch = replay_field<Word>(replay_cell(weather_address));
   const auto setup_word = setup_parameter(replay_cell(active_setup), index);
   auto *const bank =
@@ -1886,13 +1971,12 @@ __declspec(noinline) void __cdecl reset_recorded_bank_00550f10(Word) {
                                index * 0xa39u);
   static constexpr float weather_offsets[]{11.0f, 22.0f};
   static constexpr Word kelvin_bias = 0x43889333;
-  __asm__ volatile("flds %1; fadds %2; fadds %3; fstps %0"
-                   : "=m"(replay_field<Word>(home))
-                   : "m"(scratch), "m"(weather_offsets[warmer]),
-                     "m"(kelvin_bias)
-                   : "st", "memory");
+  const float sample_value = static_cast<float>(
+      static_cast<long double>(__builtin_bit_cast(float, scratch)) +
+      static_cast<long double>(weather_offsets[warmer]) +
+      static_cast<long double>(__builtin_bit_cast(float, kelvin_bias)));
 
-  const auto *const sample = reinterpret_cast<const float *>(home);
+  const auto *const sample = &sample_value;
   auto *const first = bank + 0x160;
   if (warmer) {
     store_sample(first, nullptr, sample);
@@ -1977,13 +2061,9 @@ void __cdecl reset_recorded_banks_00550de0() {
 void __cdecl reset_recorded_banks_005512d0() {
   constexpr auto reset_lane = reset_recorded_bank_00550f10;
 #endif
-  // Pass the physical homes explicitly; the lane reads and overwrites them.
-  __asm__ volatile(
-      "pushl $0; call %P[entry]; pushl $1; call %P[entry]; "
-      "pushl $2; call %P[entry]; pushl $3; call %P[entry]; addl $16, %%esp"
-      :
-      : [entry] "i"(reset_lane)
-      : "eax", "ecx", "edx", "cc", "memory");
+  for (Word lane = 0; lane != 4; ++lane) {
+    reset_lane(lane);
+  }
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -2098,19 +2178,13 @@ std::uint8_t *__cdecl reset_local_replay_parameters_00559870() {
   return initialize_double();
 }
 
-// Main 00558770 / Server 00558280. The cdecl argument slot also saves ECX;
-// popping it restores ECX without changing the callee's EAX result.
+// Main 00558770 / Server 00558280.
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) Byte *__fastcall finish_session_setup_calibration_00558280(Byte *) {
+Byte *__fastcall finish_session_setup_calibration_00558280(Byte *setup) {
 #else
-__declspec(naked) Byte *__fastcall finish_session_setup_calibration_00558770(Byte *) {
+Byte *__fastcall finish_session_setup_calibration_00558770(Byte *setup) {
 #endif
-  __asm {
-    push ecx
-    call finish_setup_calibration_00424860
-    pop ecx
-    ret
-  }
+  return finish_setup_calibration_00424860(setup);
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)

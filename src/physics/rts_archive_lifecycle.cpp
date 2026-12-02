@@ -5,12 +5,9 @@ namespace nr::physics {
 using archive_detail::field;
 using archive_detail::add;
 
-// rts.dll 10005B50, 6 bytes. Only AL changes in the original getter.
-__declspec(naked) std::uint32_t __cdecl rts_file_initialized_10005b50() {
-    __asm {
-        mov al, byte ptr [nr2003::network::rts_file_started_1003bde4]
-        ret
-    }
+// rts.dll 10005B50, 6 bytes.
+std::uint32_t __cdecl rts_file_initialized_10005b50() {
+    return nr2003::network::rts_file_started_1003bde4;
 }
 
 // rts.dll 10008170, 367 bytes. The byte, file handle and produced count share the native scratch region.

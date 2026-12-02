@@ -62,54 +62,35 @@ __declspec(noinline) void* __cdecl find_layout_event_0060e250(void* node, std::i
 }
 
 // NR2003.exe 0060E0B0..0060E136.
-__declspec(noinline) void __cdecl bind_layout_event_0060e0b0(void* records, void*) {
-    struct Capture { void* binding; void* record; void* resource; void* node; }; volatile Capture saved;
-    __asm {
-        mov eax, dword ptr [ebp+0Ch]
-        mov saved.binding, eax
-    }
-    saved.record = find_layout_record_0060e070(records, field<const char*>(saved.binding, 0));
-    if (!saved.record) return;
-    void** incoming;
-    __asm {
-        lea eax, [ebp+0Ch]
-        mov incoming, eax
-    }
-    if (!mem_allocate_005cfce4(incoming, 24)) return;
-    __asm {
-        mov eax, dword ptr [ebp+0Ch]
-        mov saved.node, eax
-    }
-    if (!saved.node) return;
-    auto key = field<std::uint32_t>(saved.binding, 4);
-    field<void*>(saved.node, 0x10) = nullptr;
-    field<std::uint32_t>(saved.node, 0) = key;
-    auto mode = field<std::uint32_t>(saved.binding, 8);
-    field<void*>(saved.node, 0x14) = nullptr;
-    field<std::uint32_t>(saved.node, 8) = mode;
-    if (!mode) field<void*>(saved.node, 0xC) = field<void*>(saved.binding, 0xC);
-    else field<void*>(saved.node, 0xC) = field<void*>(saved.binding, 0x10);
-    auto user = field<std::uint32_t>(saved.binding, 0x14);
-    saved.resource = field<void*>(saved.record, 0x46D);
-    field<std::uint32_t>(saved.node, 4) = user;
-    auto* root = field<void*>(saved.resource, 0x1A9);
-    auto* result = insert_layout_event_0060e1f0(root, saved.node);
-    field<void*>(saved.resource, 0x1A9) = result;
+__declspec(noinline) void __cdecl bind_layout_event_0060e0b0(void* records, void* binding) {
+    auto* record = find_layout_record_0060e070(records, field<const char*>(binding, 0));
+    if (!record) return;
+    void* node = nullptr;
+    if (!mem_allocate_005cfce4(&node, 24) || !node) return;
+    auto key = field<std::uint32_t>(binding, 4);
+    field<void*>(node, 0x10) = nullptr;
+    field<std::uint32_t>(node, 0) = key;
+    auto mode = field<std::uint32_t>(binding, 8);
+    field<void*>(node, 0x14) = nullptr;
+    field<std::uint32_t>(node, 8) = mode;
+    if (!mode) field<void*>(node, 0xC) = field<void*>(binding, 0xC);
+    else field<void*>(node, 0xC) = field<void*>(binding, 0x10);
+    auto user = field<std::uint32_t>(binding, 0x14);
+    auto* resource = field<void*>(record, 0x46D);
+    field<std::uint32_t>(node, 4) = user;
+    auto* root = field<void*>(resource, 0x1A9);
+    auto* result = insert_layout_event_0060e1f0(root, node);
+    field<void*>(resource, 0x1A9) = result;
 }
 
 // NR2003.exe 0060E1C0..0060E1E9.
-__declspec(noinline) void __cdecl bind_layout_events_0060e1c0(void*, void* bindings) {
-    struct Capture { void* records; std::uint32_t cursor; }; volatile Capture saved;
-    saved.cursor = reinterpret_cast<std::uint32_t>(bindings);
-    if (!saved.cursor || !field<std::uint32_t>(bindings, 0)) return;
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov saved.records, eax
-    }
+__declspec(noinline) void __cdecl bind_layout_events_0060e1c0(void* records, void* bindings) {
+    auto cursor = reinterpret_cast<std::uint32_t>(bindings);
+    if (!cursor || !field<std::uint32_t>(bindings, 0)) return;
     do {
-        bind_layout_event_0060e0b0(saved.records, reinterpret_cast<void*>(saved.cursor));
-        auto next = field<std::uint32_t>(reinterpret_cast<void*>(saved.cursor), 24);
-        saved.cursor += 24u;
+        bind_layout_event_0060e0b0(records, reinterpret_cast<void*>(cursor));
+        auto next = field<std::uint32_t>(reinterpret_cast<void*>(cursor), 24);
+        cursor += 24u;
         if (!next) return;
     } while (true);
 }
@@ -125,42 +106,22 @@ __declspec(noinline) void __fastcall invoke_layout_handler_005fadc0(void* receiv
 }
 
 // NR2003.exe 0060DFF0..0060E063.
-__declspec(noinline) void __cdecl dispatch_layout_event_0060dff0(void* view, void* resource, std::int32_t, std::uint32_t) {
-    struct Capture { void* view; void* resource; void* receiver; void* node; std::int32_t key; std::uint32_t event; std::uint32_t* incoming; }; volatile Capture saved;
-    saved.view = view;
-    if (!saved.view) return;
-    saved.resource = resource;
-    if (!saved.resource) return;
-    __asm {
-        mov eax, dword ptr [ebp+10h]
-        mov saved.key, eax
-    }
-    auto* root = field<void*>(saved.resource, 0x1A9);
-    saved.receiver = field<void*>(saved.view, 0x3D);
-    saved.node = find_layout_event_0060e250(root, saved.key);
-    while (saved.node) {
-        __asm {
-            mov eax, dword ptr [ebp+10h]
-            mov saved.key, eax
-        }
-        if (saved.key != field<std::int32_t>(saved.node, 0)) return;
-        auto mode = field<std::uint32_t>(saved.node, 8);
-        auto user = field<std::uint32_t>(saved.node, 4);
+__declspec(noinline) void __cdecl dispatch_layout_event_0060dff0(void* view, void* resource, std::int32_t key, std::uint32_t event_word) {
+    if (!view || !resource) return;
+    auto* root = field<void*>(resource, 0x1A9);
+    auto* receiver = field<void*>(view, 0x3D);
+    auto* node = find_layout_event_0060e250(root, key);
+    while (node) {
+        if (key != field<std::int32_t>(node, 0)) return;
+        auto mode = field<std::uint32_t>(node, 8);
+        auto user = field<std::uint32_t>(node, 4);
         if (!mode) {
-            __asm {
-                mov eax, dword ptr [ebp+14h]
-                mov saved.event, eax
-            }
-            reinterpret_cast<void(__cdecl*)(void*, void*, std::uint32_t, std::uint32_t)>(field<void*>(saved.node, 0xC))(saved.view, saved.resource, user, saved.event);
+            reinterpret_cast<void(__cdecl*)(void*, void*, std::uint32_t, std::uint32_t)>(field<void*>(node, 0xC))(view, resource, user, event_word);
         } else {
-            __asm {
-                lea eax, [ebp+14h]
-                mov saved.incoming, eax
-            }
-            auto* callback = field<void*>(saved.node, 0xC);
-            invoke_layout_handler_005fadc0(saved.receiver, nullptr, callback, mode, saved.resource, user, saved.incoming);
+            auto* callback = field<void*>(node, 0xC);
+            invoke_layout_handler_005fadc0(receiver, nullptr, callback, mode, resource, user, &event_word);
         }
-        saved.node = field<void*>(saved.node, 0x14);
+        node = field<void*>(node, 0x14);
     }
 }
 }

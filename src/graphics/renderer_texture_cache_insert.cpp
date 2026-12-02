@@ -7,12 +7,13 @@
 
 #if defined(NR2003_SERVER_FOREGROUND)
 #include "renderer_texture_image_lifetime.h"
-#include "runtime/rts_startup.h"
 
 namespace nr2003::server {
 
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 std::int32_t __cdecl register_exit_006c4a50(void (__cdecl*)());
+extern const char node_allocation_name_0073373c[];
+extern "C" std::int32_t __cdecl server_bgcar_alloc_005cf7f4(void**, std::uint32_t);
 
 // server.exe 005E44A0..005E44C8. The allocator anchor is in Server's zero state.
 __declspec(noinline) void* __cdecl texture_node_allocator_005e44a0() {
@@ -29,17 +30,19 @@ __declspec(noinline) void* __cdecl texture_node_allocator_005e44a0() {
 namespace {
 using menus::ResourceNodeBase;
 using menus::initialize_node_base_0045b1f0;
-using menus::node_allocation_name_0073473c;
 constexpr auto get_allocator = texture_node_allocator_005e44a0;
 constexpr auto copy_key = copy_texture_cache_key_005e43c0;
 constexpr auto key_less = texture_cache_less_005e44f0;
-
-// Server 0045BAA0 ignores the receiver, count and label, forwarding size to 005CF7F4.
-__declspec(noinline) void* __fastcall allocate_texture_node_0045baa0(
-    void*, void*, std::uint32_t size, std::int32_t, const char*) {
-    void* allocation = nullptr;
-    return static_cast<int>(::_memAlloc(&allocation, size)) != 0 ? allocation : nullptr;
 }
+
+// Server 0045BAA0..0045BACA: allocates a texture cache node via server_bgcar_alloc_005cf7f4.
+void* __fastcall allocate_texture_node_0045baa0(
+    void*, void*, std::uint32_t size, std::int32_t, const char*) {
+    void* result = nullptr;
+    if (server_bgcar_alloc_005cf7f4(&result, size) == 0) {
+        return nullptr;
+    }
+    return result;
 }
 
 // server.exe 005E4140..005E4380.
@@ -63,7 +66,7 @@ __declspec(noinline) void* __fastcall texture_cache_insert_005e4630(
     auto* allocator = static_cast<std::uint8_t*>(get_allocator());
 #if defined(NR2003_SERVER_FOREGROUND)
     auto* inserted = static_cast<Node*>(allocate_texture_node_0045baa0(
-        allocator + 0x114, nullptr, 0x114, 1, node_allocation_name_0073473c));
+        allocator + 0x114, nullptr, 0x114, 1, node_allocation_name_0073373c));
 #else
     auto* pool = reinterpret_cast<ResourceNodeAllocator*>(allocator + 0x114);
     auto* inserted = static_cast<Node*>(pool->allocate_0045baa0(0x114, 1, node_allocation_name_0073473c));

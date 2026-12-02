@@ -7,26 +7,15 @@ namespace {
 
 void update_audio_root_voice(menus::AudioRoot* root, void** input, const float* gains) {
     using nr::physics::track_one_006e97d8;
-    auto* voice = *static_cast<void* const volatile*>(input);
-    __asm {
-        mov eax, voice
-        cmp byte ptr [eax + 153h], 0
-        je unity_gain
-        mov ecx, root
-        fld dword ptr [ecx + 0ch]
-        jmp store_gain
-    unity_gain:
-        fld dword ptr [track_one_006e97d8]
-    store_gain:
-        fstp dword ptr [eax + 3ch]
-        mov ecx, [eax + 24h]
-        mov edx, gains
-        fld dword ptr [edx + ecx * 4]
-        fmul dword ptr [eax + 3ch]
-        fmul dword ptr [eax + 20h]
-        fstp dword ptr [eax + 2ch]
-    }
-    auto* bytes = static_cast<std::uint8_t*>(voice);
+    auto* bytes = static_cast<std::uint8_t*>(*static_cast<void* const volatile*>(input));
+    const float gain = *reinterpret_cast<volatile std::uint8_t*>(bytes + 0x153) != 0
+        ? static_cast<volatile menus::AudioRoot*>(root)->gain
+        : track_one_006e97d8;
+    *reinterpret_cast<volatile float*>(bytes + 0x3c) = gain;
+    const auto channel = *reinterpret_cast<const volatile std::uint32_t*>(bytes + 0x24);
+    const float base = *reinterpret_cast<const volatile float*>(bytes + 0x20);
+    *reinterpret_cast<volatile float*>(bytes + 0x2c) = static_cast<float>(
+        static_cast<double>(gains[channel]) * static_cast<double>(gain) * static_cast<double>(base));
     *reinterpret_cast<volatile std::uint32_t*>(bytes + 0x40) = 0x3f800000;
     *reinterpret_cast<volatile std::uint32_t*>(bytes + 0x44) = 0;
 }

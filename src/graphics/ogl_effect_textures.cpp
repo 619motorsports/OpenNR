@@ -89,10 +89,6 @@ __declspec(noinline) std::uint32_t __fastcall load_ogl_skidmark_texture_1000df80
         auto image = scratch.allocation;
         if (image) {
             auto file_output = const_cast<PapyFile**>(&scratch.file);
-            __asm {
-                push offset ogl_effect_skidmark_file_1006eca8
-                push file_output
-            }
             ogl_frame_field<std::uint32_t>(image, 4) = 1;
             ogl_frame_field<std::uint32_t>(image, 8) = 0;
             ogl_frame_field<std::uint32_t>(image, 0xC) = 0;
@@ -108,12 +104,7 @@ __declspec(noinline) std::uint32_t __fastcall load_ogl_skidmark_texture_1000df80
             ogl_frame_field<std::uint32_t>(image, 0x3D) = 0;
             ogl_frame_field<std::uint8_t>(image, 0x41) = 0;
             ogl_frame_field<const void*>(image, 0) = ogl_image_table_10065830;
-            std::uint32_t opened;
-            __asm {
-                call libfileOpenRead
-                add esp, 8
-                mov opened, eax
-            }
+            const std::uint32_t opened = static_cast<std::uint32_t>(libfileOpenRead(file_output, ogl_effect_skidmark_file_1006eca8));
             if (opened) {
                 if (load_ogl_image_100114e0(image, nullptr, ogl_effect_skidmark_name_1006ecb8, scratch.file, 0, 0, 1)) {
                     auto renderer = ogl_renderer_interface_10079e64;

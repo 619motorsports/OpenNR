@@ -305,13 +305,10 @@ void report_error(Word error) { // 005A61D0
   submit_transfer(at<Byte *>(chat_context), 0x41, size, &reply);
 }
 
-// 004FD670 invokes the callback with the caller's ignored text still pending.
-__declspec(naked) Result __fastcall invoke_no_argument(Command *, void *,
-                                                       char *) {
-  __asm {
-    call dword ptr [ecx + 0ch]
-    ret 4
-  }
+// 004FD670.
+Result __fastcall invoke_no_argument(Command *command, void *, char *) {
+  using Callback = Result(__cdecl *)();
+  return reinterpret_cast<Callback>(at<Word>(command, 0x0c))();
 }
 const Table no_argument_table{
     reinterpret_cast<Invoke>(invoke_no_argument)}; // 006F2E80
@@ -900,31 +897,22 @@ Result __cdecl eject(char *argument) {
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
-// 005A7F90 starts the x87 arithmetic before the counter and row stores.
+// 005A7F90.
 const float phase_one = 1.0f;
 const Word phase_margin = 0x38d1b717;
 void record_response(Result model, Word response) {
-  using nr2003::core::_ftol;
   auto *state = phase_service;
-  Result required;
-  __asm {
-    mov ecx, response
-    mov eax, model
-    mov ebx, state
-    fld dword ptr [ebx + 2e8h]
-    fadd dword ptr [phase_margin]
-    mov esi, dword ptr [ebx + ecx * 4 + 0ch]
-    lea eax, [eax + eax * 4]
-    inc esi
-    add eax, eax
-    mov dword ptr [ebx + ecx * 4 + 0ch], esi
-    mov dword ptr [ebx + eax + 1eh], ecx
-    mov byte ptr [ebx + eax + 1dh], 0
-    fimul dword ptr [ebx + 8]
-    fadd dword ptr [phase_one]
-    call _ftol
-    mov required, eax
-  }
+  const float margin = *reinterpret_cast<const float *>(&phase_margin);
+  const double ratio =
+      static_cast<double>(at<float>(state, 0x2e8)) + static_cast<double>(margin);
+  at<Result>(state, 0x0c + response * 4u) =
+      at<Result>(state, 0x0c + response * 4u) + 1;
+  const Word row_offset = static_cast<Word>(model) * 10u;
+  at<Word>(state, 0x1e + row_offset) = response;
+  at<Byte>(state, 0x1d + row_offset) = 0;
+  const auto required = static_cast<Result>(
+      ratio * static_cast<double>(at<Result>(state, 8)) +
+      static_cast<double>(phase_one));
   const auto accepted = at<Result>(state, 0x18);
   const auto other = at<Result>(state, 0x14);
   const auto rejected = at<Result>(state, 0x10);

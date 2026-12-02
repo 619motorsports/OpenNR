@@ -1,5 +1,0 @@
-#include "platform_input.h"
-
-namespace nr2003::core {
-const GUID input_device_iid_006fb700 = {0x5944e682, 0xc92e, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0, 0}};
-}

@@ -10,22 +10,13 @@ void* persistent_object_table_006e97e4[3] = {
     reinterpret_cast<void*>(delete_persistent_object_00401d60)
 };
 
-__declspec(naked) void* __fastcall delete_persistent_object_00401d60(void*, void*, std::uint8_t) {
-    __asm {
-        mov al, [esp + 4]
-        push esi
-        mov esi, ecx
-        test al, 1
-        mov dword ptr [esi], offset persistent_object_table_006e97e4
-        jz delete_done
-        push esi
-        call mem_free_005cfccc
-        add esp, 4
-    delete_done:
-        mov eax, esi
-        pop esi
-        ret 4
+// Main 00401D60.
+void* __fastcall delete_persistent_object_00401d60(void* object, void*, std::uint8_t flags) {
+    *reinterpret_cast<void** volatile*>(object) = persistent_object_table_006e97e4;
+    if ((flags & 1u) != 0) {
+        mem_free_005cfccc(object);
     }
+    return object;
 }
 
 }

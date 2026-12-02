@@ -10,6 +10,7 @@
 #include "physics/model_wear.h"
 #include "physics/pit_lane_query.h"
 #include "menus/race_result_submission.h"
+#include <cstring>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -36,135 +37,67 @@ std::uint32_t query(void* object,std::uint32_t offset) {
     auto* table=pointer(word(object));
     return reinterpret_cast<Query>(word(table,offset))(object);
 }
-void build_race(void* object,void* output) {
-    __asm { mov esi,object
-        mov eax,[esi]
-        push 1
-        push 04110624dh
-        push 0d1eb851fh
-        mov ecx,esi
-        call dword ptr [eax+30h]
-        push eax
-        push output
-        call rank_recorded_race_00594340
-        add esp,14h }
+void build_race(void* object, void* output) {
+    auto* const grid = reinterpret_cast<RecordedGridView*>(query(object, 0x30));
+    rank_recorded_race_00594340(output, grid, maximum_low, maximum_high, 1u);
 }
 void finish_race(void* output) {
-    __asm { push output
-        call refresh_recorded_result_states_00594fd0
-        push output
-        call core::retire_result_models_0053a3c0
-        push output
-        call classify_recorded_results_00594f90
-        push output
-        call apply_recorded_race_flags_00539e90
-        add esp,10h
-        push output
-        call nr::physics::race_interface_00538ae0
-        mov ecx,eax
-        call core::ResultRaceTotals::copy_0053da40 }
+    refresh_recorded_result_states_00594fd0(output);
+    core::retire_result_models_0053a3c0(output);
+    classify_recorded_results_00594f90(output);
+    apply_recorded_race_flags_00539e90(output);
+    reinterpret_cast<core::ResultRaceTotals*>(nr::physics::race_interface_00538ae0())->copy_0053da40(output);
 }
-bool start_warning(void* frame,std::uint32_t code) {
-    std::uint8_t found;
-    __asm { mov esi,frame
-        push 0
-        push code
-        mov dword ptr [esi+28h],1
-        mov byte ptr [esi+2ch],0
-        call core::server_error_code_0061cdf0
-        add esp,4
-        lea ecx,[esi+2ch]
-        push eax
-        push 50h
-        push ecx
-        call format_network_message_00619640
-        lea edx,[esi+2ch]
-        push edx
-        push 1
-        call core::write_game_server_report_004fabc0
-        lea eax,[esi+0ch]
-        mov dword ptr [esi+0ch],0
-        push eax
-        call next_state_context_005c2db0
-        add esp,1ch
-        mov found,al }
-    return found!=0;
+bool start_warning(void* frame, std::uint32_t code) {
+    slot(frame, 0x28) = 1;
+    recording_byte(address(frame) + 0x2cu) = 0;
+    const auto error_id = core::server_error_code_0061cdf0(static_cast<std::int32_t>(code));
+    auto* const buffer = static_cast<char*>(at(frame, 0x2c));
+    format_network_message_00619640(buffer, 0x50, error_id, nullptr);
+    core::write_game_server_report_004fabc0(1, buffer);
+    slot(frame, 0x0c) = 0;
+    return next_state_context_005c2db0(reinterpret_cast<std::uint8_t**>(at(frame, 0x0c))) != 0;
 }
 void send_warning(void* frame) {
-    __asm { mov esi,frame
-        lea eax,[esi+28h]
-        lea edi,[esi+2ch]
-        push eax
-        or ecx,-1
-        xor eax,eax
-        repne scasb
-        not ecx
-        add ecx,4
-        push ecx
-        mov ecx,[esi+0ch]
-        push 41h
-        push ecx
-        call submit_context_transfer_005c38b0
-        add esp,10h }
+    const auto length = static_cast<std::uint32_t>(std::strlen(static_cast<const char*>(at(frame, 0x2c)))) + 5u;
+    submit_context_transfer_005c38b0(
+        static_cast<std::uint8_t*>(pointer(slot(frame, 0x0c))), 0x41, length, at(frame, 0x28));
 }
-void warn_contexts(void* frame,std::uint32_t code) {
-    if (!start_warning(frame,code)) return;
+void warn_contexts(void* frame, std::uint32_t code) {
+    if (!start_warning(frame, code)) return;
     do {
-        auto* context=static_cast<std::uint8_t*>(pointer(slot(frame,0x0c)));
-        if (context_state_005c2d40(context)==2) {
-            context=static_cast<std::uint8_t*>(pointer(slot(frame,0x0c)));
-            if (context_mode_005c2d20(context)!=1) send_warning(frame);
+        auto* context = static_cast<std::uint8_t*>(pointer(slot(frame, 0x0c)));
+        if (context_state_005c2d40(context) == 2) {
+            context = static_cast<std::uint8_t*>(pointer(slot(frame, 0x0c)));
+            if (context_mode_005c2d20(context) != 1) send_warning(frame);
         }
-    } while (next_state_context_005c2db0(reinterpret_cast<std::uint8_t**>(at(frame,0x0c))));
+    } while (next_state_context_005c2db0(reinterpret_cast<std::uint8_t**>(at(frame, 0x0c))));
 }
 void select_host(void* frame) {
-    std::uint8_t found;
-    __asm { mov esi,frame
-        lea eax,[esi+10h]
-        push eax
-        mov dword ptr [esi+0a0h],0
-        mov dword ptr [esi+10h],0
-        call next_state_context_005c2db0
-        add esp,4
-        mov found,al }
-    while (found!=0) {
-        if (context_mode_005c2d20(static_cast<std::uint8_t*>(pointer(slot(frame,0x10))))==1) break;
-        found=next_state_context_005c2db0(reinterpret_cast<std::uint8_t**>(at(frame,0x10)));
+    slot(frame, 0xa0) = 0;
+    slot(frame, 0x10) = 0;
+    auto found = next_state_context_005c2db0(reinterpret_cast<std::uint8_t**>(at(frame, 0x10)));
+    while (found != 0) {
+        if (context_mode_005c2d20(static_cast<std::uint8_t*>(pointer(slot(frame, 0x10)))) == 1) break;
+        found = next_state_context_005c2db0(reinterpret_cast<std::uint8_t**>(at(frame, 0x10)));
     }
-    const auto current=slot(frame,0x10);
-    if (current==0) return;
-    const auto index=static_cast<std::uint32_t>(context_index_005c2e10(static_cast<std::uint8_t*>(pointer(current))));
-    const auto model=word(core::game_server_records_00be11a7,index*1004u);
-    if (model!=0) slot(frame,0xa0)=word(pointer(model),0x11ee);
+    const auto current = slot(frame, 0x10);
+    if (current == 0) return;
+    const auto index = static_cast<std::uint32_t>(context_index_005c2e10(static_cast<std::uint8_t*>(pointer(current))));
+    const auto model = word(core::game_server_records_00be11a7, index * 1004u);
+    if (model != 0) slot(frame, 0xa0) = word(pointer(model), 0x11ee);
 }
-void submit_packet(void* frame,void* configuration) {
-    __asm { mov esi,frame
-        mov edi,configuration
-        mov eax,[edi+40h]
-        mov ecx,[esi+20h]
-        push edi
-        mov [esi+9ch],eax
-        mov [esi+0a4h],ecx
-        call core::configuration_track_class_005956a0
-        mov edx,[esi+0ch]
-        mov [esi+0a8h],eax
-        lea eax,[esi+9ch]
-        mov [esi+0ach],edx
-        push eax
-        call menus::submit_race_result_packet_00625c80
-        add esp,8 }
+void submit_packet(void* frame, void* configuration) {
+    slot(frame, 0x9c) = word(configuration, 0x40);
+    slot(frame, 0xa4) = slot(frame, 0x20);
+    slot(frame, 0xa8) = core::configuration_track_class_005956a0(configuration);
+    slot(frame, 0xac) = slot(frame, 0x0c);
+    menus::submit_race_result_packet_00625c80(at(frame, 0x9c));
 }
 bool long_enough(void* frame) {
-    using core::track_reference_00b8fa5c;
-    const std::uint32_t minimum=0x44160000u;
-    std::uint16_t status;
-    __asm { mov edx,frame
-        fild dword ptr [edx+18h]
-        fmul dword ptr [track_reference_00b8fa5c]
-        fcomp dword ptr minimum
-        fnstsw ax
-        mov status,ax }
-    return (status&0x500u)!=0x100u;
+    const auto laps = static_cast<std::int32_t>(slot(frame, 0x18));
+    const float reference = *reinterpret_cast<const volatile float*>(core::track_reference_00b8fa5c);
+    return !(static_cast<double>(laps) * static_cast<double>(reference) < 600.0);
 }
 void collect_rows(void* frame,void* results) {
     auto output=address(frame)+0xb4u;
@@ -267,23 +200,10 @@ void __cdecl finalize_body(SessionResults* object,void* frame) {
     recording_byte(address(object)+0x127du)=1;
 }
 }
-// Main 00539ED0, 1,251 bytes. Keep the native frame and its unwritten 852-byte return-adjacent packet.
-__declspec(naked) void __thiscall SessionResults::finalize_00539ed0() {
-    __asm { sub esp,3e4h
-        push ebp
-        mov ebp,ecx
-        push esi
-        push edi
-        mov eax,esp
-        push eax
-        push ebp
-        call race_finalize_detail::finalize_body
-        add esp,8
-        pop edi
-        pop esi
-        pop ebp
-        add esp,3e4h
-        ret }
+// Main 00539ED0, 1,251 bytes.
+void __thiscall SessionResults::finalize_00539ed0() {
+    alignas(4) std::uint8_t frame[0x3f0];
+    race_finalize_detail::finalize_body(this, frame);
 }
 }
 #pragma optimize("", on)

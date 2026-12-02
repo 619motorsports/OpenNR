@@ -4,7 +4,9 @@
 #include "network/context_status_ratio.h"
 #include "series_flag.h"
 
+#include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <intrin.h>
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -160,19 +162,11 @@ std::uint8_t *volatile *context_home() {
 #endif
 
 constexpr float track_distance_zero = 0.0f;
-// Both comparison wrappers consume the unrounded distance from ST0.
 bool positive_track_distance(std::uint32_t from, std::uint32_t to) {
-  unsigned short status;
-  __asm {
-        push to
-        push from
-        call STATE_PROVIDER(track_pair_wrap_00516d3a, track_pair_wrap_0051684a)
-        fcomp dword ptr [track_distance_zero]
-        add esp, 8
-        fnstsw ax
-        mov status, ax
-  }
-  return (status & 0x4100) == 0;
+  auto *const pair_wrap =
+      reinterpret_cast<double(__cdecl *)(std::uint32_t, std::uint32_t)>(
+          &STATE_PROVIDER(track_pair_wrap_00516d3a, track_pair_wrap_0051684a));
+  return pair_wrap(from, to) > static_cast<double>(track_distance_zero);
 }
 
 using Word = std::uint32_t;
@@ -267,32 +261,19 @@ Word live_configuration_session_index() {
 }
 
 void copy_session_clock(Bytes *target, const Bytes *source) {
-  __asm {
-        mov ecx, source
-        mov edx, target
-        fld qword ptr [ecx]
-        fstp qword ptr [edx]
-  }
+  field<double>(target) = field<double>(source);
 }
 
 void store_live_session_time(Bytes *target) {
   if (session_race()) {
     auto *const race = session_race();
-    static const double zero = 0.0;
-    Bytes keep_time;
-    __asm {
-            mov ecx, race
-            mov eax, [ecx]
-            call dword ptr [eax + 30h]
-            mov edx, target
-            fst qword ptr [edx]
-            fcomp qword ptr [zero]
-            fnstsw ax
-            test ah, 5
-            setp al
-            mov keep_time, al
-    }
-    if (keep_time) return;
+    using GetTime = double(__thiscall *)(void *);
+    const double current_time =
+        field<GetTime>(field<const void *>(race), 0x30)(race);
+    field<double>(target) = current_time;
+    // Keep time when ordered >= 0.0 or unordered (NaN), i.e., !(current_time < 0.0).
+    if (!(current_time < 0.0))
+      return;
   }
   field<Word>(target) = 0;
   field<Word>(target, 4) = 0;
@@ -307,46 +288,19 @@ const Bytes *recorded_duration_field() {
 }
 
 void store_recorded_session_time(Bytes *target) {
-  static const double margin = 5.0, unbounded = 604800.0;
+  constexpr double margin = 5.0, unbounded = 604800.0;
   auto *const elapsed = recorded_session;
   const auto *const duration = recorded_duration_field();
-  unsigned short status;
-  __asm {
-        mov ecx, duration
-        test ecx, ecx
-        je unconfigured_compare
-        fld dword ptr [ecx]
-        jmp compare_duration
-    unconfigured_compare:
-        fldz
-    compare_duration:
-        fadd qword ptr [margin]
-        fcomp qword ptr [unbounded]
-        fnstsw ax
-        mov status, ax
-  }
-  if ((status & 0x4100) == 0) {
+  const double duration_value =
+      duration ? static_cast<double>(field<float>(duration)) : 0.0;
+  if (duration_value + margin > unbounded) {
     copy_session_clock(target, elapsed);
     return;
   }
   const auto *const fresh_duration = recorded_duration_field();
-  double stored_duration;
-  __asm {
-        mov ecx, fresh_duration
-        test ecx, ecx
-        je unconfigured_value
-        fld dword ptr [ecx]
-        jmp round_duration
-    unconfigured_value:
-        fldz
-    round_duration:
-        fstp qword ptr stored_duration
-        mov ecx, elapsed
-        mov edx, target
-        fld qword ptr [ecx]
-        fsubr qword ptr stored_duration
-        fstp qword ptr [edx]
-  }
+  const double stored_duration =
+      fresh_duration ? static_cast<double>(field<float>(fresh_duration)) : 0.0;
+  field<double>(target) = stored_duration - field<double>(elapsed);
 }
 
 Bytes *session_grid(void *records) {
@@ -578,21 +532,14 @@ constexpr float out_of_car_one = 1.0f;
 
 // Server 00550220 rounds the scaled position to float before FISTP.
 const Bytes *track_lane_sample(Word position, Word lane) {
-  const auto *const scale = cell(0x00bf5e68);
-  float scaled;
-  __asm {
-    mov eax, scale
-    fld dword ptr [eax]
-    fmul dword ptr position
-  }
+  float pos_float;
+  std::memcpy(&pos_float, &position, sizeof(pos_float));
+  const float scaled = static_cast<float>(
+      static_cast<double>(field<float>(cell(0x00bf5e68))) *
+      static_cast<double>(pos_float));
   const auto *const row =
       field<const Bytes *>(track_notify_rows_007483e0, 4u * lane);
-  Word index;
-  __asm {
-    fstp dword ptr scaled
-    fld dword ptr scaled
-    fistp dword ptr index
-  }
+  const auto index = static_cast<Word>(std::lrint(scaled));
   return reinterpret_cast<const Bytes *>(reinterpret_cast<std::uintptr_t>(row) +
                                          0x1cu * index + 0x14u);
 }
@@ -605,49 +552,24 @@ bool read_out_of_car_track_position(Word *position, float *boundary) {
     return false;
   const auto *const pose = field<const Bytes *>(model, model_pose_offset);
   const Word position_word = field<Word>(pose, pose_track_position);
-  __asm {
-    fld dword ptr position_word
-    mov eax, position
-    fstp dword ptr [eax]
-  }
-  const auto *const left = track_lane_sample(position_word, 1);
-  float left_value;
-  __asm {
-    mov eax, left
-    fld dword ptr [eax]
-    fstp dword ptr left_value
-  }
-  const auto *const right = track_lane_sample(position_word, 2);
-  float right_value;
-  __asm {
-    mov eax, right
-    fld dword ptr [eax]
-    fstp dword ptr right_value
-  }
-  const auto *const center = track_lane_sample(position_word, 0);
+  float pos_float;
+  std::memcpy(&pos_float, &position_word, sizeof(pos_float));
+  field<float>(position) = pos_float;
+  const float left_value = field<float>(track_lane_sample(position_word, 1));
+  const float right_value = field<float>(track_lane_sample(position_word, 2));
+  const float center_value = field<float>(track_lane_sample(position_word, 0));
   constexpr float margin = 0.7f;
   // Return the selected boundary as the original 005501D0 caller does.
-  __asm {
-    mov ecx, center
-    fld dword ptr [ecx]
-    fld dword ptr left_value
-    fsubr st(0), st(1)
-    fld dword ptr right_value
-    fsub st(0), st(2)
-    fcompp
-    fnstsw ax
-    and ax, 4100h
-    fstp st(0)
-    jnz left_boundary
-    fld dword ptr right_value
-    fsub dword ptr margin
-    jmp store_boundary
-  left_boundary:
-    fld dword ptr left_value
-    fadd dword ptr margin
-  store_boundary:
-    mov ecx, boundary
-    fstp dword ptr [ecx]
+  const double right_dist =
+      static_cast<double>(right_value) - static_cast<double>(center_value);
+  const double left_dist =
+      static_cast<double>(center_value) - static_cast<double>(left_value);
+  if (right_dist > left_dist) {
+    *boundary = static_cast<float>(static_cast<double>(right_value) -
+                                   static_cast<double>(margin));
+  } else {
+    *boundary = static_cast<float>(static_cast<double>(left_value) +
+                                   static_cast<double>(margin));
   }
   return true;
 }
@@ -666,58 +588,22 @@ TrafficCheck check_traffic(Word from, Word to, const Bytes *model,
   const float distance_limit = behind ? 150.0f : 10.0f;
   constexpr float speed_limit = 4.5f;
   constexpr float closing_time = 5.0f;
-  Word magnitude;
-  TrafficCheck result;
-  __asm {
-    push to
-    push from
-    call track_pair_forward_wrap_005168ba
-    add esp, 8
-    fcom dword ptr distance_limit
-    fnstsw ax
-    test ah, 5
-    jp stop_scan
-    mov eax, model
-    mov eax, dword ptr [eax + 5aeh]
-    cmp behind, 0
-    jne behind_car
-
-    fstp st(0)
-    fld dword ptr [eax + 44h]
-    fstp dword ptr magnitude
-    and dword ptr magnitude, 7fffffffh
-    fld dword ptr magnitude
-    fcomp dword ptr speed_limit
-    fnstsw ax
-    jmp compare_speed
-
-  behind_car:
-    fld dword ptr [eax + 44h]
-    fcom dword ptr speed_limit
-    fnstsw ax
-    test ax, 4100h
-    jnz pop_pair
-    fld dword ptr closing_time
-    fmul st(0), st(1)
-    fcomp st(2)
-    fnstsw ax
-  pop_pair:
-    fstp st(0)
-    fstp st(0)
-
-  compare_speed:
-    xor edx, edx
-    test ax, 4100h
-    jnz traffic_done
-    mov edx, 2
-    jmp traffic_done
-  stop_scan:
-    fstp st(0)
-    mov edx, 1
-  traffic_done:
-    mov result, edx
+  const double distance =
+      static_cast<double>(track_pair_forward_wrap_005168ba(from, to));
+  if (!(distance < static_cast<double>(distance_limit)))
+    return TrafficCheck::stop_scan;
+  const auto *const pose = field<const Bytes *>(model, model_pose_offset);
+  const double speed = static_cast<double>(field<float>(pose, 0x44));
+  if (!behind) {
+    return std::fabs(speed) > static_cast<double>(speed_limit)
+               ? TrafficCheck::too_close
+               : TrafficCheck::continue_scan;
   }
-  return result;
+  if (speed > static_cast<double>(speed_limit) &&
+      static_cast<double>(closing_time) * speed > distance) {
+    return TrafficCheck::too_close;
+  }
+  return TrafficCheck::continue_scan;
 }
 
 // Server 0059EBA0 returns moving (2), no linked model (1), traffic (3), or
@@ -726,15 +612,8 @@ Word out_of_car_traffic(const float *speed) {
   const auto *const model =
       static_cast<const Bytes *>(model_at(selected_model()));
   constexpr float stationary_limit = 2.5f;
-  unsigned short status;
-  __asm {
-    mov eax, speed
-    fld dword ptr [eax]
-    fcomp dword ptr stationary_limit
-    fnstsw ax
-    mov status, ax
-  }
-  if ((status & 0x4100u) == 0) return 2;
+  if (*speed > stationary_limit)
+    return 2;
   Word position;
   float boundary;
   if (!read_out_of_car_track_position(&position, &boundary))
@@ -800,35 +679,20 @@ void refresh_auxiliary_contact() {
   for (const auto &offset : offsets) {
     float center[3];
     transform_replay_vector_005f6830(center, axes, offset);
-    __asm {
-      lea eax, center
-      mov ecx, pose
-      fld dword ptr [eax]
-      fadd dword ptr [ecx]
-      fld dword ptr [eax + 4]
-      fadd dword ptr [ecx + 4]
-      fld dword ptr [eax + 8]
-      fadd dword ptr [ecx + 8]
-      fxch st(2)
-      fstp dword ptr [eax]
-      fstp dword ptr [eax + 4]
-      fstp dword ptr [eax + 8]
-    }
+    center[0] = static_cast<float>(static_cast<double>(center[0]) +
+                                   static_cast<double>(field<float>(pose, 0)));
+    center[1] = static_cast<float>(static_cast<double>(center[1]) +
+                                   static_cast<double>(field<float>(pose, 4)));
+    center[2] = static_cast<float>(static_cast<double>(center[2]) +
+                                   static_cast<double>(field<float>(pose, 8)));
     write_track_position_005f53e0(point, center);
     if (auxiliary_track_range(point, &status)) {
-      __asm {
-        mov eax, contact_word
-        fld dword ptr [eax]
-        fadd dword ptr contact_step
-        fstp dword ptr [eax]
-      }
+      field<float>(contact_word) = static_cast<float>(
+          static_cast<double>(field<float>(contact_word)) +
+          static_cast<double>(contact_step));
     }
-    Bytes sample_valid;
-    __asm {
-      mov al, status
-      mov sample_valid, al
-    }
-    if (!sample_valid) valid = 0;
+    if (!status)
+      valid = 0;
   }
 }
 
@@ -849,15 +713,8 @@ bool out_of_car_auxiliary_needs_attention() {
 
   model = field<const Bytes *>(black_box_auxiliary, 0x89);
   if (const auto *const pose = field<const Bytes *>(model, model_pose_offset)) {
-    unsigned short status;
-    __asm {
-      mov eax, pose
-      fld dword ptr [eax + 78h]
-      fcomp dword ptr [track_distance_zero]
-      fnstsw ax
-      mov status, ax
-    }
-    if ((status & 0x0500u) == 0x0100u) return true;
+    if (field<float>(pose, 0x78) < track_distance_zero)
+      return true;
   }
 
   auto *const lock = const_cast<Bytes *>(model) + 0x524;
@@ -868,50 +725,25 @@ bool out_of_car_auxiliary_needs_attention() {
                           field<Word>(encoded, 4) ^ field<Word>(mask, 4)};
   unlock_protected_005f53b0(lock);
   constexpr float damage_limit = 0.0001f;
-  unsigned short status;
-  __asm {
-    fld qword ptr decoded
-    fcomp dword ptr damage_limit
-    fnstsw ax
-    mov status, ax
-  }
-  if ((status & 0x0500u) == 0x0100u) return true;
+  double decoded_value;
+  std::memcpy(&decoded_value, decoded, sizeof(decoded_value));
+  if (decoded_value < static_cast<double>(damage_limit))
+    return true;
 
   refresh_auxiliary_contact();
   auto *const contact = black_box_auxiliary + 0x104;
-  __asm {
-    mov eax, contact
-    fld dword ptr [eax]
-    fcomp dword ptr out_of_car_one
-    fnstsw ax
-    mov status, ax
-  }
-  if (!(status & 0x0100u)) return false;
+  // C0=1 means < 1.0f or unordered (NaN), i.e., !(contact >= 1.0f).
+  if (field<float>(contact) >= out_of_car_one)
+    return false;
   return (field<Word>(packet, 0xc) & 0x3fu) == 0x3fu ||
          (field<Bytes>(packet, 0xe) & 0x80u) != 0;
 }
 
 void store_out_of_car_speed(Bytes *target, const Bytes *pose) {
-  __asm {
-    mov eax, pose
-    fld dword ptr [eax + 14h]
-    fld dword ptr [eax + 10h]
-    fld dword ptr [eax + 0ch]
-    fld st(0)
-    fmul st(0), st(1)
-    fld st(2)
-    fmul st(0), st(3)
-    faddp st(1), st(0)
-    fld st(3)
-    fmul st(0), st(4)
-    faddp st(1), st(0)
-    fsqrt
-    mov eax, target
-    fstp dword ptr [eax]
-    fstp st(0)
-    fstp st(0)
-    fstp st(0)
-  }
+  const double vx = static_cast<double>(field<float>(pose, 0x0c));
+  const double vy = static_cast<double>(field<float>(pose, 0x10));
+  const double vz = static_cast<double>(field<float>(pose, 0x14));
+  field<float>(target) = static_cast<float>(std::sqrt(vx * vx + vy * vy + vz * vz));
 }
 #endif
 void write_black_box_controls(Bytes *target, [[maybe_unused]] Word flags) {
@@ -928,16 +760,8 @@ void write_black_box_controls(Bytes *target, [[maybe_unused]] Word flags) {
         field<Word>(black_box_auxiliary, 0xda + offset - 9);
   field<Bytes>(target, 0x25) = field<Bytes>(black_box_auxiliary, 0x11e);
   auto *const value = black_box_auxiliary + 0x11f;
-  __asm {
-        mov ecx, value
-        fld dword ptr [ecx]
-        fcomp dword ptr [track_distance_zero]
-        fnstsw ax
-        test ah, 44h
-        setp al
-        mov edx, target
-        mov byte ptr [edx + 26h], al
-  }
+  field<Bytes>(target, 0x26) =
+      field<float>(value) != track_distance_zero ? 1u : 0u;
 #else
   reinterpret_cast<VehicleAuxiliaryControl *>(black_box_auxiliary)
       ->write_controls_005238d0(target, flags);
@@ -1011,27 +835,13 @@ void store_replay_speed(Bytes *target) {
   auto *const speed = replay_cursor + 0x14;
   const auto value = playing ? field<std::int32_t>(speed) : 0;
   if (!value) {
-    __asm {
-            mov edx, target
-            fld dword ptr [track_distance_zero]
-            fstp dword ptr [edx]
-    }
+    field<float>(target) = track_distance_zero;
   } else if (!field<Bytes>(speed, 4)) {
-    __asm {
-            mov ecx, speed
-            mov edx, target
-            fild dword ptr [ecx]
-            fstp dword ptr [edx]
-    }
+    field<float>(target) = static_cast<float>(field<std::int32_t>(speed));
   } else {
-    const Word divisor = static_cast<Word>(value) + (value < 0 ? -1u : 1u);
-    static constexpr float one = 1.0f;
-    __asm {
-            fild dword ptr divisor
-            fdivr dword ptr [one]
-            mov edx, target
-            fstp dword ptr [edx]
-    }
+    const auto divisor =
+        static_cast<std::int32_t>(static_cast<Word>(value) + (value < 0 ? -1u : 1u));
+    field<float>(target) = static_cast<float>(1.0 / static_cast<double>(divisor));
   }
 }
 
@@ -1039,26 +849,14 @@ void store_replay_speed(Bytes *target) {
 void store_replay_fraction(Bytes *target) {
   if (field<std::int32_t>(replay_count) <= 0 ||
       !field<Word>(replay_cursor, 8)) {
-    __asm {
-            mov edx, target
-            fld dword ptr [track_distance_zero]
-            fstp dword ptr [edx]
-    }
+    field<float>(target) = track_distance_zero;
     return;
   }
-  auto *const remaining = replay_cursor + 0xc;
-  auto *const total = replay_count;
-  static constexpr float one = 1.0f;
-  __asm {
-        mov ecx, remaining
-        mov edx, total
-        fild dword ptr [ecx]
-        fild dword ptr [edx]
-        fsub dword ptr [one]
-        fdivp st(1), st(0)
-        mov edx, target
-        fstp dword ptr [edx]
-  }
+  const double remaining =
+      static_cast<double>(field<std::int32_t>(replay_cursor, 0xc));
+  const double total =
+      static_cast<double>(field<std::int32_t>(replay_count)) - 1.0;
+  field<float>(target) = static_cast<float>(remaining / total);
 }
 
 #define METER_STATE                                                            \
@@ -1071,56 +869,24 @@ void store_replay_fraction(Bytes *target) {
 #define METER_ADJUST                                                           \
   STATE_PROVIDER(recorded_rate_adjust_005f7b20, task_rate_adjust_005f7630)
 
-// Main 005C3290 / Server 005C2DA0. Return the unrounded quotient in ST0.
-__declspec(naked) float __cdecl context_tick_delay(const std::uint8_t *) {
-  __asm {
-        push ecx
-        push dword ptr [esp + 8]
-        call METER_STATE
-        add esp, 4
-        cmp eax, 2
-        jne no_delay
-        mov ecx, [esp + 8]
-        movzx eax, byte ptr [ecx + 22h]
-        mov [esp + 8], eax
-        fild dword ptr [esp + 8]
-        fstp dword ptr [esp]
-        call METER_RATE
-        mov [esp + 8], eax
-        fild dword ptr [esp + 8]
-        fdivr dword ptr [esp]
-        pop ecx
-        ret
-    no_delay:
-        fldz
-        pop ecx
-        ret
-  }
+// Main 005C3290 / Server 005C2DA0.
+float __cdecl context_tick_delay(const std::uint8_t *context) {
+  if (METER_STATE(context) != 2)
+    return 0.0f;
+  const float ticks = static_cast<float>(field<Bytes>(context, 0x22));
+  const auto rate = static_cast<std::int32_t>(METER_RATE());
+  return static_cast<float>(static_cast<double>(ticks) /
+                            static_cast<double>(rate));
 }
 
 // Main 005C33B0 / Server 005C2EC0. Only the tick count rounds before division.
-__declspec(naked) float __cdecl context_count_delay(const std::uint8_t *) {
-  __asm {
-        push ecx
-        push dword ptr [esp + 8]
-        call METER_STATE
-        add esp, 4
-        cmp eax, 2
-        jne no_delay
-        mov ecx, [esp + 8]
-        fild dword ptr [ecx + 52h]
-        fstp dword ptr [esp]
-        call METER_RATE
-        mov [esp + 8], eax
-        fild dword ptr [esp + 8]
-        fdivr dword ptr [esp]
-        pop ecx
-        ret
-    no_delay:
-        fldz
-        pop ecx
-        ret
-  }
+float __cdecl context_count_delay(const std::uint8_t *context) {
+  if (METER_STATE(context) != 2)
+    return 0.0f;
+  const float count = static_cast<float>(field<std::int32_t>(context, 0x52));
+  const auto rate = static_cast<std::int32_t>(METER_RATE());
+  return static_cast<float>(static_cast<double>(count) /
+                            static_cast<double>(rate));
 }
 } // namespace
 
@@ -1139,49 +905,25 @@ STATE_PROVIDER(rank_word_greater_005351a0,
   return (candidate_word & 0xfff0u) > (best_word & 0xfff0u);
 }
 
-// Main 0053E310 / Server 0053DE20. ECX is an opaque receiver on entry and
-// the best DWORD on exit; EAX returns the slot index. The first probe at
-// +0x20 has index -1, followed by the 32 indexed slots at +0x24..+0xa0.
-// The caller at 0041B217 supplies ESI but does not establish its class.
-extern "C" __declspec(naked) std::int32_t __fastcall
+// Main 0053E310 / Server 0053DE20. The first probe at +0x20 has index -1,
+// followed by the 32 indexed slots at +0x24..+0xa0.
+extern "C" std::int32_t __fastcall
 STATE_PROVIDER(select_rank_slot_0053e310,
-               select_rank_slot_0053de20)(const void *) {
-  __asm {
-    push ecx
-    mov eax, dword ptr [esp]
-    push ebp
-    push esi
-    and eax, 0ffff0000h
-    push edi
-    or ebp, -1
-    mov dword ptr [esp + 0ch], eax
-    or edi, -1
-    lea esi, [ecx + 20h]
-  rank_probe:
-    test byte ptr [esi + 2], 1
-    jne rank_advance
-    lea eax, [esp + 0ch]
-    push eax
-    push esi
-    call STATE_PROVIDER(rank_word_greater_005351a0, rank_word_greater_00534cb0)
-    add esp, 8
-    test al, al
-    je rank_advance
-    mov ecx, dword ptr [esi] // Reload the winner after the comparison.
-    mov ebp, edi
-    mov dword ptr [esp + 0ch], ecx
-  rank_advance:
-    inc edi
-    add esi, 4
-    cmp edi, 20h
-    jl rank_probe
-    pop edi
-    mov eax, ebp
-    pop esi
-    pop ebp
-    pop ecx
-    ret
+               select_rank_slot_0053de20)(const void *receiver) {
+  Word best_word = reinterpret_cast<std::uintptr_t>(receiver) & 0xffff0000u;
+  std::int32_t best_index = -1;
+  const auto *slot = static_cast<const Bytes *>(receiver) + 0x20;
+  for (std::int32_t index = -1; index < 32; ++index, slot += 4) {
+    if ((field<Bytes>(slot, 2) & 1u) != 0)
+      continue;
+    if (static_cast<Bytes>(STATE_PROVIDER(rank_word_greater_005351a0,
+                                          rank_word_greater_00534cb0)(
+            slot, &best_word)) != 0) {
+      best_word = field<Word>(slot);
+      best_index = index;
+    }
   }
+  return best_index;
 }
 
 // Slot 0x04: Main 00751400 / Server 00750468, no releasers.
@@ -1375,26 +1117,11 @@ void __cdecl STATE_PROVIDER(read_car_telemetry_0059ee20,
   }
   auto *const velocity = field<const std::uint8_t *>(model, 0x5ae) + 0xc;
   auto *const target = cell(STATE_PROVIDER(0x00e0ae6c, 0x00e09edc));
-  __asm {
-        mov ecx, velocity
-        mov edx, target
-        fld dword ptr [ecx + 8]
-        fld dword ptr [ecx + 4]
-        fld dword ptr [ecx]
-        fld st(0)
-        fmul st(0), st(1)
-        fld st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        fld st(3)
-        fmul st(0), st(4)
-        faddp st(1), st(0)
-        fsqrt
-        fstp dword ptr [edx]
-        fstp st(0)
-        fstp st(0)
-        fstp st(0)
-  }
+  const double vx = static_cast<double>(field<float>(velocity, 0));
+  const double vy = static_cast<double>(field<float>(velocity, 4));
+  const double vz = static_cast<double>(field<float>(velocity, 8));
+  field<float>(target, 0) =
+      static_cast<float>(std::sqrt(vx * vx + vy * vy + vz * vz));
   field<std::uint32_t>(target, 4) = field<std::uint32_t>(model, 0x14fc) & 7u;
   *output = target;
 }
@@ -1407,45 +1134,19 @@ void __cdecl STATE_PROVIDER(read_audio_levels_0059f200,
   auto *const home = context_home();
   const auto *const context = *home;
   if (context && METER_STATE(context) == 2) {
-    __asm {
-            mov eax, home
-            push dword ptr [eax]
-            call METER_LATENCY
-            mov eax, home
-            mov ecx, [eax]
-            fadd st(0), st(0)
-            push ecx
-            mov edx, target
-            fstp dword ptr [edx + 4]
-            call context_tick_delay
-            mov eax, home
-            mov ecx, [eax]
-            fadd st(0), st(0)
-            push ecx
-            mov edx, target
-            fstp dword ptr [edx]
-            call METER_RATIO
-            mov eax, home
-            mov ecx, [eax]
-            mov edx, target
-            fstp dword ptr [edx + 8]
-            push ecx
-            call context_count_delay
-            mov edx, target
-            fstp dword ptr [edx + 10h]
-            add esp, 10h
-    }
+    const double latency = static_cast<double>(METER_LATENCY(*home));
+    field<float>(target, 4) = static_cast<float>(latency + latency);
+    const double tick_delay = static_cast<double>(context_tick_delay(*home));
+    field<float>(target, 0) = static_cast<float>(tick_delay + tick_delay);
+    field<float>(target, 8) = static_cast<float>(METER_RATIO(*home));
+    field<float>(target, 0x10) = context_count_delay(*home);
   } else {
     field<std::uint32_t>(target, 4) = 0;
     field<std::uint32_t>(target) = 0;
     field<std::uint32_t>(target, 8) = 0x3f800000;
     field<std::uint32_t>(target, 0x10) = 0;
   }
-  __asm {
-        call METER_ADJUST
-        mov edx, target
-        fstp dword ptr [edx + 0ch]
-  }
+  field<float>(target, 0x0c) = static_cast<float>(METER_ADJUST());
   *output = target;
 }
 

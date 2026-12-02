@@ -506,11 +506,8 @@ int __cdecl parse_crew_004ff980(void *context, unsigned long, unsigned long,
     return 0;
   if (!appearance) {
     // Main 005D4F80 stores binary32 zero through x87 at image+0x35.
-    __asm {
-      mov eax, image
-      fldz
-      fstp dword ptr [eax + 35h]
-    }
+    *reinterpret_cast<volatile float *>(static_cast<std::uint8_t *>(image) +
+                                        0x35) = 0.0f;
   }
   static_cast<ReferenceResource *volatile &>(car.resource_1a5) =
       static_cast<ReferenceResource *>(image);

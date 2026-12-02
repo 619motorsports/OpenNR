@@ -23,19 +23,8 @@ __declspec(noinline) std::uint64_t __cdecl fill_double_cycles_words(
     return raw;
 }
 
-// NR2003.exe 0040C050..0040C08D. The zero-length path retains incoming EDX:EAX.
-__declspec(naked) std::uint64_t __stdcall fill_double_cycles_0040c050(void*, std::uint32_t) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        push dword ptr [ebp + 0Ch]
-        push dword ptr [ebp + 8]
-        push edx
-        push eax
-        call fill_double_cycles_words
-        add esp, 10h
-        pop ebp
-        ret 8
-    }
+// NR2003.exe 0040C050..0040C08D.
+std::uint64_t __stdcall fill_double_cycles_0040c050(void* storage, std::uint32_t count) {
+    return fill_double_cycles_words(0, storage, count);
 }
 }

@@ -42,9 +42,11 @@ struct SurfaceRecord {
 };
 
 __forceinline unsigned compare(long double left, float right) {
-    unsigned short flags;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(flags) : "t"(left), "m"(right) : "st");
-    return flags;
+    const long double rhs = right;
+    if (left < rhs) return 0x0100u;
+    if (left > rhs) return 0x0000u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 __forceinline bool above(long double left, float right) {
@@ -131,9 +133,7 @@ __declspec(noinline) void __cdecl adjust_track_surface_00513eaa(void*, Word, flo
         if (edge.interpolate) {
             const long double distance = static_cast<long double>(lateral) - value[2];
             const long double width = static_cast<long double>(progress) * edge.record.number(12) + edge.record.number(4);
-            long double fraction = distance / width;
-            // Keep space for four live caller values on the x87 stack.
-            __asm__ volatile("" : "+t"(fraction));
+            const volatile long double fraction = distance / width;
             const long double delta = static_cast<long double>(progress) * edge.record.number(28) + edge.record.number(20);
             factor = fraction * delta + static_cast<long double>(progress) * edge.record.number(24);
         } else {
@@ -187,45 +187,39 @@ __forceinline volatile Word& raw_float(float& value) {
 
 // Keep the destination and source order, including when both carry a NaN.
 __forceinline long double sum_pop(long double destination, long double source) {
-    __asm__ volatile("faddp %%st, %%st(1)" : "=t"(source) : "0"(source), "u"(destination) : "st(1)");
-    return source;
+    return destination + source;
 }
 
 __forceinline long double difference_pop(long double destination, long double source) {
-    __asm__ volatile("fsubrp %%st, %%st(1)" : "=t"(source) : "0"(source), "u"(destination) : "st(1)");
-    return source;
+    return destination - source;
 }
 
 __forceinline long double product_pop(long double destination, long double source) {
-    __asm__ volatile("fmulp %%st, %%st(1)" : "=t"(source) : "0"(source), "u"(destination) : "st(1)");
-    return source;
+    return destination * source;
 }
 
 __forceinline long double reciprocal(long double denominator) {
-    __asm__ volatile("fdivrs %1" : "+t"(denominator) : "m"(sampler_one()));
-    return denominator;
+    return static_cast<long double>(sampler_one()) / denominator;
 }
 
 __forceinline long double opposite(long double value) {
-    __asm__ volatile("fchs" : "+t"(value));
-    return value;
+    return -value;
 }
 
 __forceinline long double square(long double value) {
-    __asm__ volatile("fmul %%st, %%st" : "+t"(value));
-    return value;
+    return value * value;
 }
 
 __forceinline X87Order compare_live(long double left, const volatile float& right) {
-    unsigned short flags;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(flags) : "t"(left), "m"(right));
-    return static_cast<X87Order>(flags & 0x4500u);
+    const long double rhs = right;
+    if (left < rhs) return X87Order::less;
+    if (left > rhs) return X87Order::greater;
+    if (left == rhs) return X87Order::equal;
+    return X87Order::unordered;
 }
 
 __forceinline bool greater_than_end(long double distance, long double end) {
-    unsigned short flags;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(flags) : "t"(distance), "u"(end) : "st", "st(1)");
-    return (flags & 0x4100u) == 0;
+    return distance > end;
 }
 
 __forceinline long double product(const volatile float& left, const volatile float& right) {
@@ -288,10 +282,8 @@ __forceinline SurfaceRecord locate_sample_segment(SurfaceRecord row, std::uintpt
     }
     if (binding_compare_float(binding_load_float(progress), sampler_zero()) == X87Order::less) {
         distance = segment_distance(row, progress);
-        unsigned short flags;
-        __asm__ volatile("fcoms %3; fsts %1; fnstsw %%ax"
-            : "=a"(flags), "=m"(distance_word) : "t"(distance), "m"(row.field(4)));
-        if ((flags & 0x0500u) == 0x0100u) {
+        binding_copy_float(&distance_word, distance);
+        if (compare_live(distance, row.field(4)) == X87Order::less) {
             do {
                 row = row + -segment_stride;
                 if (row.address < base) {
@@ -335,21 +327,14 @@ __forceinline long double band_cubic(SurfaceRecord band, Word offset, const floa
 }
 
 __forceinline long double normal_inverse(const float& squared_length) {
-    const Word seed = (0xbe7ffffdu - reinterpret_cast<const volatile Word&>(squared_length)) >> 1;
-    long double inverse;
-    // First correction squares the float seed before multiplying by half-length;
-    // the next three multiply half-length by the live estimate twice.
-    __asm__ volatile(
-        "flds %[length]; fmuls %[half]; flds %[seed]; fmuls %[seed];\n\t"
-        "fmul %%st(1), %%st; fsubrs %[three_halves]; fmuls %[seed];\n\t"
-        "fld %%st(1); fmul %%st(1), %%st; fmul %%st(1), %%st; fsubrs %[three_halves]; fmulp %%st, %%st(1);\n\t"
-        "fld %%st(1); fmul %%st(1), %%st; fmul %%st(1), %%st; fsubrs %[three_halves]; fmulp %%st, %%st(1);\n\t"
-        "fxch %%st(1); fmul %%st(1), %%st; fmul %%st(1), %%st; fsubrs %[three_halves];\n\t"
-        "fmul %%st(1), %%st; fxch %%st(1); fstp %%st(0)"
-        : "=t"(inverse)
-        : [length] "m"(squared_length), [half] "m"(sampler_half()), [seed] "m"(seed),
-          [three_halves] "m"(nr::physics::track_three_halves_006ea494)
-        : "st(1)", "st(2)");
+    const Word seed_bits = (0xbe7ffffdu - reinterpret_cast<const volatile Word&>(squared_length)) >> 1;
+    const float seed = __builtin_bit_cast(float, seed_bits);
+    const long double half = static_cast<long double>(squared_length) * sampler_half();
+    long double inverse = (nr::physics::track_three_halves_006ea494 -
+                           (static_cast<long double>(seed) * seed) * half) * seed;
+    for (int pass = 0; pass < 3; ++pass) {
+        inverse *= nr::physics::track_three_halves_006ea494 - (half * inverse) * inverse;
+    }
     return inverse;
 }
 
@@ -392,7 +377,7 @@ __declspec(noinline) Word __cdecl sample_track_surface_005161aa(
 __declspec(noinline) Word __cdecl sample_track_surface_0051669a(
 #endif
     const TrackSurfaceFrame* frame, Signed count, const TrackSurfacePoint* offsets, TrackSurfacePoint* transformed,
-    TrackSurfacePoint* samples, TrackSurfacePoint*, Word* materials) {
+    TrackSurfacePoint* samples, TrackSurfacePoint* normals_arg, Word* materials) {
     const volatile auto& model = *frame;
     const Word segment_index = model.token & 0x7fffu;
     const auto track_distance = binding_load_float(model.distance);
@@ -432,9 +417,7 @@ __declspec(noinline) Word __cdecl sample_track_surface_0051669a(
     binding_store_float(&longitudinal[1], product_pop(binding_load_float(longitudinal[1]), curvature));
     binding_store_float(&longitudinal[2], binding_multiply_float(curvature, longitudinal[2]));
 
-    // This is the incoming sixth word itself, not a pointer to a normal or a copy.
-    auto* const normal_home = reinterpret_cast<TrackSurfacePoint* volatile*>(
-        static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 0x1c);
+    TrackSurfacePoint* volatile normals_slot = normals_arg;
     for (Signed i = 0; i < count; ++i) {
         auto& world = transformed[i];
         const auto& q = offsets[i];
@@ -489,22 +472,13 @@ __declspec(noinline) Word __cdecl sample_track_surface_0051669a(
         const auto delta = binding_multiply_float(band_cubic(band, 0x30, progress), fraction);
         binding_store_float(&sample.z, sum_pop(height, delta));
 
-        // The stock cdecl adjuster receives the f32 spills by raw word copies.
         const Word material_id = material;
         const auto segment_address = row.address;
         auto* const sample_height = &sample.z;
-        __asm {
-            push normal_home
-            push sample_height
-            push dword ptr progress
-            push dword ptr lateral
-            push dword ptr distance
-            push material_id
-            push segment_address
-            call SAMPLER_ADJUST
-            add esp, 0x1c
-        }
-        if (auto* const normals = *normal_home)
+        SAMPLER_ADJUST(reinterpret_cast<void*>(segment_address), material_id,
+                       distance, lateral, progress, sample_height,
+                       reinterpret_cast<float*>(const_cast<TrackSurfacePoint**>(&normals_slot)));
+        if (auto* const normals = normals_slot)
             sample_normal(normals[i], model, row, band, progress, lateral, inv_width, fraction);
     }
     return model.token;
@@ -514,104 +488,24 @@ __declspec(noinline) Word __cdecl sample_track_surface_0051669a(
 #if defined(NR2003_SERVER_TRACK_SURFACE)
 // The Server word at 006E9494 is identical to the shared, read-only track constant.
 using nr::physics::track_three_halves_006ea494;
-#define DISTANCE_SCALE_SEGMENTS track_segments_00bce7a4
-#define DISTANCE_SCALE_HALF session_half_006e944c
-#define DISTANCE_SCALE_ZERO session_zero_006e9454
 // Server [0051696A, 00516A1B).
-__declspec(naked) float __cdecl track_surface_distance_scale_0051696a(const TrackSurfaceFrame*) {
+float __cdecl track_surface_distance_scale_0051696a(const TrackSurfaceFrame* frame) {
 #else
-#define DISTANCE_SCALE_SEGMENTS track_segments_00bcf734
-#define DISTANCE_SCALE_HALF track_half_006ea44c
-#define DISTANCE_SCALE_ZERO track_zero_006ea454
 // Main [00516E5A, 00516F0B).
-__declspec(naked) float __cdecl track_surface_distance_scale_00516e5a(const TrackSurfaceFrame*) {
+float __cdecl track_surface_distance_scale_00516e5a(const TrackSurfaceFrame* frame) {
 #endif
-    __asm {
-        push ecx
-        mov edx, dword ptr [esp + 8]
-        mov eax, dword ptr [edx + 0x54]
-        and eax, 0x7fff
-        // Keep the stock register-destination encodings.
-        _emit 0x8b // mov ecx, eax
-        _emit 0xc8
-        shl ecx, 4
-        _emit 0x03 // add ecx, eax
-        _emit 0xc8
-        lea ecx, [ecx + 4*ecx]
-        lea eax, [eax + 4*ecx]
-        mov ecx, dword ptr [DISTANCE_SCALE_SEGMENTS]
-        shl eax, 4
-        _emit 0x03 // add eax, ecx
-        _emit 0xc1
-        cmp dword ptr [eax], 2
-        jne not_curved
-
-        fld dword ptr [edx]
-        fsub dword ptr [eax + 0x30]
-        fld dword ptr [edx + 4]
-        fsub dword ptr [eax + 0x34]
-        mov edx, 0xbe7ffffd
-        fld st(0)
-        fmul st(0), st(1)
-        fld st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        // The rounded squared distance replaces saved ECX. Keep the disp8=0 operands.
-        _emit 0xd9 // fstp dword ptr [esp]
-        _emit 0x5c
-        _emit 0x24
-        _emit 0x00
-        _emit 0x8b // mov ecx, dword ptr [esp]
-        _emit 0x4c
-        _emit 0x24
-        _emit 0x00
-        fstp st(0)
-        fstp st(0)
-        _emit 0xd9 // fld dword ptr [esp]
-        _emit 0x44
-        _emit 0x24
-        _emit 0x00
-        fmul dword ptr [DISTANCE_SCALE_HALF]
-        _emit 0x2b // sub edx, ecx
-        _emit 0xd1
-        shr edx, 1
-        // Reinterpret the unsigned seed in the incoming pointer's stack word.
-        mov dword ptr [esp + 8], edx
-        fld dword ptr [esp + 8]
-        fmul dword ptr [esp + 8]
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul dword ptr [esp + 8]
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmulp st(2), st(0)
-        fxch st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul st(0), st(1)
-        fmul dword ptr [eax + 0x10]
-        fstp st(1)
-        pop ecx
-        ret
-
-    not_curved:
-        fld dword ptr [DISTANCE_SCALE_ZERO]
-        pop ecx
-        ret
+    const volatile auto& model = *frame;
+    const Word segment_index = model.token & 0x7fffu;
+    const SurfaceRecord segment{reinterpret_cast<std::uintptr_t>(sampler_segments) + segment_index * segment_stride};
+    if (segment.number<Word>(0) != 2) {
+        return sampler_zero();
     }
+    const long double dx = binding_subtract_float(binding_load_float(model.origin.x), segment.field(0x30));
+    const long double dy = binding_subtract_float(binding_load_float(model.origin.y), segment.field(0x34));
+    const float squared_distance = static_cast<float>(dy * dy + dx * dx);
+    const long double inverse = normal_inverse(squared_distance);
+    return static_cast<float>(inverse * static_cast<long double>(segment.field(0x10)));
 }
-#undef DISTANCE_SCALE_SEGMENTS
-#undef DISTANCE_SCALE_HALF
-#undef DISTANCE_SCALE_ZERO
 
 }
 

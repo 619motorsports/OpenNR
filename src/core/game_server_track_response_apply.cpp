@@ -1,547 +1,297 @@
 #include "game_server_track_response.h"
+#include <cmath>
+#include <cstring>
 
 namespace nr2003::core {
 using nr::physics::coefficient_records_0074aa70;
 using nr::physics::track_zero_006ea454;
 using nr::physics::track_half_006ea44c;
 
+namespace {
+inline float read_f32(const void* ptr) {
+    float value;
+    std::memcpy(&value, ptr, sizeof(value));
+    return value;
+}
+
+inline float read_f32(float value) { return value; }
+
+inline float u32_to_f32(std::uint32_t bits) {
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+inline std::uint32_t f32_to_u32(float value) {
+    std::uint32_t bits;
+    std::memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+
+inline double call_response_position(std::int32_t index) {
+    using PosFn = double (__cdecl*)(std::int32_t);
+    return reinterpret_cast<PosFn>(&track_response_position_00533810)(index);
+}
+}
+
 // NR2003.exe 00534050, 1498 bytes. Byte flags retain their incoming-word aliases.
 void __cdecl apply_track_response_00534050(void* volatile input, std::uint32_t first,
     std::uint32_t second, std::uint32_t left, std::uint32_t right) {
-    struct Scratch {
-        std::uint32_t flags, upper, step, anchor, positive_barrier;
-        std::uint32_t negative_best, lower, positive_best, center, negative_barrier;
-    };
-    volatile Scratch scratch;
-    std::uint16_t status;
-    std::uint32_t center, lower, upper;
-    __asm {
-        mov esi, input
-        push esi
-        mov ecx, dword ptr [esi + 013b3h]
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 04ch]
-        mov ecx, dword ptr [esi + 0186eh]
-        mov eax, dword ptr [eax + 0ch]
-        push ecx
-        lea edx, [ecx * 8]
-        sub edx, ecx
-        fld dword ptr [eax + edx * 4 + 014h]
-        fsubr dword ptr [esi + 01886h]
-        fstp dword ptr [esp]
-        call track_response_index_005337e0
-        mov center, eax
-        mov ecx, first
-        push ecx
-        call track_response_index_005337e0
-        mov lower, eax
-        mov edx, second
-        push edx
-        call track_response_index_005337e0
-        mov upper, eax
-        add esp, 0ch
-    }
-    scratch.center = center;
-    scratch.lower = lower;
-    scratch.upper = upper;
-    if (static_cast<std::int32_t>(lower) > static_cast<std::int32_t>(upper)) {
-        upper = static_cast<std::int32_t>(upper + lower) / 2;
+    auto* model = static_cast<std::uint8_t*>(input);
+    auto* receiver = server_packet_field<std::uint8_t*>(model, 0x13B3);
+    auto* vtable = server_packet_field<std::uint8_t*>(receiver, 0);
+    using QueryObj = std::uint8_t* (__thiscall*)(void*, void*);
+    auto* track_obj = server_packet_field<QueryObj>(vtable, 0x4C)(receiver, model);
+
+    const auto row = server_packet_field<std::uint32_t>(model, 0x186E);
+    auto* rows = server_packet_field<std::uint8_t*>(track_obj, 0x0C);
+    const float center_offset = static_cast<float>(
+        static_cast<double>(server_packet_field<float>(model, 0x1886)) -
+        server_packet_field<float>(rows, row * 28u + 0x14u));
+
+    std::int32_t center = track_response_index_005337e0(f32_to_u32(center_offset));
+    std::int32_t lower = track_response_index_005337e0(first);
+    std::int32_t upper = track_response_index_005337e0(second);
+
+    if (lower > upper) {
+        upper = static_cast<std::int32_t>(static_cast<std::uint32_t>(upper) + static_cast<std::uint32_t>(lower)) / 2;
         lower = upper;
-        scratch.upper = upper;
-        scratch.lower = lower;
     }
-    if (static_cast<std::int32_t>(center) < static_cast<std::int32_t>(lower)) {
-        center = lower;
-        scratch.center = center;
-    }
-    if (static_cast<std::int32_t>(center) > static_cast<std::int32_t>(upper)) {
-        center = upper;
-        scratch.center = center;
-    }
-    std::uint32_t samples;
-    __asm {
-        mov edx, dword ptr [track_response_samples_0074bf4c]
-        mov samples, edx
-        mov esi, center
-        mov dword ptr [track_response_selected_00bdaf6c], esi
-        fld dword ptr [edx + esi * 4]
-        fst second
-        fstp scratch.anchor
-        fld dword ptr [track_response_baseline_006ee5e0]
-        fld dword ptr [track_response_baseline_006ee5e0]
-        fld dword ptr [track_zero_006ea454]
-        fld dword ptr [track_zero_006ea454]
-        mov ecx, second
-        mov first, ecx
-    }
-    scratch.positive_best = center;
-    scratch.negative_best = center;
-    scratch.negative_barrier = lower;
-    scratch.positive_barrier = upper;
-    scratch.step = 0;
-    std::uint32_t barrier = lower;
-    std::uint32_t cursor = center - 1u;
-    const std::uint32_t negative_start = cursor;
-    if (static_cast<std::int32_t>(cursor) >= static_cast<std::int32_t>(lower)) {
+    if (center < lower) center = lower;
+    if (center > upper) center = upper;
+
+    auto* samples = *reinterpret_cast<float* volatile*>(track_response_samples_0074bf4c);
+    *reinterpret_cast<volatile std::int32_t*>(track_response_selected_00bdaf6c) = center;
+    float best_sample = samples[center];
+    float anchor = best_sample;
+    float min_seen = best_sample;
+
+    double pos_baseline = read_f32(track_response_baseline_006ee5e0);
+    double neg_baseline = pos_baseline;
+    double step_accum = read_f32(track_zero_006ea454);
+    double dip_bonus = read_f32(track_zero_006ea454);
+
+    std::int32_t positive_best = center;
+    std::int32_t negative_best = center;
+    std::int32_t negative_barrier = lower;
+    std::int32_t positive_barrier = upper;
+    float step_val = 0.0f;
+
+    std::int32_t barrier = lower;
+    std::int32_t cursor = center - 1;
+    const std::int32_t negative_start = cursor;
+    if (cursor >= lower) {
         do {
             if (barrier == lower) {
-                __asm {
-                    mov eax, dword ptr [track_response_limits_0074bf54]
-                    mov ecx, cursor
-                    fld dword ptr [eax + ecx * 4]
-                    fcomp st(3)
-                    fnstsw status
-                }
-                if (((status ^ (status >> 2)) & 0x100u) != 0 &&
-                    static_cast<std::int32_t>(cursor) < static_cast<std::int32_t>(negative_start)) {
+                auto* limits = *reinterpret_cast<float* volatile*>(track_response_limits_0074bf54);
+                if (limits[cursor] < neg_baseline && cursor < negative_start) {
                     barrier = cursor;
-                    scratch.step = 0xBAC63BB9;
+                    step_val = u32_to_f32(0xBAC63BB9u);
                 }
             }
-            __asm {
-                mov edx, samples
-                mov ecx, cursor
-                fld dword ptr [edx + ecx * 4]
-                fcomp first
-                fnstsw status
-            }
-            if (((status ^ (status >> 2)) & 0x100u) != 0) {
-                __asm {
-                    mov edx, samples
-                    mov ecx, cursor
-                    fld dword ptr [edx + ecx * 4]
-                    fstp first
-                    fld second
-                    fsub dword ptr [model_prepare_numerator_006e9818]
-                    fcomp first
-                    fnstsw status
-                }
-                if ((status & 0x4100u) == 0) {
-                    __asm {
-                        fstp st(0)
-                        fld first
-                        fsub second
-                        fmul dword ptr [track_half_006ea44c]
-                    }
+            if (samples[cursor] < min_seen) {
+                min_seen = samples[cursor];
+                if ((static_cast<double>(best_sample) - read_f32(model_prepare_numerator_006e9818)) > min_seen) {
+                    dip_bonus = (static_cast<double>(min_seen) - best_sample) * read_f32(track_half_006ea44c);
                 }
             }
-            __asm {
-                mov edx, samples
-                mov ecx, cursor
-                fxch
-                fadd scratch.step
-                fxch
-                fld st(0)
-                fadd dword ptr [edx + ecx * 4]
-                fadd st(0), st(2)
-                fcomp second
-                fnstsw status
+            step_accum += step_val;
+            if ((dip_bonus + samples[cursor] + step_accum) > best_sample) {
+                best_sample = samples[cursor];
+                *reinterpret_cast<volatile std::int32_t*>(track_response_selected_00bdaf6c) = cursor;
+                negative_best = cursor;
             }
-            if ((status & 0x4100u) == 0) {
-                __asm {
-                    mov edx, samples
-                    mov ecx, cursor
-                    fld dword ptr [edx + ecx * 4]
-                    mov dword ptr [track_response_selected_00bdaf6c], ecx
-                    mov scratch.negative_best, ecx
-                    fstp second
+            if (barrier < cursor) {
+                auto* marks = *reinterpret_cast<std::uint8_t** volatile*>(track_response_marks_0074bf50);
+                if (!marks[cursor]) {
+                    server_packet_field<std::uint8_t>(model, 0x16B7) = 0;
+                    samples = *reinterpret_cast<float* volatile*>(track_response_samples_0074bf4c);
                 }
             }
-            if (static_cast<std::int32_t>(barrier) < static_cast<std::int32_t>(cursor)) {
-                std::uint32_t mark;
-                __asm {
-                    mov eax, dword ptr [track_response_marks_0074bf50]
-                    mov ecx, cursor
-                    mov eax, dword ptr [eax + ecx * 4]
-                    mov mark, eax
-                }
-                if (!mark) {
-                    __asm {
-                        mov edx, input
-                        mov byte ptr [edx + 016b7h], 0
-                        mov edx, dword ptr [track_response_samples_0074bf4c]
-                        mov samples, edx
-                    }
-                }
-            }
-            __asm fld dword ptr [track_response_negative_00bdb20c]
+            neg_baseline += read_f32(track_response_negative_00bdb20c);
             --cursor;
-            __asm { faddp st(3), st(0) }
-        } while (static_cast<std::int32_t>(cursor) >= static_cast<std::int32_t>(lower));
-        scratch.negative_barrier = barrier;
+        } while (cursor >= lower);
+        negative_barrier = barrier;
     }
-    __asm {
-        mov eax, scratch.anchor
-        fstp st(0)
-        fstp st(0)
-        fstp st(0)
-        fld dword ptr [track_zero_006ea454]
-        fld dword ptr [track_zero_006ea454]
-        mov first, eax
-    }
-    scratch.step = 0;
-    cursor = center + 1u;
-    const std::uint32_t positive_start = cursor;
-    if (static_cast<std::int32_t>(cursor) <= static_cast<std::int32_t>(scratch.upper)) {
+
+    min_seen = anchor;
+    step_accum = read_f32(track_zero_006ea454);
+    dip_bonus = read_f32(track_zero_006ea454);
+    step_val = 0.0f;
+    cursor = center + 1;
+    const std::int32_t positive_start = cursor;
+    if (cursor <= upper) {
         do {
-            if (scratch.positive_barrier == scratch.upper) {
-                __asm {
-                    mov eax, dword ptr [track_response_limits_0074bf54]
-                    mov ecx, cursor
-                    fld dword ptr [eax + ecx * 4]
-                    fcomp st(3)
-                    fnstsw status
-                }
-                if (((status ^ (status >> 2)) & 0x100u) != 0 &&
-                    static_cast<std::int32_t>(cursor) > static_cast<std::int32_t>(positive_start)) {
-                    scratch.positive_barrier = cursor;
-                    scratch.step = 0xBAC63BB9;
+            if (positive_barrier == upper) {
+                auto* limits = *reinterpret_cast<float* volatile*>(track_response_limits_0074bf54);
+                if (limits[cursor] < pos_baseline && cursor > positive_start) {
+                    positive_barrier = cursor;
+                    step_val = u32_to_f32(0xBAC63BB9u);
                 }
             }
-            __asm {
-                mov edx, samples
-                mov ecx, cursor
-                fld dword ptr [edx + ecx * 4]
-                fcomp first
-                fnstsw status
-            }
-            if (((status ^ (status >> 2)) & 0x100u) != 0) {
-                __asm {
-                    mov edx, samples
-                    mov ecx, cursor
-                    fld dword ptr [edx + ecx * 4]
-                    fstp first
-                    fld scratch.anchor
-                    fsub dword ptr [model_prepare_numerator_006e9818]
-                    fcomp first
-                    fnstsw status
-                }
-                if ((status & 0x4100u) == 0) {
-                    __asm {
-                        fstp st(0)
-                        fld first
-                        fsub scratch.anchor
-                        fmul dword ptr [track_half_006ea44c]
-                    }
+            if (samples[cursor] < min_seen) {
+                min_seen = samples[cursor];
+                if ((static_cast<double>(anchor) - read_f32(model_prepare_numerator_006e9818)) > min_seen) {
+                    dip_bonus = (static_cast<double>(min_seen) - anchor) * read_f32(track_half_006ea44c);
                 }
             }
-            __asm {
-                mov edx, samples
-                mov ecx, cursor
-                fxch
-                fadd scratch.step
-                fxch
-                fld st(0)
-                fadd dword ptr [edx + ecx * 4]
-                fadd st(0), st(2)
-                fcomp scratch.anchor
-                fnstsw status
-            }
-            if ((status & 0x4100u) == 0) {
-                __asm {
-                    mov edx, samples
-                    mov ecx, cursor
-                    fld dword ptr [edx + ecx * 4]
-                    mov scratch.positive_best, ecx
-                    fstp scratch.anchor
-                    fld st(1)
-                    fadd dword ptr [edx + ecx * 4]
-                    fcomp second
-                    fnstsw status
-                }
-                if ((status & 0x4100u) == 0) {
-                    __asm {
-                        mov edx, samples
-                        mov ecx, cursor
-                        fld dword ptr [edx + ecx * 4]
-                        mov dword ptr [track_response_selected_00bdaf6c], ecx
-                        fstp second
-                    }
+            step_accum += step_val;
+            if ((dip_bonus + samples[cursor] + step_accum) > anchor) {
+                anchor = samples[cursor];
+                positive_best = cursor;
+                if ((step_accum + samples[cursor]) > best_sample) {
+                    best_sample = samples[cursor];
+                    *reinterpret_cast<volatile std::int32_t*>(track_response_selected_00bdaf6c) = cursor;
                 }
             }
-            if (static_cast<std::int32_t>(scratch.positive_barrier) > static_cast<std::int32_t>(cursor)) {
-                std::uint32_t mark;
-                __asm {
-                    mov eax, dword ptr [track_response_marks_0074bf50]
-                    mov ecx, cursor
-                    mov eax, dword ptr [eax + ecx * 4]
-                    mov mark, eax
-                }
-                if (!mark) {
-                    __asm {
-                        mov edx, input
-                        mov byte ptr [edx + 016b7h], 0
-                        mov edx, dword ptr [track_response_samples_0074bf4c]
-                        mov samples, edx
-                    }
+            if (positive_barrier > cursor) {
+                auto* marks = *reinterpret_cast<std::uint8_t** volatile*>(track_response_marks_0074bf50);
+                if (!marks[cursor]) {
+                    server_packet_field<std::uint8_t>(model, 0x16B7) = 0;
+                    samples = *reinterpret_cast<float* volatile*>(track_response_samples_0074bf4c);
                 }
             }
             ++cursor;
-            __asm {
-                fld dword ptr [track_response_positive_00bdb208]
-                faddp st(3), st(0)
-            }
-        } while (static_cast<std::int32_t>(cursor) <= static_cast<std::int32_t>(scratch.upper));
+            pos_baseline += read_f32(track_response_positive_00bdb208);
+        } while (cursor <= upper);
     }
-    std::uint32_t positive_left = scratch.positive_best;
-    __asm {
-        mov byte ptr first, 0
-        fstp st(0)
-        fstp st(0)
-        fstp st(0)
-        mov edx, samples
-        mov eax, positive_left
-        fld dword ptr [edx + eax * 4]
-        fcom dword ptr [track_response_speed_limit_00bdb224]
-        mov byte ptr scratch.flags + 2, 0
-        mov byte ptr second, 0
-        mov byte ptr scratch.flags + 3, 0
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) {
-        __asm { fstp st(0) }
-        __asm fld dword ptr [track_response_speed_limit_00bdb224]
-    }
-    __asm {
-        fsub dword ptr [track_response_boundary_bias_006f52e0]
-        fstp scratch.anchor
-    }
-    scratch.step = positive_left;
-    cursor = positive_left + 1u;
-    upper = scratch.upper;
-    while (static_cast<std::int32_t>(cursor) <= static_cast<std::int32_t>(upper)) {
-        __asm {
-            mov edx, samples
-            mov ecx, cursor
-            fld dword ptr [edx + ecx * 4]
-            fcomp scratch.anchor
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) != 0) {
-            __asm mov byte ptr first, 1
+
+    std::int32_t positive_left = positive_best;
+    bool pos_right_hit = false;
+    bool pos_left_hit = false;
+    bool neg_right_hit = false;
+    bool neg_left_hit = false;
+
+    const float speed_limit = read_f32(track_response_speed_limit_00bdb224);
+    const float boundary_bias = read_f32(track_response_boundary_bias_006f52e0);
+
+    double threshold_base = samples[positive_left];
+    if (threshold_base > speed_limit) threshold_base = speed_limit;
+    float threshold = static_cast<float>(threshold_base - boundary_bias);
+
+    std::int32_t positive_right = positive_left;
+    cursor = positive_left + 1;
+    while (cursor <= upper) {
+        if (samples[cursor] < threshold) {
+            pos_right_hit = true;
             break;
         }
-        scratch.step = cursor;
+        positive_right = cursor;
         ++cursor;
     }
-    if (static_cast<std::uint8_t>(right)) { __asm mov byte ptr first, 1 }
-    cursor = positive_left - 1u;
-    while (static_cast<std::int32_t>(cursor) >= static_cast<std::int32_t>(lower)) {
-        __asm {
-            mov edx, samples
-            mov ecx, cursor
-            fld dword ptr [edx + ecx * 4]
-            fcomp scratch.anchor
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) != 0) {
-            __asm mov byte ptr scratch.flags + 2, 1
+    if (static_cast<std::uint8_t>(right) != 0) pos_right_hit = true;
+
+    cursor = positive_left - 1;
+    while (cursor >= lower) {
+        if (samples[cursor] < threshold) {
+            pos_left_hit = true;
             break;
         }
         positive_left = cursor;
         --cursor;
     }
-    const std::uint8_t force_left = static_cast<std::uint8_t>(left);
-    if (force_left) { __asm mov byte ptr scratch.flags + 2, 1 }
-    std::uint32_t negative_right, negative_left;
-    if (scratch.negative_best == center) {
-        __asm {
-            mov al, byte ptr first
-            mov cl, byte ptr scratch.flags + 2
-            mov byte ptr second, al
-            mov byte ptr scratch.flags + 3, cl
-        }
-        negative_right = scratch.step;
+    const bool force_left = static_cast<std::uint8_t>(left) != 0;
+    if (force_left) pos_left_hit = true;
+
+    std::int32_t negative_right;
+    std::int32_t negative_left;
+    if (negative_best == center) {
+        neg_right_hit = pos_right_hit;
+        neg_left_hit = pos_left_hit;
+        negative_right = positive_right;
         negative_left = positive_left;
     } else {
-        __asm {
-            mov edx, samples
-            mov ecx, scratch.negative_best
-            fld dword ptr [edx + ecx * 4]
-            fcom dword ptr [track_response_speed_limit_00bdb224]
-            fnstsw status
-        }
-        if ((status & 0x4100u) == 0) {
-            __asm { fstp st(0) }
-            __asm fld dword ptr [track_response_speed_limit_00bdb224]
-        }
-        __asm {
-            fsub dword ptr [track_response_boundary_bias_006f52e0]
-            fstp scratch.anchor
-        }
-        negative_right = scratch.negative_best;
-        cursor = negative_right + 1u;
-        upper = scratch.upper;
-        while (static_cast<std::int32_t>(cursor) <= static_cast<std::int32_t>(upper)) {
-            __asm {
-                mov edx, samples
-                mov ecx, cursor
-                fld dword ptr [edx + ecx * 4]
-                fcomp scratch.anchor
-                fnstsw status
-            }
-            if (((status ^ (status >> 2)) & 0x100u) != 0) {
-                __asm mov byte ptr second, 1
+        double neg_base = samples[negative_best];
+        if (neg_base > speed_limit) neg_base = speed_limit;
+        threshold = static_cast<float>(neg_base - boundary_bias);
+
+        negative_right = negative_best;
+        cursor = negative_right + 1;
+        while (cursor <= upper) {
+            if (samples[cursor] < threshold) {
+                neg_right_hit = true;
                 break;
             }
             negative_right = cursor;
             ++cursor;
         }
-        if (static_cast<std::uint8_t>(right)) { __asm mov byte ptr second, 1 }
-        negative_left = scratch.negative_best;
-        cursor = negative_left - 1u;
-        lower = scratch.lower;
-        while (static_cast<std::int32_t>(cursor) >= static_cast<std::int32_t>(lower)) {
-            __asm {
-                mov edx, samples
-                mov ecx, cursor
-                fld dword ptr [edx + ecx * 4]
-                fcomp scratch.anchor
-                fnstsw status
-            }
-            if (((status ^ (status >> 2)) & 0x100u) != 0) {
-                __asm mov byte ptr scratch.flags + 3, 1
+        if (static_cast<std::uint8_t>(right) != 0) neg_right_hit = true;
+
+        negative_left = negative_best;
+        cursor = negative_left - 1;
+        while (cursor >= lower) {
+            if (samples[cursor] < threshold) {
+                neg_left_hit = true;
                 break;
             }
-            lower = scratch.lower;
             negative_left = cursor;
             --cursor;
         }
-        if (force_left) { __asm mov byte ptr scratch.flags + 3, 1 }
+        if (force_left) neg_left_hit = true;
     }
-    std::uint32_t selected, positive_best;
-    __asm {
-        mov eax, dword ptr [track_response_selected_00bdaf6c]
-        mov selected, eax
-        mov ecx, scratch.positive_best
-        mov positive_best, ecx
-    }
-    std::uint8_t flag;
-    std::uint32_t boundary;
-    if (selected == positive_best) {
-        __asm mov al, byte ptr first
-        __asm mov flag, al
-        boundary = scratch.step;
+
+    std::int32_t selected = *reinterpret_cast<volatile std::int32_t*>(track_response_selected_00bdaf6c);
+    const bool right_flag = (selected == positive_best) ? pos_right_hit : neg_right_hit;
+    const std::int32_t right_boundary = (selected == positive_best) ? positive_right : negative_right;
+    if (right_flag) {
+        *reinterpret_cast<volatile float*>(track_response_first_00bdaa4c) =
+            static_cast<float>(call_response_position(right_boundary));
     } else {
-        __asm mov al, byte ptr second
-        __asm mov flag, al
-        boundary = negative_right;
+        *reinterpret_cast<volatile std::uint32_t*>(track_response_first_00bdaa4c) = 0x461C4000u;
     }
-    if (flag) {
-        __asm {
-            push boundary
-            call track_response_position_00533810
-            fstp dword ptr [track_response_first_00bdaa4c]
-            add esp, 4
-        }
-    } else *reinterpret_cast<volatile std::uint32_t*>(track_response_first_00bdaa4c) = 0x461C4000;
-    if (selected == positive_best) {
-        __asm mov cl, byte ptr scratch.flags + 2
-        __asm mov flag, cl
-        boundary = positive_left;
+
+    const bool left_flag = (selected == positive_best) ? pos_left_hit : neg_left_hit;
+    const std::int32_t left_boundary = (selected == positive_best) ? positive_left : negative_left;
+    if (left_flag) {
+        *reinterpret_cast<volatile float*>(track_response_second_00bdaa40) =
+            static_cast<float>(call_response_position(left_boundary));
     } else {
-        __asm mov cl, byte ptr scratch.flags + 3
-        __asm mov flag, cl
-        boundary = negative_left;
+        *reinterpret_cast<volatile std::uint32_t*>(track_response_second_00bdaa40) = 0xC61C4000u;
     }
-    if (flag) {
-        __asm {
-            push boundary
-            call track_response_position_00533810
-            fstp dword ptr [track_response_second_00bdaa40]
-            add esp, 4
-        }
-    } else *reinterpret_cast<volatile std::uint32_t*>(track_response_second_00bdaa40) = 0xC61C4000;
-    __asm {
-        push selected
-        call track_response_position_00533810
-        add esp, 4
-        fstp dword ptr [track_response_value_00bdaf58]
+
+    *reinterpret_cast<volatile float*>(track_response_value_00bdaf58) =
+        static_cast<float>(call_response_position(selected));
+
+    if (selected < negative_barrier) {
+        selected = negative_barrier;
+        *reinterpret_cast<volatile std::int32_t*>(track_response_selected_00bdaf6c) = selected;
     }
-    if (static_cast<std::int32_t>(selected) < static_cast<std::int32_t>(scratch.negative_barrier)) {
-        selected = scratch.negative_barrier;
-        *reinterpret_cast<volatile std::uint32_t*>(track_response_selected_00bdaf6c) = selected;
+    if (selected > positive_barrier) {
+        *reinterpret_cast<volatile std::int32_t*>(track_response_selected_00bdaf6c) = positive_barrier;
     }
-    if (static_cast<std::int32_t>(selected) > static_cast<std::int32_t>(scratch.positive_barrier))
-        *reinterpret_cast<volatile std::uint32_t*>(track_response_selected_00bdaf6c) = scratch.positive_barrier;
-    __asm {
-        mov esi, input
-        mov eax, dword ptr [track_response_selected_00bdaf6c]
-        push esi
-        mov ecx, dword ptr [esi + 013b3h]
-        mov edx, samples
-        fld dword ptr [edx + eax * 4]
-        mov edx, dword ptr [esi + 0186ah]
-        mov eax, dword ptr [ecx]
-        fstp second
-        mov right, edx
-        call dword ptr [eax + 04ch]
-        fld right
-        fmul dword ptr [track_response_row_scale_00bdaf68]
-        fstp right
-        fld right
-        fistp left
-        mov ecx, left
-        mov edx, dword ptr [eax + 018h]
-        mov eax, dword ptr [esi + 01966h]
-        shl ecx, 6
-        mov right, eax
-        fld dword ptr [ecx + edx + 030h]
-        fstp left
-        fld dword ptr [esi + 01b79h]
-        fcom right
-        fnstsw status
+
+    const std::int32_t clamped_selected = *reinterpret_cast<volatile std::int32_t*>(track_response_selected_00bdaf6c);
+    const float selected_sample = samples[clamped_selected];
+    receiver = server_packet_field<std::uint8_t*>(model, 0x13B3);
+    vtable = server_packet_field<std::uint8_t*>(receiver, 0);
+    track_obj = server_packet_field<QueryObj>(vtable, 0x4C)(receiver, model);
+
+    const float scaled_pos = static_cast<float>(
+        static_cast<double>(server_packet_field<float>(model, 0x186A)) *
+        read_f32(track_response_row_scale_00bdaf68));
+    const std::int32_t row_idx = static_cast<std::int32_t>(std::lrint(scaled_pos));
+    auto* table18 = server_packet_field<std::uint8_t*>(track_obj, 0x18);
+    const float row_limit = server_packet_field<float>(table18, (static_cast<std::uint32_t>(row_idx) << 6) + 0x30u);
+    const float model_limit = server_packet_field<float>(model, 0x1966);
+    double min_limit = server_packet_field<float>(model, 0x1B79);
+    if (!(min_limit < model_limit)) min_limit = model_limit;
+    if (!(min_limit < row_limit)) min_limit = row_limit;
+
+    const double panic_threshold = min_limit -
+        static_cast<double>(read_f32(coefficient_records_0074aa70 + ai_panic_decel_offset)) *
+            read_f32(model_prepare_numerator_006e9818);
+    if (selected_sample > panic_threshold) {
+        server_packet_field<std::uint8_t>(model, 0x16B7) = 0;
     }
-    if (((status ^ (status >> 2)) & 0x100u) == 0) {
-        __asm { fstp st(0) }
-        __asm fld right
-    }
-    __asm { fcom left }
-    __asm fnstsw status
-    if (((status ^ (status >> 2)) & 0x100u) == 0) {
-        __asm { fstp st(0) }
-        __asm fld left
-    }
-    __asm {
-        fld dword ptr [coefficient_records_0074aa70 + ai_panic_decel_offset]
-        fmul dword ptr [model_prepare_numerator_006e9818]
-        fsubr st(0), st(1)
-        fld second
-        fcompp
-        fnstsw status
-        fstp st(0)
-    }
-    if ((status & 0x4100u) == 0) {
-        __asm {
-            mov esi, input
-            mov byte ptr [esi + 016b7h], 0
-        }
-    }
-    __asm {
-        mov ecx, dword ptr [track_response_selected_00bdaf6c]
-        mov cursor, ecx
-        mov edx, dword ptr [track_response_samples_0074bf4c]
-        mov samples, edx
-        fld dword ptr [edx + ecx * 4]
-        fstp dword ptr [track_response_limit_00bdaf5c]
-    }
-    const std::uint32_t target = scratch.center;
-    const std::uint32_t step = static_cast<std::int32_t>(target) > static_cast<std::int32_t>(cursor) ? 1u : 0xFFFFFFFFu;
-    while (cursor != target) {
-        __asm {
-            mov edx, samples
-            mov ecx, cursor
-            fld dword ptr [track_response_limit_00bdaf5c]
-            fcomp dword ptr [edx + ecx * 4]
-            fnstsw status
-        }
-        if ((status & 0x4100u) == 0) {
-            __asm {
-                mov edx, samples
-                mov ecx, cursor
-                fld dword ptr [edx + ecx * 4]
-                fstp dword ptr [track_response_limit_00bdaf5c]
-            }
+
+    cursor = *reinterpret_cast<volatile std::int32_t*>(track_response_selected_00bdaf6c);
+    samples = *reinterpret_cast<float* volatile*>(track_response_samples_0074bf4c);
+    *reinterpret_cast<volatile float*>(track_response_limit_00bdaf5c) = samples[cursor];
+
+    const std::int32_t step = (center > cursor) ? 1 : -1;
+    while (cursor != center) {
+        if (*reinterpret_cast<volatile float*>(track_response_limit_00bdaf5c) > samples[cursor]) {
+            *reinterpret_cast<volatile float*>(track_response_limit_00bdaf5c) = samples[cursor];
         }
         cursor += step;
     }

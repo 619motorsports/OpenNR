@@ -1,4 +1,5 @@
 #include "game_server_track_response.h"
+#include <cstring>
 
 namespace nr2003::core {
 using nr::physics::track_one_006e97d8;
@@ -6,160 +7,101 @@ using nr::physics::track_zero_006ea454;
 using nr::physics::track_half_006ea44c;
 extern const std::uint8_t track_response_deposit_limit_006f52dc[];
 
+namespace {
+inline float read_f32(const void* ptr) {
+    float value;
+    std::memcpy(&value, ptr, sizeof(value));
+    return value;
+}
+
+inline float read_f32(float value) { return value; }
+
+inline float u32_to_f32(std::uint32_t bits) {
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+}
+
 // NR2003.exe 00533EA0, 430 bytes. The first stack argument remains unused.
 __declspec(noinline) void __thiscall SessionTrackFinishChild::deposit_response_00533ea0(
     void*, std::uint32_t response, std::uint32_t damping) {
-    auto* volatile child = reinterpret_cast<std::uint8_t*>(this);
+    auto* child = reinterpret_cast<std::uint8_t*>(this);
     const auto first = static_cast<std::int32_t>(static_cast<std::uint32_t>(
         track_response_index_005337e0(server_packet_field<std::uint32_t>(child, 0))) - 1u);
     const auto last = static_cast<std::int32_t>(static_cast<std::uint32_t>(
         track_response_index_005337e0(server_packet_field<std::uint32_t>(child, 4))) + 1u);
-    auto middle = track_response_index_005337e0(server_packet_field<std::uint32_t>(child, 8));
-    struct Scratch { std::uint32_t additive, up, down, middle, left_inverse, right_inverse; };
-    static_assert(sizeof(Scratch) == 24);
-    volatile Scratch scratch;
-    scratch.right_inverse = static_cast<std::uint32_t>(middle) - static_cast<std::uint32_t>(first);
-    auto right = static_cast<std::uint32_t>(last) - static_cast<std::uint32_t>(middle);
-    __asm {
-        fild scratch.right_inverse
-        mov eax, right
-        mov scratch.right_inverse, eax
-        mov eax, middle
-        mov scratch.middle, eax
-        fdivr dword ptr [track_one_006e97d8]
-        fstp scratch.left_inverse
-        fild scratch.right_inverse
-        fdivr dword ptr [track_one_006e97d8]
-        fstp scratch.right_inverse
-    }
+    const auto middle = track_response_index_005337e0(server_packet_field<std::uint32_t>(child, 8));
+
+    const auto left_span = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(middle) - static_cast<std::uint32_t>(first));
+    const auto right_span = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(last) - static_cast<std::uint32_t>(middle));
+    const float one = read_f32(track_one_006e97d8);
+    const float left_inverse = static_cast<float>(static_cast<double>(one) / left_span);
+    const float right_inverse = static_cast<float>(static_cast<double>(one) / right_span);
+
     if (first > last) return;
-    auto* volatile limits = *reinterpret_cast<std::uint8_t* volatile*>(track_response_limits_0074bf54);
-    scratch.up = 0;
-    scratch.down = static_cast<std::uint32_t>(last) - static_cast<std::uint32_t>(first);
+
+    const float response_val = u32_to_f32(response);
+    const float damping_val = u32_to_f32(damping);
+    const float zero = read_f32(track_zero_006ea454);
+    const float half = read_f32(track_half_006ea44c);
+    const float deposit_limit = read_f32(track_response_deposit_limit_006f52dc);
+    const float cell_limit = read_f32(track_response_cell_limit_006f5254);
+
+    auto* limits = *reinterpret_cast<float* volatile*>(track_response_limits_0074bf54);
+    std::int32_t up = 0;
+    std::int32_t down = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(last) - static_cast<std::uint32_t>(first));
     std::int32_t index = first;
-    std::uint16_t status;
+
     do {
-        __asm {
-            fld damping
-            fcomp dword ptr [track_zero_006ea454]
-            mov scratch.additive, 0
-            fnstsw status
+        float additive = 0.0f;
+        if (damping_val > zero) {
+            const double weight = (index <= middle)
+                ? (static_cast<double>(up) * left_inverse)
+                : (static_cast<double>(down) * right_inverse);
+            additive = static_cast<float>(weight * damping_val);
         }
-        if ((status & 0x4100u) == 0) {
-            if (index <= static_cast<std::int32_t>(scratch.middle)) {
-                __asm { fild scratch.up }
-                __asm { fmul scratch.left_inverse }
-            } else {
-                __asm { fild scratch.down }
-                __asm { fmul scratch.right_inverse }
-            }
-            __asm { fmul damping }
-            __asm { fstp scratch.additive }
+
+        double value = response_val;
+        if (response_val < deposit_limit) {
+            const double weight = (index <= middle)
+                ? (static_cast<double>(up) * left_inverse)
+                : (static_cast<double>(down) * right_inverse);
+            value = (weight + one) * half * response_val;
         }
-        __asm {
-            fld response
-            fld response
-            fcomp dword ptr [track_response_deposit_limit_006f52dc]
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) != 0) {
-            __asm fstp st(0)
-            if (index <= static_cast<std::int32_t>(scratch.middle)) {
-                __asm { fild scratch.up }
-                __asm { fmul scratch.left_inverse }
-            } else {
-                __asm { fild scratch.down }
-                __asm { fmul scratch.right_inverse }
-            }
-            __asm {
-                fadd dword ptr [track_one_006e97d8]
-                fmul dword ptr [track_half_006ea44c]
-                fmul response
-            }
-        }
-        std::uint8_t* samples;
-        __asm {
-            fadd scratch.additive
-            mov edi, dword ptr [track_response_samples_0074bf4c]
-            mov samples, edi
-            mov ecx, index
-            fld st(0)
-            fcomp dword ptr [edi + ecx * 4]
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) != 0) {
-            __asm {
-                mov edi, samples
-                mov ecx, index
-                fstp dword ptr [edi + ecx * 4]
-            }
-            auto* marks = *reinterpret_cast<std::uint8_t* volatile*>(track_response_marks_0074bf50);
-            server_packet_field<std::uint8_t*>(marks, static_cast<std::uint32_t>(index) * 4u) = child;
-            limits = *reinterpret_cast<std::uint8_t* volatile*>(track_response_limits_0074bf54);
-            __asm {
-                mov esi, child
-                mov edx, limits
-                mov ecx, index
-                fld dword ptr [esi + 020h]
-                fcomp dword ptr [edx + ecx * 4]
-                fnstsw status
-            }
-            if (((status ^ (status >> 2)) & 0x100u) != 0) {
-                __asm {
-                    mov esi, child
-                    mov edx, limits
-                    mov ecx, index
-                    fld dword ptr [esi + 020h]
-                    fstp dword ptr [edx + ecx * 4]
-                }
-                limits = *reinterpret_cast<std::uint8_t* volatile*>(track_response_limits_0074bf54);
+
+        const double total = value + additive;
+        auto* samples = *reinterpret_cast<float* volatile*>(track_response_samples_0074bf4c);
+        if (total < samples[index]) {
+            samples[index] = static_cast<float>(total);
+            auto* marks = *reinterpret_cast<std::uint8_t** volatile*>(track_response_marks_0074bf50);
+            marks[index] = child;
+            limits = *reinterpret_cast<float* volatile*>(track_response_limits_0074bf54);
+            const float child_limit = server_packet_field<float>(child, 0x20);
+            if (child_limit < limits[index]) {
+                limits[index] = child_limit;
+                limits = *reinterpret_cast<float* volatile*>(track_response_limits_0074bf54);
             }
         } else {
-            __asm {
-                fstp st(0)
-                mov esi, child
-                mov edx, limits
-                mov ecx, index
-                fld dword ptr [esi + 020h]
-                fcomp dword ptr [edx + ecx * 4]
-                fnstsw status
+            const float child_limit = server_packet_field<float>(child, 0x20);
+            const bool should_update = (child_limit < limits[index]) ||
+                (additive > zero && limits[index] == cell_limit);
+            if (should_update) {
+                limits[index] = child_limit;
+                auto* cur_samples = *reinterpret_cast<float* volatile*>(track_response_samples_0074bf4c);
+                cur_samples[index] = static_cast<float>(static_cast<double>(additive) + cur_samples[index]);
+                auto* marks = *reinterpret_cast<std::uint8_t** volatile*>(track_response_marks_0074bf50);
+                if (!marks[index]) marks[index] = child;
+                limits = *reinterpret_cast<float* volatile*>(track_response_limits_0074bf54);
             }
-            if (((status ^ (status >> 2)) & 0x100u) == 0) {
-                __asm {
-                    fld scratch.additive
-                    fcomp dword ptr [track_zero_006ea454]
-                    fnstsw status
-                }
-                if ((status & 0x4100u) != 0) goto next_sample;
-                __asm {
-                    mov edx, limits
-                    mov ecx, index
-                    fld dword ptr [edx + ecx * 4]
-                    fcomp dword ptr [track_response_cell_limit_006f5254]
-                    fnstsw status
-                }
-                if (((status ^ (status >> 4)) & 0x400u) == 0) goto next_sample;
-            }
-            __asm {
-                mov esi, child
-                mov edx, limits
-                mov ecx, index
-                fld dword ptr [esi + 020h]
-                fstp dword ptr [edx + ecx * 4]
-                mov eax, dword ptr [track_response_samples_0074bf4c]
-                fld scratch.additive
-                fadd dword ptr [eax + ecx * 4]
-                fstp dword ptr [eax + ecx * 4]
-            }
-            auto* marks = *reinterpret_cast<std::uint8_t* volatile*>(track_response_marks_0074bf50);
-            auto& mark = server_packet_field<std::uint8_t*>(marks, static_cast<std::uint32_t>(index) * 4u);
-            if (!mark) mark = child;
-            limits = *reinterpret_cast<std::uint8_t* volatile*>(track_response_limits_0074bf54);
         }
-    next_sample:
+
         index = static_cast<std::int32_t>(static_cast<std::uint32_t>(index) + 1u);
-        scratch.up = scratch.up + 1u;
-        scratch.down = scratch.down - 1u;
+        ++up;
+        --down;
     } while (index <= last);
 }
 }

@@ -38,7 +38,9 @@ struct CrtThreadData {
     ThreadExceptionAction* actions;
     EXCEPTION_POINTERS* exception_pointers;
     std::int32_t floating_point_code;
-    std::uint32_t unknown_5c[6];
+    std::uint32_t unknown_5c;
+    ThreadHook terminate_callback;
+    std::uint32_t unknown_64[4];
 };
 static_assert(sizeof(CrtThreadData) == 0x74);
 static_assert(offsetof(CrtThreadData, random_seed) == 0x14);
@@ -49,6 +51,7 @@ static_assert(offsetof(CrtThreadData, callback_argument) == 0x4C);
 static_assert(offsetof(CrtThreadData, actions) == 0x50);
 static_assert(offsetof(CrtThreadData, exception_pointers) == 0x54);
 static_assert(offsetof(CrtThreadData, floating_point_code) == 0x58);
+static_assert(offsetof(CrtThreadData, terminate_callback) == 0x60);
 static_assert(sizeof(ThreadExceptionAction) == 12);
 static_assert(sizeof(ThreadErrorMap) == 8);
 

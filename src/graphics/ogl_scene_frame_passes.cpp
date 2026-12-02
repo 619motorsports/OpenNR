@@ -100,9 +100,11 @@ void publish_light_colors() {
 }
 
 std::uint16_t compare_x87(long double value, float limit) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(limit) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(limit);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool greater_x87(long double value, float limit) {
@@ -302,9 +304,7 @@ bool initialize_frame_gl(void* scene) {
     if (!dispatch<Byte>(renderer(), 0x218)) return false;
     const double limit = 0.0001;
     const auto density = static_cast<long double>(cell<float>(ogl_depth_atlas_view_1017a918, 0));
-    std::uint16_t status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(density), "m"(limit) : "st");
-    if (status & 0x4100u) return false;
+    if (!(density > static_cast<long double>(limit))) return false;
     glEnable(GL_FOG);
     glFogi(GL_FOG_MODE, GL_EXP);
     glFogf(GL_FOG_DENSITY, cell<float>(ogl_depth_atlas_view_1017a918, 0));
@@ -796,9 +796,7 @@ void __fastcall draw_ogl_scene_track_marks_1000dc90(void* marks) {
 
         constexpr float inverse_limit = __builtin_bit_cast(float, 0x3c47ce0cu); // 1006585C
         const long double fade = ((fade_limit - distance) * inverse_limit) * 65536.0f;
-        std::int32_t low;
-        __asm__ volatile("call *%1" : "=&a"(low) : "r"(&truncate_ogl_x87_10059614), "t"(fade)
-                         : "ecx", "edx", "cc", "memory", "st");
+        const auto low = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(fade)));
         const auto alpha = static_cast<Word>(low > 0x10000 ? 0x10000 : low);
         cell<Word>(node, 0x28) = alpha;
         const auto start = cell<Word>(node, 0x2c);

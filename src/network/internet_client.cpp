@@ -1,16 +1,17 @@
 #include "internet_client_fields.h"
 #include "socket_handshake.h"
 #include "socket_service.h"
+#include <cstring>
 
 namespace nr2003::network {
 // NR2003.exe 005C4CE0, 1098 bytes. Public cdecl copies require DF clear.
-__declspec(noinline) int __cdecl create_socket_client_005c4ce0(SocketObject**, const std::uint8_t*) {
+__declspec(noinline) int __cdecl create_socket_client_005c4ce0(SocketObject** output, const std::uint8_t* configuration) {
     struct Frame { std::uint32_t dont_route, debug; u_long nonblocking; std::int32_t index; } frame;
     static_assert(sizeof(Frame) == 16 && offsetof(Frame, index) == 12);
     struct Capture {
         SocketObject* object;
         SocketObject** output;
-        std::uint8_t* configuration;
+        const std::uint8_t* configuration;
         std::uint8_t* data;
         std::uint8_t* header;
         std::uint8_t* address;
@@ -18,16 +19,10 @@ __declspec(noinline) int __cdecl create_socket_client_005c4ce0(SocketObject**, c
         std::uint16_t word;
         SOCKET socket;
     } volatile captured;
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov captured.output, eax
-    }
+    captured.output = output;
     *captured.output = nullptr;
     if (network_started_005c7d20() == 0) return 0;
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov captured.configuration, eax
-    }
+    captured.configuration = configuration;
     if (!find_socket_adapter_005c5130(&frame.index, captured.configuration)) return 0;
     captured.object = acquire_socket_object_005c6ca0();
     if (captured.object == nullptr) return 0;
@@ -41,7 +36,7 @@ __declspec(noinline) int __cdecl create_socket_client_005c4ce0(SocketObject**, c
     client_field<std::uint8_t>(captured.data, 0xF6) = 0;
     client_field<std::uint32_t>(captured.data, 0xE8) = 0xFFFFFFFFu;
     set_packet_count_005c3670(captured.header, 0x11);
-    captured.family = client_field<std::uint32_t>(captured.configuration, 0);
+    captured.family = client_field<std::uint32_t>(const_cast<std::uint8_t*>(captured.configuration), 0);
     captured.index = static_cast<std::uint32_t>(frame.index);
     captured.ras = 1;
     if (captured.family == 0) {
@@ -68,36 +63,24 @@ __declspec(noinline) int __cdecl create_socket_client_005c4ce0(SocketObject**, c
     captured.word = client_field<std::uint16_t>(captured.data, 0xA6);
     captured.value = ((captured.count & 0xFu) << 4) ^ (captured.word & 0xF0Fu);
     captured.bytes = client_field<std::uint32_t>(captured.address, 4);
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov captured.configuration, eax
-    }
+    captured.configuration = configuration;
     client_field<std::uint16_t>(captured.data, 0xA6) = static_cast<std::uint16_t>(captured.value | 0x2000u);
     client_field<std::uint16_t>(captured.data, 0xAA) = static_cast<std::uint16_t>(captured.bytes);
     client_field<std::uint16_t>(captured.data, 0xAE) = static_cast<std::uint16_t>(captured.bytes);
     client_field<std::uint16_t>(captured.data, 0xB2) = 0x304;
-    __asm {
-        mov edi, captured.data
-        add edi, 10h
-        mov esi, captured.configuration
-        mov ecx, 25h
-        rep movsd
-    }
+    std::memcpy(captured.data + 0x10, captured.configuration, 0x25u * 4u);
     set_socket_state_005c6b70(captured.object, 0);
     captured.data = client_field<std::uint8_t*>(captured.object, 8);
     captured.port = socket_port_token_005c6b30(captured.object);
     make_socket_address_005c6bb0(reinterpret_cast<sockaddr*>(captured.data + 0xB8),
-        reinterpret_cast<SocketAddressEntry*>(captured.configuration), static_cast<u_short>(captured.port));
-    captured.port = client_field<std::uint16_t>(captured.configuration, 0x1C);
+        reinterpret_cast<SocketAddressEntry*>(const_cast<std::uint8_t*>(captured.configuration)), static_cast<u_short>(captured.port));
+    captured.port = client_field<std::uint16_t>(const_cast<std::uint8_t*>(captured.configuration), 0x1C);
     if (captured.port == 0) captured.port = socket_port_005c7ff0();
     make_socket_address_005c6bb0(reinterpret_cast<sockaddr*>(captured.data + 0xC8),
-        reinterpret_cast<SocketAddressEntry*>(captured.configuration + 0xE), static_cast<u_short>(captured.port));
-    captured.family = client_field<std::uint32_t>(captured.configuration, 0);
+        reinterpret_cast<SocketAddressEntry*>(const_cast<std::uint8_t*>(captured.configuration) + 0xE), static_cast<u_short>(captured.port));
+    captured.family = client_field<std::uint32_t>(const_cast<std::uint8_t*>(captured.configuration), 0);
     client_field<std::uint32_t>(captured.data, 0xD8) = 0;
-    __asm {
-        mov eax, captured.family
-        mov dword ptr [ebp + 0Ch], eax
-    }
+    const auto saved_family = captured.family;
     client_field<std::uint32_t>(captured.data, 0xDC) = 0;
     client_field<std::uint32_t>(captured.data, 0xE0) = 0;
     client_field<std::uint32_t>(captured.data, 0xE4) = 0;
@@ -135,10 +118,7 @@ __declspec(noinline) int __cdecl create_socket_client_005c4ce0(SocketObject**, c
             reinterpret_cast<const char*>(&frame.debug), 4) != 0) goto close_sockets;
     captured.address = captured.data + 0xB8;
     if (bind_native_socket_006c3782(captured.socket, reinterpret_cast<sockaddr*>(captured.address), 16) != 0) goto close_sockets;
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov captured.family, eax
-    }
+    captured.family = saved_family;
     if (captured.family == 0 && client_field<std::uint8_t>(&winsock2_00f542e0, 0) != 0 &&
         bind_native_socket_006c3782(client_field<SOCKET>(captured.data, 12), reinterpret_cast<sockaddr*>(captured.address), 16) != 0)
         goto close_sockets;
@@ -147,10 +127,7 @@ __declspec(noinline) int __cdecl create_socket_client_005c4ce0(SocketObject**, c
     if (ioctl_native_socket_006c377c(client_field<SOCKET>(captured.data, 8), FIONBIO, &frame.nonblocking) != 0) goto close_sockets;
     if (captured.family == 0 && client_field<std::uint8_t>(&winsock2_00f542e0, 0) != 0 &&
         ioctl_native_socket_006c377c(client_field<SOCKET>(captured.data, 12), FIONBIO, &frame.nonblocking) != 0) goto close_sockets;
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov captured.output, eax
-    }
+    captured.output = output;
     *captured.output = captured.object;
     return 1;
 close_sockets:

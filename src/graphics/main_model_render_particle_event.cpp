@@ -91,43 +91,40 @@ __forceinline std::int32_t wrapped_magnitude(Word bits) {
   return signed_bits((bits ^ sign) - sign);
 }
 
-// __ftol is the i386 COFF name of the legacy _ftol import. It consumes ST0.
-__forceinline Word ftol_low() {
-  Word low;
-  __asm__ volatile("call __ftol"
-                   : "=a"(low)
-                   :
-                   : "ecx", "edx", "cc", "memory", "st");
-  return low;
+template <class T>
+__forceinline long double load_float_field(const T &raw) {
+  static_assert(sizeof(T) == 4);
+  const Word bits = __builtin_bit_cast(Word, raw);
+  return static_cast<long double>(__builtin_bit_cast(float, bits));
+}
+
+__forceinline Word truncate_low(long double value) {
+  return static_cast<Word>(static_cast<std::int64_t>(value));
 }
 
 __forceinline Word position_delta(const volatile Byte *component,
                                   const volatile Word &baseline) {
-  __asm__ volatile("flds %0; fsubs %1; fmuls %2"
-                   :
-                   : "m"(word(component)), "m"(baseline),
-                     "m"(event_position_scale)
-                   : "memory", "st");
-  return ftol_low();
+  const auto val = load_float_field(static_cast<Word>(word(component)));
+  const auto base = load_float_field(static_cast<Word>(baseline));
+  const auto scale = load_float_field(event_position_scale);
+  return truncate_low((val - base) * scale);
 }
 
-// Absolute kind 32 reads the old packed word between FMUL and FTOL for X.
-__forceinline void load_scaled_velocity(const volatile Byte *component) {
-  __asm__ volatile("flds %0; fmuls %1"
-                   :
-                   : "m"(word(component)), "m"(event_position_scale)
-                   : "memory", "st");
+__forceinline long double scaled_velocity(const volatile Byte *component) {
+  const auto val = load_float_field(static_cast<Word>(word(component)));
+  const auto scale = load_float_field(event_position_scale);
+  return val * scale;
 }
 
-// X is already in ST0. Y uses the first result, not a second read of the word.
 __forceinline void write_velocity(volatile Byte *packed,
-                                  const volatile Byte *node, Word old) {
-  const Word x = (old & ~0x0fffu) | (ftol_low() & 0x0fffu);
+                                  const volatile Byte *node, Word old,
+                                  long double vx) {
+  const Word x = (old & ~0x0fffu) | (truncate_low(vx) & 0x0fffu);
   word(packed) = x;
-  load_scaled_velocity(node + 0x3c);
-  word(packed) = (x & ~0x00fff000u) | ((ftol_low() & 0x0fffu) << 12);
-  load_scaled_velocity(node + 0x40);
-  packed[3] = static_cast<Byte>(ftol_low());
+  const auto vy = scaled_velocity(node + 0x3c);
+  word(packed) = (x & ~0x00fff000u) | ((truncate_low(vy) & 0x0fffu) << 12);
+  const auto vz = scaled_velocity(node + 0x40);
+  packed[3] = static_cast<Byte>(truncate_low(vz));
 }
 
 __forceinline Word packed_xy(Word old, Word x, Word y) {
@@ -138,58 +135,37 @@ template <class Threshold, class Bias, class Scale>
 __forceinline Byte pack_amount(const volatile Byte *node,
                                const Threshold &threshold, const Bias &bias,
                                const Scale &scale) {
-  const auto &amount = word(node + 0x14);
-  std::uint16_t status;
-  __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "m"(amount), "m"(threshold)
-                   : "memory", "st");
-  // C0 is also set for unordered operands. Reload the field on that path.
-  if ((status & 0x0100u) == 0)
+  const auto amount = load_float_field(static_cast<Word>(word(node + 0x14)));
+  const auto limit = load_float_field(threshold);
+  if (amount >= limit)
     return 0xff;
-  __asm__ volatile("flds %0; fsubs %1; fmuls %2"
-                   :
-                   : "m"(amount), "m"(bias), "m"(scale)
-                   : "memory", "st");
-  return static_cast<Byte>(ftol_low());
+  return static_cast<Byte>(
+      truncate_low((amount - load_float_field(bias)) * load_float_field(scale)));
 }
 } // namespace
 
-// The record and node pointers occupy cdecl stack homes in all three packers.
-__declspec(noinline) void __cdecl PARTICLE_EVENT_PACK_A(volatile Byte *,
-                                                        const volatile Byte *) {
-  const auto *homes =
-      static_cast<const volatile std::uintptr_t *>(_AddressOfReturnAddress()) +
-      1;
-  const auto *node = reinterpret_cast<const volatile Byte *>(homes[1]);
-  __asm__ volatile("flds %0" : : "m"(word(node + 0x10)) : "memory", "st");
-  const auto first = static_cast<Byte>(ftol_low());
-  auto *record = reinterpret_cast<volatile Byte *>(homes[0]);
+// Main 00584640 / Server 00584150.
+__declspec(noinline) void __cdecl PARTICLE_EVENT_PACK_A(volatile Byte *record,
+                                                        const volatile Byte *node) {
+  const auto first = static_cast<Byte>(
+      truncate_low(load_float_field(static_cast<Word>(word(node + 0x10)))));
   record[1] = first;
   record[2] = pack_amount(node, amount_a_threshold, event_amount_a_bias,
                           event_amount_a_scale);
 }
 
-__declspec(noinline) void __cdecl PARTICLE_EVENT_PACK_B(volatile Byte *,
-                                                        const volatile Byte *) {
-  const auto *homes =
-      static_cast<const volatile std::uintptr_t *>(_AddressOfReturnAddress()) +
-      1;
-  const auto *node = reinterpret_cast<const volatile Byte *>(homes[1]);
-  auto *record = reinterpret_cast<volatile Byte *>(homes[0]);
+// Main 00584690 / Server 005841A0.
+__declspec(noinline) void __cdecl PARTICLE_EVENT_PACK_B(volatile Byte *record,
+                                                        const volatile Byte *node) {
   record[1] = node[0x18];
   record[2] = pack_amount(node, amount_bc_threshold, event_amount_bc_bias,
                           amount_bc_scale);
 }
 
-__declspec(noinline) void __cdecl PARTICLE_EVENT_PACK_C(volatile Byte *,
-                                                        const volatile Byte *) {
-  const auto *homes =
-      static_cast<const volatile std::uintptr_t *>(_AddressOfReturnAddress()) +
-      1;
-  const auto *node = reinterpret_cast<const volatile Byte *>(homes[1]);
+// Main 005846D0 / Server 005841E0.
+__declspec(noinline) void __cdecl PARTICLE_EVENT_PACK_C(volatile Byte *record,
+                                                        const volatile Byte *node) {
   const Word bits = word(node + 0x18);
-  auto *record = reinterpret_cast<volatile Byte *>(homes[0]);
   const Byte high = node[0x1a];
   record[1] = static_cast<Byte>(((bits >> 11) & 0x1cu) | ((bits >> 6) & 3u) |
                                 (high & 0xe0u));
@@ -201,12 +177,7 @@ namespace {
 template <auto Pack>
 __forceinline void call_packer(volatile Byte *output,
                                const volatile Byte *particle) {
-  // The packer reads the cdecl argument slots directly, including a late read.
-  __asm__ volatile("pushl %0; pushl %1; calll %c2; addl $8, %%esp"
-                   :
-                   : "r"(particle), "r"(output), "i"(Pack)
-                   : "eax", "ecx", "edx", "cc", "memory", "st", "xmm0", "xmm1",
-                     "xmm2", "xmm3", "xmm4", "xmm5", "xmm6", "xmm7");
+  Pack(output, particle);
 }
 
 __forceinline void pack_general(Word kind, volatile Byte *output,
@@ -273,8 +244,8 @@ __declspec(noinline) void __cdecl PARTICLE_EVENT_SERIALIZE() {
         const Word old_velocity = word(record + 5);
         word(record + 1) = packed_xy(old_position, dx, dy);
         record[4] = static_cast<Byte>(dz);
-        load_scaled_velocity(node + 0x38);
-        write_velocity(record + 5, node, old_velocity);
+        const auto vx = scaled_velocity(node + 0x38);
+        write_velocity(record + 5, node, old_velocity, vx);
       } else {
         output += 7;
         event_size += 7;
@@ -289,11 +260,11 @@ __declspec(noinline) void __cdecl PARTICLE_EVENT_SERIALIZE() {
       force_absolute = false;
       volatile Byte *next_run_home;
       if (kind == 0x20) {
-        load_scaled_velocity(node + 0x38);
+        const auto vx = scaled_velocity(node + 0x38);
         output += 18;
         event_size += 18;
         const Word old_velocity = word(record + 14);
-        write_velocity(record + 14, node, old_velocity);
+        write_velocity(record + 14, node, old_velocity, vx);
         word(record + 2) = word(node + 0x2c);
         word(record + 6) = word(node + 0x30);
         const Word z = word(node + 0x34);
@@ -330,19 +301,9 @@ __declspec(noinline) void __cdecl PARTICLE_EVENT_SERIALIZE() {
 
   if (run_home != nullptr)
     *run_home = run;
-  auto *scratch = event_scratch;
-  // Stage both append arguments before writing the event prefix.
-  __asm {
-        mov ecx, event_size
-        mov edx, scratch
-        mov al, records
-        push edx
-        push ecx
-        mov byte ptr [edx], al
-        call PARTICLE_EVENT_APPEND
-        add esp, 8
-  }
-  [[clang::musttail]] return PARTICLE_EVENT_COMMIT();
+  event_scratch[0] = records;
+  PARTICLE_EVENT_APPEND(static_cast<std::int32_t>(event_size), event_scratch);
+  PARTICLE_EVENT_COMMIT();
 }
 }
 

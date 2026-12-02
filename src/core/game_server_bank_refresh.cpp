@@ -19,25 +19,22 @@ using Bytes = std::uint8_t;
 
 long double component_delta(Bytes* model, std::uint32_t offset) {
     auto* component = server_packet_field<Bytes*>(model, offset);
-    auto delta = binding_load_float(server_packet_field<float>(component, 0x24));
-    __asm__ volatile("fsubs %1" : "+t"(delta) : "m"(server_packet_field<float>(component, 0x14)));
-    return delta;
+    return binding_load_float(server_packet_field<float>(component, 0x24))
+         - binding_load_float(server_packet_field<float>(component, 0x14));
 }
 
 long double minimum(long double first, const float& second) {
-    unsigned short status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status), "+t"(first) : "m"(second));
-    return (status & 0x4100u) == 0 ? binding_load_float(second) : first;
+    const long double rhs = binding_load_float(second);
+    return first > rhs ? rhs : first;
 }
 
 long double scale_node(long double value, Bytes* node) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(server_packet_field<float>(node, 8)));
-    return value;
+    return value * binding_load_float(server_packet_field<float>(node, 8));
 }
 
 void accumulate(Bytes* node, long double addition) {
-    __asm__ volatile("fadds %1" : "+t"(addition) : "m"(server_packet_field<float>(node, 0x14)));
-    binding_store_float(node + 0x14, addition);
+    const long double sum = addition + binding_load_float(server_packet_field<float>(node, 0x14));
+    binding_store_float(node + 0x14, sum);
 }
 
 Bytes* next_node(Bytes* node) { return server_packet_field<Bytes*>(node, 0x18); }

@@ -45,119 +45,57 @@ __declspec(noinline) std::uint8_t __cdecl create_layout_resource_0060d680(Layout
     case 3:
         if (mem_allocate_005cfce4(&allocation, 0x212) && allocation) saved.result = initialize_layout_control_0060c6e0(allocation, nullptr, saved.cursor);
         break;
-    case 4:
+    case 4: {
         if (!mem_allocate_005cfce4(&allocation, 0x2B1) || !allocation) break;
-        saved.allocation = allocation;
-        // Each color parser writes a pending by-value argument before the next callback.
-        __asm {
-            mov edi, saved.record
-            mov esi, saved.allocation
-            mov ecx, dword ptr [edi+32Bh]
-            mov edx, dword ptr [edi+114h]
-            push ecx
-            push edx
-            push ecx
-            lea eax, [edi+22Fh]
-            mov ecx, esp
-            push eax
-            push ecx
-            call parse_layout_color_005fa970
-            add esp, 4
-            lea edx, [edi+20Eh]
-            mov eax, esp
-            push edx
-            push eax
-            call parse_layout_color_005fa970
-            add esp, 4
-            lea ecx, [edi+1EDh]
-            mov edx, esp
-            push ecx
-            push edx
-            call parse_layout_color_005fa970
-            add esp, 4
-            lea eax, [edi+1CCh]
-            mov ecx, esp
-            push eax
-            push ecx
-            call parse_layout_color_005fa970
-            mov eax, dword ptr [edi+431h]
-            mov ecx, dword ptr [edi+10Ch]
-            add esp, 8
-            lea edx, [edi+305h]
-            push edx
-            mov edx, dword ptr [edi+43Dh]
-            push eax
-            mov eax, dword ptr [edi+439h]
-            push ecx
-            mov ecx, dword ptr [edi+435h]
-            push edx
-            mov edx, dword ptr [edi+108h]
-            push eax
-            mov eax, dword ptr [edi+104h]
-            push ecx
-            push edx
-            push eax
-            push edi
-            mov ecx, esi
-            call initialize_layout_control_00600170
-            mov saved.result, eax
-        }
+        auto* rec = static_cast<std::uint8_t*>(saved.record);
+        std::uint32_t c3 = 0, c2 = 0, c1 = 0, c0 = 0;
+        parse_layout_color_005fa970(&c3, reinterpret_cast<const char*>(rec + 0x22Fu));
+        parse_layout_color_005fa970(&c2, reinterpret_cast<const char*>(rec + 0x20Eu));
+        parse_layout_color_005fa970(&c1, reinterpret_cast<const char*>(rec + 0x1EDu));
+        parse_layout_color_005fa970(&c0, reinterpret_cast<const char*>(rec + 0x1CCu));
+        saved.result = initialize_layout_control_00600170(
+            allocation, nullptr,
+            reinterpret_cast<std::uint32_t>(rec),
+            field<std::uint32_t>(rec, 0x104),
+            field<std::uint32_t>(rec, 0x108),
+            field<std::uint32_t>(rec, 0x435),
+            field<std::uint32_t>(rec, 0x439),
+            field<std::uint32_t>(rec, 0x43D),
+            field<std::uint32_t>(rec, 0x10C),
+            field<std::uint32_t>(rec, 0x431),
+            reinterpret_cast<std::uint32_t>(rec + 0x305u),
+            c0, c1, c2, c3,
+            field<std::uint32_t>(rec, 0x114),
+            field<std::uint32_t>(rec, 0x32B));
         break;
+    }
     case 5:
         if (mem_allocate_005cfce4(&allocation, 0x1B2) && allocation) saved.result = initialize_layout_control_00613bb0(allocation, nullptr, saved.cursor);
         break;
     case 6:
         if (mem_allocate_005cfce4(&allocation, 0x1AD) && allocation) saved.result = initialize_layout_control_00613e10(allocation, nullptr, saved.cursor);
         break;
-    case 8:
+    case 8: {
         if (!mem_allocate_005cfce4(&allocation, 0x1B6) || !allocation) break;
-        saved.allocation = allocation;
-        __asm {
-            mov edi, saved.record
-            mov ebx, saved.allocation
-            mov eax, dword ptr [edi+108h]
-            mov edx, dword ptr [edi+110h]
-            mov ecx, dword ptr [edi+104h]
-            add edx, eax
-            push edx
-            mov edx, dword ptr [edi+10Ch]
-            add edx, ecx
-            push edx
-            push eax
-            push ecx
-            lea ecx, rectangle
-            call LayoutRectangleView::initialize_layout_rectangle_00486b00
-            mov ecx, dword ptr [edi+439h]
-            mov edx, dword ptr [edi+431h]
-            mov esi, eax
-            mov eax, dword ptr [edi+114h]
-            push eax
-            push ecx
-            push edx
-            push ecx
-            lea eax, [edi+1CCh]
-            mov ecx, esp
-            push eax
-            push ecx
-            call parse_layout_color_005fa970
-            add esp, 8
-            mov ecx, dword ptr [esi]
-            lea edx, [edi+305h]
-            push edx
-            mov edx, dword ptr [esi+4]
-            sub esp, 10h
-            mov eax, esp
-            push edi
-            mov dword ptr [eax], ecx
-            mov ecx, dword ptr [esi+8]
-            mov dword ptr [eax+4], edx
-            mov edx, dword ptr [esi+0Ch]
-            mov dword ptr [eax+8], ecx
-            mov ecx, ebx
-            mov dword ptr [eax+0Ch], edx
-            call initialize_layout_control_005fcac0
-            mov saved.result, eax
-        }
+        auto* rec = static_cast<std::uint8_t*>(saved.record);
+        const auto left = field<std::uint32_t>(rec, 0x104);
+        const auto top = field<std::uint32_t>(rec, 0x108);
+        const auto right = left + field<std::uint32_t>(rec, 0x10C);
+        const auto bottom = top + field<std::uint32_t>(rec, 0x110);
+        auto* rect = reinterpret_cast<LayoutRectangleView*>(rectangle)
+            ->initialize_layout_rectangle_00486b00(left, top, right, bottom);
+        std::uint32_t color = 0;
+        parse_layout_color_005fa970(&color, reinterpret_cast<const char*>(rec + 0x1CCu));
+        auto* rect_words = reinterpret_cast<const std::uint32_t*>(rect);
+        saved.result = initialize_layout_control_005fcac0(
+            allocation, nullptr,
+            reinterpret_cast<std::uint32_t>(rec),
+            rect_words[0], rect_words[1], rect_words[2], rect_words[3],
+            reinterpret_cast<std::uint32_t>(rec + 0x305u),
+            color,
+            field<std::uint32_t>(rec, 0x431),
+            field<std::uint32_t>(rec, 0x439),
+            field<std::uint32_t>(rec, 0x114));
         if (saved.result) {
             auto identifier = field<std::uint32_t>(saved.record, 0x327);
             if (identifier) {
@@ -166,6 +104,7 @@ __declspec(noinline) std::uint8_t __cdecl create_layout_resource_0060d680(Layout
             }
         }
         break;
+    }
     case 9:
         if (mem_allocate_005cfce4(&allocation, 0x1B9) && allocation) saved.result = initialize_layout_control_00613f50(allocation, nullptr, saved.cursor, 1);
         break;

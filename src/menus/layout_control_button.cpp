@@ -4,158 +4,65 @@ namespace nr2003::menus {
 using pump_detail::field;
 
 // NR2003.exe 0060B460..0060B634.
-__declspec(noinline) void* __fastcall initialize_layout_control_0060b460(void* control, void*, LayoutCursor* cursor) {
-    struct Capture { void* control; LayoutCursor* cursor; void* record; void* first; void* second; void* fourth; void* resource; const char* name; void** output; }; volatile Capture saved;
-    saved.cursor = cursor;
-    saved.control = control;
-    initialize_layout_button_list_0060ac10(saved.control, nullptr, saved.cursor);
-    saved.record = field<void*>(saved.cursor, 4);
-    field<void*>(saved.control, 0x1DA) = nullptr;
-    field<void*>(saved.control, 0x1DE) = nullptr;
-    field<void*>(saved.control, 0x1E2) = nullptr;
-    field<void*>(saved.control, 0x1E6) = nullptr;
-    field<void*>(saved.control, 0x1EA) = nullptr;
-    saved.name = static_cast<const char*>(saved.record) + 0x1CC;
-    field<void* const*>(saved.control, 0) = layout_button_table_006f9d80;
-    for (std::uint32_t i = 0; i < 5; ++i) field<std::uint32_t>(saved.control, 0x1EE + i * 4u) = field<std::uint32_t>(saved.control, 0x1DA + i * 4u);
-    field<std::uint8_t>(saved.control, 0x16) = 0;
-    __asm {
-        mov eax, saved.name
-        push eax
-        call resource_manager_00611db0
-        mov ecx, eax
-        call load_bitmap_name_00611f50
-        mov saved.first, eax
+void* __fastcall initialize_layout_control_0060b460(void* control, void*, LayoutCursor* cursor) {
+    initialize_layout_button_list_0060ac10(control, nullptr, cursor);
+    auto* record = field<void*>(cursor, 4);
+    field<void*>(control, 0x1DA) = nullptr;
+    field<void*>(control, 0x1DE) = nullptr;
+    field<void*>(control, 0x1E2) = nullptr;
+    field<void*>(control, 0x1E6) = nullptr;
+    field<void*>(control, 0x1EA) = nullptr;
+    field<void* const*>(control, 0) = layout_button_table_006f9d80;
+    for (std::uint32_t i = 0; i < 5; ++i) {
+        field<std::uint32_t>(control, 0x1EE + i * 4u) = field<std::uint32_t>(control, 0x1DA + i * 4u);
     }
-    saved.name = static_cast<const char*>(saved.record) + 0x1ED;
-    field<void*>(saved.control, 0x1DA) = saved.first;
-    __asm {
-        mov eax, saved.name
-        push eax
-        call resource_manager_00611db0
-        mov ecx, eax
-        call load_bitmap_name_00611f50
-        mov saved.second, eax
+    field<std::uint8_t>(control, 0x16) = 0;
+
+    const auto* first_name = static_cast<const char*>(record) + 0x1CC;
+    auto* first = load_bitmap_name_00611f50(resource_manager_00611db0(), nullptr, first_name);
+    field<void*>(control, 0x1DA) = first;
+    auto* second = load_bitmap_name_00611f50(resource_manager_00611db0(), nullptr, static_cast<const char*>(record) + 0x1ED);
+    field<void*>(control, 0x1DE) = second;
+    auto* third = load_bitmap_name_00611f50(resource_manager_00611db0(), nullptr, static_cast<const char*>(record) + 0x20E);
+    field<void*>(control, 0x1E2) = third;
+    auto* fourth = load_bitmap_name_00611f50(resource_manager_00611db0(), nullptr, static_cast<const char*>(record) + 0x22F);
+    field<void*>(control, 0x1E6) = fourth;
+
+    if (!first) {
+        if (second) resource_manager_00611db0()->release_00612950(second);
+        if (third) resource_manager_00611db0()->release_00612950(third);
+        if (fourth) resource_manager_00611db0()->release_00612950(fourth);
+        return control;
     }
-    saved.name = static_cast<const char*>(saved.record) + 0x20E;
-    field<void*>(saved.control, 0x1DE) = saved.second;
-    __asm {
-        mov eax, saved.name
-        push eax
-        call resource_manager_00611db0
-        mov ecx, eax
-        call load_bitmap_name_00611f50
-        mov dword ptr [ebp+8], eax
-        mov saved.resource, eax
+
+    if (!second) {
+        field<void*>(control, 0x1DE) = load_bitmap_name_00611f50(resource_manager_00611db0(), nullptr, first_name);
     }
-    saved.name = static_cast<const char*>(saved.record) + 0x22F;
-    field<void*>(saved.control, 0x1E2) = saved.resource;
-    __asm {
-        mov eax, saved.name
-        push eax
-        call resource_manager_00611db0
-        mov ecx, eax
-        call load_bitmap_name_00611f50
-        mov saved.fourth, eax
+    if (!third) {
+        field<void*>(control, 0x1E2) = load_bitmap_name_00611f50(resource_manager_00611db0(), nullptr, first_name);
     }
-    field<void*>(saved.control, 0x1E6) = saved.fourth;
-    if (!saved.first) {
-        if (saved.second) {
-            __asm {
-                mov eax, saved.second
-                push eax
-                call resource_manager_00611db0
-                mov ecx, eax
-                call ResourceManager::release_00612950
-            }
-        }
-        __asm {
-            mov eax, dword ptr [ebp+8]
-            mov saved.resource, eax
-        }
-        if (saved.resource) {
-            __asm {
-                mov eax, saved.resource
-                push eax
-                call resource_manager_00611db0
-                mov ecx, eax
-                call ResourceManager::release_00612950
-            }
-        }
-        if (saved.fourth) {
-            __asm {
-                mov eax, saved.fourth
-                push eax
-                call resource_manager_00611db0
-                mov ecx, eax
-                call ResourceManager::release_00612950
-            }
-        }
-        return saved.control;
+    if (!fourth) {
+        field<void*>(control, 0x1E6) = load_bitmap_name_00611f50(resource_manager_00611db0(), nullptr, first_name);
     }
-    if (!saved.second) {
-        saved.name = static_cast<const char*>(saved.record) + 0x1CC;
-        __asm {
-            mov eax, saved.name
-            push eax
-            call resource_manager_00611db0
-            mov ecx, eax
-            call load_bitmap_name_00611f50
-            mov saved.resource, eax
-        }
-        field<void*>(saved.control, 0x1DE) = saved.resource;
+
+    void* resource = nullptr;
+    if (mem_allocate_005cfce4(&resource, 0xF0) && resource) {
+        auto* bitmap = field<void*>(first, 0xC);
+        const auto y = field<std::uint32_t>(record, 0x108);
+        const auto x = field<std::uint32_t>(record, 0x104);
+        resource = initialize_layout_bitmap_sprite_00615880(resource, nullptr, x, y, 0, 0, bitmap);
+    } else {
+        resource = nullptr;
     }
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov saved.resource, eax
-    }
-    if (!saved.resource) {
-        saved.name = static_cast<const char*>(saved.record) + 0x1CC;
-        __asm {
-            mov eax, saved.name
-            push eax
-            call resource_manager_00611db0
-            mov ecx, eax
-            call load_bitmap_name_00611f50
-            mov saved.resource, eax
-        }
-        field<void*>(saved.control, 0x1E2) = saved.resource;
-    }
-    if (!saved.fourth) {
-        saved.name = static_cast<const char*>(saved.record) + 0x1CC;
-        __asm {
-            mov eax, saved.name
-            push eax
-            call resource_manager_00611db0
-            mov ecx, eax
-            call load_bitmap_name_00611f50
-            mov saved.resource, eax
-        }
-        field<void*>(saved.control, 0x1E6) = saved.resource;
-    }
-    __asm {
-        lea eax, [ebp+8]
-        mov saved.output, eax
-    }
-    saved.resource = nullptr;
-    if (mem_allocate_005cfce4(saved.output, 0xF0)) {
-        __asm {
-            mov eax, dword ptr [ebp+8]
-            mov saved.resource, eax
-        }
-        if (saved.resource) {
-            auto* bitmap = field<void*>(saved.first, 0xC);
-            auto y = field<std::uint32_t>(saved.record, 0x108);
-            auto x = field<std::uint32_t>(saved.record, 0x104);
-            saved.resource = initialize_layout_bitmap_sprite_00615880(saved.resource, nullptr, x, y, 0, 0, bitmap);
+
+    field<void*>(control, 0x12) = resource;
+    if (resource) {
+        field<void*>(control, 0x202) = resource;
+        field<std::uint8_t>(control, 0x16) = 1;
+        for (std::uint32_t i = 0; i < 5; ++i) {
+            field<std::uint32_t>(control, 0x1EE + i * 4u) = field<std::uint32_t>(control, 0x1DA + i * 4u);
         }
     }
-    field<void*>(saved.control, 0x12) = saved.resource;
-    if (saved.resource) {
-        field<void*>(saved.control, 0x202) = saved.resource;
-        field<std::uint8_t>(saved.control, 0x16) = 1;
-        for (std::uint32_t i = 0; i < 5; ++i) field<std::uint32_t>(saved.control, 0x1EE + i * 4u) = field<std::uint32_t>(saved.control, 0x1DA + i * 4u);
-    }
-    return saved.control;
+    return control;
 }
 }

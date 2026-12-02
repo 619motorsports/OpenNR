@@ -9,6 +9,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 #if !defined(NR2003_MAIN_COLLISION_CONTACTS)
 namespace nr2003::server {
@@ -92,17 +93,12 @@ template<class T> T& state(Word va) { return field<T>(contact_profile::cell(va),
 #endif
 
 unsigned compare_x87(const float* left, const float* right) {
-    unsigned status;
-    __asm {
-        mov eax, left
-        mov ecx, right
-        fld dword ptr [eax]
-        fcomp dword ptr [ecx]
-        fnstsw ax
-        movzx eax, ax
-        mov status, eax
-    }
-    return status;
+    const float a = *left;
+    const float b = *right;
+    if (a > b) return 0x0000u;
+    if (a < b) return 0x0100u;
+    if (a == b) return 0x4000u;
+    return 0x4500u;
 }
 
 #if !defined(NR2003_MAIN_COLLISION_CONTACTS)
@@ -253,22 +249,9 @@ __declspec(noinline) void __cdecl COLLISION_CONTACT_PROFILE(queue_model_contact_
     COLLISION_CONTACT_PROFILE(nr::physics::normalize_track_vector_005f6a70,
                               server::normalize_track_vector_005f6580)(entry->direction);
 
-    static constexpr float zero = 0.f;
-    // Preserve the raw signed input and the x87 store (including masked SNaNs).
-    __asm {
-        mov ecx, entry
-        fld dword ptr [speed]
-        fcomp dword ptr [zero]
-        mov edx, dword ptr [speed]
-        fld dword ptr [speed]
-        mov dword ptr [ecx + 4ch], edx
-        fnstsw ax
-        test ah, 5
-        jp store_speed
-        fchs
-    store_speed:
-        fstp dword ptr [ecx + 50h]
-    }
+    std::memcpy(reinterpret_cast<std::uint8_t*>(entry) + 0x4c, &speed, sizeof(speed));
+    const float abs_speed = (speed < 0.0f) ? -speed : speed;
+    std::memcpy(reinterpret_cast<std::uint8_t*>(entry) + 0x50, &abs_speed, sizeof(abs_speed));
     entry->other = other;
     COLLISION_CONTACT_PROFILE(dispatch_model_contact_0054a8d0, dispatch_model_contact_0054a3e0)(
         entry, field<Word>(field<void*>(key, 4), 0x1a4), true);

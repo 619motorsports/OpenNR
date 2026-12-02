@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 
@@ -352,19 +353,7 @@ void phase_0041a5d0(StartupTrackRules *self) {
               static_cast<double>(static_cast<long double>(amount) / divisor);
           // 006C4C1E rounds upward; 006C4B28 then truncates to the integer
           // count.
-          std::uint16_t control, upward;
-          std::int64_t rounded;
-          __asm {
-                        fnstcw word ptr [control]
-                        mov ax, word ptr [control]
-                        and ax, 0xf3ff
-                        or ax, 0x0800
-                        mov word ptr [upward], ax
-                        fldcw word ptr [upward]
-                        fld qword ptr [ratio]
-                        fistp qword ptr [rounded]
-                        fldcw word ptr [control]
-          }
+          const auto rounded = static_cast<std::int64_t>(std::ceil(ratio));
           clear_penalized_laps(lane, static_cast<Int>(rounded));
           break;
         }

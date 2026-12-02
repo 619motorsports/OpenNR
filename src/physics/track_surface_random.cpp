@@ -64,9 +64,8 @@ long double offset_scale(volatile float& span, const volatile float* lengths, co
 
 // Main 005103A0 / Server 0050FEB0: even a zero scale consumes one normal draw.
 __declspec(noinline) long double __cdecl raw_surface_random_offset(float span_arg) {
-    __asm__ volatile("" : : "m"(span_arg));
-    auto* home = reinterpret_cast<float*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8);
-    auto& span = static_cast<volatile float&>(*home);
+    float span_storage = span_arg;
+    auto& span = static_cast<volatile float&>(span_storage);
 #if defined(NR2003_SERVER_SURFACE_POPULATION)
     const auto* lengths = reinterpret_cast<const float*>(server_zero_state_00760000 + (0x00ba6234 - 0x00760000));
     const auto* amplitudes = reinterpret_cast<const float*>(server_zero_state_00760000 + (0x00bac970 - 0x00760000));
@@ -74,7 +73,7 @@ __declspec(noinline) long double __cdecl raw_surface_random_offset(float span_ar
     const auto* lengths = surface_lengths_00ba71c4;
     const auto* amplitudes = surface_amplitudes_00bad900;
 #endif
-    binding_store_float(home, offset_scale(span, lengths, amplitudes));
+    binding_store_float(&span_storage, offset_scale(span, lengths, amplitudes));
 #if defined(NR2003_SERVER_SURFACE_POPULATION)
     const long double normal = nr2003::core::server_random_normal_005f51f0(0);
 #else

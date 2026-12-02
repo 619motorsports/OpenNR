@@ -39,17 +39,18 @@ float rounded(Wide value) {
 }
 
 unsigned compare(float left, float right) {
-    std::uint16_t status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                     : "=a"(status) : "m"(left), "m"(right) : "st");
-    return status;
+    if (left > right) return 0x0000u;
+    if (left < right) return 0x0100u;
+    if (left == right) return 0x4000u;
+    return 0x4500u;
 }
 
 unsigned compare(Wide left, float right) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax"
-                     : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const auto rhs = static_cast<Wide>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 const Byte* row_at(const Byte* association, Index index) {

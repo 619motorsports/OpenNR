@@ -6,24 +6,13 @@
 #include <intrin.h>
 
 namespace nr2003::menus {
-#pragma runtime_checks("", off)
-// Preserve published allocation outputs, pending state words and native failure publication.
-__declspec(naked) std::uint32_t __fastcall append_column_control_row_00608f60(void*, void*) {
-    __asm {
-        push	esi
-        mov	esi, ecx
-        mov	eax, dword ptr [esi + 1b6h]
-        mov	ecx, dword ptr [eax]
-        test	ecx, ecx
-        je loc_00608f7c
-        call append_column_row_00607b00
-        mov	ecx, esi
-        pop	esi
-        jmp notify_column_row_scroll_00608ca0
-    loc_00608f7c:
-        pop	esi
-        ret
-    }
+// Main 00608F60..00608F7D. Append a row to the linked child and notify scroll range.
+std::uint32_t __fastcall append_column_control_row_00608f60(void* control, void*) {
+    auto* const slot = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(control) + 0x1B6u);
+    auto* const child = *static_cast<void* const volatile*>(slot);
+    if (!child) return reinterpret_cast<std::uint32_t>(slot);
+    append_column_row_00607b00(child, nullptr);
+    return notify_column_row_scroll_00608ca0(control, nullptr);
 }
 
 // Main 00607B00..00607C27, 296 bytes. The native scalar result is entry ESP minus 12.
@@ -165,6 +154,4 @@ __declspec(noinline) void** __fastcall append_column_row_state_006093e0(void* ve
     *reinterpret_cast<volatile Word*>(output) = destination;
     return reinterpret_cast<void**>(output);
 }
-
-#pragma runtime_checks("", restore)
 }

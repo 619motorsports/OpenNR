@@ -88,14 +88,14 @@ void set_endpoint(Word segment, Word output, Word homes, bool straight, bool end
 // Main 005117BA / Server 005112CA.
 __declspec(noinline) void __cdecl build_track_field_005117ba(
     const void* input_arg, void* segment_arg, std::int32_t index_arg) {
-    __asm__ volatile("" : : "m"(input_arg), "m"(segment_arg), "m"(index_arg));
-    const auto homes = reinterpret_cast<Word>(__builtin_frame_address(0)) + 8;
+    volatile Word scratch[3]{};
+    const auto homes = reinterpret_cast<Word>(scratch);
     auto& low_home = field<Word>(homes, 0);
     auto& high_home = field<Word>(homes, 8);
-    const Word input = low_home;
-    const Word segment = field<Word>(homes, 4);
+    const Word input = reinterpret_cast<Word>(input_arg);
+    const Word segment = reinterpret_cast<Word>(segment_arg);
     const Word rows = field<Word>(input, 0x52);
-    const Word index = high_home;
+    const Word index = static_cast<Word>(index_arg);
     const Word row = field<Word>(rows, index * 4 - 4);
     const Word low = field<Word>(row, 0xc);
     const Word high = field<Word>(row, 0x10);

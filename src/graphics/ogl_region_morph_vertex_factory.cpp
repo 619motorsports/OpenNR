@@ -334,10 +334,7 @@ bool load_region_1002b840(Region& region, const RegionSource& source) {
 }
 
 Word truncate_x87(long double value) {
-    Word low, high;
-    __asm__ volatile("call *%2" : "=&a"(low), "=&d"(high)
-                     : "r"(&truncate_ogl_x87_10059614), "t"(value) : "ecx", "cc", "memory", "st");
-    return low;
+    return static_cast<Word>(static_cast<std::int64_t>(value));
 }
 
 bool load_base_streams(RegionMorphVertices& self, const VertexSource& source) {
@@ -401,10 +398,7 @@ long double region_weight(const Region& region) {
 }
 
 bool above_weight_cutoff(long double weight) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status)
-                     : "t"(weight), "m"(ogl_timing_seconds_100661b4));
-    return (status & 0x4100u) == 0;
+    return weight > static_cast<long double>(ogl_timing_seconds_100661b4);
 }
 
 void add_region_vectors(float* output, const float* deltas, const Region& region, long double weight) {

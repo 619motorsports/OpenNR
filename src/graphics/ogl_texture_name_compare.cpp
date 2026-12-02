@@ -1,5 +1,19 @@
-#include "ogl_texture_interface.h"
+#include "ogl_texture_dimensions.h"
+#include "ogl_texture_budget.h"
+#include "ogl_framebuffer.h"
+#include <GL/gl.h>
+#include "ogl_texture_create.h"
+#include "ogl_texture_upload.h"
+#include "ogl_texture_convert.h"
+#include "ogl_texture_pressure.h"
+#include "ogl_texture_refresh.h"
+#include "ogl_texture_residency.h"
+#include "ogl_named_resource_destroy.h"
+#include "ogl_startup_fallback.h"
 #include <intrin.h>
+#include "ogl_texture_interface.h"
+#include "ogl_texture_runtime.h"
+#include <Windows.h>
 
 namespace nr::graphics {
 
@@ -101,3 +115,5 @@ __declspec(noinline) int __cdecl lower_ogl_character_1005f889(int volatile chara
 #pragma optimize("",on)
 
 }
+#pragma optimize("", on)
+

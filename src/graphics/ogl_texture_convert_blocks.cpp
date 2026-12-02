@@ -1,4 +1,19 @@
+#include "ogl_texture_dimensions.h"
+#include "ogl_texture_budget.h"
+#include "ogl_framebuffer.h"
+#include <GL/gl.h>
+#include "ogl_texture_create.h"
+#include "ogl_texture_upload.h"
 #include "ogl_texture_convert.h"
+#include "ogl_texture_pressure.h"
+#include "ogl_texture_refresh.h"
+#include "ogl_texture_residency.h"
+#include "ogl_named_resource_destroy.h"
+#include "ogl_startup_fallback.h"
+#include <intrin.h>
+#include "ogl_texture_interface.h"
+#include "ogl_texture_runtime.h"
+#include <Windows.h>
 
 namespace nr::graphics {
 namespace {
@@ -126,3 +141,4 @@ void __cdecl decode_ogl_upload_alpha_block_10009340(const void* encoded, PixelSu
     }
 }
 }
+

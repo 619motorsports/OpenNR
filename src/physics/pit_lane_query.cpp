@@ -1,4 +1,11 @@
+#include "pit_lane_strings.h"
 #include "pit_lane_query.h"
+#include "track_frame.h"
+#include "track_coordinates.h"
+#include "track_edges.h"
+#include <intrin.h>
+#include <cstring>
+#include <initializer_list>
 
 namespace nr::physics {
 
@@ -41,3 +48,4 @@ PitLaneRecord* __cdecl pit_lane_record_004fff50(std::int32_t entry) {
 }
 
 }
+

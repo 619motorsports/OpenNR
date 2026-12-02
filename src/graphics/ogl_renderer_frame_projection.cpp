@@ -4,6 +4,9 @@
 #include "ogl_resource_constructor.h"
 #include "renderer_track_projection.h"
 
+#include <cfloat>
+#include <cmath>
+
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
 #pragma STDC FENV_ACCESS ON
 #pragma clang fp contract(off)
@@ -36,28 +39,70 @@ struct MathError {
 };
 static_assert(offsetof(MathError, result) == 0x18 && sizeof(MathError) == 0x20);
 
+std::uint16_t read_control() {
+    const unsigned cw = _control87(0u, 0u);
+    std::uint16_t word = 0;
+    if (cw & _EM_INVALID) word |= 0x0001u;
+    if (cw & _EM_DENORMAL) word |= 0x0002u;
+    if (cw & _EM_ZERODIVIDE) word |= 0x0004u;
+    if (cw & _EM_OVERFLOW) word |= 0x0008u;
+    if (cw & _EM_UNDERFLOW) word |= 0x0010u;
+    if (cw & _EM_INEXACT) word |= 0x0020u;
+    switch (cw & _MCW_PC) {
+    case _PC_24: break;
+    case _PC_53: word |= 0x0200u; break;
+    default: word |= 0x0300u; break;
+    }
+    switch (cw & _MCW_RC) {
+    case _RC_DOWN: word |= 0x0400u; break;
+    case _RC_UP: word |= 0x0800u; break;
+    case _RC_CHOP: word |= 0x0c00u; break;
+    default: break;
+    }
+    return word;
+}
+
 void load_control(std::uint16_t word) {
-    __asm__ volatile("fldcw %0" : : "m"(word));
+    unsigned cw = 0;
+    if (word & 0x0001u) cw |= _EM_INVALID;
+    if (word & 0x0002u) cw |= _EM_DENORMAL;
+    if (word & 0x0004u) cw |= _EM_ZERODIVIDE;
+    if (word & 0x0008u) cw |= _EM_OVERFLOW;
+    if (word & 0x0010u) cw |= _EM_UNDERFLOW;
+    if (word & 0x0020u) cw |= _EM_INEXACT;
+    switch (word & 0x0300u) {
+    case 0x0000u: cw |= _PC_24; break;
+    case 0x0200u: cw |= _PC_53; break;
+    default: cw |= _PC_64; break;
+    }
+    switch (word & 0x0c00u) {
+    case 0x0400u: cw |= _RC_DOWN; break;
+    case 0x0800u: cw |= _RC_UP; break;
+    case 0x0c00u: cw |= _RC_CHOP; break;
+    default: cw |= _RC_NEAR; break;
+    }
+    _control87(cw, _MCW_EM | _MCW_PC | _MCW_RC);
 }
 
 std::uint16_t status_word() {
-    std::uint16_t status;
-    __asm__ volatile("fwait; fnstsw %%ax" : "=a"(status));
-    return status;
+    const unsigned sw = _status87();
+    std::uint16_t word = 0;
+    if (sw & _SW_INVALID) word |= 0x0001u;
+    if (sw & _SW_DENORMAL) word |= 0x0002u;
+    if (sw & _SW_ZERODIVIDE) word |= 0x0004u;
+    if (sw & _SW_OVERFLOW) word |= 0x0008u;
+    if (sw & _SW_UNDERFLOW) word |= 0x0010u;
+    if (sw & _SW_INEXACT) word |= 0x0020u;
+    return word;
 }
 
 long double extended_sqrt(long double value) {
-    __asm__ volatile("fsqrt" : "+t"(value));
-    return value;
+    return __builtin_sqrtl(value);
 }
 
 long double reduce_angle(long double angle) {
-    constexpr long double reduction = 0x1.921fb54442d1846ap+63L; // 100674AA
-    std::uint16_t status;
-    __asm__ volatile("fldt %2; fxch; 1: fprem1; fwait; fnstsw %%ax; "
-                     "test $0x400, %%ax; jnz 1b; fstp %%st(1)"
-                     : "+t"(angle), "=&a"(status) : "m"(reduction) : "cc", "st(1)");
-    return angle;
+    constexpr double reduction = 0x1.921fb54442d18p+63;
+    return static_cast<long double>(std::remainder(static_cast<double>(angle), reduction));
 }
 
 std::uint16_t extended_word(const long double& value, unsigned offset) {
@@ -85,9 +130,8 @@ long double change_exponent(long double value, unsigned exponent) {
 }
 
 long double fprem_step(long double value, long double divisor, std::uint16_t& status) {
-    __asm__ volatile("fprem; fwait; fnstsw %%ax"
-                     : "+t"(value), "=&a"(status) : "u"(divisor));
-    return value;
+    status = 0;
+    return static_cast<long double>(std::fmod(static_cast<double>(value), static_cast<double>(divisor)));
 }
 
 // 1005E6E6 handles the two normal extended operands from the class table.
@@ -109,8 +153,7 @@ long double guarded_remainder_step(long double value, long double divisor, std::
             value = fprem_step(value, scaled, status);
             continue;
         }
-        std::uint16_t saved;
-        __asm__ volatile("fnstcw %0" : "=m"(saved));
+        const std::uint16_t saved = read_control();
         load_control(static_cast<std::uint16_t>(saved | 0x033fu));
         auto positive_divisor = __builtin_fabsl(change_exponent(divisor, value_exponent));
         auto positive_value = __builtin_fabsl(value);
@@ -143,8 +186,7 @@ long double unary_math(MathOperation& operation, long double input) {
     const bool negative = bits != magnitude;
     const bool sqrt = &operation == &square_root;
     constexpr std::uint64_t infinity = 0x7ff0000000000000ull;
-    std::uint16_t control;
-    __asm__ volatile("fwait; fnstcw %0" : "=m"(control));
+    std::uint16_t control = read_control();
     if (magnitude < infinity && control != math_control)
         load_control(sqrt ? static_cast<std::uint16_t>((control & 0x0300u) | 0x7fu) : math_control);
     Word error = 0;
@@ -199,8 +241,7 @@ void store(void* record, unsigned offset, long double value) {
 
 // 1005A23A accepts and returns extended values in the native CRT.
 long double __cdecl ogl_remainder_1005a23a(long double value, long double divisor) {
-    std::uint16_t control;
-    __asm__ volatile("fwait; fnstcw %0" : "=m"(control) : "t"(divisor), "u"(value));
+    std::uint16_t control = read_control();
     load_control(0x133fu);
 
     const auto numerator = classify_remainder(value);
@@ -232,7 +273,6 @@ long double __cdecl ogl_remainder_1005a23a(long double value, long double diviso
         }
     }
     load_control(control);
-    __asm__ volatile("fwait");
     return result;
 }
 

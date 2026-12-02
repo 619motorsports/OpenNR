@@ -1,4 +1,5 @@
 #include "audio_tick.h"
+#include <cstring>
 #include "../physics/track_coordinates.h"
 #include "../physics/track_initialization.h"
 #include "../network/socket_service.h"
@@ -38,13 +39,9 @@ void apply_audio_voice_root(void* voice, menus::AudioRoot* const* root_slot) {
         voice_field<std::uint32_t>(voice, 0x30) = 0;
         return;
     }
-    auto* method = (*static_cast<void***>(source))[8];
-    __asm {
-        mov ecx, source
-        call method
-        mov eax, voice
-        fstp dword ptr [eax + 30h]
-    }
+    using GetRate = float (__thiscall*)(void*);
+    voice_field<float>(voice, 0x30) =
+        reinterpret_cast<GetRate>((*static_cast<void***>(source))[8])(source);
 }
 
 void update_audio_voice_position(void* voice, const float* position) {
@@ -61,20 +58,9 @@ void update_audio_voice_position(void* voice, const float* position) {
             *reinterpret_cast<const volatile std::uint32_t*>(reinterpret_cast<const std::uint8_t*>(pose) + 4 * i);
     }
     menus::transform_audio_voice_vector_005f6d20(output, pose + 22, reinterpret_cast<const float*>(bytes + 0x52));
-    __asm {
-        mov eax, output
-        mov ecx, pose
-        fld dword ptr [eax]
-        fadd dword ptr [ecx]
-        fld dword ptr [eax + 4]
-        fadd dword ptr [ecx + 4]
-        fld dword ptr [eax + 8]
-        fadd dword ptr [ecx + 8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 4]
-        fstp dword ptr [eax + 8]
-    }
+    output[0] += pose[0];
+    output[1] += pose[1];
+    output[2] += pose[2];
     voice_field<const float*>(voice, 0x14e) = output;
 }
 
@@ -108,62 +94,38 @@ using nr2003::network::task_rate_005f7c50;
 using nr2003::core::task_cpu_rate_005f7fb0;
 using nr2003::core::rdtsc_005cfcfc;
 
-// Preserve native x87 precision, register results, and callback reload boundaries.
-__declspec(naked) std::uint32_t __fastcall audio_voice_time_active_004f0810(void*) {
-    __asm {
-        FLD dword ptr [ECX + 018h]
-        FCOMP dword ptr [audio_voice_duration_sentinel_006f3a2c]
-        FNSTSW AX
-        TEST AH,044h
-        JNP L004f0833
-        FLD dword ptr [ECX + 01ch]
-        FCOMP dword ptr [ECX + 018h]
-        FNSTSW AX
-        TEST AH,05h
-        JP L004f0833
-        MOV EAX,01h
-        RET
-    L004f0833:
-        XOR EAX,EAX
-        RET
+// Main 004F0810.
+std::uint32_t __fastcall audio_voice_time_active_004f0810(void* voice) {
+    float sentinel = 0.0f;
+    std::memcpy(&sentinel, audio_voice_duration_sentinel_006f3a2c, sizeof(sentinel));
+    const float duration = voice_field<float>(voice, 0x18);
+    if (duration == sentinel) {
+        return 0;
     }
+    return voice_field<float>(voice, 0x1c) < duration ? 1u : 0u;
 }
 
-// Preserve native x87 precision, register results, and callback reload boundaries.
-__declspec(naked) void __fastcall advance_audio_voice_time_004f0840(void*, void*, float) {
-    __asm {
-        PUSH ESI
-        MOV ESI,ECX
-        MOV AL,byte ptr [ESI + 0155h]
-        TEST AL,AL
-        JNZ L004f0890
-        FLD dword ptr [ESP + 08h]
-        FADD dword ptr [ESI + 01ch]
-        FST dword ptr [ESI + 01ch]
-        FLD dword ptr [ESI + 018h]
-        FCOMP dword ptr [audio_voice_duration_sentinel_006f3a2c]
-        FNSTSW AX
-        TEST AH,044h
-        JNP L004f088e
-        MOV ECX,dword ptr [ESI + 0ch]
-        TEST ECX,ECX
-        JZ L004f088e
-        FCOMP dword ptr [ESI + 018h]
-        FNSTSW AX
-        AND EAX,0100h
-        JNZ L004f0890
-        MOV EAX,dword ptr [ESI + 010h]
-        PUSH EAX
-        CALL ECX
-        ADD ESP,04h
-        MOV dword ptr [ESI + 0ch],00h
-        POP ESI
-        RET 04h
-    L004f088e:
-        FSTP st(0)
-    L004f0890:
-        POP ESI
-        RET 04h
+// Main 004F0840.
+void __fastcall advance_audio_voice_time_004f0840(void* voice, void*, float delta) {
+    if (voice_field<std::uint8_t>(voice, 0x155) != 0) {
+        return;
+    }
+    const float elapsed = delta + voice_field<float>(voice, 0x1c);
+    voice_field<float>(voice, 0x1c) = elapsed;
+    float sentinel = 0.0f;
+    std::memcpy(&sentinel, audio_voice_duration_sentinel_006f3a2c, sizeof(sentinel));
+    const float duration = voice_field<float>(voice, 0x18);
+    if (duration == sentinel) {
+        return;
+    }
+    using Callback = void (__cdecl*)(std::uint32_t);
+    auto* callback = voice_field<Callback>(voice, 0x0c);
+    if (!callback) {
+        return;
+    }
+    if (elapsed >= duration) {
+        callback(voice_field<std::uint32_t>(voice, 0x10));
+        voice_field<Callback>(voice, 0x0c) = nullptr;
     }
 }
 
@@ -177,18 +139,14 @@ void __fastcall update_audio_voice_position_004f0980(void* voice, void*, const f
     update_audio_voice_position(voice, position);
 }
 
-// Preserve native x87 precision, register results, and callback reload boundaries.
-__declspec(naked) std::uint32_t __fastcall audio_voice_special_004f0a80(void*) {
-    __asm {
-        MOV ECX,dword ptr [ECX + 08h]
-        TEST ECX,ECX
-        JZ L004f0a8c
-        MOV EAX,dword ptr [ECX]
-        JMP dword ptr [EAX + 024h]
-    L004f0a8c:
-        XOR AL,AL
-        RET
+// Main 004F0A80.
+std::uint32_t __fastcall audio_voice_special_004f0a80(void* voice) {
+    auto* source = voice_field<void*>(voice, 0x08);
+    if (!source) {
+        return 0;
     }
+    using Query = std::uint8_t (__thiscall*)(void*);
+    return reinterpret_cast<Query>((*static_cast<void***>(source))[9])(source);
 }
 
 }

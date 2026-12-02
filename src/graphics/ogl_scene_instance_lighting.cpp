@@ -37,10 +37,12 @@ template<class T> volatile T& field(void* object, unsigned offset) {
 }
 
 std::uint16_t compare_x87(const volatile float& value, const volatile float& limit) {
-    std::uint16_t status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                     : "=a"(status) : "m"(value), "m"(limit) : "st");
-    return status;
+    const float lhs = value;
+    const float rhs = limit;
+    if (lhs > rhs) return 0x0000u;
+    if (lhs < rhs) return 0x0100u;
+    if (lhs == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool within_x87(const volatile float& value, const volatile float& low, const volatile float& high) {
@@ -86,9 +88,7 @@ void* select_light_region(void* root, void* point) {
 }
 
 bool above_x87(Wide value, const float& limit) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(limit) : "st");
-    return (status & 0x4100u) == 0;
+    return value > static_cast<Wide>(limit);
 }
 
 // 10010050: only the first operand of the Z product stays wide.
@@ -136,7 +136,7 @@ void clamp_color(void* colors, unsigned offset) {
 }
 
 void negate_binary32(const float& value, volatile float& out) {
-    __asm__ volatile("flds %1; fchs; fstps %0" : "=m"(out) : "m"(value) : "st");
+    out = -value;
 }
 
 void copy_light_colors_to_material() {

@@ -53,21 +53,14 @@ void allocate_audio_channel_buffer(volatile AudioChannelRecord* record, std::int
         if (index >= count) return;
     }
     const auto spatial = static_cast<std::uint8_t>(index != special);
-    unsigned short status;
-    auto* const readAhead = &forcedReadAhead;
-    __asm {
-        mov eax, readAhead
-        fld dword ptr [eax]
-#if defined(NR2003_SERVER_AUDIO)
-        fcomp dword ptr [audio_channel_zero_006e9454]
-#else
-        fcomp dword ptr [track_zero_006ea454]
-#endif
-        fnstsw status
-    }
     std::uint32_t read_ahead = 0;
-    if ((status & 0x0500u) == 0x0100u) {
-        const auto* bits = reinterpret_cast<const volatile std::uint32_t*>(readAhead);
+    const float forced = forcedReadAhead;
+#if defined(NR2003_SERVER_AUDIO)
+    if (forced < audio_channel_zero_006e9454) {
+#else
+    if (forced < track_zero_006ea454) {
+#endif
+        const auto* bits = reinterpret_cast<const std::uint32_t*>(&forced);
         read_ahead = *bits;
     }
     auto* backend = liveBackend;

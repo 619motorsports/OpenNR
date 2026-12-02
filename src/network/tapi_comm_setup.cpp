@@ -1,14 +1,7 @@
 #include "tapi_connection_begin.h"
-#include "core/crt_heap_startup.h"
 #include "core/task_clock.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 stack probes.
-#endif
-
 namespace nr2003::network {
-
-using nr2003::core::crt_stack_probe_006c5af0;
 
 static_assert(sizeof(DCB) == 28 && offsetof(COMMCONFIG, dcb) == 8);
 static_assert(offsetof(COMMCONFIG, dwProviderSubType) == 0x24 && offsetof(COMMCONFIG, dwProviderOffset) == 0x28);
@@ -106,81 +99,29 @@ void __cdecl restore_body(SocketObject* socket, std::uint8_t* buffer) {
 
 }
 
-__declspec(naked) std::int32_t __cdecl acquire_tapi_comm_handle_005c9c60(SocketObject*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        mov eax, 1000h
-        call crt_stack_probe_006c5af0
-        push esp
-        push dword ptr [ebp + 8]
-        call acquire_handle_body
-        add esp, 8
-        leave
-        ret
-    }
+std::int32_t __cdecl acquire_tapi_comm_handle_005c9c60(SocketObject* socket) {
+    alignas(8) std::uint8_t buffer[0x1000];
+    return acquire_handle_body(socket, buffer);
 }
 
-__declspec(naked) bool __cdecl tapi_line_unavailable_005c9ce0(std::uint32_t) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        mov eax, 1000h
-        call crt_stack_probe_006c5af0
-        push esp
-        push dword ptr [ebp + 8]
-        call line_unavailable_body
-        add esp, 8
-        leave
-        ret
-    }
+bool __cdecl tapi_line_unavailable_005c9ce0(std::uint32_t line) {
+    alignas(8) std::uint8_t buffer[0x1000];
+    return line_unavailable_body(line, buffer);
 }
 
-__declspec(naked) std::int32_t __cdecl dial_tapi_call_005c8c60(SocketObject*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        and esp, 0fffffff8h
-        mov eax, 1000h
-        call crt_stack_probe_006c5af0
-        push esp
-        push dword ptr [ebp + 8]
-        call dial_body
-        add esp, 8
-        leave
-        ret
-    }
+std::int32_t __cdecl dial_tapi_call_005c8c60(SocketObject* socket) {
+    alignas(8) std::uint8_t buffer[0x1000];
+    return dial_body(socket, buffer);
 }
 
-__declspec(naked) std::int32_t __cdecl configure_tapi_comm_005c9d50(SocketObject*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        and esp, 0fffffff8h
-        mov eax, 100ch
-        call crt_stack_probe_006c5af0
-        push esp
-        push dword ptr [ebp + 8]
-        call configure_body
-        add esp, 8
-        leave
-        ret
-    }
+std::int32_t __cdecl configure_tapi_comm_005c9d50(SocketObject* socket) {
+    alignas(8) std::uint8_t buffer[0x1000];
+    return configure_body(socket, buffer);
 }
 
-__declspec(naked) void __cdecl restore_tapi_comm_005c9ec0(SocketObject*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        mov eax, 1004h
-        call crt_stack_probe_006c5af0
-        push esp
-        push dword ptr [ebp + 8]
-        call restore_body
-        add esp, 8
-        leave
-        ret
-    }
+void __cdecl restore_tapi_comm_005c9ec0(SocketObject* socket) {
+    alignas(8) std::uint8_t buffer[0x1000];
+    restore_body(socket, buffer);
 }
 
 }

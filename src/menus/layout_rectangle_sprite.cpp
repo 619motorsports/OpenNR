@@ -18,124 +18,71 @@ using pump_detail::field;
 // Main [00615690,00615760). ECX is the sprite; RET 8 removes the two origin
 // words.
 __declspec(noinline) void __fastcall
-draw_layout_rectangle_sprite_00615690(void *sprite, void *, Word, Word) {
+draw_layout_rectangle_sprite_00615690(void *sprite, void *, Word origin_x, Word origin_y) {
   const Word original_left = field<Word>(sprite, 0x08);
   const Word original_top = field<Word>(sprite, 0x0C);
-  [[maybe_unused]] const Word original_right = field<Word>(sprite, 0x10);
-  [[maybe_unused]] const Word original_bottom = field<Word>(sprite, 0x14);
 
-  const Word scale_x = field<Word>(get_view_manager_0060ebc0(), 0x16);
-  const Word scale_y = field<Word>(get_view_manager_0060ebc0(), 0x1A);
+  const float scale_x = field<float>(get_view_manager_0060ebc0(), 0x16);
+  const float scale_y = field<float>(get_view_manager_0060ebc0(), 0x1A);
 
-  // Subtract and add as DWORDs; FILD interprets each wrapped result as signed.
+  // Subtract and add as DWORDs; convert wrapped results as signed 32-bit integers.
   const Word bottom = field<Word>(sprite, 0x14);
   const Word top = field<Word>(sprite, 0x0C);
-  using core::crt_ceil_006c510e;
-  const Word height_extent = bottom - top + 1u;
-  std::int32_t height;
-  __asm {
-        fild height_extent
-        fmul scale_y
-        sub esp, 8
-        fstp qword ptr [esp]
-        call crt_ceil_006c510e
-        add esp, 8
-        call ftol_006c5018
-        mov height, eax
-  }
+  const auto height_extent = static_cast<std::int32_t>(bottom - top + 1u);
+  const auto height = static_cast<std::int32_t>(
+      core::crt_ceil_006c510e(static_cast<double>(height_extent) * static_cast<double>(scale_y)));
+
   const Word left = field<Word>(sprite, 0x08);
   const Word right = field<Word>(sprite, 0x10);
-  const Word width_extent = right - left + 1u;
-  std::int32_t width;
-  __asm {
-        fild width_extent
-        fmul scale_x
-        sub esp, 8
-        fstp qword ptr [esp]
-        call crt_ceil_006c510e
-        add esp, 8
-        call ftol_006c5018
-        mov width, eax
-  }
+  const auto width_extent = static_cast<std::int32_t>(right - left + 1u);
+  const auto width = static_cast<std::int32_t>(
+      core::crt_ceil_006c510e(static_cast<double>(width_extent) * static_cast<double>(scale_x)));
 
-  auto *const home =
-      static_cast<volatile Word *>(_AddressOfReturnAddress()) + 1;
-  const Word y_origin = home[1] + original_top;
-  std::int32_t y;
-  __asm {
-        fild y_origin
-        fmul scale_y
-        call ftol_006c5018
-        mov y, eax
-  }
-  // Stock reuses the incoming x home as the signed FILD operand.
-  home[0] = home[0] + original_left;
-  std::int32_t x;
-  __asm {
-        mov eax, home
-        fild dword ptr [eax]
-        fmul scale_x
-        call ftol_006c5018
-        mov x, eax
-  }
+  const auto y_origin = static_cast<std::int32_t>(origin_y + original_top);
+  const auto y = static_cast<std::int32_t>(static_cast<double>(y_origin) * static_cast<double>(scale_y));
+
+  const auto x_origin = static_cast<std::int32_t>(origin_x + original_left);
+  const auto x = static_cast<std::int32_t>(static_cast<double>(x_origin) * static_cast<double>(scale_x));
+
   fill_registry_renderer_005d4180(x, y, width, height,
                                   static_cast<std::uint8_t *>(sprite) + 0x47);
 }
 
-__declspec(naked) std::uint32_t __fastcall
-set_layout_rectangle_sprite_color_00616fb0(void *, void *, Word) {
-  __asm {
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [ecx + 47h], eax
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 8]
-        ret 4
-  }
+// Main 00616FB0 sets the rectangle sprite color and invalidates it.
+std::uint32_t __fastcall
+set_layout_rectangle_sprite_color_00616fb0(void *sprite, void *, Word color) {
+  field<Word>(sprite, 0x47) = color;
+  auto *table = field<const volatile std::uintptr_t *>(sprite, 0);
+  return reinterpret_cast<std::uint32_t(__thiscall *)(void *)>(table[2])(sprite);
 }
 
-__declspec(naked) std::uint8_t *__fastcall
-get_layout_rectangle_sprite_color_00616fc0(void *, void *, std::uint8_t *) {
+// Main 00616FC0 reads the four color bytes in native order.
+std::uint8_t *__fastcall
+get_layout_rectangle_sprite_color_00616fc0(void *sprite, void *, std::uint8_t *out) {
   // Keep the native read/write order when the destination aliases the sprite.
-  __asm {
-        mov eax, dword ptr [esp + 4]
-        mov dl, byte ptr [ecx + 47h]
-        mov byte ptr [eax], dl
-        mov dl, byte ptr [ecx + 48h]
-        mov byte ptr [eax + 1], dl
-        mov dl, byte ptr [ecx + 49h]
-        mov cl, byte ptr [ecx + 4Ah]
-        mov byte ptr [eax + 2], dl
-        mov byte ptr [eax + 3], cl
-        ret 4
-  }
+  out[0] = field<std::uint8_t>(sprite, 0x47);
+  out[1] = field<std::uint8_t>(sprite, 0x48);
+  const auto b2 = field<std::uint8_t>(sprite, 0x49);
+  const auto b3 = field<std::uint8_t>(sprite, 0x4A);
+  out[2] = b2;
+  out[3] = b3;
+  return out;
 }
 
-__declspec(naked) std::uint8_t __fastcall
+// Main 00616FE0 reports ready.
+std::uint8_t __fastcall
 layout_rectangle_sprite_ready_00616fe0(void *, void *) {
-  __asm {
-        mov al, 1
-        ret
-  }
+  return 1;
 }
 
-__declspec(naked) void *__fastcall
-destroy_layout_rectangle_sprite_00616ff0(void *, void *, Word) {
-  __asm {
-        push esi
-        mov esi, ecx
-        call dispose_view_resource_base_00615080
-        test byte ptr [esp + 8], 1
-        jz done
-        test esi, esi
-        jz done
-        push esi
-        call mem_free_005cfccc
-        add esp, 4
-    done:
-        mov eax, esi
-        pop esi
-        ret 4
+// Main 00616FF0 scalar deleting destructor for rectangle sprite.
+void *__fastcall
+destroy_layout_rectangle_sprite_00616ff0(void *sprite, void *, Word flags) {
+  dispose_view_resource_base_00615080(sprite, nullptr);
+  if ((flags & 1u) && sprite) {
+    mem_free_005cfccc(sprite);
   }
+  return sprite;
 }
 } // namespace
 

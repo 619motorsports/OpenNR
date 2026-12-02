@@ -53,7 +53,7 @@ extern "C" std::uint8_t lap_crt_data_006e9278[];
 #pragma comment(linker, "/alternatename:_lap_crt_data_006e9278=__imp__GetLastError@0")
 extern "C" std::uint8_t lap_crt_data_0075d250[];
 #pragma comment(linker, "/alternatename:_lap_crt_data_0075d250=?ctype_table_0075d250@core@nr2003@@3PAGA")
-extern "C" std::uint8_t lap_crt_data_0075d0f8[];
+extern "C" const char* const* volatile lap_crt_data_0075d0f8;
 extern "C" std::uint8_t lap_crt_data_00faec84[];
 extern "C" std::uint8_t lap_crt_data_00faec88[];
 extern "C" char* timezone_names_0075d238[2];

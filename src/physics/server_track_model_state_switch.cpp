@@ -6,10 +6,7 @@
 
 #include <cstddef>
 #include <cstdint>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__)
-#error Server StateSwitchDescriptor requires the Win32 MSVC ABI.
-#endif
+#include <cstring>
 
 #pragma runtime_checks("", off)
 
@@ -73,184 +70,72 @@ static_assert(offsetof(StateSwitchFields, table) == 0x00 &&
 
 } // namespace
 
-// The base constructor's EDX remains live for callers.
-__declspec(naked) void *__fastcall
-construct_model_state_switch_005d8dc0(void *) {
-  __asm {
-        push esi
-        mov esi, ecx
-        call construct_grouping_node_005d88b0
-        xor eax, eax
-        mov dword ptr [esi], offset state_switch_table_006f766c
-        mov [esi + 3ch], al
-        mov [esi + 3dh], eax
-        mov [esi + 41h], eax
-        mov [esi + 45h], eax
-        mov [esi + 49h], eax
-        mov [esi + 4dh], eax
-        mov [esi + 51h], eax
-        mov eax, esi
-        pop esi
-        ret
-  }
+// 005D8DC0.
+void *__fastcall construct_model_state_switch_005d8dc0(void *object) {
+  construct_grouping_node_005d88b0(object);
+  auto *const fields = static_cast<StateSwitchFields *>(object);
+  fields->table = &state_switch_table_006f766c;
+  std::memset(static_cast<unsigned char *>(object) + 0x3c, 0,
+              sizeof(StateSwitchFields) - 0x3c);
+  return object;
 }
 
-__declspec(naked) void *__cdecl create_model_state_switch_005d7a20() {
-  __asm {
-        push ecx
-        lea eax, [esp]
-        push 55h
-        push eax
-        call _memAlloc
-        add esp, 8h
-        test eax, eax
-        je create_failed
-        mov ecx, [esp]
-        test ecx, ecx
-        je create_failed
-        call construct_model_state_switch_005d8dc0
-        test eax, eax
-        je create_done
-        inc dword ptr [eax + 4h]
-    create_done:
-        pop ecx
-        ret
-    create_failed:
-        xor eax, eax
-        pop ecx
-        ret
-  }
+// 005D7A20.
+void *__cdecl create_model_state_switch_005d7a20() {
+  void *allocation = nullptr;
+  if (_memAlloc(&allocation, sizeof(StateSwitchFields)) == 0 || !allocation)
+    return nullptr;
+  void *const object = construct_model_state_switch_005d8dc0(allocation);
+  if (object)
+    word(object, 4) = word(object, 4) + 1u;
+  return object;
 }
 
-__declspec(naked) Word __fastcall
-allocate_state_switch_pairs_005d8ef0(void *, void *, Word) {
-  __asm {
-        mov eax, [esp + 4h]
-        lea edx, [esp + 4h]
-        lea ecx, [eax * 8]
-        push ecx
-        push edx
-        call _memAlloc
-        mov ecx, [esp + 0ch]
-        add esp, 8h
-        neg eax
-        sbb eax, eax
-        and eax, ecx
-        ret 4h
-  }
+// 005D8EF0.
+Word __fastcall allocate_state_switch_pairs_005d8ef0(void *, void *,
+                                                     Word count) {
+  void *allocation = nullptr;
+  return _memAlloc(&allocation, count * 8u) != 0
+             ? reinterpret_cast<std::uintptr_t>(allocation)
+             : 0;
 }
 
-// Live register/flags and original stack homes couple this copy's callback
-// edges.
-__declspec(naked) Byte __fastcall
-copy_model_state_switch_005d8df0(void *, void *, void *, void *) {
-  __asm {
-        push ecx
-        mov eax, [esp + 0ch]
-        push ebx
-        mov ebx, [esp + 0ch]
-        push ebp
-        push esi
-        push eax
-        push ebx
-        mov ebp, ecx
-        call copy_grouping_node_data_005d88e0
-        test al, al
-        mov byte ptr [esp + 14h], al
-        je copy_done
-        mov cl, [ebp + 3ch]
-        push edi
-        mov [ebx + 3ch], cl
-        mov edx, [ebp + 41h]
-        mov [ebx + 41h], edx
-        mov eax, [ebp + 45h]
-        mov [ebx + 45h], eax
-        mov ecx, [ebp + 49h]
-        mov [ebx + 49h], ecx
-        mov edi, [ebp + 3dh]
-        or ecx, -1
-        xor eax, eax
-        repne scasb
-        not ecx
-        lea edx, [esp + 10h]
-        push ecx
-        push edx
-        call _memAlloc
-        mov ecx, [esp + 18h]
-        add esp, 8h
-        neg eax
-        sbb eax, eax
-        and eax, ecx
-        mov ecx, ebp
-        mov [ebx + 3dh], eax
-        mov eax, [ebp + 41h]
-        push eax
-        call allocate_state_switch_pairs_005d8ef0
-        mov [ebx + 4dh], eax
-        mov ecx, [ebp + 41h]
-        push ecx
-        call allocate_model_child_array_005d8860
-        mov edx, [ebx + 3dh]
-        add esp, 4h
-        test edx, edx
-        mov [ebx + 51h], eax
-        pop edi
-        je copy_failed
-        mov ecx, [ebx + 4dh]
-        test ecx, ecx
-        je copy_failed
-        test eax, eax
-        je copy_failed
-        mov ecx, [ebp + 3dh]
-    copy_text:
-        mov al, [ecx]
-        inc ecx
-        mov [edx], al
-        inc edx
-        test al, al
-        jne copy_text
-        mov eax, [ebp + 41h]
-        xor esi, esi
-        test eax, eax
-        jle copy_success
-    copy_child:
-        mov edx, [ebp + 4dh]
-        mov eax, [ebx + 4dh]
-        mov ecx, [edx + esi * 8]
-        mov [eax + esi * 8], ecx
-        mov edx, [edx + esi * 8 + 4h]
-        mov [eax + esi * 8 + 4h], edx
-        mov eax, [ebp + 51h]
-        mov ecx, [eax + esi * 4]
-        mov eax, [esp + 18h]
-        push eax
-        mov edx, [ecx]
-        call dword ptr [edx + 14h]
-        mov ecx, [ebx + 51h]
-        mov [ecx + esi * 4], eax
-        mov edx, [ebx + 51h]
-        cmp dword ptr [edx + esi * 4], 0
-        je copy_failed
-        mov eax, [ebp + 41h]
-        inc esi
-        cmp esi, eax
-        jl copy_child
-    copy_success:
-        mov al, [esp + 14h]
-    copy_done:
-        pop esi
-        pop ebp
-        pop ebx
-        pop ecx
-        ret 8h
-    copy_failed:
-        pop esi
-        pop ebp
-        xor al, al
-        pop ebx
-        pop ecx
-        ret 8h
+// 005D8DF0.
+Byte __fastcall copy_model_state_switch_005d8df0(void *source, void *edx,
+                                                 void *dest, void *context) {
+  if (!copy_grouping_node_data_005d88e0(source, edx, dest, context))
+    return 0;
+  auto *const src = static_cast<const StateSwitchFields *>(source);
+  auto *const dst = static_cast<StateSwitchFields *>(dest);
+  dst->selected_only = src->selected_only;
+  dst->child_count = src->child_count;
+  dst->period[0] = src->period[0];
+  dst->period[1] = src->period[1];
+
+  const std::size_t name_bytes = std::strlen(src->name) + 1;
+  void *name_alloc = nullptr;
+  dst->name = _memAlloc(&name_alloc, static_cast<Word>(name_bytes)) != 0
+                  ? static_cast<char *>(name_alloc)
+                  : nullptr;
+  dst->pairs = reinterpret_cast<StatePair *>(allocate_state_switch_pairs_005d8ef0(
+      source, nullptr, static_cast<Word>(src->child_count)));
+  dst->children = reinterpret_cast<PersistentObject **>(
+      allocate_model_child_array_005d8860(static_cast<Word>(src->child_count)));
+  if (!dst->name || !dst->pairs || !dst->children)
+    return 0;
+
+  std::memcpy(dst->name, src->name, name_bytes);
+  using CloneFn = void *(__fastcall *)(void *, void *, void *);
+  for (std::int32_t i = 0; i < src->child_count; ++i) {
+    dst->pairs[i] = src->pairs[i];
+    void *const child = src->children[i];
+    auto *const table = *reinterpret_cast<void ***>(child);
+    void *const cloned = reinterpret_cast<CloneFn>(table[5])(child, table, context);
+    dst->children[i] = static_cast<PersistentObject *>(cloned);
+    if (!dst->children[i])
+      return 0;
   }
+  return 1;
 }
 
 void __fastcall dispose_model_state_switch_005d8f80(void *object) {
@@ -288,128 +173,56 @@ void *__fastcall delete_model_state_switch_005e3750(void *object, void *,
   return object;
 }
 
-// The child callback receives the live array in EAX; begin/end reuse the
-// caller's home.
-__declspec(naked) void __fastcall
-describe_model_state_switch_005d9000(void *, void *, void *) {
-  __asm {
-        push ebx
-        mov ebx, [esp + 8h]
-        push esi
-        push edi
-        mov edi, ecx
-        lea ecx, [esp + 10h]
-        push edi
-        push ebx
-        call begin_renderer_description_005d86a0
-        mov eax, [edi + 41h]
-        xor esi, esi
-        test eax, eax
-        jle describe_end
-    describe_child:
-        mov eax, [edi + 51h]
-        push ebx
-        mov ecx, [eax + esi * 4]
-        mov edx, [ecx]
-        call dword ptr [edx + 0ch]
-        mov eax, [edi + 41h]
-        inc esi
-        cmp esi, eax
-        jl describe_child
-    describe_end:
-        lea ecx, [esp + 10h]
-        call end_renderer_description_005d86f0
-        pop edi
-        pop esi
-        pop ebx
-        ret 4h
+// 005D9000.
+void __fastcall describe_model_state_switch_005d9000(void *object, void *edx,
+                                                     void *context) {
+  void *scope = nullptr;
+  begin_renderer_description_005d86a0(&scope, edx, context, object);
+  auto *const fields = static_cast<const StateSwitchFields *>(object);
+  using DescribeFn = void(__fastcall *)(void *, void *, void *);
+  for (std::int32_t i = 0; i < fields->child_count; ++i) {
+    void *const child = fields->children[i];
+    auto *const table = *reinterpret_cast<void ***>(child);
+    reinterpret_cast<DescribeFn>(table[3])(child, table, context);
   }
+  end_renderer_description_005d86f0(&scope);
 }
 
-__declspec(naked) Word __fastcall
-query_model_state_switch_005d9040(void *, void *, void *) {
-  __asm {
-        push ebx
-        mov ebx, [esp + 8h]
-        push esi
-        mov esi, ecx
-        mov eax, [ebx]
-        push edi
-        push esi
-        mov ecx, ebx
-        call dword ptr [eax + 8h]
-        test eax, eax
-        jne query_done
-        mov ecx, [esi + 41h]
-        xor edi, edi
-        test ecx, ecx
-        jle query_done
-    query_child:
-        mov ecx, [esi + 51h]
-        push ebx
-        mov ecx, [ecx + edi * 4]
-        mov edx, [ecx]
-        call dword ptr [edx + 10h]
-        test eax, eax
-        jne query_done
-        mov ecx, [esi + 41h]
-        inc edi
-        cmp edi, ecx
-        jl query_child
-    query_done:
-        pop edi
-        pop esi
-        pop ebx
-        ret 4h
+// 005D9040.
+Word __fastcall query_model_state_switch_005d9040(void *object, void *edx,
+                                                  void *visitor) {
+  using VisitFn = Word(__fastcall *)(void *, void *, void *);
+  auto *const visitor_table = *reinterpret_cast<void ***>(visitor);
+  if (const Word hit = reinterpret_cast<VisitFn>(visitor_table[2])(visitor, edx, object))
+    return hit;
+  auto *const fields = static_cast<const StateSwitchFields *>(object);
+  for (std::int32_t i = 0; i < fields->child_count; ++i) {
+    void *const child = fields->children[i];
+    auto *const child_table = *reinterpret_cast<void ***>(child);
+    if (const Word hit = reinterpret_cast<VisitFn>(child_table[4])(child, child_table, visitor))
+      return hit;
   }
+  return 0;
 }
 
-__declspec(naked) void *__fastcall
-clone_model_state_switch_005d9080(void *, void *, void *) {
-  __asm {
-        push ebx
-        push esi
-        mov esi, [esp + 0ch]
-        mov ebx, ecx
-        push ebx
-        mov ecx, esi
-        mov eax, [esi]
-        call dword ptr [eax + 0ch]
-        test eax, eax
-        jne clone_hit
-        push edi
-        call create_model_state_switch_005d7a20
-        mov edi, eax
-        test edi, edi
-        je clone_done
-        push esi
-        push edi
-        mov ecx, ebx
-        call copy_model_state_switch_005d8df0
-        test al, al
-        push edi
-        jne clone_insert
-        call PersistentObject::release
-        add esp, 4h
-        xor edi, edi
-        mov eax, edi
-        pop edi
-        pop esi
-        pop ebx
-        ret 4h
-    clone_insert:
-        mov edx, [esi]
-        push ebx
-        mov ecx, esi
-        call dword ptr [edx + 8h]
-    clone_done:
-        mov eax, edi
-        pop edi
-    clone_hit:
-        pop esi
-        pop ebx
-        ret 4h
+// 005D9080.
+void *__fastcall clone_model_state_switch_005d9080(void *object, void *edx,
+                                                   void *context) {
+  using LookupFn = void *(__fastcall *)(void *, void *, void *);
+  using InsertFn = void(__fastcall *)(void *, void *, void *, void *);
+  auto *const table = *reinterpret_cast<void ***>(context);
+  if (void *const existing = reinterpret_cast<LookupFn>(table[3])(context, edx, object))
+    return existing;
+  void *const copy = create_model_state_switch_005d7a20();
+  if (!copy)
+    return nullptr;
+  if (!copy_model_state_switch_005d8df0(object, nullptr, copy, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
   }
+  auto *const insert_table = *reinterpret_cast<void ***>(context);
+  reinterpret_cast<InsertFn>(insert_table[2])(context, insert_table, object, copy);
+  return copy;
 }
 
 namespace {
@@ -465,41 +278,14 @@ archive_state_switch_fields(void *object, Archive *archive,
 }
 } // namespace
 
-// Keep base-call registers, version scratch, and the caller's scope byte
-// distinct.
-__declspec(naked) Word __fastcall
-archive_model_state_switch_005e0150(void *, void *, Archive *) {
-  __asm {
-        push ecx
-        push ebx
-        push ebp
-        push esi
-        mov esi, [esp + 14h]
-        push edi
-        push esi
-        mov edi, ecx
-        call archive_model_transform_005dfed0
-        cmp eax, 1
-        jne archive_base_failed
-        lea eax, [esp + 10h]
-        lea edx, [esp + 18h]
-        push edx
-        push eax
-        push esi
-        push edi
-        call archive_state_switch_fields
-        add esp, 10h
-        jmp archive_done
-    archive_base_failed:
-        xor eax, eax
-    archive_done:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        pop ecx
-        ret 4h
-  }
+// 005E0150.
+Word __fastcall archive_model_state_switch_005e0150(void *object, void *edx,
+                                                    Archive *archive) {
+  if (archive_model_transform_005dfed0(object, edx, archive) != 1)
+    return 0;
+  volatile Word version = 0;
+  volatile Byte scope_home = 0;
+  return archive_state_switch_fields(object, archive, &version, &scope_home);
 }
 
 namespace {
@@ -524,8 +310,9 @@ register_model_state_switch_005d7a60() {
   return head;
 }
 
-__declspec(naked) void __cdecl cpp_initializer_005d7a50() {
-  __asm { jmp register_model_state_switch_005d7a60 }
+// 005D7A50.
+void __cdecl cpp_initializer_005d7a50() {
+  register_model_state_switch_005d7a60();
 }
 } // namespace nr2003::server
 

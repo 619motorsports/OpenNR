@@ -144,9 +144,11 @@ float camera_depth(void* view, const void* location) {
 
 std::uint16_t compare_depth(long double key, void* entry, unsigned offset) {
     const auto* field = reinterpret_cast<const volatile float*>(static_cast<Byte*>(entry) + offset);
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(key), "m"(*field) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(*field);
+    if (key > rhs) return 0x0000u;
+    if (key < rhs) return 0x0100u;
+    if (key == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 template<unsigned KeyOffset, bool FrameLight = false, bool FrameRegion = false>

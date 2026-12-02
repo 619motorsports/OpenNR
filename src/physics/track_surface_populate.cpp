@@ -66,9 +66,7 @@ __forceinline volatile T& cell(const void* record, Word offset = 0) {
 }
 
 __forceinline long double load_index(const volatile Index& index) {
-    long double value;
-    __asm__ volatile("fildl %1" : "=t"(value) : "m"(index));
-    return value;
+    return static_cast<long double>(index);
 }
 
 __forceinline void store_difference(Byte* destination, const void* left, const void* right) {
@@ -90,9 +88,9 @@ namespace nr::physics {
 // Main 005105C0.
 void __cdecl populate_track_surface_samples_005105c0(const void* request) {
 #endif
-    // The cdecl request word is reloaded after each prepared-lane seed call.
-    __asm__ volatile("" : : "m"(request));
-    auto* const request_home = static_cast<Byte*>(__builtin_frame_address(0)) + 8;
+    // The request slot is also reused as the lane ordinal in pass two.
+    volatile Word request_slot = reinterpret_cast<Word>(request);
+    auto* const request_home = reinterpret_cast<Byte*>(const_cast<Word*>(&request_slot));
     const Index saved_seed = random_integer(0);
     Index count = segment_count;
     for (Index segment_index = 0; segment_index < count; ++segment_index, count = segment_count) {

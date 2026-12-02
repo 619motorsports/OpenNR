@@ -333,9 +333,8 @@ void* __fastcall delete_spanning_vertex_00416fe0(void* object, void*, std::uint3
 }
 
 #define VERTEX_DELETE_ADJUSTOR(Name, Target) \
-    __declspec(naked) void* __fastcall Name(void*, void*, std::uint32_t) { \
-        __asm sub ecx, 0ch \
-        __asm jmp Target \
+    void* __fastcall Name(void* object, void* edx, std::uint32_t flags) { \
+        return Target(static_cast<std::uint8_t*>(object) - 0x0c, edx, flags); \
     }
 VERTEX_DELETE_ADJUSTOR(delete_plain_embedded_00417850, delete_plain_vertex_00416d90)
 VERTEX_DELETE_ADJUSTOR(delete_region_embedded_00417860, delete_region_vertex_00416e50)
@@ -358,35 +357,15 @@ char spanning_frames_format_00432af0[] = "%snum_ref_frames = %f\n";
 
 // These native %f calls push one count word each. Keep the adjacent stack words.
 #define VERTEX_DESCRIBE(Name, Vertices, Frames, FirstFormat, SecondFormat) \
-    __declspec(naked) void __fastcall Name(void*, void*, void*) { \
-        __asm push esi \
-        __asm push edi \
-        __asm mov edi, [esp+0ch] \
-        __asm mov esi, ecx \
-        __asm push esi \
-        __asm push edi \
-        __asm lea ecx, [esp+14h] \
-        __asm call begin_clone_description_0040bb20 \
-        __asm mov eax, [esi+Vertices] \
-        __asm add edi, 4 \
-        __asm push eax \
-        __asm push edi \
-        __asm push offset FirstFormat \
-        __asm call print_config_0042519b \
-        __asm mov ecx, [esi+Frames] \
-        __asm push ecx \
-        __asm push edi \
-        __asm push offset SecondFormat \
-        __asm call print_config_0042519b \
-        __asm add esp, 18h \
-        __asm lea ecx, [esp+0ch] \
-        __asm call end_clone_description_0040bb70 \
-        __asm pop edi \
-        __asm pop esi \
-        __asm ret 4 \
+    void __fastcall Name(void* object, void* edx, void* context) { \
+        void* state; \
+        begin_clone_description_0040bb20(&state, edx, context, object); \
+        print_config_0042519b(FirstFormat, at(context, 4), static_cast<std::uint32_t>(field<std::uint32_t>(object, Vertices))); \
+        print_config_0042519b(SecondFormat, at(context, 4), static_cast<std::uint32_t>(field<std::uint32_t>(object, Frames))); \
+        end_clone_description_0040bb70(&state); \
     }
-VERTEX_DESCRIBE(describe_morph_vertex_0040f720, 0ch, 10h, morph_vertices_format_00432aa8, morph_frames_format_00432ac0)
-VERTEX_DESCRIBE(describe_spanning_vertex_00411070, 70h, 74h, spanning_vertices_format_00432ad8, spanning_frames_format_00432af0)
+VERTEX_DESCRIBE(describe_morph_vertex_0040f720, 0x0c, 0x10, morph_vertices_format_00432aa8, morph_frames_format_00432ac0)
+VERTEX_DESCRIBE(describe_spanning_vertex_00411070, 0x70, 0x74, spanning_vertices_format_00432ad8, spanning_frames_format_00432af0)
 #undef VERTEX_DESCRIBE
 
 void __fastcall describe_region_vertex_00410010(void* object, void* edx, void* context) {
@@ -479,48 +458,23 @@ std::uint32_t __fastcall count_spanning_vertex_00410b60(void* object) { return f
 
 // Use the x87 control word for the native binary64-to-binary32 conversion.
 #define VERTEX_POSITION_FLAT(Name) \
-    __declspec(naked) void __fastcall Name(void*, void*, std::uint32_t, float*) { \
-        __asm mov eax, [esp+4] \
-        __asm mov edx, [ecx+74h] \
-        __asm push esi \
-        __asm fld qword ptr [edx+eax*8] \
-        __asm mov edx, [esp+0ch] \
-        __asm fstp dword ptr [edx] \
-        __asm mov esi, [ecx+78h] \
-        __asm fld qword ptr [esi+eax*8] \
-        __asm fstp dword ptr [edx+4] \
-        __asm mov ecx, [ecx+7ch] \
-        __asm pop esi \
-        __asm fld qword ptr [ecx+eax*8] \
-        __asm fstp dword ptr [edx+8] \
-        __asm ret 8 \
+    void __fastcall Name(void* object, void*, std::uint32_t index, float* out) { \
+        out[0] = static_cast<float>(field<const double*>(object, 0x74)[index]); \
+        out[1] = static_cast<float>(field<const double*>(object, 0x78)[index]); \
+        out[2] = static_cast<float>(field<const double*>(object, 0x7c)[index]); \
     }
 VERTEX_POSITION_FLAT(position_plain_vertex_0040dcc0)
 VERTEX_POSITION_FLAT(position_region_vertex_0040fb50)
 #undef VERTEX_POSITION_FLAT
 
 #define VERTEX_POSITION_INDIRECT(Name, X, Y, Z) \
-    __declspec(naked) void __fastcall Name(void*, void*, std::uint32_t, float*) { \
-        __asm mov edx, [ecx+X] \
-        __asm mov eax, [esp+4] \
-        __asm push esi \
-        __asm mov edx, [edx] \
-        __asm fld qword ptr [edx+eax*8] \
-        __asm mov edx, [esp+0ch] \
-        __asm fstp dword ptr [edx] \
-        __asm mov esi, [ecx+Y] \
-        __asm mov esi, [esi] \
-        __asm fld qword ptr [esi+eax*8] \
-        __asm fstp dword ptr [edx+4] \
-        __asm mov ecx, [ecx+Z] \
-        __asm pop esi \
-        __asm mov ecx, [ecx] \
-        __asm fld qword ptr [ecx+eax*8] \
-        __asm fstp dword ptr [edx+8] \
-        __asm ret 8 \
+    void __fastcall Name(void* object, void*, std::uint32_t index, float* out) { \
+        out[0] = static_cast<float>((*field<const double* const*>(object, X))[index]); \
+        out[1] = static_cast<float>((*field<const double* const*>(object, Y))[index]); \
+        out[2] = static_cast<float>((*field<const double* const*>(object, Z))[index]); \
     }
-VERTEX_POSITION_INDIRECT(position_morph_vertex_0040ea70, 14h, 18h, 1ch)
-VERTEX_POSITION_INDIRECT(position_spanning_vertex_004109f0, 80h, 84h, 88h)
+VERTEX_POSITION_INDIRECT(position_morph_vertex_0040ea70, 0x14, 0x18, 0x1c)
+VERTEX_POSITION_INDIRECT(position_spanning_vertex_004109f0, 0x80, 0x84, 0x88)
 #undef VERTEX_POSITION_INDIRECT
 
 void __fastcall remap_region_vertex_0040f950(void* visitor, void*, std::uint32_t destination,

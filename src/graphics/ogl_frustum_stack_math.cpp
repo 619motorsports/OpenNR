@@ -1,72 +1,29 @@
 #include "ogl_frustum_stack.h"
+#include <cstring>
+
 namespace nr::graphics {
-// rend_ogl.dll 10057F30..10057FC4. Preserve public words, pending packets, and x87 order.
-__declspec(naked) std::uint32_t __cdecl multiply_ogl_matrices3_10057f30(void*, const void*, const void*) {
-    __asm {
-        sub esp, 024h
-        mov ecx, dword ptr [esp + 030h]
-        push ebx
-        push ebp
-        mov ebp, dword ptr [esp + 034h]
-        push esi
-        push edi
-        mov edi, dword ptr [esp + 038h]
-        cmp edi, ebp
-        je loc_10057f4d
-        cmp edi, ecx
-        mov esi, edi
-        jne loc_10057f51
-    loc_10057f4d:
-        lea esi, [esp + 010h]
-    loc_10057f51:
-        mov ebx, esi
-        lea eax, [ebp + 04h]
-        sub ebx, ebp
-        mov edx, esi
-        mov ebp, 03h
-    loc_10057f5f:
-        fld dword ptr [eax + 04h]
-        fmul dword ptr [ecx + 018h]
-        fld dword ptr [eax]
-        fmul dword ptr [ecx + 0ch]
-        add eax, 0ch
-        add edx, 0ch
-        dec ebp
-        faddp st(1), st
-        fld dword ptr [eax - 010h]
-        fmul dword ptr [ecx]
-        faddp st(1), st
-        fstp dword ptr [edx - 0ch]
-        fld dword ptr [eax - 08h]
-        fmul dword ptr [ecx + 01ch]
-        fld dword ptr [eax - 0ch]
-        fmul dword ptr [ecx + 010h]
-        faddp st(1), st
-        fld dword ptr [eax - 010h]
-        fmul dword ptr [ecx + 04h]
-        faddp st(1), st
-        fstp dword ptr [ebx + eax - 0ch]
-        fld dword ptr [eax - 08h]
-        fmul dword ptr [ecx + 020h]
-        fld dword ptr [eax - 0ch]
-        fmul dword ptr [ecx + 014h]
-        faddp st(1), st
-        fld dword ptr [eax - 010h]
-        fmul dword ptr [ecx + 08h]
-        faddp st(1), st
-        fstp dword ptr [edx - 04h]
-        jne loc_10057f5f
-        cmp esi, edi
-        je loc_10057fbd
-        mov ecx, 09h
-        rep movsd
-    loc_10057fbd:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 024h
-        ret
+
+// rend_ogl.dll 10057F30..10057FC4.
+std::uint32_t __cdecl multiply_ogl_matrices3_10057f30(void* out_ptr, const void* lhs_ptr, const void* rhs_ptr) {
+    auto* out = static_cast<float*>(out_ptr);
+    const auto* lhs = static_cast<const float*>(lhs_ptr);
+    const auto* rhs = static_cast<const float*>(rhs_ptr);
+
+    float temp[9];
+    float* dst = (out == lhs || out == rhs) ? temp : out;
+
+    for (int row = 0; row < 3; ++row) {
+        const float* a = lhs + row * 3;
+        float* d = dst + row * 3;
+        d[0] = (a[2] * rhs[6] + a[1] * rhs[3]) + a[0] * rhs[0];
+        d[1] = (a[2] * rhs[7] + a[1] * rhs[4]) + a[0] * rhs[1];
+        d[2] = (a[2] * rhs[8] + a[1] * rhs[5]) + a[0] * rhs[2];
     }
+
+    if (dst != out) {
+        std::memcpy(out, dst, sizeof(temp));
+    }
+    return 0;
 }
+
 }

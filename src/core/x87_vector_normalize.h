@@ -21,9 +21,7 @@ __attribute__((always_inline)) inline void normalize_vector_x87(
     const long double length = __builtin_elementwise_sqrt(xy + zz);
     const long double magnitude = __builtin_fabsl(length);
     const long double limit = threshold;
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(limit), "u"(magnitude) : "st", "st(1)");
-    if ((status & 0x4100u) == 0) {
+    if (magnitude < limit) {
         values[0] = 1.0f;
         values[1] = 0.0f;
         values[2] = 0.0f;

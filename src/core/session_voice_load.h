@@ -1,19 +1,40 @@
 #pragma once
 #include "crt_wide_copy.h"
 #include "session_voice_lifecycle.h"
+#include <cstddef>
+#include <cstdint>
 
 class PapyFile;
 namespace nr2003::core {
 #pragma pack(push, 1)
 struct SessionVoiceDefinition {
-    volatile std::uint32_t state;
-    const char* volatile name;
-    std::uint8_t fields_08[18];
+    std::uint32_t ordinal;
+    volatile std::uint32_t message_id;
+    const char* volatile filename;
+    std::uint32_t value_0c;
+    std::uint32_t group_10;
+    std::uint16_t flags;
+    std::int32_t tail_16;
 };
 #pragma pack(pop)
 static_assert(sizeof(SessionVoiceDefinition) == 26);
+static_assert(offsetof(SessionVoiceDefinition, ordinal) == 0x00);
+static_assert(offsetof(SessionVoiceDefinition, message_id) == 0x04);
+static_assert(offsetof(SessionVoiceDefinition, filename) == 0x08);
+static_assert(offsetof(SessionVoiceDefinition, value_0c) == 0x0c);
+static_assert(offsetof(SessionVoiceDefinition, group_10) == 0x10);
+static_assert(offsetof(SessionVoiceDefinition, flags) == 0x14);
+static_assert(offsetof(SessionVoiceDefinition, tail_16) == 0x16);
 
-extern SessionVoiceDefinition session_voice_definitions_0072f77c[];
+struct SessionVoiceDefinitionStorage {
+    char names[5092];
+    SessionVoiceDefinition rows[403];
+};
+static_assert(offsetof(SessionVoiceDefinitionStorage, names) == 0);
+static_assert(offsetof(SessionVoiceDefinitionStorage, rows) == 0x13e4);
+static_assert(sizeof(SessionVoiceDefinitionStorage) == 0x3cd2);
+
+alignas(4) extern SessionVoiceDefinitionStorage session_voice_definitions_0072e394;
 extern const char* volatile session_voice_extra_names_00732ab8[];
 extern const char* volatile session_voice_secondary_names_00733148[];
 extern char session_voice_primary_directory_00733580[];

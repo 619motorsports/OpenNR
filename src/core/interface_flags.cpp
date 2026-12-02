@@ -198,21 +198,16 @@ void __thiscall update_damage_rule_0041d270(Rule *self) {
 // 0041D2C0 feeds the still-extended sum into both comparisons. Only ordered
 // values above 0.4f are scaled; 0041D33E rejects an unordered result as well.
 bool damage_above_threshold(Rule *damage) {
-  static const float upper = 1.0f, lower = 0.4f, scale = 0.75f, zero = 0.0f;
-  static const double threshold = 0.4;
-  std::uint16_t status;
-  __asm__ volatile(
-      "flds 0x58(%[damage]); fadds 0x4c(%[damage]); "
-      "fcoms %[upper]; fnstsw %%ax; testw $0x4100, %%ax; jnz 1f; "
-      "fstp %%st(0); flds %[upper]; jmp 2f; "
-      "1: fcoms %[lower]; fnstsw %%ax; testw $0x4100, %%ax; jz 2f; "
-      "fstp %%st(0); flds %[zero]; jmp 3f; "
-      "2: fmuls %[scale]; 3: fcompl %[threshold]; fnstsw %%ax"
-      : "=&a"(status)
-      : [damage] "r"(damage), [upper] "m"(upper), [lower] "m"(lower),
-        [scale] "m"(scale), [zero] "m"(zero), [threshold] "m"(threshold)
-      : "st", "cc", "memory");
-  return (status & 0x4100) == 0;
+  long double value = static_cast<long double>(cell<float>(damage, 0x58).value) +
+                      static_cast<long double>(cell<float>(damage, 0x4c).value);
+  if (value > 1.0f) {
+    value = 1.0f * 0.75L;
+  } else if (value > 0.4f) {
+    value *= 0.75f;
+  } else {
+    value = 0.0f;
+  }
+  return value > 0.4;
 }
 
 void __thiscall update_damage_lane_0041d330(Rule *self, std::uint32_t lane) {
@@ -234,13 +229,7 @@ void __thiscall update_damage_lane_0041d330(Rule *self, std::uint32_t lane) {
   if (next >= lap)
     return;
   auto *pose = cell<Rule *>(model, 0x5ae).value;
-  static const float limit = 100.0f;
-  std::uint16_t status;
-  __asm__ volatile("flds 0x3c(%1); fcomps %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "r"(pose), "m"(limit)
-                   : "st", "memory");
-  if ((status & 0x4100) == 0) {
+  if (cell<float>(pose, 0x3c).value > 100.0f) {
     set_kind(lane_word(self, lane), 1);
     refresh_kind_bit(self, lane);
   }
@@ -383,48 +372,6 @@ void __thiscall issue_paired_pit_penalty_0041dd70(Rule *self,
   cell<Lane>(table, 0x2c).value(rules, lane);
 }
 
-// Main 00536510: direction 1 wraps across the track origin.
-bool pit_segment_contains(float distance, std::int32_t index) {
-  auto *segment = reinterpret_cast<Rule *>(
-      nr::physics::pit_lane_map_00bdbd98.segment_00536260(index));
-  const auto direction = cell<std::uint8_t>(segment, 0xa).value;
-  if (direction > 1)
-    return false;
-  const float start = cell<float>(segment, 0xb).value;
-  if (binding_compare_float(distance, start) == X87Order::greater) {
-    if (direction == 1)
-      return true;
-  } else if (direction == 0) {
-    return false;
-  }
-  const float end = cell<float>(segment, 0xf).value;
-  const auto order = binding_compare_float(distance, end);
-  return order == X87Order::less || order == X87Order::equal;
-}
-
-// Main 005365C0 only overwrites the output index on success.
-bool find_pit_segment(Rule *position, std::int32_t &index) {
-  auto &map = nr::physics::pit_lane_map_00bdbd98;
-  if (!position || map.count_00536160() <= 0)
-    return false;
-  const auto kind = cell<std::uint32_t>(position, 0x50).value;
-  for (std::int32_t i = 0;;) {
-    if ((kind == 2 || kind == 4) &&
-        pit_segment_contains(cell<float>(position, 0x3c).value, i)) {
-      constexpr float zero = 0.0f;
-      auto *segment = reinterpret_cast<Rule *>(map.segment_00536260(i));
-      const bool left = cell<std::uint8_t>(segment, 8).value != 0;
-      if (binding_compare_float(cell<float>(position, 0x40).value, zero) ==
-          (left ? X87Order::less : X87Order::greater)) {
-        index = i;
-        return true;
-      }
-    }
-    if (++i >= map.count_00536160())
-      return false;
-  }
-}
-
 long double pit_timer_now(Rule *timer) {
   using ReadClock = long double(__thiscall *)(Rule *);
   return cell<ReadClock>(cell<Rule *>(timer, 0).value, 0).value(timer);
@@ -507,7 +454,7 @@ void __thiscall update_pit_rule_lane_0041d5e0(Rule *self, std::uint32_t lane) {
   if (!in_pit) {
     std::int32_t i = 0;
     for (; i < map.count_00536160(); ++i)
-      if (pit_segment_contains(distance, i))
+      if (map.contains_range_00536510(distance, i))
         break;
     if (i == map.count_00536160()) {
       binding_store_double(entry_deadline, -1.0L);
@@ -530,7 +477,7 @@ void __thiscall update_pit_rule_lane_0041d5e0(Rule *self, std::uint32_t lane) {
 
   std::int32_t segment = 0;
   for (; segment < map.count_00536160(); ++segment) {
-    if (!pit_segment_contains(distance, segment))
+    if (!map.contains_range_00536510(distance, segment))
       continue;
     auto *entry = reinterpret_cast<Rule *>(map.segment_00536260(segment));
     if (binding_compare_float(cell<float>(model, 0x1886).value, zero) ==
@@ -567,19 +514,20 @@ void __thiscall update_pit_rule_lane_0041d5e0(Rule *self, std::uint32_t lane) {
   for (std::int32_t i = 0; i < map.count_00536160(); ++i) {
     auto &state = cell<std::uint32_t>(self, 0xf7 + 4 * lane + 0xc0 * i).value;
     // The predicate at 0041DBC0 always returns false, selecting state 2.
-    if (!pit_segment_contains(distance, i))
+    if (!map.contains_range_00536510(distance, i))
       state = 0;
     else if (!state)
       state = 2;
   }
   const bool can_report = alternate ? !alternate_reported : !normal_reported;
   position = cell<Rule *>(model, 0x5ae).value;
-  if (!find_pit_segment(position, segment) &&
+  if (!map.find_directional_segment_005365c0(position, &segment) &&
       (cell<std::uint32_t>(rule_storage(0x00870100), 0xf7 + 4 * lane).value !=
            7 ||
        cell<std::uint32_t>(rule_storage(0x00870bc8), 0xf7 + 4 * lane).value !=
            7 ||
-       !pit_segment_contains(cell<float>(position, 0x3c).value, segment)))
+       !map.contains_range_00536510(cell<float>(position, 0x3c).value,
+                                    segment)))
     return;
 
   constexpr float limit_bias = 1.01f, random_scale = 5.0f;

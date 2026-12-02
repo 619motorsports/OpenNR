@@ -22,7 +22,6 @@ __declspec(noinline) std::uint32_t __fastcall column_control_selection_00608b70(
     }
     return column_output;
 }
-#pragma runtime_checks("", off)
 // Main 00608BA0..00608C5D. Retain full words on paths that replace only AL.
 __declspec(noinline) std::uint32_t __fastcall set_column_control_selection_00608ba0(
     void* control, void*, std::int32_t, std::int32_t, std::uint32_t) {
@@ -70,7 +69,6 @@ __declspec(noinline) std::uint32_t __fastcall set_column_control_selection_00608
     }
     return result & 0xFFFFFF00u;
 }
-#pragma runtime_checks("", restore)
 // Main 00608520..0060857B, 92 bytes. Keep each branch's table-read order.
 __declspec(noinline) std::uint32_t __fastcall ensure_column_row_visible_00608520(void* column, void*, std::int32_t) {
     using Word = std::uint32_t;
@@ -97,10 +95,9 @@ __declspec(noinline) std::uint32_t __fastcall ensure_column_row_visible_00608520
     using Invalidate = Word (__thiscall*)(void*);
     return reinterpret_cast<Invalidate>(method)(column);
 }
-__declspec(naked) std::uint32_t __fastcall column_selection_hook_00608d70(void*, void*) {
-    __asm {
-        _emit 0xC3
-    }
+// Main 00608D70..00608D70. No-op virtual hook (RET only).
+std::uint32_t __fastcall column_selection_hook_00608d70(void*, void*) {
+    return 0;
 }
 
 __declspec(noinline) std::uint32_t __fastcall column_selection_enabled_00608c60(void* object, void*) {

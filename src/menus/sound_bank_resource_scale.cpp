@@ -1,4 +1,5 @@
 #include "sound_bank_resource.h"
+#include <cstring>
 #if defined(NR2003_SERVER_AUDIO)
 #include "../core/session_model_geometry.h"
 #else
@@ -17,13 +18,12 @@ float __fastcall sound_bank_unit_scale_004ecea0(SoundBankResource *, void *) {
 #else
 namespace nr2003::server {
 
-// Server 004EC9B0 reads its own binary32 unit cell and returns in ST0.
-__declspec(naked) float __fastcall
+// Server 004EC9B0.
+float __fastcall
 sound_bank_unit_scale_004ec9b0(menus::SoundBankResource *, void *) {
-  __asm {
-        fld dword ptr session_one_006e87d8
-        ret
-  }
+  float value = 0.0f;
+  std::memcpy(&value, &session_one_006e87d8, sizeof(value));
+  return value;
 }
 
 } // namespace nr2003::server

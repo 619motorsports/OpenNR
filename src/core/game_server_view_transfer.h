@@ -43,7 +43,7 @@ extern std::uint16_t game_view_suffix_00756808[];
 extern std::uint8_t game_view_first_key_00f78534[];
 extern std::uint8_t game_view_second_key_00f78158[];
 extern std::uint8_t game_view_third_key_00f99a5c[];
-extern std::uint8_t game_view_completion_table_006fc5fc[];
+extern void* const game_view_completion_table_006fc5fc[2];
 extern std::uint8_t game_view_worker_00f78168[];
 extern std::uint8_t game_view_pending_sequence_00f7816c[];
 extern std::uint8_t game_view_send_size_00f78174[];

@@ -1,10 +1,7 @@
 #include "main_renderer.h"
 #include "renderer_clone_methods.h"
+#include <cstring>
 #include <intrin.h>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
 
 namespace nr2003::menus {
 
@@ -14,113 +11,69 @@ static const char renderer_description_close_00754950[] = "%s}\n";
 static const char renderer_description_count_00754b68[] =
     "%snum_vertices = %d\n";
 
-// Main 005D8B90..005D8BD8. ECX is the state home; pass incoming EDX to name.
-__declspec(naked) void *__fastcall
-begin_renderer_description_005d8b90(void *, void *, void *, void *) {
-  __asm {
-        mov eax, [esp + 4]
-        push ebx
-        push esi
-        mov esi, ecx
-        mov ecx, [esp + 10h]
-        lea ebx, [eax + 4]
-        mov [esi], eax
-        push edi
-        mov eax, [ecx]
-        mov edi, [ecx + 8]
-        call dword ptr [eax + 4]
-        push eax
-        push edi
-        push ebx
-        push offset renderer_description_start_0075493c
-        call renderer_diagnostic_006c75a5
-        mov ecx, [esi]
-        add ecx, 4
-        push ecx
-        push offset renderer_description_open_00754948
-        call renderer_diagnostic_006c75a5
-        mov ecx, [esi]
-        add esp, 18h
-        call increase_renderer_indent_005ed8c0
-        mov eax, esi
-        pop edi
-        pop esi
-        pop ebx
-        ret 8
-  }
+// Main 005D8B90..005D8BD8.
+void *__fastcall begin_renderer_description_005d8b90(void *scope, void *,
+                                                     void *state,
+                                                     void *object) {
+  *static_cast<void **>(scope) = state;
+  using GetName = const char *(__thiscall *)(void *);
+  const auto table = *static_cast<void ***>(object);
+  const char *const name = *reinterpret_cast<const char *const *>(
+      static_cast<const std::uint8_t *>(object) + 8);
+  const char *const type_name = reinterpret_cast<GetName>(table[1])(object);
+  renderer_diagnostic_006c75a5(renderer_description_start_0075493c,
+                               static_cast<const char *>(state) + 4, name,
+                               type_name);
+  renderer_diagnostic_006c75a5(
+      renderer_description_open_00754948,
+      static_cast<const char *>(*static_cast<void **>(scope)) + 4);
+  increase_renderer_indent_005ed8c0(*static_cast<void **>(scope));
+  return scope;
 }
 
-// Main 005D8BE0..005D8BFE. Reload the state after decrementing indent.
-__declspec(naked) void __fastcall end_renderer_description_005d8be0(void *) {
-  __asm {
-        push esi
-        mov esi, ecx
-        mov ecx, [esi]
-        call decrease_renderer_indent_005ed8f0
-        mov eax, [esi]
-        add eax, 4
-        push eax
-        push offset renderer_description_close_00754950
-        call renderer_diagnostic_006c75a5
-        add esp, 8
-        pop esi
-        ret
-  }
+// Main 005D8BE0..005D8BFE.
+void __fastcall end_renderer_description_005d8be0(void *scope) {
+  decrease_renderer_indent_005ed8f0(*static_cast<void **>(scope));
+  renderer_diagnostic_006c75a5(
+      renderer_description_close_00754950,
+      static_cast<const char *>(*static_cast<void **>(scope)) + 4);
 }
 
-// Main 005ED8C0..005ED8E4. Preserve live EDX, including at the cap.
-__declspec(naked) void __fastcall increase_renderer_indent_005ed8c0(void *) {
-  __asm {
-        mov eax, [ecx + 104h]
-        cmp eax, 0FFh
-        jae increase_done
-        mov byte ptr [eax + ecx + 4], 9
-        mov eax, [ecx + 104h]
-        inc eax
-        mov [ecx + 104h], eax
-        mov byte ptr [eax + ecx + 4], 0
-    increase_done:
-        ret
+// Main 005ED8C0..005ED8E4.
+void __fastcall increase_renderer_indent_005ed8c0(void *state) {
+  auto *const bytes = static_cast<std::uint8_t *>(state);
+  auto &depth = *reinterpret_cast<std::uint32_t *>(bytes + 0x104);
+  if (depth < 0xffu) {
+    bytes[depth + 4] = '\t';
+    ++depth;
+    bytes[depth + 4] = '\0';
   }
 }
 
 // Main 005ED8F0..005ED906.
-__declspec(naked) void __fastcall decrease_renderer_indent_005ed8f0(void *) {
-  __asm {
-        mov eax, [ecx + 104h]
-        test eax, eax
-        jbe decrease_done
-        dec eax
-        mov [ecx + 104h], eax
-        mov byte ptr [eax + ecx + 4], 0
-    decrease_done:
-        ret
+void __fastcall decrease_renderer_indent_005ed8f0(void *state) {
+  auto *const bytes = static_cast<std::uint8_t *>(state);
+  auto &depth = *reinterpret_cast<std::uint32_t *>(bytes + 0x104);
+  if (depth > 0u) {
+    --depth;
+    bytes[depth + 4] = '\0';
   }
 }
 
-__declspec(naked) void __fastcall
-describe_renderer_object_005d8cc0(void *, void *, void *) {
-  __asm {
-    mov eax, dword ptr [esp + 4]
-    push ecx
-    push eax
-    lea ecx, [esp + 0ch]
-    call begin_renderer_description_005d8b90
-    lea ecx, [esp + 4]
-    call end_renderer_description_005d8be0
-    ret 4
-  }
+// Main 005D8CC0.
+void __fastcall describe_renderer_object_005d8cc0(void *object, void *edx,
+                                                  void *state) {
+  void *scope = nullptr;
+  begin_renderer_description_005d8b90(&scope, edx, state, object);
+  end_renderer_description_005d8be0(&scope);
 }
 
-__declspec(naked) std::uint32_t __fastcall
-query_renderer_object_005d8ce0(void *, void *, void *) {
-  __asm {
-    mov eax, ecx
-    mov ecx, dword ptr [esp + 4]
-    mov dword ptr [esp + 4], eax
-    mov edx, dword ptr [ecx]
-    jmp dword ptr [edx + 8]
-  }
+// Main 005D8CE0.
+std::uint32_t __fastcall query_renderer_object_005d8ce0(void *object, void *,
+                                                        void *graph) {
+  using Query = std::uint32_t(__thiscall *)(void *, void *);
+  const auto table = *static_cast<void ***>(graph);
+  return reinterpret_cast<Query>(table[2])(graph, object);
 }
 
 // Main 005DE790..005DE7C5. Read the count after begin and retain the captured
@@ -221,44 +174,23 @@ visit_renderer_node_005de650(void *object, void *, void *) {
 }
 #pragma runtime_checks("", restore)
 
-// Main 005DE9D0..005DEA13. The original context home remains the live
-// description state.
-__declspec(naked) void __fastcall
-describe_renderer_clone_005de9d0(void *, void *, void *) {
-  __asm {
-        push esi
-        push edi
-        mov edi, [esp + 0Ch]
-        mov esi, ecx
-        push esi
-        push edi
-        lea ecx, [esp + 14h]
-        call begin_renderer_description_005d8b90
-        mov ecx, [esi + 0Ch]
-        test ecx, ecx
-        jz clone_list
-        mov eax, [ecx]
-        push edi
-        call dword ptr [eax + 0Ch]
-    clone_list:
-        mov esi, [esi + 10h]
-        test esi, esi
-        jz clone_end
-    clone_member:
-        mov edx, [esi]
-        push edi
-        mov ecx, esi
-        call dword ptr [edx + 0Ch]
-        mov esi, [esi + 0Ch]
-        test esi, esi
-        jnz clone_member
-    clone_end:
-        lea ecx, [esp + 0Ch]
-        call end_renderer_description_005d8be0
-        pop edi
-        pop esi
-        ret 4
+// Main 005DE9D0..005DEA13.
+void __fastcall describe_renderer_clone_005de9d0(void *object, void *edx,
+                                                 void *state) {
+  void *scope = nullptr;
+  begin_renderer_description_005d8b90(&scope, edx, state, object);
+  using Describe = void(__thiscall *)(void *, void *);
+  auto *const clone = static_cast<RendererCloneObject *>(object);
+  if (clone->attribute != nullptr) {
+    const auto table = *static_cast<void ***>(clone->attribute);
+    reinterpret_cast<Describe>(table[3])(clone->attribute, state);
   }
+  for (auto *node = clone->nodes; node != nullptr;
+       node = static_cast<RendererCloneNode *>(node->next)) {
+    const auto table = *reinterpret_cast<void ***>(node);
+    reinterpret_cast<Describe>(table[3])(node, state);
+  }
+  end_renderer_description_005d8be0(&scope);
 }
 
 // Main 005DEA20..005DEA63, 68 bytes. Read each next link even after a
@@ -445,99 +377,44 @@ copy_renderer_node_data_005de720(void *object, void *inherited_edx,
 #pragma optimize("", on)
 
 // NR2003.exe 0x005d8cf0. See docs/graphics.md.
-__declspec(naked) bool __fastcall
-copy_renderer_object_data_005d8cf0(void *, void *, void *, void *) {
-  __asm {
-        PUSH ECX
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,ECX
-        PUSH EDI
-        MOV BL,01h
-        MOV EDI,dword ptr [ESI + 08h]
-        TEST EDI,EDI
-        JZ loc_005d8d38
-        OR ECX,0ffffffffh
-        XOR EAX,EAX
-        repne scasb
-        NOT ECX
-        LEA EAX,[ESP + 0ch]
-        PUSH ECX
-        PUSH EAX
-        CALL _memAlloc
-        MOV EDX,dword ptr [ESP + 014h]
-        MOV ECX,dword ptr [ESP + 01ch]
-        ADD ESP,08h
-        NEG EAX
-        SBB EAX,EAX
-        AND EAX,EDX
-        TEST EAX,EAX
-        MOV dword ptr [ECX + 08h],EAX
-        JZ loc_005d8d41
-        MOV EDX,dword ptr [ESI + 08h]
-    loc_005d8d2e:
-        MOV CL,byte ptr [EDX]
-        INC EDX
-        MOV byte ptr [EAX],CL
-        INC EAX
-        TEST CL,CL
-        JNZ loc_005d8d2e
-    loc_005d8d38:
-        POP EDI
-        MOV AL,BL
-        POP ESI
-        POP EBX
-        POP ECX
-        RET 08h
-    loc_005d8d41:
-        POP EDI
-        POP ESI
-        XOR AL,AL
-        POP EBX
-        POP ECX
-        RET 08h
+bool __fastcall copy_renderer_object_data_005d8cf0(void *source, void *,
+                                                   void *destination, void *) {
+  const char *const name = *reinterpret_cast<const char *const *>(
+      static_cast<const std::uint8_t *>(source) + 8);
+  if (name == nullptr) {
+    return true;
   }
+  const std::size_t length = std::strlen(name) + 1;
+  void *allocation = nullptr;
+  const bool allocated = static_cast<int>(_memAlloc(&allocation, length)) != 0;
+  char *const copy = allocated ? static_cast<char *>(allocation) : nullptr;
+  *reinterpret_cast<char **>(static_cast<std::uint8_t *>(destination) + 8) =
+      copy;
+  if (copy == nullptr) {
+    return false;
+  }
+  std::memcpy(copy, name, length);
+  return true;
 }
 
-__declspec(naked) bool __fastcall
-copy_renderer_node_links_005de240(void *, void *, void *, void *) {
-  __asm {
-    push ebx
-    push ebp
-    mov ebp, dword ptr [esp + 0ch]
-    push esi
-    push edi
-    mov edi, dword ptr [esp + 18h]
-    push edi
-    push ebp
-    mov esi, ecx
-    call copy_renderer_object_data_005d8cf0
-    mov bl, al
-    test bl, bl
-    je copy_done
-    mov ecx, dword ptr [esi + 0ch]
-    test ecx, ecx
-    je copy_done
-    mov eax, dword ptr [ecx]
-    push edi
-    call dword ptr [eax + 14h]
-    test eax, eax
-    mov dword ptr [ebp + 0ch], eax
-    jne copy_done
-    pop edi
-    pop esi
-    pop ebp
-    xor al, al
-    pop ebx
-    ret 8
-  copy_done:
-    pop edi
-    pop esi
-    mov al, bl
-    pop ebp
-    pop ebx
-    ret 8
+// NR2003.exe 0x005de240.
+bool __fastcall copy_renderer_node_links_005de240(void *source, void *edx,
+                                                  void *destination,
+                                                  void *graph) {
+  if (!copy_renderer_object_data_005d8cf0(source, edx, destination, graph)) {
+    return false;
   }
+  void *const next = *reinterpret_cast<void *const *>(
+      static_cast<const std::uint8_t *>(source) + 0x0c);
+  if (next == nullptr) {
+    return true;
+  }
+  using CloneChild = void *(__thiscall *)(void *, void *);
+  const auto table = *static_cast<void ***>(next);
+  void *const cloned = reinterpret_cast<CloneChild>(table[5])(next, graph);
+  *reinterpret_cast<void **>(static_cast<std::uint8_t *>(destination) + 0x0c) =
+      cloned;
+  return cloned != nullptr;
 }
 
 // Main 005DE1E0..005DE203, 36 bytes. Reuse the incoming count home as the

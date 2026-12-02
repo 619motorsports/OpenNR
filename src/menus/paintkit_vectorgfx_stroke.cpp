@@ -1,5 +1,6 @@
 #include "paintkit_vectorgfx_raster.h"
 
+#include <cmath>
 #include <cstring>
 #include <limits>
 
@@ -7,44 +8,29 @@ namespace nr2003::paintkit::vectorgfx {
 namespace {
 
 float spillFloat(long double value) noexcept {
-    float stored;
-    __asm__ volatile("fstps %0" : "=m"(stored) : "t"(value) : "st");
-    return stored;
+    return static_cast<float>(value);
 }
 
 // 1000C595 passes a binary64 to the CRT's downward rounding operation.
 double floorCoordinate(long double value) noexcept {
-    double argument;
-    __asm__ volatile("fstpl %0" : "=m"(argument) : "t"(value) : "st");
-    constexpr unsigned short floor_control = 0x173f;
-    unsigned short saved;
-    double rounded;
-    __asm__ volatile("fnstcw %0; fldcw %3; fldl %2; frndint; fstpl %1; fldcw %0"
-                     : "=m"(saved), "=m"(rounded) : "m"(argument), "m"(floor_control));
-    return rounded;
+    return std::floor(static_cast<double>(value));
 }
 
 // 1000CB58 chops to signed 64 bits and returns the low 32 bits.
 std::int32_t truncateWord(long double value) noexcept {
-    unsigned short saved;
-    __asm__ volatile("fnstcw %0" : "=m"(saved));
-    const auto chop = static_cast<unsigned short>(saved | 0x0c00);
-    std::int64_t integer;
-    __asm__ volatile("fldcw %3; fistpll %0; fldcw %2"
-                     : "=m"(integer) : "t"(value), "m"(saved), "m"(chop) : "st");
-    return static_cast<std::int32_t>(static_cast<Word>(integer));
+    return static_cast<std::int32_t>(static_cast<Word>(static_cast<std::int64_t>(value)));
 }
 
 long double absolute(long double value) noexcept {
-    __asm__("fabs" : "+t"(value));
-    return value;
+    return __builtin_fabsl(value);
 }
 
 unsigned short compare(long double value, double limit) noexcept {
-    unsigned short status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status)
-                     : "t"(value), "m"(limit) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(limit);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 constexpr unsigned short below = 0x0100;
@@ -154,10 +140,7 @@ void plotSegment(const PixelSpan& pixels, const VectorRecord& record,
 
     const int x_direction = (compare(dx, 0.0) & below) ? -1 : 1;
     const int y_direction = (compare(dy, 0.0) & below) ? -1 : 1;
-    unsigned short magnitude_status;
-    __asm__ volatile("fabs; fxch; fabs; fxch; fcompp; fnstsw %%ax" : "=a"(magnitude_status)
-                     : "t"(dy), "u"(dx) : "st", "st(1)");
-    const bool x_major = (magnitude_status & below) != 0;
+    const bool x_major = !(absolute(dy) >= absolute(dx));
     const auto major_start = floorCoordinate(x_major ? first.x : first.y);
     const auto major_end = floorCoordinate(x_major ? last.x : last.y);
     const auto length = truncateWord(absolute(static_cast<long double>(major_end) - major_start));

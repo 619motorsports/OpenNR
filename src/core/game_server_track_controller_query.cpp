@@ -1,103 +1,52 @@
 #include "game_server_track_controller.h"
+#include <cstring>
 
 namespace nr2003::core {
 using nr::physics::track_zero_006ea454;
 using network::preparation_literal_006f0e78;
 
-// Main 0051A870, 336 bytes. The original public middle word holds the rounded first curve result.
-__declspec(naked) void TrackFrameController::query_0051a870(void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        fld	dword ptr [esp + 0ch]
-        fcomp	dword ptr [track_zero_006ea454]
-        mov	eax, dword ptr [esp + 0ch]
-        push	esi
-        mov	esi, ecx
-        mov	dword ptr [esi + 0484h], eax
-        fnstsw	ax
-        test	ah, 05h
-        jp branch_51a898
-        mov	dword ptr [esi + 0484h], 00h
-    branch_51a898:
-        fld	dword ptr [esi + 0550h]
-        fcomp	dword ptr [track_zero_006ea454]
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_51a8b5
-        fld	dword ptr [track_zero_006ea454]
-        jmp branch_51a8b9
-    branch_51a8b5:
-        fld	dword ptr [esp + 0ch]
-    branch_51a8b9:
-        mov	ecx, dword ptr [esi + 0484h]
-        lea	edx, [esi + 010h]
-        fstp	dword ptr [esi + 0488h]
-        push	ecx
-        push	edx
-        call interpolate_track_controller_005677d1
-        fmul	dword ptr [esi + 0554h]
-        add	esp, 08h
-        fst	dword ptr [esp + 0ch]
-        fstp	dword ptr [esi + 048ch]
-        fld	dword ptr [esp + 010h]
-        fcomp	dword ptr [preparation_literal_006f0e78]
-        fnstsw	ax
-        test	ah, 05h
-        jp branch_51a8fb
-        fld	dword ptr [preparation_literal_006f0e78]
-        jmp branch_51a8ff
-    branch_51a8fb:
-        fld	dword ptr [esp + 010h]
-    branch_51a8ff:
-        fdivr	dword ptr [preparation_literal_006f0e78]
-        fmul	dword ptr [esi + 0554h]
-        fmul	dword ptr [controller_query_scale_006f4738]
-        fld	dword ptr [esp + 0ch]
-        fsub	st(0), st(1)
-        fst	dword ptr [esi + 048ch]
-        fcomp	dword ptr [track_zero_006ea454]
-        fnstsw	ax
-        test	ah, 05h
-        jp branch_51a934
-        mov	dword ptr [esi + 048ch], 00h
-    branch_51a934:
-        fld	dword ptr [esi + 048ch]
-        fmul	dword ptr [esi + 0488h]
-        mov	eax, dword ptr [esi + 0484h]
-        lea	ecx, [esi + 0224h]
-        push	eax
-        push	ecx
-        fadd	st(0), st(1)
-        fstp	dword ptr [esi + 048ch]
-        fstp	st(0)
-        call interpolate_track_controller_005677d1
-        fst	dword ptr [esi + 0490h]
-        fld	dword ptr [esi + 0560h]
-        fcomp	dword ptr [track_zero_006ea454]
-        add	esp, 08h
-        fnstsw	ax
-        and	eax, 04100h
-        jne branch_51a989
-        fadd	dword ptr [esi + 0560h]
-        fstp	dword ptr [esi + 0490h]
-        jmp branch_51a98b
-    branch_51a989:
-        fstp	st(0)
-    branch_51a98b:
-        fld	dword ptr [esp + 010h]
-        fcomp	dword ptr [track_zero_006ea454]
-        fnstsw	ax
-        test	ah, 05h
-        jp branch_51a9aa
-        fld	dword ptr [esi + 0490h]
-        fchs
-        fstp	dword ptr [esi + 0490h]
-    branch_51a9aa:
-        fld	dword ptr [esi + 048ch]
-        fsub	dword ptr [esi + 0490h]
-        mov	edx, dword ptr [esp + 08h]
-        pop	esi
-        fstp	dword ptr [edx]
-        ret	0ch
-    }
+// Main 0051A870, 336 bytes.
+void TrackFrameController::query_0051a870(void* output, std::uint32_t blend_bits, std::uint32_t input_bits) {
+    auto* self = reinterpret_cast<std::uint8_t*>(this);
+    float blend = 0.0f;
+    float input = 0.0f;
+    std::memcpy(&blend, &blend_bits, sizeof(blend));
+    std::memcpy(&input, &input_bits, sizeof(input));
+
+    const float clamped_input = (input < track_zero_006ea454) ? 0.0f : input;
+    server_packet_field<float>(self, 0x484) = clamped_input;
+    const float weight = (server_packet_field<float>(self, 0x550) > track_zero_006ea454) ? track_zero_006ea454 : blend;
+    server_packet_field<float>(self, 0x488) = weight;
+
+    using InterpolateFn = double (__cdecl*)(void*, float);
+    auto* const interpolate = reinterpret_cast<InterpolateFn>(&interpolate_track_controller_005677d1);
+
+    const float scale_554 = server_packet_field<float>(self, 0x554);
+    const float first_curve = static_cast<float>(interpolate(self + 0x10, clamped_input) * static_cast<double>(scale_554));
+    server_packet_field<float>(self, 0x48C) = first_curve;
+
+    const float prep_limit = *reinterpret_cast<const float*>(preparation_literal_006f0e78);
+    const float query_scale = *reinterpret_cast<const float*>(controller_query_scale_006f4738);
+    const float denom = (input < prep_limit) ? prep_limit : input;
+    const double penalty = (static_cast<double>(prep_limit) / static_cast<double>(denom)) *
+                           static_cast<double>(scale_554) * static_cast<double>(query_scale);
+
+    const double adjusted = static_cast<double>(first_curve) - penalty;
+    float clamped_adjusted = static_cast<float>(adjusted);
+    if (adjusted < static_cast<double>(track_zero_006ea454))
+        clamped_adjusted = 0.0f;
+    server_packet_field<float>(self, 0x48C) =
+        static_cast<float>(static_cast<double>(clamped_adjusted) * static_cast<double>(weight) + penalty);
+
+    const double second_curve = interpolate(self + 0x224, server_packet_field<float>(self, 0x484));
+    float second_value = static_cast<float>(second_curve);
+    const float bias_560 = server_packet_field<float>(self, 0x560);
+    if (bias_560 > track_zero_006ea454)
+        second_value = static_cast<float>(second_curve + static_cast<double>(bias_560));
+    if (input < track_zero_006ea454)
+        second_value = -second_value;
+    server_packet_field<float>(self, 0x490) = second_value;
+
+    *static_cast<float*>(output) = server_packet_field<float>(self, 0x48C) - second_value;
 }
 }

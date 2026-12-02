@@ -35,6 +35,8 @@ struct PitLaneMap {
     float* __thiscall entry_00536280(std::int32_t index);
     long double __thiscall entry_angle_00536200(std::int32_t index);
     float* __thiscall special_entry_005362d0(std::int32_t index);
+    std::uint8_t __thiscall contains_range_00536510(float distance, std::int32_t index);
+    std::uint8_t __thiscall find_directional_segment_005365c0(const void* pose, std::int32_t* selected);
     std::uint8_t __thiscall contains_00536660(void* state, std::int32_t index, std::uint8_t* longitudinal);
     std::uint8_t __thiscall contains_entry_00536760(void* state, const float* entry, std::int32_t index, std::uint8_t* longitudinal);
     std::uint8_t __thiscall rectangle_005368c0(void* state, const void* origin, float cosine, float sine,

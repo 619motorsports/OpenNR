@@ -37,24 +37,15 @@ std::uint8_t __fastcall set_backend_three_gain_004f4ae0(void* storage, void*, fl
     auto* property = buffer->property;
     HRESULT result = 0;
     if (property && buffer->flag_4e) {
-        std::int32_t value;
 #if defined(NR2003_SERVER_AUDIO)
-        __asm {
-            fld dword ptr [session_one_006e87d8]
-            fsub gain
-            fmul dword ptr [backend_three_gain_scale_006ec6e4]
-            call _ftol
-            mov value, eax
-        }
+        std::int32_t value = static_cast<std::int32_t>(
+            (static_cast<double>(session_one_006e87d8) - static_cast<double>(gain)) *
+            static_cast<double>(backend_three_gain_scale_006ec6e4));
         const auto& property_set = backend_three_buffer_properties_006f9ab0;
 #else
-        __asm {
-            fld dword ptr [track_one_006e97d8]
-            fsub gain
-            fmul dword ptr [backend_three_gain_scale_006ed6e4]
-            call _ftol
-            mov value, eax
-        }
+        std::int32_t value = static_cast<std::int32_t>(
+            (static_cast<double>(track_one_006e97d8) - static_cast<double>(gain)) *
+            static_cast<double>(backend_three_gain_scale_006ed6e4));
         const auto& property_set = backend_three_buffer_properties_006faab0;
 #endif
         using Set = HRESULT (__stdcall*)(IUnknown*, const GUID&, DWORD, void*, DWORD, void*, DWORD);

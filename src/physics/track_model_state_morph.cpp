@@ -11,19 +11,16 @@ namespace nr::physics {
 using namespace persistent_detail;
 using U = std::uint32_t;
 
-// The public context word doubles as the allocation output.
-static U __cdecl copy_lod_array(void* source, void* target, volatile U* incoming, U raw) {
+// Main 005DD5C0.
+U __fastcall copy_state_morph_005dd5c0(void* source, void*, void* target, void* context) {
+    U raw = copy_model_morph_vertices_005dbb10(source, nullptr, target, context);
     const auto status = raw & 0xffu;
     if (!status) return raw;
     raw = word(source, 0x90);
     if (!raw) return status;
     const auto bytes = word(source, 0x10) << 3u;
-    auto* packet = incoming - 6; // Original copy entry ESP minus twenty.
-    packet[1] = bytes;
-    packet[0] = address(const_cast<U*>(incoming + 1));
-    const auto allocated = rts_memory_allocate_from_home(packet);
-    const auto output = incoming[1];
-    raw = allocated ? output : 0;
+    void* allocation = nullptr;
+    raw = static_cast<int>(::_memAlloc(&allocation, bytes)) != 0 ? address(allocation) : 0u;
     word(target, 0x90) = raw;
     if (!raw) return 0;
     auto count = (word(source, 0x10) << 3u) >> 2u;
@@ -37,58 +34,13 @@ static U __cdecl copy_lod_array(void* source, void* target, volatile U* incoming
     return (raw & 0xffffff00u) | status;
 }
 
-__declspec(naked) U __fastcall copy_state_morph_005dd5c0(void*, void*, void*, void*) {
-    __asm {
-        mov eax, [esp+8]
-        push ebx
-        push esi
-        push edi
-        mov edi, [esp+10h]
-        push eax
-        push edi
-        mov esi, ecx
-        call copy_model_morph_vertices_005dbb10
-        // Native allocator P=S-20; its lowest dispatcher word is S-64.
-        lea ecx, [esp+10h]
-        sub esp, 34h
-        push eax
-        push ecx
-        push edi
-        push esi
-        call copy_lod_array
-        add esp, 44h
-        pop edi
-        pop esi
-        pop ebx
-        ret 8
-    }
-}
-
-__declspec(naked) void* __cdecl create_state_morph_005d83c0() {
-    __asm {
-        push ecx
-        lea eax, [esp]
-        push 94h
-        push eax
-        call _memAlloc
-        add esp, 8
-        test eax, eax
-        jz failed
-        mov ecx, [esp]
-        test ecx, ecx
-        jz failed
-        call construct_state_morph_005dd570
-        test eax, eax
-        jz finished
-        inc dword ptr [eax+4]
-    finished:
-        pop ecx
-        ret
-    failed:
-        xor eax, eax
-        pop ecx
-        ret
-    }
+// Main 005D83C0.
+void* __cdecl create_state_morph_005d83c0() {
+    void* allocation = nullptr;
+    if (static_cast<int>(::_memAlloc(&allocation, 0x94)) == 0 || !allocation) return nullptr;
+    auto* object = construct_state_morph_005dd570(allocation);
+    if (object) word(object, 4) = word(object, 4) + 1u;
+    return object;
 }
 
 void* __fastcall construct_state_morph_005dd570(void* object) {

@@ -1,5 +1,6 @@
 #include "config_float_startup.h"
 
+#include <cfloat>
 #include <windows.h>
 
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
@@ -44,9 +45,11 @@ constexpr char fdiv_feature_0042f938[] = "IsProcessorFeaturePresent";
 constexpr char fdiv_library_0042f954[] = "KERNEL32";
 
 std::uint16_t compare_x87(long double value, const double& bound) {
-    std::uint16_t status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(bound);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 char decimal_point() {
@@ -182,21 +185,17 @@ __declspec(noinline) std::int32_t __cdecl detect_config_fdiv_00425759() {
     return probe_config_fdiv_0042571b();
 }
 
-// 00425709: 00428D9C and 00428E2E round-trip the mask/rounding/infinity fields.
-// The fixed abstract precision value 10000h maps to hardware 0200h.
+// 00425709: set 53-bit precision without altering masks or rounding.
 __declspec(noinline) void __cdecl set_config_float_precision_00425709() {
-    std::uint16_t control;
-    __asm__ volatile("fstcw %0" : "=m"(control));
-    control = (control & 0x1c3fu) | 0x0200u;
-    __asm__ volatile("fldcw %0" : : "m"(control) : "memory");
+    _control87(_PC_53, _MCW_PC);
 }
 
-// 004248AC: publish, detect/store, set precision, then clear without waiting.
+// 004248AC: publish, detect/store, set precision, then clear pending exceptions.
 __declspec(noinline) void __cdecl initialize_config_float_004248ac() {
     install_config_float_dispatch_004248c4();
     crt_fdiv_bug_00446cf0 = detect_config_fdiv_00425759();
     set_config_float_precision_00425709();
-    __asm__ volatile("fnclex" : : : "memory");
+    _clearfp();
 }
 
 // 00433338 and 0043333C both hold 004248C3, a lone RET.

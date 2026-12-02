@@ -11,6 +11,7 @@ struct StartupTrackRules;
 extern std::uint8_t rule_model_records_00acbaa0[];
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 extern void *selected_model_0075fba8;
+extern volatile float pit_speed_units_per_second_0074a0e8;
 
 std::uint8_t *__cdecl get_track_model_rules_00413e20();
 
@@ -123,12 +124,7 @@ void enter_mode_zero(StartupTrackRules *self, Byte option) {
   store(self, 0xc9,
         static_cast<Half>((flags & 0xfdb3) | 0x100 | ((option & 1u) << 6)));
   store(self, 0x3f58, load<Word>(self, 0x3f50));
-  float clock;
-  __asm {
-        call race_clock_00509530
-        fstp dword ptr [clock]
-  }
-  store(self, 0x3f5c, clock);
+  store(self, 0x3f5c, static_cast<float>(race_clock_00509530()));
   store(self, 0x3f60, Word{2});
   if (model_phase() == 0)
     store(self, 0x3f60, Word{3});
@@ -155,29 +151,18 @@ void enter_mode_zero(StartupTrackRules *self, Byte option) {
 void enter_mode_six(StartupTrackRules *self) {
   const float upper = load<float>(cell(0x00bdcd48), 0);
   const float lower = load<float>(cell(0x00bdcf98), 0);
-  const float units_per_second = 60.0f; // 0074A0E8 (no stock writes)
   const float coefficient = __builtin_bit_cast(float, 0x3c4b4aedu); // 006E8810
-  float delay;
-  __asm {
-        push 0
-        call core::server_random_uniform_005f51c0
-        add esp, 4
-        fld dword ptr [upper]
-        fsub dword ptr [lower]
-        fmulp st(1), st(0)
-        fadd dword ptr [lower]
-        fstp dword ptr [delay]
-  }
+  const long double uniform =
+      static_cast<long double>(core::server_random_uniform_005f51c0(0));
+  float delay = static_cast<float>(
+      uniform * (static_cast<long double>(upper) - static_cast<long double>(lower)) +
+      static_cast<long double>(lower));
   const auto rate = task_get_rate_005f7760();
-  __asm {
-        fild dword ptr [rate]
-        fld dword ptr [units_per_second]
-        fmul dword ptr [coefficient]
-        fmulp st(1), st(0)
-        fadd st(0), st(0)
-        fsubr dword ptr [delay]
-        fstp dword ptr [delay]
-  }
+  const long double scaled =
+      static_cast<long double>(rate) *
+      (static_cast<long double>(pit_speed_units_per_second_0074a0e8) *
+       static_cast<long double>(coefficient));
+  delay = static_cast<float>(static_cast<long double>(delay) - (scaled + scaled));
   store(self, 0x43cf, delay);
   if (game_server_model_mode_00509670(-1) != 3)
     store(self, 0xc9,
@@ -259,16 +244,9 @@ track_rule_completion_ready_004168d0(StartupTrackRules *self) {
   static constexpr float length_scale =
       __builtin_bit_cast(float, 0x3a22e573u);   // 006EBFD8
   static constexpr float minimum_length = 1.0f; // 006E87D8
-  Half status;
-  __asm {
-        call track_length_0051692a
-        fmul dword ptr [length_scale]
-        fcomp dword ptr [minimum_length]
-        fnstsw ax
-        mov status, ax
-  }
-  // C0 and C3 are both clear only for ordered greater-than.
-  return (status & 0x4100u) == 0;
+  return static_cast<long double>(track_length_0051692a()) *
+             static_cast<long double>(length_scale) >
+         static_cast<long double>(minimum_length);
 }
 
 // Server 00417FD0, eight entries in the jump table at 004184C4.

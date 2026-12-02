@@ -78,45 +78,20 @@ ViewWord view_word(void* view, unsigned offset) {
     return *reinterpret_cast<const volatile ViewWord*>(static_cast<const char*>(view)+offset);
 }
 
-// 100057AB..100057E1: six native x87 conversions directly into GL's call packet.
+// 100057AB..100057E1.
 __declspec(noinline) void apply_view_orthographic(void* view) {
-    __asm {
-        mov ecx, view
-        fld dword ptr [ecx+60h]
-        sub esp, 30h
-        fstp qword ptr [esp+28h]
-        fld dword ptr [ecx+5Ch]
-        fstp qword ptr [esp+20h]
-        fld dword ptr [ecx+6Ch]
-        fchs
-        fstp qword ptr [esp+18h]
-        fld dword ptr [ecx+70h]
-        fchs
-        fstp qword ptr [esp+10h]
-        fld dword ptr [ecx+68h]
-        fstp qword ptr [esp+8]
-        fld dword ptr [ecx+64h]
-        fstp qword ptr [esp]
-        call glOrtho
-    }
+    auto read_f = [view](std::size_t off) {
+        return static_cast<double>(*reinterpret_cast<const float*>(static_cast<const std::uint8_t*>(view) + off));
+    };
+    glOrtho(read_f(0x64), read_f(0x68), -read_f(0x70), -read_f(0x6c), read_f(0x5c), read_f(0x60));
 }
 
-// 100058C0..100058E3: retain sign changes, single stores and argument order.
+// 100058C0..100058E3.
 __declspec(noinline) void apply_view_translation(void* view) {
-    __asm {
-        mov ecx, view
-        fld dword ptr [ecx+34h]
-        sub esp, 0Ch
-        fchs
-        fstp dword ptr [esp+8]
-        fld dword ptr [ecx+30h]
-        fchs
-        fstp dword ptr [esp+4]
-        fld dword ptr [ecx+2Ch]
-        fchs
-        fstp dword ptr [esp]
-        call glTranslatef
-    }
+    auto read_f = [view](std::size_t off) {
+        return *reinterpret_cast<const float*>(static_cast<const std::uint8_t*>(view) + off);
+    };
+    glTranslatef(-read_f(0x2c), -read_f(0x30), -read_f(0x34));
 }
 struct alignas(8) ViewScratch {
     ViewWord source[16];
@@ -135,22 +110,16 @@ __declspec(noinline) std::uint32_t __fastcall configure_ogl_atlas_view_10005760(
     const ViewWord viewport_x = view_word(view,0x74);
     reinterpret_cast<void (__stdcall*)(ViewWord,ViewWord,ViewWord,ViewWord)>(&glViewport)(viewport_x,top,width,height);
 
-    MatrixMode mode;
-    __asm { mov eax,glMatrixMode }
-    __asm { mov mode,eax }
+    const MatrixMode mode = &glMatrixMode;
     mode(0x1701);
-    LoadIdentity identity;
-    __asm { mov eax,glLoadIdentity }
-    __asm { mov identity,eax }
+    const LoadIdentity identity = &glLoadIdentity;
     identity();
     apply_view_orthographic(view);
     mode(0x1700);
     identity();
 
     ViewScratch scratch;
-    MultiplyMatrix multiply;
-    __asm { mov eax,glMultMatrixf }
-    __asm { mov multiply,eax }
+    const MultiplyMatrix multiply = &glMultMatrixf;
     for (unsigned i=0; i!=16; ++i) scratch.source[i]=0;
     scratch.source[4]=0xbf800000;
     scratch.source[9]=0x3f800000;
@@ -192,45 +161,23 @@ namespace nr::graphics {
 std::uint32_t __fastcall atlas_bounds_worker(void*, void*, const void*, std::uint32_t);
 std::uint32_t __fastcall tracked_atlas_bounds_worker(void*, void*, const void*, std::uint8_t*, std::uint32_t);
 
-// 1004B670. Preserve the incoming EAX above the boolean result.
-__declspec(naked) bool __fastcall test_ogl_atlas_bounds_1004b670(void*, void*, const void*) {
-    __asm {
-        push eax
-        push dword ptr [esp+8]
-        call atlas_bounds_worker
-        ret 4
-    }
+// 1004B670.
+bool __fastcall test_ogl_atlas_bounds_1004b670(void* self, void* edx, const void* bounds) {
+    return atlas_bounds_worker(self, edx, bounds, 0u) != 0u;
 }
 
-// 1004B7C0 uses the same return register and writes the old inside flag.
-__declspec(naked) bool __fastcall track_ogl_atlas_bounds_1004b7c0(void*, void*, const void*, std::uint8_t*) {
-    __asm {
-        push eax
-        push dword ptr [esp+12]
-        push dword ptr [esp+12]
-        call tracked_atlas_bounds_worker
-        ret 8
-    }
+// 1004B7C0.
+bool __fastcall track_ogl_atlas_bounds_1004b7c0(void* self, void* edx, const void* bounds, std::uint8_t* inside) {
+    return tracked_atlas_bounds_worker(self, edx, bounds, inside, 0u) != 0u;
 }
 
-// These bounds methods forward the full native result register.
-__declspec(naked) bool __fastcall test_ogl_progressive_bounds_10028080(void*) {
-    __asm {
-        add ecx, 10h
-        push ecx
-        mov ecx, dword ptr [ogl_frustum_plane_manager_1017a914]
-        call test_ogl_atlas_bounds_1004b670
-        ret
-    }
+bool __fastcall test_ogl_progressive_bounds_10028080(void* self) {
+    return test_ogl_atlas_bounds_1004b670(ogl_frustum_plane_manager_1017a914, nullptr,
+        static_cast<const std::uint8_t*>(self) + 0x10);
 }
 
-__declspec(naked) bool __fastcall test_ogl_progressive_bounds_10028090(void*) {
-    __asm {
-        add ecx, 10h
-        push ecx
-        mov ecx, dword ptr [ogl_frustum_plane_manager_1017a914]
-        call test_ogl_atlas_bounds_1004b670
-        ret
-    }
+bool __fastcall test_ogl_progressive_bounds_10028090(void* self) {
+    return test_ogl_atlas_bounds_1004b670(ogl_frustum_plane_manager_1017a914, nullptr,
+        static_cast<const std::uint8_t*>(self) + 0x10);
 }
 }

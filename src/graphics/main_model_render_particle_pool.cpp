@@ -7,7 +7,9 @@
 #include "physics/track_coordinates.h"
 #endif
 
+#include <cmath>
 #include <cstddef>
+#include <cstring>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -27,22 +29,6 @@ const std::uint64_t controller_step_constant_006e8830 = 0x4000000000000000;
 const std::uint32_t particle_merge_scale_006f2814 = 0x43800000;
 const std::uint32_t particle_merge_offset_006eee7c = 0x42000000;
 const std::uint32_t track_half_006e944c = 0x3f000000;
-}
-
-// Adapt ST1=base, ST0=exponent to the extended Server power object.
-__declspec(naked) void __cdecl particle_power_x87() {
-    __asm {
-        push ebp
-        mov ebp, esp
-        and esp, -16
-        sub esp, 20h
-        fstp tbyte ptr [esp + 10h]
-        fstp tbyte ptr [esp]
-        call crt_power_006c5750
-        mov esp, ebp
-        pop ebp
-        ret
-    }
 }
 
 #define PARTICLE_ALLOCATE ModelRenderParticlePool::allocate_00581e30
@@ -116,32 +102,21 @@ std::uint32_t __thiscall PARTICLE_ALLOCATE(void** output, std::uint32_t mode) {
     }
     if (*reinterpret_cast<const volatile std::uint8_t*>(&mode) == 0) return 0;
     auto* cursor = reinterpret_cast<std::uint8_t*>(pool[2]);
-    __asm fld dword ptr [PARTICLE_LIMIT]
+    float best = 0.0f;
+    std::memcpy(&best, &PARTICLE_LIMIT, sizeof(best));
     *result = nullptr;
     if (cursor == nullptr) {
-        __asm fstp st(0)
         return 0;
     }
     do {
-        std::uint16_t status;
-        __asm {
-            mov ecx, cursor
-            fcom dword ptr [ecx]
-            fnstsw ax
-            mov status, ax
-        }
-        if ((status & 0x4100) == 0) {
-            __asm {
-                fstp st(0)
-                mov ecx, cursor
-                fld dword ptr [ecx]
-            }
+        const float score = *reinterpret_cast<const volatile float*>(cursor);
+        if (best > score) {
+            best = score;
             *result = cursor;
         }
         cursor = *reinterpret_cast<std::uint8_t* volatile*>(cursor + 0xA8);
     } while (cursor != nullptr);
     auto* chosen = *result;
-    __asm fstp st(0)
     if (chosen == nullptr) return 0;
     const auto kind = *reinterpret_cast<volatile std::int32_t*>(chosen + 0x28);
     if (kind > 0 && (kind <= 2 || kind == 16)) PARTICLE_MERGE(chosen);
@@ -149,193 +124,110 @@ std::uint32_t __thiscall PARTICLE_ALLOCATE(void** output, std::uint32_t mode) {
 }
 
 namespace particle_merge_detail {
-struct Scratch {
-    std::uint32_t mass;
-    std::uint32_t contribution;
-    std::uint32_t neighbor_cursor;
-    std::uint32_t reciprocal;
-    std::uint32_t position;
-    std::uint32_t delta[3];
-    std::uint32_t coefficient[3];
-};
-static_assert(sizeof(Scratch) == 0x2C && offsetof(Scratch, delta) == 0x14);
-static_assert(offsetof(Scratch, coefficient) == 0x20);
+inline float load_f32(const void* p) {
+    float v = 0.0f;
+    std::memcpy(&v, p, sizeof(v));
+    return v;
+}
+inline double load_f64(const void* p) {
+    double v = 0.0;
+    std::memcpy(&v, p, sizeof(v));
+    return v;
+}
 }
 
 // Main 00582450..00582682 / Server 00581F60..00582192.
-// Keep the target pointer after the argument word becomes scratch.
-__declspec(noinline) void __cdecl PARTICLE_MERGE(void*) {
-    volatile std::uint32_t* incoming;
-    __asm {lea eax, [ebp + 8]
-        mov incoming, eax}
-    auto* target = reinterpret_cast<std::uint8_t*>(incoming[0]);
+__declspec(noinline) void __cdecl PARTICLE_MERGE(void* target_ptr) {
+    using particle_merge_detail::load_f32;
+    using particle_merge_detail::load_f64;
+    auto* target = static_cast<std::uint8_t*>(target_ptr);
     auto* neighbors = reinterpret_cast<std::uint8_t* volatile*>(target + 0xB0);
-    particle_merge_detail::Scratch scratch;
-    __asm fld dword ptr [PARTICLE_ZERO]
+    const double zero_val = static_cast<double>(load_f32(&PARTICLE_ZERO));
+    const double min_dist = static_cast<double>(load_f32(&PARTICLE_DISTANCE));
+    const double threshold = static_cast<double>(load_f32(&PARTICLE_THRESHOLD));
+    const double minimum = static_cast<double>(load_f32(&PARTICLE_MINIMUM));
+    const double one_val = static_cast<double>(load_f32(&PARTICLE_ONE));
+    const double exponent = load_f64(&PARTICLE_EXPONENT);
+    const double base_val = load_f64(&PARTICLE_BASE);
+    const double scale_val = static_cast<double>(load_f32(&PARTICLE_SCALE));
+    const double offset_val = static_cast<double>(load_f32(&PARTICLE_OFFSET));
+    const double half_val = static_cast<double>(load_f32(&PARTICLE_HALF));
+
+    float coefficient[3] = {0.0f, 0.0f, 0.0f};
+    double total = zero_val;
     for (int index = 0; index != 3; ++index) {
         auto* neighbor = neighbors[index];
         if (neighbor == nullptr || *reinterpret_cast<volatile std::int32_t*>(neighbor + 0x28) < 0) continue;
-        __asm {
-            mov ecx, neighbor
-            mov edi, target
-            fld dword ptr [ecx + 2Ch]
-            fsub dword ptr [edi + 2Ch]
-            fstp dword ptr scratch.delta
-            fld dword ptr [ecx + 30h]
-            fsub dword ptr [edi + 30h]
-            fstp dword ptr scratch.delta[4]
-            fld dword ptr [ecx + 34h]
-            fsub dword ptr [edi + 34h]
-            fst dword ptr scratch.delta[8]
-            fmul dword ptr scratch.delta[8]
-            fld dword ptr scratch.delta[4]
-            fmul dword ptr scratch.delta[4]
-            faddp st(1), st(0)
-            fld dword ptr scratch.delta
-            fmul dword ptr scratch.delta
-            faddp st(1), st(0)
-            fsqrt
-            fcom dword ptr [PARTICLE_DISTANCE]
-            fnstsw ax
-            test ah, 5
-            jp distance_ready
-            fstp st(0)
-            fld dword ptr [PARTICLE_DISTANCE]
-        distance_ready:
-            fld dword ptr [edi + 14h]
-            fadd dword ptr [ecx + 14h]
-            fdivrp st(1), st(0)
-            mov edx, index
-            fst dword ptr scratch.coefficient[edx * 4]
-            fcomp dword ptr [PARTICLE_THRESHOLD]
-            fnstsw ax
-            and eax, 4100h
-            jnz coefficient_zero
-            fld dword ptr [ecx + 14h]
-            fdiv dword ptr [edi + 14h]
-            fstp dword ptr scratch.coefficient[edx * 4]
-            jmp coefficient_ready
-        coefficient_zero:
-            mov dword ptr scratch.coefficient[edx * 4], 0
-        coefficient_ready:
-            fadd dword ptr scratch.coefficient[edx * 4]
+        const float dx = *reinterpret_cast<const volatile float*>(neighbor + 0x2C) -
+            *reinterpret_cast<const volatile float*>(target + 0x2C);
+        const float dy = *reinterpret_cast<const volatile float*>(neighbor + 0x30) -
+            *reinterpret_cast<const volatile float*>(target + 0x30);
+        const float dz = *reinterpret_cast<const volatile float*>(neighbor + 0x34) -
+            *reinterpret_cast<const volatile float*>(target + 0x34);
+        double dist = std::sqrt(
+            static_cast<double>(dz) * static_cast<double>(dz) +
+            static_cast<double>(dy) * static_cast<double>(dy) +
+            static_cast<double>(dx) * static_cast<double>(dx));
+        if (dist < min_dist) dist = min_dist;
+        const double ratio = (static_cast<double>(*reinterpret_cast<const volatile float*>(target + 0x14)) +
+            static_cast<double>(*reinterpret_cast<const volatile float*>(neighbor + 0x14))) / dist;
+        if (ratio > threshold) {
+            coefficient[index] = static_cast<float>(
+                static_cast<double>(*reinterpret_cast<const volatile float*>(neighbor + 0x14)) /
+                static_cast<double>(*reinterpret_cast<const volatile float*>(target + 0x14)));
+        } else {
+            coefficient[index] = 0.0f;
         }
+        total += static_cast<double>(coefficient[index]);
     }
-    std::uint16_t status;
-    __asm {
-        fcom dword ptr [PARTICLE_MINIMUM]
-        fnstsw ax
-        mov status, ax
-    }
-    if ((status & 0x4100) != 0) {
-        __asm fstp st(0)
+    if (!(total > minimum)) {
         return;
     }
-    __asm {
-        fld dword ptr [PARTICLE_ONE]
-        fdiv st(0), st(1)
-        fstp dword ptr scratch.reciprocal
-        fstp st(0)
-    }
+    const float reciprocal = static_cast<float>(one_val / total);
     for (int index = 0; index != 3; ++index) {
         auto* neighbor = neighbors[index];
         if (neighbor == nullptr || *reinterpret_cast<volatile std::int32_t*>(neighbor + 0x28) < 0) continue;
-        __asm {
-            mov esi, neighbor
-            mov edi, target
-            fld dword ptr [esi + 14h]
-            fdiv dword ptr [edi + 14h]
-            fcom dword ptr [PARTICLE_ONE]
-            fnstsw ax
-            and eax, 4100h
-            jnz cube_ratio
-            fstp st(0)
-            fld dword ptr [PARTICLE_ONE]
-            jmp ratio_ready
-        cube_ratio:
-            fld st(0)
-            fmul st(0), st(1)
-            fmulp st(1), st(0)
-        ratio_ready:
-            mov ebx, index
-            fld dword ptr scratch.coefficient[ebx * 4]
-            fmul dword ptr [edi + 8]
-            fmul st(0), st(1)
-            fmul dword ptr scratch.reciprocal
-            fstp dword ptr scratch.contribution
-            fstp st(0)
-            fld dword ptr scratch.contribution
-            fadd dword ptr [esi + 8]
-            mov edx, incoming
-            fst dword ptr [edx]
-            fstp dword ptr [esi + 8]
-            fld dword ptr [edx]
-            fld qword ptr [PARTICLE_EXPONENT]
-            call PARTICLE_POWER
-            mov esi, neighbor
-            fstp dword ptr [esi + 0Ch]
-            fld qword ptr [PARTICLE_BASE]
-            mov eax, [esi + 14h]
-            mov edx, incoming
-            fld dword ptr [edx]
-            fmul dword ptr [esi + 20h]
-            mov scratch.mass, eax
-            fld dword ptr scratch.mass
-            fmul dword ptr scratch.mass
-            fdivp st(1), st(0)
-            fchs
-            call PARTICLE_POWER
-            mov esi, neighbor
-            fsubr dword ptr [PARTICLE_ONE]
-            lea eax, [esi + 2Ch]
-            lea ecx, scratch.delta
-            mov edx, incoming
-            mov [edx], ecx
-            mov scratch.position, eax
-            fmul dword ptr [PARTICLE_SCALE]
-            fst dword ptr [esi + 10h]
-            fsub dword ptr [PARTICLE_OFFSET]
-            fmul dword ptr [PARTICLE_HALF]
-            fstp dword ptr [esi]
-            mov edi, target
-            fld dword ptr [edi + 2Ch]
-            fsub dword ptr [eax]
-            fstp dword ptr scratch.delta
-            fld dword ptr [edi + 30h]
-            fsub dword ptr [eax + 4]
-            fstp dword ptr scratch.delta[4]
-            fld dword ptr [edi + 34h]
-            fsub dword ptr [eax + 8]
-            fstp dword ptr scratch.delta[8]
-            fld dword ptr [PARTICLE_HALF]
-            fdiv dword ptr [esi + 8]
-            fmul dword ptr scratch.contribution
-            fld dword ptr scratch.delta
-            mov scratch.contribution, eax
-            fmul st(0), st(1)
-            fstp dword ptr scratch.delta
-            fld dword ptr scratch.delta[4]
-            fmul st(0), st(1)
-            fstp dword ptr scratch.delta[4]
-            fld dword ptr scratch.delta[8]
-            fmul st(0), st(1)
-            fstp dword ptr scratch.delta[8]
-            fstp st(0)
-            mov eax, scratch.position
-            mov ebx, scratch.contribution
-            mov edx, incoming
-            mov ecx, [edx]
-            fld dword ptr [ebx]
-            fadd dword ptr [ecx]
-            fld dword ptr [ebx + 4]
-            fadd dword ptr [ecx + 4]
-            fld dword ptr [ebx + 8]
-            fadd dword ptr [ecx + 8]
-            fxch st(2)
-            fstp dword ptr [eax]
-            fstp dword ptr [eax + 4]
-            fstp dword ptr [eax + 8]
+        double ratio = static_cast<double>(*reinterpret_cast<const volatile float*>(neighbor + 0x14)) /
+            static_cast<double>(*reinterpret_cast<const volatile float*>(target + 0x14));
+        if (ratio > one_val) {
+            ratio = one_val;
+        } else {
+            ratio = ratio * ratio * ratio;
         }
+        const float contribution = static_cast<float>(
+            static_cast<double>(coefficient[index]) *
+            static_cast<double>(*reinterpret_cast<const volatile float*>(target + 8)) *
+            ratio * static_cast<double>(reciprocal));
+        const float next_mass = static_cast<float>(
+            static_cast<double>(contribution) +
+            static_cast<double>(*reinterpret_cast<const volatile float*>(neighbor + 8)));
+        *reinterpret_cast<volatile float*>(neighbor + 8) = next_mass;
+        *reinterpret_cast<volatile float*>(neighbor + 0x0C) = static_cast<float>(
+            std::pow(static_cast<double>(next_mass), exponent));
+        const float radius = *reinterpret_cast<const volatile float*>(neighbor + 0x14);
+        const double decay_exp = -(static_cast<double>(next_mass) *
+            static_cast<double>(*reinterpret_cast<const volatile float*>(neighbor + 0x20))) /
+            (static_cast<double>(radius) * static_cast<double>(radius));
+        const double alpha = (one_val - std::pow(base_val, decay_exp)) * scale_val;
+        *reinterpret_cast<volatile float*>(neighbor + 0x10) = static_cast<float>(alpha);
+        *reinterpret_cast<volatile float*>(neighbor) = static_cast<float>((alpha - offset_val) * half_val);
+        const float dx = *reinterpret_cast<const volatile float*>(target + 0x2C) -
+            *reinterpret_cast<const volatile float*>(neighbor + 0x2C);
+        const float dy = *reinterpret_cast<const volatile float*>(target + 0x30) -
+            *reinterpret_cast<const volatile float*>(neighbor + 0x30);
+        const float dz = *reinterpret_cast<const volatile float*>(target + 0x34) -
+            *reinterpret_cast<const volatile float*>(neighbor + 0x34);
+        const double shift = (half_val / static_cast<double>(*reinterpret_cast<const volatile float*>(neighbor + 8))) *
+            static_cast<double>(contribution);
+        *reinterpret_cast<volatile float*>(neighbor + 0x2C) = static_cast<float>(
+            static_cast<double>(*reinterpret_cast<const volatile float*>(neighbor + 0x2C)) +
+            static_cast<double>(dx) * shift);
+        *reinterpret_cast<volatile float*>(neighbor + 0x30) = static_cast<float>(
+            static_cast<double>(*reinterpret_cast<const volatile float*>(neighbor + 0x30)) +
+            static_cast<double>(dy) * shift);
+        *reinterpret_cast<volatile float*>(neighbor + 0x34) = static_cast<float>(
+            static_cast<double>(*reinterpret_cast<const volatile float*>(neighbor + 0x34)) +
+            static_cast<double>(dz) * shift);
     }
 }
 }

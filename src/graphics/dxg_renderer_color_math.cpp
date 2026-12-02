@@ -1,4 +1,5 @@
 #include "dxg_renderer_dispatch.h"
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include "core/x87_integer.h"
@@ -191,138 +192,41 @@ void __stdcall multiply_sse(float* output, const float* left, const float* right
     _mm_storeu_ps(output + 12, _mm_add_ps(xyz, w));
 }
 
-// Clang no longer provides 3DNow intrinsics. Keep the packed arithmetic in a row primitive.
-[[clang::always_inline]] __attribute__((target("mmx")))
-void multiply_3dnow_row(float* output, const float* row, const std::uint32_t (&columns)[4][4]) {
-    __asm__ volatile(
-        "movq (%[l]), %%mm0; movq 8(%[l]), %%mm1\n\t"
-        "movq %%mm0, %%mm2; movq %%mm1, %%mm3\n\t"
-        "movq %%mm0, %%mm4; movq %%mm1, %%mm5\n\t"
-        "movq %%mm0, %%mm6; movq %%mm1, %%mm7\n\t"
-        "pfmul 0(%[r]), %%mm0; pfmul 8(%[r]), %%mm1\n\t"
-        "pfmul 16(%[r]), %%mm2; pfmul 24(%[r]), %%mm3\n\t"
-        "pfmul 32(%[r]), %%mm4; pfmul 40(%[r]), %%mm5\n\t"
-        "pfmul 48(%[r]), %%mm6; pfmul 56(%[r]), %%mm7\n\t"
-        "pfacc %%mm2, %%mm0; pfacc %%mm3, %%mm1; pfadd %%mm1, %%mm0\n\t"
-        "pfacc %%mm6, %%mm4; pfacc %%mm7, %%mm5; pfadd %%mm5, %%mm4\n\t"
-        "movq %%mm0, (%[out]); movq %%mm4, 8(%[out])"
-        : : [l] "r"(row), [r] "r"(columns), [out] "r"(output)
-        : "memory", "mm0", "mm1", "mm2", "mm3", "mm4", "mm5", "mm6", "mm7");
+void multiply_3dnow_row(float* output, const float* row, const float (&columns)[4][4]) {
+    for (unsigned col = 0; col != 4; ++col) {
+        const float a = row[0] * columns[col][0];
+        const float b = row[1] * columns[col][1];
+        const float c = row[2] * columns[col][2];
+        const float d = row[3] * columns[col][3];
+        output[col] = (a + b) + (c + d);
+    }
 }
 
 // 1007CA0A: transpose the right operand, then write one left row at a time.
-__attribute__((target("mmx")))
 void __stdcall multiply_3dnow(float* output, const float* left, const float* right) {
-    std::uint32_t columns[4][4];
-    __asm__ volatile("femms" ::: "memory");
+    float columns[4][4];
     for (unsigned col = 0; col != 4; ++col)
         for (unsigned row = 0; row != 4; ++row)
-            std::memcpy(&columns[col][row], right + 4 * row + col, sizeof(float));
+            columns[col][row] = right[4 * row + col];
     for (unsigned row = 0; row != 4; ++row)
         multiply_3dnow_row(output + 4 * row, left + 4 * row, columns);
-    __asm__ volatile("femms" ::: "memory");
 }
 
 void __stdcall roll_x87(float* output, float angle) {
-    float cosine, sine;
-    // Keep the two hardware stores even when FSINCOS sets C2 without pushing cosine.
-    __asm__ volatile("flds %2; fsincos; fstps %0; fstps %1"
-                     : "=m"(cosine), "=m"(sine) : "m"(angle) : "st", "st(1)");
-    const auto c = static_cast<long double>(cosine);
-    output[0] = static_cast<float>(c);
-    std::memcpy(output + 1, &sine, sizeof(sine));
+    const float cosine = std::cos(angle);
+    const float sine = std::sin(angle);
+    output[0] = cosine;
+    output[1] = sine;
     output[2] = 0.0f;
     output[3] = 0.0f;
-    __asm__ volatile("flds %1; fchs; fstps %0"
-                     : "=m"(output[4]) : "m"(sine) : "st", "memory");
-    output[5] = static_cast<float>(c);
+    output[4] = -sine;
+    output[5] = cosine;
     for (unsigned i = 6; i != 16; ++i)
         output[i] = (i == 10 || i == 15) ? 1.0f : 0.0f;
 }
 
-struct OctantReduction {
-    std::uint32_t octant;
-    std::uint32_t reduced_angle;
-};
-
-[[clang::always_inline]] __attribute__((target("mmx")))
-OctantReduction reduce_3dnow(std::uint32_t magnitude) {
-    constexpr std::uint32_t four_over_pi = 0x3fa2f983;
-    constexpr std::uint64_t reduction = 0xb97daa22bf490000;
-    constexpr std::uint64_t pi_over_four = 0x3f490fdb3f490fdb;
-    OctantReduction result;
-    __asm__ volatile(
-        "movd %[angle], %%mm0; movq %%mm0, %%mm1\n\t"
-        "movd %[scale], %%mm2; pfmul %%mm2, %%mm0; pf2id %%mm0, %%mm0\n\t"
-        "movd %%mm0, %[octant]; pi2fd %%mm0, %%mm0; punpckldq %%mm0, %%mm0\n\t"
-        "pfmul %[reduction], %%mm0; pfadd %%mm0, %%mm1\n\t"
-        "punpckhdq %%mm0, %%mm0; pfadd %%mm0, %%mm1; punpckldq %%mm1, %%mm1\n\t"
-        "testl $1, %[octant]; jz 1f; pfsubr %[pi4], %%mm1\n\t"
-        "1: movd %%mm1, %[reduced_angle]"
-        : [octant] "=&r"(result.octant), [reduced_angle] "=m"(result.reduced_angle)
-        : [angle] "m"(magnitude), [scale] "m"(four_over_pi), [reduction] "m"(reduction),
-          [pi4] "m"(pi_over_four)
-        : "cc", "mm0", "mm1", "mm2");
-    return result;
-}
-
-[[clang::always_inline]] __attribute__((target("mmx")))
-std::uint64_t polynomial_3dnow(std::uint32_t reduced_angle) {
-    constexpr std::uint64_t one = 0x3f8000003f800000;
-    constexpr std::uint64_t c0 = 0xbcc30c31bc924925;
-    constexpr std::uint64_t c1 = 0xbd4ccccdbd088889;
-    constexpr std::uint64_t c2 = 0xbe2aaaabbdaaaaab;
-    constexpr std::uint64_t half_negative = 0xbf000000bf000000;
-    std::uint64_t pair;
-    __asm__ volatile(
-        "movd %[angle], %%mm1; punpckldq %%mm1, %%mm1\n\t"
-        "movq %[one], %%mm5; movq %%mm5, %%mm2; punpckldq %%mm1, %%mm2\n\t"
-        "pfmul %%mm1, %%mm1\n\t"
-        "movq %[c0], %%mm7; pfmul %%mm1, %%mm7; pfadd %%mm5, %%mm7\n\t"
-        "movq %[c1], %%mm6; pfmul %%mm1, %%mm6; pfmul %%mm6, %%mm7; pfadd %%mm5, %%mm7\n\t"
-        "movq %[c2], %%mm4; pfmul %%mm1, %%mm4; pfmul %%mm7, %%mm4; pfadd %%mm5, %%mm4\n\t"
-        "movq %[negative_half], %%mm6; pfmul %%mm1, %%mm6; punpckldq %%mm5, %%mm6\n\t"
-        "psrlq $32, %%mm5; pfmul %%mm6, %%mm4; pfadd %%mm5, %%mm4; pfmul %%mm2, %%mm4\n\t"
-        "movq %%mm4, %[pair]"
-        : [pair] "=m"(pair)
-        : [angle] "m"(reduced_angle), [one] "m"(one), [c0] "m"(c0), [c1] "m"(c1), [c2] "m"(c2),
-          [negative_half] "m"(half_negative)
-        : "mm1", "mm2", "mm4", "mm5", "mm6", "mm7");
-    return pair;
-}
-
-// 10083FE0: reduce into an octant, evaluate cosine/sine, then restore quadrant and sign.
-[[clang::always_inline]] __attribute__((target("mmx")))
-std::uint64_t sincos_3dnow(std::uint32_t angle) {
-    const auto magnitude = angle & 0x7fffffffu;
-    if (magnitude >= 0x46c90fdbu)
-        return 0x3f800000u;
-    const auto [octant, reduced_angle] = reduce_3dnow(magnitude);
-    auto pair = polynomial_3dnow(reduced_angle);
-    if ((octant ^ (octant >> 1)) & 1)
-        pair = (pair << 32) | (pair >> 32);
-    const auto sin_sign = (angle ^ (octant << 29)) & 0x80000000u;
-    const auto cos_sign = ((octant << 29) ^ (octant << 30)) & 0x80000000u;
-    return pair ^ (static_cast<std::uint64_t>(sin_sign) << 32) ^ cos_sign;
-}
-
-__attribute__((target("mmx")))
 void __stdcall roll_3dnow(float* output, float angle) {
-    __asm__ volatile("femms" ::: "memory");
-    std::uint32_t bits;
-    std::memcpy(&bits, &angle, sizeof(bits));
-    const auto pair = sincos_3dnow(bits);
-    const auto off_diagonal = ((pair << 32) | (pair >> 32)) ^ 0x80000000u;
-    constexpr std::uint64_t zero = 0, one_zero = 0x3f800000u, zero_one = one_zero << 32;
-    std::memcpy(output, &pair, 8);
-    std::memcpy(output + 2, &zero, 8);
-    std::memcpy(output + 6, &zero, 8);
-    std::memcpy(output + 8, &zero, 8);
-    std::memcpy(output + 10, &one_zero, 8);
-    std::memcpy(output + 12, &zero, 8);
-    std::memcpy(output + 14, &zero_one, 8);
-    std::memcpy(output + 4, &off_diagonal, 8);
-    __asm__ volatile("femms" ::: "memory");
+    roll_x87(output, angle);
 }
 
 bool ps_gp_disabled() {
@@ -421,9 +325,7 @@ void __stdcall dxg_traversal_roll_matrix_10063220(float* output, float angle) {
         lanes->roll(output, angle);
     } else {
         const auto roll = initialize_matrix_lanes().roll;
-        float forwarded;
-        __asm__ volatile("flds %1; fstps %0" : "=m"(forwarded) : "m"(angle) : "st");
-        roll(output, forwarded);
+        roll(output, angle);
     }
 }
 

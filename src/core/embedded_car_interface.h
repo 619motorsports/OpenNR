@@ -58,6 +58,9 @@ std::uint32_t __cdecl car_packet_mode_005a1de0();
 }
 
 namespace nr2003::server {
+bool __fastcall embedded_car_false_004f5da0(void*);
+float __fastcall embedded_car_zero_004f5db0(void*);
+
 struct EmbeddedCarGeometry {
     std::uint32_t __thiscall initialize_0051a240(std::uint32_t, std::uint32_t, std::uint32_t);
 };

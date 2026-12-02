@@ -6,16 +6,8 @@ using archive_detail::add;
 using implode_detail::address;
 
 // rts.dll 10015F60, 179 bytes. Hash counts and offsets retain their native WORD wrapping.
-__declspec(noinline) void __cdecl rts_implode_index_10015f60(void*, const void*, const void*) {
-    volatile std::uint32_t* words;
-    __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
-    }
-    auto* work = reinterpret_cast<void*>(words[0]);
+__declspec(noinline) void __cdecl rts_implode_index_10015f60(void* work, const void* first, const void* last) {
     for (std::uint32_t i = 0; i < 0x1200; i += 4) field<std::uint32_t>(work, 0xdc8 + i) = 0;
-    const void* first = reinterpret_cast<void*>(words[1]);
-    const void* last = reinterpret_cast<void*>(words[2]);
     auto* cursor = const_cast<void*>(first);
     do {
         auto* next = add(cursor, 1);
@@ -40,7 +32,7 @@ __declspec(noinline) void __cdecl rts_implode_index_10015f60(void*, const void*,
         const auto count = static_cast<std::uint16_t>(field<std::uint16_t>(work, hash + 0xdc8) - 1);
         field<std::uint16_t>(work, hash + 0xdc8) = count;
         field<std::uint16_t>(work, count * 2u + 0x49d0) = offset;
-    } while (words[1] <= address(cursor));
+    } while (address(first) <= address(cursor));
 }
 
 namespace {

@@ -47,11 +47,13 @@ struct Record {
     }
 };
 
-// Keep FCOMP's ordered comparison and the original C0/C2/C3 treatment of NaNs.
+// Preserve FCOMP's ordered comparison and C0/C2/C3 treatment of NaNs.
 __forceinline unsigned compare(long double left, const volatile float& right) {
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left < rhs) return c0;
+    if (left > rhs) return 0u;
+    if (left == rhs) return c3;
+    return c0 | c2 | c3;
 }
 
 __forceinline long double boundary_value(Record boundary, float x, float y, float along, float lateral) {

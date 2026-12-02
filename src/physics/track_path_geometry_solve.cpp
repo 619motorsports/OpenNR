@@ -2,7 +2,7 @@
 
 #include "core/server_material_state.h"
 #include "core/x87_trig.h"
-#include <intrin.h>
+#include <cmath>
 
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64 && sizeof(void*) == 4);
@@ -79,24 +79,19 @@ const volatile float& cell(const void* address) {
 }
 
 long double multiply(long double value, const volatile float& factor) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(factor));
-    return value;
+    return value * static_cast<long double>(factor);
 }
 
 long double reciprocal(long double value) {
-    __asm__ volatile("fdivrs %1" : "+t"(value) : "m"(one));
-    return value;
+    return static_cast<long double>(one) / value;
 }
 
 long double square_root(long double value) {
-    __asm__ volatile("fsqrt" : "+t"(value));
-    return value;
+    return static_cast<long double>(std::sqrt(static_cast<double>(value)));
 }
 
 bool less_or_unordered(long double left, long double right) {
-    unsigned short status;
-    __asm__ volatile("fcom %%st(1); fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right));
-    return (status & 0x100u) != 0;
+    return !(left >= right);
 }
 
 long double product(const volatile float& a, const volatile float& b) {
@@ -119,19 +114,18 @@ void publish(const void* slot, std::int32_t station, long double value) {
 }
 
 long double divide(long double value, const volatile float& divisor) {
-    __asm__ volatile("fdivs %1" : "+t"(value) : "m"(divisor));
-    return value;
+    return value / static_cast<long double>(divisor);
 }
 
 long double subtract_from(long double value, const volatile float& left) {
-    __asm__ volatile("fsubrs %1" : "+t"(value) : "m"(left));
-    return value;
+    return static_cast<long double>(left) - value;
 }
 
 X87Order compare(long double left, long double right) {
-    unsigned short status;
-    __asm__ volatile("fcom %%st(1); fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right));
-    return static_cast<X87Order>(status & 0x4500u);
+    if (left < right) return X87Order::less;
+    if (left > right) return X87Order::greater;
+    if (left == right) return X87Order::equal;
+    return X87Order::unordered;
 }
 
 long double dot(const Vector& left, const Vector& right) {
@@ -147,10 +141,7 @@ __declspec(noinline) long double __cdecl solve_track_path_primary_0050b200(
 #endif
     std::uint32_t mode, const float* first, const void* frame, const float* next,
     const float* incoming, float* row_speed, std::int32_t station, float* direction) {
-    // Native code reuses its caller-owned argument words as Float32 scratch.
-    __asm__ volatile("" : : "m"(mode), "m"(first), "m"(next), "m"(frame), "m"(incoming),
-                     "m"(row_speed), "m"(station), "m"(direction));
-    auto* const homes = static_cast<float*>(_AddressOfReturnAddress()) + 1;
+    float homes[8]{};
     auto& grip = static_cast<volatile float&>(homes[0]);
     auto& step = static_cast<volatile float&>(homes[1]);
     auto& load = static_cast<volatile float&>(homes[2]);
@@ -194,9 +185,7 @@ __declspec(noinline) long double __cdecl solve_track_path_primary_0050b200(
 
     if (mode == 11) {
         Vector axis{current.axis_x, current.axis_y, 0.0f};
-        Vector across;
-        // Flat normals leave across untouched. Only Y and Z had prior stack writes.
-        __asm__ volatile("" : "=m"(across.x));
+        Vector across{};
         across.y = cross_y;
         across.z = cross_z;
         const auto scaled_speed = product(row_speed[0], forward_scale);
@@ -247,12 +236,11 @@ __declspec(noinline) long double __cdecl solve_track_path_secondary_0050b530(
     std::uint32_t mode, const float* first, const void* frame, const float* next,
     const float* incoming, float* row_speed_or_output, std::int32_t station, float* direction,
     float speed_cap, float speed) {
-    // These words are Float32 scratch, visible to the assembly callers after RET.
-    __asm__ volatile("" : : "m"(mode), "m"(first), "m"(frame), "m"(next), "m"(incoming),
-        "m"(row_speed_or_output), "m"(station), "m"(direction), "m"(speed_cap), "m"(speed));
     const void* volatile saved_frame = frame;
     float* volatile saved_direction = direction;
-    auto* const homes = static_cast<float*>(_AddressOfReturnAddress()) + 1;
+    float homes[10]{};
+    homes[8] = speed_cap;
+    homes[9] = speed;
     const auto* const live = static_cast<volatile float*>(homes);
     const auto& lateral = live[1];
     const auto& distance = live[2];
@@ -339,9 +327,7 @@ __declspec(noinline) long double __cdecl solve_track_path_secondary_0050b530(
     const auto forward_speed = product(cap, time_scale);
     const auto& output_frame = *static_cast<const volatile Frame*>(saved_frame);
     Vector axis{output_frame.axis_x, output_frame.axis_y, 0.0f};
-    Vector across;
-    // Flat normals leave across untouched. Unlike primary, secondary had no prior writes to it.
-    __asm__ volatile("" : "=m"(across));
+    Vector across{};
     const auto* const unit_direction = saved_direction;
     const Vector forward{rounded(multiply(forward_speed, unit_direction[0])),
         rounded(multiply(forward_speed, unit_direction[1])),

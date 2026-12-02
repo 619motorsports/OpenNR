@@ -35,54 +35,42 @@ constexpr float reduced_scale = 0x1.99999ap-3f;     // Server 006E8824.
 constexpr double span_bias = 16.0;                  // Server 006EE730.
 } // namespace
 
-// Server 005411E0 receives only ECX and leaves the x87 stack balanced.
+// Server 005411E0.
 __declspec(noinline) void __thiscall
 initialize_lap_recorder_005411e0(Byte *recorder) {
   const auto *const coefficients = coefficient_records_00749ad8;
-  __asm__ volatile(
-      "flds %[c81]; fstpl 0x88(%[out]);"
-      "flds %[c82]; fstpl 0x90(%[out]);"
-      "flds %[c83]; fstpl 0x98(%[out]);"
-      :
-      : [out] "r"(recorder), [c81] "m"(coefficients[81].value),
-        [c82] "m"(coefficients[82].value), [c83] "m"(coefficients[83].value)
-      : "memory", "st");
+  field<double>(recorder + 0x88) = static_cast<double>(coefficients[81].value);
+  field<double>(recorder + 0x90) = static_cast<double>(coefficients[82].value);
+  field<double>(recorder + 0x98) = static_cast<double>(coefficients[83].value);
 
   const std::int64_t mode =
       field<Word>(race_configuration_00544700() + 0x50) & 3u;
-  // The stock multiplier remains in ST(1) across both scaled stores.
-  __asm__ volatile(
-      "fildll %[mode]; faddl %[bias]; fmull %[scale];"
-      "flds %[c118]; fmul %%st(1), %%st; fstpl 0xa0(%[out]);"
-      "flds %[c119]; fstpl 0xa8(%[out]);"
-      "flds %[c120]; fmul %%st(1), %%st; fstpl 0xb0(%[out]);"
-      "fstp %%st(0);"
-      "flds %[c121]; fstpl 0xb8(%[out]);"
-      :
-      : [out] "r"(recorder), [mode] "m"(mode), [bias] "m"(mode_bias),
-        [scale] "m"(mode_scale), [c118] "m"(coefficients[118].value),
-        [c119] "m"(coefficients[119].value),
-        [c120] "m"(coefficients[120].value), [c121] "m"(coefficients[121].value)
-      : "memory", "st", "st(1)");
+  const long double multiplier =
+      (static_cast<long double>(mode) + static_cast<long double>(mode_bias)) *
+      static_cast<long double>(mode_scale);
+  field<double>(recorder + 0xa0) = static_cast<double>(
+      static_cast<long double>(coefficients[118].value) * multiplier);
+  field<double>(recorder + 0xa8) = static_cast<double>(coefficients[119].value);
+  field<double>(recorder + 0xb0) = static_cast<double>(
+      static_cast<long double>(coefficients[120].value) * multiplier);
+  field<double>(recorder + 0xb8) = static_cast<double>(coefficients[121].value);
 
   const auto full_scale = static_cast<Byte>(
       (field<Word>(race_configuration_00544700() + 0x4c) >> 20) & 1u);
-  __asm__ volatile(
-      "movb %[flag], 0xe8(%[out]);"
-      "flds %[c122]; testb %[flag], %[flag]; jnz 1f;"
-      "fmuls %[scale]; movb $1, 0xe8(%[out]);"
-      "1: fstpl 0xc0(%[out]);"
-      "fldl 0x98(%[out]); faddl %[bias]; fdivs %[divisor]; fstpl 0xc8(%[out]);"
-      "flds %[c123]; fstpl 0xd0(%[out]);"
-      "flds %[c124]; fstpl 0xd8(%[out]);"
-      "flds %[c125]; fstpl 0xe0(%[out]);"
-      :
-      : [out] "r"(recorder), [flag] "q"(full_scale), [scale] "m"(reduced_scale),
-        [bias] "m"(span_bias), [divisor] "m"(field<float>(cell(0x00b8eacc))),
-        [c122] "m"(coefficients[122].value),
-        [c123] "m"(coefficients[123].value),
-        [c124] "m"(coefficients[124].value), [c125] "m"(coefficients[125].value)
-      : "cc", "memory", "st");
+  field<Byte>(recorder + 0xe8) = full_scale;
+  long double c122 = static_cast<long double>(coefficients[122].value);
+  if (!full_scale) {
+    c122 *= static_cast<long double>(reduced_scale);
+    field<Byte>(recorder + 0xe8) = 1;
+  }
+  field<double>(recorder + 0xc0) = static_cast<double>(c122);
+  field<double>(recorder + 0xc8) = static_cast<double>(
+      (static_cast<long double>(field<double>(recorder + 0x98)) +
+       static_cast<long double>(span_bias)) /
+      static_cast<long double>(field<float>(cell(0x00b8eacc))));
+  field<double>(recorder + 0xd0) = static_cast<double>(coefficients[123].value);
+  field<double>(recorder + 0xd8) = static_cast<double>(coefficients[124].value);
+  field<double>(recorder + 0xe0) = static_cast<double>(coefficients[125].value);
 }
 
 __declspec(noinline) void __cdecl initialize_pit_record_indices_004ffa40() {

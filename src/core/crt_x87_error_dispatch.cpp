@@ -1,5 +1,7 @@
 #include "crt_x87_error.h"
 
+#include <cstring>
+
 #if defined(NR2003_SERVER_FOREGROUND)
 #define NR2003_X87_DISPATCH crt_x87_error_dispatch_006d6d19
 #define NR2003_X87_HANDLE_MASKED crt_x87_handle_masked_006ccd82
@@ -20,125 +22,71 @@ namespace nr2003::server {
 namespace nr2003::core {
 #endif
 
-// Main 006D7209 / Server 006D6D19: all 94 instructions pair, including every
-// branch. Only the selector address differs in the bytes; each call binds its
-// own image's helper. Local labels use the Main addresses.
-__declspec(naked) void __cdecl NR2003_X87_DISPATCH(std::int32_t, void *,
-                                                   std::uint16_t *) {
-  __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,0x58
-        MOV EAX,dword ptr [EBP + 0x10]
-        PUSH EBX
-        PUSH ESI
-        MOV ESI,dword ptr [EBP + 0xc]
-        MOVZX ECX,word ptr [EAX]
-        MOV EAX,dword ptr [ESI]
-        PUSH EDI
-        DEC EAX
-        MOV dword ptr [EBP + 0x10],ECX
-        JZ err_006d724e
-        DEC EAX
-        JZ err_006d724a
-        DEC EAX
-        JZ err_006d7246
-        DEC EAX
-        JZ err_006d7242
-        DEC EAX
-        JZ err_006d724e
-        DEC EAX
-        DEC EAX
-        JZ err_006d723a
-        DEC EAX
-        JNZ err_006d72a4
-        PUSH 0x10
-        JMP err_006d7250
-    err_006d723a:
-        MOV dword ptr [ESI],0x1
-        JMP err_006d72a4
-    err_006d7242:
-        PUSH 0x12
-        JMP err_006d7250
-    err_006d7246:
-        PUSH 0x11
-        JMP err_006d7250
-    err_006d724a:
-        PUSH 0x4
-        JMP err_006d7250
-    err_006d724e:
-        PUSH 0x8
-    err_006d7250:
-        POP EBX
-        LEA EDI,[ESI + 0x18]
-        PUSH ECX
-        PUSH EDI
-        PUSH EBX
-        CALL NR2003_X87_HANDLE_MASKED
-        ADD ESP,0xc
-        TEST EAX,EAX
-        JNZ err_006d72a4
-        MOV EAX,dword ptr [EBP + 0x8]
-        CMP EAX,0x10
-        JZ err_006d727b
-        CMP EAX,0x16
-        JZ err_006d727b
-        CMP EAX,0x1d
-        JZ err_006d727b
-        AND dword ptr [EBP + -0x20],0xfffffffe
-        JMP err_006d728d
-    err_006d727b:
-        MOV ECX,dword ptr [EBP + -0x20]
-        FLD qword ptr [ESI + 0x10]
-        AND ECX,0xffffffe3
-        FSTP qword ptr [EBP + -0x30]
-        OR ECX,0x3
-        MOV dword ptr [EBP + -0x20],ECX
-    err_006d728d:
-        LEA ECX,[ESI + 0x8]
-        PUSH EDI
-        PUSH ECX
-        PUSH EAX
-        LEA EAX,[EBP + 0x10]
-        PUSH EBX
-        PUSH EAX
-        LEA EAX,[EBP + -0x58]
-        PUSH EAX
-        CALL NR2003_X87_RAISE_RECORD
-        ADD ESP,0x18
-    err_006d72a4:
-        PUSH 0xffff
-        PUSH dword ptr [EBP + 0x10]
-        CALL NR2003_X87_CONTROL
-        CMP dword ptr [ESI],0x8
-        POP ECX
-        POP ECX
-        JZ err_006d72cc
-        CMP dword ptr [NR2003_X87_MATHERR_SELECTOR],0x0
-        JNZ err_006d72cc
-        PUSH ESI
-        CALL NR2003_X87_DEFAULT_MATHERR
-        TEST EAX,EAX
-        POP ECX
-        JNZ err_006d72d4
-    err_006d72cc:
-        PUSH dword ptr [ESI]
-        CALL NR2003_X87_SET_ERRNO
-        POP ECX
-    err_006d72d4:
-        POP EDI
-        POP ESI
-        POP EBX
-        LEAVE
-        RET
+// Main 0x006D7209 / Server 0x006D6D19 (_handle_exc / math error dispatch).
+void __cdecl NR2003_X87_DISPATCH(std::int32_t operation, void *error_ptr,
+                                 std::uint16_t *control_word_ptr) {
+  auto *const err_bytes = static_cast<std::uint8_t *>(error_ptr);
+  auto &err_type = *reinterpret_cast<std::int32_t *>(err_bytes);
+  std::uint32_t control = *control_word_ptr;
+
+  std::uint32_t mask_flags = 0;
+  bool handle_exc = true;
+  switch (err_type) {
+  case 1:
+  case 5:
+    mask_flags = 0x08U;
+    break;
+  case 2:
+    mask_flags = 0x04U;
+    break;
+  case 3:
+    mask_flags = 0x11U;
+    break;
+  case 4:
+    mask_flags = 0x12U;
+    break;
+  case 7:
+    err_type = 1;
+    handle_exc = false;
+    break;
+  case 8:
+    mask_flags = 0x10U;
+    break;
+  default:
+    handle_exc = false;
+    break;
+  }
+
+  if (handle_exc) {
+    auto *const result_ptr = reinterpret_cast<double *>(err_bytes + 0x18);
+    if (NR2003_X87_HANDLE_MASKED(mask_flags, result_ptr, control) == 0) {
+      alignas(4) std::uint8_t record[0x58]{};
+      auto &rec_flags = *reinterpret_cast<std::uint32_t *>(record + 0x38);
+      if (operation == 0x10 || operation == 0x16 || operation == 0x1d) {
+        std::memcpy(record + 0x28, err_bytes + 0x10, sizeof(double));
+        rec_flags = (rec_flags & 0xffffffe3u) | 0x3u;
+      } else {
+        rec_flags &= 0xfffffffeu;
+      }
+      NR2003_X87_RAISE_RECORD(record, &control, mask_flags, operation,
+                              reinterpret_cast<double *>(err_bytes + 0x08),
+                              result_ptr);
+    }
+  }
+
+  NR2003_X87_CONTROL(control, 0xFFFFU);
+  if (err_type == 8 || NR2003_X87_MATHERR_SELECTOR != 0 ||
+      NR2003_X87_DEFAULT_MATHERR(error_ptr) == 0) {
+    NR2003_X87_SET_ERRNO(err_type);
   }
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
-// Server 006D6D16–006D6D18.
+// Server 0x006D6D16..0x006D6D18.
 std::int32_t __cdecl crt_x87_default_matherr_006d6d16(void *) { return 0; }
 #else
 // NR2003.exe 0x006D7206.
 std::int32_t __cdecl crt_x87_default_matherr_006d7206(void *) { return 0; }
 #endif
-}
+
+} // namespace

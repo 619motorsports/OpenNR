@@ -2,6 +2,7 @@
 #include "menus/sound_dispatch_voice.h"
 #include "network/session_transition.h"
 #include "physics/track_coordinates.h"
+#include <cstring>
 #include <intrin.h>
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -135,15 +136,10 @@ void __fastcall SET_SPATIAL(void* voice, void*, const void* first, const void* s
 #if !defined(NR2003_SERVER_FOREGROUND)
 // Main 004F07E0 replaces ordered nonpositive pitch and preserves raw NaNs.
 void __fastcall set_model_voice_pitch_004f07e0(void* voice, void*, Word volatile value) {
-    std::uint16_t status;
-    __asm {
-        fld dword ptr [value]
-        fcomp dword ptr [nr::physics::track_zero_006ea454]
-        fnstsw ax
-        mov status, ax
-    }
-    const auto order = status & 0x4100u;
-    field(voice, 0x28) = (order == 0x0100u || order == 0x4000u) ? 0x3f800000u : value;
+    const Word raw = value;
+    float pitch = 0.0f;
+    std::memcpy(&pitch, &raw, sizeof(pitch));
+    field(voice, 0x28) = pitch <= nr::physics::track_zero_006ea454 ? 0x3f800000u : raw;
 }
 
 // Main 004ED1D0 passes the caller's raw pitch word only when the holder is live.

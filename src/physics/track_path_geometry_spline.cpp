@@ -136,23 +136,23 @@ __forceinline const volatile float& coefficient(unsigned index) {
 }
 
 __forceinline long double multiply(long double left, const volatile float& right) {
-    __asm__ volatile("fmuls %1" : "+t"(left) : "m"(right));
-    return left;
+    return left * static_cast<long double>(right);
 }
 
 __forceinline long double divide(long double left, const volatile float& right) {
-    __asm__ volatile("fdivs %1" : "+t"(left) : "m"(right));
-    return left;
+    return left / static_cast<long double>(right);
 }
 
 __forceinline X87Order compare_double(long double left, const double& right) {
-    unsigned short status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return static_cast<X87Order>(status & 0x4500u);
+    const long double rhs = right;
+    if (left < rhs) return X87Order::less;
+    if (left > rhs) return X87Order::greater;
+    if (left == rhs) return X87Order::equal;
+    return X87Order::unordered;
 }
 
 __forceinline void store(volatile float& output, long double value) {
-    __asm__ volatile("fstps %0" : "=m"(output) : "t"(value) : "st");
+    output = static_cast<float>(value);
 }
 
 __forceinline float round_float(long double value) {

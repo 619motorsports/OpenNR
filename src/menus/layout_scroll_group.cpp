@@ -57,17 +57,15 @@ __declspec(noinline) void* __fastcall initialize_layout_control_00606d40(void* g
     return saved.group;
 }
 // Native 005FECE0..005FECEC retains the incoming value in EAX.
-__declspec(naked) std::uint32_t __fastcall set_slider_step_005fece0(void*, void*, std::uint32_t) {
-    __asm { mov eax,[esp+4]
-        mov [ecx+1CCh],eax
-        ret 4 }
+std::uint32_t __fastcall set_slider_step_005fece0(void* slider, void*, std::uint32_t step) {
+    field<std::uint32_t>(slider, 0x1cc) = step;
+    return step;
 }
-// Native 006063E0..006063F4 retains EAX, ECX and EDX through the nested slot store.
-__declspec(naked) std::uint32_t __fastcall attach_scroll_slider_006063e0(void*, void*, void*) {
-    __asm { mov eax,[ecx+1B7h]
-        mov edx,[esp+4]
-        mov ecx,[eax]
-        mov [ecx+0A7h],edx
-        ret 4 }
+// Native 006063E0..006063F4.
+std::uint32_t __fastcall attach_scroll_slider_006063e0(void* list, void*, void* slider) {
+    auto* const slot = field<void*>(list, 0x1b7);
+    auto* const rows = field<void*>(slot, 0);
+    field<void*>(rows, 0xa7) = slider;
+    return reinterpret_cast<std::uint32_t>(slot);
 }
 }

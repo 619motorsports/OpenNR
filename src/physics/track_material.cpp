@@ -1,5 +1,8 @@
 #include "track_fields.h"
 
+#include <cmath>
+#include <cstring>
+
 #if defined(NR2003_EXTENDED_X87)
 #include "core/model_frame_lookups.h"
 #include "core/server_material_state.h"
@@ -408,71 +411,45 @@ void __cdecl write_track_material_record_0050fb50(const void *record) {
 }
 
 namespace {
-extern const std::uint32_t material_half_006e944c;
-extern const std::uint32_t material_one_006e87d8;
 using nr::physics::force_words;
 using nr::physics::response_words;
 } // namespace
 
 // Server 005797E0..0057986D; 00572B37 calls this after the paths load.
-// Keep half-scalar live across all rows and round only at the two stores.
-__declspec(naked) void __cdecl initialize_track_materials_005797e0() {
-  __asm {
-        fld dword ptr [server_zero_state_00760000 + 42e2c8h]
-        fmul dword ptr [material_half_006e944c]
-        mov edx, 11h
-    material_row:
-        fld dword ptr [material_one_006e87d8]
-        fld dword ptr [material_one_006e87d8]
-        cmp edx, 12h
-        jne material_row_index
-        fstp st(0)
-        fstp st(0)
-        fld st(0)
-        fld st(1)
-        fsqrt
-    material_row_index:
-        lea ecx, [edx + edx*4 - 55h]
-        xor eax, eax
-        shl ecx, 4
-    material_kind:
-        fld dword ptr [force_words + edx*4]
-        fld dword ptr [force_words + eax]
-        fld st(0)
-        fmul st(0), st(2)
-        add eax, 4
-        cmp eax, 50h
-        fmul st(0), st(4)
-        fxch st(1)
-        fadd st(0), st(2)
-        fdivp st(1), st(0)
-        fstp dword ptr [server_zero_state_00760000 + ecx + eax + 5d4a84h]
-        fstp st(0)
-        fld dword ptr [response_words + edx*4]
-        fld dword ptr [response_words + eax - 4]
-        fld st(0)
-        fmul st(0), st(2)
-        fmul st(0), st(3)
-        fxch st(1)
-        fadd st(0), st(2)
-        fdivp st(1), st(0)
-        fstp dword ptr [server_zero_state_00760000 + ecx + eax + 5d4994h]
-        fstp st(0)
-        jl material_kind
-        inc edx
-        fstp st(0)
-        cmp edx, 14h
-        fstp st(0)
-        jl material_row
-        fstp st(0)
-        ret
+void __cdecl initialize_track_materials_005797e0() {
+  float raw_scalar{};
+  std::memcpy(&raw_scalar, server_zero_state_00760000 + 0x42e2c8u,
+              sizeof(raw_scalar));
+  const double half_scalar = static_cast<double>(raw_scalar) * 0.5;
+  for (std::uint32_t edx = 0x11u; edx < 0x14u; ++edx) {
+    const double force_scale = (edx == 0x12u) ? half_scalar : 1.0;
+    const double response_scale =
+        (edx == 0x12u) ? std::sqrt(half_scalar) : 1.0;
+    const std::uint32_t row_off = (edx - 0x11u) * 80u;
+    float force_row{};
+    float response_row{};
+    std::memcpy(&force_row, &force_words[edx], sizeof(force_row));
+    std::memcpy(&response_row, &response_words[edx], sizeof(response_row));
+    for (std::uint32_t k = 0; k < 20u; ++k) {
+      float fk{};
+      float rk{};
+      std::memcpy(&fk, &force_words[k], sizeof(fk));
+      std::memcpy(&rk, &response_words[k], sizeof(rk));
+      const float combined_force = static_cast<float>(
+          (static_cast<double>(fk) * static_cast<double>(force_row) *
+           force_scale) /
+          (static_cast<double>(fk) + static_cast<double>(force_row)));
+      const float combined_response = static_cast<float>(
+          (static_cast<double>(rk) * static_cast<double>(response_row) *
+           response_scale) /
+          (static_cast<double>(rk) + static_cast<double>(response_row)));
+      std::memcpy(server_zero_state_00760000 + row_off + k * 4u + 0x5d4a88u,
+                  &combined_force, sizeof(combined_force));
+      std::memcpy(server_zero_state_00760000 + row_off + k * 4u + 0x5d4998u,
+                  &combined_response, sizeof(combined_response));
+    }
   }
 }
-
-namespace {
-const std::uint32_t material_half_006e944c = 0x3f000000;
-const std::uint32_t material_one_006e87d8 = 0x3f800000;
-} // namespace
 
 } // namespace nr2003::server
 #endif

@@ -4,11 +4,8 @@
 #include "track_model_descriptor_startup.h"
 
 #include <cstdint>
+#include <cstring>
 #include <intrin.h>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__)
-#error Server AnimatedTransformDescriptor requires Win32 MSVC.
-#endif
 
 #pragma intrinsic(__movsd)
 #pragma runtime_checks("", off)
@@ -87,22 +84,14 @@ share_animated_transform_payload(void *source, void *dest) {
 }
 } // namespace
 
-// Preserve the EDX from the real Transform constructor; return original in EAX.
-__declspec(naked) void *__fastcall
-construct_animated_transform_005d9350(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call construct_model_transform_005d90d0
-    xor eax, eax
-    mov dword ptr [esi], offset animated_transform_table_006f76a0
-    mov [esi + 70h], eax
-    mov [esi + 74h], eax
-    mov [esi + 78h], eax
-    mov eax, esi
-    pop esi
-    ret
-  }
+// 005D9350.
+void *__fastcall construct_animated_transform_005d9350(void *object) {
+  construct_model_transform_005d90d0(object);
+  word(object, 0x00) = address(&animated_transform_table_006f76a0);
+  word(object, 0x70) = 0;
+  word(object, 0x74) = 0;
+  word(object, 0x78) = 0;
+  return object;
 }
 
 __declspec(noinline) void __fastcall
@@ -119,133 +108,53 @@ dispose_animated_transform_005d9370(void *object) {
   dispose_model_transform_005d9110(object);
 }
 
-// The physical allocator output home begins with incoming ECX.
-__declspec(naked) void *__cdecl create_animated_transform_005d7a90() {
-  __asm {
-    push ecx
-    lea eax, [esp]
-    push 7ch
-    push eax
-    call _memAlloc
-    add esp, 8h
-    test eax, eax
-    je factory_failed
-    mov ecx, [esp]
-    test ecx, ecx
-    je factory_failed
-    call construct_animated_transform_005d9350
-    test eax, eax
-    je factory_done
-    inc dword ptr [eax + 4h]
-  factory_done:
-    pop ecx
-    ret
-  factory_failed:
-    xor eax, eax
-    pop ecx
-    ret
-  }
+// 005D7A90.
+void *__cdecl create_animated_transform_005d7a90() {
+  void *allocation = nullptr;
+  if (_memAlloc(&allocation, 0x7c) == 0 || !allocation)
+    return nullptr;
+  void *const object = construct_animated_transform_005d9350(allocation);
+  if (object)
+    word(object, 4) = word(object, 4) + 1u;
+  return object;
 }
 
-// At stock +18 the source is still in ECX when the factory is called.
-__declspec(naked) void *__fastcall share_animated_transform_005d93c0(void *) {
-  __asm {
-    push ecx
-    call create_animated_transform_005d7a90
-    pop ecx
-    mov edx, eax
-    jmp share_animated_transform_payload
-  }
+// 005D93C0.
+void *__fastcall share_animated_transform_005d93c0(void *source) {
+  void *const dest = create_animated_transform_005d7a90();
+  return share_animated_transform_payload(source, dest);
 }
 
-// AL carries base-copy status. Both allocator outputs overwrite the original
-// public context word, not either argument word passed to the base call.
-__declspec(naked) Word __fastcall
-copy_animated_transform_005d94c0(void *, void *, void *, void *) {
-  __asm {
-    mov eax, [esp + 8h]
-    push ebx
-    push ebp
-    mov ebp, [esp + 0ch]
-    push esi
-    push edi
-    push eax
-    push ebp
-    mov esi, ecx
-    call copy_model_transform_005d91b0
-    mov bl, al
-    test bl, bl
-    je copy_done
+// 005D94C0.
+Word __fastcall copy_animated_transform_005d94c0(void *source, void *edx,
+                                                 void *dest, void *context) {
+  const std::uint8_t base_status = static_cast<std::uint8_t>(
+      copy_model_transform_005d91b0(source, edx, dest, context));
+  if (!base_status)
+    return 0;
 
-    mov ecx, [esi + 74h]
-    xor eax, eax
-    mov [ebp + 74h], ecx
-    mov edi, [esi + 70h]
-    or ecx, -1
-    lea edx, [esp + 18h]
-    repne scasb
-    not ecx
-    push ecx
-    push edx
-    call _memAlloc
-    mov edx, [esp + 20h]
-    add esp, 8h
-    neg eax
-    sbb eax, eax
-    and eax, edx
-    test eax, eax
-    mov [ebp + 70h], eax
-    je copy_alloc_failed
+  word(dest, 0x74) = word(source, 0x74);
+  void *allocation = nullptr;
+  const auto *const src_name =
+      static_cast<const char *>(pointer(word(source, 0x70)));
+  const Word name_bytes = terminated_bytes(src_name);
+  char *const dst_name =
+      _memAlloc(&allocation, name_bytes) != 0 ? static_cast<char *>(allocation)
+                                              : nullptr;
+  word(dest, 0x70) = address(dst_name);
+  if (!dst_name)
+    return 0;
+  copy_name(dst_name, src_name);
 
-    mov edx, [esi + 70h]
-  copy_name_bytes:
-    mov cl, [edx]
-    inc edx
-    mov [eax], cl
-    inc eax
-    test cl, cl
-    jne copy_name_bytes
-
-    mov eax, [esi + 74h]
-    shl eax, 5
-    push eax
-    lea eax, [esp + 1ch]
-    push eax
-    call _memAlloc
-    mov edx, [esp + 20h]
-    add esp, 8h
-    neg eax
-    sbb eax, eax
-    and eax, edx
-    test eax, eax
-    mov [ebp + 78h], eax
-    je copy_alloc_failed
-
-    mov ecx, [esi + 74h]
-    mov esi, [esi + 78h]
-    shl ecx, 5
-    mov edx, ecx
-    mov edi, eax
-    shr ecx, 2
-    rep movsd
-    mov ecx, edx
-    and ecx, 3
-    rep movsb
-  copy_done:
-    pop edi
-    pop esi
-    mov al, bl
-    pop ebp
-    pop ebx
-    ret 8h
-  copy_alloc_failed:
-    pop edi
-    pop esi
-    pop ebp
-    xor al, al
-    pop ebx
-    ret 8h
-  }
+  const Word key_bytes = word(source, 0x74) << 5u;
+  void *const dst_keys =
+      _memAlloc(&allocation, key_bytes) != 0 ? allocation : nullptr;
+  word(dest, 0x78) = address(dst_keys);
+  if (!dst_keys)
+    return 0;
+  const Word copy_bytes = word(source, 0x74) << 5u;
+  std::memcpy(dst_keys, pointer(word(source, 0x78)), copy_bytes);
+  return base_status;
 }
 
 __declspec(noinline) Word __fastcall
@@ -282,102 +191,51 @@ delete_animated_transform_005e37d0(void *object, void *, volatile Word flags) {
   return object;
 }
 
-// Keep the incoming visitor home as scope storage and the original visitor in
-// EDI.
-__declspec(naked) void __fastcall
-describe_animated_transform_005d9570(void *, void *, void *) {
-  __asm {
-    push esi
-    push edi
-    mov edi, [esp + 0ch]
-    mov esi, ecx
-    push esi
-    push edi
-    lea ecx, [esp + 14h]
-    call begin_renderer_description_005d86a0
-    mov ecx, [esi + 6ch]
-    test ecx, ecx
-    je describe_end
-    mov eax, [ecx]
-    push edi
-    call dword ptr [eax + 0ch]
-  describe_end:
-    lea ecx, [esp + 0ch]
-    call end_renderer_description_005d86f0
-    pop edi
-    pop esi
-    ret 4h
+// 005D9570.
+void __fastcall describe_animated_transform_005d9570(void *object, void *edx,
+                                                     void *context) {
+  void *scope = nullptr;
+  begin_renderer_description_005d86a0(&scope, edx, context, object);
+  if (void *const child = pointer(word(object, 0x6c))) {
+    using DescribeFn = void(__fastcall *)(void *, void *, void *);
+    auto *const table = *reinterpret_cast<void ***>(child);
+    reinterpret_cast<DescribeFn>(table[3])(child, table, context);
   }
+  end_renderer_description_005d86f0(&scope);
 }
 
-__declspec(naked) Word __fastcall
-query_animated_transform_005d95a0(void *, void *, void *) {
-  __asm {
-    push esi
-    push edi
-    mov edi, [esp + 0ch]
-    mov esi, ecx
-    push esi
-    mov ecx, edi
-    mov eax, [edi]
-    call dword ptr [eax + 8h]
-    test eax, eax
-    jne query_done
-    mov ecx, [esi + 6ch]
-    test ecx, ecx
-    je query_done
-    mov edx, [ecx]
-    push edi
-    call dword ptr [edx + 10h]
-  query_done:
-    pop edi
-    pop esi
-    ret 4h
+// 005D95A0.
+Word __fastcall query_animated_transform_005d95a0(void *object, void *edx,
+                                                  void *visitor) {
+  using VisitFn = Word(__fastcall *)(void *, void *, void *);
+  auto *const visitor_table = *reinterpret_cast<void ***>(visitor);
+  if (const Word hit = reinterpret_cast<VisitFn>(visitor_table[2])(visitor, edx, object))
+    return hit;
+  if (void *const child = pointer(word(object, 0x6c))) {
+    auto *const child_table = *reinterpret_cast<void ***>(child);
+    return reinterpret_cast<VisitFn>(child_table[4])(child, child_table, visitor);
   }
+  return 0;
 }
 
-__declspec(naked) void *__fastcall
-clone_animated_transform_005d95d0(void *, void *, void *) {
-  __asm {
-    push ebx
-    push esi
-    mov esi, [esp + 0ch]
-    mov ebx, ecx
-    push ebx
-    mov ecx, esi
-    mov eax, [esi]
-    call dword ptr [eax + 0ch]
-    test eax, eax
-    jne clone_hit
-    push edi
-    call create_animated_transform_005d7a90
-    mov edi, eax
-    test edi, edi
-    je clone_done
-    push esi
-    push edi
-    mov ecx, ebx
-    call copy_animated_transform_005d94c0
-    test al, al
-    push edi
-    jne clone_insert
-    call PersistentObject::release
-    add esp, 4h
-    xor edi, edi
-    jmp clone_done
-  clone_insert:
-    mov edx, [esi]
-    push ebx
-    mov ecx, esi
-    call dword ptr [edx + 8h]
-  clone_done:
-    mov eax, edi
-    pop edi
-  clone_hit:
-    pop esi
-    pop ebx
-    ret 4h
+// 005D95D0.
+void *__fastcall clone_animated_transform_005d95d0(void *object, void *edx,
+                                                   void *context) {
+  using LookupFn = void *(__fastcall *)(void *, void *, void *);
+  using InsertFn = void(__fastcall *)(void *, void *, void *, void *);
+  auto *const table = *reinterpret_cast<void ***>(context);
+  if (void *const existing = reinterpret_cast<LookupFn>(table[3])(context, edx, object))
+    return existing;
+  void *const copy = create_animated_transform_005d7a90();
+  if (!copy)
+    return nullptr;
+  if ((copy_animated_transform_005d94c0(object, nullptr, copy, context) & 0xffu) == 0) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
   }
+  auto *const insert_table = *reinterpret_cast<void ***>(context);
+  reinterpret_cast<InsertFn>(insert_table[2])(context, insert_table, object, copy);
+  return copy;
 }
 
 const ModelTransformMethods animated_transform_table_006f76a0{
@@ -401,8 +259,9 @@ initialize_animated_transform_registration_005d7ad0() {
   return head;
 }
 
-__declspec(naked) void __cdecl cpp_initializer_005d7ac0() {
-  __asm { jmp initialize_animated_transform_registration_005d7ad0 }
+// 005D7AC0.
+void __cdecl cpp_initializer_005d7ac0() {
+  initialize_animated_transform_registration_005d7ad0();
 }
 } // namespace nr2003::server
 

@@ -9,6 +9,7 @@
 #include "suspension_condition.h"
 #include "tire_condition.h"
 #include "core/server_material_state.h"
+#include <cstring>
 #include <intrin.h>
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
 
@@ -21,15 +22,11 @@ namespace nr::physics {
 
 namespace {
 __forceinline bool above(float value, float threshold) {
-    unsigned short status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %0" : "=a"(status) : "m"(value), "m"(threshold) : "st");
-    return (status & 0x4100u) == 0;
+    return value > threshold;
 }
 
 __forceinline bool below(float value, float threshold) {
-    unsigned short status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %0" : "=a"(status) : "m"(value), "m"(threshold) : "st");
-    return (status & 0x0500u) == 0x0100u;
+    return value < threshold;
 }
 }
 
@@ -136,9 +133,11 @@ const float complete_value = 2.0f;
 
 __attribute__((always_inline)) inline std::uint16_t ordered_status(
     long double value, const volatile float* limit) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %1; fnstsw %%ax" : "=a"(status) : "m"(*limit), "t"(value) : "st", "memory");
-    return status;
+    const long double rhs = static_cast<long double>(*limit);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 }
 
@@ -154,26 +153,25 @@ volatile T& damage_field(void* object, unsigned offset) {
     return reinterpret_cast<volatile DamageField<T>*>(static_cast<unsigned char*>(object) + offset)->value;
 }
 
-// A separate FLD can raise the denormal flag before the arithmetic sees a NaN.
 template<class Word>
 __forceinline long double multiply_memory(long double value, const volatile Word& operand) {
     static_assert(sizeof(Word) == sizeof(float));
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(operand) : "memory");
-    return value;
+    const Word raw = operand;
+    float f{};
+    std::memcpy(&f, &raw, sizeof(f));
+    return value * static_cast<long double>(f);
 }
 
 __forceinline long double add_memory(long double value, const volatile float& operand) {
-    __asm__ volatile("fadds %1" : "+t"(value) : "m"(operand) : "memory");
-    return value;
+    return value + static_cast<long double>(operand);
 }
 
 __forceinline long double divide_memory(long double value, const volatile float& operand) {
-    __asm__ volatile("fdivs %1" : "+t"(value) : "m"(operand) : "memory");
-    return value;
+    return value / static_cast<long double>(operand);
 }
 
 __forceinline void store_float(volatile float& output, long double value) {
-    __asm__ volatile("fsts %0" : "=m"(output) : "t"(value) : "memory");
+    output = static_cast<float>(value);
 }
 }
 
@@ -275,10 +273,8 @@ unsigned char* __cdecl get_model_damage_00567120(int index) {
 
 // 005479D0 loads the live Server damage scale into ST0.
 __declspec(noinline) long double __cdecl get_damage_scale_005479d0() {
-    long double scale;
-    __asm__ volatile("flds %1" : "=t"(scale) :
-        "m"(damage_field<float>(server_zero_state_00760000, 0x00bee770 - 0x00760000)));
-    return scale;
+    return static_cast<long double>(
+        damage_field<float>(server_zero_state_00760000, 0x00bee770 - 0x00760000));
 }
 
 namespace {

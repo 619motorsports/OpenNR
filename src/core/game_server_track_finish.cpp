@@ -1,6 +1,7 @@
 #include "game_server_track_updates.h"
 #include "game_server_track_step.h"
 #include "../menus/audio_buffer_layout.h"
+#include <cmath>
 
 namespace nr2003::core {
 using nr::physics::track_zero_006ea454;
@@ -12,10 +13,11 @@ extern const std::uint8_t track_finish_scale_006f51c8[];
 extern const std::uint8_t track_finish_floor_006ed020[];
 extern const std::uint8_t track_finish_limit_006ef678[];
 
-// NR2003.exe 0052B520, 1038 bytes. Keep live extended values across the native FLOAT stores and clamps.
+// NR2003.exe 0052B520, 1038 bytes.
 void __thiscall SessionTrackModel::finish_0052b520() {
     auto* model = reinterpret_cast<std::uint8_t*>(this);
     if (server_packet_field<std::uint32_t>(model, 4) == 0) return;
+
     const auto first = server_packet_field<std::uint32_t>(model, 0x1B71);
     const auto second = server_packet_field<std::uint32_t>(model, 0x1B85);
     server_packet_field<std::uint32_t>(model, 0x1B79) = first;
@@ -23,318 +25,140 @@ void __thiscall SessionTrackModel::finish_0052b520() {
     server_packet_field<std::uint32_t>(model, 0x1B75) = first;
     server_packet_field<std::uint32_t>(model, 0x1BAD) = second;
     server_packet_field<std::uint32_t>(model, 0x1BB1) = third;
+
     for (std::uint32_t offset = 0x13C3, count = 8; count != 0; --count, offset += 0x5D)
         reinterpret_cast<SessionTrackFinishChild*>(model + offset)->finish_00530110(model);
 
-    std::uint32_t target, capacity, first_rate, second_rate, sum, scratch;
-    std::uint16_t status;
-    __asm {
-        mov esi, model
-        fld dword ptr [esi + 01b85h]
-        fadd dword ptr [esi + 01b89h]
-        fstp scratch
-        mov eax, scratch
-        and eax, 07fffffffh
-        mov sum, eax
-        fld sum
-        fcomp dword ptr [audio_fade_step_006ea4cc]
-        fnstsw status
+    using CapacityFn = double (__thiscall*)(void*, void*, std::uint32_t);
+    using RatesFn = void (__thiscall*)(void*, void*, std::uint32_t, float*, float*);
+    using PathTableFn = std::uint8_t* (__thiscall*)(void*, void*);
+
+    const float sum_abs = std::fabs(server_packet_field<float>(model, 0x1B85) + server_packet_field<float>(model, 0x1B89));
+    const float fade_step = *reinterpret_cast<const float*>(audio_fade_step_006ea4cc);
+    if (sum_abs < fade_step) {
+        const float min_1bad = server_packet_field<float>(model, 0x1B95);
+        const float cur_1bad = server_packet_field<float>(model, 0x1BAD);
+        server_packet_field<float>(model, 0x1BAD) = (cur_1bad > min_1bad) ? cur_1bad : min_1bad;
+
+        const float min_1bb1 = server_packet_field<float>(model, 0x1B99);
+        const float cur_1bb1 = server_packet_field<float>(model, 0x1BB1);
+        server_packet_field<float>(model, 0x1BB1) = (cur_1bb1 > min_1bb1) ? cur_1bb1 : min_1bb1;
     }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm {
-            mov esi, model
-            fld dword ptr [esi + 01b95h]
-            fld dword ptr [esi + 01badh]
-            fst scratch
-            fcomp
-            fnstsw status
-        }
-        if ((status & 0x4100u) == 0) {
-            __asm {
-                fstp st(0)
-                fld scratch
+
+    float sum = server_packet_field<float>(model, 0x1BB1) + server_packet_field<float>(model, 0x1BAD);
+    auto* controller = server_packet_field<std::uint8_t*>(model, 0x13B3);
+    auto* vt = server_packet_field<std::uint8_t*>(controller, 0);
+    const float capacity = static_cast<float>(
+        server_packet_field<CapacityFn>(vt, 0x40)(controller, model, server_packet_field<std::uint32_t>(model, 0x186E)));
+    if (sum > capacity) {
+        const double ratio = static_cast<double>(capacity) / static_cast<double>(sum);
+        server_packet_field<float>(model, 0x1BAD) = static_cast<float>(ratio * static_cast<double>(server_packet_field<float>(model, 0x1BAD)));
+        server_packet_field<float>(model, 0x1BB1) = static_cast<float>(ratio * static_cast<double>(server_packet_field<float>(model, 0x1BB1)));
+    }
+
+    float first_rate = 0.0f;
+    float second_rate = 0.0f;
+    controller = server_packet_field<std::uint8_t*>(model, 0x13B3);
+    vt = server_packet_field<std::uint8_t*>(controller, 0);
+    server_packet_field<RatesFn>(vt, 0x48)(controller, model, server_packet_field<std::uint32_t>(model, 0x186E), &first_rate, &second_rate);
+
+    sum = static_cast<float>(
+        static_cast<double>(first_rate) * static_cast<double>(server_packet_field<float>(model, 0x1BB1)) +
+        static_cast<double>(second_rate) * static_cast<double>(server_packet_field<float>(model, 0x1BAD)));
+
+    controller = server_packet_field<std::uint8_t*>(model, 0x13B3);
+    vt = server_packet_field<std::uint8_t*>(controller, 0);
+    auto* tables = server_packet_field<PathTableFn>(vt, 0x4C)(controller, model);
+    const std::uint32_t row = server_packet_field<std::uint32_t>(model, 0x186E);
+    auto* center_rows = server_packet_field<std::uint8_t*>(tables, 0x0C);
+    const float rel_lat = server_packet_field<float>(model, 0x1886) - server_packet_field<float>(center_rows, row * 28u + 0x14u);
+
+    float target = sum;
+    if (sum > server_packet_field<float>(model, 0x1BA1)) {
+        target = server_packet_field<float>(model, 0x1BA1);
+    } else if (sum < server_packet_field<float>(model, 0x1BA5)) {
+        target = server_packet_field<float>(model, 0x1BA5);
+    }
+
+    if (!(target == sum)) {
+        if (sum > target) {
+            const float val_1bb1 = server_packet_field<float>(model, 0x1BB1);
+            const double next_1bad =
+                (static_cast<double>(target) - static_cast<double>(first_rate) * static_cast<double>(val_1bb1)) /
+                static_cast<double>(second_rate);
+            server_packet_field<float>(model, 0x1BAD) = static_cast<float>(next_1bad);
+            if (next_1bad + static_cast<double>(val_1bb1) > static_cast<double>(capacity)) {
+                const double cap_rem = static_cast<double>(capacity) - static_cast<double>(val_1bb1);
+                server_packet_field<float>(model, 0x1BAD) = static_cast<float>(cap_rem);
+                if (static_cast<double>(second_rate) * static_cast<double>(capacity) < static_cast<double>(target)) {
+                    const double delta =
+                        static_cast<double>(second_rate) * cap_rem +
+                        static_cast<double>(first_rate) * static_cast<double>(val_1bb1) -
+                        static_cast<double>(target);
+                    const float new_1bad = static_cast<float>(cap_rem + delta);
+                    server_packet_field<float>(model, 0x1BAD) = new_1bad;
+                    const double new_1bb1_ext = static_cast<double>(val_1bb1) - delta;
+                    server_packet_field<float>(model, 0x1BB1) = static_cast<float>(new_1bb1_ext);
+                    if (new_1bad < track_zero_006ea454)
+                        server_packet_field<float>(model, 0x1BAD) = 0.0f;
+                    if (new_1bb1_ext < static_cast<double>(track_zero_006ea454))
+                        server_packet_field<float>(model, 0x1BB1) = 0.0f;
+                }
+            }
+        } else {
+            const float val_1bad = server_packet_field<float>(model, 0x1BAD);
+            const double next_1bb1 =
+                (static_cast<double>(target) - static_cast<double>(second_rate) * static_cast<double>(val_1bad)) /
+                static_cast<double>(first_rate);
+            server_packet_field<float>(model, 0x1BB1) = static_cast<float>(next_1bb1);
+            if (next_1bb1 + static_cast<double>(val_1bad) > static_cast<double>(capacity)) {
+                const double cap_rem = static_cast<double>(capacity) - static_cast<double>(val_1bad);
+                server_packet_field<float>(model, 0x1BB1) = static_cast<float>(cap_rem);
+                if (static_cast<double>(first_rate) * static_cast<double>(capacity) > static_cast<double>(target)) {
+                    const double delta =
+                        cap_rem * static_cast<double>(first_rate) +
+                        static_cast<double>(second_rate) * static_cast<double>(val_1bad) -
+                        static_cast<double>(target);
+                    const float new_1bad = static_cast<float>(delta + static_cast<double>(val_1bad));
+                    server_packet_field<float>(model, 0x1BAD) = new_1bad;
+                    const float new_1bb1 = static_cast<float>(
+                        static_cast<double>(server_packet_field<float>(model, 0x1BB1)) - delta);
+                    server_packet_field<float>(model, 0x1BB1) = new_1bb1;
+                    if (new_1bad < track_zero_006ea454)
+                        server_packet_field<float>(model, 0x1BAD) = 0.0f;
+                    if (new_1bb1 < track_zero_006ea454)
+                        server_packet_field<float>(model, 0x1BB1) = 0.0f;
+                }
             }
         }
-        __asm {
-            mov esi, model
-            fstp dword ptr [esi + 01badh]
-            fld dword ptr [esi + 01b99h]
-            fld dword ptr [esi + 01bb1h]
-            fst scratch
-            fcomp
-            fnstsw status
-        }
-        if ((status & 0x4100u) == 0) {
-            __asm {
-                fstp st(0)
-                fld scratch
-            }
-        }
-        __asm {
-            mov esi, model
-            fstp dword ptr [esi + 01bb1h]
-        }
     }
-    __asm {
-        mov esi, model
-        fld dword ptr [esi + 01bb1h]
-        fadd dword ptr [esi + 01badh]
-        mov ecx, dword ptr [esi + 013b3h]
-        mov eax, dword ptr [esi + 0186eh]
-        push eax
-        push esi
-        mov edx, dword ptr [ecx]
-        fstp sum
-        call dword ptr [edx + 040h]
-        fstp capacity
-        fld sum
-        fcomp capacity
-        fnstsw status
+
+    const double span = static_cast<double>(server_packet_field<float>(model, 0x1BA1)) -
+                        static_cast<double>(server_packet_field<float>(model, 0x1BA5));
+    server_packet_field<float>(model, 0x1BA9) = 1.0f;
+    const float finish_span = *reinterpret_cast<const float*>(track_finish_span_006f51cc);
+    const float finish_scale = *reinterpret_cast<const float*>(track_finish_scale_006f51c8);
+    const float step_const = *reinterpret_cast<const float*>(controller_step_constant_006efb28);
+    if (span < static_cast<double>(finish_span)) {
+        server_packet_field<float>(model, 0x1BA9) =
+            static_cast<float>(span * static_cast<double>(finish_scale) + static_cast<double>(step_const));
     }
-    if ((status & 0x4100u) == 0) {
-        __asm {
-            mov esi, model
-            fld capacity
-            fdiv sum
-            fld st(0)
-            fmul dword ptr [esi + 01badh]
-            fstp dword ptr [esi + 01badh]
-            fmul dword ptr [esi + 01bb1h]
-            fstp dword ptr [esi + 01bb1h]
-        }
-    }
-    __asm {
-        mov esi, model
-        mov ecx, dword ptr [esi + 013b3h]
-        lea eax, second_rate
-        push eax
-        lea eax, first_rate
-        mov edx, dword ptr [ecx]
-        push eax
-        mov eax, dword ptr [esi + 0186eh]
-        push eax
-        push esi
-        call dword ptr [edx + 048h]
-        fld first_rate
-        fmul dword ptr [esi + 01bb1h]
-        fld second_rate
-        fmul dword ptr [esi + 01badh]
-        mov ecx, dword ptr [esi + 013b3h]
-        push esi
-        mov edx, dword ptr [ecx]
-        faddp st(1), st(0)
-        fstp sum
-        call dword ptr [edx + 04ch]
-        mov ecx, dword ptr [esi + 0186eh]
-        mov eax, dword ptr [eax + 0ch]
-        lea edx, [ecx * 8]
-        sub edx, ecx
-        mov ecx, sum
-        mov target, ecx
-        fld dword ptr [eax + edx * 4 + 014h]
-        fsubr dword ptr [esi + 01886h]
-        fstp scratch
-        fld sum
-        fcomp dword ptr [esi + 01ba1h]
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) {
-        target = server_packet_field<std::uint32_t>(model, 0x1BA1);
+
+    const double upper_gap = static_cast<double>(server_packet_field<float>(model, 0x1BA1)) - static_cast<double>(rel_lat);
+    const float lower_gap = static_cast<float>(
+        static_cast<double>(rel_lat) - static_cast<double>(server_packet_field<float>(model, 0x1BA5)));
+    double margin = (upper_gap > static_cast<double>(lower_gap)) ? static_cast<double>(lower_gap) : upper_gap;
+    if (margin < static_cast<double>(track_zero_006ea454)) {
+        margin = static_cast<double>(track_zero_006ea454);
     } else {
-        __asm {
-            mov esi, model
-            fld sum
-            fcomp dword ptr [esi + 01ba5h]
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) != 0)
-            target = server_packet_field<std::uint32_t>(model, 0x1BA5);
-    }
-    __asm {
-        fld target
-        fcomp sum
-        fnstsw status
-    }
-    if (((status ^ (status >> 4)) & 0x400u) != 0) goto finish_distribution;
-    __asm {
-        fld sum
-        fcomp target
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) {
-        __asm {
-            mov esi, model
-            fld first_rate
-            fmul dword ptr [esi + 01bb1h]
-            fsubr target
-            fdiv second_rate
-            fst dword ptr [esi + 01badh]
-            fadd dword ptr [esi + 01bb1h]
-            fcomp capacity
-            fnstsw status
-        }
-        if ((status & 0x4100u) != 0) goto finish_distribution;
-        __asm {
-            mov esi, model
-            fld capacity
-            fsub dword ptr [esi + 01bb1h]
-            fst dword ptr [esi + 01badh]
-            fld second_rate
-            fmul capacity
-            fcomp target
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) == 0) goto pop_distribution;
-        __asm {
-            mov esi, model
-            fld second_rate
-            fmul st(0), st(1)
-            fld first_rate
-            fmul dword ptr [esi + 01bb1h]
-            faddp st(1), st(0)
-            fsub target
-            fxch st(1)
-            fadd st(0), st(1)
-            fstp dword ptr [esi + 01badh]
-            fsubr dword ptr [esi + 01bb1h]
-            fst dword ptr [esi + 01bb1h]
-            fld dword ptr [esi + 01badh]
-            fcomp dword ptr [track_zero_006ea454]
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) != 0) {
-            __asm {
-                mov esi, model
-                mov dword ptr [esi + 01badh], 0
-            }
-        }
-        __asm {
-            fcomp dword ptr [track_zero_006ea454]
-        }
-    } else {
-        __asm {
-            mov esi, model
-            fld second_rate
-            fmul dword ptr [esi + 01badh]
-            fsubr target
-            fdiv first_rate
-            fst dword ptr [esi + 01bb1h]
-            fadd dword ptr [esi + 01badh]
-            fcomp capacity
-            fnstsw status
-        }
-        if ((status & 0x4100u) != 0) goto finish_distribution;
-        __asm {
-            mov esi, model
-            fld capacity
-            fsub dword ptr [esi + 01badh]
-            fst dword ptr [esi + 01bb1h]
-            fld first_rate
-            fmul capacity
-            fcomp target
-            fnstsw status
-        }
-        if ((status & 0x4100u) != 0) goto pop_distribution;
-        __asm {
-            mov esi, model
-            fmul first_rate
-            fld second_rate
-            fmul dword ptr [esi + 01badh]
-            faddp st(1), st(0)
-            fsub target
-            fld st(0)
-            fadd dword ptr [esi + 01badh]
-            fstp dword ptr [esi + 01badh]
-            fld dword ptr [esi + 01bb1h]
-            fsub st(0), st(1)
-            fstp dword ptr [esi + 01bb1h]
-            fstp st(0)
-            fld dword ptr [esi + 01badh]
-            fcomp dword ptr [track_zero_006ea454]
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) != 0) {
-            __asm {
-                mov esi, model
-                mov dword ptr [esi + 01badh], 0
-            }
-        }
-        __asm {
-            mov esi, model
-            fld dword ptr [esi + 01bb1h]
-            fcomp dword ptr [track_zero_006ea454]
-        }
-    }
-    __asm fnstsw status
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm {
-            mov esi, model
-            mov dword ptr [esi + 01bb1h], 0
-        }
-    }
-    goto finish_distribution;
-pop_distribution:
-    __asm fstp st(0)
-finish_distribution:
-    __asm {
-        mov esi, model
-        fld dword ptr [esi + 01ba1h]
-        fsub dword ptr [esi + 01ba5h]
-        mov dword ptr [esi + 01ba9h], 03f800000h
-        fcom dword ptr [track_finish_span_006f51cc]
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm {
-            mov esi, model
-            fmul dword ptr [track_finish_scale_006f51c8]
-            fadd dword ptr [controller_step_constant_006efb28]
-            fstp dword ptr [esi + 01ba9h]
-        }
-    } else {
-        __asm fstp st(0)
-    }
-    __asm {
-        mov esi, model
-        fld dword ptr [esi + 01ba1h]
-        fsub scratch
-        fld scratch
-        fsub dword ptr [esi + 01ba5h]
-        fstp scratch
-        fcom scratch
-        fnstsw status
-    }
-    if ((status & 0x4100u) == 0) {
-        __asm {
-            fstp st(0)
-            fld scratch
-        }
-    }
-    __asm {
-        fcom dword ptr [track_zero_006ea454]
-        fnstsw status
-    }
-    if (((status ^ (status >> 2)) & 0x100u) != 0) {
-        __asm {
-            fstp st(0)
-            fld dword ptr [track_zero_006ea454]
-        }
-    } else {
-        __asm {
-            fcom dword ptr [track_finish_limit_006ef678]
-            fnstsw status
-        }
-        if (((status ^ (status >> 2)) & 0x100u) == 0) {
-            __asm fstp st(0)
+        const float finish_limit = *reinterpret_cast<const float*>(track_finish_limit_006ef678);
+        if (!(margin < static_cast<double>(finish_limit)))
             return;
-        }
     }
-    __asm {
-        mov esi, model
-        fmul dword ptr [track_finish_scale_006f51c8]
-        fadd dword ptr [track_finish_floor_006ed020]
-        fmul dword ptr [esi + 01ba9h]
-        fstp dword ptr [esi + 01ba9h]
-    }
+
+    const float finish_floor = *reinterpret_cast<const float*>(track_finish_floor_006ed020);
+    server_packet_field<float>(model, 0x1BA9) =
+        static_cast<float>((margin * static_cast<double>(finish_scale) + static_cast<double>(finish_floor)) *
+                           static_cast<double>(server_packet_field<float>(model, 0x1BA9)));
 }
 }

@@ -11,6 +11,10 @@
 #include "filter_startup.h"
 #include "game_background.h"
 #include "game_main.h"
+#include "menus/resource_manager.h"
+#include "session_voice_lifecycle.h"
+#include "session_voice_load.h"
+#include <mmsystem.h>
 #include "game_voice_transport.h"
 #include "platform_input.h"
 #include "platform_input_calibration_math.h"
@@ -1012,19 +1016,18 @@ std::uint32_t __cdecl input_query_buttons_005d1bb0() {
   unsigned long bytes;
   std::uint32_t output;
   if (input_nt_driver_00f5d8b6) {
-    std::uint32_t input;
-    std::uint32_t response;
+    std::uint32_t input = 0;
+    std::uint32_t response = 0;
     input_driver()->DeviceIoControl(0x80002008, &input, 4, &response, 4,
                                     &bytes);
-    // Native code reads this stack word even when the driver call fails.
-    __asm mov eax, response __asm mov output, eax
+    output = response;
   } else {
-    std::uint32_t request[27];
+    std::uint32_t request[27]{};
     request[4] = 2;
     if (!input_driver()->DeviceIoControl(1, request, 0x6c, request, 0x6c,
                                          &bytes))
       input_driver()->CloseHandle();
-    __asm mov eax, dword ptr[request + 0x1c] __asm mov output, eax
+    output = request[7];
   }
   return output;
 }
@@ -1094,11 +1097,9 @@ void __cdecl platform_option_005d16b0(std::uint8_t direct) {
     if (input_driver()->CreateFileA(nt ? "\\\\.\\PAPYJOY"
                                        : "\\\\.\\vjoy.vxd")) {
       input_nt_driver_00f5d8b6 = nt;
-      std::uint32_t centers[16];
+      std::uint32_t centers[16]{};
       input_query_axes_005d1b00(centers, 1);
-      std::uint32_t first;
-      __asm { mov eax, dword ptr [centers] }
-      __asm { mov first, eax }
+      const std::uint32_t first = centers[0];
       if (first == 0xffffffffu) {
         unsigned long bytes;
         if (input_nt_driver_00f5d8b6) {
@@ -1989,8 +1990,7 @@ __declspec(noinline) void __cdecl finish_model_type_pool_005478b0() {}
 
 using Callback = void(__cdecl *)();
 
-// Server 0059CFC0 and 0059CFD0 are distinct empty exit callbacks.
-__declspec(noinline) void __cdecl finish_secondary_tree_0059cfc0() {}
+// Server 0059CFD0 is the separate primary-tree callback.
 __declspec(noinline) void __cdecl finish_primary_tree_0059cfd0() {}
 
 void ensure_tree_pool(volatile std::uint8_t &flags, Callback finish) {
@@ -2114,7 +2114,7 @@ void __cdecl release_background_models_004346f0() {
 void __thiscall BackgroundStateReleaseView::release_contents_0059b1e0() {
   auto *bytes = reinterpret_cast<std::uint8_t *>(this);
   auto *const flags = game_zero_cell(0x00fa8c35);
-  free_tree(bytes + 0x23, flags[0], finish_secondary_tree_0059cfc0);
+  free_tree(bytes + 0x23, flags[0], second_service_pool_exit_0059cfc0);
   free_tree(bytes + 0x0f, flags[1], finish_primary_tree_0059cfd0);
 }
 
@@ -2193,20 +2193,9 @@ __declspec(noinline) void __cdecl deactivate_recording_session_005bae00() {
   if (!recording_ready_00500310())
     return;
 
-  // The transition takes ECX and pops its three words; playback is cdecl.
-  __asm {
-    push 0
-    push 0
-    push 0
-    call active_model_transition_0055a120
-    mov ecx, eax
-    call set_recording_transition_00568820
-    push 1
-    push 0
-    push 41a00000h
-    call change_recording_playback_00501fb0
-    add esp, 0ch
-  }
+  set_recording_transition_00568820(active_model_transition_0055a120(), nullptr,
+                                    0, 0, 0);
+  change_recording_playback_00501fb0(20.0f, 0, 1);
 }
 
 void *__cdecl create_sound_sample_resource_004ece30(const char *, float,
@@ -2500,21 +2489,47 @@ void __cdecl close_game_background_0055cf40() {
   end_game_task_updates_0056f5e0();
 }
 
-// Server 0059B2B0 publishes only the initialized result.
+#pragma runtime_checks("", off)
+// Same frame-free RTS import forwarder as Main 005CFCE4 in rts_bindings.cpp.
+#pragma optimize("gty", on)
+extern "C" std::int32_t __cdecl server_bgcar_alloc_005cf7f4(
+    void **memory, std::uint32_t bytes) {
+  return static_cast<int>(::_memAlloc(memory, bytes));
+}
+#pragma optimize("", on)
+
+namespace {
+// Server 0059B1A0..0059B1DD. Leave both trailing snapshot words untouched.
+core::BackgroundStateServicePrefix *initialize_0059b1a0(void *memory) {
+  auto *const base = static_cast<std::uint8_t *>(memory);
+  base[0] = 0;
+  base[1] = 0;
+  base[2] = 0;
+  std::memset(base + 0x03, 0, 0x34);
+  auto *const first_list = base + 0x13;
+  auto *const second_list = base + 0x27;
+  std::memcpy(base + 0x17, &first_list, sizeof(first_list));
+  std::memcpy(base + 0x2b, &second_list, sizeof(second_list));
+  return reinterpret_cast<core::BackgroundStateServicePrefix *>(memory);
+}
+} // namespace
+
+// Server 0059B2B0..0059B2E9.
 core::BackgroundStateServicePrefix *__cdecl
 acquire_background_state_service_0059b2b0() {
-  auto *const cell = game_zero_cell(0x00dabf20);
-  auto &slot =
-      *reinterpret_cast<core::BackgroundStateServicePrefix *volatile *>(cell);
-  if (auto *cached = slot)
-    return cached;
+  auto &slot = *reinterpret_cast<core::BackgroundStateServicePrefix *volatile *>(
+      server_zero_state_00760000 + 0x64bf20u);
+  if (slot != nullptr)
+    return slot;
   void *memory = nullptr;
-  core::BackgroundStateServicePrefix *service = nullptr;
-  if (static_cast<int>(::_memAlloc(&memory, 0x3ful)) != 0 && memory)
-    service = core::BackgroundStateAcquireView::initialize_layout(memory);
-  slot = service;
-  return service;
+  if (server_bgcar_alloc_005cf7f4(&memory, 0x3fu) && memory != nullptr) {
+    slot = initialize_0059b1a0(memory);
+    return slot;
+  }
+  slot = nullptr;
+  return nullptr;
 }
+#pragma runtime_checks("", restore)
 
 // Server 0059B160 acquires again after the context checks; 0059B530 dispatches
 // phase 5.
@@ -2641,14 +2656,9 @@ bool matches_flag(const char *argument, const char (&flag)[N]) {
 }
 
 bool game_expired() {
-  std::uint16_t status;
-  __asm {
-        call secondsPastExpiration
-        fcomp qword ptr [game_expiration_threshold_006e94b0]
-        fnstsw ax
-        mov status, ax
-  }
-  return (status & 0x4100u) == 0;
+  using ExpirationFn = double(__cdecl *)();
+  return reinterpret_cast<ExpirationFn>(&secondsPastExpiration)() >
+         game_expiration_threshold_006e94b0;
 }
 
 } // namespace
@@ -2777,9 +2787,571 @@ std::uint32_t __cdecl game_main_0043e5a0(std::int32_t count, char **arguments) {
   return ran ? 0 : 1;
 }
 
-__declspec(naked) std::uint32_t __cdecl game_main_005f5110(std::int32_t,
-                                                           char **) {
-  __asm jmp game_main_0043e5a0
+std::uint32_t __cdecl game_main_005f5110(std::int32_t count, char **arguments) {
+  return game_main_0043e5a0(count, arguments);
+}
+
+void *__cdecl create_sound_sample_from_file_004ece80(::PapyFile *, float,
+                                                     std::int32_t, std::int32_t);
+
+namespace {
+
+// server.exe 006F901C: WaveResource vtable (valid, read, deleting dtor, ready).
+struct ServerWaveResource {
+  void *const *table;
+  std::uint32_t references;
+  std::uint32_t type;
+  void *sample;
+};
+static_assert(sizeof(ServerWaveResource) == 0x10);
+
+bool __fastcall server_wave_resource_valid_00612770(ServerWaveResource *self, void *) {
+  return self->sample != nullptr;
+}
+
+bool __fastcall server_wave_resource_read_006197a0(ServerWaveResource *self, void *,
+                                                   ::PapyFile *file) {
+  if (!file)
+    return false;
+  self->sample = create_sound_sample_from_file_004ece80(file, 1.0f, 0, -1);
+  return self->sample != nullptr;
+}
+
+ServerWaveResource *__fastcall server_wave_resource_destroy_00612780(
+    ServerWaveResource *self, void *, std::uint32_t flags) {
+  if (self->sample) {
+    auto **vtable = *reinterpret_cast<void ***>(self->sample);
+    reinterpret_cast<void(__thiscall *)(void *, std::uint32_t)>(vtable[0])(
+        self->sample, 1u);
+    self->sample = nullptr;
+  }
+  if (flags & 1u)
+    ::_memFree(self);
+  return self;
+}
+
+bool __fastcall server_wave_resource_ready_005fc280(ServerWaveResource *, void *) {
+  return true;
+}
+
+void *const server_wave_resource_table_006f901c[4] = {
+    reinterpret_cast<void *>(&server_wave_resource_valid_00612770),
+    reinterpret_cast<void *>(&server_wave_resource_read_006197a0),
+    reinterpret_cast<void *>(&server_wave_resource_destroy_00612780),
+    reinterpret_cast<void *>(&server_wave_resource_ready_005fc280),
+};
+
+// server.exe 0089D4E4: SessionVoiceControl storage (primary 413 records at 0089D4F0,
+// secondary 132 records at 008A0EC8, stride 0x21).
+core::SessionVoiceRecord *server_voice_primary() {
+  return reinterpret_cast<core::SessionVoiceRecord *>(
+      server_zero_state_00760000 + (0x0089d4f0u - 0x00760000u));
+}
+
+core::SessionVoiceRecord *server_voice_secondary() {
+  return reinterpret_cast<core::SessionVoiceRecord *>(
+      server_zero_state_00760000 + (0x008a0ec8u - 0x00760000u));
+}
+
+menus::ResourceManager *server_resource_manager() {
+  return *reinterpret_cast<menus::ResourceManager *const volatile *>(
+      server_zero_state_00760000 + (0x00f719a0u - 0x00760000u));
+}
+
+void server_tree_unlink(menus::ResourceTree &tree, menus::ResourceNodeBase *node) {
+  auto *const parent = node->parent;
+  menus::ResourceNodeBase *replacement = nullptr;
+  if (!node->left) {
+    replacement = node->right;
+  } else if (!node->right) {
+    replacement = node->left;
+  } else {
+    auto *succ = node->right;
+    while (succ->left)
+      succ = succ->left;
+    if (succ->parent != node) {
+      succ->parent->left = succ->right;
+      if (succ->right)
+        succ->right->parent = succ->parent;
+      succ->right = node->right;
+      succ->right->parent = succ;
+    }
+    succ->left = node->left;
+    succ->left->parent = succ;
+    replacement = succ;
+  }
+  if (replacement)
+    replacement->parent = parent;
+  if (parent == &tree.sentinel || parent->left == node)
+    parent->left = replacement;
+  else
+    parent->right = replacement;
+  if (tree.count > 0)
+    --tree.count;
+}
+
+// server.exe 00612460: release a resource from Server's ResourceManager without pulling Main objects.
+void server_resource_release_00612460(menus::ResourceManager *mgr, void *object) {
+  if (!mgr || !object)
+    return;
+  auto *const resource = static_cast<menus::Resource *>(object);
+  menus::ResourceNodeBase *found = nullptr;
+  for (auto *node = mgr->by_pointer.sentinel.left; node != nullptr;) {
+    const auto key_ptr = reinterpret_cast<std::uintptr_t>(
+        reinterpret_cast<menus::ResourceNode *>(node)->key.resource);
+    const auto target_ptr = reinterpret_cast<std::uintptr_t>(resource);
+    if (key_ptr < target_ptr) {
+      node = node->right;
+    } else if (target_ptr < key_ptr) {
+      node = node->left;
+    } else {
+      found = node;
+      break;
+    }
+  }
+  if (!found)
+    return;
+  if (resource->references > 1u) {
+    --resource->references;
+    return;
+  }
+  resource->references = 0;
+  auto *const ptr_node = reinterpret_cast<menus::ResourceNode *>(found);
+  const char *const name = ptr_node->key.name;
+  server_tree_unlink(mgr->by_pointer, found);
+  if (name) {
+    for (auto *node = mgr->by_name.sentinel.left; node != nullptr;) {
+      const int cmp = std::strcmp(
+          reinterpret_cast<menus::ResourceNode *>(node)->key.name, name);
+      if (cmp < 0) {
+        node = node->right;
+      } else if (cmp > 0) {
+        node = node->left;
+      } else {
+        auto *const name_node = reinterpret_cast<menus::ResourceNode *>(node);
+        server_tree_unlink(mgr->by_name, node);
+        if (name_node->key.name)
+          ::_memFree(name_node->key.name);
+        ::_memFree(name_node);
+        break;
+      }
+    }
+    ::_memFree(ptr_node->key.name);
+  }
+  ::_memFree(ptr_node);
+  using Destroy = void(__thiscall *)(menus::Resource *, std::uint32_t);
+  reinterpret_cast<Destroy>(resource->table[2])(resource, 1u);
+}
+
+// server.exe 00611C70 (WAV path): load or addref a WAV resource in Server's ResourceManager.
+void *server_resource_load_wave_00611c70(menus::ResourceManager *mgr,
+                                         const char *directory,
+                                         const char *name) {
+  if (!mgr || !directory || !directory[0] || !name || !name[0])
+    return nullptr;
+  char path[256]{};
+  std::strncat(path, directory, sizeof(path) - 1u);
+  std::strncat(path, "/", sizeof(path) - std::strlen(path) - 1u);
+  std::strncat(path, name, sizeof(path) - std::strlen(path) - 1u);
+  for (std::size_t i = 0; path[i] != '\0'; ++i) {
+    if (path[i] >= 'A' && path[i] <= 'Z')
+      path[i] = static_cast<char>(path[i] - 'A' + 'a');
+  }
+
+  // Lookup in by_name tree.
+  menus::ResourceNodeBase *parent = &mgr->by_name.sentinel;
+  bool go_left = true;
+  for (auto *node = mgr->by_name.sentinel.left; node != nullptr;) {
+    parent = node;
+    const int cmp = std::strcmp(
+        path, reinterpret_cast<menus::ResourceNode *>(node)->key.name);
+    if (cmp == 0) {
+      auto *const existing =
+          reinterpret_cast<menus::ResourceNode *>(node)->key.resource;
+      ++existing->references;
+      return existing;
+    }
+    go_left = (cmp < 0);
+    node = go_left ? node->left : node->right;
+  }
+
+  if (static_cast<int>(::fileChDir(::fileGetHomeDir())) == 0 ||
+      static_cast<int>(::fileChDir(directory)) == 0)
+    return nullptr;
+  ::PapyFile *file = nullptr;
+  if (static_cast<int>(::libfileOpenRead(&file, name)) == 0)
+    return nullptr;
+
+  void *res_mem = nullptr;
+  ServerWaveResource *resource = nullptr;
+  bool ok = false;
+  if (::_memAlloc(&res_mem, sizeof(ServerWaveResource)) != 0 && res_mem) {
+    resource = static_cast<ServerWaveResource *>(res_mem);
+    resource->table = server_wave_resource_table_006f901c;
+    resource->references = 1;
+    resource->type = 3;
+    resource->sample = nullptr;
+    ok = server_wave_resource_read_006197a0(resource, nullptr, file);
+  }
+  ::fileClose(file);
+  if (!resource)
+    return nullptr;
+  if (!ok) {
+    server_wave_resource_destroy_00612780(resource, nullptr, 1u);
+    return nullptr;
+  }
+
+  const auto path_len = static_cast<std::uint32_t>(std::strlen(path)) + 1u;
+  void *name_node_mem = nullptr;
+  void *ptr_node_mem = nullptr;
+  void *name_copy_a = nullptr;
+  void *name_copy_b = nullptr;
+  if (::_memAlloc(&name_node_mem, sizeof(menus::ResourceNode)) && name_node_mem &&
+      ::_memAlloc(&ptr_node_mem, sizeof(menus::ResourceNode)) && ptr_node_mem &&
+      ::_memAlloc(&name_copy_a, path_len) && name_copy_a &&
+      ::_memAlloc(&name_copy_b, path_len) && name_copy_b) {
+    std::memcpy(name_copy_a, path, path_len);
+    std::memcpy(name_copy_b, path, path_len);
+
+    auto *const name_node = static_cast<menus::ResourceNode *>(name_node_mem);
+    std::memset(name_node, 0, sizeof(*name_node));
+    name_node->base.parent = parent;
+    name_node->key.name = static_cast<char *>(name_copy_a);
+    name_node->key.resource = reinterpret_cast<menus::Resource *>(resource);
+    if (parent == &mgr->by_name.sentinel || go_left)
+      parent->left = &name_node->base;
+    else
+      parent->right = &name_node->base;
+    ++mgr->by_name.count;
+
+    auto *ptr_parent = &mgr->by_pointer.sentinel;
+    bool ptr_left = true;
+    for (auto *node = mgr->by_pointer.sentinel.left; node != nullptr;) {
+      ptr_parent = node;
+      ptr_left = (reinterpret_cast<std::uintptr_t>(resource) <
+                  reinterpret_cast<std::uintptr_t>(
+                      reinterpret_cast<menus::ResourceNode *>(node)->key.resource));
+      node = ptr_left ? node->left : node->right;
+    }
+    auto *const ptr_node = static_cast<menus::ResourceNode *>(ptr_node_mem);
+    std::memset(ptr_node, 0, sizeof(*ptr_node));
+    ptr_node->base.parent = ptr_parent;
+    ptr_node->key.name = static_cast<char *>(name_copy_b);
+    ptr_node->key.resource = reinterpret_cast<menus::Resource *>(resource);
+    if (ptr_parent == &mgr->by_pointer.sentinel || ptr_left)
+      ptr_parent->left = &ptr_node->base;
+    else
+      ptr_parent->right = &ptr_node->base;
+    ++mgr->by_pointer.count;
+  } else {
+    if (name_node_mem) ::_memFree(name_node_mem);
+    if (ptr_node_mem) ::_memFree(ptr_node_mem);
+    if (name_copy_a) ::_memFree(name_copy_a);
+    if (name_copy_b) ::_memFree(name_copy_b);
+  }
+  return resource;
+}
+
+void clear_server_voice_primary_states() {
+  auto *const records = server_voice_primary();
+  for (std::uint32_t i = 0; i != 413; ++i)
+    records[i].state = 0;
+}
+
+void release_server_voice_records(core::SessionVoiceRecord *records,
+                                  std::uint32_t count) {
+  for (std::uint32_t i = 0; i != count; ++i) {
+    if (void *const resource = records[i].resource)
+      server_resource_release_00612460(server_resource_manager(), resource);
+    records[i].resource = nullptr;
+    records[i].state = 0;
+  }
+}
+
+void clear_voice_resource_flag(void *resource) {
+  auto *const flags =
+      reinterpret_cast<std::uint32_t *>(static_cast<std::uint8_t *>(resource) + 0x10);
+  *flags &= ~1u;
+}
+
+// server.exe 0072D394 / 00731AB8 / 00732148: Server-local spotter voice definition tables
+// (internal linkage so Main's session_voice_load.obj is not pulled in).
+core::SessionVoiceDefinitionStorage session_voice_definitions_0072e394 = {
+#include "session_voice_definitions.inc"
+};
+
+const char *const server_voice_extra_names_00731ab8[10] = {
+    "RADON1.WAV", "RADON2.WAV", "RADON3.WAV", "RADON4.WAV", "NOISE1.WAV",
+    "NOISE2.WAV", "RADOFF1.WAV", "RADOFF2.WAV", "RADOFF3.WAV", "RADOFF4.WAV",
+};
+
+const char *const server_voice_secondary_names_00732148[132] = {
+    "THE.WAV", "THEOHCAR.WAV", "THEDBLOHCAR.WAV", "THETRPLOHCAR.WAV",
+    "THEOH.WAV", "THEDBLOH.WAV", "THE1.WAV", "THE2.WAV", "THE3.WAV",
+    "THE4.WAV", "THE5.WAV", "THE6.WAV", "THE7.WAV", "THE8.WAV", "THE9.WAV",
+    "01CAR.WAV", "02CAR.WAV", "03CAR.WAV", "04CAR.WAV", "05CAR.WAV",
+    "06CAR.WAV", "07CAR.WAV", "08CAR.WAV", "09CAR.WAV", "1CAR.WAV",
+    "2CAR.WAV", "3CAR.WAV", "4CAR.WAV", "5CAR.WAV", "6CAR.WAV", "7CAR.WAV",
+    "8CAR.WAV", "9CAR.WAV", "10CAR.WAV", "11CAR.WAV", "12CAR.WAV", "13CAR.WAV",
+    "14CAR.WAV", "15CAR.WAV", "16CAR.WAV", "17CAR.WAV", "18CAR.WAV", "19CAR.WAV",
+    "20CAR.WAV", "21CAR.WAV", "22CAR.WAV", "23CAR.WAV", "24CAR.WAV", "25CAR.WAV",
+    "26CAR.WAV", "27CAR.WAV", "28CAR.WAV", "29CAR.WAV", "30CAR.WAV", "31CAR.WAV",
+    "32CAR.WAV", "33CAR.WAV", "34CAR.WAV", "35CAR.WAV", "36CAR.WAV", "37CAR.WAV",
+    "38CAR.WAV", "39CAR.WAV", "40CAR.WAV", "41CAR.WAV", "42CAR.WAV", "43CAR.WAV",
+    "44CAR.WAV", "45CAR.WAV", "46CAR.WAV", "47CAR.WAV", "48CAR.WAV", "49CAR.WAV",
+    "50CAR.WAV", "51CAR.WAV", "52CAR.WAV", "53CAR.WAV", "54CAR.WAV", "55CAR.WAV",
+    "56CAR.WAV", "57CAR.WAV", "58CAR.WAV", "59CAR.WAV", "60CAR.WAV", "61CAR.WAV",
+    "62CAR.WAV", "63CAR.WAV", "64CAR.WAV", "65CAR.WAV", "66CAR.WAV", "67CAR.WAV",
+    "68CAR.WAV", "69CAR.WAV", "70CAR.WAV", "71CAR.WAV", "72CAR.WAV", "73CAR.WAV",
+    "74CAR.WAV", "75CAR.WAV", "76CAR.WAV", "77CAR.WAV", "78CAR.WAV", "79CAR.WAV",
+    "80CAR.WAV", "81CAR.WAV", "82CAR.WAV", "83CAR.WAV", "84CAR.WAV", "85CAR.WAV",
+    "86CAR.WAV", "87CAR.WAV", "88CAR.WAV", "89CAR.WAV", "90CAR.WAV", "91CAR.WAV",
+    "92CAR.WAV", "93CAR.WAV", "94CAR.WAV", "95CAR.WAV", "96CAR.WAV", "97CAR.WAV",
+    "98CAR.WAV", "99CAR.WAV", "THE100CAR.WAV", "THE200CAR.WAV", "THE300CAR.WAV",
+    "THE400CAR.WAV", "THE500CAR.WAV", "THE600CAR.WAV", "THE700CAR.WAV",
+    "THE800CAR.WAV", "THE900CAR.WAV",
+};
+
+// server.exe 004534B0.
+const char *server_voice_name_004534b0(std::int32_t index) {
+  if (index >= 0 && index < 403)
+    return session_voice_definitions_0072e394.rows[index].filename;
+  if (index >= 403 && index < 413)
+    return server_voice_extra_names_00731ab8[index - 403];
+  return "NOISE1.WAV";
+}
+
+// server.exe 004534F0.
+std::uint32_t server_voice_state_004534f0(std::int32_t index) {
+  return (index >= 0 && index < 403)
+             ? session_voice_definitions_0072e394.rows[index].message_id
+             : 0u;
+}
+
+// server.exe 004ED280 (header probe): read WAV format metadata (rate, bits, channels) from PapyFile.
+void probe_server_wave_header_004ed280(::PapyFile *file, std::uint32_t *out_rate,
+                                       std::uint16_t *out_bits,
+                                       std::uint16_t *out_channels) {
+  const auto size = static_cast<std::int32_t>(::fileSize(file));
+  std::int32_t length = size < 0x800 ? size : 0x800;
+  for (int attempt = 0; attempt < 5 && length > 0 && length <= size; ++attempt) {
+    void *buf = nullptr;
+    if (!::_memAlloc(&buf, static_cast<std::uint32_t>(length)) || !buf)
+      return;
+    ::fileSeekFromStart(file, 0);
+    bool parsed = false;
+    if (static_cast<std::uint32_t>(
+            ::_fileReadExact(file, buf, static_cast<std::uint32_t>(length))) != 0) {
+      MMIOINFO info{};
+      info.pchBuffer = static_cast<HPSTR>(buf);
+      info.cchBuffer = length;
+      info.fccIOProc = FOURCC_MEM;
+      if (HMMIO handle = ::mmioOpenA(nullptr, &info, 0)) {
+        MMCKINFO riff{};
+        riff.fccType = mmioFOURCC('W', 'A', 'V', 'E');
+        if (::mmioDescend(handle, &riff, nullptr, MMIO_FINDRIFF) == 0) {
+          MMCKINFO fmt{};
+          fmt.ckid = mmioFOURCC('f', 'm', 't', ' ');
+          if (::mmioDescend(handle, &fmt, &riff, MMIO_FINDCHUNK) == 0) {
+            WAVEFORMATEX wf{};
+            const auto to_read =
+                fmt.cksize < sizeof(wf) ? static_cast<LONG>(fmt.cksize)
+                                        : static_cast<LONG>(sizeof(wf));
+            if (::mmioRead(handle, reinterpret_cast<HPSTR>(&wf), to_read) >= 16) {
+              *out_rate = wf.nSamplesPerSec;
+              *out_bits = wf.wBitsPerSample;
+              *out_channels = wf.nChannels;
+              parsed = true;
+            }
+          }
+        }
+        ::mmioClose(handle, 0);
+      }
+    }
+    ::_memFree(buf);
+    if (parsed)
+      return;
+    length *= 2;
+  }
+}
+
+// server.exe 00453510: refresh/probe a single spotter voice record in dispatch mode.
+void refresh_server_session_voice_00453510(core::SessionVoiceRecord *record) {
+  void *const source = sound_dispatch_source_00731a3c;
+  const char *const name = record->name;
+  if (!source || !name)
+    return;
+  auto **table = *reinterpret_cast<void ***>(source);
+  if (record->load_required == 0) {
+    reinterpret_cast<void(__thiscall *)(void *, std::uint32_t)>(table[9])(
+        source, record->value_08);
+    table = *reinterpret_cast<void ***>(source);
+    reinterpret_cast<void(__thiscall *)(void *, std::uint32_t)>(table[10])(
+        source, record->value_0c);
+    return;
+  }
+  if (static_cast<int>(::fileChDir(::fileGetHomeDir())) == 0)
+    return;
+  if (static_cast<int>(::fileChDir("SOUND")) == 0)
+    return;
+  if (static_cast<int>(::fileChDir("SPCC")) == 0)
+    return;
+  ::PapyFile *file = nullptr;
+  if (static_cast<int>(::libfileOpenRead(&file, name)) != 1)
+    return;
+  std::uint32_t rate = 0;
+  std::uint16_t bits = 0, channels = 0;
+  probe_server_wave_header_004ed280(file, &rate, &bits, &channels);
+  table = *reinterpret_cast<void ***>(source);
+  record->load_required = 0;
+  record->value_08 =
+      reinterpret_cast<std::uint32_t(__thiscall *)(void *)>(table[11])(source);
+  table = *reinterpret_cast<void ***>(source);
+  record->value_0c =
+      reinterpret_cast<std::uint32_t(__thiscall *)(void *)>(table[20])(source);
+  record->value_10 = rate;
+  record->value_14 = bits;
+  record->value_18 = channels;
+  table = *reinterpret_cast<void ***>(source);
+  reinterpret_cast<void(__thiscall *)(void *, std::uint32_t)>(table[8])(source, 0);
+  ::fileClose(file);
+}
+
+// server.exe 00453640.
+void release_server_voice_primary_00453640() {
+  if (!sound_dispatch_enabled_00731a3a)
+    release_server_voice_records(server_voice_primary(), 413);
+}
+
+// server.exe 00453680.
+void reset_server_voice_primary_00453680() {
+  if (sound_dispatch_enabled_00731a3a)
+    clear_server_voice_primary_states();
+  else
+    release_server_voice_records(server_voice_primary(), 413);
+}
+
+// server.exe 004537C0.
+void release_server_voice_secondary_004537c0() {
+  if (!sound_dispatch_enabled_00731a3a)
+    release_server_voice_records(server_voice_secondary(), 132);
+}
+
+// server.exe 004533F0.
+std::uint32_t load_server_voice_primary_004533f0() {
+  auto *const primary = server_voice_primary();
+  if (sound_dispatch_enabled_00731a3a) {
+    for (std::int32_t i = 0; i != 413; ++i) {
+      primary[i].name = server_voice_name_004534b0(i);
+      primary[i].state = server_voice_state_004534f0(i);
+      primary[i].load_required = 1;
+      refresh_server_session_voice_00453510(primary + i);
+    }
+  } else {
+    for (std::int32_t i = 0; i != 413; ++i) {
+      const char *const name = server_voice_name_004534b0(i);
+      void *resource = server_resource_load_wave_00611c70(
+          server_resource_manager(), "sound/spcc", name);
+      primary[i].resource = resource;
+      if (!resource) {
+        resource = server_resource_load_wave_00611c70(
+            server_resource_manager(), "sound/spcc", "NOISE1.WAV");
+        primary[i].resource = resource;
+        if (!resource) {
+          release_server_voice_primary_00453640();
+          return 0;
+        }
+        primary[i].state = 0;
+      } else {
+        clear_voice_resource_flag(resource);
+        primary[i].state = server_voice_state_004534f0(i);
+      }
+    }
+  }
+  return 1;
+}
+
+// server.exe 00453700.
+std::uint32_t load_server_voice_secondary_00453700() {
+  auto *const primary = server_voice_primary();
+  auto *const secondary = server_voice_secondary();
+  if (sound_dispatch_enabled_00731a3a) {
+    for (std::uint32_t i = 0; i != 132; ++i) {
+      secondary[i].name = server_voice_secondary_names_00732148[i];
+      secondary[i].load_required = 1;
+      refresh_server_session_voice_00453510(primary + i);
+    }
+  } else {
+    for (std::uint32_t i = 0; i != 132; ++i) {
+      const char *const name = server_voice_secondary_names_00732148[i];
+      void *resource = server_resource_load_wave_00611c70(
+          server_resource_manager(), "sound/spcc", name);
+      secondary[i].resource = resource;
+      if (!resource) {
+        resource = server_resource_load_wave_00611c70(
+            server_resource_manager(), "sound/spcc", "NOISE1.WAV");
+        secondary[i].resource = resource;
+        if (!resource) {
+          release_server_voice_primary_00453640();
+          return 0;
+        }
+      } else {
+        clear_voice_resource_flag(resource);
+      }
+      secondary[i].state = 0;
+    }
+  }
+  return 1;
+}
+
+// server.exe 00454890.
+void set_server_voice_active_00454890(std::uint8_t value) {
+  if (static_cast<std::uint8_t>(mode_0056ddc0()) == 0)
+    server_zero_state_00760000[0x0089d4dcu - 0x00760000u] = value;
+}
+
+// server.exe 004548F0.
+void set_server_voice_text_004548f0(const wchar_t *text) {
+  auto &ready = server_zero_state_00760000[0x008a0a2du - 0x00760000u];
+  auto *const dst = reinterpret_cast<wchar_t *>(
+      server_zero_state_00760000 + (0x008a0ab8u - 0x00760000u));
+  ready = 0;
+  if (text)
+    std::wcscpy(dst, text);
+  else
+    dst[0] = L'\0';
+  ready = 1;
+}
+
+} // namespace
+
+// server.exe 00453190 -> 004538C0: initialize SessionVoiceControl when not dedicated.
+std::uint32_t __cdecl begin_session_views_00453190() {
+  if (static_cast<std::uint8_t>(mode_0056ddc0()) != 0)
+    return 1;
+  clear_server_voice_primary_states();
+  if (load_server_voice_primary_004533f0() == 0)
+    return 0;
+  if (load_server_voice_secondary_00453700() != 0) {
+    // 00454940 clears callback slot [0x0089D4D0].
+    *reinterpret_cast<std::uint32_t *>(
+        server_zero_state_00760000 + (0x0089d4d0u - 0x00760000u)) = 0;
+    set_server_voice_active_00454890(1);
+    return 1;
+  }
+  release_server_voice_primary_00453640();
+  return 0;
+}
+
+// server.exe 004531A0 -> 00453930: shut down SessionVoiceControl when not dedicated.
+void __cdecl end_session_views_004531a0() {
+  if (static_cast<std::uint8_t>(mode_0056ddc0()) != 0)
+    return;
+  set_server_voice_text_004548f0(nullptr);
+  set_server_voice_active_00454890(0);
+  release_server_voice_secondary_004537c0();
+  release_server_voice_primary_00453640();
+  reset_server_voice_primary_00453680();
 }
 
 } // namespace nr2003::server

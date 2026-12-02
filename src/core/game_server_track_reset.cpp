@@ -55,8 +55,7 @@ __forceinline long double load_scalar(void* base, unsigned offset) {
 }
 
 __forceinline long double multiply_float(long double value, const volatile float& factor) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(factor));
-    return value;
+    return value * static_cast<long double>(factor);
 }
 
 __forceinline long double product(void* base, unsigned offset, void* rhs, unsigned rhs_offset) {
@@ -208,9 +207,7 @@ __forceinline Word reset_model(Byte* car, volatile Word& incoming) {
         const auto mode = reset_mode(car);
         switch (mode) {
         case 2: {
-            Word packet[4];
-            // The short builder masks into the native stack bytes before replacing their fields.
-            __asm__ volatile("" : "=m"(packet));
+            Word packet[4]{};
             build_packet(packet, car);
             return receive_short(car, reinterpret_cast<Byte*>(packet));
         }
@@ -271,11 +268,10 @@ __forceinline void reset_position(Byte* car, Reset reset) {
 
 #if defined(NR2003_SERVER_TRACK_RESET)
 namespace nr2003::server {
-// Server 0052D420. Packet builders receive the actual mutable stack word.
+// Server 0052D420.
 __declspec(noinline) void __fastcall reset_embedded_car_0052d420(void* car, void*, std::uint32_t flag) {
-    __asm__ volatile("" : : "m"(flag));
-    auto* const home = static_cast<Byte*>(__builtin_frame_address(0)) + 8;
-    reset_model(static_cast<Byte*>(car), *reinterpret_cast<volatile Word*>(home));
+    volatile Word incoming = flag;
+    reset_model(static_cast<Byte*>(car), incoming);
 }
 
 void __fastcall reset_car_position_0052cd20(std::uint8_t* car) {
@@ -284,11 +280,10 @@ void __fastcall reset_car_position_0052cd20(std::uint8_t* car) {
 }
 #else
 namespace nr2003::core {
-// Main 0052D910. Packet builders receive the actual mutable stack word.
+// Main 0052D910.
 __declspec(noinline) std::uint32_t __thiscall TrackInitialModel::reset_0052d910(std::uint32_t flag) {
-    __asm__ volatile("" : : "m"(flag));
-    auto* const home = static_cast<Byte*>(__builtin_frame_address(0)) + 8;
-    return reset_model(reinterpret_cast<Byte*>(this), *reinterpret_cast<volatile Word*>(home));
+    volatile Word incoming = flag;
+    return reset_model(reinterpret_cast<Byte*>(this), incoming);
 }
 
 void __fastcall reset_car_position_0052d210(std::uint8_t* car) {

@@ -10,6 +10,7 @@
 #include "network/communication.h"
 #include "network/recording_playback.h"
 #include "physics/model_drafting.h"
+#include <cmath>
 
 #pragma STDC FENV_ACCESS ON
 
@@ -113,27 +114,23 @@ void write_packet(void *model, void *source) {
 constexpr float zero = 0, one = 1;
 
 long double add(long double left, const volatile float &right) {
-  __asm__ volatile("fadds %1" : "+t"(left) : "m"(right));
-  return left;
+  return left + binding_load_float(right);
 }
 
 long double subtract(long double left, const volatile float &right) {
-  __asm__ volatile("fsubs %1" : "+t"(left) : "m"(right));
-  return left;
+  return left - binding_load_float(right);
 }
 
 long double multiply(long double left, const volatile float &right) {
-  __asm__ volatile("fmuls %1" : "+t"(left) : "m"(right));
-  return left;
+  return left * binding_load_float(right);
 }
 
 unsigned compare(long double value, const volatile float &boundary) {
-  unsigned short status;
-  __asm__ volatile("fcomps %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(value), "m"(boundary)
-                   : "st");
-  return status;
+  const long double rhs = binding_load_float(boundary);
+  if (value > rhs) return 0x0000u;
+  if (value < rhs) return 0x0100u;
+  if (value == rhs) return 0x4000u;
+  return 0x4500u;
 }
 
 bool less(unsigned status) { return (status & 0x500u) == 0x100u; }
@@ -143,13 +140,7 @@ long double fraction_part(long double value) {
 #if defined(NR2003_SERVER_MODEL_RENDER_UPDATE)
   return crt_remainder_006c4d3a(value, 1.0L);
 #else
-  long double result;
-  __asm__ volatile(
-      "call \"?model_render_binary_math_006c522a@network@nr2003@@YAXXZ\""
-      : "=t"(result)
-      : "0"(1.0L), "u"(value)
-      : "st(1)", "eax", "ecx", "edx", "cc", "memory");
-  return result;
+  return static_cast<long double>(std::fmod(static_cast<double>(value), 1.0));
 #endif
 }
 
@@ -203,10 +194,8 @@ void update_effect(void *model) {
                        field<float>(model, 0x1510)),
                    phase_scale),
           field<float>(model, 0x1508));
-  auto current = multiply(fraction_part(phase), curve_amplitude);
-  __asm__ volatile("fsubrs %1"
-                   : "+t"(current)
-                   : "m"(field<float>(model, 0x15b0)));
+  auto current = binding_load_float(field<float>(model, 0x15b0)) -
+                 multiply(fraction_part(phase), curve_amplitude);
   binding_store_float(address(model, 0x15b0), current);
   if (less(compare(current, zero)))
     field(model, 0x15b0) = 0;
@@ -245,8 +234,7 @@ void publish_wind(void *model) {
                field<float>(model, 0x5a2));
   if (greater(compare(gain, maximum)))
     gain = maximum;
-  long double scale = 1.0L;
-  __asm__ volatile("fdivs %1" : "+t"(scale) : "m"(maximum));
+  const long double scale = 1.0L / static_cast<long double>(maximum);
   binding_store_float(address(model, 0x1196), scale * gain);
 }
 } // namespace

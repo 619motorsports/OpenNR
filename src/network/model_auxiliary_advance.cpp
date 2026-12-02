@@ -6,6 +6,7 @@
 #include "core/race_crash_providers.h"
 #include "core/task_scheduler.h"
 #include "model_auxiliary_math.h"
+#include <cstring>
 
 #if !defined(NR2003_EXTENDED_X87)
 #error The auxiliary advance path requires the extended x87 rule.
@@ -104,21 +105,16 @@ __forceinline Word capture_crash_frame(Byte *self, const volatile Word *homes) {
   word(self, 0xb0) = field<Word>(frame, 0x94)->value;
 
   auto *output = self + 4;
-  unsigned count = 38;
   const auto tick = homes[2];
-  __asm__ volatile("rep movsl"
-                   : "+D"(output), "+S"(frame), "+c"(count)
-                   :
-                   : "memory");
+  std::memcpy(output, frame, 38u * sizeof(Word));
 
   // The x87 product stays extended across the tick write.
-  __asm__ volatile("flds %3; fsubs %4; fmuls %5; movl %2, %0; fstps %1"
-                   : "=m"(word(self, 0x314)),
-                     "=m"(field<float>(self, 0xc0)->value)
-                   : "r"(tick), "m"(field<float>(self, 0x0c)->value),
-                     "m"(field<float>(self, 0x24)->value),
-                     "m"(field<float>(self, 0x30)->value)
-                   : "st", "memory");
+  const long double scaled =
+      (static_cast<long double>(field<float>(self, 0x0c)->value) -
+       field<float>(self, 0x24)->value) *
+      field<float>(self, 0x30)->value;
+  word(self, 0x314) = tick;
+  field<float>(self, 0xc0)->value = static_cast<float>(scaled);
   word(self, 0x318) = count10_005cebb0(tick - 36u);
   const auto flags = word(self, 0x324);
   word(self, 0x328) = mode;
@@ -355,233 +351,95 @@ const float snapshot_orientation_cutoff = 1.0f; // Main 006E97D8 / Server 006E87
 #endif
 
 // Main 005F72F0..005F7493 / Server 005F6E00..005F6FA3.
-// Keep the scalar difference and the selected products on the x87 stack;
-// spilling them along with the neighboring vector components changes results.
-__declspec(naked) void *__cdecl
-SNAPSHOT_ORIENTATION(void *, float, const void *, const void *) {
-  __asm {
-    sub esp, 38h
-    mov edx, dword ptr [esp + 48h]
-    push esi
-    mov esi, dword ptr [esp + 48h]
-    fld dword ptr [edx]
-    fsub dword ptr [esi]
-    fstp dword ptr [esp + 8]
-    fld dword ptr [edx + 4]
-    fsub dword ptr [esi + 4]
-    fstp dword ptr [esp + 0ch]
-    fld dword ptr [edx + 8]
-    fsub dword ptr [esi + 8]
-    fstp dword ptr [esp + 10h]
-    fld dword ptr [edx + 0ch]
-    fsub dword ptr [esi + 0ch]
-    fld dword ptr [esp + 10h]
-    fmul dword ptr [esp + 10h]
-    fld dword ptr [esp + 0ch]
-    fmul dword ptr [esp + 0ch]
-    faddp st(1), st(0)
-    fld dword ptr [esp + 8]
-    fmul dword ptr [esp + 8]
-    faddp st(1), st(0)
-    fld st(1)
-    fmul st(0), st(2)
-    faddp st(1), st(0)
-    fcomp dword ptr [snapshot_orientation_cutoff]
-    fnstsw ax
-    // C0 is set for both less-than and unordered.
-    and eax, 100h
-    jne orientation_difference
-
-    lea eax, [esp + 8]
-    push ebx
-    fstp st(0)
-    mov dword ptr [esp + 8], eax
-    mov eax, dword ptr [esp + 8]
-    mov ebx, dword ptr [esp + 50h]
-    mov ecx, dword ptr [esp + 4ch]
-    fld dword ptr [ebx]
-    fadd dword ptr [ecx]
-    fld dword ptr [ebx + 4]
-    fadd dword ptr [ecx + 4]
-    fld dword ptr [ebx + 8]
-    fadd dword ptr [ecx + 8]
-    fxch st(2)
-    fstp dword ptr [eax]
-    fstp dword ptr [eax + 4]
-    fstp dword ptr [eax + 8]
-    fld dword ptr [edx + 0ch]
-    fadd dword ptr [esi + 0ch]
-    pop ebx
-
-  orientation_difference:
-    fld dword ptr [edx + 0ch]
-    fld dword ptr [esp + 8]
-    fmul st(0), st(1)
-    lea ecx, [esp + 20h]
-    push ecx
-    push esi
-    fstp dword ptr [esp + 1ch]
-    fld dword ptr [esp + 14h]
-    fmul st(0), st(1)
-    fstp dword ptr [esp + 20h]
-    fld dword ptr [esp + 18h]
-    fmul st(0), st(1)
-    fstp dword ptr [esp + 24h]
-    fstp st(0)
-    fld st(0)
-    fmul dword ptr [edx]
-    fstp dword ptr [esp + 28h]
-    fld st(0)
-    fmul dword ptr [edx + 4]
-    fstp dword ptr [esp + 2ch]
-    fmul dword ptr [edx + 8]
-    fld dword ptr [esp + 1ch]
-    fsub dword ptr [esp + 28h]
-    fld dword ptr [esp + 20h]
-    fsub dword ptr [esp + 2ch]
-    fstp dword ptr [esp + 20h]
-    fld dword ptr [esp + 24h]
-    fsub st(0), st(2)
-    fstp dword ptr [esp + 24h]
-    fld dword ptr [esp + 14h]
-    fmul dword ptr [edx]
-    fld dword ptr [esp + 10h]
-    fmul dword ptr [edx + 4]
-    fsubp st(1), st(0)
-    fstp dword ptr [esp + 30h]
-    fld dword ptr [esp + 18h]
-    fmul dword ptr [edx + 4]
-    fld dword ptr [esp + 14h]
-    fmul dword ptr [edx + 8]
-    fsubp st(1), st(0)
-    fld dword ptr [esp + 10h]
-    fmul dword ptr [edx + 8]
-    fld dword ptr [esp + 18h]
-    fmul dword ptr [edx]
-    lea edx, [esp + 34h]
-    push edx
-    fsubp st(1), st(0)
-    fstp dword ptr [esp + 30h]
-    fxch st(1)
-    fsub st(0), st(1)
-    fstp st(2)
-    fstp st(0)
-    fld dword ptr [esp + 24h]
-    fsub dword ptr [esp + 30h]
-    fld dword ptr [esp + 28h]
-    fsub dword ptr [esp + 34h]
-    fstp dword ptr [esp + 28h]
-    fxch st(1)
-    fmul dword ptr [esp + 50h]
-    fstp dword ptr [esp + 2ch]
-    fmul dword ptr [esp + 50h]
-    fstp dword ptr [esp + 30h]
-    fld dword ptr [esp + 28h]
-    fmul dword ptr [esp + 50h]
-    fstp dword ptr [esp + 34h]
-    call auxiliary_quaternion_delta_005f7150
-
-    fld dword ptr [esp + 38h]
-    fadd dword ptr [esi]
-    mov eax, dword ptr [esp + 4ch]
-    fstp dword ptr [eax]
-    fld dword ptr [esp + 3ch]
-    fadd dword ptr [esi + 4]
-    fstp dword ptr [eax + 4]
-    fld dword ptr [esp + 40h]
-    fadd dword ptr [esi + 8]
-    fstp dword ptr [eax + 8]
-    fld dword ptr [esp + 44h]
-    fadd dword ptr [esi + 0ch]
-    fstp dword ptr [eax + 0ch]
-    // The native normalizer leaves its input pointer in EAX; the recovered
-    // void provider need not preserve that register.
-    mov esi, eax
-    push eax
-    call normalize_auxiliary_quaternion_005f6ff0
-    mov eax, esi
-    add esp, 10h
-    pop esi
-    add esp, 38h
-    ret
+void *__cdecl SNAPSHOT_ORIENTATION(void *output, float t, const void *q0_ptr,
+                                   const void *q1_ptr) {
+  const auto *q0 = static_cast<const float *>(q0_ptr);
+  const auto *q1 = static_cast<const float *>(q1_ptr);
+  float d0 = static_cast<float>(static_cast<long double>(q1[0]) - q0[0]);
+  float d1 = static_cast<float>(static_cast<long double>(q1[1]) - q0[1]);
+  float d2 = static_cast<float>(static_cast<long double>(q1[2]) - q0[2]);
+  long double dw = static_cast<long double>(q1[3]) - q0[3];
+  const long double dist2 = static_cast<long double>(d2) * d2 +
+                            static_cast<long double>(d1) * d1 +
+                            static_cast<long double>(d0) * d0 + dw * dw;
+  if (dist2 >= snapshot_orientation_cutoff) {
+    d0 = static_cast<float>(static_cast<long double>(q1[0]) + q0[0]);
+    d1 = static_cast<float>(static_cast<long double>(q1[1]) + q0[1]);
+    d2 = static_cast<float>(static_cast<long double>(q1[2]) + q0[2]);
+    dw = static_cast<long double>(q1[3]) + q0[3];
   }
+
+  const long double w1 = q1[3];
+  const float t0 = static_cast<float>(static_cast<long double>(d0) * w1);
+  const float t1 = static_cast<float>(static_cast<long double>(d1) * w1);
+  const float t2 = static_cast<float>(static_cast<long double>(d2) * w1);
+  const float u0 = static_cast<float>(dw * q1[0]);
+  const float u1 = static_cast<float>(dw * q1[1]);
+  const long double u2 = dw * q1[2];
+
+  const long double a0 = static_cast<long double>(t0) - u0;
+  const float a1 = static_cast<float>(static_cast<long double>(t1) - u1);
+  const float a2 = static_cast<float>(static_cast<long double>(t2) - u2);
+
+  const float c2 = static_cast<float>(static_cast<long double>(d1) * q1[0] -
+                                      static_cast<long double>(d0) * q1[1]);
+  const long double c0 = static_cast<long double>(d2) * q1[1] -
+                         static_cast<long double>(d1) * q1[2];
+  const float c1 = static_cast<float>(static_cast<long double>(d0) * q1[2] -
+                                      static_cast<long double>(d2) * q1[0]);
+
+  const long double v0 = a0 - c0;
+  const long double v1 = static_cast<long double>(a1) - c1;
+  const float v2 = static_cast<float>(static_cast<long double>(a2) - c2);
+
+  float delta_vec[3];
+  delta_vec[0] = static_cast<float>(v0 * t);
+  delta_vec[1] = static_cast<float>(v1 * t);
+  delta_vec[2] = static_cast<float>(static_cast<long double>(v2) * t);
+
+  float delta_q[4];
+  auxiliary_quaternion_delta_005f7150(delta_vec, q0, delta_q);
+
+  auto *out = static_cast<float *>(output);
+  out[0] = static_cast<float>(static_cast<long double>(delta_q[0]) + q0[0]);
+  out[1] = static_cast<float>(static_cast<long double>(delta_q[1]) + q0[1]);
+  out[2] = static_cast<float>(static_cast<long double>(delta_q[2]) + q0[2]);
+  out[3] = static_cast<float>(static_cast<long double>(delta_q[3]) + q0[3]);
+  normalize_auxiliary_quaternion_005f6ff0(out);
+  return out;
 }
 
 // Main 005F5C10..005F5CD1 / Server 005F5720..005F57E1.
-// Retain the physical fourth argument home and the final velocity writer's EAX.
-__declspec(naked) std::uint32_t __cdecl
-SNAPSHOT_TRANSFORM(void *, float, const void *, const void *) {
-  __asm {
-    sub esp, 20h
-    push ebx
-    push esi
-    mov esi, dword ptr [esp + 38h]
-    push edi
-    mov edi, dword ptr [esp + 38h]
-    lea eax, [esp + 10h]
-    fld dword ptr [esi]
-    fsub dword ptr [edi]
-    fld dword ptr [esi + 4]
-    fsub dword ptr [edi + 4]
-    fld dword ptr [esi + 8]
-    fsub dword ptr [edi + 8]
-    lea ecx, [esp + 10h]
-    mov dword ptr [esp + 3ch], eax
-    mov dword ptr [esp + 0ch], ecx
-    fstp dword ptr [esp + 18h]
-    fxch st(1)
-    fmul dword ptr [esp + 34h]
-    fstp dword ptr [esp + 10h]
-    fmul dword ptr [esp + 34h]
-    fstp dword ptr [esp + 14h]
-    fld dword ptr [esp + 18h]
-    fmul dword ptr [esp + 34h]
-    fstp dword ptr [esp + 18h]
-    mov eax, dword ptr [esp + 0ch]
-    mov ebx, dword ptr [esp + 38h]
-    mov ecx, dword ptr [esp + 3ch]
-    fld dword ptr [ebx]
-    fadd dword ptr [ecx]
-    fld dword ptr [ebx + 4]
-    fadd dword ptr [ecx + 4]
-    fld dword ptr [ebx + 8]
-    fadd dword ptr [ecx + 8]
-    fxch st(2)
-    fstp dword ptr [eax]
-    fstp dword ptr [eax + 4]
-    fstp dword ptr [eax + 8]
+std::uint32_t __cdecl SNAPSHOT_TRANSFORM(void *output, float t,
+                                         const void *s0_ptr,
+                                         const void *s1_ptr) {
+  const auto *s0 = static_cast<const float *>(s0_ptr);
+  const auto *s1 = static_cast<const float *>(s1_ptr);
+  const long double dx = static_cast<long double>(s1[0]) - s0[0];
+  const long double dy = static_cast<long double>(s1[1]) - s0[1];
+  const float dz = static_cast<float>(static_cast<long double>(s1[2]) - s0[2]);
 
-    mov ebx, dword ptr [esp + 30h]
-    lea edx, [esp + 10h]
-    push edx
-    push ebx
-    call SNAPSHOT_POSITION
-    mov ecx, dword ptr [esp + 3ch]
-    lea eax, [esi + 7ch]
-    add edi, 7ch
-    push eax
-    push edi
-    lea edx, [esp + 2ch]
-    push ecx
-    push edx
-    call SNAPSHOT_ORIENTATION
-    lea eax, [esp + 34h]
-    push eax
-    push ebx
-    call nr2003::core::write_track_quaternion_005f5a60
-    lea ecx, [esi + 8ch]
-    add esi, 0ch
-    push ecx
-    push esi
-    push ebx
-    call SNAPSHOT_VELOCITY
-    add esp, 2ch
-    pop edi
-    pop esi
-    pop ebx
-    add esp, 20h
-    ret
-  }
+  float position[3];
+  position[0] = static_cast<float>(dx * t);
+  position[1] = static_cast<float>(dy * t);
+  position[2] = static_cast<float>(static_cast<long double>(dz) * t);
+  position[0] =
+      static_cast<float>(static_cast<long double>(s0[0]) + position[0]);
+  position[1] =
+      static_cast<float>(static_cast<long double>(s0[1]) + position[1]);
+  position[2] =
+      static_cast<float>(static_cast<long double>(s0[2]) + position[2]);
+
+  SNAPSHOT_POSITION(output, position);
+  float orientation[4];
+  SNAPSHOT_ORIENTATION(orientation, t,
+                       static_cast<const std::uint8_t *>(s0_ptr) + 0x7c,
+                       static_cast<const std::uint8_t *>(s1_ptr) + 0x7c);
+  nr2003::core::write_track_quaternion_005f5a60(output, orientation);
+  return SNAPSHOT_VELOCITY(
+      reinterpret_cast<std::uintptr_t>(output),
+      static_cast<const std::uint8_t *>(s1_ptr) + 0x0c,
+      static_cast<const std::uint8_t *>(s1_ptr) + 0x8c);
 }
 
 #undef SNAPSHOT_VELOCITY

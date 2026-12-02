@@ -6,13 +6,7 @@ char* __cdecl format_ogl_exponential_1005a764(const double* value, char* buffer,
                                std::int32_t capitals) {
     char digits[24];
     OglStrflt record;
-    double argument;
-    __asm {
-        mov eax, value
-        fld qword ptr [eax]
-        fstp qword ptr [argument]
-    }
-    convert_ogl_float_digits_1005fdb7(argument, &record, digits);
+    convert_ogl_float_digits_1005fdb7(*value, &record, digits);
     round_ogl_float_digits_1005fd40(buffer + (precision > 0) + (record.sign == '-'),
                        ogl_float_add(precision, 1), &record);
     return render_ogl_exponential_1005a7c5(buffer, precision, capitals, &record, 0);
@@ -22,13 +16,7 @@ char* __cdecl format_ogl_exponential_1005a764(const double* value, char* buffer,
 char* __cdecl format_ogl_fixed_1005a887(const double* value, char* buffer, std::int32_t precision) {
     char digits[24];
     OglStrflt record;
-    double argument;
-    __asm {
-        mov eax, value
-        fld qword ptr [eax]
-        fstp qword ptr [argument]
-    }
-    convert_ogl_float_digits_1005fdb7(argument, &record, digits);
+    convert_ogl_float_digits_1005fdb7(*value, &record, digits);
     round_ogl_float_digits_1005fd40(buffer + (record.sign == '-'),
                        ogl_float_add(record.decimal_point, precision), &record);
     return render_ogl_fixed_1005a8dc(buffer, precision, &record, 0);
@@ -39,13 +27,7 @@ void __cdecl format_ogl_general_1005a983(const double* value, char* buffer, std:
                               std::int32_t capitals) {
     char digits[24];
     OglStrflt record;
-    double argument;
-    __asm {
-        mov eax, value
-        fld qword ptr [eax]
-        fstp qword ptr [argument]
-    }
-    convert_ogl_float_digits_1005fdb7(argument, &record, digits);
+    convert_ogl_float_digits_1005fdb7(*value, &record, digits);
     const auto before = ogl_float_add(record.decimal_point, -1);
     char* rounded = buffer + (record.sign == '-');
     round_ogl_float_digits_1005fd40(rounded, precision, &record);

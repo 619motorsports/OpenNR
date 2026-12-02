@@ -3,27 +3,11 @@
 #include "core/game_main.h"
 #include <intrin.h>
 
-// Server 0051BF00 and Main 0051C3F0, both 476 bytes.
+#if !defined(NR2003_SERVER_FOREGROUND)
+// Main 0051C3F0 (476 bytes).
 // Keep the cached input pointer and live relocation home distinct.
 #pragma runtime_checks("", off)
 #pragma optimize("gt", on)
-#if defined(NR2003_SERVER_FOREGROUND)
-namespace nr2003::server {
-using network::allocate_protected_cell_004f6900;
-using network::client_field;
-using network::free_protected_cell_004f69a0;
-using network::initialize_protected_pool_004f6a80;
-__declspec(noinline) double __fastcall store_protected_float_0051bf00(void* receiver, void*, const float*) {
-    auto* pool = protected_values::pool();
-    auto* storage = protected_values::storage();
-    auto* mask_word = protected_values::mask();
-    volatile auto& ready_byte = *protected_values::ready();
-    volatile auto& fault = *protected_values::fault();
-    constexpr auto timestamp = rdtsc_005cf80c;
-    constexpr auto refill_key = refill_key_004f63d0;
-    constexpr auto enter_lock = lock_protected_005f53a0;
-    constexpr auto leave_lock = unlock_protected_005f53b0;
-#else
 namespace nr2003::network {
 __declspec(noinline) double __fastcall store_protected_float_0051c3f0(void* receiver, void*, const float*) {
     auto* pool = &protected_pool_00f6eafc;
@@ -35,7 +19,6 @@ __declspec(noinline) double __fastcall store_protected_float_0051c3f0(void* rece
     constexpr auto refill_key = refill_key_004f68c0;
     constexpr auto enter_lock = lock_protected_005f5890;
     constexpr auto leave_lock = unlock_protected_005f58a0;
-#endif
     using U = std::uint32_t;
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
     const U self = reinterpret_cast<U>(receiver);
@@ -120,3 +103,4 @@ __declspec(noinline) double __fastcall store_protected_float_0051c3f0(void* rece
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
 }
+#endif

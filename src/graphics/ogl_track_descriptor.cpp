@@ -233,11 +233,7 @@ void include_point(StripBounds& bounds, const Point& point) {
 }
 
 Count truncation_bits(long double value) {
-    Count low;
-    Word high;
-    __asm__ volatile("call *%2" : "=&a"(low), "=&d"(high)
-                     : "r"(&truncate_ogl_x87_10059614), "t"(value) : "ecx", "cc", "memory", "st");
-    return low;
+    return static_cast<Count>(static_cast<Word>(static_cast<std::int64_t>(value)));
 }
 
 using Position = Word (__cdecl*)(float*, float*, float*, float*, float*, float*, float*,
@@ -252,8 +248,7 @@ Word place_strip_point(Point& point, float& scratch, float* extra, float station
 }
 
 long double sqrt_x87(long double value) {
-    __asm__ volatile("fsqrt" : "+t"(value));
-    return value;
+    return __builtin_sqrtl(value);
 }
 
 double sample_value(const void* source, unsigned field, Count row) {

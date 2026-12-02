@@ -141,30 +141,16 @@ __declspec(noinline) void __fastcall dispose_profile_session_00619dc0(void* view
 }
 
 // NR2003.exe 005FC7A0..005FC7C1.
-__declspec(noinline) void* __fastcall destroy_cached_view_005fc7a0(void* view, void*, std::uint32_t) {
-    struct Capture { void* view; std::uint32_t flags; }; volatile Capture saved;
-    saved.view = view;
-    dispose_cached_view_005fb830(saved.view, nullptr);
-    __asm {
-        mov al, byte ptr [ebp+8]
-        movzx eax, al
-        mov saved.flags, eax
-    }
-    if ((saved.flags & 1) && saved.view) mem_free_005cfccc(saved.view);
-    return saved.view;
+__declspec(noinline) void* __fastcall destroy_cached_view_005fc7a0(void* view, void*, std::uint32_t flags) {
+    dispose_cached_view_005fb830(view, nullptr);
+    if ((flags & 1u) && view) mem_free_005cfccc(view);
+    return view;
 }
 
 // NR2003.exe 0061A5A0..0061A5C1.
-__declspec(noinline) void* __fastcall destroy_profile_session_0061a5a0(void* view, void*, std::uint32_t) {
-    struct Capture { void* view; std::uint32_t flags; }; volatile Capture saved;
-    saved.view = view;
-    dispose_profile_session_00619dc0(saved.view, nullptr);
-    __asm {
-        mov al, byte ptr [ebp+8]
-        movzx eax, al
-        mov saved.flags, eax
-    }
-    if ((saved.flags & 1) && saved.view) mem_free_005cfccc(saved.view);
-    return saved.view;
+__declspec(noinline) void* __fastcall destroy_profile_session_0061a5a0(void* view, void*, std::uint32_t flags) {
+    dispose_profile_session_00619dc0(view, nullptr);
+    if ((flags & 1u) && view) mem_free_005cfccc(view);
+    return view;
 }
 }

@@ -250,179 +250,108 @@ lap_crt_initialize_environment_006d8ec6() {
   } while (entry != 0);
   return 0;
 }
-// Main 006D994E, 391 bytes. Keep native public words and cleanup.
-__declspec(naked) std::uint32_t __cdecl
-lap_crt_set_environment_entry_006d994e(std::uint32_t, std::uint32_t) {
-  __asm {
-        push ebp
-        mov ebp, esp
-        push ecx
-        push ecx
-        push ebx
-        push esi
-        push edi
-        xor edi, edi
-        cmp dword ptr [ebp + 08h], edi
-        je lap_crt_label_006d99b2
-        push 03dh
-        push dword ptr [ebp + 08h]
-        call lap_crt_find_multibyte_character_006d9c4e
-        mov esi, eax
-        pop ecx
-        cmp esi, edi
-        pop ecx
-        mov dword ptr [ebp - 08h], esi
-        je lap_crt_label_006d99b2
-        cmp dword ptr [ebp + 08h], esi
-        je lap_crt_label_006d99b2
-        mov eax, dword ptr [lap_crt_data_00f9f21c]
-        xor ebx, ebx
-        cmp byte ptr [esi + 01h], bl
-        sete bl
-        cmp eax, dword ptr [lap_crt_data_00f9f220]
-        jne lap_crt_label_006d9998
-        push eax
-        call lap_crt_copy_environment_006d9b2d
-        pop ecx
-        mov dword ptr [lap_crt_data_00f9f21c], eax
-    lap_crt_label_006d9998:
-        cmp eax, edi
-        jne lap_crt_label_006d99f0
-        cmp dword ptr [ebp + 0ch], edi
-        je lap_crt_label_006d99ba
-        cmp dword ptr [lap_crt_data_00f9f224], edi
-        je lap_crt_label_006d99ba
-        call lap_crt_initialize_environment_006d8ec6
-        test eax, eax
-        je lap_crt_label_006d99f0
-    lap_crt_label_006d99b2:
-        or eax, -01h
-    lap_crt_label_006d99b5:
-        pop edi
-        pop esi
-        pop ebx
-        leave
-        _emit 0xc3
-    lap_crt_label_006d99ba:
-        cmp ebx, edi
-        jne lap_crt_label_006d9ace
-        push 04h
-        call lap_crt_provider_006c683a
-        cmp eax, edi
-        pop ecx
-        mov dword ptr [lap_crt_data_00f9f21c], eax
-        je lap_crt_label_006d99b2
-        mov dword ptr [eax], edi
-        cmp dword ptr [lap_crt_data_00f9f224], edi
-        jne lap_crt_label_006d99f0
-        push 04h
-        call lap_crt_provider_006c683a
-        cmp eax, edi
-        pop ecx
-        mov dword ptr [lap_crt_data_00f9f224], eax
-        je lap_crt_label_006d99b2
-        mov dword ptr [eax], edi
-    lap_crt_label_006d99f0:
-        sub esi, dword ptr [ebp + 08h]
-        mov edi, dword ptr [lap_crt_data_00f9f21c]
-        mov dword ptr [ebp - 04h], edi
-        push esi
-        push dword ptr [ebp + 08h]
-        call lap_crt_find_environment_entry_006d9ad5
-        mov esi, eax
-        pop ecx
-        test esi, esi
-        pop ecx
-        jl lap_crt_label_006d9a50
-        cmp dword ptr [edi], 00h
-        je lap_crt_label_006d9a50
-        test ebx, ebx
-        je lap_crt_label_006d9a48
-        push dword ptr [edi + 4*esi]
-        lea edi, [edi + 4*esi]
-        call lap_crt_provider_006c6751
-        pop ecx
-    lap_crt_label_006d9a22:
-        cmp dword ptr [edi], 00h
-        je lap_crt_label_006d9a32
-        mov eax, dword ptr [edi + 04h]
-        inc esi
-        mov dword ptr [edi], eax
-        add edi, 04h
-        jmp lap_crt_label_006d9a22
-    lap_crt_label_006d9a32:
-        mov eax, esi
-        shl eax, 02h
-        push eax
-        push dword ptr [ebp - 04h]
-        call lap_crt_provider_006cc08f
-        pop ecx
-        test eax, eax
-        pop ecx
-        je lap_crt_label_006d9a82
-        jmp lap_crt_label_006d9a7d
-    lap_crt_label_006d9a48:
-        mov eax, dword ptr [ebp + 08h]
-        mov dword ptr [edi + 4*esi], eax
-        jmp lap_crt_label_006d9a82
-    lap_crt_label_006d9a50:
-        test ebx, ebx
-        jne lap_crt_label_006d9ace
-        test esi, esi
-        jge lap_crt_label_006d9a5a
-        neg esi
-    lap_crt_label_006d9a5a:
-        lea eax, [4*esi + 08h]
-        push eax
-        push edi
-        call lap_crt_provider_006cc08f
-        pop ecx
-        test eax, eax
-        pop ecx
-        je lap_crt_label_006d99b2
-        mov ecx, dword ptr [ebp + 08h]
-        mov dword ptr [eax + 4*esi], ecx
-        and dword ptr [eax + 4*esi + 04h], 00h
-    lap_crt_label_006d9a7d:
-        mov dword ptr [lap_crt_data_00f9f21c], eax
-    lap_crt_label_006d9a82:
-        cmp dword ptr [ebp + 0ch], 00h
-        je lap_crt_label_006d9ace
-        push dword ptr [ebp + 08h]
-        call lap_crt_provider_006cbb00
-        inc eax
-        inc eax
-        push eax
-        call lap_crt_provider_006c683a
-        mov esi, eax
-        pop ecx
-        test esi, esi
-        pop ecx
-        je lap_crt_label_006d9ace
-        push dword ptr [ebp + 08h]
-        push esi
-        call lap_crt_provider_006d3a20
-        mov eax, esi
-        pop ecx
-        sub eax, dword ptr [ebp + 08h]
-        pop ecx
-        add eax, dword ptr [ebp - 08h]
-        and byte ptr [eax], 00h
-        inc eax
-        neg ebx
-        sbb ebx, ebx
-        not ebx
-        and ebx, eax
-        push ebx
-        push esi
-        call dword ptr [lap_crt_data_006e919c]
-        push esi
-        call lap_crt_provider_006c6751
-        pop ecx
-    lap_crt_label_006d9ace:
-        xor eax, eax
-        jmp lap_crt_label_006d99b5
+// Main 006D994E, 391 bytes.
+std::uint32_t __cdecl
+lap_crt_set_environment_entry_006d994e(std::uint32_t entry_addr,
+                                       std::uint32_t update_os) {
+  if (entry_addr == 0)
+    return UINT32_MAX;
+
+  const auto equals_addr =
+      lap_crt_find_multibyte_character_006d9c4e(entry_addr, '=');
+  if (equals_addr == 0 || equals_addr == entry_addr)
+    return UINT32_MAX;
+
+  auto &env_vec = *reinterpret_cast<volatile std::uint32_t *>(lap_crt_data_00f9f21c);
+  auto &wide_env = *reinterpret_cast<volatile std::uint32_t *>(lap_crt_data_00f9f224);
+  const auto initial_env =
+      *reinterpret_cast<const volatile std::uint32_t *>(lap_crt_data_00f9f220);
+
+  const bool remove =
+      (*reinterpret_cast<const volatile std::uint8_t *>(equals_addr + 1u) == 0);
+
+  std::uint32_t vec = env_vec;
+  if (vec == initial_env) {
+    vec = lap_crt_copy_environment_006d9b2d(vec);
+    env_vec = vec;
   }
+
+  if (vec == 0) {
+    if (update_os != 0 && wide_env != 0) {
+      if (lap_crt_initialize_environment_006d8ec6() != 0)
+        return UINT32_MAX;
+    } else {
+      if (remove)
+        return 0;
+      auto *first = static_cast<std::uint32_t *>(core::crt_allocate_006c683a(4u));
+      env_vec = reinterpret_cast<std::uint32_t>(first);
+      if (!first)
+        return UINT32_MAX;
+      *first = 0;
+      if (wide_env == 0) {
+        auto *wide_first =
+            static_cast<std::uint32_t *>(core::crt_allocate_006c683a(4u));
+        wide_env = reinterpret_cast<std::uint32_t>(wide_first);
+        if (!wide_first)
+          return UINT32_MAX;
+        *wide_first = 0;
+      }
+    }
+  }
+
+  const std::uint32_t name_len = equals_addr - entry_addr;
+  auto *table = reinterpret_cast<std::uint32_t *>(env_vec);
+  std::int32_t index = static_cast<std::int32_t>(
+      lap_crt_find_environment_entry_006d9ad5(entry_addr, name_len));
+
+  using ReallocFn = void *(__cdecl *)(void *, std::uint32_t);
+  auto realloc_fn = reinterpret_cast<ReallocFn>(&lap_crt_provider_006cc08f);
+
+  if (index >= 0 && table[0] != 0) {
+    if (remove) {
+      core::crt_free_006c6751(reinterpret_cast<void *>(table[index]));
+      std::int32_t cursor = index;
+      while (table[cursor] != 0) {
+        table[cursor] = table[cursor + 1];
+        ++cursor;
+      }
+      if (auto *shrunk = static_cast<std::uint32_t *>(
+              realloc_fn(table, static_cast<std::uint32_t>(cursor) * 4u))) {
+        env_vec = reinterpret_cast<std::uint32_t>(shrunk);
+      }
+    } else {
+      table[index] = entry_addr;
+    }
+  } else {
+    if (remove)
+      return 0;
+    if (index < 0)
+      index = -index;
+    auto *grown = static_cast<std::uint32_t *>(
+        realloc_fn(table, static_cast<std::uint32_t>(index) * 4u + 8u));
+    if (!grown)
+      return UINT32_MAX;
+    grown[index] = entry_addr;
+    grown[index + 1] = 0;
+    env_vec = reinterpret_cast<std::uint32_t>(grown);
+  }
+
+  if (update_os != 0) {
+    const auto *source = reinterpret_cast<const char *>(entry_addr);
+    const std::uint32_t alloc_size = core::crt_strlen_006cbb00(source) + 2u;
+    auto *copy = static_cast<char *>(core::crt_allocate_006c683a(alloc_size));
+    if (copy) {
+      core::crt_strcpy_006d3a20(copy, source);
+      char *split = copy + (equals_addr - entry_addr);
+      *split = '\0';
+      const char *value = remove ? nullptr : (split + 1);
+      using SetEnvFn = int(__stdcall *)(const char *, const char *);
+      auto set_env = *reinterpret_cast<const volatile SetEnvFn *>(lap_crt_data_006e919c);
+      set_env(copy, value);
+      core::crt_free_006c6751(copy);
+    }
+  }
+  return 0;
 }
 // Main 006D9AD5. Reload the slot after a matching prefix and the vector on exit.
 __declspec(noinline) std::uint32_t __cdecl
@@ -474,24 +403,16 @@ lap_crt_copy_environment_006d9b2d(std::uint32_t source_slot) {
   if (base == 0)
     core::crt_message_exit_006c6708(9);
 
-  // The error callback can return, so keep destination accesses in asm.
   auto destination_slot = base;
   auto entry = *reinterpret_cast<const volatile std::uint32_t *>(source_slot);
   while (entry != 0) {
     source_slot += 4u;
     const auto copied_entry = lap_crt_copy_environment_string_006d9ce5(entry);
-    __asm {
-      mov ecx, destination_slot
-      mov eax, copied_entry
-      mov dword ptr [ecx], eax
-    }
+    *reinterpret_cast<volatile std::uint32_t *>(destination_slot) = copied_entry;
     entry = *reinterpret_cast<const volatile std::uint32_t *>(source_slot);
     destination_slot += 4u;
   }
-  __asm {
-    mov ecx, destination_slot
-    and dword ptr [ecx], 0
-  }
+  *reinterpret_cast<volatile std::uint32_t *>(destination_slot) = 0;
   return base;
 }
 // Main 006D9CE5. Return the copy routine's result.

@@ -1,6 +1,14 @@
 #include "game_server_track_dependencies.h"
+#include "game_server_session_transition.h"
+#include "game_server_track_extended.h"
+#include "game_server_track_initialize.h"
 #include "game_main.h"
 #include "graphics/main_model_render_selection.h"
+#include "menus/audio_tick.h"
+#include "network/record_controller_finish.h"
+#include "network/socket_service.h"
+#include "physics/damage_classification.h"
+#include "physics/model_damage_input.h"
 #include "network/session_protected_double.h"
 #include "physics/coefficient_table.h"
 #include "physics/damage_condition_input.h"
@@ -246,7 +254,7 @@ sum_switch_value_loss(const void *switches, const volatile float &zero,
         core::binding_subtract_float(core::binding_load_float(value), old);
     const auto loss =
         core::binding_divide_float(difference, word_at<float>(&divisors[i]));
-    __asm__ volatile("faddp" : "=t"(sum) : "0"(loss), "u"(sum) : "st(1)");
+    sum += loss;
   }
   return sum;
 }
@@ -302,86 +310,36 @@ refresh_auxiliary_samples(Switches *switches, const float *factors,
 #else
     const auto sample = Sample(switches, index, nullptr);
 #endif
-    unsigned short status;
-    // The compare must see the unrounded sample, and the nonpopping
-    // store must happen before the status read.
-    __asm__ volatile("fcoms %[peak]\n\t"
-                     "fsts %[value]\n\t"
-                     "fnstsw %%ax\n\t"
-                     "testw $0x4100, %%ax\n\t"
-                     "jnz 1f\n\t"
-                     "fstps %[peak]\n\t"
-                     "jmp 2f\n"
-                     "1:\n\t"
-                     "fstp %%st(0)\n"
-                     "2:"
-                     : "=&a"(status), [peak] "+m"(peak), [value] "=m"(value)
-                     : "t"(sample)
-                     : "cc", "st");
-    if (status & 0x4100)
+    value = static_cast<float>(sample);
+    if (!(sample > static_cast<long double>(peak)))
       continue;
+    peak = static_cast<float>(sample);
 
     const auto first_scale = Scale();
-    __asm__ volatile("flds %[one]\n\t"
-                     "fsubs %[factor]\n\t"
-                     "fmulp %%st, %%st(1)\n\t"
-                     "fsubrs %[one]\n\t"
-                     "fmuls %[value]\n\t"
-                     "fstps %[scratch]"
-                     : [scratch] "=m"(scratch)
-                     : "t"(first_scale), [one] "m"(one),
-                       [factor] "m"(factors[index]), [value] "m"(value)
-                     : "st");
+    scratch = static_cast<float>(
+        (static_cast<long double>(one) -
+         (static_cast<long double>(one) - factors[index]) * first_scale) *
+        value);
 
     const auto second_scale = Scale();
-    __asm__ volatile("flds %[one]\n\t"
-                     "fsubs %[limit]\n\t"
-                     "fmulp %%st, %%st(1)\n\t"
-                     "fsubrs %[one]\n\t"
-                     "flds %[scratch]\n\t"
-                     "fcomp %%st(1)\n\t"
-                     "fnstsw %%ax\n\t"
-                     "testw $0x4100, %%ax\n\t"
-                     "jnz 1f\n\t"
-                     "fstps %[scratch]\n\t"
-                     "jmp 2f\n"
-                     "1:\n\t"
-                     "fstp %%st(0)\n"
-                     "2:\n\t"
-                     "flds %[value]\n\t"
-                     "fsubs %[scratch]\n\t"
-                     "fstps %[adjusted]"
-                     : [scratch] "+m"(scratch), [adjusted] "=m"(adjusted)
-                     : "t"(second_scale), [one] "m"(one),
-                       [limit] "m"(limits[index]), [value] "m"(value)
-                     : "ax", "cc", "st");
+    const long double limit_val =
+        static_cast<long double>(one) -
+        (static_cast<long double>(one) - limits[index]) * second_scale;
+    if (static_cast<long double>(scratch) > limit_val)
+      scratch = static_cast<float>(limit_val);
+    adjusted = static_cast<float>(static_cast<long double>(value) - scratch);
 
     if (index > 10)
       continue;
 
     const auto third_scale = Scale();
-    __asm__ volatile(
-        "fmuls %[quarter]\n\t"
-        "fstps %[scratch]\n\t"
-        "flds %[adjusted]\n\t"
-        "fcomps %[scratch]\n\t"
-        "fnstsw %%ax\n\t"
-        "testb $5, %%ah\n\t"
-        "jp 2f\n\t"
-        "flds %[value]\n\t"
-        "flds %[scratch]\n\t"
-        "fcomp %%st(1)\n\t"
-        "fnstsw %%ax\n\t"
-        "testb $5, %%ah\n\t"
-        "jp 1f\n\t"
-        "fstp %%st(0)\n\t"
-        "flds %[scratch]\n"
-        "1:\n\t"
-        "fstps %[adjusted]\n"
-        "2:"
-        : [scratch] "=m"(scratch), [adjusted] "+m"(adjusted)
-        : "t"(third_scale), [quarter] "m"(quarter), [value] "m"(value)
-        : "ax", "cc", "st");
+    scratch = static_cast<float>(third_scale * quarter);
+    if (static_cast<long double>(adjusted) < static_cast<long double>(scratch)) {
+      if (static_cast<long double>(scratch) < static_cast<long double>(value))
+        adjusted = scratch;
+      else
+        adjusted = value;
+    }
   }
 }
 
@@ -578,17 +536,6 @@ std::uint8_t *__cdecl selected_double_controller_00519b10() {
   return static_cast<std::uint8_t *>(selected_double_model()) + 0xc;
 }
 
-// Server 0055A1A0 reads the mode word without the null check used by other
-// getters.
-__declspec(noinline) std::uint16_t __cdecl selected_double_mode_0055a1a0() {
-  const auto index =
-      word_at<Word>(server_zero_state_00760000, 0x00c05848 - 0x00760000);
-  const auto address =
-      reinterpret_cast<std::uintptr_t>(server_zero_state_00760000) +
-      (0x00c05a05 - 0x00760000) + 8u * index;
-  return word_at<std::uint16_t>(reinterpret_cast<const void *>(address));
-}
-
 // Server 00550770. The mode selects which single is stored as a protected
 // double.
 std::uint8_t *__cdecl initialize_selected_double_00550770() {
@@ -597,6 +544,9 @@ std::uint8_t *__cdecl initialize_selected_double_00550770() {
       selected_double_controller_00519b10, write_server_protected_double<true>>(
       server_zero_state_00760000 + (0x00c04630 - 0x00760000));
 }
+
+void __cdecl release_track_slot_0050d290(std::uint32_t slot);
+void __cdecl release_track_particle_005835b0(std::uint8_t *particle);
 
 namespace {
 using Byte = std::uint8_t;
@@ -628,8 +578,7 @@ std::int32_t find_track_grid_slot(std::uint32_t model) {
 }
 
 long double track_sqrt(long double value) {
-  __asm__ volatile("fsqrt" : "+t"(value));
-  return value;
+  return __builtin_sqrtl(value);
 }
 
 // Server 004F6FC0: sample in reverse table order before recomputing the
@@ -883,69 +832,26 @@ void assign_track_damage_event(Word (&packet)[4], Word event) {
   flags = (flags & ~0xfc00u) | ((event << 10) & 0xfc00u);
 }
 
-// 005835B0 unlinks a track particle and pushes it back onto the live pool's
-// free list.
-void release_track_particle(Byte *particle) {
-  auto *const pool = dedicated_track_cell(0x00d69648);
-  auto &count = word_at<Word>(pool, 4);
-  const auto remaining = count - 1u;
-  auto &head = word_at<Byte *>(pool, 8);
-  auto *const first = head;
-  count = remaining;
-  auto &tail = word_at<Byte *>(pool, 12);
-  if (first == particle) {
-    if (tail == particle)
-      tail = nullptr;
-    auto *const next = word_at<Byte *>(particle, 0xa8);
-    head = next;
-    if (next)
-      word_at<Byte *>(next, 0xac) = nullptr;
-  } else {
-    auto *const next = word_at<Byte *>(particle, 0xa8);
-    auto *const previous = word_at<Byte *>(particle, 0xac);
-    word_at<Byte *>(previous, 0xa8) = next;
-    if (next)
-      word_at<Byte *>(next, 0xac) = word_at<Byte *>(particle, 0xac);
-    else
-      tail = word_at<Byte *>(particle, 0xac);
-  }
-  word_at<Word>(particle, 0x28) = 0xffffffffu;
-  auto &free = word_at<Byte *>(pool);
-  word_at<Byte *>(particle, 0xa8) = free;
-  free = particle;
-}
-
-// 0050D220 and 0050D290 release short/long rows, then the three separate
-// particles.
-void __cdecl release_track_pending_0050d220() {
+// Server 0050D220. Clear each pending byte after releasing its row, then
+// release the standalone particles while preserving their read/clear order.
+__declspec(noinline) void __cdecl release_track_pending_0050d220() {
   auto *const pending = dedicated_track_cell(0x00b8e27c);
   for (unsigned index = 0; index != 15; ++index) {
     if (!word_at<Byte>(pending, index))
       continue;
-    const auto short_row = index < 13;
-    auto *const row =
-        dedicated_track_cell(short_row ? 0x00b8e460 + index * 0x50
-                                       : 0x00b8e9a0 + (index - 13) * 0x94);
-    const auto count = short_row ? 20u : 37u;
-    for (unsigned slot = 0; slot != count; ++slot) {
-      auto &entry = word_at<Byte *>(row, slot * 4u);
-      if (auto *const particle = entry) {
-        release_track_particle(particle);
-        entry = nullptr;
-      }
-    }
+    release_track_slot_0050d290(index);
     word_at<Byte>(pending, index) = 0;
   }
   auto *const slots = dedicated_track_cell(0x00b8eb64);
   auto *current = word_at<Byte *>(slots);
   for (unsigned i = 0; i != 2; ++i) {
     if (current)
-      release_track_particle(current);
+      release_track_particle_005835b0(current);
     current = word_at<Byte *>(slots, (i + 1) * 4);
     word_at<Byte *>(slots, i * 4) = nullptr;
   }
   if (current)
-    release_track_particle(current);
+    release_track_particle_005835b0(current);
   word_at<Byte *>(slots, 8) = nullptr;
 }
 
@@ -1053,6 +959,64 @@ std::int32_t average_dedicated_track_timing(float &average) {
   return selected;
 }
 } // namespace
+
+// Server 005835B0 unlinks a track particle and pushes it onto the live pool's
+// free list. Keep one cdecl owner for both after-refresh release paths.
+__declspec(noinline) void __cdecl
+release_track_particle_005835b0(std::uint8_t *particle) {
+  auto *const pool = dedicated_track_cell(0x00d69648);
+  auto &count = word_at<Word>(pool, 4);
+  const auto remaining = count - 1u;
+  auto &head = word_at<Byte *>(pool, 8);
+  auto *const first = head;
+  count = remaining;
+  auto &tail = word_at<Byte *>(pool, 12);
+  if (first == particle) {
+    if (tail == particle)
+      tail = nullptr;
+    auto *const next = word_at<Byte *>(particle, 0xa8);
+    head = next;
+    if (next)
+      word_at<Byte *>(next, 0xac) = nullptr;
+  } else {
+    auto *const next = word_at<Byte *>(particle, 0xa8);
+    auto *const previous = word_at<Byte *>(particle, 0xac);
+    word_at<Byte *>(previous, 0xa8) = next;
+    if (next)
+      word_at<Byte *>(next, 0xac) = word_at<Byte *>(particle, 0xac);
+    else
+      tail = word_at<Byte *>(particle, 0xac);
+  }
+  word_at<Word>(particle, 0x28) = 0xffffffffu;
+  auto &free = word_at<Byte *>(pool);
+  word_at<Byte *>(particle, 0xa8) = free;
+  free = particle;
+}
+
+// Server 0050D290. A slot selects a short or long row in the live particle table.
+__declspec(noinline) void __cdecl release_track_slot_0050d290(std::uint32_t slot) {
+  const bool short_row = static_cast<std::int32_t>(slot) < 13;
+  // The compare is signed, but the row and entry addresses wrap as DWORDs.
+  const auto short_home =
+      reinterpret_cast<std::uintptr_t>(dedicated_track_cell(0x00b8e460u));
+  const auto long_home =
+      reinterpret_cast<std::uintptr_t>(dedicated_track_cell(0x00b8e9a0u));
+  const auto row = short_row ? short_home + slot * 0x50u
+                             : long_home + (slot - 13u) * 0x94u;
+  const auto count = short_row ? 20u : 37u;
+  for (unsigned index = 0; index != count; ++index) {
+    auto &entry =
+        word_at<Byte *>(reinterpret_cast<const void *>(row + index * 4u));
+    if (auto *const particle = entry) {
+      release_track_particle_005835b0(particle);
+      entry = nullptr;
+    }
+  }
+}
+
+void __cdecl release_after_refresh_pending_0050d220() {
+  [[clang::musttail]] return release_track_pending_0050d220();
+}
 
 // Server 0052DFF0 snapshots the event, the session header, then the packed
 // model damage.
@@ -1416,3 +1380,538 @@ std::uint8_t *__cdecl initialize_selected_double_00550c60() {
 } // namespace network
 #endif
 } // namespace nr2003
+
+#if defined(NR2003_SERVER_FOREGROUND)
+namespace nr2003::server {
+std::uint32_t __cdecl transform_replay_vector_005f6830(float *, const float *, const float *);
+void __cdecl write_track_position_005f53e0(void *, const void *);
+void __cdecl normalize_track_vector_005f6580(float *);
+std::int32_t __cdecl task_get_rate_005f7760();
+void __cdecl queue_expanded_damage_005ac8e0(const void *);
+// Already owned by the two Server BGCar packet slots.
+extern "C" void *__cdecl server_bgcar_server_packet_005928c0(void *);
+#define EXPAND_PROVIDER phase_four_provider_00592870
+#define EXPAND_COMMIT commit_expand_damage_005488e0
+#define EXPAND_MODEL model_render_record_00562a80
+#define EXPAND_PACKET server_bgcar_server_packet_005928c0
+#define EXPAND_PREFIX_EQUAL expanded_damage_prefix_equal_00547a30
+#define EXPAND_QUEUE queue_expanded_damage_005ac8e0
+#define EXPAND_DESCRIPTOR_VECTOR read_damage_descriptor_vector_00548270
+#define EXPAND_TRANSFORM transform_replay_vector_005f6830
+#define EXPAND_ANGLES extract_track_frame_angles_005f6fd0
+#define EXPAND_POSITION write_track_position_005f53e0
+#define EXPAND_RNG core::server_random_uniform_005f51c0
+#define EXPAND_NORMALIZE normalize_track_vector_005f6580
+#define EXPAND_RATE task_get_rate_005f7760
+#define EXPAND_LIVE(main, server) server_zero_state_00760000 + (server - 0x00760000)
+#else
+namespace nr2003::core {
+#define EXPAND_PROVIDER phase_four_provider_00592d60
+#define EXPAND_COMMIT commit_expand_damage_00548dd0
+#define EXPAND_MODEL server_model_interface_00562f70
+#define EXPAND_PACKET server_model_packet_00592db0
+#define EXPAND_PREFIX_EQUAL nr::physics::damage_prefix_equal_00547f20
+#define EXPAND_QUEUE network::queue_record_controller_event_005acdd0
+#define EXPAND_DESCRIPTOR_VECTOR nr::physics::read_damage_descriptor_vector_00548760
+#define EXPAND_TRANSFORM menus::transform_audio_voice_vector_005f6d20
+#define EXPAND_ANGLES extract_track_frame_angles_005f74c0
+#define EXPAND_POSITION write_track_position_005f58d0
+#define EXPAND_RNG random_uniform_005f56b0
+#define EXPAND_NORMALIZE nr::physics::normalize_track_vector_005f6a70
+#define EXPAND_RATE network::task_rate_005f7c50
+#define EXPAND_LIVE(main, server) main_zero_state_00761000 + (main - 0x00761000)
+#endif
+
+namespace {
+// Immutable binary32 bits agree in both editions; the suffix gives Main's address.
+const std::uint32_t damage_literal_006e97d8 = 0x3f800000u;
+const std::uint32_t damage_literal_006e981c = 0x3f333333u;
+const std::uint32_t damage_literal_006e9824 = 0x3e4ccccdu;
+const std::uint32_t damage_literal_006ea44c = 0x3f000000u;
+const std::uint32_t damage_literal_006ea454 = 0x00000000u;
+const std::uint32_t damage_literal_006ea470 = 0x3ecccccdu;
+const std::uint32_t damage_literal_006ea4a0 = 0x40000000u;
+const std::uint32_t damage_literal_006ea4a8 = 0xbf800000u;
+const std::uint32_t damage_literal_006ed6c8 = 0x3f400000u;
+const std::uint32_t damage_literal_006ee4c8 = 0x3e23d70au;
+const std::uint32_t damage_literal_006ee5e0 = 0x41900000u;
+const std::uint32_t damage_literal_006ef640 = 0x3e99999au;
+const std::uint32_t damage_literal_006f3e2c = 0x40c00000u;
+const std::uint32_t damage_literal_006f3e30 = 0x3f7d70a4u;
+const std::uint32_t damage_literal_006f3fe8 = 0x38d1b717u;
+const std::uint32_t damage_literal_006f4110 = 0x3f70a3d7u;
+const std::uint32_t damage_literal_006f5e58 = 0x40c90fdcu;
+const std::uint32_t damage_literal_006f664c = 0xbe99999au;
+const std::uint32_t damage_literal_006f6868 = 0x3fa66666u;
+const std::uint32_t damage_literal_006f68d8 = 0x40e00000u;
+const std::uint32_t damage_literal_006f6920 = 0x411cf5c3u;
+const std::uint32_t damage_literal_006f6930 = 0x3f7e353fu;
+const std::uint32_t damage_literal_006f6934 = 0x3f7d2f1bu;
+
+#if defined(NR2003_SERVER_FOREGROUND)
+// Server 006F46B8..006F479E, its edition's eleven packed 21-byte rows.
+alignas(8) const std::uint8_t server_damage_descriptors[] = {
+    0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x01, 0x64, 0x5f, 0x17, 0xc0, 0x78, 0x3f, 0xee, 0xbc, 0xd5, 0x98, 0x50, 0x3e,
+    0x03, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x01, 0x5e, 0xcf, 0xd6, 0x3f, 0x81, 0xee, 0x8b, 0x3d, 0x08, 0x29, 0xae, 0xbd,
+    0x06, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x01, 0xf0, 0x33, 0xa0, 0x3f, 0x1d, 0xe8, 0x40, 0x3f, 0xa6, 0x24, 0xab, 0x3d,
+    0x09, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x01, 0x21, 0x5f, 0x9b, 0x3f, 0x9a, 0x06, 0x39, 0xbf, 0x72, 0x31, 0xc6, 0x3d,
+    0x0c, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x01, 0x09, 0x4b, 0xfc, 0xbf, 0xe0, 0x36, 0x39, 0x3f, 0x4d, 0x9f, 0x8d, 0x3e,
+    0x0f, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x01, 0x41, 0xbf, 0xf4, 0xbf, 0x64, 0xb0, 0x39, 0xbf, 0xa9, 0xb0, 0x48, 0x3e,
+    0x12, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x01, 0x37, 0xaa, 0xa5, 0x3f, 0xd8, 0x21, 0x23, 0x3b, 0x13, 0x34, 0xc4, 0x3e,
+    0x15, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x18, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x1b, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x1e, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+static_assert(sizeof(server_damage_descriptors) == 11 * 21);
+
+// Server 00548270..0054829E. Each unaligned DWORD read precedes its store.
+__declspec(noinline) Word __cdecl read_damage_descriptor_vector_00548270(
+    void *output, Word index) {
+  const auto *source = server_damage_descriptors + 21u * index + 9u;
+  word_at<Word>(output, 0) = word_at<Word>(source, 0);
+  word_at<Word>(output, 4) = word_at<Word>(source, 4);
+  const auto last = word_at<Word>(source, 8);
+  word_at<Word>(output, 8) = last;
+  return last;
+}
+
+// Server 00547A30..00547A55.
+bool __cdecl expanded_damage_prefix_equal_00547a30(const void *lhs,
+                                                   const void *rhs) {
+  const auto *a = static_cast<const volatile std::uint8_t *>(lhs);
+  const auto *b = static_cast<const volatile std::uint8_t *>(rhs);
+  for (unsigned i = 0; i != 0x10; ++i) {
+    if (a[i] != b[i])
+      return false;
+  }
+  return true;
+}
+#endif
+
+__forceinline float damage_literal_f(Word bits) {
+  return __builtin_bit_cast(float, bits);
+}
+
+__forceinline std::int32_t truncate_damage_i32(long double value) {
+  return static_cast<std::int32_t>(core::binding_truncate_integer(value));
+}
+
+__forceinline long double expand_rng() {
+  using RngFn = long double(__cdecl *)(std::uint32_t);
+  return reinterpret_cast<RngFn>(reinterpret_cast<void *>(&EXPAND_RNG))(0);
+}
+
+// Effect point Main 00563430..00563457 / Server 00562F40..00562F67.
+__declspec(noinline) Word __cdecl read_damage_effect_point(void *output, Word index) {
+  const auto *source = EXPAND_LIVE(0x00c533c8, 0x00c52438) + 12u * index;
+  word_at<Word>(output, 0) = word_at<Word>(source, 0);
+  word_at<Word>(output, 4) = word_at<Word>(source, 4);
+  const auto last = word_at<Word>(source, 8);
+  word_at<Word>(output, 8) = last;
+  return last;
+}
+
+// Threshold Main 00549C00..00549C3D / Server 00549710..0054974D.
+void __cdecl begin_damage_threshold(Word model_index) {
+  auto *const model = static_cast<std::uint8_t *>(EXPAND_MODEL(model_index));
+  if (!model || word_at<std::int32_t>(model, 0x148b) != 0)
+    return;
+  const auto rate = static_cast<std::int32_t>(EXPAND_RATE());
+  const long double scaled =
+      static_cast<long double>(rate) * damage_literal_f(damage_literal_006e9824);
+  word_at<std::int32_t>(model, 0x148b) = truncate_damage_i32(scaled);
+}
+
+// Pool release Main 00585970..0058599E / Server 00585480..005854AE.
+__declspec(noinline) void __cdecl release_damage_effect_slot(const void *effect) {
+  const auto index = word_at<std::int32_t>(effect, 0x92);
+  if (index < 0 || index >= 32)
+    return;
+  word_at<std::uint8_t>(EXPAND_LIVE(0x00d7cae0, 0x00d7bb50), index) = 0;
+  word_at<std::uint8_t>(EXPAND_LIVE(0x00d7cb00, 0x00d7bb70), index) = 0;
+  auto &first_free = word_at<std::int32_t>(EXPAND_LIVE(0x00d7cb20, 0x00d7bb90));
+  if (first_free > index)
+    first_free = index;
+}
+
+// Track predicate Main 005163FA..005164CB / Server 00515F0A..00515FDB.
+bool __cdecl damage_effect_outside_track(const void *frame) {
+  const auto seg_index = static_cast<std::int32_t>(word_at<Word>(frame, 0x54) & 0x7fffu);
+  if (seg_index < 0 || seg_index >= word_at<std::int32_t>(EXPAND_LIVE(0x00bad920, 0x00bac990)))
+    return false;
+  const auto *const seg =
+      word_at<const std::uint8_t *>(EXPAND_LIVE(0x00bcf734, 0x00bce7a4)) +
+      static_cast<Word>(seg_index) * 0x1550u;
+  long double along =
+      static_cast<long double>(word_at<float>(frame, 0x3c)) - word_at<float>(seg, 4);
+  if (along < damage_literal_f(damage_literal_006ea4a8))
+    along += word_at<float>(EXPAND_LIVE(0x00bad918, 0x00bac988));
+  const float frac = static_cast<float>(along * word_at<float>(seg, 0xc));
+  const auto first_edge = word_at<std::int32_t>(seg, 0x60);
+  const auto last_edge = word_at<std::int32_t>(seg, 0x64);
+  if (last_edge <= first_edge)
+    return word_at<Word>(frame, 0x4c) != 0;
+
+  const auto *const row_lo = seg + 0x8d8u + static_cast<Word>(first_edge) * 0x108u;
+  const auto *const row_hi = seg + 0x8d8u + static_cast<Word>(last_edge) * 0x108u;
+  const long double lateral = word_at<float>(frame, 0x40);
+  const long double lo =
+      (static_cast<long double>(word_at<float>(row_lo, 0x54)) - word_at<float>(row_lo, 0x50)) *
+          frac +
+      word_at<float>(row_lo, 0x50);
+  if (!(lo <= lateral))
+    return false;
+  const long double hi =
+      (static_cast<long double>(word_at<float>(row_hi, 0x54)) - word_at<float>(row_hi, 0x50)) *
+          frac +
+      word_at<float>(row_hi, 0x50);
+  return hi >= lateral;
+}
+
+// Effect advance Main 005859A0..00585B4C / Server 005854B0..0058565C.
+bool __cdecl advance_damage_effect(std::uint8_t *effect, float dt) {
+  const auto max_age = truncate_damage_i32(
+      static_cast<long double>(word_at<std::int32_t>(EXPAND_LIVE(0x00c07560, 0x00c065d0))) *
+      damage_literal_f(damage_literal_006f68d8));
+  if (word_at<std::int32_t>(effect, 0x8c) > max_age) {
+    release_damage_effect_slot(effect);
+    return false;
+  }
+
+  const float vel_damp = damage_literal_f(damage_literal_006f6934);
+  const float ang_damp = damage_literal_f(damage_literal_006f6930);
+  for (unsigned i = 0; i != 3; ++i) {
+    word_at<float>(effect, 0x10u + 4u * i) = static_cast<float>(
+        static_cast<long double>(word_at<float>(effect, 0x10u + 4u * i)) * vel_damp);
+  }
+  for (unsigned i = 0; i != 3; ++i) {
+    word_at<float>(effect, 0x28u + 4u * i) = static_cast<float>(
+        static_cast<long double>(word_at<float>(effect, 0x28u + 4u * i)) * ang_damp);
+  }
+
+  const float two_pi = damage_literal_f(damage_literal_006f5e58);
+  const float zero = damage_literal_f(damage_literal_006ea454);
+  for (unsigned i = 0; i != 3; ++i) {
+    auto &angle = word_at<float>(effect, 0x1cu + 4u * i);
+    const float updated = static_cast<float>(
+        static_cast<long double>(dt) * word_at<float>(effect, 0x28u + 4u * i) + angle);
+    angle = updated;
+    if (updated > two_pi) {
+      long double v = updated;
+      do {
+        v -= two_pi;
+      } while (v > two_pi);
+      angle = static_cast<float>(v);
+    }
+    long double v = angle;
+    if (v < zero) {
+      do {
+        v += two_pi;
+      } while (v < zero);
+      angle = static_cast<float>(v);
+    }
+  }
+
+  for (unsigned i = 0; i != 3; ++i) {
+    word_at<float>(effect, 4u + 4u * i) = static_cast<float>(
+        static_cast<long double>(dt) * word_at<float>(effect, 0x10u + 4u * i) +
+        word_at<float>(effect, 4u + 4u * i));
+  }
+  EXPAND_POSITION(effect + 0x34, effect + 4);
+  if (word_at<Word>(effect, 0x80) == 0 || !damage_effect_outside_track(effect + 0x34)) {
+    release_damage_effect_slot(effect);
+    return false;
+  }
+
+  const long double vz =
+      static_cast<long double>(word_at<float>(effect, 0x18)) -
+      static_cast<long double>(dt) * damage_literal_f(damage_literal_006f6920);
+  word_at<float>(effect, 0x18) = static_cast<float>(vz);
+  if (word_at<float>(effect, 0xc) < word_at<float>(effect, 0x64)) {
+    const float slide = damage_literal_f(damage_literal_006f4110);
+    word_at<Word>(effect, 0x28) = 0;
+    word_at<Word>(effect, 0xc) = word_at<Word>(effect, 0x64);
+    word_at<Word>(effect, 0x2c) = 0;
+    word_at<Word>(effect, 0x30) = 0;
+    word_at<float>(effect, 0x10) = static_cast<float>(
+        static_cast<long double>(word_at<float>(effect, 0x10)) * slide);
+    word_at<float>(effect, 0x14) = static_cast<float>(
+        static_cast<long double>(word_at<float>(effect, 0x14)) * slide);
+    const long double bounced =
+        vz * damage_literal_f(damage_literal_006f664c) -
+        damage_literal_f(damage_literal_006ef640);
+    word_at<float>(effect, 0x18) = static_cast<float>(bounced);
+    if (bounced < zero)
+      word_at<Word>(effect, 0x18) = 0;
+  }
+  return true;
+}
+
+// Pool selection Main 005861E0..005862BE / Server 00585CF0..00585DCE.
+// The stock fixed comparators prefer type 1, then type 2, then any used row.
+// In each pass the highest signed age wins; the first row wins ties.
+__declspec(noinline) std::uint8_t *__cdecl reuse_damage_effect_slot() {
+  auto *const used = EXPAND_LIVE(0x00d7cae0, 0x00d7bb50);
+  auto *const records = EXPAND_LIVE(0x00d7b7a0, 0x00d7a810);
+  for (Word pass = 1; pass <= 3; ++pass) {
+    std::uint8_t *selected = nullptr;
+    for (Word index = 0; index < 32; ++index) {
+      if (word_at<std::uint8_t>(used, index) == 0)
+        continue;
+      auto *const candidate = records + 0x9au * index;
+      if (pass != 3 && word_at<Word>(candidate) != pass)
+        continue;
+      if (selected != nullptr) {
+        const auto age = word_at<std::int32_t>(candidate, 0x8c);
+        if (age <= word_at<std::int32_t>(selected, 0x8c))
+          continue;
+      }
+      selected = candidate;
+    }
+    if (selected != nullptr)
+      return selected;
+  }
+  return nullptr;
+}
+
+// Broadcast Main 00585E30..005861D7 / Server 00585940..00585CE7.
+Word __cdecl broadcast_damage_effect(const float *pos, const float *vel,
+                                     Word model_index, Word part_index,
+                                     float dt) {
+  const long double vx = vel[0];
+  const long double vy = vel[1];
+  const long double vz = vel[2];
+  const float vel_len =
+      static_cast<float>(__builtin_sqrtl(vx * vx + vy * vy + vz * vz));
+  const float inv_len =
+      (vel_len > damage_literal_f(damage_literal_006f3fe8))
+          ? static_cast<float>(
+                static_cast<long double>(damage_literal_f(damage_literal_006e97d8)) /
+                vel_len)
+          : 1.0f;
+
+  auto *const model = static_cast<const std::uint8_t *>(EXPAND_MODEL(model_index));
+  if (word_at<Word>(model, 0x596) == 0)
+    return 1;
+
+  Word angles[3]{};
+  const auto *const model_frame = word_at<const std::uint8_t *>(model, 0x5ae);
+  EXPAND_ANGLES(&angles[0], &angles[1], &angles[2], model_frame + 0x58);
+
+  auto *const used = EXPAND_LIVE(0x00d7cae0, 0x00d7bb50);
+  auto *const dirty = EXPAND_LIVE(0x00d7cb00, 0x00d7bb70);
+  auto &first_free = word_at<std::int32_t>(EXPAND_LIVE(0x00d7cb20, 0x00d7bb90));
+  auto *const records = EXPAND_LIVE(0x00d7b7a0, 0x00d7a810);
+
+  std::uint8_t *effect = nullptr;
+  const std::int32_t slot = first_free;
+  if (slot < 32) {
+    word_at<std::uint8_t>(used, slot) = 1;
+    word_at<std::uint8_t>(dirty, slot) = 1;
+    std::int32_t next_free = first_free;
+    do {
+      ++next_free;
+      first_free = next_free;
+    } while (next_free < 32 && word_at<std::uint8_t>(used, next_free) != 0);
+    if (slot < 0) {
+      effect = reuse_damage_effect_slot();
+    } else if (word_at<std::uint8_t>(used, slot) != 0) {
+      word_at<std::uint8_t>(dirty, slot) = 1;
+      effect = records + static_cast<Word>(slot) * 0x9au;
+      word_at<std::int32_t>(effect, 0x92) = slot;
+    } else {
+      effect = reuse_damage_effect_slot();
+    }
+  } else {
+    effect = reuse_damage_effect_slot();
+  }
+
+  word_at<Word>(effect, 0) = 2;
+  auto &seq_counter = word_at<Word>(EXPAND_LIVE(0x00d7cb28, 0x00d7bb98));
+  word_at<Word>(effect, 0x96) = seq_counter;
+  seq_counter = seq_counter + 1u;
+
+  std::uint16_t packed_meta = word_at<std::uint16_t>(effect, 0x90);
+  packed_meta = static_cast<std::uint16_t>((packed_meta & 0xff80u) | (model_index & 0x7fu));
+  word_at<std::uint16_t>(effect, 0x90) = packed_meta;
+  const std::uint16_t sub_type = word_at<std::uint8_t>(model, 0x58e) & 7u;
+  packed_meta = static_cast<std::uint16_t>((packed_meta & 0xc7ffu) | (sub_type << 11));
+  packed_meta = static_cast<std::uint16_t>((packed_meta & 0xf87fu) | ((part_index & 0xfu) << 7));
+  word_at<std::uint16_t>(effect, 0x90) = packed_meta;
+
+  word_at<Word>(effect, 4) = word_at<Word>(pos, 0);
+  word_at<Word>(effect, 8) = word_at<Word>(pos, 4);
+  word_at<Word>(effect, 0xc) = word_at<Word>(pos, 8);
+  EXPAND_POSITION(effect + 0x34, effect + 4);
+  if (word_at<float>(effect, 0x64) > word_at<float>(effect, 0xc))
+    word_at<Word>(effect, 0xc) = word_at<Word>(effect, 0x64);
+
+  const float one = damage_literal_f(damage_literal_006e97d8);
+  const float half = damage_literal_f(damage_literal_006ea44c);
+  const float spread = damage_literal_f(damage_literal_006f6868);
+  float dir[3] = {vel[0], vel[1], vel[2]};
+  const float weight[3] = {
+      static_cast<float>(static_cast<long double>(one) - static_cast<long double>(dir[0]) * inv_len),
+      static_cast<float>(static_cast<long double>(one) - static_cast<long double>(dir[1]) * inv_len),
+      static_cast<float>(static_cast<long double>(one) - static_cast<long double>(dir[2]) * inv_len),
+  };
+  for (unsigned i = 0; i != 3; ++i) {
+    const long double jitter =
+        (expand_rng() - half) * weight[i] * vel_len * spread;
+    dir[i] = static_cast<float>(jitter + dir[i]);
+  }
+  EXPAND_NORMALIZE(dir);
+
+  const long double speed =
+      expand_rng() * vel_len *
+      damage_literal_f(damage_literal_006ed6c8);
+  word_at<float>(effect, 0x10) = static_cast<float>(static_cast<long double>(dir[0]) * speed);
+  word_at<float>(effect, 0x14) = static_cast<float>(static_cast<long double>(dir[1]) * speed);
+  word_at<float>(effect, 0x18) = static_cast<float>(static_cast<long double>(dir[2]) * speed);
+  const float zero = damage_literal_f(damage_literal_006ea454);
+  if (word_at<float>(effect, 0x18) < zero)
+    word_at<float>(effect, 0x18) = -word_at<float>(effect, 0x18);
+
+  const float two_pi = damage_literal_f(damage_literal_006f5e58);
+  for (unsigned i = 0; i != 3; ++i) {
+    word_at<Word>(effect, 0x1cu + 4u * i) = angles[i];
+    auto &angle = word_at<float>(effect, 0x1cu + 4u * i);
+    long double v = angle;
+    if (v > two_pi) {
+      do {
+        v -= two_pi;
+      } while (v > two_pi);
+      angle = static_cast<float>(v);
+    }
+    v = angle;
+    if (v < zero) {
+      do {
+        v += two_pi;
+      } while (v < zero);
+      angle = static_cast<float>(v);
+    }
+  }
+
+  word_at<float>(effect, 0x28) = static_cast<float>(
+      expand_rng() * damage_literal_f(damage_literal_006ee5e0));
+  word_at<float>(effect, 0x2c) = static_cast<float>(
+      expand_rng() * damage_literal_f(damage_literal_006f3e2c));
+  word_at<float>(effect, 0x30) = static_cast<float>(
+      expand_rng() * damage_literal_f(damage_literal_006ee5e0));
+  word_at<Word>(effect, 0x8c) = 0;
+
+  if (dt > zero) {
+    const float step = static_cast<float>(
+        static_cast<long double>(word_at<float>(EXPAND_LIVE(0x00c074c4, 0x00c06534))) * dt);
+    advance_damage_effect(effect, step);
+  }
+  return 1;
+}
+
+// Commit Main 00548DD0..005490EC / Server 005488E0..00548BFC.
+void __cdecl EXPAND_COMMIT(void *live_arg, const void *incoming_arg) {
+  const float high_threshold = damage_literal_f(damage_literal_006f3e30);
+  const float delta_threshold = damage_literal_f(damage_literal_006ea470);
+  const float reset_threshold = damage_literal_f(damage_literal_006e981c);
+  const Word model_index = word_at<Word>(incoming_arg, 4) & 0x7fu;
+
+  if (word_at<float>(incoming_arg, 0x58) > high_threshold &&
+      (static_cast<long double>(word_at<float>(incoming_arg, 0x58)) -
+       word_at<float>(live_arg, 0x58)) > delta_threshold) {
+    begin_damage_threshold(model_index);
+  }
+
+  if (word_at<float>(live_arg, 0x58) > high_threshold &&
+      word_at<float>(incoming_arg, 0x58) < reset_threshold) {
+    if (auto *const model = static_cast<std::uint8_t *>(EXPAND_MODEL(model_index))) {
+      if (word_at<Word>(model, 0x148b) != 0)
+        word_at<Word>(model, 0x148b) = 0;
+    }
+  }
+
+  if (word_at<float>(incoming_arg, 0x58) > high_threshold &&
+      (static_cast<long double>(word_at<float>(incoming_arg, 0x58)) -
+       word_at<float>(live_arg, 0x58)) > delta_threshold) {
+    begin_damage_threshold(model_index);
+  }
+
+  const float detach_level = damage_literal_f(damage_literal_006ea4a0);
+  for (Word part = 0; part < 11; ++part) {
+    const float incoming_val = word_at<float>(incoming_arg, 0x10u + 4u * part);
+    const float live_val = word_at<float>(live_arg, 0x10u + 4u * part);
+    if (incoming_val == detach_level && live_val != detach_level) {
+      const auto *const model = static_cast<const std::uint8_t *>(EXPAND_MODEL(model_index));
+      if (word_at<Word>(model, 4) != 0) {
+        const auto *const frame = word_at<const std::uint8_t *>(model, 0x5ae);
+        float local_vec[3]{};
+        float world_vec[3]{};
+        EXPAND_DESCRIPTOR_VECTOR(local_vec, part);
+        EXPAND_TRANSFORM(world_vec, reinterpret_cast<const float *>(frame + 0x58), local_vec);
+        const long double wx = static_cast<long double>(word_at<float>(frame, 0)) + world_vec[0];
+        const long double wy = static_cast<long double>(word_at<float>(frame, 4)) + world_vec[1];
+        const long double wz = static_cast<long double>(word_at<float>(frame, 8)) + world_vec[2];
+        world_vec[0] = static_cast<float>(wx);
+        world_vec[1] = static_cast<float>(wy);
+        world_vec[2] = static_cast<float>(wz);
+        broadcast_damage_effect(world_vec, reinterpret_cast<const float *>(frame + 0xc),
+                                model_index, part, 0.0f);
+      }
+    }
+  }
+
+  const float zero = damage_literal_f(damage_literal_006ea454);
+  const float lat_step = damage_literal_f(damage_literal_006e9824);
+  const float height_step = damage_literal_f(damage_literal_006ee4c8);
+  for (Word wheel = 0; wheel < 4; ++wheel) {
+    const Word shift = wheel * 2u;
+    const Word incoming_state = ((word_at<std::uint16_t>(incoming_arg, 2) & 0xfffu) >> shift) & 3u;
+    const Word live_state = ((word_at<std::uint16_t>(live_arg, 2) & 0xfffu) >> shift) & 3u;
+    if (incoming_state == 3u && live_state != 3u) {
+      const auto *const model = static_cast<const std::uint8_t *>(EXPAND_MODEL(model_index));
+      if (word_at<Word>(model, 4) != 0) {
+        const auto *const frame = word_at<const std::uint8_t *>(model, 0x5ae);
+        float point[3]{};
+        float transformed[3]{};
+        read_damage_effect_point(point, wheel);
+        EXPAND_TRANSFORM(transformed, reinterpret_cast<const float *>(frame + 0x58), point);
+        point[1] = static_cast<float>(
+            point[1] > zero ? (static_cast<long double>(point[1]) - lat_step)
+                            : (static_cast<long double>(point[1]) + lat_step));
+        point[2] = static_cast<float>(static_cast<long double>(point[2]) + height_step);
+        EXPAND_TRANSFORM(transformed, reinterpret_cast<const float *>(frame + 0x58), point);
+      }
+    }
+  }
+}
+
+} // namespace
+
+// Main 00592D60 / Server 00592870. Queue the live prefix before the incoming
+// one; the final call applies the live/incoming damage transition, not encoding.
+void __cdecl EXPAND_PROVIDER(void *input) {
+  const auto index = word_at<Word>(input, 4) & 0x7fu;
+  auto *const live = EXPAND_PACKET(EXPAND_MODEL(index));
+  if (EXPAND_PREFIX_EQUAL(live, input))
+    return;
+  EXPAND_QUEUE(live);
+  EXPAND_QUEUE(input);
+  EXPAND_COMMIT(live, input);
+}
+
+} // namespace nr2003::{core,server}
+
+#undef EXPAND_PROVIDER
+#undef EXPAND_COMMIT
+#undef EXPAND_MODEL
+#undef EXPAND_PACKET
+#undef EXPAND_PREFIX_EQUAL
+#undef EXPAND_QUEUE
+#undef EXPAND_DESCRIPTOR_VECTOR
+#undef EXPAND_TRANSFORM
+#undef EXPAND_ANGLES
+#undef EXPAND_POSITION
+#undef EXPAND_RNG
+#undef EXPAND_NORMALIZE
+#undef EXPAND_RATE
+#undef EXPAND_LIVE

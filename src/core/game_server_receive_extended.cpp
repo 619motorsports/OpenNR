@@ -29,11 +29,7 @@ constexpr auto build_two = build_track_reset_two_005a2c10;
 
 // NR2003.exe 005A1740, 193 bytes.
 __declspec(noinline) std::uint32_t __thiscall ServerModelReceiver::receive_extended_005a1740(std::uint8_t* packet) {
-    std::uint8_t* input;
-    __asm {
-        mov eax, packet
-        mov input, eax
-    }
+    auto* const input = packet;
     auto* object = reinterpret_cast<std::uint8_t*>(this);
 #endif
     track_reset_field<std::uint32_t>(object, 0x5B6) = 0;

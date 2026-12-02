@@ -5,10 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__)
-#error PortalDescriptor requires Win32 MSVC.
-#endif
+#include <cstring>
 
 #pragma runtime_checks("", off)
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -108,17 +105,14 @@ char PORTAL_REG_TEXT[17] = "PortalDescriptor";
 char PORTAL_NAME_TEXT[17] = "PortalDescriptor";
 char PORTAL_FORMAT[21] = "%snum_vertices = %d\n";
 
-// Both ChildNode providers return the receiver in EAX and EDX.
-__declspec(naked) void *__fastcall PORTAL_CTOR(void *) {
-  __asm {
-        call PORTAL_BASE_CTOR
-        xor ecx, ecx
-        mov dword ptr [eax], offset PORTAL_METHODS
-        mov [eax + 0ch], ecx
-        mov [eax + 10h], ecx
-        mov [eax + 14h], ecx
-        ret
-  }
+void *__fastcall PORTAL_CTOR(void *object) {
+  auto *const base = PORTAL_BASE_CTOR(object);
+  auto *const portal = static_cast<PortalFields *>(base);
+  portal->methods = &PORTAL_METHODS;
+  portal->vertex_count = 0;
+  portal->vertex_data = nullptr;
+  portal->child = nullptr;
+  return base;
 }
 
 __declspec(noinline) void __fastcall PORTAL_DISPOSE(void *object) {
@@ -134,107 +128,47 @@ __declspec(noinline) void __fastcall PORTAL_DISPOSE(void *object) {
   PORTAL_BASE_DISPOSE(object);
 }
 
-__declspec(naked) void *__cdecl PORTAL_CREATE() {
-  __asm {
-        push ecx
-        lea eax, [esp]
-        push 18h
-        push eax
-        call _memAlloc
-        add esp, 8h
-        test eax, eax
-        je create_failed
-        mov ecx, [esp]
-        test ecx, ecx
-        je create_failed
-        call PORTAL_CTOR
-        test eax, eax
-        je create_done
-        inc dword ptr [eax + 4h]
-    create_done:
-        pop ecx
-        ret
-    create_failed:
-        xor eax, eax
-        pop ecx
-        ret
-  }
+void *__cdecl PORTAL_CREATE() {
+  void *allocation = nullptr;
+  if (static_cast<int>(_memAlloc(&allocation, sizeof(PortalFields))) == 0 ||
+      allocation == nullptr)
+    return nullptr;
+  auto *const object = PORTAL_CTOR(allocation);
+  if (object != nullptr)
+    ++static_cast<PortalFields *>(object)->ref_count;
+  return object;
 }
 
-// Save base AL in the destination argument's low byte; reuse saved ECX as the
-// allocator out home.
-__declspec(naked) bool __fastcall PORTAL_COPY(void *, void *, void *, void *) {
-  __asm {
-        push ecx
-        mov eax, [esp + 0ch]
-        push ebx
-        mov ebx, [esp + 0ch]
-        push ebp
-        push eax
-        push ebx
-        mov ebp, ecx
-        call PORTAL_BASE_COPY
-        test al, al
-        mov byte ptr [esp + 10h], al
-        je copy_done
-        mov ecx, [ebp + 0ch]
-        mov [ebx + 0ch], ecx
-        mov ecx, [ebp + 10h]
-        test ecx, ecx
-        je copy_child
-        mov eax, [ebp + 0ch]
-        lea edx, [esp + 8h]
-        shl eax, 2
-        push eax
-        push edx
-        call _memAlloc
-        mov edx, [esp + 10h]
-        add esp, 8h
-        neg eax
-        sbb eax, eax
-        and eax, edx
-        test eax, eax
-        mov [ebx + 10h], eax
-        je copy_no_buffer
-        mov ecx, [ebp + 0ch]
-        push esi
-        mov esi, [ebp + 10h]
-        push edi
-        shl ecx, 2
-        mov edi, eax
-        mov eax, ecx
-        shr ecx, 2
-        rep movsd
-        pop edi
-        pop esi
-        jmp copy_load_status
-    copy_no_buffer:
-        mov byte ptr [esp + 10h], 0
-    copy_load_status:
-        mov al, byte ptr [esp + 10h]
-    copy_child:
-        mov ecx, [ebp + 14h]
-        test ecx, ecx
-        je copy_done
-        test al, al
-        je copy_done
-        mov eax, [esp + 14h]
-        mov edx, [ecx]
-        push eax
-        call dword ptr [edx + 14h]
-        test eax, eax
-        mov [ebx + 14h], eax
-        jne copy_child_success
-        xor al, al
-        jmp copy_done
-    copy_child_success:
-        mov al, byte ptr [esp + 10h]
-    copy_done:
-        pop ebp
-        pop ebx
-        pop ecx
-        ret 8h
+bool __fastcall PORTAL_COPY(void *object, void *edx, void *destination,
+                            void *context) {
+  bool status = PORTAL_BASE_COPY(object, edx, destination, context) != 0;
+  if (!status)
+    return false;
+  const auto *const src = static_cast<const PortalFields *>(object);
+  auto *const dst = static_cast<PortalFields *>(destination);
+  dst->vertex_count = src->vertex_count;
+  if (src->vertex_data != nullptr) {
+    void *allocation = nullptr;
+    auto *const buffer =
+        static_cast<int>(_memAlloc(&allocation, src->vertex_count << 2u)) != 0
+            ? static_cast<Word *>(allocation)
+            : nullptr;
+    dst->vertex_data = buffer;
+    if (buffer != nullptr) {
+      std::memcpy(buffer, src->vertex_data, src->vertex_count << 2u);
+    } else {
+      status = false;
+    }
   }
+  if (src->child != nullptr && status) {
+    auto *const table = *reinterpret_cast<void ***>(src->child);
+    using Clone = PersistentObject *(__thiscall *)(PersistentObject *, void *);
+    auto *const cloned = reinterpret_cast<Clone>(table[5])(src->child, context);
+    dst->child = cloned;
+    if (cloned == nullptr)
+      return false;
+  }
+  return status;
 }
 
 __declspec(noinline) Word __fastcall PORTAL_ARCHIVE(void *object, void *edx,
@@ -285,72 +219,36 @@ __declspec(noinline) void __fastcall PORTAL_DESCRIBE(void *object, void *edx,
   PORTAL_SCOPE_END(scope);
 }
 
-__declspec(naked) Word __fastcall PORTAL_VISIT(void *, void *, void *) {
-  __asm {
-        push esi
-        push edi
-        mov edi, [esp + 0ch]
-        mov esi, ecx
-        push esi
-        mov ecx, edi
-        mov eax, [edi]
-        call dword ptr [eax + 8h]
-        test eax, eax
-        jne visit_done
-        mov ecx, [esi + 14h]
-        test ecx, ecx
-        je visit_done
-        mov edx, [ecx]
-        push edi
-        call dword ptr [edx + 10h]
-    visit_done:
-        pop edi
-        pop esi
-        ret 4h
+Word __fastcall PORTAL_VISIT(void *object, void *, void *visitor) {
+  auto *const visitor_table = *reinterpret_cast<void ***>(visitor);
+  using Visit = Word(__thiscall *)(void *, void *);
+  auto result = reinterpret_cast<Visit>(visitor_table[2])(visitor, object);
+  if (result != 0)
+    return result;
+  auto *const child = static_cast<const PortalFields *>(object)->child;
+  if (child != nullptr) {
+    auto *const child_table = *reinterpret_cast<void ***>(child);
+    result = reinterpret_cast<Visit>(child_table[4])(child, visitor);
   }
+  return result;
 }
 
-__declspec(naked) void *__fastcall PORTAL_CLONE(void *, void *, void *) {
-  __asm {
-        push ebx
-        push esi
-        mov esi, [esp + 0ch]
-        mov ebx, ecx
-        push ebx
-        mov ecx, esi
-        mov eax, [esi]
-        call dword ptr [eax + 0ch]
-        test eax, eax
-        jne clone_hit
-        push edi
-        call PORTAL_CREATE
-        mov edi, eax
-        test edi, edi
-        je clone_done
-        push esi
-        push edi
-        mov ecx, ebx
-        call PORTAL_COPY
-        test al, al
-        push edi
-        jne clone_insert
-        call PersistentObject::release
-        add esp, 4h
-        xor edi, edi
-        jmp clone_done
-    clone_insert:
-        mov edx, [esi]
-        push ebx
-        mov ecx, esi
-        call dword ptr [edx + 8h]
-    clone_done:
-        mov eax, edi
-        pop edi
-    clone_hit:
-        pop esi
-        pop ebx
-        ret 4h
+void *__fastcall PORTAL_CLONE(void *object, void *, void *context) {
+  auto *const table = *reinterpret_cast<void ***>(context);
+  using Lookup = void *(__thiscall *)(void *, void *);
+  if (auto *const existing = reinterpret_cast<Lookup>(table[3])(context, object))
+    return existing;
+  auto *const clone = PORTAL_CREATE();
+  if (clone == nullptr)
+    return nullptr;
+  if (!PORTAL_COPY(object, nullptr, clone, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(clone));
+    return nullptr;
   }
+  auto *const publish_table = *reinterpret_cast<void ***>(context);
+  using Publish = void(__thiscall *)(void *, void *, void *);
+  reinterpret_cast<Publish>(publish_table[2])(context, object, clone);
+  return clone;
 }
 
 const PortalMethods PORTAL_METHODS{
@@ -376,16 +274,12 @@ __declspec(noinline) PersistentLoadingInfo **__cdecl PORTAL_REGISTER() {
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) void __cdecl cpp_initializer_005d8480() {
-  __asm { jmp PORTAL_REGISTER }
-}
+void __cdecl cpp_initializer_005d8480() { PORTAL_REGISTER(); }
 } // namespace nr2003::server
 #else
 } // namespace nr::physics
 namespace nr2003::core {
-__declspec(naked) void __cdecl cpp_initializer_005d8970() {
-  __asm { jmp nr::physics::PORTAL_REGISTER }
-}
+void __cdecl cpp_initializer_005d8970() { nr::physics::PORTAL_REGISTER(); }
 } // namespace nr2003::core
 #endif
 #pragma runtime_checks("", restore)

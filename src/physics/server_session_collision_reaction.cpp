@@ -9,6 +9,7 @@
 #include "menus/audio_tick.h"
 #endif
 
+#include <cmath>
 #include <cstdint>
 
 #if !defined(__clang__) || !defined(_M_IX86)
@@ -57,37 +58,20 @@ volatile float &reaction_scale() {
 #endif
 }
 
-unsigned status(X87 value, float bound) {
-  unsigned short result;
-  __asm__ volatile("fcoms %2; fnstsw %%ax"
-                   : "=a"(result)
-                   : "t"(value), "m"(bound)
-                   : "memory");
-  return result;
-}
 bool greater(X87 value, float bound) {
-  return !(status(value, bound) & 0x4100);
+  return value > static_cast<X87>(bound);
 }
 bool less(X87 value, float bound) {
-  return (status(value, bound) & 0x500) == 0x100;
+  return value < static_cast<X87>(bound);
 }
 bool below_or_unordered(X87 value, float bound) {
-  return status(value, bound) & 0x100;
+  return !(value >= static_cast<X87>(bound));
 }
 X87 root(X87 value) {
-  __asm__ volatile("fsqrt" : "+t"(value));
-  return value;
+  return static_cast<X87>(std::sqrt(static_cast<double>(value)));
 }
 std::int32_t truncate_st0(X87 value) {
-  unsigned short saved, trunc;
-  std::int64_t integer;
-  __asm__ volatile("fstcw %0" : "=m"(saved));
-  trunc = saved | 0xc00;
-  __asm__ volatile("fldcw %2; fistpll %0; fldcw %3"
-                   : "=m"(integer)
-                   : "t"(value), "m"(trunc), "m"(saved)
-                   : "st", "memory");
-  return static_cast<std::int32_t>(integer);
+  return static_cast<std::int32_t>(static_cast<std::int64_t>(value));
 }
 
 // Main 0054B4C0 / Server 0054AFD0, both with a true argument.
@@ -257,12 +241,7 @@ __declspec(noinline) bool __cdecl COLLISION_CONTACT_PROFILE(apply_contact_reacti
       if (static_cast<std::int32_t>(severity) >= 2) {
         const X87 draw = contact_random_uniform(0);
         const X87 cutoff = severity == 2 ? .25L : .75L;
-        unsigned short flags;
-        __asm__ volatile("fcompp; fnstsw %%ax"
-                         : "=a"(flags)
-                         : "t"(cutoff), "u"(draw)
-                         : "st", "st(1)", "memory");
-        if (!(flags & 0x4100))
+        if (cutoff > draw)
           impulse = true;
       }
     }
@@ -284,12 +263,7 @@ __declspec(noinline) bool __cdecl COLLISION_CONTACT_PROFILE(apply_contact_reacti
           field<float>(field<void *>(selected_model, 0x58a), 0x98);
       const X87 scaled_draw = contact_random_uniform(0) * load;
       const X87 scaled_probability = static_cast<X87>(probability) * reaction_scale();
-      unsigned short flags;
-      __asm__ volatile("fcompp; fnstsw %%ax"
-                       : "=a"(flags)
-                       : "t"(scaled_draw), "u"(scaled_probability)
-                       : "st", "st(1)", "memory");
-      if ((flags & 0x500) == 0x100)
+      if (scaled_draw < scaled_probability)
         ++severity;
     }
     if (static_cast<std::int32_t>(severity) > 3)

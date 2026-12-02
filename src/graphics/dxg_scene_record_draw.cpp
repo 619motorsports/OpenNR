@@ -225,9 +225,11 @@ void set_mark_stage_state(Word state, Word value) {
 
 // Ordered FCOM also raises the x87 invalid flag for a quiet NaN.
 unsigned compare_mark_distance(long double left, const volatile MarkCoordinate& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double value = static_cast<long double>(right.value);
+    if (left > value) return 0x0000u;
+    if (left < value) return 0x0100u;
+    if (left == value) return 0x4000u;
+    return 0x4500u;
 }
 
 bool mark_greater(long double left, const volatile MarkCoordinate& right) {

@@ -33,11 +33,7 @@ bool exceedsThreshold(const PolylinePoint& previous, const PolylinePoint& curren
     const long double distance = dy_squared + dx_squared;
 
     // 100076D1 / 10007704 compare without rounding the distance to float.
-    // FCOMP sets neither C0 nor C3 only for an ordered greater-than result.
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status)
-                     : "t"(distance), "m"(squared_threshold) : "st");
-    return (status & 0x4100u) == 0;
+    return distance > static_cast<long double>(squared_threshold);
 }
 
 struct ArrayPoints {

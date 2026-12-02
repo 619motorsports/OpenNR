@@ -3,44 +3,12 @@
 
 #include <cstddef>
 #include <cstdint>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error BiCubic and Geometry registration require the Win32 MSVC x86 ABI.
-#endif
-
-#pragma runtime_checks("", off)
-
-extern "C" {
-extern void *volatile model_descriptor_import_alloc;
-extern void *volatile model_descriptor_import_free;
-extern void *volatile model_descriptor_import_release;
-extern void *volatile model_descriptor_import_head;
-extern void *volatile model_descriptor_import_bytes;
-#if defined(NR2003_SERVER_FOREGROUND)
-extern void *volatile model_descriptor_import_object;
-#endif
-}
-#pragma comment(                                                               \
-    linker,                                                                    \
-    "/alternatename:_model_descriptor_import_alloc=__imp_?_memAlloc@@YA?AW4success@@PAPAXK@Z")
-#pragma comment(                                                               \
-    linker,                                                                    \
-    "/alternatename:_model_descriptor_import_free=__imp_?_memFree@@YAXPAX@Z")
-#pragma comment(                                                               \
-    linker,                                                                    \
-    "/alternatename:_model_descriptor_import_release=__imp_?release@PersistentObject@@SA_NPAV1@@Z")
-#pragma comment(                                                               \
-    linker,                                                                    \
-    "/alternatename:_model_descriptor_import_head=__imp_?getHead@PersistentLoadingInfo@@KAPAPAV1@XZ")
-#pragma comment(                                                               \
-    linker,                                                                    \
-    "/alternatename:_model_descriptor_import_bytes=__imp_?transferBytes@Archive@@QAE?AW4success@@PAXI@Z")
+#include <cstring>
 
 #if defined(NR2003_SERVER_FOREGROUND)
 #include "renderer_triangle_base_server.h"
-#pragma comment(                                                               \
-    linker,                                                                    \
-    "/alternatename:_model_descriptor_import_object=__imp_?transferPersistentObject@Archive@@QAE?AW4success@@PAPAVPersistentObject@@@Z")
+extern "C" std::int32_t __cdecl server_bgcar_alloc_005cf7f4(
+    void **memory, std::uint32_t bytes);
 #define BC_CREATE create_bicubic_patch_005d8120
 #define BC_CTOR initialize_bicubic_patch_005de330
 #define BC_DISPOSE dispose_bicubic_patch_005de350
@@ -131,317 +99,129 @@ alignas(4) char BC_REG_NAME[24] = "BiCubicPatchDescriptor";
 alignas(4) char BC_METHOD_NAME[24] = "BiCubicPatchDescriptor";
 extern const BiCubicPatchMethods BC_TABLE;
 
-__declspec(naked) void *__fastcall BC_CTOR(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call BC_BASE_CTOR
-    mov dword ptr [esi], offset BC_TABLE
-    mov eax, esi
-    pop esi
-    ret
-  }
+// Main 005DE820 / Server 005DE330.
+void *__fastcall BC_CTOR(void *object) {
+  BC_BASE_CTOR(object);
+  *static_cast<const BiCubicPatchMethods **>(object) = &BC_TABLE;
+  return object;
 }
 
-__declspec(naked) void __fastcall BC_DISPOSE(void *) {
-  __asm {
-    mov dword ptr [ecx], offset BC_TABLE
-    jmp BC_BASE_DISPOSE
-  }
+// Main 005DE840 / Server 005DE350.
+void __fastcall BC_DISPOSE(void *object) {
+  *static_cast<const BiCubicPatchMethods **>(object) = &BC_TABLE;
+  BC_BASE_DISPOSE(object);
 }
 
-__declspec(naked) void *__cdecl BC_CREATE() {
-  __asm {
-    push ecx
-    lea eax, [esp]
-    push 80h
-    push eax
-    call dword ptr [model_descriptor_import_alloc]
-    add esp, 8
-    test eax, eax
-    jz create_failed
-    mov ecx, dword ptr [esp]
-    test ecx, ecx
-    jz create_failed
-    call BC_CTOR
-    test eax, eax
-    jz create_done
-    inc dword ptr [eax + 4]
-  create_done:
-    pop ecx
-    ret
-  create_failed:
-    xor eax, eax
-    pop ecx
-    ret
+// Main 005D8610 / Server 005D8120.
+void *__cdecl BC_CREATE() {
+  void *allocation = nullptr;
+  if (static_cast<int>(_memAlloc(&allocation, 0x80u)) != 0 &&
+      allocation != nullptr) {
+    void *const patch = BC_CTOR(allocation);
+    if (patch != nullptr) {
+      ++*reinterpret_cast<Word *>(static_cast<std::uint8_t *>(patch) + 4);
+    }
+    return patch;
   }
+  return nullptr;
 }
 
+// Main 005DE850 / Server 005DE360.
 // Forward-copy the raw object representation without floating-point loads.
-__declspec(naked) bool __fastcall BC_COPY(void *, void *, void *, void *) {
-  __asm {
-    mov eax, dword ptr [esp + 8]
-    push ebx
-    push ebp
-    mov ebp, dword ptr [esp + 0ch]
-    push eax
-    push ebp
-    mov ebx, ecx
-    call BC_BASE_COPY
-    test al, al
-    je copy_done
-    push esi
-    push edi
-    lea esi, [ebx + 10h]
-    lea edi, [ebp + 10h]
-    mov ecx, 10h
-    rep movsd
-    mov ecx, dword ptr [ebx + 50h]
-    pop edi
-    mov dword ptr [ebp + 50h], ecx
-    mov edx, dword ptr [ebx + 54h]
-    mov dword ptr [ebp + 54h], edx
-    mov ecx, dword ptr [ebx + 58h]
-    mov dword ptr [ebp + 58h], ecx
-    mov edx, dword ptr [ebx + 5ch]
-    lea ecx, [ebx + 60h]
-    mov dword ptr [ebp + 5ch], edx
-    lea edx, [ebp + 60h]
-    add ebx, 70h
-    mov esi, dword ptr [ecx]
-    add ebp, 70h
-    mov dword ptr [edx], esi
-    mov esi, dword ptr [ecx + 4]
-    mov dword ptr [edx + 4], esi
-    mov esi, dword ptr [ecx + 8]
-    mov dword ptr [edx + 8], esi
-    pop esi
-    mov ecx, dword ptr [ecx + 0ch]
-    mov dword ptr [edx + 0ch], ecx
-    mov edx, dword ptr [ebx]
-    mov dword ptr [ebp], edx
-    mov ecx, dword ptr [ebx + 4]
-    mov dword ptr [ebp + 4], ecx
-    mov edx, dword ptr [ebx + 8]
-    mov dword ptr [ebp + 8], edx
-    mov ecx, dword ptr [ebx + 0ch]
-    mov dword ptr [ebp + 0ch], ecx
-  copy_done:
-    pop ebp
-    pop ebx
-    ret 8
+bool __fastcall BC_COPY(void *source, void *edx, void *destination,
+                        void *graph) {
+  if (!BC_BASE_COPY(source, edx, destination, graph)) {
+    return false;
   }
+  std::memcpy(static_cast<std::uint8_t *>(destination) + 0x10,
+              static_cast<const std::uint8_t *>(source) + 0x10, 0x70);
+  return true;
 }
 
-__declspec(naked) void *__fastcall BC_CLONE(void *, void *, void *) {
-  __asm {
-    push ebx
-    push esi
-    mov esi, dword ptr [esp + 0ch]
-    mov ebx, ecx
-    push ebx
-    mov ecx, esi
-    mov eax, dword ptr [esi]
-    call dword ptr [eax + 0ch]
-    test eax, eax
-    jne clone_hit
-    push edi
-    call BC_CREATE
-    mov edi, eax
-    test edi, edi
-    je clone_done
-    push esi
-    push edi
-    mov ecx, ebx
-    call BC_COPY
-    test al, al
-    push edi
-    jne clone_insert
-    call dword ptr [model_descriptor_import_release]
-    add esp, 4
-    xor edi, edi
-    mov eax, edi
-    pop edi
-    pop esi
-    pop ebx
-    ret 4
-  clone_insert:
-    mov edx, dword ptr [esi]
-    push ebx
-    mov ecx, esi
-    call dword ptr [edx + 8]
-  clone_done:
-    mov eax, edi
-    pop edi
-  clone_hit:
-    pop esi
-    pop ebx
-    ret 4
+// Main 005DE8D0 / Server 005DE3E0.
+void *__fastcall BC_CLONE(void *object, void *, void *graph) {
+  using Lookup = void *(__thiscall *)(void *, void *);
+  using Insert = void(__thiscall *)(void *, void *, void *);
+  const auto lookup_table = *static_cast<void ***>(graph);
+  if (void *const existing =
+          reinterpret_cast<Lookup>(lookup_table[3])(graph, object)) {
+    return existing;
   }
+  void *const copy = BC_CREATE();
+  if (copy == nullptr) {
+    return nullptr;
+  }
+  if (!BC_COPY(object, nullptr, copy, graph)) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
+  }
+  const auto insert_table = *static_cast<void ***>(graph);
+  reinterpret_cast<Insert>(insert_table[2])(graph, object, copy);
+  return copy;
 }
 
-__declspec(naked) Word __fastcall BC_ARCHIVE_FIRST(void *, void *, Archive *,
-                                                   Word *) {
-  __asm {
-    add ecx, 10h
-    push 40h
-    push ecx
-    mov ecx, dword ptr [esp + 0ch]
-    call dword ptr [model_descriptor_import_bytes]
-    neg eax
-    sbb eax, eax
-    neg eax
-    ret 8
-  }
+// Main 005E2840 / Server 005E2350.
+Word __fastcall BC_ARCHIVE_FIRST(void *object, void *, Archive *archive,
+                                 Word *) {
+  return archive->transferBytes(static_cast<std::uint8_t *>(object) + 0x10,
+                                0x40) != 0
+             ? 1u
+             : 0u;
 }
 
-__declspec(naked) Word __fastcall BC_ARCHIVE_PAIR(void *, void *, Archive *,
-                                                  Word *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    push edi
-    mov edi, dword ptr [esp + 0ch]
-    lea eax, [esi + 50h]
-    push 8
-    push eax
-    mov ecx, edi
-    call dword ptr [model_descriptor_import_bytes]
-    test eax, eax
-    je transfer_failed
-    add esi, 58h
-    push 8
-    push esi
-    mov ecx, edi
-    call dword ptr [model_descriptor_import_bytes]
-    test eax, eax
-    je transfer_failed
-    pop edi
-    mov eax, 1
-    pop esi
-    ret 8
-  transfer_failed:
-    pop edi
-    xor eax, eax
-    pop esi
-    ret 8
+// Main 005E2860 / Server 005E2370.
+Word __fastcall BC_ARCHIVE_PAIR(void *object, void *, Archive *archive,
+                                Word *) {
+  auto *const bytes = static_cast<std::uint8_t *>(object);
+  if (!archive->transferBytes(bytes + 0x50, 8)) {
+    return 0;
   }
+  return archive->transferBytes(bytes + 0x58, 8) != 0 ? 1u : 0u;
 }
 
-__declspec(naked) Word __fastcall BC_ARCHIVE_TAIL(void *, void *, Archive *,
-                                                  Word *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    push edi
-    mov edi, dword ptr [esp + 0ch]
-    lea eax, [esi + 60h]
-    push 10h
-    push eax
-    mov ecx, edi
-    call dword ptr [model_descriptor_import_bytes]
-    test eax, eax
-    je transfer_failed
-    add esi, 70h
-    push 10h
-    push esi
-    mov ecx, edi
-    call dword ptr [model_descriptor_import_bytes]
-    test eax, eax
-    je transfer_failed
-    pop edi
-    mov eax, 1
-    pop esi
-    ret 8
-  transfer_failed:
-    pop edi
-    xor eax, eax
-    pop esi
-    ret 8
+// Main 005E28A0 / Server 005E23B0.
+Word __fastcall BC_ARCHIVE_TAIL(void *object, void *, Archive *archive,
+                                Word *) {
+  auto *const bytes = static_cast<std::uint8_t *>(object);
+  if (!archive->transferBytes(bytes + 0x60, 0x10)) {
+    return 0;
   }
+  return archive->transferBytes(bytes + 0x70, 0x10) != 0 ? 1u : 0u;
 }
 
-__declspec(naked) Word __fastcall BC_ARCHIVE(void *, void *, Archive *) {
-  __asm {
-    push esi
-    mov esi, dword ptr [esp + 8]
-    push edi
-    push esi
-    mov edi, ecx
-    call BC_BASE_ARCHIVE
-    test eax, eax
-    je archive_failed
-    lea eax, [esp + 0ch]
-    push 4
-    push eax
-    mov ecx, esi
-    mov dword ptr [esp + 14h], 1
-    call dword ptr [model_descriptor_import_bytes]
-    test eax, eax
-    je archive_failed
-    mov eax, dword ptr [esi + 5]
-    test eax, eax
-    jne archive_fields
-    cmp dword ptr [esp + 0ch], 1
-    jne archive_failed
-  archive_fields:
-    lea ecx, [esp + 0ch]
-    push ecx
-    push esi
-    mov ecx, edi
-    call BC_ARCHIVE_FIRST
-    test eax, eax
-    je archive_failed
-    lea edx, [esp + 0ch]
-    mov ecx, edi
-    push edx
-    push esi
-    call BC_ARCHIVE_PAIR
-    test eax, eax
-    je archive_failed
-    lea eax, [esp + 0ch]
-    mov ecx, edi
-    push eax
-    push esi
-    call BC_ARCHIVE_TAIL
-    test eax, eax
-    je archive_failed
-    pop edi
-    mov eax, 1
-    pop esi
-    ret 4
-  archive_failed:
-    pop edi
-    xor eax, eax
-    pop esi
-    ret 4
+// Main 005E28E0 / Server 005E23F0.
+Word __fastcall BC_ARCHIVE(void *object, void *edx, Archive *archive) {
+  if (!BC_BASE_ARCHIVE(object, edx, archive)) {
+    return 0;
   }
+  Word version = 1;
+  if (!archive->transferBytes(&version, 4)) {
+    return 0;
+  }
+  const auto mode = *reinterpret_cast<const Word *>(
+      reinterpret_cast<const std::uint8_t *>(archive) + 5);
+  if (mode == 0 && version != 1) {
+    return 0;
+  }
+  if (!BC_ARCHIVE_FIRST(object, nullptr, archive, &version)) {
+    return 0;
+  }
+  if (!BC_ARCHIVE_PAIR(object, nullptr, archive, &version)) {
+    return 0;
+  }
+  return BC_ARCHIVE_TAIL(object, nullptr, archive, &version) != 0 ? 1u : 0u;
 }
 
-__declspec(naked) const char *__fastcall BC_NAME(void *) {
-  __asm {
-    mov eax, offset BC_METHOD_NAME
-    ret
-  }
-}
+// Main 005E42E0 / Server 005E3DF0.
+const char *__fastcall BC_NAME(void *) { return BC_METHOD_NAME; }
 
-__declspec(naked) void *__fastcall BC_DELETE(void *, void *, Word) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call BC_DISPOSE
-    test byte ptr [esp + 8], 1
-    je destroy_done
-    test esi, esi
-    je destroy_done
-    push esi
-    call dword ptr [model_descriptor_import_free]
-    add esp, 4
-  destroy_done:
-    mov eax, esi
-    pop esi
-    ret 4
+// Main 005E42F0 / Server 005E3E00.
+void *__fastcall BC_DELETE(void *object, void *, Word flags) {
+  BC_DISPOSE(object);
+  if ((flags & 1u) != 0 && object != nullptr) {
+    _memFree(object);
   }
+  return object;
 }
 
 const BiCubicPatchMethods BC_TABLE{
@@ -449,22 +229,22 @@ const BiCubicPatchMethods BC_TABLE{
     BC_BASE_VISIT,
 };
 
-__declspec(naked) PersistentLoadingInfo **__cdecl BC_REGISTER() {
-  __asm {
-    mov dword ptr [BC_ARENA + bicubic_record_offset + 4], offset BC_REG_NAME
-    mov dword ptr [BC_ARENA + bicubic_record_offset + 8], offset BC_CREATE
-    call dword ptr [model_descriptor_import_head]
-    mov ecx, dword ptr [eax]
-    mov dword ptr [BC_ARENA + bicubic_record_offset], ecx
-    mov dword ptr [eax], offset BC_ARENA + bicubic_record_offset
-    ret
-  }
+// Main 005D8660 / Server 005D8170.
+PersistentLoadingInfo **__cdecl BC_REGISTER() {
+  auto *const record =
+      reinterpret_cast<nr::physics::ModelDescriptorRegistration *>(
+          BC_ARENA + bicubic_record_offset);
+  record->name = BC_REG_NAME;
+  record->factory = BC_CREATE;
+  auto *const head = nr2003::core::LoadingHeadAccess::getHead();
+  record->next = *head;
+  *head = reinterpret_cast<PersistentLoadingInfo *>(record);
+  return head;
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) void __cdecl cpp_initializer_005d8160() {
-  __asm { jmp BC_REGISTER }
-}
+// Server 005D8160.
+void __cdecl cpp_initializer_005d8160() { BC_REGISTER(); }
 
 static_assert(geometry_record_offset +
                   sizeof(nr::physics::ModelDescriptorRegistration) <=
@@ -473,327 +253,172 @@ alignas(4) char geometry_registration_name_007538ac[20] = "GeometryDescriptor";
 alignas(4) char geometry_method_name_0075419c[20] = "GeometryDescriptor";
 extern const ModelDescriptorMethods geometry_table_006f78b0;
 
-__declspec(naked) void *__fastcall initialize_geometry_005de430(void *) {
-  __asm {
-    mov edx, ecx
-    call initialize_renderer_object_005d8710
-    xor eax, eax
-    mov dword ptr [edx], offset geometry_table_006f78b0
-    mov dword ptr [edx + 0ch], eax
-    mov dword ptr [edx + 10h], eax
-    mov eax, edx
-    ret
-  }
+// Server 005DE430.
+void *__fastcall initialize_geometry_005de430(void *object) {
+  initialize_renderer_object_005d8710(object);
+  auto *const words = static_cast<Word *>(object);
+  *static_cast<const ModelDescriptorMethods **>(object) =
+      &geometry_table_006f78b0;
+  words[3] = 0;
+  words[4] = 0;
+  return object;
 }
 
-__declspec(naked) void __fastcall dispose_geometry_005de450(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    mov eax, dword ptr [esi + 0ch]
-    mov dword ptr [esi], offset geometry_table_006f78b0
-    push eax
-    call dword ptr [model_descriptor_import_release]
-    mov ecx, dword ptr [esi + 10h]
-    push ecx
-    call dword ptr [model_descriptor_import_release]
-    add esp, 8
-    xor eax, eax
-    mov dword ptr [esi + 0ch], eax
-    mov dword ptr [esi + 10h], eax
-    mov ecx, esi
-    pop esi
-    jmp dispose_renderer_object_005d8730
-  }
+// Server 005DE450.
+void __fastcall dispose_geometry_005de450(void *object) {
+  auto *const slots = static_cast<PersistentObject **>(object);
+  PersistentObject *const first = slots[3];
+  *static_cast<const ModelDescriptorMethods **>(object) =
+      &geometry_table_006f78b0;
+  PersistentObject::release(first);
+  PersistentObject::release(slots[4]);
+  slots[3] = nullptr;
+  slots[4] = nullptr;
+  dispose_renderer_object_005d8730(object);
 }
 
-__declspec(naked) void *__cdecl create_geometry_005d81a0() {
-  __asm {
-    push ecx
-    lea eax, [esp]
-    push 14h
-    push eax
-    call dword ptr [model_descriptor_import_alloc]
-    add esp, 8
-    test eax, eax
-    jz create_failed
-    mov ecx, dword ptr [esp]
-    test ecx, ecx
-    jz create_failed
-    call initialize_geometry_005de430
-    test eax, eax
-    jz create_done
-    inc dword ptr [eax + 4]
-  create_done:
-    pop ecx
-    ret
-  create_failed:
-    xor eax, eax
-    pop ecx
-    ret
+// Server 005D81A0.
+void *__cdecl create_geometry_005d81a0() {
+  void *allocation = nullptr;
+  if (server_bgcar_alloc_005cf7f4(&allocation, 0x14u) != 0 &&
+      allocation != nullptr) {
+    void *const geometry = initialize_geometry_005de430(allocation);
+    if (geometry != nullptr) {
+      ++*reinterpret_cast<Word *>(static_cast<std::uint8_t *>(geometry) + 4);
+    }
+    return geometry;
   }
+  return nullptr;
 }
 
-__declspec(naked) bool __fastcall copy_geometry_data_005de480(void *, void *,
-                                                              void *, void *) {
-  __asm {
-    push ebx
-    push ebp
-    mov ebp, dword ptr [esp + 0ch]
-    push esi
-    push edi
-    mov edi, dword ptr [esp + 18h]
-    push edi
-    push ebp
-    mov esi, ecx
-    call copy_renderer_object_data_005d8800
-    mov bl, al
-    test bl, bl
-    je copy_done
-    mov ecx, dword ptr [esi + 0ch]
-    test ecx, ecx
-    je copy_second
-    mov eax, dword ptr [ecx]
-    push edi
-    call dword ptr [eax + 14h]
-    test eax, eax
-    mov dword ptr [ebp + 0ch], eax
-    jne copy_second
-    xor bl, bl
-  copy_second:
-    mov ecx, dword ptr [esi + 10h]
-    test ecx, ecx
-    je copy_done
-    test bl, bl
-    je copy_done
-    mov edx, dword ptr [ecx]
-    push edi
-    call dword ptr [edx + 14h]
-    test eax, eax
-    mov dword ptr [ebp + 10h], eax
-    jne copy_done
-    pop edi
-    pop esi
-    pop ebp
-    xor al, al
-    pop ebx
-    ret 8
-  copy_done:
-    pop edi
-    pop esi
-    mov al, bl
-    pop ebp
-    pop ebx
-    ret 8
+// Server 005DE480.
+bool __fastcall copy_geometry_data_005de480(void *source, void *edx,
+                                            void *destination, void *graph) {
+  bool ok = copy_renderer_object_data_005d8800(source, edx, destination, graph);
+  if (!ok) {
+    return false;
   }
+  auto *const input_slots = static_cast<void *const *>(source);
+  auto *const output_slots = static_cast<void **>(destination);
+  using CloneChild = void *(__thiscall *)(void *, void *);
+  if (input_slots[3] != nullptr) {
+    const auto table = *static_cast<void ***>(input_slots[3]);
+    output_slots[3] =
+        reinterpret_cast<CloneChild>(table[5])(input_slots[3], graph);
+    if (output_slots[3] == nullptr) {
+      ok = false;
+    }
+  }
+  if (input_slots[4] != nullptr && ok) {
+    const auto table = *static_cast<void ***>(input_slots[4]);
+    output_slots[4] =
+        reinterpret_cast<CloneChild>(table[5])(input_slots[4], graph);
+    if (output_slots[4] == nullptr) {
+      ok = false;
+    }
+  }
+  return ok;
 }
 
-__declspec(naked) void __fastcall describe_geometry_005de4e0(void *, void *,
-                                                             void *) {
-  __asm {
-    push esi
-    push edi
-    mov edi, dword ptr [esp + 0ch]
-    mov esi, ecx
-    push esi
-    push edi
-    lea ecx, [esp + 14h]
-    call begin_renderer_description_005d86a0
-    mov ecx, dword ptr [esi + 0ch]
-    test ecx, ecx
-    je describe_second
-    mov eax, dword ptr [ecx]
-    push edi
-    call dword ptr [eax + 0ch]
-  describe_second:
-    mov esi, dword ptr [esi + 10h]
-    test esi, esi
-    je describe_done
-  describe_next:
-    mov edx, dword ptr [esi]
-    push edi
-    mov ecx, esi
-    call dword ptr [edx + 0ch]
-    mov esi, dword ptr [esi + 0ch]
-    test esi, esi
-    jne describe_next
-  describe_done:
-    lea ecx, [esp + 0ch]
-    call end_renderer_description_005d86f0
-    pop edi
-    pop esi
-    ret 4
+// Server 005DE4E0.
+void __fastcall describe_geometry_005de4e0(void *object, void *edx,
+                                           void *context) {
+  void *scope = nullptr;
+  begin_renderer_description_005d86a0(&scope, edx, context, object);
+  auto *const slots = static_cast<void *const *>(object);
+  using DescribeChild = void(__thiscall *)(void *, void *);
+  if (slots[3] != nullptr) {
+    const auto table = *static_cast<void ***>(slots[3]);
+    reinterpret_cast<DescribeChild>(table[3])(slots[3], context);
   }
+  for (void *node = slots[4]; node != nullptr;
+       node = static_cast<void *const *>(node)[3]) {
+    const auto table = *static_cast<void ***>(node);
+    reinterpret_cast<DescribeChild>(table[3])(node, context);
+  }
+  end_renderer_description_005d86f0(&scope);
 }
 
-__declspec(naked) Word __fastcall query_geometry_005de530(void *, void *,
-                                                          void *) {
-  __asm {
-    push esi
-    push edi
-    mov edi, dword ptr [esp + 0ch]
-    mov esi, ecx
-    push esi
-    mov ecx, edi
-    mov eax, dword ptr [edi]
-    call dword ptr [eax + 8]
-    test eax, eax
-    jne query_done
-    mov ecx, dword ptr [esi + 0ch]
-    test ecx, ecx
-    je query_second
-    mov edx, dword ptr [ecx]
-    push edi
-    call dword ptr [edx + 10h]
-    test eax, eax
-    jne query_done
-  query_second:
-    mov esi, dword ptr [esi + 10h]
-    test esi, esi
-    je query_done
-  query_next:
-    test eax, eax
-    jne query_done
-    mov eax, dword ptr [esi]
-    push edi
-    mov ecx, esi
-    call dword ptr [eax + 10h]
-    mov esi, dword ptr [esi + 0ch]
-    test esi, esi
-    jne query_next
-  query_done:
-    pop edi
-    pop esi
-    ret 4
+// Server 005DE530.
+Word __fastcall query_geometry_005de530(void *object, void *, void *graph) {
+  using Query = Word(__thiscall *)(void *, void *);
+  const auto graph_table = *static_cast<void ***>(graph);
+  Word result = reinterpret_cast<Query>(graph_table[2])(graph, object);
+  if (result != 0) {
+    return result;
   }
+  auto *const slots = static_cast<void *const *>(object);
+  if (slots[3] != nullptr) {
+    const auto table = *static_cast<void ***>(slots[3]);
+    result = reinterpret_cast<Query>(table[4])(slots[3], graph);
+    if (result != 0) {
+      return result;
+    }
+  }
+  for (void *node = slots[4]; node != nullptr && result == 0;
+       node = static_cast<void *const *>(node)[3]) {
+    const auto table = *static_cast<void ***>(node);
+    result = reinterpret_cast<Query>(table[4])(node, graph);
+  }
+  return result;
 }
 
-__declspec(naked) void *__fastcall clone_geometry_005de580(void *, void *,
-                                                           void *) {
-  __asm {
-    push ebx
-    push esi
-    mov esi, dword ptr [esp + 0ch]
-    mov ebx, ecx
-    push ebx
-    mov ecx, esi
-    mov eax, dword ptr [esi]
-    call dword ptr [eax + 0ch]
-    test eax, eax
-    jne clone_hit
-    push edi
-    call create_geometry_005d81a0
-    mov edi, eax
-    test edi, edi
-    je clone_done
-    push esi
-    push edi
-    mov ecx, ebx
-    call copy_geometry_data_005de480
-    test al, al
-    push edi
-    jne clone_insert
-    call dword ptr [model_descriptor_import_release]
-    add esp, 4
-    xor edi, edi
-    mov eax, edi
-    pop edi
-    pop esi
-    pop ebx
-    ret 4
-  clone_insert:
-    mov edx, dword ptr [esi]
-    push ebx
-    mov ecx, esi
-    call dword ptr [edx + 8]
-  clone_done:
-    mov eax, edi
-    pop edi
-  clone_hit:
-    pop esi
-    pop ebx
-    ret 4
+// Server 005DE580.
+void *__fastcall clone_geometry_005de580(void *object, void *, void *graph) {
+  using Lookup = void *(__thiscall *)(void *, void *);
+  using Insert = void(__thiscall *)(void *, void *, void *);
+  const auto lookup_table = *static_cast<void ***>(graph);
+  if (void *const existing =
+          reinterpret_cast<Lookup>(lookup_table[3])(graph, object)) {
+    return existing;
   }
+  void *const copy = create_geometry_005d81a0();
+  if (copy == nullptr) {
+    return nullptr;
+  }
+  if (!copy_geometry_data_005de480(object, nullptr, copy, graph)) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
+  }
+  const auto insert_table = *static_cast<void ***>(graph);
+  reinterpret_cast<Insert>(insert_table[2])(graph, object, copy);
+  return copy;
 }
 
-__declspec(naked) Word __fastcall archive_geometry_005e2470(void *, void *,
-                                                            Archive *) {
-  __asm {
-    push esi
-    mov esi, dword ptr [esp + 8]
-    push edi
-    push esi
-    mov edi, ecx
-    call archive_renderer_object_005dfe10
-    cmp eax, 1
-    jne archive_failed
-    lea eax, [esp + 0ch]
-    push 4
-    push eax
-    mov ecx, esi
-    mov dword ptr [esp + 14h], 1
-    call dword ptr [model_descriptor_import_bytes]
-    test eax, eax
-    je archive_return
-    mov eax, dword ptr [esi + 5]
-    test eax, eax
-    jne archive_fields
-    cmp dword ptr [esp + 0ch], 1
-    jne archive_failed
-  archive_fields:
-    lea ecx, [edi + 0ch]
-    push ecx
-    mov ecx, esi
-    call dword ptr [model_descriptor_import_object]
-    test eax, eax
-    je archive_return
-    add edi, 10h
-    mov ecx, esi
-    push edi
-    call dword ptr [model_descriptor_import_object]
-    neg eax
-    sbb eax, eax
-    pop edi
-    neg eax
-    pop esi
-    ret 4
-  archive_failed:
-    pop edi
-    xor eax, eax
-    pop esi
-    ret 4
-  archive_return:
-    pop edi
-    pop esi
-    ret 4
+// Server 005E2470.
+Word __fastcall archive_geometry_005e2470(void *object, void *edx,
+                                          Archive *archive) {
+  if (archive_renderer_object_005dfe10(object, edx, archive) != 1) {
+    return 0;
   }
+  Word version = 1;
+  if (!archive->transferBytes(&version, 4)) {
+    return 0;
+  }
+  const auto mode = *reinterpret_cast<const Word *>(
+      reinterpret_cast<const std::uint8_t *>(archive) + 5);
+  if (mode == 0 && version != 1) {
+    return 0;
+  }
+  auto *const slots = static_cast<PersistentObject **>(object);
+  if (!archive->transferPersistentObject(&slots[3])) {
+    return 0;
+  }
+  return archive->transferPersistentObject(&slots[4]) != 0 ? 1u : 0u;
 }
 
-__declspec(naked) const char *__fastcall geometry_name_005e3e30(void *) {
-  __asm {
-    mov eax, offset geometry_method_name_0075419c
-    ret
-  }
+// Server 005E3E30.
+const char *__fastcall geometry_name_005e3e30(void *) {
+  return geometry_method_name_0075419c;
 }
 
-__declspec(naked) void *__fastcall destroy_geometry_005e3e40(void *, void *,
-                                                             Word) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call dispose_geometry_005de450
-    test byte ptr [esp + 8], 1
-    je destroy_done
-    test esi, esi
-    je destroy_done
-    push esi
-    call dword ptr [model_descriptor_import_free]
-    add esp, 4
-  destroy_done:
-    mov eax, esi
-    pop esi
-    ret 4
+// Server 005E3E40.
+void *__fastcall destroy_geometry_005e3e40(void *object, void *, Word flags) {
+  dispose_geometry_005de450(object);
+  if ((flags & 1u) != 0 && object != nullptr) {
+    _memFree(object);
   }
+  return object;
 }
 
 const ModelDescriptorMethods geometry_table_006f78b0{
@@ -802,28 +427,26 @@ const ModelDescriptorMethods geometry_table_006f78b0{
     query_geometry_005de530,   clone_geometry_005de580,
 };
 
-__declspec(naked) PersistentLoadingInfo **__cdecl register_geometry_005d81e0() {
-  __asm {
-    mov dword ptr [BC_ARENA + geometry_record_offset + 4], offset geometry_registration_name_007538ac
-    mov dword ptr [BC_ARENA + geometry_record_offset + 8], offset create_geometry_005d81a0
-    call dword ptr [model_descriptor_import_head]
-    mov ecx, dword ptr [eax]
-    mov dword ptr [BC_ARENA + geometry_record_offset], ecx
-    mov dword ptr [eax], offset BC_ARENA + geometry_record_offset
-    ret
-  }
+// Server 005D81E0.
+PersistentLoadingInfo **__cdecl register_geometry_005d81e0() {
+  auto *const record =
+      reinterpret_cast<nr::physics::ModelDescriptorRegistration *>(
+          BC_ARENA + geometry_record_offset);
+  record->name = geometry_registration_name_007538ac;
+  record->factory = create_geometry_005d81a0;
+  auto *const head = nr2003::core::LoadingHeadAccess::getHead();
+  record->next = *head;
+  *head = reinterpret_cast<PersistentLoadingInfo *>(record);
+  return head;
 }
 
-__declspec(naked) void __cdecl cpp_initializer_005d81d0() {
-  __asm { jmp register_geometry_005d81e0 }
-}
+// Server 005D81D0.
+void __cdecl cpp_initializer_005d81d0() { register_geometry_005d81e0(); }
 } // namespace nr2003::server
 #else
 } // namespace nr2003::menus
 namespace nr2003::core {
-__declspec(naked) void __cdecl cpp_initializer_005d8650() {
-  __asm { jmp nr2003::menus::BC_REGISTER }
-}
+// Main 005D8650.
+void __cdecl cpp_initializer_005d8650() { nr2003::menus::BC_REGISTER(); }
 } // namespace nr2003::core
 #endif
-#pragma runtime_checks("", restore)

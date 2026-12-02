@@ -1,390 +1,166 @@
 #include "lap_time_class.h"
 #include "../core/game_server_session_advance.h"
+#include <cstdarg>
+#include <cstring>
+
 namespace nr2003::menus {
-// Main 004354D0, 211 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __cdecl lap_class_localized_duration_unit_formatting_004354d0(std::uint32_t , std::uint32_t , std::uint32_t , std::uint32_t , std::uint32_t ) {
-    __asm {
-        sub esp, 0ch
-        push esi
-        push edi
-        mov edi, dword ptr [esp + 01ch]
-        cmp edi, 014h
-        jl lap_label_00435590
-        mov esi, dword ptr [esp + 018h]
-        test esi, esi
-        je lap_label_0043559d
-        mov al, byte ptr [lap_class_data_008947ca]
-        xor ecx, ecx
-        mov dword ptr [esp + 09h], ecx
-        mov byte ptr [esp + 08h], al
-        mov dword ptr [esp + 0dh], ecx
-        mov byte ptr [esp + 011h], cl
-        call lap_class_provider_004430c0
-        mov ecx, dword ptr [esp + 028h]
-        test eax, eax
-        je lap_label_0043554b
-        mov edx, dword ptr [esp + 024h]
-        mov eax, dword ptr [esp + 020h]
-        push edx
-        push eax
-        push ecx
-        lea edx, [esp + 014h]
-        push offset lap_class_data_00725ec4
-        push edx
-        call lap_class_provider_006c4f81
-        lea eax, [esp + 01ch]
-        push eax
-        push edi
-        push esi
-        push 02914h
-        push offset lap_class_data_00f72794
-        call lap_class_provider_005f9900
-        add esp, 028h
-        pop edi
-        pop esi
-        add esp, 0ch
-        _emit 0xc3
-    lap_label_0043554b:
-        fld qword ptr [esp + 020h]
-        fmul qword ptr [lap_class_data_006ee6e8]
-        sub esp, 08h
-        lea edx, [esp + 010h]
-        fadd qword ptr [lap_class_data_006ee6e0]
-        fstp qword ptr [esp]
-        push ecx
-        push offset lap_class_data_00725ecc
-        push edx
-        call lap_class_provider_006c4f81
-        lea eax, [esp + 01ch]
-        push eax
-        push edi
-        push esi
-        push 02913h
-        push offset lap_class_data_00f72794
-        call lap_class_provider_005f9900
-        add esp, 028h
-        pop edi
-        pop esi
-        add esp, 0ch
-        _emit 0xc3
-    lap_label_00435590:
-        mov eax, dword ptr [esp + 018h]
-        test eax, eax
-        je lap_label_0043559d
-        mov word ptr [eax], 00h
-    lap_label_0043559d:
-        pop edi
-        pop esi
-        add esp, 0ch
-        _emit 0xc3
-    }
+
+namespace {
+
+using UnitsFn = std::uint32_t(__cdecl*)();
+using FormatFn = int(__cdecl*)(char*, const char*, ...);
+using FormatLocalizedFn = std::uint32_t(__cdecl*)(void*, std::uint32_t, std::uint16_t*, std::uint32_t, ...);
+using TranslateFn = std::uint32_t(__fastcall*)(void*, void*, std::uint32_t, std::uint16_t*, std::uint32_t);
+using LoadLocalizedBytesFn = std::uint32_t(__fastcall*)(void*, void*, std::uint32_t, char*, std::int32_t);
+using CopyNFn = char*(__cdecl*)(char*, const char*, std::uint32_t);
+using FormatMessageAFn = std::uint32_t(__stdcall*)(std::uint32_t, const void*, std::uint32_t, std::uint32_t, char*, std::uint32_t, va_list*);
+using LocalFreeFn = void*(__stdcall*)(void*);
+
+inline double make_double(std::uint32_t low, std::uint32_t high) {
+    const std::uint64_t bits = (static_cast<std::uint64_t>(high) << 32) | low;
+    double value = 0.0;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
 }
-// Main 004355B0, 478 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __cdecl lap_class_localized_normalized_compass_direction_004355b0(std::uint32_t , std::uint32_t , std::uint32_t , std::uint32_t , std::uint32_t ) {
-    __asm {
-        fld qword ptr [esp + 0ch]
-        fadd qword ptr [lap_class_data_006ee730]
-        fcom qword ptr [lap_class_data_006ee728]
-        fnstsw ax
-        and eax, 0100h
-        jne lap_label_004355de
-    lap_label_004355c9:
-        fsub qword ptr [lap_class_data_006ee728]
-        fcom qword ptr [lap_class_data_006ee728]
-        fnstsw ax
-        and eax, 0100h
-        je lap_label_004355c9
-    lap_label_004355de:
-        fcom qword ptr [lap_class_data_006ea4b0]
-        fnstsw ax
-        test ah, 05h
-        jp lap_label_00435600
-    lap_label_004355eb:
-        fadd qword ptr [lap_class_data_006ee728]
-        fcom qword ptr [lap_class_data_006ea4b0]
-        fnstsw ax
-        test ah, 05h
-        jnp lap_label_004355eb
-        jmp lap_label_00435613
-    lap_label_00435600:
-        fcom qword ptr [lap_class_data_006ea4b0]
-        fnstsw ax
-        and eax, 0100h
-        jne lap_label_004356d2
-    lap_label_00435613:
-        fcom qword ptr [core::session_advance_cosine_scale_006ee720]
-        fnstsw ax
-        test ah, 05h
-        jp lap_label_004356d2
-        fcom qword ptr [lap_class_data_006ea4b0]
-        fnstsw ax
-        and eax, 0100h
-        jne lap_label_00435688
-        fcom qword ptr [core::session_advance_sine_scale_006ee718]
-        fnstsw ax
-        test ah, 05h
-        jp lap_label_00435688
-        fcomp qword ptr [lap_class_data_006ee710]
-        mov ecx, dword ptr [esp + 04h]
-        mov dl, byte ptr [esp + 014h]
-        fnstsw ax
-        test ah, 05h
-        mov eax, dword ptr [esp + 08h]
-        push eax
-        push ecx
-        mov ecx, offset lap_class_data_00f72794
-        jp lap_label_00435674
-        neg dl
-        sbb edx, edx
-        and edx, 011h
-        add edx, 02925h
-        push edx
-        call lap_class_provider_005f9730
-        _emit 0xc3
-    lap_label_00435674:
-        neg dl
-        sbb edx, edx
-        and edx, 011h
-        add edx, 02926h
-        push edx
-        call lap_class_provider_005f9730
-        _emit 0xc3
-    lap_label_00435688:
-        fcom qword ptr [core::session_advance_sine_scale_006ee718]
-        fnstsw ax
-        and eax, 0100h
-        jne lap_label_004356ba
-        fcomp qword ptr [lap_class_data_006ee708]
-        fnstsw ax
-        test ah, 05h
-        jp lap_label_004356bc
-        mov dl, byte ptr [esp + 014h]
-        neg dl
-        sbb edx, edx
-        and edx, 011h
-        add edx, 0292bh
-        jmp lap_label_00435778
-    lap_label_004356ba:
-        fstp st(0)
-    lap_label_004356bc:
-        mov dl, byte ptr [esp + 014h]
-        neg dl
-        sbb edx, edx
-        and edx, 011h
-        add edx, 02929h
-        jmp lap_label_00435778
-    lap_label_004356d2:
-        fcom qword ptr [core::session_advance_cosine_scale_006ee720]
-        fnstsw ax
-        and eax, 0100h
-        jne lap_label_00435736
-        fcom qword ptr [lap_class_data_006ee700]
-        fnstsw ax
-        test ah, 05h
-        jp lap_label_00435736
-        fcomp qword ptr [lap_class_data_006ee6f8]
-        mov ecx, dword ptr [esp + 04h]
-        mov dl, byte ptr [esp + 014h]
-        fnstsw ax
-        test ah, 05h
-        mov eax, dword ptr [esp + 08h]
-        push eax
-        push ecx
-        mov ecx, offset lap_class_data_00f72794
-        jp lap_label_00435722
-        neg dl
-        sbb edx, edx
-        and edx, 011h
-        add edx, 02928h
-        push edx
-        call lap_class_provider_005f9730
-        _emit 0xc3
-    lap_label_00435722:
-        neg dl
-        sbb edx, edx
-        and edx, 011h
-        add edx, 0292ah
-        push edx
-        call lap_class_provider_005f9730
-        _emit 0xc3
-    lap_label_00435736:
-        fcom qword ptr [lap_class_data_006ee700]
-        fnstsw ax
-        and eax, 0100h
-        jne lap_label_00435765
-        fcomp qword ptr [lap_class_data_006ee6f0]
-        fnstsw ax
-        test ah, 05h
-        jp lap_label_00435767
-        mov dl, byte ptr [esp + 014h]
-        neg dl
-        sbb edx, edx
-        and edx, 011h
-        add edx, 0292ch
-        jmp lap_label_00435778
-    lap_label_00435765:
-        fstp st(0)
-    lap_label_00435767:
-        mov dl, byte ptr [esp + 014h]
-        neg dl
-        sbb edx, edx
-        and edx, 011h
-        add edx, 02927h
-    lap_label_00435778:
-        mov eax, dword ptr [esp + 08h]
-        mov ecx, dword ptr [esp + 04h]
-        push eax
-        push ecx
-        mov ecx, offset lap_class_data_00f72794
-        push edx
-        call lap_class_provider_005f9730
-        _emit 0xc3
-    }
+
+inline double read_double(const std::uint8_t* ptr) {
+    return *reinterpret_cast<const double*>(ptr);
 }
-// Main 005F99E0, 229 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __cdecl lap_class_byte_localized_formatter_005f99e0(std::uint32_t , std::uint32_t , std::uint32_t , std::uint32_t , ...) {
-    __asm {
-        mov eax, 01108h
-        call lap_class_provider_006c5af0
-        push ebx
-        push esi
-        mov esi, dword ptr [esp + 0111ch]
-        test esi, esi
-        jne lap_label_005f9a02
-        pop esi
-        xor eax, eax
-        pop ebx
-        add esp, 01108h
-        _emit 0xc3
-    lap_label_005f9a02:
-        mov ebx, dword ptr [esp + 01118h]
-        test ebx, ebx
-        jne lap_label_005f9a1d
-        mov byte ptr [esi], bl
-        pop esi
-        mov eax, 01h
-        pop ebx
-        add esp, 01108h
-        _emit 0xc3
-    lap_label_005f9a1d:
-        mov eax, dword ptr [esp + 01120h]
-        push edi
-        lea ecx, [esp + 014h]
-        push eax
-        push ecx
-        mov ecx, dword ptr [esp + 01120h]
-        push ebx
-        xor edi, edi
-        call lap_class_provider_005f9820
-        test eax, eax
-        je lap_label_005f9ab9
-        mov ecx, dword ptr [esp + 01124h]
-        lea edx, [esp + 01128h]
-        lea eax, [esp + 010h]
-        mov dword ptr [esp + 010h], edx
-        dec ecx
-        push eax
-        lea edx, [esp + 010h]
-        push ecx
-        push edx
-        push edi
-        lea eax, [esp + 024h]
-        push ebx
-        push eax
-        push 0500h
-        call dword ptr [lap_class_data_006e91f8]
-        test eax, eax
-        mov dword ptr [esp + 010h], edi
-        jbe lap_label_005f9aa7
-        mov edx, dword ptr [esp + 0ch]
-        or ecx, -01h
-        mov edi, edx
-        xor eax, eax
-        repne scasb
-        not ecx
-        dec ecx
-        push ecx
-        push edx
-        push esi
-        call lap_class_provider_006c4b00
-        mov edi, dword ptr [esp + 018h]
-        or ecx, -01h
-        xor eax, eax
-        add esp, 0ch
-        repne scasb
-        not ecx
-        dec ecx
-        mov edi, 01h
-        mov byte ptr [ecx + esi], al
-    lap_label_005f9aa7:
-        mov ecx, dword ptr [esp + 0ch]
-        push ecx
-        call dword ptr [lap_class_data_006e91fc]
-        test edi, edi
-        jne lap_label_005f9ab9
-        mov byte ptr [esi], 00h
-    lap_label_005f9ab9:
-        mov eax, edi
-        pop edi
-        pop esi
-        pop ebx
-        add esp, 01108h
-        _emit 0xc3
+
+} // namespace
+
+// Main 004354D0, 211 bytes.
+std::uint32_t __cdecl lap_class_localized_duration_unit_formatting_004354d0(
+    std::uint32_t out_addr, std::uint32_t out_cap,
+    std::uint32_t value_lo, std::uint32_t value_hi, std::uint32_t precision) {
+    auto* out = reinterpret_cast<std::uint16_t*>(out_addr);
+    if (static_cast<std::int32_t>(out_cap) < 0x14) {
+        if (out != nullptr) *out = 0;
+        return out_addr;
     }
-}
-// Main 00434ED0, 101 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __cdecl lap_class_localized_report_date_formatter_00434ed0(std::uint32_t , std::uint32_t , std::uint32_t ) {
-    __asm {
-        push ebx
-        mov ebx, dword ptr [esp + 0ch]
-        push esi
-        cmp ebx, 0ah
-        push edi
-        jl lap_label_00434f24
-        mov edi, dword ptr [esp + 010h]
-        test edi, edi
-        je lap_label_00434f31
-        lea eax, [esp + 018h]
-        push eax
-        call lap_class_crt_localtime_wrapper_006c56c5
-        add esp, 04h
-        mov esi, eax
-        call lap_class_date_order_mode_getter_00443100
-        dec ebx
-        push esi
-        test eax, eax
-        je lap_label_00434f11
-        push offset lap_class_data_00725df4
-        push ebx
-        push edi
-        call lap_class_crt_wide_time_formatter_wrapper_006c59ff
-        add esp, 010h
-        pop edi
-        pop esi
-        pop ebx
-        _emit 0xc3
-    lap_label_00434f11:
-        push offset lap_class_data_00725e08
-        push ebx
-        push edi
-        call lap_class_crt_wide_time_formatter_wrapper_006c59ff
-        add esp, 010h
-        pop edi
-        pop esi
-        pop ebx
-        _emit 0xc3
-    lap_label_00434f24:
-        mov eax, dword ptr [esp + 010h]
-        test eax, eax
-        je lap_label_00434f31
-        mov word ptr [eax], 00h
-    lap_label_00434f31:
-        pop edi
-        pop esi
-        pop ebx
-        _emit 0xc3
+    if (out == nullptr) return 0;
+
+    char formatted[10]{};
+    formatted[0] = static_cast<char>(lap_class_data_008947ca[0]);
+    auto format = reinterpret_cast<FormatFn>(&lap_class_provider_006c4f81);
+    auto localize = reinterpret_cast<FormatLocalizedFn>(&lap_class_provider_005f9900);
+    const double raw_value = make_double(value_lo, value_hi);
+
+    if (reinterpret_cast<UnitsFn>(&lap_class_provider_004430c0)() != 0) {
+        format(formatted, reinterpret_cast<const char*>(lap_class_data_00725ec4), precision, raw_value);
+        return localize(lap_class_data_00f72794, 0x2914u, out, out_cap, formatted);
     }
+
+    const double converted = raw_value * read_double(lap_class_data_006ee6e8) + read_double(lap_class_data_006ee6e0);
+    format(formatted, reinterpret_cast<const char*>(lap_class_data_00725ecc), precision, converted);
+    return localize(lap_class_data_00f72794, 0x2913u, out, out_cap, formatted);
 }
+
+// Main 004355B0, 478 bytes.
+std::uint32_t __cdecl lap_class_localized_normalized_compass_direction_004355b0(
+    std::uint32_t out_addr, std::uint32_t out_cap,
+    std::uint32_t angle_lo, std::uint32_t angle_hi, std::uint32_t short_flag) {
+    const double full_turn = read_double(lap_class_data_006ee728);
+    const double zero_bound = read_double(lap_class_data_006ea4b0);
+    const double half_turn = core::session_advance_cosine_scale_006ee720;
+    const double quarter_turn = core::session_advance_sine_scale_006ee718;
+
+    double angle = make_double(angle_lo, angle_hi) + read_double(lap_class_data_006ee730);
+    while (!(angle < full_turn)) {
+        angle -= full_turn;
+    }
+    while (angle < zero_bound) {
+        angle += full_turn;
+    }
+
+    const std::uint32_t short_offset = (static_cast<std::uint8_t>(short_flag) != 0) ? 0x11u : 0u;
+    std::uint32_t resource_id = 0;
+
+    if (!(angle < zero_bound) && angle < half_turn) {
+        if (!(angle < zero_bound) && angle < quarter_turn) {
+            resource_id = (angle < read_double(lap_class_data_006ee710)) ? 0x2925u : 0x2926u;
+        } else if (!(angle < quarter_turn) && angle < read_double(lap_class_data_006ee708)) {
+            resource_id = 0x292Bu;
+        } else {
+            resource_id = 0x2929u;
+        }
+    } else {
+        const double three_quarter = read_double(lap_class_data_006ee700);
+        if (!(angle < half_turn) && angle < three_quarter) {
+            resource_id = (angle < read_double(lap_class_data_006ee6f8)) ? 0x2928u : 0x292Au;
+        } else if (!(angle < three_quarter) && angle < read_double(lap_class_data_006ee6f0)) {
+            resource_id = 0x292Cu;
+        } else {
+            resource_id = 0x2927u;
+        }
+    }
+
+    auto translate = reinterpret_cast<TranslateFn>(&lap_class_provider_005f9730);
+    return translate(lap_class_data_00f72794, nullptr, resource_id + short_offset,
+        reinterpret_cast<std::uint16_t*>(out_addr), out_cap);
+}
+
+// Main 005F99E0, 229 bytes.
+std::uint32_t __cdecl lap_class_byte_localized_formatter_005f99e0(
+    std::uint32_t catalog_addr, std::uint32_t resource_id,
+    std::uint32_t out_addr, std::uint32_t out_cap, ...) {
+    auto* out = reinterpret_cast<char*>(out_addr);
+    if (out == nullptr) return 0;
+    if (resource_id == 0) {
+        *out = '\0';
+        return 1;
+    }
+
+    char template_buf[0x1100];
+    auto load_bytes = reinterpret_cast<LoadLocalizedBytesFn>(&lap_class_provider_005f9820);
+    if (load_bytes(reinterpret_cast<void*>(catalog_addr), nullptr, resource_id,
+            template_buf, static_cast<std::int32_t>(out_cap)) == 0) {
+        return 0;
+    }
+
+    std::uint32_t ok = 0;
+    char* formatted = nullptr;
+    va_list args;
+    va_start(args, out_cap);
+    auto format_message = *reinterpret_cast<const volatile FormatMessageAFn*>(lap_class_data_006e91f8);
+    const std::uint32_t count = format_message(0x500u, template_buf, resource_id, 0u,
+        reinterpret_cast<char*>(&formatted), out_cap - 1u, &args);
+    va_end(args);
+
+    if (count > 0 && formatted != nullptr) {
+        const std::uint32_t length = static_cast<std::uint32_t>(std::strlen(formatted));
+        reinterpret_cast<CopyNFn>(&lap_class_provider_006c4b00)(out, formatted, length);
+        out[std::strlen(formatted)] = '\0';
+        ok = 1;
+    }
+
+    auto local_free = *reinterpret_cast<const volatile LocalFreeFn*>(lap_class_data_006e91fc);
+    local_free(formatted);
+    if (ok == 0) *out = '\0';
+    return ok;
+}
+
+// Main 00434ED0, 101 bytes.
+std::uint32_t __cdecl lap_class_localized_report_date_formatter_00434ed0(
+    std::uint32_t out_addr, std::uint32_t out_cap, std::uint32_t epoch_time) {
+    auto* out = reinterpret_cast<std::uint16_t*>(out_addr);
+    if (static_cast<std::int32_t>(out_cap) < 10) {
+        if (out != nullptr) *out = 0;
+        return out_addr;
+    }
+    if (out == nullptr) return 0;
+
+    const auto epoch = static_cast<std::int32_t>(epoch_time);
+    CrtCalendar* calendar = lap_class_crt_localtime_wrapper_006c56c5(&epoch);
+    const std::uint8_t* fmt = (lap_class_date_order_mode_getter_00443100() != 0)
+        ? lap_class_data_00725df4
+        : lap_class_data_00725e08;
+    return lap_class_crt_wide_time_formatter_wrapper_006c59ff(
+        out_addr, out_cap - 1u, reinterpret_cast<std::uint32_t>(fmt),
+        reinterpret_cast<std::uint32_t>(calendar));
+}
+
+// Main 00443100.
 std::uint32_t __cdecl lap_class_date_order_mode_getter_00443100() {
     auto* mode = reinterpret_cast<volatile std::uint32_t*>(lap_class_data_00895c78);
     const auto value = *mode;
@@ -392,4 +168,5 @@ std::uint32_t __cdecl lap_class_date_order_mode_getter_00443100() {
     if (value != 1) *mode = 1;
     return 1;
 }
-}
+
+} // namespace nr2003::menus

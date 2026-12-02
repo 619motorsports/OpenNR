@@ -8,10 +8,18 @@
 #include "protected_integer_lifecycle_internal.h"
 #include "session_model_geometry.h"
 #include "session_model_lifetime.h"
-#include <intrin.h>
+#include <cstring>
 
-#pragma intrinsic(_AddressOfReturnAddress)
-#pragma optimize("", off)
+namespace {
+template <class To, class From>
+inline To bit_cast_u32(From src) {
+    static_assert(sizeof(To) == sizeof(From));
+    To dst;
+    std::memcpy(&dst, &src, sizeof(To));
+    return dst;
+}
+}
+#include <cmath>
 
 #define MODEL_HALF                                                             \
   SESSION_MODEL_PROFILE(track_half_006ea44c, session_half_006e944c)
@@ -84,24 +92,14 @@ constexpr auto *model_plane_last_word =
     server_zero_state_00760000 + (0x00883b1c - 0x00760000);
 #endif
 
-U height(void *geometry, U index) {
+float height(void *geometry, U index) {
   void *record = session_model_bank_record(geometry, index);
-  U result;
-  __asm {mov eax,record
-        mov ecx,geometry
-        fld dword ptr [eax]
-        fsub dword ptr [ecx+5ch]
-        fstp result
-  }
-  return result;
+  return word<float>(record, 0) - word<float>(geometry, 0x5c);
 }
-U weight(void *geometry, U index) {
+
+float weight(void *geometry, U index) {
   void *record = session_model_bank_record(geometry, index);
-  U result;
-  __asm {mov eax,record
-        fld dword ptr [eax+10h]
-        fstp result}
-  return result;
+  return word<float>(record, 0x10);
 }
 } // namespace
 
@@ -118,152 +116,67 @@ extern std::uint8_t session_model_plane_last_word_00884aac[];
 #endif
 
 // Main and Server 00433D80. Use the profile-local bounds and link objects.
-__declspec(noinline) void *__cdecl
-create_session_model_00433d80(U, U, U, void *, void *) {
-  auto *homes = reinterpret_cast<volatile U *>(_AddressOfReturnAddress()) + 1;
-  const U second = homes[1], third = homes[2];
+void *__cdecl create_session_model_00433d80(
+    U model, U context, U kind, void *auxiliary, void *output) {
   auto *geometry = word<std::uint8_t *>(
       SESSION_MODEL_PROFILE(car_configuration_map_00725ab8,
                             car_configuration_map_00724ab8),
-      (third + second * 6u) * 4u);
+      (kind + context * 6u) * 4u);
   auto *const rows = reinterpret_cast<std::uint8_t *>(CONTACT_ROWS);
-  U front_long, front_half, rear_long, rear_half, height0, height1, height2,
-      height3, weight0, weight1, weight2;
-  U front_half_squared, height0_squared, height1_squared, height2_squared, mass,
-      inertia_x, inertia_y, inertia_z;
-  void *auxiliary;
-  __asm {mov esi,geometry
-        fld dword ptr [esi+48h]
-        fmul dword ptr [esi+38h]
-        fstp front_long
-        fld dword ptr [esi+3ch]
-        fmul dword ptr MODEL_HALF
-        fstp front_half}
-  height0 = height(geometry, 0);
-  height1 = height(geometry, 1);
-  __asm {mov esi,geometry
-        fld dword ptr [esi+38h]
-        fsub front_long
-        fstp rear_long
-        fld dword ptr [esi+40h]
-        fmul dword ptr MODEL_HALF
-        fstp rear_half}
-  height2 = height(geometry, 2);
-  height3 = height(geometry, 3);
-  weight0 = weight(geometry, 0);
-  weight2 = weight(geometry, 2);
-  weight1 = weight(geometry, 1);
+  const float half = *reinterpret_cast<const float *>(&MODEL_HALF);
+  const float zero = *reinterpret_cast<const float *>(&MODEL_ZERO);
+  const float one = *reinterpret_cast<const float *>(&MODEL_ONE);
+  const float four = *reinterpret_cast<const float *>(&MODEL_FOUR);
+  const float five = *reinterpret_cast<const float *>(&MODEL_FIVE);
+  const float mass_bias = *reinterpret_cast<const float *>(&MASS_BIAS);
+  const float height_divisor = *reinterpret_cast<const float *>(&HEIGHT_DIVISOR);
+  const float response_baseline = *reinterpret_cast<const float *>(&RESPONSE_BASELINE);
+
+  const float front_long = word<float>(geometry, 0x48) * word<float>(geometry, 0x38);
+  const float front_half = word<float>(geometry, 0x3c) * half;
+  const float h0 = height(geometry, 0);
+  const float h1 = height(geometry, 1);
+  const float rear_long = word<float>(geometry, 0x38) - front_long;
+  const float rear_half = word<float>(geometry, 0x40) * half;
+  const float h2 = height(geometry, 2);
+  const float h3 = height(geometry, 3);
+  const float w0 = weight(geometry, 0);
+  const float w2 = weight(geometry, 2);
+  const float w1 = weight(geometry, 1);
   void *last_bank = session_model_bank_record(geometry, 3);
-  // Main 00433EA0..00433FC0. Keep the generic builder's distinct stack
-  // arithmetic.
-  __asm {mov esi,geometry
-        mov edx,last_bank
-        fld dword ptr [edx + 010h]
-        fld rear_half
-        fmul rear_half
-        fld rear_long
-        fmul rear_long
-        fld front_half
-        fmul front_half
-        fstp front_half_squared
-        fld front_long
-        fmul front_long
-        fld dword ptr [esi + 024h]
-        fmul dword ptr MODEL_HALF
-        fadd dword ptr [esi + 08h]
-        fadd dword ptr MASS_BIAS
-        fstp mass
-        fld height3
-        fmul height3
-        fstp height3
-        fld height2
-        fmul height2
-        fstp height2_squared
-        fld height1
-        fmul height1
-        fstp height1_squared
-        fld height0
-        fmul height0
-        fstp height0_squared
-        fld front_half_squared
-        fadd st, st(1)
-        fld weight1
-        fadd weight0
-        fmulp st(1), st
-        fld st(2)
-        fadd st, st(4)
-        fld st(5)
-        fadd weight2
-        fmulp st(1), st
-        faddp st(1), st
-        fld mass
-        fmul dword ptr [esi + 018h]
-        faddp st(1), st
-        fstp inertia_z
-        fld height0_squared
-        fadd st, st(1)
-        fmul weight0
-        fld height1_squared
-        fadd st, st(2)
-        fmul weight1
-        faddp st(1), st
-        fld height2_squared
-        fadd st, st(3)
-        fmul weight2
-        faddp st(1), st
-        fld height3
-        fadd st, st(3)
-        fmul st, st(5)
-        faddp st(1), st
-        fld mass
-        fmul dword ptr [esi + 014h]
-        faddp st(1), st
-        fstp inertia_y
-        mov eax,homes
-        mov eax,[eax+0ch]
-        mov auxiliary,eax
-        fstp st(0)
-        fstp st(0)
-        fld height0_squared
-        fadd front_half_squared
-        fmul weight0
-        fld height1_squared
-        fadd front_half_squared
-        fmul weight1
-        faddp st(1), st
-        fld height2_squared
-        fadd st, st(2)
-        fmul weight2
-        faddp st(1), st
-        fld height3
-        fadd st, st(2)
-        fmul st, st(3)
-        faddp st(1), st
-        fld mass
-        fmul dword ptr [esi + 010h]
-        faddp st(1), st
-        fstp inertia_x
-        fstp st(0)
-        fstp st(0)
-  }
+  const float w3 = word<float>(last_bank, 0x10);
+
+  const float rh2 = rear_half * rear_half;
+  const float rl2 = rear_long * rear_long;
+  const float fh2 = front_half * front_half;
+  const float fl2 = front_long * front_long;
+  const float mass = word<float>(geometry, 0x24) * half + word<float>(geometry, 0x08) + mass_bias;
+  const float h0_2 = h0 * h0;
+  const float h1_2 = h1 * h1;
+  const float h2_2 = h2 * h2;
+  const float h3_2 = h3 * h3;
+
+  const float inertia_z =
+      (fh2 + fl2) * (w1 + w0) + (rl2 + rh2) * (w3 + w2) + mass * word<float>(geometry, 0x18);
+  const float inertia_y =
+      (h0_2 + fl2) * w0 + (h1_2 + fl2) * w1 + (h2_2 + rl2) * w2 + (h3_2 + rl2) * w3 +
+      mass * word<float>(geometry, 0x14);
+  const float inertia_x =
+      (h0_2 + fh2) * w0 + (h1_2 + fh2) * w1 + (h2_2 + rh2) * w2 + (h3_2 + rh2) * w3 +
+      mass * word<float>(geometry, 0x10);
+
   SESSION_MODEL_PROFILE(initialize_model_reciprocals_005f5fa0,
                         initialize_model_reciprocals_005f5ab0)(
-      auxiliary, mass, inertia_x, inertia_y, inertia_z);
-  U lower_x, upper_x, lower_y, upper_y, lower_z, upper_z, z_offset;
-  __asm {mov esi,geometry
-        fld dword ptr RESPONSE_BASELINE
-        fdiv dword ptr HEIGHT_DIVISOR
-        fsub dword ptr [esi+5ch]
-        fstp z_offset}
+      auxiliary, bit_cast_u32<U>(mass), bit_cast_u32<U>(inertia_x),
+      bit_cast_u32<U>(inertia_y), bit_cast_u32<U>(inertia_z));
+
+  const float z_offset = response_baseline / height_divisor - word<float>(geometry, 0x5c);
+  U lower_x, upper_x, lower_y, upper_y, lower_z, upper_z;
   initialize_session_model_bounds_00433ae0(
       &lower_x, &upper_x, &lower_y, &upper_y, &lower_z, &upper_z, rows, 16);
-  __asm {fld lower_z
-        fadd z_offset}
-  const U model = homes[0];
-  __asm {fstp lower_z
-        fld upper_z
-        fadd z_offset
-        fstp upper_z}
+  lower_z = bit_cast_u32<U>(bit_cast_u32<float>(lower_z) + z_offset);
+  upper_z = bit_cast_u32<U>(bit_cast_u32<float>(upper_z) + z_offset);
+
   void *inner = reinterpret_cast<void *>(
       reinterpret_cast<U>(SESSION_MODEL_PROFILE(
           session_model_inner_bounds_008835c8, model_inner)) +
@@ -271,31 +184,24 @@ create_session_model_00433d80(U, U, U, void *, void *) {
   if (inner)
     inner = MAKE_BOUNDS(inner, nullptr, upper_x, lower_x, upper_y, lower_y,
                         upper_z, lower_z, reinterpret_cast<U>(auxiliary));
+
   U parts[9] = {};
   U tail = word<U>(inner, 12);
   for (U index = 0; index < 16; ++index) {
     auto *row = rows + index * 20u;
-    U z, status;
-    __asm {mov eax,row
-            fld z_offset
-            fadd dword ptr [eax+8]
-            fstp z}
+    const U z = bit_cast_u32<U>(z_offset + word<float>(row, 8));
     void *normal = reinterpret_cast<void *>(
         reinterpret_cast<U>(SESSION_MODEL_PROFILE(
             session_model_normals_008770e8, model_normals)) +
         model * 0x410u + index * 0x41u);
     if (normal)
       normal = MAKE_NORMAL(normal, nullptr, word<U>(row), word<U>(row, 4), z,
-                           word<U>(row, 12), word<U>(row, 16), homes[3], 0x11);
-    __asm {mov eax,row
-            fld dword ptr [eax+10h]
-            fcomp dword ptr MODEL_ZERO}
+                           word<U>(row, 12), word<U>(row, 16),
+                           reinterpret_cast<U>(auxiliary), 0x11);
+    const float row_flag = word<float>(row, 0x10);
     word(normal, 8) = tail;
     tail = reinterpret_cast<U>(normal);
-    __asm {fnstsw ax
-            movzx eax,ax
-            mov status,eax}
-    if (!(status & 0x4100u)) {
+    if (row_flag > zero) {
       const auto selected =
           SESSION_MODEL_PROFILE(session_contact_parts_006ee520,
                                 session_contact_parts_006ed520)[index];
@@ -304,21 +210,23 @@ create_session_model_00433d80(U, U, U, void *, void *) {
     }
   }
   word(inner, 12) = tail;
-  write_session_model_geometry_rows_00433b40(rows, homes[1], homes[2]);
+  write_session_model_geometry_rows_00433b40(rows, context, kind);
+
   const U original_lower_z = lower_z;
   expand_session_model_bounds_004339c0(&lower_x, &upper_x, &lower_y, &upper_y,
                                        &lower_z, &upper_z, rows + 0x140, 4);
-  const U captured_upper_y = upper_y, captured_upper_z = upper_z;
+  const U captured_upper_y = upper_y;
+  const U captured_upper_z = upper_z;
   void *outer = reinterpret_cast<void *>(
       reinterpret_cast<U>(SESSION_MODEL_PROFILE(
           session_model_outer_bounds_008938b0, model_outer)) +
       model * 0x44u);
   if (outer)
     outer = MAKE_BOUNDS(outer, nullptr, upper_x, lower_x, upper_y, lower_y,
-                        upper_z, lower_z, homes[3]);
+                        upper_z, lower_z, reinterpret_cast<U>(auxiliary));
   SET_MODEL_COLLISION_BOUNDS(outer, nullptr, upper_x, lower_x, captured_upper_y,
                              lower_y, captured_upper_z, original_lower_z);
-  void *const output = reinterpret_cast<void *>(homes[4]);
+
   const U old_tail = word<U>(outer, 12);
   word(output) = reinterpret_cast<U>(outer);
   void *holder = reinterpret_cast<void *>(
@@ -329,195 +237,60 @@ create_session_model_00433d80(U, U, U, void *, void *) {
   word(outer, 12) = reinterpret_cast<U>(inner);
   if (holder) {
     word(holder, 8) = 0;
-    word(holder, 4) = homes[3];
+    word(holder, 4) = reinterpret_cast<U>(auxiliary);
     word(holder, 12) = 0;
     word(holder, 16) = 0;
     word(holder) = reinterpret_cast<U>(
         SESSION_MODEL_PROFILE(session_plane_holder_table_006ee608,
                               session_plane_holder_table_006ed608));
   }
-  U plane_words[48];
-  U front_inverse, front_normal_x, rear_normal_x, side_inverse, side_normal_x,
-      diagonal_x, diagonal_y;
-  // Main 0043422E..004345BB. Non-pop stores preserve the remaining extended
-  // values.
-  __asm {
-        fld dword ptr CONTACT_ROWS[08h]
-        fadd dword ptr CONTACT_ROWS[0ch]
-        mov edx, dword ptr lower_x
-        mov dword ptr plane_words[00h], 03f800000h
-        mov dword ptr plane_words[04h], 00h
-        mov dword ptr plane_words[08h], 00h
-        fadd dword ptr z_offset
-        mov dword ptr plane_words[010h], 0bf800000h
-        mov dword ptr plane_words[014h], 00h
-        mov dword ptr plane_words[018h], 00h
-        fsubr dword ptr upper_z
-        fld dword ptr CONTACT_ROWS[0134h]
-        fadd dword ptr CONTACT_ROWS[0138h]
-        fadd dword ptr z_offset
-        fsubr dword ptr upper_z
-        fld st(1)
-        fmul st, st(2)
-        fld dword ptr upper_x
-        fmul dword ptr upper_x
-        faddp st(1), st
-        fsqrt
-        fdivr dword ptr MODEL_ONE
-        fst dword ptr front_inverse
-        fmul dword ptr upper_x
-        fstp dword ptr front_normal_x
-        fld dword ptr lower_x
-        fsub dword ptr CONTACT_ROWS[0f0h]
-        fld st(0)
-        fmul st, st(1)
-        fld st(2)
-        fmul st, st(3)
-        faddp st(1), st
-        fsqrt
-        fdivr dword ptr MODEL_ONE
-        fld st(0)
-        fmul st, st(3)
-        fchs
-        fstp dword ptr rear_normal_x
-        fmul st, st(1)
-        fchs
-        fstp st(2)
-        fstp st(0)
-        fld qword ptr PLANE_NORM
-        fsqrt
-        fdivr dword ptr MODEL_ONE
-        fld dword ptr MODEL_FIVE
-        fmul st, st(1)
-        fstp dword ptr diagonal_x
-        fmul dword ptr MODEL_FOUR
-        fstp dword ptr diagonal_y
-        fld dword ptr CONTACT_ROWS[08ch]
-        fsub dword ptr CONTACT_ROWS[0118h]
-        fld dword ptr CONTACT_ROWS[090h]
-        fadd dword ptr CONTACT_ROWS[098h]
-        fld dword ptr CONTACT_ROWS[011ch]
-        fadd dword ptr CONTACT_ROWS[0124h]
-        fsubp st(1), st
-        fld st(0)
-        fmul st, st(1)
-        fld st(2)
-        fmul st, st(3)
-        faddp st(1), st
-        fsqrt
-        fdivr dword ptr MODEL_ONE
-        fst dword ptr side_inverse
-        fmul st, st(1)
-        fchs
-        fstp dword ptr side_normal_x
-        fstp st(0)
-        fld dword ptr side_inverse
-        fmul st, st(1)
-        fstp dword ptr side_inverse
-        fstp st(0)
-        fld dword ptr upper_x
-        fchs
-        fstp dword ptr plane_words[0ch]
-        fld dword ptr upper_y
-        fchs
-        fstp dword ptr plane_words[02ch]
-        fld dword ptr front_inverse
-        fmul st, st(2)
-        mov eax, dword ptr lower_y
-        mov ecx, dword ptr front_normal_x
-        mov dword ptr plane_words[01ch], edx
-        mov edx, dword ptr rear_normal_x
-        fstp dword ptr plane_words[040h]
-        fld dword ptr front_normal_x
-        fmul dword ptr upper_z
-        mov dword ptr plane_words[03ch], eax
-        mov eax, dword ptr lower_z
-        mov dword ptr plane_words[048h], ecx
-        mov ecx, dword ptr diagonal_x
-        fchs
-        fstp dword ptr plane_words[04ch]
-        fld dword ptr upper_z
-        fchs
-        fstp dword ptr plane_words[05ch]
-        mov dword ptr plane_words[060h], edx
-        mov edx, dword ptr diagonal_y
-        fst dword ptr plane_words[068h]
-        fld dword ptr rear_normal_x
-        fmul dword ptr CONTACT_ROWS[0f0h]
-        fxch st(1)
-        fmul dword ptr upper_z
-        mov dword ptr plane_words[07ch], eax
-        mov eax, ecx
-        mov dword ptr plane_words[020h], 00h
-        mov dword ptr plane_words[024h], 03f800000h
-        faddp st(1), st
-        mov dword ptr plane_words[028h], 00h
-        mov dword ptr plane_words[030h], 00h
-        mov dword ptr plane_words[034h], 0bf800000h
-        mov dword ptr plane_words[038h], 00h
-        fchs
-        fstp dword ptr plane_words[06ch]
-        mov dword ptr plane_words[044h], 00h
-        mov dword ptr plane_words[050h], 00h
-        fstp st(0)
-        fld dword ptr CONTACT_ROWS[018h]
-        fmul dword ptr diagonal_y
-        fld dword ptr CONTACT_ROWS[014h]
-        fmul dword ptr diagonal_x
-        mov dword ptr plane_words[054h], 00h
-        mov dword ptr plane_words[058h], 03f800000h
-        mov dword ptr plane_words[064h], 00h
-        mov dword ptr plane_words[070h], 00h
-        faddp st(1), st
-        mov dword ptr plane_words[074h], 00h
-        mov dword ptr plane_words[078h], 0bf800000h
-        mov dword ptr plane_words[080h], ecx
-        mov dword ptr plane_words[084h], edx
-        fadd dword ptr CONTACT_ROWS[020h]
-        mov dword ptr plane_words[088h], 00h
-        mov dword ptr plane_words[090h], eax
-        mov dword ptr plane_words[098h], 00h
-        fchs
-        fstp dword ptr plane_words[08ch]
-        fld dword ptr diagonal_y
-        fchs
-        fstp dword ptr plane_words[094h]
-        fld dword ptr CONTACT_ROWS[028h]
-        fmul dword ptr diagonal_x
-        fld dword ptr CONTACT_ROWS[02ch]
-        fmul dword ptr diagonal_y
-        fsubp st(1), st
-        fadd dword ptr CONTACT_ROWS[034h]
-        fchs
-        fstp dword ptr plane_words[09ch]
-        fld dword ptr CONTACT_ROWS[011ch]
-        fmul dword ptr side_inverse
-        fld dword ptr CONTACT_ROWS[0118h]
-        fmul dword ptr side_normal_x
-        mov ecx, dword ptr side_normal_x
-        mov edx, dword ptr side_inverse
-        mov eax, ecx
-        mov dword ptr plane_words[0a0h], ecx
-        faddp st(1), st
-        mov dword ptr plane_words[0b0h], eax
-        fadd dword ptr CONTACT_ROWS[0124h]
-        mov dword ptr plane_words[0a4h], edx
-        fchs
-        fstp dword ptr plane_words[0ach]
-        fld dword ptr side_inverse
-        fchs
-        fstp dword ptr plane_words[0b4h]
-        fld dword ptr CONTACT_ROWS[012ch]
-        fmul dword ptr side_normal_x
-        fld dword ptr CONTACT_ROWS[0130h]
-        fmul dword ptr side_inverse
-        mov dword ptr plane_words[0a8h], 00h
-        mov dword ptr plane_words[0b8h], 00h
-        fsubp st(1), st
-        fadd dword ptr CONTACT_ROWS[0138h]
-        fchs
-        fstp dword ptr plane_words[0bch]
-  }
+
+  auto cr = [&](std::size_t byte_offset) -> float {
+    return *reinterpret_cast<const float *>(rows + byte_offset);
+  };
+  const float f_lower_x = bit_cast_u32<float>(lower_x);
+  const float f_upper_x = bit_cast_u32<float>(upper_x);
+  const float f_lower_y = bit_cast_u32<float>(lower_y);
+  const float f_upper_y = bit_cast_u32<float>(upper_y);
+  const float f_lower_z = bit_cast_u32<float>(lower_z);
+  const float f_upper_z = bit_cast_u32<float>(upper_z);
+
+  const float dz_front = f_upper_z - (cr(0x08) + cr(0x0c) + z_offset);
+  const float dz_rear = f_upper_z - (cr(0x134) + cr(0x138) + z_offset);
+  const float front_inv = one / std::sqrt(dz_front * dz_front + f_upper_x * f_upper_x);
+  const float front_nx = front_inv * f_upper_x;
+
+  const float dx_rear = f_lower_x - cr(0xf0);
+  const float rear_inv = one / std::sqrt(dx_rear * dx_rear + dz_rear * dz_rear);
+  const float rear_nx = -(rear_inv * dz_rear);
+  const float rear_nz = -(rear_inv * dx_rear);
+
+  const float inv_plane_norm = one / static_cast<float>(std::sqrt(PLANE_NORM));
+  const float diagonal_x = five * inv_plane_norm;
+  const float diagonal_y = four * inv_plane_norm;
+
+  const float side_dx = cr(0x8c) - cr(0x118);
+  const float side_dy = (cr(0x90) + cr(0x98)) - (cr(0x11c) + cr(0x124));
+  const float side_inv = one / std::sqrt(side_dy * side_dy + side_dx * side_dx);
+  const float side_nx = -(side_inv * side_dy);
+  const float side_ny = side_inv * side_dx;
+
+  const float planes[48] = {
+      1.0f, 0.0f, 0.0f, -f_upper_x,
+      -1.0f, 0.0f, 0.0f, f_lower_x,
+      0.0f, 1.0f, 0.0f, -f_upper_y,
+      0.0f, -1.0f, 0.0f, f_lower_y,
+      front_inv * dz_front, 0.0f, front_nx, -(front_nx * f_upper_z),
+      0.0f, 0.0f, 1.0f, -f_upper_z,
+      rear_nx, 0.0f, rear_nz, -(rear_nx * cr(0xf0) + rear_nz * f_upper_z),
+      0.0f, 0.0f, -1.0f, f_lower_z,
+      diagonal_x, diagonal_y, 0.0f, -(cr(0x18) * diagonal_y + cr(0x14) * diagonal_x + cr(0x20)),
+      diagonal_x, -diagonal_y, 0.0f, -(cr(0x28) * diagonal_x - cr(0x2c) * diagonal_y + cr(0x34)),
+      side_nx, side_ny, 0.0f, -(cr(0x11c) * side_ny + cr(0x118) * side_nx + cr(0x124)),
+      side_nx, -side_ny, 0.0f, -(cr(0x12c) * side_nx - cr(0x130) * side_ny + cr(0x138)),
+  };
+  const auto *plane_words = reinterpret_cast<const U *>(planes);
+
   for (U index = 0; index < 12; ++index) {
     void *end = reinterpret_cast<void *>(
         reinterpret_cast<U>(SESSION_MODEL_PROFILE(
@@ -537,6 +310,7 @@ create_session_model_00433d80(U, U, U, void *, void *) {
     word(holder, 16) = reinterpret_cast<U>(node);
     word(node, 24) = previous;
   }
+
   tail = reinterpret_cast<U>(inner);
   for (U index = 0; index < 4; ++index) {
     auto *row = rows + 0x140 + index * 20u;
@@ -546,8 +320,8 @@ create_session_model_00433d80(U, U, U, void *, void *) {
         model * 0x114u + index * 0x45u);
     if (variant)
       variant = MAKE_VARIANT(variant, nullptr, word<U>(row), word<U>(row, 4),
-                             word<U>(row, 8), word<U>(row, 12), homes[3], 0x12,
-                             index);
+                             word<U>(row, 8), word<U>(row, 12),
+                             reinterpret_cast<U>(auxiliary), 0x12, index);
     parts[5 + index] = reinterpret_cast<U>(variant);
     word(variant, 8) = tail;
     tail = reinterpret_cast<U>(variant);
@@ -566,4 +340,3 @@ create_session_model_00433d80(U, U, U, void *, void *) {
   return selected;
 }
 } // namespace SESSION_MODEL_NAMESPACE
-#pragma optimize("", on)

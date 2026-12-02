@@ -11,6 +11,7 @@
 #include <array>
 #include <initializer_list>
 #include <charconv>
+#include <cfloat>
 #include <cstdarg>
 #include <cstddef>
 #include <cstdint>
@@ -428,13 +429,7 @@ namespace {
 
 #pragma runtime_checks("", off)
 __forceinline BYTE read_case_byte(const void* address) {
-    BYTE value;
-    __asm {
-        mov eax, address
-        mov cl, [eax]
-        mov value, cl
-    }
-    return value;
+    return *static_cast<const volatile BYTE*>(address);
 }
 
 // 1004CAE3. Keep CPINFO next to the text for the map wrapper's boundary read.
@@ -2610,24 +2605,10 @@ std::uint32_t probe_fdiv_1004dc5e() {
     static const double divisor = 3145727.0;
     static const double dividend = 4195835.0;
     static const double limit = 1.0;
-    double divisor_home, dividend_home, difference;
-    std::uint16_t status;
-    __asm {
-        fld qword ptr [divisor]
-        fstp qword ptr [divisor_home]
-        fld qword ptr [dividend]
-        fstp qword ptr [dividend_home]
-        fld qword ptr [dividend_home]
-        fdiv qword ptr [divisor_home]
-        fmul qword ptr [divisor_home]
-        fsubr qword ptr [dividend_home]
-        fstp qword ptr [difference]
-        fld qword ptr [difference]
-        fcomp qword ptr [limit]
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x4100) == 0;
+    const volatile double divisor_home = divisor;
+    const volatile double dividend_home = dividend;
+    const double difference = dividend_home - (dividend_home / divisor_home) * divisor_home;
+    return difference > limit;
 }
 
 std::uint32_t detect_fdiv_1004dc9c() {
@@ -2642,22 +2623,12 @@ std::uint32_t detect_fdiv_1004dc9c() {
 }
 
 void initialize_precision_1004dc4c() {
-    std::uint16_t control;
-    __asm fstcw control
-    // Retain the exception masks, rounding, and infinity control on the flag round trip.
-    control = static_cast<std::uint16_t>((control & 0x1c3f) | 0x0200);
-    __asm fldcw control
+    _control87(_PC_53, _MCW_PC);
 }
 
 // 10053FD0 and its stateless digit providers match the RTS bodies.
 void load_float_digits(const double* input, RtsStrflt& record, char* scratch) {
-    double staged;
-    __asm {
-        mov eax, input
-        fld qword ptr [eax]
-        fstp qword ptr [staged]
-    }
-    digits::rts_fltout_1001f287(staged, &record, scratch);
+    digits::rts_fltout_1001f287(*input, &record, scratch);
 }
 
 char* finish_exponential_1004de24(char* text, int precision, int capitals,
@@ -2942,16 +2913,7 @@ void __cdecl crt_float_decimal_1004dcc5(char* text) {
 }
 
 int __cdecl crt_float_nonnegative_1004dd6d(const double* input) {
-    static const double zero = 0.0;
-    std::uint16_t status;
-    __asm {
-        mov eax, input
-        fld qword ptr [eax]
-        fcomp qword ptr [zero]
-        fnstsw ax
-        mov status, ax
-    }
-    return (status & 0x0100) == 0;
+    return *input >= 0.0;
 }
 
 void __cdecl crt_float_unavailable_100540e2() {
@@ -2977,7 +2939,7 @@ void __cdecl crt_initialize_float_100495c9() {
     crt_install_float_entries_100495e1();
     crt_fdiv_flag_1008331c = detect_fdiv_1004dc9c();
     initialize_precision_1004dc4c();
-    __asm fnclex
+    _clearfp();
 }
 
 namespace {

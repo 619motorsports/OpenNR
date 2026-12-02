@@ -15,6 +15,7 @@
 #include "menus/sound_resource_startup.h"
 #include "menus/sound_curves.h"
 #include <atomic>
+#include <cstring>
 
 #if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
 #error Recording packets require their Clang i386 compiler rule.
@@ -335,14 +336,11 @@ __declspec(noinline) std::uint32_t __cdecl incident_wrong_way_005ad0d0(float, fl
     nr::physics::calculate_track_coordinates_005150fa(
         discarded, discarded, discarded, discarded, discarded, discarded, discarded,
         &axis_x, &axis_y, discarded, discarded, *static_cast<volatile float*>(homes), 0.0f, 0);
-    unsigned short status;
-    __asm__ volatile("flds %1; fcos; fmuls %2; flds %1; fsin; fmuls %3; "
-                     "faddp; fcompl %4; fnstsw %%ax"
-                     : "=a"(status)
-                     : "m"(static_cast<volatile float&>(homes[2])), "m"(axis_x), "m"(axis_y),
-                       "m"(nr::physics::track_constant_006ea4b0)
-                     : "st", "st(1)");
-    return (status & 0x0500u) == 0x0100u;
+    const long double heading = core::binding_load_float(static_cast<volatile float&>(homes[2]));
+    const long double dot = core::binding_cos(heading) * axis_x + core::binding_sin(heading) * axis_y;
+    double zero;
+    std::memcpy(&zero, nr::physics::track_constant_006ea4b0, sizeof(zero));
+    return dot < zero;
 }
 
 __forceinline void store_incident_distance(float* output, std::uint32_t code) {
@@ -435,9 +433,7 @@ __declspec(noinline) void __cdecl prime_incident_damage_packets_005ad330() {
 
 // Main 005AD350 clears the same table used by 005AD330 and 005AD370.
 __declspec(noinline) void __cdecl clear_incident_damage_packets_005ad350() {
-    auto* table = incident_damage_packets_00e73288;
-    unsigned count = 48;
-    __asm__ volatile("rep stosl" : "+D"(table), "+c"(count) : "a"(0u) : "memory");
+    std::memset(incident_damage_packets_00e73288, 0, 48u * sizeof(std::uint32_t));
 }
 
 __declspec(noinline) bool __cdecl match_damage_incident_005ad370(

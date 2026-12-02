@@ -672,13 +672,10 @@ bool final_depth_precedes(const Byte* item, const Byte* other) {
     const auto previous = static_cast<long double>(read<float>(other + 0x38));
     const auto difference = __builtin_fabsl(depth - previous);
     constexpr double close_depth = 0.05000000074505806;
-    std::uint16_t status;
-    __asm__ volatile("fcoml %1; fnstsw %%ax" : "=a"(status)
-                     : "m"(close_depth), "t"(difference) : "cc");
-    if ((status & (x87_c0 | x87_c2)) != x87_c0) {
-        __asm__ volatile("fcoms %1; fnstsw %%ax" : "=a"(status)
-                         : "m"(*reinterpret_cast<const float*>(other + 0x38)), "t"(depth) : "cc");
-        return !(status & (x87_c0 | x87_c3));
+    if (!(difference < close_depth)) {
+        float other_depth;
+        std::memcpy(&other_depth, other + 0x38, sizeof(other_depth));
+        return depth > static_cast<long double>(other_depth);
     }
     return read<Word>(item + 0x3c) > read<Word>(other + 0x3c);
 }
@@ -797,10 +794,9 @@ void insert_depth_item(DxgTraversalQueue* queue, Byte* item, Byte* pool) {
                 left = final_depth_precedes(item, queued_item(current));
             } else {
                 const auto* next = queued_item(current) + Depth;
-                std::uint16_t status;
-                __asm__ volatile("fcoms %1; fnstsw %%ax" : "=a"(status)
-                    : "m"(*reinterpret_cast<const float*>(next)), "t"(depth) : "cc");
-                left = (status & (x87_c0 | x87_c2)) == x87_c0;
+                float next_depth;
+                std::memcpy(&next_depth, next, sizeof(next_depth));
+                left = depth < static_cast<long double>(next_depth);
             }
             current = left ? current->left : current->right;
         } while (current);
@@ -1083,19 +1079,15 @@ volatile Word& fog_float_bits(volatile float& value) {
 
 bool top_view_fog_enabled() {
     if (!call_member<Byte>(dxg_active_renderer_100b5aa0, 0x21c)) return false;
-    constexpr float zero_10096f34 = 0.f;
-    std::uint16_t status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                     : "=a"(status)
-                     : "m"(dxg_traversal_view_threshold_100c58ac), "m"(zero_10096f34)
-                     : "st");
-    return (status & 0x4100u) == 0;
+    return dxg_traversal_view_threshold_100c58ac > 0.f;
 }
 
 std::uint16_t compare_x87(long double left, float right) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right));
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 long double peak_rgb(volatile float* rgb) {
@@ -1113,9 +1105,7 @@ long double extra_pass_ratio_10059920(volatile float* first, volatile float* sec
     constexpr double minimum_sum = 0x1.a36e2eb1c432dp-14; // 1009A7B0
     const auto numerator = peak_rgb(first);
     const auto sum = peak_rgb(second) + numerator;
-    std::uint16_t status;
-    __asm__ volatile("fcoml %2; fnstsw %%ax" : "=a"(status) : "t"(sum), "m"(minimum_sum));
-    if ((status & (x87_c0 | x87_c2)) == x87_c0) return 1.0L;
+    if (sum < minimum_sum) return 1.0L;
     const auto ratio = numerator / sum;
     if ((compare_x87(ratio, 0.0f) & (x87_c0 | x87_c2)) == x87_c0) return 0.0L;
     if ((compare_x87(ratio, 1.0f) & (x87_c0 | x87_c3)) == 0) return 1.0L;
@@ -1594,13 +1584,9 @@ void final_ribbon_offset(float (&offset)[3], const float (&delta)[3], const floa
     const auto x = static_cast<long double>(offset[0]);
     const auto y = static_cast<long double>(offset[1]);
     const auto z = static_cast<long double>(offset[2]);
-    auto length = (x * x + y * y) + z * z;
-    __asm__ volatile("fsqrt" : "+t"(length));
+    const auto length = __builtin_sqrtl((x * x + y * y) + z * z);
     constexpr double minimum = 1e-7;
-    std::uint16_t status;
-    __asm__ volatile("fcoml %1; fnstsw %%ax" : "=a"(status)
-                     : "m"(minimum), "t"(length) : "cc");
-    if (status & (x87_c0 | x87_c3)) return;
+    if (!(length > minimum)) return;
     const auto inverse = 1.L / length;
     for (auto& lane : offset) lane = static_cast<float>(lane * inverse);
 }
@@ -1724,13 +1710,8 @@ void collect_final_records(DxgTraversalQueue* queue, Byte* record, Word group) {
         const auto dot = (product(matrix + 0xc, record + 0x10) + product(matrix + 8, record + 0xc)) +
                          product(matrix + 4, record + 8);
         const auto depth = dot + product(matrix, record + 4);
-        std::uint16_t status;
-        __asm__ volatile("fcoms %1; fnstsw %%ax" : "=a"(status)
-                         : "m"(dxg_final_near_100a7c48), "t"(depth) : "cc");
-        if (status & (x87_c0 | x87_c3)) continue;
-        __asm__ volatile("fcoms %1; fnstsw %%ax" : "=a"(status)
-                         : "m"(dxg_final_far_100a7c4c), "t"(depth) : "cc");
-        if ((status & (x87_c0 | x87_c2)) != x87_c0) continue;
+        if (!(depth > static_cast<long double>(dxg_final_near_100a7c48))) continue;
+        if (!(depth < static_cast<long double>(dxg_final_far_100a7c4c))) continue;
         write(record + 0x38, static_cast<float>(depth));
         write(record + 0x34, group);
         auto* pool = depth_queue_pool(dxg_final_pool_100dc4a0, dxg_final_pool_guard_100dc496);
@@ -1752,10 +1733,11 @@ void set_final_modulation(Word operation) {
 }
 
 std::uint16_t final_compare(long double value, const volatile float& boundary) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %1; fnstsw %%ax" : "=a"(status)
-                     : "m"(boundary), "t"(value) : "cc");
-    return status;
+    const long double rhs = static_cast<long double>(boundary);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool final_less(long double value, const volatile float& boundary) {
@@ -1876,23 +1858,18 @@ struct MaterialFloat { float value; };
 #pragma pack(pop)
 
 void copy_material_float_x87(Byte* destination, const Byte* source) {
-    __asm__ volatile("flds %1; fstps %0"
-                     : "=m"(*reinterpret_cast<MaterialFloat*>(destination))
-                     : "m"(*reinterpret_cast<const MaterialFloat*>(source))
-                     : "st");
+    std::memcpy(destination, source, sizeof(float));
 }
 
 long double load_material_float_x87(const Byte* source) {
-    long double value;
-    __asm__ volatile("flds %1" : "=t"(value)
-                     : "m"(*reinterpret_cast<const MaterialFloat*>(source)));
-    return value;
+    float value;
+    std::memcpy(&value, source, sizeof(value));
+    return static_cast<long double>(value);
 }
 
 void store_material_float_x87(Byte* destination, long double value) {
-    __asm__ volatile("fsts %0"
-                     : "=m"(*reinterpret_cast<MaterialFloat*>(destination))
-                     : "t"(value));
+    const float rounded = static_cast<float>(value);
+    std::memcpy(destination, &rounded, sizeof(rounded));
 }
 
 // rend_dxg.dll [10050B40, 10050D53). The front list reverses each polygon.
@@ -2735,10 +2712,11 @@ float visibility_round(VisibilityReal value) {
 }
 
 unsigned visibility_compare(VisibilityReal left, float right) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax"
-                     : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const auto rhs = static_cast<VisibilityReal>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool visibility_less(unsigned status) {
@@ -2787,10 +2765,7 @@ void normalize_scene_direction_10060510(Byte* normal) {
     const auto length = __builtin_sqrtl((x * x + y * y) + z * z);
     const auto magnitude = __builtin_fabsl(length);
     constexpr VisibilityReal minimum = 0x1.79ca1p-67f;
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax"
-                     : "=a"(status) : "t"(minimum), "u"(magnitude) : "st", "st(1)");
-    if (!(status & (x87_c0 | x87_c3))) {
+    if (minimum > magnitude) {
         visibility_word(normal).value = 0x3f800000;
         visibility_word(normal + 4).value = 0;
         visibility_word(normal + 8).value = 0;
@@ -2964,10 +2939,13 @@ const VisibilityWord& light_operand(const Byte* address) {
 }
 
 unsigned compare_light_float(const VisibilityWord& left, const VisibilityWord& right) {
-    std::uint16_t status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                     : "=a"(status) : "m"(left), "m"(right) : "st");
-    return status;
+    float a, b;
+    std::memcpy(&a, &left, sizeof(a));
+    std::memcpy(&b, &right, sizeof(b));
+    if (a > b) return 0x0000u;
+    if (a < b) return 0x0100u;
+    if (a == b) return 0x4000u;
+    return 0x4500u;
 }
 
 bool light_bounds_contain(const Byte* bounds, const Byte* position) {
@@ -2982,33 +2960,30 @@ bool light_bounds_contain(const Byte* bounds, const Byte* position) {
 }
 
 const Byte* point_light_red_or_green(const Byte* light) {
-    std::uint16_t status;
-    __asm__ volatile("flds %1; flds %2; fcompp; fnstsw %%ax"
-                     : "=a"(status)
-                     : "m"(light_operand(light + 0x30)), "m"(light_operand(light + 0x34))
-                     : "st", "st(1)");
-    const unsigned side = status & (x87_c0 | x87_c2);
-    return light + (side == 0 || side == (x87_c0 | x87_c2) ? 0x34 : 0x30);
+    float red, green;
+    std::memcpy(&red, light + 0x30, sizeof(red));
+    std::memcpy(&green, light + 0x34, sizeof(green));
+    return light + (green < red ? 0x30 : 0x34);
 }
 
 const Byte* point_light_peak(const Byte* light) {
     const auto* candidate = point_light_red_or_green(light);
-    std::uint16_t status;
-    __asm__ volatile("flds %1; flds %2; fxch %%st(1); fcompp; fnstsw %%ax"
-                     : "=a"(status)
-                     : "m"(light_operand(candidate)), "m"(light_operand(light + 0x38))
-                     : "st", "st(1)");
-    return (status & (x87_c0 | x87_c3)) == 0 ? point_light_red_or_green(light) : light + 0x38;
+    float cand, blue;
+    std::memcpy(&cand, candidate, sizeof(cand));
+    std::memcpy(&blue, light + 0x38, sizeof(blue));
+    return cand > blue ? candidate : light + 0x38;
 }
 
 void add_light_float(float& sum, const Byte* source) {
-    __asm__ volatile("flds %0; fadds %1; fstps %0"
-                     : "+m"(sum) : "m"(light_operand(source)) : "st");
+    float addend;
+    std::memcpy(&addend, source, sizeof(addend));
+    sum += addend;
 }
 
 void add_weighted_light_float(float& sum, const Byte* source, long double weight) {
-    __asm__ volatile("fmuls %2; fadds %0; fstps %0"
-                     : "+m"(sum) : "t"(weight), "m"(light_operand(source)) : "st");
+    float addend;
+    std::memcpy(&addend, source, sizeof(addend));
+    sum = static_cast<float>(weight * static_cast<long double>(addend) + static_cast<long double>(sum));
 }
 
 } // namespace
@@ -3324,21 +3299,19 @@ void __fastcall dxg_traversal_update_view_1005d360(Byte* scene) {
 
 // 1005A2D0 sets light zero. The device direction and returned vector use opposite signs.
 __declspec(noinline) void __fastcall dxg_traversal_lighting_1005a2d0(
-        Byte* scene, void*, float* facing, volatile float*, volatile float*) {
+        Byte* scene, void*, float* facing, volatile float* diffuse_out, volatile float* ambient_out) {
     auto* const list = read<const Byte*>(scene + 0x24035);
     const auto* const light = read<const Byte*>(list);
     Word diffuse[3]{read<Word>(light + 0x0c), read<Word>(light + 0x10), read<Word>(light + 0x14)};
-    long double x, y;
     const auto* axis = reinterpret_cast<const float*>(light + 0x24);
-    __asm__ volatile("flds %2; flds %3" : "=t"(y), "=u"(x) : "m"(axis[0]), "m"(axis[1]));
+    const float x = axis[0];
+    const float y = axis[1];
     const Word z = read<Word>(light + 0x2c);
     Word ambient[3]{read<Word>(light + 0x18), read<Word>(light + 0x1c), read<Word>(light + 0x20)};
     const auto clamp = [](Word bits) {
-        constexpr float one = 1.0f;
-        std::uint16_t status;
-        __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                         : "=a"(status) : "m"(bits), "m"(one) : "st");
-        return (status & 0x4100u) == 0 ? Word{0x3f800000} : bits;
+        float value;
+        std::memcpy(&value, &bits, sizeof(value));
+        return value > 1.0f ? Word{0x3f800000} : bits;
     };
     for (auto& color : ambient) color = clamp(color);
     for (auto& color : diffuse) color = clamp(color);
@@ -3350,8 +3323,11 @@ __declspec(noinline) void __fastcall dxg_traversal_lighting_1005a2d0(
 
     auto& packet = dxg_directional_light_100c56f0;
     for (auto& word : packet) word = 0;
-    __asm__ volatile("fstps %0" : "=m"(packet[16]) : "t"(x) : "st");
-    __asm__ volatile("fstps %0" : "=m"(packet[17]) : "t"(y) : "st");
+    Word wx, wy;
+    std::memcpy(&wx, &x, sizeof(wx));
+    std::memcpy(&wy, &y, sizeof(wy));
+    packet[16] = wx;
+    packet[17] = wy;
     for (unsigned i = 0; i != 3; ++i) {
         packet[1 + i] = diffuse[i];
         packet[5 + i] = diffuse[i];
@@ -3364,11 +3340,10 @@ __declspec(noinline) void __fastcall dxg_traversal_lighting_1005a2d0(
     upload_directional_light();
     set_render_light(1);
 
-    const auto* words = reinterpret_cast<const volatile std::uintptr_t*>(_AddressOfReturnAddress()) + 1;
-    if (auto* output = reinterpret_cast<volatile float*>(words[2]))
-        for (unsigned i = 0; i != 3; ++i) fog_float_bits(output[i]) = ambient[i];
-    if (auto* output = reinterpret_cast<volatile float*>(words[1]))
-        for (unsigned i = 0; i != 3; ++i) fog_float_bits(output[i]) = diffuse[i];
+    if (ambient_out)
+        for (unsigned i = 0; i != 3; ++i) fog_float_bits(ambient_out[i]) = ambient[i];
+    if (diffuse_out)
+        for (unsigned i = 0; i != 3; ++i) fog_float_bits(diffuse_out[i]) = diffuse[i];
 }
 
 // 1005D530 sends the dirty scene vector's heading and length to its receivers.
@@ -3698,9 +3673,12 @@ void __fastcall dxg_traversal_select_lighting_1005cd00(Byte* scene, void*, const
     for (unsigned i = 0; i != 26; ++i) packet[i] = read<Word>(item + 0x14 + i * sizeof(Word));
 
     const auto sum = [&](unsigned lane) {
-        long double value;
-        __asm__ volatile("flds %1; fadds %2" : "=t"(value) : "m"(packet[1 + lane]), "m"(packet[9 + lane]));
-        return value;
+        const Word wa = packet[1 + lane];
+        const Word wb = packet[9 + lane];
+        float a, b;
+        std::memcpy(&a, &wa, sizeof(a));
+        std::memcpy(&b, &wb, sizeof(b));
+        return static_cast<long double>(a) + static_cast<long double>(b);
     };
     const auto above_one = [](long double value) {
         return (visibility_compare(value, 1.f) & (x87_c0 | x87_c3)) == 0;
@@ -4329,7 +4307,9 @@ void __fastcall apply_reset_child_100091e0(Byte* child, void*, Word first, Word 
 
 Word __fastcall get_reset_child_texture_10009210(Byte* child) {
     const auto* const texture = read<const Byte*>(child + 4);
-    return texture ? dxg_d3d_textures_100b7c28[read<Word>(texture + 0x8e)] : 0;
+    if (!texture) return 0;
+    const auto index = read<Word>(texture + 0x8e);
+    return index < 0x800u ? dxg_d3d_textures_100b7c28[index] : 0;
 }
 
 // 100090C0 forwards the bound texture to 1003DF50, which clears each surface.
@@ -6275,10 +6255,7 @@ void __cdecl upload_dxg_shape_lightmap_constants_10028fc0(Byte* packet) {
     };
     shape_effect<2>(0x4c, "matLightmapOrientationT", orientation);
     float position[4];
-    for (unsigned i = 0; i != 3; ++i) {
-        __asm__ volatile("flds %1; fchs; fstps %0"
-                         : "=m"(position[i]) : "m"(point[i]) : "st");
-    }
+    for (unsigned i = 0; i != 3; ++i) position[i] = -point[i];
     position[3] = 1.f;
     shape_effect<2>(0x44, "lightmapPos", position);
 
@@ -6297,10 +6274,7 @@ void __cdecl upload_dxg_shape_lightmap_constants_10028fc0(Byte* packet) {
     const float viewport_u = normalize(read<Word>(packet + 0x0c), width);
     const float viewport_v = normalize(read<Word>(packet + 0x10), height);
     const auto upload_viewport = [](const char* key, float value, volatile float& cache) {
-        std::uint16_t status;
-        __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                         : "=a"(status) : "m"(value), "m"(cache) : "st");
-        if ((status & (x87_c2 | x87_c3)) != x87_c3) {
+        if (value != cache) {
             shape_effect<2>(0x3c, key, value);
             cache = value;
         }
@@ -6314,9 +6288,7 @@ void __cdecl upload_dxg_shape_lightmap_constants_10028fc0(Byte* packet) {
         const auto& span = light_operand(address);
         if (compare_light_float(span, zero) & (x87_c0 | x87_c3))
             return __builtin_bit_cast(float, Word{0x358637bd});
-        float result;
-        __asm__ volatile("fld1; fdivs %1; fstps %0" : "=m"(result) : "m"(span) : "st");
-        return result;
+        return 1.0f / __builtin_bit_cast(float, span.value);
     };
     const float inverse_u = inverse_span(packet + 0x14);
     const float inverse_v = inverse_span(packet + 0x18);

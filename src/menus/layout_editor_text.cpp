@@ -207,23 +207,11 @@ void __fastcall dispose_layout_editor_buffer_006171b0(void* buffer, void*) {
     }
 }
 
-__declspec(naked) void* __fastcall destroy_layout_editor_buffer_00619530(void*, void*, std::uint32_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call dispose_layout_editor_buffer_006171b0
-        test byte ptr [esp + 8], 1
-        je return_self
-        test esi, esi
-        je return_self
-        push esi
-        call mem_free_005cfccc
-        add esp, 4
-    return_self:
-        mov eax, esi
-        pop esi
-        ret 4
-    }
+// NR2003.exe 00619530.
+void* __fastcall destroy_layout_editor_buffer_00619530(void* buffer, void*, std::uint32_t flags) {
+    dispose_layout_editor_buffer_006171b0(buffer, nullptr);
+    if ((flags & 1u) && buffer) mem_free_005cfccc(buffer);
+    return buffer;
 }
 
 void* const layout_editor_buffer_table_006fa778[1] = {
@@ -231,48 +219,27 @@ void* const layout_editor_buffer_table_006fa778[1] = {
 };
 static_assert(sizeof(layout_editor_buffer_table_006fa778) == 4);
 
-// Main [00617A60, 00617AB6). Only AL is the Boolean result.
-__declspec(naked) std::uint8_t __fastcall initialize_layout_editor_line_head_00617a60(void*, void*) {
-    __asm {
-        push ecx
-        push esi
-        lea eax, [esp + 4]
-        push 14h
-        push eax
-        mov esi, ecx
-        call mem_allocate_005cfce4
-        add esp, 8
-        xor ecx, ecx
-        test eax, eax
-        je no_allocation
-        mov eax, [esp + 4]
-        cmp eax, ecx
-        je no_allocation
-        mov [eax], ecx
-        mov [eax + 4], ecx
-        mov [eax + 0Ch], ecx
-        mov [eax + 10h], ecx
-        jmp store_head
-    no_allocation:
-        xor eax, eax
-    store_head:
-        cmp eax, ecx
-        mov [esi + 60h], eax
-        je share_head
-        mov edx, 1
-        mov [eax + 8], esi
-        mov [esi + 74h], edx
-        mov [esi + 70h], edx
-    share_head:
-        cmp eax, ecx
-        mov [esi + 6Ch], eax
-        mov [esi + 68h], eax
-        mov [esi + 64h], eax
-        setne al
-        pop esi
-        pop ecx
-        ret
+// NR2003.exe [00617A60, 00617AB6).
+std::uint8_t __fastcall initialize_layout_editor_line_head_00617a60(void* text, void*) {
+    void* allocation = nullptr;
+    Line* head = nullptr;
+    if (mem_allocate_005cfce4(&allocation, 0x14) && allocation) {
+        head = static_cast<Line*>(allocation);
+        head->start = 0;
+        head->width = 0;
+        head->next = nullptr;
+        head->prev = nullptr;
     }
+    first_line(text) = head;
+    if (head) {
+        head->text = text;
+        visible_lines(text) = 1;
+        line_count(text) = 1;
+    }
+    bottom_line(text) = head;
+    top_line(text) = head;
+    caret_line(text) = head;
+    return head != nullptr ? 1 : 0;
 }
 
 void __fastcall dispose_layout_editor_lines_00617ac0(void* text, void*) {
@@ -294,168 +261,76 @@ void __fastcall dispose_layout_editor_lines_00617ac0(void* text, void*) {
     field<std::uint32_t>(text, 0x70) = 0;
 }
 
-// Main [00617900, 00617A0C). Seven public words and RET 1Ch. Even when
-// backing allocation or head initialization fails, returns the receiver.
-__declspec(naked) void* __fastcall initialize_layout_editor_text_00617900(void*, void*, const std::uint32_t*, std::uint32_t, const char*, std::uint32_t, std::uint32_t, std::uint32_t, void*) {
-    __asm {
-        mov eax, [esp + 4]
-        push ebx
-        push ebp
-        push esi
-        mov edx, [eax + 0Ch]
-        mov esi, ecx
-        mov ecx, [eax + 4]
-        push edi
-        mov edi, [eax + 8]
-        sub edx, ecx
-        push 0
-        push 0
-        lea ebp, [edx + 1]
-        mov edx, [eax]
-        sub edi, edx
-        push ebp
-        lea eax, [edi + 1]
-        push eax
-        push ecx
-        push edx
-        mov ecx, esi
-        call initialize_view_resource_base_00614fd0
-        mov ecx, [esp + 1Ch]
-        mov dword ptr [esi], offset layout_editor_text_table_006fa780
-        push ecx
-        call resource_manager_00611db0
-        mov ecx, eax
-        call load_layout_font_00612040
-        mov ebx, [esp + 18h]
-        mov [esi + 58h], eax
-        test ebx, ebx
-        jne allocate_buffer
-        mov ebx, 400h
-    allocate_buffer:
-        lea edx, [esp + 14h]
-        push 2Bh
-        push edx
-        call mem_allocate_005cfce4
-        add esp, 8
-        test eax, eax
-        je no_buffer
-        mov ecx, [esp + 14h]
-        test ecx, ecx
-        je no_buffer
-        push 0
-        push ebx
-        call initialize_layout_editor_buffer_00617120
-        jmp test_buffer
-    no_buffer:
-        xor eax, eax
-    test_buffer:
-        test eax, eax
-        mov [esi + 47h], eax
-        je drop_buffer
-        mov cl, [eax + 2Ah]
-        test cl, cl
-        je drop_buffer
-        mov ecx, esi
-        call initialize_layout_editor_line_head_00617a60
-        test al, al
-        je drop_buffer
-        mov eax, [esp + 2Ch]
-        mov ecx, [esp + 28h]
-        mov edx, [esp + 24h]
-        mov [esi + 54h], eax
-        mov [esi + 50h], ecx
-        mov eax, [esi + 58h]
-        mov ecx, [esp + 20h]
-        mov [esi + 84h], edx
-        mov edx, [eax + 10h]
-        mov ebx, [eax + 0Ch]
-        add edx, ebx
-        mov [esi + 80h], ecx
-        mov eax, ebp
-        mov [esi + 4Bh], edi
-        lea ecx, [edx + ecx + 1]
-        mov byte ptr [esi + 8Ch], 1
-        cdq
-        idiv ecx
-        mov [esi + 7Ch], ecx
-        pop edi
-        mov [esi + 78h], eax
-        xor eax, eax
-        mov [esi + 4Fh], al
-        mov [esi + 88h], eax
-        mov eax, esi
-        pop esi
-        pop ebp
-        pop ebx
-        ret 1Ch
-    drop_buffer:
-        mov ecx, [esi + 47h]
-        test ecx, ecx
-        je clear_buffer
-        mov eax, [ecx]
-        push 1
-        call dword ptr [eax]
-    clear_buffer:
-        mov dword ptr [esi + 47h], 0
-        mov eax, esi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret 1Ch
+// NR2003.exe [00617900, 00617A0C). Even when backing allocation or head initialization fails, returns the receiver.
+void* __fastcall initialize_layout_editor_text_00617900(
+    void* text, void*, const std::uint32_t* rect, std::uint32_t capacity,
+    const char* font_name, std::uint32_t line_spacing, std::uint32_t align,
+    std::uint32_t color, void* bitmap) {
+    const auto left = static_cast<std::int32_t>(rect[0]);
+    const auto top = static_cast<std::int32_t>(rect[1]);
+    const auto width_span = static_cast<std::int32_t>(rect[2] - rect[0]);
+    const auto height_span = static_cast<std::int32_t>(rect[3] - rect[1]) + 1;
+    initialize_view_resource_base_00614fd0(text, nullptr, left, top, width_span + 1, height_span, 0, 0);
+
+    field<void* const*>(text, 0) = layout_editor_text_table_006fa780;
+    auto* loaded_font = load_layout_font_00612040(resource_manager_00611db0(), nullptr, font_name);
+    field<void*>(text, 0x58) = loaded_font;
+
+    if (capacity == 0) capacity = 0x400;
+    void* buffer = nullptr;
+    if (mem_allocate_005cfce4(&buffer, 0x2B) && buffer) {
+        buffer = initialize_layout_editor_buffer_00617120(buffer, nullptr, capacity, 0);
+    } else {
+        buffer = nullptr;
     }
+
+    field<void*>(text, 0x47) = buffer;
+    if (!buffer || field<std::uint8_t>(buffer, 0x2A) == 0 || !initialize_layout_editor_line_head_00617a60(text, nullptr)) {
+        if (auto* existing = field<void*>(text, 0x47)) {
+            profile_detail::invoke<void*>(existing, 0, std::uint32_t{1});
+        }
+        field<void*>(text, 0x47) = nullptr;
+        return text;
+    }
+
+    field<void*>(text, 0x54) = bitmap;
+    field<std::uint32_t>(text, 0x50) = color;
+    field<std::uint32_t>(text, 0x84) = align;
+    field<std::uint32_t>(text, 0x80) = line_spacing;
+    auto* font_ptr = field<void*>(text, 0x58);
+    const auto row_pitch = field<std::int32_t>(font_ptr, 0x10) + field<std::int32_t>(font_ptr, 0x0C)
+        + static_cast<std::int32_t>(line_spacing) + 1;
+    field<std::int32_t>(text, 0x4B) = width_span;
+    field<std::uint8_t>(text, 0x8C) = 1;
+    field<std::int32_t>(text, 0x7C) = row_pitch;
+    field<std::int32_t>(text, 0x78) = height_span / row_pitch;
+    field<std::uint8_t>(text, 0x4F) = 0;
+    field<std::uint32_t>(text, 0x88) = 0;
+    return text;
 }
 
-__declspec(naked) void __fastcall dispose_layout_editor_text_00617a10(void*, void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-        mov eax, [esi + 58h]
-        mov dword ptr [esi], offset layout_editor_text_table_006fa780
-        test eax, eax
-        je test_ready
-        push eax
-        call resource_manager_00611db0
-        mov ecx, eax
-        call ResourceManager::release_00612950
-    test_ready:
-        mov al, [esi + 8Ch]
-        test al, al
-        je dispose_base
-        mov ecx, esi
-        call dispose_layout_editor_lines_00617ac0
-        mov ecx, [esi + 47h]
-        test ecx, ecx
-        je clear_ready
-        mov eax, [ecx]
-        push 1
-        call dword ptr [eax]
-    clear_ready:
-        mov byte ptr [esi + 8Ch], 0
-    dispose_base:
-        mov ecx, esi
-        pop esi
-        jmp dispose_view_resource_base_00615080
+// NR2003.exe 00617A10.
+void __fastcall dispose_layout_editor_text_00617a10(void* text, void*) {
+    auto* loaded_font = field<void*>(text, 0x58);
+    field<void* const*>(text, 0) = layout_editor_text_table_006fa780;
+    if (loaded_font) {
+        resource_manager_00611db0()->release_00612950(loaded_font);
     }
+    if (field<std::uint8_t>(text, 0x8C) != 0) {
+        dispose_layout_editor_lines_00617ac0(text, nullptr);
+        if (auto* buffer = field<void*>(text, 0x47)) {
+            profile_detail::invoke<void*>(buffer, 0, std::uint32_t{1});
+        }
+        field<std::uint8_t>(text, 0x8C) = 0;
+    }
+    dispose_view_resource_base_00615080(text, nullptr);
 }
 
-__declspec(naked) void* __fastcall destroy_layout_editor_text_00619560(void*, void*, std::uint32_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call dispose_layout_editor_text_00617a10
-        test byte ptr [esp + 8], 1
-        je return_self
-        test esi, esi
-        je return_self
-        push esi
-        call mem_free_005cfccc
-        add esp, 4
-    return_self:
-        mov eax, esi
-        pop esi
-        ret 4
-    }
+// NR2003.exe 00619560.
+void* __fastcall destroy_layout_editor_text_00619560(void* text, void*, std::uint32_t flags) {
+    dispose_layout_editor_text_00617a10(text, nullptr);
+    if ((flags & 1u) && text) mem_free_005cfccc(text);
+    return text;
 }
 
 namespace {
@@ -935,19 +810,12 @@ void __fastcall scroll_layout_editor_down_00618780(void* text, void*, std::int32
     invoke(text, 8);
 }
 
-// Stock 00618910 rewrites the original stack home then tail-dispatches.
-// Keep the ABI shape for existing 006190F0 and 006188F0 bridges.
-__declspec(naked) void __fastcall move_layout_editor_top_line_00618910(void*, void*, std::int32_t) {
-    __asm {
-        mov eax, [esp + 4]
-        test eax, eax
-        jle backward
-        mov [esp + 4], eax
-        jmp scroll_layout_editor_down_00618780
-    backward:
-        neg eax
-        mov [esp + 4], eax
-        jmp scroll_layout_editor_up_006186d0
+// NR2003.exe 00618910.
+void __fastcall move_layout_editor_top_line_00618910(void* text, void*, std::int32_t delta) {
+    if (delta > 0) {
+        scroll_layout_editor_down_00618780(text, nullptr, delta);
+    } else {
+        scroll_layout_editor_up_006186d0(text, nullptr, -delta);
     }
 }
 

@@ -5,16 +5,13 @@ using pump_detail::field;
 using profile_detail::invoke;
 
 // NR2003.exe 00619F20..0061A0F6.
-__declspec(noinline) std::uint32_t __fastcall dispatch_profile_session_00619f20(void* view, void*, std::uint32_t*) {
+__declspec(noinline) std::uint32_t __fastcall dispatch_profile_session_00619f20(void* view, void*, std::uint32_t* event) {
     struct Capture {
         void* view; std::uint32_t* event; void* selected; void* child; void* hit;
         std::uint32_t x, y, flags, cursor, end; std::uint8_t handled;
     }; volatile Capture saved;
     saved.view = view;
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov saved.event, eax
-    }
+    saved.event = event;
     auto* handler = field<void*>(saved.view, 0x3D);
     if (handler && invoke<std::uint8_t>(handler, 0x18, saved.event)) return 0xF00D;
     if (preprocess_profile_session_0061a100(saved.view, nullptr, saved.event)) return 0xF00E;
@@ -34,18 +31,10 @@ __declspec(noinline) std::uint32_t __fastcall dispatch_profile_session_00619f20(
         auto* list = field<void*>(saved.view, 0x39);
         saved.cursor = field<std::uint32_t>(list, 0xC);
         saved.end = saved.cursor + field<std::uint32_t>(list, 0) * 4u;
-        __asm {
-            mov eax, saved.end
-            mov dword ptr [ebp+8], eax
-        }
         while (saved.cursor != saved.end) {
             saved.child = *reinterpret_cast<void* volatile*>(saved.cursor);
             if (saved.child && saved.child != saved.selected && field<std::uint8_t>(saved.child, 0x8F)) {
                 if (invoke<std::uint32_t>(saved.child, 8, saved.event) == 0xF00D) return 0xF00D;
-                __asm {
-                    mov eax, dword ptr [ebp+8]
-                    mov saved.end, eax
-                }
             }
             saved.cursor += 4u;
         }

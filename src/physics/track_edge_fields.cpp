@@ -1,5 +1,6 @@
 #include "track_edges.h"
 #include "core/x87_trig.h"
+#include <cstring>
 
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
@@ -53,14 +54,18 @@ __forceinline double spill_double(long double value) {
     return rounded;
 }
 
+__forceinline double load_unaligned_double(const void* ptr) {
+    double value;
+    std::memcpy(&value, ptr, sizeof(value));
+    return value;
+}
+
 __forceinline long double subtract_double(long double left, const void* right) {
-    __asm__ volatile("fsubl %1" : "+t"(left) : "m"(*static_cast<const volatile X87DoubleBytes*>(right)));
-    return left;
+    return left - static_cast<long double>(load_unaligned_double(right));
 }
 
 __forceinline long double multiply_double(long double left, const void* right) {
-    __asm__ volatile("fmull %1" : "+t"(left) : "m"(*static_cast<const volatile X87DoubleBytes*>(right)));
-    return left;
+    return left * static_cast<long double>(load_unaligned_double(right));
 }
 
 __forceinline TrackCurveCoefficients* curve_at(void* base, Word offset) {

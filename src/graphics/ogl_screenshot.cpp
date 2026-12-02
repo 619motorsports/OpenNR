@@ -67,9 +67,8 @@ std::int32_t absolute_difference(std::uint32_t end, std::uint32_t start) {
     return static_cast<std::int32_t>((difference ^ sign) - sign);
 }
 
-std::uint32_t __fastcall save_screenshot_frame(volatile ScreenshotFrame* frame) {
+std::uint32_t __fastcall save_screenshot_frame(volatile ScreenshotFrame* frame, const char* path) {
     const auto base = reinterpret_cast<std::uintptr_t>(frame);
-    const auto path = *reinterpret_cast<const char* volatile*>(base + 0x303C);
     if (!fileCreate(reinterpret_cast<PapyFile**>(base + offsetof(ScreenshotFrame, file)), path)) return 0;
 
     refresh_ogl_client_rectangle_10015af0(ogl_frame_field<void*>(frame->renderer, 0xAA));
@@ -140,20 +139,11 @@ std::uint32_t __fastcall save_screenshot_frame(volatile ScreenshotFrame* frame) 
 }
 }
 
-// rend_ogl.dll 1001443A. The shell retains the probe and native scratch aliases.
-__declspec(naked) std::uint32_t __fastcall save_ogl_screenshot_1001443a(void*, void*, const char*) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        mov eax, 03034h
-        call probe_ogl_stack_10059d80
-        mov dword ptr [ebp - 03034h], ecx
-        lea ecx, [ebp - 03034h]
-        call save_screenshot_frame
-        mov esp, ebp
-        pop ebp
-        ret 4
-    }
+// rend_ogl.dll 1001443A.
+std::uint32_t __fastcall save_ogl_screenshot_1001443a(void* renderer, void*, const char* path) {
+    ScreenshotFrame frame{};
+    frame.renderer = renderer;
+    return save_screenshot_frame(&frame, path);
 }
 
 // rend_ogl.dll 10015AF0, 48 bytes.

@@ -3,6 +3,11 @@
 #include "physics/track_edges.h"
 #include "physics/track_initialization.h"
 
+#include <cstring>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "core/physical_model_contact_pass.h"
 #include "physics/session_collision_link_lifetime.h"
@@ -13,9 +18,6 @@ void __fastcall collision_no_contacts_00434860(void *, void *, std::uint32_t,
                                                std::uint32_t, std::uint32_t);
 }
 #endif
-
-#pragma runtime_checks("", off)
-#pragma optimize("", off)
 
 #define QUERY_TRACK_SEGMENTS                                                   \
   SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4)
@@ -63,1552 +65,698 @@ using nr::physics::track_three_halves_006ea494;
 using nr::physics::track_zero_006ea454;
 
 namespace {
+constexpr std::size_t kTrackSegmentStride = 0x1550;
+constexpr std::size_t kTrackBandStride = 0x48;
+constexpr std::size_t kTrackBoundaryStride = 0x24;
+constexpr std::size_t kTrackExtraStride = 0x108;
+
 // Main 006EA4CC and Server 006E94CC store the same curved-segment margin.
-const U gather_curve_margin = 0x3dcccccd;
+template <class To, class From>
+__forceinline To bit_copy(From src) {
+  static_assert(sizeof(To) == sizeof(From));
+  To dst{};
+  std::memcpy(&dst, &src, sizeof(dst));
+  return dst;
+}
+constexpr float gather_curve_margin = 0.1f; // 0x3dcccccdU
+
+inline float read_f32(const std::uint8_t *base, std::size_t offset) {
+  return *reinterpret_cast<const float *>(base + offset);
+}
+
+inline void write_f32(std::uint8_t *base, std::size_t offset, float value) {
+  *reinterpret_cast<float *>(base + offset) = value;
+}
+
+inline U read_u32(const std::uint8_t *base, std::size_t offset) {
+  return *reinterpret_cast<const U *>(base + offset);
+}
+
+inline void write_u32(std::uint8_t *base, std::size_t offset, U value) {
+  *reinterpret_cast<U *>(base + offset) = value;
+}
+
+inline std::int32_t read_i32(const std::uint8_t *base, std::size_t offset) {
+  return *reinterpret_cast<const std::int32_t *>(base + offset);
+}
+
+inline void write_i32(std::uint8_t *base, std::size_t offset,
+                      std::int32_t value) {
+  *reinterpret_cast<std::int32_t *>(base + offset) = value;
+}
+
+inline std::uint8_t *read_ptr(const std::uint8_t *base, std::size_t offset) {
+  return *reinterpret_cast<std::uint8_t *const *>(base + offset);
+}
+
+inline std::uint8_t *segment_at(std::int32_t index) {
+  return QUERY_TRACK_SEGMENTS + static_cast<std::size_t>(index) * kTrackSegmentStride;
+}
+
+inline double load_edge_double() {
+  double value = 0.0;
+  std::memcpy(&value, track_edge_constant_006ea668, sizeof(value));
+  return value;
+}
+
+// Fast inverse square root with 4 Newton-Raphson iterations matching the
+// 0xbe7ffffd seed used by the original x87 code.
+inline double fast_rsqrt_4(float value) {
+  const double half_val = static_cast<double>(value) * track_half_006ea44c;
+  const U seed = (0xbe7ffffdU - bit_copy<U>(value)) >> 1;
+  double y = static_cast<double>(bit_copy<float>(seed));
+  y = y * (static_cast<double>(track_three_halves_006ea494) - half_val * y * y);
+  y = y * (static_cast<double>(track_three_halves_006ea494) - half_val * y * y);
+  y = y * (static_cast<double>(track_three_halves_006ea494) - half_val * y * y);
+  y = y * (static_cast<double>(track_three_halves_006ea494) - half_val * y * y);
+  return y;
+}
+
+// Evaluate degree-4 polynomial P(t) = c4*t^4 + c3*t^3 + c2*t^2 + c1*t + c0
+// and its derivative P'(t) via Horner's method.
+inline void eval_quartic(const std::uint8_t *coeffs, float t, double &out_val,
+                         double &out_deriv) {
+  const double c4 = read_f32(coeffs, 0x00);
+  const double c3 = read_f32(coeffs, 0x04);
+  const double c2 = read_f32(coeffs, 0x08);
+  const double c1 = read_f32(coeffs, 0x0c);
+  const double c0 = read_f32(coeffs, 0x10);
+  const double dt = t;
+
+  const double a = dt * c4;
+  double b = a + c3;
+  double d = a + b;
+  b = b * dt + c2;
+  d = d * dt + b;
+  b = b * dt + c1;
+  d = d * dt + b;
+
+  out_val = b * dt + c0;
+  out_deriv = d;
+}
+
+inline double eval_boundary_signed(const std::uint8_t *boundary, float px,
+                                   float py, float u, float lateral) {
+  if (read_u32(boundary, 0x08) != 0U) {
+    return (static_cast<double>(px) - read_f32(boundary, 0x14)) *
+               read_f32(boundary, 0x20) -
+           (static_cast<double>(py) - read_f32(boundary, 0x18)) *
+               read_f32(boundary, 0x1c);
+  }
+  return static_cast<double>(u) * read_f32(boundary, 0x10) +
+         read_f32(boundary, 0x0c) - lateral;
+}
 } // namespace
 
 // Main [005155BA, 005163EE), Server [005150CA, 00515EFE).
 // Walk the track interval, recording each group
 // length and its parallel part rows.
-__declspec(naked) U __cdecl SESSION_MODEL_PROFILE(
+U __cdecl SESSION_MODEL_PROFILE(
     gather_physical_contact_geometry_005155ba,
-    gather_physical_contact_geometry_005150ca)(U *, U *, U *, U *, U *, U *,
-                                               U *, U *, U, U, U, U, U) {
-  __asm {
-        sub esp, 0x58
-        push ebx
-        mov ebx, dword ptr [esp + 0x90]
-        push ebp
-        push esi
-        mov esi, dword ptr [QUERY_TRACK_SEGMENT_COUNT]
-        xor eax, eax
-        mov al, byte ptr [esp + 0x9a]
-        push edi
-        and ebx, 0x7fff
-        xor edi, edi
-        xor ecx, ecx
-        cmp ebx, 0xffff
-        mov dword ptr [esp + 0x1c], edi
-        mov dword ptr [esp + 0x18], edi
-        mov dword ptr [esp + 0x14], ebx
-        mov dword ptr [esp + 0x64], eax
-        jne loc_51510e
-        lea ebx, [esi - 0x1]
-        jmp loc_515114
-    loc_51510e:
-        cmp ebx, esi
-        jl loc_515118
-        xor ebx, ebx
-    loc_515114:
-        mov dword ptr [esp + 0x14], ebx
-
-         // Move from the packed segment hint to the segment at the query
-         // position.
-    loc_515118:
-        mov eax, ebx
-        shl eax, 0x4
-        add eax, ebx
-        fld dword ptr [esp + 0x8c]
-        lea edx, [eax + 4 * eax]
-        mov eax, dword ptr [QUERY_TRACK_SEGMENTS]
-        lea edx, [ebx + 4 * edx]
-        shl edx, 0x4
-        add edx, eax
-        fcomp dword ptr [edx + 0x4]
-        fnstsw ax
-        test ah, 0x5
-        jp loc_515163
-    loc_515140:
-        cmp ebx, edi
-        jle loc_51515f
-        fld dword ptr [esp + 0x8c]
-        fcomp dword ptr [edx - 0x154c]
-        sub edx, 0x1550
-        dec ebx
-        fnstsw ax
-        test ah, 0x5
-        jnp loc_515140
-    loc_51515f:
-        mov dword ptr [esp + 0x14], ebx
-    loc_515163:
-        dec esi
-        cmp ebx, esi
-        jge loc_51518d
-    loc_515168:
-        fld dword ptr [esp + 0x8c]
-        fcomp dword ptr [edx + 0x1554]
-        fnstsw ax
-        and eax, 0x100
-        jne loc_515189
-        add edx, 0x1550
-        inc ebx
-        cmp ebx, esi
-        jl loc_515168
-    loc_515189:
-        mov dword ptr [esp + 0x14], ebx
-
-         // Project into the straight or curved segment frame.
-    loc_51518d:
-        mov eax, dword ptr [edx]
-        fld dword ptr [esp + 0x8c]
-        fsub dword ptr [edx + 0x4]
-        cmp eax, 0x1
-        jne loc_5151fa
-        fst dword ptr [esp + 0x20]
-        fmul dword ptr [edx + 0xc]
-        fstp dword ptr [esp + 0x10]
-        fld dword ptr [track_one_006e97d8]
-        fld dword ptr [esp + 0x90]
-        fadd dword ptr [esp + 0x94]
-        fld dword ptr [edx + 0x44]
-        fmul dword ptr [esp + 0x20]
-        fld st(1)
-        fmul dword ptr [edx + 0x40]
-        fmul dword ptr [track_half_006ea44c]
-        faddp st(1), st(0)
-        fadd dword ptr [edx + 0x30]
-        fstp dword ptr [esp + 0x28]
-        fld dword ptr [edx + 0x40]
-        fchs
-        fmul dword ptr [esp + 0x20]
-        fxch st(1)
-        fmul dword ptr [edx + 0x44]
-        fmul dword ptr [track_half_006ea44c]
-        faddp st(1), st(0)
-        fadd dword ptr [edx + 0x34]
-        fstp dword ptr [esp + 0x24]
-        jmp loc_515282
-    loc_5151fa:
-        fmul dword ptr [edx + 0xc]
-        fst dword ptr [esp + 0x10]
-        fmul dword ptr [edx + 0x50]
-        fadd dword ptr [edx + 0x4c]
-        fstp dword ptr [esp + 0x50]
-        fld dword ptr [esp + 0x50]
-        fsincos
-        fstp dword ptr [esp + 0x48]
-        fstp dword ptr [esp + 0x4c]
-        fld dword ptr [esp + 0x90]
-        fadd dword ptr [esp + 0x94]
-        fmul dword ptr [track_half_006ea44c]
-        fsubr dword ptr [edx + 0x44]
-        fld dword ptr [esp + 0x4c]
-        fmul st(0), st(1)
-        fadd dword ptr [edx + 0x30]
-        fstp dword ptr [esp + 0x28]
-        fld dword ptr [esp + 0x48]
-        fmul st(0), st(1)
-        fsubr dword ptr [edx + 0x34]
-        fstp dword ptr [esp + 0x24]
-        fstp dword ptr [esp + 0x50]
-        mov eax, dword ptr [esp + 0x50]
-        and eax, 0x7fffffff
-        mov dword ptr [esp + 0x4c], eax
-        fld dword ptr [esp + 0x4c]
-        fsub dword ptr [esp + 0x98]
-        fcom dword ptr [gather_curve_margin]
-        fnstsw ax
-        and eax, 0x4100
-        jne loc_51527a
-        fdivr dword ptr [edx + 0x40]
-        jmp loc_515282
-    loc_51527a:
-        fstp st(0)
-        fld dword ptr [track_constant_006ea478]
-
-    // Expand the lateral interval and find the extreme band indices.
-    loc_515282:
-        fld dword ptr [esp + 0x90]
-        fcomp dword ptr [esp + 0x94]
-        fnstsw ax
-        and eax, 0x4100
-        jne loc_5152b4
-        fld dword ptr [esp + 0x94]
-        fsub dword ptr [esp + 0x98]
-        fstp dword ptr [esp + 0x50]
-        fld dword ptr [esp + 0x90]
-        jmp loc_5152cd
-    loc_5152b4:
-        fld dword ptr [esp + 0x90]
-        fsub dword ptr [esp + 0x98]
-        fstp dword ptr [esp + 0x50]
-        fld dword ptr [esp + 0x94]
-    loc_5152cd:
-        fadd dword ptr [esp + 0x98]
-        mov ebp, dword ptr [edx + 0x54]
-        mov edi, dword ptr [esp + 0x64]
-        cmp edi, ebp
-        fstp dword ptr [esp + 0x54]
-        jl loc_5152e5
-        mov edi, ebp
-    loc_5152e5:
-        fld dword ptr [esp + 0x10]
-        lea eax, [edi + 8 * edi]
-        fmul dword ptr [edx + 8 * eax + 0x6c]
-        lea esi, [edx + 8 * eax + 0x68]
-        fadd dword ptr [esi]
-        fcomp dword ptr [esp + 0x50]
-        fnstsw ax
-        test ah, 0x5
-        jp loc_515319
-    loc_515301:
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esi + 0x4c]
-        add esi, 0x48
-        inc edi
-        fadd dword ptr [esi]
-        fcomp dword ptr [esp + 0x50]
-        fnstsw ax
-        test ah, 0x5
-        jnp loc_515301
-    loc_515319:
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esi - 0x44]
-        sub esi, 0x48
-        dec edi
-        mov dword ptr [esp + 0x60], edi
-        fadd dword ptr [esi]
-        fcomp dword ptr [esp + 0x50]
-        fnstsw ax
-        and eax, 0x4100
-        jne loc_515355
-    loc_515337:
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esi - 0x44]
-        sub esi, 0x48
-        dec edi
-        fadd dword ptr [esi]
-        fcomp dword ptr [esp + 0x50]
-        fnstsw ax
-        and eax, 0x4100
-        je loc_515337
-        mov dword ptr [esp + 0x60], edi
-    loc_515355:
-        mov edi, dword ptr [esp + 0x64]
-        cmp edi, ebp
-        jl loc_51535f
-        mov edi, ebp
-    loc_51535f:
-        fld dword ptr [esp + 0x10]
-        lea eax, [edi + 8 * edi]
-        fmul dword ptr [edx + 8 * eax + 0x6c]
-        lea esi, [edx + 8 * eax + 0x68]
-        fadd dword ptr [esi]
-        fcomp dword ptr [esp + 0x54]
-        fnstsw ax
-        test ah, 0x5
-        jp loc_515393
-    loc_51537b:
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esi + 0x4c]
-        add esi, 0x48
-        inc edi
-        fadd dword ptr [esi]
-        fcomp dword ptr [esp + 0x54]
-        fnstsw ax
-        test ah, 0x5
-        jnp loc_51537b
-    loc_515393:
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esi - 0x44]
-        sub esi, 0x48
-        dec edi
-        mov dword ptr [esp + 0x64], edi
-        fadd dword ptr [esi]
-        fcomp dword ptr [esp + 0x54]
-        fnstsw ax
-        and eax, 0x4100
-        jne loc_5153cf
-    loc_5153b1:
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esi - 0x44]
-        sub esi, 0x48
-        dec edi
-        fadd dword ptr [esi]
-        fcomp dword ptr [esp + 0x54]
-        fnstsw ax
-        and eax, 0x4100
-        je loc_5153b1
-        mov dword ptr [esp + 0x64], edi
-
-         // Emit kind-0/1 rows for the selected bands.
-    loc_5153cf:
-        mov eax, dword ptr [esp + 0x60]
-        mov esi, dword ptr [esp + 0x64]
-        mov ebp, dword ptr [esp + 0x7c]
-        mov edi, dword ptr [esp + 0x74]
-        cmp eax, esi
-        mov esi, dword ptr [esp + 0x80]
-        mov dword ptr [esp + 0x94], 0xe753c21c
-        mov dword ptr [esp + 0x90], eax
-        jg loc_515554
-        lea eax, [eax + 8 * eax]
-        lea edx, [edx + 8 * eax + 0x70]
-        mov dword ptr [esp + 0x80], edx
-    loc_51540e:
-        mov eax, dword ptr [esp + 0x90]
-        mov dword ptr [ebp + 4 * ecx], ebx
-        mov dword ptr [esi + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x84]
-        fld dword ptr [esp + 0x10]
-        mov dword ptr [eax + 4 * ecx], 0x0
-        mov eax, dword ptr [esp + 0x88]
-        mov dword ptr [eax + 4 * ecx], 0x0
-        mov dword ptr [edi + 4 * ecx], 0x1
-        fmul dword ptr [edx + 0x28]
-        fadd dword ptr [edx + 0x2c]
-        fmul dword ptr [esp + 0x10]
-        fadd dword ptr [edx + 0x30]
-        fmul dword ptr [esp + 0x10]
-        fadd dword ptr [edx + 0x34]
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [edx + 0x4]
-        fadd dword ptr [edx]
-        fdivr dword ptr [track_one_006e97d8]
-        fmulp st(1), st(0)
-        fchs
-        fld dword ptr [esp + 0x94]
-        fsubr st(0), st(1)
-        fcomp dword ptr [gather_curve_margin]
-        fnstsw ax
-        test ah, 0x5
-        jp loc_515519
-        mov edx, dword ptr [esp + 0x84]
-        mov eax, dword ptr [esp + 0x1c]
-        mov ebx, dword ptr [esp + 0x70]
-        mov dword ptr [esp + 0x1c], 0x1
-        mov dword ptr [edx + 4 * ecx], 0x1
-        lea edx, [eax + 0x1]
-        mov eax, dword ptr [esp + 0x18]
-        mov dword ptr [edi + 4 * ecx], 0x0
-        mov dword ptr [ebx + 4 * eax], edx
-        mov ebx, dword ptr [esp + 0x14]
-        mov edx, dword ptr [esp + 0x84]
-        inc eax
-        inc ecx
-        mov dword ptr [esp + 0x18], eax
-        mov eax, dword ptr [esp + 0x90]
-        mov dword ptr [ebp + 4 * ecx], ebx
-        mov dword ptr [esi + 4 * ecx], eax
-        mov dword ptr [edx + 4 * ecx], 0x0
-        mov edx, dword ptr [esp + 0x88]
-        mov dword ptr [edx + 4 * ecx], 0x0
-        mov dword ptr [edi + 4 * ecx], 0x0
-        inc ecx
-        mov dword ptr [ebp + 4 * ecx], ebx
-        mov dword ptr [esi + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x84]
-        mov dword ptr [eax + 4 * ecx], 0x0
-        mov dword ptr [edx + 4 * ecx], 0x0
-        mov edx, dword ptr [esp + 0x80]
-        mov dword ptr [edi + 4 * ecx], 0x1
-    loc_515519:
-        mov eax, dword ptr [esp + 0x1c]
-        add edx, 0x48
-        inc eax
-        mov dword ptr [esp + 0x80], edx
-        mov dword ptr [esp + 0x1c], eax
-        mov eax, dword ptr [esp + 0x90]
-        fstp dword ptr [esp + 0x94]
-        inc eax
-        inc ecx
-        mov dword ptr [esp + 0x90], eax
-        mov eax, dword ptr [esp + 0x64]
-        cmp dword ptr [esp + 0x90], eax
-        jle loc_51540e
-
-         // Publish the band group length and locate the interval endpoints.
-    loc_515554:
-        fmul dword ptr [esp + 0x98]
-        fld dword ptr [esp + 0x8c]
-        mov edx, dword ptr [esp + 0x70]
-        mov eax, dword ptr [esp + 0x18]
-        mov ebx, dword ptr [esp + 0x1c]
-        fadd st(0), st(1)
-        mov dword ptr [edx + 4 * eax], ebx
-        mov edx, dword ptr [esp + 0x14]
-        inc eax
-        mov ebx, edx
-        fcom dword ptr [QUERY_TRACK_LENGTH]
-        mov dword ptr [esp + 0x18], eax
-        mov dword ptr [esp + 0x58], ebx
-        mov dword ptr [esp + 0x5c], edx
-        fnstsw ax
-        and eax, 0x100
-        jne loc_5155a1
-        fsub dword ptr [QUERY_TRACK_LENGTH]
-        xor edx, edx
-        mov dword ptr [esp + 0x5c], edx
-    loc_5155a1:
-        cmp edx, dword ptr [QUERY_TRACK_SEGMENT_COUNT]
-        jge loc_515721
-        mov ebx, dword ptr [QUERY_TRACK_SEGMENTS]
-    loc_5155b3:
-        mov eax, edx
-        shl eax, 0x4
-        add eax, edx
-        lea eax, [eax + 4 * eax]
-        lea eax, [edx + 4 * eax]
-        shl eax, 0x4
-        fcom dword ptr [eax + ebx + 0x4]
-        fnstsw ax
-        test ah, 0x5
-        mov eax, dword ptr [QUERY_TRACK_SEGMENT_COUNT]
-        jnp loc_5155ea
-        inc edx
-        cmp edx, eax
-        jl loc_5155b3
-        mov dword ptr [esp + 0x5c], edx
-        fstp st(0)
-    loc_5155de:
-        mov ebx, dword ptr [esp + 0x58]
-        xor edx, edx
-        mov dword ptr [esp + 0x5c], edx
-        jmp loc_5155f8
-    loc_5155ea:
-        cmp edx, eax
-        mov dword ptr [esp + 0x5c], edx
-        fstp st(0)
-        jge loc_5155de
-        mov ebx, dword ptr [esp + 0x58]
-    loc_5155f8:
-        fsubr dword ptr [esp + 0x8c]
-        fcom dword ptr [track_zero_006ea454]
-        fnstsw ax
-        test ah, 0x5
-        jp loc_51561e
-        mov eax, dword ptr [QUERY_TRACK_SEGMENT_COUNT]
-        fadd dword ptr [QUERY_TRACK_LENGTH]
-        lea ebx, [eax - 0x1]
-        mov dword ptr [esp + 0x58], ebx
-    loc_51561e:
-        test ebx, ebx
-        jle loc_515677
-        mov eax, ebx
-        shl eax, 0x4
-        add eax, ebx
-        lea eax, [eax + 4 * eax]
-        lea eax, [ebx + 4 * eax]
-        mov ebx, dword ptr [QUERY_TRACK_SEGMENTS]
-        shl eax, 0x4
-        lea eax, [eax + ebx + 0x4]
-        mov ebx, dword ptr [esp + 0x58]
-        mov dword ptr [esp + 0x8c], eax
-    loc_515647:
-        mov eax, dword ptr [esp + 0x8c]
-        fld st(0)
-        fcomp dword ptr [eax]
-        fnstsw ax
-        and eax, 0x100
-        je loc_515673
-        mov eax, dword ptr [esp + 0x8c]
-        dec ebx
-        sub eax, 0x1550
-        test ebx, ebx
-        mov dword ptr [esp + 0x8c], eax
-        jg loc_515647
-    loc_515673:
-        mov dword ptr [esp + 0x58], ebx
-    loc_515677:
-        fstp st(0)
-        fld dword ptr [esp + 0x54]
-        fsub dword ptr [esp + 0x50]
-        cmp ebx, edx
-        mov dword ptr [esp + 0x98], ebx
-        mov dword ptr [esp + 0x3c], 0x3f800000
-        fabs
-        fmul qword ptr [track_edge_constant_006ea668]
-        fstp dword ptr [esp + 0x48]
-        je loc_515ece
-
-             // Walk the selected segment interval, wrapping at the end of the
-             // track.
-    loc_5156a4:
-        mov edx, dword ptr [QUERY_TRACK_SEGMENT_COUNT]
-        lea eax, [ebx + 0x1]
-        cmp eax, edx
-        mov dword ptr [esp + 0x20], eax
-        jl loc_5156bd
-        mov dword ptr [esp + 0x20], 0x0
-    loc_5156bd:
-        mov eax, ebx
-        shl eax, 0x4
-        add eax, ebx
-        lea edx, [eax + 4 * eax]
-        lea eax, [ebx + 4 * edx]
-        mov edx, dword ptr [QUERY_TRACK_SEGMENTS]
-        shl eax, 0x4
-        add eax, edx
-        mov edx, dword ptr [esp + 0x3c]
-        mov dword ptr [esp + 0x8c], edx
-        mov edx, dword ptr [esp + 0x14]
-        cmp ebx, edx
-        mov dword ptr [esp + 0x1c], eax
-        jne loc_5156ff
-        mov edx, dword ptr [esp + 0x10]
-        mov dword ptr [esp + 0x3c], 0x0
-        mov dword ptr [esp + 0x8c], edx
-    loc_5156ff:
-        mov edx, dword ptr [eax + 0x5c]
-        mov dword ptr [esp + 0x80], 0x0
-        test edx, edx
-        jle loc_515eb7
-        mov eax, dword ptr [esp + 0x1c]
-        lea edx, [eax + 0x974]
-        jmp loc_515735
-    loc_515721:
-        xor edx, edx
-        fstp st(0)
-        mov dword ptr [esp + 0x5c], edx
-        jmp loc_5155f8
-    loc_51572e:
-        mov ebx, dword ptr [esp + 0x98]
-
-     // Evaluate an extra row against the query interval.
-    loc_515735:
-        fld dword ptr [esp + 0x8c]
-        fmul dword ptr [edx - 0x8]
-        mov eax, 0xbe7ffffd
-        fld st(0)
-        fadd dword ptr [edx - 0x4]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x90]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx]
-        fld dword ptr [esp + 0x90]
-        fmul dword ptr [esp + 0x8c]
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx + 0x4]
-        fstp dword ptr [esp + 0x44]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [esp + 0x44]
-        fld dword ptr [esp + 0x8c]
-        fmul dword ptr [edx + 0xc]
-        fld st(0)
-        fadd dword ptr [edx + 0x10]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x90]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx + 0x14]
-        fld dword ptr [esp + 0x90]
-        fmul dword ptr [esp + 0x8c]
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx + 0x18]
-        fstp dword ptr [esp + 0x40]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [esp + 0x40]
-        fld st(0)
-        fmul st(0), st(1)
-        fld st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        fstp dword ptr [esp + 0x90]
-        fld dword ptr [esp + 0x90]
-        fmul dword ptr [track_half_006ea44c]
-        sub eax, dword ptr [esp + 0x90]
-        shr eax, 1
-        fstp dword ptr [esp + 0x90]
-        mov dword ptr [esp + 0x94], eax
-        fld dword ptr [esp + 0x94]
-        fmul dword ptr [esp + 0x94]
-        fmul dword ptr [esp + 0x90]
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul dword ptr [esp + 0x94]
-        fld st(0)
-        fmul st(0), st(1)
-        fmul dword ptr [esp + 0x90]
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmul dword ptr [esp + 0x90]
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x2c]
-        fstp st(0)
-        fld dword ptr [esp + 0x8c]
-        fmul dword ptr [edx - 0x44]
-        fld st(0)
-        fadd dword ptr [edx - 0x40]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x94]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx - 0x3c]
-        fld dword ptr [esp + 0x94]
-        fmul dword ptr [esp + 0x8c]
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul dword ptr [esp + 0x8c]
-        mov eax, 0xbe7ffffd
-        fadd dword ptr [edx - 0x38]
-        fstp dword ptr [esp + 0x30]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [esp + 0x30]
-        fld dword ptr [esp + 0x8c]
-        fmul dword ptr [edx - 0x30]
-        fld st(0)
-        fadd dword ptr [edx - 0x2c]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x94]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx - 0x28]
-        fld dword ptr [esp + 0x94]
-        fmul dword ptr [esp + 0x8c]
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx - 0x24]
-        fstp dword ptr [esp + 0x34]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [esp + 0x34]
-        fld st(0)
-        fmul st(0), st(1)
-        fld st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        fstp dword ptr [esp + 0x38]
-        sub eax, dword ptr [esp + 0x38]
-        fld dword ptr [esp + 0x38]
-        fmul dword ptr [track_half_006ea44c]
-        shr eax, 1
-        mov dword ptr [esp + 0x94], eax
-        fld dword ptr [esp + 0x94]
-        fmul dword ptr [esp + 0x94]
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul dword ptr [esp + 0x94]
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld dword ptr [esp + 0x34]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx - 0x20]
-        fsubr dword ptr [esp + 0x24]
-        fmul st(0), st(4)
-        fld dword ptr [esp + 0x30]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx - 0x34]
-        fsubr dword ptr [esp + 0x28]
-        fmul st(0), st(4)
-        fsubp st(1), st(0)
-        fld st(1)
-        fmul st(0), st(2)
-        fmul st(0), st(3)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul st(0), st(2)
-        fmulp st(1), st(0)
-        fcomp dword ptr [esp + 0x48]
-        fstp st(0)
-        fstp st(0)
-        fnstsw ax
-        fstp st(0)
-        test ah, 0x5
-        fstp st(0)
-        jp loc_515e91
-        fld dword ptr [esp + 0x40]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx + 0x1c]
-        fsub dword ptr [esp + 0x24]
-        fmul st(0), st(2)
-        fld dword ptr [esp + 0x44]
-        fmul dword ptr [esp + 0x8c]
-        fadd dword ptr [edx + 0x8]
-        fsub dword ptr [esp + 0x28]
-        fmul st(0), st(2)
-        fsubp st(1), st(0)
-        fld dword ptr [esp + 0x2c]
-        fmul dword ptr [esp + 0x2c]
-        fmul dword ptr [esp + 0x90]
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul dword ptr [esp + 0x2c]
-        fmulp st(1), st(0)
-        fcomp dword ptr [esp + 0x48]
-        fnstsw ax
-        fstp st(0)
-        test ah, 0x5
-        fstp st(0)
-        jp loc_515e95
-        mov eax, dword ptr [esp + 0x1c]
-        mov eax, dword ptr [eax + 0x54]
-        test eax, eax
-        mov dword ptr [esp + 0x94], eax
-        jl loc_515a53
-        mov ebx, dword ptr [esp + 0x1c]
-        lea eax, [eax + 8 * eax]
-        lea ebx, [ebx + 8 * eax + 0x68]
-    loc_515a21:
-        fld dword ptr [ebx + 0x4]
-        fmul dword ptr [track_zero_006ea454]
-        fadd dword ptr [ebx]
-        fcomp dword ptr [edx - 0x4c]
-        fnstsw ax
-        test ah, 0x41
-        jnp loc_515a4c
-        mov eax, dword ptr [esp + 0x94]
-        sub ebx, 0x48
-        dec eax
-        test eax, eax
-        mov dword ptr [esp + 0x94], eax
-        jge loc_515a21
-
-         // Write the surviving extra row and its group metadata.
-    loc_515a4c:
-        mov ebx, dword ptr [esp + 0x98]
-    loc_515a53:
-        mov eax, dword ptr [esp + 0x58]
-        mov dword ptr [esp + 0x40], ecx
-        cmp ebx, eax
-        mov eax, dword ptr [esp + 0x5c]
-        mov ebx, dword ptr [esp + 0x20]
-        setne byte ptr [esp + 0x4c]
-        cmp ebx, eax
-        mov eax, dword ptr [esp + 0x4c]
-        setne byte ptr [esp + 0x50]
-        mov ebx, dword ptr [esp + 0x50]
-        and eax, 0xff
-        add eax, eax
-        and ebx, 0xff
-        or eax, ebx
-        mov ebx, dword ptr [esp + 0x98]
-        shl eax, 0x16
-        or eax, ebx
-        mov ebx, dword ptr [esp + 0x84]
-        mov dword ptr [ebp + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x94]
-        mov dword ptr [esi + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x80]
-        mov dword ptr [ebx + 4 * ecx], eax
-        mov eax, dword ptr [edx - 0x9c]
-        mov ebx, dword ptr [esp + 0x88]
-        or eax, 0x80000000
-        mov dword ptr [ebx + 4 * ecx], eax
-        mov al, byte ptr [esp + 0x4c]
-        mov dword ptr [edi + 4 * ecx], 0x4
-        inc ecx
-        test al, al
-        je loc_515c46
-        mov eax, dword ptr [esp + 0x98]
-        mov ebx, dword ptr [esp + 0x84]
-        mov dword ptr [ebp + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x94]
-        mov dword ptr [esi + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x80]
-        mov dword ptr [ebx + 4 * ecx], eax
-        mov al, byte ptr [edx - 0x94]
-        test al, al
-        mov eax, dword ptr [edx - 0x9c]
-        je loc_515b19
-        or eax, 0x80000000
-        jmp loc_515b1e
-    loc_515b19:
-        or eax, 0x40000000
-    loc_515b1e:
-        mov ebx, dword ptr [esp + 0x88]
-        sub ebp, esi
-        mov dword ptr [esp + 0x2c], ebp
-        mov ebp, dword ptr [esp + 0x84]
-        mov dword ptr [ebx + 4 * ecx], eax
-        mov ebx, dword ptr [esp + 0x78]
-        mov dword ptr [edi + 4 * ecx], 0x5
-        mov edi, dword ptr [esp + 0x1c]
-        mov eax, ecx
-        sub ebp, esi
-        fld dword ptr [edi + 0x20]
-        shl eax, 0x4
-        add eax, ebx
-        mov dword ptr [esp + 0x30], ebp
-        fchs
-        fstp dword ptr [eax]
-        fld dword ptr [edi + 0x24]
-        fchs
-        fstp dword ptr [eax + 0x4]
-        fld dword ptr [edi + 0x28]
-        mov ebp, dword ptr [esp + 0x88]
-        inc ecx
-        fchs
-        fstp dword ptr [eax + 0x8]
-        fld dword ptr [edi + 0x2c]
-        mov edi, ecx
-        sub ebp, esi
-        shl edi, 0x4
-        mov dword ptr [esp + 0x34], ebp
-        mov ebp, dword ptr [esp + 0x74]
-        fchs
-        fstp dword ptr [eax + 0xc]
-        lea edi, [edi + ebx + 0x8]
-        sub ebp, esi
-        mov dword ptr [esp + 0x90], 0x0
-        lea ebx, [edx - 0x88]
-        mov dword ptr [esp + 0x38], ebp
-        mov ebp, dword ptr [esp + 0x90]
-        lea eax, [esi + 4 * ecx]
-        mov dword ptr [esp + 0x44], ebx
-    loc_515bb0:
-        cmp byte ptr [edx + ebp - 0x90], 0x0
-        je loc_515c26
-        mov ebp, dword ptr [esp + 0x2c]
-        mov ebx, dword ptr [esp + 0x98]
-        mov dword ptr [eax + ebp], ebx
-        mov ebx, dword ptr [esp + 0x94]
-        mov ebp, dword ptr [esp + 0x30]
-        mov dword ptr [eax], ebx
-        mov ebx, dword ptr [esp + 0x80]
-        mov dword ptr [eax + ebp], ebx
-        mov ebx, dword ptr [edx - 0x9c]
-        mov ebp, dword ptr [esp + 0x34]
-        or ebx, 0x40000000
-        inc ecx
-        mov dword ptr [eax + ebp], ebx
-        mov ebx, dword ptr [esp + 0x38]
-        mov dword ptr [ebx + eax], 0x5
-        mov ebx, dword ptr [esp + 0x44]
-        add eax, 0x4
-        add edi, 0x10
-        mov ebp, dword ptr [ebx - 0x4]
-        mov dword ptr [edi - 0x18], ebp
-        mov ebp, dword ptr [ebx]
-        mov dword ptr [edi - 0x14], ebp
-        mov ebp, dword ptr [ebx + 0x4]
-        mov dword ptr [edi - 0x10], ebp
-        mov ebp, dword ptr [ebx + 0x8]
-        mov dword ptr [edi - 0xc], ebp
-        mov ebp, dword ptr [esp + 0x90]
-    loc_515c26:
-        inc ebp
-        add ebx, 0x10
-        cmp ebp, 0x2
-        mov dword ptr [esp + 0x90], ebp
-        mov dword ptr [esp + 0x44], ebx
-        jl loc_515bb0
-        mov ebp, dword ptr [esp + 0x7c]
-        mov edi, dword ptr [esp + 0x74]
-    loc_515c46:
-        mov al, byte ptr [esp + 0x50]
-        test al, al
-        je loc_515df0
-        sub ebp, esi
-        mov ebx, dword ptr [esp + 0x78]
-        mov dword ptr [esp + 0x2c], ebp
-        mov ebp, dword ptr [esp + 0x84]
-        sub ebp, esi
-        mov edi, ecx
-        mov dword ptr [esp + 0x30], ebp
-        mov ebp, dword ptr [esp + 0x88]
-        sub ebp, esi
-        mov dword ptr [esp + 0x90], 0x2
-        shl edi, 0x4
-        mov dword ptr [esp + 0x34], ebp
-        mov ebp, dword ptr [esp + 0x74]
-        lea edi, [edi + ebx + 0x8]
-        sub ebp, esi
-        lea ebx, [edx - 0x68]
-        mov dword ptr [esp + 0x38], ebp
-        mov ebp, dword ptr [esp + 0x90]
-        lea eax, [esi + 4 * ecx]
-        mov dword ptr [esp + 0x44], ebx
-    loc_515ca5:
-        cmp byte ptr [edx + ebp - 0x90], 0x0
-        je loc_515d1b
-        mov ebp, dword ptr [esp + 0x2c]
-        mov ebx, dword ptr [esp + 0x98]
-        mov dword ptr [eax + ebp], ebx
-        mov ebx, dword ptr [esp + 0x94]
-        mov ebp, dword ptr [esp + 0x30]
-        mov dword ptr [eax], ebx
-        mov ebx, dword ptr [esp + 0x80]
-        mov dword ptr [eax + ebp], ebx
-        mov ebx, dword ptr [edx - 0x9c]
-        mov ebp, dword ptr [esp + 0x34]
-        or ebx, 0x40000000
-        inc ecx
-        mov dword ptr [eax + ebp], ebx
-        mov ebx, dword ptr [esp + 0x38]
-        mov dword ptr [eax + ebx], 0x5
-        mov ebx, dword ptr [esp + 0x44]
-        add eax, 0x4
-        add edi, 0x10
-        mov ebp, dword ptr [ebx - 0x4]
-        mov dword ptr [edi - 0x18], ebp
-        mov ebp, dword ptr [ebx]
-        mov dword ptr [edi - 0x14], ebp
-        mov ebp, dword ptr [ebx + 0x4]
-        mov dword ptr [edi - 0x10], ebp
-        mov ebp, dword ptr [ebx + 0x8]
-        mov dword ptr [edi - 0xc], ebp
-        mov ebp, dword ptr [esp + 0x90]
-    loc_515d1b:
-        inc ebp
-        add ebx, 0x10
-        cmp ebp, 0x4
-        mov dword ptr [esp + 0x90], ebp
-        mov dword ptr [esp + 0x44], ebx
-        jl loc_515ca5
-        mov ebp, dword ptr [esp + 0x7c]
-        mov eax, dword ptr [esp + 0x98]
-        mov edi, dword ptr [esp + 0x80]
-        mov dword ptr [ebp + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x94]
-        mov dword ptr [esi + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x84]
-        mov dword ptr [eax + 4 * ecx], edi
-        mov al, byte ptr [edx - 0x93]
-        test al, al
-        mov eax, dword ptr [edx - 0x9c]
-        je loc_515d74
-        or eax, 0x80000000
-        jmp loc_515d79
-    loc_515d74:
-        or eax, 0x40000000
-    loc_515d79:
-        mov edi, dword ptr [esp + 0x88]
-        mov ebx, dword ptr [esp + 0x20]
-        mov dword ptr [edi + 4 * ecx], eax
-        mov edi, dword ptr [esp + 0x74]
-        mov eax, ebx
-        shl eax, 0x4
-        add eax, ebx
-        mov dword ptr [edi + 4 * ecx], 0x5
-        lea eax, [eax + 4 * eax]
-        lea eax, [ebx + 4 * eax]
-        mov ebx, dword ptr [QUERY_TRACK_SEGMENTS]
-        shl eax, 0x4
-        add eax, ebx
-        mov ebx, dword ptr [esp + 0x78]
-        mov dword ptr [esp + 0x90], eax
-        mov eax, ecx
-        shl eax, 0x4
-        add eax, ebx
-        mov ebx, dword ptr [esp + 0x90]
-        inc ecx
-        mov ebx, dword ptr [ebx + 0x20]
-        mov dword ptr [eax], ebx
-        mov ebx, dword ptr [esp + 0x90]
-        mov ebx, dword ptr [ebx + 0x24]
-        mov dword ptr [eax + 0x4], ebx
-        mov ebx, dword ptr [esp + 0x90]
-        mov ebx, dword ptr [ebx + 0x28]
-        mov dword ptr [eax + 0x8], ebx
-        mov ebx, dword ptr [esp + 0x90]
-        mov ebx, dword ptr [ebx + 0x2c]
-        mov dword ptr [eax + 0xc], ebx
-    loc_515df0:
-        mov eax, dword ptr [esp + 0x98]
-        mov ebx, dword ptr [esp + 0x80]
-        mov dword ptr [ebp + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x94]
-        mov dword ptr [esi + 4 * ecx], eax
-        mov eax, dword ptr [esp + 0x84]
-        mov dword ptr [eax + 4 * ecx], ebx
-        mov ebx, dword ptr [edx - 0x9c]
-        mov eax, dword ptr [esp + 0x88]
-        or ebx, 0x80000000
-        mov dword ptr [eax + 4 * ecx], ebx
-        mov ebx, dword ptr [esp + 0x98]
-        mov dword ptr [edi + 4 * ecx], 0x2
-        inc ecx
-        mov dword ptr [ebp + 4 * ecx], ebx
-        mov ebx, dword ptr [esp + 0x94]
-        mov ebp, dword ptr [esp + 0x84]
-        mov dword ptr [esi + 4 * ecx], ebx
-        mov ebx, dword ptr [esp + 0x80]
-        mov dword ptr [ebp + 4 * ecx], ebx
-        mov ebx, dword ptr [edx - 0x9c]
-        mov ebp, dword ptr [esp + 0x40]
-        or ebx, 0x80000000
-        mov dword ptr [eax + 4 * ecx], ebx
-        mov eax, dword ptr [esp + 0x18]
-        mov dword ptr [edi + 4 * ecx], 0x3
-        inc ecx
-        mov ebx, ecx
-        sub ebx, ebp
-        mov ebp, dword ptr [esp + 0x70]
-        mov dword ptr [ebp + 4 * eax], ebx
-        mov ebp, dword ptr [esp + 0x7c]
-        inc eax
-        mov dword ptr [esp + 0x18], eax
-        jmp loc_515e95
-    loc_515e91:
-        fstp st(0)
-        fstp st(0)
-    loc_515e95:
-        mov eax, dword ptr [esp + 0x80]
-        mov ebx, dword ptr [esp + 0x1c]
-        inc eax
-        add edx, 0x108
-        cmp eax, dword ptr [ebx + 0x5c]
-        mov dword ptr [esp + 0x80], eax
-        jl loc_51572e
-    loc_515eb7:
-        mov ebx, dword ptr [esp + 0x20]
-        mov eax, dword ptr [esp + 0x5c]
-        cmp ebx, eax
-        mov dword ptr [esp + 0x98], ebx
-        jne loc_5156a4
-
-         // Publish the group count and repack the traversal hint.
-    loc_515ece:
-        mov ecx, dword ptr [esp + 0x6c]
-        mov edx, dword ptr [esp + 0x18]
-        mov eax, dword ptr [esp + 0x9c]
-        pop edi
-        mov dword ptr [ecx], edx
-        mov ecx, dword ptr [esp + 0x5c]
-        mov edx, dword ptr [esp + 0x10]
-        and eax, 0xff008000
-        shl ecx, 0x10
-        or eax, ecx
-        pop esi
-        or eax, edx
-        pop ebp
-        or ah, -0x80
-        pop ebx
-        add esp, 0x58
-        ret
+    gather_physical_contact_geometry_005150ca)(
+    U *out_group_count, U *out_group_lengths, U *out_kinds, U *out_planes,
+    U *out_seg_ids, U *out_band_ids, U *out_part_ids, U *out_materials,
+    U s_bits, U d0_bits, U d1_bits, U margin_bits, U hint) {
+  const std::int32_t seg_count = QUERY_TRACK_SEGMENT_COUNT;
+  std::int32_t seg_idx = static_cast<std::int32_t>(hint & 0x7fffU);
+  const std::int32_t band_hint = static_cast<std::int32_t>((hint >> 16) & 0xffU);
+  if (seg_idx == 0xffff) {
+    seg_idx = seg_count - 1;
+  } else if (seg_idx >= seg_count) {
+    seg_idx = 0;
   }
+
+  const float s = bit_copy<float>(s_bits);
+  const float d0 = bit_copy<float>(d0_bits);
+  const float d1 = bit_copy<float>(d1_bits);
+  const float margin = bit_copy<float>(margin_bits);
+
+  // Move from the packed segment hint to the segment at the query position.
+  std::uint8_t *seg = segment_at(seg_idx);
+  if (s < read_f32(seg, 0x04)) {
+    while (seg_idx > 0) {
+      const bool still_less = s < read_f32(seg - kTrackSegmentStride, 0x04);
+      seg -= kTrackSegmentStride;
+      --seg_idx;
+      if (!still_less) {
+        break;
+      }
+    }
+  }
+  while (seg_idx < seg_count - 1) {
+    if (s < read_f32(seg + kTrackSegmentStride, 0x04)) {
+      break;
+    }
+    seg += kTrackSegmentStride;
+    ++seg_idx;
+  }
+
+  // Project into the straight or curved segment frame.
+  const double ds = static_cast<double>(s) - read_f32(seg, 0x04);
+  const float u = static_cast<float>(ds * read_f32(seg, 0x0c));
+  float world_x = 0.0f;
+  float world_y = 0.0f;
+  double s_scale = static_cast<double>(track_one_006e97d8);
+
+  if (read_u32(seg, 0x00) == 1U) {
+    const float ds_f = static_cast<float>(ds);
+    const double d_sum = static_cast<double>(d0) + d1;
+    world_x = static_cast<float>(
+        static_cast<double>(read_f32(seg, 0x44)) * ds_f +
+        d_sum * read_f32(seg, 0x40) * track_half_006ea44c +
+        read_f32(seg, 0x30));
+    world_y = static_cast<float>(
+        -static_cast<double>(read_f32(seg, 0x40)) * ds_f +
+        d_sum * read_f32(seg, 0x44) * track_half_006ea44c +
+        read_f32(seg, 0x34));
+  } else {
+    const float angle = static_cast<float>(
+        static_cast<double>(u) * read_f32(seg, 0x50) + read_f32(seg, 0x4c));
+    const double sin_a = std::sin(static_cast<double>(angle));
+    const double cos_a = std::cos(static_cast<double>(angle));
+    const double radius = static_cast<double>(read_f32(seg, 0x44)) -
+                          (static_cast<double>(d0) + d1) * track_half_006ea44c;
+    world_x = static_cast<float>(sin_a * radius + read_f32(seg, 0x30));
+    world_y = static_cast<float>(read_f32(seg, 0x34) - cos_a * radius);
+    const float abs_radius = std::fabs(static_cast<float>(radius));
+    const double inner_radius = static_cast<double>(abs_radius) - margin;
+    if (inner_radius > static_cast<double>(gather_curve_margin)) {
+      s_scale = static_cast<double>(read_f32(seg, 0x40)) / inner_radius;
+    } else {
+      s_scale = static_cast<double>(bit_copy<float>(track_constant_006ea478[0]));
+    }
+  }
+
+  // Expand the lateral interval and find the extreme band indices.
+  float d_min = 0.0f;
+  float d_max = 0.0f;
+  if (d0 > d1) {
+    d_min = d1 - margin;
+    d_max = d0 + margin;
+  } else {
+    d_min = d0 - margin;
+    d_max = d1 + margin;
+  }
+
+  const std::int32_t max_band = read_i32(seg, 0x54);
+  auto find_band = [&](float target_d) -> std::int32_t {
+    std::int32_t b = (band_hint < max_band) ? band_hint : max_band;
+    while (static_cast<double>(u) * read_f32(seg, 0x6c + static_cast<std::size_t>(b) * kTrackBandStride) +
+               read_f32(seg, 0x68 + static_cast<std::size_t>(b) * kTrackBandStride) <
+           static_cast<double>(target_d)) {
+      ++b;
+    }
+    do {
+      --b;
+    } while (static_cast<double>(u) * read_f32(seg, 0x6c + static_cast<std::size_t>(b) * kTrackBandStride) +
+                 read_f32(seg, 0x68 + static_cast<std::size_t>(b) * kTrackBandStride) >
+             static_cast<double>(target_d));
+    return b;
+  };
+
+  const std::int32_t band_lo = find_band(d_min);
+  const std::int32_t band_hi = find_band(d_max);
+
+  // Emit kind-0/1 rows for the selected bands.
+  U row_count = 0U;
+  U group_count = 0U;
+  U cur_group_len = 0U;
+  float prev_slope = bit_copy<float>(0xe753c21cU);
+
+  for (std::int32_t b = band_lo; b <= band_hi; ++b) {
+    const std::uint8_t *band = seg + 0x70 + static_cast<std::size_t>(b) * kTrackBandStride;
+    out_seg_ids[row_count] = static_cast<U>(seg_idx);
+    out_band_ids[row_count] = static_cast<U>(b);
+    out_part_ids[row_count] = 0U;
+    out_materials[row_count] = 0U;
+    out_kinds[row_count] = 1U;
+
+    const double poly =
+        (((static_cast<double>(u) * read_f32(band, 0x28) + read_f32(band, 0x2c)) * u +
+          read_f32(band, 0x30)) *
+             u +
+         read_f32(band, 0x34));
+    const double denom = static_cast<double>(u) * read_f32(band, 0x04) + read_f32(band, 0x00);
+    const double slope = -(poly * (static_cast<double>(track_one_006e97d8) / denom));
+
+    if (slope - static_cast<double>(prev_slope) < static_cast<double>(gather_curve_margin)) {
+      out_part_ids[row_count] = 1U;
+      out_kinds[row_count] = 0U;
+      out_group_lengths[group_count++] = cur_group_len + 1U;
+      cur_group_len = 1U;
+      ++row_count;
+
+      out_seg_ids[row_count] = static_cast<U>(seg_idx);
+      out_band_ids[row_count] = static_cast<U>(b);
+      out_part_ids[row_count] = 0U;
+      out_materials[row_count] = 0U;
+      out_kinds[row_count] = 0U;
+      ++row_count;
+
+      out_seg_ids[row_count] = static_cast<U>(seg_idx);
+      out_band_ids[row_count] = static_cast<U>(b);
+      out_part_ids[row_count] = 0U;
+      out_materials[row_count] = 0U;
+      out_kinds[row_count] = 1U;
+    }
+
+    prev_slope = static_cast<float>(slope);
+    ++cur_group_len;
+    ++row_count;
+  }
+
+  // Publish the band group length and locate the interval endpoints.
+  out_group_lengths[group_count++] = cur_group_len;
+
+  const double s_margin = s_scale * margin;
+  double s_hi = static_cast<double>(s) + s_margin;
+  std::int32_t end_seg = seg_idx;
+  if (!(s_hi < static_cast<double>(QUERY_TRACK_LENGTH))) {
+    s_hi -= static_cast<double>(QUERY_TRACK_LENGTH);
+    end_seg = 0;
+  }
+  while (end_seg < seg_count) {
+    if (s_hi < static_cast<double>(read_f32(segment_at(end_seg), 0x04))) {
+      break;
+    }
+    ++end_seg;
+  }
+  if (end_seg >= seg_count) {
+    end_seg = 0;
+  }
+
+  double s_lo = static_cast<double>(s) - s_margin;
+  std::int32_t start_seg = seg_idx;
+  if (s_lo < static_cast<double>(track_zero_006ea454)) {
+    s_lo += static_cast<double>(QUERY_TRACK_LENGTH);
+    start_seg = seg_count - 1;
+  }
+  while (start_seg > 0) {
+    if (!(s_lo < static_cast<double>(read_f32(segment_at(start_seg), 0x04)))) {
+      break;
+    }
+    --start_seg;
+  }
+
+  const float half_width = static_cast<float>(
+      std::fabs(static_cast<double>(d_max) - d_min) * load_edge_double());
+
+  // Walk the selected segment interval, wrapping at the end of the track.
+  float default_u = 1.0f;
+  std::int32_t cur_seg = start_seg;
+  auto *plane_floats = reinterpret_cast<float *>(out_planes);
+
+  while (cur_seg != end_seg) {
+    const std::int32_t next_seg = (cur_seg + 1 < seg_count) ? (cur_seg + 1) : 0;
+    const std::uint8_t *cseg = segment_at(cur_seg);
+    float eval_u = default_u;
+    if (cur_seg == seg_idx) {
+      default_u = 0.0f;
+      eval_u = u;
+    }
+
+    const std::int32_t extra_count = read_i32(cseg, 0x5c);
+    for (std::int32_t k = 0; k < extra_count; ++k) {
+      const std::uint8_t *item = cseg + 0x8d8 + static_cast<std::size_t>(k) * kTrackExtraStride;
+
+      double rx_val = 0.0, rx_p = 0.0;
+      double ry_val = 0.0, ry_p = 0.0;
+      eval_quartic(item + 0x94, eval_u, rx_val, rx_p);
+      eval_quartic(item + 0xa8, eval_u, ry_val, ry_p);
+      const float right_len_sq = static_cast<float>(ry_p * ry_p + rx_p * rx_p);
+      const double right_rsqrt = fast_rsqrt_4(right_len_sq);
+
+      double lx_val = 0.0, lx_p = 0.0;
+      double ly_val = 0.0, ly_p = 0.0;
+      eval_quartic(item + 0x58, eval_u, lx_val, lx_p);
+      eval_quartic(item + 0x6c, eval_u, ly_val, ly_p);
+      const float left_len_sq = static_cast<float>(ly_p * ly_p + lx_p * lx_p);
+      const double left_rsqrt = fast_rsqrt_4(left_len_sq);
+
+      const double left_dist =
+          ((static_cast<double>(world_y) - ly_val) * lx_p -
+           (static_cast<double>(world_x) - lx_val) * ly_p) *
+          left_rsqrt;
+      if (!(left_dist < static_cast<double>(half_width))) {
+        continue;
+      }
+
+      const double right_dist =
+          ((ry_val - static_cast<double>(world_y)) * rx_p -
+           (rx_val - static_cast<double>(world_x)) * ry_p) *
+          right_rsqrt;
+      if (!(right_dist < static_cast<double>(half_width))) {
+        continue;
+      }
+
+      std::int32_t item_band = read_i32(cseg, 0x54);
+      const float threshold = read_f32(item, 0x50);
+      while (item_band >= 0) {
+        const std::uint8_t *b_ptr = cseg + 0x68 + static_cast<std::size_t>(item_band) * kTrackBandStride;
+        const double b_val = static_cast<double>(read_f32(b_ptr, 0x04)) * track_zero_006ea454 +
+                             read_f32(b_ptr, 0x00);
+        if (!(b_val > static_cast<double>(threshold))) {
+          break;
+        }
+        --item_band;
+      }
+
+      // Write the surviving extra row and its group metadata.
+      const U group_start = row_count;
+      const bool has_start_cap = (cur_seg != start_seg);
+      const bool has_end_cap = (next_seg != end_seg);
+      const U packed_seg =
+          (((static_cast<U>(has_start_cap) << 1) | static_cast<U>(has_end_cap)) << 22) |
+          static_cast<U>(cur_seg);
+      const U item_mat = read_u32(item, 0x00);
+
+      out_seg_ids[row_count] = packed_seg;
+      out_band_ids[row_count] = static_cast<U>(item_band);
+      out_part_ids[row_count] = static_cast<U>(k);
+      out_materials[row_count] = item_mat | 0x80000000U;
+      out_kinds[row_count] = 4U;
+      ++row_count;
+
+      if (has_start_cap) {
+        out_seg_ids[row_count] = static_cast<U>(cur_seg);
+        out_band_ids[row_count] = static_cast<U>(item_band);
+        out_part_ids[row_count] = static_cast<U>(k);
+        out_materials[row_count] =
+            item_mat | (item[0x08] != 0U ? 0x80000000U : 0x40000000U);
+        out_kinds[row_count] = 5U;
+        float *dst = plane_floats + static_cast<std::size_t>(row_count) * 4;
+        dst[0] = -read_f32(cseg, 0x20);
+        dst[1] = -read_f32(cseg, 0x24);
+        dst[2] = -read_f32(cseg, 0x28);
+        dst[3] = -read_f32(cseg, 0x2c);
+        ++row_count;
+
+        for (std::size_t j = 0; j < 2; ++j) {
+          if (item[0x0c + j] != 0U) {
+            out_seg_ids[row_count] = static_cast<U>(cur_seg);
+            out_band_ids[row_count] = static_cast<U>(item_band);
+            out_part_ids[row_count] = static_cast<U>(k);
+            out_materials[row_count] = item_mat | 0x40000000U;
+            out_kinds[row_count] = 5U;
+            std::memcpy(plane_floats + static_cast<std::size_t>(row_count) * 4,
+                        item + 0x10 + j * 0x10, 16);
+            ++row_count;
+          }
+        }
+      }
+
+      if (has_end_cap) {
+        for (std::size_t j = 2; j < 4; ++j) {
+          if (item[0x0c + j] != 0U) {
+            out_seg_ids[row_count] = static_cast<U>(cur_seg);
+            out_band_ids[row_count] = static_cast<U>(item_band);
+            out_part_ids[row_count] = static_cast<U>(k);
+            out_materials[row_count] = item_mat | 0x40000000U;
+            out_kinds[row_count] = 5U;
+            std::memcpy(plane_floats + static_cast<std::size_t>(row_count) * 4,
+                        item + 0x10 + j * 0x10, 16);
+            ++row_count;
+          }
+        }
+
+        out_seg_ids[row_count] = static_cast<U>(cur_seg);
+        out_band_ids[row_count] = static_cast<U>(item_band);
+        out_part_ids[row_count] = static_cast<U>(k);
+        out_materials[row_count] =
+            item_mat | (item[0x09] != 0U ? 0x80000000U : 0x40000000U);
+        out_kinds[row_count] = 5U;
+        std::memcpy(plane_floats + static_cast<std::size_t>(row_count) * 4,
+                    segment_at(next_seg) + 0x20, 16);
+        ++row_count;
+      }
+
+      out_seg_ids[row_count] = static_cast<U>(cur_seg);
+      out_band_ids[row_count] = static_cast<U>(item_band);
+      out_part_ids[row_count] = static_cast<U>(k);
+      out_materials[row_count] = item_mat | 0x80000000U;
+      out_kinds[row_count] = 2U;
+      ++row_count;
+
+      out_seg_ids[row_count] = static_cast<U>(cur_seg);
+      out_band_ids[row_count] = static_cast<U>(item_band);
+      out_part_ids[row_count] = static_cast<U>(k);
+      out_materials[row_count] = item_mat | 0x80000000U;
+      out_kinds[row_count] = 3U;
+      ++row_count;
+
+      out_group_lengths[group_count++] = row_count - group_start;
+    }
+
+    cur_seg = next_seg;
+  }
+
+  // Publish the group count and repack the traversal hint.
+  *out_group_count = group_count;
+  return (hint & 0xff008000U) | (static_cast<U>(band_lo) << 16) |
+         static_cast<U>(seg_idx) | 0x00008000U;
 }
 
 // Main [005176CA, 00517762), Server [005171DA, 00517272).
 // Refresh the group height and propagate the ID.
-__declspec(naked) void __fastcall
-SESSION_MODEL_PROFILE(set_collision_query_group_id_005176ca,
-                      set_collision_query_group_id_005171da)(void *, void *,
-                                                             U) {
-  __asm {
-        push ecx
-        push esi
-        mov esi, ecx
-        mov ecx, dword ptr [esi + 0x14]
-        lea edx, [esi + 0x34]
-        mov eax, ecx
-        shl eax, 0x4
-        add eax, ecx
-        lea eax, [eax + 4 * eax]
-        lea ecx, [ecx + 4 * eax]
-        mov eax, dword ptr [QUERY_TRACK_SEGMENTS]
-        shl ecx, 0x4
-        add ecx, eax
-        mov dword ptr [edx], 0x0
-        fld dword ptr [ecx + 0x8]
-        fmul dword ptr [esi + 0x18]
-        fadd dword ptr [ecx + 0x4]
-        fst dword ptr [esp + 0x4]
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        test ah, 0x5
-        jp loc_517225
-        mov dword ptr [esp + 0x4], 0x0
-        jmp loc_517241
-    loc_517225:
-        fld dword ptr [esp + 0x4]
-        fcomp dword ptr [QUERY_TRACK_LENGTH]
-        fnstsw ax
-        and eax, 0x4100
-        jne loc_517241
-        mov eax, dword ptr [QUERY_TRACK_LENGTH]
-        mov dword ptr [esp + 0x4], eax
-    loc_517241:
-        lea eax, [esp + 0xc]
-        push eax
-        mov eax, dword ptr [esi + 0x1c]
-        push edx
-        mov edx, dword ptr [esi + 0x18]
-        push edx
-        mov edx, dword ptr [esp + 0x10]
-        push eax
-        mov eax, dword ptr [esi + 0x38]
-        push edx
-        push eax
-        push ecx
-        call QUERY_ADJUST_TRACK_SURFACE
-        mov ecx, dword ptr [esp + 0x28]
-        add esp, 0x1c
-        push ecx
-        mov ecx, esi
-        call QUERY_SET_HOLDER_ID
-        pop esi
-        pop ecx
-        ret 0x4
+void __fastcall SESSION_MODEL_PROFILE(set_collision_query_group_id_005176ca,
+                                      set_collision_query_group_id_005171da)(
+    void *self_ptr, void * /*edx*/, U holder_id) {
+  auto *self = reinterpret_cast<std::uint8_t *>(self_ptr);
+  std::uint8_t *seg = segment_at(read_i32(self, 0x14));
+  auto *out_height = reinterpret_cast<float *>(self + 0x34);
+  *out_height = 0.0f;
+
+  float s = static_cast<float>(
+      static_cast<double>(read_f32(seg, 0x08)) * read_f32(self, 0x18) +
+      read_f32(seg, 0x04));
+  if (s < track_zero_006ea454) {
+    s = 0.0f;
+  } else if (s > QUERY_TRACK_LENGTH) {
+    s = QUERY_TRACK_LENGTH;
   }
+
+  float holder_slot = bit_copy<float>(holder_id);
+  QUERY_ADJUST_TRACK_SURFACE(seg, read_u32(self, 0x38), s, read_f32(self, 0x1c),
+                             read_f32(self, 0x18), out_height, &holder_slot);
+  QUERY_SET_HOLDER_ID(self_ptr, nullptr, bit_copy<U>(holder_slot));
 }
 
 // Main [0051776A, 00517B87), Server [0051727A, 00517697).
 // Project the contact into track coordinates, then propagate it to the holder
 // children.
-__declspec(naked) void __fastcall
-SESSION_MODEL_PROFILE(update_collision_query_group_0051776a,
-                      update_collision_query_group_0051727a)(void *, void *, U,
-                                                             const U *, U) {
-  __asm {
-        sub esp, 0x10
-        mov eax, dword ptr [esp + 0x14]
-        push ebx
-        push ebp
-        push esi
-        mov esi, ecx
-        push edi
-        mov dword ptr [esp + 0x10], 0x0
-        mov ecx, dword ptr [esi + 0x40]
-        mov edx, dword ptr [esi + 0x14]
-        mov dword ptr [esi + 0x30], eax
-        mov dword ptr [esp + 0x1c], ecx
-    loc_51729c:
-        mov eax, edx
-        mov ecx, dword ptr [QUERY_TRACK_SEGMENTS]
-        shl eax, 0x4
-        add eax, edx
-        lea eax, [eax + 4 * eax]
-        lea ebp, [edx + 4 * eax]
-        shl ebp, 0x4
-        add ecx, ebp
-        mov dword ptr [esp + 0x18], ebp
-        mov eax, dword ptr [ecx]
-        cmp eax, 0x1
-        mov eax, dword ptr [esp + 0x28]
-        fld dword ptr [eax]
-        fsub dword ptr [ecx + 0x30]
-        fld dword ptr [eax + 0x4]
-        fsub dword ptr [ecx + 0x34]
-        fld st(0)
-        jne loc_5172fd
-        fmul dword ptr [ecx + 0x3c]
-        fld st(2)
-        fmul dword ptr [ecx + 0x38]
-        faddp st(1), st(0)
-        fstp dword ptr [esi + 0x18]
-        fmul dword ptr [ecx + 0x44]
-        fxch st(1)
-        fmul dword ptr [ecx + 0x40]
-        faddp st(1), st(0)
-        fstp dword ptr [esi + 0x1c]
-        mov eax, dword ptr [ecx + 0x44]
-        mov dword ptr [esi + 0x20], eax
-        fld dword ptr [ecx + 0x40]
-        fchs
-        fstp dword ptr [esi + 0x24]
-        jmp loc_5173b4
-    loc_5172fd:
-        fmul st(0), st(1)
-        fld st(2)
-        fmul st(0), st(3)
-        mov eax, 0xbe7ffffd
-        faddp st(1), st(0)
-        fst dword ptr [esp + 0x14]
-        mov ebx, dword ptr [esp + 0x14]
-        fld dword ptr [track_half_006ea44c]
-        sub eax, ebx
-        shr eax, 1
-        fmul st(0), st(1)
-        mov dword ptr [esp + 0x14], eax
-        fld dword ptr [esp + 0x14]
-        fmul dword ptr [esp + 0x14]
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul dword ptr [esp + 0x14]
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmulp st(2), st(0)
-        fxch st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul st(0), st(1)
-        fxch st(1)
-        fstp st(0)
-        fld st(2)
-        fmul dword ptr [ecx + 0x38]
-        fld st(4)
-        fmul dword ptr [ecx + 0x3c]
-        fsubp st(1), st(0)
-        fld st(3)
-        fmul dword ptr [ecx + 0x3c]
-        fld st(5)
-        fmul dword ptr [ecx + 0x38]
-        faddp st(1), st(0)
-        fpatan
-        fmul dword ptr [ecx + 0x48]
-        fstp dword ptr [esi + 0x18]
-        fld st(0)
-        fmul st(0), st(2)
-        fsubr dword ptr [ecx + 0x40]
-        fmul dword ptr [ecx + 0x10]
-        fstp dword ptr [esi + 0x1c]
-        fmul dword ptr [ecx + 0x10]
-        fstp dword ptr [esp + 0x14]
-        fstp st(0)
-        fld dword ptr [esp + 0x14]
-        fmul st(0), st(1)
-        fchs
-        fstp dword ptr [esi + 0x20]
-        fstp st(0)
-        fld dword ptr [esp + 0x14]
-        fmul st(0), st(1)
-        fstp dword ptr [esi + 0x24]
-        fstp st(0)
-    loc_5173b4:
-        fld dword ptr [esi + 0x18]
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        and eax, 0x100
-        jne loc_517479
-        fld dword ptr [esi + 0x18]
-        fcomp dword ptr [ecx + 0x14]
-        fnstsw ax
-        test ah, 0x41
-        jnp loc_517514
-        mov ecx, dword ptr [QUERY_TRACK_SEGMENTS]
-        mov al, byte ptr [ecx + ebp + 0x18]
-        lea edi, [ecx + ebp]
-        test al, 0x1
-        jne loc_51743b
-        mov ecx, dword ptr [esi + 0x3c]
-        lea eax, [ecx + 8 * ecx]
-        mov eax, dword ptr [edi + 8 * eax + 0x78]
-        test eax, eax
-        mov dword ptr [esp + 0x14], eax
-        jl loc_517514
-        mov ebx, dword ptr [esi + 0x40]
-        inc ecx
-        cmp ecx, ebx
-        jg loc_51742b
-        lea ebp, [ecx + 8 * ecx]
-        lea ebp, [edi + 8 * ebp + 0x78]
-    loc_517411:
-        mov edi, dword ptr [ebp]
-        inc eax
-        cmp edi, eax
-        jne loc_517514
-        inc ecx
-        add ebp, 0x48
-        cmp ecx, ebx
-        mov eax, edi
-        jle loc_517411
-        mov ebp, dword ptr [esp + 0x18]
-    loc_51742b:
-        mov ecx, dword ptr [esp + 0x14]
-        mov dword ptr [esi + 0x3c], ecx
-        mov dword ptr [esi + 0x40], eax
-        mov ecx, dword ptr [QUERY_TRACK_SEGMENTS]
-    loc_51743b:
-        fld dword ptr [esi + 0x18]
-        fsub dword ptr [track_one_006e97d8]
-        mov eax, dword ptr [QUERY_TRACK_SEGMENT_COUNT]
-        inc edx
-        cmp edx, eax
-        fmul dword ptr [ecx + ebp + 0x8]
-        jl loc_517454
-        xor edx, edx
-    loc_517454:
-        mov eax, edx
-        shl eax, 0x4
-        add eax, edx
-        lea eax, [eax + 4 * eax]
-        lea eax, [edx + 4 * eax]
-        shl eax, 0x4
-        fmul dword ptr [eax + ecx + 0xc]
-        mov eax, dword ptr [esp + 0x10]
-        mov dword ptr [esp + 0x10], 0x1
-        jmp loc_517502
-    loc_517479:
-        mov ecx, dword ptr [QUERY_TRACK_SEGMENTS]
-        mov al, byte ptr [ecx + ebp + 0x18]
-        lea edi, [ecx + ebp]
-        test al, 0x2
-        jne loc_5174d1
-        mov ecx, dword ptr [esi + 0x3c]
-        lea eax, [ecx + 8 * ecx]
-        mov eax, dword ptr [edi + 8 * eax + 0x7c]
-        test eax, eax
-        mov dword ptr [esp + 0x14], eax
-        jl loc_517514
-        mov ebx, dword ptr [esi + 0x40]
-        inc ecx
-        cmp ecx, ebx
-        jg loc_5174c1
-        lea ebp, [ecx + 8 * ecx]
-        lea ebp, [edi + 8 * ebp + 0x7c]
-    loc_5174ab:
-        mov edi, dword ptr [ebp]
-        inc eax
-        cmp edi, eax
-        jne loc_517514
-        inc ecx
-        add ebp, 0x48
-        cmp ecx, ebx
-        mov eax, edi
-        jle loc_5174ab
-        mov ebp, dword ptr [esp + 0x18]
-    loc_5174c1:
-        mov ecx, dword ptr [esp + 0x14]
-        mov dword ptr [esi + 0x3c], ecx
-        mov dword ptr [esi + 0x40], eax
-        mov ecx, dword ptr [QUERY_TRACK_SEGMENTS]
-    loc_5174d1:
-        fld dword ptr [ecx + ebp + 0x8]
-        fmul dword ptr [esi + 0x18]
-        dec edx
-        jns loc_5174e2
-        mov edx, dword ptr [QUERY_TRACK_SEGMENT_COUNT]
-        dec edx
-    loc_5174e2:
-        mov eax, edx
-        shl eax, 0x4
-        add eax, edx
-        lea eax, [eax + 4 * eax]
-        lea eax, [edx + 4 * eax]
-        shl eax, 0x4
-        fmul dword ptr [eax + ecx + 0xc]
-        mov eax, dword ptr [esp + 0x10]
-        mov dword ptr [esp + 0x10], 0x2
-    loc_517502:
-        mov ecx, dword ptr [esp + 0x10]
-        fstp dword ptr [esi + 0x18]
-        or ecx, eax
-        cmp ecx, 0x3
-        jne loc_51729c
-    loc_517514:
-        cmp edx, dword ptr [esi + 0x14]
-        je loc_51753d
-        mov ecx, dword ptr [esi + 0x40]
-        mov eax, dword ptr [esp + 0x1c]
-        sub ecx, eax
-        mov dword ptr [esi + 0x14], edx
-        je loc_51753d
-        mov eax, dword ptr [esi + 0x10]
-        test eax, eax
-        je loc_51753d
-    loc_51752e:
-        mov ebx, dword ptr [eax + 0x30]
-        add ebx, ecx
-        mov dword ptr [eax + 0x30], ebx
-        mov eax, dword ptr [eax + 0x18]
-        test eax, eax
-        jne loc_51752e
-    loc_51753d:
-        mov eax, edx
-        mov ebx, dword ptr [esp + 0x28]
-        shl eax, 0x4
-        add eax, edx
-        mov edi, dword ptr [QUERY_TRACK_SEGMENTS]
-        mov ecx, dword ptr [ebx + 0x4]
-        lea eax, [eax + 4 * eax]
-        lea edx, [edx + 4 * eax]
-        shl edx, 0x4
-        add edx, edi
-        mov edi, dword ptr [esp + 0x2c]
-        mov dword ptr [esp + 0x2c], ecx
-        mov ecx, dword ptr [ebx]
-        mov dword ptr [esp + 0x28], ecx
-        mov ecx, dword ptr [esi + 0x18]
-        mov dword ptr [esp + 0x18], ecx
-        mov ecx, dword ptr [esi + 0x1c]
-        mov eax, edi
-        mov dword ptr [esp + 0x14], ecx
-        mov ecx, dword ptr [edx + 0x58]
-        shr eax, 0x18
-        cmp eax, ecx
-        jl loc_517586
-        mov eax, ecx
-    loc_517586:
-        lea eax, [eax + 8 * eax]
-        lea ecx, [edx + 4 * eax + 0x578]
-    loc_517590:
-        mov eax, dword ptr [ecx + 0x8]
-        test eax, eax
-        je loc_5175af
-        fld dword ptr [esp + 0x28]
-        fsub dword ptr [ecx + 0x14]
-        fmul dword ptr [ecx + 0x20]
-        fld dword ptr [esp + 0x2c]
-        fsub dword ptr [ecx + 0x18]
-        fmul dword ptr [ecx + 0x1c]
-        fsubp st(1), st(0)
-        jmp loc_5175bd
-    loc_5175af:
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [ecx + 0x10]
-        fadd dword ptr [ecx + 0xc]
-        fsub dword ptr [esp + 0x14]
-    loc_5175bd:
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        and eax, 0x100
-        je loc_5175d1
-        add ecx, 0x24
-        jmp loc_517590
-    loc_5175d1:
-        mov eax, dword ptr [ecx - 0x1c]
-        sub ecx, 0x24
-        test eax, eax
-        je loc_5175f3
-        fld dword ptr [esp + 0x28]
-        fsub dword ptr [ecx + 0x14]
-        fmul dword ptr [ecx + 0x20]
-        fld dword ptr [esp + 0x2c]
-        fsub dword ptr [ecx + 0x18]
-        fmul dword ptr [ecx + 0x1c]
-        fsubp st(1), st(0)
-        jmp loc_517601
-    loc_5175f3:
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [ecx + 0x10]
-        fadd dword ptr [ecx + 0xc]
-        fsub dword ptr [esp + 0x14]
-    loc_517601:
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        and eax, 0x100
-        je loc_5175d1
-        mov ecx, dword ptr [ecx]
-        mov dword ptr [esi + 0x34], 0x0
-        mov dword ptr [esi + 0x38], ecx
-        lea ecx, [esi + 0x34]
-        fld dword ptr [edx + 0x8]
-        fmul dword ptr [esi + 0x18]
-        fadd dword ptr [edx + 0x4]
-        fst dword ptr [esp + 0x28]
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        test ah, 0x5
-        jp loc_517643
-        mov dword ptr [esp + 0x28], 0x0
-        jmp loc_51765f
-    loc_517643:
-        fld dword ptr [esp + 0x28]
-        fcomp dword ptr [QUERY_TRACK_LENGTH]
-        fnstsw ax
-        and eax, 0x4100
-        jne loc_51765f
-        mov eax, dword ptr [QUERY_TRACK_LENGTH]
-        mov dword ptr [esp + 0x28], eax
-    loc_51765f:
-        lea eax, [esp + 0x28]
-        push eax
-        mov eax, dword ptr [esi + 0x1c]
-        push ecx
-        mov ecx, dword ptr [esi + 0x18]
-        push ecx
-        mov ecx, dword ptr [esp + 0x34]
-        push eax
-        mov eax, dword ptr [esi + 0x38]
-        push ecx
-        push eax
-        push edx
-        call QUERY_ADJUST_TRACK_SURFACE
-        mov ecx, dword ptr [esp + 0x40]
-        add esp, 0x1c
-        push edi
-        push ebx
-        push ecx
-        mov ecx, esi
-        call QUERY_SET_HOLDER_CONTACT
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 0x10
-        ret 0xc
+void __fastcall SESSION_MODEL_PROFILE(update_collision_query_group_0051776a,
+                                      update_collision_query_group_0051727a)(
+    void *self_ptr, void * /*edx*/, U contact_id, const U *point_words,
+    U flags) {
+  auto *self = reinterpret_cast<std::uint8_t *>(self_ptr);
+  const auto *pt = reinterpret_cast<const float *>(point_words);
+
+  std::int32_t step_dir = 0;
+  const std::int32_t orig_band_max = read_i32(self, 0x40);
+  std::int32_t seg_idx = read_i32(self, 0x14);
+  write_u32(self, 0x30, contact_id);
+
+  for (;;) {
+    std::uint8_t *seg = segment_at(seg_idx);
+    const double dx = static_cast<double>(pt[0]) - read_f32(seg, 0x30);
+    const double dy = static_cast<double>(pt[1]) - read_f32(seg, 0x34);
+
+    if (read_u32(seg, 0x00) == 1U) {
+      write_f32(self, 0x18,
+                static_cast<float>(dy * read_f32(seg, 0x3c) +
+                                   dx * read_f32(seg, 0x38)));
+      write_f32(self, 0x1c,
+                static_cast<float>(dy * read_f32(seg, 0x44) +
+                                   dx * read_f32(seg, 0x40)));
+      write_f32(self, 0x20, read_f32(seg, 0x44));
+      write_f32(self, 0x24, -read_f32(seg, 0x40));
+    } else {
+      const float dist_sq = static_cast<float>(dy * dy + dx * dx);
+      const double inv_dist = fast_rsqrt_4(dist_sq);
+      const double num = dy * read_f32(seg, 0x38) - dx * read_f32(seg, 0x3c);
+      const double den = dy * read_f32(seg, 0x3c) + dx * read_f32(seg, 0x38);
+      write_f32(self, 0x18,
+                static_cast<float>(std::atan2(num, den) * read_f32(seg, 0x48)));
+      write_f32(self, 0x1c,
+                static_cast<float>((static_cast<double>(read_f32(seg, 0x40)) -
+                                    inv_dist * dist_sq) *
+                                   read_f32(seg, 0x10)));
+      const float signed_inv =
+          static_cast<float>(inv_dist * read_f32(seg, 0x10));
+      write_f32(self, 0x20, static_cast<float>(-(signed_inv * dy)));
+      write_f32(self, 0x24, static_cast<float>(signed_inv * dx));
+    }
+
+    const float u = read_f32(self, 0x18);
+    if (u < track_zero_006ea454) {
+      if ((seg[0x18] & 0x2U) == 0U) {
+        const std::int32_t b_min = read_i32(self, 0x3c);
+        const std::int32_t prev_first =
+            read_i32(seg, 0x7c + static_cast<std::size_t>(b_min) * kTrackBandStride);
+        if (prev_first < 0) {
+          break;
+        }
+        const std::int32_t b_max = read_i32(self, 0x40);
+        std::int32_t cur = prev_first;
+        bool contiguous = true;
+        for (std::int32_t b = b_min + 1; b <= b_max; ++b) {
+          const std::int32_t mapped =
+              read_i32(seg, 0x7c + static_cast<std::size_t>(b) * kTrackBandStride);
+          if (mapped != cur + 1) {
+            contiguous = false;
+            break;
+          }
+          cur = mapped;
+        }
+        if (!contiguous) {
+          break;
+        }
+        write_i32(self, 0x3c, prev_first);
+        write_i32(self, 0x40, cur);
+      }
+
+      const double s_delta = static_cast<double>(read_f32(seg, 0x08)) * u;
+      --seg_idx;
+      if (seg_idx < 0) {
+        seg_idx = QUERY_TRACK_SEGMENT_COUNT - 1;
+      }
+      write_f32(self, 0x18,
+                static_cast<float>(s_delta * read_f32(segment_at(seg_idx), 0x0c)));
+      const std::int32_t prev_dir = step_dir;
+      step_dir = 2;
+      if ((step_dir | prev_dir) == 3) {
+        break;
+      }
+    } else {
+      if (!(u > read_f32(seg, 0x14))) {
+        break;
+      }
+      if ((seg[0x18] & 0x1U) == 0U) {
+        const std::int32_t b_min = read_i32(self, 0x3c);
+        const std::int32_t next_first =
+            read_i32(seg, 0x78 + static_cast<std::size_t>(b_min) * kTrackBandStride);
+        if (next_first < 0) {
+          break;
+        }
+        const std::int32_t b_max = read_i32(self, 0x40);
+        std::int32_t cur = next_first;
+        bool contiguous = true;
+        for (std::int32_t b = b_min + 1; b <= b_max; ++b) {
+          const std::int32_t mapped =
+              read_i32(seg, 0x78 + static_cast<std::size_t>(b) * kTrackBandStride);
+          if (mapped != cur + 1) {
+            contiguous = false;
+            break;
+          }
+          cur = mapped;
+        }
+        if (!contiguous) {
+          break;
+        }
+        write_i32(self, 0x3c, next_first);
+        write_i32(self, 0x40, cur);
+      }
+
+      const double s_delta =
+          (static_cast<double>(u) - track_one_006e97d8) * read_f32(seg, 0x08);
+      ++seg_idx;
+      if (seg_idx >= QUERY_TRACK_SEGMENT_COUNT) {
+        seg_idx = 0;
+      }
+      write_f32(self, 0x18,
+                static_cast<float>(s_delta * read_f32(segment_at(seg_idx), 0x0c)));
+      const std::int32_t prev_dir = step_dir;
+      step_dir = 1;
+      if ((step_dir | prev_dir) == 3) {
+        break;
+      }
+    }
   }
+
+  if (seg_idx != read_i32(self, 0x14)) {
+    const std::int32_t band_delta = read_i32(self, 0x40) - orig_band_max;
+    write_i32(self, 0x14, seg_idx);
+    if (band_delta != 0) {
+      for (std::uint8_t *child = read_ptr(self, 0x10); child != nullptr;
+           child = read_ptr(child, 0x18)) {
+        write_i32(child, 0x30, read_i32(child, 0x30) + band_delta);
+      }
+    }
+  }
+
+  std::uint8_t *seg = segment_at(seg_idx);
+  const float px = pt[0];
+  const float py = pt[1];
+  const float u = read_f32(self, 0x18);
+  const float lateral = read_f32(self, 0x1c);
+
+  std::int32_t b_idx = static_cast<std::int32_t>(flags >> 24);
+  const std::int32_t max_boundary = read_i32(seg, 0x58);
+  if (b_idx >= max_boundary) {
+    b_idx = max_boundary;
+  }
+
+  const std::uint8_t *boundary =
+      seg + 0x578 + static_cast<std::size_t>(b_idx) * kTrackBoundaryStride;
+  while (eval_boundary_signed(boundary, px, py, u, lateral) <
+         static_cast<double>(track_zero_006ea454)) {
+    boundary += kTrackBoundaryStride;
+  }
+  do {
+    boundary -= kTrackBoundaryStride;
+  } while (!(eval_boundary_signed(boundary, px, py, u, lateral) <
+             static_cast<double>(track_zero_006ea454)));
+
+  write_u32(self, 0x34, 0U);
+  write_u32(self, 0x38, read_u32(boundary, 0x00));
+
+  float s = static_cast<float>(
+      static_cast<double>(read_f32(seg, 0x08)) * read_f32(self, 0x18) +
+      read_f32(seg, 0x04));
+  if (s < track_zero_006ea454) {
+    s = 0.0f;
+  } else if (s > QUERY_TRACK_LENGTH) {
+    s = QUERY_TRACK_LENGTH;
+  }
+
+  QUERY_ADJUST_TRACK_SURFACE(seg, read_u32(self, 0x38), s, read_f32(self, 0x1c),
+                             read_f32(self, 0x18),
+                             reinterpret_cast<float *>(self + 0x34), &s);
+  QUERY_SET_HOLDER_CONTACT(self_ptr, nullptr, contact_id, point_words, flags);
 }
 
 // Main [00517CAA, 00517D68), Server [005177BA, 00517878).
-__declspec(naked) void __fastcall SESSION_MODEL_PROFILE(
+void __fastcall SESSION_MODEL_PROFILE(
     update_collision_query_variant_00517caa,
-    update_collision_query_variant_005177ba)(void *, void *, U, const U *, U) {
-  __asm {
-        mov edx, [ecx+14h]
-        push esi
-        mov eax, edx
-        mov esi, [esp+8]
-        shl eax, 4
-        add eax, edx
-        mov [ecx+24h], esi
-        lea eax, [eax+eax*4]
-        lea eax, [edx+eax*4]
-        mov edx, dword ptr [QUERY_TRACK_SEGMENTS]
-        shl eax, 4
-        add eax, edx
-        mov edx, dword ptr [eax]
-        cmp edx, 1
-        mov edx, [esp+0Ch]
-        jne curved
-        fld dword ptr [edx+4]
-        fsub dword ptr [eax+34h]
-        fmul dword ptr [eax+3Ch]
-        fld dword ptr [edx]
-        fsub dword ptr [eax+30h]
-        fmul dword ptr [eax+38h]
-        mov eax, [esp+10h]
-        push eax
-        push edx
-        faddp st(1), st(0)
-        push esi
-        fstp dword ptr [ecx+20h]
-        call QUERY_SET_HOLDER_CONTACT
-        pop esi
-        ret 0Ch
-    curved:
-        fld dword ptr [edx]
-        fsub dword ptr [eax+30h]
-        fld dword ptr [edx+4]
-        fsub dword ptr [eax+34h]
-        fld st(0)
-        fmul dword ptr [eax+38h]
-        fld st(2)
-        fmul dword ptr [eax+3Ch]
-        fsubp st(1), st(0)
-        fxch st(1)
-        fmul dword ptr [eax+3Ch]
-        fxch st(2)
-        fmul dword ptr [eax+38h]
-        faddp st(2), st(0)
-        fxch st(1)
-        fpatan
-        fmul dword ptr [eax+48h]
-        fst dword ptr [ecx+20h]
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw ax
-        test ah, 5
-        jp lower_done
-        mov dword ptr [ecx+20h], 0
-    lower_done:
-        fld dword ptr [ecx+20h]
-        fcomp dword ptr [track_one_006e97d8]
-        fnstsw ax
-        and eax, 4100h
-        jne upper_done
-        mov dword ptr [ecx+20h], 3F800000h
-    upper_done:
-        mov eax, [esp+10h]
-        push eax
-        push edx
-        push esi
-        call QUERY_SET_HOLDER_CONTACT
-        pop esi
-        ret 0Ch
+    update_collision_query_variant_005177ba)(void *self_ptr, void * /*edx*/,
+                                             U contact_id,
+                                             const U *point_words, U flags) {
+  auto *self = reinterpret_cast<std::uint8_t *>(self_ptr);
+  const auto *pt = reinterpret_cast<const float *>(point_words);
+  write_u32(self, 0x24, contact_id);
+
+  const std::uint8_t *seg = segment_at(read_i32(self, 0x14));
+  if (read_u32(seg, 0x00) == 1U) {
+    const float u = static_cast<float>(
+        (static_cast<double>(pt[1]) - read_f32(seg, 0x34)) * read_f32(seg, 0x3c) +
+        (static_cast<double>(pt[0]) - read_f32(seg, 0x30)) * read_f32(seg, 0x38));
+    write_f32(self, 0x20, u);
+  } else {
+    const double dx = static_cast<double>(pt[0]) - read_f32(seg, 0x30);
+    const double dy = static_cast<double>(pt[1]) - read_f32(seg, 0x34);
+    const double num = dy * read_f32(seg, 0x38) - dx * read_f32(seg, 0x3c);
+    const double den = dy * read_f32(seg, 0x3c) + dx * read_f32(seg, 0x38);
+    float u = static_cast<float>(std::atan2(num, den) * read_f32(seg, 0x48));
+    if (u < track_zero_006ea454) {
+      u = 0.0f;
+    }
+    if (u > track_one_006e97d8) {
+      u = 1.0f;
+    }
+    write_f32(self, 0x20, u);
   }
+
+  QUERY_SET_HOLDER_CONTACT(self_ptr, nullptr, contact_id, point_words, flags);
 }
 
 #if !defined(NR2003_SERVER_FOREGROUND)
@@ -1642,6 +790,3 @@ const void *const contact_group_table_006f4678[6] = {
 #undef QUERY_ADJUST_TRACK_SURFACE
 #undef QUERY_SET_HOLDER_ID
 #undef QUERY_SET_HOLDER_CONTACT
-
-#pragma optimize("", on)
-#pragma runtime_checks("", restore)

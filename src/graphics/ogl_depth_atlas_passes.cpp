@@ -1,6 +1,15 @@
 #include "ogl_depth_atlas.h"
+#include <cmath>
+#include <cstring>
 
 namespace nr::graphics {
+namespace {
+template<class T> T read_const(const void* p) {
+    T value{};
+    std::memcpy(&value, p, sizeof(T));
+    return value;
+}
+}
 // rend_ogl.dll 100459F0, 11 bytes.
 void __cdecl reset_ogl_atlas_queue_100459f0() {
     ogl_frame_field<void*>(ogl_depth_atlas_view_1017a758, 0) = nullptr;
@@ -182,12 +191,11 @@ __declspec(noinline) void __fastcall draw_ogl_atlas_far_list_1004cad0(void* reso
     auto* parameters = atlas_method<const volatile std::uint32_t* (__thiscall*)(void*)>(view, 0x34)(view);
     std::uint32_t saved[6];
     for (std::size_t i = 0; i != 6; ++i) saved[i] = parameters[i];
-    std::uint32_t far_word;
-    __asm {
-        fld dword ptr saved[4]
-        fmul dword ptr ogl_depth_atlas_view_100671ac
-        fstp dword ptr far_word
-    }
+    float saved_far = 0.0f;
+    std::memcpy(&saved_far, &saved[1], sizeof(saved_far));
+    const float scaled_far = saved_far * read_const<float>(ogl_depth_atlas_view_100671ac);
+    std::uint32_t far_word = 0;
+    std::memcpy(&far_word, &scaled_far, sizeof(far_word));
     const auto near_word = saved[0];
     view = ogl_frame_field<void*>(ogl_material_draw_view_1017a90c, 0);
     atlas_method<void (__thiscall*)(void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t)>(view, 0x30)(view, near_word, far_word, saved[2], saved[3], saved[4], saved[5]);
@@ -221,17 +229,13 @@ __declspec(noinline) void __cdecl set_ogl_atlas_projection_10049ee0(volatile std
     divisor_word = divisor;
     auto* table = ogl_frame_field<const std::uint8_t*>(view, 0);
     const auto getter = *reinterpret_cast<float (__thiscall* const volatile*)(void*)>(table + 0x1C);
-    __asm {
-        mov ecx, view
-        call getter
-        fdiv dword ptr divisor_word
-        mov ecx, ogl_renderer_interface_10079e64
-        fstp dword ptr ogl_depth_atlas_view_1007240c
-        fld dword ptr [ecx + 6Bh]
-        fdivr dword ptr ogl_region_offset_scale_10065558
-        fadd dword ptr ogl_region_offset_scale_10065558
-        fstp dword ptr ogl_depth_atlas_view_10072410
-    }
+    const float camera_val = getter(view);
+    float divisor_float = 0.0f;
+    std::memcpy(&divisor_float, &divisor, sizeof(divisor_float));
+    ogl_frame_field<float>(ogl_depth_atlas_view_1007240c, 0) = static_cast<float>(static_cast<double>(camera_val) / divisor_float);
+    const float current_divisor = ogl_frame_field<float>(ogl_renderer_interface_10079e64, 0x6B);
+    ogl_frame_field<float>(ogl_depth_atlas_view_10072410, 0) = static_cast<float>(
+        static_cast<double>(ogl_region_offset_scale_10065558) / current_divisor + ogl_region_offset_scale_10065558);
 }
 // rend_ogl.dll 1004F980, 75 bytes. The sample array occupies the original incoming word.
 __declspec(noinline) void __fastcall collect_ogl_atlas_samples1_1004f980(void* resource, void*, void* volatile instance_word) {
@@ -272,20 +276,7 @@ void __cdecl fill_ogl_atlas_capture_1004fb20() {
     identity();
     matrix_mode(GL_MODELVIEW);
     identity();
-    const std::uint64_t wide_height = height;
-    const std::uint64_t wide_width = width;
-    __asm {
-        push 0
-        push 0
-        sub esp, 10h
-        fild qword ptr wide_height
-        fstp qword ptr [esp + 8]
-        fild qword ptr wide_width
-        fstp qword ptr [esp]
-        push 0
-        push 0
-        call ortho_ogl_100594f0
-    }
+    ortho_ogl_100594f0(0.0, static_cast<double>(width), static_cast<double>(height), 0.0);
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE);
     disable_ogl_lighting_1004c7d0();
@@ -299,34 +290,15 @@ void __cdecl fill_ogl_atlas_capture_1004fb20() {
     const auto update = *reinterpret_cast<void (__thiscall* const volatile*)(void*)>(table + 0xC);
     update(view);
 }
-namespace {
-inline std::uint32_t compare_sample_time(const volatile std::uintptr_t* time, const void* limit) {
-    std::uint32_t status;
-    __asm {
-        mov ecx, time
-        mov edx, limit
-        fld dword ptr [ecx]
-        fcomp dword ptr [edx]
-        fnstsw ax
-        mov status, eax
-    }
-    return status;
-}
-}
-// rend_ogl.dll 10045A40, 245 bytes. Keep the reciprocal live on x87 through the complete queue walk.
+// rend_ogl.dll 10045A40, 245 bytes.
 __declspec(noinline) void __fastcall collect_ogl_atlas_queue_10045a40(
     void* object, void*, void* volatile records_word, volatile std::uint32_t count_word, volatile std::uint32_t mask_word) {
     const auto initial_count = count_word;
     if (!initial_count) return;
     const auto capacity = ogl_frame_field<std::int32_t>(object, 0x8C);
-    if (capacity > 1) {
-        __asm {
-            fild dword ptr capacity
-            fdivr dword ptr ogl_upload_one_100653d0
-        }
-    } else {
-        __asm fld dword ptr ogl_upload_one_100653d0
-    }
+    const float reciprocal = capacity > 1
+        ? static_cast<float>(static_cast<double>(ogl_upload_one_100653d0) / static_cast<double>(capacity))
+        : ogl_upload_one_100653d0;
     if (static_cast<std::int32_t>(initial_count) > 0) {
         std::uint32_t index = 0;
         do {
@@ -345,10 +317,7 @@ __declspec(noinline) void __fastcall collect_ogl_atlas_queue_10045a40(
                     break;
                 }
             }
-            __asm {
-                mov eax, record
-                fst dword ptr [eax + 18h]
-            }
+            ogl_frame_field<float>(record, 0x18) = reciprocal;
             ogl_frame_field<std::int32_t>(record, 0x10) = capacity;
             ogl_frame_field<std::uint32_t>(record, 0x1C) = 0;
             ogl_frame_field<std::uint8_t>(record, 0xF) = 0;
@@ -372,7 +341,6 @@ __declspec(noinline) void __fastcall collect_ogl_atlas_queue_10045a40(
             if (static_cast<std::int32_t>(index) >= static_cast<std::int32_t>(count_word)) break;
         } while (true);
     }
-    __asm fstp st(0)
 }
 // rend_ogl.dll 1004CD30, 272 bytes, RET8. Capture each admitted instance through its actual table.
 #pragma optimize("", off)
@@ -451,27 +419,24 @@ __declspec(noinline) std::uint32_t __fastcall select_ogl_atlas_samples_100425e0(
     if (!state) return 0;
     auto* output = output_word;
     if (!output) return 0;
-    const auto time = ogl_frame_field<std::uint32_t>(state, 0x38);
+    const float time_val = ogl_frame_field<float>(state, 0x38);
     auto* index_input = index_word;
     *output = ogl_depth_atlas_view_1016fa5c;
-    state_word = time;
     auto index = ogl_frame_field<std::uint32_t>(index_input, 0) & 0x7FFF;
     if (static_cast<std::int32_t>(index) >= static_cast<std::int32_t>(count)) index = 0;
     auto* row = static_cast<std::uint8_t*>(ogl_frame_field<void*>(selector, 0x30)) + index * 0x4D0u;
-    auto status = compare_sample_time(&state_word, row + 4);
-    if ((status & 0x500) == 0x100) {
+    if (time_val < ogl_frame_field<float>(row, 4)) {
         while (static_cast<std::int32_t>(index) > 0) {
-            status = compare_sample_time(&state_word, row - 0x4CC);
+            const float prev_time = ogl_frame_field<float>(row - 0x4D0, 4);
             row -= 0x4D0;
             --index;
-            if ((status & 0x500) != 0x100) break;
+            if (!(time_val < prev_time)) break;
         }
     }
     if (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(last)) {
         auto* limit = row + 0x4D4;
         do {
-            status = compare_sample_time(&state_word, limit);
-            if (status & 0x100) break;
+            if (!(time_val >= ogl_frame_field<float>(limit, 0))) break;
             limit += 0x4D0;
             ++index;
         } while (static_cast<std::int32_t>(index) < static_cast<std::int32_t>(last));
@@ -499,97 +464,36 @@ __declspec(noinline) std::uint32_t __fastcall select_ogl_atlas_samples_100425e0(
     return used;
 }
 #pragma optimize("", on)
-// BEGIN DETAIL MATH DRAFTS
 namespace {
-// Native A118..A21D: float stores and each unordered branch remain explicit.
-__forceinline std::int32_t atlas_detail_math(void* object) {
-    std::uint32_t distance_word, blend_word;
-    std::int32_t result, minimum;
-    __asm {
-        mov esi, object
-            fld	dword ptr [esi + 01b9h]
-            fsub	dword ptr [esi + 070h]
-            fmul	dword ptr ogl_depth_atlas_view_1007240c
-            fst	dword ptr distance_word
-            fcomp	dword ptr ogl_image_zero_10065820
-            fnstsw	ax
-            test	ah, 05h
-            jp detail_1004a140
-            fld	dword ptr ogl_image_zero_10065820
-            jmp detail_1004a185
-        detail_1004a140:
-            mov	ecx, dword ptr ogl_material_draw_view_1017a90c
-            mov	eax, dword ptr [ecx]
-            call	dword ptr [eax + 040h]
-            fld	dword ptr ogl_depth_atlas_view_10067118
-            fcomp	st(1)
-            fnstsw	ax
-            test	ah, 05h
-            jp detail_1004a168
-            mov	ecx, dword ptr ogl_depth_atlas_view_10067118
-            fstp	st(0)
-            mov	dword ptr blend_word, ecx
-            jmp detail_1004a16c
-        detail_1004a168:
-            fstp	dword ptr blend_word
-        detail_1004a16c:
-            fld	dword ptr distance_word
-            fld	dword ptr blend_word
-            fmul	qword ptr ogl_depth_atlas_view_10067110
-            fadd	qword ptr ogl_depth_atlas_view_10067108
-            call ogl_x87_power_10059640
-        detail_1004a185:
-            fadd	dword ptr [esi + 078h]
-            fmul	dword ptr [esi + 074h]
-            fild	dword ptr [esi + 07ch]
-            fmul	dword ptr ogl_depth_atlas_view_10072410
-            fstp	dword ptr blend_word
-            fld	dword ptr ogl_upload_one_100653d0
-            fcomp	dword ptr blend_word
-            fnstsw	ax
-            and	eax, 04100h
-            jne detail_1004a1cc
-            fld	dword ptr ogl_upload_one_100653d0
-        detail_1004a1b1:
-            fstp	dword ptr blend_word
-        detail_1004a1b5:
-            fcom	dword ptr ogl_image_zero_10065820
-            fnstsw	ax
-            test	ah, 05h
-            jp detail_1004a1ed
-            fstp	st(0)
-            fld	dword ptr ogl_image_zero_10065820
-            jmp detail_1004a204
-        detail_1004a1cc:
-            fld	dword ptr blend_word
-            fld	dword ptr ogl_depth_atlas_view_10067104
-            fcomp	dword ptr blend_word
-            fnstsw	ax
-            test	ah, 05h
-            jp detail_1004a1b1
-            fstp	st(0)
-            mov	dword ptr blend_word, 042780000h
-            jmp detail_1004a1b5
-        detail_1004a1ed:
-            fcom	dword ptr ogl_upload_one_100653d0
-            fnstsw	ax
-            and	eax, 04100h
-            jne detail_1004a204
-            fstp	st(0)
-            fld	dword ptr ogl_upload_one_100653d0
-        detail_1004a204:
-            fld	dword ptr ogl_upload_one_100653d0
-            fsub	st, st(1)
-            fmul	dword ptr blend_word
-            fadd	st, st(1)
-            fadd	dword ptr ogl_depth_atlas_view_10067100
-            call truncate_ogl_x87_10059614
-        mov result, eax
-        mov ecx, object
-        mov eax, dword ptr [ecx + 80h]
-        mov minimum, eax
-        fstp st(0)
+std::int32_t atlas_detail_math(void* object) {
+    const float distance = static_cast<float>(
+        (static_cast<double>(ogl_frame_field<float>(object, 0x1b9)) - ogl_frame_field<float>(object, 0x70)) *
+        ogl_frame_field<float>(ogl_depth_atlas_view_1007240c, 0));
+    double factor = ogl_image_zero_10065820;
+    if (!(distance < ogl_image_zero_10065820)) {
+        auto* view = ogl_frame_field<void*>(ogl_material_draw_view_1017a90c, 0);
+        float blend = atlas_method<float (__thiscall*)(void*)>(view, 0x40)(view);
+        const float limit = read_const<float>(ogl_depth_atlas_view_10067118);
+        if (limit < blend) blend = limit;
+        const double exponent = static_cast<double>(blend) * read_const<double>(ogl_depth_atlas_view_10067110) +
+            read_const<double>(ogl_depth_atlas_view_10067108);
+        factor = std::pow(static_cast<double>(distance), exponent);
     }
+    double t = (factor + ogl_frame_field<float>(object, 0x78)) * ogl_frame_field<float>(object, 0x74);
+    float max_detail = static_cast<float>(
+        static_cast<double>(ogl_frame_field<std::int32_t>(object, 0x7c)) *
+        ogl_frame_field<float>(ogl_depth_atlas_view_10072410, 0));
+    if (ogl_upload_one_100653d0 > max_detail) {
+        max_detail = ogl_upload_one_100653d0;
+    } else if (read_const<float>(ogl_depth_atlas_view_10067104) < max_detail) {
+        max_detail = 62.0f;
+    }
+    if (t < ogl_image_zero_10065820) t = ogl_image_zero_10065820;
+    else if (t > ogl_upload_one_100653d0) t = ogl_upload_one_100653d0;
+    const auto result = static_cast<std::int32_t>(
+        (static_cast<double>(ogl_upload_one_100653d0) - t) * max_detail + t +
+        read_const<float>(ogl_depth_atlas_view_10067100));
+    const auto minimum = ogl_frame_field<std::int32_t>(object, 0x80);
     return result < minimum ? minimum : result;
 }
 }
@@ -622,19 +526,10 @@ __declspec(noinline) void __fastcall collect_ogl_atlas_item2_1004a260(
 }
 namespace {
 inline void atlas_negative_direction(void* instance, std::uint32_t* direction) {
-    __asm {
-        mov ecx, instance
-        mov edx, direction
-        fld dword ptr [ecx + 34h]
-        fchs
-        fstp dword ptr [edx]
-        fld dword ptr [ecx + 38h]
-        fchs
-        fstp dword ptr [edx + 4]
-        fld dword ptr [ecx + 3Ch]
-        fchs
-        fstp dword ptr [edx + 8]
-    }
+    auto* out = reinterpret_cast<float*>(direction);
+    out[0] = -ogl_frame_field<float>(instance, 0x34);
+    out[1] = -ogl_frame_field<float>(instance, 0x38);
+    out[2] = -ogl_frame_field<float>(instance, 0x3C);
 }
 inline void atlas_restore_light_cache() {
     apply_ogl_stored_lighting_1004c900();
@@ -796,70 +691,32 @@ __declspec(noinline) void __fastcall allocate_ogl_tree_atlas_tiles_1004ce40(
 }
 namespace {
 inline void atlas_pair_coordinates(void* coefficients, void* fourth, std::uint32_t index) {
-    auto* times = ogl_material_draw_view_10179e48 + 0x600 + index * 4u;
-    auto* output = ogl_material_draw_view_10179e48 + index * 8u;
-    std::uint32_t c, d;
-    __asm {
-        mov ecx, coefficients
-        mov edx, fourth
-        fld dword ptr [ecx]
-        fld dword ptr [ecx + 4]
-        fld dword ptr [ecx + 8]
-        fstp dword ptr c
-        fld dword ptr [edx]
-        fstp dword ptr d
-        mov ecx, times
-        mov edx, output
-        fld st(0)
-        fmul dword ptr [ecx]
-        fadd st, st(2)
-        fstp dword ptr [edx]
-        fld dword ptr d
-        fmul dword ptr [ecx]
-        fadd dword ptr c
-        fstp dword ptr [edx + 4]
-        fmul dword ptr [ecx + 8]
-        fadd st, st(1)
-        fstp dword ptr [edx + 10h]
-        fstp st(0)
-        fld dword ptr d
-        fmul dword ptr [ecx + 8]
-        fadd dword ptr c
-        fstp dword ptr [edx + 14h]
-    }
+    const auto* times = reinterpret_cast<const float*>(ogl_material_draw_view_10179e48 + 0x600 + index * 4u);
+    auto* output = reinterpret_cast<float*>(ogl_material_draw_view_10179e48 + index * 8u);
+    const auto* coeff = static_cast<const float*>(coefficients);
+    const float a = coeff[0];
+    const float b = coeff[1];
+    const float c = coeff[2];
+    const float d = *static_cast<const float*>(fourth);
+    output[0] = static_cast<float>(static_cast<double>(b) * times[0] + a);
+    output[1] = static_cast<float>(static_cast<double>(d) * times[0] + c);
+    output[4] = static_cast<float>(static_cast<double>(b) * times[2] + a);
+    output[5] = static_cast<float>(static_cast<double>(d) * times[2] + c);
 }
 inline void atlas_strip_coordinates(void* coefficients, void* fourth,
                                     std::uint32_t index, std::int32_t count) {
-    std::uint32_t a, b, c, d;
-    __asm {
-        mov ecx, coefficients
-        mov edx, fourth
-        fld dword ptr [ecx]
-        fstp dword ptr a
-        fld dword ptr [ecx + 4]
-        fstp dword ptr b
-        fld dword ptr [ecx + 8]
-        fstp dword ptr c
-        fld dword ptr [edx]
-        fstp dword ptr d
-    }
-    auto* times = ogl_material_draw_view_10179e48 + 0x600 + index * 4u;
-    auto* output = ogl_material_draw_view_10179e48 + index * 8u;
-    for (std::int32_t remaining=count; remaining>0; --remaining) {
-        __asm {
-            mov ecx, times
-            mov edx, output
-            fld dword ptr b
-            fmul dword ptr [ecx]
-            fadd dword ptr a
-            fstp dword ptr [edx]
-            fld dword ptr d
-            fmul dword ptr [ecx]
-            fadd dword ptr c
-            fstp dword ptr [edx + 4]
-        }
-        times += 8;
-        output += 16;
+    const auto* coeff = static_cast<const float*>(coefficients);
+    const float a = coeff[0];
+    const float b = coeff[1];
+    const float c = coeff[2];
+    const float d = *static_cast<const float*>(fourth);
+    const auto* times = reinterpret_cast<const float*>(ogl_material_draw_view_10179e48 + 0x600 + index * 4u);
+    auto* output = reinterpret_cast<float*>(ogl_material_draw_view_10179e48 + index * 8u);
+    for (std::int32_t remaining = count; remaining > 0; --remaining) {
+        output[0] = static_cast<float>(static_cast<double>(b) * times[0] + a);
+        output[1] = static_cast<float>(static_cast<double>(d) * times[0] + c);
+        times += 2;
+        output += 4;
     }
 }
 }
@@ -939,11 +796,8 @@ __declspec(noinline) std::uint8_t __cdecl draw_ogl_atlas_texture_chain_10048ee0(
                 drew = 1;
                 glBegin(GL_TRIANGLE_STRIP);
                 const auto end = first + elements;
-                for (auto i=first; static_cast<std::int32_t>(i)<static_cast<std::int32_t>(end); ++i) {
-                    decltype(&glArrayElement) element;
-                    __asm { mov eax, glArrayElement
-                            mov element, eax }
-                    element(i);
+                for (auto i = first; static_cast<std::int32_t>(i) < static_cast<std::int32_t>(end); ++i) {
+                    glArrayElement(static_cast<GLint>(i));
                 }
                 glEnd();
             }

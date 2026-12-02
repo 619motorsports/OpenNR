@@ -4,6 +4,9 @@
 #include "physics/session_collision_helpers.h"
 #include "physics/model_material_force.h"
 
+#include <cstring>
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -40,6 +43,31 @@ std::uint32_t __cdecl transform_replay_vector_005f6830(float*, const float*, con
 namespace nr2003::physics {
 using Word = std::uint32_t;
 namespace {
+template <class T>
+__forceinline T& field(void* base, std::ptrdiff_t offset) {
+    return *reinterpret_cast<T*>(static_cast<std::uint8_t*>(base) + offset);
+}
+
+template <class T>
+__forceinline const T& field(const void* base, std::ptrdiff_t offset) {
+    return *reinterpret_cast<const T*>(static_cast<const std::uint8_t*>(base) + offset);
+}
+
+template <class To, class From>
+__forceinline To bit_copy(From src) {
+    static_assert(sizeof(To) == sizeof(From));
+    To dst{};
+    std::memcpy(&dst, &src, sizeof(dst));
+    return dst;
+}
+__forceinline float as_float(float value) { return value; }
+__forceinline float as_float(Word bits) { return bit_copy<float>(bits); }
+
+__forceinline double as_double(std::uint64_t bits) { return bit_copy<double>(bits); }
+__forceinline double as_double(const std::uint8_t* ptr) {
+    return *reinterpret_cast<const double*>(ptr);
+}
+
 // Private B operands: Main 006F60F8/FC, Server 006F50F8/FC.
 const Word variant_scale = 0xc3043d7bu;
 const Word variant_cutoff = 0xb89e962du;
@@ -58,1153 +86,492 @@ const Word quarter = 0x3e800000u;
 const Word contact_clip = 0x461c4000u;
 const Word spring_clip = 0x47435000u;
 
-__declspec(naked) void __cdecl get_contact_model_004f5480(Word) {
-    __asm {
-        mov eax, [esp + 4]
-        mov ecx, eax
-        shl ecx, 4
-        add ecx, eax
-        shl ecx, 5
-        add ecx, eax
-        lea edx, [eax + 4 * ecx]
-        lea eax, [4 * edx + server_zero_state_00760000 + 0x36baa0]
-        ret
-    }
+// Server 004F5480.
+std::uint8_t* __cdecl get_contact_model_004f5480(int index) {
+    return server_zero_state_00760000 + 0x36baa0 + static_cast<std::ptrdiff_t>(index) * 0x2214;
 }
 
-__declspec(naked) void __cdecl dispatch_variant_callback_005b9820(Word) {
-    __asm { jmp dword ptr [esp + 4] }
+// Server 005B9820.
+void __cdecl dispatch_variant_callback_005b9820(Word callback) {
+    reinterpret_cast<void(__cdecl*)()>(callback)();
 }
 
-// 0055DCF0: marshal the spring state, invoke the installed model evaluator, and read its output.
-__declspec(naked) void __cdecl solve_variant_model_0055dcf0() {
-    __asm {
-        push ebx
-        push esi
-        mov esi, dword ptr [esp + 0x1c]
-        mov edx, dword ptr [esp + 0x10]
-        fld dword ptr [esp + 0x24]
-        mov eax, dword ptr [esi + 0xc]
-        push edi
-        mov dword ptr [server_zero_state_00760000 + 0x4a7690], eax
-        mov ecx, dword ptr [esi + 0x10]
-        mov eax, dword ptr [esp + 0x24]
-        mov dword ptr [server_zero_state_00760000 + 0x4a72fc], ecx
-        mov dword ptr [server_zero_state_00760000 + 0x4a74b4], edx
-        lea ecx, [eax + 2*eax]
-        lea ecx, [ecx + 8*ecx]
-        lea ecx, [eax + 4*ecx]
-        lea edx, [ecx + 2*ecx]
-        mov ecx, dword ptr [esp + 0x38]
-        lea edi, [eax + 8*edx]
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a7698]
-        mov dword ptr [edi + server_zero_state_00760000 + 0x492d50], ecx
-        fstp dword ptr [edx]
-        fld dword ptr [esp + 0x2c]
-        mov ecx, dword ptr [server_zero_state_00760000 + 0x4a769c]
-        fstp dword ptr [ecx]
-        fld dword ptr [esp + 0x30]
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a76a0]
-        fstp dword ptr [edx]
-        fld dword ptr [esp + 0x34]
-        mov ecx, dword ptr [server_zero_state_00760000 + 0x4a75d8]
-        fstp dword ptr [ecx]
-        mov ecx, dword ptr [esp + 0x1c]
-        mov ebx, dword ptr [server_zero_state_00760000 + 0x4a7374]
-        mov edx, dword ptr [ecx]
-        mov dword ptr [ebx], edx
-        mov ebx, dword ptr [server_zero_state_00760000 + 0x4a7378]
-        mov edx, dword ptr [ecx + 0x4]
-        mov dword ptr [ebx], edx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a737c]
-        mov ecx, dword ptr [ecx + 0x8]
-        mov dword ptr [edx], ecx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a75a8]
-        mov ecx, dword ptr [esi]
-        mov dword ptr [edx], ecx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a75ac]
-        mov ecx, dword ptr [esi + 0x4]
-        mov dword ptr [edx], ecx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a75b0]
-        mov ecx, dword ptr [esi + 0x8]
-        mov dword ptr [edx], ecx
-        mov eax, dword ptr [4*eax + server_zero_state_00760000 + 0x723c00]
-        push eax
-        call dispatch_variant_callback_005b9820
-        mov ecx, dword ptr [server_zero_state_00760000 + 0x4a763c]
-        add esp, 0x4
-        mov edx, dword ptr [ecx]
-        mov ecx, dword ptr [esp + 0x10]
-        mov dword ptr [ecx], edx
-        mov eax, dword ptr [server_zero_state_00760000 + 0x4a7640]
-        mov edx, dword ptr [eax]
-        mov dword ptr [ecx + 0x4], edx
-        mov eax, dword ptr [server_zero_state_00760000 + 0x4a7644]
-        mov edx, dword ptr [eax]
-        mov dword ptr [ecx + 0x8], edx
-        mov eax, dword ptr [server_zero_state_00760000 + 0x4a7690]
-        mov dword ptr [esi + 0xc], eax
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a72fc]
-        mov dword ptr [esi + 0x10], edx
-        mov eax, dword ptr [server_zero_state_00760000 + 0x4a75c4]
-        mov edx, dword ptr [eax]
-        mov eax, dword ptr [esp + 0x18]
-        mov dword ptr [eax], edx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a75c8]
-        mov edx, dword ptr [edx]
-        mov dword ptr [eax + 0x4], edx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a75cc]
-        mov edx, dword ptr [edx]
-        mov dword ptr [eax + 0x8], edx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a72f4]
-        cmp edx, 0x2
-        jne slot_55de26
-        mov edx, dword ptr [eax]
-        mov dword ptr [esi], edx
-        mov edx, dword ptr [eax + 0x4]
-        mov dword ptr [esi + 0x4], edx
-        mov edx, dword ptr [eax + 0x8]
-        mov dword ptr [esi + 0x8], edx
-        jmp slot_55de65
-    slot_55de26:
-        cmp edx, 0x1
-        jne slot_55de65
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a7604]
-        fld dword ptr [server_zero_state_00760000 + 0x4a7694]
-        fmul dword ptr [edx]
-        fsubr dword ptr [eax]
-        fstp dword ptr [esi]
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a7608]
-        fld dword ptr [server_zero_state_00760000 + 0x4a7694]
-        fmul dword ptr [edx]
-        fsubr dword ptr [eax + 0x4]
-        fstp dword ptr [esi + 0x4]
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a760c]
-        fld dword ptr [server_zero_state_00760000 + 0x4a7694]
-        fmul dword ptr [edx]
-        fsubr dword ptr [eax + 0x8]
-        fstp dword ptr [esi + 0x8]
-    slot_55de65:
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a7310]
-        mov edx, dword ptr [edx]
-        mov dword ptr [edi + server_zero_state_00760000 + 0x493488], edx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a7314]
-        mov edx, dword ptr [edx]
-        mov dword ptr [edi + server_zero_state_00760000 + 0x49348c], edx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x4a7318]
-        mov edx, dword ptr [edx]
-        mov dword ptr [edi + server_zero_state_00760000 + 0x493490], edx
-        mov edx, dword ptr [eax]
-        mov dword ptr [edi + server_zero_state_00760000 + 0x49347c], edx
-        mov edx, dword ptr [eax + 0x4]
-        mov dword ptr [edi + server_zero_state_00760000 + 0x493480], edx
-        mov eax, dword ptr [eax + 0x8]
-        mov dword ptr [edi + server_zero_state_00760000 + 0x493484], eax
-        mov edx, dword ptr [ecx]
-        mov dword ptr [esp + 0x20], edx
-        mov eax, dword ptr [esp + 0x20]
-        and eax, 0x7fffffff
-        mov dword ptr [esp + 0x14], eax
-        mov eax, dword ptr [ecx + 0x4]
-        mov dword ptr [esp + 0x20], eax
-        mov eax, dword ptr [esp + 0x20]
-        and eax, 0x7fffffff
-        mov dword ptr [esp + 0x24], eax
-        fld dword ptr [esp + 0x14]
-        fmul dword ptr [quarter]
-        pop edi
-        pop esi
-        pop ebx
-        fadd dword ptr [esp + 0x18]
-        ret
+// Server 0055DCF0: marshal the spring state, invoke the installed model evaluator, and read its output.
+float __cdecl solve_variant_model_0055dcf0(
+    float* out_force, Word param_4a74b4, float* out_pos, const float* in_vel,
+    void* contact_state, std::uint32_t slot_index,
+    float plane_nx, float plane_ny, float plane_nz, float plane_d, Word material_id) {
+    auto* state = server_zero_state_00760000;
+    field<Word>(state, 0x4a7690) = field<Word>(contact_state, 0x0c);
+    field<Word>(state, 0x4a72fc) = field<Word>(contact_state, 0x10);
+    field<Word>(state, 0x4a74b4) = param_4a74b4;
+
+    const std::size_t record_off = static_cast<std::size_t>(slot_index) * 0xa39u;
+    field<Word>(state, 0x492d50 + record_off) = material_id;
+
+    float* eval_nx = field<float*>(state, 0x4a7698);
+    const Word jit_fn = field<Word>(state, 0x723c00 + static_cast<std::size_t>(slot_index) * 4u);
+    if (!eval_nx || !jit_fn) {
+        if (out_force) {
+            out_force[0] = 0.0f;
+            out_force[1] = 0.0f;
+            out_force[2] = 0.0f;
+        }
+        if (out_pos) {
+            out_pos[0] = 0.0f;
+            out_pos[1] = 0.0f;
+            out_pos[2] = 0.0f;
+        }
+        return 0.0f;
     }
+
+    *eval_nx = plane_nx;
+    *field<float*>(state, 0x4a769c) = plane_ny;
+    *field<float*>(state, 0x4a76a0) = plane_nz;
+    *field<float*>(state, 0x4a75d8) = plane_d;
+
+    const auto* vel_words = reinterpret_cast<const Word*>(in_vel);
+    *field<Word*>(state, 0x4a7374) = vel_words[0];
+    *field<Word*>(state, 0x4a7378) = vel_words[1];
+    *field<Word*>(state, 0x4a737c) = vel_words[2];
+
+    *field<Word*>(state, 0x4a75a8) = field<Word>(contact_state, 0x00);
+    *field<Word*>(state, 0x4a75ac) = field<Word>(contact_state, 0x04);
+    *field<Word*>(state, 0x4a75b0) = field<Word>(contact_state, 0x08);
+
+    dispatch_variant_callback_005b9820(jit_fn);
+
+    out_force[0] = *field<float*>(state, 0x4a763c);
+    out_force[1] = *field<float*>(state, 0x4a7640);
+    out_force[2] = *field<float*>(state, 0x4a7644);
+
+    field<Word>(contact_state, 0x0c) = field<Word>(state, 0x4a7690);
+    field<Word>(contact_state, 0x10) = field<Word>(state, 0x4a72fc);
+
+    out_pos[0] = *field<float*>(state, 0x4a75c4);
+    out_pos[1] = *field<float*>(state, 0x4a75c8);
+    out_pos[2] = *field<float*>(state, 0x4a75cc);
+
+    const Word mode = field<Word>(state, 0x4a72f4);
+    if (mode == 2u) {
+        field<float>(contact_state, 0x00) = out_pos[0];
+        field<float>(contact_state, 0x04) = out_pos[1];
+        field<float>(contact_state, 0x08) = out_pos[2];
+    } else if (mode == 1u) {
+        const double dt = field<float>(state, 0x4a7694);
+        field<float>(contact_state, 0x00) = static_cast<float>(
+            static_cast<double>(out_pos[0]) - dt * (*field<float*>(state, 0x4a7604)));
+        field<float>(contact_state, 0x04) = static_cast<float>(
+            static_cast<double>(out_pos[1]) - dt * (*field<float*>(state, 0x4a7608)));
+        field<float>(contact_state, 0x08) = static_cast<float>(
+            static_cast<double>(out_pos[2]) - dt * (*field<float*>(state, 0x4a760c)));
+    }
+
+    field<Word>(state, 0x493488 + record_off) = *field<Word*>(state, 0x4a7310);
+    field<Word>(state, 0x49348c + record_off) = *field<Word*>(state, 0x4a7314);
+    field<Word>(state, 0x493490 + record_off) = *field<Word*>(state, 0x4a7318);
+    field<float>(state, 0x49347c + record_off) = out_pos[0];
+    field<float>(state, 0x493480 + record_off) = out_pos[1];
+    field<float>(state, 0x493484 + record_off) = out_pos[2];
+
+    const float abs_fx = bit_copy<float>(bit_copy<Word>(out_force[0]) & 0x7fffffffu);
+    const float abs_fy = bit_copy<float>(bit_copy<Word>(out_force[1]) & 0x7fffffffu);
+    return static_cast<float>(
+        static_cast<double>(abs_fx) * as_float(quarter) + static_cast<double>(abs_fy));
 }
 #endif
 
 } // namespace
 
 // Main 005764E0 / Server 00575FF0: resolve the frame and solve the material response.
-__declspec(naked) void __fastcall
+void __fastcall
 SESSION_MODEL_PROFILE(solve_variant_b_contact_005764e0, solve_variant_b_contact_00575ff0)(
-    void*, void*, Word, Word, Word, Word, Word) {
-    __asm {
-        mov eax, dword ptr [esp + 0x8]
-        sub esp, 0xb4
-        push esi
-        mov esi, ecx
-        test dword ptr [eax + 0x4], 0x40000000
-        jne slot_576906
-        mov ecx, dword ptr [VARIANT_B_FRAME_SOURCE]
-        push ebx
-        push ebp
-        push edi
-        mov edi, dword ptr [esp + 0xd0]
-        lea edx, [esp + 0x70]
-        push edi
-        push ecx
-        push edx
-        call VARIANT_B_TRANSFORM
-        mov ecx, dword ptr [VARIANT_B_FRAME_SOURCE]
-        lea eax, [esp + 0x7c]
-        add ecx, 0x24
-        lea edx, [esp + 0x7c]
-        add esp, 0xc
-        mov dword ptr [esp + 0x10], eax
-        mov dword ptr [esp + 0x18], ecx
-        mov dword ptr [esp + 0x1c], edx
-        mov eax, dword ptr [esp + 0x1c]
-        mov ebx, dword ptr [esp + 0x18]
-        mov ecx, dword ptr [esp + 0x10]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 0x4]
-        fadd dword ptr [ecx + 0x4]
-        fld dword ptr [ebx + 0x8]
-        fadd dword ptr [ecx + 0x8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 0x4]
-        fstp dword ptr [eax + 0x8]
-        mov eax, dword ptr [esp + 0xd8]
-        lea ecx, [esp + 0x24]
-        fld dword ptr [esp + 0x70]
-        fsub dword ptr [eax]
-        push ecx
-        lea edx, [esp + 0x28]
-        fstp dword ptr [esp + 0x64]
-        fld dword ptr [esp + 0x78]
-        fsub dword ptr [eax + 0x4]
-        fstp dword ptr [esp + 0x68]
-        fld dword ptr [esp + 0x7c]
-        fsub dword ptr [eax + 0x8]
-        mov eax, dword ptr [esi + 0x4]
-        add eax, 0xf0
-        push eax
-        push edx
-        fstp dword ptr [esp + 0x74]
-        fld dword ptr [edi + 0x8]
-        fmul dword ptr [eax + 0x38]
-        fld dword ptr [edi + 0x4]
-        fmul dword ptr [eax + 0x3c]
-        fsubp st(1), st(0)
-        fld dword ptr [edi]
-        fmul dword ptr [eax + 0x3c]
-        fld dword ptr [eax + 0x34]
-        fmul dword ptr [edi + 0x8]
-        fsubp st(1), st(0)
-        fld dword ptr [eax + 0x34]
-        fmul dword ptr [edi + 0x4]
-        fld dword ptr [edi]
-        fmul dword ptr [eax + 0x38]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x38]
-        fxch st(1)
-        fstp dword ptr [esp + 0x30]
-        fstp dword ptr [esp + 0x34]
-        call VARIANT_B_TRANSFORM
-        mov eax, dword ptr [esi + 0x4]
-        lea ecx, [esp + 0x30]
-        add eax, 0xa4
-        lea edx, [esp + 0x30]
-        add esp, 0xc
-        mov dword ptr [esp + 0x10], eax
-        mov dword ptr [esp + 0x18], ecx
-        mov dword ptr [esp + 0x1c], edx
-        mov eax, dword ptr [esp + 0x1c]
-        mov ebx, dword ptr [esp + 0x18]
-        mov ecx, dword ptr [esp + 0x10]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 0x4]
-        fadd dword ptr [ecx + 0x4]
-        fld dword ptr [ebx + 0x8]
-        fadd dword ptr [ecx + 0x8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 0x4]
-        fstp dword ptr [eax + 0x8]
-        mov eax, dword ptr [esi + 0x4]
-        push edi
-        add eax, 0xf0
-        lea ecx, [esp + 0x8c]
-        push eax
-        push ecx
-        call VARIANT_B_TRANSFORM
-        mov ebp, dword ptr [esp + 0xd4]
-        add esp, 0xc
-        mov eax, dword ptr [ebp + 0x4]
-        test eax, eax
-        je slot_5762c9
-        lea edx, [esp + 0x60]
-        add eax, 0xf0
-        push edx
-        push eax
-        lea eax, [esp + 0x38]
-        push eax
-        call VARIANT_B_TRANSFORM
-        mov eax, dword ptr [ebp + 0x4]
-        lea edx, [esp + 0xb0]
-        lea ecx, [eax + 0x124]
-        add eax, 0xf0
-        push ecx
-        push eax
-        push edx
-        call VARIANT_B_TRANSFORM
-        mov ecx, dword ptr [esi + 0x4]
-        mov eax, dword ptr [ebp + 0x4]
-        add ecx, 0x98
-        add eax, 0x98
-        lea edx, [esp + 0x60]
-        add esp, 0x18
-        fld dword ptr [ecx]
-        fsub dword ptr [eax]
-        mov dword ptr [esp + 0x1c], edx
-        fstp dword ptr [esp + 0x48]
-        fld dword ptr [ecx + 0x4]
-        fsub dword ptr [eax + 0x4]
-        fstp dword ptr [esp + 0x4c]
-        fld dword ptr [ecx + 0x8]
-        fsub dword ptr [eax + 0x8]
-        lea eax, [esp + 0x88]
-        lea ecx, [esp + 0x48]
-        mov dword ptr [esp + 0x10], eax
-        mov dword ptr [esp + 0x18], ecx
-        fstp dword ptr [esp + 0x50]
-        mov eax, dword ptr [esp + 0x1c]
-        mov ebx, dword ptr [esp + 0x18]
-        mov ecx, dword ptr [esp + 0x10]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 0x4]
-        fadd dword ptr [ecx + 0x4]
-        fld dword ptr [ebx + 0x8]
-        fadd dword ptr [ecx + 0x8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 0x4]
-        fstp dword ptr [eax + 0x8]
-        fld dword ptr [esp + 0x4c]
-        fmul dword ptr [esp + 0xa4]
-        fld dword ptr [esp + 0xa8]
-        fmul dword ptr [esp + 0x48]
-        mov eax, dword ptr [ebp + 0x4]
-        lea ecx, [esp + 0x94]
-        add eax, 0xa4
-        lea edx, [esp + 0x94]
-        fsubp st(1), st(0)
-        mov dword ptr [esp + 0x10], eax
-        mov dword ptr [esp + 0x18], ecx
-        mov dword ptr [esp + 0x1c], edx
-        fstp dword ptr [esp + 0x9c]
-        fld dword ptr [esp + 0xa8]
-        fmul dword ptr [esp + 0x50]
-        fld dword ptr [esp + 0xac]
-        fmul dword ptr [esp + 0x4c]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x94]
-        fld dword ptr [esp + 0xac]
-        fmul dword ptr [esp + 0x48]
-        fld dword ptr [esp + 0x50]
-        fmul dword ptr [esp + 0xa4]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x98]
-        mov eax, dword ptr [esp + 0x1c]
-        mov ebx, dword ptr [esp + 0x18]
-        mov ecx, dword ptr [esp + 0x10]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 0x4]
-        fadd dword ptr [ecx + 0x4]
-        fld dword ptr [ebx + 0x8]
-        fadd dword ptr [ecx + 0x8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 0x4]
-        fstp dword ptr [eax + 0x8]
-        fld dword ptr [esp + 0x24]
-        fsub dword ptr [esp + 0x94]
-        fstp dword ptr [esp + 0x24]
-        fld dword ptr [esp + 0x28]
-        fsub dword ptr [esp + 0x98]
-        fstp dword ptr [esp + 0x28]
-        fld dword ptr [esp + 0x2c]
-        fsub dword ptr [esp + 0x9c]
-        fstp dword ptr [esp + 0x2c]
-        jmp slot_5762e1
-    slot_5762c9:
-        mov eax, dword ptr [esp + 0x60]
-        mov ecx, dword ptr [esp + 0x64]
-        mov edx, dword ptr [esp + 0x68]
-        mov dword ptr [esp + 0x30], eax
-        mov dword ptr [esp + 0x34], ecx
-        mov dword ptr [esp + 0x38], edx
-    slot_5762e1:
-        mov ecx, dword ptr [esp + 0xcc]
-        mov edx, dword ptr [ebp + 0x4]
-        push edx
-        mov eax, dword ptr [ecx]
-        call dword ptr [eax + 0xc]
-        fld dword ptr [esp + 0x28]
-        mov ebp, eax
-        fmul dword ptr [ebp + 0x4]
-        fld dword ptr [esp + 0x2c]
-        fmul dword ptr [ebp + 0x8]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x24]
-        fmul dword ptr [ebp]
-        faddp st(1), st(0)
-        fst dword ptr [esp + 0x1c]
-        fmul dword ptr [ebp]
-        fstp dword ptr [esp + 0x3c]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [ebp + 0x4]
-        fstp dword ptr [esp + 0x40]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [ebp + 0x8]
-        fld dword ptr [esp + 0x24]
-        fsub dword ptr [esp + 0x3c]
-        fstp dword ptr [esp + 0x3c]
-        fld dword ptr [esp + 0x28]
-        fsub dword ptr [esp + 0x40]
-        fstp dword ptr [esp + 0x40]
-        fsubr dword ptr [esp + 0x2c]
-        fld st(0)
-        fmul st(0), st(1)
-        fld dword ptr [esp + 0x40]
-        fmul dword ptr [esp + 0x40]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x3c]
-        fmul dword ptr [esp + 0x3c]
-        faddp st(1), st(0)
-        fsqrt
-        fst dword ptr [esp + 0xa0]
-        fcomp dword ptr [VARIANT_B_CONTACT_EPSILON]
-        fnstsw ax
-        and eax, 0x4100
-        jne slot_5763a0
-        fld dword ptr [VARIANT_B_ONE]
-        fdiv dword ptr [esp + 0xa0]
-        fld dword ptr [esp + 0x3c]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x3c]
-        fld dword ptr [esp + 0x40]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x40]
-        fxch st(1)
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x44]
-        jmp slot_5763c3
-    slot_5763a0:
-        mov dword ptr [esp + 0x3c], 0x0
-        mov dword ptr [esp + 0x40], 0x0
-        mov dword ptr [esp + 0x44], 0x0
-        mov dword ptr [esp + 0xa0], 0x0
-    slot_5763c3:
-        fstp st(0)
-        fld dword ptr [esp + 0x38]
-        fmul dword ptr [ebp + 0x8]
-        fld dword ptr [esp + 0x34]
-        fmul dword ptr [ebp + 0x4]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x30]
-        fmul dword ptr [ebp]
-        faddp st(1), st(0)
-        fld st(0)
-        fmul dword ptr [ebp]
-        fstp dword ptr [esp + 0x24]
-        fld st(0)
-        fmul dword ptr [ebp + 0x4]
-        fstp dword ptr [esp + 0x28]
-        fmul dword ptr [ebp + 0x8]
-        fstp dword ptr [esp + 0x2c]
-        fld dword ptr [esp + 0x30]
-        fsub dword ptr [esp + 0x24]
-        fld dword ptr [esp + 0x34]
-        fsub dword ptr [esp + 0x28]
-        fstp dword ptr [esp + 0x34]
-        fld dword ptr [esp + 0x38]
-        fsub dword ptr [esp + 0x2c]
-        fld st(0)
-        fmul st(0), st(1)
-        fld dword ptr [esp + 0x34]
-        fmul dword ptr [esp + 0x34]
-        faddp st(1), st(0)
-        fld st(2)
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        fsqrt
-        fst dword ptr [esp + 0x6c]
-        fcomp dword ptr [VARIANT_B_CONTACT_EPSILON]
-        fnstsw ax
-        and eax, 0x4100
-        jne slot_576462
-        fld dword ptr [VARIANT_B_ONE]
-        fdiv dword ptr [esp + 0x6c]
-        fld st(0)
-        fmul st(0), st(3)
-        fstp dword ptr [esp + 0x30]
-        fld dword ptr [esp + 0x34]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x34]
-        fxch st(1)
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x38]
-        jmp slot_576482
-    slot_576462:
-        mov dword ptr [esp + 0x30], 0x0
-        mov dword ptr [esp + 0x34], 0x0
-        mov dword ptr [esp + 0x38], 0x0
-        mov dword ptr [esp + 0x6c], 0x0
-    slot_576482:
-        mov ecx, dword ptr [esp + 0xcc]
-        mov eax, dword ptr [esi + 0x10]
-        fstp st(0)
-        mov edx, dword ptr [ecx + 0x4]
-        and edx, 0x3fffffff
-        push edx
-        push eax
-        fstp st(0)
-        call VARIANT_B_FRAME_CHANNEL
-        fstp dword ptr [esp + 0x18]
-        add esp, 0x8
-        call VARIANT_B_IN_SERVER
-        test al, al
-        je slot_576507
-        mov eax, dword ptr [esi + 0x4]
-        mov eax, dword ptr [eax + 0x1a4]
-        test eax, eax
-        jl slot_576507
-        push eax
-        call VARIANT_B_GET_MODEL_RECORD
-        add esp, 0x4
-        test eax, eax
-        je slot_576507
-        mov cl, byte ptr [eax + 0x59b]
-        test cl, cl
-        je slot_576507
-        mov ecx, dword ptr [eax + 0x1876]
-        mov dword ptr [esp + 0x18], ecx
-        fld dword ptr [esp + 0x18]
-        fcomp dword ptr [variant_cutoff]
-        fnstsw ax
-        test ah, 0x5
-        jp slot_576507
-        cmp dword ptr [esi + 0x10], 0x12
-        jne slot_576507
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [esp + 0x10]
-        fmul dword ptr [variant_scale]
-        fstp dword ptr [esp + 0x10]
-    slot_576507:
-        mov edx, dword ptr [esi + 0x4]
-        mov ecx, dword ptr [esp + 0xc8]
-        mov eax, dword ptr [edx + 0x1ac]
-        mov dword ptr [esp + 0x18], eax
-        mov eax, dword ptr [ecx + 0x4]
-        test eax, eax
-        je slot_576530
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [eax + 0x1ac]
-        fstp dword ptr [esp + 0x18]
-    slot_576530:
-        mov edx, dword ptr [esp + 0x18]
-        mov ecx, dword ptr [esp + 0x6c]
-        mov ebx, dword ptr [esp + 0xcc]
-        push edx
-        mov edx, dword ptr [esp + 0xd8]
-        push ecx
-        mov ecx, dword ptr [esp + 0xa8]
-        push edx
-        mov edx, dword ptr [esp + 0x28]
-        mov eax, dword ptr [esi + 0x10]
-        push ecx
-        push edx
-        lea ecx, [esp + 0x44]
-        lea edx, [esp + 0x50]
-        push ecx
-        mov ecx, dword ptr [esp + 0x28]
-        push edx
-        mov edx, dword ptr [ebx + 0x4]
-        push ebp
-        and edx, 0x3fffffff
-        push ecx
-        push edx
-        push eax
-        lea eax, [esp + 0x40]
-        lea ecx, [esp + 0x4c]
-        push eax
-        lea edx, [esp + 0x84]
-        push ecx
-        push edx
-        call VARIANT_B_MATERIAL_FORCE
-        fstp dword ptr [esp + 0x48]
-        fld dword ptr [esp + 0xa4]
-        fcomp dword ptr [esp + 0x4c]
-        add esp, 0x38
-        fnstsw ax
-        and eax, 0x4100
-        jne slot_5765f5
-        fld dword ptr [esp + 0x14]
-        fdiv dword ptr [esp + 0x6c]
-        mov eax, dword ptr [esp + 0xd8]
-        fld dword ptr [esp + 0x60]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x60]
-        fld dword ptr [esp + 0x64]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x64]
-        fld dword ptr [esp + 0x68]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x68]
-        fstp st(0)
-        fld dword ptr [esp + 0x70]
-        fsub dword ptr [esp + 0x60]
-        fstp dword ptr [eax]
-        fld dword ptr [esp + 0x74]
-        fsub dword ptr [esp + 0x64]
-        fstp dword ptr [eax + 0x4]
-        fld dword ptr [esp + 0x78]
-        fsub dword ptr [esp + 0x68]
-        fstp dword ptr [eax + 0x8]
-    slot_5765f5:
-        mov eax, dword ptr [ebx + 0x4]
-        and eax, 0x3fffffff
-        push eax
-        call VARIANT_B_MATERIAL_RESPONSE
-        fmul dword ptr [esp + 0x14]
-        fld dword ptr [esp + 0x14]
-        fcomp dword ptr [VARIANT_B_ZERO]
-        mov edx, dword ptr [esi + 0x4]
-        add esp, 0x4
-        lea ecx, [edx + 0xa4]
-        fnstsw ax
-        mov dword ptr [esp + 0xb4], ecx
-        and eax, 0x4100
-        jne slot_57665a
-        fld dword ptr [esp + 0x1c]
-        fabs
-        fcomp qword ptr [VARIANT_B_DOUBLE_TWO]
-        fnstsw ax
-        and eax, 0x4100
-        je slot_57666f
-        fld dword ptr [esp + 0xa0]
-        fabs
-        fcomp qword ptr [VARIANT_B_DOUBLE_TWO]
-        fnstsw ax
-        and eax, 0x4100
-        je slot_57666f
-    slot_57665a:
-        fcomp dword ptr [VARIANT_B_CONTACT_CLIP]
-        fnstsw ax
-        and eax, 0x4100
-        jne slot_576733
-        jmp slot_576671
-    slot_57666f:
-        fstp st(0)
-    slot_576671:
-        mov eax, dword ptr [esp + 0xc8]
-        lea ecx, [esp + 0x70]
-        cmp dword ptr [eax + 0x4], 0x0
-        je slot_5766dc
-        add edx, 0x98
-        lea ecx, [esp + 0x88]
-        mov dword ptr [esp + 0x6c], edx
-        lea edx, [esp + 0xb8]
-        mov dword ptr [esp + 0x18], ecx
-        mov dword ptr [esp + 0xb0], edx
-        mov eax, dword ptr [esp + 0xb0]
-        mov ebx, dword ptr [esp + 0x6c]
-        mov ecx, dword ptr [esp + 0x18]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 0x4]
-        fadd dword ptr [ecx + 0x4]
-        fld dword ptr [ebx + 0x8]
-        fadd dword ptr [ecx + 0x8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 0x4]
-        fstp dword ptr [eax + 0x8]
-        mov ebx, dword ptr [esp + 0xcc]
-        lea ecx, [esp + 0xb8]
-    slot_5766dc:
-        mov eax, dword ptr [esp + 0xc8]
-        mov eax, dword ptr [eax + 0x4]
-        test eax, eax
-        je slot_5766f4
-        mov edx, dword ptr [eax + 0x1a4]
-        test edx, edx
-        jge slot_5766f6
-    slot_5766f4:
-        xor eax, eax
-    slot_5766f6:
-        mov edx, dword ptr [esp + 0xa0]
-        push ebp
-        push eax
-        mov eax, dword ptr [esp + 0x24]
-        push edx
-        mov edx, dword ptr [esp + 0xc0]
-        push eax
-        lea eax, [esp + 0x80]
-        push edx
-        mov edx, dword ptr [esi + 0x10]
-        push eax
-        mov eax, dword ptr [esp + 0x28]
-        push edi
-        push ecx
-        mov ecx, dword ptr [ebx + 0x4]
-        and ecx, 0x3fffffff
-        push ecx
-        push edx
-        push eax
-        push esi
-        call VARIANT_B_QUEUE_CONTACT
-        add esp, 0x30
-    slot_576733:
-        mov eax, dword ptr [esi + 0x4]
-        mov ecx, dword ptr [eax + 0x1a0]
-        test ecx, ecx
-        jne slot_576752
-        mov ecx, dword ptr [ebx + 0x4]
-        and ecx, 0x3fffffff
-        cmp ecx, 0x11
-        jge slot_57683e
-    slot_576752:
-        lea edx, [esp + 0x54]
-        add eax, 0x160
-        mov dword ptr [esp + 0xb4], edx
-        mov dword ptr [esp + 0xb0], eax
-        mov dword ptr [esp + 0x10], eax
-        mov eax, dword ptr [esp + 0x10]
-        mov ebx, dword ptr [esp + 0xb0]
-        mov ecx, dword ptr [esp + 0xb4]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 0x4]
-        fadd dword ptr [ecx + 0x4]
-        fld dword ptr [ebx + 0x8]
-        fadd dword ptr [ecx + 0x8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 0x4]
-        fstp dword ptr [eax + 0x8]
-        fld dword ptr [esp + 0x58]
-        fmul dword ptr [esp + 0x88]
-        fld dword ptr [esp + 0x8c]
-        fmul dword ptr [esp + 0x54]
-        mov esi, dword ptr [esi + 0x4]
-        lea eax, [esp + 0x7c]
-        mov dword ptr [esp + 0xb4], eax
-        fsubp st(1), st(0)
-        lea eax, [esi + 0x16c]
-        mov dword ptr [esp + 0xb0], eax
-        mov dword ptr [esp + 0x10], eax
-        fstp dword ptr [esp + 0x84]
-        fld dword ptr [esp + 0x5c]
-        fmul dword ptr [esp + 0x8c]
-        fld dword ptr [esp + 0x58]
-        fmul dword ptr [esp + 0x90]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x7c]
-        fld dword ptr [esp + 0x90]
-        fmul dword ptr [esp + 0x54]
-        fld dword ptr [esp + 0x5c]
-        fmul dword ptr [esp + 0x88]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x80]
-        mov eax, dword ptr [esp + 0x10]
-        mov ebx, dword ptr [esp + 0xb0]
-        mov ecx, dword ptr [esp + 0xb4]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 0x4]
-        fadd dword ptr [ecx + 0x4]
-        fld dword ptr [ebx + 0x8]
-        fadd dword ptr [ecx + 0x8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 0x4]
-        fstp dword ptr [eax + 0x8]
-    slot_57683e:
-        mov ecx, dword ptr [esp + 0xc8]
-        pop edi
-        pop ebp
-        pop ebx
-        mov eax, dword ptr [ecx + 0x4]
-        test eax, eax
-        je slot_576906
-        mov edx, dword ptr [eax + 0x1a0]
-        test edx, edx
-        je slot_576906
-        fld dword ptr [eax + 0x160]
-        fsub dword ptr [esp + 0x48]
-        fstp dword ptr [eax + 0x160]
-        fld dword ptr [eax + 0x164]
-        fsub dword ptr [esp + 0x4c]
-        fstp dword ptr [eax + 0x164]
-        fld dword ptr [eax + 0x168]
-        fsub dword ptr [esp + 0x50]
-        fstp dword ptr [eax + 0x168]
-        fld dword ptr [esp + 0x4c]
-        fmul dword ptr [esp + 0x3c]
-        fld dword ptr [esp + 0x40]
-        fmul dword ptr [esp + 0x48]
-        mov eax, dword ptr [ecx + 0x4]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x78]
-        fld dword ptr [esp + 0x50]
-        fmul dword ptr [esp + 0x40]
-        fld dword ptr [esp + 0x4c]
-        fmul dword ptr [esp + 0x44]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x70]
-        fld dword ptr [esp + 0x44]
-        fmul dword ptr [esp + 0x48]
-        fld dword ptr [esp + 0x50]
-        fmul dword ptr [esp + 0x3c]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x74]
-        fld dword ptr [eax + 0x16c]
-        fsub dword ptr [esp + 0x70]
-        fstp dword ptr [eax + 0x16c]
-        fld dword ptr [eax + 0x170]
-        fsub dword ptr [esp + 0x74]
-        fstp dword ptr [eax + 0x170]
-        fld dword ptr [eax + 0x174]
-        fsub dword ptr [esp + 0x78]
-        fstp dword ptr [eax + 0x174]
-    slot_576906:
-        pop esi
-        add esp, 0xb4
-        ret 0x14
+    void* self, void*, Word other_obj_word, Word plane_obj_word, Word local_pt_word,
+    Word penetration_word, Word contact_anchor_word) {
+    auto* plane_obj = reinterpret_cast<void*>(plane_obj_word);
+    if ((field<Word>(plane_obj, 0x04) & 0x40000000u) != 0u) {
+        return;
+    }
+
+    auto* other_obj = reinterpret_cast<void*>(other_obj_word);
+    const auto* local_pt = reinterpret_cast<const float*>(local_pt_word);
+    auto* contact_anchor = reinterpret_cast<float*>(contact_anchor_word);
+
+    const auto* frame_mat = *reinterpret_cast<const float* const*>(VARIANT_B_FRAME_SOURCE);
+    float world_pt_frame[3];
+    VARIANT_B_TRANSFORM(world_pt_frame, frame_mat, local_pt);
+    world_pt_frame[0] = static_cast<float>(static_cast<double>(frame_mat[9]) + world_pt_frame[0]);
+    world_pt_frame[1] = static_cast<float>(static_cast<double>(frame_mat[10]) + world_pt_frame[1]);
+    world_pt_frame[2] = static_cast<float>(static_cast<double>(frame_mat[11]) + world_pt_frame[2]);
+
+    float anchor_delta[3];
+    anchor_delta[0] = static_cast<float>(static_cast<double>(world_pt_frame[0]) - contact_anchor[0]);
+    anchor_delta[1] = static_cast<float>(static_cast<double>(world_pt_frame[1]) - contact_anchor[1]);
+    anchor_delta[2] = static_cast<float>(static_cast<double>(world_pt_frame[2]) - contact_anchor[2]);
+
+    auto* self_body = field<std::uint8_t*>(self, 0x04);
+    const auto* self_mat = reinterpret_cast<const float*>(self_body + 0xf0);
+    const auto* self_omega = reinterpret_cast<const float*>(self_body + 0x124);
+
+    float rel_vel[3];
+    rel_vel[0] = static_cast<float>(
+        static_cast<double>(local_pt[2]) * self_omega[1] - static_cast<double>(local_pt[1]) * self_omega[2]);
+    rel_vel[1] = static_cast<float>(
+        static_cast<double>(local_pt[0]) * self_omega[2] - static_cast<double>(self_omega[0]) * local_pt[2]);
+    rel_vel[2] = static_cast<float>(
+        static_cast<double>(self_omega[0]) * local_pt[1] - static_cast<double>(local_pt[0]) * self_omega[1]);
+
+    VARIANT_B_TRANSFORM(rel_vel, self_mat, rel_vel);
+    const auto* self_lin_vel = reinterpret_cast<const float*>(self_body + 0xa4);
+    rel_vel[0] = static_cast<float>(static_cast<double>(rel_vel[0]) + self_lin_vel[0]);
+    rel_vel[1] = static_cast<float>(static_cast<double>(rel_vel[1]) + self_lin_vel[1]);
+    rel_vel[2] = static_cast<float>(static_cast<double>(rel_vel[2]) + self_lin_vel[2]);
+
+    float r_self[3];
+    VARIANT_B_TRANSFORM(r_self, self_mat, local_pt);
+
+    float anchor_dir[3];
+    float delta_pos[3] = {0.0f, 0.0f, 0.0f};
+    auto* other_body = field<std::uint8_t*>(other_obj, 0x04);
+    if (other_body != nullptr) {
+        const auto* other_mat = reinterpret_cast<const float*>(other_body + 0xf0);
+        VARIANT_B_TRANSFORM(anchor_dir, other_mat, anchor_delta);
+
+        float other_omega_world[3];
+        VARIANT_B_TRANSFORM(other_omega_world, other_mat, reinterpret_cast<const float*>(other_body + 0x124));
+
+        const auto* self_pos = reinterpret_cast<const float*>(self_body + 0x98);
+        const auto* other_pos = reinterpret_cast<const float*>(other_body + 0x98);
+        delta_pos[0] = static_cast<float>(static_cast<double>(self_pos[0]) - other_pos[0]);
+        delta_pos[1] = static_cast<float>(static_cast<double>(self_pos[1]) - other_pos[1]);
+        delta_pos[2] = static_cast<float>(static_cast<double>(self_pos[2]) - other_pos[2]);
+
+        anchor_delta[0] = static_cast<float>(static_cast<double>(delta_pos[0]) + r_self[0]);
+        anchor_delta[1] = static_cast<float>(static_cast<double>(delta_pos[1]) + r_self[1]);
+        anchor_delta[2] = static_cast<float>(static_cast<double>(delta_pos[2]) + r_self[2]);
+
+        float other_vel[3];
+        other_vel[2] = static_cast<float>(
+            static_cast<double>(delta_pos[1]) * other_omega_world[0] -
+            static_cast<double>(other_omega_world[1]) * delta_pos[0]);
+        other_vel[0] = static_cast<float>(
+            static_cast<double>(other_omega_world[1]) * delta_pos[2] -
+            static_cast<double>(other_omega_world[2]) * delta_pos[1]);
+        other_vel[1] = static_cast<float>(
+            static_cast<double>(other_omega_world[2]) * delta_pos[0] -
+            static_cast<double>(delta_pos[2]) * other_omega_world[0]);
+
+        const auto* other_lin_vel = reinterpret_cast<const float*>(other_body + 0xa4);
+        other_vel[0] = static_cast<float>(static_cast<double>(other_vel[0]) + other_lin_vel[0]);
+        other_vel[1] = static_cast<float>(static_cast<double>(other_vel[1]) + other_lin_vel[1]);
+        other_vel[2] = static_cast<float>(static_cast<double>(other_vel[2]) + other_lin_vel[2]);
+
+        rel_vel[0] = static_cast<float>(static_cast<double>(rel_vel[0]) - other_vel[0]);
+        rel_vel[1] = static_cast<float>(static_cast<double>(rel_vel[1]) - other_vel[1]);
+        rel_vel[2] = static_cast<float>(static_cast<double>(rel_vel[2]) - other_vel[2]);
+    } else {
+        anchor_dir[0] = anchor_delta[0];
+        anchor_dir[1] = anchor_delta[1];
+        anchor_dir[2] = anchor_delta[2];
+    }
+
+    using PlaneQueryFn = const float*(__fastcall*)(void*, void*, void*);
+    const auto* plane_vtable = *reinterpret_cast<const void* const* const*>(plane_obj);
+    const float* plane_normal = reinterpret_cast<PlaneQueryFn>(plane_vtable[3])(
+        plane_obj, nullptr, other_body);
+
+    const float contact_eps = as_float(VARIANT_B_CONTACT_EPSILON);
+    const float one_val = as_float(VARIANT_B_ONE);
+
+    const double vn_d = (static_cast<double>(rel_vel[1]) * plane_normal[1] +
+                         static_cast<double>(rel_vel[2]) * plane_normal[2]) +
+                        static_cast<double>(rel_vel[0]) * plane_normal[0];
+    const float vn = static_cast<float>(vn_d);
+
+    float vt_dir[3];
+    vt_dir[0] = static_cast<float>(static_cast<double>(rel_vel[0]) - static_cast<float>(vn_d * plane_normal[0]));
+    vt_dir[1] = static_cast<float>(static_cast<double>(rel_vel[1]) - static_cast<float>(static_cast<double>(vn) * plane_normal[1]));
+    const double vt_z = static_cast<double>(rel_vel[2]) - static_cast<double>(vn) * plane_normal[2];
+    const double vt_len_d = std::sqrt(
+        (vt_z * vt_z + static_cast<double>(vt_dir[1]) * vt_dir[1]) +
+        static_cast<double>(vt_dir[0]) * vt_dir[0]);
+    float vt_len = static_cast<float>(vt_len_d);
+    if (vt_len_d > contact_eps) {
+        const double inv_vt = static_cast<double>(one_val) / vt_len;
+        vt_dir[0] = static_cast<float>(static_cast<double>(vt_dir[0]) * inv_vt);
+        vt_dir[1] = static_cast<float>(static_cast<double>(vt_dir[1]) * inv_vt);
+        vt_dir[2] = static_cast<float>(vt_z * inv_vt);
+    } else {
+        vt_dir[0] = 0.0f;
+        vt_dir[1] = 0.0f;
+        vt_dir[2] = 0.0f;
+        vt_len = 0.0f;
+    }
+
+    const double an_d = (static_cast<double>(anchor_dir[2]) * plane_normal[2] +
+                         static_cast<double>(anchor_dir[1]) * plane_normal[1]) +
+                        static_cast<double>(anchor_dir[0]) * plane_normal[0];
+    const double at_x = static_cast<double>(anchor_dir[0]) - static_cast<float>(an_d * plane_normal[0]);
+    anchor_dir[1] = static_cast<float>(static_cast<double>(anchor_dir[1]) - static_cast<float>(an_d * plane_normal[1]));
+    const double at_z = static_cast<double>(anchor_dir[2]) - static_cast<float>(an_d * plane_normal[2]);
+    const double at_len_d = std::sqrt(
+        (at_z * at_z + static_cast<double>(anchor_dir[1]) * anchor_dir[1]) + at_x * at_x);
+    float anchor_t_len = static_cast<float>(at_len_d);
+    if (at_len_d > contact_eps) {
+        const double inv_at = static_cast<double>(one_val) / anchor_t_len;
+        anchor_dir[0] = static_cast<float>(inv_at * at_x);
+        anchor_dir[1] = static_cast<float>(static_cast<double>(anchor_dir[1]) * inv_at);
+        anchor_dir[2] = static_cast<float>(at_z * inv_at);
+    } else {
+        anchor_dir[0] = 0.0f;
+        anchor_dir[1] = 0.0f;
+        anchor_dir[2] = 0.0f;
+        anchor_t_len = 0.0f;
+    }
+
+    const Word self_mat_id = field<Word>(self, 0x10);
+    const Word plane_mat_id = field<Word>(plane_obj, 0x04) & 0x3fffffffu;
+    float channel_val = VARIANT_B_FRAME_CHANNEL(self_mat_id, plane_mat_id);
+
+    if (VARIANT_B_IN_SERVER()) {
+        const std::int32_t model_idx = field<std::int32_t>(self_body, 0x1a4);
+        if (model_idx >= 0) {
+            auto* record = VARIANT_B_GET_MODEL_RECORD(model_idx);
+            if (record != nullptr && field<std::uint8_t>(record, 0x59b) != 0u) {
+                const float wear = field<float>(record, 0x1876);
+                if (wear < as_float(variant_cutoff) && field<Word>(self, 0x10) == 0x12u) {
+                    channel_val = static_cast<float>(
+                        static_cast<double>(wear) * channel_val * as_float(variant_scale));
+                }
+            }
+        }
+    }
+
+    float friction_scale = field<float>(self_body, 0x1ac);
+    if (other_body != nullptr) {
+        friction_scale = static_cast<float>(
+            static_cast<double>(friction_scale) * field<float>(other_body, 0x1ac));
+    }
+
+    float out_force[3];
+    float out_impulse_mag = 0.0f;
+    float out_slide_limit = 0.0f;
+    const float force_mag = static_cast<float>(VARIANT_B_MATERIAL_FORCE(
+        out_force, &out_impulse_mag, &out_slide_limit,
+        field<Word>(self, 0x10), plane_mat_id, channel_val,
+        plane_normal, vt_dir, anchor_dir,
+        vn, vt_len, penetration_word, anchor_t_len, friction_scale));
+
+    if (anchor_t_len > out_slide_limit) {
+        const double ratio = static_cast<double>(out_slide_limit) / anchor_t_len;
+        anchor_delta[0] = static_cast<float>(static_cast<double>(anchor_delta[0]) * ratio);
+        anchor_delta[1] = static_cast<float>(static_cast<double>(anchor_delta[1]) * ratio);
+        anchor_delta[2] = static_cast<float>(static_cast<double>(anchor_delta[2]) * ratio);
+        contact_anchor[0] = static_cast<float>(static_cast<double>(world_pt_frame[0]) - anchor_delta[0]);
+        contact_anchor[1] = static_cast<float>(static_cast<double>(world_pt_frame[1]) - anchor_delta[1]);
+        contact_anchor[2] = static_cast<float>(static_cast<double>(world_pt_frame[2]) - anchor_delta[2]);
+    }
+
+    const double scaled_resp =
+        static_cast<double>(VARIANT_B_MATERIAL_RESPONSE(plane_mat_id)) * force_mag;
+    const double two_val = as_double(VARIANT_B_DOUBLE_TWO);
+    const bool should_queue =
+        (force_mag > as_float(VARIANT_B_ZERO) &&
+         (std::fabs(static_cast<double>(vn)) > two_val ||
+          std::fabs(static_cast<double>(vt_len)) > two_val)) ||
+        (scaled_resp > as_float(VARIANT_B_CONTACT_CLIP));
+
+    if (should_queue) {
+        float contact_pos_world[3];
+        const float* contact_pos_ptr = world_pt_frame;
+        if (other_body != nullptr) {
+            const auto* self_pos = reinterpret_cast<const float*>(self_body + 0x98);
+            contact_pos_world[0] = static_cast<float>(static_cast<double>(self_pos[0]) + r_self[0]);
+            contact_pos_world[1] = static_cast<float>(static_cast<double>(self_pos[1]) + r_self[1]);
+            contact_pos_world[2] = static_cast<float>(static_cast<double>(self_pos[2]) + r_self[2]);
+            contact_pos_ptr = contact_pos_world;
+        }
+        void* other_body_arg =
+            (other_body != nullptr && field<std::int32_t>(other_body, 0x1a4) >= 0) ? other_body : nullptr;
+        VARIANT_B_QUEUE_CONTACT(
+            self, force_mag, field<Word>(self, 0x10), plane_mat_id,
+            contact_pos_ptr, local_pt, world_pt_frame, self_body + 0xa4,
+            bit_copy<Word>(vn), vt_len, other_body_arg, plane_normal);
+    }
+
+    if (field<Word>(self_body, 0x1a0) != 0u || static_cast<std::int32_t>(plane_mat_id) < 0x11) {
+        auto* self_force = reinterpret_cast<float*>(self_body + 0x160);
+        self_force[0] = static_cast<float>(static_cast<double>(self_force[0]) + out_force[0]);
+        self_force[1] = static_cast<float>(static_cast<double>(self_force[1]) + out_force[1]);
+        self_force[2] = static_cast<float>(static_cast<double>(self_force[2]) + out_force[2]);
+
+        float self_torque_delta[3];
+        self_torque_delta[2] = static_cast<float>(
+            static_cast<double>(out_force[1]) * r_self[0] - static_cast<double>(r_self[1]) * out_force[0]);
+        self_torque_delta[0] = static_cast<float>(
+            static_cast<double>(out_force[2]) * r_self[1] - static_cast<double>(out_force[1]) * r_self[2]);
+        self_torque_delta[1] = static_cast<float>(
+            static_cast<double>(r_self[2]) * out_force[0] - static_cast<double>(out_force[2]) * r_self[0]);
+
+        auto* self_torque = reinterpret_cast<float*>(self_body + 0x16c);
+        self_torque[0] = static_cast<float>(static_cast<double>(self_torque[0]) + self_torque_delta[0]);
+        self_torque[1] = static_cast<float>(static_cast<double>(self_torque[1]) + self_torque_delta[1]);
+        self_torque[2] = static_cast<float>(static_cast<double>(self_torque[2]) + self_torque_delta[2]);
+    }
+
+    if (other_body != nullptr && field<Word>(other_body, 0x1a0) != 0u) {
+        auto* other_force = reinterpret_cast<float*>(other_body + 0x160);
+        other_force[0] = static_cast<float>(static_cast<double>(other_force[0]) - out_force[0]);
+        other_force[1] = static_cast<float>(static_cast<double>(other_force[1]) - out_force[1]);
+        other_force[2] = static_cast<float>(static_cast<double>(other_force[2]) - out_force[2]);
+
+        float other_torque_delta[3];
+        other_torque_delta[2] = static_cast<float>(
+            static_cast<double>(out_force[1]) * delta_pos[0] - static_cast<double>(delta_pos[1]) * out_force[0]);
+        other_torque_delta[0] = static_cast<float>(
+            static_cast<double>(out_force[2]) * delta_pos[1] - static_cast<double>(out_force[1]) * delta_pos[2]);
+        other_torque_delta[1] = static_cast<float>(
+            static_cast<double>(delta_pos[2]) * out_force[0] - static_cast<double>(out_force[2]) * delta_pos[0]);
+
+        auto* other_torque = reinterpret_cast<float*>(other_body + 0x16c);
+        other_torque[0] = static_cast<float>(static_cast<double>(other_torque[0]) - other_torque_delta[0]);
+        other_torque[1] = static_cast<float>(static_cast<double>(other_torque[1]) - other_torque_delta[1]);
+        other_torque[2] = static_cast<float>(static_cast<double>(other_torque[2]) - other_torque_delta[2]);
     }
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
-// Variant A: marshal the model evaluator, project its impulse and queue the contact.
-__declspec(naked) void __fastcall solve_variant_a_contact_00576910(void*, void*, Word, Word, Word, Word, Word) {
-    __asm {
-        sub esp, 0x5c
-        push ebp
-        push esi
-        mov esi, dword ptr [esp + 0x6c]
-        push edi
-        mov ebp, ecx
-        test dword ptr [esi + 0x4], 0x40000000
-        jne slot_576d5f
-        mov edi, dword ptr [esp + 0x6c]
-        push ebx
-        mov eax, dword ptr [edi + 0x4]
-        test eax, eax
-        je slot_576a68
-        mov ecx, dword ptr [ebp + 0x4]
-        mov eax, dword ptr [esp + 0x78]
-        add ecx, 0xf0
-        push eax
-        lea edx, [esp + 0x64]
-        push ecx
-        push edx
-        call transform_replay_vector_005f6830
-        mov eax, dword ptr [edi + 0x4]
-        lea edx, [esp + 0x48]
-        lea ecx, [eax + 0x124]
-        add eax, 0xf0
-        push ecx
-        push eax
-        push edx
-        call transform_replay_vector_005f6830
-        mov ecx, dword ptr [ebp + 0x4]
-        mov eax, dword ptr [edi + 0x4]
-        add ecx, 0x98
-        add eax, 0x98
-        lea edx, [esp + 0x48]
-        add esp, 0x18
-        fld dword ptr [ecx]
-        fsub dword ptr [eax]
-        mov dword ptr [esp + 0x14], edx
-        fstp dword ptr [esp + 0x30]
-        fld dword ptr [ecx + 0x4]
-        fsub dword ptr [eax + 0x4]
-        fstp dword ptr [esp + 0x34]
-        fld dword ptr [ecx + 0x8]
-        fsub dword ptr [eax + 0x8]
-        lea eax, [esp + 0x60]
-        lea ecx, [esp + 0x30]
-        mov dword ptr [esp + 0x70], eax
-        mov dword ptr [esp + 0x10], ecx
-        fstp dword ptr [esp + 0x38]
-        mov eax, dword ptr [esp + 0x14]
-        mov ebx, dword ptr [esp + 0x10]
-        mov ecx, dword ptr [esp + 0x70]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 0x4]
-        fadd dword ptr [ecx + 0x4]
-        fld dword ptr [ebx + 0x8]
-        fadd dword ptr [ecx + 0x8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 0x4]
-        fstp dword ptr [eax + 0x8]
-        fld dword ptr [esp + 0x34]
-        fmul dword ptr [esp + 0x3c]
-        fld dword ptr [esp + 0x40]
-        fmul dword ptr [esp + 0x30]
-        mov eax, dword ptr [edi + 0x4]
-        lea ecx, [esp + 0x48]
-        add eax, 0xa4
-        lea edx, [esp + 0x48]
-        fsubp st(1), st(0)
-        mov dword ptr [esp + 0x70], eax
-        mov dword ptr [esp + 0x14], ecx
-        mov dword ptr [esp + 0x10], edx
-        fstp dword ptr [esp + 0x50]
-        fld dword ptr [esp + 0x40]
-        fmul dword ptr [esp + 0x38]
-        fld dword ptr [esp + 0x44]
-        fmul dword ptr [esp + 0x34]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x48]
-        fld dword ptr [esp + 0x44]
-        fmul dword ptr [esp + 0x30]
-        fld dword ptr [esp + 0x38]
-        fmul dword ptr [esp + 0x3c]
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x4c]
-        mov eax, dword ptr [esp + 0x10]
-        mov ebx, dword ptr [esp + 0x14]
-        mov ecx, dword ptr [esp + 0x70]
-        fld dword ptr [ebx]
-        fadd dword ptr [ecx]
-        fld dword ptr [ebx + 0x4]
-        fadd dword ptr [ecx + 0x4]
-        fld dword ptr [ebx + 0x8]
-        fadd dword ptr [ecx + 0x8]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 0x4]
-        fstp dword ptr [eax + 0x8]
-        lea eax, [esp + 0x48]
-        mov dword ptr [esp + 0x10], eax
-        jmp slot_576a70
-    slot_576a68:
-        lea eax, [server_zero_state_00760000 + 0x5d4980]
-        mov dword ptr [esp + 0x10], eax
-    slot_576a70:
-        mov byte ptr [server_zero_state_00760000 + 0x556368], 0x0
-        mov dword ptr [server_zero_state_00760000 + 0x51d800], 0x0
-        mov dword ptr [server_zero_state_00760000 + 0x51d7fc], 0x0
-        mov eax, dword ptr [edi + 0x4]
-        mov edx, dword ptr [esi]
-        push eax
-        mov ecx, esi
-        call dword ptr [edx + 0xc]
-        mov esi, eax
-        mov eax, dword ptr [ebp + 0x4]
-        mov ecx, dword ptr [eax + 0x1ac]
-        mov dword ptr [esp + 0x70], ecx
-        mov ecx, dword ptr [edi + 0x4]
-        test ecx, ecx
-        je slot_576aba
-        fld dword ptr [esp + 0x70]
-        fmul dword ptr [ecx + 0x1ac]
-        fstp dword ptr [esp + 0x70]
-    slot_576aba:
-        mov ecx, dword ptr [eax + 0x1a0]
-        mov ebx, dword ptr [esp + 0x74]
-        test ecx, ecx
-        jne slot_576b10
-        mov edx, dword ptr [ebx + 0x4]
-        and edx, 0x3fffffff
-        cmp edx, 0x11
-        jl slot_576b10
-        mov dword ptr [esp + 0x74], 0x0
-        mov dword ptr [esp + 0x18], 0x0
-        mov dword ptr [esp + 0x1c], 0x0
-        mov dword ptr [esp + 0x20], 0x0
-        mov dword ptr [esp + 0x24], 0x0
-        mov dword ptr [esp + 0x28], 0x0
-        mov dword ptr [esp + 0x2c], 0x0
-        jmp slot_576b5a
-    slot_576b10:
-        mov eax, dword ptr [ebx + 0x4]
-        mov ecx, dword ptr [esi + 0xc]
-        mov edx, dword ptr [esi + 0x8]
-        and eax, 0x3fffffff
-        push eax
-        mov eax, dword ptr [esi + 0x4]
-        push ecx
-        mov ecx, dword ptr [esi]
-        push edx
-        mov edx, dword ptr [ebp + 0x41]
-        push eax
-        mov eax, dword ptr [esp + 0x90]
-        push ecx
-        mov ecx, dword ptr [esp + 0x24]
-        push edx
-        push eax
-        mov eax, dword ptr [esp + 0x8c]
-        lea edx, [esp + 0x40]
-        push ecx
-        push edx
-        lea ecx, [esp + 0x3c]
-        push eax
-        push ecx
-        call solve_variant_model_0055dcf0
-        fstp dword ptr [esp + 0xa0]
-        add esp, 0x2c
-    slot_576b5a:
-        mov edx, dword ptr [ebx + 0x4]
-        and edx, 0x3fffffff
-        push edx
-        call model_material_response_00579960
-        fmul dword ptr [esp + 0x78]
-        mov eax, dword ptr [esi]
-        add esp, 0x4
-        mov dword ptr [esp + 0x54], eax
-        mov ecx, dword ptr [esi + 0x4]
-        fcomp dword ptr [spring_clip]
-        mov dword ptr [esp + 0x58], ecx
-        mov edx, dword ptr [esi + 0x8]
-        mov esi, dword ptr [ebp + 0x4]
-        mov cl, byte ptr [server_zero_state_00760000 + 0x556368]
-        add esi, 0xa4
-        mov dword ptr [esp + 0x5c], edx
-        fnstsw ax
-        and eax, 0x4100
-        je slot_576bc1
-        fld dword ptr [esp + 0x74]
-        fcomp dword ptr [zero]
-        fnstsw ax
-        and eax, 0x4100
-        jne slot_576c53
-        test cl, cl
-        je slot_576c53
-    slot_576bc1:
-        mov eax, dword ptr [edi + 0x4]
-        neg cl
-        sbb ecx, ecx
-        and ecx, 0x2000000
-        mov dword ptr [esp + 0x70], ecx
-        lea ecx, [esp + 0x24]
-        test eax, eax
-        je slot_576bf6
-        lea ecx, [esp + 0x30]
-        add eax, 0xf0
-        push ecx
-        lea edx, [esp + 0x34]
-        push eax
-        push edx
-        call transform_listener_vector_005f6dc0
-        add esp, 0xc
-        lea ecx, [esp + 0x30]
-    slot_576bf6:
-        mov eax, dword ptr [edi + 0x4]
-        test eax, eax
-        je slot_576c07
-        mov edx, dword ptr [eax + 0x1a4]
-        test edx, edx
-        jge slot_576c09
-    slot_576c07:
-        xor eax, eax
-    slot_576c09:
-        lea edx, [esp + 0x54]
-        push edx
-        mov edx, dword ptr [server_zero_state_00760000 + 0x51d7fc]
-        push eax
-        mov eax, dword ptr [server_zero_state_00760000 + 0x51d800]
-        push eax
-        mov eax, dword ptr [esp + 0x84]
-        push edx
-        mov edx, dword ptr [ebx + 0x4]
-        mov ebx, dword ptr [esp + 0x80]
-        push esi
-        push ecx
-        push eax
-        mov eax, dword ptr [ebp + 0x10]
-        lea ecx, [esp + 0x40]
-        and edx, 0x3fffffff
-        push ecx
-        mov ecx, dword ptr [esp + 0x94]
-        or eax, ebx
-        push edx
-        push eax
-        push ecx
-        push ebp
-        call queue_model_contact_0054a270
-        add esp, 0x30
-    slot_576c53:
-        mov ecx, dword ptr [edi + 0x4]
-        pop ebx
-        test ecx, ecx
-        je slot_576d5f
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [esp + 0x1c]
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [esp + 0x18]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x14]
-        fmul dword ptr [esp + 0x14]
-        faddp st(1), st(0)
-        fcomp dword ptr [zero]
-        fnstsw ax
-        and eax, 0x4100
-        jne slot_576d5f
-        mov eax, dword ptr [ecx + 0x1a0]
-        test eax, eax
-        je slot_576d5f
-        fld dword ptr [ecx + 0x160]
-        fsub dword ptr [esp + 0x14]
-        fstp dword ptr [ecx + 0x160]
-        fld dword ptr [ecx + 0x164]
-        fsub dword ptr [esp + 0x18]
-        fstp dword ptr [ecx + 0x164]
-        fld dword ptr [ecx + 0x168]
-        fsub dword ptr [esp + 0x1c]
-        fstp dword ptr [ecx + 0x168]
-        mov edi, dword ptr [edi + 0x4]
-        fld dword ptr [esp + 0x20]
-        fsub dword ptr [edi + 0x98]
-        fstp dword ptr [esp + 0x20]
-        fld dword ptr [esp + 0x24]
-        fsub dword ptr [edi + 0x9c]
-        fstp dword ptr [esp + 0x24]
-        fld dword ptr [esp + 0x28]
-        fsub dword ptr [edi + 0xa0]
-        fstp dword ptr [esp + 0x28]
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [esp + 0x20]
-        fld dword ptr [esp + 0x24]
-        fmul dword ptr [esp + 0x14]
-        fsubp st(1), st(0)
-        fld dword ptr [esp + 0x24]
-        fmul dword ptr [esp + 0x1c]
-        fld dword ptr [esp + 0x28]
-        fmul dword ptr [esp + 0x18]
-        fsubp st(1), st(0)
-        fld dword ptr [esp + 0x28]
-        fmul dword ptr [esp + 0x14]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [esp + 0x20]
-        fsubp st(1), st(0)
-        fld dword ptr [edi + 0x16c]
-        fsub st(0), st(2)
-        fstp dword ptr [edi + 0x16c]
-        fld dword ptr [edi + 0x170]
-        fsub st(0), st(1)
-        fstp dword ptr [edi + 0x170]
-        fstp st(0)
-        fstp st(0)
-        fld dword ptr [edi + 0x174]
-        fsub st(0), st(1)
-        fstp dword ptr [edi + 0x174]
-        fstp st(0)
-    slot_576d5f:
-        pop edi
-        pop esi
-        pop ebp
-        add esp, 0x5c
-        ret 0x14
+// Server 00576910: Variant A: marshal the model evaluator, project its impulse and queue the contact.
+void __fastcall solve_variant_a_contact_00576910(
+    void* self, void*, Word other_obj_word, Word plane_obj_word, Word local_pt_word,
+    Word, Word contact_state_word) {
+    auto* plane_obj = reinterpret_cast<void*>(plane_obj_word);
+    if ((field<Word>(plane_obj, 0x04) & 0x40000000u) != 0u) {
+        return;
+    }
+
+    auto* other_obj = reinterpret_cast<void*>(other_obj_word);
+    const auto* local_pt = reinterpret_cast<const float*>(local_pt_word);
+    auto* contact_state = reinterpret_cast<void*>(contact_state_word);
+    auto* self_body = field<std::uint8_t*>(self, 0x04);
+    auto* other_body = field<std::uint8_t*>(other_obj, 0x04);
+
+    float delta_pos[3] = {0.0f, 0.0f, 0.0f};
+    float other_vel[3] = {0.0f, 0.0f, 0.0f};
+    const float* vel_ptr = nullptr;
+
+    if (other_body != nullptr) {
+        float r_self[3];
+        transform_replay_vector_005f6830(
+            r_self, reinterpret_cast<const float*>(self_body + 0xf0), local_pt);
+
+        float other_omega_world[3];
+        transform_replay_vector_005f6830(
+            other_omega_world,
+            reinterpret_cast<const float*>(other_body + 0xf0),
+            reinterpret_cast<const float*>(other_body + 0x124));
+
+        const auto* self_pos = reinterpret_cast<const float*>(self_body + 0x98);
+        const auto* other_pos = reinterpret_cast<const float*>(other_body + 0x98);
+        delta_pos[0] = static_cast<float>(static_cast<double>(self_pos[0]) - other_pos[0]);
+        delta_pos[1] = static_cast<float>(static_cast<double>(self_pos[1]) - other_pos[1]);
+        delta_pos[2] = static_cast<float>(static_cast<double>(self_pos[2]) - other_pos[2]);
+
+        other_vel[2] = static_cast<float>(
+            static_cast<double>(delta_pos[1]) * other_omega_world[0] -
+            static_cast<double>(other_omega_world[1]) * delta_pos[0]);
+        other_vel[0] = static_cast<float>(
+            static_cast<double>(other_omega_world[1]) * delta_pos[2] -
+            static_cast<double>(other_omega_world[2]) * delta_pos[1]);
+        other_vel[1] = static_cast<float>(
+            static_cast<double>(other_omega_world[2]) * delta_pos[0] -
+            static_cast<double>(delta_pos[2]) * other_omega_world[0]);
+
+        const auto* other_lin_vel = reinterpret_cast<const float*>(other_body + 0xa4);
+        other_vel[0] = static_cast<float>(static_cast<double>(other_vel[0]) + other_lin_vel[0]);
+        other_vel[1] = static_cast<float>(static_cast<double>(other_vel[1]) + other_lin_vel[1]);
+        other_vel[2] = static_cast<float>(static_cast<double>(other_vel[2]) + other_lin_vel[2]);
+        vel_ptr = other_vel;
+    } else {
+        vel_ptr = reinterpret_cast<const float*>(server_zero_state_00760000 + 0x5d4980);
+    }
+
+    auto* state = server_zero_state_00760000;
+    field<std::uint8_t>(state, 0x556368) = 0;
+    field<Word>(state, 0x51d800) = 0;
+    field<Word>(state, 0x51d7fc) = 0;
+
+    using PlaneQueryFn = const float*(__fastcall*)(void*, void*, void*);
+    const auto* plane_vtable = *reinterpret_cast<const void* const* const*>(plane_obj);
+    const float* plane_coeff = reinterpret_cast<PlaneQueryFn>(plane_vtable[3])(
+        plane_obj, nullptr, other_body);
+
+    float friction_scale = field<float>(self_body, 0x1ac);
+    if (other_body != nullptr) {
+        friction_scale = static_cast<float>(
+            static_cast<double>(friction_scale) * field<float>(other_body, 0x1ac));
+    }
+
+    const Word plane_mat_id = field<Word>(plane_obj, 0x04) & 0x3fffffffu;
+    float out_force[3] = {0.0f, 0.0f, 0.0f};
+    float out_pos[3] = {0.0f, 0.0f, 0.0f};
+    float force_mag = 0.0f;
+
+    if (field<Word>(self_body, 0x1a0) != 0u || static_cast<std::int32_t>(plane_mat_id) < 0x11) {
+        force_mag = solve_variant_model_0055dcf0(
+            out_force, bit_copy<Word>(friction_scale), out_pos, vel_ptr,
+            contact_state, field<Word>(self, 0x41),
+            plane_coeff[0], plane_coeff[1], plane_coeff[2], plane_coeff[3], plane_mat_id);
+    }
+
+    const double scaled_resp =
+        static_cast<double>(model_material_response_00579960(plane_mat_id)) * force_mag;
+    const float plane_normal_copy[3] = {plane_coeff[0], plane_coeff[1], plane_coeff[2]};
+    const std::uint8_t surface_flag = field<std::uint8_t>(state, 0x556368);
+
+    if (scaled_resp > as_float(spring_clip) ||
+        (force_mag > as_float(zero) && surface_flag != 0u)) {
+        const Word extra_flag = surface_flag != 0u ? 0x2000000u : 0u;
+        const float* pos_arg7 = out_pos;
+        if (other_body != nullptr) {
+            transform_listener_vector_005f6dc0(
+                delta_pos, reinterpret_cast<const float*>(other_body + 0xf0), delta_pos);
+            pos_arg7 = delta_pos;
+        }
+        void* other_body_arg =
+            (other_body != nullptr && field<std::int32_t>(other_body, 0x1a4) >= 0) ? other_body : nullptr;
+        queue_model_contact_0054a270(
+            self, force_mag, field<Word>(self, 0x10) | extra_flag, plane_mat_id,
+            out_pos, local_pt, pos_arg7, self_body + 0xa4,
+            field<Word>(state, 0x51d7fc), field<float>(state, 0x51d800),
+            other_body_arg, plane_normal_copy);
+    }
+
+    if (other_body != nullptr) {
+        const double force_sq =
+            (static_cast<double>(out_force[2]) * out_force[2] +
+             static_cast<double>(out_force[1]) * out_force[1]) +
+            static_cast<double>(out_force[0]) * out_force[0];
+        if (force_sq > as_float(zero) && field<Word>(other_body, 0x1a0) != 0u) {
+            auto* other_force = reinterpret_cast<float*>(other_body + 0x160);
+            other_force[0] = static_cast<float>(static_cast<double>(other_force[0]) - out_force[0]);
+            other_force[1] = static_cast<float>(static_cast<double>(other_force[1]) - out_force[1]);
+            other_force[2] = static_cast<float>(static_cast<double>(other_force[2]) - out_force[2]);
+
+            const auto* other_pos = reinterpret_cast<const float*>(other_body + 0x98);
+            const float rx = static_cast<float>(static_cast<double>(out_pos[0]) - other_pos[0]);
+            const float ry = static_cast<float>(static_cast<double>(out_pos[1]) - other_pos[1]);
+            const float rz = static_cast<float>(static_cast<double>(out_pos[2]) - other_pos[2]);
+
+            const double tz = static_cast<double>(out_force[1]) * rx - static_cast<double>(ry) * out_force[0];
+            const double tx = static_cast<double>(ry) * out_force[2] - static_cast<double>(rz) * out_force[1];
+            const double ty = static_cast<double>(rz) * out_force[0] - static_cast<double>(out_force[2]) * rx;
+
+            auto* other_torque = reinterpret_cast<float*>(other_body + 0x16c);
+            other_torque[0] = static_cast<float>(static_cast<double>(other_torque[0]) - tx);
+            other_torque[1] = static_cast<float>(static_cast<double>(other_torque[1]) - ty);
+            other_torque[2] = static_cast<float>(static_cast<double>(other_torque[2]) - tz);
+        }
     }
 }
 #endif

@@ -61,32 +61,12 @@ void __cdecl reset(void* object,void* cursor) {
     static_cast<core::StartupModelFields*>(object)->initialize_0053a460();
     register_models(object,cursor,false);
 }
-// Retain the raw first-query pointer above AL while the second query sees its pending word.
-__declspec(naked) void __cdecl fill_rows(void*,void*) {
-    __asm {
-        push esi
-        push edi
-        mov esi,[esp+0ch]
-        mov edi,[esp+10h]
-        mov edx,[esi]
-        mov ecx,esi
-        call dword ptr [edx+54h]
-        mov al,[eax+4eh]
-        mov edx,[esi]
-        and al,1
-        mov ecx,esi
-        push eax
-        call dword ptr [edx+54h]
-        xor ecx,ecx
-        mov cl,[eax+65h]
-        push ecx
-        push edi
-        call fill_missing_recorded_rows_00594be0
-        add esp,0ch
-        pop edi
-        pop esi
-        ret
-    }
+void __cdecl fill_rows(void* object,void* output) {
+    const auto first=query(object,0x54u);
+    const auto flag=static_cast<std::uint32_t>(recording_byte(first+0x4eu)&1u);
+    const auto second=query(object,0x54u);
+    const auto count=static_cast<std::uint32_t>(recording_byte(second+0x65u));
+    fill_missing_recorded_rows_00594be0(output,count,flag);
 }
 void __cdecl initialize(void* object,void* scratch) {
     static_cast<SessionResults*>(object)->reset_clocks_005397e0();
@@ -144,27 +124,10 @@ void __cdecl initialize(void* object,void* scratch) {
     clear_words(object,0x29426u,12);
 }
 }
-// Main 00539730, 151 bytes. Keep the return-adjacent cursor at the native entry.
-__declspec(naked) void __thiscall SessionResults::reset_results_00539730() {
-    __asm {
-        push ecx
-        push ebx
-        push ebp
-        mov ebp,ecx
-        push esi
-        push edi
-        lea eax,[esp+10h]
-        push eax
-        push ebp
-        call session_initialize_detail::reset_results
-        add esp,8
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        pop ecx
-        ret
-    }
+// Main 00539730, 151 bytes.
+void __thiscall SessionResults::reset_results_00539730() {
+    std::uint32_t cursor=0;
+    session_initialize_detail::reset_results(this,&cursor);
 }
 // Main 005397E0, 67 bytes.
 void __thiscall SessionResults::reset_clocks_005397e0() {
@@ -177,45 +140,15 @@ void __thiscall SessionResults::reset_clocks_005397e0() {
     word(this,0x127eu)=word(core::model_weight_selection_00bdbd00);
     word(this,0x1282u)=word(core::model_prepare_direction_00bddde0);
 }
-// Main 00539AF0, 122 bytes. The model iterator owns the original S-4 word.
-__declspec(naked) void __thiscall SessionResults::reset_00539af0() {
-    __asm {
-        push ecx
-        push esi
-        push edi
-        mov esi,ecx
-        lea eax,[esp+8]
-        push eax
-        push esi
-        call session_initialize_detail::reset
-        add esp,8
-        pop edi
-        pop esi
-        pop ecx
-        ret
-    }
+// Main 00539AF0, 122 bytes.
+void __thiscall SessionResults::reset_00539af0() {
+    std::uint32_t cursor=0;
+    session_initialize_detail::reset(this,&cursor);
 }
-// Main 00539BC0, 408 bytes. Preserve the original mutable scratch word.
-__declspec(naked) void __thiscall SessionResults::initialize_00539bc0() {
-    __asm {
-        push ecx
-        push ebx
-        push ebp
-        push esi
-        push edi
-        mov esi,ecx
-        lea eax,[esp+10h]
-        push eax
-        push esi
-        call session_initialize_detail::initialize
-        add esp,8
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        pop ecx
-        ret
-    }
+// Main 00539BC0, 408 bytes.
+void __thiscall SessionResults::initialize_00539bc0() {
+    std::uint32_t scratch=0;
+    session_initialize_detail::initialize(this,&scratch);
 }
 // Main 00539B80, 60 bytes. Counts are signed; session kinds are 16-bit values at stride eight.
 std::int32_t __cdecl first_race_session_00539b80() {

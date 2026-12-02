@@ -3,102 +3,41 @@
 namespace nr2003::core {
 using nr::physics::track_zero_006ea454;
 using nr::physics::normalize_track_vector_005f6a70;
+
 // NR2003.exe 005F5D60, 231 bytes. Unordered normals take the same path as nonzero normals.
-__declspec(noinline) std::uint32_t __cdecl track_direction_angles_005f5d60(void*, void*, void*, void*, const void*) {
-    struct Capture { volatile std::uint32_t* incoming; void* direction; const void* normal; } volatile saved;
-    volatile std::uint32_t matrix[9];
-    std::uint16_t status;
-    __asm {
-        lea eax, [ebp + 8]
-        mov saved.incoming, eax
-        mov edi, [eax + 010h]
-        mov saved.normal, edi
-        fld dword ptr [edi + 8]
-        fcomp dword ptr [track_zero_006ea454]
-        fnstsw status
+std::uint32_t __cdecl track_direction_angles_005f5d60(
+    void* first, void* second, void* third, void* direction, const void* normal) {
+    const float zero = *reinterpret_cast<const float*>(&track_zero_006ea454);
+    const float nz = track_reset_field<float>(normal, 8);
+    if (!(nz == zero)) {
+        const float dx = track_reset_field<float>(direction, 0);
+        const float dy = track_reset_field<float>(direction, 4);
+        const float nx = track_reset_field<float>(normal, 0);
+        const float ny = track_reset_field<float>(normal, 4);
+        track_reset_field<float>(direction, 8) = -(dx * nx + ny * dy) / nz;
+        normalize_track_vector_005f6a70(static_cast<float*>(direction));
+
+        const float ndx = track_reset_field<float>(direction, 0);
+        const float ndy = track_reset_field<float>(direction, 4);
+        const float ndz = track_reset_field<float>(direction, 8);
+        const float rnx = track_reset_field<float>(normal, 0);
+        const float rny = track_reset_field<float>(normal, 4);
+        const float rnz = track_reset_field<float>(normal, 8);
+
+        float matrix[9];
+        matrix[0] = ndx;
+        matrix[1] = ndz * rny - ndy * rnz;
+        matrix[2] = rnx;
+        matrix[3] = ndy;
+        matrix[4] = ndx * rnz - ndz * rnx;
+        matrix[5] = rny;
+        matrix[6] = ndz;
+        matrix[7] = rnx * ndy - rny * ndx;
+        matrix[8] = rnz;
+        return extract_track_frame_angles_005f74c0(first, second, third, matrix);
     }
-    if ((status & 0x4400u) == 0x4400u || (status & 0x4400u) == 0) {
-        __asm {
-            mov eax, saved.incoming
-            mov esi, [eax + 0ch]
-            mov saved.direction, esi
-            mov edi, saved.normal
-            push esi
-            fld dword ptr [esi]
-            fmul dword ptr [edi]
-            fld dword ptr [edi + 4]
-            fmul dword ptr [esi + 4]
-            faddp st(1), st(0)
-            fdiv dword ptr [edi + 8]
-            fchs
-            fstp dword ptr [esi + 8]
-            call normalize_track_vector_005f6a70
-            mov esi, saved.direction
-            mov edi, saved.normal
-            fld dword ptr [edi]
-            fmul dword ptr [esi + 4]
-            fld dword ptr [edi + 4]
-            fmul dword ptr [esi]
-        }
-        const auto direction_x = track_reset_field<std::uint32_t>(saved.direction, 0);
-        const auto direction_y = track_reset_field<std::uint32_t>(saved.direction, 4);
-        const auto direction_z = track_reset_field<std::uint32_t>(saved.direction, 8);
-        matrix[0] = direction_x;
-        __asm {
-            mov esi, saved.direction
-            mov edi, saved.normal
-            fsubp st(1), st(0)
-            fld dword ptr [esi + 8]
-            fmul dword ptr [edi + 4]
-            fld dword ptr [esi + 4]
-            fmul dword ptr [edi + 8]
-        }
-        const auto normal_x = track_reset_field<std::uint32_t>(saved.normal, 0);
-        matrix[3] = direction_y;
-        const auto normal_y = track_reset_field<std::uint32_t>(saved.normal, 4);
-        matrix[6] = direction_z;
-        __asm {
-            mov esi, saved.direction
-            mov edi, saved.normal
-            fsubp st(1), st(0)
-            fld dword ptr [esi]
-            fmul dword ptr [edi + 8]
-            fld dword ptr [esi + 8]
-            fmul dword ptr [edi]
-        }
-        const auto normal_z = track_reset_field<std::uint32_t>(saved.normal, 8);
-        matrix[2] = normal_x;
-        matrix[5] = normal_y;
-        std::uint32_t result;
-        __asm {
-            mov eax, saved.incoming
-            mov ecx, [eax + 8]
-            fsubp st(1), st(0)
-            fxch st(1)
-            fstp dword ptr matrix[4]
-            lea edx, matrix
-            mov edi, normal_z
-            mov dword ptr matrix[32], edi
-            mov edx, [eax + 4]
-            lea esi, matrix
-            push esi
-            fstp dword ptr matrix[16]
-            mov eax, [eax]
-            push ecx
-            fstp dword ptr matrix[28]
-            push edx
-            push eax
-            call extract_track_frame_angles_005f74c0
-            add esp, 014h
-            mov result, eax
-        }
-        return result;
-    }
-    auto* direction = reinterpret_cast<void*>(saved.incoming[3]);
-    auto* first = reinterpret_cast<void*>(saved.incoming[0]);
-    auto* second = reinterpret_cast<void*>(saved.incoming[1]);
+
     track_reset_field<std::uint32_t>(direction, 8) = 0;
-    auto* third = reinterpret_cast<void*>(saved.incoming[2]);
     track_reset_field<std::uint32_t>(first, 0) = 0;
     track_reset_field<std::uint32_t>(second, 0) = 0;
     track_reset_field<std::uint32_t>(third, 0) = 0;

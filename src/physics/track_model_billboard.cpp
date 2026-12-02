@@ -35,19 +35,9 @@ void __fastcall dispose_model_billboard_005d9b50(void* object) {
     word(original, 0x6c) = 0;
     dispose_grouping_node_005d8dc0(original);
 }
-__declspec(noinline) std::uint32_t __fastcall copy_model_billboard_005d9b80(void* object, void*, void*, void*) {
+__declspec(noinline) std::uint32_t __fastcall copy_model_billboard_005d9b80(void* object, void*, void* destination, void* context) {
     auto* source = object;
-    auto* incoming = static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    auto* destination = pointer(incoming[0]);
-    std::uint32_t raw;
-    __asm {
-        mov eax, incoming
-        push dword ptr [eax+4]
-        push destination
-        mov ecx, source
-        call copy_grouping_node_data_005d8dd0
-        mov raw, eax
-    }
+    auto raw = static_cast<std::uint32_t>(copy_grouping_node_data_005d8dd0(source, nullptr, destination, context));
     const auto copied = static_cast<std::uint8_t>(raw);
     if (copied) {
         for (std::uint32_t offset = 0x3c; offset != 0x6c; offset += 4) {
@@ -58,7 +48,7 @@ __declspec(noinline) std::uint32_t __fastcall copy_model_billboard_005d9b80(void
         auto* child = pointer(word(source, 0x6c));
         if (child) {
             using Clone = void* (__thiscall*)(void*, void*);
-            raw = address(method<Clone>(child, 0x14)(child, pointer(incoming[1])));
+            raw = address(method<Clone>(child, 0x14)(child, context));
             word(destination, 0x6c) = raw;
             if (!raw) return 0;
         }
@@ -70,43 +60,18 @@ void __fastcall describe_model_billboard_005d9c10(void* object, void*, void* vis
     auto* context = visitor;
     std::uint32_t scope;
     nr2003::menus::begin_renderer_description_005d8b90(&scope, nullptr, context, original);
-    // Both native diagnostic packets stay pending until the second call returns.
-    __asm {
-        mov esi, original
-        mov ebx, context
-        mov eax, [esi+50h]
-        mov ecx, [esi+4Ch]
-        mov edx, [esi+48h]
-        push eax
-        mov eax, [esi+44h]
-        push ecx
-        mov ecx, [esi+40h]
-        push edx
-        mov edx, [esi+3Ch]
-        push eax
-        lea edi, [ebx+4]
-        push ecx
-        push edx
-        push edi
-        push offset billboard_translation_format_007549bc
-        call nr2003::menus::renderer_diagnostic_006c75a5
-        mov eax, [esi+68h]
-        mov ecx, [esi+64h]
-        mov edx, [esi+60h]
-        push eax
-        mov eax, [esi+5Ch]
-        push ecx
-        mov ecx, [esi+58h]
-        push edx
-        mov edx, [esi+54h]
-        push eax
-        push ecx
-        push edx
-        push edi
-        push offset billboard_axis_format_007549e0
-        call nr2003::menus::renderer_diagnostic_006c75a5
-        add esp, 40h
-    }
+    // Main 005D9C10. Pass double payloads as raw x86 argument words.
+    auto* indent = add(context, 4);
+    nr2003::menus::renderer_diagnostic_006c75a5(
+        billboard_translation_format_007549bc, indent,
+        word(original, 0x3c), word(original, 0x40),
+        word(original, 0x44), word(original, 0x48),
+        word(original, 0x4c), word(original, 0x50));
+    nr2003::menus::renderer_diagnostic_006c75a5(
+        billboard_axis_format_007549e0, indent,
+        word(original, 0x54), word(original, 0x58),
+        word(original, 0x5c), word(original, 0x60),
+        word(original, 0x64), word(original, 0x68));
     auto* child = pointer(word(original, 0x6c));
     if (child) {
         using Describe = void(__thiscall*)(void*, void*);

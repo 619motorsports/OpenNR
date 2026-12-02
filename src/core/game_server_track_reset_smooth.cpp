@@ -8,12 +8,10 @@ using Byte = std::uint8_t;
 using Word = std::uint32_t;
 using namespace nr2003::core;
 
-Word read_channels(Byte* channels, volatile Word* homes) {
-    auto* first = reinterpret_cast<volatile Word*>(homes[0]);
-    *first = server_packet_field<Word>(channels, 0x494);
+Word read_channels(Byte* channels, void* first, void* second) {
+    *static_cast<volatile Word*>(first) = server_packet_field<Word>(channels, 0x494);
     const auto second_value = server_packet_field<Word>(channels, 0x498);
-    auto* second = reinterpret_cast<volatile Word*>(homes[1]);
-    *second = second_value;
+    *static_cast<volatile Word*>(second) = second_value;
     return second_value;
 }
 
@@ -47,12 +45,10 @@ void smooth_channels(Byte* model, ReadChannels read) {
 
 #if defined(NR2003_SERVER_TRACK_RESET)
 namespace nr2003::server {
-// Server 0051B8F0 reloads the second output pointer after writing the first.
+// Server 0051B8F0.
 __declspec(noinline) std::uint32_t __fastcall read_track_reset_channels_0051b8f0(
     void* channel, void*, void* first, void* second) {
-    __asm__ volatile("" : : "m"(first), "m"(second));
-    auto* homes = static_cast<Byte*>(__builtin_frame_address(0)) + 8;
-    return read_channels(static_cast<Byte*>(channel), reinterpret_cast<volatile Word*>(homes));
+    return read_channels(static_cast<Byte*>(channel), first, second);
 }
 
 // Server 0052D6C0.
@@ -64,11 +60,9 @@ void __fastcall smooth_track_reset_0052d6c0(void* model) {
 }
 #else
 namespace nr2003::core {
-// Main 0051BDE0 uses the actual two caller argument words.
+// Main 0051BDE0.
 __declspec(noinline) std::uint32_t __thiscall TrackResetChannels::read_0051bde0(void* first, void* second) {
-    __asm__ volatile("" : : "m"(first), "m"(second));
-    auto* homes = static_cast<Byte*>(__builtin_frame_address(0)) + 8;
-    return read_channels(reinterpret_cast<Byte*>(this), reinterpret_cast<volatile Word*>(homes));
+    return read_channels(reinterpret_cast<Byte*>(this), first, second);
 }
 
 // Main 0052DBB0.

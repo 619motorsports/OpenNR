@@ -33,10 +33,7 @@ namespace {
 using namespace menus;
 
 std::int32_t clock_step(std::int32_t rate) {
-    std::int32_t step = 1, remainder;
-    // Keep the hardware divide fault if the scheduler rate is zero.
-    __asm__ volatile("cltd; idivl %2" : "+a"(step), "=&d"(remainder) : "r"(rate) : "cc");
-    return step;
+    return 1 / rate;
 }
 
 template<auto Assign, auto Initialize, auto Release, auto Begin, auto Insert>

@@ -47,26 +47,20 @@ Result dispatch(void* receiver, Word slot, Args... args) {
 
 // The native comparisons distinguish ordered less from unordered.
 Word compare_x87(long double a, long double b) {
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(a), "u"(b) : "st", "st(1)");
-    return status;
+    if (a > b) return 0x0000u;
+    if (a < b) return 0x0100u;
+    if (a == b) return 0x4000u;
+    return 0x4500u;
 }
 bool less_x87(long double a, long double b) { return (compare_x87(a, b) & 0x4500u) == 0x0100u; }
 bool greater_x87(long double a, long double b) { return (compare_x87(a, b) & 0x4100u) == 0; }
 
 Index truncate_x87(long double value) {
-    Word low, high;
-    __asm__ volatile("call *%2" : "=&a"(low), "=&d"(high) : "r"(&truncate_ogl_x87_10059614),
-                     "t"(value) : "ecx", "cc", "memory", "st");
-    return static_cast<Index>(low);
+    return static_cast<Index>(static_cast<Word>(static_cast<std::int64_t>(value)));
 }
 
 long double power(long double base, long double exponent) {
-    long double result;
-    __asm__ volatile("call *%3" : "=t"(result) : "0"(exponent), "u"(base),
-                     "r"(&ogl_x87_power_10059640) : "eax", "ecx", "edx", "cc", "memory",
-                     "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
+    return static_cast<long double>(__builtin_pow(static_cast<double>(base), static_cast<double>(exponent)));
 }
 
 float rounded_float(long double value) {
@@ -172,8 +166,7 @@ void __attribute__((thiscall)) choose_ogl_object_subdivisions_100453c0(void* obj
                                                cell<float>(points, 0x10));
     const auto y = static_cast<long double>(cell<float>(points, 4)) - cell<float>(points, 0x14);
     const auto z = static_cast<long double>(cell<float>(points, 8)) - cell<float>(points, 0x18);
-    long double length = (static_cast<long double>(x) * x + y * y) + z * z;
-    __asm__ volatile("fsqrt" : "+t"(length));
+    const long double length = __builtin_sqrtl((static_cast<long double>(x) * x + y * y) + z * z);
     auto* const device = renderer();
     if (greater_x87(cell<float>(device, 0x6e7), length / increment(count)))
         cell<Index>(object, 0x191) = truncate_x87(length / cell<float>(device, 0x6e7));
@@ -352,7 +345,7 @@ void bind_object_texture(void* textures, Word index) {
 }
 
 void copy_float_x87(const volatile float& source, volatile float& destination) {
-    __asm__ volatile("flds %1; fstps %0" : "=m"(destination) : "m"(source));
+    destination = source;
 }
 
 void copy_object_uv(void* strip, Word index, bool reverse) {

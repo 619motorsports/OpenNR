@@ -4,6 +4,7 @@
 #include "menus/audio_object_allocate.h"
 #include "runtime/rts_startup.h"
 
+#include <cstring>
 #include <intrin.h>
 #include <stdexcept>
 
@@ -36,17 +37,7 @@ unsigned allocation_bytes(std::uint32_t capacity) {
 }
 
 void copy_bytes(char* destination, const char* source, std::uint32_t count) {
-    __asm {
-        mov edi, destination
-        mov esi, source
-        mov ecx, count
-        mov eax, ecx
-        shr ecx, 2
-        rep movsd
-        mov ecx, eax
-        and ecx, 3
-        rep movsb
-    }
+    if (count != 0) std::memcpy(destination, source, count);
 }
 
 void assign_span(Text& destination, const Text& source, std::uint32_t position,

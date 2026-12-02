@@ -7,10 +7,6 @@
 #include <cstddef>
 #include <cstdint>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__)
-#error Server GroupDescriptor requires Win32 MSVC.
-#endif
-
 #pragma runtime_checks("", off)
 namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
@@ -60,107 +56,49 @@ allocate_model_child_array_005d8860(volatile Word count_home) {
   return status != 0 ? allocation : 0;
 }
 
-// 005D8910. The base returns the receiver in EDX as well as EAX.
-__declspec(naked) void *__fastcall construct_model_group_005d8910(void *) {
-  __asm {
-        push esi
-        mov esi, ecx
-        call construct_grouping_node_005d88b0
-        xor eax, eax
-        mov dword ptr [esi], offset group_descriptor_table_006f763c
-        mov [esi + 3ch], eax
-        mov [esi + 40h], eax
-        mov eax, esi
-        pop esi
-        ret
-  }
+// 005D8910.
+void *__fastcall construct_model_group_005d8910(void *object) {
+  construct_grouping_node_005d88b0(object);
+  auto *const group = static_cast<GroupFields *>(object);
+  group->table = &group_descriptor_table_006f763c;
+  group->child_count = 0;
+  group->children = nullptr;
+  return object;
 }
 
-// 005D7940. The allocator's output word initially contains incoming ECX.
-__declspec(naked) void *__cdecl create_model_group_005d7940() {
-  __asm {
-        push ecx
-        lea eax, [esp]
-        push 44h
-        push eax
-        call _memAlloc
-        add esp, 8h
-        test eax, eax
-        je create_failed
-        mov ecx, [esp]
-        test ecx, ecx
-        je create_failed
-        call construct_model_group_005d8910
-        test eax, eax
-        je create_done
-        inc dword ptr [eax + 4h]
-    create_done:
-        pop ecx
-        ret
-    create_failed:
-        xor eax, eax
-        pop ecx
-        ret
-  }
+// 005D7940.
+void *__cdecl create_model_group_005d7940() {
+  void *allocation = nullptr;
+  if (_memAlloc(&allocation, sizeof(GroupFields)) == 0 || !allocation)
+    return nullptr;
+  void *const object = construct_model_group_005d8910(allocation);
+  if (object)
+    word(object, 4) = word(object, 4) + 1u;
+  return object;
 }
 
-// 005D8930. AL is status; the context argument's low byte saves it.
-__declspec(naked) std::uint8_t __fastcall
-copy_model_group_005d8930(void *, void *, void *, void *) {
-  __asm {
-        push ebx
-        mov ebx, [esp + 0ch]
-        push ebp
-        mov ebp, [esp + 0ch]
-        push esi
-        push edi
-        push ebx
-        push ebp
-        mov edi, ecx
-        call copy_grouping_node_data_005d88e0
-        test al, al
-        mov byte ptr [esp + 18h], al
-        je copy_done
-        mov eax, [edi + 3ch]
-        mov [ebp + 3ch], eax
-        mov ecx, [edi + 3ch]
-        push ecx
-        call allocate_model_child_array_005d8860
-        add esp, 4h
-        mov [ebp + 40h], eax
-        test eax, eax
-        je copy_failed
-        mov eax, [edi + 3ch]
-        xor esi, esi
-        test eax, eax
-        jle copy_success
-    copy_child:
-        mov edx, [edi + 40h]
-        push ebx
-        mov ecx, [edx + esi * 4]
-        mov eax, [ecx]
-        call dword ptr [eax + 14h]
-        mov ecx, [ebp + 40h]
-        mov [ecx + esi * 4], eax
-        mov edx, [ebp + 40h]
-        cmp dword ptr [edx + esi * 4], 0
-        je copy_failed
-        mov eax, [edi + 3ch]
-        inc esi
-        cmp esi, eax
-        jl copy_child
-    copy_success:
-        mov al, byte ptr [esp + 18h]
-        jmp copy_done
-    copy_failed:
-        xor al, al
-    copy_done:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret 8h
+// 005D8930.
+std::uint8_t __fastcall copy_model_group_005d8930(void *source, void *edx,
+                                                  void *dest, void *context) {
+  if (!copy_grouping_node_data_005d88e0(source, edx, dest, context))
+    return 0;
+  auto *const src = static_cast<GroupFields *>(source);
+  auto *const dst = static_cast<GroupFields *>(dest);
+  dst->child_count = src->child_count;
+  dst->children = reinterpret_cast<PersistentObject **>(
+      allocate_model_child_array_005d8860(static_cast<Word>(src->child_count)));
+  if (!dst->children)
+    return 0;
+  using CloneFn = void *(__fastcall *)(void *, void *, void *);
+  for (std::int32_t i = 0; i < src->child_count; ++i) {
+    void *const child = src->children[i];
+    auto *const table = *reinterpret_cast<void ***>(child);
+    void *const cloned = reinterpret_cast<CloneFn>(table[5])(child, table, context);
+    dst->children[i] = static_cast<PersistentObject *>(cloned);
+    if (!dst->children[i])
+      return 0;
   }
+  return 1;
 }
 
 // 005D89B0. The initial array is a gate, not the array used across callbacks.
@@ -241,88 +179,41 @@ describe_model_group_005d8a10(void *object, void *edx, void *context_home) {
   end_renderer_description_005d86f0(scope);
 }
 
-// 005D8A50. The visitor gets inherited EDX; each child gets its table in EDX.
-__declspec(naked) Word __fastcall query_model_group_005d8a50(void *, void *,
-                                                             void *) {
-  __asm {
-        push ebx
-        mov ebx, [esp + 8h]
-        push esi
-        mov esi, ecx
-        mov eax, [ebx]
-        push edi
-        push esi
-        mov ecx, ebx
-        call dword ptr [eax + 8h]
-        test eax, eax
-        jne query_done
-        mov ecx, [esi + 3ch]
-        xor edi, edi
-        test ecx, ecx
-        jle query_done
-    query_child:
-        mov ecx, [esi + 40h]
-        push ebx
-        mov ecx, [ecx + edi * 4]
-        mov edx, [ecx]
-        call dword ptr [edx + 10h]
-        test eax, eax
-        jne query_done
-        mov ecx, [esi + 3ch]
-        inc edi
-        cmp edi, ecx
-        jl query_child
-    query_done:
-        pop edi
-        pop esi
-        pop ebx
-        ret 4h
+// 005D8A50.
+Word __fastcall query_model_group_005d8a50(void *object, void *edx,
+                                           void *visitor) {
+  using VisitFn = Word(__fastcall *)(void *, void *, void *);
+  auto *const visitor_table = *reinterpret_cast<void ***>(visitor);
+  if (const Word hit = reinterpret_cast<VisitFn>(visitor_table[2])(visitor, edx, object))
+    return hit;
+  auto *const group = static_cast<GroupFields *>(object);
+  for (std::int32_t i = 0; i < group->child_count; ++i) {
+    void *const child = group->children[i];
+    auto *const child_table = *reinterpret_cast<void ***>(child);
+    if (const Word hit = reinterpret_cast<VisitFn>(child_table[4])(child, child_table, visitor))
+      return hit;
   }
+  return 0;
 }
 
-// 005D8A90. Keep lookup's ECX into the factory and factory's EDX into copy.
-__declspec(naked) void *__fastcall clone_model_group_005d8a90(void *, void *,
-                                                              void *) {
-  __asm {
-        push ebx
-        push esi
-        mov esi, [esp + 0ch]
-        mov ebx, ecx
-        push ebx
-        mov ecx, esi
-        mov eax, [esi]
-        call dword ptr [eax + 0ch]
-        test eax, eax
-        jne clone_hit
-        push edi
-        call create_model_group_005d7940
-        mov edi, eax
-        test edi, edi
-        je clone_done
-        push esi
-        push edi
-        mov ecx, ebx
-        call copy_model_group_005d8930
-        test al, al
-        push edi
-        jne clone_insert
-        call PersistentObject::release
-        add esp, 4h
-        xor edi, edi
-        jmp clone_done
-    clone_insert:
-        mov edx, [esi]
-        push ebx
-        mov ecx, esi
-        call dword ptr [edx + 8h]
-    clone_done:
-        mov eax, edi
-        pop edi
-    clone_hit:
-        pop esi
-        pop ebx
-        ret 4h
+// 005D8A90.
+void *__fastcall clone_model_group_005d8a90(void *object, void *edx,
+                                            void *context) {
+  using LookupFn = void *(__fastcall *)(void *, void *, void *);
+  using InsertFn = void(__fastcall *)(void *, void *, void *, void *);
+  auto *const table = *reinterpret_cast<void ***>(context);
+  if (void *const existing = reinterpret_cast<LookupFn>(table[3])(context, edx, object))
+    return existing;
+  void *const copy = create_model_group_005d7940();
+  if (!copy)
+    return nullptr;
+  if (!copy_model_group_005d8930(object, nullptr, copy, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
   }
+  auto *const insert_table = *reinterpret_cast<void ***>(context);
+  reinterpret_cast<InsertFn>(insert_table[2])(context, insert_table, object, copy);
+  return copy;
 }
 
 namespace {
@@ -347,8 +238,9 @@ register_model_group_005d7980() {
   return head;
 }
 
-__declspec(naked) void __cdecl cpp_initializer_005d7970() {
-  __asm { jmp register_model_group_005d7980 }
+// 005D7970.
+void __cdecl cpp_initializer_005d7970() {
+  register_model_group_005d7980();
 }
 } // namespace nr2003::server
 #pragma runtime_checks("", restore)

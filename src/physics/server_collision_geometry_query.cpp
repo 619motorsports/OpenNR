@@ -2,6 +2,7 @@
 #include "runtime/rts_startup.h"
 
 #include <cstddef>
+#include <cstring>
 #include <intrin.h>
 
 #pragma intrinsic(_AddressOfReturnAddress)
@@ -415,60 +416,32 @@ const void *const collision_query_holder_table_006f3690[6] = {
     reinterpret_cast<const void *>(&physics::collision_no_contacts_00434860),
 };
 
-// Shared Server part transform. Keep the stock x87 operation and store order.
-__declspec(naked) void __fastcall
-transform_collision_query_part_00516dda(void *, void *, const void *) {
-  __asm {
-        mov eax, [esp+4]
-        fld dword ptr [eax+0Ch]
-        fmul dword ptr [ecx+34h]
-        fld dword ptr [eax+18h]
-        fmul dword ptr [ecx+38h]
-        faddp st(1), st(0)
-        fld dword ptr [ecx+30h]
-        fmul dword ptr [eax]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+8]
-        fld dword ptr [eax+10h]
-        fmul dword ptr [ecx+34h]
-        fld dword ptr [eax+4]
-        fmul dword ptr [ecx+30h]
-        faddp st(1), st(0)
-        fld dword ptr [eax+1Ch]
-        fmul dword ptr [ecx+38h]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+0Ch]
-        fld dword ptr [eax+14h]
-        fmul dword ptr [ecx+34h]
-        fld dword ptr [eax+8]
-        fmul dword ptr [ecx+30h]
-        faddp st(1), st(0)
-        fld dword ptr [eax+20h]
-        fmul dword ptr [ecx+38h]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+10h]
-        fld dword ptr [eax+28h]
-        fmul dword ptr [ecx+34h]
-        fld dword ptr [eax+24h]
-        fmul dword ptr [ecx+30h]
-        faddp st(1), st(0)
-        fld dword ptr [eax+2Ch]
-        fmul dword ptr [ecx+38h]
-        faddp st(1), st(0)
-        fadd dword ptr [ecx+3Ch]
-        fstp dword ptr [ecx+14h]
-        ret 4
-  }
+// Shared Server part transform (00516DDA): 3x3 rotation + translation dot product.
+void __fastcall transform_collision_query_part_00516dda(void *self, void *,
+                                                        const void *matrix) {
+  auto *const part = static_cast<std::uint8_t *>(self);
+  const auto *const m = static_cast<const std::uint8_t *>(matrix);
+  auto rf = [](const std::uint8_t *p, std::size_t off) {
+    float v{};
+    std::memcpy(&v, p + off, sizeof(v));
+    return v;
+  };
+  auto wf = [](std::uint8_t *p, std::size_t off, float v) {
+    std::memcpy(p + off, &v, sizeof(v));
+  };
+  const float x = rf(part, 0x30);
+  const float y = rf(part, 0x34);
+  const float z = rf(part, 0x38);
+  const float w = rf(part, 0x3c);
+  wf(part, 0x08, rf(m, 0x0c) * y + rf(m, 0x18) * z + rf(m, 0x00) * x);
+  wf(part, 0x0c, rf(m, 0x10) * y + rf(m, 0x04) * x + rf(m, 0x1c) * z);
+  wf(part, 0x10, rf(m, 0x14) * y + rf(m, 0x08) * x + rf(m, 0x20) * z);
+  wf(part, 0x14, rf(m, 0x28) * y + rf(m, 0x24) * x + rf(m, 0x2c) * z + w);
 }
 
-__declspec(naked) void __fastcall
-update_collision_query_part_005192d0(void *, void *, const void *, U, U) {
-  __asm {
-        mov eax, [esp+4]
-        push eax
-        call transform_collision_query_part_00516dda
-        ret 0Ch
-  }
+void __fastcall update_collision_query_part_005192d0(void *self, void *,
+                                                     const void *matrix, U, U) {
+  transform_collision_query_part_00516dda(self, nullptr, matrix);
 }
 
 const void *const collision_query_part_table_006f36a8[4] = {

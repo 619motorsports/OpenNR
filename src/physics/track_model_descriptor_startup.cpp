@@ -8,6 +8,8 @@
 #include "track_model_lod.h"
 #include "track_model_resources.h"
 
+#include <cmath>
+#include <cstring>
 #include <intrin.h>
 
 #if !defined(NR2003_SERVER_FOREGROUND)
@@ -896,49 +898,28 @@ const char *__fastcall tso_reference_name(void *) {
   return tso_reference_names.method;
 }
 
-// Graph lookup takes the table in EAX and leaves EDX inherited.
-__declspec(naked) void *__fastcall lookup_descriptor_copy(void *, void *,
-                                                          void *) {
-  __asm {
-        mov eax, [ecx]
-        jmp dword ptr [eax+0ch]
-  }
+void *__fastcall lookup_descriptor_copy(void *graph, void *, void *object) {
+  using Lookup = void *(__thiscall *)(void *, void *);
+  return reinterpret_cast<Lookup>(word(pointer(word(graph)), 0x0c))(graph,
+                                                                    object);
 }
 
-// The TSOReference child slot likewise dispatches through EAX.
-__declspec(naked) void *__fastcall clone_tso_reference_child(void *, void *,
-                                                             void *) {
-  __asm {
-        mov eax, [ecx]
-        jmp dword ptr [eax+14h]
-  }
+void *__fastcall clone_tso_reference_child(void *child, void *, void *graph) {
+  using Clone = void *(__thiscall *)(void *, void *);
+  return reinterpret_cast<Clone>(word(pointer(word(child)), 0x14))(child,
+                                                                   graph);
 }
 
-// Main 005E7FE0 / Server 005E7AF0. EDX survives this helper except across
-// _memAlloc; copy can carry the allocator's actual EDX on to the child.
+// Main 005E7FE0 / Server 005E7AF0.
 template <bool track_child_edx>
 Word allocate_tso_reference_rows(void *object, Word live_edx = 0) {
   const Word count = word(object, tso_count_offset);
   void *rows = nullptr;
   if (static_cast<std::int32_t>(count) > 0) {
     const Word byte_count = tso_row_size * count;
-    void *allocation;
-    if constexpr (track_child_edx) {
-      int allocated;
-      __asm {
-                mov edx, live_edx
-                push byte_count
-                lea eax, allocation
-                push eax
-                call _memAlloc
-                add esp, 8
-                mov allocated, eax
-                mov live_edx, edx
-      }
-      if (allocated) rows = allocation;
-    } else if (_memAlloc(&allocation, byte_count)) {
+    void *allocation = nullptr;
+    if (_memAlloc(&allocation, byte_count))
       rows = allocation;
-    }
   }
   word(object, tso_rows_offset) = address(rows);
   return live_edx;
@@ -1595,63 +1576,25 @@ __forceinline bool archive_x_section_float(Archive *archive, void *field,
   if (legacy) {
     if (!archive->transferBytes(&scratch, 8))
       return false;
-    auto *const input = &scratch;
-    __asm {
-      mov eax, input
-      mov edx, field
-      fld qword ptr [eax]
-      fstp dword ptr [edx]
-    }
+    double legacy_value = 0.0;
+    std::memcpy(&legacy_value, &scratch, sizeof(legacy_value));
+    *static_cast<float *>(field) = static_cast<float>(legacy_value);
   } else if (!archive->transferBytes(field, 4)) {
     return false;
   }
 
-  // Reload the narrowed or transferred float and widen it with x87 before
-  // classifying. An integer test of the original float would skip x87's
-  // signaling-NaN and denormal behavior.
-  alignas(8) std::uint64_t widened;
-  __asm {
-    mov eax, field
-    fld dword ptr [eax]
-    fstp qword ptr [widened]
-  }
-  if (section_binary64_nan(&widened)) return false;
+  const double widened = static_cast<double>(*static_cast<const float *>(field));
+  if (section_binary64_nan(&widened))
+    return false;
 
-  unsigned short status;
-  if constexpr (angle) {
-    __asm {
-      mov eax, field
-      fld dword ptr [eax]
-      fabs
-      fcomp qword ptr [section_angle_bound]
-      fnstsw ax
-      mov status, ax
-    }
-  } else {
-    __asm {
-      mov eax, field
-      fld dword ptr [eax]
-      fabs
-      fcomp qword ptr [section_linear_bound]
-      fnstsw ax
-      mov status, ax
-    }
-  }
-  return (status & section_range_mask) != 0;
+  const double bound = angle ? section_angle_bound : section_linear_bound;
+  return !(std::fabs(widened) > bound);
 }
 
 __forceinline bool archive_x_section_double(Archive *archive, void *field) {
   if (!archive->transferBytes(field, 8) || section_binary64_nan(field))
     return false;
-  unsigned short status;
-  __asm {
-    mov eax, field
-    fld qword ptr [eax]
-    fcomp qword ptr [section_double_bound]
-    fnstsw ax
-    mov status, ax
-  }
-  return (status & section_range_mask) != 0;
+  return !(*static_cast<const double *>(field) > section_double_bound);
 }
 
 void clear_x_section_row(void *object, Word offset) {
@@ -1826,24 +1769,9 @@ const float section_scale_lower = 0x1.fff2e4p-1f;        // 006F3FEC / 006F2FEC
 const double section_scale_upper = 0x1.00068db8bac71p+0; // 006F8990 / 006F7990
 
 __forceinline bool section_scale_is_unit(const void *scale_home) {
-  std::uint8_t copy;
-  __asm {
-    xor edx, edx
-    mov ecx, scale_home
-    fld dword ptr [ecx]
-    fcomp dword ptr [section_scale_lower]
-    fnstsw ax
-    and eax, 4100h
-    jne scale_window_done
-    fld dword ptr [ecx]
-    fcomp qword ptr [section_scale_upper]
-    fnstsw ax
-    test ah, 5
-    setnp dl
-  scale_window_done:
-    mov copy, dl
-  }
-  return copy != 0;
+  const float scale = *static_cast<const float *>(scale_home);
+  return scale > section_scale_lower &&
+         static_cast<double>(scale) < section_scale_upper;
 }
 
 template <Word Source, Word Output>
@@ -1866,24 +1794,13 @@ __forceinline void scale_section_channel(void *object, const void *scale_home,
     __movsd(reinterpret_cast<unsigned long *>(output), source, bytes >> 2);
     return;
   }
-  if (!word(object, count))
-    return;
-  Word index = 0;
-  do {
-    const Word source = word(object, Source);
-    const Word destination = word(object, Output);
-    __asm {
-      mov eax, scale_home
-      fld dword ptr [eax]
-      mov ecx, source
-      mov edx, destination
-      mov eax, index
-      fmul qword ptr [ecx + eax*8]
-      inc eax
-      fstp qword ptr [edx + eax*8 - 8]
-      mov index, eax
-    }
-  } while (index < word(object, count));
+  const float scale = *static_cast<const float *>(scale_home);
+  for (Word index = 0; index < word(object, count); ++index) {
+    const auto *const src =
+        reinterpret_cast<const double *>(word(object, Source));
+    auto *const dst = reinterpret_cast<double *>(word(object, Output));
+    dst[index] = static_cast<double>(scale) * src[index];
+  }
 }
 
 __declspec(noinline) Word __fastcall scale_section_geometry(void *object,
@@ -1920,13 +1837,10 @@ __declspec(noinline) Word __cdecl archive_section_appearance(Archive *archive,
   return status;
 }
 
-// F/W children take the graph in EAX and on the stack, and the table in EDX.
-__declspec(naked) void *__fastcall clone_section_child(void *, void *, void *) {
-  __asm {
-    mov eax, [esp + 4]
-    mov edx, [ecx]
-    jmp dword ptr [edx + 14h]
-  }
+void *__fastcall clone_section_child(void *child, void *, void *graph) {
+  using Clone = void *(__thiscall *)(void *, void *);
+  return reinterpret_cast<Clone>(word(pointer(word(child)), 0x14))(child,
+                                                                   graph);
 }
 
 __forceinline void copy_section_dwords(void *destination, const void *source,
@@ -2178,20 +2092,14 @@ __declspec(noinline) void *__cdecl create_fixed_section() {
   return object;
 }
 
-// Main 005E6E20 / Server 005E6930. On a miss don't overwrite the factory's
-// outgoing EDX before calling the copy; a graph hit returns directly.
+// Main 005E6E20 / Server 005E6930.
 void *__fastcall clone_fixed_section(void *object, void *edx, void *graph) {
   if (auto *const found = lookup_descriptor_copy(graph, edx, object))
     return found;
-  void *copy;
-  void *factory_edx;
-  __asm {
-    call create_fixed_section
-    mov copy, eax
-    mov factory_edx, edx
-  }
-  if (!copy) return nullptr;
-  if (!copy_fixed_section(object, factory_edx, copy, graph)) {
+  auto *const copy = create_fixed_section();
+  if (!copy)
+    return nullptr;
+  if (!copy_fixed_section(object, nullptr, copy, graph)) {
     PersistentObject::release(static_cast<PersistentObject *>(copy));
     return nullptr;
   }
@@ -2235,9 +2143,9 @@ __declspec(noinline) auto __cdecl register_fixed_section_005e4700()
   return head;
 }
 
-// Server 005E46F0, five-byte root.
-__declspec(naked) void __cdecl cpp_initializer_005e46f0() {
-  __asm { jmp register_fixed_section_005e4700 }
+// Server 005E46F0.
+void __cdecl cpp_initializer_005e46f0() {
+  register_fixed_section_005e4700();
 }
 } // namespace nr2003::server
 #else
@@ -2251,9 +2159,9 @@ __declspec(noinline) void **__cdecl register_fixed_section_005e4bf0() {
 } // namespace nr::physics
 
 namespace nr2003::core {
-// Main 005E4BE0, five-byte root.
-__declspec(naked) void __cdecl cpp_initializer_005e4be0() {
-  __asm { jmp nr::physics::register_fixed_section_005e4bf0 }
+// Main 005E4BE0.
+void __cdecl cpp_initializer_005e4be0() {
+  nr::physics::register_fixed_section_005e4bf0();
 }
 } // namespace nr2003::core
 #endif
@@ -2482,15 +2390,10 @@ copy_walled_section(void *source, void *edx, void *, void *) {
 void *__fastcall clone_walled_section(void *object, void *edx, void *graph) {
   if (auto *const found = lookup_descriptor_copy(graph, edx, object))
     return found;
-  void *copy;
-  void *factory_edx;
-  __asm {
-    call create_walled_section
-    mov copy, eax
-    mov factory_edx, edx
-  }
-  if (!copy) return nullptr;
-  if (!copy_walled_section(object, factory_edx, copy, graph)) {
+  auto *const copy = create_walled_section();
+  if (!copy)
+    return nullptr;
+  if (!copy_walled_section(object, nullptr, copy, graph)) {
     PersistentObject::release(static_cast<PersistentObject *>(copy));
     return nullptr;
   }
@@ -2604,16 +2507,10 @@ const std::uint64_t walled_double_bound = 0x4059000000000000ull;
 __forceinline bool archive_walled_double(Archive *archive, void *field) {
   if (!archive->transferBytes(field, 8))
     return false;
-  unsigned short status;
-  __asm {
-    mov eax, field
-    fld qword ptr [eax]
-    fcomp qword ptr [walled_double_bound]
-    fnstsw ax
-    mov status, ax
-  }
+  double bound = 0.0;
+  std::memcpy(&bound, &walled_double_bound, sizeof(bound));
   // Unlike W's float fields or X's double fields these have no NaN filter.
-  return (status & section_range_mask) != 0;
+  return !(*static_cast<const double *>(field) > bound);
 }
 
 // Main 005E7330 / Server 005E6E40.
@@ -2744,8 +2641,8 @@ void **__cdecl register_walled_section_005e4770() {
   return head;
 }
 
-__declspec(naked) void __cdecl cpp_initializer_005e4760() {
-  __asm jmp register_walled_section_005e4770
+void __cdecl cpp_initializer_005e4760() {
+  register_walled_section_005e4770();
 }
 } // namespace nr2003::server
 #else
@@ -2758,8 +2655,8 @@ void **__cdecl register_walled_section_005e4c60() {
 } // namespace nr::physics
 
 namespace nr2003::core {
-__declspec(naked) void __cdecl cpp_initializer_005e4c50() {
-  __asm jmp nr::physics::register_walled_section_005e4c60
+void __cdecl cpp_initializer_005e4c50() {
+  nr::physics::register_walled_section_005e4c60();
 }
 } // namespace nr2003::core
 #endif

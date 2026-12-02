@@ -1,11 +1,8 @@
 #include "graphics/renderer_clone_methods.h"
 #include "track_model_grouping_node.h"
 
+#include <cstring>
 #include <intrin.h>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error These recovered functions require MSVC x86 inline assembly.
-#endif
 
 #pragma runtime_checks("", off)
 namespace nr2003::server {
@@ -35,15 +32,11 @@ struct ArchiveMode {
 char child_node_name_text_00753f2c[20] = "ChildNodeDescriptor";
 char grouping_node_name_00753f40[23] = "GroupingNodeDescriptor";
 
-// 005D8890. Return the object in EAX and EDX.
-__declspec(naked) void *__fastcall initialize_child_node_005d8890(void *) {
-  __asm {
-        mov edx, ecx
-        call initialize_renderer_object_005d8710
-        mov edx, eax
-        mov dword ptr [edx], offset child_node_table_006f760c
-        ret
-  }
+// 005D8890.
+void *__fastcall initialize_child_node_005d8890(void *object) {
+  void *const self = initialize_renderer_object_005d8710(object);
+  *static_cast<const NodeMethods **>(self) = &child_node_table_006f760c;
+  return self;
 }
 
 // 005D88A0.
@@ -54,22 +47,11 @@ void __fastcall dispose_child_node_005d88a0(void *object) {
 }
 
 // 005D88B0. Publish the Group table before clearing the 12 dwords.
-__declspec(naked) void *__fastcall construct_grouping_node_005d88b0(void *) {
-  __asm {
-        push esi
-        push edi
-        mov esi, ecx
-        call initialize_child_node_005d8890
-        mov ecx, 0Ch
-        xor eax, eax
-        lea edi, [esi + 0Ch]
-        mov dword ptr [esi], offset grouping_node_table_006f7624
-        rep stosd
-        mov eax, esi
-        pop edi
-        pop esi
-        ret
-  }
+void *__fastcall construct_grouping_node_005d88b0(void *object) {
+  initialize_child_node_005d8890(object);
+  *static_cast<const NodeMethods **>(object) = &grouping_node_table_006f7624;
+  std::memset(static_cast<unsigned char *>(object) + 0x0c, 0, 12 * sizeof(std::uint32_t));
+  return object;
 }
 
 // 005D88D0.
@@ -79,29 +61,15 @@ void __fastcall dispose_grouping_node_005d88d0(void *object) {
   dispose_child_node_005d88a0(object);
 }
 
-// 005D88E0. Test AL, but keep the complete base EAX and EDX.
-__declspec(naked) bool __fastcall
-copy_grouping_node_data_005d88e0(void *, void *, void *, void *) {
-  __asm {
-        mov eax, [esp + 8]
-        push esi
-        push edi
-        mov edi, [esp + 0Ch]
-        push eax
-        push edi
-        mov esi, ecx
-        call copy_renderer_object_data_005d8800
-        test al, al
-        jz copied
-        add esi, 0Ch
-        add edi, 0Ch
-        mov ecx, 0Ch
-        rep movsd
-    copied:
-        pop edi
-        pop esi
-        ret 8
-  }
+// 005D88E0.
+bool __fastcall copy_grouping_node_data_005d88e0(void *source, void *edx,
+                                                 void *dest, void *context) {
+  if (!copy_renderer_object_data_005d8800(source, edx, dest, context))
+    return false;
+  std::memcpy(static_cast<unsigned char *>(dest) + 0x0c,
+              static_cast<const unsigned char *>(source) + 0x0c,
+              12 * sizeof(std::uint32_t));
+  return true;
 }
 
 const char *__fastcall child_node_name_005e3640(void *) {

@@ -1,216 +1,146 @@
 #include "crt_float_producer.h"
 
+#include <cstring>
+
 namespace nr2003::core {
 
-__declspec(naked) void __cdecl crt_multiply_extended_006d940a(void*, const void*) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,0x24
-        PUSH EBX
-        MOV EBX,dword ptr [EBP + 0xc]
-        PUSH ESI
-        MOV ESI,dword ptr [EBP + 0x8]
-        MOV CX,word ptr [EBX + 0xa]
-        XOR EAX,EAX
-        PUSH EDI
-        MOV dword ptr [EBP + -0x14],EAX
-        MOV dword ptr [EBP + -0x24],EAX
-        MOV dword ptr [EBP + -0x20],EAX
-        MOV dword ptr [EBP + -0x1c],EAX
-        MOV AX,word ptr [ESI + 0xa]
-        MOV EDI,ECX
-        MOV EDX,0x7fff
-        XOR EDI,EAX
-        AND EAX,EDX
-        AND ECX,EDX
-        AND EDI,0x8000
-        CMP AX,0x7fff
-        LEA EDX,[ECX + EAX]
-        MOV dword ptr [EBP + 0x8],EDX
-        JNC producer_006d960a
-        CMP CX,0x7fff
-        JNC producer_006d960a
-        CMP DX,0xbffd
-        JA producer_006d960a
-        CMP DX,0x3fbf
-        JA producer_006d9473
-        XOR EAX,EAX
-        JMP producer_006d94ad
-    producer_006d9473:
-        TEST AX,AX
-        MOV EDX,0x7fffffff
-        JNZ producer_006d9495
-        INC dword ptr [EBP + 0x8]
-        TEST dword ptr [ESI + 0x8],EDX
-        JNZ producer_006d9495
-        XOR EAX,EAX
-        CMP dword ptr [ESI + 0x4],EAX
-        JNZ producer_006d9497
-        CMP dword ptr [ESI],EAX
-        JNZ producer_006d9497
-        JMP producer_006d9604
-    producer_006d9495:
-        XOR EAX,EAX
-    producer_006d9497:
-        CMP CX,AX
-        JNZ producer_006d94ba
-        INC dword ptr [EBP + 0x8]
-        TEST dword ptr [EBX + 0x8],EDX
-        JNZ producer_006d94ba
-        CMP dword ptr [EBX + 0x4],EAX
-        JNZ producer_006d94ba
-        CMP dword ptr [EBX],EAX
-        JNZ producer_006d94ba
-    producer_006d94ad:
-        MOV dword ptr [ESI + 0x8],EAX
-        MOV dword ptr [ESI + 0x4],EAX
-        MOV dword ptr [ESI],EAX
-        JMP producer_006d9625
-    producer_006d94ba:
-        MOV dword ptr [EBP + -0x10],EAX
-        LEA EAX,[EBP + -0x20]
-        MOV dword ptr [EBP + -0x4],EAX
-        MOV dword ptr [EBP + 0xc],0x5
-    producer_006d94ca:
-        MOV EAX,dword ptr [EBP + -0x10]
-        ADD EAX,EAX
-        CMP dword ptr [EBP + 0xc],0x0
-        JLE producer_006d951e
-        ADD EAX,ESI
-        LEA ECX,[EBX + 0x8]
-        MOV dword ptr [EBP + -0x8],EAX
-        MOV EAX,dword ptr [EBP + 0xc]
-        MOV dword ptr [EBP + -0xc],ECX
-        MOV dword ptr [EBP + -0x18],EAX
-    producer_006d94e6:
-        MOV EAX,dword ptr [EBP + -0x8]
-        MOV ECX,dword ptr [EBP + -0xc]
-        MOVZX EAX,word ptr [EAX]
-        MOVZX ECX,word ptr [ECX]
-        IMUL EAX,ECX
-        MOV ECX,dword ptr [EBP + -0x4]
-        ADD ECX,-0x4
-        PUSH ECX
-        PUSH EAX
-        PUSH dword ptr [ECX]
-        CALL crt_add_mantissa_word_006d8546
-        ADD ESP,0xc
-        TEST EAX,EAX
-        JZ producer_006d9511
-        MOV EAX,dword ptr [EBP + -0x4]
-        INC word ptr [EAX]
-    producer_006d9511:
-        ADD dword ptr [EBP + -0x8],0x2
-        SUB dword ptr [EBP + -0xc],0x2
-        DEC dword ptr [EBP + -0x18]
-        JNZ producer_006d94e6
-    producer_006d951e:
-        ADD dword ptr [EBP + -0x4],0x2
-        INC dword ptr [EBP + -0x10]
-        DEC dword ptr [EBP + 0xc]
-        CMP dword ptr [EBP + 0xc],0x0
-        JG producer_006d94ca
-        ADD dword ptr [EBP + 0x8],0xc002
-        CMP word ptr [EBP + 0x8],0x0
-        JLE producer_006d9561
-    producer_006d953c:
-        TEST byte ptr [EBP + -0x19],0x80
-        JNZ producer_006d955a
-        LEA EAX,[EBP + -0x24]
-        PUSH EAX
-        CALL crt_shift_extended_left_006d85c5
-        ADD dword ptr [EBP + 0x8],0xffff
-        POP ECX
-        CMP word ptr [EBP + 0x8],0x0
-        JG producer_006d953c
-    producer_006d955a:
-        CMP word ptr [EBP + 0x8],0x0
-        JG producer_006d959a
-    producer_006d9561:
-        ADD dword ptr [EBP + 0x8],0xffff
-        CMP word ptr [EBP + 0x8],0x0
-        JGE producer_006d959a
-        MOVSX EAX,word ptr [EBP + 0x8]
-        NEG EAX
-        ADD dword ptr [EBP + 0x8],EAX
-        MOV EBX,EAX
-    producer_006d957a:
-        TEST byte ptr [EBP + -0x24],0x1
-        JZ producer_006d9583
-        INC dword ptr [EBP + -0x14]
-    producer_006d9583:
-        LEA EAX,[EBP + -0x24]
-        PUSH EAX
-        CALL crt_shift_extended_right_006d85f3
-        DEC EBX
-        POP ECX
-        JNZ producer_006d957a
-        CMP dword ptr [EBP + -0x14],0x0
-        JZ producer_006d959a
-        OR byte ptr [EBP + -0x24],0x1
-    producer_006d959a:
-        CMP word ptr [EBP + -0x24],0x8000
-        JA producer_006d95b1
-        MOV EAX,dword ptr [EBP + -0x24]
-        AND EAX,0x1ffff
-        CMP EAX,0x18000
-        JNZ producer_006d95e6
-    producer_006d95b1:
-        CMP dword ptr [EBP + -0x22],-0x1
-        JNZ producer_006d95e3
-        AND dword ptr [EBP + -0x22],0x0
-        CMP dword ptr [EBP + -0x1e],-0x1
-        JNZ producer_006d95de
-        AND dword ptr [EBP + -0x1e],0x0
-        // Retain the original full-width immediate instead of MASM's short form.
-        _emit 0x66
-        _emit 0x81
-        _emit 0x7D
-        _emit 0xE6
-        _emit 0xFF
-        _emit 0xFF
-        JNZ producer_006d95d8
-        INC dword ptr [EBP + 0x8]
-        MOV word ptr [EBP + -0x1a],0x8000
-        JMP producer_006d95e6
-    producer_006d95d8:
-        INC word ptr [EBP + -0x1a]
-        JMP producer_006d95e6
-    producer_006d95de:
-        INC dword ptr [EBP + -0x1e]
-        JMP producer_006d95e6
-    producer_006d95e3:
-        INC dword ptr [EBP + -0x22]
-    producer_006d95e6:
-        MOV EAX,dword ptr [EBP + 0x8]
-        CMP AX,0x7fff
-        JNC producer_006d960a
-        MOV CX,word ptr [EBP + -0x22]
-        OR EAX,EDI
-        MOV word ptr [ESI],CX
-        MOV ECX,dword ptr [EBP + -0x20]
-        MOV dword ptr [ESI + 0x2],ECX
-        MOV ECX,dword ptr [EBP + -0x1c]
-        MOV dword ptr [ESI + 0x6],ECX
-    producer_006d9604:
-        MOV word ptr [ESI + 0xa],AX
-        JMP producer_006d9625
-    producer_006d960a:
-        NEG DI
-        SBB EDI,EDI
-        AND dword ptr [ESI + 0x4],0x0
-        AND EDI,0x80000000
-        ADD EDI,0x7fff8000
-        AND dword ptr [ESI],0x0
-        MOV dword ptr [ESI + 0x8],EDI
-    producer_006d9625:
-        POP EDI
-        POP ESI
-        POP EBX
-        LEAVE
-        RET
+// NR2003.exe 0x006D940A (__ld12mul): multiply two 12-byte extended floats in place.
+void __cdecl crt_multiply_extended_006d940a(void *lhs_ptr,
+                                            const void *rhs_ptr) {
+  auto *const lhs = static_cast<std::uint8_t *>(lhs_ptr);
+  const auto *const rhs = static_cast<const std::uint8_t *>(rhs_ptr);
+
+  const std::uint16_t lhs_exp_raw =
+      *reinterpret_cast<const std::uint16_t *>(lhs + 0x0a);
+  const std::uint16_t rhs_exp_raw =
+      *reinterpret_cast<const std::uint16_t *>(rhs + 0x0a);
+  const std::uint16_t sign = (lhs_exp_raw ^ rhs_exp_raw) & 0x8000U;
+  const std::uint16_t lhs_exp = lhs_exp_raw & 0x7fffU;
+  const std::uint16_t rhs_exp = rhs_exp_raw & 0x7fffU;
+  std::int32_t exp_sum = static_cast<std::int32_t>(lhs_exp) +
+                         static_cast<std::int32_t>(rhs_exp);
+
+  auto write_infinity = [&]() {
+    *reinterpret_cast<std::uint32_t *>(lhs + 0x00) = 0U;
+    *reinterpret_cast<std::uint32_t *>(lhs + 0x04) = 0U;
+    *reinterpret_cast<std::uint32_t *>(lhs + 0x08) =
+        (sign != 0U ? 0x80000000U : 0U) + 0x7fff8000U;
+  };
+  auto write_zero = [&]() {
+    *reinterpret_cast<std::uint32_t *>(lhs + 0x00) = 0U;
+    *reinterpret_cast<std::uint32_t *>(lhs + 0x04) = 0U;
+    *reinterpret_cast<std::uint32_t *>(lhs + 0x08) = 0U;
+  };
+
+  if (lhs_exp >= 0x7fffU || rhs_exp >= 0x7fffU ||
+      static_cast<std::uint16_t>(exp_sum) > 0xbffdU) {
+    write_infinity();
+    return;
+  }
+  if (static_cast<std::uint16_t>(exp_sum) <= 0x3fbfU) {
+    write_zero();
+    return;
+  }
+
+  if (lhs_exp == 0U) {
+    ++exp_sum;
+    if ((*reinterpret_cast<const std::uint32_t *>(lhs + 0x08) & 0x7fffffffU) ==
+            0U &&
+        *reinterpret_cast<const std::uint32_t *>(lhs + 0x04) == 0U &&
+        *reinterpret_cast<const std::uint32_t *>(lhs + 0x00) == 0U) {
+      *reinterpret_cast<std::uint16_t *>(lhs + 0x0a) = 0U;
+      return;
     }
+  }
+  if (rhs_exp == 0U) {
+    ++exp_sum;
+    if ((*reinterpret_cast<const std::uint32_t *>(rhs + 0x08) & 0x7fffffffU) ==
+            0U &&
+        *reinterpret_cast<const std::uint32_t *>(rhs + 0x04) == 0U &&
+        *reinterpret_cast<const std::uint32_t *>(rhs + 0x00) == 0U) {
+      write_zero();
+      return;
+    }
+  }
+
+  alignas(4) std::uint8_t acc[12]{};
+  for (std::int32_t i = 0; i < 5; ++i) {
+    const std::int32_t count = 5 - i;
+    const auto *a_word =
+        reinterpret_cast<const std::uint16_t *>(lhs + i * 2);
+    const auto *b_word = reinterpret_cast<const std::uint16_t *>(rhs + 8);
+    auto *acc_u32 = reinterpret_cast<std::uint32_t *>(acc + i * 2);
+    auto *carry_u16 = reinterpret_cast<std::uint16_t *>(acc + i * 2 + 4);
+    for (std::int32_t j = 0; j < count; ++j) {
+      const std::uint32_t prod =
+          static_cast<std::uint32_t>(*a_word) *
+          static_cast<std::uint32_t>(*b_word);
+      if (crt_add_mantissa_word_006d8546(*acc_u32, prod, acc_u32) != 0) {
+        ++(*carry_u16);
+      }
+      ++a_word;
+      --b_word;
+    }
+  }
+
+  exp_sum += 0xc002;
+  std::int16_t exp16 = static_cast<std::int16_t>(exp_sum);
+  while (exp16 > 0 && (acc[11] & 0x80U) == 0U) {
+    crt_shift_extended_left_006d85c5(reinterpret_cast<std::uint32_t *>(acc));
+    --exp16;
+  }
+
+  if (exp16 <= 0) {
+    --exp16;
+    if (exp16 < 0) {
+      std::int32_t shift = -static_cast<std::int32_t>(exp16);
+      exp16 = 0;
+      std::int32_t sticky = 0;
+      while (shift > 0) {
+        if ((acc[0] & 1U) != 0U)
+          ++sticky;
+        crt_shift_extended_right_006d85f3(reinterpret_cast<std::uint32_t *>(acc));
+        --shift;
+      }
+      if (sticky != 0)
+        acc[0] |= 1U;
+    }
+  }
+
+  const std::uint16_t guard = *reinterpret_cast<const std::uint16_t *>(acc);
+  const std::uint32_t guard_and_lsb =
+      *reinterpret_cast<const std::uint32_t *>(acc) & 0x1ffffU;
+  if (guard > 0x8000U || guard_and_lsb == 0x18000U) {
+    auto &lo = *reinterpret_cast<std::uint32_t *>(acc + 2);
+    auto &hi = *reinterpret_cast<std::uint32_t *>(acc + 6);
+    auto &top = *reinterpret_cast<std::uint16_t *>(acc + 10);
+    if (lo != 0xffffffffU) {
+      ++lo;
+    } else {
+      lo = 0U;
+      if (hi != 0xffffffffU) {
+        ++hi;
+      } else {
+        hi = 0U;
+        if (top != 0xffffU) {
+          ++top;
+        } else {
+          ++exp16;
+          top = 0x8000U;
+        }
+      }
+    }
+  }
+
+  const std::uint16_t final_exp = static_cast<std::uint16_t>(exp16);
+  if (final_exp >= 0x7fffU) {
+    write_infinity();
+    return;
+  }
+
+  std::memcpy(lhs, acc + 2, 10);
+  *reinterpret_cast<std::uint16_t *>(lhs + 0x0a) =
+      static_cast<std::uint16_t>(final_exp | sign);
 }
 
-}
+} // namespace nr2003::core

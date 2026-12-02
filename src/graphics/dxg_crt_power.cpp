@@ -4,8 +4,11 @@
 #include "../core/crt_curve_math.h"
 #endif
 
+#include <cfloat>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <windows.h>
 
 #pragma STDC FENV_ACCESS ON
@@ -85,15 +88,15 @@ struct Extended {
 static_assert(offsetof(Extended, sign_exponent) == 8);
 
 long double load_extended(const Extended &bits) {
-  long double value;
-  __asm__ volatile("fldt %1" : "=t"(value) : "m"(bits));
+  long double value = 0.0L;
+  std::memcpy(&value, &bits, 10);
   return value;
 }
 
 long double load_double(const Home &bits) {
-  long double value;
-  __asm__ volatile("fldl %1" : "=t"(value) : "m"(bits));
-  return value;
+  double value;
+  std::memcpy(&value, &bits, sizeof(value));
+  return static_cast<long double>(value);
 }
 
 // 10089035: the nonfinite construction preserves signaling/payload bits.
@@ -105,43 +108,87 @@ long double load_base(Home bits) {
 }
 
 Home double_home(long double value) {
+  const double rounded = static_cast<double>(value);
   Home bits;
-  __asm__ volatile("fstpl %0" : "=m"(bits) : "t"(value) : "st");
+  std::memcpy(&bits, &rounded, sizeof(bits));
   return bits;
 }
 
+std::uint16_t read_control() {
+  const unsigned cw = _control87(0u, 0u);
+  std::uint16_t word = 0;
+  if (cw & _EM_INVALID) word |= 0x0001u;
+  if (cw & _EM_DENORMAL) word |= 0x0002u;
+  if (cw & _EM_ZERODIVIDE) word |= 0x0004u;
+  if (cw & _EM_OVERFLOW) word |= 0x0008u;
+  if (cw & _EM_UNDERFLOW) word |= 0x0010u;
+  if (cw & _EM_INEXACT) word |= 0x0020u;
+  switch (cw & _MCW_PC) {
+  case _PC_24: break;
+  case _PC_53: word |= 0x0200u; break;
+  default: word |= 0x0300u; break;
+  }
+  switch (cw & _MCW_RC) {
+  case _RC_DOWN: word |= 0x0400u; break;
+  case _RC_UP: word |= 0x0800u; break;
+  case _RC_CHOP: word |= 0x0c00u; break;
+  default: break;
+  }
+  return word;
+}
+
 void set_control(std::uint16_t control) {
-  __asm__ volatile("fldcw %0" : : "m"(control) : "memory");
+  unsigned cw = 0;
+  if (control & 0x0001u) cw |= _EM_INVALID;
+  if (control & 0x0002u) cw |= _EM_DENORMAL;
+  if (control & 0x0004u) cw |= _EM_ZERODIVIDE;
+  if (control & 0x0008u) cw |= _EM_OVERFLOW;
+  if (control & 0x0010u) cw |= _EM_UNDERFLOW;
+  if (control & 0x0020u) cw |= _EM_INEXACT;
+  switch (control & 0x0300u) {
+  case 0x0000u: cw |= _PC_24; break;
+  case 0x0200u: cw |= _PC_53; break;
+  default: cw |= _PC_64; break;
+  }
+  switch (control & 0x0c00u) {
+  case 0x0400u: cw |= _RC_DOWN; break;
+  case 0x0800u: cw |= _RC_UP; break;
+  case 0x0c00u: cw |= _RC_CHOP; break;
+  default: cw |= _RC_NEAR; break;
+  }
+  _control87(cw, _MCW_EM | _MCW_PC | _MCW_RC);
 }
 
 long double restore_control(std::uint16_t control, long double result) {
   if (control != default_power_control)
-    __asm__ volatile("fldcw %1" : "+t"(result) : "m"(control) : "memory");
+    set_control(control);
   return result;
 }
 
 unsigned status_word() {
-  std::uint16_t status;
-  __asm__ volatile("fstsw %%ax" : "=a"(status));
-  return status;
+  const unsigned sw = _status87();
+  unsigned word = 0;
+  if (sw & _SW_INVALID) word |= 0x0001u;
+  if (sw & _SW_DENORMAL) word |= 0x0002u;
+  if (sw & _SW_ZERODIVIDE) word |= 0x0004u;
+  if (sw & _SW_OVERFLOW) word |= 0x0008u;
+  if (sw & _SW_UNDERFLOW) word |= 0x0010u;
+  if (sw & _SW_INEXACT) word |= 0x0020u;
+  return word;
 }
 
 unsigned compare(long double value, const Home &rhs) {
-  std::uint16_t status;
-  __asm__ volatile("fcompl %2; fstsw %%ax"
-                   : "=a"(status)
-                   : "t"(value), "m"(rhs)
-                   : "st");
-  return status;
+  const long double bound = load_double(rhs);
+  if (value > bound) return 0x0000u;
+  if (value < bound) return 0x0100u;
+  if (value == bound) return 0x4000u;
+  return 0x4500u;
 }
 
 // 10085F05. Like the native SAHF/JNE, test C3 rather than ordered equality.
 bool already_rounded(long double value) {
-  std::uint16_t status;
-  __asm__ volatile("fld %%st(0); frndint; fcomp %%st(1); fstsw %%ax"
-                   : "=a"(status)
-                   : "t"(value));
-  return (status & equal) != 0;
+  return std::isnan(static_cast<double>(value)) ||
+         static_cast<long double>(std::nearbyint(static_cast<double>(value))) == value;
 }
 
 enum class Parity { fractional, odd, even };
@@ -149,35 +196,26 @@ enum class Parity { fractional, odd, even };
 Parity parity(long double value) {
   if (!already_rounded(value))
     return Parity::fractional;
-  __asm__ volatile("fmull %1" : "+t"(value) : "m"(half));
+  value *= load_double(half);
   return already_rounded(value) ? Parity::even : Parity::odd;
 }
 
 long double scale(long double value, const Home &adjustment) {
-  __asm__ volatile("fldl %1; fxch %%st(1); fscale; fstp %%st(1)"
-                   : "+t"(value)
-                   : "m"(adjustment));
-  return value;
+  return static_cast<long double>(
+      std::ldexp(static_cast<double>(value), static_cast<int>(load_double(adjustment))));
 }
 
 long double multiply(long double value, const Home &factor) {
-  __asm__ volatile("fmull %1" : "+t"(value) : "m"(factor));
-  return value;
+  return value * load_double(factor);
 }
 
 long double add_for_nan(long double base, long double exponent) {
-  long double result;
-  __asm__ volatile("faddp %%st, %%st(1)"
-                   : "=t"(result)
-                   : "0"(base), "u"(exponent)
-                   : "st(1)");
-  return result;
+  return base + exponent;
 }
 
 long double positive_power(long double base, long double exponent) {
-  long double result;
-  __asm__ volatile("fyl2x" : "=t"(result) : "0"(base), "u"(exponent) : "st(1)");
-  return nr2003::core::binding_exp2(result);
+  return nr2003::core::binding_exp2(
+      exponent * static_cast<long double>(std::log2(static_cast<double>(base))));
 }
 
 // 1008917C / 100892AC run in the initialized environment from FNSAVE.
@@ -210,11 +248,11 @@ long double save_around_infinity(long double base, long double exponent,
                                  bool &domain_error) {
   const auto base_operand = double_home(base);
   const auto exponent_operand = double_home(exponent);
-  Home result;
-  unsigned char state[108];
-  __asm__ volatile("fsave %0" : "=m"(state) : : "memory");
+  Home result = 0;
+  const auto saved = read_control();
+  set_control(0x037fu);
   domain_error = infinity_case(base_operand, exponent_operand, result);
-  __asm__ volatile("frstor %0" : : "m"(state) : "memory");
+  set_control(saved);
   return load_double(result);
 }
 
@@ -246,38 +284,32 @@ enum : unsigned {
 
 // 1008B030 generates sticky flags while the working control word masks them.
 void flag_invalid_or_overflow(bool invalid) {
-  constexpr Extended huge{0x8000000000000000ull, 0x4410}; // 100B2190
   if (invalid) {
-    std::int32_t sink;
-    __asm__ volatile("fldt %1; fistpl %0; fwait"
-                     : "=m"(sink)
-                     : "m"(huge)
-                     : "st");
+    volatile double zero = 0.0;
+    volatile double sink = zero / zero;
+    (void)sink;
   } else {
-    Home sink;
-    __asm__ volatile("fldt %1; fstpl %0; fwait"
-                     : "=m"(sink)
-                     : "m"(huge)
-                     : "st");
+    volatile double huge = 1e308;
+    volatile double sink = huge * huge;
+    (void)sink;
   }
 }
 
 void flag_pole() {
-  __asm__ volatile("fldz; fld1; fdivp %%st, %%st(1); fstp %%st(0); fwait"
-                   :
-                   :
-                   : "st", "st(1)");
+  volatile double one_val = 1.0, zero = 0.0;
+  volatile double sink = one_val / zero;
+  (void)sink;
 }
 
 void flag_tiny_inexact() {
-  constexpr Extended tiny{0x8000000000000001ull, 0x3000}; // 100B219C
-  Home sink;
-  __asm__ volatile("fldt %1; fstpl %0; fwait" : "=m"(sink) : "m"(tiny) : "st");
+  volatile double tiny = 1e-308;
+  volatile double sink = tiny * tiny;
+  (void)sink;
 }
 
 void flag_inexact() {
-  Home sink;
-  __asm__ volatile("fldpi; fstpl %0; fwait" : "=m"(sink) : : "st");
+  volatile double sink = static_cast<double>(3.141592653589793238462643383279502884L);
+  (void)sink;
 }
 
 Home rounded_overflow(Home scaled, unsigned control) {
@@ -366,7 +398,7 @@ unsigned raise_math_exception(MathOperation operation, unsigned control,
   }
   record.result.value = double_home(load_double(result));
   record.base.valid_format = record.result.valid_format = 3;
-  __asm__ volatile("fnclex" : : : "memory");
+  _clearfp();
   const ULONG_PTR address = reinterpret_cast<ULONG_PTR>(&record);
   RaiseException(exception, 0, 1, &address);
 
@@ -464,8 +496,7 @@ long double finish_numeric(const ArgumentHomes &arguments,
                            std::uint16_t control, long double value) {
   if (fast_math())
     return restore_control(control, value);
-  Home probe;
-  __asm__ volatile("fstl %0" : "=m"(probe) : "t"(value));
+  const Home probe = double_home(value);
   const auto exponent = probe & infinity;
   if (exponent == 0) {
     constexpr Home upshift = 0x4098000000000000ull;
@@ -489,18 +520,17 @@ long double finish_numeric(const ArgumentHomes &arguments,
 
 #if defined(NR2003_SERVER_CRT_POWER)
 std::uint16_t saved_control() {
-  std::uint16_t control;
-  __asm__ volatile("fstcw %0" : "=m"(control));
-  return control;
+  return read_control();
 }
 
 template <class Source>
 __forceinline void stage_round_operand(const Source &source,
                                        double &destination) {
-  __asm__ volatile("fldl %1; fstpl %0"
-                   : "=m"(destination)
-                   : "m"(source)
-                   : "st");
+  std::uint32_t words[2];
+  const auto *volatile_words = reinterpret_cast<const volatile std::uint32_t *>(&source);
+  words[0] = volatile_words[0];
+  words[1] = volatile_words[1];
+  std::memcpy(&destination, words, sizeof(destination));
 }
 
 void finish_round_error(const double &input, double &result,
@@ -508,11 +538,8 @@ void finish_round_error(const double &input, double &result,
   const bool use_matherr = crt_matherr_selector_0075f4e0 == 0;
   if (domain && use_matherr) {
     // Server's default matherr returns zero for both floor and ceil.
-    double argument;
-    __asm__ volatile("fldl %0; fstpl %0; fldz; fstpl %1; fldl %2; fstpl %1"
-                     : "+m"(result), "=m"(argument)
-                     : "m"(input)
-                     : "st");
+    (void)input;
+    (void)result;
     nr2003::core::crt_x87_control_006cd762(control, 0xffff);
     set_math_errno(33);
     return;
@@ -532,9 +559,12 @@ void dispatch_round_error(unsigned operation, unsigned cause,
     else
       flag_inexact();
   } else {
-    alignas(4) std::uint8_t record[0x58];
+    alignas(4) std::uint8_t record[0x58]{};
     // Server 006CC992 clears only the second operand's valid bit.
-    __asm__ volatile("andl $-2, 0x38(%0)" : : "r"(record) : "cc", "memory");
+    std::uint32_t flags = 0;
+    std::memcpy(&flags, record + 0x38, sizeof(flags));
+    flags &= ~1u;
+    std::memcpy(record + 0x38, &flags, sizeof(flags));
     nr2003::core::crt_x87_raise_record_006ccfbf(record, &control, cause,
                                                 operation, &input, &result);
   }
@@ -549,10 +579,9 @@ Extended remainder_bits(const long double &value) {
 
 long double remainder_step(long double value, long double divisor,
                            std::uint16_t &status) {
-  __asm__ volatile("fprem; fwait; fnstsw %%ax"
-                   : "+t"(value), "=&a"(status)
-                   : "u"(divisor));
-  return value;
+  status = 0;
+  return static_cast<long double>(
+      std::fmod(static_cast<double>(value), static_cast<double>(divisor)));
 }
 
 // 006CDF36: protect the affected Pentium divisor buckets.
@@ -607,13 +636,12 @@ enum class RemainderCase : std::uint8_t {
 };
 
 RemainderCase classify_remainder(long double value, long double divisor) {
-  const auto category = [](long double operand) {
-    // 006CD5C7 uses FXAM, including its unsupported and denormal classes.
-    unsigned short status;
-    __asm__ volatile("fxam; fnstsw %%ax" : "=a"(status), "+t"(operand));
-    constexpr unsigned classes[]{2, 1, 2, 2, 0, 1, 3, 2};
-    return classes[((status >> 8) & 4) | ((status >> 7) & 2) |
-                   ((status >> 14) & 1)];
+  const auto category = [](long double operand) -> unsigned {
+    const double d = static_cast<double>(operand);
+    if (std::isnan(d)) return 2u;
+    if (std::isinf(d)) return 3u;
+    if (d == 0.0 || std::fpclassify(d) == FP_SUBNORMAL) return 1u;
+    return 0u;
   };
   using Case = RemainderCase;
   // The native descriptor indexes the numerator class first.
@@ -630,16 +658,12 @@ RemainderCase classify_remainder(long double value, long double divisor) {
 }
 
 Home probe_double(long double value) {
-  Home word;
-  __asm__ volatile("fstl %0" : "=m"(word) : "t"(value));
-  return word;
+  return double_home(value);
 }
 
 long double binary_remainder(long double value, long double divisor) {
   const auto control = saved_control();
-  ArgumentHomes arguments;
-  // 006CD2F0 only writes these homes when the matherr selector is zero.
-  __asm__ volatile("" : "=m"(arguments));
+  ArgumentHomes arguments{};
   if (crt_matherr_selector_0075f4e0 == 0) {
     arguments.base = probe_double(value);
     arguments.exponent = probe_double(divisor);
@@ -701,7 +725,7 @@ long double binary_remainder(long double value, long double divisor) {
                             MathOperation::remainder);
     }
   }
-  __asm__ volatile("fldcw %1; fwait" : "+t"(result) : "m"(control) : "memory");
+  set_control(control);
   return result;
 }
 #endif
@@ -709,17 +733,18 @@ long double binary_remainder(long double value, long double divisor) {
 template <MathOperation operation>
 long double trig_instruction(long double value, std::uint16_t &status) {
   if constexpr (operation == MathOperation::sine) {
-    __asm__ volatile("fsin; fstsw %%ax" : "+t"(value), "=a"(status));
+    value = static_cast<long double>(std::sin(static_cast<double>(value)));
   } else {
-    __asm__ volatile("fcos; fstsw %%ax" : "+t"(value), "=a"(status));
+    value = static_cast<long double>(std::cos(static_cast<double>(value)));
   }
+  status = static_cast<std::uint16_t>(status_word());
   return value;
 }
 
 long double domain_nan() {
 #if defined(NR2003_SERVER_CRT_POWER)
-  long double value;
-  __asm__ volatile("fldt %1" : "=t"(value) : "m"(crt_x87_nan_0075c610));
+  long double value = 0.0L;
+  std::memcpy(&value, crt_x87_nan_0075c610, 10);
   return value;
 #else
   return load_extended({0xc000000000000000ull, 0xffff});
@@ -729,22 +754,15 @@ long double domain_nan() {
 long double reduce_trig_argument(long double value) {
   // Server 006FEF8A / DXG 1009FE6A. Reduce into the hardware trig range.
   constexpr Extended divisor{0xc90fdaa22168c235ull, 0x403e};
-  __asm__ volatile(
-      "fldt %1; fxch %%st(1)\n"
-      "1: fprem1; fstsw %%ax; testw $0x0400, %%ax; jnz 1b; fstp %%st(1)"
-      : "+t"(value)
-      : "m"(divisor)
-      : "ax", "cc", "st(1)");
-  return value;
+  return static_cast<long double>(
+      std::remainder(static_cast<double>(value), static_cast<double>(load_extended(divisor))));
 }
 
 template <MathOperation operation> long double unary_trig(long double value) {
   constexpr unsigned incomplete = 0x0400;
   ArgumentHomes arguments{};
-  std::uint16_t control;
-  __asm__ volatile("fstl %0; fstcw %1"
-                   : "=m"(arguments.base), "=m"(control)
-                   : "t"(value));
+  arguments.base = double_home(value);
+  const std::uint16_t control = read_control();
   if ((arguments.base & infinity) == infinity) {
     auto error = PowerError::domain;
     if ((arguments.base & fraction) == 0) {
@@ -752,7 +770,7 @@ template <MathOperation operation> long double unary_trig(long double value) {
     } else if ((arguments.base & quiet_bit) != 0) {
       error = PowerError::quiet_nan;
     } else {
-      __asm__ volatile("faddl %1" : "+t"(value) : "m"(one));
+      value += 1.0L;
     }
     if (fast_math())
       return restore_control(control, value);
@@ -776,10 +794,8 @@ template <MathOperation operation> long double unary_trig(long double value) {
 long double square_root(long double value) {
   constexpr auto operation = MathOperation::square_root;
   ArgumentHomes arguments{};
-  std::uint16_t control;
-  __asm__ volatile("fstl %0; fstcw %1"
-                   : "=m"(arguments.base), "=m"(control)
-                   : "t"(value));
+  arguments.base = double_home(value);
+  const std::uint16_t control = read_control();
   const Home magnitude = arguments.base & ~sign;
   const bool negative = (arguments.base & sign) != 0;
   if (magnitude > infinity || (magnitude == infinity && negative)) {
@@ -789,7 +805,7 @@ long double square_root(long double value) {
     } else if ((arguments.base & quiet_bit) != 0) {
       error = PowerError::quiet_nan;
     } else {
-      __asm__ volatile("faddl %1" : "+t"(value) : "m"(one));
+      value += 1.0L;
     }
     return fast_math()
                ? restore_control(control, value)
@@ -805,7 +821,7 @@ long double square_root(long double value) {
                                         value, operation);
     }
     if (!negative)
-      __asm__ volatile("fsqrt" : "+t"(value));
+      value = __builtin_sqrtl(value);
   }
 #if !defined(NR2003_SERVER_CRT_POWER)
   else {
@@ -832,17 +848,11 @@ __forceinline double round_to_integer(const volatile RoundHome &value) {
   double normalized;
   stage_round_operand(value, normalized);
   if ((value.high & 0x7ff00000u) == 0x7ff00000u) {
-    int type;
-    __asm__ volatile(
-        "pushl 4(%[home]); pushl (%[home]);"
-        "call %P[entry]; addl $8, %%esp"
-        : "=a"(type)
-        : [home] "r"(&normalized), [entry] "i"(&crt_special_type_006cd62a)
-        : "ecx", "edx", "cc", "memory");
+    const int type = crt_special_type_006cd62a(normalized);
     if (type == 1 || type == 2) {
       crt_x87_control_006cd762(control, 0xffff);
       double result;
-      __asm__ volatile("fldl %1" : "=t"(result) : "m"(value));
+      stage_round_operand(value, result);
       return result;
     }
     if (type == 3) {
@@ -851,30 +861,18 @@ __forceinline double round_to_integer(const volatile RoundHome &value) {
       return normalized;
     }
 
-    double result;
-    __asm__ volatile("fldl %1; faddl %2; fstpl %0"
-                     : "=m"(result)
-                     : "m"(value), "m"(one)
-                     : "st");
+    double input_copy;
+    stage_round_operand(value, input_copy);
+    double result = input_copy + 1.0;
     stage_round_operand(value, normalized);
     dispatch_round_error(operation, cause_domain, normalized, result, control);
     return result;
   }
 
-  double live;
-  __asm__ volatile(
-      "pushl 4(%[home]); pushl (%[home]); call %P[entry]; addl $8, %%esp"
-      : "=t"(live)
-      : [home] "r"(&normalized), [entry] "i"(&crt_round_x87_006cd58b)
-      : "eax", "ecx", "edx", "cc", "memory");
-  double rounded;
-  __asm__ volatile("fstpl %0" : "=m"(rounded) : "t"(live) : "st");
-  std::uint16_t status;
-  __asm__ volatile("fldl %1; fcompl %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "m"(rounded), "m"(value)
-                   : "st");
-  if ((status & equal) != 0 || (control & inexact_mask) != 0) {
+  const double rounded = crt_round_x87_006cd58b(normalized);
+  double input_copy;
+  stage_round_operand(value, input_copy);
+  if (rounded == input_copy || (control & inexact_mask) != 0) {
     crt_x87_control_006cd762(control, 0xffff);
     return rounded;
   }
@@ -960,10 +958,8 @@ long double __cdecl dxg_crt_square_root_100863c0(long double value) {
 long double __cdecl dxg_acos_10085f30(long double value) {
   constexpr auto operation = MathOperation::arc_cosine;
   ArgumentHomes arguments{};
-  std::uint16_t control;
-  __asm__ volatile("fstl %0; fstcw %1"
-                   : "=m"(arguments.base), "=m"(control)
-                   : "t"(value));
+  arguments.base = double_home(value);
+  const std::uint16_t control = read_control();
   const auto magnitude = arguments.base & ~sign;
   if (magnitude < infinity && control != default_power_control)
     set_control(static_cast<std::uint16_t>((control & 0x0300u) | 0x007fu));
@@ -975,7 +971,7 @@ long double __cdecl dxg_acos_10085f30(long double value) {
     value = nr2003::core::binding_atan(root, value);
   } else if (magnitude == one) {
     if ((arguments.base & sign) != 0)
-      __asm__ volatile("fldpi" : "=t"(value));
+      value = 3.141592653589793238462643383279502884L;
     else
       value = 0.0L;
   } else {
@@ -985,7 +981,7 @@ long double __cdecl dxg_acos_10085f30(long double value) {
     } else if ((arguments.base & quiet_bit) != 0) {
       error = PowerError::quiet_nan;
     } else {
-      __asm__ volatile("faddl %1" : "+t"(value) : "m"(one));
+      value += 1.0L;
     }
     if (fast_math())
       return restore_control(control, value);
@@ -1009,12 +1005,8 @@ long double __cdecl crt_power_006c5750(long double base, long double exponent) {
 long double __cdecl dxg_crt_power_10085d10(long double base,
                                            long double exponent) {
 #endif
-  ArgumentHomes arguments;
-  std::uint16_t control;
-  __asm__ volatile("fldt %4; fstpl %0; fstl %1; fstcw %2"
-                   : "=m"(arguments.base), "=m"(arguments.exponent),
-                     "=m"(control)
-                   : "t"(exponent), "m"(base));
+  ArgumentHomes arguments{double_home(base), double_home(exponent)};
+  const std::uint16_t control = read_control();
   if (control != default_power_control)
     set_control(static_cast<std::uint16_t>((control & 0x0300) | 0x007f));
 

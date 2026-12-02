@@ -18,7 +18,9 @@
 #include "physics/track_initialization.h"
 #include "physics/track_coordinates.h"
 #include "physics/track_links.h"
+#include <cmath>
 #include <cstddef>
+#include <cstring>
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -234,213 +236,104 @@ std::uint32_t __cdecl particle_emission_flags_00583150() {
 #endif
 
 namespace particle_emission_detail {
-struct Scratch {
-    std::uint32_t time_step;
-    float step[3];
-    std::uint32_t current[3];
-    float velocity[3];
-    float jitter[3];
-    std::uint32_t untouched;
-    float origin_y, origin_z;
-};
-static_assert(sizeof(Scratch) == 0x40 && offsetof(Scratch, current) == 0x10);
-static_assert(offsetof(Scratch, velocity) == 0x1C && offsetof(Scratch, jitter) == 0x28);
+inline float p_f32(const void* p) {
+    float v = 0.0f;
+    std::memcpy(&v, p, sizeof(v));
+    return v;
 }
-
-// Readable body behind the native outer frame. This helper has no separate recovery credit.
-static std::uint32_t __cdecl emit_particle_packet(
-    volatile std::uint32_t* incoming, particle_emission_detail::Scratch* packet) {
-    packet->time_step = static_cast<std::uint32_t>(TASK_RATE());
-    __asm {
-        mov edi, packet
-        fild dword ptr [edi + 0]
-        fdivr dword ptr [ONE]
-        fstp dword ptr [edi + 0]
-    }
-    if ((FLAGS() & 1u) == 0) return 1;
-
-    const auto* const origin = frame_origin;
-    std::uint32_t count;
-#if defined(NR2003_SERVER_FOREGROUND)
-    std::uint16_t saved_control, truncate_control;
-    std::int64_t converted_count;
-#endif
-    // Z stays wide for length, but the packet keeps the raw Z difference
-    // for the subsequent step division.
-    __asm {
-        mov edi, packet
-        mov ecx, incoming
-        mov eax, [ecx + 4]
-        fld dword ptr [ecx + 8]
-        fmul dword ptr [eax]
-        fstp dword ptr [edi + 1Ch]
-        fld dword ptr [ecx + 8]
-        fmul dword ptr [eax + 4]
-        fstp dword ptr [edi + 20h]
-        fld dword ptr [ecx + 8]
-        fmul dword ptr [eax + 8]
-        fstp dword ptr [edi + 24h]
-        fld dword ptr [eax]
-        fsub dword ptr [edi + 1Ch]
-        fld dword ptr [eax + 4]
-        fsub dword ptr [edi + 20h]
-        fld dword ptr [eax + 8]
-        fsub dword ptr [edi + 24h]
-        fstp dword ptr [edi + 0Ch]
-        mov eax, origin
-        fld dword ptr [eax]
-        fmul dword ptr [HALF]
-        fld dword ptr [eax + 4]
-        fmul dword ptr [HALF]
-        fstp dword ptr [edi + 38h]
-        fld dword ptr [eax + 8]
-        fmul dword ptr [HALF]
-        fstp dword ptr [edi + 3Ch]
-        fxch st(2)
-        fsub st(0), st(2)
-        fstp dword ptr [edi + 4]
-        fstp st(1)
-        fsub dword ptr [edi + 38h]
-        fld dword ptr [edi + 0Ch]
-        fsub dword ptr [edi + 3Ch]
-        fld dword ptr [edi + 0]
-        fchs
-        fld dword ptr [edi + 4]
-        fmul st(0), st(1)
-        fstp dword ptr [edi + 4]
-        fxch st(2)
-        fmul st(0), st(2)
-        fstp dword ptr [edi + 8]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fld dword ptr [edi + 8]
-        fmul dword ptr [edi + 8]
-        faddp st(1), st(0)
-        fld dword ptr [edi + 4]
-        fmul dword ptr [edi + 4]
-        faddp st(1), st(0)
-        fsqrt
-        fmul dword ptr [SPACING]
-#if defined(NR2003_SERVER_FOREGROUND)
-        // 006C4B28..006C4B4E: signed qword conversion, then use only EAX.
-        fstcw word ptr saved_control
-        fwait
-        mov ax, word ptr saved_control
-        or ah, 0Ch
-        mov word ptr truncate_control, ax
-        fldcw word ptr truncate_control
-        fistp qword ptr converted_count
-        fldcw word ptr saved_control
-        mov eax, dword ptr converted_count
-#else
-        call core::_ftol
-#endif
-        mov count, eax
-    }
-    incoming[2] = count + 1u;
-    __asm {
-        mov edi, packet
-        mov ecx, incoming
-        mov eax, [ecx]
-        fild dword ptr [ecx + 8]
-        mov ecx, [eax]
-        mov edx, [eax + 4]
-        mov eax, [eax + 8]
-        mov [edi + 10h], ecx
-        fdivr dword ptr [ONE]
-        mov [edi + 14h], edx
-        mov [edi + 18h], eax
-        fld dword ptr [edi + 4]
-        fmul st(0), st(1)
-        fstp dword ptr [edi + 4]
-        fld dword ptr [edi + 8]
-        fmul st(0), st(1)
-        fstp dword ptr [edi + 8]
-        fxch st(1)
-        fmul st(0), st(1)
-        fstp dword ptr [edi + 0Ch]
-        fstp st(0)
-        push 0
-        call UNIFORM
-        add esp, 4
-        fmul dword ptr [STRENGTH_SCALE]
-    }
-    const auto kind = incoming[4];
-    __asm {
-        fadd dword ptr [STRENGTH_BIAS]
-        mov ecx, incoming
-        fmul dword ptr [ecx + 0Ch]
-        fstp dword ptr [ecx + 8]
-    }
-    SPAWN(packet->current, packet->velocity, incoming[2], kind);
-    if (static_cast<std::int32_t>(count) <= 0) return 1;
-    incoming[1] = reinterpret_cast<std::uintptr_t>(packet->step);
-    incoming[0] = reinterpret_cast<std::uintptr_t>(packet->current);
-    incoming[4] = reinterpret_cast<std::uintptr_t>(packet->current);
-    do {
-        __asm {
-            mov edx, incoming
-            mov eax, [edx + 10h]
-            mov ebx, [edx]
-            mov ecx, [edx + 4]
-            fld dword ptr [ebx]
-            fadd dword ptr [ecx]
-            fld dword ptr [ebx + 4]
-            fadd dword ptr [ecx + 4]
-            fld dword ptr [ebx + 8]
-            fadd dword ptr [ecx + 8]
-            fxch st(2)
-            fstp dword ptr [eax]
-            fstp dword ptr [eax + 4]
-            fstp dword ptr [eax + 8]
-        }
-        // Keep all three position reads ahead of the stores above. Each
-        // jitter draw then uses the newly stored component as a memory operand.
-        for (unsigned axis = 0; axis != 3; ++axis) {
-            __asm {
-                push 0
-                call UNIFORM
-                add esp, 4
-                mov edi, packet
-                mov eax, axis
-                fmul dword ptr [JITTER]
-                fadd dword ptr [edi + eax*4 + 10h]
-                fsub dword ptr [JITTER_BIAS]
-                fstp dword ptr [edi + eax*4 + 28h]
-            }
-        }
-        __asm {
-            push 0
-            call UNIFORM
-            add esp, 4
-            fmul dword ptr [STRENGTH_SCALE]
-            fadd dword ptr [STRENGTH_BIAS]
-            mov ecx, incoming
-            fmul dword ptr [ecx + 0Ch]
-            fstp dword ptr [ecx + 8]
-        }
-        SPAWN(packet->jitter, packet->velocity, incoming[2], kind);
-        --count;
-    } while (count != 0);
-    return 1;
+inline double p_f64(const void* p) {
+    double v = 0.0;
+    std::memcpy(&v, p, sizeof(v));
+    return v;
+}
+inline std::uint32_t f32_bits(float v) {
+    std::uint32_t b = 0;
+    std::memcpy(&b, &v, sizeof(b));
+    return b;
+}
+inline volatile float& p_field_f32(void* base, std::size_t offset) {
+    return *reinterpret_cast<volatile float*>(static_cast<std::uint8_t*>(base) + offset);
+}
 }
 
 // Main 005835B0..005837F3 / Server 005830C0..00583303.
-// The exposed packet starts at entry ESP minus 40h.
-__declspec(naked) std::uint32_t __cdecl EMITTER(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        sub esp, 40h
-        lea eax, [esp + 44h]
-        lea edx, [esp]
-        push edx
-        push eax
-        call emit_particle_packet
-        add esp, 8
-        add esp, 40h
-        ret
-    }
+std::uint32_t __cdecl EMITTER(
+    void* start_pos_ptr, void* vel_ptr, std::uint32_t factor_bits,
+    std::uint32_t strength_bits, std::uint32_t kind) {
+    using namespace particle_emission_detail;
+    const double one_val = static_cast<double>(p_f32(&ONE));
+    const double half_val = static_cast<double>(p_f32(&HALF));
+    const float time_step = static_cast<float>(one_val / static_cast<double>(TASK_RATE()));
+    if ((FLAGS() & 1u) == 0) return 1;
+
+    const auto* const origin = reinterpret_cast<const volatile float*>(frame_origin);
+    const auto* const in_vel = static_cast<const volatile float*>(vel_ptr);
+    const double factor = static_cast<double>(p_f32(&factor_bits));
+    float velocity[3];
+    velocity[0] = static_cast<float>(factor * static_cast<double>(in_vel[0]));
+    velocity[1] = static_cast<float>(factor * static_cast<double>(in_vel[1]));
+    velocity[2] = static_cast<float>(factor * static_cast<double>(in_vel[2]));
+
+    const double dvx = static_cast<double>(in_vel[0]) - static_cast<double>(velocity[0]);
+    const double dvy = static_cast<double>(in_vel[1]) - static_cast<double>(velocity[1]);
+    const float dvz_f = static_cast<float>(static_cast<double>(in_vel[2]) - static_cast<double>(velocity[2]));
+
+    const double ox = static_cast<double>(origin[0]) * half_val;
+    const float oy = static_cast<float>(static_cast<double>(origin[1]) * half_val);
+    const float oz = static_cast<float>(static_cast<double>(origin[2]) * half_val);
+
+    const float rx = static_cast<float>(dvx - ox);
+    const double ry = dvy - static_cast<double>(oy);
+    const double rz = static_cast<double>(dvz_f) - static_cast<double>(oz);
+
+    const double neg_dt = -static_cast<double>(time_step);
+    float step[3];
+    step[0] = static_cast<float>(static_cast<double>(rx) * neg_dt);
+    step[1] = static_cast<float>(ry * neg_dt);
+    const double step_z = rz * neg_dt;
+
+    const double dist = std::sqrt(
+        step_z * step_z +
+        static_cast<double>(step[1]) * static_cast<double>(step[1]) +
+        static_cast<double>(step[0]) * static_cast<double>(step[0]));
+    std::uint32_t count = static_cast<std::uint32_t>(
+        static_cast<std::int64_t>(dist * static_cast<double>(p_f32(&SPACING))));
+
+    const auto* const start_pos = static_cast<const volatile float*>(start_pos_ptr);
+    float current[3] = { start_pos[0], start_pos[1], start_pos[2] };
+    const double inv_n = one_val / static_cast<double>(static_cast<std::int32_t>(count + 1u));
+    step[0] = static_cast<float>(static_cast<double>(step[0]) * inv_n);
+    step[1] = static_cast<float>(static_cast<double>(step[1]) * inv_n);
+    step[2] = static_cast<float>(step_z * inv_n);
+
+    const auto draw_uniform = []() -> double {
+        return reinterpret_cast<double (__cdecl *)(std::uint32_t)>(UNIFORM)(0);
+    };
+    const double strength_scale = static_cast<double>(p_f32(&STRENGTH_SCALE));
+    const double strength_bias = static_cast<double>(p_f32(&STRENGTH_BIAS));
+    const double strength_in = static_cast<double>(p_f32(&strength_bits));
+    const float first_strength = static_cast<float>(
+        (draw_uniform() * strength_scale + strength_bias) * strength_in);
+    SPAWN(current, velocity, f32_bits(first_strength), kind);
+    if (static_cast<std::int32_t>(count) <= 0) return 1;
+
+    const double jitter_scale = static_cast<double>(p_f32(&JITTER));
+    const double jitter_bias = static_cast<double>(p_f32(&JITTER_BIAS));
+    do {
+        current[0] += step[0];
+        current[1] += step[1];
+        current[2] += step[2];
+        float jitter[3];
+        for (unsigned axis = 0; axis != 3; ++axis) {
+            jitter[axis] = static_cast<float>(
+                draw_uniform() * jitter_scale + static_cast<double>(current[axis]) - jitter_bias);
+        }
+        const float next_strength = static_cast<float>(
+            (draw_uniform() * strength_scale + strength_bias) * strength_in);
+        SPAWN(jitter, velocity, f32_bits(next_strength), kind);
+        --count;
+    } while (count != 0);
+    return 1;
 }
 
 namespace {
@@ -479,27 +372,31 @@ struct ParticleGeometry {
 #pragma pack(pop)
 }
 
-// Main 00583B30 / Server 00583640. Cache the next link before finishing a
-// particle; re-read links to unlink it after the native finish call.
+// Main 00583B30 / Server 00583640.
 void __cdecl PRIMARY_UPDATE() {
+    using namespace particle_emission_detail;
     auto& pool = *reinterpret_cast<PrimaryPool*>(primary_pool_storage);
     auto* node = pool.head;
     const auto rate = TASK_RATE();
-    const auto* const origin = frame_origin;
-    Word step, origin_x, origin_y, origin_z;
-    Word step_count;
-    __asm {
-        mov ecx, origin
-        mov eax, [ecx]
-        fild dword ptr rate
-        mov edx, [ecx + 4]
-        mov ecx, [ecx + 8]
-        mov origin_x, eax
-        fdivr dword ptr [ONE]
-        mov origin_y, edx
-        mov origin_z, ecx
-        fstp dword ptr step
-    }
+    const auto* const origin = reinterpret_cast<const volatile float*>(frame_origin);
+    const double one_val = static_cast<double>(p_f32(&ONE));
+    const double half_val = static_cast<double>(p_f32(&HALF));
+    const double zero_val = static_cast<double>(p_f32(&PARTICLE_ZERO));
+    const double drift_val = static_cast<double>(p_f32(&PARTICLE_DRIFT));
+    const double bias_val = static_cast<double>(p_f32(&STRENGTH_BIAS));
+    const double growth_scale = static_cast<double>(p_f32(&PARTICLE_GROWTH_SCALE));
+    const double power_base = p_f64(&PARTICLE_POWER_BASE);
+    const double coverage_scale = static_cast<double>(p_f32(&PARTICLE_COVERAGE_SCALE));
+    const double coverage_offset = static_cast<double>(p_f32(&PARTICLE_COVERAGE_OFFSET));
+    const double age_scale = static_cast<double>(p_f32(&PARTICLE_AGE_SCALE));
+    const double vel_drop = static_cast<double>(p_f32(&PARTICLE_VELOCITY_DROP));
+    const double vel_decay = static_cast<double>(p_f32(&PARTICLE_VELOCITY_DECAY));
+
+    const float origin_x = origin[0];
+    const float origin_y = origin[1];
+    const float origin_z = origin[2];
+    const float step_f = static_cast<float>(one_val / static_cast<double>(rate));
+    const Word step = f32_bits(step_f);
 
     while (node != nullptr) {
         const auto kind = node->kind;
@@ -507,96 +404,50 @@ void __cdecl PRIMARY_UPDATE() {
         case 1:
         case 2:
         case 16: {
-            Word current_tick, delta_x, delta_y, delta_z, radius;
-            __asm {
-                mov esi, node
-                fld dword ptr [esi + 58h]
-                fsub dword ptr [esi + 70h]
-                fld dword ptr [esi + 14h]
-                fmul dword ptr [HALF]
-                mov eax, [esi + 1Ch]
-                faddp st(1), st(0)
-                inc eax
-                mov [esi + 1Ch], eax
-                mov current_tick, eax
-                fcom dword ptr [PARTICLE_ZERO]
-                fnstsw ax
-                test ah, 5
-                jp update_nonnegative_drift
-                fstp st(0)
-                fld dword ptr [PARTICLE_ZERO]
-            update_nonnegative_drift:
-                fmul dword ptr [PARTICLE_DRIFT]
-                fadd dword ptr [ONE]
-            }
+            const Word current_tick = node->ticks + 1u;
+            node->ticks = current_tick;
+            double drift = (static_cast<double>(p_field_f32(node, 0x58)) -
+                static_cast<double>(p_field_f32(node, 0x70))) +
+                static_cast<double>(p_field_f32(node, 0x14)) * half_val;
+            if (drift < zero_val) drift = zero_val;
+            const double wind_factor = one_val - bias_val / (drift * drift_val + one_val);
             const bool refresh_track = static_cast<std::int32_t>(current_tick + 1u) % 6 == 0;
-            __asm {
-                mov esi, node
-                fdivr dword ptr [STRENGTH_BIAS]
-                fsubr dword ptr [ONE]
-                fld dword ptr origin_x
-                fmul st(0), st(1)
-                fld dword ptr origin_y
-                fmul st(0), st(2)
-                fstp dword ptr delta_y
-                fld dword ptr origin_z
-                fmul st(0), st(2)
-                fstp dword ptr delta_z
-                fld dword ptr [esi + 44h]
-                fsub st(0), st(1)
-                fstp dword ptr delta_x
-                fstp st(0)
-                fstp st(0)
-                fld dword ptr [esi + 48h]
-                fsub dword ptr delta_y
-                fstp dword ptr delta_y
-                fld dword ptr [esi + 4Ch]
-                fsub dword ptr delta_z
-                fstp dword ptr delta_z
-                fld dword ptr delta_x
-                fmul dword ptr step
-                fmul dword ptr [HALF]
-                fsubr dword ptr [esi + 44h]
-                fst dword ptr [esi + 44h]
-                fld dword ptr delta_y
-                fmul dword ptr step
-                fmul dword ptr [HALF]
-                fsubr dword ptr [esi + 48h]
-                fst dword ptr [esi + 48h]
-                fld dword ptr delta_z
-                fmul dword ptr step
-                fmul dword ptr [HALF]
-                fsubr dword ptr [esi + 4Ch]
-                fstp dword ptr [esi + 4Ch]
-                fxch st(1)
-                fmul dword ptr step
-                fadd dword ptr [esi + 2Ch]
-                fstp dword ptr [esi + 2Ch]
-                fmul dword ptr step
-                fadd dword ptr [esi + 30h]
-                fstp dword ptr [esi + 30h]
-            }
+
+            const float delta_x = static_cast<float>(
+                static_cast<double>(p_field_f32(node, 0x44)) - static_cast<double>(origin_x) * wind_factor);
+            const float delta_y = static_cast<float>(
+                static_cast<double>(p_field_f32(node, 0x48)) - static_cast<double>(origin_y) * wind_factor);
+            const float delta_z = static_cast<float>(
+                static_cast<double>(p_field_f32(node, 0x4C)) - static_cast<double>(origin_z) * wind_factor);
+
+            const double vx = static_cast<double>(p_field_f32(node, 0x44)) -
+                static_cast<double>(delta_x) * static_cast<double>(step_f) * half_val;
+            const double vy = static_cast<double>(p_field_f32(node, 0x48)) -
+                static_cast<double>(delta_y) * static_cast<double>(step_f) * half_val;
+            const double vz = static_cast<double>(p_field_f32(node, 0x4C)) -
+                static_cast<double>(delta_z) * static_cast<double>(step_f) * half_val;
+            p_field_f32(node, 0x44) = static_cast<float>(vx);
+            p_field_f32(node, 0x48) = static_cast<float>(vy);
+            p_field_f32(node, 0x4C) = static_cast<float>(vz);
+            p_field_f32(node, 0x2C) = static_cast<float>(
+                vx * static_cast<double>(step_f) + static_cast<double>(p_field_f32(node, 0x2C)));
+            p_field_f32(node, 0x30) = static_cast<float>(
+                vy * static_cast<double>(step_f) + static_cast<double>(p_field_f32(node, 0x30)));
+
             if (refresh_track) {
                 auto* bytes = reinterpret_cast<std::uint8_t*>(node);
                 WRITE_TRACK_POSITION(bytes + 0x50, bytes + 0x2c);
                 if ((node->track_flags & 0x8000u) != 0) {
-                    __asm {
-                        mov esi, node
-                        fld dword ptr [esi + 70h]
-                        fcomp dword ptr [esi + 58h]
-                        fnstsw ax
-                        test ah, 41h
-                        jnz update_no_height_lift
-                        fld dword ptr [esi + 70h]
-                        fsub dword ptr [esi + 58h]
-                        fadd dword ptr [esi + 34h]
-                        fstp dword ptr [esi + 34h]
-                    update_no_height_lift:
+                    const float ground = p_field_f32(node, 0x70);
+                    const float altitude = p_field_f32(node, 0x58);
+                    if (ground > altitude) {
+                        p_field_f32(node, 0x34) = static_cast<float>(
+                            (static_cast<double>(ground) - static_cast<double>(altitude)) +
+                            static_cast<double>(p_field_f32(node, 0x34)));
                     }
                 }
             }
 
-            // The signed remainder is used only to test for zero.
             const auto age = node->ticks;
             const bool search_neighbors = static_cast<std::int32_t>(age) < 8
                 ? ((age + 1u) & 3u) == 0 : ((age - 3u) & 7u) == 0;
@@ -604,108 +455,51 @@ void __cdecl PRIMARY_UPDATE() {
             if ((*reinterpret_cast<const volatile std::uint8_t*>(&node->ticks) & 1u) != 0)
                 PRIMARY_MERGE(node, step);
 
-            __asm {
-                mov esi, node
-                fld dword ptr delta_z
-                fmul dword ptr delta_z
-                fld dword ptr delta_y
-                fmul dword ptr delta_y
-                faddp st(1), st(0)
-                fld dword ptr delta_x
-                fmul dword ptr delta_x
-                faddp st(1), st(0)
-                fmul dword ptr [PARTICLE_GROWTH_SCALE]
-                fadd dword ptr [ONE]
-                fdiv dword ptr [esi + 14h]
-                fmul dword ptr [esi + 24h]
-                fmul dword ptr [esi + 0Ch]
-                fmul dword ptr step
-                fadd dword ptr [esi + 14h]
-                fst dword ptr radius
-                fstp dword ptr [esi + 14h]
-                fld qword ptr [PARTICLE_POWER_BASE]
-                fld dword ptr [esi + 20h]
-                fmul dword ptr [esi + 8]
-                fld dword ptr radius
-                fmul dword ptr radius
-                fdivp st(1), st(0)
-                fchs
-                call PARTICLE_POWER
-                fsubr dword ptr [ONE]
-                fmul dword ptr [PARTICLE_COVERAGE_SCALE]
-                fst dword ptr [esi + 10h]
-                fsub dword ptr [PARTICLE_COVERAGE_OFFSET]
-                fmul dword ptr [HALF]
-                fstp dword ptr [esi]
-            }
+            const double delta_sq =
+                static_cast<double>(delta_z) * static_cast<double>(delta_z) +
+                static_cast<double>(delta_y) * static_cast<double>(delta_y) +
+                static_cast<double>(delta_x) * static_cast<double>(delta_x);
+            const double cur_radius = static_cast<double>(p_field_f32(node, 0x14));
+            const float radius = static_cast<float>(
+                ((delta_sq * growth_scale + one_val) / cur_radius) *
+                static_cast<double>(p_field_f32(node, 0x24)) *
+                static_cast<double>(p_field_f32(node, 0x0C)) *
+                static_cast<double>(step_f) + cur_radius);
+            p_field_f32(node, 0x14) = radius;
+            const double decay_exp = -(static_cast<double>(p_field_f32(node, 0x20)) *
+                static_cast<double>(p_field_f32(node, 0x08))) /
+                (static_cast<double>(radius) * static_cast<double>(radius));
+            const double alpha = (one_val - std::pow(power_base, decay_exp)) * coverage_scale;
+            p_field_f32(node, 0x10) = static_cast<float>(alpha);
+            p_field_f32(node, 0x00) = static_cast<float>((alpha - coverage_offset) * half_val);
             break;
         }
         case 8:
         case 32:
             node->ticks = node->ticks + 1u;
-            __asm {
-                mov esi, node
-                fld dword ptr [esi + 44h]
-                fadd dword ptr [esi + 2Ch]
-                fld dword ptr [esi + 48h]
-                fadd dword ptr [esi + 30h]
-                fld dword ptr [esi + 4Ch]
-                fadd dword ptr [esi + 34h]
-                fxch st(2)
-                fstp dword ptr [esi + 2Ch]
-                fstp dword ptr [esi + 30h]
-                fstp dword ptr [esi + 34h]
-            }
+            p_field_f32(node, 0x2C) = p_field_f32(node, 0x44) + p_field_f32(node, 0x2C);
+            p_field_f32(node, 0x30) = p_field_f32(node, 0x48) + p_field_f32(node, 0x30);
+            p_field_f32(node, 0x34) = p_field_f32(node, 0x4C) + p_field_f32(node, 0x34);
             if (kind == 8) {
                 const auto frame = node->animation_step;
                 const auto tick_byte = *reinterpret_cast<const volatile std::uint8_t*>(&node->ticks);
                 if ((tick_byte & (frame < 8 ? 3u : 1u)) == 0)
                     node->animation_step = frame + 1u;
-                // The native qword has a zero high dword, even on wrap.
                 const std::uint64_t remaining = 16u - node->animation_step;
-                __asm {
-                    mov esi, node
-                    fild qword ptr remaining
-                    fmul dword ptr [PARTICLE_AGE_SCALE]
-                    fstp dword ptr [esi]
-                }
+                p_field_f32(node, 0x00) = static_cast<float>(static_cast<double>(remaining) * age_scale);
             } else {
-                __asm {
-                    mov esi, node
-                    fld dword ptr [esi + 4Ch]
-                    fsub dword ptr [PARTICLE_VELOCITY_DROP]
-                    fstp dword ptr [esi + 4Ch]
-                    fld dword ptr [esi + 38h]
-                    fmul dword ptr [PARTICLE_VELOCITY_DECAY]
-                    fstp dword ptr [esi + 38h]
-                    fld dword ptr [esi + 3Ch]
-                    fmul dword ptr [PARTICLE_VELOCITY_DECAY]
-                    fstp dword ptr [esi + 3Ch]
-                    fld dword ptr [esi + 40h]
-                    fmul dword ptr [PARTICLE_VELOCITY_DECAY]
-                    fstp dword ptr [esi + 40h]
-                    mov eax, 10h
-                    sub eax, [esi + 1Ch]
-                    mov step_count, eax
-                    fild dword ptr step_count
-                    fstp dword ptr [esi]
-                }
+                p_field_f32(node, 0x4C) = static_cast<float>(static_cast<double>(p_field_f32(node, 0x4C)) - vel_drop);
+                p_field_f32(node, 0x38) = static_cast<float>(static_cast<double>(p_field_f32(node, 0x38)) * vel_decay);
+                p_field_f32(node, 0x3C) = static_cast<float>(static_cast<double>(p_field_f32(node, 0x3C)) * vel_decay);
+                p_field_f32(node, 0x40) = static_cast<float>(static_cast<double>(p_field_f32(node, 0x40)) * vel_decay);
+                p_field_f32(node, 0x00) = static_cast<float>(static_cast<std::int32_t>(16u - node->ticks));
             }
             break;
         }
 
-        PrimaryParticle* next;
-        bool keep;
-        __asm {
-            mov esi, node
-            fld dword ptr [esi]
-            fcomp dword ptr [PARTICLE_ZERO]
-            mov eax, [esi + 0A8h]
-            mov next, eax
-            fnstsw ax
-            test ah, 41h
-            setp keep
-        }
+        const float life = p_field_f32(node, 0x00);
+        PrimaryParticle* const next = node->next;
+        const bool keep = !(life <= static_cast<float>(zero_val));
         if (!keep) {
             const auto expired_kind = node->kind;
             if (expired_kind == 1 || expired_kind == 2 || expired_kind == 16)
@@ -738,397 +532,185 @@ void __cdecl PRIMARY_UPDATE() {
     }
 }
 
-// Main 00583F80 / Server 00583A90. This is the update merge, not the
-// allocator/retirement merge. Each of the three slots is read live.
-void __cdecl PRIMARY_MERGE(void* particle, Word step) {
+// Main 00583F80 / Server 00583A90.
+void __cdecl PRIMARY_MERGE(void* particle, Word step_bits) {
+    using namespace particle_emission_detail;
     auto* const node = static_cast<PrimaryParticle*>(particle);
+    const double step_val = static_cast<double>(p_f32(&step_bits));
+    const double merge_range = static_cast<double>(p_f32(&PARTICLE_MERGE_RANGE));
+    const double min_dist = static_cast<double>(p_f32(&JITTER));
+    const double merge_ratio = static_cast<double>(p_f32(&PARTICLE_MERGE_RATIO));
+    const double one_val = static_cast<double>(p_f32(&ONE));
+    const double half_val = static_cast<double>(p_f32(&HALF));
+    const double transfer_scale = static_cast<double>(p_f32(&PARTICLE_TRANSFER_SCALE));
+    const double cube_root = p_f64(&PARTICLE_CUBE_ROOT);
+    const double power_base = p_f64(&PARTICLE_POWER_BASE);
+    const double coverage_scale = static_cast<double>(p_f32(&PARTICLE_COVERAGE_SCALE));
+    const double coverage_offset = static_cast<double>(p_f32(&PARTICLE_COVERAGE_OFFSET));
+    const double mass_floor = static_cast<double>(p_f32(&PARTICLE_MASS_FLOOR));
+
     bool changed = false;
     for (unsigned slot = 0; slot != 3; ++slot) {
         auto* const neighbor = node->neighbors[slot];
         if (neighbor == nullptr) continue;
-        const auto neighbor_kind = neighbor->kind;
-        if (neighbor_kind != node->kind) {
+        if (neighbor->kind != node->kind) {
             node->neighbors[slot] = nullptr;
             continue;
         }
-        Word status;
-        __asm {
-            mov edi, node
-            mov esi, neighbor
-            fld dword ptr [esi + 2Ch]
-            fsub dword ptr [edi + 2Ch]
-            fld dword ptr [esi + 30h]
-            fsub dword ptr [edi + 30h]
-            fld dword ptr [esi + 34h]
-            fsub dword ptr [edi + 34h]
-            fld st(0)
-            fmul st(0), st(1)
-            fld st(2)
-            fmul st(0), st(3)
-            faddp st(1), st(0)
-            fld st(3)
-            fmul st(0), st(4)
-            faddp st(1), st(0)
-            fsqrt
-            fstp st(3)
-            fstp st(0)
-            fstp st(0)
-            fcom dword ptr [PARTICLE_MERGE_RANGE]
-            fnstsw ax
-            and eax, 4100h
-            mov status, eax
-        }
-        if (status == 0) {
+        const double dx = static_cast<double>(p_field_f32(neighbor, 0x2C)) - static_cast<double>(p_field_f32(node, 0x2C));
+        const double dy = static_cast<double>(p_field_f32(neighbor, 0x30)) - static_cast<double>(p_field_f32(node, 0x30));
+        const double dz = static_cast<double>(p_field_f32(neighbor, 0x34)) - static_cast<double>(p_field_f32(node, 0x34));
+        double dist = std::sqrt(dz * dz + dy * dy + dx * dx);
+        if (dist > merge_range) {
             node->neighbors[slot] = nullptr;
-            __asm fstp st(0)
             continue;
         }
-        __asm {
-            mov edi, node
-            mov esi, neighbor
-            fcom dword ptr [JITTER]
-            fnstsw ax
-            test ah, 5
-            jp merge_distance_ready
-            fstp st(0)
-            fld dword ptr [JITTER]
-        merge_distance_ready:
-            fld dword ptr [edi + 14h]
-            fadd dword ptr [esi + 14h]
-            fdivrp st(1), st(0)
-            fcom dword ptr [PARTICLE_MERGE_RATIO]
-            fnstsw ax
-            and eax, 4100h
-            mov status, eax
-        }
-        if (status != 0) {
-            __asm fstp st(0)
+        if (dist < min_dist) dist = min_dist;
+        const double overlap = (static_cast<double>(p_field_f32(node, 0x14)) +
+            static_cast<double>(p_field_f32(neighbor, 0x14))) / dist;
+        if (!(overlap > merge_ratio)) {
             continue;
         }
 
-        Word amount, neighbor_mass, radius, shift, delta_x, delta_y, delta_z;
-        __asm {
-            mov edi, node
-            mov esi, neighbor
-            fld dword ptr [esi + 14h]
-            fdiv dword ptr [edi + 14h]
-            fcom dword ptr [ONE]
-            fnstsw ax
-            test ah, 5
-            jp merge_divide_ratio
-            fld st(0)
-            fmul st(0), st(1)
-            fmul st(0), st(1)
-            fmulp st(2), st(0)
-            fstp st(0)
-            jmp merge_transfer_amount
-        merge_divide_ratio:
-            fdivp st(1), st(0)
-        merge_transfer_amount:
-            fmul dword ptr step
-            fmul dword ptr [PARTICLE_TRANSFER_SCALE]
-            fst dword ptr amount
-            fadd dword ptr [esi + 8]
-            fst dword ptr neighbor_mass
-            fstp dword ptr [esi + 8]
-            fld dword ptr neighbor_mass
-            fld qword ptr [PARTICLE_CUBE_ROOT]
-            call PARTICLE_POWER
-            fstp dword ptr [esi + 0Ch]
-            fld qword ptr [PARTICLE_POWER_BASE]
-            mov ecx, [esi + 14h]
-            fld dword ptr neighbor_mass
-            fmul dword ptr [esi + 20h]
-            mov radius, ecx
-            fld dword ptr radius
-            fmul dword ptr radius
-            fdivp st(1), st(0)
-            fchs
-            call PARTICLE_POWER
-            fsubr dword ptr [ONE]
-            fmul dword ptr [PARTICLE_COVERAGE_SCALE]
-            fst dword ptr [esi + 10h]
-            fsub dword ptr [PARTICLE_COVERAGE_OFFSET]
-            fmul dword ptr [HALF]
-            fstp dword ptr [esi]
+        const double r_ratio = static_cast<double>(p_field_f32(neighbor, 0x14)) /
+            static_cast<double>(p_field_f32(node, 0x14));
+        const double scaled = (r_ratio < one_val)
+            ? (overlap * (r_ratio * r_ratio * r_ratio))
+            : (overlap / r_ratio);
+        const float amount = static_cast<float>(scaled * step_val * transfer_scale);
+        const float neighbor_mass = static_cast<float>(
+            static_cast<double>(amount) + static_cast<double>(p_field_f32(neighbor, 0x08)));
+        p_field_f32(neighbor, 0x08) = neighbor_mass;
+        p_field_f32(neighbor, 0x0C) = static_cast<float>(std::pow(static_cast<double>(neighbor_mass), cube_root));
+        const float n_radius = p_field_f32(neighbor, 0x14);
+        const double decay_exp = -(static_cast<double>(neighbor_mass) *
+            static_cast<double>(p_field_f32(neighbor, 0x20))) /
+            (static_cast<double>(n_radius) * static_cast<double>(n_radius));
+        const double alpha = (one_val - std::pow(power_base, decay_exp)) * coverage_scale;
+        p_field_f32(neighbor, 0x10) = static_cast<float>(alpha);
+        p_field_f32(neighbor, 0x00) = static_cast<float>((alpha - coverage_offset) * half_val);
 
-            fld dword ptr [edi + 2Ch]
-            fsub dword ptr [esi + 2Ch]
-            fld dword ptr [edi + 30h]
-            fsub dword ptr [esi + 30h]
-            fld dword ptr [edi + 34h]
-            fsub dword ptr [esi + 34h]
-            fstp dword ptr delta_z
-            fld dword ptr [HALF]
-            fdiv dword ptr neighbor_mass
-            fmul dword ptr amount
-            fst dword ptr shift
-            fmul st(0), st(2)
-            fstp dword ptr delta_x
-            fmul dword ptr shift
-            fstp dword ptr delta_y
-            fstp st(0)
-            fld dword ptr delta_z
-            fmul dword ptr shift
-            fstp dword ptr delta_z
+        const float shift = static_cast<float>((half_val / static_cast<double>(neighbor_mass)) * static_cast<double>(amount));
+        const float pdx = static_cast<float>((static_cast<double>(p_field_f32(node, 0x2C)) -
+            static_cast<double>(p_field_f32(neighbor, 0x2C))) * static_cast<double>(shift));
+        const float pdy = static_cast<float>((static_cast<double>(p_field_f32(node, 0x30)) -
+            static_cast<double>(p_field_f32(neighbor, 0x30))) * static_cast<double>(shift));
+        const float pdz = static_cast<float>((static_cast<double>(p_field_f32(node, 0x34)) -
+            static_cast<double>(p_field_f32(neighbor, 0x34))) * static_cast<double>(shift));
+        p_field_f32(neighbor, 0x2C) = p_field_f32(neighbor, 0x2C) + pdx;
+        p_field_f32(neighbor, 0x30) = p_field_f32(neighbor, 0x30) + pdy;
+        p_field_f32(neighbor, 0x34) = p_field_f32(neighbor, 0x34) + pdz;
 
-            fld dword ptr [esi + 2Ch]
-            fadd dword ptr delta_x
-            fld dword ptr [esi + 30h]
-            fadd dword ptr delta_y
-            fld dword ptr [esi + 34h]
-            fadd dword ptr delta_z
-            fxch st(2)
-            fstp dword ptr [esi + 2Ch]
-            fstp dword ptr [esi + 30h]
-            fstp dword ptr [esi + 34h]
-            fld dword ptr [edi + 8]
-            fsub dword ptr amount
-            fst dword ptr [edi + 8]
-            fcomp dword ptr [PARTICLE_MASS_FLOOR]
-            fnstsw ax
-            test ah, 5
-            jp merge_mass_ready
-            mov dword ptr [edi + 8], 0
-        merge_mass_ready:
-        }
+        const double remaining_mass = static_cast<double>(p_field_f32(node, 0x08)) - static_cast<double>(amount);
+        p_field_f32(node, 0x08) = static_cast<float>(remaining_mass);
+        if (remaining_mass < mass_floor) p_field_f32(node, 0x08) = 0.0f;
         changed = true;
     }
 
     if (changed) {
-        Word radius;
-        __asm {
-            mov edi, node
-            fld dword ptr [edi + 8]
-            fld qword ptr [PARTICLE_CUBE_ROOT]
-            call PARTICLE_POWER
-            fstp dword ptr [edi + 0Ch]
-            fld qword ptr [PARTICLE_POWER_BASE]
-            fld dword ptr [edi + 20h]
-            mov eax, [edi + 14h]
-            fmul dword ptr [edi + 8]
-            mov radius, eax
-            fld dword ptr radius
-            fmul dword ptr radius
-            fdivp st(1), st(0)
-            fchs
-            call PARTICLE_POWER
-            fsubr dword ptr [ONE]
-            fmul dword ptr [PARTICLE_COVERAGE_SCALE]
-            fst dword ptr [edi + 10h]
-            fsub dword ptr [PARTICLE_COVERAGE_OFFSET]
-            fmul dword ptr [HALF]
-            fstp dword ptr [edi]
-        }
+        const float mass = p_field_f32(node, 0x08);
+        p_field_f32(node, 0x0C) = static_cast<float>(std::pow(static_cast<double>(mass), cube_root));
+        const float radius = p_field_f32(node, 0x14);
+        const double decay_exp = -(static_cast<double>(p_field_f32(node, 0x20)) * static_cast<double>(mass)) /
+            (static_cast<double>(radius) * static_cast<double>(radius));
+        const double alpha = (one_val - std::pow(power_base, decay_exp)) * coverage_scale;
+        p_field_f32(node, 0x10) = static_cast<float>(alpha);
+        p_field_f32(node, 0x00) = static_cast<float>((alpha - coverage_offset) * half_val);
     }
 }
 
-// Main 00584730 / Server 00584240. The speed factor and the last particle
-// factor stay in x87 registers, including across skipped contributions.
+// Main 00584730 / Server 00584240.
 void __cdecl MODEL_CONTRIBUTION(void* model) {
+    using namespace particle_emission_detail;
     auto& pool = *reinterpret_cast<PrimaryPool*>(primary_pool_storage);
     auto* node = pool.head;
-    const volatile ParticleGeometry* geometry;
-    __asm {
-        mov eax, model
-        mov eax, [eax + 5AEh]
-        mov geometry, eax
-    }
+    const auto* geometry = *reinterpret_cast<const volatile ParticleGeometry* const volatile*>(
+        static_cast<const std::uint8_t*>(model) + 0x5AE);
     if (geometry == nullptr) return;
 
-    const auto pos_x = geometry->position[0];
-    const auto pos_y = geometry->position[1];
-    const auto velocity_x = geometry->velocity[0];
-    const auto pos_z = geometry->position[2];
-    const auto velocity_y = geometry->velocity[1];
-    const auto velocity_z = geometry->velocity[2];
+    const float pos_x = p_f32(const_cast<const Word*>(&geometry->position[0]));
+    const float pos_y = p_f32(const_cast<const Word*>(&geometry->position[1]));
+    const float pos_z = p_f32(const_cast<const Word*>(&geometry->position[2]));
+    const float vel_x = p_f32(const_cast<const Word*>(&geometry->velocity[0]));
+    const float vel_y = p_f32(const_cast<const Word*>(&geometry->velocity[1]));
+    const float vel_z = p_f32(const_cast<const Word*>(&geometry->velocity[2]));
+
     const auto rate = TASK_RATE();
-    const auto* const buildup_cell = track_buildup_rate;
-    Word step, buildup, contribution;
-    __asm {
-        fild dword ptr rate
-        fdivr dword ptr [ONE]
-        fstp dword ptr step
-        fld dword ptr velocity_z
-        fmul dword ptr velocity_z
-        fld dword ptr velocity_y
-        fmul dword ptr velocity_y
-        faddp st(1), st(0)
-        fld dword ptr velocity_x
-        fmul dword ptr velocity_x
-        faddp st(1), st(0)
-        fsqrt
-        fld st(0)
-        fmulp st(1), st(0)
-        fmul dword ptr [PARTICLE_MODEL_SPEED_SCALE]
-        fcom qword ptr [PARTICLE_MODEL_CAP]
-        fnstsw ax
-        test ah, 41h
-        jnz model_speed_ready
-        fstp st(0)
-        fld dword ptr [ONE]
-    model_speed_ready:
-        mov eax, buildup_cell
-        fld dword ptr [eax]
-        fmul dword ptr step
-        fmul dword ptr [PARTICLE_MODEL_TRACK_SCALE]
-        fstp dword ptr buildup
-        fld dword ptr [PARTICLE_ZERO]
-        mov edi, model
-        fld dword ptr [edi + 5A2h]
-        fcom dword ptr [ONE]
-        mov eax, buildup
-        mov contribution, eax
-        fnstsw ax
-        test ah, 5
-        jp model_buildup_ready
-        fcom dword ptr [PARTICLE_MODEL_FLOOR]
-        fnstsw ax
-        test ah, 5
-        jp model_scale_buildup
-        fstp st(0)
-        fld dword ptr [PARTICLE_MODEL_FLOOR]
-    model_scale_buildup:
-        fsub dword ptr [PARTICLE_MODEL_FLOOR]
-        fmul dword ptr [PARTICLE_MODEL_FIELD_SCALE]
-        fld st(0)
-        fmul st(0), st(1)
-        fsubr dword ptr [ONE]
-        fmul dword ptr [PARTICLE_MODEL_RESPONSE]
-        fadd dword ptr [ONE]
-        fmul dword ptr buildup
-        fstp dword ptr contribution
-    model_buildup_ready:
-        fstp st(0)
+    const double one_val = static_cast<double>(p_f32(&ONE));
+    const double half_val = static_cast<double>(p_f32(&HALF));
+    const double cap_val = p_f64(&PARTICLE_MODEL_CAP);
+    const float step = static_cast<float>(one_val / static_cast<double>(rate));
+
+    const double speed_sq =
+        static_cast<double>(vel_z) * static_cast<double>(vel_z) +
+        static_cast<double>(vel_y) * static_cast<double>(vel_y) +
+        static_cast<double>(vel_x) * static_cast<double>(vel_x);
+    double speed_factor = speed_sq * static_cast<double>(p_f32(&PARTICLE_MODEL_SPEED_SCALE));
+    if (speed_factor > cap_val) speed_factor = one_val;
+
+    const float buildup = static_cast<float>(
+        static_cast<double>(*reinterpret_cast<const volatile float*>(track_buildup_rate)) *
+        static_cast<double>(step) * static_cast<double>(p_f32(&PARTICLE_MODEL_TRACK_SCALE)));
+    float contribution = buildup;
+    double draft_field = static_cast<double>(p_field_f32(model, 0x5A2));
+    if (draft_field < one_val) {
+        const double floor_val = static_cast<double>(p_f32(&PARTICLE_MODEL_FLOOR));
+        if (draft_field < floor_val) draft_field = floor_val;
+        const double norm = (draft_field - floor_val) * static_cast<double>(p_f32(&PARTICLE_MODEL_FIELD_SCALE));
+        contribution = static_cast<float>(
+            ((one_val - norm * norm) * static_cast<double>(p_f32(&PARTICLE_MODEL_RESPONSE)) + one_val) *
+            static_cast<double>(buildup));
     }
 
-    for (; node != nullptr; node = node->next) {
-        Word distance, radius;
-        bool within;
-        __asm {
-            mov esi, node
-            fld dword ptr pos_x
-            fsub dword ptr [esi + 2Ch]
-            fld dword ptr pos_y
-            fsub dword ptr [esi + 30h]
-            fld dword ptr pos_z
-            fsub dword ptr [esi + 34h]
-            mov ecx, [esi + 14h]
-            mov radius, ecx
-            fld st(0)
-            fmul st(0), st(1)
-            fld st(2)
-            fmul st(0), st(3)
-            faddp st(1), st(0)
-            fld st(3)
-            fmul st(0), st(4)
-            faddp st(1), st(0)
-            fstp dword ptr distance
-            fstp st(0)
-            fstp st(0)
-            fstp st(0)
-            fld dword ptr distance
-            fcomp dword ptr [PARTICLE_MODEL_RANGE_SQUARED]
-            fnstsw ax
-            test ah, 5
-            setnp within
-        }
-        if (!within) continue;
-        __asm {
-            fld dword ptr radius
-            fmul dword ptr radius
-            fcomp dword ptr distance
-            fnstsw ax
-            test ah, 41h
-            setz within
-        }
-        if (!within) continue;
+    const double range_sq = static_cast<double>(p_f32(&PARTICLE_MODEL_RANGE_SQUARED));
+    const double min_radius = static_cast<double>(p_f32(&PARTICLE_MODEL_MIN_RADIUS));
+    const double first_rate = static_cast<double>(p_f32(&PARTICLE_MODEL_FIRST_RATE));
+    const double second_rate = static_cast<double>(p_f32(&PARTICLE_MODEL_SECOND_RATE));
+    const double jitter_rate = static_cast<double>(p_f32(&JITTER));
+    double particle_factor = static_cast<double>(p_f32(&PARTICLE_ZERO));
 
-        __asm {
-            fld dword ptr distance
-            fsqrt
-            fst dword ptr distance
-            fcomp dword ptr [PARTICLE_MODEL_MIN_RADIUS]
-            fnstsw ax
-            test ah, 5
-            jp model_distance_ready
-            mov dword ptr distance, 3C23D70Ah
-        model_distance_ready:
-        }
+    for (; node != nullptr; node = node->next) {
+        const float radius = p_field_f32(node, 0x14);
+        const double dx = static_cast<double>(pos_x) - static_cast<double>(p_field_f32(node, 0x2C));
+        const double dy = static_cast<double>(pos_y) - static_cast<double>(p_field_f32(node, 0x30));
+        const double dz = static_cast<double>(pos_z) - static_cast<double>(p_field_f32(node, 0x34));
+        float distance = static_cast<float>(dz * dz + dy * dy + dx * dx);
+        if (!(static_cast<double>(distance) < range_sq)) continue;
+        if (!(static_cast<double>(radius) * static_cast<double>(radius) > static_cast<double>(distance))) continue;
+
+        distance = static_cast<float>(std::sqrt(static_cast<double>(distance)));
+        if (static_cast<double>(distance) < min_radius) distance = 0.01f;
+
         const auto kind = node->kind;
         if (kind == 1 || kind == 2 || kind == 8 || kind == 16) {
-            __asm {
-                fstp st(0)
-                fld dword ptr [ONE]
-            }
+            particle_factor = one_val;
         }
-        bool contributes;
-        __asm {
-            fld dword ptr radius
-            fsub dword ptr distance
-            fld dword ptr radius
-            fmul dword ptr [HALF]
-            fld st(1)
-            fcomp st(1)
-            fnstsw ax
-            test ah, 5
-            jp model_keep_particle_factor
-            fxch st(1)
-            fdiv st(0), st(1)
-            fmulp st(2), st(0)
-            jmp model_drop_gap
-        model_keep_particle_factor:
-            fstp st(0)
-        model_drop_gap:
-            fstp st(0)
-            fcom dword ptr [PARTICLE_MODEL_MIN_RADIUS]
-            fnstsw ax
-            test ah, 1
-            setz contributes
+        const double gap = static_cast<double>(radius) - static_cast<double>(distance);
+        const double half_radius = static_cast<double>(radius) * half_val;
+        if (gap < half_radius) {
+            particle_factor *= (gap / half_radius);
         }
-        if (!contributes) continue;
+        if (!(particle_factor >= min_radius)) continue;
         switch (kind) {
         case 1:
-            __asm {
-                fld dword ptr step
-                fmul dword ptr [PARTICLE_MODEL_FIRST_RATE]
-                fmulp st(1), st(0)
-            }
+            particle_factor *= static_cast<double>(step) * first_rate;
             break;
         case 2:
         case 8:
-            __asm {
-                fld dword ptr buildup
-                fmul dword ptr [PARTICLE_MODEL_SECOND_RATE]
-                fmulp st(1), st(0)
-            }
+            particle_factor *= static_cast<double>(buildup) * second_rate;
             break;
         case 16:
-            __asm {
-                fld dword ptr step
-                fmul dword ptr [JITTER]
-                fmulp st(1), st(0)
-            }
+            particle_factor *= static_cast<double>(step) * jitter_rate;
             break;
         }
-        __asm {
-            fld dword ptr contribution
-            fadd st(0), st(1)
-            fstp dword ptr contribution
-        }
+        contribution = static_cast<float>(static_cast<double>(contribution) + particle_factor);
     }
-    __asm {
-        mov edi, model
-        fstp st(0)
-        fmul dword ptr contribution
-        fadd dword ptr [edi + 15B4h]
-        fst dword ptr [edi + 15B4h]
-        fcomp qword ptr [PARTICLE_MODEL_CAP]
-        fnstsw ax
-        test ah, 41h
-        jnz model_accumulator_ready
-        mov dword ptr [edi + 15B4h], 3F800000h
-    model_accumulator_ready:
+
+    const double total = speed_factor * static_cast<double>(contribution) +
+        static_cast<double>(p_field_f32(model, 0x15B4));
+    p_field_f32(model, 0x15B4) = static_cast<float>(total);
+    if (total > cap_val) {
+        p_field_f32(model, 0x15B4) = 1.0f;
     }
 }
 

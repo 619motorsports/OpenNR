@@ -9,6 +9,8 @@
 #include "track_initialization.h"
 #endif
 
+#include <cmath>
+#include <cstring>
 #include <intrin.h>
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -167,32 +169,13 @@ const char *__fastcall track_descriptor_name(void *) {
   return track_names.method;
 }
 
-// Main 005E4F20/50/80 / Server 005E4A30/60/90. Each helper overwrites its
-// own incoming count DWORD. EDX:EAX exposes the allocator's live EDX to the
-// EAX-dispatched child even when an allocated array has no children to clone.
+// Main 005E4F20/50/80 / Server 005E4A30/60/90.
 template <Word count_field>
 __declspec(noinline) std::uint64_t __fastcall
-allocate_track_children(void *, void *, Word) {
-  auto *const home =
-      static_cast<volatile Word *>(_AddressOfReturnAddress()) + 1;
-  const Word count = *home;
-  const Word bytes = 4u * count;
-  Word allocated;
-  Word live_edx;
-  __asm {
-    mov eax, count
-    mov ecx, bytes
-    mov edx, home
-    push ecx
-    push edx
-    call _memAlloc
-    add esp, 8
-    mov allocated, eax
-    mov live_edx, edx
-  }
-  const Word output = *home;
-  return (static_cast<std::uint64_t>(live_edx) << 32) |
-         (allocated ? output : 0);
+allocate_track_children(void *, void *, Word count) {
+  void *allocation = nullptr;
+  const auto allocated = _memAlloc(&allocation, 4u * count);
+  return allocated ? address(allocation) : 0u;
 }
 
 // Main 005E5860 / Server 005E5370. The byte count wraps in a DWORD.
@@ -207,20 +190,16 @@ __declspec(noinline) void *__fastcall allocate_track_rows(void *, void *,
   return allocated ? pointer(output) : nullptr;
 }
 
-__declspec(naked) void *__fastcall clone_track_child_eax(void *, void *,
-                                                         void *) {
-  __asm {
-    mov eax, [ecx]
-    jmp dword ptr [eax + 14h]
-  }
+void *__fastcall clone_track_child_eax(void *child, void *, void *graph) {
+  using Clone = void *(__thiscall *)(void *, void *);
+  auto *const table = pointer(word(child));
+  return reinterpret_cast<Clone>(word(table, 0x14))(child, graph);
 }
 
-__declspec(naked) void *__fastcall clone_track_child_edx(void *, void *,
-                                                         void *) {
-  __asm {
-    mov edx, [ecx]
-    jmp dword ptr [edx + 14h]
-  }
+void *__fastcall clone_track_child_edx(void *child, void *, void *graph) {
+  using Clone = void *(__thiscall *)(void *, void *);
+  auto *const table = pointer(word(child));
+  return reinterpret_cast<Clone>(word(table, 0x14))(child, graph);
 }
 
 // Main 005E50C0 / Server 005E4BD0. Save the graph before reusing the low byte
@@ -463,27 +442,20 @@ Word __fastcall archive_track_descriptor(void *object, void *edx,
       0x0c, [&] { return track_count(pointer(word(&homes.discard))); });
 }
 
-__declspec(naked) void *__fastcall find_track_copy(void *, void *, void *) {
-  __asm {
-    mov eax, [ecx]
-    jmp dword ptr [eax + 0ch]
-  }
+void *__fastcall find_track_copy(void *graph, void *, void *object) {
+  using Lookup = void *(__thiscall *)(void *, void *);
+  auto *const table = pointer(word(graph));
+  return reinterpret_cast<Lookup>(word(table, 0x0c))(graph, object);
 }
 
-// Main 005E5890 / Server 005E53A0. Graph lookup carries the table in EAX;
-// publication reloads that table and carries it in EDX.
+// Main 005E5890 / Server 005E53A0.
 void *__fastcall clone_track_descriptor(void *object, void *edx, void *graph) {
   if (auto *const cached = find_track_copy(graph, edx, object))
     return cached;
-  void *copy;
-  void *factory_edx;
-  __asm {
-    call create_track_descriptor
-    mov copy, eax
-    mov factory_edx, edx
-  }
-  if (!copy) return nullptr;
-  if (!copy_track_descriptor(object, factory_edx, copy, graph)) {
+  auto *const copy = create_track_descriptor();
+  if (!copy)
+    return nullptr;
+  if (!copy_track_descriptor(object, nullptr, copy, graph)) {
     PersistentObject::release(static_cast<PersistentObject *>(copy));
     return nullptr;
   }
@@ -702,111 +674,44 @@ alignas(8) constexpr double segment_acos_limit = 0x1.1df46a2529155p-7;
 
 // Main 005E5DBD..005E5DDF and 005E5EDF..005E5F03;
 // Server 005E58CD..005E58EF and 005E59EF..005E5A13.
-// FCOMP zero rejects negative or unordered; the parity test requires
-// ordered less for the upper limit. The operand is loaded twice.
 bool segment_angle_in_range(const void *angle) {
-  bool valid;
-  __asm {
-    mov ecx, angle
-    fld qword ptr [ecx]
+  const double value = *static_cast<const double *>(angle);
+  double lower = 0.0;
 #if defined(NR2003_SERVER_FOREGROUND)
-    fcomp qword ptr [game_expiration_threshold_006e94b0]
+  lower = game_expiration_threshold_006e94b0;
 #else
-    fcomp qword ptr [track_constant_006ea4b0]
+  std::memcpy(&lower, track_constant_006ea4b0, sizeof(lower));
 #endif
-    fnstsw ax
-    and eax, 100h
-    jne segment_range_fail
-    fld qword ptr [ecx]
-    fcomp qword ptr [segment_angle_limit]
-    fnstsw ax
-    test ah, 41h
-    jp segment_range_fail
-    mov al, 1
-    jmp segment_range_result
-  segment_range_fail:
-    xor al, al
-  segment_range_result:
-    mov valid, al
-  }
-  return valid;
+  return value >= lower && value <= segment_angle_limit;
 }
 
-#if !defined(NR2003_SERVER_FOREGROUND)
-using nr2003::core::crt_x87_acos_006c72b0;
-#endif
-
 // Main 005E5E59..005E5ED9 / Server 005E5969..005E59E9.
-// Keep the original ST stack and two binary64 stores. The second store
-// reuses the persistent-child shadow; both comparisons reload those qwords.
 __declspec(noinline) bool segment_chord_angles(const void *object,
                                                SegmentArchiveHomes *homes) {
-  bool valid;
-  __asm {
-    mov ebx, object
-    mov esi, homes
-    fld qword ptr [ebx + 28h]
-    fsub qword ptr [ebx + 10h]
-    fld qword ptr [ebx + 30h]
-    fsub qword ptr [ebx + 18h]
-    fld st(0)
-    fmul st(0), st(1)
-    fld st(2)
-    fmul st(0), st(3)
-    faddp st(1), st(0)
-    fsqrt
+  const double dx = *static_cast<const double *>(add(object, 0x28)) -
+                    *static_cast<const double *>(add(object, 0x10));
+  const double dy = *static_cast<const double *>(add(object, 0x30)) -
+                    *static_cast<const double *>(add(object, 0x18));
+  double numerator = 0.0;
 #if defined(NR2003_SERVER_FOREGROUND)
-    fdivr qword ptr [track_constant_006e8808]
+  numerator = track_constant_006e8808;
 #else
-    fdivr qword ptr [track_constant_006e9808]
+  std::memcpy(&numerator, track_constant_006e9808, sizeof(numerator));
 #endif
-    fld st(0)
-    fmul st(0), st(3)
-    fstp qword ptr [esi + 10h]
-    fmul st(0), st(1)
-    fstp qword ptr [esi + 8]
-    fstp st(0)
-    fstp st(0)
-    fld qword ptr [ebx + 20h]
-    fsin
-    fmul qword ptr [esi + 8]
-    fld qword ptr [ebx + 20h]
-    fcos
-    fmul qword ptr [esi + 10h]
-    faddp st(1), st(0)
-#if defined(NR2003_SERVER_FOREGROUND)
-    call crt_x87_acos_006c6dc0
-#else
-    call crt_x87_acos_006c72b0
-#endif
-    fcomp qword ptr [segment_acos_limit]
-    fnstsw ax
-    and eax, 4100h
-    je segment_chord_fail
-    fld qword ptr [ebx + 38h]
-    fsin
-    fmul qword ptr [esi + 8]
-    fld qword ptr [ebx + 38h]
-    fcos
-    fmul qword ptr [esi + 10h]
-    faddp st(1), st(0)
-#if defined(NR2003_SERVER_FOREGROUND)
-    call crt_x87_acos_006c6dc0
-#else
-    call crt_x87_acos_006c72b0
-#endif
-    fcomp qword ptr [segment_acos_limit]
-    fnstsw ax
-    and eax, 4100h
-    je segment_chord_fail
-    mov al, 1
-    jmp segment_chord_result
-  segment_chord_fail:
-    xor al, al
-  segment_chord_result:
-    mov valid, al
-  }
-  return valid;
+  const double inv_len = numerator / std::sqrt(dy * dy + dx * dx);
+  homes->chord_x = dx * inv_len;
+  homes->chord_y = dy * inv_len;
+  const double angle1 = *static_cast<const double *>(add(object, 0x20));
+  const double dot1 =
+      std::sin(angle1) * homes->chord_y + std::cos(angle1) * homes->chord_x;
+  if (std::acos(dot1) > segment_acos_limit)
+    return false;
+  const double angle2 = *static_cast<const double *>(add(object, 0x38));
+  const double dot2 =
+      std::sin(angle2) * homes->chord_y + std::cos(angle2) * homes->chord_x;
+  if (std::acos(dot2) > segment_acos_limit)
+    return false;
+  return true;
 }
 
 // Main 005E5B40 / Server 005E5650.
@@ -897,29 +802,21 @@ Word __fastcall archive_segment_descriptor(void *object, void *edx,
   return transfer_rows(0x5a, 0x62, 0x0c) && transfer_rows(0x5e, 0x66, 0x10);
 }
 
-__declspec(naked) void __fastcall publish_segment_copy(void *, void *, void *,
-                                                       void *) {
-  __asm {
-    mov edx, [ecx]
-    jmp dword ptr [edx + 8]
-  }
+void __fastcall publish_segment_copy(void *graph, void *, void *object,
+                                     void *copy) {
+  auto *const table = pointer(word(graph));
+  reinterpret_cast<PublishCopy>(word(table, 8))(graph, table, object, copy);
 }
 
-// Main 005E6230 / Server 005E5D40. Lookup keeps incoming EDX and dispatches
-// via EAX; publication reloads the graph table and dispatches via EDX.
+// Main 005E6230 / Server 005E5D40.
 void *__fastcall clone_segment_descriptor(void *object, void *edx,
                                           void *graph) {
   if (auto *const found = find_track_copy(graph, edx, object))
     return found;
-  void *copy;
-  void *factory_edx;
-  __asm {
-    call create_segment_descriptor
-    mov copy, eax
-    mov factory_edx, edx
-  }
-  if (!copy) return nullptr;
-  if (!copy_segment_descriptor(object, factory_edx, copy, graph)) {
+  auto *const copy = create_segment_descriptor();
+  if (!copy)
+    return nullptr;
+  if (!copy_segment_descriptor(object, nullptr, copy, graph)) {
     PersistentObject::release(static_cast<PersistentObject *>(copy));
     return nullptr;
   }

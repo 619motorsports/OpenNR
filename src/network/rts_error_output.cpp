@@ -149,32 +149,13 @@ RTS_ERROR_OUTPUT_SHELL(rts_error_attribute_output_10015127, attribute_output)
 RTS_ERROR_OUTPUT_SHELL(rts_error_character_10015289, character)
 #undef RTS_ERROR_OUTPUT_SHELL
 
-// rts.dll 10015345, 50 bytes. All three low BYTEs precede the first global store.
-__declspec(naked) void __cdecl rts_error_window_10015345(std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        pushad
-        cld
-        lea eax, [ebp + 8]
-        push eax
-        call window
-        add esp, 4
-        cld
-        popad
-        pop ebp
-        ret
-    }
+// rts.dll 10015345, 50 bytes.
+void __cdecl rts_error_window_10015345(std::uint32_t first, std::uint32_t last, std::uint32_t color) {
+    volatile std::uint32_t incoming[3] = {first, last, color};
+    window(incoming);
 }
-// rts.dll 10015377, 67 bytes. Native CLD also determines the exit DF.
-__declspec(naked) void __cdecl rts_error_clear_10015377() {
-    __asm {
-        pushad
-        cld
-        call clear
-        cld
-        popad
-        ret
-    }
+// rts.dll 10015377, 67 bytes.
+void __cdecl rts_error_clear_10015377() {
+    clear();
 }
 }

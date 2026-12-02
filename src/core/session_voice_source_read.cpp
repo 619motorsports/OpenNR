@@ -213,30 +213,12 @@ __declspec(noinline) std::uint32_t __cdecl read_5512_body(SessionSourceVoice *vo
     return output_count;
 }
 }
-// Main 004F28A0..004F2D1C. Reserve the native exposed locals beside the actual public argument words.
-__declspec(naked) std::uint32_t __fastcall read_source_5512_004f28a0(SessionSourceVoice *, void *, void *,
-                                                                     std::uint32_t, std::uint32_t) {
-    __asm {
-        push ebp
-        mov ebp,esp
-        sub esp,6ch
-        push ebx
-        push esi
-        push edi
-        lea eax,[ebp-24h]
-        lea edx,[ebp+8]
-        push eax
-        push edx
-        push ecx
-        call read_5512_body
-        add esp,12
-        pop edi
-        pop esi
-        pop ebx
-        mov esp,ebp
-        pop ebp
-        ret 12
-    }
+// Main 004F28A0..004F2D1C.
+std::uint32_t __fastcall read_source_5512_004f28a0(
+    SessionSourceVoice *voice, void *, void *output, std::uint32_t samples, std::uint32_t ignored) {
+    ReadArguments arguments{output, samples, ignored};
+    volatile ReadScratch scratch{};
+    return read_5512_body(voice, arguments, scratch);
 }
 }
 

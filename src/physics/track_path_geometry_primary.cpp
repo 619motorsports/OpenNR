@@ -134,24 +134,19 @@ float rounded(long double value) {
 }
 
 double rounded_double(long double value) {
-    double result;
-    __asm__ volatile("fstpl %0" : "=m"(result) : "t"(value) : "st");
-    return result;
+    return static_cast<double>(value);
 }
 
 long double multiply_double(long double value, const double& factor) {
-    __asm__ volatile("fmull %1" : "+t"(value) : "m"(factor));
-    return value;
+    return value * static_cast<long double>(factor);
 }
 
 long double add_double(long double value, const double& addend) {
-    __asm__ volatile("faddl %1" : "+t"(value) : "m"(addend));
-    return value;
+    return value + static_cast<long double>(addend);
 }
 
 float wrapped_station(Index index) {
-    auto distance = static_cast<long double>(index);
-    __asm__ volatile("fmuls %1" : "+t"(distance) : "m"(spacing));
+    const auto distance = static_cast<long double>(index) * static_cast<long double>(spacing);
     return rounded(wrap(__builtin_bit_cast(Word, rounded(distance))));
 }
 
@@ -222,8 +217,7 @@ void smooth_speed(const Row* rows, Index last) {
                 weight_sum = rounded_double(add_double(weight, weight_sum));
             }
         }
-        auto mean = static_cast<long double>(weighted_sum);
-        __asm__ volatile("fdivl %1" : "+t"(mean) : "m"(weight_sum));
+        const auto mean = static_cast<long double>(weighted_sum) / static_cast<long double>(weight_sum);
         const auto speed = power(mean, root_exponent);
         binding_store_float(live<float*>(speed_home) + station, speed);
     }
@@ -256,10 +250,7 @@ namespace nr::physics {
 void __fastcall derive_track_path_controls_0050a230(void* receiver, void*, Word mode) {
 #endif
     auto* const rows = static_cast<Row*>(receiver);
-    Sweep sweep;
-    // The initial frame cache tokens come from native scratch homes. Later
-    // frame queries intentionally keep the cache tokens installed by the callee.
-    __asm__ volatile("" : "=m"(sweep.next), "=m"(sweep.frame), "=m"(sweep.first));
+    Sweep sweep{};
     sweep.seed(rows);
 
     for (Index station = row_count() - 3; station > 0; --station) {

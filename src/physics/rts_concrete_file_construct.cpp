@@ -57,26 +57,11 @@ RtsArchiveFileOpaque* RtsArchiveFileOpaque::construct_100085b0(const char* text,
     return this;
 }
 
-// RTS 10008660, 38 bytes. Keep the receiver in the published output word.
-__declspec(naked) void RtsArchiveFileOpaque::allocate_buffer_10008660() {
-    __asm {
-        push ecx
-        push esi
-        lea eax, [esp + 0x4]
-        push 0x1
-        push eax
-        mov esi, ecx
-        call rts_memory_allocate_1000c530
-        mov ecx, dword ptr [esp + 0xc]
-        add esp, 0x8
-        neg eax
-        sbb eax, eax
-        and eax, ecx
-        mov dword ptr [esi + 0x11c], eax
-        pop esi
-        pop ecx
-        ret
-    }
+// rts.dll 10008660, 38 bytes.
+void RtsArchiveFileOpaque::allocate_buffer_10008660() {
+    void* allocated = nullptr;
+    const auto result = rts_memory_allocate_1000c530(&allocated, 1);
+    field<void*>(this, 0x11c) = result != 0 ? *reinterpret_cast<void* volatile*>(&allocated) : nullptr;
 }
 
 }

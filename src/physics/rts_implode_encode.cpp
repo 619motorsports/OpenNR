@@ -25,14 +25,7 @@ void finish_output(void* work) {
 }
 
 // rts.dll 100156E0, 884 bytes. The refill count remains adjacent to the live phase and end words.
-__declspec(noinline) void __cdecl rts_implode_encode_100156e0(void*) {
-    volatile std::uint32_t* words;
-    __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
-    }
-    void* volatile captured_work = reinterpret_cast<void*>(words[0]);
-    auto* work = captured_work;
+__declspec(noinline) void __cdecl rts_implode_encode_100156e0(void* work) {
     struct Scratch {
         volatile std::uint32_t previous;
         void* volatile limit;

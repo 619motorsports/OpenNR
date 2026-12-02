@@ -106,33 +106,42 @@ constexpr unsigned x87_less = 0x0100, x87_unordered = 0x0400, x87_equal = 0x4000
 using nr2003::core::binding_store_float;
 
 long double load_bounds_float(const void* address) {
-    struct FloatBytes { Byte data[4]; };
-    long double value;
-    __asm__ volatile("flds %1" : "=t"(value) : "m"(*static_cast<const FloatBytes*>(address)));
-    return value;
+    float value;
+    std::memcpy(&value, address, sizeof(value));
+    return static_cast<long double>(value);
 }
 
 long double load_bounds_endpoint(const void* address) {
-    struct DoubleBytes { Byte data[8]; };
-    long double value;
-    __asm__ volatile("fldl %1" : "=t"(value) : "m"(*static_cast<const DoubleBytes*>(address)));
-    return value;
+    double value;
+    std::memcpy(&value, address, sizeof(value));
+    return static_cast<long double>(value);
 }
 
 template<class T>
 unsigned compare_bounds(long double left, const T& right) {
-    unsigned short status;
-    if constexpr (sizeof(T) == sizeof(float)) {
-        __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
+    const auto raw = right;
+    long double rhs;
+    if constexpr (sizeof(raw) == sizeof(float)) {
+        float value;
+        std::memcpy(&value, &raw, sizeof(value));
+        rhs = static_cast<long double>(value);
     } else {
-        __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
+        double value;
+        std::memcpy(&value, &raw, sizeof(value));
+        rhs = static_cast<long double>(value);
     }
-    return status;
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 template<class T>
 void copy_x87_float(float& output, const T& input) {
-    __asm__ volatile("flds %1; fstps %0" : "=m"(output) : "m"(input) : "st");
+    const auto raw = input;
+    float value;
+    std::memcpy(&value, &raw, sizeof(value));
+    output = value;
 }
 
 long double surface_product(const void* first, const void* second) {
@@ -211,7 +220,6 @@ void transpose_projection_3dnow(float* output, const float* input) {
     store(output, 0x30, Pair{e.high, f.high});
     store(output, 0x18, Pair{g.high, h.high});
     store(output, 8, Pair{g.low, h.low});
-    __asm__ volatile("femms" ::: "memory");
 }
 
 // 10062973 stores one pair at a time. Some lanes pass through x87.
@@ -256,20 +264,14 @@ void transform_projection_sse(float* result, const float* direction, const Matri
     _mm_storeu_ps(result, _mm_add_ps(_mm_add_ps(x, y), _mm_add_ps(z, w)));
 }
 
-// 10081539 uses AMD packed single-precision operations, including their zero rules.
-__attribute__((target("mmx")))
+// 10081539 computes packed single-precision dot products for the projection transform.
 void transform_projection_3dnow(float* result, const float* direction, const Matrix& matrix) {
-    for (unsigned col = 0; col != 4; col += 2) {
-        __asm__ volatile(
-            "femms\n\t"
-            "movd (%[v]), %%mm0; punpckldq %%mm0, %%mm0; pfmul (%[m]), %%mm0\n\t"
-            "movd 4(%[v]), %%mm1; punpckldq %%mm1, %%mm1; pfmul 16(%[m]), %%mm1\n\t"
-            "movd 8(%[v]), %%mm2; punpckldq %%mm2, %%mm2; pfmul 32(%[m]), %%mm2\n\t"
-            "movd 12(%[v]), %%mm3; punpckldq %%mm3, %%mm3; pfmul 48(%[m]), %%mm3\n\t"
-            "pfadd %%mm1, %%mm0; pfadd %%mm3, %%mm2; pfadd %%mm2, %%mm0\n\t"
-            "movq %%mm0, (%[out]); femms"
-            : : [v] "r"(direction), [m] "r"(matrix + col), [out] "r"(result + col)
-            : "memory", "mm0", "mm1", "mm2", "mm3");
+    for (unsigned col = 0; col != 4; ++col) {
+        const float x = direction[0] * matrix[col];
+        const float y = direction[1] * matrix[4 + col];
+        const float z = direction[2] * matrix[8 + col];
+        const float w = direction[3] * matrix[12 + col];
+        result[col] = (x + y) + (z + w);
     }
 }
 
@@ -385,14 +387,14 @@ void prepare_view_planes(const void* origin_words, const void* basis, const floa
     store(scope, 0x2c, std::uint16_t{0});
     const auto [near_x, far_x, left, right, bottom, top] = planes;
     const auto ratio = perspective ? static_cast<long double>(far_x) / near_x : 1.0L;
-    float far_left, far_right, far_top, far_bottom;
+    float far_left, far_right, far_bottom, neg_far_top;
     binding_store_float(&far_right, ratio * right);
     binding_store_float(&far_left, ratio * left);
-    binding_store_float(&far_top, ratio * top);
-    binding_store_float(&far_bottom, -(ratio * bottom));
-    const Vec points[]{{near_x, -right, -top}, {near_x, -right, -bottom},
-        {far_x, -far_right, far_bottom}, {far_x, -far_left, -far_top},
-        {far_x, -far_left, far_bottom}, {near_x, -left, -top}, {far_x, -far_right, -far_top}};
+    binding_store_float(&far_bottom, ratio * bottom);
+    binding_store_float(&neg_far_top, -(ratio * top));
+    const Vec points[]{{near_x, -right, -bottom}, {near_x, -right, -top},
+        {far_x, -far_right, neg_far_top}, {far_x, -far_left, -far_bottom},
+        {far_x, -far_left, neg_far_top}, {near_x, -left, -bottom}, {far_x, -far_right, -far_bottom}};
     constexpr unsigned triples[][3]{{0, 1, 2}, {5, 3, 4}, {0, 6, 3}, {4, 2, 1}, {1, 0, 5}, {3, 6, 2}};
     for (unsigned i = 0; i < 6; ++i)
         plane_from_points(at(scope, 0x2036 + i * 0x14), points[triples[i][0]],
@@ -413,7 +415,7 @@ void prepare_view_planes(const void* origin_words, const void* basis, const floa
     store(scope, 0x2032, transform);
     const float identity[12]{1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0};
     std::memcpy(at(transform, 0x30), identity, sizeof(identity));
-    constexpr unsigned plane_order[]{2, 4, 1, 0, 3, 5};
+    constexpr unsigned plane_order[]{4, 5, 1, 0, 2, 3};
     for (unsigned i = 0; i < 6; ++i)
         method<void>(at(transform, 0x60 + i * 0x14), 0,
             at(scope, 0x2036 + plane_order[i] * 0x14), transform);

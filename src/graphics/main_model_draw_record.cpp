@@ -38,14 +38,9 @@ __declspec(noinline) void __cdecl RECORD_DRAW_SAMPLES(void*) {
         output[0] = source[0x5b2];
         const auto* sample = source + 0x119a;
         for (unsigned i = 1; i != 4; ++i, sample += 4) {
-            std::uint32_t converted;
-            __asm {
-                mov eax, sample
-                fld dword ptr [eax]
-                fmul dword ptr [sample_scale]
-                call nr2003::core::_ftol
-                mov converted, eax
-            }
+            const float value = *reinterpret_cast<const volatile float*>(sample);
+            const auto converted = static_cast<std::uint32_t>(
+                static_cast<std::int32_t>(static_cast<double>(value) * static_cast<double>(sample_scale)));
             output[i] = static_cast<std::uint8_t>(converted);
         }
     }

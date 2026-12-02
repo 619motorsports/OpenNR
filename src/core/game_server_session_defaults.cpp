@@ -19,15 +19,7 @@ void __thiscall ServerSessionPacket::initialize_fields_0054b410() {
 }
 
 static bool session_time_is_zero(std::uint8_t* value) {
-    using nr::physics::track_zero_006ea454;
-    std::uint16_t status;
-    __asm {
-        mov eax, value
-        fld dword ptr [eax]
-        fcomp track_zero_006ea454
-        fnstsw status
-    }
-    return (status & 0x4400) == 0x4000;
+    return *reinterpret_cast<const volatile float*>(value) == nr::physics::track_zero_006ea454;
 }
 
 // NR2003.exe 0056E7B0, 91 bytes. The second x87 comparison reloads the time field.

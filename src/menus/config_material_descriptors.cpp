@@ -1100,22 +1100,13 @@ std::uint32_t transfer_light_vector(::Archive* archive, void* object, std::size_
         transfer_words(archive, object, offset + 16, 2) != 0;
 }
 
-// The legacy color product rounds to binary32 under the caller's x87 control word.
+// The legacy color product rounds to binary32.
 void scale_light_color(void* destination, const double* color, const double* scale) {
-    __asm {
-        mov eax, destination
-        mov edx, color
-        mov ecx, scale
-        fld qword ptr [edx]
-        fmul qword ptr [ecx]
-        fstp dword ptr [eax]
-        fld qword ptr [edx + 8]
-        fmul qword ptr [ecx]
-        fstp dword ptr [eax + 4]
-        fld qword ptr [edx + 16]
-        fmul qword ptr [ecx]
-        fstp dword ptr [eax + 8]
-    }
+    auto* const out = static_cast<float*>(destination);
+    const double factor = *scale;
+    out[0] = static_cast<float>(color[0] * factor);
+    out[1] = static_cast<float>(color[1] * factor);
+    out[2] = static_cast<float>(color[2] * factor);
 }
 
 bool transfer_light_colors(::Archive* archive, void* object, std::int32_t version, std::int32_t latest) {

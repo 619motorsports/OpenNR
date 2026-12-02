@@ -428,37 +428,28 @@ const float ai_mean_default = 1.0f;      // Server 006E87D8
 const float ai_deviation_default = 0.0f; // Server 006E9454
 } // namespace
 
-// Load the packed binary32 cell straight into ST0, without an SSE conversion.
-__declspec(naked) float __thiscall ProfileCar::profile_car_ai_mean_004fe6f0(
-    std::int32_t) const {
-  __asm {
-    mov eax, dword ptr [esp + 4]
-    test eax, eax
-    jl invalid
-    cmp eax, 15
-    jge invalid
-    fld dword ptr [ecx + eax * 4 + 011dh]
-    ret 4
-  invalid:
-    fld dword ptr [ai_mean_default]
-    ret 4
-  }
+// Server 004FE6F0.
+float __thiscall ProfileCar::profile_car_ai_mean_004fe6f0(
+    std::int32_t index) const {
+  if (index < 0 || index >= 15)
+    return ai_mean_default;
+  float value;
+  std::memcpy(&value, reinterpret_cast<const std::uint8_t *>(this) + 0x11du +
+                          static_cast<std::size_t>(index) * 4u,
+              sizeof(value));
+  return value;
 }
 
-__declspec(naked) float __thiscall ProfileCar::
-    profile_car_ai_deviation_004fe740(std::int32_t) const {
-  __asm {
-    mov eax, dword ptr [esp + 4]
-    test eax, eax
-    jl invalid
-    cmp eax, 15
-    jge invalid
-    fld dword ptr [ecx + eax * 4 + 0159h]
-    ret 4
-  invalid:
-    fld dword ptr [ai_deviation_default]
-    ret 4
-  }
+// Server 004FE740.
+float __thiscall ProfileCar::profile_car_ai_deviation_004fe740(
+    std::int32_t index) const {
+  if (index < 0 || index >= 15)
+    return ai_deviation_default;
+  float value;
+  std::memcpy(&value, reinterpret_cast<const std::uint8_t *>(this) + 0x159u +
+                          static_cast<std::size_t>(index) * 4u,
+              sizeof(value));
+  return value;
 }
 
 } // namespace nr2003::core

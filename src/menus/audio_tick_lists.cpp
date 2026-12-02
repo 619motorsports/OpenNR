@@ -163,8 +163,6 @@ void limit_priority_list(AudioChannelList* storage, std::int32_t limit) {
                 auto* tail = queue.tail;
                 static_cast<volatile AudioChannelNode*>(tail)->next = node;
                 queue.tail = node;
-            } else {
-                __asm { nop }
             }
         } while (count > limit);
         list.count = static_cast<std::uint32_t>(count);

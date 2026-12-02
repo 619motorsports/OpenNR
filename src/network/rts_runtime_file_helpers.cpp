@@ -1,4 +1,15 @@
+#include "rts_runtime_startup.h"
+#include "../physics/rts_profile_construction.h"
+#include <windows.h>
+#include "rts_message_format.h"
+#include "../physics/rts_startup_providers.h"
+#include <cstdarg>
+#include "../physics/rts_native_scan.h"
+#include "../physics/rts_profile_command_line.h"
+#include <intrin.h>
+#include "../physics/rts_custom_memory.h"
 #include "rts_runtime_file_lifecycle.h"
+#include "../physics/rts_tree_lifecycle.h"
 
 namespace nr2003::network {
 
@@ -40,3 +51,4 @@ std::uint8_t __cdecl rts_file_log_enabled_10007a70() { return 0; }
 void __cdecl rts_file_log_10007a80(const char*, ...) {}
 
 }
+

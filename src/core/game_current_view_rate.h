@@ -39,6 +39,8 @@ struct alignas(4) SnapshotRow {
 };
 static_assert(sizeof(SnapshotRow) == 0xfc);
 
+using ModelViewBaseSlot = void (__cdecl*)();
+
 } // namespace nr2003::current_view_rate
 
 namespace nr2003::core {
@@ -87,6 +89,12 @@ struct CurrentViewSnapshotOwner {
     current_view_rate::SnapshotRow* __thiscall selected_row_direct_005ba150();
 };
 static_assert(offsetof(CurrentViewSnapshotOwner, interpolation) == 4);
+
+// Base tables shared by the packed session-model bank and the larger
+// scene-view constructors. The final tables depend on the receiving layout.
+extern const current_view_rate::ModelViewBaseSlot model_view_base_secondary_006f68fc[1];
+extern const current_view_rate::ModelViewBaseSlot model_view_base_primary_006f6900[5];
+void __cdecl cpp_initializer_00584cc0();
 
 // The refcount entries take an already adjusted receiver in ECX.
 void __fastcall increment_current_view_refcount_005869b0(void*);
@@ -157,6 +165,10 @@ struct CurrentViewSnapshotOwner {
     current_view_rate::SnapshotRow* __thiscall selected_row_direct_005b9c60();
 };
 static_assert(offsetof(CurrentViewSnapshotOwner, interpolation) == 4);
+
+extern const current_view_rate::ModelViewBaseSlot model_view_base_secondary_006f58fc[1];
+extern const current_view_rate::ModelViewBaseSlot model_view_base_primary_006f5900[5];
+void __cdecl cpp_initializer_005847d0();
 
 void __fastcall increment_current_view_refcount_005864c0(void*);
 std::uint8_t __fastcall decrement_current_view_refcount_005864d0(void*);

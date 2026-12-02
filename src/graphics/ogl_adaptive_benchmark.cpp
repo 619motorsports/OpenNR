@@ -5,6 +5,7 @@
 #include "ogl_first_context.h"
 #include "ogl_frame_timing.h"
 #include "ogl_texture_interface.h"
+#include <cstring>
 
 #pragma optimize("", off)
 namespace nr::graphics {
@@ -56,137 +57,56 @@ std::uint32_t measure(void* owner, volatile BenchmarkScratch& s, std::uint32_t b
         const_cast<GLuint*>(s.textures), iterations, 0xFFFFFFFFu, attempts);
 }
 std::uint32_t identity_count(volatile BenchmarkScratch& s) {
-    auto* workspace = const_cast<std::uint32_t*>(s.identity_workspace);
-    auto* textures = const_cast<GLuint*>(s.textures);
-    const auto count = s.count;
-    std::uint32_t result;
-    // The native call supplies two additional, unused public pointer words.
-    __asm {
-        push workspace
-        push textures
-        push count
-        call ogl_benchmark_identity_1001b070
-        add esp, 12
-        mov result, eax
-    }
-    return result;
+    return ogl_benchmark_identity_1001b070(static_cast<std::uint32_t>(s.count));
 }
-std::uint16_t compare_float(const volatile float* value, const float* threshold) {
-    std::uint16_t status;
-    __asm {
-        mov eax, value
-        mov edx, threshold
-        fld dword ptr [eax]
-        fcomp dword ptr [edx]
-        fnstsw ax
-        mov status, ax
-    }
-    return status;
+float read_float_bits(const volatile std::uint32_t* word) {
+    const std::uint32_t raw = *word;
+    float value = 0.0f;
+    std::memcpy(&value, &raw, sizeof(value));
+    return value;
 }
-std::uint16_t compare_extended(const Extended* value, const float* threshold) {
-    std::uint16_t status;
-    __asm {
-        mov eax, value
-        mov edx, threshold
-        fld tbyte ptr [eax]
-        fcomp dword ptr [edx]
-        fnstsw ax
-        mov status, ax
-    }
-    return status;
+void write_float_bits(volatile std::uint32_t* word, float value) {
+    std::uint32_t raw = 0;
+    std::memcpy(&raw, &value, sizeof(raw));
+    *word = raw;
 }
-bool greater(std::uint16_t status) { return (status & 0x4100) == 0; }
-bool at_most(std::uint16_t status) { return (status & 0x4100) == 0x100 || (status & 0x4100) == 0x4000; }
-bool less(std::uint16_t status) { return (status & 0x4500) == 0x100; }
+bool greater(double value, float threshold) { return value > static_cast<double>(threshold); }
+bool at_most(double value, float threshold) { return value <= static_cast<double>(threshold); }
+bool less(double value, float threshold) { return value < static_cast<double>(threshold); }
 
 void slope(std::uint32_t high_time, std::uint32_t low_time, std::uint32_t distance,
     std::uint32_t baseline, volatile float* output) {
-    const std::uint64_t high_integer = high_time, distance_integer = distance;
-    __asm {
-        fild qword ptr high_integer
-        fisub dword ptr low_time
-        fmul dword ptr [ogl_adaptive_constant_1006619c]
-        fild qword ptr distance_integer
-        fimul dword ptr baseline
-        fdivp st(1), st(0)
-        mov eax, output
-        fstp dword ptr [eax]
-    }
+    const double numerator = (static_cast<double>(high_time) - static_cast<std::int32_t>(low_time)) * ogl_adaptive_constant_1006619c;
+    const double denominator = static_cast<double>(distance) * static_cast<std::int32_t>(baseline);
+    *output = static_cast<float>(numerator / denominator);
 }
 std::uint32_t baseline_limit(std::uint32_t time, volatile std::uint32_t* rounded) {
-    const std::uint64_t integer = time;
-    std::uint32_t result;
-    __asm {
-        mov ecx, rounded
-        fild qword ptr integer
-        fst dword ptr [ecx]
-        fmul dword ptr [ogl_adaptive_constant_10066194]
-        call truncate_ogl_x87_10059614
-        mov result, eax
-    }
-    return result;
+    const double time_value = static_cast<double>(time);
+    write_float_bits(rounded, static_cast<float>(time_value));
+    return static_cast<std::uint32_t>(static_cast<std::int32_t>(time_value * ogl_adaptive_constant_10066194));
 }
 void initial_slope(std::uint32_t time, const volatile std::uint32_t* rounded, volatile float* output) {
-    const std::uint64_t integer = time;
-    __asm {
-        mov ecx, rounded
-        fild qword ptr integer
-        fsub dword ptr [ecx]
-        fmul dword ptr [ogl_adaptive_constant_1006619c]
-        fld dword ptr [ecx]
-        fmul dword ptr [ogl_adaptive_constant_10066190]
-        fdivp st(1), st(0)
-        mov eax, output
-        fstp dword ptr [eax]
-    }
+    const float rounded_val = read_float_bits(rounded);
+    const double numerator = (static_cast<double>(time) - rounded_val) * ogl_adaptive_constant_1006619c;
+    const double denominator = static_cast<double>(rounded_val) * ogl_adaptive_constant_10066190;
+    *output = static_cast<float>(numerator / denominator);
 }
 void paired_slopes(std::uint32_t first_time, std::uint32_t middle_time, std::uint32_t last_time,
     std::uint32_t first_distance, std::uint32_t last_distance, std::uint32_t baseline,
-    Extended* first, volatile std::uint32_t* second) {
-    const std::uint64_t a = first_time, b = middle_time, c = last_time,
-        d1 = first_distance, d2 = last_distance, base = baseline;
-    float rounded_middle, rounded_base;
-    // The first result remains extended while the second result rounds to a float.
-    __asm {
-        fild qword ptr b
-        fstp dword ptr rounded_middle
-        fild qword ptr base
-        fstp dword ptr rounded_base
-        fild qword ptr a
-        fsubr dword ptr rounded_middle
-        fmul dword ptr [ogl_adaptive_constant_1006619c]
-        fild qword ptr d1
-        fmul dword ptr rounded_base
-        fdivp st(1), st(0)
-        fild qword ptr c
-        fsub dword ptr rounded_middle
-        fmul dword ptr [ogl_adaptive_constant_1006619c]
-        fild qword ptr d2
-        fmul dword ptr rounded_base
-        fdivp st(1), st(0)
-        mov eax, second
-        fstp dword ptr [eax]
-        mov eax, first
-        fstp tbyte ptr [eax]
-    }
-}
-void round_extended(const Extended* value, volatile float* output) {
-    __asm {
-        mov eax, value
-        fld tbyte ptr [eax]
-        mov eax, output
-        fstp dword ptr [eax]
-    }
+    double* first, volatile std::uint32_t* second) {
+    const float rounded_middle = static_cast<float>(static_cast<double>(middle_time));
+    const float rounded_base = static_cast<float>(static_cast<double>(baseline));
+    *first = ((static_cast<double>(rounded_middle) - static_cast<double>(first_time)) * ogl_adaptive_constant_1006619c) /
+        (static_cast<double>(first_distance) * rounded_base);
+    const float second_val = static_cast<float>(
+        ((static_cast<double>(last_time) - rounded_middle) * ogl_adaptive_constant_1006619c) /
+        (static_cast<double>(last_distance) * rounded_base));
+    write_float_bits(second, second_val);
 }
 void polygon_rate(void* owner, std::uint32_t iterations, std::uint32_t time) {
-    const auto numerator = iterations * 100u;
-    __asm {
-        fild dword ptr numerator
-        fmul dword ptr [ogl_adaptive_constant_10066188]
-        fidiv dword ptr time
-        mov eax, owner
-        fstp dword ptr [eax+1Ch]
-    }
+    const auto numerator = static_cast<std::int32_t>(iterations * 100u);
+    ogl_frame_field<float>(owner, 0x1C) = static_cast<float>(
+        (static_cast<double>(numerator) * ogl_adaptive_constant_10066188) / static_cast<std::int32_t>(time));
 }
 }
 
@@ -239,9 +159,9 @@ std::uint32_t __fastcall benchmark_ogl_display_1001b0e0(void* owner, void*, void
         ++s.lower_age; ++s.current_age; ++s.upper_age;
         auto low = s.lower_bytes;
         flag(s.lower_flags) = 0; flag(s.middle_flags) = 0; flag(s.upper_flags) = 0;
-        if (low != 0 && ((less(compare_float(&s.lower_slope, &ogl_adaptive_constant_100661a0)) &&
+        if (low != 0 && ((less(s.lower_slope, ogl_adaptive_constant_100661a0) &&
             static_cast<std::int32_t>(s.lower_age) > 2) || static_cast<std::int32_t>(s.lower_age) > 4)) flag(s.lower_flags) = 1;
-        if (current != 0 && ((less(compare_float(&s.lower_slope, &ogl_adaptive_constant_100661a0)) &&
+        if (current != 0 && ((less(s.lower_slope, ogl_adaptive_constant_100661a0) &&
             static_cast<std::int32_t>(s.current_age) > 2) || static_cast<std::int32_t>(s.current_age) > 4)) flag(s.middle_flags) = 1;
         auto high = s.upper_bytes;
         if (high != 0 && static_cast<std::int32_t>(s.upper_age) > 4) flag(s.upper_flags) = 1;
@@ -286,14 +206,14 @@ std::uint32_t __fastcall benchmark_ogl_display_1001b0e0(void* owner, void*, void
             slope(s.upper_time, current_time, high - current, s.baseline_time, &s.upper_slope);
         bool skip_lower = false;
         if (low != 0 && current != 0 && (current_time > s.limit ||
-            greater(compare_float(&s.lower_slope, &ogl_adaptive_constant_10066198)))) {
+            greater(s.lower_slope, ogl_adaptive_constant_10066198))) {
             s.upper_time = current_time; s.upper_age = s.current_age;
             s.upper_bytes = current; high = current;
             current = low; ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
             current_time = s.lower_time; s.current_age = s.lower_age;
             skip_lower = true;
         } else if (current != 0 && high != 0 && s.upper_time <= s.limit &&
-            at_most(compare_float(&s.upper_slope, &ogl_adaptive_constant_10066198))) {
+            at_most(s.upper_slope, ogl_adaptive_constant_10066198)) {
             s.lower_slope = s.upper_slope; s.lower_age = s.current_age;
             low = current; s.lower_bytes = low; s.lower_time = current_time;
             current = high; ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
@@ -319,7 +239,12 @@ std::uint32_t __fastcall benchmark_ogl_display_1001b0e0(void* owner, void*, void
             s.lower_time = baseline; s.lower_age = 0;
             if (adjust(owner, s, 0xD00000) == 0) goto finish;
             const auto count_limit = identity_count(s);
-            if (static_cast<std::int32_t>(count_limit) < s.count) goto limited;
+            if (static_cast<std::int32_t>(count_limit) < s.count) {
+                ogl_frame_field<std::uint32_t>(owner, 0x44) = count_limit * s.unit_bytes;
+                current_time = benchmark_ogl_texture_draw_1001c110(owner, nullptr, static_cast<std::int32_t>(count_limit),
+                    const_cast<GLuint*>(s.textures), s.iterations, 0xFFFFFFFFu, 5);
+                goto finish;
+            }
             const auto time = benchmark_ogl_texture_draw_1001c110(owner, nullptr, static_cast<std::int32_t>(s.temporary14),
                 const_cast<GLuint*>(s.textures), s.iterations, 0xFFFFFFFFu, 3);
             if (time == 0) goto finish;
@@ -327,7 +252,7 @@ std::uint32_t __fastcall benchmark_ogl_display_1001b0e0(void* owner, void*, void
             ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
             s.current_age = 0;
             initial_slope(time, &s.temporary10, &s.lower_slope);
-            if (time > s.limit || greater(compare_float(&s.lower_slope, &ogl_adaptive_constant_10066198))) {
+            if (time > s.limit || greater(s.lower_slope, ogl_adaptive_constant_10066198)) {
                 high = current; s.upper_bytes = high; s.upper_time = time;
                 s.upper_age = 0; s.upper_slope = s.lower_slope;
                 current = 0x100000; current_time = baseline;
@@ -335,11 +260,6 @@ std::uint32_t __fastcall benchmark_ogl_display_1001b0e0(void* owner, void*, void
                 s.current_age = 0; s.lower_slope = 0;
             }
             continue;
-limited:
-            ogl_frame_field<std::uint32_t>(owner, 0x44) = count_limit * s.unit_bytes;
-            current_time = benchmark_ogl_texture_draw_1001c110(owner, nullptr, static_cast<std::int32_t>(count_limit),
-                const_cast<GLuint*>(s.textures), s.iterations, 0xFFFFFFFFu, 5);
-            goto finish;
         }
         {
             std::uint32_t step, candidate;
@@ -389,7 +309,7 @@ limited:
                 if (growing) {
                     s.upper_age = 0; s.upper_bytes = candidate; s.upper_time = time;
                     slope(time, current_time, candidate - current, s.baseline_time, &s.upper_slope);
-                    if (time <= s.limit && at_most(compare_float(&s.upper_slope, &ogl_adaptive_constant_10066198))) {
+                    if (time <= s.limit && at_most(s.upper_slope, ogl_adaptive_constant_10066198)) {
                         low = current; s.lower_bytes = low; s.lower_time = current_time;
                         s.lower_age = s.current_age; s.lower_slope = s.upper_slope;
                         current = candidate; current_time = time;
@@ -399,7 +319,7 @@ limited:
                 } else {
                     s.lower_age = 0; s.lower_bytes = candidate; s.lower_time = time;
                     slope(current_time, time, current - candidate, s.baseline_time, &s.lower_slope);
-                    if (time > s.limit || greater(compare_float(&s.lower_slope, &ogl_adaptive_constant_10066198))) {
+                    if (time > s.limit || greater(s.lower_slope, ogl_adaptive_constant_10066198)) {
                         s.upper_age = s.current_age; s.upper_bytes = current;
                         s.upper_time = current_time; s.upper_slope = s.lower_slope;
                         current = candidate; current_time = time;
@@ -409,25 +329,25 @@ limited:
                 }
                 continue;
             }
-            Extended first;
+            double first = 0.0;
             if (candidate < current) {
                 paired_slopes(s.lower_time, time, current_time, candidate - s.lower_bytes,
                     current - candidate, s.baseline_time, &first, &s.temporary14);
-                const auto* second = reinterpret_cast<const volatile float*>(&s.temporary14);
-                if (current_time <= s.limit && !greater(compare_float(second, &ogl_adaptive_constant_10066198))) {
+                const float second = read_float_bits(&s.temporary14);
+                if (current_time <= s.limit && !greater(second, ogl_adaptive_constant_10066198)) {
                     s.lower_time = time; s.lower_bytes = candidate; s.lower_age = 0;
-                    s.lower_slope = *second;
-                } else if (time <= s.limit && !greater(compare_extended(&first, &ogl_adaptive_constant_10066198))) {
+                    s.lower_slope = second;
+                } else if (time <= s.limit && !greater(first, ogl_adaptive_constant_10066198)) {
                     s.upper_bytes = current; s.upper_time = current_time;
                     s.upper_age = s.current_age;
-                    round_extended(&first, &s.lower_slope); s.upper_slope = *second;
+                    s.lower_slope = static_cast<float>(first); s.upper_slope = second;
                     current = candidate; current_time = time;
                     ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
                     s.current_age = 0;
                 } else {
                     current = s.lower_bytes; current_time = s.lower_time;
                     s.upper_time = time; s.upper_bytes = candidate; s.upper_age = 0;
-                    round_extended(&first, &s.upper_slope);
+                    s.upper_slope = static_cast<float>(first);
                     ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
                     s.current_age = s.lower_age; s.lower_bytes = 0; s.lower_time = 0; s.lower_slope = 0;
                     continue;
@@ -435,29 +355,29 @@ limited:
             } else {
                 paired_slopes(current_time, time, s.upper_time, candidate - current,
                     s.upper_bytes - candidate, s.baseline_time, &first, &s.temporary14);
-                const auto* second = reinterpret_cast<const volatile float*>(&s.temporary14);
-                if (time > s.limit || !at_most(compare_extended(&first, &ogl_adaptive_constant_10066198))) {
-                    round_extended(&first, &s.upper_slope);
+                const float second = read_float_bits(&s.temporary14);
+                if (time > s.limit || !at_most(first, ogl_adaptive_constant_10066198)) {
+                    s.upper_slope = static_cast<float>(first);
                     s.upper_bytes = candidate; s.upper_time = time; s.upper_age = 0;
-                } else if (s.upper_time > s.limit || !at_most(compare_float(second, &ogl_adaptive_constant_10066198))) {
+                } else if (s.upper_time > s.limit || !at_most(second, ogl_adaptive_constant_10066198)) {
                     s.lower_time = current_time; s.lower_bytes = current;
-                    s.lower_age = s.current_age; round_extended(&first, &s.lower_slope);
-                    s.upper_slope = *second;
+                    s.lower_age = s.current_age; s.lower_slope = static_cast<float>(first);
+                    s.upper_slope = second;
                     current = candidate; current_time = time;
                     ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
                     s.current_age = 0;
                 } else {
                     const auto old_upper_time = s.upper_time;
                     current = s.upper_bytes;
-                    s.lower_time = time; s.lower_bytes = candidate; s.lower_age = 0; s.lower_slope = *second;
+                    s.lower_time = time; s.lower_bytes = candidate; s.lower_age = 0; s.lower_slope = second;
                     current_time = old_upper_time;
                     ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
                     s.current_age = s.upper_age;
                     s.upper_bytes = 0; s.upper_time = 0; s.upper_slope = 0;
                 }
             }
-            if (less(compare_float(&s.lower_slope, &ogl_image_zero_10065820)) &&
-                less(compare_float(&s.lower_slope, &ogl_adaptive_constant_1006618c))) {
+            if (less(s.lower_slope, ogl_image_zero_10065820) &&
+                less(s.lower_slope, ogl_adaptive_constant_1006618c)) {
                 ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
                 goto finish;
             }

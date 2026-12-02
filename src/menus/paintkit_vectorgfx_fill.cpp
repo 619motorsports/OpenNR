@@ -1,5 +1,7 @@
 #include "paintkit_vectorgfx_raster.h"
 
+#include <cmath>
+
 #include "../core/x87_trig.h"
 
 #include <algorithm>
@@ -18,25 +20,13 @@ struct FillEdge {
     std::size_t tie_order;
 };
 
-// 1000C595 spills to double and rounds down under the CRT control word.
+// 1000C595 spills to double and rounds down.
 double floorDouble(double value) noexcept {
-    constexpr unsigned short floor_control = 0x173f;
-    unsigned short caller_control;
-    double rounded;
-    __asm__ volatile("fwait; fnstcw %0; fldcw %2; fldl %3; frndint; fstpl %1; fldcw %0"
-                     : "=&m"(caller_control), "=m"(rounded)
-                     : "m"(floor_control), "m"(value) : "st");
-    return rounded;
+    return std::floor(value);
 }
 
 std::int32_t truncateLowWord(long double value) noexcept {
-    unsigned short caller_control;
-    __asm__ volatile("fwait; fnstcw %0" : "=m"(caller_control));
-    const auto truncate_control = static_cast<unsigned short>(caller_control | 0x0c00);
-    std::int64_t result;
-    __asm__ volatile("fldcw %3; fistpll %0; fldcw %2"
-                     : "=m"(result) : "t"(value), "m"(caller_control), "m"(truncate_control) : "st");
-    return static_cast<std::int32_t>(static_cast<Word>(result));
+    return static_cast<std::int32_t>(static_cast<Word>(static_cast<std::int64_t>(value)));
 }
 
 double roundedCoordinate(float value) noexcept {
@@ -44,10 +34,7 @@ double roundedCoordinate(float value) noexcept {
 }
 
 bool orderedUnequal(float first, float last) noexcept {
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status)
-                     : "t"(first), "m"(last) : "st");
-    return (status & 0x4000u) == 0;
+    return first < last || first > last;
 }
 
 void registerEdge(std::vector<FillEdge>& edges, const VectorRecord& record,
@@ -110,8 +97,7 @@ public:
         }
         if (pattern_record_ != &record) {
             const auto count = static_cast<Word>(palette.size());
-            long double root = count;
-            __asm__ volatile("fsqrt" : "+t"(root));
+            const long double root = __builtin_sqrtl(static_cast<long double>(count));
             pattern_side_ = truncateLowWord(floorDouble(root));
             pattern_record_ = &record;
         }

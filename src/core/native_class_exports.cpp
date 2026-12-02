@@ -121,13 +121,8 @@ void clear_archive_tree(void* self, std::size_t offset) {
     result __thiscall name(__VA_ARGS__)
 #define GET(result, name, label, offset) \
     ENTRY(result, name, label, void* self) { return field<result>(self, offset); }
-// Stock byte getters replace AL only, preserving the rest of EAX.
 #define GET_BYTE(name, label, offset) \
-    ENTRY(Byte, name, label, void* self); \
-    __declspec(naked) Byte __thiscall name(void*) { \
-        __asm mov al, [ecx + offset] \
-        __asm ret \
-    }
+    ENTRY(Byte, name, label, void* self) { return field<Byte>(self, offset); }
 
 ENTRY(void*, construct_archive_00401df0, "??0Archive@@QAE@XZ", ArchiveFrame* self) {
     self->file = nullptr;

@@ -1,7 +1,7 @@
-#pragma runtime_checks("", off)
 #include "graphics/main_model_render_selection.h"
 #include "recorded_model_activation.h"
 #include "session_model_geometry.h"
+#include <cmath>
 
 namespace nr2003::server {
 bool __cdecl in_server_005f83a0();
@@ -30,103 +30,62 @@ enum : unsigned {
 } // namespace
 
 // 00554AB0 returns the live Float32 at 00BF53D0 through ST0.
-__declspec(noinline) float __cdecl car_packet_load_float_00554ab0() {
+float __cdecl car_packet_load_float_00554ab0() {
   return *reinterpret_cast<const volatile float *>(server_zero_state_00760000 +
                                                    (0x00bf53d0 - 0x00760000));
 }
 
-// 00554A20 scales the live rate at 00BF5E38. Keep the in-range or unordered
-// result in extended ST0; the two clamps replace only ordered strict extremes.
-__declspec(naked) float __cdecl car_packet_clamped_rate_00554a20() {
-  __asm {
-        fld dword ptr [server_zero_state_00760000 + 495e38h]
-        fmul dword ptr [rate_scale_006f4a54]
-        fcom dword ptr [rate_minimum_006ebff8]
-        fnstsw ax
-        test ah, 05h
-        jp compare_maximum
-        fstp st(0)
-        fld dword ptr [rate_minimum_006ebff8]
-        ret
-    compare_maximum:
-        fcom dword ptr [rate_maximum_006f41f4]
-        fnstsw ax
-        and eax, 04100h
-        jne rate_ready
-        fstp st(0)
-        fld dword ptr [rate_maximum_006f41f4]
-    rate_ready:
-        ret
-  }
+// 00554A20 scales the live rate at 00BF5E38 and clamps strict extremes.
+float __cdecl car_packet_clamped_rate_00554a20() {
+  const float raw = *reinterpret_cast<const volatile float *>(
+      server_zero_state_00760000 + 0x495e38u);
+  const float scaled = raw * rate_scale_006f4a54;
+  if (scaled < rate_minimum_006ebff8)
+    return rate_minimum_006ebff8;
+  if (scaled > rate_maximum_006f41f4)
+    return rate_maximum_006f41f4;
+  return scaled;
 }
 
 std::uint32_t __cdecl car_packet_style_00554b70() {
   return model_frame_styles_0074b9e0[1];
 }
 
-// The two 0.1 checks return one only for ordered strict less-than.
-__declspec(noinline) std::uint32_t __cdecl
-car_packet_motion_x_small_00554b90() {
-  std::uint16_t status;
-  __asm {
-        fld dword ptr [server_zero_state_00760000 + 495df8h]
-        fabs
-        fcomp qword ptr [small_motion_006ee6c8]
-        fnstsw ax
-        mov status, ax
-  }
-  return (status & 0x0500u) == 0x0100u;
+// 00554B90: ordered strict less-than against 0.1.
+std::uint32_t __cdecl car_packet_motion_x_small_00554b90() {
+  const float x = *reinterpret_cast<const volatile float *>(
+      server_zero_state_00760000 + 0x495df8u);
+  return std::fabs(static_cast<double>(x)) < small_motion_006ee6c8;
 }
 
-__declspec(noinline) std::uint32_t __cdecl
-car_packet_motion_z_small_00554bb0() {
-  std::uint16_t status;
-  __asm {
-        fld dword ptr [server_zero_state_00760000 + 495e28h]
-        fabs
-        fcomp qword ptr [small_motion_006ee6c8]
-        fnstsw ax
-        mov status, ax
-  }
-  return (status & 0x0500u) == 0x0100u;
+// 00554BB0: ordered strict less-than against 0.1.
+std::uint32_t __cdecl car_packet_motion_z_small_00554bb0() {
+  const float z = *reinterpret_cast<const volatile float *>(
+      server_zero_state_00760000 + 0x495e28u);
+  return std::fabs(static_cast<double>(z)) < small_motion_006ee6c8;
 }
 
-// 00554BD0 uses |Z| if |X| is less than 1 or unordered. Otherwise FPATAN
-// takes |X(late) - Z| and the original |X|, in that order, as atan2 inputs.
-__declspec(noinline) std::uint32_t __cdecl
-car_packet_motion_above_cutoff_00554bd0() {
-  std::uint16_t status;
-  __asm {
-        fld dword ptr [server_zero_state_00760000 + 495df8h]
-        fabs
-        fcom qword ptr [track_constant_006e8808]
-        fnstsw ax
-        test ah, 01h
-        jne compare_z
-        fld dword ptr [server_zero_state_00760000 + 495df8h]
-        fsub dword ptr [server_zero_state_00760000 + 495e28h]
-        fabs
-        fxch st(1)
-        fpatan
-        fcomp qword ptr [motion_angle_cutoff_006ee7f8]
-        jmp compare_done
-    compare_z:
-        fstp st(0)
-        fld dword ptr [server_zero_state_00760000 + 495e28h]
-        fabs
-        fcomp qword ptr [motion_z_cutoff_006ec050]
-    compare_done:
-        fnstsw ax
-        mov status, ax
+// 00554BD0 uses |Z| if |X| is less than 1 or unordered; otherwise atan2(|X - Z|, |X|).
+std::uint32_t __cdecl car_packet_motion_above_cutoff_00554bd0() {
+  const auto *const state = server_zero_state_00760000;
+  const double abs_x = std::fabs(static_cast<double>(
+      *reinterpret_cast<const volatile float *>(state + 0x495df8u)));
+  if (!(abs_x >= track_constant_006e8808)) {
+    const double abs_z = std::fabs(static_cast<double>(
+        *reinterpret_cast<const volatile float *>(state + 0x495e28u)));
+    return abs_z > motion_z_cutoff_006ec050;
   }
-  return (status & 0x4100u) == 0u;
+  const double x_late = static_cast<double>(
+      *reinterpret_cast<const volatile float *>(state + 0x495df8u));
+  const double z = static_cast<double>(
+      *reinterpret_cast<const volatile float *>(state + 0x495e28u));
+  return std::atan2(std::fabs(x_late - z), abs_x) > motion_angle_cutoff_006ee7f8;
 }
 
 // 005A1D60 reads the argument homes in order 3, 1, 2, stopping early.
-__declspec(noinline) std::uint32_t __cdecl
-car_packet_control_mode_005a1d60(volatile std::uint32_t x_small,
-                                 volatile std::uint32_t z_small,
-                                 volatile std::uint32_t motion_above_cutoff) {
+std::uint32_t __cdecl car_packet_control_mode_005a1d60(
+    volatile std::uint32_t x_small, volatile std::uint32_t z_small,
+    volatile std::uint32_t motion_above_cutoff) {
   if (motion_above_cutoff != 0u)
     return 1u;
   if (x_small == 0u)
@@ -135,80 +94,46 @@ car_packet_control_mode_005a1d60(volatile std::uint32_t x_small,
 }
 
 // 005A1940 sets only AL.
-__declspec(noinline) std::uint8_t __cdecl car_packet_enabled_005a1940() {
-  return 1;
-}
+std::uint8_t __cdecl car_packet_enabled_005a1940() { return 1; }
 
-// 005A1950. Keep X in ST0 and round only Y before adding the motion samples.
-__declspec(naked) std::uint8_t __cdecl car_packet_ratio_005a1950() {
-  __asm {
-        sub esp, 0ch
-        call car_packet_style_00554b70
-        cmp eax, 2
-        jl ratio_rejected
+// 005A1950.
+std::uint8_t __cdecl car_packet_ratio_005a1950() {
+  const auto style = static_cast<std::int32_t>(car_packet_style_00554b70());
+  if (style < 2)
+    return 0;
 
-        push esi
-        add eax, 66h
-        push edi
-        // Inline the two 00557870 field addresses; LEA wraps at 32 bits.
-        mov ecx, offset server_zero_state_00760000 + ratio_configuration_offset
-        lea esi, [ecx + eax * 4]
-        lea edi, [ecx + ratio_factor_offset]
-        call car_packet_clamped_rate_00554a20
-        fld dword ptr [esi]
-        fmul dword ptr [edi]
-        push 1
-        fdivp st(1), st(0)
-        fmul dword ptr [ratio_scale_006f5f10]
-        fstp dword ptr [esp + 14h]
-        call model_frame_motion_00551460
-        fstp dword ptr [esp + 0ch]
-        push 0
-        call model_frame_motion_00551460
-        fadd dword ptr [esp + 10h]
-        add esp, 8
-        fmul dword ptr [session_half_006e944c]
-        fstp dword ptr [esp + 0ch]
-        mov eax, dword ptr [esp + 0ch]
-        and eax, 07fffffffh
-        mov dword ptr [esp + 8], eax
-        fld dword ptr [esp + 8]
-        fcomp dword ptr [session_percent_006e94a4]
-        pop edi
-        pop esi
-        fnstsw ax
-        and eax, 04100h
-        jne ratio_rejected
+  const auto *const config =
+      server_zero_state_00760000 + ratio_configuration_offset;
+  const auto *const style_field = reinterpret_cast<const volatile float *>(
+      config + static_cast<std::uint32_t>(style + 0x66) * 4u);
+  const auto *const factor_field =
+      reinterpret_cast<const volatile float *>(config + ratio_factor_offset);
 
-        // With ESI and EDI restored, +8 holds the rate and +0 the magnitude.
-        fld dword ptr [esp + 8]
-        fdiv dword ptr [esp]
-        fcom dword ptr [ratio_floor_006f39dc]
-        fnstsw ax
-        and eax, 04100h
-        jne ratio_pop_rejected
-        fcomp dword ptr [ratio_ceiling_006f5f0c]
-        fnstsw ax
-        test ah, 5
-        jp ratio_rejected
-        mov al, 1
-        add esp, 0ch
-        ret
+  const float clamped = car_packet_clamped_rate_00554a20();
+  const float rate =
+      (clamped / (*style_field * *factor_field)) * ratio_scale_006f5f10;
 
-    ratio_pop_rejected:
-        fstp st(0)
-    ratio_rejected:
-        xor al, al
-        add esp, 0ch
-        ret
-  }
+  using MotionFn = float(__cdecl *)(std::uint32_t);
+  const float motion_1 =
+      reinterpret_cast<MotionFn>(&model_frame_motion_00551460)(1u);
+  const float motion_0 =
+      reinterpret_cast<MotionFn>(&model_frame_motion_00551460)(0u);
+  const float half = *reinterpret_cast<const float *>(&session_half_006e944c);
+  const float magnitude = std::fabs((motion_0 + motion_1) * half);
+  const float percent =
+      *reinterpret_cast<const float *>(&session_percent_006e94a4);
+  if (!(magnitude > percent))
+    return 0;
+
+  const float ratio = rate / magnitude;
+  return (ratio > ratio_floor_006f39dc && ratio < ratio_ceiling_006f5f0c) ? 1u
+                                                                          : 0u;
 }
 
 // 005A18F0. Read the frame before either packet gate.
-__declspec(noinline) std::uint32_t __cdecl car_packet_mode_005a18f0() {
+std::uint32_t __cdecl car_packet_mode_005a18f0() {
   const bool server = in_server_005f83a0();
   const auto index = selected_model_index_0055a610();
-  // 004F5480 forms this address without checking the index.
   const auto model =
       server ? reinterpret_cast<std::uintptr_t>(rule_model_records_00acbaa0) +
                    index * 0x2214u

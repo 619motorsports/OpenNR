@@ -38,7 +38,6 @@ void* __cdecl rts_profile_move_bytes_1001f3a0(void* destination, const void* sou
                 output -= 4;
                 input -= 4;
             }
-            __asm cld
         } else {
             // NEG indexes -7..0 select the complete backward table, not instruction bytes.
             switch (words) {

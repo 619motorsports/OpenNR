@@ -33,8 +33,8 @@ std::uint32_t __cdecl replay_driving_view_00445710() {
 }
 
 // Main and Server 00411520..00411524.
-__declspec(naked) std::uint32_t __cdecl replay_driving_view_00411520() {
-    __asm { jmp replay_driving_view_00445710 }
+std::uint32_t __cdecl replay_driving_view_00411520() {
+    return replay_driving_view_00445710();
 }
 
 // Main and Server 00445720..0044573C. Positive values above 21 are stored before the reset.

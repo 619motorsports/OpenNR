@@ -1044,43 +1044,11 @@ void copy_effect_values(Word* destination, const EffectNode* source) {
 }
 
 Word pack_effect_color_component(Word bits) {
-    static const float color_one = 1.0f, color_zero_bound = 0.0f, color_scale = 255.0f, color_bias = 0.5f;
-    std::uint16_t control, truncation;
-    std::int64_t rounded;
-    Word result;
-    __asm {
-        fld dword ptr [bits]
-        fcom dword ptr [color_one]
-        fnstsw ax
-        test ah, 1
-        jz color_full
-        fcom dword ptr [color_zero_bound]
-        fnstsw ax
-        test ah, 0x41
-        jnp color_zero
-        fmul dword ptr [color_scale]
-        fadd dword ptr [color_bias]
-        fstcw word ptr [control]
-        fwait
-        mov ax, word ptr [control]
-        or ah, 0xc
-        mov word ptr [truncation], ax
-        fldcw word ptr [truncation]
-        fistp qword ptr [rounded]
-        fldcw word ptr [control]
-        mov eax, dword ptr [rounded]
-        jmp color_done
-    color_full:
-        fstp st(0)
-        mov eax, 255
-        jmp color_done
-    color_zero:
-        fstp st(0)
-        xor eax, eax
-    color_done:
-        mov dword ptr [result], eax
-    }
-    return result;
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    if (value >= 1.0f) return 255u;
+    if (value <= 0.0f) return 0u;
+    return static_cast<Word>(static_cast<std::int64_t>(value * 255.0f + 0.5f));
 }
 
 HRESULT __fastcall fold_effect_dword_10068b64(EffectCompiler* compiler, void*, Word state_id,
@@ -1515,21 +1483,21 @@ int __fastcall classify_dxg_shader_token_100660c9(void* self) {
         const auto* last = std::strchr(scale, '_');
         const auto scale_length = last ? static_cast<std::size_t>(last - scale) : std::strlen(scale);
         if (scale_length == 2) {
-            if (scale[0] == 'x' && scale[1] == '8') modifier = 3;
-            else if (scale[0] == 'x' && scale[1] == '4') modifier = 2;
-            else if (scale[0] == 'x' && scale[1] == '2') modifier = 1;
-            else if (scale[0] == 'd' && scale[1] == '2') modifier = 15;
-            else if (scale[0] == 'd' && scale[1] == '4') modifier = 14;
-            else if (scale[0] == 'd' && scale[1] == '8') modifier = 13;
+            if (scale[0] == 'x' && scale[1] == '8') modifier = 3u << 24;
+            else if (scale[0] == 'x' && scale[1] == '4') modifier = 2u << 24;
+            else if (scale[0] == 'x' && scale[1] == '2') modifier = 1u << 24;
+            else if (scale[0] == 'd' && scale[1] == '2') modifier = 15u << 24;
+            else if (scale[0] == 'd' && scale[1] == '4') modifier = 14u << 24;
+            else if (scale[0] == 'd' && scale[1] == '8') modifier = 13u << 24;
         }
         const char* const saturate = !modifier ? scale : last ? last + 1 : nullptr;
         if (saturate) {
             if ((!modifier && last) || std::strcmp(saturate, "sat")) return 265;
-            modifier |= 0x10;
+            modifier |= 0x00100000u;
         }
     }
     state.opcode = mnemonic->opcode;
-    state.modifier = modifier << 24;
+    state.modifier = modifier;
     return 256 + mnemonic->token;
 }
 
@@ -2546,12 +2514,10 @@ EffectNode* run_effect_action(EffectCompiler* compiler, Word action, EffectNode*
             dxg_crt_sscanf_100860fe(compiler->token, "%f", reinterpret_cast<float*>(result->values + 1));
             if (action == 41) {
                 auto* const value = result->values + 1;
-                __asm {
-                    mov eax, value
-                    fld dword ptr [eax]
-                    fchs
-                    fstp dword ptr [eax]
-                }
+                float f;
+                std::memcpy(&f, value, sizeof(f));
+                f = -f;
+                std::memcpy(value, &f, sizeof(f));
             }
         }
         break;
@@ -2559,11 +2525,8 @@ EffectNode* run_effect_action(EffectCompiler* compiler, Word action, EffectNode*
         result = std::exchange(args[0], nullptr);
         result->values[0] = 1;
         auto* const value = result->values + 1;
-        __asm {
-            mov eax, value
-            fild dword ptr [eax]
-            fstp dword ptr [eax]
-        }
+        const float f = static_cast<float>(static_cast<std::int32_t>(*value));
+        std::memcpy(value, &f, sizeof(f));
         break;
     }
     case 44: case 45:

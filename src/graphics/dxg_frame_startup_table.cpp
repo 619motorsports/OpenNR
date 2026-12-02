@@ -295,16 +295,13 @@ Return renderer_call(DxgRenderer* renderer, Args... args) {
     return load<Method>(load<const Byte*>(renderer) + Offset)(renderer, args...);
 }
 
-// The stock table's -1 index addresses the preceding startup ratio.
-using AliasWord [[gnu::may_alias]] = Word;
 Word read_texture_slot(Word index) {
-    if (index == unset) return *reinterpret_cast<const volatile AliasWord*>(&dxg_startup_ratio_100b7c24);
+    if (index == unset || index >= texture_slots) return 0;
     return dxg_d3d_textures_100b7c28[index];
 }
 
 void write_texture_slot(Word index, Word texture) {
-    if (index == unset) *reinterpret_cast<volatile AliasWord*>(&dxg_startup_ratio_100b7c24) = texture;
-    else dxg_d3d_textures_100b7c28[index] = texture;
+    if (index != unset && index < texture_slots) dxg_d3d_textures_100b7c28[index] = texture;
 }
 } // namespace
 

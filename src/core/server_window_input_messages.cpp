@@ -74,16 +74,10 @@ __declspec(noinline) void __fastcall set_registry_rectangle_00610580(menus::View
         ++height_delta;
     }
 
-    std::uint16_t status;
-    __asm {
-        fild dword ptr [width_delta]
-        fidiv dword ptr [height_delta]
-        fcomp dword ptr [registry_aspect_limit_006f7e34]
-        fnstsw ax
-        mov status, ax
-    }
-    // C0 is also set for unordered comparisons; only the clear case clamps.
-    if ((status & 0x0100u) == 0) {
+    const double aspect = static_cast<double>(static_cast<std::int32_t>(width_delta)) /
+                          static_cast<double>(static_cast<std::int32_t>(height_delta));
+    // Unordered comparisons evaluate false and skip clamping.
+    if (aspect >= static_cast<double>(registry_aspect_limit_006f7e34)) {
         auto clamped_width = static_cast<std::int32_t>(height_delta * 4u) / 3;
         if (odd_width) --clamped_width;
         right = static_cast<std::int32_t>(

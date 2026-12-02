@@ -25,30 +25,24 @@ const volatile float& position_scale() {
 }
 }
 
-// The native tail call to _ftol returns the wide conversion in EDX:EAX.
+// Main 00516DFA / Server 0051690A.
 #if defined(NR2003_SERVER_TRACK_RESET)
 __declspec(noinline) std::uint32_t __cdecl quantize_track_reset_position_0051690a(float value_arg) {
 #else
 __declspec(noinline) std::uint32_t __cdecl quantize_track_reset_position_00516dfa(float value_arg) {
 #endif
-    __asm__ volatile("" : : "m"(value_arg));
-    const auto* const home = static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8;
     const auto scale = binding_load_float(position_scale());
-    const auto scaled = binding_multiply_float(scale, track_reset_field<float>(home, 0));
-    const auto wide = static_cast<std::uint64_t>(binding_truncate_integer(scaled));
-    auto low = static_cast<std::uint32_t>(wide);
-    __asm__ volatile("" : "+a"(low) : "d"(static_cast<std::uint32_t>(wide >> 32)));
-    return low;
+    const auto scaled = binding_multiply_float(scale, value_arg);
+    return static_cast<std::uint32_t>(binding_truncate_integer(scaled));
 }
 
+// Main 005BEAC0 / Server 005BE5D0.
 #if defined(NR2003_SERVER_TRACK_RESET)
 __declspec(noinline) std::int32_t __cdecl pack_track_reset_value_005be5d0(const void* descriptor, float value_arg) {
 #else
 __declspec(noinline) std::int32_t __cdecl pack_track_reset_value_005beac0(const void* descriptor, float value_arg) {
 #endif
-    __asm__ volatile("" : : "m"(value_arg));
-    const auto* const home = static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 12;
-    const auto value = binding_load_float(track_reset_field<float>(home, 0));
+    const auto value = binding_load_float(value_arg);
     const auto argument = binding_multiply_float(value, track_reset_field<float>(descriptor, 0));
     const auto angle = binding_atan(argument, 1.0L);
     const auto scaled = binding_multiply_float(angle, track_reset_field<float>(descriptor, 4));

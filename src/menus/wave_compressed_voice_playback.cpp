@@ -29,8 +29,7 @@ void __fastcall seek_compressed_voice_004f11a0(WaveVoice* voice, void*, float fr
     auto* const state = reinterpret_cast<CompressedWaveState*>(voice->unknown_20);
     if (!state) return;
     const auto last_frame = static_cast<const volatile CompressedWaveState*>(state)->pcm_total_low - 1;
-    auto sample = static_cast<long double>(last_frame);
-    __asm__ volatile("fmuls %1" : "+t"(sample) : "m"(fraction));
+    const auto sample = static_cast<long double>(last_frame) * static_cast<long double>(fraction);
     const auto frame = static_cast<std::uint32_t>(core::binding_truncate_integer(sample));
     seek_compressed_decoder_004f0ed0(state, nullptr, frame);
 }

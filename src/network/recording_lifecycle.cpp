@@ -24,6 +24,7 @@
 #include "menus/sound_curves.h"
 #include "physics/pit_lane_query.h"
 #include "physics/track_coordinates.h"
+#include <cstring>
 
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
@@ -55,7 +56,7 @@ volatile float& recording_float(const volatile void* address) {
     return reinterpret_cast<volatile RecordingFloat*>(const_cast<volatile void*>(address))->value;
 }
 __forceinline void clear_recording_dwords(std::uint8_t* destination, std::uint32_t count) {
-    __asm__ volatile("rep stosl" : "+D"(destination), "+c"(count) : "a"(0u) : "memory");
+    std::memset(destination, 0, count * sizeof(std::uint32_t));
 }
 void* pointer(std::uint32_t address) { return reinterpret_cast<void*>(address); }
 }
@@ -505,10 +506,14 @@ __declspec(noinline) void __cdecl shutdown_recording_00500730() {
     remove_recording_events_005084f0(event_base, event_end);
     finish_recording_reset_00508750();
     const auto allocation = recording_word(recording_allocation_00b70da8);
+    *static_cast<volatile std::uint8_t*>(&nr::physics::default_model_ready_00b8f15c) = 0;
+    recording_word(recording_playback_cursor_00b8e59e) = 0;
+    recording_word(recording_playback_remaining_00b8e5a2) = 0;
+    recording_word(recording_allocation_00b70da8) = 0;
     recording_byte(reinterpret_cast<std::uintptr_t>(recording_reset_pending_00b71de6)) = 1;
     recording_byte(reinterpret_cast<std::uintptr_t>(recording_worker_state_00b71dd0 + 21)) = 0;
-    core::memory_free_005cfccc(pointer(allocation));
-    *static_cast<volatile std::uint8_t*>(&nr::physics::default_model_ready_00b8f15c) = 0;
+    if (allocation != 0)
+        core::memory_free_005cfccc(pointer(allocation));
     if (core::in_background_005f8870())
         recording_byte(reinterpret_cast<std::uintptr_t>(recording_worker_enabled_00b71de8)) = 1;
 }

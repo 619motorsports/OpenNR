@@ -5,11 +5,17 @@
 #include "protected_integer_lifecycle_internal.h"
 #include "physics/track_coordinates.h"
 #include "menus/audio_root.h"
+#include <cstring>
 
-#if defined(NR2003_SERVER_FOREGROUND)
-#include <intrin.h>
-#pragma intrinsic(_AddressOfReturnAddress)
-#endif
+namespace {
+template <class To, class From>
+inline To bit_cast_u32(From src) {
+    static_assert(sizeof(To) == sizeof(From));
+    To dst;
+    std::memcpy(&dst, &src, sizeof(To));
+    return dst;
+}
+}
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
@@ -39,19 +45,6 @@ std::uint32_t session_contact_rows_00724b30[104] = {
     0x3f066666, 0x3f066666, 0x3f066666, 0x3f066666,
 };
 
-// Server 0056E870 reads one slot using the live track direction.
-std::uint32_t __thiscall TrackInitialGeometry::bank_0056e870(std::uint32_t index) {
-    using core::integer_lifecycle_detail::word;
-    const auto direction = word<std::int32_t>(server_zero_state_00760000, 0x00bdce50 - 0x00760000);
-    if (direction < 0) {
-        if (index <= 3u) index ^= 1u;
-    } else if (direction == 0 && (index == 0 || index == 2)) {
-        ++index;
-    }
-    // word adds the receiver and offset as unsigned 32-bit integers.
-    return word(this, 0x4cu + index * 4u);
-}
-
 // Server 0056E870 followed by the directory lookup.
 void* session_model_bank_record(void* geometry, std::uint32_t wheel) {
     using core::integer_lifecycle_detail::word;
@@ -75,38 +68,20 @@ void __fastcall attach_selected_session_model_00578990(
     }
 }
 
-// Server 005F5AB0 starts the first divide before writing the four inputs.
-// Later divisors are reloaded from their original homes.
-__declspec(noinline) void* __cdecl initialize_model_reciprocals_005f5ab0(
-    void*, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    auto* homes = reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    void* object;
-    __asm {
-        mov esi, homes
-        fld dword ptr session_one_006e87d8
-        fdiv dword ptr [esi+4]
-        mov eax, [esi]
-        mov ecx, [esi+4]
-        mov edx, [esi+8]
-        mov [eax+178h], ecx
-        mov ecx, [esi+0ch]
-        mov [eax+17ch], edx
-        mov edx, [esi+10h]
-        mov dword ptr [eax+1a0h], 1
-        mov [eax+180h], ecx
-        mov [eax+184h], edx
-        fstp dword ptr [eax+188h]
-        fld dword ptr session_one_006e87d8
-        fdiv dword ptr [esi+8]
-        fstp dword ptr [eax+18ch]
-        fld dword ptr session_one_006e87d8
-        fdiv dword ptr [esi+0ch]
-        fstp dword ptr [eax+190h]
-        fld dword ptr session_one_006e87d8
-        fdiv dword ptr [esi+10h]
-        fstp dword ptr [eax+194h]
-        mov object, eax
-    }
+// Server 005F5AB0.
+void* __cdecl initialize_model_reciprocals_005f5ab0(
+    void* object, std::uint32_t a, std::uint32_t b, std::uint32_t c, std::uint32_t d) {
+    using core::integer_lifecycle_detail::word;
+    const float one = bit_cast_u32<float>(session_one_006e87d8);
+    word(object, 0x178) = a;
+    word(object, 0x17c) = b;
+    word(object, 0x1a0) = 1;
+    word(object, 0x180) = c;
+    word(object, 0x184) = d;
+    word<float>(object, 0x188) = one / bit_cast_u32<float>(a);
+    word<float>(object, 0x18c) = one / bit_cast_u32<float>(b);
+    word<float>(object, 0x190) = one / bit_cast_u32<float>(c);
+    word<float>(object, 0x194) = one / bit_cast_u32<float>(d);
     return object;
 }
 }
@@ -118,7 +93,7 @@ __declspec(noinline) void* __cdecl initialize_model_reciprocals_005f5ab0(
 #define FRAME_CHANNEL SESSION_MODEL_PROFILE(model_frame_channel_00579e80, model_frame_channel_00579990)
 
 namespace SESSION_MODEL_NAMESPACE {
-using U=std::uint32_t;
+using U = std::uint32_t;
 using core::integer_lifecycle_detail::word;
 #if !defined(NR2003_SERVER_FOREGROUND)
 using nr::physics::track_one_006e97d8;
@@ -134,92 +109,47 @@ void* session_model_bank_record(void* geometry, U wheel) {
 #endif
 
 // Main and Server 00433B40. Each row reads its bank twice.
-__declspec(noinline) void __cdecl write_session_model_geometry_rows_00433b40(void*,U,U) {
-    volatile U* homes;
-    __asm {lea eax,[ebp+8]
-        mov homes,eax}
-    const U context=homes[1],kind=homes[2];
-    auto* base=reinterpret_cast<std::uint8_t*>(homes[0]);
-    auto* geometry=word<void*>(SESSION_MODEL_PROFILE(car_configuration_map_00725ab8, car_configuration_map_00724ab8),(kind+context*6u)*4u);
-    auto* context_home=homes+1;
-    for(U index=0;index<4;++index) {
-        auto* output=base+index*20u;
-        if(index<2) {
-            __asm {
-                mov ecx,geometry
-                mov edx,output
-                fld dword ptr [ecx+48h]
-                fmul dword ptr [ecx+38h]
-                fstp dword ptr [edx+140h]
-                fld dword ptr [ecx+3ch]
-                fmul dword ptr MODEL_HALF
-                fst dword ptr [edx+144h]
-            }
-            if(index==1) {
-                __asm {mov edx,output
-                    fchs
-                    fstp dword ptr [edx+144h]}
-            }else{__asm fstp st(0)}
-        }else{
-            __asm {
-                mov ecx,geometry
-                mov edx,output
-                fld dword ptr MODEL_ONE
-                fsub dword ptr [ecx+48h]
-                fmul dword ptr [ecx+38h]
-                fchs
-                fstp dword ptr [edx+140h]
-                fld dword ptr [ecx+40h]
-                fmul dword ptr MODEL_HALF
-                fst dword ptr [edx+144h]
-            }
-            if(index==3) {
-                __asm {mov edx,output
-                    fchs
-                    fstp dword ptr [edx+144h]}
-            }else{__asm fstp st(0)}
+void __cdecl write_session_model_geometry_rows_00433b40(void* base_ptr, U context, U kind) {
+    auto* base = static_cast<std::uint8_t*>(base_ptr);
+    auto* geometry = word<void*>(
+        SESSION_MODEL_PROFILE(car_configuration_map_00725ab8, car_configuration_map_00724ab8),
+        (kind + context * 6u) * 4u);
+    const float half = *reinterpret_cast<const float*>(&MODEL_HALF);
+    const float one = *reinterpret_cast<const float*>(&MODEL_ONE);
+    const float dividend = *reinterpret_cast<const float*>(&GEOMETRY_DIVIDEND);
+    using FrameChannelFn = double (__cdecl*)(std::uint32_t, std::uint32_t);
+
+    for (U index = 0; index < 4; ++index) {
+        auto* output = base + index * 20u;
+        if (index < 2) {
+            word<float>(output, 0x140) = word<float>(geometry, 0x48) * word<float>(geometry, 0x38);
+            const float half_track = word<float>(geometry, 0x3c) * half;
+            word<float>(output, 0x144) = (index == 1) ? -half_track : half_track;
+        } else {
+            word<float>(output, 0x140) = -((one - word<float>(geometry, 0x48)) * word<float>(geometry, 0x38));
+            const float half_track = word<float>(geometry, 0x40) * half;
+            word<float>(output, 0x144) = (index == 3) ? -half_track : half_track;
         }
-        const void* scale=index<2
-            ? static_cast<const void*>(&SESSION_MODEL_PROFILE(session_geometry_scale_006ee5e4, session_geometry_scale_006ed5e4))
-            : static_cast<const void*>(&SESSION_MODEL_PROFILE(audio_percent_scale_006ea4a4, session_percent_006e94a4));
-        // Consume the unrounded x87 return before writing the native float scratch word.
-        __asm {
-            push 1
-            push 12h
-            call FRAME_CHANNEL
-            fdivr dword ptr GEOMETRY_DIVIDEND
-            add esp,8
-            mov eax,scale
-            fsubr dword ptr [eax]
-            mov eax,context_home
-            fstp dword ptr [eax]
-        }
-        const void* first=session_model_bank_record(geometry,index);
-        __asm {
-            mov eax,context_home
-            fld dword ptr [eax]
-            mov ecx,geometry
-            fadd dword ptr [ecx+5ch]
-            mov edx,first
-            fsub dword ptr [edx+8]
-            fchs
-            mov ecx,output
-            fstp dword ptr [ecx+148h]
-        }
-        const void* second=session_model_bank_record(geometry,index);
-        __asm {
-            mov edx,second
-            fld dword ptr [edx+8]
-            mov ecx,output
-            fstp dword ptr [ecx+14ch]
-        }
+
+        const float scale = index < 2
+            ? *reinterpret_cast<const float*>(
+                  &SESSION_MODEL_PROFILE(session_geometry_scale_006ee5e4, session_geometry_scale_006ed5e4))
+            : *reinterpret_cast<const float*>(
+                  &SESSION_MODEL_PROFILE(audio_percent_scale_006ea4a4, session_percent_006e94a4));
+        const double channel = reinterpret_cast<FrameChannelFn>(&FRAME_CHANNEL)(0x12u, 1u);
+        const float offset = static_cast<float>(static_cast<double>(scale) - (static_cast<double>(dividend) / channel));
+
+        const void* first = session_model_bank_record(geometry, index);
+        word<float>(output, 0x148) =
+            -((offset + word<float>(geometry, 0x5c)) - word<float>(const_cast<void*>(first), 8));
+        const void* second = session_model_bank_record(geometry, index);
+        word<float>(output, 0x14c) = word<float>(const_cast<void*>(second), 8);
     }
 }
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
-// Keep these definitions after the inline asm so MSVC uses memory operands.
 const std::uint32_t session_one_006e87d8 = 0x3f800000;
 const std::uint32_t session_four_006e8804 = 0x40800000;
 const std::uint32_t session_half_006e944c = 0x3f000000;
@@ -238,7 +168,6 @@ const std::int32_t session_contact_parts_006ed520[16] =
 }
 #else
 namespace nr2003::core {
-// Keep these definitions after the inline asm so MSVC uses memory operands.
 const std::uint32_t session_geometry_scale_006ee5e4 = 0xbc23d70a;
 const std::uint32_t session_geometry_dividend_006ee5e8 = 0x457a5000;
 const std::uint32_t session_mass_bias_006ee508 = 0x42b40000;

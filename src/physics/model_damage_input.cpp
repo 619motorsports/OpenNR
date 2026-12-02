@@ -9,8 +9,9 @@
 namespace nr::physics {
 
 
-bool __cdecl damage_prefix_equal_00547f20(const void* first, const void* second) {
-    return std::memcmp(first, second, 0x10) == 0;
+// Main 00547F20..00547F45. Compare 16-byte damage prefix.
+bool __cdecl damage_prefix_equal_00547f20(const void* left, const void* right) {
+    return std::memcmp(left, right, 0x10) == 0;
 }
 
 void __cdecl receive_model_damage_005675c0(const void* input) {

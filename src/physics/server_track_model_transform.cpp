@@ -4,10 +4,7 @@
 #include "track_model_descriptor_startup.h"
 #include "track_model_grouping_node.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__) ||           \
-    !defined(NR2003_SERVER_FOREGROUND)
-#error Server TransformDescriptor requires Server Win32 MSVC x86.
-#endif
+#include <cstring>
 
 #pragma runtime_checks("", off)
 namespace nr2003::server {
@@ -22,35 +19,26 @@ char transform_registration_name_00753748[20] = "TransformDescriptor";
 char transform_descriptor_class_00753f94[20] = "TransformDescriptor";
 char transform_position_format_007539e8[24] = "%sx, y, z = %f, %f, %f\n";
 char transform_angles_format_00753a00[33] = "%spitch, yaw, roll = %f, %f, %f\n";
+
+inline std::uint64_t read_raw_double_bits(const void *ptr) {
+  std::uint64_t bits = 0;
+  std::memcpy(&bits, ptr, sizeof(bits));
+  return bits;
+}
 } // namespace
 
-// GroupingNode leaves the receiver in EDX as well as EAX.
-__declspec(naked) void *__fastcall construct_model_transform_005d90d0(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call construct_grouping_node_005d88b0
-    xor eax, eax
-    mov dword ptr [esi], offset transform_descriptor_table_006f7684
-    mov [esi + 3Ch], eax
-    mov [esi + 40h], eax
-    mov [esi + 44h], eax
-    mov [esi + 48h], eax
-    mov [esi + 4Ch], eax
-    mov [esi + 50h], eax
-    mov [esi + 54h], eax
-    mov [esi + 58h], eax
-    mov [esi + 5Ch], eax
-    mov [esi + 60h], eax
-    mov [esi + 64h], eax
-    mov [esi + 68h], eax
-    mov [esi + 6Ch], eax
-    mov eax, esi
-    pop esi
-    ret
-  }
+// 005D90D0.
+void *__fastcall construct_model_transform_005d90d0(void *object) {
+  construct_grouping_node_005d88b0(object);
+  auto *const fields = static_cast<ModelTransformFields *>(object);
+  fields->table = &transform_descriptor_table_006f7684;
+  std::memset(fields->translation, 0, sizeof(fields->translation));
+  std::memset(fields->yaw_pitch_roll, 0, sizeof(fields->yaw_pitch_roll));
+  fields->child = nullptr;
+  return object;
 }
 
+// 005D9110.
 __declspec(noinline) void __fastcall
 dispose_model_transform_005d9110(void *object) {
   auto *const fields = static_cast<volatile ModelTransformFields *>(object);
@@ -61,32 +49,15 @@ dispose_model_transform_005d9110(void *object) {
   dispose_grouping_node_005d88d0(object);
 }
 
-// The allocator's out word initially contains incoming ECX.
-__declspec(naked) void *__cdecl create_model_transform_005d7b00() {
-  __asm {
-    push ecx
-    lea eax, [esp]
-    push 70h
-    push eax
-    call _memAlloc
-    add esp, 8
-    test eax, eax
-    jz allocation_failed
-    mov ecx, [esp]
-    test ecx, ecx
-    jz allocation_failed
-    call construct_model_transform_005d90d0
-    test eax, eax
-    jz created
-    inc dword ptr [eax + 4]
-  created:
-    pop ecx
-    ret
-  allocation_failed:
-    xor eax, eax
-    pop ecx
-    ret
-  }
+// 005D7B00.
+void *__cdecl create_model_transform_005d7b00() {
+  void *allocation = nullptr;
+  if (_memAlloc(&allocation, sizeof(ModelTransformFields)) == 0 || !allocation)
+    return nullptr;
+  void *const object = construct_model_transform_005d90d0(allocation);
+  if (object)
+    word(object, 4) = word(object, 4) + 1u;
+  return object;
 }
 
 __declspec(noinline) PersistentLoadingInfo **__cdecl
@@ -106,251 +77,104 @@ initialize_transform_registration_005d7b40() {
   return head;
 }
 
-__declspec(naked) void __cdecl cpp_initializer_005d7b30() {
-  __asm { jmp initialize_transform_registration_005d7b40 }
+// 005D7B30.
+void __cdecl cpp_initializer_005d7b30() {
+  initialize_transform_registration_005d7b40();
 }
 
-// Preserve the exact factory input, EDX from +68, and the two reads of +6C.
-__declspec(naked) void *__fastcall share_model_transform_005d9140(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call create_model_transform_005d7b00
-    mov ecx, [esi + 3Ch]
-    mov [eax + 3Ch], ecx
-    mov edx, [esi + 40h]
-    mov [eax + 40h], edx
-    mov ecx, [esi + 44h]
-    mov [eax + 44h], ecx
-    mov edx, [esi + 48h]
-    mov [eax + 48h], edx
-    mov ecx, [esi + 4Ch]
-    mov [eax + 4Ch], ecx
-    mov edx, [esi + 50h]
-    mov [eax + 50h], edx
-    mov ecx, [esi + 54h]
-    mov [eax + 54h], ecx
-    mov edx, [esi + 58h]
-    mov [eax + 58h], edx
-    mov ecx, [esi + 5Ch]
-    mov [eax + 5Ch], ecx
-    mov edx, [esi + 60h]
-    mov [eax + 60h], edx
-    mov ecx, [esi + 64h]
-    mov [eax + 64h], ecx
-    mov edx, [esi + 68h]
-    mov [eax + 68h], edx
-    mov ecx, [esi + 6Ch]
-    mov [eax + 6Ch], ecx
-    mov esi, [esi + 6Ch]
-    test esi, esi
-    jz shared
-    inc dword ptr [esi + 4]
-  shared:
-    pop esi
-    ret
-  }
+// 005D9140.
+void *__fastcall share_model_transform_005d9140(void *source) {
+  void *const copy = create_model_transform_005d7b00();
+  auto *const src = static_cast<const ModelTransformFields *>(source);
+  auto *const dst = static_cast<ModelTransformFields *>(copy);
+  std::memcpy(dst->translation, src->translation, sizeof(dst->translation));
+  std::memcpy(dst->yaw_pitch_roll, src->yaw_pitch_roll, sizeof(dst->yaw_pitch_roll));
+  dst->child = src->child;
+  if (src->child)
+    word(src->child, 4) = word(src->child, 4) + 1u;
+  return copy;
 }
 
-// Raw continuation: the last numeric loads or child result are live above AL.
-__declspec(naked) std::uint32_t __fastcall
-copy_model_transform_005d91b0(void *, void *, void *, void *) {
-  __asm {
-    mov eax, [esp + 8]
-    push ebx
-    push esi
-    push edi
-    mov edi, [esp + 10h]
-    push eax
-    push edi
-    mov esi, ecx
-    call copy_grouping_node_data_005d88e0
-    mov bl, al
-    test bl, bl
-    jz copy_status
-    mov ecx, [esi + 3Ch]
-    mov [edi + 3Ch], ecx
-    mov edx, [esi + 40h]
-    mov [edi + 40h], edx
-    mov eax, [esi + 44h]
-    mov [edi + 44h], eax
-    mov ecx, [esi + 48h]
-    mov [edi + 48h], ecx
-    mov edx, [esi + 4Ch]
-    mov [edi + 4Ch], edx
-    mov eax, [esi + 50h]
-    mov [edi + 50h], eax
-    mov ecx, [esi + 54h]
-    mov [edi + 54h], ecx
-    mov edx, [esi + 58h]
-    mov [edi + 58h], edx
-    mov eax, [esi + 5Ch]
-    mov [edi + 5Ch], eax
-    mov ecx, [esi + 60h]
-    mov [edi + 60h], ecx
-    mov edx, [esi + 64h]
-    mov [edi + 64h], edx
-    mov eax, [esi + 68h]
-    mov [edi + 68h], eax
-    mov ecx, [esi + 6Ch]
-    test ecx, ecx
-    jz copy_status
-    mov eax, [esp + 14h]
-    mov edx, [ecx]
-    push eax
-    call dword ptr [edx + 14h]
-    test eax, eax
-    mov [edi + 6Ch], eax
-    jnz copy_status
-    pop edi
-    pop esi
-    xor al, al
-    pop ebx
-    ret 8
-  copy_status:
-    pop edi
-    mov al, bl
-    pop esi
-    pop ebx
-    ret 8
+// 005D91B0.
+std::uint32_t __fastcall copy_model_transform_005d91b0(void *source, void *edx,
+                                                       void *dest,
+                                                       void *context) {
+  if (!copy_grouping_node_data_005d88e0(source, edx, dest, context))
+    return 0;
+  auto *const src = static_cast<const ModelTransformFields *>(source);
+  auto *const dst = static_cast<ModelTransformFields *>(dest);
+  std::memcpy(dst->translation, src->translation, sizeof(dst->translation));
+  std::memcpy(dst->yaw_pitch_roll, src->yaw_pitch_roll, sizeof(dst->yaw_pitch_roll));
+  if (src->child) {
+    using CloneFn = void *(__fastcall *)(void *, void *, void *);
+    auto *const table = *reinterpret_cast<void ***>(src->child);
+    void *const cloned = reinterpret_cast<CloneFn>(table[5])(src->child, table, context);
+    dst->child = static_cast<PersistentObject *>(cloned);
+    if (!cloned)
+      return 0;
   }
+  return 1;
 }
 
-// Aligned local scope, raw cdecl vararg packets, and live formatter EDX.
-__declspec(naked) void __fastcall
-describe_model_transform_005d9240(void *, void *, void *) {
-  __asm {
-    push ebp
-    mov ebp, esp
-    and esp, -8
-    push ecx
-    push ebx
-    mov ebx, [ebp + 8]
-    push esi
-    mov esi, ecx
-    push edi
-    push esi
-    push ebx
-    lea ecx, [esp + 14h]
-    call begin_renderer_description_005d86a0
-    mov eax, [esi + 50h]
-    mov ecx, [esi + 4Ch]
-    mov edx, [esi + 48h]
-    push eax
-    mov eax, [esi + 44h]
-    push ecx
-    mov ecx, [esi + 40h]
-    push edx
-    mov edx, [esi + 3Ch]
-    push eax
-    lea edi, [ebx + 4]
-    push ecx
-    push edx
-    push edi
-    push offset transform_position_format_007539e8
-    call renderer_diagnostic_006c70b5
-    mov eax, [esi + 68h]
-    mov ecx, [esi + 64h]
-    mov edx, [esi + 58h]
-    push eax
-    mov eax, [esi + 54h]
-    push ecx
-    mov ecx, [esi + 60h]
-    push edx
-    mov edx, [esi + 5Ch]
-    push eax
-    push ecx
-    push edx
-    push edi
-    push offset transform_angles_format_00753a00
-    call renderer_diagnostic_006c70b5
-    mov ecx, [esi + 6Ch]
-    add esp, 40h
-    test ecx, ecx
-    jz close_scope
-    mov eax, [ecx]
-    push ebx
-    call dword ptr [eax + 0Ch]
-  close_scope:
-    lea ecx, [esp + 0Ch]
-    call end_renderer_description_005d86f0
-    pop edi
-    pop esi
-    pop ebx
-    mov esp, ebp
-    pop ebp
-    ret 4
+// 005D9240.
+void __fastcall describe_model_transform_005d9240(void *object, void *edx,
+                                                  void *context) {
+  void *scope = nullptr;
+  begin_renderer_description_005d86a0(&scope, edx, context, object);
+  auto *const fields = static_cast<const ModelTransformFields *>(object);
+  auto *const indent = static_cast<unsigned char *>(context) + 4;
+  renderer_diagnostic_006c70b5(
+      transform_position_format_007539e8, indent,
+      read_raw_double_bits(fields->translation[0]),
+      read_raw_double_bits(fields->translation[1]),
+      read_raw_double_bits(fields->translation[2]));
+  // Stock prints pitch (+0x5c), yaw (+0x54), roll (+0x64).
+  renderer_diagnostic_006c70b5(
+      transform_angles_format_00753a00, indent,
+      read_raw_double_bits(fields->yaw_pitch_roll[1]),
+      read_raw_double_bits(fields->yaw_pitch_roll[0]),
+      read_raw_double_bits(fields->yaw_pitch_roll[2]));
+  if (fields->child) {
+    using DescribeFn = void(__fastcall *)(void *, void *, void *);
+    auto *const table = *reinterpret_cast<void ***>(fields->child);
+    reinterpret_cast<DescribeFn>(table[3])(fields->child, table, context);
   }
+  end_renderer_description_005d86f0(&scope);
 }
 
-__declspec(naked) Word __fastcall query_model_transform_005d92d0(void *, void *,
-                                                                 void *) {
-  __asm {
-    push esi
-    push edi
-    mov edi, [esp + 0Ch]
-    mov esi, ecx
-    push esi
-    mov ecx, edi
-    mov eax, [edi]
-    call dword ptr [eax + 8]
-    test eax, eax
-    jnz query_done
-    mov ecx, [esi + 6Ch]
-    test ecx, ecx
-    jz query_done
-    mov edx, [ecx]
-    push edi
-    call dword ptr [edx + 10h]
-  query_done:
-    pop edi
-    pop esi
-    ret 4
+// 005D92D0.
+Word __fastcall query_model_transform_005d92d0(void *object, void *edx,
+                                               void *visitor) {
+  using VisitFn = Word(__fastcall *)(void *, void *, void *);
+  auto *const visitor_table = *reinterpret_cast<void ***>(visitor);
+  if (const Word hit = reinterpret_cast<VisitFn>(visitor_table[2])(visitor, edx, object))
+    return hit;
+  auto *const fields = static_cast<const ModelTransformFields *>(object);
+  if (fields->child) {
+    auto *const child_table = *reinterpret_cast<void ***>(fields->child);
+    return reinterpret_cast<VisitFn>(child_table[4])(fields->child, child_table, visitor);
   }
+  return 0;
 }
 
-__declspec(naked) void *__fastcall
-clone_model_transform_005d9300(void *, void *, void *) {
-  __asm {
-    push ebx
-    push esi
-    mov esi, [esp + 0Ch]
-    mov ebx, ecx
-    push ebx
-    mov ecx, esi
-    mov eax, [esi]
-    call dword ptr [eax + 0Ch]
-    test eax, eax
-    jnz clone_hit
-    push edi
-    call create_model_transform_005d7b00
-    mov edi, eax
-    test edi, edi
-    jz clone_done
-    push esi
-    push edi
-    mov ecx, ebx
-    call copy_model_transform_005d91b0
-    test al, al
-    push edi
-    jnz clone_insert
-    call PersistentObject::release
-    add esp, 4
-    xor edi, edi
-    jmp clone_done
-  clone_insert:
-    mov edx, [esi]
-    push ebx
-    mov ecx, esi
-    call dword ptr [edx + 8]
-  clone_done:
-    mov eax, edi
-    pop edi
-  clone_hit:
-    pop esi
-    pop ebx
-    ret 4
+// 005D9300.
+void *__fastcall clone_model_transform_005d9300(void *object, void *edx,
+                                                void *context) {
+  using LookupFn = void *(__fastcall *)(void *, void *, void *);
+  using InsertFn = void(__fastcall *)(void *, void *, void *, void *);
+  auto *const table = *reinterpret_cast<void ***>(context);
+  if (void *const existing = reinterpret_cast<LookupFn>(table[3])(context, edx, object))
+    return existing;
+  void *const copy = create_model_transform_005d7b00();
+  if (!copy)
+    return nullptr;
+  if ((copy_model_transform_005d91b0(object, nullptr, copy, context) & 0xffu) == 0) {
+    PersistentObject::release(static_cast<PersistentObject *>(copy));
+    return nullptr;
   }
+  auto *const insert_table = *reinterpret_cast<void ***>(context);
+  reinterpret_cast<InsertFn>(insert_table[2])(context, insert_table, object, copy);
+  return copy;
 }
 
 __declspec(noinline) Word __fastcall

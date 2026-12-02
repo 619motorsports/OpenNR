@@ -7,11 +7,16 @@ void __cdecl model_frame_height_00551890(std::uint32_t);
 void __cdecl model_frame_lateral_00551920(std::uint32_t);
 void __cdecl model_frame_suspension_00560550(std::uint32_t);
 std::uint8_t __cdecl model_frame_enabled_00551880();
-void __cdecl update_model_render_steering_00565b70(void*);
+void __cdecl update_model_render_steering_00565b70(void *);
 // The native row frame takes only the ECX receiver.
-struct ModelFrameCarRow { void __thiscall refresh_0054d610(); };
+struct ModelFrameCarRow {
+  void __thiscall refresh_0054d610();
+};
+
+extern const std::uint32_t surface_weight_006f64b8[20];
+extern const std::uint32_t surface_kind_006f6520[20];
+
 // Genuine views. Enclosing native storage extents remain unresolved.
-extern std::uint8_t model_frame_view_006f64b8[];
 extern std::uint8_t model_frame_view_0074c978[];
 extern std::uint8_t model_frame_view_007636e4[];
 extern std::uint8_t model_render_configuration_bank_008726f8[];
@@ -46,15 +51,15 @@ extern std::uint8_t model_frame_view_00c084b4[];
 extern std::uint8_t model_frame_view_00c084b8[];
 extern std::uint8_t model_frame_view_00c084c0[];
 extern std::uint8_t model_frame_view_00c0869c[];
-}
+} // namespace nr2003::network
 
 namespace nr2003::server {
-void __cdecl select_model_render_frame_005514a0(void*);
+void __cdecl select_model_render_frame_005514a0(void *);
 std::uint32_t __cdecl selected_model_index_0055a610();
 std::uint32_t __cdecl is_selected_model_0055a620(std::uint32_t index);
-void* __cdecl model_render_record_00562a80(std::uint32_t index);
-void* __cdecl active_model_transition_0055a120();
-void* __cdecl replay_model_transition_00502f80();
+void *__cdecl model_render_record_00562a80(std::uint32_t index);
+void *__cdecl active_model_transition_0055a120();
+void *__cdecl replay_model_transition_00502f80();
 std::uint32_t __cdecl recording_model_ready_00500310();
 std::uint32_t __cdecl recording_model_active_00501f70();
 std::uint32_t __cdecl model_draw_suppressed_00501f90();
@@ -68,6 +73,11 @@ void __cdecl model_frame_motion_00551460(std::uint32_t);
 // Native initialized style inputs at 0074B9E0 (variant) and 0074B9E4 (style).
 extern volatile std::uint32_t model_frame_styles_0074b9e0[2];
 
+extern const std::uint32_t surface_weight_006f54b8[20];
+extern const std::uint32_t surface_kind_006f5520[20];
+
 // Server 0054D120 takes only the row receiver in ECX.
-struct ModelFrameCarRow { void __thiscall refresh_0054d120(); };
-}
+struct ModelFrameCarRow {
+  void __thiscall refresh_0054d120();
+};
+} // namespace nr2003::server

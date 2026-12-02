@@ -47,25 +47,11 @@ std::int32_t enumerated_option(std::uint32_t maximum) {
 
 // 004F32D0, reached through the 00556E50 and 006C45B0 tail entries.
 void set_audio_volume_004f32d0(float value) {
-    std::uint16_t status;
-    __asm {
-        fld value
-        fcomp dword ptr [session_zero_006e9454]
-        fnstsw ax
-        mov status, ax
-    }
-    const auto lower = status & 0x0500u;
-    if (lower == 0x0100u || lower == 0x0400u) {
+    if (value < session_zero_006e9454) {
         static_cast<volatile float&>(audio_volume_0074756c) = 0.0f;
         return;
     }
-    __asm {
-        fld value
-        fcomp dword ptr [session_one_006e87d8]
-        fnstsw ax
-        mov status, ax
-    }
-    static_cast<volatile float&>(audio_volume_0074756c) = (status & 0x4100u) == 0 ? 1.0f : value;
+    static_cast<volatile float&>(audio_volume_0074756c) = (value > session_one_006e87d8) ? 1.0f : value;
 }
 
 } // namespace
@@ -110,14 +96,8 @@ std::int32_t __cdecl register_audio_special_channel_004ef4f0(
 
 // 00556DD0..00556E33. The 006C4B28 conversion consumes the live x87 product.
 std::int32_t __cdecl configure_audio_channels_00556dd0(std::int32_t voices) {
-    using nr2003::core::_ftol;
-    std::int32_t extra;
-    __asm {
-        fild voices
-        fmul dword ptr [extra_voice_scale_006f3a2c]
-        call _ftol
-        mov extra, eax
-    }
+    const auto extra = static_cast<std::int32_t>(
+        static_cast<double>(voices) * static_cast<double>(extra_voice_scale_006f3a2c));
     const auto count = static_cast<std::uint32_t>(voices);
     reset_audio_channel_capacity_004ef770(static_cast<std::int32_t>(count + static_cast<std::uint32_t>(extra) + 4));
     register_audio_channel_004ef450(static_cast<std::int32_t>(count - 1), 1, 12, 2);
@@ -135,12 +115,8 @@ std::int32_t __cdecl apply_audio_options_00443fc0() {
     configure_audio_channels_00556dd0(clamped_option<0x50, 8, 24>()); // 00443E70 / 00443FE3
 
     auto percent = clamped_option<0x08, 0, 100>(); // 00443DC0
-    float volume;
-    __asm {
-        fild percent
-        fmul dword ptr [session_percent_006e94a4]
-        fstp volume
-    }
+    const auto volume = static_cast<float>(
+        static_cast<double>(percent) * static_cast<double>(session_percent_006e94a4));
     set_audio_volume_004f32d0(volume);
     const auto flags = enumerated_option<0x58, 2>(3); // 00443F30
     audio_cell<0x008a0ab4, std::uint8_t>() = static_cast<std::uint8_t>(flags >> 1); // 00453200 -> 004548E0
@@ -151,26 +127,14 @@ std::int32_t __cdecl apply_audio_options_00443fc0() {
     gains[0] = 1.0f;
     for (unsigned index = 0; index < 7; ++index) {
         percent = clamp(static_cast<std::int32_t>(sound_options_0072c82c.values[4 + index]), 0, 100);
-        const auto* relative = &relative_volumes_0072c88c[index];
-        auto* gain = &gains[index];
-        __asm {
-            fild percent
-            fmul dword ptr [session_percent_006e94a4]
-            mov eax, relative
-            fmul dword ptr [eax]
-            mov eax, gain
-            fstp dword ptr [eax]
-        }
+        gains[index] = static_cast<float>(
+            static_cast<double>(percent) * static_cast<double>(session_percent_006e94a4) *
+            static_cast<double>(relative_volumes_0072c88c[index]));
     }
     // Getter 00443E10 redirects channel 8 to 0072C858; 004440A1 writes gain 63.
     percent = clamp(static_cast<std::int32_t>(sound_options_0072c82c.values[11]), 0, 100);
-    auto* gain = &gains[63];
-    __asm {
-        fild percent
-        fmul dword ptr [session_percent_006e94a4]
-        mov eax, gain
-        fstp dword ptr [eax]
-    }
+    gains[63] = static_cast<float>(
+        static_cast<double>(percent) * static_cast<double>(session_percent_006e94a4));
     const auto selection = enumerated_option<0x54, 2>(2); // 00443ED0 -> 00453210
     static_cast<volatile std::int32_t&>(audio_selection_007315a4) = selection;
     return selection;

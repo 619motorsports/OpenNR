@@ -4,7 +4,6 @@
 
 namespace nr2003::menus {
 // Preserve native sizing packets, captured rows, fresh callback state, and raw results.
-#pragma runtime_checks("", off)
 // Main 00604DD0..00604EEF. Sizing callbacks preserve captured geometry and late observer reads.
 __declspec(noinline) void __fastcall resize_file_list_rows_00604dd0(void* list, void*) {
     using Word = std::uint32_t;
@@ -70,8 +69,6 @@ __declspec(noinline) void __fastcall resize_file_list_rows_00604dd0(void* list, 
         reinterpret_cast<Notify>(method)(reinterpret_cast<void*>(observer), table);
     }
 }
-#pragma runtime_checks("", restore)
-#pragma runtime_checks("", off)
 // Main 00605510..006055E0 reloads each live vector after callbacks.
 __declspec(noinline) std::uint32_t __fastcall clear_file_list_rows_00605510(void* list, void*) {
     using Word = std::uint32_t;
@@ -138,29 +135,17 @@ __declspec(noinline) std::uint32_t __fastcall clear_file_list_rows_00605510(void
     using Invalidate = Word (__fastcall*)(void*, Word);
     return reinterpret_cast<Invalidate>(method)(list, table);
 }
-#pragma runtime_checks("", restore)
-__declspec(naked) std::uint32_t __fastcall resize_file_list_scrollbar_005fecf0(void*, void*, std::uint32_t) {
-    __asm {
-        mov	eax, dword ptr [esp + 04h]
-        cmp	eax, 014h
-        jle loc_005fed13
-        mov	ecx, dword ptr [ecx + 01d0h]
-        push	esi
-        push	eax
-        mov	ecx, dword ptr [ecx]
-        mov	eax, dword ptr [ecx + 010h]
-        mov	esi, dword ptr [ecx + 08h]
-        mov	edx, dword ptr [ecx]
-        sub	eax, esi
-        inc	eax
-        push	eax
-        call	dword ptr [edx + 024h]
-        pop	esi
-    loc_005fed13:
-        ret	04h
-    }
+// Main 005FECF0..005FED15.
+std::uint32_t __fastcall resize_file_list_scrollbar_005fecf0(void* scrollbar, void*, std::uint32_t height) {
+    if (static_cast<std::int32_t>(height) <= 20) return height;
+    auto* const slot = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(scrollbar) + 0x1D0u);
+    auto* const child = *static_cast<void* const volatile*>(slot);
+    const auto right = *reinterpret_cast<const volatile std::uint32_t*>(static_cast<std::uint8_t*>(child) + 0x10u);
+    const auto left = *reinterpret_cast<const volatile std::uint32_t*>(static_cast<std::uint8_t*>(child) + 0x08u);
+    auto* const table = *reinterpret_cast<void* const volatile* const volatile*>(child);
+    using Resize = std::uint32_t (__thiscall*)(void*, std::uint32_t, std::uint32_t);
+    return reinterpret_cast<Resize>(table[0x24u / 4u])(child, right - left + 1u, height);
 }
-#pragma runtime_checks("", off)
 // Main 00606320..006063A0. Buffer fields remain live across deleting callbacks.
 __declspec(noinline) void __fastcall dispose_file_list_00606320(void* list, void*) {
     using Word = std::uint32_t;
@@ -194,8 +179,6 @@ __declspec(noinline) void __fastcall dispose_file_list_00606320(void* list, void
     }
     dispose_multiline_base_005fdbe0(list, nullptr);
 }
-#pragma runtime_checks("", restore)
-#pragma runtime_checks("", off)
 // Main 006063B0..006063D0 reloads the table after clearing the child.
 __declspec(noinline) std::uint32_t __fastcall clear_file_list_control_006063b0(void* list, void*) {
     using Word = std::uint32_t;
@@ -214,8 +197,6 @@ __declspec(noinline) std::uint32_t __fastcall clear_scroll_list_control_00607040
     const auto list = *reinterpret_cast<const volatile std::uint32_t*>(reinterpret_cast<std::uint32_t>(group) + 0x9C9u);
     return clear_file_list_control_006063b0(reinterpret_cast<void*>(list), nullptr);
 }
-#pragma runtime_checks("", restore)
-#pragma runtime_checks("", off)
 // Main 00607310..00607331 reads the original flag BYTE after disposal.
 __declspec(noinline) void* __fastcall destroy_file_list_00607310(void* list, void*, std::uint32_t) {
     const auto* home = reinterpret_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
@@ -223,5 +204,4 @@ __declspec(noinline) void* __fastcall destroy_file_list_00607310(void* list, voi
     if ((*home & 1u) != 0 && list) mem_free_005cfccc(list);
     return list;
 }
-#pragma runtime_checks("", restore)
 }

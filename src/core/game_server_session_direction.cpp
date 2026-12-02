@@ -1,6 +1,6 @@
-#pragma runtime_checks("", off)
-#pragma optimize("", off)
 #include "game_server_session_advance_internal.h"
+#include <cmath>
+#include <cstring>
 
 namespace nr2003::core {
 using namespace session_advance_detail;
@@ -12,374 +12,117 @@ const double session_advance_time_scale_006ee698 = 0x1.23456789abcdfp-12;
 const double session_advance_sine_scale_006ee718 = 0x1.921fb53c8d4f1p+0;
 static const float session_advance_time_stride_006ee578 = 3600.0f;
 
-// Implementation only. The outer entry supplies the native 68-byte packet and public words.
-static void __cdecl update_direction_packet(void* object,volatile U* incoming,volatile U* packet) {
-    void* limit_lock=reinterpret_cast<std::uint8_t*>(object)+0x214;
-    __asm {
-        mov eax,incoming
-        fild dword ptr [eax]
-        fld qword ptr [eax + 4]
-        fmul qword ptr [session_advance_time_scale_006ee698]
-        fld st(1)
-        faddp st(1),st(0)
-        fstp dword ptr [eax]
-        fmul dword ptr [session_advance_time_stride_006ee578]
-        push limit_lock
-        fadd qword ptr [eax + 4]
-        fstp dword ptr [eax + 4]
-        call network::lock_protected_005f5890
-    }
-    {
-        auto* key=word<U*>(object,0x210);
-        auto* encoded=word<U*>(object,0x208);
-        __asm push limit_lock
-        const auto left=word(encoded),right=word(key);
-        packet[4]=left^right;
-        __asm call network::unlock_protected_005f58a0
-    }
-    std::uint16_t status;
-    __asm {
-        mov eax,incoming
-        mov ebx,packet
-        fld dword ptr [eax]
-        fcomp dword ptr [ebx + 10h]
-        add esp,8
-        fnstsw ax
-        mov status,ax
-    }
-    if ((status&0x4100u)==0) {
-        void* lock_address=reinterpret_cast<std::uint8_t*>(object)+0x1e8;
-        __asm {push lock_address
-            call network::lock_protected_005f5890}
-        auto* key=word<U*>(object,0x1e4);
-        auto* encoded=word<U*>(object,0x1dc);
-        __asm push lock_address
-        const auto left=word(encoded),right=word(key);
-        incoming[0]=left^right;
-        __asm call network::unlock_protected_005f58a0
-        const auto refreshed=incoming[0];
-        __asm add esp,8
-        incoming[0]=refreshed;
-    } else {
-        {
-            __asm {push limit_lock
-                call network::lock_protected_005f5890}
-            auto* key=word<U*>(object,0x210);
-            auto* encoded=word<U*>(object,0x208);
-            __asm push limit_lock
-            const auto left=word(encoded),right=word(key);
-            packet[4]=left^right;
-            __asm call network::unlock_protected_005f58a0
-        }
-        void* start_lock=reinterpret_cast<std::uint8_t*>(object)+0x1bc;
-        __asm {
-            mov eax,incoming
-            mov ebx,packet
-            fld dword ptr [eax]
-            fdiv dword ptr [ebx + 10h]
-            push start_lock
-            fmul qword ptr [session_advance_sine_scale_006ee718]
-            fsin
-            fstp dword ptr [ebx + 0Ch]
-            call network::lock_protected_005f5890
-        }
-        {
-            auto* key=word<U*>(object,0x1b8);
-            auto* encoded=word<U*>(object,0x1b0);
-            __asm push start_lock
-            const auto left=word(encoded),right=word(key);
-            packet[2]=left^right;
-            __asm call network::unlock_protected_005f58a0
-        }
-        {
-            void* lock_address=reinterpret_cast<std::uint8_t*>(object)+0x1e8;
-            __asm {push lock_address
-                call network::lock_protected_005f5890}
-            auto* key=word<U*>(object,0x1e4);
-            auto* encoded=word<U*>(object,0x1dc);
-            __asm push lock_address
-            const auto right=word(key),left=word(encoded);
-            incoming[0]=right^left;
-            __asm call network::unlock_protected_005f58a0
-        }
-        {
-            __asm {push start_lock
-                call network::lock_protected_005f5890}
-            auto* key=word<U*>(object,0x1b8);
-            auto* encoded=word<U*>(object,0x1b0);
-            __asm push start_lock
-            const auto left=word(encoded),right=word(key);
-            packet[4]=left^right;
-            __asm call network::unlock_protected_005f58a0
-        }
-        __asm {
-            mov eax,incoming
-            mov ebx,packet
-            fld dword ptr [eax]
-            fsub dword ptr [ebx + 10h]
-            add esp,20h
-            fmul dword ptr [ebx + 0Ch]
-            fadd dword ptr [ebx + 8]
-            fstp dword ptr [eax]
-        }
-    }
-    void* amplitude_lock=reinterpret_cast<std::uint8_t*>(object)+0x298;
-    __asm {push amplitude_lock
-        call network::lock_protected_005f5890}
-    {
-        auto* key=word<U*>(object,0x294);
-        auto* encoded=word<U*>(object,0x28c);
-        __asm push amplitude_lock
-        const auto left=word(encoded),right=word(key);
-        packet[4]=left^right;
-        __asm call network::unlock_protected_005f58a0
-    }
-    __asm {
-        mov eax,incoming
-        mov ebx,packet
-        fld dword ptr [eax]
-        fcos
-        push amplitude_lock
-        fchs
-        fmul dword ptr [ebx + 10h]
-        fstp dword ptr [ebx + 20h]
-        call network::lock_protected_005f5890
-    }
-    {
-        auto* key=word<U*>(object,0x294);
-        auto* encoded=word<U*>(object,0x28c);
-        __asm push amplitude_lock
-        const auto left=word(encoded),right=word(key);
-        packet[4]=left^right;
-        __asm call network::unlock_protected_005f58a0
-    }
-    U first_phase,second_phase;
-    void* noise_lock=reinterpret_cast<std::uint8_t*>(object)+0x240;
-    __asm {
-        mov eax,incoming
-        mov ebx,packet
-        fld dword ptr [eax]
-        fsin
-        fchs
-        fmul dword ptr [ebx + 10h]
-        fstp dword ptr [ebx + 24h]
-        fld dword ptr [eax + 4]
-        fmul dword ptr [input_span_threshold_006e9824]
-        fld st(0)
-        call _ftol
-        mov edi,eax
-        mov first_phase,eax
-        mov eax,incoming
-        fld dword ptr [eax + 4]
-        fmul dword ptr [session_advance_phase_scale_006f6f90]
-        mov [eax],edi
-        lea edx,[edi + 1]
-        mov ebx,packet
-        fld st(0)
-        mov [ebx + 10h],edx
-        call _ftol
-        mov ebx,incoming
-        fild dword ptr [ebx]
-        mov second_phase,eax
-        mov [ebx + 4],eax
-        push noise_lock
-        fsubr st(0),st(2)
-        lea eax,[eax + 1]
-        mov edi,packet
-        mov [edi + 14h],eax
-        fmul qword ptr [session_advance_sine_scale_006ee718]
-        fsin
-        fstp dword ptr [edi + 4]
-        fild dword ptr [ebx + 4]
-        fsubr st(0),st(1)
-        fmul qword ptr [session_advance_sine_scale_006ee718]
-        fsin
-        fstp dword ptr [edi + 0Ch]
-        fstp st(0)
-        fstp st(0)
-        call network::lock_protected_005f5890
-    }
-    {
-        auto* key=word<U*>(object,0x23c);
-        auto* encoded=word<U*>(object,0x234);
-        __asm push noise_lock
-        const auto left=word(encoded),right=word(key);
-        incoming[0]=left^right;
-        __asm call network::unlock_protected_005f58a0
-    }
-    __asm {
-        mov esi,object
-        mov eax,[esi + 154h]
-        mov edx,[esi + 2B8h]
-        add eax,first_phase
-        push edx
-        push eax
-        call seed_random_005f5650
-        mov ecx,[esi + 2B8h]
-        push ecx
-        call random_uniform_005f56b0
-        fsub qword ptr [track_edge_constant_006ea668]
-        mov ebx,incoming
-        fmul dword ptr [ebx]
-        mov edx,[esi + 2B8h]
-        push edx
-        fadd st(0),st(0)
-        fstp dword ptr [ebx + 4]
-        call random_uniform_005f56b0
-        fmul qword ptr [session_engine_scale_006ee728]
-        mov ecx,[esi + 154h]
-        mov edi,packet
-        mov edi,[edi + 10h]
-        mov eax,[esi + 2B8h]
-        add ecx,edi
-        push eax
-        push ecx
-        mov ebx,packet
-        fstp dword ptr [ebx + 8]
-        call seed_random_005f5650
-        mov edx,[esi + 2B8h]
-        push edx
-        call random_uniform_005f56b0
-        fsub qword ptr [track_edge_constant_006ea668]
-        mov ebx,incoming
-        fmul dword ptr [ebx]
-        mov eax,[esi + 2B8h]
-        push eax
-        fadd st(0),st(0)
-        mov ebx,packet
-        fstp dword ptr [ebx + 18h]
-        call random_uniform_005f56b0
-        fmul qword ptr [session_engine_scale_006ee728]
-        mov edx,[esi + 154h]
-        mov ecx,[esi + 2B8h]
-        add edx,second_phase
-        push ecx
-        push edx
-        mov ebx,packet
-        fstp dword ptr [ebx + 1Ch]
-        call seed_random_005f5650
-        mov eax,[esi + 2B8h]
-        add esp,40h
-        push eax
-        call random_uniform_005f56b0
-        fsub qword ptr [track_edge_constant_006ea668]
-        mov ebx,incoming
-        fmul dword ptr [ebx]
-        mov ecx,[esi + 2B8h]
-        push ecx
-        fadd st(0),st(0)
-        mov ebx,packet
-        fstp dword ptr [ebx]
-        call random_uniform_005f56b0
-        mov edx,[esi + 2B8h]
-        mov eax,[esi + 154h]
-        fmul qword ptr [session_engine_scale_006ee728]
-        push edx
-        mov ebx,packet
-        mov edx,[ebx + 14h]
-        add eax,edx
-        push eax
-        fstp dword ptr [ebx + 10h]
-        call seed_random_005f5650
-        mov ecx,[esi + 2B8h]
-        push ecx
-        call random_uniform_005f56b0
-        fsub qword ptr [track_edge_constant_006ea668]
-        mov eax,incoming
-        fmul dword ptr [eax]
-        fadd st(0),st(0)
-        mov ebx,packet
-        fld dword ptr [ebx + 18h]
-        fsub dword ptr [eax + 4]
-        fmul dword ptr [ebx + 4]
-        fadd dword ptr [eax + 4]
-        fstp dword ptr [eax + 4]
-        fsub dword ptr [ebx]
-        fmul dword ptr [ebx + 0Ch]
-        fadd dword ptr [ebx]
-        fstp dword ptr [ebx]
-        fld dword ptr [ebx + 1Ch]
-        fsub dword ptr [ebx + 8]
-        fmul dword ptr [ebx + 4]
-        mov edx,[esi + 2B8h]
-        push edx
-        fadd dword ptr [ebx + 8]
-        fstp dword ptr [eax]
-        call random_uniform_005f56b0
-        fmul qword ptr [session_engine_scale_006ee728]
-        lea edi,[esi + 118h]
-        mov dword ptr [esi + 120h],0
-        push edi
-        mov eax,incoming
-        mov ebx,packet
-        fsub dword ptr [ebx + 10h]
-        fmul dword ptr [ebx + 0Ch]
-        fadd dword ptr [ebx + 10h]
-        fld dword ptr [eax]
-        fcos
-        fmul dword ptr [eax + 4]
-        fchs
-        fld dword ptr [eax]
-        fsin
-        fmul dword ptr [eax + 4]
-        fchs
-        fstp dword ptr [ebx + 3Ch]
-        fld st(1)
-        fcos
-        fmul dword ptr [ebx]
-        fchs
-        fxch st(2)
-        fsin
-        fmul dword ptr [ebx]
-        fchs
-        fstp dword ptr [ebx + 30h]
-        fxch st(1)
-        fadd st(0),st(1)
-        fadd dword ptr [ebx + 20h]
-        fstp dword ptr [edi]
-        fstp st(0)
-        fld dword ptr [ebx + 30h]
-        fadd dword ptr [ebx + 3Ch]
-        fadd dword ptr [ebx + 24h]
-        fstp dword ptr [esi + 11Ch]
-        fld dword ptr [edi + 8]
-        fld dword ptr [edi + 4]
-        fld dword ptr [edi]
-        fld st(0)
-        fmul st(0),st(1)
-        fld st(2)
-        fmul st(0),st(3)
-        faddp st(1),st(0)
-        fld st(3)
-        fmul st(0),st(4)
-        faddp st(1),st(0)
-        fsqrt
-        fstp dword ptr [esi + 114h]
-        fstp st(0)
-        fstp st(0)
-        fstp st(0)
-        call normalize_track_vector_005f6a70
-        fld dword ptr [esi + 11Ch]
-        fld dword ptr [edi]
-        fpatan
-        add esp,1Ch
-        fstp dword ptr [esi + 110h]
-    }
+namespace {
+float read_direction_protected_f32(void* object, U base_offset) {
+    auto* lock_address = reinterpret_cast<std::uint8_t*>(object) + base_offset + 0xc;
+    network::lock_protected_005f5890(lock_address);
+    auto* key = word<U*>(object, base_offset + 8);
+    auto* encoded = word<U*>(object, base_offset);
+    const U bits = word(encoded) ^ word(key);
+    network::unlock_protected_005f58a0(lock_address);
+    float value = 0.0f;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
 }
+} // namespace
 
-// Main 005A4690, 1,148 bytes. Preserve the original public time words and exposed scratch.
-__declspec(naked) void __fastcall update_session_direction_005a4690(void*,void*,U,U,U) {
-    __asm {
-        sub esp,44h
-        lea eax,[esp + 48h]
-        mov edx,esp
-        push edx
-        push eax
-        push ecx
-        call update_direction_packet
-        add esp,0Ch
-        add esp,44h
-        ret 0Ch
+// Main 005A4690, 1,148 bytes.
+void __fastcall update_session_direction_005a4690(void* object, void*, U session, U time_low, U time_high) {
+    const std::uint64_t time_bits = (static_cast<std::uint64_t>(time_high) << 32) | time_low;
+    double time_val = 0.0;
+    std::memcpy(&time_val, &time_bits, sizeof(time_val));
+
+    const double session_d = static_cast<double>(static_cast<std::int32_t>(session));
+    const float cur_hours = static_cast<float>(session_d + time_val * session_advance_time_scale_006ee698);
+    const float total_seconds = static_cast<float>(session_d * session_advance_time_stride_006ee578 + time_val);
+
+    const float limit = read_direction_protected_f32(object, 0x208);
+    float heading = 0.0f;
+    if (cur_hours > limit) {
+        heading = read_direction_protected_f32(object, 0x1dc);
+    } else {
+        const float limit2 = read_direction_protected_f32(object, 0x208);
+        const float interp = static_cast<float>(
+            std::sin((static_cast<double>(cur_hours) / limit2) * session_advance_sine_scale_006ee718));
+        const float start_1 = read_direction_protected_f32(object, 0x1b0);
+        const float target = read_direction_protected_f32(object, 0x1dc);
+        const float start_2 = read_direction_protected_f32(object, 0x1b0);
+        heading = static_cast<float>((static_cast<double>(target) - start_2) * interp + start_1);
     }
+
+    const float amp1 = read_direction_protected_f32(object, 0x28c);
+    const float base_x = static_cast<float>(-std::cos(static_cast<double>(heading)) * amp1);
+    const float amp2 = read_direction_protected_f32(object, 0x28c);
+    const float base_y = static_cast<float>(-std::sin(static_cast<double>(heading)) * amp2);
+
+    const float span_threshold = *reinterpret_cast<const float*>(&input_span_threshold_006e9824);
+    const float phase_scale = *reinterpret_cast<const float*>(session_advance_phase_scale_006f6f90);
+    const double p1_raw = static_cast<double>(total_seconds) * span_threshold;
+    const auto first_phase = static_cast<std::int32_t>(p1_raw);
+    const double p2_raw = static_cast<double>(total_seconds) * phase_scale;
+    const auto second_phase = static_cast<std::int32_t>(p2_raw);
+
+    const float blend_1 = static_cast<float>(
+        std::sin((p1_raw - static_cast<double>(first_phase)) * session_advance_sine_scale_006ee718));
+    const float blend_2 = static_cast<float>(
+        std::sin((p2_raw - static_cast<double>(second_phase)) * session_advance_sine_scale_006ee718));
+
+    const float noise_amp = read_direction_protected_f32(object, 0x234);
+
+    const auto random_uniform =
+        reinterpret_cast<double(__cdecl*)(std::uint32_t)>(&random_uniform_005f56b0);
+    const double edge_half = *reinterpret_cast<const double*>(track_edge_constant_006ea668);
+    const double scale_2pi = *reinterpret_cast<const double*>(session_engine_scale_006ee728);
+
+    seed_random_005f5650(
+        static_cast<std::int32_t>(word(object, 0x154) + static_cast<U>(first_phase)),
+        word(object, 0x2b8));
+    const float mag1_a = static_cast<float>(
+        ((random_uniform(word(object, 0x2b8)) - edge_half) * noise_amp) * 2.0);
+    const float ang1_a = static_cast<float>(random_uniform(word(object, 0x2b8)) * scale_2pi);
+
+    seed_random_005f5650(
+        static_cast<std::int32_t>(word(object, 0x154) + static_cast<U>(first_phase + 1)),
+        word(object, 0x2b8));
+    const float mag1_b = static_cast<float>(
+        ((random_uniform(word(object, 0x2b8)) - edge_half) * noise_amp) * 2.0);
+    const float ang1_b = static_cast<float>(random_uniform(word(object, 0x2b8)) * scale_2pi);
+
+    seed_random_005f5650(
+        static_cast<std::int32_t>(word(object, 0x154) + static_cast<U>(second_phase)),
+        word(object, 0x2b8));
+    const float mag2_a = static_cast<float>(
+        ((random_uniform(word(object, 0x2b8)) - edge_half) * noise_amp) * 2.0);
+    const float ang2_a = static_cast<float>(random_uniform(word(object, 0x2b8)) * scale_2pi);
+
+    seed_random_005f5650(
+        static_cast<std::int32_t>(word(object, 0x154) + static_cast<U>(second_phase + 1)),
+        word(object, 0x2b8));
+    const double mag2_b = ((random_uniform(word(object, 0x2b8)) - edge_half) * noise_amp) * 2.0;
+
+    const float mag1 = static_cast<float>((static_cast<double>(mag1_b) - mag1_a) * blend_1 + mag1_a);
+    const float mag2 = static_cast<float>((mag2_b - mag2_a) * blend_2 + mag2_a);
+    const float ang1 = static_cast<float>((static_cast<double>(ang1_b) - ang1_a) * blend_1 + ang1_a);
+
+    const double ang2_b = random_uniform(word(object, 0x2b8)) * scale_2pi;
+    const double ang2 = (ang2_b - ang2_a) * blend_2 + ang2_a;
+
+    word(object, 0x120) = 0;
+    const double g1_x = -std::cos(static_cast<double>(ang1)) * mag1;
+    const float g1_y = static_cast<float>(-std::sin(static_cast<double>(ang1)) * mag1);
+    const double g2_x = -std::cos(ang2) * mag2;
+    const float g2_y = static_cast<float>(-std::sin(ang2) * mag2);
+
+    auto* const vec = reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(object) + 0x118);
+    vec[0] = static_cast<float>(g1_x + g2_x + base_x);
+    vec[1] = static_cast<float>(static_cast<double>(g2_y) + g1_y + base_y);
+
+    const double vx = vec[0];
+    const double vy = vec[1];
+    const double vz = vec[2];
+    word<float>(object, 0x114) = static_cast<float>(std::sqrt(vx * vx + vy * vy + vz * vz));
+    normalize_track_vector_005f6a70(vec);
+    word<float>(object, 0x110) = static_cast<float>(
+        std::atan2(static_cast<double>(vec[1]), static_cast<double>(vec[0])));
 }
 }

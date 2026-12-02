@@ -6,7 +6,7 @@ using pump_detail::field;
 using profile_detail::invoke;
 
 // NR2003.exe 0061A100..0061A2BB.
-__declspec(noinline) std::uint8_t __fastcall preprocess_profile_session_0061a100(void* view, void*, std::uint32_t*) {
+__declspec(noinline) std::uint8_t __fastcall preprocess_profile_session_0061a100(void* view, void*, std::uint32_t* event) {
     struct Capture {
         void* view; void* handler; void* hit; std::uint32_t* event;
         std::uint32_t x, y, counter, text, raw_flags; std::uint8_t handled;
@@ -17,10 +17,7 @@ __declspec(noinline) std::uint8_t __fastcall preprocess_profile_session_0061a100
     saved.handler = field<void*>(saved.view, 0x3D);
     if (!field<std::uint8_t>(base, 0x18) || !saved.handler) return saved.handled;
     if (profile_event_flag_0060e9a0()) field<std::uint32_t>(saved.view, 0x52) = 0;
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov saved.event, eax
-    }
+    saved.event = event;
     auto code = field<std::uint32_t>(saved.event, 0);
     if (code == 0xB0B) {
         if (field<std::uint8_t>(saved.view, 0x5E)) {
@@ -37,17 +34,8 @@ __declspec(noinline) std::uint8_t __fastcall preprocess_profile_session_0061a100
         if (field<std::uint8_t>(saved.view, 0x5E)) return saved.handled;
         saved.hit = field<void*>(saved.view, 0x4E);
         if (!saved.hit || !invoke<std::uint8_t>(saved.handler, 0x14)) return saved.handled;
-        // The next packet keeps the callback's actual ECX upper bytes.
-        __asm {
-            mov ecx, saved.hit
-            mov eax, dword ptr [ecx]
-            call dword ptr [eax+40h]
-            mov saved.text, eax
-            mov saved.raw_flags, ecx
-            mov eax, saved.view
-            mov cl, byte ptr [eax+5Fh]
-            mov saved.raw_flags, ecx
-        }
+        saved.text = invoke<std::uint32_t>(saved.hit, 0x40);
+        saved.raw_flags = field<std::uint8_t>(saved.view, 0x5F);
         auto* table = field<const volatile std::uintptr_t*>(saved.handler, 0);
         auto y = field<std::uint32_t>(saved.view, 0x5A);
         auto x = field<std::uint32_t>(saved.view, 0x56);
@@ -57,11 +45,7 @@ __declspec(noinline) std::uint8_t __fastcall preprocess_profile_session_0061a100
         field<std::uint8_t>(saved.view, 0x5E) = 1;
         field<std::uint8_t>(saved.view, 0x5F) = 0;
     } else if (code == 0xB0C) {
-        auto flags = field<std::uint32_t>(saved.event, 0x10);
-        __asm {
-            mov eax, flags
-            mov dword ptr [ebp+8], eax
-        }
+        const auto flags = field<std::uint32_t>(saved.event, 0x10);
         if (flags & 1) {
             saved.y = field<std::uint32_t>(saved.event, 8);
             saved.x = field<std::uint32_t>(saved.event, 4);
@@ -83,10 +67,6 @@ __declspec(noinline) std::uint8_t __fastcall preprocess_profile_session_0061a100
                 field<void*>(saved.view, 0x4E) = saved.hit;
             }
         }
-        __asm {
-        movzx eax, byte ptr [ebp+8]
-        mov flags, eax
-    }
         if (flags & 8) {
             saved.x = field<std::uint32_t>(saved.event, 4);
             saved.y = field<std::uint32_t>(saved.event, 8);
@@ -108,10 +88,6 @@ __declspec(noinline) std::uint8_t __fastcall preprocess_profile_session_0061a100
             field<std::uint8_t>(saved.view, 0x5F) = 1;
             saved.handled = 1;
         }
-        __asm {
-        movzx eax, byte ptr [ebp+8]
-        mov flags, eax
-    }
         if ((flags & 2) && field<std::uint8_t>(saved.view, 0x5E)) {
             invoke<void>(saved.handler, 8);
             field<std::uint8_t>(saved.view, 0x5E) = 0;
@@ -121,16 +97,13 @@ __declspec(noinline) std::uint8_t __fastcall preprocess_profile_session_0061a100
 }
 
 // NR2003.exe 0061A2C0..0061A326.
-__declspec(noinline) void* __fastcall hit_profile_tooltip_0061a2c0(void* view, void*, std::int32_t, std::int32_t) {
+__declspec(noinline) void* __fastcall hit_profile_tooltip_0061a2c0(void* view, void*, std::int32_t x, std::int32_t y) {
     struct Capture { std::uint32_t begin, cursor; void* child; std::int32_t x, y; }; volatile Capture saved;
     auto* list = field<void*>(view, 0x39);
     if (!field<std::uint32_t>(list, 0)) return nullptr;
     saved.begin = field<std::uint32_t>(list, 0xC);
     auto count = field<std::uint32_t>(list, 0);
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov saved.x, eax
-    }
+    saved.x = x;
     saved.cursor = saved.begin + count * 4u;
     do {
         saved.child = *reinterpret_cast<void* volatile*>(saved.cursor - 4u);
@@ -138,10 +111,7 @@ __declspec(noinline) void* __fastcall hit_profile_tooltip_0061a2c0(void* view, v
         if (invoke<std::uint8_t>(saved.child, 0x58)) {
             auto* rectangle = invoke<void*>(saved.child, 0x68);
             if (field<std::int32_t>(rectangle, 0) <= saved.x) {
-                __asm {
-        mov eax, dword ptr [ebp+0Ch]
-        mov saved.y, eax
-    }
+                saved.y = y;
                 if (field<std::int32_t>(rectangle, 4) <= saved.y &&
                     field<std::int32_t>(rectangle, 8) >= saved.x &&
                     field<std::int32_t>(rectangle, 0xC) >= saved.y) {

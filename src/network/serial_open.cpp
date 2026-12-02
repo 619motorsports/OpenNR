@@ -1,4 +1,5 @@
 #include "serial_fields.h"
+#include <cstring>
 
 namespace nr2003::network {
 static_assert(sizeof(DCB) == 28);
@@ -40,13 +41,13 @@ __declspec(noinline) int __cdecl configure_serial_dcb_005cae00(const std::uint8_
 
 // NR2003.exe 005CABF0, 524 bytes. Normal cdecl copies require DF clear.
 __declspec(noinline) int __cdecl open_serial_object_005cabf0(
-    SocketObject*, const std::uint8_t*) {
+    SocketObject* object, const std::uint8_t* configuration) {
     struct Frame { char name[16]; COMMTIMEOUTS timeouts; DCB dcb; } frame;
     static_assert(sizeof(Frame) == 64);
     static_assert(offsetof(Frame, timeouts) == 16 && offsetof(Frame, dcb) == 36);
     struct Capture {
-        std::uint8_t* configuration;
-        std::uint8_t* source;
+        const std::uint8_t* configuration;
+        const std::uint8_t* source;
         std::uint8_t* data;
         SocketObject* object;
         void* target;
@@ -55,64 +56,38 @@ __declspec(noinline) int __cdecl open_serial_object_005cabf0(
         std::uint8_t character;
         std::uint32_t value, parity, stop, baud;
     } volatile captured;
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov captured.configuration, eax
-    }
-    if (serial_field<std::uint8_t>(captured.configuration, 0) == 1) {
-        captured.index = serial_field<std::uint32_t>(captured.configuration, 1);
+    captured.configuration = configuration;
+    if (serial_field<std::uint8_t>(const_cast<std::uint8_t*>(captured.configuration), 0) == 1) {
+        captured.index = serial_field<std::uint32_t>(const_cast<std::uint8_t*>(captured.configuration), 1);
         captured.count = serial_count_005cbbd0();
         if (captured.index >= captured.count) return 0;
         captured.source = &serial_devices_00f5a120[0][0] + captured.index * 0x31;
     } else captured.source = captured.configuration + 1;
     captured.index = 0;
     do {
-        captured.character = serial_field<std::uint8_t>(captured.source, captured.index);
+        captured.character = serial_field<std::uint8_t>(const_cast<std::uint8_t*>(captured.source), captured.index);
         serial_field<std::uint8_t>(&frame, captured.index) = captured.character;
         ++captured.index;
     } while (captured.character != 0);
     captured.handle = CreateFileA(frame.name, 0xC0000000u, 0, nullptr, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, nullptr);
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov captured.object, eax
-    }
+    captured.object = object;
     captured.data = serial_field<std::uint8_t*>(captured.object, 8);
     serial_field<HANDLE>(captured.data, 0x72) = captured.handle;
     if (captured.handle == INVALID_HANDLE_VALUE) return 0;
     if (GetCommTimeouts(serial_field<HANDLE>(captured.data, 0x72), &frame.timeouts) == 0) goto close_handle;
     captured.target = captured.data + 0x5C;
-    __asm {
-        lea esi, frame.timeouts
-        mov edi, captured.target
-        mov ecx, 5
-        rep movsd
-    }
+    std::memcpy(captured.target, &frame.timeouts, sizeof(frame.timeouts));
     serial_field<std::uint32_t>(&frame.timeouts, 0) = 0xFFFFFFFFu;
     serial_field<std::uint32_t>(&frame.timeouts, 4) = 0;
     serial_field<std::uint32_t>(&frame.timeouts, 8) = 0;
     serial_field<std::uint32_t>(&frame.timeouts, 12) = 0;
     serial_field<std::uint32_t>(&frame.timeouts, 16) = 0;
     if (SetCommTimeouts(serial_field<HANDLE>(captured.data, 0x72), &frame.timeouts) == 0) goto close_handle;
-    serial_field<std::uint32_t>(&frame.dcb, 0) = 0;
-    __asm {
-        lea edi, frame.dcb
-        add edi, 4
-        mov ecx, 6
-        xor eax, eax
-        rep stosd
-    }
+    std::memset(&frame.dcb, 0, sizeof(frame.dcb));
     if (GetCommState(serial_field<HANDLE>(captured.data, 0x72), &frame.dcb) == 0) goto restore_timeouts;
     captured.target = captured.data + 0x40;
-    __asm {
-        lea esi, frame.dcb
-        mov edi, captured.target
-        mov ecx, 7
-        rep movsd
-    }
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov captured.configuration, eax
-    }
+    std::memcpy(captured.target, &frame.dcb, sizeof(frame.dcb));
+    captured.configuration = configuration;
     if (configure_serial_dcb_005cae00(captured.configuration, &frame.dcb) != 1) goto restore_timeouts;
     if (SetCommState(serial_field<HANDLE>(captured.data, 0x72), &frame.dcb) == 0) goto restore_timeouts;
     captured.value = serial_field<std::uint32_t>(&frame.dcb, 4);

@@ -79,23 +79,20 @@ Word blended_channel(const void* model) {
     const auto first = binding_load_float(track_reset_field<float>(model, 0x199e));
     const auto first_scaled = binding_multiply_float(first, first_blend_scale);
     const auto second_scaled = binding_multiply_float(second, second_blend_scale);
-    long double sum;
-    __asm__ volatile("faddp" : "=t"(sum) : "0"(second_scaled), "u"(first_scaled) : "st(1)");
+    const auto sum = first_scaled + second_scaled;
     Word bits;
     binding_store_float(&bits, sum);
     return pack_bits(blend_descriptor, bits);
 }
 }
 
-// Main 005A2980 / Server 005A2490. The packet pointer's incoming home becomes scratch.
+// Main 005A2980 / Server 005A2490.
 #if defined(NR2003_SERVER_TRACK_RESET)
 __declspec(noinline) void __cdecl build_track_reset_packet_005a2490(void* packet_arg, void* model_arg) {
 #else
 __declspec(noinline) void __cdecl build_track_reset_packet_005a2980(void* packet_arg, void* model_arg) {
 #endif
-    __asm__ volatile("" : : "m"(packet_arg), "m"(model_arg));
-    auto* const incoming = static_cast<Byte*>(__builtin_frame_address(0)) + 8;
-    auto* const packet = track_reset_field<Byte*>(incoming, 0);
+    auto* const packet = static_cast<Byte*>(packet_arg);
     auto& header = track_reset_field<std::uint16_t>(packet, 0);
     auto& angles = track_reset_field<std::uint16_t>(packet, 2);
     auto& along = track_reset_field<Word>(packet, 4);
@@ -106,7 +103,7 @@ __declspec(noinline) void __cdecl build_track_reset_packet_005a2980(void* packet
     const auto old_header = header;
     const auto tick = simulation_tick();
     const auto old_last = last;
-    auto* const model = track_reset_field<void*>(incoming, 4);
+    auto* const model = model_arg;
     header = insert_bits(old_header, tick << 1, 0x07feu);
 
     const auto old_along = along;
@@ -127,10 +124,10 @@ __declspec(noinline) void __cdecl build_track_reset_packet_005a2980(void* packet
     code = pack_bits(lateral_descriptor, track_reset_field<Word>(model, 0x1886));
     last = insert_bits(last, code << 12, 0x1ffff000u);
 
-    auto& scratch = track_reset_field<Word>(incoming, 0);
+    Word scratch = 0;
     if (const auto* frame = track_reset_field<const void*>(model, 0x5ae)) {
         const auto height = binding_load_float(track_reset_field<float>(frame, 8));
-        binding_store_float(incoming, binding_subtract_float(height, track_reset_field<float>(frame, 0x20)));
+        binding_store_float(&scratch, binding_subtract_float(height, track_reset_field<float>(frame, 0x20)));
     } else {
         scratch = track_reset_field<Word>(model, 0x18b6);
     }

@@ -9,10 +9,7 @@
 
 #include <cstddef>
 #include <cstdint>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error Light descriptors require the Win32 MSVC ABI.
-#endif
+#include <cstring>
 
 #pragma runtime_checks("", off)
 
@@ -204,34 +201,16 @@ static_assert(offsetof(InfiniteLightFields, direction) == 0x24);
 static_assert(offsetof(ArchiveMode, mode) == 5);
 static_assert(offsetof(ModelDescriptorRegistration, next) == 0);
 
-// Store each product straight to float. A double spill changes rounding.
-__declspec(naked) void __fastcall store_legacy_colors(LightColors *,
-                                                      const double *,
-                                                      const double *,
-                                                      const double *) {
-  __asm {
-    mov eax, [esp + 4]
-    fld qword ptr [edx]
-    fmul qword ptr [eax]
-    fstp dword ptr [ecx]
-    fld qword ptr [edx + 8]
-    fmul qword ptr [eax]
-    fstp dword ptr [ecx + 4]
-    fld qword ptr [edx + 10h]
-    fmul qword ptr [eax]
-    fstp dword ptr [ecx + 8]
-    mov eax, [esp + 8]
-    fld qword ptr [edx]
-    fmul qword ptr [eax]
-    fstp dword ptr [ecx + 0Ch]
-    fld qword ptr [edx + 8]
-    fmul qword ptr [eax]
-    fstp dword ptr [ecx + 10h]
-    fld qword ptr [edx + 10h]
-    fmul qword ptr [eax]
-    fstp dword ptr [ecx + 14h]
-    ret 8
-  }
+// Store each product straight to float (unit built with /arch:IA32 /fp:strict).
+void store_legacy_colors(LightColors *colors, const double *legacy,
+                         const double *diffuse_scale,
+                         const double *ambient_scale) {
+  colors->diffuse[0] = static_cast<float>(legacy[0] * *diffuse_scale);
+  colors->diffuse[1] = static_cast<float>(legacy[1] * *diffuse_scale);
+  colors->diffuse[2] = static_cast<float>(legacy[2] * *diffuse_scale);
+  colors->ambient[0] = static_cast<float>(legacy[0] * *ambient_scale);
+  colors->ambient[1] = static_cast<float>(legacy[1] * *ambient_scale);
+  colors->ambient[2] = static_cast<float>(legacy[2] * *ambient_scale);
 }
 
 // Transfer all four old doubles and both scale words before storing colors.
@@ -296,223 +275,150 @@ char INFINITE_VECTOR_TEXT[] = "%si, j, k= %f, %f, %f\n";
 char INFINITE_DIFFUSE_TEXT[] = "%sdcolor = %f, %f, %f\n";
 char INFINITE_AMBIENT_TEXT[] = "%sacolor = %f, %f, %f\n";
 
-#define LIGHT_INIT_COLORS                                                      \
-  __asm { mov eax, 3f800000h }                                                    \
-  __asm { mov dword ptr[esi + 14h], eax }                                      \
-  __asm { mov dword ptr [esi + 10h], eax }                                            \
-  __asm { mov dword ptr[esi + 0ch], eax }                                      \
-  __asm { mov dword ptr [esi + 20h], eax }                                            \
-  __asm { mov dword ptr[esi + 1ch], eax }                                      \
-  __asm { mov dword ptr [esi + 18h], eax }
+namespace {
+void init_light_colors(LightColors &colors) {
+  colors.diffuse[0] = 1.0f;
+  colors.diffuse[1] = 1.0f;
+  colors.diffuse[2] = 1.0f;
+  colors.ambient[0] = 1.0f;
+  colors.ambient[1] = 1.0f;
+  colors.ambient[2] = 1.0f;
+}
+} // namespace
 
-// Constructors leave the ChildNode return lane in EDX and the object in EAX.
-__declspec(naked) void *__fastcall POINT_CONSTRUCT(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call LIGHT_CHILD_CONSTRUCT
-    xor eax, eax
-    mov dword ptr [esi + 28h], 40100000h
-    mov dword ptr [esi + 24h], eax
-    mov dword ptr [esi + 2ch], eax
-    mov dword ptr [esi + 30h], eax
-    mov dword ptr [esi + 34h], eax
-    mov dword ptr [esi + 38h], eax
-    mov dword ptr [esi + 3ch], eax
-    mov dword ptr [esi + 40h], eax
-  }
-  LIGHT_INIT_COLORS
-  __asm {
-    mov dword ptr [esi], offset POINT_METHODS
-    mov eax, esi
-    pop esi
-    ret
-  }
+void *__fastcall POINT_CONSTRUCT(void *object) {
+  LIGHT_CHILD_CONSTRUCT(object);
+  auto *const light = static_cast<PointLightFields *>(object);
+  light->attenuation.low = 0;
+  light->attenuation.high = 0x40100000u;
+  light->position[0] = 0.0;
+  light->position[1] = 0.0;
+  light->position[2] = 0.0;
+  init_light_colors(light->colors);
+  *static_cast<const LightMethods **>(object) = &POINT_METHODS;
+  return object;
 }
 
-__declspec(naked) void *__fastcall INFINITE_CONSTRUCT(void *) {
-  __asm {
-    push esi
-    mov esi, ecx
-    call LIGHT_CHILD_CONSTRUCT
-    xor eax, eax
-    mov dword ptr [esi + 38h], 0bff00000h
-    mov dword ptr [esi + 24h], eax
-    mov dword ptr [esi + 28h], eax
-    mov dword ptr [esi + 2ch], eax
-    mov dword ptr [esi + 30h], eax
-    mov dword ptr [esi + 34h], eax
-  }
-  LIGHT_INIT_COLORS
-  __asm {
-    mov dword ptr [esi], offset INFINITE_METHODS
-    mov eax, esi
-    pop esi
-    ret
-  }
+void *__fastcall INFINITE_CONSTRUCT(void *object) {
+  LIGHT_CHILD_CONSTRUCT(object);
+  auto *const light = static_cast<InfiniteLightFields *>(object);
+  light->direction[0] = 0.0;
+  light->direction[1] = 0.0;
+  light->direction[2] = -1.0;
+  init_light_colors(light->colors);
+  *static_cast<const LightMethods **>(object) = &INFINITE_METHODS;
+  return object;
 }
-#undef LIGHT_INIT_COLORS
 
-// The allocator writes into the pushed ECX word; that same word is popped.
-#define LIGHT_FACTORY(Entry, Constructor, Size)                                \
-  __declspec(naked) void *__cdecl Entry() {                                    \
-    __asm { push ecx }                                                           \
-    __asm { lea eax, [esp] }                                                   \
-    __asm { push Size }                                                          \
-    __asm { push eax }                                                         \
-    __asm { call _memAlloc }                                                     \
-    __asm {add esp, 8} __asm { test eax, eax }                                 \
-    __asm { je create_failed }                                                   \
-    __asm { mov ecx, dword ptr[esp] }                                          \
-    __asm { test ecx, ecx }                                                       \
-    __asm { je create_failed }                                                 \
-    __asm { call Constructor }                                                   \
-    __asm { test eax, eax }                                                    \
-    __asm { je create_done }                                                     \
-    __asm { inc dword ptr[eax + 4] }                                           \
-    __asm { create_done: }                                                      \
-    __asm { pop ecx }                                                          \
-    __asm { ret }                                                               \
-    __asm {                                                                    \
-    create_failed:                                                             \
-    }                                                                          \
-    __asm { xor eax, eax }                                                        \
-    __asm { pop ecx }                                                          \
-    __asm { ret }                                                               \
+void *__cdecl POINT_CREATE() {
+  void *allocation = nullptr;
+  if (static_cast<int>(_memAlloc(&allocation, sizeof(PointLightFields))) == 0 ||
+      allocation == nullptr)
+    return nullptr;
+  auto *const object = POINT_CONSTRUCT(allocation);
+  if (object != nullptr)
+    ++reinterpret_cast<Word *>(object)[1];
+  return object;
+}
+
+void *__cdecl INFINITE_CREATE() {
+  void *allocation = nullptr;
+  if (static_cast<int>(_memAlloc(&allocation, sizeof(InfiniteLightFields))) ==
+          0 ||
+      allocation == nullptr)
+    return nullptr;
+  auto *const object = INFINITE_CONSTRUCT(allocation);
+  if (object != nullptr)
+    ++reinterpret_cast<Word *>(object)[1];
+  return object;
+}
+
+void __fastcall POINT_DISPOSE(void *object) {
+  *static_cast<const LightMethods *volatile *>(object) = &POINT_METHODS;
+  LIGHT_CHILD_DISPOSE(object);
+}
+
+void *__fastcall POINT_DELETE(void *object, void *, volatile Word flags) {
+  POINT_DISPOSE(object);
+  if ((reinterpret_cast<const volatile unsigned char &>(flags) & 1u) && object)
+    _memFree(object);
+  return object;
+}
+
+void __fastcall INFINITE_DISPOSE(void *object) {
+  *static_cast<const LightMethods *volatile *>(object) = &INFINITE_METHODS;
+  LIGHT_CHILD_DISPOSE(object);
+}
+
+void *__fastcall INFINITE_DELETE(void *object, void *, volatile Word flags) {
+  INFINITE_DISPOSE(object);
+  if ((reinterpret_cast<const volatile unsigned char &>(flags) & 1u) && object)
+    _memFree(object);
+  return object;
+}
+
+bool __fastcall POINT_COPY(void *object, void *edx, void *destination,
+                           void *context) {
+  if (!LIGHT_BASE_COPY(object, edx, destination, context))
+    return false;
+  const auto *const src = static_cast<const PointLightFields *>(object);
+  auto *const dst = static_cast<PointLightFields *>(destination);
+  dst->colors = src->colors;
+  dst->position[0] = src->position[0];
+  dst->position[1] = src->position[1];
+  dst->position[2] = src->position[2];
+  dst->attenuation = src->attenuation;
+  return true;
+}
+
+bool __fastcall INFINITE_COPY(void *object, void *edx, void *destination,
+                              void *context) {
+  if (!LIGHT_BASE_COPY(object, edx, destination, context))
+    return false;
+  const auto *const src = static_cast<const InfiniteLightFields *>(object);
+  auto *const dst = static_cast<InfiniteLightFields *>(destination);
+  dst->colors = src->colors;
+  dst->direction[0] = src->direction[0];
+  dst->direction[1] = src->direction[1];
+  dst->direction[2] = src->direction[2];
+  return true;
+}
+
+void *__fastcall POINT_CLONE(void *object, void *, void *context) {
+  auto *const table = *reinterpret_cast<void ***>(context);
+  using Lookup = void *(__thiscall *)(void *, void *);
+  if (auto *const existing = reinterpret_cast<Lookup>(table[3])(context, object))
+    return existing;
+  auto *const clone = POINT_CREATE();
+  if (clone == nullptr)
+    return nullptr;
+  if (!POINT_COPY(object, nullptr, clone, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(clone));
+    return nullptr;
   }
-LIGHT_FACTORY(POINT_CREATE, POINT_CONSTRUCT, 44h)
-LIGHT_FACTORY(INFINITE_CREATE, INFINITE_CONSTRUCT, 3ch)
-#undef LIGHT_FACTORY
+  auto *const publish_table = *reinterpret_cast<void ***>(context);
+  using Publish = void(__thiscall *)(void *, void *, void *);
+  reinterpret_cast<Publish>(publish_table[2])(context, object, clone);
+  return clone;
+}
 
-#define LIGHT_DISPOSAL(Dispose, Delete, Methods)                               \
-  __declspec(naked) void __fastcall Dispose(void *) {                          \
-    __asm { mov dword ptr [ecx], offset Methods }                                    \
-    __asm { jmp LIGHT_CHILD_DISPOSE }                                          \
-  }                                                                            \
-  __declspec(naked) void *__fastcall Delete(void *, void *, Word) {            \
-    __asm { push esi }                                                           \
-    __asm { mov esi, ecx }                                                     \
-    __asm { call Dispose }                                                       \
-    __asm {test byte ptr[esp + 8], 1} __asm { jz delete_done }                 \
-    __asm { test esi, esi }                                                       \
-    __asm { jz delete_done }                                                   \
-    __asm { push esi }                                                           \
-    __asm { call _memFree }                                                    \
-    __asm { add esp, 4 }                                                          \
-    __asm {                                                                    \
-    delete_done:                                                               \
-    }                                                                          \
-    __asm { mov eax, esi }                                                        \
-    __asm { pop esi }                                                          \
-    __asm { ret 4 }                                                              \
+void *__fastcall INFINITE_CLONE(void *object, void *, void *context) {
+  auto *const table = *reinterpret_cast<void ***>(context);
+  using Lookup = void *(__thiscall *)(void *, void *);
+  if (auto *const existing = reinterpret_cast<Lookup>(table[3])(context, object))
+    return existing;
+  auto *const clone = INFINITE_CREATE();
+  if (clone == nullptr)
+    return nullptr;
+  if (!INFINITE_COPY(object, nullptr, clone, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(clone));
+    return nullptr;
   }
-LIGHT_DISPOSAL(POINT_DISPOSE, POINT_DELETE, POINT_METHODS)
-LIGHT_DISPOSAL(INFINITE_DISPOSE, INFINITE_DELETE, INFINITE_METHODS)
-#undef LIGHT_DISPOSAL
-
-// The base supplies the complete EAX result, not a new C++ bool value.
-#define LIGHT_COPY_WORD(ByteOffset)                                            \
-  __asm { mov ecx, dword ptr [esi + ByteOffset] }                                     \
-  __asm { mov dword ptr[edi + ByteOffset], ecx }
-
-#define LIGHT_COPY_VECTOR(A, B, C)                                             \
-  LIGHT_COPY_WORD(A)                                                           \
-  LIGHT_COPY_WORD(B)                                                           \
-  LIGHT_COPY_WORD(C)
-
-#define LIGHT_COPY_DOUBLES                                                     \
-  LIGHT_COPY_VECTOR(2ch, 30h, 34h)                                             \
-  LIGHT_COPY_WORD(38h)
-
-#define LIGHT_COPY(Entry, Tail, Last)                                          \
-  __declspec(naked) bool __fastcall Entry(void *, void *, void *, void *) {    \
-    __asm { mov eax, dword ptr [esp + 8] }                                            \
-    __asm { push esi }                                                         \
-    __asm { push edi }                                                           \
-    __asm { mov edi, dword ptr[esp + 0ch] }                                    \
-    __asm { push eax }                                                           \
-    __asm { push edi }                                                         \
-    __asm { mov esi, ecx }                                                        \
-    __asm { call LIGHT_BASE_COPY }                                             \
-    __asm { test al, al }                                                         \
-    __asm {jz copy_done} LIGHT_COPY_VECTOR(0ch, 10h, 14h)                      \
-        LIGHT_COPY_VECTOR(18h, 1ch, 20h) Tail __asm {                          \
-      mov edx, dword ptr[esi + Last]                                           \
-    }                                                                          \
-    __asm { mov dword ptr [edi + Last], edx }                                         \
-    __asm {                                                                    \
-    copy_done:                                                                 \
-    }                                                                          \
-    __asm { pop edi }                                                            \
-    __asm { pop esi }                                                          \
-    __asm { ret 8 }                                                              \
-  }
-
-#define POINT_COPY_TAIL                                                        \
-  LIGHT_COPY_DOUBLES                                                           \
-  LIGHT_COPY_VECTOR(3ch, 40h, 24h)
-#define INFINITE_COPY_TAIL                                                     \
-  LIGHT_COPY_VECTOR(24h, 28h, 2ch)                                             \
-  LIGHT_COPY_WORD(30h)                                                         \
-  LIGHT_COPY_WORD(34h)
-LIGHT_COPY(POINT_COPY, POINT_COPY_TAIL, 28h)
-LIGHT_COPY(INFINITE_COPY, INFINITE_COPY_TAIL, 38h)
-#undef INFINITE_COPY_TAIL
-#undef POINT_COPY_TAIL
-#undef LIGHT_COPY
-#undef LIGHT_COPY_DOUBLES
-#undef LIGHT_COPY_VECTOR
-#undef LIGHT_COPY_WORD
-
-// The cache callbacks see inherited registers, including EAX from Copy on
-// insertion. Only AL decides whether to insert or release the new object.
-#define LIGHT_CLONE(Entry, Create, Copy)                                       \
-  __declspec(naked) void *__fastcall Entry(void *, void *, void *) {           \
-    __asm { push ebx }                                                           \
-    __asm { push esi }                                                         \
-    __asm { mov esi, dword ptr [esp + 0ch] }                                          \
-    __asm { mov ebx, ecx }                                                     \
-    __asm { push ebx }                                                           \
-    __asm { mov ecx, esi }                                                     \
-    __asm { mov eax, dword ptr [esi] }                                              \
-    __asm { call dword ptr[eax + 0ch] }                                        \
-    __asm { test eax, eax }                                                       \
-    __asm { jne clone_hit }                                                    \
-    __asm { push edi }                                                           \
-    __asm { call Create }                                                      \
-    __asm { mov edi, eax }                                                        \
-    __asm { test edi, edi }                                                    \
-    __asm { je clone_done }                                                      \
-    __asm { push esi }                                                         \
-    __asm { push edi }                                                           \
-    __asm { mov ecx, ebx }                                                     \
-    __asm { call Copy }                                                          \
-    __asm { test al, al }                                                      \
-    __asm { push edi }                                                           \
-    __asm { jne clone_insert }                                                 \
-    __asm { call PersistentObject::release }                                     \
-    __asm {add esp, 4} __asm { xor edi, edi }                                  \
-    __asm { jmp clone_done }                                                     \
-    __asm {                                                                    \
-    clone_insert:                                                              \
-    }                                                                          \
-    __asm { mov edx, dword ptr [esi] }                                              \
-    __asm { push ebx }                                                         \
-    __asm { mov ecx, esi }                                                        \
-    __asm { call dword ptr[edx + 8] }                                          \
-    __asm { clone_done: }                                                       \
-    __asm { mov eax, edi }                                                     \
-    __asm { pop edi }                                                            \
-    __asm {                                                                    \
-    clone_hit:                                                                 \
-    }                                                                          \
-    __asm { pop esi }                                                            \
-    __asm { pop ebx }                                                          \
-    __asm { ret 4 }                                                              \
-  }
-LIGHT_CLONE(POINT_CLONE, POINT_CREATE, POINT_COPY)
-LIGHT_CLONE(INFINITE_CLONE, INFINITE_CREATE, INFINITE_COPY)
-#undef LIGHT_CLONE
+  auto *const publish_table = *reinterpret_cast<void ***>(context);
+  using Publish = void(__thiscall *)(void *, void *, void *);
+  reinterpret_cast<Publish>(publish_table[2])(context, object, clone);
+  return clone;
+}
 
 __declspec(noinline) Word __fastcall POINT_ARCHIVE(void *object, void *edx,
                                                    Archive *archive) {
@@ -570,30 +476,22 @@ __declspec(noinline) Word __fastcall INFINITE_ARCHIVE(void *object, void *edx,
 const char *__fastcall POINT_NAME(void *) { return POINT_NAME_TEXT; }
 const char *__fastcall INFINITE_NAME(void *) { return INFINITE_NAME_TEXT; }
 
-// Raw qword stack transport: a typed floating load here could quiet a NaN
-// before the formatter sees it. Push the original dwords in cdecl order.
-#define LIGHT_PRINT_VECTOR(Vector, Indent, Format)                             \
-  __asm { mov eax, Vector }                                                       \
-  __asm { mov ecx, Indent }                                                    \
-  __asm { push dword ptr [eax + 14h] }                                               \
-  __asm { push dword ptr[eax + 10h] }                                          \
-  __asm { push dword ptr [eax + 0ch] }                                               \
-  __asm { push dword ptr[eax + 8] }                                            \
-  __asm { push dword ptr [eax + 4] }                                                 \
-  __asm { push dword ptr[eax] }                                                \
-  __asm { push ecx }                                                             \
-  __asm { push offset Format }                                                 \
-  __asm { call LIGHT_DIAGNOSTIC }                                                \
-  __asm {add esp, 20h}
+namespace {
+void print_vector_words(const char *format, const char *indent,
+                        const volatile double (&vector)[3]) {
+  const auto *const words = reinterpret_cast<const volatile Word *>(vector);
+  LIGHT_DIAGNOSTIC(format, indent, words[0], words[1], words[2], words[3],
+                   words[4], words[5]);
+}
+} // namespace
 
 __declspec(noinline) void __fastcall POINT_DESCRIBE(void *object, void *edx,
                                                     void *context) {
   DescriptionScope scope;
   LIGHT_SCOPE_BEGIN(&scope, edx, context, object);
   auto *const light = static_cast<const volatile PointLightFields *>(object);
-  auto *const vector = light->position;
   auto *const indent = static_cast<const char *>(context) + 4;
-  LIGHT_PRINT_VECTOR(vector, indent, POINT_VECTOR_TEXT)
+  print_vector_words(POINT_VECTOR_TEXT, indent, light->position);
   print_color(POINT_DIFFUSE_TEXT, indent, light->colors.diffuse);
   print_color(POINT_AMBIENT_TEXT, indent, light->colors.ambient);
   LIGHT_SCOPE_END(&scope);
@@ -604,14 +502,12 @@ __declspec(noinline) void __fastcall INFINITE_DESCRIBE(void *object, void *edx,
   DescriptionScope scope;
   LIGHT_SCOPE_BEGIN(&scope, edx, context, object);
   auto *const light = static_cast<const volatile InfiniteLightFields *>(object);
-  auto *const vector = light->direction;
   auto *const indent = static_cast<const char *>(context) + 4;
-  LIGHT_PRINT_VECTOR(vector, indent, INFINITE_VECTOR_TEXT)
+  print_vector_words(INFINITE_VECTOR_TEXT, indent, light->direction);
   print_color(INFINITE_DIFFUSE_TEXT, indent, light->colors.diffuse);
   print_color(INFINITE_AMBIENT_TEXT, indent, light->colors.ambient);
   LIGHT_SCOPE_END(&scope);
 }
-#undef LIGHT_PRINT_VECTOR
 
 const LightMethods INFINITE_METHODS{
     INFINITE_ARCHIVE,  INFINITE_NAME, INFINITE_DELETE,
@@ -635,23 +531,15 @@ __declspec(noinline) PersistentLoadingInfo **__cdecl INFINITE_REGISTER() {
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) void __cdecl cpp_initializer_005d83a0() {
-  __asm { jmp POINT_REGISTER }
-}
-__declspec(naked) void __cdecl cpp_initializer_005d8410() {
-  __asm { jmp INFINITE_REGISTER }
-}
+void __cdecl cpp_initializer_005d83a0() { POINT_REGISTER(); }
+void __cdecl cpp_initializer_005d8410() { INFINITE_REGISTER(); }
 } // namespace nr2003::server
 #else
 } // namespace nr::physics
 
 namespace nr2003::core {
-__declspec(naked) void __cdecl cpp_initializer_005d8890() {
-  __asm { jmp nr::physics::POINT_REGISTER }
-}
-__declspec(naked) void __cdecl cpp_initializer_005d8900() {
-  __asm { jmp nr::physics::INFINITE_REGISTER }
-}
+void __cdecl cpp_initializer_005d8890() { nr::physics::POINT_REGISTER(); }
+void __cdecl cpp_initializer_005d8900() { nr::physics::INFINITE_REGISTER(); }
 } // namespace nr2003::core
 #endif
 

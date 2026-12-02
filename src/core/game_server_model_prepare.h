@@ -24,14 +24,12 @@ struct ModelPreparationWeights {
     void __thiscall set_blend_004f71b0(float);
     void __thiscall sample_secondary_004f7650();
     void __thiscall reset_004f74b0();
-    // The native sample remains extended in ST0.
-    void __thiscall sample_004f6e10(std::uint32_t, std::uint32_t);
+    float __thiscall sample_004f6e10(std::uint32_t, std::uint32_t);
     void __thiscall finalize_004f6e90();
 };
 struct ModelWeightConfiguration {
-    // These native getters return extended ST0 without a host FLOAT adapter.
-    void __thiscall mean_004febe0(std::int32_t);
-    void __thiscall spread_004fec30(std::int32_t);
+    float __thiscall mean_004febe0(std::int32_t);
+    float __thiscall spread_004fec30(std::int32_t);
 };
 std::uint32_t __cdecl damage_packet_state_00547f90(const void*);
 void __cdecl adjust_model_damage_packet_00547fa0(void*, std::uint32_t);

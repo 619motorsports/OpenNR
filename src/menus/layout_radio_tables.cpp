@@ -11,24 +11,13 @@
 
 namespace nr2003::menus {
 namespace {
-// Preserve incoming EDX and flags through the call to the disposer.
-__declspec(naked) void* __fastcall destroy_layout_button_base_00602aa0(void*, void*, std::uint32_t) {
-    __asm {
-        push esi
-        mov esi, ecx
-        call dispose_layout_button_base_0061ac20
-        test byte ptr [esp + 8], 1
-        je return_receiver
-        test esi, esi
-        je return_receiver
-        push esi
-        call mem_free_005cfccc
-        add esp, 4
-    return_receiver:
-        mov eax, esi
-        pop esi
-        ret 4
+// Main 00602AA0 scalar deleting destructor for layout button base.
+void* __fastcall destroy_layout_button_base_00602aa0(void* self, void*, std::uint32_t flags) {
+    dispose_layout_button_base_0061ac20(self, nullptr);
+    if ((flags & 1u) && self) {
+        mem_free_005cfccc(self);
     }
+    return self;
 }
 }
 

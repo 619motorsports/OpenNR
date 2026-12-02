@@ -1,9 +1,11 @@
-#include "rts_product_version_queries.h"
 #include "rts_product_version.h"
+#include "rts_message_format.h"
+#include "rts_product_version_queries.h"
 #include "physics/rts_deferred_loader.h"
 #include "physics/rts_profile_native_error.h"
 #include <Windows.h>
 #include <intrin.h>
+#include "rts_product_startup.h"
 
 static_assert(sizeof(void*) == 4 && sizeof(int) == 4 && sizeof(std::int32_t) == 4);
 
@@ -117,3 +119,6 @@ int __cdecl productMicroVersion() {
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
+#pragma runtime_checks("", restore)
+#pragma optimize("", on)
+

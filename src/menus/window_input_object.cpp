@@ -193,8 +193,6 @@ __declspec(noinline) void __fastcall set_foreground_rectangle_00619540(void* inp
     const auto height = bottom - top + 1u;
     const auto width = right - left + 1u;
     set_input_rectangle_005d0bc0(input, nullptr, left, top, width, height);
-    // 00619540 uses a fresh call frame, then pops its own four arguments.
-    __asm { nop }
 }
 #endif
 

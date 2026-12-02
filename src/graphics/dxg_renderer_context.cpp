@@ -724,12 +724,9 @@ float parse_profile_float(const char* text) {
     }
     Word packed[2];
     dxg_crt_assign_float_10088425(1, packed, text);
-    float value;
-    __asm {
-        fld qword ptr [packed]
-        fstp dword ptr [value]
-    }
-    return value;
+    double parsed;
+    std::memcpy(&parsed, packed, sizeof(parsed));
+    return static_cast<float>(parsed);
 }
 
 bool read_profile_float(DxgAnalysisProfile& profile, const char* key, char* text, unsigned offset) {

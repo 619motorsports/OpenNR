@@ -109,10 +109,7 @@ void merge_bounds_10013440(Bounds& target, const float* source, std::uint8_t val
         return;
     }
     for (unsigned i = 0; i != 6; ++i) {
-        std::uint16_t status;
-        __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-                         : "=a"(status) : "m"(source[i]), "m"(target.ends[i]) : "st");
-        if (i < 3 ? (status & 0x0500u) == 0x0100u : (status & 0x4100u) == 0)
+        if (i < 3 ? (source[i] < target.ends[i]) : (source[i] > target.ends[i]))
             std::memcpy(&target.ends[i], &source[i], sizeof(float));
     }
 }
@@ -386,9 +383,7 @@ bool behind_plane(const float* box, const PlaneComponent* plane, bool far_corner
     const auto yz = first_product + second_product;
     const auto dot = yz + static_cast<long double>(x) * plane[0].value;
     const auto edge = -static_cast<long double>(plane[3].value);
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(edge), "u"(dot) : "st", "st(1)");
-    return (status & 0x0500u) == 0x0100u;
+    return edge < dot;
 }
 
 volatile std::uint8_t& cull_state(void* scratch) {

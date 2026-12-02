@@ -87,36 +87,22 @@ store_pit_motion_lane(void *destination, const volatile ControllerWord &first,
                       const volatile float &first_coefficient,
                       const volatile ControllerWord &second,
                       const volatile float &second_coefficient) {
-  // AT&T fsubrp here encodes DE E9: ST(1) minus ST(0), then pop.
-  if constexpr (Subtract) {
-    __asm__ volatile(
-        "flds %[first]; fmuls %[first_coefficient];"
-        "flds %[second]; fmuls %[second_coefficient];"
-        "fsubrp %%st, %%st(1); fstps %[lane]"
-        : [lane] "=m"(controller_field<float>(destination))
-        : [first] "m"(first), [first_coefficient] "m"(first_coefficient),
-          [second] "m"(second), [second_coefficient] "m"(second_coefficient)
-        : "st", "st(1)", "memory");
-  } else {
-    __asm__ volatile(
-        "flds %[first]; fmuls %[first_coefficient];"
-        "flds %[second]; fmuls %[second_coefficient];"
-        "faddp %%st, %%st(1); fstps %[lane]"
-        : [lane] "=m"(controller_field<float>(destination))
-        : [first] "m"(first), [first_coefficient] "m"(first_coefficient),
-          [second] "m"(second), [second_coefficient] "m"(second_coefficient)
-        : "st", "st(1)", "memory");
-  }
+  const long double first_prod =
+      static_cast<long double>(
+          __builtin_bit_cast(float, static_cast<ControllerWord>(first))) *
+      first_coefficient;
+  const long double second_prod =
+      static_cast<long double>(
+          __builtin_bit_cast(float, static_cast<ControllerWord>(second))) *
+      second_coefficient;
+  controller_field<float>(destination) = static_cast<float>(
+      Subtract ? (first_prod - second_prod) : (first_prod + second_prod));
 }
 
 template <bool CounterRotate>
 __forceinline void rotate_pit_motion_components(const void *car, void *dst_a,
-                                                void *dst_b,
-                                                const void *frame) {
-  // The first store precedes the second lane's reads from these same homes
-  // and packed coefficients. Neither product is rounded to a memory slot.
-  const auto &a = controller_field(frame, 0x14);
-  const auto &b = controller_field(frame, 0x18);
+                                                void *dst_b, ControllerWord a,
+                                                ControllerWord b) {
   const auto &diagonal = controller_field<float>(car, 0x1aa2);
   const auto &cross = controller_field<float>(car, 0x1a9e);
   store_pit_motion_lane<CounterRotate>(dst_a, a, diagonal, b, cross);
@@ -130,15 +116,7 @@ template <auto Rotate>
 __forceinline void call_pit_motion_rotation(const void *car, void *dst_a,
                                             void *dst_b, ControllerWord a,
                                             ControllerWord b) {
-  // Rotate reads the physical homes, not the optimizer's formal parameters.
-  ControllerWord eax, ecx, edx;
-  __asm__ volatile(
-      "pushl %[b]; pushl %[a]; pushl %[dst_b]; pushl %[dst_a]; pushl %[car];"
-      "call %P[entry]; addl $20, %%esp"
-      : "=a"(eax), "=c"(ecx), "=d"(edx)
-      : [b] "r"(b), [a] "r"(a), [dst_b] "r"(dst_b), [dst_a] "r"(dst_a),
-        [car] "r"(car), [entry] "i"(Rotate)
-      : "cc", "st", "st(1)", "memory");
+  Rotate(car, dst_a, dst_b, a, b);
 }
 
 template <auto Rotate>
@@ -148,15 +126,11 @@ __forceinline void apply_pit_motion_correction(Byte *car) {
   call_pit_motion_rotation<Rotate>(car, car + 0x1956, car + 0x195a,
                                    correction_a, correction_b);
 
-  ControllerWord motion_a, motion_b;
-  __asm__ volatile("flds %[offset]; movl %[raw_b], %[b]; movl %[raw_a], %[a];"
-                   "fadds %[corrected]; fstps %[corrected]"
-                   : [b] "=&r"(motion_b), [a] "=&r"(motion_a),
-                     [corrected] "+m"(controller_field<float>(car, 0x1956))
-                   : [offset] "m"(controller_field<float>(car, 0x1d4e)),
-                     [raw_b] "m"(controller_field(car, 0x188a)),
-                     [raw_a] "m"(controller_field(car, 0x1872))
-                   : "st", "memory");
+  const ControllerWord motion_b = controller_field(car, 0x188a);
+  const ControllerWord motion_a = controller_field(car, 0x1872);
+  controller_field<float>(car, 0x1956) = static_cast<float>(
+      static_cast<long double>(controller_field<float>(car, 0x1d4e)) +
+      controller_field<float>(car, 0x1956));
   call_pit_motion_rotation<Rotate>(car, car + 0x187e, car + 0x189e, motion_a,
                                    motion_b);
 }
@@ -218,25 +192,23 @@ constexpr auto &stage_history_one = nr::physics::track_constant_006e9808;
 #endif
 
 #if defined(NR2003_SERVER_FRAME_POSITION)
-extern "C" void stage_history_writer() __asm__(
+extern "C" void *__thiscall stage_history_writer(void *, std::uint32_t, std::uint64_t,
+                                                 std::uint64_t, std::uint64_t) __asm__(
     "?write_00541150@TrackInitialHistory@server@nr2003@@QAEPAXI_K00@Z");
 #else
-extern "C" void stage_history_writer() __asm__(
+extern "C" void *__thiscall stage_history_writer(void *, std::uint32_t, std::uint64_t,
+                                                 std::uint64_t, std::uint64_t) __asm__(
     "?write_00541640@TrackInitialHistory@core@nr2003@@QAEPAXI_K00@Z");
 #endif
 
-// The writer reads its physical homes, which a C++ call can optimize away.
 __forceinline void write_stage_history_slot(void *destination,
                                             ControllerWord index,
                                             ControllerWord low,
                                             ControllerWord high) {
-  ControllerWord result, scratch;
-  __asm__ volatile("pushl $0; pushl $0; pushl $0x3ff00000; pushl $0;"
-                   "pushl %[high]; pushl %[low]; pushl %[index]; call %P[entry]"
-                   : "+c"(destination), "=a"(result), "=d"(scratch)
-                   : [high] "ri"(high), [low] "ri"(low), [index] "ri"(index),
-                     [entry] "i"(&stage_history_writer)
-                   : "cc", "memory");
+  const std::uint64_t time_bits =
+      (static_cast<std::uint64_t>(high) << 32) | static_cast<std::uint64_t>(low);
+  stage_history_writer(destination, index, time_bits, 0x3ff0000000000000ULL,
+                       0ULL);
 }
 
 template <auto Reset, auto Ceil, auto Floor, class History>
@@ -257,36 +229,26 @@ __forceinline std::int32_t build_stage_history(const void *receiver,
     index = 1;
   }
 
-  ControllerWord timestamp[2];
-  ControllerWord interval[2];
+  double timestamp = 0.0;
+  double interval = 0.0;
   std::int32_t count;
   if (axis_mode) {
     count = controller_field<std::int32_t>(homes);
     // The native LEA/TEST observes the signed interpretation after wrapping.
     if (__builtin_bit_cast(std::int32_t,
                            ControllerWord(count) + ControllerWord(index)) > 0) {
-      double rounded;
-      __asm__ volatile(
-          "fldl %[length]; fdivl %[axis]; fsubl %[one];"
-          "subl $8, %%esp; fstpl (%%esp); call %P[ceil]; addl $8, %%esp"
-          : "=t"(rounded)
-          : [length] "m"(controller_field<double>(receiver, 8)),
-            [axis] "m"(controller_field<double>(receiver, 0x68)),
-            [one] "m"(stage_history_one), [ceil] "i"(Ceil)
-          : "eax", "ecx", "edx", "cc", "memory");
+      const double ratio = static_cast<double>(
+          static_cast<long double>(controller_field<double>(receiver, 8)) /
+              controller_field<double>(receiver, 0x68) -
+          controller_field<double>(&stage_history_one));
+      const long double rounded = Ceil(ratio);
       count = controller_field<std::int32_t>(homes);
-      timestamp[0] = controller_field(receiver, 0x78);
-      __asm__ volatile("fmull %1"
-                       : "+t"(rounded)
-                       : "m"(controller_field<double>(receiver, 0x68))
-                       : "memory");
+      timestamp = controller_field<double>(receiver, 0x78);
       const auto divisor = __builtin_bit_cast(
           std::int32_t, ControllerWord(count) - ControllerWord(index));
-      timestamp[1] = controller_field(receiver, 0x7c);
-      __asm__ volatile("fildl %2; fdivrp %%st, %%st(1); fstpl %0"
-                       : "=m"(interval)
-                       : "t"(rounded), "m"(divisor)
-                       : "st", "memory");
+      interval = static_cast<double>(
+          (rounded * controller_field<double>(receiver, 0x68)) /
+          static_cast<long double>(divisor));
     } else {
       count = controller_field<std::int32_t>(homes);
       controller_field<std::int32_t>(destination, 0x18) = count;
@@ -294,49 +256,35 @@ __forceinline std::int32_t build_stage_history(const void *receiver,
     }
   } else {
     count = controller_field<std::int32_t>(homes);
-    timestamp[0] = controller_field(receiver, 0x78);
+    timestamp = controller_field<double>(receiver, 0x78);
     const auto divisor = __builtin_bit_cast(
         std::int32_t, ControllerWord(count) - ControllerWord(index) + 1u);
-    timestamp[1] = controller_field(receiver, 0x7c);
-    __asm__ volatile("fildl %1; fdivrl %2; fstpl %0"
-                     : "=m"(interval)
-                     : "m"(divisor), "m"(controller_field<double>(receiver, 8))
-                     : "st", "memory");
+    interval = static_cast<double>(
+        static_cast<long double>(controller_field<double>(receiver, 8)) /
+        static_cast<long double>(divisor));
   }
 
-  std::uint16_t status;
-  __asm__ volatile("fldl %1; fcompl %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "m"(interval), "m"(controller_field<double>(homes, 4))
-                   : "st", "memory");
-  if ((status & 0x4100) == 0) {
-    const auto low = controller_field(homes, 4);
-    const auto high = controller_field(homes, 8);
-    controller_field(interval) = low;
-    controller_field(interval, 4) = high;
+  const double limit_interval = controller_field<double>(homes, 4);
+  if (interval > limit_interval) {
+    interval = limit_interval;
   }
 
   const auto limit = count < 5 ? count : 5;
   for (; index < limit; ++index) {
-    // Keep the spilled timestamp locally and stage the floor operand
-    // directly in its outgoing home.
-    double rounded;
-    __asm__ volatile(
-        "fldl %[time]; faddl %[interval]; fstpl %[time]; fldl %[time];"
-        "faddl %[one]; fsubl %[origin]; subl $8, %%esp; fstpl (%%esp);"
-        "call %P[floor]; addl $8, %%esp"
-        : "=t"(rounded), [time] "+m"(timestamp)
-        : [interval] "m"(interval), [one] "m"(stage_history_one),
-          [origin] "m"(controller_field<double>(receiver, 0x70)),
-          [floor] "i"(Floor)
-        : "eax", "ecx", "edx", "cc", "memory");
-    ControllerWord record[2];
-    __asm__ volatile("faddl %2; fstpl %0"
-                     : "=m"(record)
-                     : "t"(rounded),
-                       "m"(controller_field<double>(receiver, 0x70))
-                     : "st", "memory");
-    write_stage_history_slot(destination, index, record[0], record[1]);
+    timestamp = static_cast<double>(static_cast<long double>(timestamp) +
+                                    interval);
+    const double origin = controller_field<double>(receiver, 0x70);
+    const double floor_input = static_cast<double>(
+        static_cast<long double>(timestamp) +
+        controller_field<double>(&stage_history_one) - origin);
+    const double record_value = static_cast<double>(
+        static_cast<long double>(Floor(floor_input)) +
+        controller_field<double>(receiver, 0x70));
+    const std::uint64_t record_bits =
+        __builtin_bit_cast(std::uint64_t, record_value);
+    write_stage_history_slot(destination, index,
+                             static_cast<ControllerWord>(record_bits),
+                             static_cast<ControllerWord>(record_bits >> 32));
   }
 
   count = controller_field<std::int32_t>(homes);
@@ -378,9 +326,8 @@ std::int32_t controller_background_kind() {
         reinterpret_cast<std::uintptr_t>(controller_server_cell(0x00c05a05)) +
         index * 8u);
   }
-  std::int32_t kind;
-  __asm__ volatile("movswl (%1), %0" : "=r"(kind) : "r"(row) : "memory");
-  return kind;
+  return static_cast<std::int32_t>(
+      *static_cast<const volatile std::int16_t *>(row));
 }
 
 std::int32_t controller_background_stage() {
@@ -532,24 +479,17 @@ void initialize_track_controller(Byte *controller, ControllerWord environment) {
   const auto use_scale = (flags & 0x20u) != 0;
   controller_field(controller, 0x54c) = 0xffffffffu;
   controller_field(controller, 0x550) = 0x3e800000;
-  auto scale = core::binding_load_float(use_scale ? controller_enabled
-                                                  : controller_disabled);
-  // Keep the scale on the x87 stack after writing its single-precision copy.
-  __asm__ volatile("fsts %1; fmuls %2"
-                   : "+t"(scale),
-                     "=m"(controller_field<float>(controller, 0x554))
-                   : "m"(controller_scale)
-                   : "memory");
+  const auto scale = core::binding_load_float(use_scale ? controller_enabled
+                                                        : controller_disabled);
+  controller_field<float>(controller, 0x554) = static_cast<float>(scale);
+  const long double scaled = scale * controller_scale;
   controller_field(controller, 0x55c) = 0x488d9a00;
   controller_field(controller, 0x560) = 0;
   controller_field(controller, 0x494) = 0;
   controller_field(controller, 0x498) = 0;
   controller_field(controller, 0x48c) = 0;
   controller_field(controller, 0x490) = 0;
-  __asm__ volatile("fstps %0"
-                   : "=m"(controller_field<float>(controller, 0x484))
-                   : "t"(scale)
-                   : "st", "memory");
+  controller_field<float>(controller, 0x484) = static_cast<float>(scaled);
   controller_field<Byte>(controller, 0x564) = 0;
   controller_field<Byte>(controller, 0x565) = 0;
 
@@ -596,121 +536,72 @@ __forceinline void write_frame_position(void *volatile &output,
 } // namespace nr2003
 
 // Main 0051DC80..0051DD8F / Server 0051D790..0051D89F (end exclusive).
-// .local/paired-pit-motion-output-and-tail-native.json
 #if defined(NR2003_SERVER_FRAME_POSITION)
 namespace nr2003::server {
 extern const std::uint8_t track_child_update_speed_bias_006eee48[4];
 #define PIT_MOTION_OUTPUT_SCALE track_child_update_speed_bias_006eee48
-__declspec(naked) void *__cdecl write_pit_motion_outputs_0051d790
+void *__cdecl write_pit_motion_outputs_0051d790
 #else
 namespace nr2003::core {
 extern const std::uint8_t track_child_update_speed_bias_006efe48[4];
 #define PIT_MOTION_OUTPUT_SCALE track_child_update_speed_bias_006efe48
-__declspec(naked) void *__cdecl write_pit_motion_outputs_0051dc80
+void *__cdecl write_pit_motion_outputs_0051dc80
 #endif
-    (const void *, void *, void *) {
-  // Keep the native stack layout: stores may alias input data or argument
-  // homes, and the car home is reused as the pointer to the three spills.
-  __asm {
-    sub esp, 0xc
-    mov edx, dword ptr [esp + 0x10]
-    mov ecx, dword ptr [esp + 0x14]
-    push ebx
+    (const void *car_arg, void *vel_out_arg, void *acc_out_arg) {
+  const auto *car = static_cast<const Byte *>(car_arg);
+  auto *vel_out = static_cast<volatile float *>(vel_out_arg);
+  auto *acc_out = static_cast<volatile float *>(acc_out_arg);
+  const float scale = controller_field<float>(PIT_MOTION_OUTPUT_SCALE);
 
-        // Scale frame +0xc/+0x10/+0x14, storing each component as it is read.
-    mov eax, dword ptr [edx + 0x1a76]
-    add eax, 0xc
-    fld dword ptr [eax]
-    fmul dword ptr [PIT_MOTION_OUTPUT_SCALE]
-    fstp dword ptr [ecx]
-    fld dword ptr [eax + 4]
-    fmul dword ptr [PIT_MOTION_OUTPUT_SCALE]
-    fstp dword ptr [ecx + 4]
-    fld dword ptr [eax + 8]
-    fmul dword ptr [PIT_MOTION_OUTPUT_SCALE]
-    mov eax, dword ptr [esp + 0x1c]
-    fstp dword ptr [ecx + 8]
+  const auto *frame_vel = controller_field<const Byte *>(car, 0x1a76) + 0xc;
+  vel_out[0] = static_cast<float>(
+      static_cast<long double>(controller_field<float>(frame_vel, 0)) * scale);
+  vel_out[1] = static_cast<float>(
+      static_cast<long double>(controller_field<float>(frame_vel, 4)) * scale);
+  vel_out[2] = static_cast<float>(
+      static_cast<long double>(controller_field<float>(frame_vel, 8)) * scale);
 
-    // Keep one extended scalar live across the three basis products.
-    fld dword ptr [edx + 0x1876]
-    fld st(0)
-    fmul dword ptr [edx + 0x1aa6]
-    fstp dword ptr [eax]
-    fld st(0)
-    fmul dword ptr [edx + 0x1aaa]
-    fstp dword ptr [eax + 4]
-    fmul dword ptr [edx + 0x1aae]
-    fstp dword ptr [eax + 8]
+  const long double along_acc = controller_field<float>(car, 0x1876);
+  acc_out[0] = static_cast<float>(along_acc * controller_field<float>(car, 0x1aa6));
+  acc_out[1] = static_cast<float>(along_acc * controller_field<float>(car, 0x1aaa));
+  acc_out[2] = static_cast<float>(along_acc * controller_field<float>(car, 0x1aae));
 
-    // Round all three products to binary32 before reading the output.
-    fld dword ptr [edx + 0x188e]
-    fld st(0)
-    fmul dword ptr [edx + 0x1ab2]
-    lea eax, [esp + 4]
-    mov dword ptr [esp + 0x14], eax
-    fstp dword ptr [esp + 4]
-    fld st(0)
-    fmul dword ptr [edx + 0x1ab6]
-    fstp dword ptr [esp + 8]
-    fmul dword ptr [edx + 0x1aba]
-    fstp dword ptr [esp + 0xc]
+  const long double lat_acc = controller_field<float>(car, 0x188e);
+  const float lat_tmp[3] = {
+      static_cast<float>(lat_acc * controller_field<float>(car, 0x1ab2)),
+      static_cast<float>(lat_acc * controller_field<float>(car, 0x1ab6)),
+      static_cast<float>(lat_acc * controller_field<float>(car, 0x1aba)),
+  };
+  const long double sum1_x = static_cast<long double>(acc_out[0]) + lat_tmp[0];
+  const long double sum1_y = static_cast<long double>(acc_out[1]) + lat_tmp[1];
+  const long double sum1_z = static_cast<long double>(acc_out[2]) + lat_tmp[2];
+  acc_out[0] = static_cast<float>(sum1_x);
+  acc_out[1] = static_cast<float>(sum1_y);
+  acc_out[2] = static_cast<float>(sum1_z);
 
-    // FXCH turns ST(0..2) from Z/Y/X into X/Y/Z before the three stores.
-    mov eax, dword ptr [esp + 0x1c]
-    mov ebx, dword ptr [esp + 0x1c]
-    mov ecx, dword ptr [esp + 0x14]
-    fld dword ptr [ebx]
-    fadd dword ptr [ecx]
-    fld dword ptr [ebx + 4]
-    fadd dword ptr [ecx + 4]
-    fld dword ptr [ebx + 8]
-    fadd dword ptr [ecx + 8]
-    fxch st(2)
-    fstp dword ptr [eax]
-    fstp dword ptr [eax + 4]
-    fstp dword ptr [eax + 8]
+  const auto *frame_normal = controller_field<const Byte *>(car, 0x1a76) + 0x24;
+  const long double norm_acc = controller_field<float>(car, 0x18be);
+  const float norm_tmp[3] = {
+      static_cast<float>(norm_acc * controller_field<float>(frame_normal, 0)),
+      static_cast<float>(norm_acc * controller_field<float>(frame_normal, 4)),
+      static_cast<float>(norm_acc * controller_field<float>(frame_normal, 8)),
+  };
+  const long double sum2_x = static_cast<long double>(acc_out[0]) + norm_tmp[0];
+  const long double sum2_y = static_cast<long double>(acc_out[1]) + norm_tmp[1];
+  const long double sum2_z = static_cast<long double>(acc_out[2]) + norm_tmp[2];
+  acc_out[0] = static_cast<float>(sum2_x);
+  acc_out[1] = static_cast<float>(sum2_y);
+  acc_out[2] = static_cast<float>(sum2_z);
 
-    // Reload the frame only after the preceding output stores.
-    mov eax, dword ptr [edx + 0x1a76]
-    lea ecx, [esp + 4]
-    fld dword ptr [edx + 0x18be]
-    add eax, 0x24
-    mov dword ptr [esp + 0x14], ecx
-    fld st(0)
-    fmul dword ptr [eax]
-    fstp dword ptr [esp + 4]
-    fld st(0)
-    fmul dword ptr [eax + 4]
-    fstp dword ptr [esp + 8]
-    fmul dword ptr [eax + 8]
-    fstp dword ptr [esp + 0xc]
-
-    mov eax, dword ptr [esp + 0x1c]
-    mov ebx, dword ptr [esp + 0x1c]
-    mov ecx, dword ptr [esp + 0x14]
-    fld dword ptr [ebx]
-    fadd dword ptr [ecx]
-    fld dword ptr [ebx + 4]
-    fadd dword ptr [ecx + 4]
-    fld dword ptr [ebx + 8]
-    fadd dword ptr [ecx + 8]
-    fxch st(2)
-    fstp dword ptr [eax]
-    fstp dword ptr [eax + 4]
-    fstp dword ptr [eax + 8]
-    pop ebx
-    add esp, 0xc
-    ret
-  }
+  return acc_out_arg;
 }
 #undef PIT_MOTION_OUTPUT_SCALE
 } // namespace nr2003::{core,server}
 
 // Main 0051DD90..0051E0BF / Server 0051D8A0..0051DBCF (end exclusive).
-// .local/paired-pit-motion-output-and-tail-native.json
 #if defined(NR2003_SERVER_FRAME_POSITION)
 #define PIT_TAIL_EDITION(main, server) server
-#define PIT_TAIL_AUXILIARY_RECORDS server_zero_state_00760000 + 0x3d1e90
+#define PIT_TAIL_AUXILIARY_RECORDS (server_zero_state_00760000 + 0x3d1e90)
 namespace nr2003::server {
 #else
 #define PIT_TAIL_EDITION(main, server) main
@@ -740,247 +631,175 @@ const std::uint32_t pit_angular_step_006f3988 = 0x3c638e39;
 const std::uint32_t pit_distance_bias_006e8814 = 0xbbf7caa7;
 #endif
 
-// Name the real thiscall entry for inline assembly; no adapter is emitted.
-extern "C" void pit_motion_capture_abi() __asm__(PIT_TAIL_EDITION(
-    "?capture_005a02b0@CrashFrameAuxiliary@core@nr2003@@QAEIIPBXII@Z",
-    "?capture_0059fdc0@CrashFrameAuxiliary@server@nr2003@@QAEIIPBXII@Z"));
+extern "C" std::uint32_t __thiscall pit_motion_capture_abi(void *, std::uint32_t,
+                                                           const void *, std::uint32_t,
+                                                           std::uint32_t)
+    __asm__(PIT_TAIL_EDITION(
+        "?capture_005a02b0@CrashFrameAuxiliary@core@nr2003@@QAEIIPBXII@Z",
+        "?capture_0059fdc0@CrashFrameAuxiliary@server@nr2003@@QAEIIPBXII@Z"));
 } // namespace
 
-__declspec(naked) std::uint32_t __cdecl
+std::uint32_t __cdecl
 PIT_TAIL_EDITION(update_pit_motion_tail_0051dd90,
-                 update_pit_motion_tail_0051d8a0)(std::uint8_t *,
-                                                  std::uint32_t) {
-  __asm {
-    // Read the physical incoming homes and preserve the output call's spills.
-    sub esp, 0x74
-    push ebx
-    push esi
-    mov esi, dword ptr [esp + 0x80]
-    push edi
-    lea eax, [esp + 0x48]
-    lea edi, [esi + 0x1916]
-    push edi
-    push eax
-    push esi
-    call PIT_TAIL_EDITION(write_pit_motion_outputs_0051dc80, write_pit_motion_outputs_0051d790)
-    fld dword ptr [edi]
-    fmul dword ptr [PIT_TAIL_EDITION(track_half_006ea44c, session_half_006e944c)]
-    lea ecx, [esp + 0x3c]
-    lea edx, [esp + 0x54]
-    lea eax, [esp + 0x3c]
-    add esp, 0xc
-    mov dword ptr [esp + 0xc], ecx
-    mov dword ptr [esp + 0x10], edx
-    fstp dword ptr [esp + 0x30]
-    fld dword ptr [edi + 4]
-    fmul dword ptr [PIT_TAIL_EDITION(track_half_006ea44c, session_half_006e944c)]
-    mov dword ptr [esp + 0x14], eax
-    fstp dword ptr [esp + 0x34]
-    fld dword ptr [edi + 8]
-    fmul dword ptr [PIT_TAIL_EDITION(track_half_006ea44c, session_half_006e944c)]
-    fstp dword ptr [esp + 0x38]
-    mov eax, dword ptr [esp + 0x14]
-    mov ebx, dword ptr [esp + 0x10]
-    mov ecx, dword ptr [esp + 0xc]
-    fld dword ptr [ebx]
-    fadd dword ptr [ecx]
-    fld dword ptr [ebx + 4]
-    fadd dword ptr [ecx + 4]
-    fld dword ptr [ebx + 8]
-    fadd dword ptr [ecx + 8]
-    fxch st(2)
-    fstp dword ptr [eax]
-    fstp dword ptr [eax + 4]
-    fstp dword ptr [eax + 8]
+                 update_pit_motion_tail_0051d8a0)(std::uint8_t *car,
+                                                  std::uint32_t flag) {
+  float vel[3];
+  auto *acc = reinterpret_cast<volatile float *>(car + 0x1916);
+  PIT_TAIL_EDITION(write_pit_motion_outputs_0051dc80,
+                   write_pit_motion_outputs_0051d790)(car, vel, car + 0x1916);
 
-    // Optional heading correction: m64 bounds, m32 wrap and status branches.
-    mov al, byte ptr [esp + 0x88]
-    test al, al
-    je pit_motion_vectors
-    fld dword ptr [esi + 0x1b58]
-    fsub dword ptr [esi + 0x18aa]
-    fcom qword ptr [PIT_TAIL_EDITION(track_constant_006e97f8, pit_pi_006e87f8)]
-    fnstsw ax
-    and eax, 0x4100
-    jne pit_motion_lower_bound
-  pit_motion_wrap_positive:
-    fsub dword ptr [PIT_TAIL_EDITION(auxiliary_turn_006ee484, pit_turn_006ed484)]
-    fcom qword ptr [PIT_TAIL_EDITION(track_constant_006e97f8, pit_pi_006e87f8)]
-    fnstsw ax
-    and eax, 0x4100
-    je pit_motion_wrap_positive
-    jmp pit_motion_heading_gain
-  pit_motion_lower_bound:
-    fcom qword ptr [PIT_TAIL_EDITION(track_constant_006f4638, pit_negative_pi_006f3638)]
-    fnstsw ax
-    test ah, 5
-    jp pit_motion_heading_gain
-  pit_motion_wrap_negative:
-    fadd dword ptr [PIT_TAIL_EDITION(auxiliary_turn_006ee484, pit_turn_006ed484)]
-    fcom qword ptr [PIT_TAIL_EDITION(track_constant_006f4638, pit_negative_pi_006f3638)]
-    fnstsw ax
-    test ah, 5
-    jnp pit_motion_wrap_negative
-  pit_motion_heading_gain:
-    fmul dword ptr [pit_heading_gain]
-    fld dword ptr [esi + 0x18ae]
-    fmul dword ptr [pit_heading_damping]
-    fsubp st(1), st(0)
-    fst dword ptr [esi + 0x18b2]
-    fadd dword ptr [esi + 0x18ae]
-    fstp dword ptr [esi + 0x18ae]
-
-     // Construct position and linear velocity in the original stack homes.
-  pit_motion_vectors:
-    mov edx, dword ptr [esi + 0x1a76]
-    lea ecx, [esp + 0x30]
-    lea eax, [esp + 0x54]
-    mov dword ptr [esp + 0x14], ecx
-    mov dword ptr [esp + 0x10], edx
-    mov dword ptr [esp + 0xc], eax
-    mov eax, dword ptr [esp + 0xc]
-    mov ebx, dword ptr [esp + 0x10]
-    mov ecx, dword ptr [esp + 0x14]
-    fld dword ptr [ebx]
-    fadd dword ptr [ecx]
-    fld dword ptr [ebx + 4]
-    fadd dword ptr [ecx + 4]
-    fld dword ptr [ebx + 8]
-    fadd dword ptr [ecx + 8]
-    fxch st(2)
-    fstp dword ptr [eax]
-    fstp dword ptr [eax + 4]
-    fstp dword ptr [eax + 8]
-    lea ecx, [esp + 0x48]
-    lea edx, [esp + 0x18]
-    mov dword ptr [esp + 0x14], edi
-    mov dword ptr [esp + 0x10], ecx
-    mov dword ptr [esp + 0xc], edx
-    mov eax, dword ptr [esp + 0xc]
-    mov ebx, dword ptr [esp + 0x10]
-    mov ecx, dword ptr [esp + 0x14]
-    fld dword ptr [ebx]
-    fadd dword ptr [ecx]
-    fld dword ptr [ebx + 4]
-    fadd dword ptr [ecx + 4]
-    fld dword ptr [ebx + 8]
-    fadd dword ptr [ecx + 8]
-    fxch st(2)
-    fstp dword ptr [eax]
-    fstp dword ptr [eax + 4]
-    fstp dword ptr [eax + 8]
-    fld dword ptr [esp + 0x18]
-    fmul dword ptr [PIT_TAIL_EDITION(track_child_forward_scale_006f410c, pit_velocity_scale_006f310c)]
-    mov ecx, dword ptr [esi + 0x1a76]
-    lea eax, [esp + 0x54]
-    push eax
-    push ecx
-    fstp dword ptr [esp + 0x20]
-    fld dword ptr [esp + 0x24]
-    fmul dword ptr [PIT_TAIL_EDITION(track_child_forward_scale_006f410c, pit_velocity_scale_006f310c)]
-    fstp dword ptr [esp + 0x24]
-    fld dword ptr [esp + 0x28]
-    fmul dword ptr [PIT_TAIL_EDITION(track_child_forward_scale_006f410c, pit_velocity_scale_006f310c)]
-    fstp dword ptr [esp + 0x28]
-     // Server 005F5540 is a single JMP to its position writer.
-    call PIT_TAIL_EDITION(forward_track_position_005f5a30, write_track_position_005f53e0)
-    mov edx, dword ptr [esi + 0x1a76]
-    mov dword ptr [esp + 0x2c], 0
-    push edx
-    call PIT_TAIL_EDITION(nr::physics::track_surface_distance_scale_00516e5a, track_surface_distance_scale_0051696a)
-    fmul dword ptr [esi + 0x1a96]
-    mov edx, dword ptr [esi + 0x1a76]
-    lea eax, [esp + 0x30]
-    lea ecx, [esp + 0x24]
-    push eax
-    fmul dword ptr [esi + 0x1872]
-    push ecx
-    push edx
-    fmul dword ptr [PIT_TAIL_EDITION(track_child_forward_scale_006f410c, pit_velocity_scale_006f310c)]
-    fstp dword ptr [esp + 0x40]
-    fld dword ptr [esi + 0x18ae]
-    fmul dword ptr [PIT_TAIL_EDITION(track_child_forward_scale_006f410c, pit_velocity_scale_006f310c)]
-    fstp dword ptr [esp + 0x44]
-    call PIT_TAIL_EDITION(set_track_velocity_005f5ac0, set_track_velocity_005f55d0)
-
-     // Integrate the quaternion; leave all cdecl arguments until the last call.
-    fld dword ptr [esp + 0x3c]
-    fmul dword ptr [PIT_TAIL_EDITION(track_child_update_speed_margin_006f4988, pit_angular_step_006f3988)]
-    mov ecx, dword ptr [esi + 0x1a76]
-    lea eax, [esp + 0x54]
-    add ecx, 0x7c
-    push eax
-    lea edx, [esp + 0x8c]
-    push ecx
-    fstp dword ptr [esp + 0x5c]
-    fld dword ptr [esp + 0x48]
-    fmul dword ptr [PIT_TAIL_EDITION(track_child_update_speed_margin_006f4988, pit_angular_step_006f3988)]
-    push edx
-    fstp dword ptr [esp + 0x64]
-    fld dword ptr [esp + 0x50]
-    fmul dword ptr [PIT_TAIL_EDITION(track_child_update_speed_margin_006f4988, pit_angular_step_006f3988)]
-    fstp dword ptr [esp + 0x68]
-    call network::auxiliary_quaternion_delta_005f7150
-    mov eax, dword ptr [esi + 0x1a76]
-    fld dword ptr [esp + 0x94]
-    fadd dword ptr [eax + 0x7c]
-    add eax, 0x7c
-    fstp dword ptr [esp + 0x84]
-    fld dword ptr [esp + 0x98]
-    fadd dword ptr [eax + 4]
-    fstp dword ptr [esp + 0x88]
-    fld dword ptr [esp + 0x9c]
-    fadd dword ptr [eax + 8]
-    fstp dword ptr [esp + 0x8c]
-    fld dword ptr [esp + 0xa0]
-    fadd dword ptr [eax + 0xc]
-    lea eax, [esp + 0x84]
-    push eax
-    fstp dword ptr [esp + 0x94]
-    call network::normalize_auxiliary_quaternion_005f6ff0
-    lea ecx, [esp + 0x88]
-    push ecx
-    mov edx, dword ptr [esi + 0x1a76]
-    push edx
-    call core::write_track_quaternion_005f5a60
-    mov ecx, dword ptr [esi + 0x13a7]
-    add esp, 0x30
-
-     // The virtual call and optional capture each pop their own arguments.
-    mov eax, dword ptr [ecx]
-    push esi
-    call dword ptr [eax + 0x10]
-    test byte ptr [esi + 0x139f], 0x10
-    jne pit_motion_finish
-    call PIT_TAIL_EDITION(server_simulation_tick_00546840, server_simulation_tick_00546350)
-    mov edi, dword ptr [esi + 0x5b2]
-    mov ebx, dword ptr [esi + 0x21ec]
-    push eax
-    call PIT_TAIL_EDITION(network::count10_005cebb0, count10_005ce6c0)
-    add esp, 4
-    mov ecx, dword ptr [esi + 0x1a76]
-    push ebx
-    push eax
-    lea eax, [edi + 4*edi]
-    push ecx
-    push edi
-    lea edx, [eax + 4*eax]
-    lea eax, [edi + 4*edx]
-    lea ecx, [edi + 2*eax]
-    lea ecx, [4*ecx + PIT_TAIL_AUXILIARY_RECORDS]
-    call pit_motion_capture_abi
-
-         // Preserve the last callee's EAX on both paths.
-  pit_motion_finish:
-    fld dword ptr [esi + 0x191e]
-    fsub dword ptr [PIT_TAIL_EDITION(track_pair_small_006e9814, pit_distance_bias_006e8814)]
-    pop edi
-    fstp dword ptr [esi + 0x191e]
-    pop esi
-    pop ebx
-    add esp, 0x74
-    ret
+  const float half = controller_field<float>(
+      &PIT_TAIL_EDITION(track_half_006ea44c, session_half_006e944c));
+  float delta_pos[3] = {
+      static_cast<float>(static_cast<long double>(acc[0]) * half),
+      static_cast<float>(static_cast<long double>(acc[1]) * half),
+      static_cast<float>(static_cast<long double>(acc[2]) * half),
+  };
+  {
+    const long double dx = static_cast<long double>(vel[0]) + delta_pos[0];
+    const long double dy = static_cast<long double>(vel[1]) + delta_pos[1];
+    const long double dz = static_cast<long double>(vel[2]) + delta_pos[2];
+    delta_pos[0] = static_cast<float>(dx);
+    delta_pos[1] = static_cast<float>(dy);
+    delta_pos[2] = static_cast<float>(dz);
   }
+
+  if (static_cast<std::uint8_t>(flag) != 0) {
+    const double pi = controller_field<double>(
+        &PIT_TAIL_EDITION(track_constant_006e97f8, pit_pi_006e87f8));
+    const double neg_pi = controller_field<double>(
+        &PIT_TAIL_EDITION(track_constant_006f4638, pit_negative_pi_006f3638));
+    const float turn = controller_field<float>(
+        &PIT_TAIL_EDITION(auxiliary_turn_006ee484, pit_turn_006ed484));
+    long double diff =
+        static_cast<long double>(controller_field<float>(car, 0x1b58)) -
+        controller_field<float>(car, 0x18aa);
+    if (diff > pi) {
+      do {
+        diff -= turn;
+      } while (diff > pi);
+    } else if (diff < neg_pi) {
+      do {
+        diff += turn;
+      } while (diff < neg_pi);
+    }
+    const long double gain =
+        static_cast<long double>(__builtin_bit_cast(float, pit_heading_gain));
+    const long double damping = static_cast<long double>(
+        __builtin_bit_cast(float, pit_heading_damping));
+    const long double step =
+        diff * gain -
+        static_cast<long double>(controller_field<float>(car, 0x18ae)) *
+            damping;
+    controller_field<float>(car, 0x18b2) = static_cast<float>(step);
+    controller_field<float>(car, 0x18ae) =
+        static_cast<float>(step + controller_field<float>(car, 0x18ae));
+  }
+
+  auto *frame = controller_field<Byte *>(car, 0x1a76);
+  float new_pos[3];
+  {
+    const long double px =
+        static_cast<long double>(controller_field<float>(frame, 0)) +
+        delta_pos[0];
+    const long double py =
+        static_cast<long double>(controller_field<float>(frame, 4)) +
+        delta_pos[1];
+    const long double pz =
+        static_cast<long double>(controller_field<float>(frame, 8)) +
+        delta_pos[2];
+    new_pos[0] = static_cast<float>(px);
+    new_pos[1] = static_cast<float>(py);
+    new_pos[2] = static_cast<float>(pz);
+  }
+
+  float new_vel[3];
+  {
+    const long double vx = static_cast<long double>(vel[0]) + acc[0];
+    const long double vy = static_cast<long double>(vel[1]) + acc[1];
+    const long double vz = static_cast<long double>(vel[2]) + acc[2];
+    new_vel[0] = static_cast<float>(vx);
+    new_vel[1] = static_cast<float>(vy);
+    new_vel[2] = static_cast<float>(vz);
+  }
+
+  const float vel_scale = controller_field<float>(&PIT_TAIL_EDITION(
+      track_child_forward_scale_006f410c, pit_velocity_scale_006f310c));
+  new_vel[0] = static_cast<float>(static_cast<long double>(new_vel[0]) * vel_scale);
+  new_vel[1] = static_cast<float>(static_cast<long double>(new_vel[1]) * vel_scale);
+  new_vel[2] = static_cast<float>(static_cast<long double>(new_vel[2]) * vel_scale);
+  PIT_TAIL_EDITION(forward_track_position_005f5a30,
+                   write_track_position_005f53e0)(
+      controller_field<void *>(car, 0x1a76), new_pos);
+
+  float ang_vel[3];
+  ang_vel[0] = 0.0f;
+  const auto *scale_frame =
+      controller_field<const nr::physics::TrackSurfaceFrame *>(car, 0x1a76);
+  const long double dist_scale = PIT_TAIL_EDITION(
+      nr::physics::track_surface_distance_scale_00516e5a,
+      track_surface_distance_scale_0051696a)(scale_frame);
+  ang_vel[1] = static_cast<float>(
+      dist_scale * controller_field<float>(car, 0x1a96) *
+      controller_field<float>(car, 0x1872) * vel_scale);
+  ang_vel[2] = static_cast<float>(
+      static_cast<long double>(controller_field<float>(car, 0x18ae)) *
+      vel_scale);
+  PIT_TAIL_EDITION(set_track_velocity_005f5ac0, set_track_velocity_005f55d0)(
+      controller_field<ControllerWord>(car, 0x1a76), new_vel, ang_vel);
+
+  const float ang_step = controller_field<float>(&PIT_TAIL_EDITION(
+      track_child_update_speed_margin_006f4988, pit_angular_step_006f3988));
+  float scaled_ang[3] = {
+      static_cast<float>(static_cast<long double>(ang_vel[0]) * ang_step),
+      static_cast<float>(static_cast<long double>(ang_vel[1]) * ang_step),
+      static_cast<float>(static_cast<long double>(ang_vel[2]) * ang_step),
+  };
+  float q_delta[4];
+  auto *frame_q = reinterpret_cast<float *>(
+      controller_field<Byte *>(car, 0x1a76) + 0x7c);
+  network::auxiliary_quaternion_delta_005f7150(q_delta, frame_q, scaled_ang);
+
+  auto *cur_q = controller_field<Byte *>(car, 0x1a76) + 0x7c;
+  float q_new[4] = {
+      static_cast<float>(static_cast<long double>(q_delta[0]) +
+                         controller_field<float>(cur_q, 0)),
+      static_cast<float>(static_cast<long double>(q_delta[1]) +
+                         controller_field<float>(cur_q, 4)),
+      static_cast<float>(static_cast<long double>(q_delta[2]) +
+                         controller_field<float>(cur_q, 8)),
+      static_cast<float>(static_cast<long double>(q_delta[3]) +
+                         controller_field<float>(cur_q, 0xc)),
+  };
+  network::normalize_auxiliary_quaternion_005f6ff0(q_new);
+  core::write_track_quaternion_005f5a60(
+      controller_field<void *>(car, 0x1a76), q_new);
+
+  auto *child = controller_field<Byte *>(car, 0x13a7);
+  using ChildUpdateFn = std::uint32_t(__thiscall *)(void *, void *);
+  std::uint32_t result = controller_field<ChildUpdateFn>(
+      controller_field<const void *>(child, 0), 0x10)(child, car);
+
+  if ((controller_field<Byte>(car, 0x139f) & 0x10u) == 0) {
+    const auto raw_tick = PIT_TAIL_EDITION(server_simulation_tick_00546840,
+                                           server_simulation_tick_00546350)();
+    const auto index = controller_field<ControllerWord>(car, 0x5b2);
+    const auto extra = controller_field<ControllerWord>(car, 0x21ec);
+    const auto tick =
+        PIT_TAIL_EDITION(network::count10_005cebb0, count10_005ce6c0)(raw_tick);
+    auto *aux_record = reinterpret_cast<Byte *>(PIT_TAIL_AUXILIARY_RECORDS) +
+                       index * 0x32cu;
+    result = pit_motion_capture_abi(
+        aux_record, index, controller_field<const void *>(car, 0x1a76), tick,
+        extra);
+  }
+
+  const float distance_bias = controller_field<float>(
+      &PIT_TAIL_EDITION(track_pair_small_006e9814, pit_distance_bias_006e8814));
+  controller_field<float>(car, 0x191e) = static_cast<float>(
+      static_cast<long double>(controller_field<float>(car, 0x191e)) -
+      distance_bias);
+  return result;
 }
 } // namespace nr2003::{core,server}
 #undef PIT_TAIL_AUXILIARY_RECORDS
@@ -990,9 +809,8 @@ PIT_TAIL_EDITION(update_pit_motion_tail_0051dd90,
 namespace nr2003::server {
 __declspec(noinline) void __cdecl
 rotate_pit_motion_components_0051d6e0(const void *car, void *dst_a, void *dst_b,
-                                      ControllerWord, ControllerWord) {
-  rotate_pit_motion_components<false>(car, dst_a, dst_b,
-                                      __builtin_frame_address(0));
+                                      ControllerWord a, ControllerWord b) {
+  rotate_pit_motion_components<false>(car, dst_a, dst_b, a, b);
 }
 
 __declspec(noinline) void __cdecl
@@ -1001,9 +819,9 @@ apply_pit_motion_correction_0051d680(Byte *car) {
 }
 
 __declspec(noinline) void __cdecl counter_rotate_pit_motion_components_0051d750(
-    const void *car, void *dst_a, void *dst_b, ControllerWord, ControllerWord) {
-  rotate_pit_motion_components<true>(car, dst_a, dst_b,
-                                     __builtin_frame_address(0));
+    const void *car, void *dst_a, void *dst_b, ControllerWord a,
+    ControllerWord b) {
+  rotate_pit_motion_components<true>(car, dst_a, dst_b, a, b);
 }
 
 __declspec(noinline) void __cdecl
@@ -1080,9 +898,8 @@ transform_replay_vector_005f6830(float *output, const float *matrix,
 namespace nr2003::core {
 __declspec(noinline) void __cdecl
 rotate_pit_motion_components_0051dbd0(const void *car, void *dst_a, void *dst_b,
-                                      ControllerWord, ControllerWord) {
-  rotate_pit_motion_components<false>(car, dst_a, dst_b,
-                                      __builtin_frame_address(0));
+                                      ControllerWord a, ControllerWord b) {
+  rotate_pit_motion_components<false>(car, dst_a, dst_b, a, b);
 }
 
 __declspec(noinline) void __cdecl
@@ -1091,9 +908,9 @@ apply_pit_motion_correction_0051db70(Byte *car) {
 }
 
 __declspec(noinline) void __cdecl counter_rotate_pit_motion_components_0051dc40(
-    const void *car, void *dst_a, void *dst_b, ControllerWord, ControllerWord) {
-  rotate_pit_motion_components<true>(car, dst_a, dst_b,
-                                     __builtin_frame_address(0));
+    const void *car, void *dst_a, void *dst_b, ControllerWord a,
+    ControllerWord b) {
+  rotate_pit_motion_components<true>(car, dst_a, dst_b, a, b);
 }
 
 __declspec(noinline) void __cdecl

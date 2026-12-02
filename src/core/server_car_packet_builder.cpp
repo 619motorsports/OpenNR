@@ -73,35 +73,17 @@ build_embedded_car_packet_005a1b50(void *output) {
   const auto row = server_packet_field<Word>(model, 0x5b2);
   state = insert_bits(before_row, row, 0x7fu);
 
-  Word packed;
-  // Copy the exact Float32 bits into the original caller home and pack
-  // argument.
-  __asm {
-        push index
-        call model_render_record_00562a80
-        add esp, 4
-        mov ecx, dword ptr [eax + 1510h]
-        mov output, ecx
-        push ecx
-        push offset server_zero_state_00760000 + position_descriptor
-        call pack_track_reset_value_005be5d0
-        add esp, 8
-        mov packed, eax
-  }
+  auto *const render_record = static_cast<std::uint8_t *>(model_render_record_00562a80(index));
+  const float position_value = server_packet_field<float>(render_record, 0x1510);
+  Word packed = static_cast<Word>(pack_track_reset_value_005be5d0(
+      server_zero_state_00760000 + position_descriptor, position_value));
   timing =
       static_cast<std::uint16_t>(insert_bits(timing, packed << 10, 0x7c00u));
   const auto flag = car_packet_flag_00554c30();
   timing = static_cast<std::uint16_t>((timing & 0x7fffu) ^ (flag << 15));
 
-  __asm {
-        sub esp, 4
-        call car_packet_load_float_00554ab0
-        fstp dword ptr [esp]
-        push offset server_zero_state_00760000 + blend_descriptor
-        call pack_track_reset_value_005be5d0
-        add esp, 8
-        mov packed, eax
-  }
+  packed = static_cast<Word>(pack_track_reset_value_005be5d0(
+      server_zero_state_00760000 + blend_descriptor, car_packet_load_float_00554ab0()));
   const auto packed_blend = insert_bits(state, packed << 7, 0x3f80u);
   state = packed_blend;
   const auto revision =
@@ -117,15 +99,8 @@ build_embedded_car_packet_005a1b50(void *output) {
   const auto control = car_packet_control_mode_005a1d60(x, z, above);
   state = insert_bits(state, control << 17, 0x60000u);
 
-  __asm {
-        sub esp, 4
-        call car_packet_clamped_rate_00554a20
-        fstp dword ptr [esp]
-        push offset server_zero_state_00760000 + rate_descriptor
-        call pack_track_reset_value_005be5d0
-        add esp, 8
-        mov packed, eax
-  }
+  packed = static_cast<Word>(pack_track_reset_value_005be5d0(
+      server_zero_state_00760000 + rate_descriptor, car_packet_clamped_rate_00554a20()));
   state = insert_bits(state, packed << 19, 0x1ff80000u);
 
   const auto mode = car_packet_mode_005a18f0();

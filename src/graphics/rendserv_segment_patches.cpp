@@ -2,6 +2,7 @@
 #include "../core/x87_trig.h"
 #include "../runtime/rts_startup.h"
 
+#include <cmath>
 #include <cstring>
 #include <new>
 
@@ -109,8 +110,7 @@ double round_double(long double value) {
 }
 
 long double root_x87(long double value) {
-    __asm__ volatile("fsqrt" : "+t"(value));
-    return value;
+    return __builtin_sqrtl(value);
 }
 
 long double magnitude(long double value) { return __builtin_fabsl(value); }

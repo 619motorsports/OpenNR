@@ -26,9 +26,11 @@ constexpr Word style_variant[]{0, 4, 1, 1, 2, 2, 3, 3};
 constexpr float zero = 0, one = 1;
 
 unsigned compare(long double left, const float& right) {
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = core::binding_load_float(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 }
 
@@ -130,9 +132,11 @@ namespace nr2003::network {
 namespace model_state_extended_detail {
 // Keep the ordered compare and its late Float32 memory operand.
 __attribute__((always_inline)) inline std::uint16_t compare_ordered(long double value, const volatile float* limit) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %1; fnstsw %%ax" : "=a"(status) : "m"(*limit), "t"(value) : "st", "memory");
-    return status;
+    const long double rhs = static_cast<long double>(*limit);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 }
 

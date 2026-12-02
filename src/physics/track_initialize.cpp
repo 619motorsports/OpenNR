@@ -1,6 +1,8 @@
 #include "track_initialization.h"
 #include "core/x87_integer.h"
 #include "core/x87_trig.h"
+#include <cmath>
+#include <cstring>
 
 #if defined(NR2003_SERVER_TRACK_INITIALIZE)
 #include "runtime/rts_startup.h"
@@ -81,14 +83,15 @@ __forceinline void store_float_bits(volatile float& output, Word bits) {
 }
 
 __forceinline X87Order compare_without_pop(long double value, const volatile float& bound) {
-    unsigned short status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound));
-    return static_cast<X87Order>(status & 0x4500u);
+    const long double rhs = bound;
+    if (value < rhs) return X87Order::less;
+    if (value > rhs) return X87Order::greater;
+    if (value == rhs) return X87Order::equal;
+    return X87Order::unordered;
 }
 
 __forceinline long double divide_from_float(long double denominator, const volatile float& numerator) {
-    __asm__ volatile("fdivrs %1" : "+t"(denominator) : "m"(numerator));
-    return denominator;
+    return static_cast<long double>(numerator) / denominator;
 }
 
 struct SegmentExtrema {
@@ -112,9 +115,12 @@ struct SegmentExtrema {
     __forceinline long double sample_spacing(const volatile float& length, std::int32_t samples) const {
         const auto height = binding_subtract_float(binding_load_float(max_y), min_y);
         const auto width = binding_subtract_float(binding_load_float(max_x), min_x);
-        auto spacing = binding_multiply_float(height * width, length);
-        __asm__ volatile("fsqrt; fmull %1; fidivl %2"
-            : "+t"(spacing) : "m"(track_constant_006f4628), "m"(samples));
+        const auto area_length = binding_multiply_float(height * width, length);
+        double scale;
+        std::memcpy(&scale, &track_constant_006f4628, sizeof(scale));
+        const long double spacing =
+            (static_cast<long double>(std::sqrt(static_cast<double>(area_length))) * scale) /
+            static_cast<long double>(samples);
         return binding_add_float(spacing, packed_field<float>(track_constant_006ed00c, 0));
     }
 };

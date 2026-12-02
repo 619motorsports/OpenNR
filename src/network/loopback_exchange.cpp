@@ -8,20 +8,10 @@ __declspec(noinline) bool __cdecl loopback_ready_005cf4e0(SocketObject* input_ob
     captured.object = input_object;
     if (captured.object == &loopback_server_00f5c234) {
         captured.count = server_count_005f7cc0();
-        __asm {
-            mov eax, captured.count
-            cdq
-            idiv dword ptr [loopback_server_frequency_00753e8c]
-            mov captured.remainder, edx
-        }
+        captured.remainder = captured.count % loopback_server_frequency_00753e8c;
     } else {
         captured.count = background_count_005f7cb0();
-        __asm {
-            mov eax, captured.count
-            cdq
-            idiv dword ptr [loopback_client_frequency_00753e94]
-            mov captured.remainder, edx
-        }
+        captured.remainder = captured.count % loopback_client_frequency_00753e94;
     }
     if (captured.remainder != 0) return false;
     auto* data = loopback_field<void*>(captured.object, 8);

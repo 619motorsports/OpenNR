@@ -219,8 +219,7 @@ X87Order compare_race_reference(Word lane) {
   double reference;
   binding_store_double(&reference, binding_load_double(
       reinterpret_cast<const Rule *>(race_interface_005385f0()) + 0x45c + 8 * lane));
-  auto elapsed = race_clock_00509530();
-  __asm__ volatile("fsubl %1" : "+t"(elapsed) : "m"(reference));
+  const auto elapsed = race_clock_00509530() - static_cast<long double>(reference);
   return binding_compare_double(elapsed, &half);
 }
 void __thiscall update_two_clock_lane_0041f4a0(Rule *self, Word lane) {

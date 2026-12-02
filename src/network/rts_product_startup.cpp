@@ -1,3 +1,10 @@
+#include "rts_product_version.h"
+#include "rts_message_format.h"
+#include "rts_product_version_queries.h"
+#include "physics/rts_deferred_loader.h"
+#include "physics/rts_profile_native_error.h"
+#include <Windows.h>
+#include <intrin.h>
 #include "rts_product_startup.h"
 
 namespace nr2003::network {
@@ -13,3 +20,4 @@ void* __cdecl start_product_version_jump_10014860() {
 }
 
 }
+

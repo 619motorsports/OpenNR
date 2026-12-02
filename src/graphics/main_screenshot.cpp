@@ -22,22 +22,8 @@ __declspec(noinline) std::uint32_t __cdecl request_screenshot_005fb320() {
         stored_index = 0;
     }
     char filename[64];
-    std::uint32_t changed;
-    // The directory calls retain the native formatter argument packet.
-    __asm {
-        push index
-        call productName
-        push eax
-        push offset screenshot_format_00755e50
-        lea eax, filename
-        push eax
-        call format_006c4f81
-        call fileGetHomeDir
-        push eax
-        call fileChDir
-        add esp, 0x14
-        mov changed, eax
-    }
+    format_006c4f81(filename, screenshot_format_00755e50, productName(), index);
+    const auto changed = static_cast<std::uint32_t>(fileChDir(fileGetHomeDir()));
     if (changed) return save_renderer_screenshot_005d44d0(filename);
     return changed;
 }

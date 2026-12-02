@@ -3,9 +3,7 @@
 #include "graphics/renderer_texture_callers.h"
 #include "track_model_resource_queries.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error The crew texture loader requires x86 MS inline assembly.
-#endif
+#include <cstring>
 
 #if defined(NR2003_SERVER_FOREGROUND)
 #include "core/session_model_geometry.h"
@@ -15,7 +13,6 @@ extern void *renderer_00f5d8e4;
 #define CREW_STATE server_zero_state_00760000
 #define CREW_RENDERER renderer_00f5d8e4
 #define CREW_BIAS session_two_006e94a0
-#define CREW_ZERO session_zero_006e9454
 #else
 #include "core/game_server_session_transition.h"
 #include "menus/bff_input.h"
@@ -23,11 +20,9 @@ extern void *renderer_00f5d8e4;
 namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
 using menus::renderer_00f5e874;
-using nr::physics::track_zero_006ea454;
 #define CREW_STATE main_zero_state_00761000
 #define CREW_RENDERER renderer_00f5e874
 #define CREW_BIAS session_packet_two_006ea4a0
-#define CREW_ZERO track_zero_006ea454
 #endif
 
 namespace {
@@ -58,52 +53,38 @@ struct ModelGate {
 __declspec(noinline) void *__cdecl
 load_crew_texture_004288e0(std::uint8_t *row, std::uint8_t *model) {
   if (reinterpret_cast<const volatile ModelGate *>(model + 8)->value != 0) {
-    std::int32_t index;
-    // Load the row key before IDIV reads the live count; preserve both divide
-    // faults.
-    __asm {
-            mov eax, row
-            mov eax, dword ptr [eax + 9ch]
-            cdq
-            idiv dword ptr [CREW_STATE + crew_count_offset]
-            mov index, edx
-    }
-    // The signed remainder is a scaled byte address, including for negative
-    // values.
+    std::int32_t key{};
+    std::memcpy(&key, row + 0x9c, sizeof(key));
+    const std::int32_t crew_count =
+        *reinterpret_cast<const volatile std::int32_t *>(CREW_STATE +
+                                                         crew_count_offset);
+    const std::int32_t index = key % crew_count;
     const auto entry = reinterpret_cast<std::uintptr_t>(crew_textures) +
                        static_cast<std::uintptr_t>(index) * sizeof(void *);
     if (auto *const image = *reinterpret_cast<void *const volatile *>(entry)) {
       void *view = nullptr;
       retain_source(image);
 
-      std::uint32_t original_timestamp;
-      std::uint32_t binding_timestamp;
-      __asm {
-                mov eax, image
-                fld dword ptr [eax + 35h]
-                fstp dword ptr [original_timestamp]
-                mov ecx, dword ptr [CREW_RENDERER]
-                mov eax, dword ptr [ecx]
-                call dword ptr [eax + 0f0h]
-                fsub dword ptr [CREW_BIAS]
-                fst dword ptr [binding_timestamp]
-                fcomp dword ptr [CREW_ZERO]
-                fnstsw ax
-                test ax, 4100h
-                jnz timestamp_ready
-                mov binding_timestamp, 0
-            timestamp_ready:
-                mov eax, image
-                fld dword ptr [binding_timestamp]
-                fstp dword ptr [eax + 35h]
-      }
+      auto *const image_bytes = static_cast<std::uint8_t *>(image);
+      float original_timestamp{};
+      std::memcpy(&original_timestamp, image_bytes + 0x35,
+                  sizeof(original_timestamp));
+
+      void *const renderer = CREW_RENDERER;
+      auto *const rvtbl = *reinterpret_cast<void *const *const *>(renderer);
+      using QueryTime = float(__thiscall *)(void *);
+      float binding_timestamp =
+          reinterpret_cast<QueryTime>(rvtbl[0xf0 / 4])(renderer) - CREW_BIAS;
+      if (binding_timestamp > 0.0f)
+        binding_timestamp = 0.0f;
+      std::memcpy(image_bytes + 0x35, &binding_timestamp,
+                  sizeof(binding_timestamp));
+
       const auto bound = bind_texture(image, &view, 1);
-      __asm {
-                mov eax, image
-                fld dword ptr [original_timestamp]
-                fstp dword ptr [eax + 35h]
-      }
-      if (bound != 0) return view;
+      std::memcpy(image_bytes + 0x35, &original_timestamp,
+                  sizeof(original_timestamp));
+      if (bound != 0)
+        return view;
     }
   }
 
@@ -116,8 +97,7 @@ load_crew_texture_004288e0(std::uint8_t *row, std::uint8_t *model) {
   return fallback;
 }
 
-#undef CREW_ZERO
 #undef CREW_BIAS
 #undef CREW_RENDERER
 #undef CREW_STATE
-}
+} // namespace

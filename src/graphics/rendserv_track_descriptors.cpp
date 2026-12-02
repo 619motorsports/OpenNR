@@ -3,6 +3,7 @@
 #include "../core/x87_trig.h"
 #include "../runtime/rts_startup.h"
 
+#include <cmath>
 #include <cstring>
 #include <initializer_list>
 #include <new>
@@ -190,10 +191,13 @@ const void* const detail_tables_100353dc[4]{
 };
 
 std::uint16_t compare_bounds(const Word& a, const Word& b) {
-    std::uint16_t status;
-    asm volatile("flds %1\n\tfcomps %2\n\tfnstsw %%ax"
-                 : "=a"(status) : "m"(a), "m"(b));
-    return status;
+    float fa, fb;
+    std::memcpy(&fa, &a, sizeof(fa));
+    std::memcpy(&fb, &b, sizeof(fb));
+    if (fa > fb) return 0x0000u;
+    if (fa < fb) return 0x0100u;
+    if (fa == fb) return 0x4000u;
+    return 0x4500u;
 }
 
 void include_point_10013510(TrackBounds& bounds, const TrackPoint& point) {
@@ -450,8 +454,7 @@ float segment_float(long double value) {
 }
 
 long double segment_sqrt(long double value) {
-    __asm__ volatile("fsqrt" : "+t"(value));
-    return value;
+    return __builtin_sqrtl(value);
 }
 
 void measure_segment_1001eeb0(CompiledSegment& segment, const void* input, void* const* boundaries, int count) {

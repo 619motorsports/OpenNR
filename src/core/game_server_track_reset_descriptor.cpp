@@ -24,7 +24,8 @@ constexpr float track_half_006e944c = 0.5F;
 constexpr auto acos_entry = &crt_x87_acos_006c72b0;
 #endif
 
-// The CRT entry takes and returns its value in ST0.
+// ABI: MSVC _CIacos CRT intrinsic takes its input argument in x87 ST(0) and returns in ST(0);
+// no C++ calling convention passes arguments in ST(0), so this minimal call wrapper must remain.
 long double track_acos(long double angle) {
     __asm__ volatile("call %P[entry]" : "+t"(angle)
         : [entry] "i"(acos_entry) : "eax", "ecx", "edx", "cc", "memory");

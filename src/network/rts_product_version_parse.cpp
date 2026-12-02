@@ -1,6 +1,12 @@
 #include "rts_product_version.h"
+#include "rts_message_format.h"
+#include "rts_product_version_queries.h"
+#include "physics/rts_deferred_loader.h"
+#include "physics/rts_profile_native_error.h"
+#include <Windows.h>
+#include <intrin.h>
+#include "rts_product_startup.h"
 
-// rts.dll 10014A30, 304 bytes. Input reads precede aliased output stores.
 success __cdecl productFromVersionString(char* product, int* major, int* minor,
     int* mini, int* micro, const char* version) {
     auto* input = reinterpret_cast<const volatile signed char*>(
@@ -74,3 +80,4 @@ success __cdecl productFromVersionString(char* product, int* major, int* minor,
     }
     return static_cast<success>(*input == 0 ? 1 : 0);
 }
+

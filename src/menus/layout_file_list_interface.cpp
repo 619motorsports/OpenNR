@@ -9,30 +9,19 @@ struct FileListRangeWords { volatile std::uint32_t first; volatile std::uint32_t
 #pragma pack(pop)
 static_assert(sizeof(FileListRangeWords) == 8 && alignof(FileListRangeWords) == 1);
 }
-// Public argument homes and partial register returns require these native boundaries.
-__declspec(naked) std::uint32_t __fastcall bind_file_list_view_00606070(void*, void*, void*) {
-    __asm {
-        push	esi
-        push	edi
-        mov	edi, dword ptr [esp + 0ch]
-        mov	esi, ecx
-        push	edi
-        call bind_layout_event_view_00609d10
-        mov	ecx, esi
-        call register_layout_allocation_00609e60
-        mov	eax, dword ptr [esi + 01b7h]
-        push	0ah
-        mov	esi, dword ptr [eax]
-        mov	ecx, esi
-        mov	edx, dword ptr [esi]
-        call	dword ptr [edx + 0ch]
-        mov	dword ptr [esi + 0bfh], edi
-        pop	edi
-        pop	esi
-        ret	04h
-    }
+// Main 00606070..006060A2. Bind event view, register allocation, set child order to 10, and cache view.
+std::uint32_t __fastcall bind_file_list_view_00606070(void* control, void*, void* view) {
+    using Word = std::uint32_t;
+    bind_layout_event_view_00609d10(control, nullptr, reinterpret_cast<Word>(view));
+    register_layout_allocation_00609e60(control, nullptr);
+    auto* const slot = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(control) + 0x1B7u);
+    auto* const child = *static_cast<void* const volatile*>(slot);
+    auto* const table = *reinterpret_cast<void* const volatile* const volatile*>(child);
+    using SetOrder = Word (__thiscall*)(void*, Word);
+    const Word result = reinterpret_cast<SetOrder>(table[0x0Cu / 4u])(child, 0x0Au);
+    *reinterpret_cast<void* volatile*>(static_cast<std::uint8_t*>(child) + 0xBFu) = view;
+    return result;
 }
-#pragma runtime_checks("", off)
 // Main 00606920..00606936. Publication can change the method cell in the captured table.
 __declspec(noinline) std::uint32_t __fastcall set_file_list_first_row_00606920(void* control, void*, std::uint32_t) {
     using Word = std::uint32_t;
@@ -46,13 +35,11 @@ __declspec(noinline) std::uint32_t __fastcall set_file_list_first_row_00606920(v
     using Invalidate = Word (__fastcall*)(void*, Word);
     return reinterpret_cast<Invalidate>(method)(reinterpret_cast<void*>(child), requested);
 }
-#pragma runtime_checks("", restore)
 std::uint32_t __fastcall get_file_list_first_row_00606960(void* control, void*) {
     auto* cell = *reinterpret_cast<void* volatile*>(static_cast<std::uint8_t*>(control) + 0x1B7);
     auto* row = *static_cast<void* volatile*>(cell);
     return *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uint8_t*>(row) + 0x5F);
 }
-#pragma runtime_checks("", off)
 // Main 00606970..00606999. The final mask preserves the native signed clamp and status bits.
 __declspec(noinline) std::uint32_t* __fastcall get_file_list_row_range_00606970(void* control, void*, std::uint32_t*) {
     using Word = std::uint32_t;
@@ -69,28 +56,21 @@ __declspec(noinline) std::uint32_t* __fastcall get_file_list_row_range_00606970(
     output->last = range;
     return reinterpret_cast<Word*>(address);
 }
-#pragma runtime_checks("", restore)
-__declspec(naked) std::uint32_t __fastcall get_file_list_state_006072f0(void*, void*) {
-    __asm {
-        mov	al, byte ptr [ecx + 01d3h]
-        _emit 0xC3
-    }
+// Main 006072F0..006072F6.
+std::uint32_t __fastcall get_file_list_state_006072f0(void* control, void*) {
+    return *reinterpret_cast<const volatile std::uint8_t*>(static_cast<std::uint8_t*>(control) + 0x1D3u);
 }
-__declspec(naked) std::uint32_t __fastcall mark_file_list_link_00607300(void*, void*) {
-    __asm {
-        mov	byte ptr [ecx + 025h], 01h
-        _emit 0xC3
-    }
+// Main 00607300..00607304.
+std::uint32_t __fastcall mark_file_list_link_00607300(void* control, void*) {
+    *reinterpret_cast<volatile std::uint8_t*>(static_cast<std::uint8_t*>(control) + 0x25u) = 1u;
+    return 0;
 }
-__declspec(naked) std::uint32_t __fastcall file_list_unused_00606950(void*, void*, std::uint32_t, std::uint32_t) {
-    __asm {
-        ret	08h
-    }
+// Main 00606950..00606952. No-op virtual hook.
+std::uint32_t __fastcall file_list_unused_00606950(void*, void*, std::uint32_t, std::uint32_t) {
+    return 0;
 }
-__declspec(naked) std::uint32_t __fastcall reject_file_list_action_00605f70(void*, void*, std::uint32_t) {
-    __asm {
-        xor	al, al
-        ret	04h
-    }
+// Main 00605F70..00605F74.
+std::uint32_t __fastcall reject_file_list_action_00605f70(void*, void*, std::uint32_t) {
+    return 0;
 }
 }

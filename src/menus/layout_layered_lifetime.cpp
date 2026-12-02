@@ -12,12 +12,7 @@ __declspec(noinline) void __fastcall dispose_layered_text_00616a60(void* sprite,
         for (std::uint32_t index = 0; index < static_cast<std::uint32_t>(count); ++index) {
             auto* font = field<void*>(reinterpret_cast<void*>(fonts), index * 4u);
             if (font) {
-                __asm {
-                    push font
-                    call resource_manager_00611db0
-                    mov ecx, eax
-                    call ResourceManager::release_00612950
-                }
+                resource_manager_00611db0()->release_00612950(font);
             }
         }
     }

@@ -1,5 +1,6 @@
-#pragma runtime_checks("", off)
 #include "crt_diagnostic_output.h"
+
+#include <cstdarg>
 
 namespace nr2003::core {
 
@@ -43,27 +44,20 @@ std::int32_t __cdecl crt_begin_temporary_buffer_006d2bcf(CrtStream *stream) {
   return 1;
 }
 
-// Main 006D2C5C..006D2C85. Carry incoming EDX or the flush's EDX to unlock.
-__declspec(naked) void __cdecl crt_end_temporary_buffer_006d2c5c(std::int32_t,
-                                                                 CrtStream *) {
-  __asm {
-        cmp dword ptr [esp + 4], 0
-        push esi
-        je end_buffer_done
-        mov esi, [esp + 0Ch]
-        test byte ptr [esi + 0Dh], 10h
-        je end_buffer_done
-        push esi
-        call crt_flush_buffer_006d2f4a
-        and byte ptr [esi + 0Dh], 0EEh
-        and dword ptr [esi + 18h], 0
-        and dword ptr [esi], 0
-        and dword ptr [esi + 8], 0
-        pop ecx
-    end_buffer_done:
-        pop esi
-        ret
-  }
+// NR2003.exe 0x006D2C5C through 0x006D2C85.
+void __cdecl crt_end_temporary_buffer_006d2c5c(std::int32_t active,
+                                               CrtStream *stream) {
+  if (active == 0)
+    return;
+  if ((stream->flags & 0x1000U) == 0U)
+    return;
+  crt_flush_buffer_006d2f4a(stream);
+  stream->flags &= ~0x1100U;
+  auto *capacity = reinterpret_cast<std::uint32_t *>(
+      reinterpret_cast<std::uint8_t *>(stream) + 0x18);
+  *capacity = 0;
+  stream->current = nullptr;
+  stream->buffer = nullptr;
 }
 
 } // namespace nr2003::core
@@ -71,40 +65,18 @@ __declspec(naked) void __cdecl crt_end_temporary_buffer_006d2c5c(std::int32_t,
 namespace nr2003::menus {
 using namespace nr2003::core;
 
-// Main 006C75A5..006C75E5. Typed variadic int: formatter count in EAX,
-// actual indexed unlock residue in EDX.
-__declspec(naked) std::int32_t __cdecl
-renderer_diagnostic_006c75a5(const char *, ...) {
-  __asm {
-        push ebx
-        push esi
-        mov esi, offset crt_static_streams_0075cc90 + 20h
-        push edi
-        push esi
-        push 1
-        call crt_lock_stream_index_006c7cbb
-        push esi
-        call crt_begin_temporary_buffer_006d2bcf
-        mov edi, eax
-        lea eax, [esp + 20h]
-        push eax
-        push dword ptr [esp + 20h]
-        push esi
-        call crt_format_stream_006cc5c4
-        push esi
-        push edi
-        mov ebx, eax
-        call crt_end_temporary_buffer_006d2c5c
-        push esi
-        push 1
-        call crt_unlock_stream_index_006c7d0d
-        add esp, 28h
-        mov eax, ebx
-        pop edi
-        pop esi
-        pop ebx
-        ret
-  }
+// NR2003.exe 0x006C75A5 through 0x006C75E5 (printf to stdout).
+std::int32_t __cdecl renderer_diagnostic_006c75a5(const char *format, ...) {
+  auto *const stream = &crt_static_streams_0075cc90[1];
+  crt_lock_stream_index_006c7cbb(1, stream);
+  const std::int32_t temp = crt_begin_temporary_buffer_006d2bcf(stream);
+  std::va_list args;
+  va_start(args, format);
+  const std::int32_t count = crt_format_stream_006cc5c4(stream, format, args);
+  va_end(args);
+  crt_end_temporary_buffer_006d2c5c(temp, stream);
+  crt_unlock_stream_index_006c7d0d(1, stream);
+  return count;
 }
 
 } // namespace nr2003::menus

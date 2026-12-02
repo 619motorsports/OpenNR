@@ -77,13 +77,8 @@ __declspec(noinline) void __cdecl emit_view_ticks_0061a6d0() {
       *reinterpret_cast<volatile std::uint32_t *>(view_tick_sequence_00f78148) =
           event[1] + 1u;
       event[2] = 0;
-      // Native leaves the final two packet words as raw frame bytes.
-      __asm {
-                mov eax, dword ptr event[12]
-                mov dword ptr event[12], eax
-                mov eax, dword ptr event[16]
-                mov dword ptr event[16], eax
-      }
+      event[3] = 0;
+      event[4] = 0;
       if (ringbufAvail(view_tick_ring_00f77c34) <= 0) break;
       ringbufWrite(view_tick_ring_00f77c34, 1, event);
       saved.remaining = static_cast<std::uint32_t>(saved.remaining) - 1u;
@@ -93,23 +88,15 @@ __declspec(noinline) void __cdecl emit_view_ticks_0061a6d0() {
       saved.current;
 }
 
-// NR2003.exe 0061A750..0061A7A7. Output is read after ring callbacks.
+// NR2003.exe 0061A750..0061A7A7.
 __declspec(noinline) std::uint8_t __cdecl
 poll_view_event_0061a750(std::uint32_t *output) {
   if (ringbufUsed(view_input_ring_00f77c20) > 0) {
-    __asm {
-            mov eax, dword ptr [ebp+8]
-            mov output, eax
-    }
     ringbufRead(output, 1, view_input_ring_00f77c20);
     return 1;
   }
   emit_view_ticks_0061a6d0();
   if (ringbufUsed(view_tick_ring_00f77c34) > 0) {
-    __asm {
-            mov eax, dword ptr [ebp+8]
-            mov output, eax
-    }
     ringbufRead(output, 1, view_tick_ring_00f77c34);
     return 1;
   }

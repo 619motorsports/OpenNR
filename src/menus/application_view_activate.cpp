@@ -70,75 +70,32 @@ __declspec(noinline) std::uint32_t __cdecl activate_application_view_005fb070() 
     saved.surface = get_renderer_surface_005d35f0();
     saved.origin = 0;
     table = field<const volatile std::uintptr_t*>(saved.surface, 0);
-    packet.low = reinterpret_cast<Query>(table[0])(saved.surface);
-    packet.high = 0;
-    __asm {
-        fild qword ptr packet.low
-        fstp dword ptr packet.width_bits
-    }
+    const std::uint32_t surface_width = reinterpret_cast<Query>(table[0])(saved.surface);
+    float width_f = static_cast<float>(static_cast<std::int64_t>(static_cast<std::uint64_t>(surface_width)));
     table = field<const volatile std::uintptr_t*>(saved.surface, 0);
-    packet.low = reinterpret_cast<Query>(table[1])(saved.surface);
-    packet.high = 0;
-    std::uint32_t status;
-    __asm {
-        fild qword ptr packet.low
-        fld dword ptr packet.width_bits
-        fdiv st(0), st(1)
-        fcomp dword ptr registry_aspect_limit_006f8e34
-        fnstsw ax
-        and eax, 100h
-        mov status, eax
-    }
-    if (!status) {
-        std::uint32_t cropped, original;
-        __asm {
-            fld dword ptr discovery_minimum_interval_006e9804
-            fmul st(0), st(1)
-            fmul dword ptr session_packet_third_006f49d0
-            fld st(0)
-            call core::_ftol
-            mov cropped, eax
-            fld dword ptr packet.width_bits
-            call core::_ftol
-            mov original, eax
-        }
+    const std::uint32_t surface_height = reinterpret_cast<Query>(table[1])(saved.surface);
+    const double height_d = static_cast<double>(static_cast<std::int64_t>(static_cast<std::uint64_t>(surface_height)));
+    if (!(static_cast<double>(width_f) / height_d < static_cast<double>(registry_aspect_limit_006f8e34))) {
+        const double cropped_width = static_cast<double>(discovery_minimum_interval_006e9804) * height_d *
+            static_cast<double>(session_packet_third_006f49d0);
+        const std::uint32_t cropped = static_cast<std::uint32_t>(static_cast<std::int32_t>(cropped_width));
+        const std::uint32_t original = static_cast<std::uint32_t>(static_cast<std::int32_t>(width_f));
         auto factor = *reinterpret_cast<volatile std::uint32_t*>(registry_renderer_start_00754638);
         auto difference = original - cropped;
-        __asm { fstp dword ptr packet.width_bits }
+        width_f = static_cast<float>(cropped_width);
         saved.origin = factor * static_cast<std::uint32_t>(static_cast<std::int32_t>(difference) / 2);
     }
-    packet.high = 0;
-    packet.low = packet.logical_width;
-    // The height remains on ST0 across the native aspect branch.
-    __asm {
-        fild qword ptr packet.low
-    }
-    packet.low = packet.logical_height;
-    packet.high = 0;
-    __asm {
-        fdivr dword ptr packet.width_bits
-        fstp dword ptr packet.width_bits
-        fild qword ptr packet.low
-        fdivr st(0), st(1)
-        fstp dword ptr packet.low
-        fstp st(0)
-    }
+    const float scale_x = static_cast<float>(
+        static_cast<double>(width_f) / static_cast<double>(static_cast<std::int64_t>(static_cast<std::uint64_t>(packet.logical_width))));
+    const float scale_y = static_cast<float>(
+        height_d / static_cast<double>(static_cast<std::int64_t>(static_cast<std::uint64_t>(packet.logical_height))));
     auto* manager = get_view_manager_0060ebc0();
-    __asm {
-        fld dword ptr track_one_006e97d8
-        fdiv dword ptr packet.width_bits
-    }
-    field<std::uint32_t>(manager, 0x16) = packet.width_bits;
+    field<float>(manager, 0x16) = scale_x;
     saved.view = *application_view_00f727b0;
-    field<std::uint32_t>(manager, 0x1A) = packet.low;
+    field<float>(manager, 0x1A) = scale_y;
     field<std::uint32_t>(manager, 0x26) = saved.origin;
-    __asm {
-        mov eax, manager
-        fstp dword ptr [eax+1Eh]
-        fld dword ptr track_one_006e97d8
-        fdiv dword ptr packet.low
-        fstp dword ptr [eax+22h]
-    }
+    field<float>(manager, 0x1E) = static_cast<float>(static_cast<double>(track_one_006e97d8) / static_cast<double>(scale_x));
+    field<float>(manager, 0x22) = static_cast<float>(static_cast<double>(track_one_006e97d8) / static_cast<double>(scale_y));
     table = field<const volatile std::uintptr_t*>(saved.view, 0);
     saved.result = reinterpret_cast<Query>(table[0x20 / 4])(saved.view);
     if (saved.result) *active_view_profile_00f7279c = *application_view_00f727b0;

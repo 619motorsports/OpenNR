@@ -204,11 +204,8 @@ Word lateral_code(Word base, Byte *car, Byte *neighbor) {
 }
 
 long double neighbor_power(long double base, long double exponent) {
-  __asm__ volatile("call *%[entry]"
-                   : "+t"(exponent)
-                   : "u"(base), [entry] "r"(&crt_x87_pow_006c5c40)
-                   : "st(1)", "eax", "ecx", "edx", "cc", "memory");
-  return exponent;
+  return crt_pow_double(static_cast<double>(base),
+                        static_cast<double>(exponent));
 }
 
 // Main 0052A450's two powers stay extended through their product. Both FSTs
@@ -297,8 +294,7 @@ bool distance_gate(Byte *neighbor, Byte *car) {
       stock_float<0x3f800000>);
   const auto denominator = binding_multiply_float(product * curvature_weight,
                                                   stock_float<0x3e800000>);
-  auto quotient = denominator;
-  __asm__ volatile("fdivrs %1" : "+t"(quotient) : "m"(power_home));
+  const auto quotient = binding_load_float(power_home) / denominator;
   const auto result = binding_multiply_float(quotient, stock_float<0x3f18d41a>);
   return binding_compare_float(binding_load_float(delta), stock_float<0>) ==
              X87Order::less ||
@@ -388,17 +384,11 @@ Byte __thiscall accept_0051d190(void *, Word, Word, Word, volatile Byte *out) {
     *out = 0;
   return 1;
 }
-// These stock predicates clear AL without changing the rest of EAX.
-__declspec(naked) Byte __thiscall secondary_accept_0051d1a0(void *, Word, Word,
-                                                            Word) {
-  __asm__ volatile(".byte 0x32, 0xc0; retl $12");
+Byte __thiscall secondary_accept_0051d1a0(void *, Word, Word, Word) {
+  return 0;
 }
-__declspec(naked) Byte __thiscall query_first_00408f70(void *) {
-  __asm__ volatile(".byte 0x32, 0xc0; retl");
-}
-__declspec(naked) Byte __thiscall query_second_00408f80(void *) {
-  __asm__ volatile(".byte 0x32, 0xc0; retl");
-}
+Byte __thiscall query_first_00408f70(void *) { return 0; }
+Byte __thiscall query_second_00408f80(void *) { return 0; }
 
 struct NonAICarMethods {
   StateAction enter, update, finish, on_lap, on_event;
@@ -458,28 +448,14 @@ void __thiscall done_enter_0051d1b0(void *, Byte *car) {
   field<Byte>(car, 0x1b32) = 0;
 }
 
-// Separate native entries; the predicates modify AL, not all of EAX.
-__declspec(naked) void __thiscall done_update_0051d640(void *, Byte *) {
-  __asm__ volatile("retl $4");
-}
-__declspec(naked) void __thiscall done_finish_0051d650(void *, Byte *) {
-  __asm__ volatile("retl $4");
-}
-__declspec(naked) void __thiscall done_lap_0051d660(void *, Byte *) {
-  __asm__ volatile("retl $4");
-}
-__declspec(naked) void __thiscall done_event_0051d670(void *, Byte *) {
-  __asm__ volatile("retl $4");
-}
-__declspec(naked) Byte __thiscall done_status_0051d680(void *, Byte *) {
-  __asm__ volatile("xorb %al, %al; retl $4");
-}
-__declspec(naked) Byte __thiscall done_stopped_0051d690(void *, Byte *) {
-  __asm__ volatile("xorb %al, %al; retl $4");
-}
-__declspec(naked) Byte __thiscall done_active_0051d6a0(void *, Byte *) {
-  __asm__ volatile("xorb %al, %al; retl $4");
-}
+// Separate native entries.
+void __thiscall done_update_0051d640(void *, Byte *) {}
+void __thiscall done_finish_0051d650(void *, Byte *) {}
+void __thiscall done_lap_0051d660(void *, Byte *) {}
+void __thiscall done_event_0051d670(void *, Byte *) {}
+Byte __thiscall done_status_0051d680(void *, Byte *) { return 0; }
+Byte __thiscall done_stopped_0051d690(void *, Byte *) { return 0; }
+Byte __thiscall done_active_0051d6a0(void *, Byte *) { return 0; }
 
 struct DoneForSessionMethods {
   StateAction enter, update, finish, on_lap, on_event;
@@ -515,13 +491,8 @@ constexpr DoneForSessionMethods done_for_session_methods_006f4820{
 };
 constexpr char done_for_session_name_0074ba20[] = "DoneForSession";
 
-// The two stock predicates have distinct entry points and write only AL.
-__declspec(naked) Byte __thiscall crash_status_004090d0(void *, Byte *) {
-  __asm__ volatile("movb $1, %al; retl $4");
-}
-__declspec(naked) Byte __thiscall crash_stopped_004090e0(void *, Byte *) {
-  __asm__ volatile("movb $1, %al; retl $4");
-}
+Byte __thiscall crash_status_004090d0(void *, Byte *) { return 1; }
+Byte __thiscall crash_stopped_004090e0(void *, Byte *) { return 1; }
 
 struct CrashStateMethods {
   StateAction enter;
@@ -588,13 +559,8 @@ void __thiscall garage_slow_event_00408fa0(void *, Byte *) {}
 void __thiscall garage_fast_lap_00408fc0(void *, Byte *) {}
 void __thiscall garage_fast_event_00408fd0(void *, Byte *) {}
 
-// Keep distinct entries and leave the upper bytes of EAX intact.
-__declspec(naked) Byte __thiscall garage_slow_active_00408fb0(void *, Byte *) {
-  __asm__ volatile(".byte 0x32, 0xc0; retl $4");
-}
-__declspec(naked) Byte __thiscall garage_fast_active_00408fe0(void *, Byte *) {
-  __asm__ volatile(".byte 0x32, 0xc0; retl $4");
-}
+Byte __thiscall garage_slow_active_00408fb0(void *, Byte *) { return 0; }
+Byte __thiscall garage_fast_active_00408fe0(void *, Byte *) { return 0; }
 } // namespace
 
 using GarageStateCallback =

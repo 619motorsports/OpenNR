@@ -49,13 +49,7 @@ __declspec(noinline) void* __fastcall return_background_double_cell_0040c120(
         release(buckets + offset);
         const auto count = field<std::int32_t>(pool, 4);
         // Native signed IDIV retains zero-divisor and overflow faults.
-        __asm {
-            mov eax, selected
-            inc eax
-            cdq
-            idiv count
-            mov selected, edx
-        }
+        selected = static_cast<U>(static_cast<std::int32_t>(selected + 1u) % count);
     }
     const auto cell = home[0];
     const auto bucket = buckets + selected * 12u;

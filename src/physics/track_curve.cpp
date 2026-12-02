@@ -1,27 +1,28 @@
 #include "track_edges.h"
 #include "../core/x87_trig.h"
+#include <cstring>
 
 namespace nr::physics {
 
 namespace {
 using namespace nr2003::core;
 
+__attribute__((always_inline)) inline double load_unaligned_double(const void* ptr) {
+    double value;
+    std::memcpy(&value, ptr, sizeof(value));
+    return value;
+}
+
 __attribute__((always_inline)) inline long double subtract_double(long double lhs, const void* rhs) {
-    __asm__ volatile("fsubl %1" : "+t"(lhs) : "m"(*static_cast<const X87DoubleBytes*>(rhs)));
-    return lhs;
+    return lhs - static_cast<long double>(load_unaligned_double(rhs));
 }
 
 __attribute__((always_inline)) inline long double multiply_double(long double lhs, const void* rhs) {
-    __asm__ volatile("fmull %1" : "+t"(lhs) : "m"(*static_cast<const X87DoubleBytes*>(rhs)));
-    return lhs;
+    return lhs * static_cast<long double>(load_unaligned_double(rhs));
 }
 
 __attribute__((always_inline)) inline bool greater_than_half_turn(long double& sweep) {
-    unsigned short status;
-    __asm__ volatile("fcoml %2; fnstsw %%ax"
-                     : "=a"(status), "+t"(sweep)
-                     : "m"(*reinterpret_cast<const X87DoubleBytes*>(track_constant_006e97f8)));
-    return (status & 0x4100u) == 0;
+    return sweep > static_cast<long double>(load_unaligned_double(track_constant_006e97f8));
 }
 
 __attribute__((always_inline)) inline long double tangent_scale(

@@ -6,6 +6,8 @@
 #include "core/crt_x87.h"
 #endif
 #include <atomic>
+#include <cmath>
+#include <cstring>
 
 #if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
 #error The track frame requires its Clang i386 strict80 compiler rule.
@@ -80,17 +82,15 @@ using nr2003::core::binding_store_float;
 using nr2003::core::X87Order;
 
 inline long double multiply_float(long double value, const volatile float& factor) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(factor));
-    return value;
+    return value * static_cast<long double>(factor);
 }
 
 inline long double multiply_double(long double value, const double& factor) {
-    __asm__ volatile("fmull %1" : "+t"(value) : "m"(factor));
-    return value;
+    return value * static_cast<long double>(factor);
 }
 
 inline void store_double(volatile double& target, long double value) {
-    __asm__ volatile("fstpl %0" : "=m"(target) : "t"(value) : "st");
+    target = static_cast<double>(value);
 }
 
 using PathWord = std::uint32_t;
@@ -152,30 +152,22 @@ inline void sample_path_distance_frame(PathDistanceFrame& frame, PathWord distan
 constexpr auto wrap_path_distance = nr2003::core::distance_wrap_0051700a;
 #endif
 
-inline void keep_stack_coordinate_hint(PathDistanceFrame& frame) {
-    // The first call on each frame reads the existing stack word. Do not seed it.
-    __asm__ volatile("" : "=m"(frame.coordinate_hint));
-}
-
 inline long double path_chord(const PathDistancePosition& next, const PathDistancePosition& previous) {
     const auto x = binding_subtract_float(binding_load_float(next.x), previous.x);
     const auto y = binding_subtract_float(binding_load_float(next.y), previous.y);
     const auto z = binding_subtract_float(binding_load_float(next.z), previous.z);
-    auto length = (z * z + y * y) + x * x;
-    __asm__ volatile("fsqrt" : "+t"(length));
-    return length;
+    return static_cast<long double>(std::sqrt(static_cast<double>((z * z + y * y) + x * x)));
 }
 
 // Main 0050B8E0 and Server 0050B3F0 share the row layout and x87 spill points.
 __forceinline double derive_path_distance(void* receiver, PathWord reference) {
     const auto path = reinterpret_cast<std::uintptr_t>(receiver);
     const auto& row_count = path_distance_row_count();
-    PathDistanceFrame first_frame;
+    PathDistanceFrame first_frame{};
     const auto lateral = binding_load_float(distance_row(path, 0).lateral);
     publish_path_word(distance_row(path, 1).weighted_distance, 0);
     const auto initial_lateral = round_path_word(lateral);
     publish_path_word(distance_row(path, 1).distance, 0);
-    keep_stack_coordinate_hint(first_frame);
     sample_path_distance_frame(first_frame, 0, initial_lateral);
 
     auto previous = first_frame.position;
@@ -183,8 +175,7 @@ __forceinline double derive_path_distance(void* receiver, PathWord reference) {
     float traveled = 1.0f;
     if (row_count > 1) {
         static const float sample_spacing = 3.0f;
-        PathDistanceFrame next_frame;
-        keep_stack_coordinate_hint(next_frame);
+        PathDistanceFrame next_frame{};
         std::int32_t row = 1;
         do {
             auto& sample = distance_row(path, static_cast<PathWord>(row));
@@ -230,17 +221,15 @@ __forceinline double derive_path_distance(void* receiver, PathWord reference) {
     count = static_cast<PathWord>(row_count);
     store_path_float(distance_row(path, count + 2).distance, binding_add_float(second_seam - closing, lap));
 
-    // The public result is a binary32 accumulator loaded directly into ST0.
-    double result;
-    __asm__ volatile("flds %1" : "=t"(result) : "m"(elapsed));
-    return result;
+    return static_cast<double>(elapsed);
 }
 
 inline X87Order compare_double(long double value, const double& boundary) {
-    std::uint16_t status;
-    __asm__ volatile("fcoml %2; fnstsw %%ax"
-                     : "=a"(status) : "t"(value), "m"(boundary));
-    return static_cast<X87Order>(status & 0x4500u);
+    const long double rhs = boundary;
+    if (value < rhs) return X87Order::less;
+    if (value > rhs) return X87Order::greater;
+    if (value == rhs) return X87Order::equal;
+    return X87Order::unordered;
 }
 
 long double raceline_opacity(long double sample, const volatile float& curvature,
@@ -250,21 +239,17 @@ long double raceline_opacity(long double sample, const volatile float& curvature
     static const double zero = 0.0, half = 0.5, one = 1.0, negative_one = -1.0;
 
     const auto scaled = multiply_double(sample, sample_scale);
-    double rounded_sample;
-    std::uint16_t status;
-    __asm__ volatile("fcoml %3; fstl %1; fnstsw %%ax"
-                     : "=a"(status), "=m"(rounded_sample) : "t"(scaled), "m"(zero));
+    const double rounded_sample = static_cast<double>(scaled);
     long double opacity;
-    if ((status & 0x4100u) == 0) {
+    if (scaled > zero) {
         double rounded_curvature;
         store_double(rounded_curvature, multiply_double(binding_load_float(curvature), curvature_scale));
         float first_time;
         binding_store_float(&first_time, binding_load_float(time_scale));
-        auto ratio = multiply_float(binding_load_float(time_scale), first_time);
-        __asm__ volatile("fdivrl %1" : "+t"(ratio) : "m"(rounded_curvature));
+        const auto ratio = static_cast<long double>(rounded_curvature) /
+                           multiply_float(binding_load_float(time_scale), first_time);
         const auto weighted = multiply_double(multiply_double(ratio, rounded_sample), rounded_sample);
-        opacity = multiply_double(nr2003::core::binding_exp(-weighted), half);
-        __asm__ volatile("fsubrl %1" : "+t"(opacity) : "m"(one));
+        opacity = static_cast<long double>(one) - multiply_double(nr2003::core::binding_exp(-weighted), half);
     } else {
         const auto exponent = multiply_double(scaled * scaled, negative_one);
         opacity = multiply_double(nr2003::core::binding_exp(exponent), half);
@@ -276,8 +261,7 @@ long double raceline_opacity(long double sample, const volatile float& curvature
 
 void update_raceline_window(const volatile float& next, float& slot, float& sum) {
     const auto incoming = binding_load_float(next);
-    auto difference = binding_load_float(slot);
-    __asm__ volatile("fsubr %%st(1), %%st" : "+t"(difference) : "u"(incoming));
+    const auto difference = incoming - binding_load_float(slot);
     binding_store_float(&sum, binding_add_float(difference, sum));
     binding_store_float(&slot, incoming);
 }
@@ -335,42 +319,35 @@ void encode_raceline_columns(const void* path, const float* samples,
 constexpr float groove_zero = 0.0f, groove_one = 1.0f, groove_half = 0.5f;
 
 inline X87Order groove_compare(long double value, const float& boundary) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax"
-                     : "=a"(status) : "t"(value), "m"(boundary));
-    return static_cast<X87Order>(status & 0x4500u);
+    const long double rhs = boundary;
+    if (value < rhs) return X87Order::less;
+    if (value > rhs) return X87Order::greater;
+    if (value == rhs) return X87Order::equal;
+    return X87Order::unordered;
 }
 
 inline long double reciprocal(long double value) {
-    __asm__ volatile("fdivrs %1" : "+t"(value) : "m"(groove_one));
-    return value;
+    return static_cast<long double>(groove_one) / value;
 }
 
 // Preserve destination and source order for NaN payloads.
 inline long double groove_add_pop(long double destination, long double source) {
-    long double result;
-    __asm__ volatile("faddp %%st, %%st(1)" : "=t"(result)
-                     : "0"(source), "u"(destination) : "st(1)");
-    return result;
+    return destination + source;
 }
 
 inline long double groove_multiply_pop(long double destination, long double source) {
-    long double result;
-    __asm__ volatile("fmulp %%st, %%st(1)" : "=t"(result)
-                     : "0"(source), "u"(destination) : "st(1)");
-    return result;
+    return destination * source;
 }
 
 float groove_side(long double gap, float reference, const volatile float& side_reference) {
     constexpr float falloff = 5.0f;
     auto delta = nr2003::core::binding_subtract_float(binding_load_float(reference), side_reference);
     if (groove_compare(delta, groove_zero) == X87Order::less) delta = 0.0L;
-    auto factor = binding_load_float(falloff);
-    __asm__ volatile("fdivs %1" : "+t"(factor) : "m"(reference));
+    const auto factor = binding_load_float(falloff) / static_cast<long double>(reference);
     auto limit = reciprocal(binding_add_float(groove_multiply_pop(delta, factor), groove_one));
     if (groove_compare(limit, groove_one) == X87Order::greater) limit = 1.0L;
     float width;
-    __asm__ volatile("fmul %%st(1), %%st" : "+t"(limit) : "u"(gap));
+    limit = limit * gap;
     binding_store_float(&width, binding_add_float(limit, groove_one));
     if (nr2003::core::binding_compare_float(binding_load_float(width), groove_one) == X87Order::less)
         return groove_one;
@@ -386,22 +363,19 @@ inline const volatile float& controller_field(const void* object, unsigned offse
 }
 
 inline long double reverse_subtract_float(long double subtrahend, const volatile float& minuend) {
-    __asm__ volatile("fsubrs %1" : "+t"(subtrahend) : "m"(minuend));
-    return subtrahend;
+    return static_cast<long double>(minuend) - subtrahend;
 }
 
 inline long double divide_float(long double numerator, const volatile float& denominator) {
-    __asm__ volatile("fdivs %1" : "+t"(numerator) : "m"(denominator));
-    return numerator;
+    return numerator / static_cast<long double>(denominator);
 }
 
 inline long double twice(long double value) {
-    __asm__ volatile("fadd %%st(0), %%st(0)" : "+t"(value));
-    return value;
+    return value + value;
 }
 
 inline void copy_extended_to_float(float& output, long double value) {
-    __asm__ volatile("fsts %0" : "=m"(output) : "t"(value));
+    output = static_cast<float>(value);
 }
 
 inline float controller_spill(long double value) {
@@ -422,8 +396,8 @@ __declspec(noinline) long double controller_response(const void* configuration, 
     constexpr float response_linear = 0x1.8f747cp-9f;
     constexpr float response_bias = 0x1.9ed916p+3f;
 
-    auto load = multiply_float(binding_load_float(controller_field(configuration, 0x20)), load_scale);
-    __asm__ volatile("fdivrs %1" : "+t"(load) : "m"(controller_field(configuration, 0x1c)));
+    const auto load = static_cast<long double>(controller_field(configuration, 0x1c)) /
+                      multiply_float(binding_load_float(controller_field(configuration, 0x20)), load_scale);
     const auto diameter = binding_load_float(controller_field(configuration, 0x28));
     auto area = multiply_float(diameter * diameter, area_scale);
     area = multiply_float(area, controller_field(configuration, 0x24));
@@ -455,9 +429,9 @@ inline long double scale_controller_response(long double response, const void* c
 struct ControllerPeak { unsigned char bytes[4]; };
 
 inline bool exceeds_controller_peak(long double candidate, const ControllerPeak& peak) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(candidate), "m"(peak));
-    return (status & 0x4100u) == 0;
+    float peak_value;
+    std::memcpy(&peak_value, peak.bytes, sizeof(peak_value));
+    return candidate > static_cast<long double>(peak_value);
 }
 } // namespace
 
@@ -523,8 +497,7 @@ void __cdecl derive_controller_coefficients(void* controller, const void* config
     const auto linear_end = multiply_float(binding_subtract_float(three_b, twice_d), d_squared);
     linear_numerator += linear_end * c;
     const auto linear_denominator = (binding_load_float(separation_squared) * d) * b;
-    auto linear_value = linear_numerator / linear_denominator;
-    __asm__ volatile("fchs" : "+t"(linear_value));
+    const auto linear_value = -(linear_numerator / linear_denominator);
     const auto linear = controller_spill(linear_value);
 
     const auto three_b_squared = multiply_float(binding_load_float(b_squared), three);
@@ -539,9 +512,8 @@ void __cdecl derive_controller_coefficients(void* controller, const void* config
         binding_load_float(twice_d) - three_b, d_squared) * b;
     const auto quadratic = controller_spill(quadratic_numerator / quadratic_denominator);
     publish_path_word(coefficients[1], __builtin_bit_cast(PathWord, quadratic));
-    auto leading = divide_float(binding_add_float(twice(binding_load_float(quadratic) * b), coefficients[2]),
-                                rounded_three_b_squared);
-    __asm__ volatile("fchs" : "+t"(leading));
+    const auto leading = -divide_float(binding_add_float(twice(binding_load_float(quadratic) * b), coefficients[2]),
+                                       rounded_three_b_squared);
     binding_store_float(coefficients, leading);
 }
 
@@ -562,7 +534,7 @@ void __cdecl build_corrected_controller_response(void* controller, const void* c
     auto* const bytes = static_cast<unsigned char*>(controller);
     auto* const samples = reinterpret_cast<float*>(bytes + 0x1c);
     auto& peak = *reinterpret_cast<ControllerPeak*>(bytes + 0x572);
-    __asm__ volatile("movl $0, %0" : "=m"(peak));
+    std::memset(peak.bytes, 0, sizeof(peak.bytes));
     for (int i = 0; i < controller_sample_count; ++i) {
         const auto sample = controller_spill(multiply_float(i, controller_sample_spacing));
         const auto response = controller_response(configuration, sample);
@@ -593,9 +565,10 @@ long double __cdecl crt_asin_006c6f60(long double input) {
     constexpr std::uint64_t sign = 0x8000000000000000ull, one = 0x3ff0000000000000ull;
     constexpr std::uint64_t infinity = 0x7ff0000000000000ull, quiet = 0x0008000000000000ull;
     constexpr std::uint16_t default_control = 0x027f, inexact = 0x20;
-    std::uint64_t argument;
+    const std::uint64_t argument = __builtin_bit_cast(std::uint64_t, static_cast<double>(input));
+    // Hardware x87 CW/SW edge case: crt_x87_error_dispatch expects the raw 16-bit x87 control word.
     std::uint16_t control;
-    __asm__ volatile("fstl %0; fstcw %1" : "=m"(argument), "=m"(control) : "t"(input));
+    __asm__ volatile("fstcw %0" : "=m"(control));
     const auto magnitude = argument & ~sign;
     if (magnitude < infinity && control != default_control) {
         const auto working = static_cast<std::uint16_t>((control & 0x0300u) | 0x007fu);
@@ -616,8 +589,7 @@ long double __cdecl crt_asin_006c6f60(long double input) {
     } else if (argument & quiet) {
         error = 7;
     } else {
-        constexpr double addend = 1.0;
-        __asm__ volatile("faddl %1" : "+t"(input) : "m"(addend));
+        input += 1.0;
         error = 1;
     }
 
@@ -644,8 +616,7 @@ long double __cdecl crt_asin_006c6f60(long double input) {
                 double result;
             };
             static_assert(offsetof(MathError, result) == 0x18);
-            MathError frame{error, "asin", argument, 0, 0};
-            __asm__ volatile("fstpl %0" : "=m"(frame.result) : "t"(input) : "st");
+            MathError frame{error, "asin", argument, 0, static_cast<double>(input)};
             nr2003::core::crt_x87_error_dispatch_006d7209(0x0e, &frame, &control);
             input = frame.result;
 #endif
@@ -690,10 +661,8 @@ long double groove_second_curve(float magnitude, float inv_widths) {
         nr2003::core::binding_subtract_float(binding_load_float(magnitude), threshold), magnitude_scale);
     const auto width = binding_add_float(multiply_float(binding_load_float(inv_widths), width_scale), width_bias);
     auto scaled = groove_multiply_pop(amplitude, width);
-    __asm__ volatile("fld %%st(0); fmul %%st(1), %%st; fstp %%st(1)"
-                     : "+t"(scaled) : : "st(1)");
-    auto curve = nr2003::core::binding_exp(multiply_double(scaled, decay));
-    __asm__ volatile("fsubrs %1" : "+t"(curve) : "m"(groove_one));
+    scaled = scaled * scaled;
+    const auto curve = static_cast<long double>(groove_one) - nr2003::core::binding_exp(multiply_double(scaled, decay));
     return clamp_groove_curve(multiply_float(curve, ceiling), ceiling);
 }
 
@@ -747,19 +716,14 @@ void encode_groove_columns(const void* raceline, const void* minrace, const void
             binding_store_float(&lateral, binding_load_float(center[i].lateral));
         }
 
-        float reference;
-        std::uint16_t status;
-        const auto& current_reference = references[i];
-        __asm__ volatile("flds %2; fsts %0; fcomps %3; fnstsw %%ax"
-                         : "=m"(reference), "=a"(status)
-                         : "m"(current_reference), "m"(minimum_reference) : "st");
-        if ((status & 0x4500u) == 0x0100u) reference = minimum_reference;
+        float reference = references[i];
+        if (static_cast<long double>(reference) < static_cast<long double>(minimum_reference))
+            reference = minimum_reference;
 
         float left = missing_side, right = missing_side;
         if (minrace) {
             const auto* const values = left_references;
-            auto gap = binding_load_float(left_points[i].lateral);
-            __asm__ volatile("fsubrs %1" : "+t"(gap) : "m"(lateral));
+            const auto gap = static_cast<long double>(lateral) - binding_load_float(left_points[i].lateral);
             left = groove_side(gap, reference, values[i]);
         }
         if (maxrace) {
@@ -826,8 +790,7 @@ std::uint32_t track_path_row_count(nr::physics::TrackPathLength length, nr::phys
 
 bool normalize_track_path_sum(volatile float& sum, const volatile float& divisor,
                               const volatile std::uint8_t& base_loaded) {
-    auto value = binding_load_float(sum);
-    __asm__ volatile("fdivs %1" : "+t"(value) : "m"(divisor));
+    const auto value = binding_load_float(sum) / static_cast<long double>(divisor);
     const bool loaded = base_loaded != 0;
     binding_store_float(const_cast<float*>(&sum), -value);
     return loaded;
@@ -849,7 +812,7 @@ void format_track_path_values(nr::physics::TrackPathFormatter format, char* outp
         nr2003::core::binding_truncate_integer(multiply_float(elapsed, minute_scale)));
     const auto seconds = __builtin_bit_cast(std::int32_t, minutes * 60u);
     const auto index = selection;
-    __asm__ volatile("fisubl %1" : "+t"(elapsed) : "m"(seconds));
+    elapsed -= static_cast<long double>(seconds);
     const char* const name = index < 0 ? none : names[index];
     double remainder;
     store_double(remainder, elapsed);
@@ -875,10 +838,10 @@ std::uint32_t __cdecl calculate_track_coordinates_00514c0a(
     float*, float*, float*, float*, float*, float*, float*, float*, float*, float*, float*,
     Word, Word, Word);
 
-// Server 005F5470..005F54FC. Coordinates replace the receiver's argument word.
+// Server 005F5470..005F54FC. The coordinate provider overwrites the receiver's public argument home.
 __declspec(noinline) void __cdecl calculate_track_range_frame_005f5470(
     TrackRangeFrame* receiver_arg, Word distance_arg, Word lateral_arg, Word height_arg) {
-    // Keep these stack arguments live for callers in this translation unit.
+    // Keep stack arguments live at [ebp+8..20]; required by tools/lower-x87-word-store.py.
     __asm__ volatile("" : : "m"(receiver_arg), "m"(distance_arg), "m"(lateral_arg), "m"(height_arg));
     auto* const home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8);
     const auto offset = home[2];
@@ -957,7 +920,7 @@ ftol_006c5018(long double value) {
 // Main 005F5960..005F59EB. The coordinate provider overwrites the receiver's public argument home.
 __declspec(noinline) void __cdecl calculate_track_frame_005f5960(
     void* receiver_arg, float distance_arg, float lateral_arg, float height_arg) {
-    // Keep these stack arguments live for callers in this translation unit.
+    // Keep stack arguments live at [ebp+8..20]; required by tools/lower-x87-word-store.py.
     __asm__ volatile("" : : "m"(receiver_arg), "m"(distance_arg), "m"(lateral_arg), "m"(height_arg));
     auto* const homes = reinterpret_cast<volatile Word*>(
         static_cast<unsigned char*>(__builtin_frame_address(0)) + 8);

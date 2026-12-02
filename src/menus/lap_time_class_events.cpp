@@ -1,649 +1,343 @@
 #include "lap_time_class.h"
+#include <cstring>
+
 namespace nr2003::menus {
-// Main 0048C910, 57 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_copy_recorded_grid_and_request_refresh_0048c910(void* , void*, std::uint32_t ) {
-    __asm {
-        mov eax, dword ptr [esp + 04h]
-        push esi
-        mov esi, ecx
-        push 00h
-        push eax
-        lea ecx, [esi + 01022h]
-        call lap_class_provider_00543470
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        mov byte ptr [esi + 02076h], 01h
-        call dword ptr [edx + 020h]
-        test al, al
-        je lap_label_0048c945
-        mov cl, byte ptr [lap_class_data_008c5f30]
-        mov eax, dword ptr [esi]
-        push ecx
-        mov ecx, esi
-        call dword ptr [eax + 030h]
-    lap_label_0048c945:
-        pop esi
-        ret 04h
+
+namespace {
+
+using CopyRowsFn = void(__thiscall*)(void*, void*, std::uint32_t);
+using CachedBestIntervalFn = double(__thiscall*)(void*, std::uint32_t, std::int32_t*);
+using LapCountFn = std::int32_t(__thiscall*)(void*, std::int32_t);
+using VCallVoidFn = std::uint32_t(__thiscall*)(void*);
+using VCallU32Fn = std::uint32_t(__thiscall*)(void*, std::uint32_t);
+using VCall2U32Fn = std::uint32_t(__thiscall*)(void*, std::uint32_t, std::uint32_t);
+
+template <typename T>
+inline T& field_at(void* base, std::uintptr_t offset) {
+    return *reinterpret_cast<T*>(static_cast<std::uint8_t*>(base) + offset);
+}
+
+inline const std::uintptr_t* vtable_of(void* obj) {
+    return *reinterpret_cast<const std::uintptr_t* const*>(obj);
+}
+
+#pragma pack(push, 4)
+struct SnapshotRow {
+    std::uint32_t lap_index;
+    double lap_time;
+};
+struct LapSnapshot {
+    std::int32_t count;
+    double best_time;
+    SnapshotRow rows[512];
+};
+#pragma pack(pop)
+static_assert(sizeof(SnapshotRow) == 12);
+static_assert(sizeof(LapSnapshot) == 0x180C);
+
+constexpr double kInvalidLapSentinel = -1.0;
+
+inline bool is_invalid_bits(const double& value) {
+    std::uint32_t words[2];
+    std::memcpy(words, &value, sizeof(words));
+    return words[0] == 0u && words[1] == 0xBFF00000u;
+}
+
+inline double make_sentinel_max() {
+    const std::uint32_t words[2] = { 0xD1EB851Fu, 0x41106249u };
+    double value = 0.0;
+    std::memcpy(&value, words, sizeof(value));
+    return value;
+}
+
+} // namespace
+
+// Main 0048C910, 57 bytes.
+std::uint32_t __fastcall lap_class_copy_recorded_grid_and_request_refresh_0048c910(
+    void* receiver, void*, std::uint32_t source_grid) {
+    auto* dest_grid = static_cast<std::uint8_t*>(receiver) + 0x1022;
+    reinterpret_cast<CopyRowsFn>(&lap_class_provider_00543470)(
+        dest_grid, reinterpret_cast<void*>(source_grid), 0u);
+    field_at<std::uint8_t>(receiver, 0x2076) = 1u;
+    const std::uint32_t visible = reinterpret_cast<VCallVoidFn>(vtable_of(receiver)[0x20 / 4])(receiver);
+    if (static_cast<std::uint8_t>(visible) != 0) {
+        const auto sort_mode = static_cast<std::uint32_t>(lap_class_data_008c5f30[0]);
+        return reinterpret_cast<VCallU32Fn>(vtable_of(receiver)[0x30 / 4])(receiver, sort_mode);
     }
+    return visible;
 }
-// Main 0048C950, 575 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_build512_row_snapshot_and_optional_minimum_order_0048c950(void* , void*, std::uint32_t , std::uint32_t ) {
-    __asm {
-        push ebp
-        mov ebp, esp
-        and esp, -08h
-        mov eax, 0101ch
-        call lap_class_provider_006c5af0
-        mov al, byte ptr [ebp + 0ch]
-        push ebx
-        mov ebx, ecx
-        mov ecx, dword ptr [ebp + 08h]
-        mov byte ptr [lap_class_data_008c5f30], al
-        mov edx, 0200h
-        push esi
-        lea eax, [ecx + 010h]
-        push edi
-        mov ecx, edx
-    lap_label_0048c97a:
-        mov dword ptr [eax - 04h], edx
-        mov dword ptr [eax], 00h
-        mov dword ptr [eax + 04h], 00h
-        add eax, 0ch
-        dec ecx
-        jne lap_label_0048c97a
-        mov al, byte ptr [ebx + 02076h]
-        test al, al
-        je lap_label_0048cb52
-        lea edx, [esp + 024h]
-        lea esi, [ebx + 01022h]
-        push edx
-        push 00h
-        mov ecx, esi
-        mov dword ptr [esp + 01ch], esi
-        call lap_class_provider_005443f0
-        fstp qword ptr [esp + 018h]
-        push 00h
-        mov ecx, esi
-        call lap_class_provider_005443c0
-        add ebx, 021h
-        mov edx, eax
-        mov ecx, 03feh
-        mov esi, ebx
-        lea edi, [ebx + 08h]
-        xor eax, eax
-        mov dword ptr [ebx], 00h
-        mov dword ptr [ebx + 04h], 0bff00000h
-        test edx, edx
-        mov dword ptr [esp + 010h], edx
-        rep movsd
-        jle lap_label_0048ca1a
-        mov edi, ebx
-    lap_label_0048c9ed:
-        mov ecx, dword ptr [esp + 014h]
-        lea esi, [eax + 01h]
-        push esi
-        push 00h
-        call lap_class_unsigned28_bit_timestamp_difference_and_extended_x87_in_00543a40
-        fcom qword ptr [edi]
-        fnstsw ax
-        test ah, 044h
-        jnp lap_label_0048ca09
-        fstp qword ptr [edi]
-        jmp lap_label_0048ca0b
-    lap_label_0048ca09:
-        fstp st(0)
-    lap_label_0048ca0b:
-        mov ecx, dword ptr [esp + 010h]
-        mov eax, esi
-        add edi, 08h
-        cmp eax, ecx
-        jl lap_label_0048c9ed
-        mov edx, ecx
-    lap_label_0048ca1a:
-        mov al, byte ptr [lap_class_data_008c5f30]
-        test al, al
-        je lap_label_0048cb5b
-        xor eax, eax
-        mov esi, 0d1eb851fh
-        mov ecx, 041106249h
-    lap_label_0048ca33:
-        cmp dword ptr [ebx], 00h
-        jne lap_label_0048ca4f
-        cmp dword ptr [ebx + 04h], 0bff00000h
-        jne lap_label_0048ca4f
-        cmp eax, edx
-        jge lap_label_0048ca4f
-        mov dword ptr [esp + 8*eax + 028h], esi
-        mov dword ptr [esp + 8*eax + 02ch], ecx
-        jmp lap_label_0048ca5c
-    lap_label_0048ca4f:
-        mov edi, dword ptr [ebx]
-        mov dword ptr [esp + 8*eax + 028h], edi
-        mov edi, dword ptr [ebx + 04h]
-        mov dword ptr [esp + 8*eax + 02ch], edi
-    lap_label_0048ca5c:
-        inc eax
-        add ebx, 08h
-        cmp eax, 0200h
-        jl lap_label_0048ca33
-        test edx, edx
-        jle lap_label_0048cb0f
-        mov eax, dword ptr [ebp + 08h]
-        mov ebx, edx
-        lea edi, [eax + 010h]
-    lap_label_0048ca77:
-        fld qword ptr [lap_class_data_006f0ee0]
-        mov esi, 0200h
-        xor ecx, ecx
-    lap_label_0048ca84:
-        mov eax, dword ptr [esp + 8*ecx + 028h]
-        test eax, eax
-        jne lap_label_0048ca96
-        cmp dword ptr [esp + 8*ecx + 02ch], 0bff00000h
-        je lap_label_0048cabc
-    lap_label_0048ca96:
-        fld qword ptr [esp + 8*ecx + 028h]
-        fcomp qword ptr [lap_class_data_006f0ee0]
-        fnstsw ax
-        test ah, 041h
-        jp lap_label_0048cabc
-        fcom qword ptr [esp + 8*ecx + 028h]
-        fnstsw ax
-        and eax, 0100h
-        jne lap_label_0048cabc
-        fstp st(0)
-        fld qword ptr [esp + 8*ecx + 028h]
-        mov esi, ecx
-    lap_label_0048cabc:
-        inc ecx
-        cmp ecx, 0200h
-        jl lap_label_0048ca84
-        fcom qword ptr [lap_class_data_006ea4b8]
-        fnstsw ax
-        test ah, 044h
-        jnp lap_label_0048caf6
-        fcom qword ptr [lap_class_data_006f0ee0]
-        fnstsw ax
-        test ah, 041h
-        jp lap_label_0048caf6
-        fstp qword ptr [edi]
-        mov dword ptr [edi - 04h], esi
-        mov dword ptr [esp + 8*esi + 028h], 00h
-        mov dword ptr [esp + 8*esi + 02ch], 0bff00000h
-        jmp lap_label_0048cb05
-    lap_label_0048caf6:
-        fstp st(0)
-        mov dword ptr [edi], 00h
-        mov dword ptr [edi + 04h], 0bff00000h
-    lap_label_0048cb05:
-        add edi, 0ch
-        dec ebx
-        jne lap_label_0048ca77
-    lap_label_0048cb0f:
-        mov esi, dword ptr [ebp + 08h]
-    lap_label_0048cb12:
-        mov ecx, dword ptr [esp + 018h]
-        mov eax, dword ptr [esp + 01ch]
-        cmp edx, 0200h
-        mov dword ptr [esi], edx
-        mov dword ptr [esi + 04h], ecx
-        mov dword ptr [esi + 08h], eax
-        jge lap_label_0048cb52
-        lea ecx, [edx + 2*edx + 03h]
-        lea eax, [esi + 4*ecx]
-        mov ecx, 0200h
-        sub ecx, edx
-    lap_label_0048cb38:
-        mov dword ptr [eax + 04h], 00h
-        mov dword ptr [eax + 08h], 0bff00000h
-        mov dword ptr [eax], 0200h
-        add eax, 0ch
-        dec ecx
-        jne lap_label_0048cb38
-    lap_label_0048cb52:
-        pop edi
-        pop esi
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret 08h
-    lap_label_0048cb5b:
-        mov eax, dword ptr [esp + 010h]
-        mov esi, dword ptr [ebp + 08h]
-        xor edx, edx
-        test eax, eax
-        jle lap_label_0048cb89
-        lea eax, [esi + 0ch]
-        mov ecx, ebx
-    lap_label_0048cb6d:
-        mov edi, dword ptr [ecx]
-        mov dword ptr [eax], edx
-        mov dword ptr [eax + 04h], edi
-        mov edi, dword ptr [ecx + 04h]
-        mov dword ptr [eax + 08h], edi
-        mov edi, dword ptr [esp + 010h]
-        inc edx
-        add ecx, 08h
-        add eax, 0ch
-        cmp edx, edi
-        jl lap_label_0048cb6d
-    lap_label_0048cb89:
-        mov edx, dword ptr [esp + 010h]
-        jmp lap_label_0048cb12
+
+// Main 0048C950, 575 bytes.
+std::uint32_t __fastcall lap_class_build512_row_snapshot_and_optional_minimum_order_0048c950(
+    void* receiver, void*, std::uint32_t snapshot_addr, std::uint32_t sort_by_time) {
+    lap_class_data_008c5f30[0] = static_cast<std::uint8_t>(sort_by_time);
+    auto* snapshot = reinterpret_cast<LapSnapshot*>(snapshot_addr);
+    for (int i = 0; i < 512; ++i) {
+        snapshot->rows[i].lap_index = 512u;
+        std::memset(&snapshot->rows[i].lap_time, 0, sizeof(double));
     }
-}
-// Main 0048CD40, 55 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_build_then_update_through_current_virtual_table_0048cd40(void* , void*, std::uint32_t ) {
-    __asm {
-        mov eax, 0180ch
-        call lap_class_provider_006c5af0
-        push esi
-        mov esi, ecx
-        mov ecx, dword ptr [esp + 01814h]
-        lea edx, [esp + 04h]
-        mov eax, dword ptr [esi]
-        push ecx
-        push edx
-        mov ecx, esi
-        call dword ptr [eax + 028h]
-        mov eax, dword ptr [esi]
-        lea ecx, [esp + 04h]
-        push ecx
-        mov ecx, esi
-        call dword ptr [eax + 02ch]
-        pop esi
-        add esp, 0180ch
-        ret 04h
+    if (field_at<std::uint8_t>(receiver, 0x2076) == 0) {
+        return 0;
     }
-}
-// Main 0048C350, 183 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_aggregate_initialize_five_children_0048c350(void* , void*, std::uint32_t ) {
-    __asm {
-        push ebx
-        push ebp
-        mov ebx, dword ptr [esp + 0ch]
-        push esi
-        push edi
-        mov edi, ecx
-        push ebx
-        mov ebp, 01h
-        mov eax, dword ptr [edi + 039h]
-        lea esi, [edi + 039h]
-        mov ecx, esi
-        call dword ptr [eax]
-        test eax, eax
-        je lap_label_0048c377
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [edx + 010h]
-        jmp lap_label_0048c379
-    lap_label_0048c377:
-        xor ebp, ebp
-    lap_label_0048c379:
-        mov eax, dword ptr [edi + 020d1h]
-        lea esi, [edi + 020d1h]
-        push ebx
-        mov ecx, esi
-        call dword ptr [eax]
-        test eax, eax
-        je lap_label_0048c397
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [edx + 010h]
-        jmp lap_label_0048c399
-    lap_label_0048c397:
-        xor ebp, ebp
-    lap_label_0048c399:
-        mov eax, dword ptr [edi + 04169h]
-        lea esi, [edi + 04169h]
-        push ebx
-        mov ecx, esi
-        call dword ptr [eax]
-        test eax, eax
-        je lap_label_0048c3b7
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [edx + 010h]
-        jmp lap_label_0048c3b9
-    lap_label_0048c3b7:
-        xor ebp, ebp
-    lap_label_0048c3b9:
-        mov eax, dword ptr [edi + 06201h]
-        lea esi, [edi + 06201h]
-        push ebx
-        mov ecx, esi
-        call dword ptr [eax]
-        test eax, eax
-        je lap_label_0048c3d7
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [edx + 010h]
-        jmp lap_label_0048c3d9
-    lap_label_0048c3d7:
-        xor ebp, ebp
-    lap_label_0048c3d9:
-        mov eax, dword ptr [edi + 08299h]
-        lea esi, [edi + 08299h]
-        push ebx
-        mov ecx, esi
-        call dword ptr [eax]
-        test eax, eax
-        je lap_label_0048c3fe
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [edx + 010h]
-        pop edi
-        mov eax, ebp
-        pop esi
-        pop ebp
-        pop ebx
-        ret 04h
-    lap_label_0048c3fe:
-        pop edi
-        pop esi
-        pop ebp
-        xor eax, eax
-        pop ebx
-        ret 04h
+
+    void* grid = static_cast<std::uint8_t*>(receiver) + 0x1022;
+    std::int32_t best_lap_out = 0;
+    const double best_time = reinterpret_cast<CachedBestIntervalFn>(&lap_class_provider_005443f0)(
+        grid, 0u, &best_lap_out);
+    const std::int32_t lap_count = reinterpret_cast<LapCountFn>(&lap_class_provider_005443c0)(grid, 0);
+
+    auto* lap_times = reinterpret_cast<double*>(static_cast<std::uint8_t*>(receiver) + 0x21);
+    for (int i = 0; i < 512; ++i) {
+        lap_times[i] = kInvalidLapSentinel;
     }
-}
-// Main 0048C410, 84 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_aggregate_reset_then_detach_five_children_0048c410(void* , void*) {
-    __asm {
-        push esi
-        mov esi, ecx
-    lap_label_0048c413:
-        mov eax, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [eax + 08h]
-        test al, al
-        jne lap_label_0048c413
-        mov edx, dword ptr [esi + 039h]
-        lea ecx, [esi + 039h]
-        call dword ptr [edx + 04h]
-        mov eax, dword ptr [esi + 020d1h]
-        lea ecx, [esi + 020d1h]
-        call dword ptr [eax + 04h]
-        mov edx, dword ptr [esi + 04169h]
-        lea ecx, [esi + 04169h]
-        call dword ptr [edx + 04h]
-        mov eax, dword ptr [esi + 06201h]
-        lea ecx, [esi + 06201h]
-        call dword ptr [eax + 04h]
-        mov edx, dword ptr [esi + 08299h]
-        lea ecx, [esi + 08299h]
-        pop esi
-        jmp dword ptr [edx + 04h]
+    for (std::int32_t i = 0; i < lap_count; ++i) {
+        const double dt = lap_class_unsigned28_bit_timestamp_difference_and_extended_x87_in_00543a40(
+            grid, nullptr, 0u, static_cast<std::uint32_t>(i + 1));
+        if (dt != lap_times[i]) {
+            lap_times[i] = dt;
+        }
     }
-}
-// Main 0048C470, 190 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_bind_aggregate_children_by_session_type_0048c470(void* , void*, std::uint32_t ) {
-    __asm {
-        push ecx
-        mov edx, dword ptr [esp + 08h]
-        or eax, -01h
-        push ebx
-        push ebp
-        mov dword ptr [ecx + 0a351h], eax
-        mov dword ptr [ecx + 0a355h], eax
-        mov eax, dword ptr [edx + 067h]
-        push esi
-        xor esi, esi
-        push edi
-        xor ebx, ebx
-        mov dword ptr [esp + 018h], eax
-        mov dword ptr [ecx + 0a359h], esi
-        mov dword ptr [esp + 010h], esi
-        xor ebp, ebp
-        lea eax, [ecx + 0a331h]
-        lea edi, [edx + 06bh]
-    lap_label_0048c4a8:
-        cmp esi, dword ptr [esp + 018h]
-        jge lap_label_0048c4b3
-        movsx edx, word ptr [edi]
-        jmp lap_label_0048c4b5
-    lap_label_0048c4b3:
-        xor edx, edx
-    lap_label_0048c4b5:
-        add edx, -02h
-        cmp edx, 05h
-        ja lap_label_0048c514
-        jmp dword ptr [4*edx + lap_class_data_0048c530]
-        mov edx, dword ptr [esp + 010h]
-        inc edx
-        mov dword ptr [esp + 010h], edx
-        dec edx
-        jne lap_label_0048c514
-        lea edx, [ecx + 06201h]
-        mov dword ptr [eax], edx
-        jmp lap_label_0048c51a
-        inc ebp
-        mov edx, ebp
-        dec edx
-        jne lap_label_0048c514
-        lea edx, [ecx + 08299h]
-        mov dword ptr [eax], edx
-        jmp lap_label_0048c51a
-        inc ebx
-        mov edx, ebx
-        dec edx
-        jne lap_label_0048c514
-        lea edx, [ecx + 039h]
-        mov dword ptr [eax], edx
-        jmp lap_label_0048c51a
-        inc ebx
-        mov edx, ebx
-        dec edx
-        je lap_label_0048c50a
-        dec edx
-        jne lap_label_0048c514
-        lea edx, [ecx + 04169h]
-        mov dword ptr [eax], edx
-        jmp lap_label_0048c51a
-    lap_label_0048c50a:
-        lea edx, [ecx + 020d1h]
-        mov dword ptr [eax], edx
-        jmp lap_label_0048c51a
-    lap_label_0048c514:
-        mov dword ptr [eax], 00h
-    lap_label_0048c51a:
-        inc esi
-        add edi, 08h
-        add eax, 04h
-        cmp esi, 08h
-        jl lap_label_0048c4a8
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        pop ecx
-        ret 04h
+
+    if (lap_class_data_008c5f30[0] != 0) {
+        double work[512];
+        const double max_sentinel = make_sentinel_max();
+        for (int i = 0; i < 512; ++i) {
+            if (is_invalid_bits(lap_times[i]) && i < lap_count) {
+                work[i] = max_sentinel;
+            } else {
+                work[i] = lap_times[i];
+            }
+        }
+
+        const double ceiling = *reinterpret_cast<const double*>(lap_class_data_006f0ee0);
+        const double invalid_ref = *reinterpret_cast<const double*>(lap_class_data_006ea4b8);
+        for (std::int32_t out_idx = 0; out_idx < lap_count; ++out_idx) {
+            double best = ceiling;
+            std::uint32_t best_index = 512u;
+            for (std::uint32_t i = 0; i < 512u; ++i) {
+                if (is_invalid_bits(work[i])) continue;
+                if (work[i] <= ceiling && !(best < work[i])) {
+                    best = work[i];
+                    best_index = i;
+                }
+            }
+            if (best != invalid_ref && best <= ceiling) {
+                snapshot->rows[out_idx].lap_time = best;
+                snapshot->rows[out_idx].lap_index = best_index;
+                work[best_index] = kInvalidLapSentinel;
+            } else {
+                snapshot->rows[out_idx].lap_time = kInvalidLapSentinel;
+            }
+        }
+    } else {
+        for (std::int32_t i = 0; i < lap_count; ++i) {
+            snapshot->rows[i].lap_index = static_cast<std::uint32_t>(i);
+            snapshot->rows[i].lap_time = lap_times[i];
+        }
     }
-}
-// Main 0048C550, 13 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_publish_pending_session_index_0048c550(void* , void*, std::uint32_t ) {
-    __asm {
-        mov eax, dword ptr [esp + 04h]
-        mov dword ptr [ecx + 0a351h], eax
-        ret 04h
+
+    snapshot->count = lap_count;
+    snapshot->best_time = best_time;
+    for (std::int32_t i = lap_count; i < 512; ++i) {
+        snapshot->rows[i].lap_time = kInvalidLapSentinel;
+        snapshot->rows[i].lap_index = 512u;
     }
+    return 0;
 }
-// Main 0048C560, 204 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_switch_active_session_and_show_current_child_0048c560(void* , void*, std::uint32_t , std::uint32_t ) {
-    __asm {
-        push ebx
-        push esi
-        mov esi, ecx
-        push edi
-        mov edi, dword ptr [esp + 010h]
-        mov eax, dword ptr [esi + 0a355h]
-        cmp edi, eax
-        jle lap_label_0048c5c1
-        inc eax
-        cmp eax, edi
-        jg lap_label_0048c59b
-        mov ebx, edi
-        push ebp
-        sub ebx, eax
-        lea ebp, [esi + 4*eax + 0a331h]
-        inc ebx
-    lap_label_0048c585:
-        mov eax, dword ptr [ebp]
-        test eax, eax
-        je lap_label_0048c594
-        mov edx, dword ptr [esi]
-        push eax
-        mov ecx, esi
-        call dword ptr [edx + 04h]
-    lap_label_0048c594:
-        add ebp, 04h
-        dec ebx
-        jne lap_label_0048c585
-        pop ebp
-    lap_label_0048c59b:
-        mov eax, dword ptr [esp + 014h]
-        mov dword ptr [esi + 0a355h], edi
-        mov dword ptr [esi + 0a359h], eax
-        mov eax, dword ptr [esi + 0a351h]
-        test eax, eax
-        jge lap_label_0048c626
-        mov dword ptr [esi + 0a351h], edi
-        pop edi
-        pop esi
-        pop ebx
-        ret 08h
-    lap_label_0048c5c1:
-        mov ebx, dword ptr [esi + 0a351h]
-        cmp edi, ebx
-        jl lap_label_0048c5df
-        jne lap_label_0048c626
-        mov ecx, dword ptr [esp + 014h]
-        mov eax, dword ptr [esi + 0a359h]
-        cmp ecx, eax
-        je lap_label_0048c626
-        cmp ebx, edi
-        jl lap_label_0048c5ef
-    lap_label_0048c5df:
-        mov edx, dword ptr [esi]
-        mov ecx, esi
-        call dword ptr [edx + 08h]
-        test al, al
-        je lap_label_0048c5ef
-        dec ebx
-        cmp ebx, edi
-        jge lap_label_0048c5df
-    lap_label_0048c5ef:
-        mov eax, dword ptr [esp + 014h]
-        mov dword ptr [esi + 0a351h], edi
-        mov dword ptr [esi + 0a355h], edi
-        mov dword ptr [esi + 0a359h], eax
-        mov edi, dword ptr [esi + 4*edi + 0a331h]
-        test edi, edi
-        je lap_label_0048c618
-        mov edx, dword ptr [esi]
-        push edi
-        mov ecx, esi
-        call dword ptr [edx + 04h]
-    lap_label_0048c618:
-        mov ecx, dword ptr [esi + 0a351h]
-        mov eax, dword ptr [esi]
-        push ecx
-        mov ecx, esi
-        call dword ptr [eax + 03ch]
-    lap_label_0048c626:
-        pop edi
-        pop esi
-        pop ebx
-        ret 08h
+
+// Main 0048CD40, 55 bytes.
+std::uint32_t __fastcall lap_class_build_then_update_through_current_virtual_table_0048cd40(
+    void* receiver, void*, std::uint32_t sort_by_time) {
+    LapSnapshot snapshot;
+    reinterpret_cast<VCall2U32Fn>(vtable_of(receiver)[0x28 / 4])(
+        receiver, reinterpret_cast<std::uint32_t>(&snapshot), sort_by_time);
+    return reinterpret_cast<VCallU32Fn>(vtable_of(receiver)[0x2C / 4])(
+        receiver, reinterpret_cast<std::uint32_t>(&snapshot));
+}
+
+// Main 0048C350, 183 bytes.
+std::uint32_t __fastcall lap_class_aggregate_initialize_five_children_0048c350(
+    void* receiver, void*, std::uint32_t arg) {
+    static constexpr std::uintptr_t kChildOffsets[5] = {
+        0x39, 0x20D1, 0x4169, 0x6201, 0x8299
+    };
+    std::uint32_t all_ok = 1;
+    for (int i = 0; i < 5; ++i) {
+        void* child = static_cast<std::uint8_t*>(receiver) + kChildOffsets[i];
+        if (reinterpret_cast<VCallU32Fn>(vtable_of(child)[0])(child, arg) != 0) {
+            reinterpret_cast<VCallVoidFn>(vtable_of(child)[0x10 / 4])(child);
+        } else {
+            all_ok = 0;
+        }
     }
+    return all_ok;
 }
-// Main 0048C630, 19 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_unpack_switch_event_0048c630(void* , void*, std::uint32_t ) {
-    __asm {
-        mov eax, dword ptr [esp + 04h]
-        mov edx, dword ptr [eax + 04h]
-        mov eax, dword ptr [eax]
-        push edx
-        push eax
-        call lap_class_switch_active_session_and_show_current_child_0048c560
-        ret 04h
+
+// Main 0048C410, 84 bytes.
+std::uint32_t __fastcall lap_class_aggregate_reset_then_detach_five_children_0048c410(
+    void* receiver, void*) {
+    while (static_cast<std::uint8_t>(
+        reinterpret_cast<VCallVoidFn>(vtable_of(receiver)[0x08 / 4])(receiver)) != 0) {
     }
-}
-// Main 0048C650, 76 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_select_session_and_deliver_recorded_grid_update_0048c650(void* , void*, std::uint32_t , std::uint32_t , std::uint32_t ) {
-    __asm {
-        push esi
-        mov esi, dword ptr [esp + 0ch]
-        push edi
-        mov edi, ecx
-        test esi, esi
-        jl lap_label_0048c697
-        cmp esi, 08h
-        jge lap_label_0048c697
-        mov eax, dword ptr [edi + 0a355h]
-        mov ecx, dword ptr [esp + 014h]
-        cmp esi, eax
-        jg lap_label_0048c679
-        jne lap_label_0048c682
-        cmp ecx, dword ptr [edi + 0a359h]
-        je lap_label_0048c682
-    lap_label_0048c679:
-        push ecx
-        push esi
-        mov ecx, edi
-        call lap_class_switch_active_session_and_show_current_child_0048c560
-    lap_label_0048c682:
-        mov ecx, dword ptr [edi + 4*esi + 0a331h]
-        test ecx, ecx
-        je lap_label_0048c697
-        mov edx, dword ptr [esp + 0ch]
-        mov eax, dword ptr [ecx]
-        push edx
-        call dword ptr [eax + 024h]
-    lap_label_0048c697:
-        pop edi
-        pop esi
-        ret 0ch
+    static constexpr std::uintptr_t kChildOffsets[5] = {
+        0x39, 0x20D1, 0x4169, 0x6201, 0x8299
+    };
+    std::uint32_t last_result = 0;
+    for (int i = 0; i < 5; ++i) {
+        void* child = static_cast<std::uint8_t*>(receiver) + kChildOffsets[i];
+        last_result = reinterpret_cast<VCallVoidFn>(vtable_of(child)[0x04 / 4])(child);
     }
+    return last_result;
 }
-// Main 0048C6A0, 44 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_deliver_sort_mode_refresh_to_matching_child_0048c6a0(void* , void*, std::uint32_t ) {
-    __asm {
-        mov eax, dword ptr [ecx + 0a351h]
-        test eax, eax
-        jl lap_label_0048c6c9
-        cmp eax, 08h
-        jge lap_label_0048c6c9
-        mov eax, dword ptr [ecx + 4*eax + 0a331h]
-        test eax, eax
-        je lap_label_0048c6c9
-        mov ecx, dword ptr [esp + 04h]
-        mov edx, dword ptr [eax]
-        mov dword ptr [esp + 04h], ecx
-        mov ecx, eax
-        jmp dword ptr [edx + 030h]
-    lap_label_0048c6c9:
-        ret 04h
+
+// Main 0048C470, 190 bytes.
+std::uint32_t __fastcall lap_class_bind_aggregate_children_by_session_type_0048c470(
+    void* receiver, void*, std::uint32_t schedule_addr) {
+    auto* base = static_cast<std::uint8_t*>(receiver);
+    auto* schedule = reinterpret_cast<const std::uint8_t*>(schedule_addr);
+    field_at<std::int32_t>(receiver, 0xA351) = -1;
+    field_at<std::int32_t>(receiver, 0xA355) = -1;
+    field_at<std::uint32_t>(receiver, 0xA359) = 0;
+
+    const std::int32_t session_count = *reinterpret_cast<const std::int32_t*>(schedule + 0x67);
+    auto* child_slots = reinterpret_cast<void**>(base + 0xA331);
+    std::int32_t practice_count = 0;
+    std::int32_t qual_count = 0;
+    std::int32_t race_count = 0;
+
+    for (std::int32_t i = 0; i < 8; ++i) {
+        const std::int32_t session_type = (i < session_count)
+            ? static_cast<std::int32_t>(*reinterpret_cast<const std::int16_t*>(schedule + 0x6B + i * 8))
+            : 0;
+        void* bound = nullptr;
+        switch (session_type) {
+            case 2:
+                ++practice_count;
+                if (practice_count == 1) bound = base + 0x39;
+                break;
+            case 4:
+                ++practice_count;
+                if (practice_count == 1) bound = base + 0x20D1;
+                else if (practice_count == 2) bound = base + 0x4169;
+                break;
+            case 5:
+            case 6:
+                ++qual_count;
+                if (qual_count == 1) bound = base + 0x6201;
+                break;
+            case 7:
+                ++race_count;
+                if (race_count == 1) bound = base + 0x8299;
+                break;
+            default:
+                break;
+        }
+        child_slots[i] = bound;
     }
+    return 0;
 }
-// Main 0048C6D0, 46 bytes. Keep native published words and raw results.
-__declspec(naked) std::uint32_t __fastcall lap_class_publish_current_session_metadata_0048c6d0(void* , void*, std::uint32_t , std::uint32_t , std::uint32_t ) {
-    __asm {
-        mov eax, dword ptr [esp + 08h]
-        mov eax, dword ptr [ecx + 4*eax + 0a331h]
-        test eax, eax
-        je lap_label_0048c6fb
-        push esi
-        mov esi, dword ptr [esp + 08h]
-        push edi
-        lea edi, [eax + 02077h]
-        mov ecx, 08h
-        mov byte ptr [eax + 02097h], 01h
-        rep movsd
-        pop edi
-        pop esi
-    lap_label_0048c6fb:
-        ret 0ch
+
+// Main 0048C550, 13 bytes.
+std::uint32_t __fastcall lap_class_publish_pending_session_index_0048c550(
+    void* receiver, void*, std::uint32_t session_index) {
+    field_at<std::uint32_t>(receiver, 0xA351) = session_index;
+    return session_index;
+}
+
+// Main 0048C560, 204 bytes.
+std::uint32_t __fastcall lap_class_switch_active_session_and_show_current_child_0048c560(
+    void* receiver, void*, std::uint32_t session_index, std::uint32_t session_cookie) {
+    const auto target = static_cast<std::int32_t>(session_index);
+    auto& current = field_at<std::int32_t>(receiver, 0xA355);
+    auto& pending = field_at<std::int32_t>(receiver, 0xA351);
+    auto& cookie = field_at<std::uint32_t>(receiver, 0xA359);
+    auto* child_slots = reinterpret_cast<void**>(static_cast<std::uint8_t*>(receiver) + 0xA331);
+
+    if (target > current) {
+        for (std::int32_t i = current + 1; i <= target; ++i) {
+            if (child_slots[i] != nullptr) {
+                reinterpret_cast<VCallU32Fn>(vtable_of(receiver)[0x04 / 4])(
+                    receiver, reinterpret_cast<std::uint32_t>(child_slots[i]));
+            }
+        }
+        current = target;
+        cookie = session_cookie;
+        if (pending < 0) {
+            pending = target;
+        }
+        return 0;
     }
+
+    if (target < pending || (target == pending && session_cookie != cookie)) {
+        std::int32_t cursor = pending;
+        while (cursor >= target) {
+            const std::uint32_t removed = reinterpret_cast<VCallVoidFn>(vtable_of(receiver)[0x08 / 4])(receiver);
+            if (static_cast<std::uint8_t>(removed) == 0) break;
+            --cursor;
+        }
+        pending = target;
+        current = target;
+        cookie = session_cookie;
+        if (child_slots[target] != nullptr) {
+            reinterpret_cast<VCallU32Fn>(vtable_of(receiver)[0x04 / 4])(
+                receiver, reinterpret_cast<std::uint32_t>(child_slots[target]));
+        }
+        return reinterpret_cast<VCallU32Fn>(vtable_of(receiver)[0x3C / 4])(
+            receiver, static_cast<std::uint32_t>(pending));
+    }
+    return 0;
 }
+
+// Main 0048C630, 19 bytes.
+std::uint32_t __fastcall lap_class_unpack_switch_event_0048c630(
+    void* receiver, void*, std::uint32_t event_addr) {
+    const auto* event = reinterpret_cast<const std::uint32_t*>(event_addr);
+    return lap_class_switch_active_session_and_show_current_child_0048c560(
+        receiver, nullptr, event[0], event[1]);
 }
+
+// Main 0048C650, 76 bytes.
+std::uint32_t __fastcall lap_class_select_session_and_deliver_recorded_grid_update_0048c650(
+    void* receiver, void*, std::uint32_t grid_addr, std::uint32_t session_index, std::uint32_t session_cookie) {
+    const auto idx = static_cast<std::int32_t>(session_index);
+    if (idx < 0 || idx >= 8) return 0;
+
+    const auto current = field_at<std::int32_t>(receiver, 0xA355);
+    const auto cookie = field_at<std::uint32_t>(receiver, 0xA359);
+    if (idx > current || (idx == current && session_cookie != cookie)) {
+        lap_class_switch_active_session_and_show_current_child_0048c560(
+            receiver, nullptr, session_index, session_cookie);
+    }
+
+    auto* child_slots = reinterpret_cast<void**>(static_cast<std::uint8_t*>(receiver) + 0xA331);
+    if (void* child = child_slots[idx]) {
+        return reinterpret_cast<VCallU32Fn>(vtable_of(child)[0x24 / 4])(child, grid_addr);
+    }
+    return 0;
+}
+
+// Main 0048C6A0, 44 bytes.
+std::uint32_t __fastcall lap_class_deliver_sort_mode_refresh_to_matching_child_0048c6a0(
+    void* receiver, void*, std::uint32_t sort_mode) {
+    const auto idx = field_at<std::int32_t>(receiver, 0xA351);
+    if (idx < 0 || idx >= 8) return 0;
+    auto* child_slots = reinterpret_cast<void**>(static_cast<std::uint8_t*>(receiver) + 0xA331);
+    if (void* child = child_slots[idx]) {
+        return reinterpret_cast<VCallU32Fn>(vtable_of(child)[0x30 / 4])(child, sort_mode);
+    }
+    return 0;
+}
+
+// Main 0048C6D0, 46 bytes.
+std::uint32_t __fastcall lap_class_publish_current_session_metadata_0048c6d0(
+    void* receiver, void*, std::uint32_t metadata_addr, std::uint32_t session_index, std::uint32_t) {
+    auto* child_slots = reinterpret_cast<void**>(static_cast<std::uint8_t*>(receiver) + 0xA331);
+    if (void* child = child_slots[session_index]) {
+        auto* dest = static_cast<std::uint8_t*>(child) + 0x2077;
+        field_at<std::uint8_t>(child, 0x2097) = 1u;
+        std::memcpy(dest, reinterpret_cast<const void*>(metadata_addr), 32u);
+    }
+    return 0;
+}
+
+} // namespace nr2003::menus

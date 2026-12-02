@@ -86,11 +86,9 @@ __declspec(noinline) void __fastcall bind_ogl_plain_coordinates_100271d0(
         else bind_coordinate_array(object, index);
     }
 }
-// rend_ogl.dll 10027380, 5 bytes. A true tail preserves the incoming rectangle home.
-__declspec(naked) void __fastcall capture_ogl_plain_coordinates_10027380(void*, void*, void*) {
-    __asm {
-        jmp build_ogl_depth_coordinates_10026f20
-    }
+// rend_ogl.dll 10027380, 5 bytes.
+void __fastcall capture_ogl_plain_coordinates_10027380(void* self, void* edx, void* rect) {
+    build_ogl_depth_coordinates_10026f20(self, edx, rect);
 }
 namespace {
 float atlas_constant(const std::uint8_t* value) {
@@ -143,9 +141,7 @@ std::uint8_t depth_color(float value) {
     const auto below_threshold = (0u - (__builtin_bit_cast(std::uint32_t, threshold) >> 31)) & 0xffu;
     const auto intensity = (static_cast<long double>(ogl_upload_one_100653d0) -
         static_cast<long double>(value) * atlas_constant(ogl_depth_atlas_view_10066680)) * below_threshold;
-    std::uint32_t low, high;
-    __asm__ volatile("call *%2" : "=&a"(low), "=&d"(high)
-                     : "r"(&truncate_ogl_x87_10059614), "t"(intensity) : "ecx", "cc", "memory", "st");
+    const auto low = static_cast<std::uint32_t>(static_cast<std::int64_t>(intensity));
     return static_cast<std::uint8_t>(low | sign);
 }
 }

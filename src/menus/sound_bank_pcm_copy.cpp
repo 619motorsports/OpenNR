@@ -10,21 +10,14 @@ template<MmxProbe Probe>
 void copy_same(void* output, const void* input, std::uint32_t samples, const float& gain) {
     const auto fixed = fixed_gain(&gain);
     const auto scalar_gain = static_cast<std::uint32_t>(fixed);
+    const auto lane_gain = static_cast<std::uint16_t>(fixed);
     auto destination = static_cast<Destination>(output);
     auto source = static_cast<Source>(input);
 
     if ((Probe() & 1u) && samples >= 4) {
-        const auto lanes = packed_gain(fixed);
-        // The add tails can read the MMX registers left by these copy paths.
-        __asm movq mm2, qword ptr [lanes]
         do {
-            __asm {
-                mov eax, source
-                mov edx, destination
-                movq mm0, qword ptr [eax]
-                pmulhw mm0, mm2
-                psllw mm0, 1
-                movq qword ptr [edx], mm0
+            for (std::uint32_t i = 0; i < 4; ++i) {
+                destination[i].bits = scale_sample_mmx(source[i].bits, lane_gain);
             }
             source += 4;
             destination += 4;
@@ -34,31 +27,20 @@ void copy_same(void* output, const void* input, std::uint32_t samples, const flo
 
     for (; samples; --samples)
         (destination++)->bits = scale_sample<15>((source++)->bits, scalar_gain);
-    __asm emms
 }
 
 template<MmxProbe Probe>
 void copy_downmix(void* output, const void* input, std::uint32_t frames, const float& gain) {
     const auto fixed = fixed_gain(&gain);
     const auto scalar_gain = static_cast<std::uint32_t>(fixed);
+    const auto lane_gain = static_cast<std::uint16_t>(fixed);
     auto destination = static_cast<Destination>(output);
     auto source = static_cast<Source>(input);
 
     if ((Probe() & 1u) && frames >= 4) {
-        const auto lanes = packed_gain(fixed);
-        __asm movq mm2, qword ptr [lanes]
         do {
-            __asm {
-                mov eax, source
-                mov edx, destination
-                movq mm0, qword ptr [eax]
-                pmaddwd mm0, mm2
-                psrad mm0, 16
-                movq mm1, qword ptr [eax + 8]
-                pmaddwd mm1, mm2
-                psrad mm1, 16
-                packssdw mm0, mm1
-                movq qword ptr [edx], mm0
+            for (std::uint32_t i = 0; i < 4; ++i) {
+                destination[i].bits = downmix_sample_mmx(source + i * 2, lane_gain);
             }
             source += 8;
             destination += 4;
@@ -68,7 +50,6 @@ void copy_downmix(void* output, const void* input, std::uint32_t frames, const f
 
     for (; frames; --frames, source += 2)
         (destination++)->bits = downmix_sample(source, scalar_gain);
-    __asm emms
 }
 
 void copy_upmix(void* output, const void* input, std::uint32_t frames, const float& gain) {

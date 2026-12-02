@@ -1,8 +1,18 @@
-#include "ogl_display_adapter.h"
-#include "ogl_named_resource_virtuals.h"
+#include "ogl_display_modes.h"
+#include "ogl_texture_interface.h"
+#include "ogl_crt_error.h"
+#include <GL/gl.h>
+#include <intrin.h>
 #include "ogl_profile_export_leaves.h"
-#include "ogl_screenshot.h"
 #include "ogl_compiled_state.h"
+#include "ogl_display_adapter.h"
+#include "ogl_named_resource_destroy.h"
+#include "ogl_named_resource_virtuals.h"
+#include "ogl_screenshot.h"
+#include "ogl_display_profile.h"
+#include "ogl_startup_profile.h"
+#include "ogl_crt_format.h"
+#include "ogl_rts_program_profile.h"
 
 namespace nr::graphics {
 // rend_ogl.dll 10065750..1006575B, complete secondary reference interface.
@@ -24,3 +34,4 @@ void* const ogl_display_adapter_table_1006575c[8] = {
 const char ogl_display_label_1006e58c[7] = "OpenGL";
 const char ogl_display_label_1006e594[4] = "OGL";
 }
+

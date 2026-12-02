@@ -6,11 +6,12 @@
 #pragma optimize("", off)
 namespace nr::physics {
 using namespace region_morph_detail;
-static void* __cdecl build_region_records(void* source, void* target, void* frame) {
+static void* __cdecl build_region_records(void* source, void* target, void* builder) {
     word(target, 0x94) = 0;
     const auto count = word(source, 0x94);
     if (!positive(count)) return target;
-    const auto allocation = allocate_at(words(add(frame, 0x10)), count * 52u + 4u, add(frame, -8));
+    void* alloc = nullptr;
+    const auto allocation = static_cast<int>(::_memAlloc(&alloc, count * 52u + 4u)) != 0 ? address(alloc) : 0u;
     U records = 0;
     if (allocation) {
         word(pointer(allocation)) = count;
@@ -27,20 +28,14 @@ static void* __cdecl build_region_records(void* source, void* target, void* fram
     word(target, 0x98) = records;
     if (!records || !positive(word(source, 0x94))) return target;
     U index = 0, offset = 0;
+    alignas(8) U scratch[0x50]{};
     do {
-        const auto input = word(source, 0x98) + offset;
-        const auto context = word(frame, 0x24);
-        word(frame, -4) = context;
-        word(frame, -8) = input;
+        volatile U pair[2] = { word(source, 0x98) + offset, address(builder) };
         auto* output = pointer(word(target, 0x98) + offset);
-        const auto aligned = (address(frame) - 16u) & ~7u;
-        word(frame, -16) = address(source);
-        const auto status = remap_record_body(output, words(add(frame, -8)), pointer(aligned - 0xa0u));
-        const auto restored_source = word(frame, -16);
+        const auto status = remap_record_body(output, pair, &scratch[0x10]);
         if (status != 1) {
             return nullptr;
         }
-        source = pointer(restored_source);
         const auto next_count = word(target, 0x94) + 1u;
         offset += 52;
         ++index;
@@ -49,82 +44,30 @@ static void* __cdecl build_region_records(void* source, void* target, void* fram
     return target;
 }
 
-// Factory, six pending allocator homes, and visitor retain their native frame.
-__declspec(naked) void* __fastcall build_region_morph_005dca20(void*, void*, void*) {
-    __asm {
-        sub esp, 10h
-        push ebx
-        push ebp
-        push esi
-        push edi
-        mov ebp, ecx
-        call create_region_morph_005d8240
-        mov esi, eax
-        test esi, esi
-        jz finished
-        mov ebx, [esp+24h]
-        mov ecx, ebx
-        mov eax, [ebx]
-        call dword ptr [eax+8]
-        push eax
-        mov [esi+70h], eax
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov ecx, [esi+70h]
-        mov [esi+74h], eax
-        push ecx
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov edx, [esi+70h]
-        mov [esi+78h], eax
-        push edx
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov [esi+7ch], eax
-        mov eax, [esi+70h]
-        push eax
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov ecx, [esi+70h]
-        mov [esi+84h], eax
-        push ecx
-        call nr2003::menus::allocate_vertex_channel_005da010
-        mov edx, [esi+70h]
-        mov [esi+88h], eax
-        push edx
-        call nr2003::menus::allocate_vertex_channel_005da010
-        add esp, 18h
-        lea ecx, [esp+14h]
-        mov [esi+8ch], eax
-        mov eax, [ebx]
-        push ecx
-        mov ecx, ebx
-        mov [esp+1ch], esi
-        mov [esp+20h], ebp
-        mov dword ptr [esp+18h], offset region_morph_visitor_table_006f87ac
-        call dword ptr [eax+0ch]
-        mov edi, esp
-        // Lowest nested dispatcher packet is align(B-16,8)-220.
-        lea eax, [esp-10h]
-        and eax, -8
-        sub eax, 0dch
-        mov esp, eax
-        push edi
-        push esi
-        push ebp
-        call build_region_records
-        mov esp, edi
-        test eax, eax
-        jnz finished
-        push esi
-        call PersistentObject::release
-        add esp, 4
-        xor esi, esi
-    finished:
-        mov eax, esi
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 10h
-        ret 4
+// Main 005DCA20.
+void* __fastcall build_region_morph_005dca20(void* object, void*, void* builder) {
+    auto* target = create_region_morph_005d8240();
+    if (!target) return nullptr;
+    using GetCount = U(__thiscall*)(void*);
+    word(target, 0x70) = reinterpret_cast<GetCount>(word(pointer(word(builder)), 8))(builder);
+    word(target, 0x74) = address(nr2003::menus::allocate_vertex_channel_005da010(word(target, 0x70)));
+    word(target, 0x78) = address(nr2003::menus::allocate_vertex_channel_005da010(word(target, 0x70)));
+    word(target, 0x7c) = address(nr2003::menus::allocate_vertex_channel_005da010(word(target, 0x70)));
+    word(target, 0x84) = address(nr2003::menus::allocate_vertex_channel_005da010(word(target, 0x70)));
+    word(target, 0x88) = address(nr2003::menus::allocate_vertex_channel_005da010(word(target, 0x70)));
+    word(target, 0x8c) = address(nr2003::menus::allocate_vertex_channel_005da010(word(target, 0x70)));
+    struct Visitor {
+        void* const* table;
+        void* target;
+        void* source;
+    } visitor{ region_morph_visitor_table_006f87ac, target, object };
+    using Visit = void(__thiscall*)(void*, void*);
+    reinterpret_cast<Visit>(word(pointer(word(builder)), 0x0c))(builder, &visitor);
+    if (!build_region_records(object, target, builder)) {
+        PersistentObject::release(static_cast<PersistentObject*>(target));
+        return nullptr;
     }
+    return target;
 }
 
 // Main 005DD080..005DD09A, 27 bytes. Both description calls receive the original context argument home.

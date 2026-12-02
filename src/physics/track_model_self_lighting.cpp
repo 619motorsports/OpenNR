@@ -38,19 +38,9 @@ void __fastcall dispose_model_self_lighting_005d9d90(void* object) {
     word(original, 0x87) = 0;
     dispose_grouping_node_005d8dc0(original);
 }
-__declspec(noinline) std::uint32_t __fastcall copy_model_self_lighting_005d9dc0(void* object, void*, void*, void*) {
+__declspec(noinline) std::uint32_t __fastcall copy_model_self_lighting_005d9dc0(void* object, void*, void* destination, void* context) {
     auto* source = object;
-    auto* incoming = static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    auto* destination = pointer(incoming[0]);
-    std::uint32_t raw;
-    __asm {
-        mov eax, incoming
-        push dword ptr [eax+4]
-        push destination
-        mov ecx, source
-        call copy_grouping_node_data_005d8dd0
-        mov raw, eax
-    }
+    auto raw = static_cast<std::uint32_t>(copy_grouping_node_data_005d8dd0(source, nullptr, destination, context));
     const auto copied = static_cast<std::uint8_t>(raw);
     if (copied) {
         for (std::uint32_t offset = 0x3c; offset != 0x3f; ++offset)
@@ -63,7 +53,7 @@ __declspec(noinline) std::uint32_t __fastcall copy_model_self_lighting_005d9dc0(
         auto* child = pointer(word(source, 0x87));
         if (child) {
             using Clone = void* (__thiscall*)(void*, void*);
-            raw = address(method<Clone>(child, 0x14)(child, pointer(incoming[1])));
+            raw = address(method<Clone>(child, 0x14)(child, context));
             word(destination, 0x87) = raw;
             if (!raw) return 0;
         }

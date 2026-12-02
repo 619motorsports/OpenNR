@@ -64,9 +64,11 @@ bool special_curve(Word kind) {
 }
 
 unsigned compare(long double value, const float& limit) {
-    unsigned short status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(limit) : "st");
-    return status;
+    const long double rhs = binding_load_float(limit);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 long double mix(volatile Word* homes, CurvePacket& packet) {

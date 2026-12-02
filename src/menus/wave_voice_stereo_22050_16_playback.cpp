@@ -72,8 +72,7 @@ void __fastcall seek_stereo_22050_16_voice_004f1550(WaveVoice* voice, void*, flo
     auto& fields = *static_cast<volatile WaveVoice*>(voice);
     const auto* const block = static_cast<const volatile WaveBlock*>(fields.input.block);
     const auto bytes = block ? static_cast<std::uint32_t>(block->size) : 0u;
-    auto offset = static_cast<long double>(bytes);
-    __asm__ volatile("fmuls %1" : "+t"(offset) : "m"(fraction));
+    const auto offset = static_cast<long double>(bytes) * static_cast<long double>(fraction);
     const auto frame = static_cast<std::uint32_t>(core::binding_truncate_integer(offset)) & ~3u;
     fields.data = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(fields.input.block) + frame + 4);
 }
@@ -88,9 +87,8 @@ long double __fastcall stereo_voice_position_x87(WaveVoice* voice) {
     const auto cursor = reinterpret_cast<std::uintptr_t>(fields.data);
     const auto* const block = static_cast<const volatile WaveBlock*>(fields.input.block);
     const auto size = block ? block->size : std::int32_t{0};
-    auto bytes = static_cast<long double>(static_cast<std::int32_t>(cursor - base));
-    __asm__ volatile("fidivl %1" : "+t"(bytes) : "m"(size));
-    return bytes;
+    return static_cast<long double>(static_cast<std::int32_t>(cursor - base)) /
+        static_cast<long double>(size);
 }
 
 }

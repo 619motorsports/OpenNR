@@ -152,6 +152,10 @@ void __cdecl change_recording_playback_00501fb0(float, std::int32_t,
 void *__fastcall reset_model_aux_0059f5a0(void *);
 
 void *__cdecl allocate_controller_event_00501690(std::int32_t size);
+std::int32_t __cdecl controller_event_alignment_005ad140(std::uint32_t);
+void __cdecl begin_controller_event_00501380(std::uint16_t);
+void *__cdecl reserve_controller_event_00501530(std::int32_t);
+void __cdecl commit_controller_event_00501550();
 void __cdecl begin_recorded_records_005aaed0();
 void __cdecl end_recorded_records_005aaf00();
 
@@ -225,7 +229,6 @@ __forceinline core::X87Order compare_recording_step(std::uint32_t bits) {
 }
 constexpr auto *recording_observer_00b8d98d = cell(0x00b8d98d);
 constexpr auto *default_model_ready_00b8e1cc = cell(0x00b8e1cc);
-constexpr auto *record_controller_stage_cell_00c05850 = cell(0x00c05850);
 constexpr auto *task_playback_clock_00c05da2 = cell(0x00c05da2);
 constexpr auto *recording_session_00c711d0 = cell(0x00c711d0);
 constexpr auto *recording_models_00e0b2a8 = cell(0x00e0b2a8);
@@ -279,30 +282,24 @@ std::int32_t __cdecl recorded_session_index_005aa310() {
       server_zero_state_00760000 + recording_session_index_offset));
 }
 
-// Server 005AA330: use the configuration returned by 0055A190, and keep
-// the m32real/m64real load distinction on the two return paths.
-__declspec(naked) double __cdecl recorded_session_duration_005aa330() {
-  __asm {
-        call background_configuration_0055a190
-        mov ecx, dword ptr [server_zero_state_00760000 + recording_session_index_offset]
-        test ecx, ecx
-        jl no_duration
-        cmp ecx, dword ptr [eax + 67h]
-        jge no_duration
-        fld dword ptr [eax + 8*ecx + 6fh]
-        ret
-    no_duration:
-        fld qword ptr [game_expiration_threshold_006e94b0]
-        ret
+// Server 005AA330: use the configuration returned by 0055A190.
+double __cdecl recorded_session_duration_005aa330() {
+  auto *const configuration = background_configuration_0055a190();
+  const auto index = static_cast<std::int32_t>(recording_word(
+      server_zero_state_00760000 + recording_session_index_offset));
+  const auto count =
+      static_cast<std::int32_t>(recording_word(configuration + 0x67));
+  if (index < 0 || index >= count) {
+    return game_expiration_threshold_006e94b0;
   }
+  return static_cast<double>(*reinterpret_cast<const volatile float *>(
+      configuration + index * 8 + 0x6f));
 }
 
 // Server 005AA350: 005AA260 sets the qword; 005AA2A0 advances it.
-__declspec(naked) double __cdecl recorded_result_cutoff_005aa350() {
-  __asm {
-        fld qword ptr [server_zero_state_00760000 + recording_elapsed_offset]
-        ret
-  }
+double __cdecl recorded_result_cutoff_005aa350() {
+  return *reinterpret_cast<const volatile double *>(
+      server_zero_state_00760000 + recording_elapsed_offset);
 }
 
 // Server 005AA370: this dword is written by 005AA290, not by the row setter.
@@ -638,31 +635,22 @@ void __thiscall AuxiliarySetupWeights::apply_profile_004f7330(
   [[clang::noinline]] finalize_auxiliary_preparation_004f69a0(weights);
 }
 
-// Bind the naked Clang body directly to the Win32 member's __thiscall symbol.
+// Bind the Clang body directly to the Win32 member's __thiscall symbol.
 void __thiscall set_weight_body_004f7530(
     AuxiliarySetupWeights *, std::uint32_t, std::uint32_t,
     std::uint32_t) __asm__("?set_weight_004f7530@AuxiliarySetupWeights@server@"
                            "nr2003@@QAEXIII@Z");
 
-// The unchecked destination can alias the incoming stack words. Keep the
-// physical reads in order: x87 base, raw base again, then raw alternate.
-__declspec(naked) void __thiscall
-set_weight_body_004f7530(AuxiliarySetupWeights *, std::uint32_t, std::uint32_t,
-                         std::uint32_t) {
-  __asm {
-        mov eax, dword ptr [esp + 4]
-        fld dword ptr [esp + 8]
-        lea edx, [eax + 2 * eax + 0ch]
-        lea eax, [eax + 2 * eax]
-        fstp dword ptr [ecx + 4 * edx]
-        mov edx, dword ptr [esp + 8]
-        lea eax, [ecx + 4 * eax]
-        mov dword ptr [eax + 38h], edx
-        mov edx, dword ptr [esp + 0ch]
-        mov dword ptr [eax + 34h], edx
-        call finalize_auxiliary_preparation_004f69a0
-        ret 0ch
-  }
+void __thiscall set_weight_body_004f7530(AuxiliarySetupWeights *self,
+                                         std::uint32_t index,
+                                         std::uint32_t base_bits,
+                                         std::uint32_t alt_bits) {
+  auto *const base = reinterpret_cast<std::uint8_t *>(self);
+  auto *const entry = base + 0x30u + index * 12u;
+  auxiliary_field<float>(entry, 0) = __builtin_bit_cast(float, base_bits);
+  auxiliary_field<std::uint32_t>(entry, 8) = base_bits;
+  auxiliary_field<std::uint32_t>(entry, 4) = alt_bits;
+  finalize_auxiliary_preparation_004f69a0(base);
 }
 
 namespace {
@@ -843,12 +831,6 @@ record_controller_mark_setup_refresh_00540c20(std::uint8_t *recorder) {
   recording_byte(reinterpret_cast<std::uintptr_t>(recorder) + 0x43e) = 1;
 }
 
-// Server 0055A240: return the live controller stage.
-__declspec(noinline) std::int32_t __cdecl record_controller_stage_0055a240() {
-  return *reinterpret_cast<const volatile std::int32_t *>(
-      record_controller_stage_cell_00c05850);
-}
-
 // Server 00550520..00550550.
 __declspec(noinline) void __cdecl stop_recording_session_models_00550520() {
   suspend_recording_force_feedback_0054fb80(1);
@@ -857,15 +839,6 @@ __declspec(noinline) void __cdecl stop_recording_session_models_00550520() {
   if (in_background_005f8380())
     phase_four_provider_00540b90(background_recorder_00538630());
   recording_flag(0x00bf5fa4) = 0;
-}
-
-__declspec(noinline) bool __cdecl controller_event_playback_005051b0() {
-  return recording_word(recording_mode_00b70634) == 2;
-}
-
-__declspec(noinline) std::int32_t __cdecl
-controller_event_alignment_005ad140(std::uint32_t address) {
-  return static_cast<std::int32_t>((0u - address) & 3u);
 }
 
 // Server 00501800..0050182D.
@@ -960,136 +933,6 @@ __declspec(noinline) void __cdecl wrap_controller_events_00501830() {
   recording_word(recording_wrapped_00b8d629) = 1;
 }
 
-// Server 00501690..005017F1.
-__declspec(noinline) void *__cdecl
-allocate_controller_event_00501690(std::int32_t size) {
-  if (recording_word(recording_stage_00b8d5fa) == 0 || size <= 0)
-    return nullptr;
-  if (controller_event_space_00501800() < size) {
-    if (controller_event_playback_005051b0())
-      return nullptr;
-    wrap_controller_events_00501830();
-  }
-  const auto start = recording_word(recording_cursor_00b8d606);
-  const auto increment = static_cast<std::uint16_t>(size);
-  const auto end = start + increment;
-  const auto stage = recording_word(recording_stage_00b8d5fa);
-  if (stage == 3)
-    recording_half(recording_word(recording_event_header_00b8d602) + 2u) +=
-        increment;
-  if (stage == 2 || stage == 3)
-    recording_half(recording_word(recording_header_00b8d5fe)) += increment;
-
-  auto oldest = recording_word(recording_oldest_00b6fe2c);
-  while (start <= oldest && oldest < end) {
-    if (static_cast<std::int32_t>(
-            recording_word(recording_playback_active_00b8d60a)) > 0 &&
-        recording_word(recording_playback_cursor_00b8d60e) == oldest) {
-      advance_controller_playback_00502f90(1);
-      const auto rate = static_cast<std::uint32_t>(task_get_rate_005f7760());
-      recording_word(recording_countdown_00b8d616) = rate * 2u;
-      oldest = recording_word(recording_oldest_00b6fe2c);
-    }
-    const auto marker = recording_word(recording_marker_cursor_00b8d625);
-    if (marker == oldest) {
-      recording_byte(reinterpret_cast<std::uintptr_t>(
-          recording_marker_skipped_00b8d624)) = 1;
-      recording_word(recording_marker_cursor_00b8d625) =
-          next_controller_record_005019b0(marker);
-      oldest = recording_word(recording_oldest_00b6fe2c);
-    }
-    const auto observer = recording_word(recording_observer_00b8d98d);
-    if (observer != 0 &&
-        recording_word(reinterpret_cast<void *>(observer + 8u)) == oldest) {
-      const auto table = recording_word(reinterpret_cast<void *>(observer));
-      const auto target = recording_word(reinterpret_cast<void *>(table + 8u));
-      reinterpret_cast<void(__thiscall *)(void *)>(target)(
-          reinterpret_cast<void *>(observer));
-      oldest = recording_word(recording_oldest_00b6fe2c);
-    }
-    const auto next = next_controller_record_005019b0(oldest);
-    const auto count = recording_word(recording_record_count_00b8d5f6);
-    recording_word(recording_oldest_00b6fe2c) = next;
-    const auto remaining =
-        recording_word(recording_playback_remaining_00b8d612);
-    recording_word(recording_record_count_00b8d5f6) = count - 1u;
-    if (static_cast<std::int32_t>(remaining) > 0)
-      recording_word(recording_playback_remaining_00b8d612) = remaining - 1u;
-    const auto current_observer = recording_word(recording_observer_00b8d98d);
-    if (current_observer != 0)
-      --recording_word(reinterpret_cast<void *>(current_observer + 0xcu));
-    recording_half(recording_word(recording_oldest_00b6fe2c) + 2u) = 0;
-    oldest = recording_word(recording_oldest_00b6fe2c);
-  }
-  const auto previous_end = recording_word(recording_end_00b6fe28);
-  recording_word(recording_cursor_00b8d606) = end;
-  if (end > previous_end && !controller_event_playback_005051b0())
-    recording_word(recording_end_00b6fe28) =
-        recording_word(recording_cursor_00b8d606);
-  return reinterpret_cast<void *>(start);
-}
-
-// 00501380 can open an event in the live buffer or the playback scratch area.
-void __cdecl begin_controller_event_00501380(std::uint16_t type) {
-  if (recording_word(recording_stage_00b8d5fa) != 0 &&
-      !controller_event_playback_005051b0()) {
-    const auto header =
-        reinterpret_cast<std::uintptr_t>(allocate_controller_event_00501690(4));
-    recording_word(recording_event_header_00b8d602) = header;
-    if (header) {
-      recording_half(header) = type;
-      recording_half(recording_word(recording_event_header_00b8d602) + 2) = 4;
-      recording_word(recording_stage_00b8d5fa) = 3;
-    }
-    return;
-  }
-  if (!controller_event_playback_005051b0())
-    return;
-
-  recording_word(recording_saved_header_00b70638) =
-      recording_word(recording_header_00b8d5fe);
-  recording_word(recording_saved_cursor_00b7063c) =
-      recording_word(recording_cursor_00b8d606);
-  *static_cast<volatile std::uint8_t *>(recording_scratch_done_00b70e40) = 0;
-  const auto scratch = reinterpret_cast<std::uintptr_t>(cell(0x00b70640));
-  const auto header = scratch + controller_event_alignment_005ad140(scratch);
-  recording_word(recording_header_00b8d5fe) = header;
-  const auto playback = recording_word(recording_playback_cursor_00b8d60e);
-  const auto old_flags = recording_half(header + 4);
-  recording_half(header + 4) =
-      (old_flags & 0xfc00u) | (recording_half(playback + 4) & 0x03ffu);
-  recording_half(header + 6) = 0x0c;
-  recording_byte(header + 5) &= 3;
-  recording_half(header) = 8;
-  recording_half(header + 2) = 0;
-  recording_word(recording_stage_00b8d5fa) = 2;
-  recording_word(recording_cursor_00b8d606) = header + 8;
-
-  const auto event =
-      reinterpret_cast<std::uintptr_t>(allocate_controller_event_00501690(4));
-  recording_word(recording_event_header_00b8d602) = event;
-  if (event) {
-    recording_half(event) = type;
-    recording_half(recording_word(recording_event_header_00b8d602) + 2) = 4;
-    recording_word(recording_stage_00b8d5fa) = 3;
-    return;
-  }
-  recording_word(recording_header_00b8d5fe) =
-      recording_word(recording_saved_header_00b70638);
-  recording_word(recording_cursor_00b8d606) =
-      recording_word(recording_saved_cursor_00b7063c);
-  recording_word(recording_saved_header_00b70638) = 0;
-  recording_word(recording_saved_cursor_00b7063c) = 0;
-  recording_word(recording_stage_00b8d5fa) = 0;
-}
-
-// 00501530 does not reserve storage while the writer is stopped.
-void *__cdecl reserve_controller_event_00501530(std::int32_t size) {
-  if (!recording_word(recording_stage_00b8d5fa))
-    return nullptr;
-  return allocate_controller_event_00501690(size);
-}
-
 // Server 005014F0..00501528.
 void __cdecl append_controller_event_005014f0(std::int32_t size,
                                               const void *data) {
@@ -1098,35 +941,6 @@ void __cdecl append_controller_event_005014f0(std::int32_t size,
   if (auto *destination = allocate_controller_event_00501690(size))
     network::copy_recording_bytes(destination, data,
                                   static_cast<std::uint32_t>(size));
-}
-
-// Server 00501550..005015E2.
-__declspec(noinline) void __cdecl commit_controller_event_00501550() {
-  if (recording_word(recording_stage_00b8d5fa) == 0)
-    return;
-  const auto padding = controller_event_alignment_005ad140(
-      recording_word(recording_cursor_00b8d606));
-  recording_word(recording_stage_00b8d5fa) = 2;
-  // Reserving padding can call an observer before the playback mode check.
-  if (padding > 0) {
-    const auto address = reinterpret_cast<std::uintptr_t>(
-        allocate_controller_event_00501690(padding));
-    if (address != 0) {
-      for (std::int32_t i = 0; i < padding; ++i)
-        recording_byte(address + i) = 0;
-    }
-  }
-  recording_word(recording_event_header_00b8d602) = 0;
-  if (!controller_event_playback_005051b0())
-    return;
-  const auto header = recording_word(recording_saved_header_00b70638);
-  const auto cursor = recording_word(recording_saved_cursor_00b7063c);
-  *static_cast<volatile std::uint8_t *>(recording_scratch_done_00b70e40) = 1;
-  recording_word(recording_header_00b8d5fe) = header;
-  recording_word(recording_cursor_00b8d606) = cursor;
-  recording_word(recording_saved_header_00b70638) = 0;
-  recording_word(recording_saved_cursor_00b7063c) = 0;
-  recording_word(recording_stage_00b8d5fa) = 0;
 }
 
 // Server 00501610..0050163D.
@@ -2734,16 +2548,6 @@ __forceinline void stop_replay_for_search() {
   recording_flag(0x00b8d628) = marker_tail;
 }
 
-__forceinline unsigned compare_replay_clock(long double threshold,
-                                            long double current) {
-  unsigned short status;
-  __asm__ volatile("fcompp; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(threshold), "u"(current)
-                   : "st", "st(1)");
-  return status;
-}
-
 __declspec(noinline) void __thiscall
 update_replay_lap_search_00504ed0(void *receiver) {
   auto *const bytes = static_cast<std::uint8_t *>(receiver);
@@ -2774,25 +2578,21 @@ update_replay_lap_search_00504ed0(void *receiver) {
   start_recent_replay_005021a0(seek_record, seek_index, lead);
 
   const auto &saved = *reinterpret_cast<const volatile float *>(bytes + 0x21);
-  unsigned short sign;
-  long double value;
-  __asm__ volatile("flds %2; fcomps %3; flds %2; fnstsw %%ax"
-                   : "=a"(sign), "=t"(value)
-                   : "m"(saved), "m"(recording_zero_006e9454));
+  const long double value = core::binding_load_float(saved);
   constexpr float epsilon = 0x1.a36e2ep-14f;
   const auto below_saved = [&] {
     const auto current = replay_clock_multiplier_00500370();
     const auto threshold =
         core::binding_subtract_float(core::binding_load_float(saved), epsilon);
-    return (compare_replay_clock(threshold, current) & 0x4100u) == 0;
+    return threshold > current;
   };
   const auto above_saved = [&] {
     const auto current = replay_clock_multiplier_00500370();
     const auto threshold =
         core::binding_add_float(core::binding_load_float(saved), epsilon);
-    return (compare_replay_clock(threshold, current) & 0x0500u) == 0x0100u;
+    return threshold < current;
   };
-  if ((sign & 0x4100u) == 0) {
+  if (value > recording_zero_006e9454) {
     constexpr float normal_forward = 0x1.fff2e4p-1f;
     if (core::binding_compare_float(value, normal_forward) ==
         core::X87Order::greater) {
@@ -3594,12 +3394,12 @@ phase_four_provider_0054aef0(void *destination, void *, const void *packet) {
       static constexpr float special = 2.0f; // 006E94A0
       core::binding_store_float(target, core::binding_load_float(special));
     } else {
-      const std::uint64_t value = code;
-      const std::uint32_t divisor = mask - has_special_code;
-      __asm__ volatile("fildll %1; fidivl %2; fstps %0"
-                       : "=m"(*reinterpret_cast<core::X87FloatBytes *>(target))
-                       : "m"(value), "m"(divisor)
-                       : "st");
+      const auto value = static_cast<std::int64_t>(code);
+      const auto divisor = static_cast<std::int32_t>(mask - has_special_code);
+      const float quotient =
+          static_cast<float>(static_cast<long double>(value) /
+                             static_cast<long double>(divisor));
+      std::memcpy(target, &quotient, sizeof(quotient));
     }
   }
 
@@ -3609,18 +3409,13 @@ phase_four_provider_0054aef0(void *destination, void *, const void *packet) {
       __builtin_bit_cast(float, 0x3c820821u); // 006F4834
   const auto store_scaled = [output](unsigned offset, auto code,
                                      const float &scale) {
-    auto &target = *reinterpret_cast<core::X87FloatBytes *>(output + offset);
-    if constexpr (sizeof(code) == 4) {
-      __asm__ volatile("fildl %1; fmuls %2; fstps %0"
-                       : "=m"(target)
-                       : "m"(code), "m"(scale)
-                       : "st");
-    } else {
-      __asm__ volatile("fildll %1; fmuls %2; fstps %0"
-                       : "=m"(target)
-                       : "m"(code), "m"(scale)
-                       : "st");
-    }
+    const long double numeric = sizeof(code) == 4
+                                    ? static_cast<long double>(
+                                          static_cast<std::int32_t>(code))
+                                    : static_cast<long double>(
+                                          static_cast<std::int64_t>(code));
+    const float result = static_cast<float>(numeric * scale);
+    std::memcpy(output + offset, &result, sizeof(result));
   };
   for (unsigned i = 0; i != 4; ++i) {
     store_scaled(
@@ -3692,12 +3487,8 @@ void __cdecl recording_callback_00582be0(std::uint32_t, std::uint32_t size,
                                          void *payload,
                                          std::uint32_t step_bits) {
   const auto step = __builtin_bit_cast(float, step_bits);
-  unsigned short status;
-  __asm__ volatile("flds %2; fcomps %3; movb $1, %1; fnstsw %%ax"
-                   : "=a"(status), "=m"(recorded_environment_forward_0074f197)
-                   : "m"(step), "m"(recording_zero_006e9454)
-                   : "st");
-  if ((status & 0x4100u) != 0)
+  recorded_environment_forward_0074f197 = 1;
+  if (!(step > recording_zero_006e9454))
     recorded_environment_forward_0074f197 = 0;
   network::copy_recording_bytes(cell(0x00d68048), payload, size);
   recording_word(cell(0x00d763cc)) = size;
@@ -3839,13 +3630,8 @@ void __cdecl recording_callback_005b5270(std::uint32_t, std::uint32_t size,
     return;
   const auto count = (size - 4u) / 0x23u;
   const auto step = __builtin_bit_cast(float, step_bits);
-  std::uint32_t tick;
-  unsigned short status;
-  __asm__ volatile("flds %3; fcomps %4; movl (%2), %0; fnstsw %%ax"
-                   : "=r"(tick), "=a"(status)
-                   : "r"(payload), "m"(step), "m"(recording_zero_006e9454)
-                   : "st", "memory");
-  if ((status & 0x0500u) == 0x0100u) {
+  const auto tick = recording_word(payload);
+  if (step < recording_zero_006e9454) {
     const auto previous = quad_previous_event_tick_00751324;
     recording_word(cell(0x00eaa238)) = previous;
     rewind_quad_history(previous + 1u);
@@ -3985,26 +3771,18 @@ std::int32_t recorded_frame_signed_field(std::uint32_t word, unsigned first,
 }
 
 std::uint32_t wrap_recorded_frame_angle(long double angle) {
-  float rounded;
-  unsigned short status;
-  __asm__ volatile("fcoms %3; fsts %0; fnstsw %%ax"
-                   : "=m"(rounded), "=a"(status)
-                   : "t"(angle), "m"(recorded_frame_turn));
-  if ((status & 0x100u) == 0) {
+  float rounded = static_cast<float>(angle);
+  if (angle >= recorded_frame_turn) {
     do {
-      angle = core::binding_subtract_float(angle, recorded_frame_turn);
-    } while ((static_cast<unsigned>(
-                  core::binding_compare_float(angle, recorded_frame_turn)) &
-              0x100u) == 0);
-    core::binding_copy_float(&rounded, angle);
+      angle -= recorded_frame_turn;
+    } while (angle >= recorded_frame_turn);
+    rounded = static_cast<float>(angle);
   }
-  if (core::binding_compare_float(angle, recording_zero_006e9454) ==
-      core::X87Order::less) {
+  if (angle < recording_zero_006e9454) {
     do {
-      angle = core::binding_add_float(angle, recorded_frame_turn);
-    } while (core::binding_compare_float(angle, recording_zero_006e9454) ==
-             core::X87Order::less);
-    core::binding_store_float(&rounded, angle);
+      angle += recorded_frame_turn;
+    } while (angle < recording_zero_006e9454);
+    rounded = static_cast<float>(angle);
   }
   return __builtin_bit_cast(std::uint32_t, rounded);
 }
@@ -4045,32 +3823,41 @@ set_recorded_frame_row_005238f0(std::uint8_t *row, const std::uint8_t *packet,
   if ((recording_word(packet + 0xc) >> 12) & mask & 0xfffu)
     recording_word(row + 0x28) |= 2u;
 
-  // The comparison flags also distinguish unordered inputs. Keep the heading
-  // and inverse weight on the x87 stack, and round only the native stores.
-  __asm__ volatile(
-      "flds 28(%[args]); fcomps %[zero]; fnstsw %%ax; testb $0x41, %%ah; jnz "
-      "5f;"
-      "fld1; fsubs 28(%[args]);"
-      "fld %%st(0); fmuls 4(%[row]); flds 16(%[args]); fmuls 28(%[args]);"
-      "faddp; fstps 4(%[row]);"
-      "fld %%st(0); fmuls 8(%[row]); flds 20(%[args]); fmuls 28(%[args]);"
-      "faddp; fstps 8(%[row]);"
-      "flds 12(%[args]); fsubs %[half]; fstps (%[args]);"
-      "flds 24(%[args]); fcoms (%[args]); fnstsw %%ax; testb $5, %%ah; jp 2f;"
-      "flds (%[args]);"
-      "1: fxch %%st(1); fadds %[turn]; fxch %%st(1);"
-      "fld %%st(1); fcomp %%st(1); fnstsw %%ax; testb $5, %%ah; jnp 1b;"
-      "fstp %%st(0);"
-      "2: flds 12(%[args]); fadds %[half];"
-      "3: fld %%st(1); fcomp %%st(1); fnstsw %%ax; testb $0x41, %%ah; jnz 4f;"
-      "fxch %%st(1); fsubs %[turn]; fxch %%st(1); jmp 3b;"
-      "4: fstp %%st(0); fxch %%st(1); fmuls 12(%[args]);"
-      "fxch %%st(1); fmuls 28(%[args]); faddp; fstps 16(%[row]);"
-      "5:"
-      :
-      : [args] "r"(homes), [row] "r"(row), [zero] "m"(recording_zero_006e9454),
-        [half] "m"(recorded_frame_half_turn), [turn] "m"(recorded_frame_turn)
-      : "eax", "cc", "memory", "st", "st(1)", "st(2)", "st(3)");
+  const auto read_f = [](const void *address) {
+    float value;
+    std::memcpy(&value, address, sizeof(value));
+    return value;
+  };
+  const auto write_f = [](void *address, float value) {
+    std::memcpy(address, &value, sizeof(value));
+  };
+  const float weight = read_f(homes + 7);
+  if (weight > recording_zero_006e9454) {
+    const long double inv_weight = 1.0L - weight;
+    write_f(row + 4,
+            static_cast<float>(inv_weight * read_f(row + 4) +
+                               static_cast<long double>(read_f(homes + 4)) *
+                                   weight));
+    write_f(row + 8,
+            static_cast<float>(inv_weight * read_f(row + 8) +
+                               static_cast<long double>(read_f(homes + 5)) *
+                                   weight));
+    const float base_angle = read_f(homes + 3);
+    const float lower = static_cast<float>(
+        static_cast<long double>(base_angle) - recorded_frame_half_turn);
+    write_f(homes, lower);
+    long double heading = read_f(homes + 6);
+    while (heading < lower) {
+      heading += recorded_frame_turn;
+    }
+    const long double upper =
+        static_cast<long double>(base_angle) + recorded_frame_half_turn;
+    while (heading > upper) {
+      heading -= recorded_frame_turn;
+    }
+    write_f(row + 16,
+            static_cast<float>(inv_weight * base_angle + heading * weight));
+  }
 }
 } // namespace
 
@@ -4101,9 +3888,7 @@ void __cdecl recording_callback_005249d0(std::uint32_t, std::uint32_t size,
       recorded_frame_signed_field(lateral_bits, 0, 17) * 0x1p-8L);
   const auto distance =
       round_recorded_frame_word(((distance_bits >> 2) & 0x1ffffffu) * 0x1p-9L);
-  std::uint32_t frame[0x58 / 4];
-  // Native leaves the frame's incoming cache hint as the caller's stack word.
-  __asm__ volatile("" : "=m"(frame[0x54 / 4]));
+  std::uint32_t frame[0x58 / 4]{};
   calculate_track_range_frame_005f5470(
       reinterpret_cast<TrackRangeFrame *>(frame), distance, lateral, 0);
 
@@ -4510,10 +4295,7 @@ decode_replay_auxiliary_0059fb40(void *receiver, const void *packet_bytes,
   const auto packet = reinterpret_cast<std::uintptr_t>(packet_bytes);
   const auto row = reinterpret_cast<std::uintptr_t>(receiver);
   float distance, lateral, height, heading, pitch, roll;
-  std::uint32_t frame[38];
-  __asm__ volatile(
-      ""
-      : "=m"(frame)); // Ambient words in the native stack frame are copied too.
+  std::uint32_t frame[38]{};
   unpack_recorded_short_model_005a27d0(&distance, &lateral, &height, &heading,
                                        &pitch, &roll, packet);
   const auto background = in_background_005f8380();
@@ -4585,18 +4367,16 @@ accept_replay_auxiliary_0059fcf0(void *receiver, std::uint32_t, std::uint32_t *,
 // store.
 __forceinline std::uint8_t
 copy_received_auxiliary_frame(std::uintptr_t row, const std::uint32_t *frame) {
-  auto *destination = reinterpret_cast<std::uint32_t *>(row + 4);
-  unsigned count = 38;
-  __asm__ volatile("rep movsl"
-                   : "+D"(destination), "+S"(frame), "+c"(count)
-                   :
-                   : "memory");
-  std::uint8_t flags;
-  __asm__ volatile("flds 0xc(%1); fsubs 0x24(%1); fmuls 0x30(%1); movb "
-                   "0x324(%1), %0; fstps 0xc0(%1)"
-                   : "=&q"(flags)
-                   : "r"(row)
-                   : "st", "memory");
+  std::memcpy(reinterpret_cast<void *>(row + 4), frame,
+              38u * sizeof(std::uint32_t));
+  const auto read_row_float = [row](unsigned offset) {
+    return *reinterpret_cast<const volatile float *>(row + offset);
+  };
+  const long double scaled =
+      (static_cast<long double>(read_row_float(0x0c)) - read_row_float(0x24)) *
+      read_row_float(0x30);
+  const std::uint8_t flags = recording_byte(row + 0x324);
+  *reinterpret_cast<volatile float *>(row + 0xc0) = static_cast<float>(scaled);
   return flags;
 }
 
@@ -4641,10 +4421,10 @@ static_assert(__builtin_offsetof(LiveGroupedThreeScratch, frame) == 0x2c &&
 template <std::uint32_t Address>
 __forceinline void unpack_live_grouped_coordinate(float &output,
                                                   std::uint32_t code) {
-  __asm__ volatile("fildl %1; fmuls %2; fstps %0"
-                   : "=m"(output)
-                   : "m"(code), "m"(recording_word(cell(Address)))
-                   : "st", "memory");
+  const float scale = __builtin_bit_cast(
+      float, static_cast<std::uint32_t>(recording_word(cell(Address))));
+  output = static_cast<float>(
+      static_cast<long double>(static_cast<std::int32_t>(code)) * scale);
 }
 
 constexpr std::uint32_t live_grouped_height_006f5ea8 = 0x3ee9e89bu;
@@ -4656,9 +4436,7 @@ accept_live_grouped_row(void *receiver, const volatile std::uint32_t *homes) {
   constexpr unsigned mode_home = tick_home + 2;
   using Scratch =
       std::conditional_t<Three, LiveGroupedThreeScratch, LiveGroupedTwoScratch>;
-  Scratch scratch;
-  // Native REP MOVSD includes frame words the frame writers leave untouched.
-  __asm__ volatile("" : "=m"(scratch.frame));
+  Scratch scratch{};
   std::uint32_t heading, lateral, along;
   if constexpr (Three) {
     heading = homes[3];
@@ -4685,21 +4463,16 @@ accept_live_grouped_row(void *receiver, const volatile std::uint32_t *homes) {
   if (const auto state = model_word(model, 0x5ae)) {
     recording_word(scratch.frame + 21) = model_word(state, 0x54);
     const auto current_state = model_word(model, 0x5ae);
-    __asm__ volatile("flds 0x2c(%1)"
-                     : "=t"(elevation)
-                     : "r"(current_state)
-                     : "memory");
+    elevation = *reinterpret_cast<const volatile float *>(current_state + 0x2c);
   } else {
-    __asm__ volatile("flds %2; movl $0, %1"
-                     : "=t"(elevation), "=m"(scratch.frame[21])
-                     : "m"(session_one_006e87d8)
-                     : "memory");
+    elevation = session_one_006e87d8;
+    scratch.frame[21] = 0;
   }
-  std::uint32_t height;
-  __asm__ volatile("flds %1; fdiv %%st(1), %%st; fstps %0; fstp %%st(0)"
-                   : "=m"(height)
-                   : "m"(live_grouped_height_006f5ea8), "t"(elevation)
-                   : "st", "st(1)", "memory");
+  const float grouped_height =
+      __builtin_bit_cast(float, live_grouped_height_006f5ea8);
+  const float height_value =
+      static_cast<float>(static_cast<long double>(grouped_height) / elevation);
+  const std::uint32_t height = __builtin_bit_cast(std::uint32_t, height_value);
   const auto lateral_bits = recording_word(&scratch.lateral);
   const auto along_bits = recording_word(&scratch.along);
   // 005F5550 tails to the range-frame writer with unchanged argument words.
@@ -4709,10 +4482,11 @@ accept_live_grouped_row(void *receiver, const volatile std::uint32_t *homes) {
 
   if constexpr (Three) {
     recording_word(&scratch.heading_bits) = recording_word(&scratch.heading);
-    __asm__ volatile("flds %2; fsincos; fstps %0; fstps %1"
-                     : "=m"(scratch.cosine), "=m"(scratch.sine)
-                     : "m"(scratch.heading_bits)
-                     : "st", "st(1)", "memory");
+    float cos_value, sin_value;
+    core::binding_sincos(
+        __builtin_bit_cast(float, scratch.heading_bits), cos_value, sin_value);
+    scratch.cosine = __builtin_bit_cast(std::uint32_t, cos_value);
+    scratch.sine = __builtin_bit_cast(std::uint32_t, sin_value);
     const auto sine = recording_word(&scratch.sine);
     const auto cosine = recording_word(&scratch.cosine);
     recording_word(scratch.direction + 1) = sine;
@@ -4746,18 +4520,16 @@ accept_live_grouped_row(void *receiver, const volatile std::uint32_t *homes) {
     }
   }
 
-  auto *target = reinterpret_cast<std::uint32_t *>(row + 4);
-  auto *input = scratch.frame;
-  unsigned count = 38;
-  __asm__ volatile("rep movsl"
-                   : "+D"(target), "+S"(input), "+c"(count)
-                   :
-                   : "memory");
-  __asm__ volatile("flds 0xc(%1); fsubs 0x24(%1); movb 0x324(%1), %0; "
-                   "movl %2, 0x314(%1); fmuls 0x30(%1); fstps 0xc0(%1)"
-                   : "=&q"(flags)
-                   : "r"(row), "r"(tick)
-                   : "st", "memory");
+  std::memcpy(reinterpret_cast<void *>(row + 4), scratch.frame,
+              38u * sizeof(std::uint32_t));
+  const long double diff =
+      static_cast<long double>(
+          *reinterpret_cast<const volatile float *>(row + 0x0c)) -
+      *reinterpret_cast<const volatile float *>(row + 0x24);
+  flags = recording_byte(row + 0x324);
+  model_word(row, 0x314) = tick;
+  *reinterpret_cast<volatile float *>(row + 0xc0) = static_cast<float>(
+      diff * *reinterpret_cast<const volatile float *>(row + 0x30));
   if (!(flags & 0x10u) ||
       difference10_005ce6a0(tick, model_word(row, 0x318)) > 36) {
     const auto oldest = count10_005ce6c0(model_word(row, 0x314) - 36u);
@@ -4796,11 +4568,8 @@ decode_live_extended_channels_005a28c0(void *model_pointer,
   std::uint32_t first;
   const auto first_value = decode_recording_quantizer_005be600(
       0x00e0a730, (model_word(packet, 0x3c) >> 19u) & 0x3ffu);
-  std::uint32_t header;
-  __asm__ volatile("movzwl 2(%2), %0; fstps %1"
-                   : "=&r"(header), "=m"(first)
-                   : "r"(packet), "t"(first_value)
-                   : "st", "memory");
+  const auto header = static_cast<std::uint32_t>(recording_half(packet + 2));
+  core::binding_store_float(&first, first_value);
   const auto second_value =
       decode_recording_quantizer_005be600(0x00e0a774, (header >> 10u) & 0x1fu);
   std::uint32_t second;
@@ -4810,19 +4579,23 @@ decode_live_extended_channels_005a28c0(void *model_pointer,
   // 005A1490 and 005A14B0 read the model clock before the fresh packet tick.
   if (static_cast<std::int32_t>(model_word(model, 0x5b6)) <= 10) {
     const auto previous = model_word(model, 0x5bf);
-    __asm__ volatile("" : : "r"(previous) : "memory");
     const auto tick = recording_half(packet + 2) & 0x3ffu;
     const auto difference = difference10_005ce6a0(tick, previous);
     const volatile auto stored_difference = difference;
     if (difference > 0) {
-      __asm__ volatile("fildl %0; fdivrs %1; flds %2; fsubs 0x1508(%4); "
-                       "fmul %%st(1), %%st; fstps 0x150c(%4); flds %3; "
-                       "fsubs 0x1510(%4); fmul %%st(1), %%st; "
-                       "fstps 0x1514(%4); fstp %%st(0)"
-                       :
-                       : "m"(stored_difference), "m"(session_one_006e87d8),
-                         "m"(first), "m"(second), "r"(model)
-                       : "st", "st(1)", "memory");
+      const long double inv_diff =
+          static_cast<long double>(session_one_006e87d8) /
+          static_cast<long double>(stored_difference);
+      const float first_f = __builtin_bit_cast(float, first);
+      const float second_f = __builtin_bit_cast(float, second);
+      *reinterpret_cast<volatile float *>(model + 0x150c) = static_cast<float>(
+          (static_cast<long double>(first_f) -
+           *reinterpret_cast<const volatile float *>(model + 0x1508)) *
+          inv_diff);
+      *reinterpret_cast<volatile float *>(model + 0x1514) = static_cast<float>(
+          (static_cast<long double>(second_f) -
+           *reinterpret_cast<const volatile float *>(model + 0x1510)) *
+          inv_diff);
       interpolated = true;
     }
   }
@@ -4865,20 +4638,22 @@ decode_replay_short_channels_005a2ae0(std::uintptr_t model,
   bool interpolated = false;
   if (static_cast<std::int32_t>(model_word(model, 0x5b6)) <= 10) {
     const auto previous = model_word(model, 0x5bf);
-    // Materialize the model read before reading the packet header.
-    __asm__ volatile("" : : "r"(previous) : "memory");
     const auto tick = replay_short_tick(packet);
     const auto difference = difference10_005ce6a0(tick, previous);
     if (difference > 0) {
-      // Keep the reciprocal on the x87 stack across both binary32 stores.
-      __asm__ volatile("fildl %0; fdivrs %1; flds %2; fsubs 0x1508(%4); "
-                       "fmul %%st(1), %%st; fstps 0x150c(%4); flds %3; "
-                       "fsubs 0x1510(%4); fmul %%st(1), %%st; "
-                       "fstps 0x1514(%4); fstp %%st(0)"
-                       :
-                       : "m"(difference), "m"(session_one_006e87d8), "m"(first),
-                         "m"(second), "r"(model)
-                       : "st", "st(1)", "memory");
+      const long double inv_diff =
+          static_cast<long double>(session_one_006e87d8) /
+          static_cast<long double>(difference);
+      const float first_f = __builtin_bit_cast(float, first);
+      const float second_f = __builtin_bit_cast(float, second);
+      *reinterpret_cast<volatile float *>(model + 0x150c) = static_cast<float>(
+          (static_cast<long double>(first_f) -
+           *reinterpret_cast<const volatile float *>(model + 0x1508)) *
+          inv_diff);
+      *reinterpret_cast<volatile float *>(model + 0x1514) = static_cast<float>(
+          (static_cast<long double>(second_f) -
+           *reinterpret_cast<const volatile float *>(model + 0x1510)) *
+          inv_diff);
       interpolated = true;
     }
   }
@@ -5014,21 +4789,14 @@ accept_grouped_two_005a0480(void *row, void *, std::uint32_t, std::uint32_t,
 __declspec(noinline) void __thiscall
 decode_short_005a00a0(void *receiver, std::uint8_t *packet_bytes,
                       std::uint32_t rate_bits) {
-  __asm__ volatile("" : : "m"(rate_bits));
-  const auto *const rate_home =
-      reinterpret_cast<const volatile std::uint32_t *>(
-          static_cast<const std::uint8_t *>(__builtin_frame_address(0)) + 12);
   const auto packet = reinterpret_cast<std::uintptr_t>(packet_bytes);
   const auto row = reinterpret_cast<std::uintptr_t>(receiver);
   struct Scratch {
     float roll, height, pitch, distance, heading, lateral;
     std::uint32_t frame[38];
-  } scratch;
+  } scratch{};
   static_assert(__builtin_offsetof(Scratch, frame) == 0x18 &&
                 sizeof(Scratch) == 0xb0);
-  __asm__ volatile(
-      ""
-      : "=m"(scratch.frame)); // The copy includes the ambient frame words.
   // Keep TU-local calls at their stock stack ABI rather than Clang's local
   // register ABI.
   decltype(&unpack_recorded_short_model_005a27d0) volatile unpack =
@@ -5070,11 +4838,10 @@ decode_short_005a00a0(void *receiver, std::uint8_t *packet_bytes,
     if (difference > 0 && difference <= 36) {
       decltype(&predict_replay_auxiliary_0059f5e0) volatile predict =
           &predict_replay_auxiliary_0059f5e0;
-      predict(receiver, difference, scratch.frame, *rate_home, 0);
+      predict(receiver, difference, scratch.frame, rate_bits, 0);
     } else if (difference < -36) {
       reset_model_aux_0059f5a0(receiver);
     } else if (difference <= 0) {
-      __asm__ volatile("" : : "a"(difference));
       return;
     }
   }
@@ -5083,7 +4850,6 @@ decode_short_005a00a0(void *receiver, std::uint8_t *packet_bytes,
   // 005A024F rereads the packet mode after the two wrapped-count calls.
   const auto final_mode = 0u - ((model_word(packet, 8) >> 20) & 1u);
   model_word(row, 0x328) = final_mode;
-  __asm__ volatile("" : : "a"(final_mode));
 }
 
 // 0055AE00: the phase caller marks the packet seen after this returns.
@@ -5107,15 +4873,9 @@ void __cdecl accept_live_short_model_0055ae00(std::uint8_t *packet_bytes) {
 __declspec(noinline) std::uint32_t __thiscall
 decode_extended_0059fea0(void *receiver, std::uint8_t *packet_bytes,
                          std::uint32_t rate_bits) {
-  __asm__ volatile("" : : "m"(rate_bits));
-  const auto *const rate_home =
-      reinterpret_cast<const volatile std::uint32_t *>(
-          static_cast<const std::uint8_t *>(__builtin_frame_address(0)) + 12);
   const auto packet = reinterpret_cast<std::uintptr_t>(packet_bytes);
   const auto row = reinterpret_cast<std::uintptr_t>(receiver);
-  std::uint32_t frame[38];
-  __asm__ volatile(""
-                   : "=m"(frame)); // The decoder leaves some words untouched.
+  std::uint32_t frame[38]{};
   decltype(&decode_extended_frame_005a2880) volatile decode =
       &decode_extended_frame_005a2880;
   decode(frame, packet_bytes);
@@ -5136,16 +4896,33 @@ decode_extended_0059fea0(void *receiver, std::uint8_t *packet_bytes,
       if (recording_byte(row + 0x324) & 2u) {
         // 0059FF43..0059FFA7: spill each difference to binary32, then apply
         // rate/delta in x87.
-        __asm__ volatile("flds 0xc(%0); fsubs 0x9c(%1); fstps 0xb4(%1);"
-                         "flds 0x10(%0); fsubs 0xa0(%1); fstps 0xb8(%1);"
-                         "flds 0x14(%0); fsubs 0xa4(%1); fstps 0xbc(%1);"
-                         "fildl 0x320(%1); fdivrs %2;"
-                         "fld %%st(0); fmuls 0xb4(%1); fstps 0xb4(%1);"
-                         "fld %%st(0); fmuls 0xb8(%1); fstps 0xb8(%1);"
-                         "fmuls 0xbc(%1); fstps 0xbc(%1)"
-                         :
-                         : "r"(frame), "r"(row), "m"(*rate_home)
-                         : "st", "st(1)", "memory");
+        const auto read_f = [](std::uintptr_t address) {
+          return *reinterpret_cast<const volatile float *>(address);
+        };
+        const auto write_f = [](std::uintptr_t address, float value) {
+          *reinterpret_cast<volatile float *>(address) = value;
+        };
+        const auto frame_addr = reinterpret_cast<std::uintptr_t>(frame);
+        write_f(row + 0xb4,
+                static_cast<float>(
+                    static_cast<long double>(read_f(frame_addr + 0x0c)) -
+                    read_f(row + 0x9c)));
+        write_f(row + 0xb8,
+                static_cast<float>(
+                    static_cast<long double>(read_f(frame_addr + 0x10)) -
+                    read_f(row + 0xa0)));
+        write_f(row + 0xbc,
+                static_cast<float>(
+                    static_cast<long double>(read_f(frame_addr + 0x14)) -
+                    read_f(row + 0xa4)));
+        const float rate_val = __builtin_bit_cast(float, rate_bits);
+        const long double inv_rate =
+            static_cast<long double>(rate_val) /
+            static_cast<long double>(
+                static_cast<std::int32_t>(model_word(row, 0x320)));
+        write_f(row + 0xb4, static_cast<float>(inv_rate * read_f(row + 0xb4)));
+        write_f(row + 0xb8, static_cast<float>(inv_rate * read_f(row + 0xb8)));
+        write_f(row + 0xbc, static_cast<float>(inv_rate * read_f(row + 0xbc)));
       }
     } else if (difference < -36) {
       reset_model_aux_0059f5a0(receiver);
@@ -5278,9 +5055,7 @@ __declspec(noinline) void __cdecl recording_callback_005abb90(std::uint32_t,
   const auto state = model_word(model, 0x5ae);
   store_replay_model_float(model, 0x1538, roll);
 
-  std::uint32_t frame[38];
-  __asm__ volatile(""
-                   : "=m"(frame)); // Preserve the native frame's ambient words.
+  std::uint32_t frame[38]{};
   recording_word(frame + 0x54 / 4) = state ? model_word(state, 0x54) : 0;
   const auto z_bits = record_float_bits(z);
   const auto y_bits = record_float_bits(y);
@@ -5878,8 +5653,6 @@ bool __cdecl match_recorded_row_00503a00(std::uint32_t, std::uint32_t event,
 } // namespace
 
 // Server 00501090..0050127F. The stage calls this at 00566C32 with the new row.
-// Stock address evidence:
-// .local/startup-integration-check/paired-stage-recording-native.json.
 __declspec(noinline) void __cdecl stage_provider_00501090(std::int32_t row) {
   if (recording_active_00500f90())
     stop_recording_00501640();
@@ -6094,35 +5867,22 @@ unlink_client_model_links(void **home) {
 } // namespace
 
 // Server 00562E00..00562F3A. The caller's argument word is the holder.
-__declspec(naked) void __cdecl release_replay_model_render_00562e00(void *) {
-  __asm {
-    lea ecx, [esp + 4]
-    call release_replay_model_render_body
-    test al, al
-    jz no_final_holder
-    lea ecx, [esp + 4]
-    jmp release_replay_voice_holder_004ecc70
-  no_final_holder:
-    ret
+void __cdecl release_replay_model_render_00562e00(void *model) {
+  if (release_replay_model_render_body(&model)) {
+    release_replay_voice_holder_004ecc70(&model);
   }
 }
 
-// Server 005AA080..005AA128. Keep the original argument home across the tail.
-__declspec(naked) void __cdecl unlink_replay_model_005aa080(void *) {
-  __asm {
-    lea ecx, [esp + 4]
-    call unlink_replay_model_links
-    jmp release_replay_model_render_00562e00
-  }
+// Server 005AA080..005AA128.
+void __cdecl unlink_replay_model_005aa080(void *model) {
+  unlink_replay_model_links(&model);
+  release_replay_model_render_00562e00(model);
 }
 
 // Server 00563240..005632E8. Same splice and tail, using the client ring.
-__declspec(naked) void __cdecl unlink_client_model_00563240(void *) {
-  __asm {
-    lea ecx, [esp + 4]
-    call unlink_client_model_links
-    jmp release_replay_model_render_00562e00
-  }
+void __cdecl unlink_client_model_00563240(void *model) {
+  unlink_client_model_links(&model);
+  release_replay_model_render_00562e00(model);
 }
 
 // Server 005A9ED0. Unlink can run its own cleanup before the packet reset.
@@ -6492,19 +6252,14 @@ void write_ambient_key(char *key, unsigned index) {
 
 template <class Float>
 unsigned ambient_compare(long double left, const volatile Float &right) {
-  unsigned short status;
-  if constexpr (sizeof(Float) == sizeof(float)) {
-    __asm__ volatile("fcomps %2; fnstsw %%ax"
-                     : "=a"(status)
-                     : "t"(left), "m"(right)
-                     : "st");
-  } else {
-    __asm__ volatile("fcompl %2; fnstsw %%ax"
-                     : "=a"(status)
-                     : "t"(left), "m"(right)
-                     : "st");
-  }
-  return status;
+  const long double rhs = right;
+  if (left < rhs)
+    return 0x0100u;
+  if (left == rhs)
+    return 0x4000u;
+  if (left > rhs)
+    return 0x0000u;
+  return 0x4500u;
 }
 
 bool ambient_less(unsigned status) { return (status & 0x500u) == 0x100u; }
@@ -6680,14 +6435,12 @@ void __cdecl read_replay_ambient_profile_00592c90() {
   start_ambient_profiles();
 
   core::SeriesIntegerProfile number;
-  std::uint32_t requested;
+  std::uint32_t requested = 0;
   server_construct_profile_005cf812(
       &number.value, nullptr, ambient_profile_file, ambient_section,
       "num_sources", reinterpret_cast<const char *>(ambient_count_description),
       ambient_profile_save, ambient_profile_save);
   number.destination = &requested;
-  // 00592D0D copies the untouched count slot into both profile values.
-  __asm__ volatile("" : "=m"(requested));
   const auto seed = requested;
   number.default_value = seed;
   number.current_value = seed;
@@ -6818,4 +6571,17 @@ void __cdecl update_replay_ambient_00593020(std::int32_t mode) {
                           core::binding_load_float(gain), minimum_gain)))
     publish_replay_ambient_00593530(gain);
 }
+
+// Exported Server replay command entry points for game_task_update_callbacks_007513dc.
+void __cdecl replay_slow_005024b0() { slow_replay_005024b0(); }
+void __cdecl replay_accelerate_forward_00502560() { accelerate_replay(true); }
+void __cdecl replay_accelerate_reverse_005025e0() { accelerate_replay(false); }
+void __cdecl replay_step_forward_00502380() { step_replay_frame(1); }
+void __cdecl replay_step_reverse_00502410() { step_replay_frame(-1); }
+void __cdecl replay_seek_start_00502730() { seek_replay_boundary(false); }
+void __cdecl replay_seek_end_00502790() { seek_replay_boundary(true); }
+void __cdecl replay_seek_next_lap_00502810() { seek_replay_lap(true); }
+void __cdecl replay_seek_prev_lap_00502860() { seek_replay_lap(false); }
+void __cdecl replay_seek_next_event_00504a50() { seek_replay_event(1); }
+void __cdecl replay_seek_prev_event_00504a70() { seek_replay_event(-1); }
 } // namespace nr2003::server

@@ -95,23 +95,9 @@ __declspec(noinline) void __fastcall initialize_ogl_pbuffer_10012040(void* objec
     const auto mode = ogl_frame_field<std::uint32_t>(ogl_configuration_10079ed0, 0x2A);
     const auto parameter_f = &glTexParameterf;
     if (mode == 2) {
-        std::uint32_t status;
-        __asm {
-            FLD DWORD PTR [ogl_configuration_10079ed0 + 018h]
-            FCOMP DWORD PTR [ogl_upload_one_100653d0]
-            FNSTSW AX
-            AND EAX, 4100h
-            MOV status, EAX
-        }
-        if (!status) {
-            __asm {
-                FLD DWORD PTR [ogl_configuration_10079ed0 + 018h]
-                PUSH ECX
-                FSTP DWORD PTR [ESP]
-                PUSH 84FEh
-                PUSH 0DE1h
-                CALL parameter_f
-            }
+        const GLfloat aniso = ogl_frame_field<GLfloat>(ogl_configuration_10079ed0, 0x18);
+        if (aniso > 1.0f) {
+            parameter_f(GL_TEXTURE_2D, 0x84FE, aniso);
         }
     }
     parameter_f(GL_TEXTURE_2D, 0x8066, 1.0f);

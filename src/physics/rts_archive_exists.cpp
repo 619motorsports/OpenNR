@@ -14,67 +14,34 @@ static_assert(offsetof(ExistsPacket, result) == 3);
 static_assert(offsetof(ExistsPacket, arguments) == 4);
 }
 
-__declspec(noinline) std::uint32_t __cdecl archive_exists_slow(const char*) {
-    volatile std::uint32_t* words;
-    std::uint32_t result;
-    __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
-        call dword ptr [rts_memory_dispatch_enabled_1002bb98]
-        mov result, eax
+// rts.dll 10005E80, 97 bytes.
+std::uint32_t __cdecl rts_file_exists_10005e80(const char* name) {
+    if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_direct_enabled_1002bb9c))() == 1) {
+        return rts_directory_raw_10005e50(reinterpret_cast<std::uintptr_t>(name));
     }
-    if (static_cast<std::uint8_t>(result) != 1) {
-        __asm {
-            call dword ptr [rts_memory_unavailable_1002bb94]
-            mov result, eax
-        }
-        return result & 0xffffff00;
+    if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_dispatch_enabled_1002bb98))() != 1) {
+        (*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_unavailable_1002bb94))();
+        return 0;
     }
     ExistsPacket packet;
-    packet.arguments[4] = 0;
+    packet.arguments[0] = reinterpret_cast<std::uintptr_t>(&name);
     packet.arguments[1] = 0;
     packet.arguments[2] = 0;
     packet.arguments[3] = 0;
-    packet.arguments[0] = reinterpret_cast<std::uintptr_t>(words);
-    auto* arguments = packet.arguments;
-    auto* output = &packet.result;
-    __asm {
-        push arguments
-        push output
-        push offset rts_directory_operation_10005290
-        call dword ptr [rts_memory_dispatch_1002bba0]
-        add esp, 12
-        mov result, eax
-    }
-    return (result & 0xffffff00) | packet.result;
-}
-
-// rts.dll 10005E80, 97 bytes. Both branches retain the actual incoming name word.
-__declspec(naked) std::uint32_t __cdecl rts_file_exists_10005e80(const char*) {
-    __asm {
-        call dword ptr [rts_memory_direct_enabled_1002bb9c]
-        cmp al, 1
-        jne slow
-        jmp rts_directory_raw_10005e50
-    slow:
-        jmp archive_exists_slow
-    }
+    packet.arguments[4] = 0;
+    (*reinterpret_cast<RtsMemoryDispatch volatile*>(&rts_memory_dispatch_1002bba0))(
+        rts_directory_operation_10005290, reinterpret_cast<void**>(const_cast<std::uint8_t*>(&packet.result)), packet.arguments);
+    return packet.result;
 }
 
 // rts.dll 100096F0, 283 bytes. The drive and archive scratch occupy one native 0x130-byte region.
-__declspec(noinline) std::uint32_t __cdecl rts_archive_exists_search_100096f0(const char*) {
-    volatile std::uint32_t* words;
-    __asm {
-        lea eax, [ebp + 8]
-        mov words, eax
-    }
+std::uint32_t __cdecl rts_archive_exists_search_100096f0(const char* name) {
     struct Scratch { std::uint32_t drive; std::uint8_t file[0x12c]; } scratch;
     static_assert(sizeof(Scratch) == 0x130);
     static_assert(offsetof(Scratch, file) == 4);
     auto result = rts_file_get_drive_100062c0(&scratch.drive);
     if (result != 1) return result & 0xffffff00;
     result = rts_file_set_drive_10006980(field<std::uint32_t>(rts_file_primary_drive_1003deec));
-    const auto* name = reinterpret_cast<const char*>(words[0]);
     if (result == 1) {
         result = rts_file_exists_10005e80(name);
         if (static_cast<std::uint8_t>(result)) return (result & 0xffffff00) | 1;
@@ -100,12 +67,12 @@ __declspec(noinline) std::uint32_t __cdecl rts_archive_exists_search_100096f0(co
     return file->destroy_10008630() & 0xffffff00;
 }
 
-// rts.dll 10008730 and 10008350, 5 bytes each. Retain both genuine public tail entries.
-__declspec(naked) std::uint32_t __cdecl rts_archive_exists_bridge_10008730(const char*) {
-    __asm jmp rts_archive_exists_search_100096f0
+// rts.dll 10008730 and 10008350, 5 bytes each.
+std::uint32_t __cdecl rts_archive_exists_bridge_10008730(const char* name) {
+    return rts_archive_exists_search_100096f0(name);
 }
-__declspec(naked) std::uint32_t __cdecl rts_archive_exists_10008350(const char*) {
-    __asm jmp rts_archive_exists_bridge_10008730
+std::uint32_t __cdecl rts_archive_exists_10008350(const char* name) {
+    return rts_archive_exists_bridge_10008730(name);
 }
 
 }

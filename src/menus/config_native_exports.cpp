@@ -2,6 +2,7 @@
 #include "../runtime/rts.h"
 #include "config_crt_data.h"
 
+#include <cmath>
 #include <cstdint>
 
 namespace nr2003::menus::config {
@@ -92,16 +93,11 @@ std::uint32_t step_seed(std::uint32_t index) {
 }
 
 long double natural_log(long double value) {
-    long double ln2, result;
-    __asm__ volatile("fldln2" : "=t"(ln2));
-    __asm__ volatile("fyl2x" : "=t"(result) : "0"(value), "u"(ln2) : "st(1)");
-    return result;
+    return static_cast<long double>(std::log(static_cast<double>(value)));
 }
 
 bool no_greater(long double value, long double bound) {
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(value), "u"(bound) : "st", "st(1)");
-    return (status & 0x4100) != 0;
+    return !(value > bound);
 }
 }
 

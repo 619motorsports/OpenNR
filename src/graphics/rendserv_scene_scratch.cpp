@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 namespace nr::graphics {
 namespace {
@@ -74,10 +75,15 @@ volatile Word aging_ticks_10042bd0;
 
 // 10013510 and 10017690 both use ordered x87 FCOMP, not FUCOMP.
 std::uint16_t compare(const volatile Word& left, const volatile Word& right) {
-    std::uint16_t status;
-    asm volatile("flds %1\n\tfcomps %2\n\tfnstsw %%ax"
-                 : "=a"(status) : "m"(left), "m"(right));
-    return status;
+    const Word lw = left;
+    const Word rw = right;
+    float a, b;
+    std::memcpy(&a, &lw, sizeof(a));
+    std::memcpy(&b, &rw, sizeof(b));
+    if (a > b) return 0x0000u;
+    if (a < b) return 0x0100u;
+    if (a == b) return 0x4000u;
+    return 0x4500u;
 }
 
 void include_component(Word value, volatile Word& lower, volatile Word& upper) {

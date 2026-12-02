@@ -28,29 +28,28 @@ const volatile Field<T>& field(const void* object, unsigned offset) {
 
 template<class Limit>
 std::uint16_t ordered_status(long double value, const Limit& limit) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(limit) : "st");
-    return status;
+    float rhs_f;
+    __builtin_memcpy(&rhs_f, &limit, sizeof(rhs_f));
+    const long double rhs = static_cast<long double>(rhs_f);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 __attribute__((always_inline)) inline long double endpoint_delta(void* object, unsigned lane) {
-    long double value = field<float>(object, 0xb4 + lane).value;
-    const auto& start = field<float>(object, 0xa4 + lane);
-    __asm__ volatile("fsubs %1" : "+t"(value) : "m"(start));
-    return value;
+    return static_cast<long double>(field<float>(object, 0xb4 + lane).value) -
+           static_cast<long double>(field<float>(object, 0xa4 + lane).value);
 }
 
 __attribute__((always_inline)) inline long double scale_delta(void* object, unsigned phase, long double value) {
-    const auto& factor = field<float>(object, phase);
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(factor));
-    return value;
+    return value * static_cast<long double>(field<float>(object, phase).value);
 }
 
 __attribute__((always_inline)) inline void store_endpoint_lane(
     void* object, void* vertices, unsigned output, unsigned lane, long double scaled) {
-    const auto& start = field<float>(object, 0xa4 + lane);
-    __asm__ volatile("fadds %1" : "+t"(scaled) : "m"(start));
-    field<float>(vertices, output + lane).value = static_cast<float>(scaled);
+    const long double sum = scaled + static_cast<long double>(field<float>(object, 0xa4 + lane).value);
+    field<float>(vertices, output + lane).value = static_cast<float>(sum);
 }
 
 __attribute__((always_inline)) inline void interpolate_lane(
@@ -122,10 +121,8 @@ constexpr unsigned corner_axes[3][8][3]{
 template<unsigned Corner, unsigned Axis>
 __attribute__((always_inline)) inline long double project_corner_axis(const void* bounds, const void* plane) {
     constexpr auto index = Axis + 3 * ((Corner >> (2 - Axis)) & 1u);
-    long double value = field<float>(bounds, index * 4).value;
-    const auto& normal = field<float>(plane, Axis * 4);
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(normal));
-    return value;
+    return static_cast<long double>(field<float>(bounds, index * 4).value) *
+           static_cast<long double>(field<float>(plane, Axis * 4).value);
 }
 
 template<CornerPass Pass, unsigned Selector>
@@ -137,9 +134,10 @@ std::uint16_t compare_corner(const void* bounds, const void* plane) {
     const auto partial = first + second;
     const auto dot = partial + project_corner_axis<corner, order[2]>(bounds, plane);
     const auto limit = -static_cast<long double>(field<float>(plane, 12).value);
-    std::uint16_t status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(limit), "u"(dot) : "st", "st(1)");
-    return status;
+    if (limit > dot) return 0x0000u;
+    if (limit < dot) return 0x0100u;
+    if (limit == dot) return 0x4000u;
+    return 0x4500u;
 }
 
 template<CornerPass Pass>

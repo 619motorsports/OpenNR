@@ -67,9 +67,11 @@ bool collect_boundary_rows(const void* segment, BoundaryRows& rows) {
 
 std::uint16_t compare_station(const void* curve, unsigned offset, float limit) {
     const Wide station = ogl_module_field<float>(curve, offset);
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(station), "m"(limit) : "st");
-    return status & 0x4500u;
+    const Wide rhs = static_cast<Wide>(limit);
+    if (station > rhs) return 0x0000u;
+    if (station < rhs) return 0x0100u;
+    if (station == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 template<Edge edge>

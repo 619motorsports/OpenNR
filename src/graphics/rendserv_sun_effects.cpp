@@ -57,9 +57,11 @@ void __fastcall set_glare_10019ac0(SunFx* fx, void*, Word enabled) { fx->glare_e
 void __fastcall set_flare_10019ab0(SunFx* fx, void*, Word enabled) { fx->flare_enabled = static_cast<Byte>(enabled); }
 
 std::uint16_t compare(long double left, const float& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 void __fastcall update_intensity_10019d20(SunFx* fx, void*, const float* view) {

@@ -139,15 +139,19 @@ void* __fastcall finalize_billboard_10016ba0(Billboard* object) {
 }
 
 std::uint16_t compare_x87(long double left, const float& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 std::uint16_t compare_x87(long double left, const double& right) {
-    std::uint16_t status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return status;
+    const long double rhs = static_cast<long double>(right);
+    if (left > rhs) return 0x0000u;
+    if (left < rhs) return 0x0100u;
+    if (left == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 bool ordered_greater(std::uint16_t status) { return (status & 0x4100u) == 0; }
@@ -203,8 +207,7 @@ __declspec(noinline) bool __fastcall face_camera_10020a80(Billboard* object) {
         normalize(forward);
         const auto& axis = object->axis;
         const auto alignment = dot(forward, axis);
-        long double magnitude;
-        __asm__ volatile("fabs" : "=t"(magnitude) : "0"(alignment));
+        const long double magnitude = __builtin_fabsl(alignment);
         if (ordered_greater(compare_x87(magnitude, authored_axis_limit_100664f8))) return false;
         cross(right, axis, forward);
         normalize(right);

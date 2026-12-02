@@ -18,6 +18,13 @@ extern char track_light_key_0074f5ec[];
 extern char track_light_section_0074f5fc[];
 extern char track_graphics_filename_0074f608[];
 std::int32_t __cdecl load_profile_005cfd26(std::int32_t, const char*);
+std::uint8_t __cdecl renderer_uses_pace_shadow_005d5270();
+void __cdecl set_renderer_pace_lights_005d52d0(std::uint32_t);
 std::uint32_t __cdecl set_renderer_shadow_distance_005d5300(std::uint32_t);
 std::uint32_t __cdecl set_renderer_light_distance_005d5330(std::uint32_t);
+}
+
+namespace nr2003::server {
+std::uint8_t __cdecl renderer_uses_pace_shadow_005d4d80();
+void __cdecl set_renderer_pace_lights_005d4de0(std::uint32_t);
 }

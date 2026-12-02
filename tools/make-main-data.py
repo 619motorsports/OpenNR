@@ -348,6 +348,8 @@ def generate(stock, output, module='main'):
         add_main_flagger_data(read, lines, owners, fixups, views)
         add_main_protocol_status(read, lines, owners)
         scope += ' Includes the writable worker status strings and the recovered lookup map.'
+        add_main_time_locale_data(read, lines, owners, fixups)
+        scope += ' Includes the initialized Main CRT time locale and its literal windows.'
     scope += ' Includes the native track path tables.'
     add_car_windows(read, lines, owners, fixups, views, module)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -1000,6 +1002,83 @@ def add_main_flagger_data(read, lines, owners, fixups, views):
     fixups.extend(dict(owner=table, offset=4 * i, target='_main_flagger_defaults',
                        addend=address - 0x721740, native_target=address)
                   for i, address in enumerate(targets))
+
+
+def add_main_time_locale_data(read, lines, owners, fixups):
+    active_address, table_address = 0x75d0f8, 0x75d100
+    table_size = 0xac
+    targets = (
+        # Abbreviated weekdays, then full weekdays (Sunday first).
+        0x7590c8, 0x7590c4, 0x7590c0, 0x7590bc, 0x7590b8, 0x7590b4, 0x7590b0,
+        0x6ffd38, 0x6ffd30, 0x6ffd28, 0x6ffd1c, 0x6ffd10, 0x6ffd08, 0x6ffcfc,
+        # Abbreviated months, then full months (both May slots share 00758CF4).
+        0x758d04, 0x758d00, 0x758cfc, 0x758cf8, 0x758cf4, 0x758cf0,
+        0x758cec, 0x758ce8, 0x758ce4, 0x758ce0, 0x758cdc, 0x758cd8,
+        0x6ffcf4, 0x6ffce8, 0x6ffce0, 0x6ffcd8, 0x758cf4, 0x6ffcd0,
+        0x6ffcc8, 0x6ffcc0, 0x6ffcb4, 0x6ffcac, 0x6ffca0, 0x6ffc94,
+        # AM, PM, short date, long date, time.
+        0x6ffc90, 0x6ffc8c, 0x6ffc84, 0x6ffc70, 0x6ffc68,
+    )
+    if struct.unpack('<I', read(active_address, 4, writable=True)) != (table_address,):
+        raise ValueError('The active Main CRT time locale does not point to the default table.')
+    if struct.unpack('<43I', read(table_address, table_size, writable=True)) != targets:
+        raise ValueError('The native Main CRT time locale table targets changed.')
+
+    windows = {}
+    for start, end, section, writable, alignment in (
+        (0x6ffc68, 0x6ffd40, '.rdata$mtlc', False, 8),
+        (0x758cd8, 0x758d08, '.mtlc$m', True, 8),
+        (0x7590b0, 0x7590cc, '.mtlc$d', True, 16),
+    ):
+        data = read(start, end - start, writable=writable)
+        identifier = f'main_time_locale_text_{start:08x}'
+        windows[start] = (identifier, data)
+        protection = 'read, write' if writable else 'read'
+        kind = 'char' if writable else 'const char'
+        values = [f'0x{byte:02x}' if byte < 0x80 else f'static_cast<char>(0x{byte:02x})'
+                  for byte in data]
+        lines.extend((
+            f'#pragma section("{section}", {protection})',
+            f'extern "C" __declspec(allocate("{section}")) __declspec(align({alignment}))',
+            f'{kind} {identifier}[{len(data)}] = {{',
+            *('    ' + ', '.join(values[pos:pos + 16]) + ',' for pos in range(0, len(values), 16)),
+            '};',
+        ))
+        owners.append(dict(name='_' + identifier, bytes=len(data), section=section,
+                           native_address=start, writable=writable))
+
+    table = 'main_time_locale_default_0075d100'
+    lines.extend((
+        '#pragma section(".mtlc$t", read, write)',
+        'extern "C" __declspec(allocate(".mtlc$t")) __declspec(align(4))',
+        f'const char* {table}[43] = {{',
+    ))
+    for index, address in enumerate(targets):
+        for start, (identifier, data) in windows.items():
+            offset = address - start
+            if 0 <= offset < len(data):
+                if data[offset] == 0 or data.find(b'\0', offset) < 0:
+                    raise ValueError(f'Invalid native Main CRT time locale text at {address:08X}.')
+                lines.append(f'    {identifier} + {offset},')
+                fixups.append(dict(owner='_' + table, offset=index * 4, target='_' + identifier,
+                                   addend=offset, native_target=address))
+                break
+        else:
+            raise ValueError(f'Native Main CRT time locale target {address:08X} is outside its windows.')
+    lines.extend((
+        '};',
+        f'static_assert(sizeof({table}) == 0x{table_size:x});',
+        '#pragma section(".mtlc$p", read, write)',
+        'extern "C" __declspec(allocate(".mtlc$p")) __declspec(align(4))',
+        f'const char* const* volatile lap_crt_data_0075d0f8 = {table};',
+        'static_assert(sizeof(lap_crt_data_0075d0f8) == 4);',
+    ))
+    owners.append(dict(name='_' + table, bytes=table_size, section='.mtlc$t',
+                       native_address=table_address, writable=True))
+    owners.append(dict(name='_lap_crt_data_0075d0f8', bytes=4, section='.mtlc$p',
+                       native_address=active_address, writable=True))
+    fixups.append(dict(owner='_lap_crt_data_0075d0f8', offset=0, target='_' + table,
+                       addend=0, native_target=table_address))
 
 
 def add_car_windows(read, lines, owners, fixups, views, module):

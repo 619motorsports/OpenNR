@@ -5,6 +5,10 @@
 #include "core/short_model_reset.h"
 #include "physics/model_wear.h"
 #include "graphics/renderer_clone_methods.h"
+#include "session_result_archive.h"
+#include <intrin.h>
+#include "core/background_state_acquire.h"
+#include "menus/view_tables.h"
 
 namespace nr2003::network {
 // Main 005BF660, 242 bytes. Table stores retain their order around both calls.
@@ -82,4 +86,5 @@ __declspec(noinline) void* __thiscall SessionResultSnapshot::capture_005bf760() 
 #pragma runtime_checks("", restore)
 
 }
+#pragma runtime_checks("", restore)
 

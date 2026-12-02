@@ -8,77 +8,20 @@ const std::uint8_t ogl_partition_payload_name_10072484[] = "tmpBboxLeafs";
 namespace {
 using namespace hierarchy_detail;
 
-struct Extended {
-    std::uint8_t bytes[10];
-};
-static_assert(sizeof(Extended) == 10);
-
-struct VectorPointers {
-    void* output;
-    const void* input;
-    const void* matrix;
-};
-
-// Keep intermediate results at x87 precision until the native DWORD store.
-__declspec(noinline) void component(Extended* output, const void* m0, const void* v0,
+double component_dot(const void* m0, const void* v0,
     const void* m1, const void* v1, const void* m2, const void* v2) {
-    __asm {
-        mov eax, m0
-        fld dword ptr [eax]
-        mov eax, v0
-        fmul dword ptr [eax]
-        mov eax, m1
-        fld dword ptr [eax]
-        mov eax, v1
-        fmul dword ptr [eax]
-        faddp st(1), st(0)
-        mov eax, m2
-        fld dword ptr [eax]
-        mov eax, v2
-        fmul dword ptr [eax]
-        faddp st(1), st(0)
-        mov eax, output
-        fstp tbyte ptr [eax]
-    }
+    return (static_cast<double>(field<float>(const_cast<void*>(m0), 0)) * field<float>(const_cast<void*>(v0), 0) +
+            static_cast<double>(field<float>(const_cast<void*>(m1), 0)) * field<float>(const_cast<void*>(v1), 0)) +
+           static_cast<double>(field<float>(const_cast<void*>(m2), 0)) * field<float>(const_cast<void*>(v2), 0);
 }
 
-__declspec(noinline) void store_component(void* output, const Extended* value) {
-    __asm {
-        mov eax, value
-        fld tbyte ptr [eax]
-        mov eax, output
-        fstp dword ptr [eax]
-    }
-}
-
-__declspec(noinline) void translate(void* output, const void* value, const void* translation) {
-    __asm {
-        mov ecx, value
-        mov edx, translation
-        fld dword ptr [ecx]
-        fadd dword ptr [edx]
-        fld dword ptr [ecx + 4]
-        fadd dword ptr [edx + 4]
-        fld dword ptr [ecx + 8]
-        fadd dword ptr [edx + 8]
-        fxch st(2)
-        mov eax, output
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 4]
-        fstp dword ptr [eax + 8]
-    }
-}
-
-__declspec(noinline) std::uint32_t compare_bound(std::uint32_t value, const void* destination) {
-    std::uint32_t status;
-    __asm {
-        fld dword ptr value
-        mov ecx, destination
-        fcomp dword ptr [ecx]
-        fnstsw ax
-        mov status, eax
-    }
-    return status;
+void translate(float* output, const float* value, const void* translation) {
+    const float x = value[0] + field<float>(const_cast<void*>(translation), 0);
+    const float y = value[1] + field<float>(const_cast<void*>(translation), 4);
+    const float z = value[2] + field<float>(const_cast<void*>(translation), 8);
+    output[0] = x;
+    output[1] = y;
+    output[2] = z;
 }
 
 struct RebuildScratch {
@@ -107,29 +50,15 @@ void clear_root(void* resource) {
     field<void*>(resource, 0x2bfb2) = nullptr;
 }
 
-// The second argument receives a late read after the first free callback.
 void free_sorted(void* first, volatile RebuildScratch& scratch) {
-    __asm {
-        push first
-        call ogl_mem_free_10057d08
-        mov ecx, scratch
-        push dword ptr [ecx]
-        call ogl_mem_free_10057d08
-        add esp, 8
-    }
+    ogl_mem_free_10057d08(first);
+    ogl_mem_free_10057d08(scratch.work);
 }
 
 void free_initial(volatile RebuildScratch& scratch) {
-    __asm {
-        mov ebx, scratch
-        push dword ptr [ebx + 24]
-        call ogl_mem_free_10057d08
-        push dword ptr [ebx + 16]
-        call ogl_mem_free_10057d08
-        push dword ptr [ebx + 20]
-        call ogl_mem_free_10057d08
-        add esp, 12
-    }
+    ogl_mem_free_10057d08(scratch.payload);
+    ogl_mem_free_10057d08(scratch.bounds);
+    ogl_mem_free_10057d08(scratch.records);
 }
 }
 
@@ -141,36 +70,15 @@ std::uint32_t __fastcall read_ogl_resource_filter_1001e490(const void* resource)
 // rend_ogl.dll 10058100..1005819F. EAX retains the captured input pointer.
 const void* __cdecl transform_ogl_vector_10058100(void* output, const void* matrix, const void* input) {
     using namespace hierarchy_detail;
-    volatile VectorPointers captured;
-    volatile VectorPointers* saved;
-    __asm {
-        lea eax, captured
-        mov saved, eax
-    }
-    saved->output = output;
-    saved->input = input;
-    saved->matrix = matrix;
-    auto* destination = saved->output;
-    const auto* source = saved->input;
-    auto* m = const_cast<void*>(saved->matrix);
-    auto* v = const_cast<void*>(source);
-    Extended x, y, z;
-    if (destination == source) {
-        component(&y, at(m, 16), at(v, 4), at(m, 12), v, at(m, 20), at(v, 8));
-        component(&z, at(m, 28), at(v, 4), at(m, 24), v, at(m, 32), at(v, 8));
-        component(&x, at(m, 4), at(v, 4), at(m, 8), at(v, 8), m, v);
-        store_component(destination, &x);
-        store_component(at(destination, 4), &y);
-        store_component(at(destination, 8), &z);
-    } else {
-        component(&x, at(m, 4), at(v, 4), at(m, 8), at(v, 8), m, v);
-        store_component(destination, &x);
-        component(&y, at(m, 16), at(v, 4), at(m, 12), v, at(m, 20), at(v, 8));
-        store_component(at(destination, 4), &y);
-        component(&z, at(m, 28), at(v, 4), at(m, 24), v, at(m, 32), at(v, 8));
-        store_component(at(destination, 8), &z);
-    }
-    return source;
+    auto* m = const_cast<void*>(matrix);
+    auto* v = const_cast<void*>(input);
+    const double y = component_dot(at(m, 16), at(v, 4), at(m, 12), v, at(m, 20), at(v, 8));
+    const double z = component_dot(at(m, 28), at(v, 4), at(m, 24), v, at(m, 32), at(v, 8));
+    const double x = component_dot(at(m, 4), at(v, 4), at(m, 8), at(v, 8), m, v);
+    field<float>(output, 0) = static_cast<float>(x);
+    field<float>(output, 4) = static_cast<float>(y);
+    field<float>(output, 8) = static_cast<float>(z);
+    return input;
 }
 
 // rend_ogl.dll 10021980..10021B55. Snapshot corners before the active-byte clear.
@@ -202,23 +110,23 @@ void __fastcall transform_ogl_resource_bounds_10021980(void* destination, void*,
     corners[7][0]=g; corners[7][1]=j; corners[7][2]=k;
     field<std::uint8_t>(destination, 24) = 0;
     for (std::uint32_t corner = 0; corner != 8; ++corner) {
-        std::uint32_t vector[3], sum[3];
+        float vector[3], sum[3];
         transform_ogl_vector_10058100(vector, matrix, const_cast<std::uint32_t*>(corners[corner]));
         translate(sum, vector, translation);
         if (field<std::uint8_t>(destination, 24) == 0) {
-            field<std::uint32_t>(destination, 12) = sum[0];
-            field<std::uint32_t>(destination, 0) = sum[0];
-            field<std::uint32_t>(destination, 16) = sum[1];
-            field<std::uint32_t>(destination, 4) = sum[1];
-            field<std::uint32_t>(destination, 20) = sum[2];
+            field<float>(destination, 12) = sum[0];
+            field<float>(destination, 0) = sum[0];
+            field<float>(destination, 16) = sum[1];
+            field<float>(destination, 4) = sum[1];
+            field<float>(destination, 20) = sum[2];
             field<std::uint8_t>(destination, 24) = 1;
-            field<std::uint32_t>(destination, 8) = sum[2];
+            field<float>(destination, 8) = sum[2];
         } else {
             for (std::uint32_t axis = 0; axis != 3; ++axis) {
-                if ((compare_bound(sum[axis], at(destination, 12 + axis * 4)) & 0x4100) == 0)
-                    field<std::uint32_t>(destination, 12 + axis * 4) = sum[axis];
-                if ((compare_bound(sum[axis], at(destination, axis * 4)) & 0x500) == 0x100)
-                    field<std::uint32_t>(destination, axis * 4) = sum[axis];
+                if (sum[axis] > field<float>(destination, 12 + axis * 4))
+                    field<float>(destination, 12 + axis * 4) = sum[axis];
+                if (sum[axis] < field<float>(destination, axis * 4))
+                    field<float>(destination, axis * 4) = sum[axis];
             }
         }
     }
@@ -235,19 +143,11 @@ std::uint32_t __fastcall rebuild_ogl_resource_partition_100531e0(void* resource)
     field<void*>(resource, 0x2bfb2) = nullptr;
     scratch.count = initial_count;
     if (static_cast<std::int32_t>(initial_count) <= 0) return 1;
-    success status;
-    __asm {
-        lea ebx, scratch
-        lea ecx, [ebx + 28]
-        push 48h
-        push ecx
-        call ogl_mem_allocate_10057d0e
-        add esp, 8
-        mov status, eax
-    }
+    void* raw_root = nullptr;
+    const auto status = ogl_mem_allocate_10057d0e(&raw_root, 0x48);
     void* root = nullptr;
     if (status != 0) {
-        root = scratch.raw_root;
+        root = raw_root;
         if (root != nullptr) {
             initialize_ogl_pool_state_10015920(static_cast<OglPoolInitialState*>(at(root, 4)));
             initialize_ogl_pool_state_10015920(static_cast<OglPoolInitialState*>(at(root, 32)));
@@ -262,30 +162,14 @@ std::uint32_t __fastcall rebuild_ogl_resource_partition_100531e0(void* resource)
     if (root == nullptr) { clear_root(resource); return 0; }
     const auto pointer_bytes = initial_count * 4u;
     const auto record_bytes = initial_count * 28u;
-    void* payload;
-    success record_status;
-    __asm {
-        lea ebx, scratch
-        push pointer_bytes
-        push ebx
-        call ogl_mem_allocate_10057d0e
-        mov edi, eax
-        mov eax, dword ptr [ebx]
-        neg edi
-        sbb edi, edi
-        lea ecx, [ebx + 32]
-        and edi, eax
-        mov dword ptr [ebx + 24], edi
-        push record_bytes
-        push ecx
-        call ogl_mem_allocate_10057d0e
-        add esp, 16
-        mov payload, edi
-        mov record_status, eax
-    }
+    void* raw_payload = nullptr;
+    void* payload = ogl_mem_allocate_10057d0e(&raw_payload, pointer_bytes) ? raw_payload : nullptr;
+    scratch.payload = payload;
+    void* raw_records = nullptr;
+    const auto record_status = ogl_mem_allocate_10057d0e(&raw_records, record_bytes);
     void* records = nullptr;
     if (record_status != 0) {
-        records = scratch.raw_records;
+        records = raw_records;
         scratch.records = records;
         if (records != nullptr) {
             auto* current = records;
@@ -298,22 +182,9 @@ std::uint32_t __fastcall rebuild_ogl_resource_partition_100531e0(void* resource)
         }
     }
     scratch.records = records;
-    void* bounds;
-    __asm {
-        lea ebx, scratch
-        lea edx, [ebx + 36]
-        push pointer_bytes
-        push edx
-        call ogl_mem_allocate_10057d0e
-        mov ecx, dword ptr [ebx + 36]
-        mov edi, eax
-        add esp, 8
-        neg edi
-        sbb edi, edi
-        and edi, ecx
-        mov bounds, edi
-        mov dword ptr [ebx + 16], edi
-    }
+    void* raw_bounds = nullptr;
+    void* bounds = ogl_mem_allocate_10057d0e(&raw_bounds, pointer_bytes) ? raw_bounds : nullptr;
+    scratch.bounds = bounds;
     if (payload == nullptr || bounds == nullptr || records == nullptr) {
         if (payload != nullptr) ogl_mem_free_10057d08(payload);
         if (bounds != nullptr) ogl_mem_free_10057d08(bounds);
@@ -353,29 +224,14 @@ std::uint32_t __fastcall rebuild_ogl_resource_partition_100531e0(void* resource)
     }
     root = field<void*>(scratch.receiver, 0x2bfb2);
     const auto sorted_bytes = total * 4u;
-    void* sorted_payload;
-    void* sorted_bounds;
-    __asm {
-        push 58h
-        push offset ogl_hierarchy_source_path_10072494
-        push offset ogl_partition_payload_name_10072484
-        push 10000h
-        push sorted_bytes
-        mov ecx, root
-        mov byte ptr [ecx + 1ch], 0
-        mov byte ptr [ecx + 38h], 0
-        call allocate_ogl_renderer_10001000
-        mov ebx, eax
-        push 5ah
-        push offset ogl_hierarchy_source_path_10072494
-        push offset ogl_partition_bounds_name_1007247c
-        push 10000h
-        push sorted_bytes
-        call allocate_ogl_renderer_10001000
-        add esp, 28h
-        mov sorted_payload, ebx
-        mov sorted_bounds, eax
-    }
+    field<std::uint8_t>(root, 0x1c) = 0;
+    field<std::uint8_t>(root, 0x38) = 0;
+    void* sorted_payload = allocate_ogl_renderer_10001000(sorted_bytes, 0x10000,
+        reinterpret_cast<const char*>(ogl_partition_payload_name_10072484),
+        reinterpret_cast<const char*>(ogl_hierarchy_source_path_10072494), 0x58);
+    void* sorted_bounds = allocate_ogl_renderer_10001000(sorted_bytes, 0x10000,
+        reinterpret_cast<const char*>(ogl_partition_bounds_name_1007247c),
+        reinterpret_cast<const char*>(ogl_hierarchy_source_path_10072494), 0x5a);
     scratch.work = sorted_bounds;
     std::uint32_t result = 0;
     if (sorted_payload == nullptr || sorted_bounds == nullptr) {
@@ -396,19 +252,10 @@ std::uint32_t __fastcall rebuild_ogl_resource_partition_100531e0(void* resource)
             total = scratch.accepted;
             field<void*>(root, 64) = leaf_payload;
         } else {
-            void* allocation;
-            __asm {
-                push 81h
-                push offset ogl_hierarchy_source_path_10072494
-                push offset ogl_hierarchy_allocation_name_10072470
-                push 10000h
-                push 48h
-                mov ecx, root
-                mov byte ptr [ecx + 3ch], 0
-                call allocate_ogl_renderer_10001000
-                add esp, 14h
-                mov allocation, eax
-            }
+            field<std::uint8_t>(root, 0x3c) = 0;
+            void* allocation = allocate_ogl_renderer_10001000(0x48, 0x10000,
+                reinterpret_cast<const char*>(ogl_hierarchy_allocation_name_10072470),
+                reinterpret_cast<const char*>(ogl_hierarchy_source_path_10072494), 0x81);
             auto* child = allocation == nullptr ? nullptr : construct_ogl_resource_partition_10055a60(allocation);
             field<void*>(root, 64) = child;
             if (child == nullptr) { failed = true; leaked_sorted = true; }
@@ -425,19 +272,10 @@ std::uint32_t __fastcall rebuild_ogl_resource_partition_100531e0(void* resource)
             } else {
                 const auto remaining = total - scratch.count;
                 if (static_cast<std::int32_t>(remaining) > 1) {
-                    void* allocation;
-                    __asm {
-                        push 0b5h
-                        push offset ogl_hierarchy_source_path_10072494
-                        push offset ogl_hierarchy_allocation_name_10072470
-                        push 10000h
-                        push 48h
-                        mov ecx, root
-                        mov byte ptr [ecx + 3dh], 0
-                        call allocate_ogl_renderer_10001000
-                        add esp, 14h
-                        mov allocation, eax
-                    }
+                    field<std::uint8_t>(root, 0x3d) = 0;
+                    void* allocation = allocate_ogl_renderer_10001000(0x48, 0x10000,
+                        reinterpret_cast<const char*>(ogl_hierarchy_allocation_name_10072470),
+                        reinterpret_cast<const char*>(ogl_hierarchy_source_path_10072494), 0xb5);
                     auto* child = allocation == nullptr ? nullptr : construct_ogl_resource_partition_10055a60(allocation);
                     field<void*>(root, 68) = child;
                     if (child == nullptr) { failed = true; leaked_sorted = true; }

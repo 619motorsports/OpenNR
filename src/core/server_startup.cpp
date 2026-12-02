@@ -277,7 +277,7 @@ void uppercase_ascii(char *text) {
   }
 }
 
-// 006C4AF0 compares the 22-byte prefix; 006C5420 finds the image path.
+// 006C4AF0 compares the 22-byte prefix.
 bool is_global_heap_rule(const char *text) {
   constexpr char prefix[] = "__GLOBAL_HEAP_SELECTED";
   for (auto byte = prefix; *byte; ++byte, ++text) {
@@ -285,22 +285,6 @@ bool is_global_heap_rule(const char *text) {
       return false;
   }
   return true;
-}
-
-char *find_heap_rule(char *text, const char *module) {
-  for (;;) {
-    auto *entry = text;
-    auto *name = module;
-    while (*name && *entry == *name) {
-      ++entry;
-      ++name;
-    }
-    if (!*name)
-      return text;
-    if (!*text)
-      return nullptr;
-    ++text;
-  }
 }
 
 // 006D08C0 reads the two linker version bytes from the process image's PE
@@ -331,18 +315,18 @@ std::int32_t select_heap_006d08ed() {
   if (GetEnvironmentVariableA("__MSVCRT_HEAP_SELECT", overrides,
                               sizeof(overrides))) {
     uppercase_ascii(overrides);
-    auto *rule = overrides;
+    const char *rule = overrides;
     if (!is_global_heap_rule(rule)) {
       char module[MAX_PATH];
       GetModuleFileNameA(nullptr, module, sizeof(module));
       uppercase_ascii(module);
-      rule = find_heap_rule(overrides, module);
+      rule = find_string_006c5420(overrides, module); // Server 006D09D6.
     }
     if (rule) {
       while (*rule && *rule != ',')
         ++rule;
       if (*rule == ',') {
-        auto *const value = rule + 1;
+        auto *const value = const_cast<char *>(rule + 1);
         for (auto *end = value; *end; ++end) {
           if (*end == ';') {
             *end = '\0';
@@ -1252,28 +1236,17 @@ void build_multibyte_case_006d5d34() {
                           crt_multibyte_codepage_00fad970, 0);
 
   // Native code reads the output bytes even if an API did not write them.
-  __asm {
-        xor eax, eax
-    next_byte:
-        mov dl, byte ptr types[eax * 2]
-        test dl, 1
-        jz test_lower
-        or byte ptr crt_multibyte_type_00fadaa0[eax + 1], 10h
-        mov dl, byte ptr lowercase[eax]
-        jmp store_case
-    test_lower:
-        test dl, 2
-        jz no_case
-        or byte ptr crt_multibyte_type_00fadaa0[eax + 1], 20h
-        mov dl, byte ptr uppercase[eax]
-        jmp store_case
-    no_case:
-        xor dl, dl
-    store_case:
-        mov byte ptr crt_multibyte_case_00fad9a0[eax], dl
-        inc eax
-        cmp eax, 100h
-        jb next_byte
+  for (std::uint32_t index = 0; index < 256u; ++index) {
+    const auto flags = static_cast<std::uint8_t>(types[index] & 0xffu);
+    std::uint8_t mapped = 0;
+    if ((flags & 1u) != 0) {
+      crt_multibyte_type_00fadaa0[index + 1] |= 0x10u;
+      mapped = static_cast<std::uint8_t>(lowercase[index]);
+    } else if ((flags & 2u) != 0) {
+      crt_multibyte_type_00fadaa0[index + 1] |= 0x20u;
+      mapped = static_cast<std::uint8_t>(uppercase[index]);
+    }
+    crt_multibyte_case_00fad9a0[index] = mapped;
   }
 }
 #pragma runtime_checks("", restore)
@@ -1540,27 +1513,14 @@ int lowercase_for_float_006c5d64(int value) {
 }
 
 std::uint32_t probe_fdiv_006cb712() {
-  static const double divisor = 3145727.0;
-  static const double dividend = 4195835.0;
-  static const double limit = 1.0;
-  double divisor_home, dividend_home, difference;
-  std::uint16_t status;
-  __asm {
-        fld qword ptr [divisor]
-        fstp qword ptr [divisor_home]
-        fld qword ptr [dividend]
-        fstp qword ptr [dividend_home]
-        fld qword ptr [dividend_home]
-        fdiv qword ptr [divisor_home]
-        fmul qword ptr [divisor_home]
-        fsubr qword ptr [dividend_home]
-        fstp qword ptr [difference]
-        fld qword ptr [difference]
-        fcomp qword ptr [limit]
-        fnstsw ax
-        mov status, ax
-  }
-  return (status & 0x4100) == 0;
+  static constexpr double divisor = 3145727.0;
+  static constexpr double dividend = 4195835.0;
+  static constexpr double limit = 1.0;
+  volatile double divisor_home = divisor;
+  volatile double dividend_home = dividend;
+  const double difference =
+      dividend_home - (dividend_home / divisor_home) * divisor_home;
+  return difference > limit ? 1u : 0u;
 }
 
 std::uint32_t detect_fdiv_006cb750() {
@@ -1585,12 +1545,7 @@ void initialize_precision_006cb700() {
 
 // 006D6B10 and its callees pair with the stateless RTS digit producer.
 void load_float_digits(const double *input, RtsStrflt &record, char *scratch) {
-  double staged;
-  __asm {
-        mov eax, input
-        fld qword ptr [eax]
-        fstp qword ptr [staged]
-  }
+  const double staged = *input;
   digits::rts_fltout_1001f287(staged, &record, scratch);
 }
 
@@ -1924,16 +1879,7 @@ void __cdecl crt_float_decimal_006cb779(char *text) {
 }
 
 int __cdecl crt_float_nonnegative_006cb821(const double *value) {
-  static const double zero = 0.0;
-  std::uint16_t status;
-  __asm {
-        mov eax, value
-        fld qword ptr [eax]
-        fcomp qword ptr [zero]
-        fnstsw ax
-        mov status, ax
-  }
-  return (status & 0x0100) == 0;
+  return *value >= 0.0 ? 1 : 0;
 }
 
 void __cdecl crt_float_unavailable_006d6c22() { crt_runtime_fatal_006c6218(2); }
@@ -2996,26 +2942,38 @@ std::int32_t __cdecl scan_006c45d9(const char *input, const char *format, ...) {
 
 // Server 006C70B5 keeps the formatter's result even if the final TTY flush
 // fails.
-std::uint64_t __cdecl renderer_diagnostic_registers_006c70b5(const char *format,
-                                                             ...) {
+namespace {
+std::uint64_t renderer_diagnostic_v_006c70b5(const char *format,
+                                             va_list arguments) {
   auto *const stream = &crt_static_streams_0075bd00[1];
   lock_stream_index_006c77cb(1, stream);
   const auto temporary = start_temporary_stream_buffer_006d26df(stream);
-  va_list arguments;
-  va_start(arguments, format);
   StreamFormatOutput output{stream};
   const auto written = core::narrow_format::print(output, format, arguments,
                                                   narrow_format_locale);
-  va_end(arguments);
   finish_temporary_stream_buffer_006d276c(temporary, stream);
   const auto unlocked = unlock_stream_index_006c781d(1, stream);
   return (unlocked & 0xffffffff00000000ull) |
          static_cast<std::uint32_t>(written);
 }
+} // namespace
 
-__declspec(naked) std::int32_t __cdecl
-renderer_diagnostic_006c70b5(const char *, ...) {
-  __asm { jmp renderer_diagnostic_registers_006c70b5 }
+std::uint64_t __cdecl renderer_diagnostic_registers_006c70b5(const char *format,
+                                                             ...) {
+  va_list arguments;
+  va_start(arguments, format);
+  const auto result = renderer_diagnostic_v_006c70b5(format, arguments);
+  va_end(arguments);
+  return result;
+}
+
+std::int32_t __cdecl renderer_diagnostic_006c70b5(const char *format, ...) {
+  va_list arguments;
+  va_start(arguments, format);
+  const auto result =
+      static_cast<std::int32_t>(renderer_diagnostic_v_006c70b5(format, arguments));
+  va_end(arguments);
+  return result;
 }
 
 // Only mode 1 counts successes. Mode 0 flushes output and reports any failure.

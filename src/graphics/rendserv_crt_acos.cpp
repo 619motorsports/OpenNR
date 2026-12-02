@@ -1,7 +1,9 @@
 #include "../core/x87_trig.h"
 
+#include <cfloat>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <fpieee.h>
 #include <windows.h>
 
@@ -26,56 +28,94 @@ constexpr std::uint64_t sign_bit = 0x8000000000000000ull;
 enum class AcosStatus { normal = 0, domain = 1, quiet_nan = 7, inexact = 8 };
 
 std::uint16_t x87_control() {
-    std::uint16_t control;
-    __asm__ volatile("fstcw %0" : "=m"(control));
-    return control;
+    const unsigned cw = _control87(0u, 0u);
+    std::uint16_t word = 0;
+    if (cw & _EM_INVALID) word |= 0x0001u;
+    if (cw & _EM_DENORMAL) word |= 0x0002u;
+    if (cw & _EM_ZERODIVIDE) word |= 0x0004u;
+    if (cw & _EM_OVERFLOW) word |= 0x0008u;
+    if (cw & _EM_UNDERFLOW) word |= 0x0010u;
+    if (cw & _EM_INEXACT) word |= 0x0020u;
+    switch (cw & _MCW_PC) {
+    case _PC_24: break;
+    case _PC_53: word |= 0x0200u; break;
+    default: word |= 0x0300u; break;
+    }
+    switch (cw & _MCW_RC) {
+    case _RC_DOWN: word |= 0x0400u; break;
+    case _RC_UP: word |= 0x0800u; break;
+    case _RC_CHOP: word |= 0x0c00u; break;
+    default: break;
+    }
+    return word;
 }
 
 void set_x87_control(std::uint16_t control) {
-    __asm__ volatile("fldcw %0" : : "m"(control) : "memory");
+    unsigned cw = 0;
+    if (control & 0x0001u) cw |= _EM_INVALID;
+    if (control & 0x0002u) cw |= _EM_DENORMAL;
+    if (control & 0x0004u) cw |= _EM_ZERODIVIDE;
+    if (control & 0x0008u) cw |= _EM_OVERFLOW;
+    if (control & 0x0010u) cw |= _EM_UNDERFLOW;
+    if (control & 0x0020u) cw |= _EM_INEXACT;
+    switch (control & 0x0300u) {
+    case 0x0000u: cw |= _PC_24; break;
+    case 0x0200u: cw |= _PC_53; break;
+    default: cw |= _PC_64; break;
+    }
+    switch (control & 0x0c00u) {
+    case 0x0400u: cw |= _RC_DOWN; break;
+    case 0x0800u: cw |= _RC_UP; break;
+    case 0x0c00u: cw |= _RC_CHOP; break;
+    default: cw |= _RC_NEAR; break;
+    }
+    _control87(cw, _MCW_EM | _MCW_PC | _MCW_RC);
 }
 
 std::uint16_t x87_status() {
-    std::uint16_t status;
-    __asm__ volatile("fstsw %%ax" : "=a"(status));
-    return status;
+    const unsigned sw = _status87();
+    std::uint16_t word = 0;
+    if (sw & _SW_INVALID) word |= 0x0001u;
+    if (sw & _SW_DENORMAL) word |= 0x0002u;
+    if (sw & _SW_ZERODIVIDE) word |= 0x0004u;
+    if (sw & _SW_OVERFLOW) word |= 0x0008u;
+    if (sw & _SW_UNDERFLOW) word |= 0x0010u;
+    if (sw & _SW_INEXACT) word |= 0x0020u;
+    return word;
 }
 
 long double x87_pi() {
-    long double value;
-    __asm__ volatile("fldpi" : "=t"(value));
-    return value;
+    return 3.141592653589793238462643383279502884L;
 }
 
 // Get the binary64 classification bits without loading the rounded copy.
 std::uint64_t binary64_home(long double value) {
+    const double rounded = static_cast<double>(value);
     std::uint64_t bits;
-    __asm__ volatile("fstl %0" : "=m"(bits) : "t"(value));
+    std::memcpy(&bits, &rounded, sizeof(bits));
     return bits;
 }
 
 long double load_binary64(std::uint64_t bits) {
-    long double value;
-    __asm__ volatile("fldl %1" : "=t"(value) : "m"(bits));
-    return value;
+    double value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return static_cast<long double>(value);
 }
 
 std::uint64_t pop_binary64_home(long double value) {
-    std::uint64_t bits;
-    __asm__ volatile("fstpl %0" : "=m"(bits) : "t"(value) : "st");
-    return bits;
+    return binary64_home(value);
 }
 
 // 10032F32: raise the masked status without changing the saved result.
 void mark_invalid() {
-    constexpr long double outside_int32_1004174c = 0x1p1041L;
-    std::int32_t ignored;
-    __asm__ volatile("fistpl %0; fwait" : "=m"(ignored) : "t"(outside_int32_1004174c) : "st");
+    volatile double zero = 0.0;
+    volatile double ignored = zero / zero;
+    (void)ignored;
 }
 
 void mark_inexact() {
-    double ignored;
-    __asm__ volatile("fstpl %0; fwait" : "=m"(ignored) : "t"(x87_pi()) : "st");
+    volatile double ignored = static_cast<double>(x87_pi());
+    (void)ignored;
 }
 
 struct ExceptionValue {
@@ -133,7 +173,7 @@ std::uint16_t raise_domain(std::uint16_t control, std::uint64_t argument, std::u
     record.status = exception_record_flags(status);
     record.operand1 = {argument, 0, binary64_valid, 0};
     record.result = {result, 0, binary64_valid, 0};
-    __asm__ volatile("fnclex" : : : "memory");
+    _clearfp();
     const ULONG_PTR parameter = reinterpret_cast<ULONG_PTR>(&record);
     RaiseException(EXCEPTION_FLT_INVALID_OPERATION, 0, 1, &parameter);
 

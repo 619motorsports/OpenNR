@@ -93,22 +93,12 @@ __declspec(noinline) void __fastcall previous_profile_focus_0061a390(void* view,
 }
 
 // NR2003.exe 006137C0..006137E5.
-__declspec(noinline) void* __fastcall hit_view_child_006137c0(void* view, void*, std::int32_t, std::int32_t) {
-    struct Capture { void* base; ViewRegistry* registry; std::uint32_t x, y, origin_x; }; volatile Capture saved;
-    saved.base = field<void*>(view, 4);
-    __asm {
-        mov eax, dword ptr [ebp+0Ch]
-        mov saved.y, eax
-    }
-    saved.registry = field<ViewRegistry*>(view, 0x17);
-    saved.y -= field<std::uint32_t>(saved.base, 0xC);
-    saved.origin_x = field<std::uint32_t>(saved.base, 8);
-    __asm {
-        mov eax, dword ptr [ebp+8]
-        mov saved.x, eax
-    }
-    saved.x -= saved.origin_x;
-    return hit_registry_object_00611740(saved.registry, nullptr, saved.x, saved.y);
+__declspec(noinline) void* __fastcall hit_view_child_006137c0(void* view, void*, std::int32_t x, std::int32_t y) {
+    auto* base = field<void*>(view, 4);
+    auto* registry = field<ViewRegistry*>(view, 0x17);
+    const auto adjusted_y = static_cast<std::int32_t>(static_cast<std::uint32_t>(y) - field<std::uint32_t>(base, 0xC));
+    const auto adjusted_x = static_cast<std::int32_t>(static_cast<std::uint32_t>(x) - field<std::uint32_t>(base, 8));
+    return hit_registry_object_00611740(registry, nullptr, adjusted_x, adjusted_y);
 }
 
 // NR2003.exe 0061A4D0..0061A506.
@@ -148,23 +138,10 @@ __declspec(noinline) std::uint8_t __fastcall set_profile_focus_00619ec0(void* vi
 
 // NR2003.exe 00619EF0..00619F19.
 __declspec(noinline) void __fastcall update_profile_hover_00619ef0(void* view, void*) {
-    struct Capture { void* view; void* hit; std::uint32_t y; }; volatile Capture saved;
-    saved.view = view;
-    saved.y = scaled_pointer_y_00619af0(game_foreground_view_00f75168, nullptr);
-    // Keep Y on the actual outgoing stack during the X callback in both configurations.
-    __asm {
-        mov eax, saved.y
-        push eax
-        xor edx, edx
-        mov ecx, offset game_foreground_view_00f75168
-        call scaled_pointer_x_00619ab0
-        push eax
-        xor edx, edx
-        mov ecx, saved.view
-        call hit_profile_child_0061a4d0
-        mov saved.hit, eax
-    }
-    invoke<std::uint8_t>(saved.view, 0x58, saved.hit);
+    const auto y = scaled_pointer_y_00619af0(game_foreground_view_00f75168, nullptr);
+    const auto x = scaled_pointer_x_00619ab0(game_foreground_view_00f75168, nullptr);
+    auto* hit = hit_profile_child_0061a4d0(view, nullptr, x, y);
+    invoke<std::uint8_t>(view, 0x58, hit);
 }
 
 // NR2003.exe 0061A330..0061A357. Only the low return byte is defined.

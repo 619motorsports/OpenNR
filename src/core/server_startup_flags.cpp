@@ -276,7 +276,7 @@ void __cdecl calculate_track_range_frame_005f5470(TrackRangeFrame *,
                                                   std::uint32_t);
 extern StartupSession *volatile session_interface_00bdfe9c;
 extern StartupModel *volatile model_interface_00bdfe98;
-extern std::uint8_t track_range_directory_00bdae08[];
+extern const std::uint32_t session_zero_006e9454;
 extern std::uint8_t rule_model_records_00acbaa0[];
 extern void *active_model_head_00acba94;
 extern volatile std::int32_t active_model_count_00acba98;
@@ -370,12 +370,14 @@ track_range_distance_00535d20(TrackRangeDirectory *directory,
 }
 
 std::uint16_t range_compare(long double left, float right) {
-  std::uint16_t status;
-  __asm__ volatile("fcomps %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(left), "m"(right)
-                   : "st");
-  return status;
+  const long double rhs = static_cast<long double>(right);
+  if (left > rhs)
+    return 0x0000u;
+  if (left < rhs)
+    return 0x0100u;
+  if (left == rhs)
+    return 0x4000u;
+  return 0x4500u;
 }
 
 // Server 005363D0..0053646D: the status reports only the longitudinal test.
@@ -450,25 +452,6 @@ bool model_range_credit(std::uint32_t lane, double &credit) {
 }
 
 } // namespace
-
-std::int32_t track_range_count() {
-  return *reinterpret_cast<const volatile std::int32_t *>(
-      track_range_directory_00bdae08);
-}
-
-// 00536020: mode zero selects the interval; mode one selects either side.
-bool range_contains(std::int32_t index, float coordinate) {
-  const auto *ranges = track_range_directory_00bdae08;
-  const std::size_t offset = 0x394u * index;
-  const auto mode = read_field<std::uint8_t>(ranges, offset + 0x16);
-  if (mode == 0)
-    return coordinate > read_field<float>(ranges, offset + 0x17) &&
-           coordinate <= read_field<float>(ranges, offset + 0x1b);
-  if (mode == 1)
-    return coordinate > read_field<float>(ranges, offset + 0x17) ||
-           coordinate <= read_field<float>(ranges, offset + 0x1b);
-  return false;
-}
 
 double timer_deadline(const StartupFlagTimer &timer) {
   return read_field<double>(&timer, 4);
@@ -567,12 +550,8 @@ reset_lane_rules_00534b70(StartupFlagFields *self, std::uint32_t lane) {
 }
 
 // Server 0053CE60 forwards the original lane stack slot to 00534B70.
-__declspec(naked) void __stdcall
-reset_published_lane_rules_0053ce60(std::uint32_t) {
-  __asm {
-    mov ecx, dword ptr [model_reset_interface_00bdaa48]
-    jmp reset_lane_rules_00534b70
-  }
+void __stdcall reset_published_lane_rules_0053ce60(std::uint32_t lane) {
+  reset_lane_rules_00534b70(model_reset_interface_00bdaa48, lane);
 }
 
 // 00534CF0 commits both stores; the second saturates only the signed positive
@@ -883,7 +862,8 @@ struct __attribute__((packed, may_alias)) AuxiliaryPositionWord {
 __declspec(noinline) void __thiscall
 bind_auxiliary_position_005213d0(void *self, std::uint32_t, const void *) {
   auto *const control = static_cast<std::uint8_t *>(self);
-  auto *const homes = static_cast<std::uint8_t *>(__builtin_frame_address(0)) + 8;
+  auto *const homes =
+      static_cast<std::uint8_t *>(__builtin_frame_address(0)) + 8;
   auto *const range_index =
       reinterpret_cast<volatile AuxiliaryPositionWord *>(control + 0x65);
   range_index->value = *reinterpret_cast<const volatile std::uint32_t *>(homes);
@@ -899,27 +879,19 @@ bind_auxiliary_position_005213d0(void *self, std::uint32_t, const void *) {
       reinterpret_cast<TrackRangeDirectory *>(track_range_directory_00bdae08);
   const auto point_angle = track_range_point_angle_00535d10(
       directory, static_cast<std::int32_t>(range_index->value));
-  long double direction, retained_point_angle;
-  __asm__ volatile("flds %[y]; flds %[x]; fpatan"
-                   : "=t"(direction), "=u"(retained_point_angle)
-                   : "0"(point_angle), [y] "m"(frame->axis_y),
-                     [x] "m"(frame->axis_x)
-                   : "memory");
+  const long double direction = core::binding_atan(
+      static_cast<long double>(frame->axis_y),
+      static_cast<long double>(frame->axis_x));
   const auto selected_index = static_cast<std::int32_t>(range_index->value);
   auto *const remainder_home = reinterpret_cast<std::int32_t *>(homes + 4);
   static_cast<volatile std::uint8_t *>(control)[0x64] = 1;
 
-  using FloatBytes = core::X87FloatBytes;
   // Both trig instructions use the unrounded angle, including when C2 is set.
-  __asm__ volatile(
-      "fsts %[direction_home]; faddp %%st, %%st(1); fsts %[angle]; "
-      "fld %%st(0); fcos; fstps %[cosine]; fsin; fstps %[sine]"
-      : [direction_home] "=m"(*reinterpret_cast<FloatBytes *>(homes)),
-        [angle] "=m"(*reinterpret_cast<FloatBytes *>(control + 0x60)),
-        [cosine] "=m"(*reinterpret_cast<FloatBytes *>(control + 0x58)),
-        [sine] "=m"(*reinterpret_cast<FloatBytes *>(control + 0x5c))
-      : "t"(direction), "u"(retained_point_angle)
-      : "st", "st(1)", "memory");
+  core::binding_copy_float(homes, direction);
+  const long double combined_angle = direction + point_angle;
+  core::binding_copy_float(control + 0x60, combined_angle);
+  core::binding_store_float(control + 0x58, core::binding_cos(combined_angle));
+  core::binding_store_float(control + 0x5c, core::binding_sin(combined_angle));
 
   const auto segment_index = select_track_range_segment_00535c90(
       directory, selected_index, remainder_home);
@@ -1091,13 +1063,7 @@ long double __cdecl mechanical_random_uniform(std::uint32_t) __asm__(
 namespace {
 
 bool mechanical_roll_at_most(long double roll, long double limit) {
-  std::uint16_t status;
-  __asm__ volatile("fcompp; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(roll), "u"(limit)
-                   : "st", "st(1)");
-  const auto condition = status & 0x4100u;
-  return condition == 0x0100u || condition == 0x4000u;
+  return roll <= limit;
 }
 
 float mechanical_coefficient(unsigned row) {
@@ -1402,10 +1368,8 @@ __declspec(noinline) void __thiscall CrashTrackModel::activate_bank_0052dbb0(
         .value;
   }
   std::uint32_t delay;
-  __asm__ volatile("flds %1; fistpl %0"
-                   : "=m"(delay)
-                   : "m"(amount_bits)
-                   : "st", "memory");
+  core::binding_store_rounded_integer(
+      delay, static_cast<long double>(__builtin_bit_cast(float, amount_bits)));
   write_wear_field(this, 0x1b12, delay);
 }
 
@@ -1953,38 +1917,27 @@ void __thiscall update_damage_rule(Rule *self) {
 
 std::int32_t damage_rule_lap(std::uint32_t lane) {
   auto *const model = model_interface_005385c0();
-  std::int32_t count;
-  // The +0x30 getter leaves the pushed lane for the direct reader.
-  __asm {
-    mov ecx, model
-    mov edx, dword ptr [ecx]
-    push lane
-    call dword ptr [edx + 030h]
-    mov ecx, eax
-    call lap_count_00543ed0
-    mov count, eax
-  }
-  return count;
+  using Getter = const StartupLapRecords *(__thiscall *)(void *);
+  const auto *const records =
+      wear_field<Getter>(wear_field<const void *>(model, 0).value, 0x30)
+          .value(model);
+  return lap_count_00543ed0(records, lane);
 }
 
 namespace {
 
 bool damage_rule_above_threshold(const Rule *damage) {
-  static const float upper = 1.0f, lower = 0.4f, scale = 0.75f, zero = 0.0f;
-  static const double threshold = 0.4;
-  std::uint16_t status;
-  __asm__ volatile(
-      "flds 0x58(%[damage]); fadds 0x4c(%[damage]); "
-      "fcoms %[upper]; fnstsw %%ax; testw $0x4100, %%ax; jnz 1f; "
-      "fstp %%st(0); flds %[upper]; jmp 2f; "
-      "1: fcoms %[lower]; fnstsw %%ax; testw $0x4100, %%ax; jz 2f; "
-      "fstp %%st(0); flds %[zero]; jmp 3f; "
-      "2: fmuls %[scale]; 3: fcompl %[threshold]; fnstsw %%ax"
-      : "=&a"(status)
-      : [damage] "r"(damage), [upper] "m"(upper), [lower] "m"(lower),
-        [scale] "m"(scale), [zero] "m"(zero), [threshold] "m"(threshold)
-      : "st", "cc", "memory");
-  return (status & 0x4100u) == 0;
+  long double total =
+      static_cast<long double>(wear_field<float>(damage, 0x58).value) +
+      static_cast<long double>(wear_field<float>(damage, 0x4c).value);
+  if (total > 1.0f) {
+    total = 1.0f * 0.75f;
+  } else if (total > 0.4f) {
+    total *= 0.75f;
+  } else {
+    total = 0.0f;
+  }
+  return total > 0.4;
 }
 
 void __thiscall update_damage_rule_lane(Rule *self, std::uint32_t lane) {
@@ -2091,27 +2044,90 @@ void initialize_rule_label(Rule *self, std::uint32_t id) {
   write_wear_field(self, 0xf5, std::uint16_t{0});
 }
 
-// Server 005360D0 selects a range with the matching travel direction.
-bool select_directional_rule_range(const void *pose, std::int32_t &selected) {
-  if (!pose)
-    return false;
-  const auto kind = wear_field<std::int32_t>(pose, 0x50).value;
-  if (kind != 2 && kind != 4)
-    return false;
-  for (std::int32_t i = 0; i < track_range_count(); ++i) {
-    if (!range_contains(i, wear_field<float>(pose, 0x3c).value))
-      continue;
-    const auto status =
-        range_compare(wear_field<float>(pose, 0x40).value, 0.0f);
-    const bool reverse = wear_field<std::uint8_t>(
-                             track_range_directory_00bdae08, 0x14 + 0x394u * i)
-                             .value != 0;
-    if (reverse ? (status & 0x0500u) == 0x0100u : (status & 0x4100u) == 0) {
-      selected = i;
-      return true;
+namespace {
+
+// Server 00535C70 reads the current signed count from the directory receiver.
+std::int32_t track_range_count_00535c70(const std::uint8_t *directory) {
+  return wear_field<std::int32_t>(directory, 0).value;
+}
+
+// Server 00536020 takes one raw DWORD snapshot of the coordinate.
+__declspec(noinline) std::uint8_t __thiscall
+range_contains_00536020(const std::uint8_t *directory,
+                        std::uint32_t coordinate_bits, std::int32_t index) {
+  const auto address = reinterpret_cast<std::uintptr_t>(directory) +
+                       0x394u * static_cast<std::uint32_t>(index);
+  const auto *range = reinterpret_cast<const std::uint8_t *>(address);
+  const auto mode = wear_field<std::uint8_t>(range, 0x16).value;
+  if (mode != 0 && mode != 1)
+    return 0;
+  const float coordinate = __builtin_bit_cast(float, coordinate_bits);
+  const bool past_start =
+      coordinate > __builtin_bit_cast(
+                       float, wear_field<std::uint32_t>(range, 0x17).value);
+  if (past_start == (mode == 1))
+    return past_start;
+  return coordinate <=
+         __builtin_bit_cast(float,
+                            wear_field<std::uint32_t>(range, 0x1b).value);
+}
+
+} // namespace
+
+std::int32_t track_range_count() {
+  return track_range_count_00535c70(track_range_directory_00bdae08);
+}
+
+bool range_contains(std::int32_t index, float coordinate) {
+  return range_contains_00536020(track_range_directory_00bdae08,
+                                 __builtin_bit_cast(std::uint32_t, coordinate),
+                                 index);
+}
+
+// Server 005360D0: cache kind once but read the live count at every loop edge.
+__declspec(noinline) std::uint8_t __thiscall
+select_directional_rule_range_005360d0(const std::uint8_t *directory,
+                                       const void *pose,
+                                       std::int32_t *selected) {
+  if (!pose || track_range_count_00535c70(directory) <= 0)
+    return 0;
+  const auto kind = wear_field<std::uint32_t>(pose, 0x50).value;
+  auto lane_flag = reinterpret_cast<std::uintptr_t>(directory) + 0x14u;
+  std::int32_t index = 0;
+  do {
+    if ((kind == 2 || kind == 4) &&
+        range_contains_00536020(
+            directory, wear_field<std::uint32_t>(pose, 0x3c).value, index)) {
+      const float lateral = __builtin_bit_cast(
+          float, wear_field<std::uint32_t>(pose, 0x40).value);
+      const bool reverse =
+          *reinterpret_cast<const volatile std::uint8_t *>(lane_flag) != 0;
+      if (reverse ? (lateral < session_zero_006e9454)
+                  : (lateral > session_zero_006e9454)) {
+        if (selected)
+          write_wear_field(selected, 0, index);
+        return 1;
+      }
     }
-  }
-  return false;
+    ++index;
+    lane_flag += 0x394u;
+  } while (index < track_range_count_00535c70(directory));
+  return 0;
+}
+
+bool select_directional_rule_range(const void *pose, std::int32_t &selected) {
+  return select_directional_rule_range_005360d0(track_range_directory_00bdae08,
+                                                pose, &selected);
+}
+
+// Server 0052E290 does not read the pose pointer when car+4 is zero.
+std::uint8_t __thiscall
+pit_exit_direction_allowed_0052e290(std::uint8_t *car) {
+  if (wear_field<std::uint32_t>(car, 4).value == 0)
+    return 1;
+  return select_directional_rule_range_005360d0(
+      track_range_directory_00bdae08,
+      wear_field<const void *>(car, 0x5ae).value, nullptr);
 }
 
 namespace {
@@ -2767,8 +2783,7 @@ bool track_cut_sample_valid(const void *point) {
   const auto dot = (wear_field<float>(point, 0x70).value * z +
                     wear_field<float>(point, 0x64).value * y) +
                    wear_field<float>(point, 0x58).value * x;
-  auto norm = (x * x + y * y) + z * z;
-  __asm__ volatile("fsqrt" : "+t"(norm));
+  const auto norm = __builtin_elementwise_sqrt((x * x + y * y) + z * z);
   return dot / norm > 0.5f;
 }
 

@@ -4,6 +4,8 @@
 #include "game_main.h"
 #include <intrin.h>
 
+#pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
+
 namespace nr2003::core {
 namespace {
 using U=std::uint32_t;
@@ -11,21 +13,10 @@ template<class T=U> volatile T& field(void* p,U offset=0) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p)+offset);
 }
 bool acquire(U address) {
-    unsigned char zero;
-    __asm {
-        mov eax,address
-        _emit 0f0h
-        inc dword ptr [eax]
-        setz zero
-    }
-    return zero!=0;
+    return _InterlockedIncrement(reinterpret_cast<volatile long*>(address)) == 0;
 }
 void release(U address) {
-    __asm {
-        mov eax,address
-        _emit 0f0h
-        dec dword ptr [eax]
-    }
+    _InterlockedDecrement(reinterpret_cast<volatile long*>(address));
 }
 U allocate_cell() {
     auto* pool=&network::protected_double_pool_00f6f108;
@@ -93,32 +84,10 @@ void* __cdecl construct_double_body(void* record,volatile U* frame) {
 }
 }
 // Main 004F6560, 616 bytes. B=S-24 keeps the native init packet above helpers.
-__declspec(naked) void* __fastcall construct_protected_double_record_004f6560(void*) {
-    __asm {
-        push ebp
-        mov ebp,esp
-        sub esp,8
-        push ebx
-        push esi
-        push edi
-        mov ebx,ecx
-        mov eax,esp
-        sub esp,20h
-        push eax
-        push ebx
-        call construct_double_body
-        add esp,28h
-        push 20h
-        push eax
-        call network::initialize_protected_lock_005f5870
-        add esp,8
-        mov eax,ebx
-        pop edi
-        pop esi
-        pop ebx
-        mov esp,ebp
-        pop ebp
-        ret
-    }
+void* __fastcall construct_protected_double_record_004f6560(void* record) {
+    volatile U scratch[4] = {};
+    void* lock_ptr = construct_double_body(record, scratch + 3);
+    network::initialize_protected_lock_005f5870(lock_ptr, 0x20u);
+    return record;
 }
 }

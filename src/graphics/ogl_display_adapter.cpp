@@ -1,6 +1,18 @@
+#include "ogl_display_modes.h"
+#include "ogl_texture_interface.h"
+#include "ogl_crt_error.h"
+#include <GL/gl.h>
+#include <intrin.h>
+#include "ogl_profile_export_leaves.h"
+#include "ogl_compiled_state.h"
 #include "ogl_display_adapter.h"
 #include "ogl_named_resource_destroy.h"
-#include <intrin.h>
+#include "ogl_named_resource_virtuals.h"
+#include "ogl_screenshot.h"
+#include "ogl_display_profile.h"
+#include "ogl_startup_profile.h"
+#include "ogl_crt_format.h"
+#include "ogl_rts_program_profile.h"
 
 #pragma optimize("", off)
 namespace nr::graphics {
@@ -87,3 +99,5 @@ __declspec(noinline) const char* __fastcall get_ogl_display_label_1000a760(void*
     return *option?ogl_display_label_1006e594:ogl_display_label_1006e58c;
 }
 }
+#pragma optimize("", on)
+

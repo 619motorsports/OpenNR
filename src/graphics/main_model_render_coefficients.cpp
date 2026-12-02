@@ -58,28 +58,25 @@ const auto* const volume_min = preparation_state_00c014f0;
 #endif
 
 __forceinline X87Order compare_keep(long double& value, const volatile float& bound) {
-    unsigned short status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status), "+t"(value) : "m"(bound));
-    return static_cast<X87Order>(status & 0x4500u);
+    const long double rhs = binding_load_float(bound);
+    if (value > rhs) return X87Order::greater;
+    if (value < rhs) return X87Order::less;
+    if (value == rhs) return X87Order::equal;
+    return X87Order::unordered;
 }
 
 __forceinline X87Order store_then_compare(volatile CoefficientWord& output, long double value) {
-    unsigned short status;
-    __asm__ volatile("fsts %1; fcomps %3; fnstsw %%ax"
-                     : "=a"(status), "=m"(output) : "t"(value), "m"(one) : "st");
-    return static_cast<X87Order>(status & 0x4500u);
+    binding_store_float(const_cast<CoefficientWord*>(&output), value);
+    return compare_keep(value, one);
 }
 
 __forceinline X87Order compare_then_store(long double& value, volatile CoefficientWord& output) {
-    unsigned short status;
-    __asm__ volatile("fcoms %3; fsts %2; fnstsw %%ax"
-                     : "=a"(status), "+t"(value), "=m"(output) : "m"(one));
-    return static_cast<X87Order>(status & 0x4500u);
+    const auto order = compare_keep(value, one);
+    binding_store_float(const_cast<CoefficientWord*>(&output), value);
+    return order;
 }
 
-__forceinline void discard(long double value) {
-    __asm__ volatile("fstp %%st(0)" : : "t"(value) : "st");
-}
+__forceinline void discard(long double) {}
 
 __forceinline long double normalize(long double value, const volatile float& low,
                                     const volatile float& high) {

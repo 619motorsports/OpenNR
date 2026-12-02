@@ -9,6 +9,12 @@ extern "C" __declspec(dllimport) LONG WINAPI InterlockedIncrement(volatile LONG*
 using namespace nr2003::core;
 using namespace nr2003::menus;
 #pragma runtime_checks("", off)
+extern "C" {
+// Main 006FCBD8: single-slot vtable for ProtocolStream.
+extern void *const protocol_stream_view_006fcbd8[1]{
+    reinterpret_cast<void *>(&nr2003::network::delete_protocol_stream_00658c40)};
+}
+
 namespace nr2003::network {
 // Main 00658BD0, 34 bytes. Delete before clearing the stream fields.
 __declspec(noinline) std::uint32_t __fastcall reset_protocol_stream_00658bd0(void* object,void*) {
@@ -55,43 +61,15 @@ __declspec(noinline) std::uint32_t __fastcall lower_protocol_00658c60(void* obje
  return reinterpret_cast<RawFree>(&delete_no_track_object_00401cf0)(reinterpret_cast<void*>(allocation));
 }
 // Main 00658CA0, 48 bytes; keep published argument and allocation homes.
-__declspec(naked) std::uint32_t __fastcall ensure_protocol_stream_00658ca0(void*,void*,std::uint32_t) {
- __asm {
- L00658ca0:
-  mov edx, dword ptr [ecx + 0ch]
- L00658ca3:
-  mov eax, dword ptr [esp + 04h]
- L00658ca7:
-  add edx, eax
- L00658ca9:
-  mov eax, dword ptr [ecx + 08h]
- L00658cac:
-  cmp edx, eax
- L00658cae:
-  jbe L00658ccd
- L00658cb0:
-  cmp eax, 020h
- L00658cb3:
-  jge L00658cba
- L00658cb5:
-  mov eax, 020h
- L00658cba:
-  cmp eax, edx
- L00658cbc:
-  jge L00658cc4
- L00658cbe:
-  add eax, eax
- L00658cc0:
-  cmp eax, edx
- L00658cc2:
-  jl L00658cbe
- L00658cc4:
-  mov dword ptr [esp + 04h], eax
- L00658cc8:
-  jmp grow_protocol_stream_00658d10
- L00658ccd:
-  ret 04h
- }
+std::uint32_t __fastcall ensure_protocol_stream_00658ca0(void* object,void*,std::uint32_t delta) {
+ using U=std::uint32_t;
+ const U self=reinterpret_cast<U>(object);
+ const U needed=*reinterpret_cast<const volatile U*>(self+0x0cu)+delta;
+ U capacity=*reinterpret_cast<const volatile U*>(self+0x08u);
+ if(needed<=capacity) return capacity;
+ if(static_cast<std::int32_t>(capacity)<0x20) capacity=0x20u;
+ while(static_cast<std::int32_t>(capacity)<static_cast<std::int32_t>(needed)) capacity+=capacity;
+ return grow_protocol_stream_00658d10(object,nullptr,capacity);
 }
 // Main 00658D10, 91 bytes. Reload the public requested size after deletion.
 __declspec(noinline) std::uint32_t __fastcall grow_protocol_stream_00658d10(void* object,void*,std::uint32_t) {

@@ -3,6 +3,8 @@
 #include "graphics/main_model_render_selection.h"
 #include "network/context_protocol.h"
 #include "network/context_protected_values.h"
+#include <cmath>
+#include <cstring>
 #include <intrin.h>
 
 #pragma runtime_checks("", off)
@@ -11,18 +13,29 @@
 namespace nr2003::server {
 volatile float model_row_threshold_0074b9bc = 295.0f;
 #define ROW_FORCE_ENTRY update_force_0054ed70
-#define ROW_FORCE_SQRT server_zero_state_00760000 + 492a70h
-#define ROW_FORCE_THRESHOLD model_row_threshold_0074b9bc
+#define ROW_FORCE_SQRT_PTR (server_zero_state_00760000 + 0x492a70u)
+#define ROW_FORCE_THRESHOLD_VALUE static_cast<double>(model_row_threshold_0074b9bc)
 #else
 namespace nr2003::core {
 using network::model_frame_view_00bf3a00;
 #define ROW_FORCE_ENTRY update_force_0054f260
-#define ROW_FORCE_SQRT model_frame_view_00bf3a00
-#define ROW_FORCE_THRESHOLD model_row_view_0074c954
+#define ROW_FORCE_SQRT_PTR model_frame_view_00bf3a00
+#define ROW_FORCE_THRESHOLD_VALUE static_cast<double>(bits_to_float(*reinterpret_cast<const volatile Word*>(model_row_view_0074c954)))
 #endif
 namespace {
 using Word = std::uint32_t;
-const Word one = 0x3f800000;
+
+float bits_to_float(Word bits) {
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+Word float_to_bits(float value) {
+    Word bits;
+    std::memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
 
 struct ProtectedCondition {
     volatile Word* volatile data;
@@ -53,16 +66,10 @@ __declspec(noinline) void __thiscall ModelRowCondition::ROW_FORCE_ENTRY(Word, Wo
     auto* row = reinterpret_cast<std::uint8_t*>(this);
     auto* record = reinterpret_cast<ProtectedCondition*>(row + 0x26c);
     auto* lock = row + 0x278;
-    Word quotient;
-    __asm {
-        mov ecx, home
-        mov edx, row
-        fld dword ptr [ecx + 4]
-        mov eax, dword ptr [ROW_FORCE_SQRT]
-        fdiv dword ptr [edx + 5ch]
-        mov dword ptr [ecx + 4], eax
-        fstp dword ptr [quotient]
-    }
+    const float quotient = static_cast<float>(
+        static_cast<double>(bits_to_float(home[1])) /
+        static_cast<double>(*reinterpret_cast<const float*>(row + 0x5c)));
+    home[1] = *reinterpret_cast<const volatile Word*>(ROW_FORCE_SQRT_PTR);
 
     enter_lock(lock);
     const auto* first_key = record->key;
@@ -72,18 +79,12 @@ __declspec(noinline) void __thiscall ModelRowCondition::ROW_FORCE_ENTRY(Word, Wo
     leave_lock(lock);
 
     // Replace the magnitude argument with the target before the second read.
-    __asm {
-        mov ecx, home
-        mov edx, row
-        fld dword ptr [ecx + 4]
-        fsqrt
-        fadd dword ptr [one]
-        fld dword ptr [first_value]
-        fsub dword ptr [ROW_FORCE_THRESHOLD]
-        fmulp st(1), st(0)
-        fmul dword ptr [edx + 60h]
-        fstp dword ptr [ecx + 4]
-    }
+    const double target =
+        (std::sqrt(static_cast<double>(bits_to_float(home[1]))) + 1.0) *
+        (static_cast<double>(bits_to_float(first_value)) -
+         ROW_FORCE_THRESHOLD_VALUE) *
+        static_cast<double>(*reinterpret_cast<const float*>(row + 0x60));
+    home[1] = float_to_bits(static_cast<float>(target));
 
     enter_lock(lock);
     const auto* second_data = record->data;
@@ -93,14 +94,12 @@ __declspec(noinline) void __thiscall ModelRowCondition::ROW_FORCE_ENTRY(Word, Wo
     leave_lock(lock);
 
     // Replace the time argument with the new value before entering the write lock.
-    __asm {
-        mov eax, home
-        fld dword ptr [quotient]
-        fsub dword ptr [eax + 4]
-        fmul dword ptr [eax]
-        fadd dword ptr [second_value]
-        fstp dword ptr [eax]
-    }
+    const double updated =
+        (static_cast<double>(quotient) -
+         static_cast<double>(bits_to_float(home[1]))) *
+            static_cast<double>(bits_to_float(home[0])) +
+        static_cast<double>(bits_to_float(second_value));
+    home[0] = float_to_bits(static_cast<float>(updated));
 
     enter_lock(lock);
     const auto* check = record->check;
@@ -148,7 +147,7 @@ __declspec(noinline) void __thiscall ModelRowCondition::ROW_FORCE_ENTRY(Word, Wo
 }
 
 #undef ROW_FORCE_ENTRY
-#undef ROW_FORCE_SQRT
-#undef ROW_FORCE_THRESHOLD
+#undef ROW_FORCE_SQRT_PTR
+#undef ROW_FORCE_THRESHOLD_VALUE
 
 #pragma runtime_checks("", restore)

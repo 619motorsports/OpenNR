@@ -30,18 +30,15 @@ volatile std::uint32_t& basis_word(float* words, unsigned index) {
 }
 
 long double multiply(long double value, const volatile float& operand) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(operand));
-    return value;
+    return value * binding_load_float(operand);
 }
 
 long double reverse_subtract(long double value, const volatile float& operand) {
-    __asm__ volatile("fsubrs %1" : "+t"(value) : "m"(operand));
-    return value;
+    return binding_load_float(operand) - value;
 }
 
 long double reciprocal(long double value) {
-    __asm__ volatile("fdivrs %1" : "+t"(value) : "m"(one));
-    return value;
+    return static_cast<long double>(one) / value;
 }
 }
 
@@ -53,12 +50,7 @@ build_track_normal_basis_005f5960(
 build_track_normal_basis_005f5e50(
 #endif
     float* output, float* tangent, float* normal) {
-    unsigned short status;
-    __asm__ volatile("flds %1; fcomps %2; fnstsw %%ax"
-        : "=a"(status) : "m"(normal[2]), "m"(zero) : "st");
-
-    // TEST AH,44/JNP takes odd parity. Unordered sets both bits, not one.
-    if (((status & 0x4000u) != 0) != ((status & 0x0400u) != 0)) {
+    if (binding_load_float(normal[2]) == static_cast<long double>(zero)) {
         constexpr std::uint32_t one_word = 0x3f800000u;
         basis_word(normal, 2) = 0;
         basis_word(output, 4) = one_word;
@@ -74,37 +66,40 @@ build_track_normal_basis_005f5e50(
     }
 
     // Solve tangent Z before normalization, with the sign change after division.
-    __asm__ volatile(
-        "flds (%[t]); fmuls (%[n]); flds 4(%[n]); fmuls 4(%[t]);\n\t"
-        "faddp %%st, %%st(1); fdivs 8(%[n]); fchs; fstps 8(%[t])"
-        : : [t] "r"(tangent), [n] "r"(normal) : "memory", "st", "st(1)");
+    const long double tz = -(binding_load_float(tangent[0]) * binding_load_float(normal[0])
+                           + binding_load_float(normal[1]) * binding_load_float(tangent[1]))
+                           / binding_load_float(normal[2]);
+    binding_store_float(tangent + 2, tz);
 #if defined(NR2003_SERVER_FRAME_ANGLES)
     normalize_track_vector_005f6580(tangent);
 #else
     nr::physics::normalize_track_vector_005f6a70(tangent);
 #endif
 
-    // The second column is normal cross tangent. Keep the products and raw
-    // tangent copies in native order when the output overlaps either input.
-    std::uint32_t word;
-    __asm__ volatile(
-        // Cross Z, then cross X.
-        "flds (%[n]); fmuls 4(%[t]); flds 4(%[n]); fmuls (%[t]);\n\t"
-        "movl (%[t]), %[word]; fsubrp %%st, %%st(1);\n\t"
-        "flds 8(%[t]); fmuls 4(%[n]); flds 4(%[t]); fmuls 8(%[n]);\n\t"
-        "fsubrp %%st, %%st(1);\n\t"
-        // Load the cross Y products before any output store.
-        "flds (%[t]); fmuls 8(%[n]); flds 8(%[t]); fmuls (%[n]);\n\t"
-        "movl %[word], (%[out]); movl 4(%[t]), %[word]; movl %[word], 12(%[out]);\n\t"
-        "movl 8(%[t]), %[word]; fsubrp %%st, %%st(1); fxch %%st(1);\n\t"
-        "fstps 4(%[out]); movl %[word], 24(%[out]); fstps 16(%[out]); fstps 28(%[out])"
-        : [word] "=&r"(word)
-        : [out] "r"(output), [t] "r"(tangent), [n] "r"(normal)
-        : "memory", "st", "st(1)", "st(2)", "st(3)");
+    // The second column is normal cross tangent. Read inputs before any output store
+    // in case output overlaps tangent or normal.
+    const std::uint32_t t0_word = basis_word(tangent, 0);
+    const std::uint32_t t1_word = basis_word(tangent, 1);
+    const std::uint32_t t2_word = basis_word(tangent, 2);
+    const long double cross_z = binding_load_float(normal[0]) * binding_load_float(tangent[1])
+                              - binding_load_float(normal[1]) * binding_load_float(tangent[0]);
+    const long double cross_x = binding_load_float(normal[1]) * binding_load_float(tangent[2])
+                              - binding_load_float(normal[2]) * binding_load_float(tangent[1]);
+    const long double cross_y = binding_load_float(normal[2]) * binding_load_float(tangent[0])
+                              - binding_load_float(normal[0]) * binding_load_float(tangent[2]);
+    const std::uint32_t n0_word = basis_word(normal, 0);
+    const std::uint32_t n1_word = basis_word(normal, 1);
+    const std::uint32_t n2_word = basis_word(normal, 2);
 
-    basis_word(output, 2) = basis_word(normal, 0);
-    basis_word(output, 5) = basis_word(normal, 1);
-    basis_word(output, 8) = basis_word(normal, 2);
+    basis_word(output, 0) = t0_word;
+    basis_word(output, 3) = t1_word;
+    basis_word(output, 6) = t2_word;
+    binding_store_float(output + 1, cross_x);
+    binding_store_float(output + 4, cross_y);
+    binding_store_float(output + 7, cross_z);
+    basis_word(output, 2) = n0_word;
+    basis_word(output, 5) = n1_word;
+    basis_word(output, 8) = n2_word;
     return output;
 }
 
@@ -188,18 +183,15 @@ extract_track_frame_angles_005f74c0(
     const auto x = binding_load_float(value(0));
     auto radius = __builtin_sqrtl(x * x + y * y);
     binding_store_float(pitch, binding_atan(-binding_load_float(value(0x18)), radius));
-    unsigned short status;
-    __asm__ volatile("fcoml %2; fnstsw %%ax" : "=a"(status), "+t"(radius) : "m"(vertical_threshold));
-    if ((status & 0x500u) == 0x100u) {
+    if (radius < static_cast<long double>(vertical_threshold)) {
         const auto sine = binding_load_float(value(0x14));
         const auto cosine = binding_load_float(value(8));
         const auto roll = reverse_subtract(binding_atan(sine, cosine), matrix_word(yaw, 0));
         auto* const target = roll_slot;
         binding_store_float(target, roll);
-        __asm__ volatile("fcomps %2; fnstsw %%ax" : "=a"(status)
-            : "t"(binding_load_float(value(0x18))), "m"(zero) : "st");
-        if ((status & 0x4100u) == 0) binding_store_float(target, opposite_heading - roll);
-        return status & 0x4100u;
+        const bool positive_z = binding_load_float(value(0x18)) > static_cast<long double>(zero);
+        if (positive_z) binding_store_float(target, opposite_heading - roll);
+        return positive_z ? 0u : 0x4100u;
     }
 
     const auto inverse = reciprocal(radius);
@@ -209,7 +201,7 @@ extract_track_frame_angles_005f74c0(
     const auto c = multiply(a, value(0x10)) + multiply(b, value(4));
     auto* const roll = roll_slot;
     binding_store_float(roll, binding_atan(s, c));
-    return (reinterpret_cast<std::uintptr_t>(pitch) & 0xffff0000u) | status;
+    return reinterpret_cast<std::uintptr_t>(pitch) & 0xffff0000u;
 }
 }
 

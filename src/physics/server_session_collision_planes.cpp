@@ -1,3 +1,6 @@
+#include <cstring>
+#include <cstddef>
+
 #include "../core/protected_integer_lifecycle_internal.h"
 #include "../core/session_model_geometry.h"
 #include "../menus/audio_backend_dispatch.h"
@@ -97,54 +100,79 @@ void* __fastcall delete_holder_base_004348e0(void* holder, void*, Word flags) {
 }
 #endif
 
+template <class T>
+__forceinline T& field(void* base, std::ptrdiff_t offset) {
+    return *reinterpret_cast<T*>(static_cast<std::uint8_t*>(base) + offset);
+}
+
+template <class T>
+__forceinline const T& field(const void* base, std::ptrdiff_t offset) {
+    return *reinterpret_cast<const T*>(static_cast<const std::uint8_t*>(base) + offset);
+}
+
+__forceinline double fast_rsqrt_x4(float x) {
+    std::uint32_t bits{};
+    std::memcpy(&bits, &x, sizeof(bits));
+    const std::uint32_t y0_bits = (0xbe7ffffdu - bits) >> 1;
+    float y0{};
+    std::memcpy(&y0, &y0_bits, sizeof(y0));
+    const double half_x = static_cast<double>(x) * static_cast<double>(track_half_006ea44c);
+    const double three_halves = static_cast<double>(track_three_halves_006ea494);
+    double y = (three_halves - static_cast<double>(y0) * y0 * half_x) * y0;
+    y = y * (three_halves - half_x * y * y);
+    y = y * (three_halves - half_x * y * y);
+    y = y * (three_halves - half_x * y * y);
+    return y;
+}
+
+__forceinline double eval_quartic_with_deriv(const float* c, float t, float& out_val) {
+    const double td = t;
+    const double a = td * c[0];
+    const double b = a + c[1];
+    const float tmp = static_cast<float>(a + b);
+    const double q = b * td + c[2];
+    const double dq = static_cast<double>(tmp) * td + q;
+    const float r = static_cast<float>(q * td + c[3]);
+    const double deriv = dq * td + r;
+    out_val = static_cast<float>(static_cast<double>(r) * td + c[4]);
+    return deriv;
+}
+
+__forceinline double eval_quartic_deriv_and_cubic(const float* c, float t, float& out_r) {
+    const double td = t;
+    const double a = td * c[0];
+    const double b = a + c[1];
+    const float tmp = static_cast<float>(a + b);
+    const double q = b * td + c[2];
+    const double dq = static_cast<double>(tmp) * td + q;
+    out_r = static_cast<float>(q * td + c[3]);
+    return dq * td + out_r;
+}
+
+__forceinline double eval_quartic(const float* c, float t) {
+    const double td = t;
+    return (((td * c[0] + c[1]) * td + c[2]) * td + c[3]) * td + c[4];
+}
+
+__forceinline void transform_plane_coefficients(
+    void* obj, std::ptrdiff_t src_offset, const float* matrix) {
+    const double px = field<float>(obj, src_offset + 0x00);
+    const double py = field<float>(obj, src_offset + 0x04);
+    const double pz = field<float>(obj, src_offset + 0x08);
+    const double pd = field<float>(obj, src_offset + 0x0c);
+
+    field<float>(obj, 0x08) = static_cast<float>((matrix[3] * py + matrix[6] * pz) + px * matrix[0]);
+    field<float>(obj, 0x0c) = static_cast<float>((matrix[4] * py + matrix[1] * px) + matrix[7] * pz);
+    field<float>(obj, 0x10) = static_cast<float>((matrix[5] * py + matrix[2] * px) + matrix[8] * pz);
+    field<float>(obj, 0x14) = static_cast<float>(((matrix[10] * py + matrix[9] * px) + matrix[11] * pz) + pd);
+}
+
 #if !defined(NR2003_SERVER_FOREGROUND)
 // Main 005172CA. Store each result as a 32-bit float and return the matrix.
-__declspec(naked) const float* __fastcall
-transform_contact_part_plane_005172ca(void*, void*, const float*) {
-    __asm {
-        mov eax, [esp+4]
-        fld dword ptr [eax+0Ch]
-        fmul dword ptr [ecx+34h]
-        fld dword ptr [eax+18h]
-        fmul dword ptr [ecx+38h]
-        faddp st(1), st(0)
-        fld dword ptr [ecx+30h]
-        fmul dword ptr [eax]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+8]
-
-        fld dword ptr [eax+10h]
-        fmul dword ptr [ecx+34h]
-        fld dword ptr [eax+4]
-        fmul dword ptr [ecx+30h]
-        faddp st(1), st(0)
-        fld dword ptr [eax+1Ch]
-        fmul dword ptr [ecx+38h]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+0Ch]
-
-        fld dword ptr [eax+14h]
-        fmul dword ptr [ecx+34h]
-        fld dword ptr [eax+8]
-        fmul dword ptr [ecx+30h]
-        faddp st(1), st(0)
-        fld dword ptr [eax+20h]
-        fmul dword ptr [ecx+38h]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+10h]
-
-        fld dword ptr [eax+28h]
-        fmul dword ptr [ecx+34h]
-        fld dword ptr [eax+24h]
-        fmul dword ptr [ecx+30h]
-        faddp st(1), st(0)
-        fld dword ptr [eax+2Ch]
-        fmul dword ptr [ecx+38h]
-        faddp st(1), st(0)
-        fadd dword ptr [ecx+3Ch]
-        fstp dword ptr [ecx+14h]
-        ret 4
-    }
+const float* __fastcall
+transform_contact_part_plane_005172ca(void* part, void*, const float* matrix) {
+    transform_plane_coefficients(part, 0x30, matrix);
+    return matrix;
 }
 
 // Main 005197C0. Pass only the first stack argument to the transform.
@@ -159,1299 +187,434 @@ void* __fastcall contact_part_plane_coefficients_00519750(void* part, void*, Wor
 }
 #endif
 
+// Main 00575560, Server 00575070.
 // The arithmetic stays on x87 through each final float store. In particular,
 // the first component uses (y + z) + x, unlike the other transform columns.
-__declspec(naked) void __fastcall
-SESSION_MODEL_PROFILE(transform_plane_00575560, transform_plane_00575070)(void*, void*, const float*) {
-    __asm {
-        mov eax, [esp+4]
-        fld dword ptr [eax+0Ch]
-        fmul dword ptr [ecx+44h]
-        fld dword ptr [eax+18h]
-        fmul dword ptr [ecx+48h]
-        faddp st(1), st(0)
-        fld dword ptr [ecx+40h]
-        fmul dword ptr [eax]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+8]
-
-        fld dword ptr [eax+10h]
-        fmul dword ptr [ecx+44h]
-        fld dword ptr [eax+4]
-        fmul dword ptr [ecx+40h]
-        faddp st(1), st(0)
-        fld dword ptr [eax+1Ch]
-        fmul dword ptr [ecx+48h]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+0Ch]
-
-        fld dword ptr [eax+14h]
-        fmul dword ptr [ecx+44h]
-        fld dword ptr [eax+8]
-        fmul dword ptr [ecx+40h]
-        faddp st(1), st(0)
-        fld dword ptr [eax+20h]
-        fmul dword ptr [ecx+48h]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+10h]
-
-        fld dword ptr [eax+28h]
-        fmul dword ptr [ecx+44h]
-        fld dword ptr [eax+24h]
-        fmul dword ptr [ecx+40h]
-        faddp st(1), st(0)
-        fld dword ptr [eax+2Ch]
-        fmul dword ptr [ecx+48h]
-        mov dword ptr [ecx+50h], 0
-        faddp st(1), st(0)
-        fadd dword ptr [ecx+4Ch]
-        fstp dword ptr [ecx+14h]
-        ret 4
-    }
+void __fastcall
+SESSION_MODEL_PROFILE(transform_plane_00575560, transform_plane_00575070)(
+    void* plane, void*, const float* matrix) {
+    field<Word>(plane, 0x50) = 0;
+    transform_plane_coefficients(plane, 0x40, matrix);
 }
 
+// Main 005755E0, Server 005750F0.
 // Both wrappers forward the callee's result without converting it. The
 // holder inserts an uninitialized three-word output buffer before arg 3.
-__declspec(naked) void __fastcall
-SESSION_MODEL_PROFILE(update_plane_005755e0, update_plane_005750f0)(void*, void*, const float*, Word, Word) {
-    __asm {
-        mov edx, [esp+4]
-        mov eax, [ecx]
-        push edx
-        call dword ptr [eax+8]
-        ret 0Ch
-    }
+void __fastcall
+SESSION_MODEL_PROFILE(update_plane_005755e0, update_plane_005750f0)(
+    void* plane, void*, const float* matrix, Word, Word) {
+    using TransformFn = void(__fastcall*)(void*, void*, const float*);
+    const auto* vtable = *reinterpret_cast<const void* const* const*>(plane);
+    reinterpret_cast<TransformFn>(vtable[2])(plane, nullptr, matrix);
 }
 } // namespace
 
-__declspec(naked) std::uint8_t __fastcall query_holder_00434870(void*, void*, Word, Word, Word) {
-    __asm {
-        mov edx, [esp+0Ch]
-        sub esp, 0Ch
-        mov eax, [ecx]
-        push edx
-        lea edx, [esp+4]
-        push edx
-        mov edx, [esp+1Ch]
-        push edx
-        mov edx, [esp+1Ch]
-        push edx
-        call dword ptr [eax+8]
-        add esp, 0Ch
-        ret 0Ch
-    }
+// Main/Server 00434870.
+std::uint8_t __fastcall query_holder_00434870(void* holder, void*, Word arg1, Word arg2, Word arg3) {
+    using QueryFn = std::uint8_t(__fastcall*)(void*, void*, Word, Word, Word*, Word);
+    Word out[3];
+    const auto* vtable = *reinterpret_cast<const void* const* const*>(holder);
+    return reinterpret_cast<QueryFn>(vtable[2])(holder, nullptr, arg1, arg2, out, arg3);
 }
 
 namespace {
 
-__declspec(naked) float* __fastcall
-SESSION_MODEL_PROFILE(cache_plane_005755f0, cache_plane_00575100)(void*, void*, const unsigned char*) {
-    __asm {
-        sub esp, 0Ch
-        push esi
-        mov esi, ecx
-        mov eax, [esi+50h]
-        test eax, eax
-        jnz cached
-
-        push ebx
-        push edi
-        mov edi, [esp+1Ch]
-        lea ecx, [esp+0Ch]
-        lea eax, [edi+98h]
-        lea ebx, [edi+0F0h]
-        push eax
-        push ebx
-        push ecx
+// Main 005755F0, Server 00575100.
+float* __fastcall
+SESSION_MODEL_PROFILE(cache_plane_005755f0, cache_plane_00575100)(
+    void* plane, void*, const unsigned char* state) {
+    if (field<Word>(plane, 0x50) == 0) {
+        float projected[3];
+        const auto* basis = reinterpret_cast<const float*>(state + 0xf0);
+        const auto* origin = reinterpret_cast<const float*>(state + 0x98);
         // Server 005F68D0 and Main 005F6DC0 have the same projection body.
-        call transform_listener_vector_005f6dc0
-        fld dword ptr [esp+18h]
-        fmul dword ptr [SESSION_MODEL_PROFILE(exponential_curve_negative_one_006ea4a8, bank_negative_one_006e94a8)]
-        fld dword ptr [esp+1Ch]
-        fmul dword ptr [SESSION_MODEL_PROFILE(exponential_curve_negative_one_006ea4a8, bank_negative_one_006e94a8)]
-        fld dword ptr [esp+20h]
-        fmul dword ptr [SESSION_MODEL_PROFILE(exponential_curve_negative_one_006ea4a8, bank_negative_one_006e94a8)]
+        transform_listener_vector_005f6dc0(projected, basis, origin);
 
-        fld dword ptr [edi+0F4h]
-        fmul dword ptr [esi+44h]
-        fld dword ptr [edi+0F8h]
-        fmul dword ptr [esi+48h]
-        add esp, 0Ch
-        faddp st(1), st(0)
-        fld dword ptr [ebx]
-        fmul dword ptr [esi+40h]
-        faddp st(1), st(0)
-        fstp dword ptr [esi+30h]
+        const double neg_one = SESSION_MODEL_PROFILE(
+            exponential_curve_negative_one_006ea4a8, bank_negative_one_006e94a8);
+        const double neg_tx = projected[0] * neg_one;
+        const double neg_ty = projected[1] * neg_one;
+        const double neg_tz = projected[2] * neg_one;
 
-        fld dword ptr [edi+100h]
-        fmul dword ptr [esi+44h]
-        fld dword ptr [edi+104h]
-        fmul dword ptr [esi+48h]
-        faddp st(1), st(0)
-        fld dword ptr [edi+0FCh]
-        fmul dword ptr [esi+40h]
-        faddp st(1), st(0)
-        fstp dword ptr [esi+34h]
+        const double px = field<float>(plane, 0x40);
+        const double py = field<float>(plane, 0x44);
+        const double pz = field<float>(plane, 0x48);
+        const double pd = field<float>(plane, 0x4c);
 
-        fld dword ptr [edi+10Ch]
-        fmul dword ptr [esi+44h]
-        fld dword ptr [edi+110h]
-        fmul dword ptr [esi+48h]
-        faddp st(1), st(0)
-        fld dword ptr [edi+108h]
-        fmul dword ptr [esi+40h]
-        pop edi
-        mov dword ptr [esi+50h], 1
-        pop ebx
-        faddp st(1), st(0)
-        fstp dword ptr [esi+38h]
-
-        fmul dword ptr [esi+48h]
-        fxch st(1)
-        fmul dword ptr [esi+44h]
-        faddp st(1), st(0)
-        fxch st(1)
-        fmul dword ptr [esi+40h]
-        faddp st(1), st(0)
-        fadd dword ptr [esi+4Ch]
-        fstp dword ptr [esi+3Ch]
-
-    cached:
-        lea eax, [esi+30h]
-        pop esi
-        add esp, 0Ch
-        ret 4
+        field<float>(plane, 0x30) = static_cast<float>((basis[1] * py + basis[2] * pz) + basis[0] * px);
+        field<float>(plane, 0x34) = static_cast<float>((basis[4] * py + basis[5] * pz) + basis[3] * px);
+        field<Word>(plane, 0x50) = 1;
+        field<float>(plane, 0x38) = static_cast<float>((basis[7] * py + basis[8] * pz) + basis[6] * px);
+        field<float>(plane, 0x3c) = static_cast<float>(((neg_tz * pz + neg_ty * py) + neg_tx * px) + pd);
     }
+    return reinterpret_cast<float*>(static_cast<unsigned char*>(plane) + 0x30);
 }
 } // namespace
 
+// Main 005756D0, Server 005751E0.
 // This holder variant never reports a hit; the native result is AL only.
-__declspec(naked) std::uint8_t __fastcall
-SESSION_MODEL_PROFILE(holder_has_hit_005756d0, holder_has_hit_005751e0)(void*, void*, Word, Word, void*, Word) {
-    __asm {
-        xor al, al
-        ret 10h
-    }
+std::uint8_t __fastcall
+SESSION_MODEL_PROFILE(holder_has_hit_005756d0, holder_has_hit_005751e0)(
+    void*, void*, Word, Word, void*, Word) {
+    return 0;
 }
 
+// Main 005756E0, Server 005751F0.
 // Load each link after updating its node, and dispatch with the child as
 // ECX and only the native thiscall arguments on the stack.
-__declspec(naked) void __fastcall
-SESSION_MODEL_PROFILE(set_holder_id_005756e0, set_holder_id_005751f0)(void*, void*, Word) {
-    __asm {
-        mov eax, [ecx+10h]
-        push esi
-        push edi
-        mov edi, [esp+0Ch]
-        test eax, eax
-        jz children
-    planes:
-        mov [eax+1Ch], edi
-        mov eax, [eax+18h]
-        test eax, eax
-        jnz planes
-    children:
-        mov esi, [ecx+0Ch]
-        test esi, esi
-        jz done
-    child:
-        mov eax, [esi]
-        push edi
-        mov ecx, esi
-        call dword ptr [eax+10h]
-        mov esi, [esi+8]
-        test esi, esi
-        jnz child
-    done:
-        pop edi
-        pop esi
-        ret 4
+void __fastcall
+SESSION_MODEL_PROFILE(set_holder_id_005756e0, set_holder_id_005751f0)(
+    void* holder, void*, Word id) {
+    for (void* plane = field<void*>(holder, 0x10); plane != nullptr; plane = field<void*>(plane, 0x18)) {
+        field<Word>(plane, 0x1c) = id;
+    }
+    using SetIdFn = void(__fastcall*)(void*, void*, Word);
+    for (void* child = field<void*>(holder, 0x0c); child != nullptr; child = field<void*>(child, 0x08)) {
+        const auto* vtable = *reinterpret_cast<const void* const* const*>(child);
+        reinterpret_cast<SetIdFn>(vtable[4])(child, nullptr, id);
     }
 }
 
-__declspec(naked) void __fastcall
-SESSION_MODEL_PROFILE(set_holder_contact_00575720, set_holder_contact_00575230)(void*, void*, Word, const Word*, Word) {
-    __asm {
-        mov eax, [ecx+10h]
-        push ebx
-        mov ebx, [esp+10h]
-        push ebp
-        mov ebp, [esp+0Ch]
-        push esi
-        push edi
-        mov edi, [esp+18h]
-        test eax, eax
-        jz children
-    planes:
-        mov [eax+1Ch], ebp
-        mov edx, [edi]
-        mov [eax+20h], edx
-        mov edx, [edi+4]
-        mov [eax+24h], edx
-        mov edx, [edi+8]
-        mov [eax+28h], edx
-        mov [eax+2Ch], ebx
-        mov eax, [eax+18h]
-        test eax, eax
-        jnz planes
-    children:
-        mov esi, [ecx+0Ch]
-        test esi, esi
-        jz done
-    child:
-        mov eax, [esi]
-        push ebx
-        push edi
-        push ebp
-        mov ecx, esi
-        call dword ptr [eax+0Ch]
-        mov esi, [esi+8]
-        test esi, esi
-        jnz child
-    done:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret 0Ch
+// Main 00575720, Server 00575230.
+void __fastcall
+SESSION_MODEL_PROFILE(set_holder_contact_00575720, set_holder_contact_00575230)(
+    void* holder, void*, Word id, const Word* values, Word tag) {
+    for (void* plane = field<void*>(holder, 0x10); plane != nullptr; plane = field<void*>(plane, 0x18)) {
+        field<Word>(plane, 0x1c) = id;
+        field<Word>(plane, 0x20) = values[0];
+        field<Word>(plane, 0x24) = values[1];
+        field<Word>(plane, 0x28) = values[2];
+        field<Word>(plane, 0x2c) = tag;
+    }
+    using SetContactFn = void(__fastcall*)(void*, void*, Word, const Word*, Word);
+    for (void* child = field<void*>(holder, 0x0c); child != nullptr; child = field<void*>(child, 0x08)) {
+        const auto* vtable = *reinterpret_cast<const void* const* const*>(child);
+        reinterpret_cast<SetContactFn>(vtable[3])(child, nullptr, id, values, tag);
     }
 }
 
-// Keep the original stack homes, x87 operation order and status-word branches.
 // Main 0051718A–005171F6, Server 00516C9A–00516D06. Kinds 0 and 1
 // store their local plane one word later than kinds 2 through 5.
-__declspec(naked) void __fastcall
+void __fastcall
 SESSION_MODEL_PROFILE(transform_contact_part_plane_0051718a, transform_collision_query_part_00516c9a)(
-    void *, void *, const void *) {
-  __asm {
-        mov eax, dword ptr [esp + 0x4]
-        fld dword ptr [eax + 0xc]
-        fmul dword ptr [ecx + 0x38]
-        fld dword ptr [eax + 0x18]
-        fmul dword ptr [ecx + 0x3c]
-        faddp st(1), st(0)
-        fld dword ptr [ecx + 0x34]
-        fmul dword ptr [eax]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx + 0x8]
-        fld dword ptr [eax + 0x10]
-        fmul dword ptr [ecx + 0x38]
-        fld dword ptr [eax + 0x4]
-        fmul dword ptr [ecx + 0x34]
-        faddp st(1), st(0)
-        fld dword ptr [eax + 0x1c]
-        fmul dword ptr [ecx + 0x3c]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx + 0xc]
-        fld dword ptr [eax + 0x14]
-        fmul dword ptr [ecx + 0x38]
-        fld dword ptr [eax + 0x8]
-        fmul dword ptr [ecx + 0x34]
-        faddp st(1), st(0)
-        fld dword ptr [eax + 0x20]
-        fmul dword ptr [ecx + 0x3c]
-        faddp st(1), st(0)
-        fstp dword ptr [ecx + 0x10]
-        fld dword ptr [eax + 0x28]
-        fmul dword ptr [ecx + 0x38]
-        fld dword ptr [eax + 0x24]
-        fmul dword ptr [ecx + 0x34]
-        faddp st(1), st(0)
-        fld dword ptr [eax + 0x2c]
-        fmul dword ptr [ecx + 0x3c]
-        faddp st(1), st(0)
-        fadd dword ptr [ecx + 0x40]
-        fstp dword ptr [ecx + 0x14]
-        ret 0x4
-  }
+    void* part, void*, const void* matrix) {
+    transform_plane_coefficients(part, 0x34, static_cast<const float*>(matrix));
 }
 
 // Kind 1: Main 0051892A–00518BE0, Server 0051843A–005186F0.
-__declspec(naked) void __fastcall
+void __fastcall
 SESSION_MODEL_PROFILE(update_contact_part_plane_0051892a, update_collision_query_part_0051843a)(
-    void *, void *, const void *, Word, Word) {
-  __asm {
-        sub esp, 0x20
-        mov eax, dword ptr [ecx + 0x44]
-        push esi
-        mov esi, dword ptr [eax + 0x14]
-        mov edx, esi
-        shl edx, 0x4
-        add edx, esi
-        fld dword ptr [eax + 0x18]
-        lea edx, [edx + 4 * edx]
-        fld st(0)
-        lea esi, [esi + 4 * edx]
-        mov edx, dword ptr [SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4)]
-        shl esi, 0x4
-        add esi, edx
-        mov edx, dword ptr [eax + 0x1c]
-        mov dword ptr [esp + 0x8], edx
-        mov edx, dword ptr [eax + 0x20]
-        mov dword ptr [esp + 0x1c], edx
-        mov edx, dword ptr [eax + 0x24]
-        mov dword ptr [esp + 0x18], edx
-        mov edx, dword ptr [eax + 0x38]
-        mov dword ptr [ecx + 0x4], edx
-        mov edx, dword ptr [ecx + 0x30]
-        lea edx, [edx + 8 * edx]
-        fmul dword ptr [esi + 8 * edx + 0x74]
-        lea edx, [esi + 8 * edx + 0x68]
-        fadd dword ptr [edx + 0x8]
-        fdivr dword ptr [track_one_006e97d8]
-        fld st(1)
-        fmul dword ptr [edx + 0x4]
-        fadd dword ptr [edx]
-        fstp dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0x8]
-        fsub dword ptr [esp + 0xc]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x10]
-        fld st(1)
-        fmul dword ptr [edx + 0x30]
-        fadd dword ptr [edx + 0x34]
-        fmul st(0), st(2)
-        fadd dword ptr [edx + 0x38]
-        fmul st(0), st(2)
-        fadd dword ptr [edx + 0x3c]
-        fld st(2)
-        fmul dword ptr [edx + 0x18]
-        fadd dword ptr [edx + 0x1c]
-        fmul st(0), st(3)
-        fadd dword ptr [edx + 0x20]
-        fmul st(0), st(3)
-        fadd dword ptr [edx + 0x24]
-        fld st(1)
-        fmul dword ptr [esp + 0x10]
-        faddp st(1), st(0)
-        fadd dword ptr [eax + 0x34]
-        fstp dword ptr [esp + 0x20]
-        fmul st(0), st(1)
-        fchs
-        fstp dword ptr [esp + 0x4]
-        fstp st(0)
-        fld st(0)
-        fmul dword ptr [edx + 0x4c]
-        fadd dword ptr [edx + 0x48]
-        fstp dword ptr [esp + 0x14]
-        fld dword ptr [esp + 0x8]
-        fcomp dword ptr [esp + 0x14]
-        fnstsw ax
-        and eax, 0x100
-        jne loc_51855c
-        cmp dword ptr [esi], 0x1
-        jne loc_518510
-        fld dword ptr [esi + 0xc]
-        jmp loc_518520
-    loc_518510:
-        fld dword ptr [esi + 0x44]
-        fsub dword ptr [esp + 0x14]
-        fmul dword ptr [esi + 0x50]
-        fdivr dword ptr [track_one_006e97d8]
-    loc_518520:
-        fld st(1)
-        fmul dword ptr [edx + 0x88]
-        fadd dword ptr [edx + 0x8c]
-        fmul st(0), st(2)
-        fadd dword ptr [edx + 0x80]
-        fmul dword ptr [track_zero_006ea454]
-        fld st(2)
-        fmul dword ptr [edx + 0x70]
-        fadd dword ptr [edx + 0x74]
-        fmul st(0), st(3)
-        fadd dword ptr [edx + 0x68]
-        faddp st(1), st(0)
-        fld dword ptr [edx + 0x54]
-        fmul dword ptr [track_zero_006ea454]
-        fadd dword ptr [edx + 0x4c]
-        jmp loc_5185f8
-    loc_51855c:
-        fld dword ptr [esp + 0x8]
-        fcomp dword ptr [esp + 0xc]
-        fnstsw ax
-        test ah, 0x41
-        mov eax, dword ptr [esi]
-        jp loc_5185b4
-        cmp eax, 0x1
-        jne loc_518577
-        fld dword ptr [esi + 0xc]
-        jmp loc_518587
-    loc_518577:
-        fld dword ptr [esi + 0x44]
-        fsub dword ptr [esp + 0xc]
-        fmul dword ptr [esi + 0x50]
-        fdivr dword ptr [track_one_006e97d8]
-    loc_518587:
-        fld st(1)
-        fmul dword ptr [edx + 0x40]
-        fadd dword ptr [edx + 0x44]
-        fmul st(0), st(2)
-        fadd dword ptr [edx + 0x38]
-        fmul dword ptr [track_zero_006ea454]
-        fld st(2)
-        fmul dword ptr [edx + 0x28]
-        fadd dword ptr [edx + 0x2c]
-        fmul st(0), st(3)
-        fadd dword ptr [edx + 0x20]
-        faddp st(1), st(0)
-        fld dword ptr [edx + 0xc]
-        fmul dword ptr [track_zero_006ea454]
-        jmp loc_5185f5
-    loc_5185b4:
-        cmp eax, 0x1
-        jne loc_5185be
-        fld dword ptr [esi + 0xc]
-        jmp loc_5185ce
-    loc_5185be:
-        fld dword ptr [esi + 0x44]
-        fsub dword ptr [esp + 0x8]
-        fmul dword ptr [esi + 0x50]
-        fdivr dword ptr [track_one_006e97d8]
-    loc_5185ce:
-        fld st(1)
-        fmul dword ptr [edx + 0x40]
-        fadd dword ptr [edx + 0x44]
-        fmul st(0), st(2)
-        fadd dword ptr [edx + 0x38]
-        fmul dword ptr [esp + 0x10]
-        fld st(2)
-        fmul dword ptr [edx + 0x28]
-        fadd dword ptr [edx + 0x2c]
-        fmul st(0), st(3)
-        fadd dword ptr [edx + 0x20]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [edx + 0xc]
-    loc_5185f5:
-        fadd dword ptr [edx + 0x4]
-    loc_5185f8:
-        fmul dword ptr [esp + 0x4]
-        mov edx, 0xbe7ffffd
-        faddp st(1), st(0)
-        fmul st(0), st(1)
-        fchs
-        fstp st(2)
-        fstp st(0)
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(1)
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [esp + 0x18]
-        fsubp st(1), st(0)
-        fst dword ptr [ecx + 0x34]
-        fxch st(1)
-        fmul dword ptr [esp + 0x18]
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [esp + 0x1c]
-        faddp st(1), st(0)
-        fstp dword ptr [esp + 0x8]
-        fld dword ptr [esp + 0x8]
-        fmul dword ptr [esp + 0x8]
-        fld st(1)
-        fmul st(0), st(2)
-        mov eax, dword ptr [esp + 0x8]
-        mov dword ptr [ecx + 0x38], eax
-        faddp st(1), st(0)
-        fadd dword ptr [track_one_006e97d8]
-        fstp dword ptr [esp + 0x1c]
-        mov eax, dword ptr [esp + 0x1c]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [track_half_006ea44c]
-        sub edx, eax
-        shr edx, 1
-        mov dword ptr [esp + 0x10], edx
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esp + 0x10]
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul dword ptr [esp + 0x10]
-        fld st(1)
-        fmul st(0), st(1)
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(1)
-        fmul st(0), st(1)
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fxch st(1)
-        fmul st(0), st(1)
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul st(0), st(1)
-        fstp dword ptr [esp + 0x4]
-        mov eax, dword ptr [esp + 0x4]
-        fstp st(0)
-        fmul dword ptr [esp + 0x4]
-        mov dword ptr [ecx + 0x3c], eax
-        mov eax, dword ptr [esp + 0x2c]
-        fst dword ptr [ecx + 0x34]
-        fld dword ptr [esp + 0x8]
-        fmul dword ptr [esp + 0x4]
-        fst dword ptr [ecx + 0x38]
-        fmul dword ptr [eax + 0x4]
-        fxch st(1)
-        fmul dword ptr [eax]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [esp + 0x20]
-        faddp st(1), st(0)
-        fchs
-        fstp dword ptr [ecx + 0x40]
-        mov edx, dword ptr [esp + 0x28]
-        push edx
-        call SESSION_MODEL_PROFILE(transform_contact_part_plane_0051718a, transform_collision_query_part_00516c9a)
-        pop esi
-        add esp, 0x20
-        ret 0xc
-  }
+    void* part, void*, const void* matrix, Word point_word, Word) {
+    const void* track_ctx = field<const void*>(part, 0x44);
+    const std::uint32_t seg_idx = field<std::uint32_t>(track_ctx, 0x14);
+    const float t = field<float>(track_ctx, 0x18);
+    const double td = t;
+    const std::uint8_t* seg =
+        SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4) + seg_idx * 0x1550u;
+
+    const float d_lat = field<float>(track_ctx, 0x1c);
+    const float tan_x = field<float>(track_ctx, 0x20);
+    const float tan_y = field<float>(track_ctx, 0x24);
+    field<Word>(part, 0x04) = field<Word>(track_ctx, 0x38);
+
+    const std::uint32_t section_idx = field<std::uint32_t>(part, 0x30);
+    const std::uint8_t* sec = seg + section_idx * 0x48u + 0x68u;
+
+    const double inv_width = static_cast<double>(track_one_006e97d8) /
+                             (td * field<float>(sec, 0x0c) + field<float>(sec, 0x08));
+    const float lat_left = static_cast<float>(td * field<float>(sec, 0x04) + field<float>(sec, 0x00));
+    const float u = static_cast<float>((static_cast<double>(d_lat) - lat_left) * inv_width);
+
+    const double dz_du = ((td * field<float>(sec, 0x30) + field<float>(sec, 0x34)) * td +
+                          field<float>(sec, 0x38)) * td + field<float>(sec, 0x3c);
+    const double z_base = ((td * field<float>(sec, 0x18) + field<float>(sec, 0x1c)) * td +
+                           field<float>(sec, 0x20)) * td + field<float>(sec, 0x24);
+    const float z_point = static_cast<float>((z_base + dz_du * u) + field<float>(track_ctx, 0x34));
+    const float slope_lat = static_cast<float>(-(dz_du * inv_width));
+
+    const float lat_right = static_cast<float>(td * field<float>(sec, 0x4c) + field<float>(sec, 0x48));
+    const Word seg_type = field<Word>(seg, 0x00);
+
+    double inv_arc = 0.0;
+    double dz_dt = 0.0;
+    double dlat_dt = 0.0;
+
+    if (d_lat >= lat_right) {
+        inv_arc = (seg_type == 1u)
+            ? static_cast<double>(field<float>(seg, 0x0c))
+            : static_cast<double>(track_one_006e97d8) /
+                  ((static_cast<double>(field<float>(seg, 0x44)) - lat_right) * field<float>(seg, 0x50));
+        dz_dt = (((td * field<float>(sec, 0x88) + field<float>(sec, 0x8c)) * td +
+                  field<float>(sec, 0x80)) * track_zero_006ea454) +
+                ((td * field<float>(sec, 0x70) + field<float>(sec, 0x74)) * td +
+                 field<float>(sec, 0x68));
+        dlat_dt = static_cast<double>(field<float>(sec, 0x54)) * track_zero_006ea454 +
+                  field<float>(sec, 0x4c);
+    } else if (d_lat <= lat_left) {
+        inv_arc = (seg_type == 1u)
+            ? static_cast<double>(field<float>(seg, 0x0c))
+            : static_cast<double>(track_one_006e97d8) /
+                  ((static_cast<double>(field<float>(seg, 0x44)) - lat_left) * field<float>(seg, 0x50));
+        dz_dt = (((td * field<float>(sec, 0x40) + field<float>(sec, 0x44)) * td +
+                  field<float>(sec, 0x38)) * track_zero_006ea454) +
+                ((td * field<float>(sec, 0x28) + field<float>(sec, 0x2c)) * td +
+                 field<float>(sec, 0x20));
+        dlat_dt = static_cast<double>(field<float>(sec, 0x0c)) * track_zero_006ea454 +
+                  field<float>(sec, 0x04);
+    } else {
+        inv_arc = (seg_type == 1u)
+            ? static_cast<double>(field<float>(seg, 0x0c))
+            : static_cast<double>(track_one_006e97d8) /
+                  ((static_cast<double>(field<float>(seg, 0x44)) - d_lat) * field<float>(seg, 0x50));
+        dz_dt = (((td * field<float>(sec, 0x40) + field<float>(sec, 0x44)) * td +
+                  field<float>(sec, 0x38)) * u) +
+                ((td * field<float>(sec, 0x28) + field<float>(sec, 0x2c)) * td +
+                 field<float>(sec, 0x20));
+        dlat_dt = static_cast<double>(u) * field<float>(sec, 0x0c) + field<float>(sec, 0x04);
+    }
+
+    const double slope_long = -((dlat_dt * slope_lat + dz_dt) * inv_arc);
+    const double nx = static_cast<double>(tan_x) * slope_long - static_cast<double>(slope_lat) * tan_y;
+    field<float>(part, 0x34) = static_cast<float>(nx);
+    const float ny = static_cast<float>(slope_long * tan_y + static_cast<double>(slope_lat) * tan_x);
+    field<float>(part, 0x38) = ny;
+
+    const float norm_sq = static_cast<float>(
+        (static_cast<double>(ny) * ny + nx * nx) + track_one_006e97d8);
+    const float inv_len = static_cast<float>(fast_rsqrt_x4(norm_sq));
+    field<float>(part, 0x3c) = inv_len;
+
+    const double nx_n = nx * inv_len;
+    field<float>(part, 0x34) = static_cast<float>(nx_n);
+    const double ny_n = static_cast<double>(ny) * inv_len;
+    field<float>(part, 0x38) = static_cast<float>(ny_n);
+
+    const auto* pt = reinterpret_cast<const float*>(point_word);
+    field<float>(part, 0x40) = static_cast<float>(
+        -((ny_n * pt[1] + nx_n * pt[0]) + static_cast<double>(inv_len) * z_point));
+
+    SESSION_MODEL_PROFILE(transform_contact_part_plane_0051718a, transform_collision_query_part_00516c9a)(
+        part, nullptr, matrix);
 }
 
 // Kind 0: Main 00518BEA–00518D03, Server 005186FA–00518813. Normalize the lateral plane.
-__declspec(naked) void __fastcall
+void __fastcall
 SESSION_MODEL_PROFILE(update_contact_part_plane_00518bea, update_collision_query_part_005186fa)(
-    void *, void *, const void *, Word, Word) {
-  __asm {
-        sub esp, 0xc
-        push esi
-        mov esi, ecx
-        push edi
-        mov ecx, dword ptr [esi + 0x44]
-        mov edx, dword ptr [ecx + 0x14]
-        mov edi, dword ptr [ecx + 0x18]
-        mov eax, edx
-        mov dword ptr [esp + 0xc], edi
-        shl eax, 0x4
-        add eax, edx
-        fld dword ptr [esp + 0xc]
-        lea eax, [eax + 4 * eax]
-        lea eax, [edx + 4 * eax]
-        mov edx, dword ptr [SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4)]
-        shl eax, 0x4
-        add eax, edx
-        mov edx, dword ptr [esi + 0x30]
-        lea edx, [edx + 8 * edx]
-        fmul dword ptr [eax + 8 * edx + 0x6c]
-        lea edx, [eax + 8 * edx + 0x68]
-        fadd dword ptr [edx]
-        fstp dword ptr [esp + 0x8]
-        fld dword ptr [ecx + 0x20]
-        fld dword ptr [ecx + 0x24]
-        mov ecx, dword ptr [eax]
-        cmp ecx, 0x1
-        jne loc_51877b
-        fld st(1)
-        fmul dword ptr [eax + 0x8]
-        fmul dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0x8]
-        fmul dword ptr [eax + 0x40]
-        faddp st(1), st(0)
-        fadd dword ptr [eax + 0x30]
-        fstp dword ptr [esp + 0x10]
-        fld st(0)
-        fmul dword ptr [eax + 0x8]
-        fmul dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0x8]
-        fmul dword ptr [eax + 0x44]
-        faddp st(1), st(0)
-        fadd dword ptr [eax + 0x34]
-        jmp loc_518792
-    loc_51877b:
-        fld dword ptr [eax + 0x44]
-        fsub dword ptr [esp + 0x8]
-        fld st(0)
-        fmul st(0), st(2)
-        fadd dword ptr [eax + 0x30]
-        fstp dword ptr [esp + 0x10]
-        fmul st(0), st(2)
-        fsubr dword ptr [eax + 0x34]
-    loc_518792:
-        fstp dword ptr [esp + 0xc]
-        cmp ecx, 0x1
-        jne loc_5187a0
-        fld dword ptr [eax + 0xc]
-        jmp loc_5187b0
-    loc_5187a0:
-        fld dword ptr [eax + 0x44]
-        fsub dword ptr [esp + 0x8]
-        fmul dword ptr [eax + 0x50]
-        fdivr dword ptr [track_one_006e97d8]
-    loc_5187b0:
-        fmul dword ptr [edx + 0x4]
-        mov eax, dword ptr [esi + 0x48]
-        lea edi, [esi + 0x34]
-        test eax, eax
-        fld st(0)
-        fmul st(0), st(3)
-        je loc_5187cd
-        fchs
-        fsub st(0), st(2)
-        fstp dword ptr [edi]
-        fmul st(0), st(1)
-        fsubr st(0), st(2)
-        jmp loc_5187d5
-    loc_5187cd:
-        fadd st(0), st(2)
-        fstp dword ptr [edi]
-        fmul st(0), st(1)
-        fsub st(0), st(2)
-    loc_5187d5:
-        fstp dword ptr [esi + 0x38]
-        push edi
-        mov dword ptr [esi + 0x3c], 0x0
-        fstp st(0)
-        fstp st(0)
-        call SESSION_MODEL_PROFILE(normalize_track_vector_005f6a70, normalize_track_vector_005f6580)
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esi + 0x38]
-        fld dword ptr [esp + 0x14]
-        fmul dword ptr [edi]
-        mov eax, dword ptr [esp + 0x1c]
-        add esp, 0x4
-        mov ecx, esi
-        faddp st(1), st(0)
-        push eax
-        fchs
-        fstp dword ptr [esi + 0x40]
-        call SESSION_MODEL_PROFILE(transform_contact_part_plane_0051718a, transform_collision_query_part_00516c9a)
-        pop edi
-        pop esi
-        add esp, 0xc
-        ret 0xc
-  }
+    void* part, void*, const void* matrix, Word, Word) {
+    const void* track_ctx = field<const void*>(part, 0x44);
+    const std::uint32_t seg_idx = field<std::uint32_t>(track_ctx, 0x14);
+    const float t = field<float>(track_ctx, 0x18);
+    const std::uint8_t* seg =
+        SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4) + seg_idx * 0x1550u;
+
+    const std::uint32_t section_idx = field<std::uint32_t>(part, 0x30);
+    const std::uint8_t* sec = seg + section_idx * 0x48u + 0x68u;
+    const float d_lat = static_cast<float>(
+        static_cast<double>(t) * field<float>(sec, 0x04) + field<float>(sec, 0x00));
+
+    const double tan_x = field<float>(track_ctx, 0x20);
+    const double tan_y = field<float>(track_ctx, 0x24);
+    const Word seg_type = field<Word>(seg, 0x00);
+
+    float px = 0.0f;
+    float py = 0.0f;
+    if (seg_type == 1u) {
+        px = static_cast<float>(
+            (tan_x * field<float>(seg, 0x08) * t + static_cast<double>(d_lat) * field<float>(seg, 0x40)) +
+            field<float>(seg, 0x30));
+        py = static_cast<float>(
+            (tan_y * field<float>(seg, 0x08) * t + static_cast<double>(d_lat) * field<float>(seg, 0x44)) +
+            field<float>(seg, 0x34));
+    } else {
+        const double radius = static_cast<double>(field<float>(seg, 0x44)) - d_lat;
+        px = static_cast<float>(radius * tan_y + field<float>(seg, 0x30));
+        py = static_cast<float>(static_cast<double>(field<float>(seg, 0x34)) - radius * tan_x);
+    }
+
+    const double inv_arc = (seg_type == 1u)
+        ? static_cast<double>(field<float>(seg, 0x0c))
+        : static_cast<double>(track_one_006e97d8) /
+              ((static_cast<double>(field<float>(seg, 0x44)) - d_lat) * field<float>(seg, 0x50));
+    const double s = inv_arc * field<float>(sec, 0x04);
+
+    if (field<Word>(part, 0x48) != 0u) {
+        field<float>(part, 0x34) = static_cast<float>(-(s * tan_x) - tan_y);
+        field<float>(part, 0x38) = static_cast<float>(tan_x - s * tan_y);
+    } else {
+        field<float>(part, 0x34) = static_cast<float>(s * tan_x + tan_y);
+        field<float>(part, 0x38) = static_cast<float>(s * tan_y - tan_x);
+    }
+    field<float>(part, 0x3c) = 0.0f;
+
+    auto* normal = reinterpret_cast<float*>(static_cast<std::uint8_t*>(part) + 0x34);
+    SESSION_MODEL_PROFILE(normalize_track_vector_005f6a70, normalize_track_vector_005f6580)(normal);
+
+    field<float>(part, 0x40) = static_cast<float>(
+        -(static_cast<double>(py) * field<float>(part, 0x38) +
+          static_cast<double>(px) * field<float>(part, 0x34)));
+
+    SESSION_MODEL_PROFILE(transform_contact_part_plane_0051718a, transform_collision_query_part_00516c9a)(
+        part, nullptr, matrix);
 }
 
 // Kind 2: Main 00518D0A–00518F70, Server 0051881A–00518A80.
-// These updates build the local plane and leave the transform's EAX intact.
-__declspec(naked) void __fastcall
+void __fastcall
 SESSION_MODEL_PROFILE(update_contact_part_plane_00518d0a, update_collision_query_part_0051881a)(
-    void *, void *, const void *, Word, Word) {
-  __asm {
-        sub esp, 0x1c
-        mov edx, dword ptr [ecx + 0x40]
-        push esi
-        mov esi, dword ptr [edx + 0x14]
-        fld dword ptr [edx + 0x20]
-        mov eax, esi
-        mov edx, dword ptr [edx + 0x1c]
-        shl eax, 0x4
-        add eax, esi
-        fld st(0)
-        lea eax, [eax + 4 * eax]
-        lea eax, [esi + 4 * eax]
-        mov esi, edx
-        shl esi, 0x5
-        add esi, edx
-        mov edx, dword ptr [SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4)]
-        shl eax, 0x4
-        add edx, eax
-        fmul dword ptr [edx + 8 * esi + 0x930]
-        lea eax, [edx + 8 * esi + 0x8d8]
-        fld st(0)
-        fadd dword ptr [eax + 0x5c]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x1c]
-        fmul st(0), st(1)
-        fadd dword ptr [eax + 0x60]
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(2)
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul st(0), st(2)
-        fadd dword ptr [eax + 0x64]
-        fstp dword ptr [esp + 0xc]
-        fmul st(0), st(1)
-        fadd dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0xc]
-        fmul st(0), st(2)
-        fadd dword ptr [eax + 0x68]
-        fstp dword ptr [esp + 0xc]
-        fld st(1)
-        fmul dword ptr [eax + 0x6c]
-        fld st(0)
-        fadd dword ptr [eax + 0x70]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x1c]
-        fmul st(0), st(2)
-        fadd dword ptr [eax + 0x74]
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(3)
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul st(0), st(3)
-        fadd dword ptr [eax + 0x78]
-        fstp dword ptr [esp + 0x8]
-        fmul st(0), st(2)
-        fadd dword ptr [esp + 0x8]
-        fld dword ptr [esp + 0x8]
-        fmul st(0), st(3)
-        fadd dword ptr [eax + 0x7c]
-        fstp dword ptr [esp + 0x8]
-        fld st(2)
-        fmul dword ptr [eax + 0x80]
-        fld st(0)
-        fadd dword ptr [eax + 0x84]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x1c]
-        fmul st(0), st(3)
-        fadd dword ptr [eax + 0x88]
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(4)
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0x8c]
-        fstp dword ptr [esp + 0x4]
-        fmul st(0), st(3)
-        fadd dword ptr [esp + 0x4]
-        fld dword ptr [esp + 0x4]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0x90]
-        fstp dword ptr [esp + 0x4]
-        fld st(3)
-        fmul dword ptr [eax + 0xd0]
-        fadd dword ptr [eax + 0xd4]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xd8]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xdc]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xe0]
-        fstp dword ptr [esp + 0x10]
-        fld st(3)
-        fmul dword ptr [eax + 0xe4]
-        fadd dword ptr [eax + 0xe8]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xec]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xf0]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xf4]
-        fstp dword ptr [esp + 0x1c]
-        fxch st(3)
-        fmul dword ptr [eax + 0x104]
-        fadd dword ptr [eax + 0x100]
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(4)
-        fld st(1)
-        fmul st(0), st(3)
-        mov eax, 0xbe7ffffd
-        fsubp st(1), st(0)
-        fst dword ptr [esp + 0x14]
-        fstp dword ptr [ecx + 0x30]
-        fmul st(0), st(2)
-        fld dword ptr [esp + 0x10]
-        fmul st(0), st(4)
-        fsubp st(1), st(0)
-        fst dword ptr [esp + 0x18]
-        fstp st(3)
-        fxch st(2)
-        fstp dword ptr [ecx + 0x34]
-        fld dword ptr [esp + 0x10]
-        fmul st(0), st(2)
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(2)
-        fsubp st(1), st(0)
-        fstp st(2)
-        fstp st(0)
-        fst dword ptr [ecx + 0x38]
-        fld st(0)
-        fmul st(0), st(1)
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [esp + 0x18]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x14]
-        fmul dword ptr [esp + 0x14]
-        faddp st(1), st(0)
-        fstp dword ptr [esp + 0x1c]
-        mov esi, dword ptr [esp + 0x1c]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [track_half_006ea44c]
-        sub eax, esi
-        shr eax, 1
-        mov dword ptr [esp + 0x10], eax
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esp + 0x10]
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul dword ptr [esp + 0x10]
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        mov edx, dword ptr [esp + 0x24]
-        push edx
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmulp st(2), st(0)
-        fxch st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul st(0), st(1)
-        fxch st(1)
-        fstp st(0)
-        fld dword ptr [esp + 0x18]
-        fmul st(0), st(1)
-        fst dword ptr [esp + 0x18]
-        fstp dword ptr [ecx + 0x30]
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(1)
-        fst dword ptr [esp + 0x20]
-        fstp dword ptr [ecx + 0x34]
-        fmulp st(1), st(0)
-        fst dword ptr [ecx + 0x38]
-        fmul dword ptr [esp + 0x8]
-        fld dword ptr [esp + 0x20]
-        fmul dword ptr [esp + 0xc]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [esp + 0x10]
-        faddp st(1), st(0)
-        fchs
-        fstp dword ptr [ecx + 0x3c]
-        call SESSION_MODEL_PROFILE(transform_contact_part_plane_005172ca, transform_collision_query_part_00516dda)
-        pop esi
-        add esp, 0x1c
-        ret 0xc
-  }
+    void* part, void*, const void* matrix, Word, Word) {
+    const void* track_ctx = field<const void*>(part, 0x40);
+    const std::uint32_t seg_idx = field<std::uint32_t>(track_ctx, 0x14);
+    const std::uint32_t wall_idx = field<std::uint32_t>(track_ctx, 0x1c);
+    const float t = field<float>(track_ctx, 0x20);
+
+    const std::uint8_t* seg =
+        SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4) + seg_idx * 0x1550u;
+    const std::uint8_t* wall = seg + wall_idx * 0x108u + 0x8d8u;
+
+    float px = 0.0f;
+    float py = 0.0f;
+    float pz = 0.0f;
+    const double dx = eval_quartic_with_deriv(&field<float>(wall, 0x58), t, px);
+    const double dy = eval_quartic_with_deriv(&field<float>(wall, 0x6c), t, py);
+    const double dz = eval_quartic_with_deriv(&field<float>(wall, 0x80), t, pz);
+
+    const float ux = static_cast<float>(eval_quartic(&field<float>(wall, 0xd0), t));
+    const float uy = static_cast<float>(eval_quartic(&field<float>(wall, 0xe4), t));
+    const double uz = static_cast<double>(t) * field<float>(wall, 0x104) + field<float>(wall, 0x100);
+
+    float nx = static_cast<float>(static_cast<double>(uy) * dz - uz * dy);
+    field<float>(part, 0x30) = nx;
+    float ny = static_cast<float>(uz * dx - static_cast<double>(ux) * dz);
+    field<float>(part, 0x34) = ny;
+    const double nz = static_cast<double>(ux) * dy - static_cast<double>(uy) * dx;
+    field<float>(part, 0x38) = static_cast<float>(nz);
+
+    const float norm_sq = static_cast<float>(
+        (nz * nz + static_cast<double>(ny) * ny) + static_cast<double>(nx) * nx);
+    const double inv_len = fast_rsqrt_x4(norm_sq);
+
+    nx = static_cast<float>(static_cast<double>(nx) * inv_len);
+    field<float>(part, 0x30) = nx;
+    ny = static_cast<float>(static_cast<double>(ny) * inv_len);
+    field<float>(part, 0x34) = ny;
+    const double nz_n = nz * inv_len;
+    field<float>(part, 0x38) = static_cast<float>(nz_n);
+    field<float>(part, 0x3c) = static_cast<float>(
+        -((nz_n * pz + static_cast<double>(ny) * py) + static_cast<double>(nx) * px));
+
+    SESSION_MODEL_PROFILE(transform_contact_part_plane_005172ca, transform_collision_query_part_00516dda)(
+        part, nullptr, static_cast<const float*>(matrix));
 }
 
 // Kind 3: Main 00518F7A–005191FD, Server 00518A8A–00518D0D.
-__declspec(naked) void __fastcall
+void __fastcall
 SESSION_MODEL_PROFILE(update_contact_part_plane_00518f7a, update_collision_query_part_00518a8a)(
-    void *, void *, const void *, Word, Word) {
-  __asm {
-        sub esp, 0x1c
-        mov edx, dword ptr [ecx + 0x40]
-        push esi
-        mov esi, dword ptr [edx + 0x14]
-        fld dword ptr [edx + 0x20]
-        mov eax, esi
-        mov edx, dword ptr [edx + 0x1c]
-        shl eax, 0x4
-        add eax, esi
-        fld st(0)
-        lea eax, [eax + 4 * eax]
-        lea eax, [esi + 4 * eax]
-        mov esi, edx
-        shl esi, 0x5
-        add esi, edx
-        mov edx, dword ptr [SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4)]
-        shl eax, 0x4
-        add edx, eax
-        fmul dword ptr [edx + 8 * esi + 0x96c]
-        lea eax, [edx + 8 * esi + 0x8d8]
-        fld st(0)
-        fadd dword ptr [eax + 0x98]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x1c]
-        fmul st(0), st(1)
-        fadd dword ptr [eax + 0x9c]
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(2)
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul st(0), st(2)
-        fadd dword ptr [eax + 0xa0]
-        fstp dword ptr [esp + 0xc]
-        fmul st(0), st(1)
-        fadd dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0xc]
-        fmul st(0), st(2)
-        fadd dword ptr [eax + 0xa4]
-        fstp dword ptr [esp + 0xc]
-        fld st(1)
-        fmul dword ptr [eax + 0xa8]
-        fld st(0)
-        fadd dword ptr [eax + 0xac]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x1c]
-        fmul st(0), st(2)
-        fadd dword ptr [eax + 0xb0]
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(3)
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul st(0), st(3)
-        fadd dword ptr [eax + 0xb4]
-        fstp dword ptr [esp + 0x8]
-        fmul st(0), st(2)
-        fadd dword ptr [esp + 0x8]
-        fld dword ptr [esp + 0x8]
-        fmul st(0), st(3)
-        fadd dword ptr [eax + 0xb8]
-        fstp dword ptr [esp + 0x8]
-        fld st(2)
-        fmul dword ptr [eax + 0xbc]
-        fld st(0)
-        fadd dword ptr [eax + 0xc0]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x1c]
-        fmul st(0), st(3)
-        fadd dword ptr [eax + 0xc4]
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(4)
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xc8]
-        fstp dword ptr [esp + 0x4]
-        fmul st(0), st(3)
-        fadd dword ptr [esp + 0x4]
-        fld dword ptr [esp + 0x4]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xcc]
-        fstp dword ptr [esp + 0x4]
-        fld st(3)
-        fmul dword ptr [eax + 0xd0]
-        fadd dword ptr [eax + 0xd4]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xd8]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xdc]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xe0]
-        fstp dword ptr [esp + 0x1c]
-        fld st(3)
-        fmul dword ptr [eax + 0xe4]
-        fadd dword ptr [eax + 0xe8]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xec]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xf0]
-        fmul st(0), st(4)
-        fadd dword ptr [eax + 0xf4]
-        fstp dword ptr [esp + 0x10]
-        fxch st(3)
-        fmul dword ptr [eax + 0x104]
-        fadd dword ptr [eax + 0x100]
-        mov eax, 0xbe7ffffd
-        fld st(0)
-        fmul st(0), st(2)
-        fld dword ptr [esp + 0x10]
-        fmul st(0), st(5)
-        fsubp st(1), st(0)
-        fst dword ptr [esp + 0x14]
-        fstp dword ptr [ecx + 0x30]
-        fld dword ptr [esp + 0x1c]
-        fmulp st(4), st(0)
-        fmul st(0), st(2)
-        fsubp st(3), st(0)
-        fxch st(2)
-        fst dword ptr [esp + 0x18]
-        fxch st(2)
-        fxch st(2)
-        fstp dword ptr [ecx + 0x34]
-        fld dword ptr [esp + 0x10]
-        fmul st(0), st(1)
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(3)
-        fsubp st(1), st(0)
-        fstp st(2)
-        fstp st(0)
-        fst dword ptr [ecx + 0x38]
-        fld st(0)
-        fmul st(0), st(1)
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [esp + 0x18]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x14]
-        fmul dword ptr [esp + 0x14]
-        faddp st(1), st(0)
-        fstp dword ptr [esp + 0x1c]
-        mov esi, dword ptr [esp + 0x1c]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [track_half_006ea44c]
-        sub eax, esi
-        shr eax, 1
-        mov dword ptr [esp + 0x10], eax
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esp + 0x10]
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul dword ptr [esp + 0x10]
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        mov edx, dword ptr [esp + 0x24]
-        push edx
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmulp st(2), st(0)
-        fxch st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul st(0), st(1)
-        fxch st(1)
-        fstp st(0)
-        fld dword ptr [esp + 0x18]
-        fmul st(0), st(1)
-        fst dword ptr [esp + 0x18]
-        fstp dword ptr [ecx + 0x30]
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(1)
-        fst dword ptr [esp + 0x20]
-        fstp dword ptr [ecx + 0x34]
-        fmulp st(1), st(0)
-        fst dword ptr [ecx + 0x38]
-        fmul dword ptr [esp + 0x8]
-        fld dword ptr [esp + 0x20]
-        fmul dword ptr [esp + 0xc]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [esp + 0x10]
-        faddp st(1), st(0)
-        fchs
-        fstp dword ptr [ecx + 0x3c]
-        call SESSION_MODEL_PROFILE(transform_contact_part_plane_005172ca, transform_collision_query_part_00516dda)
-        pop esi
-        add esp, 0x1c
-        ret 0xc
-  }
+    void* part, void*, const void* matrix, Word, Word) {
+    const void* track_ctx = field<const void*>(part, 0x40);
+    const std::uint32_t seg_idx = field<std::uint32_t>(track_ctx, 0x14);
+    const std::uint32_t wall_idx = field<std::uint32_t>(track_ctx, 0x1c);
+    const float t = field<float>(track_ctx, 0x20);
+
+    const std::uint8_t* seg =
+        SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4) + seg_idx * 0x1550u;
+    const std::uint8_t* wall = seg + wall_idx * 0x108u + 0x8d8u;
+
+    float px = 0.0f;
+    float py = 0.0f;
+    float pz = 0.0f;
+    const double dx = eval_quartic_with_deriv(&field<float>(wall, 0x94), t, px);
+    const double dy = eval_quartic_with_deriv(&field<float>(wall, 0xa8), t, py);
+    const double dz = eval_quartic_with_deriv(&field<float>(wall, 0xbc), t, pz);
+
+    const float ux = static_cast<float>(eval_quartic(&field<float>(wall, 0xd0), t));
+    const float uy = static_cast<float>(eval_quartic(&field<float>(wall, 0xe4), t));
+    const double uz = static_cast<double>(t) * field<float>(wall, 0x104) + field<float>(wall, 0x100);
+
+    float nx = static_cast<float>(uz * dy - static_cast<double>(uy) * dz);
+    field<float>(part, 0x30) = nx;
+    float ny = static_cast<float>(static_cast<double>(ux) * dz - uz * dx);
+    field<float>(part, 0x34) = ny;
+    const double nz = static_cast<double>(uy) * dx - static_cast<double>(ux) * dy;
+    field<float>(part, 0x38) = static_cast<float>(nz);
+
+    const float norm_sq = static_cast<float>(
+        (nz * nz + static_cast<double>(ny) * ny) + static_cast<double>(nx) * nx);
+    const double inv_len = fast_rsqrt_x4(norm_sq);
+
+    nx = static_cast<float>(static_cast<double>(nx) * inv_len);
+    field<float>(part, 0x30) = nx;
+    ny = static_cast<float>(static_cast<double>(ny) * inv_len);
+    field<float>(part, 0x34) = ny;
+    const double nz_n = nz * inv_len;
+    field<float>(part, 0x38) = static_cast<float>(nz_n);
+    field<float>(part, 0x3c) = static_cast<float>(
+        -((nz_n * pz + static_cast<double>(ny) * py) + static_cast<double>(nx) * px));
+
+    SESSION_MODEL_PROFILE(transform_contact_part_plane_005172ca, transform_collision_query_part_00516dda)(
+        part, nullptr, static_cast<const float*>(matrix));
 }
 
 // Kind 4: Main 0051920A–005194FE, Server 00518D1A–0051900E.
-__declspec(naked) void __fastcall
+void __fastcall
 SESSION_MODEL_PROFILE(update_contact_part_plane_0051920a, update_collision_query_part_00518d1a)(
-    void *, void *, const void *, Word, Word) {
-  __asm {
-        sub esp, 0x1c
-        mov edx, dword ptr [ecx + 0x40]
-        push esi
-        mov esi, dword ptr [edx + 0x14]
-        mov eax, esi
-        shl eax, 0x4
-        add eax, esi
-        lea eax, [eax + 4 * eax]
-        lea eax, [esi + 4 * eax]
-        mov esi, dword ptr [SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4)]
-        shl eax, 0x4
-        add eax, esi
-        mov esi, dword ptr [edx + 0x20]
-        mov edx, dword ptr [edx + 0x1c]
-        mov dword ptr [esp + 0x4], esi
-        mov esi, edx
-        shl esi, 0x5
-        add esi, edx
-        xor edx, edx
-        lea eax, [eax + 8 * esi]
-        cmp dword ptr [eax + 0x8d8], edx
-        jne loc_518d72
-        mov dword ptr [ecx + 0x30], edx
-        mov dword ptr [ecx + 0x34], edx
-        mov dword ptr [ecx + 0x38], 0x3f800000
-        fld dword ptr [eax + 0x9d8]
-        jmp loc_518ff9
-    loc_518d72:
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [eax + 0x930]
-        fld st(0)
-        fadd dword ptr [eax + 0x934]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x1c]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x938]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [esp + 0x4]
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x93c]
-        fstp dword ptr [esp + 0x10]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [esp + 0x10]
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [eax + 0x944]
-        fld st(0)
-        fadd dword ptr [eax + 0x948]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x1c]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x94c]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [esp + 0x4]
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x950]
-        fstp dword ptr [esp + 0xc]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [eax + 0x958]
-        fld st(0)
-        fadd dword ptr [eax + 0x95c]
-        fxch st(1)
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x1c]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x960]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [esp + 0x4]
-        fadd st(0), st(1)
-        fxch st(1)
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x964]
-        fstp dword ptr [esp + 0x8]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [esp + 0x8]
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [eax + 0x9a8]
-        fadd dword ptr [eax + 0x9ac]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x9b0]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x9b4]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x9b8]
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [eax + 0x9bc]
-        fadd dword ptr [eax + 0x9c0]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x9c4]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x9c8]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x9cc]
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [eax + 0x9dc]
-        fadd dword ptr [eax + 0x9d8]
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esp + 0x4]
-        mov edx, 0xbe7ffffd
-        fadd dword ptr [eax + 0x940]
-        fadd st(0), st(3)
-        fstp dword ptr [esp + 0x10]
-        fld dword ptr [esp + 0xc]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x954]
-        fadd st(0), st(2)
-        fstp dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0x8]
-        fmul dword ptr [esp + 0x4]
-        fadd dword ptr [eax + 0x968]
-        fadd st(0), st(1)
-        fstp dword ptr [esp + 0x8]
-        fld st(1)
-        fmul st(0), st(4)
-        fld st(1)
-        fmul st(0), st(6)
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x1c]
-        fmul st(0), st(5)
-        fld st(2)
-        fmul st(0), st(4)
-        fsubp st(1), st(0)
-        fstp dword ptr [esp + 0x4]
-        fxch st(1)
-        fmul st(0), st(3)
-        fxch st(1)
-        fmul st(0), st(4)
-        fsubp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(3)
-        fld dword ptr [esp + 0x4]
-        fmul st(0), st(3)
-        fsubp st(1), st(0)
-        fst dword ptr [esp + 0x14]
-        fstp dword ptr [ecx + 0x30]
-        fld dword ptr [esp + 0x1c]
-        fmulp st(2), st(0)
-        fmul st(0), st(3)
-        fsubp st(1), st(0)
-        fst dword ptr [esp + 0x18]
-        fstp dword ptr [ecx + 0x34]
-        fld dword ptr [esp + 0x4]
-        fmulp st(2), st(0)
-        fld dword ptr [esp + 0x1c]
-        fmul st(0), st(1)
-        fsubp st(2), st(0)
-        fstp st(0)
-        fst dword ptr [ecx + 0x38]
-        fld st(0)
-        fmul st(0), st(1)
-        fld dword ptr [esp + 0x18]
-        fmul dword ptr [esp + 0x18]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x14]
-        fmul dword ptr [esp + 0x14]
-        faddp st(1), st(0)
-        fstp dword ptr [esp + 0x1c]
-        mov esi, dword ptr [esp + 0x1c]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [track_half_006ea44c]
-        sub edx, esi
-        shr edx, 1
-        mov dword ptr [esp + 0x4], edx
-        fld dword ptr [esp + 0x4]
-        fmul dword ptr [esp + 0x4]
-        fmul st(0), st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul dword ptr [esp + 0x4]
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmulp st(1), st(0)
-        fld st(0)
-        fmul st(0), st(1)
-        fmulp st(2), st(0)
-        fxch st(1)
-        fsubr dword ptr [track_three_halves_006ea494]
-        fmul st(0), st(1)
-        fxch st(1)
-        fstp st(0)
-        fld dword ptr [esp + 0x14]
-        fmul st(0), st(1)
-        fst dword ptr [esp + 0x14]
-        fstp dword ptr [ecx + 0x30]
-        fld dword ptr [esp + 0x18]
-        fmul st(0), st(1)
-        fst dword ptr [esp + 0x1c]
-        fstp dword ptr [ecx + 0x34]
-        fmulp st(1), st(0)
-        fst dword ptr [ecx + 0x38]
-        fmul dword ptr [esp + 0x8]
-        fld dword ptr [esp + 0x1c]
-        fmul dword ptr [esp + 0xc]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x14]
-        fmul dword ptr [esp + 0x10]
-        faddp st(1), st(0)
-    loc_518ff9:
-        mov eax, dword ptr [esp + 0x24]
-        fchs
-        fstp dword ptr [ecx + 0x3c]
-        push eax
-        call SESSION_MODEL_PROFILE(transform_contact_part_plane_005172ca, transform_collision_query_part_00516dda)
-        pop esi
-        add esp, 0x1c
-        ret 0xc
-  }
+    void* part, void*, const void* matrix, Word, Word) {
+    const void* track_ctx = field<const void*>(part, 0x40);
+    const std::uint32_t seg_idx = field<std::uint32_t>(track_ctx, 0x14);
+    const std::uint32_t wall_idx = field<std::uint32_t>(track_ctx, 0x1c);
+    const float t = field<float>(track_ctx, 0x20);
+
+    const std::uint8_t* seg =
+        SESSION_MODEL_PROFILE(track_segments_00bcf734, track_segments_00bce7a4) + seg_idx * 0x1550u;
+    const std::uint8_t* wall = seg + wall_idx * 0x108u + 0x8d8u;
+
+    double neg_d = 0.0;
+    if (field<Word>(wall, 0x00) == 0u) {
+        field<float>(part, 0x30) = 0.0f;
+        field<float>(part, 0x34) = 0.0f;
+        field<float>(part, 0x38) = 1.0f;
+        neg_d = field<float>(wall, 0x100);
+    } else {
+        float rx = 0.0f;
+        float ry = 0.0f;
+        float rz = 0.0f;
+        const double dx = eval_quartic_deriv_and_cubic(&field<float>(wall, 0x58), t, rx);
+        const double dy = eval_quartic_deriv_and_cubic(&field<float>(wall, 0x6c), t, ry);
+        const double dz = eval_quartic_deriv_and_cubic(&field<float>(wall, 0x80), t, rz);
+
+        const double ux = eval_quartic(&field<float>(wall, 0xd0), t);
+        const double uy = eval_quartic(&field<float>(wall, 0xe4), t);
+        const double uz = static_cast<double>(t) * field<float>(wall, 0x104) + field<float>(wall, 0x100);
+
+        const float px = static_cast<float>((static_cast<double>(rx) * t + field<float>(wall, 0x68)) + ux);
+        const float py = static_cast<float>((static_cast<double>(ry) * t + field<float>(wall, 0x7c)) + uy);
+        const float pz = static_cast<float>((static_cast<double>(rz) * t + field<float>(wall, 0x90)) + uz);
+
+        const float ax = static_cast<float>(uy * dz - uz * dy);
+        const float ay = static_cast<float>(uz * dx - ux * dz);
+        const double az = ux * dy - uy * dx;
+
+        float nx = static_cast<float>(az * dy - static_cast<double>(ay) * dz);
+        field<float>(part, 0x30) = nx;
+        float ny = static_cast<float>(static_cast<double>(ax) * dz - az * dx);
+        field<float>(part, 0x34) = ny;
+        const double nz = static_cast<double>(ay) * dx - static_cast<double>(ax) * dy;
+        field<float>(part, 0x38) = static_cast<float>(nz);
+
+        const float norm_sq = static_cast<float>(
+            (nz * nz + static_cast<double>(ny) * ny) + static_cast<double>(nx) * nx);
+        const double inv_len = fast_rsqrt_x4(norm_sq);
+
+        nx = static_cast<float>(static_cast<double>(nx) * inv_len);
+        field<float>(part, 0x30) = nx;
+        ny = static_cast<float>(static_cast<double>(ny) * inv_len);
+        field<float>(part, 0x34) = ny;
+        const double nz_n = nz * inv_len;
+        field<float>(part, 0x38) = static_cast<float>(nz_n);
+        neg_d = (nz_n * pz + static_cast<double>(ny) * py) + static_cast<double>(nx) * px;
+    }
+
+    field<float>(part, 0x3c) = static_cast<float>(-neg_d);
+    SESSION_MODEL_PROFILE(transform_contact_part_plane_005172ca, transform_collision_query_part_00516dda)(
+        part, nullptr, static_cast<const float*>(matrix));
 }
 
 // Main 005196F0, Server 00519200. Return the stored plane coefficients for kinds 0 and 1.

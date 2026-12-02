@@ -3,11 +3,8 @@
 #include "track_model_grouping_node.h"
 #include "track_model_pointer_archive.h"
 
+#include <cstring>
 #include <intrin.h>
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error AppNodeDescriptor requires the Win32 MSVC ABI.
-#endif
 
 #pragma runtime_checks("", off)
 
@@ -107,22 +104,15 @@ static_assert(offsetof(AppNodeMethods, visit) == 0x10);
 static_assert(offsetof(AppNodeMethods, clone) == 0x14);
 extern const AppNodeMethods APP_METHODS;
 
-__declspec(naked) void *__fastcall APP_CTOR(void *) {
-  __asm {
-        push esi
-        mov esi, ecx
-        call APP_GROUP_CTOR
-        xor eax, eax
-        mov dword ptr [esi + 3ch], -1
-        mov dword ptr [esi + 40h], eax
-        mov dword ptr [esi + 44h], eax
-        mov dword ptr [esi + 48h], eax
-        mov dword ptr [esi], offset APP_METHODS
-        mov eax, esi
-        mov edx, esi
-        pop esi
-        ret
-  }
+void *__fastcall APP_CTOR(void *object) {
+  APP_GROUP_CTOR(object);
+  auto *const node = static_cast<AppNodeFields *>(object);
+  node->type = static_cast<Word>(-1);
+  node->buffer = nullptr;
+  node->size = 0;
+  node->child = nullptr;
+  *static_cast<const AppNodeMethods **>(object) = &APP_METHODS;
+  return object;
 }
 
 __declspec(noinline) void __fastcall APP_DISPOSE(void *object) {
@@ -138,105 +128,42 @@ __declspec(noinline) void __fastcall APP_DISPOSE(void *object) {
   APP_GROUP_DISPOSE(object);
 }
 
-// The initial allocator home is the incoming ECX, not a new zero slot.
-__declspec(naked) void *__cdecl APP_CREATE() {
-  __asm {
-        push ecx
-        lea eax, [esp]
-        push 4ch
-        push eax
-        call _memAlloc
-        add esp, 8h
-        test eax, eax
-        je create_failed
-        mov ecx, dword ptr [esp]
-        test ecx, ecx
-        je create_failed
-        call APP_CTOR
-        test eax, eax
-        je create_done
-        inc dword ptr [eax + 4h]
-    create_done:
-        pop ecx
-        ret
-    create_failed:
-        xor eax, eax
-        pop ecx
-        ret
-  }
+void *__cdecl APP_CREATE() {
+  void *allocation = nullptr;
+  if (static_cast<int>(_memAlloc(&allocation, sizeof(AppNodeFields))) == 0 ||
+      allocation == nullptr)
+    return nullptr;
+  auto *const object = APP_CTOR(allocation);
+  if (object != nullptr)
+    ++reinterpret_cast<Word *>(object)[1];
+  return object;
 }
 
-__declspec(naked) bool __fastcall APP_COPY(void *, void *, void *, void *) {
-  __asm {
-        push ecx
-        mov eax, dword ptr [esp + 0ch]
-        push ebx
-        mov ebx, dword ptr [esp + 0ch]
-        push ebp
-        push eax
-        push ebx
-        mov ebp, ecx
-        call APP_GROUP_COPY
-        test al, al
-        mov byte ptr [esp + 10h], al
-        je copy_done
-        mov ecx, dword ptr [ebp + 3ch]
-        mov dword ptr [ebx + 3ch], ecx
-        mov edx, dword ptr [ebp + 44h]
-        mov dword ptr [ebx + 44h], edx
-        mov eax, dword ptr [ebp + 44h]
-        push eax
-        lea eax, [esp + 0ch]
-        push eax
-        call _memAlloc
-        mov edx, dword ptr [esp + 10h]
-        add esp, 8h
-        neg eax
-        sbb eax, eax
-        and eax, edx
-        test eax, eax
-        mov dword ptr [ebx + 40h], eax
-        je copy_child
-        mov ecx, dword ptr [ebp + 44h]
-        push esi
-        mov esi, dword ptr [ebp + 40h]
-        mov edx, ecx
-        push edi
-        mov edi, eax
-        shr ecx, 2h
-        rep movsd
-        mov ecx, edx
-        and ecx, 3h
-        rep movsb
-        pop edi
-        pop esi
-    copy_child:
-         // EDX remains source length if bytes were copied, raw allocator home
-         // otherwise.
-        mov ebp, dword ptr [ebp + 48h]
-        test ebp, ebp
-        je copy_success
-        mov ecx, dword ptr [esp + 14h]
-        mov eax, dword ptr [ebp]
-        push ecx
-        mov ecx, ebp
-        call dword ptr [eax + 14h]
-        test eax, eax
-        mov dword ptr [ebx + 48h], eax
-        jne copy_success
-        pop ebp
-        xor al, al
-        pop ebx
-        pop ecx
-        ret 8h
-    copy_success:
-        mov al, byte ptr [esp + 10h]
-    copy_done:
-        pop ebp
-        pop ebx
-        pop ecx
-        ret 8h
+bool __fastcall APP_COPY(void *object, void *edx, void *destination,
+                         void *context) {
+  const bool copied = APP_GROUP_COPY(object, edx, destination, context);
+  if (!copied)
+    return false;
+  const auto *const src = static_cast<const AppNodeFields *>(object);
+  auto *const dst = static_cast<AppNodeFields *>(destination);
+  dst->type = src->type;
+  dst->size = src->size;
+  void *allocation = nullptr;
+  void *const buffer =
+      static_cast<int>(_memAlloc(&allocation, src->size)) != 0 ? allocation
+                                                               : nullptr;
+  dst->buffer = buffer;
+  if (buffer != nullptr)
+    std::memcpy(buffer, src->buffer, src->size);
+  if (auto *const child = src->child) {
+    auto *const table = *reinterpret_cast<void ***>(child);
+    using Clone = PersistentObject *(__thiscall *)(PersistentObject *, void *);
+    auto *const cloned = reinterpret_cast<Clone>(table[5])(child, context);
+    dst->child = cloned;
+    if (cloned == nullptr)
+      return false;
   }
+  return copied;
 }
 
 __declspec(noinline) Word __fastcall APP_ARCHIVE(void *object, void *edx,
@@ -299,76 +226,36 @@ __declspec(noinline) void __fastcall APP_DESCRIBE(void *object, void *edx,
   APP_SCOPE_END(scope);
 }
 
-__declspec(naked) std::uint32_t __fastcall APP_VISIT(void *, void *, void *) {
-  __asm {
-        push esi
-        push edi
-        mov edi, dword ptr [esp + 0ch]
-        mov esi, ecx
-        push esi
-        mov ecx, edi
-        mov eax, dword ptr [edi]
-        call dword ptr [eax + 8h]
-        test eax, eax
-        jne visit_done
-        mov ecx, dword ptr [esi + 48h]
-        test ecx, ecx
-        je visit_done
-        mov edx, dword ptr [ecx]
-        push edi
-        call dword ptr [edx + 10h]
-    visit_done:
-        pop edi
-        pop esi
-        ret 4h
+std::uint32_t __fastcall APP_VISIT(void *object, void *, void *visitor) {
+  auto *const visitor_table = *reinterpret_cast<void ***>(visitor);
+  using Visit = std::uint32_t(__thiscall *)(void *, void *);
+  auto result = reinterpret_cast<Visit>(visitor_table[2])(visitor, object);
+  if (result != 0)
+    return result;
+  auto *const child = static_cast<const AppNodeFields *>(object)->child;
+  if (child != nullptr) {
+    auto *const child_table = *reinterpret_cast<void ***>(child);
+    result = reinterpret_cast<Visit>(child_table[4])(child, visitor);
   }
+  return result;
 }
 
-__declspec(naked) void *__fastcall APP_CLONE(void *, void *, void *) {
-  __asm {
-        push ebx
-        push esi
-        mov esi, dword ptr [esp + 0ch]
-        mov ebx, ecx
-        push ebx
-        mov ecx, esi
-        mov eax, dword ptr [esi]
-        call dword ptr [eax + 0ch]
-        test eax, eax
-        jne clone_hit
-        push edi
-        call APP_CREATE
-        mov edi, eax
-        test edi, edi
-        je clone_done
-        push esi
-        push edi
-        mov ecx, ebx
-        call APP_COPY
-        test al, al
-        push edi
-        jne clone_insert
-        call PersistentObject::release
-        add esp, 4h
-        xor edi, edi
-        mov eax, edi
-        pop edi
-        pop esi
-        pop ebx
-        ret 4h
-    clone_insert:
-        mov edx, dword ptr [esi]
-        push ebx
-        mov ecx, esi
-        call dword ptr [edx + 8h]
-    clone_done:
-        mov eax, edi
-        pop edi
-    clone_hit:
-        pop esi
-        pop ebx
-        ret 4h
+void *__fastcall APP_CLONE(void *object, void *, void *context) {
+  auto *const table = *reinterpret_cast<void ***>(context);
+  using Lookup = void *(__thiscall *)(void *, void *);
+  if (auto *const existing = reinterpret_cast<Lookup>(table[3])(context, object))
+    return existing;
+  auto *const clone = APP_CREATE();
+  if (clone == nullptr)
+    return nullptr;
+  if (!APP_COPY(object, nullptr, clone, context)) {
+    PersistentObject::release(static_cast<PersistentObject *>(clone));
+    return nullptr;
   }
+  auto *const publish_table = *reinterpret_cast<void ***>(context);
+  using Publish = void(__thiscall *)(void *, void *, void *);
+  reinterpret_cast<Publish>(publish_table[2])(context, object, clone);
+  return clone;
 }
 
 const AppNodeMethods APP_METHODS{
@@ -393,17 +280,13 @@ __declspec(noinline) PersistentLoadingInfo **__cdecl APP_REGISTER() {
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) void __cdecl cpp_initializer_005d8650() {
-  __asm { jmp APP_REGISTER }
-}
+void __cdecl cpp_initializer_005d8650() { APP_REGISTER(); }
 } // namespace nr2003::server
 #else
 } // namespace nr::physics
 
 namespace nr2003::core {
-__declspec(naked) void __cdecl cpp_initializer_005d8b40() {
-  __asm { jmp nr::physics::APP_REGISTER }
-}
+void __cdecl cpp_initializer_005d8b40() { nr::physics::APP_REGISTER(); }
 } // namespace nr2003::core
 #endif
 #pragma runtime_checks("", restore)

@@ -2,6 +2,8 @@
 
 #include <windows.h>
 #include <algorithm>
+#include <cfloat>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -43,18 +45,59 @@ static_assert(offsetof(FloatExceptionRecord, exponent) == 0x28);
 static_assert(offsetof(FloatExceptionRecord, result) == 0x40);
 
 std::uint16_t float_control() {
-    std::uint16_t word;
-    __asm__ volatile("fstcw %0" : "=m"(word));
+    const unsigned cw = _control87(0u, 0u);
+    std::uint16_t word = 0;
+    if (cw & _EM_INVALID) word |= 0x0001u;
+    if (cw & _EM_DENORMAL) word |= 0x0002u;
+    if (cw & _EM_ZERODIVIDE) word |= 0x0004u;
+    if (cw & _EM_OVERFLOW) word |= 0x0008u;
+    if (cw & _EM_UNDERFLOW) word |= 0x0010u;
+    if (cw & _EM_INEXACT) word |= 0x0020u;
+    switch (cw & _MCW_PC) {
+    case _PC_24: break;
+    case _PC_53: word |= 0x0200u; break;
+    default: word |= 0x0300u; break;
+    }
+    switch (cw & _MCW_RC) {
+    case _RC_DOWN: word |= 0x0400u; break;
+    case _RC_UP: word |= 0x0800u; break;
+    case _RC_CHOP: word |= 0x0c00u; break;
+    default: break;
+    }
     return word;
 }
 
 void float_control(std::uint16_t word) {
-    __asm__ volatile("fldcw %0" : : "m"(word) : "memory");
+    unsigned cw = 0;
+    if (word & 0x0001u) cw |= _EM_INVALID;
+    if (word & 0x0002u) cw |= _EM_DENORMAL;
+    if (word & 0x0004u) cw |= _EM_ZERODIVIDE;
+    if (word & 0x0008u) cw |= _EM_OVERFLOW;
+    if (word & 0x0010u) cw |= _EM_UNDERFLOW;
+    if (word & 0x0020u) cw |= _EM_INEXACT;
+    switch (word & 0x0300u) {
+    case 0x0000u: cw |= _PC_24; break;
+    case 0x0200u: cw |= _PC_53; break;
+    default: cw |= _PC_64; break;
+    }
+    switch (word & 0x0c00u) {
+    case 0x0400u: cw |= _RC_DOWN; break;
+    case 0x0800u: cw |= _RC_UP; break;
+    case 0x0c00u: cw |= _RC_CHOP; break;
+    default: cw |= _RC_NEAR; break;
+    }
+    _control87(cw, _MCW_EM | _MCW_PC | _MCW_RC);
 }
 
 std::uint16_t float_status() {
-    std::uint16_t word;
-    __asm__ volatile("fstsw %0" : "=am"(word));
+    const unsigned sw = _status87();
+    std::uint16_t word = 0;
+    if (sw & _SW_INVALID) word |= 0x0001u;
+    if (sw & _SW_DENORMAL) word |= 0x0002u;
+    if (sw & _SW_ZERODIVIDE) word |= 0x0004u;
+    if (sw & _SW_OVERFLOW) word |= 0x0008u;
+    if (sw & _SW_UNDERFLOW) word |= 0x0010u;
+    if (sw & _SW_INEXACT) word |= 0x0020u;
     return word;
 }
 
@@ -69,7 +112,7 @@ void __cdecl handle_audio_pow_inexact_3002e540(std::uint16_t* control,
     const auto original = *control;
     if ((original & 0x20u) != 0) return;
     const auto status = float_status();
-    __asm__ volatile("fnclex");
+    _clearfp();
     const auto precision = original & 0x0300u;
     FloatExceptionRecord record{};
     record.operation = (29u << 5) | ((original >> 10) & 3u) |
@@ -159,8 +202,7 @@ void read_band_multiplier(std::int32_t code, float* multiplier) {
     auto control = float_control();
     const auto working = static_cast<std::uint16_t>((control & 0x0300u) | 0x007fu);
     if (control != working) float_control(working);
-    long double log2;
-    __asm__ volatile("fyl2x" : "=t"(log2) : "0"(base), "u"(exponent) : "st(1)");
+    const long double log2 = exponent * static_cast<long double>(std::log2(static_cast<double>(base)));
     const auto product = nr2003::core::binding_exp2(log2);
     const volatile double saved_product = static_cast<double>(product);
     if ((control & 0x20u) == 0 && (float_status() & 0x20u) != 0) {
@@ -180,9 +222,7 @@ Sample clamp_pcm(std::int32_t value) {
 }
 
 std::int32_t round_pcm(long double value) {
-    std::int32_t integer;
-    __asm__ volatile("fistpl %0" : "=m"(integer) : "t"(value) : "st");
-    return integer;
+    return static_cast<std::int32_t>(std::llrint(static_cast<double>(value)));
 }
 
 // 3001c020. FISTP honors the caller's rounding mode before signed saturation.

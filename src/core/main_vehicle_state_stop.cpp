@@ -69,47 +69,73 @@ Byte *__thiscall begin_stop_00527b20(Byte *, Byte *car) {
   field<Word>(car, 0x1b58) = heading;
   return car;
 }
+} // namespace
 
 void __thiscall no_action_005296b0(Byte *, Word) {}
 Word __thiscall zero_005296c0(Byte *) { return 0; }
 
 // Resolve the path through overlay +0x4c, then call its corresponding slot.
-// Leave both EAX and ST0 as provided by the second call, without assuming a
-// source-level return type for the forwarding slots. The repeated push reads
-// each preceding argument as ESP moves, from last to first.
-#define STOP_FORWARD(NAME, PARAMS, SLOT, FIRST_ARG, REST, POP)                 \
-  __declspec(naked) void __thiscall NAME PARAMS {                              \
-    __asm__ volatile("movl (%ecx), %eax\n\t"                                   \
-                     "pushl %esi\n\t"                                          \
-                     "movl 8(%esp), %esi\n\t"                                  \
-                     "pushl %esi\n\t"                                          \
-                     "call *0x4c(%eax)\n\t"                                    \
-                     "movl " FIRST_ARG "(%esp), %ecx\n\t"                      \
-                     "movl (%eax), %edx\n\t"                                   \
-                     "pushl %ecx\n\t" REST "pushl %esi\n\t"                    \
-                     "movl %eax, %ecx\n\t"                                     \
-                     "call *" SLOT "(%edx)\n\t"                                \
-                     "popl %esi\n\t"                                           \
-                     "retl $" POP);                                            \
-  }
-#define STOP_PUSH(OFFSET) "pushl " OFFSET "(%esp)\n\t"
-#define STOP_PUSH_THREE(OFFSET)                                                \
-  STOP_PUSH(OFFSET) STOP_PUSH(OFFSET) STOP_PUSH(OFFSET)
-STOP_FORWARD(forward_00526740, (Byte *, Byte *, Word, Word, Word, Word), "0x0c",
-             "0x18", STOP_PUSH_THREE("0x18"), "20")
-STOP_FORWARD(forward_00526770, (Byte *, Byte *, Word, Word, Word, Word), "0x10",
-             "0x18", STOP_PUSH_THREE("0x18"), "20")
-STOP_FORWARD(forward_00526800, (Byte *, Byte *, Word, Word, Word, Word), "0x14",
-             "0x18", STOP_PUSH_THREE("0x18"), "20")
-STOP_FORWARD(forward_005268c0, (Byte *, Byte *, Word, Word), "0x38", "0x10",
-             STOP_PUSH("0x10"), "12")
-STOP_FORWARD(forward_005268f0, (Byte *, Byte *, Word), "0x3c", "0x0c", "", "8")
-STOP_FORWARD(forward_00526910, (Byte *, Byte *, Word), "0x40", "0x0c", "", "8")
-STOP_FORWARD(forward_00526930, (Byte *, Byte *, Word, Word, Word), "0x48",
-             "0x14", STOP_PUSH("0x14") STOP_PUSH("0x14"), "16")
-#undef STOP_PUSH_THREE
-#undef STOP_PUSH
-#undef STOP_FORWARD
+// Calling through a void-returning function pointer preserves ST0 when the
+// underlying path slot returns a floating-point value.
+namespace {
+Byte *resolve_stop_path(Byte *self, Byte *car) {
+  auto *const vtable = field<Byte *>(self);
+  return field<Byte *(__thiscall *)(Byte *, Byte *)>(vtable, 0x4c)(self, car);
+}
+} // namespace
+
+void __thiscall forward_00526740(Byte *self, Byte *car, Word a, Word b, Word c,
+                                 Word d) {
+  auto *const path = resolve_stop_path(self, car);
+  field<void(__thiscall *)(Byte *, Byte *, Word, Word, Word, Word)>(
+      field<Byte *>(path), 0x0c)(path, car, a, b, c, d);
+}
+void __thiscall forward_00526770(Byte *self, Byte *car, Word a, Word b, Word c,
+                                 Word d) {
+  auto *const path = resolve_stop_path(self, car);
+  field<void(__thiscall *)(Byte *, Byte *, Word, Word, Word, Word)>(
+      field<Byte *>(path), 0x10)(path, car, a, b, c, d);
+}
+void __thiscall forward_00526800(Byte *self, Byte *car, Word a, Word b, Word c,
+                                 Word d) {
+  auto *const path = resolve_stop_path(self, car);
+  field<void(__thiscall *)(Byte *, Byte *, Word, Word, Word, Word)>(
+      field<Byte *>(path), 0x14)(path, car, a, b, c, d);
+}
+void __thiscall forward_00526830(Byte *self, Byte *car, Word a, Word b,
+                                 Word c) {
+  auto *const path = resolve_stop_path(self, car);
+  field<void(__thiscall *)(Byte *, Byte *, Word, Word, Word)>(
+      field<Byte *>(path), 0x18)(path, car, a, b, c);
+}
+void __thiscall forward_00526860(Byte *self, Byte *car, Word a) {
+  auto *const path = resolve_stop_path(self, car);
+  field<void(__thiscall *)(Byte *, Byte *, Word)>(field<Byte *>(path),
+                                                  0x1c)(path, car, a);
+}
+void __thiscall forward_005268c0(Byte *self, Byte *car, Word a, Word b) {
+  auto *const path = resolve_stop_path(self, car);
+  field<void(__thiscall *)(Byte *, Byte *, Word, Word)>(field<Byte *>(path),
+                                                        0x38)(path, car, a, b);
+}
+void __thiscall forward_005268f0(Byte *self, Byte *car, Word a) {
+  auto *const path = resolve_stop_path(self, car);
+  field<void(__thiscall *)(Byte *, Byte *, Word)>(field<Byte *>(path),
+                                                  0x3c)(path, car, a);
+}
+void __thiscall forward_00526910(Byte *self, Byte *car, Word a) {
+  auto *const path = resolve_stop_path(self, car);
+  field<void(__thiscall *)(Byte *, Byte *, Word)>(field<Byte *>(path),
+                                                  0x40)(path, car, a);
+}
+void __thiscall forward_00526930(Byte *self, Byte *car, Word a, Word b,
+                                 Word c) {
+  auto *const path = resolve_stop_path(self, car);
+  field<void(__thiscall *)(Byte *, Byte *, Word, Word, Word)>(
+      field<Byte *>(path), 0x48)(path, car, a, b, c);
+}
+
+namespace {
 
 long double __thiscall stop_lateral_00527b60(Byte *, Byte *car, Word, Word,
                                              Word) {
@@ -136,39 +162,21 @@ void __thiscall stop_lateral_limits_00527ba0(Byte *, Byte *car, Byte *lateral,
 [[gnu::always_inline]] inline long double
 initial_stop_correction(const volatile float &speed, const float &gap,
                         float &rounded) {
-  long double correction;
-  __asm__ volatile("flds %[speed]\n\t"
-                   "fchs\n\t"
-                   "fsts %[rounded]\n\t"
-                   "flds %[speed]\n\t"
-                   "fcomps %[zero]\n\t"
-                   "fnstsw %%ax\n\t"
-                   "testw $0x4100, %%ax\n\t"
-                   "jnz 1f\n\t"
-                   "flds %[gap]\n\t"
-                   "fcomps %[zero]\n\t"
-                   "fnstsw %%ax\n\t"
-                   "testb $5, %%ah\n\t"
-                   "jnp 2f\n"
-                   "1:\n\t"
-                   "flds %[speed]\n\t"
-                   "fcomps %[zero]\n\t"
-                   "fnstsw %%ax\n\t"
-                   "testb $5, %%ah\n\t"
-                   "jp 3f\n\t"
-                   "flds %[gap]\n\t"
-                   "fcomps %[zero]\n\t"
-                   "fnstsw %%ax\n\t"
-                   "testw $0x4100, %%ax\n\t"
-                   "jnz 3f\n"
-                   "2:\n\t"
-                   "fld %%st(0)\n\t"
-                   "faddp\n\t"
-                   "fsts %[rounded]\n"
-                   "3:"
-                   : "=t"(correction), [rounded] "=m"(rounded)
-                   : [speed] "m"(speed), [gap] "m"(gap), [zero] "m"(zero)
-                   : "eax", "cc", "st(1)");
+  long double correction = -binding_load_float(speed);
+  binding_copy_float(&rounded, correction);
+  const bool opposite_signs =
+      (binding_compare_float(binding_load_float(speed), zero) ==
+           X87Order::greater &&
+       binding_compare_float(binding_load_float(gap), zero) ==
+           X87Order::less) ||
+      (binding_compare_float(binding_load_float(speed), zero) ==
+           X87Order::less &&
+       binding_compare_float(binding_load_float(gap), zero) ==
+           X87Order::greater);
+  if (opposite_signs) {
+    correction += correction;
+    binding_copy_float(&rounded, correction);
+  }
   return correction;
 }
 
@@ -177,58 +185,40 @@ float magnitude_bits(float value) {
                             __builtin_bit_cast(Word, value) & 0x7fffffffu);
 }
 
-// Both gain bounds use ordered FCOMP tests. After the upper comparison, the
-// lower-bound path loads the rounded gain before testing 1.0 against it.
-#define STOP_CLAMP_GAIN(MAXIMUM)                                               \
-  "flds " MAXIMUM "\n\t"                                                       \
-  "fcomps %[gain]\n\t"                                                         \
-  "fnstsw %%ax\n\t"                                                            \
-  "testb $5, %%ah\n\t"                                                         \
-  "jp 1f\n\t"                                                                  \
-  "flds " MAXIMUM "\n\t"                                                       \
-  "jmp 2f\n"                                                                   \
-  "1:\n\t"                                                                     \
-  "flds %[gain]\n\t"                                                           \
-  "flds %[one]\n\t"                                                            \
-  "fcomps %[gain]\n\t"                                                         \
-  "fnstsw %%ax\n\t"                                                            \
-  "testw $0x4100, %%ax\n\t"                                                    \
-  "jnz 2f\n\t"                                                                 \
-  "fstp %%st(0)\n\t"                                                           \
-  "flds %[one]\n"                                                              \
-  "2:\n\t"
+// Both gain bounds use ordered comparisons.
+[[gnu::always_inline]] inline long double clamp_stop_gain(float gain,
+                                                          float maximum) {
+  if (binding_compare_float(binding_load_float(maximum), gain) ==
+      X87Order::less) {
+    return binding_load_float(maximum);
+  }
+  if (binding_compare_float(binding_load_float(one), gain) ==
+      X87Order::greater) {
+    return binding_load_float(one);
+  }
+  return binding_load_float(gain);
+}
 
 [[gnu::always_inline]] inline long double
-apply_stop_gains(long double correction, const float &rounded, float &gap) {
+apply_stop_gains(long double, const float &rounded, float &gap) {
   const auto abs_correction = magnitude_bits(rounded);
   const auto abs_gap = magnitude_bits(gap);
   float gain;
   // Discard the live correction for nonselected models. Use its rounded
   // copy, and round the adjusted gap before the final speed calculation.
-  __asm__ volatile(
-      "fstp %%st(0)\n\t"
-      "flds %[abs_correction]\n\t"
-      "fmuls %[correction_weight]\n\t"
-      "flds %[abs_gap]\n\t"
-      "fmuls %[gap_weight]\n\t"
-      "faddp\n\t"
-      "fstps %[gain]\n\t" STOP_CLAMP_GAIN(
-          "%[gap_maximum]") "fmuls %[gap]\n\t"
-                            "fstps %[gap]\n\t"
-                            "flds %[abs_correction]\n\t"
-                            "fmuls %[correction_weight]\n\t"
-                            "fstps %[gain]\n\t" STOP_CLAMP_GAIN(
-                                "%[correction_maximum]") "fmuls %[rounded]"
-      : "+t"(correction), [gap] "+m"(gap), [gain] "=m"(gain)
-      : [rounded] "m"(rounded), [abs_correction] "m"(abs_correction),
-        [abs_gap] "m"(abs_gap), [one] "m"(one), [gap_maximum] "m"(gap_maximum),
-        [gap_weight] "m"(gap_weight),
-        [correction_maximum] "m"(correction_maximum),
-        [correction_weight] "m"(correction_weight)
-      : "eax", "cc", "st(1)");
-  return correction;
+  binding_store_float(
+      &gain,
+      binding_multiply_float(binding_load_float(abs_correction),
+                             correction_weight) +
+          binding_multiply_float(binding_load_float(abs_gap), gap_weight));
+  binding_store_float(
+      &gap, binding_multiply_float(clamp_stop_gain(gain, gap_maximum), gap));
+  binding_store_float(
+      &gain, binding_multiply_float(binding_load_float(abs_correction),
+                                    correction_weight));
+  return binding_multiply_float(clamp_stop_gain(gain, correction_maximum),
+                                rounded);
 }
-#undef STOP_CLAMP_GAIN
 
 void __thiscall stop_speed_00527bd0(Byte *, Byte *car, Byte *out) {
   const auto reference = field<Word>(car, 0x1b54);
@@ -244,26 +234,15 @@ void __thiscall stop_speed_00527bd0(Byte *, Byte *car, Byte *out) {
   }
 
   // The last speed read must precede the output store, even when they alias.
-  // FSTP writes one binary32 and consumes the result; nothing is returned in
-  // ST0.
-  __asm__ volatile(
-      "fmuls %[correction_scale]\n\t"
-      "flds %[gap]\n\t"
-      "fmuls %[gap_scale]\n\t"
-      "faddp\n\t"
-      "fmuls %[adjustment_scale]\n\t"
-      "fadds %[speed]\n\t"
-      "fstps %[out]"
-      : [out] "=m"(*reinterpret_cast<X87FloatBytes *>(out))
-      : "t"(correction), [gap] "m"(gap), [speed] "m"(speed),
-        [correction_scale] "m"(correction_scale), [gap_scale] "m"(gap_scale),
-        [adjustment_scale] "m"(adjustment_scale)
-      : "st", "st(1)");
+  const auto adjusted =
+      binding_multiply_float(correction, correction_scale) +
+      binding_multiply_float(binding_load_float(gap), gap_scale);
+  const auto result = binding_add_float(
+      binding_multiply_float(adjusted, adjustment_scale), speed);
+  binding_store_float(out, result);
 }
 
-__declspec(naked) Byte __thiscall false_00529730(Byte *) {
-  __asm__ volatile("xorb %al, %al; retl");
-}
+Byte __thiscall false_00529730(Byte *) { return 0; }
 long double __thiscall zero_00529740(Byte *, Word) {
   return binding_load_float(zero);
 }
@@ -276,14 +255,16 @@ Byte *__thiscall stop_path_00527d70(Byte *, Byte *car) {
 Byte *__thiscall stop_path_00527d80(Byte *, Byte *car) {
   return field<Byte *>(car, 0x13bb);
 }
+} // namespace
+
 Word __thiscall stop_kind_005296d0(Byte *, Word) { return 3; }
-__declspec(naked) Byte __thiscall false_005296e0(Byte *, Word) {
-  __asm__ volatile("xorb %al, %al; retl $4");
-}
+Byte __thiscall false_005296e0(Byte *, Word) { return 0; }
 Word __thiscall identity_005296f0(Byte *, Word value) { return value; }
 Word __thiscall identity_00529700(Byte *, Word value) { return value; }
 Word __thiscall identity_00529710(Byte *, Word value) { return value; }
 Word __thiscall identity_00529720(Byte *, Word value) { return value; }
+
+namespace {
 
 NR2003_PIT_STALL_ENTRY(begin_pit_stall_00527d90,
                        "_nr2003_main_finish_pit_stall")

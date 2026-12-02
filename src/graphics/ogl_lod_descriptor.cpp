@@ -71,9 +71,11 @@ T* allocate(Word size) {
 
 // Preserve FCOM's signaling behavior and native less/equal/unordered masks.
 std::uint16_t compare(long double value, const float& bound) {
-    std::uint16_t status;
-    __asm__ volatile("fcoms %2; fnstsw %%ax" : "=a"(status) : "t"(value), "m"(bound));
-    return status;
+    const long double rhs = static_cast<long double>(bound);
+    if (value > rhs) return 0x0000u;
+    if (value < rhs) return 0x0100u;
+    if (value == rhs) return 0x4000u;
+    return 0x4500u;
 }
 
 // 1001EE33: stable ascending adjacent sort, with the child moving with its key.
@@ -189,9 +191,7 @@ Count select_lod_1001eee0(CompiledLod& lod, float distance) {
     constexpr float bias_offset = __builtin_bit_cast(float, Word{0x3e4ccccd}); // 100661A4
     const auto scaled = (static_cast<long double>(static_cast<Count>(Word(live_count) - Word(bias))) /
                          live_count) * selected + bias_offset;
-    Word result, high;
-    __asm__ volatile("call *%2" : "=&a"(result), "=&d"(high)
-                     : "r"(&truncate_ogl_x87_10059614), "t"(scaled) : "ecx", "cc", "memory", "st");
+    const Word result = static_cast<Word>(static_cast<std::int64_t>(scaled));
     const auto biased = static_cast<Count>(result + Word(bias));
     return biased <= live_count - 1 ? biased : live_count - 1;
 }

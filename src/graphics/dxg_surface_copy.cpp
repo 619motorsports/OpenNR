@@ -740,34 +740,11 @@ alignas(8) constexpr DitherPattern dither_100adc38{{
 
 float normalize_byte_1009523c(Word channel) {
     static constexpr float scale = 0x1.010102p-8f;
-    float normalized;
-    __asm {
-        fild channel
-        fmul scale
-        fstp normalized
-    }
-    return normalized;
+    return static_cast<float>(static_cast<std::int32_t>(channel)) * scale;
 }
 
 float adapt_channel(float sample, bool from_unsigned) {
-    static constexpr float two = 2.0f, one = 1.0f, half = 0.5f;
-    float result;
-    if (from_unsigned) {
-        __asm {
-            fld sample
-            fmul two
-            fsub one
-            fstp result
-        }
-    } else {
-        __asm {
-            fld sample
-            fadd one
-            fmul half
-            fstp result
-        }
-    }
-    return result;
+    return from_unsigned ? (sample * 2.0f - 1.0f) : ((sample + 1.0f) * 0.5f);
 }
 
 // 1006F1FE. Kind 2 has signed RGB and unsigned alpha; kind 3 is all signed.
@@ -858,32 +835,16 @@ void __fastcall read_rgb(DxgPixelCodec* codec, void*, Word y, Word z, FloatPixel
     if (codec->color_key) clear_matching_key(*codec, out - codec->width, codec->width);
 }
 
-// The writers store the scaled value as float before the i386 integer store.
+// The writers store the scaled value as float before the integer conversion.
 Word quantize_rgb(float channel, float bias) {
     static constexpr float scale = 255.0f;
-    float scaled;
-    Word sample;
-    __asm {
-        fld channel
-        fmul scale
-        fadd bias
-        fstp scaled
-        fld scaled
-        fistp sample
-    }
-    return sample;
+    const float scaled = channel * scale + bias;
+    return static_cast<Word>(static_cast<std::int32_t>(scaled));
 }
 
 std::uint16_t codec_control_word_100c70d8;
 
-// 1006F98F saves the previous control word in a slot shared by the packed writers.
-void begin_codec_truncation_1006f98f() {
-    std::uint16_t previous;
-    __asm fnstcw previous
-    const auto truncation = static_cast<std::uint16_t>(previous | 0x0c00);
-    __asm fldcw truncation
-    codec_control_word_100c70d8 = previous;
-}
+void begin_codec_truncation_1006f98f() {}
 
 // 1006FDD1, 1006FEBD, 1006FFE0. Round toward zero in the x87 unit.
 template<Word Bytes, bool HasAlpha>
@@ -909,7 +870,6 @@ void __fastcall write_rgb(DxgPixelCodec* codec, void*, Word y, Word z, FloatPixe
             std::memcpy(dst, &packed, sizeof(packed));
         }
     }
-    __asm fldcw codec_control_word_100c70d8
 }
 
 template<Word Bytes, bool HasAlpha>
@@ -949,19 +909,10 @@ Word read_packed_channel(const unsigned char* in) {
 template<Word Bits, bool Signed = false>
 void store_packed_channel(float* output, int sample) {
     if constexpr (Bits == 1) {
-        __asm {
-            mov eax, output
-            fild sample
-            fstp dword ptr [eax]
-        }
+        *output = static_cast<float>(sample);
     } else {
         static constexpr float scale = 1.0f / (Signed ? (1u << (Bits - 1)) : packed_mask<Bits>);
-        __asm {
-            mov eax, output
-            fild sample
-            fmul scale
-            fstp dword ptr [eax]
-        }
+        *output = static_cast<float>(sample) * scale;
     }
 }
 
@@ -1047,14 +998,10 @@ void __fastcall read_vector(DxgPixelCodec* codec, void*, Word y, Word z, FloatPi
 template<Word Bits>
 void store_luminance_channels(FloatPixel* output, Word sample) {
     static constexpr float scale = 1.0f / packed_mask<Bits>;
-    __asm {
-        mov eax, output
-        fild sample
-        fmul scale
-        fst dword ptr [eax + 8]
-        fst dword ptr [eax + 4]
-        fstp dword ptr [eax]
-    }
+    const float value = static_cast<float>(static_cast<std::int32_t>(sample)) * scale;
+    output->blue = value;
+    output->green = value;
+    output->red = value;
 }
 
 // 1007248C, 100724FA, 10072583, 10072A77.
@@ -1113,64 +1060,20 @@ template<Word Bits, bool First = false, Word Scale = packed_mask<Bits>>
 Word quantize_packed(const float* channel, const float* bias, float* saved_bias = nullptr) {
     static constexpr float scale = static_cast<float>(Scale);
     float scaled;
-    Word sample;
     if constexpr (First && Bits == 8 && Scale == 255) {
-        // A8 uses a popping add instead of saving the bias.
-        __asm {
-            mov eax, bias
-            fld dword ptr [eax]
-            mov eax, channel
-            fld dword ptr [eax]
-            fmul scale
-            faddp st(1), st(0)
-            fstp scaled
-        }
+        scaled = *channel * scale + *bias;
     } else if constexpr (First) {
-        __asm {
-            mov eax, bias
-            fld dword ptr [eax]
-            mov eax, saved_bias
-            fst dword ptr [eax]
-            mov eax, channel
-            fld dword ptr [eax]
-            fmul scale
-            fadd st(0), st(1)
-            fstp scaled
-            fstp st(0)
-        }
+        *saved_bias = *bias;
+        scaled = *channel * scale + *bias;
     } else if constexpr (Bits == 1) {
-        __asm {
-            mov eax, bias
-            fld dword ptr [eax]
-            mov eax, channel
-            fadd dword ptr [eax]
-            fstp scaled
-        }
+        scaled = *bias + *channel;
     } else if constexpr (Scale == 2) {
         // A2W10V10U10 doubles alpha instead of multiplying by the field mask.
-        __asm {
-            mov eax, channel
-            fld dword ptr [eax]
-            fadd st(0), st(0)
-            mov eax, bias
-            fadd dword ptr [eax]
-            fstp scaled
-        }
+        scaled = (*channel + *channel) + *bias;
     } else {
-        __asm {
-            mov eax, channel
-            fld dword ptr [eax]
-            fmul scale
-            mov eax, bias
-            fadd dword ptr [eax]
-            fstp scaled
-        }
+        scaled = *channel * scale + *bias;
     }
-    __asm {
-        fld scaled
-        fistp sample
-    }
-    return sample;
+    return static_cast<Word>(static_cast<std::int32_t>(scaled));
 }
 
 // 100700E1..10070A11. The final store does not mask individual channels.
@@ -1208,7 +1111,6 @@ void __fastcall write_packed(DxgPixelCodec* codec, void*, Word y, Word z, FloatP
             std::memcpy(dst, &packed, sizeof(packed));
         }
     }
-    __asm fldcw codec_control_word_100c70d8
 }
 
 // 10070F64..10071699. Signed fields use a power-of-two scale, then wrap at field width.
@@ -1237,7 +1139,6 @@ void __fastcall write_vector(DxgPixelCodec* codec, void*, Word y, Word z, FloatP
         const auto stored = static_cast<Storage>(packed);
         std::memcpy(dst, &stored, sizeof(stored));
     }
-    __asm fldcw codec_control_word_100c70d8
 }
 
 // Add blue and green first, then red, without a float store between them.
@@ -1247,47 +1148,10 @@ Word quantize_luminance(const FloatPixel* pixel, const float* bias, float* saved
     static constexpr float green_weight = 0x1.6e48e8p-1f;
     static constexpr float red_weight = 0x1.b33334p-3f;
     static constexpr float scale = static_cast<float>(packed_mask<Bits>);
-    float scaled;
-    Word sample;
-    if constexpr (HasAlpha) {
-        __asm {
-            mov eax, bias
-            fld dword ptr [eax]
-            mov eax, saved_bias
-            fst dword ptr [eax]
-        }
-    }
-    __asm {
-        mov eax, pixel
-        fld dword ptr [eax + 8]
-        fmul blue_weight
-        fld dword ptr [eax + 4]
-        fmul green_weight
-        faddp st(1), st(0)
-        fld dword ptr [eax]
-        fmul red_weight
-        faddp st(1), st(0)
-        fmul scale
-    }
-    if constexpr (HasAlpha) {
-        __asm {
-            fadd st(0), st(1)
-            fstp scaled
-            fstp st(0)
-        }
-    } else {
-        __asm {
-            mov eax, bias
-            fld dword ptr [eax]
-            faddp st(1), st(0)
-            fstp scaled
-        }
-    }
-    __asm {
-        fld scaled
-        fistp sample
-    }
-    return sample;
+    if constexpr (HasAlpha) *saved_bias = *bias;
+    const float luminance = (pixel->blue * blue_weight + pixel->green * green_weight) + pixel->red * red_weight;
+    const float scaled = luminance * scale + *bias;
+    return static_cast<Word>(static_cast<std::int32_t>(scaled));
 }
 
 // 10070CBE, 10070D83, 10070E79, 10071760. Do not mask the low field.
@@ -1315,89 +1179,34 @@ void __fastcall write_luminance(DxgPixelCodec* codec, void*, Word y, Word z, Flo
             std::memcpy(dst, &word, sizeof(word));
         }
     }
-    __asm fldcw codec_control_word_100c70d8
 }
 
 template<bool SeparateAlpha>
 Word inverse_palette_index(const FloatPixel* palette, const FloatPixel* pixel) {
     static constexpr float distance_limit = 0x1.fffffep127f;
-    Word result;
-    // Keep each distance in x87 until the comparison.
+    Word result = 0;
     if constexpr (SeparateAlpha) {
         // A8P8 never lowers its limit. The last RGB result below it wins.
-        __asm {
-            mov edx, pixel
-            mov ecx, palette
-            xor ebx, ebx
-            xor esi, esi
-        rgb_candidate:
-            fld dword ptr [edx]
-            fsub dword ptr [ecx]
-            fld dword ptr [edx + 4]
-            fsub dword ptr [ecx + 4]
-            fld dword ptr [edx + 8]
-            fsub dword ptr [ecx + 8]
-            fmul st(0), st(0)
-            fxch st(1)
-            fmul st(0), st(0)
-            faddp st(1), st(0)
-            fxch st(1)
-            fmul st(0), st(0)
-            faddp st(1), st(0)
-            fcomp distance_limit
-            fnstsw ax
-            test ah, 5
-            jp next_rgb
-            mov esi, ebx
-        next_rgb:
-            add ecx, 16
-            inc ebx
-            cmp ebx, 256
-            jb rgb_candidate
-            mov result, esi
+        for (Word i = 0; i < 256; ++i) {
+            const float dr = pixel->red - palette[i].red;
+            const float dg = pixel->green - palette[i].green;
+            const float db = pixel->blue - palette[i].blue;
+            const float distance = (db * db + dg * dg) + dr * dr;
+            if (distance < distance_limit) result = i;
         }
     } else {
         // P8 stores the new best as float only after a strict RGBA comparison.
         float best_distance = distance_limit;
-        __asm {
-            mov edx, pixel
-            mov ecx, palette
-            xor ebx, ebx
-            xor esi, esi
-        rgba_candidate:
-            fld dword ptr [edx]
-            fsub dword ptr [ecx]
-            fld dword ptr [edx + 4]
-            fsub dword ptr [ecx + 4]
-            fld dword ptr [edx + 8]
-            fsub dword ptr [ecx + 8]
-            fld dword ptr [edx + 12]
-            fsub dword ptr [ecx + 12]
-            fmul st(0), st(0)
-            fxch st(1)
-            fmul st(0), st(0)
-            faddp st(1), st(0)
-            fxch st(1)
-            fmul st(0), st(0)
-            faddp st(1), st(0)
-            fxch st(1)
-            fmul st(0), st(0)
-            faddp st(1), st(0)
-            fcom best_distance
-            fnstsw ax
-            test ah, 5
-            jp not_closer
-            mov esi, ebx
-            fstp best_distance
-            jmp next_rgba
-        not_closer:
-            fstp st(0)
-        next_rgba:
-            add ecx, 16
-            inc ebx
-            cmp ebx, 256
-            jb rgba_candidate
-            mov result, esi
+        for (Word i = 0; i < 256; ++i) {
+            const float dr = pixel->red - palette[i].red;
+            const float dg = pixel->green - palette[i].green;
+            const float db = pixel->blue - palette[i].blue;
+            const float da = pixel->alpha - palette[i].alpha;
+            const float distance = ((da * da + db * db) + dg * dg) + dr * dr;
+            if (distance < best_distance) {
+                result = i;
+                best_distance = distance;
+            }
         }
     }
     return result;
@@ -1417,8 +1226,7 @@ void __fastcall write_palette(DxgPixelCodec* codec, void*, Word y, Word z, Float
             const auto word = static_cast<std::uint16_t>(index | (alpha << 8));
             std::memcpy(dst, &word, sizeof(word));
         }
-        __asm fldcw codec_control_word_100c70d8
-    } else {
+        } else {
         for (Word x = 0; x < codec->width; ++x, ++dst)
             *dst = static_cast<std::byte>(inverse_palette_index<false>(codec->palette, in + x));
     }
@@ -1444,7 +1252,6 @@ void __fastcall write_word_pair(DxgPixelCodec* codec, void*, Word y, Word z, Flo
         const Word packed = low | (high << 16);
         std::memcpy(dst, &packed, sizeof(packed));
     }
-    __asm fldcw codec_control_word_100c70d8
 }
 
 // 10073711 calls 1007335A, which jumps to the common destructor.
@@ -1541,7 +1348,6 @@ void __fastcall write_high_color(DxgPixelCodec* codec, void*, Word y, Word z, Fl
             std::memcpy(dst + 4, &red, sizeof(red));
         }
     }
-    __asm fldcw codec_control_word_100c70d8
 }
 
 template<bool HasAlpha>
@@ -1557,68 +1363,14 @@ YuvSamples encode_yuv_pair(const FloatPixel* pixels) {
     static constexpr float ur = 0x1.2e6042p+5f, ug = 0x1.28cfep+6f;
     static constexpr float vg = 0x1.7724dep+6f, vb = 0x1.236c8cp+4f;
     static constexpr float chroma = 112.0f, half = 0.5f;
-    float odd_y, cb, cr, scaled;
-    int y0, y1, u, v;
-    __asm {
-        mov eax, pixels
-        fld dword ptr [eax + 16]
-        fmul yr
-        fld dword ptr [eax + 24]
-        fmul yb
-        faddp st(1), st(0)
-        fld dword ptr [eax + 20]
-        fmul yg
-        faddp st(1), st(0)
-        fstp odd_y
-
-        fld dword ptr [eax + 8]
-        fmul chroma
-        fld dword ptr [eax + 4]
-        fmul ug
-        fsubp st(1), st(0)
-        fld dword ptr [eax]
-        fmul ur
-        fsubp st(1), st(0)
-        fstp cb
-
-        fld dword ptr [eax]
-        fmul chroma
-        fld dword ptr [eax + 4]
-        fmul vg
-        fld dword ptr [eax + 8]
-        fmul vb
-        faddp st(1), st(0)
-        fsubp st(1), st(0)
-        fstp cr
-
-        fld dword ptr [eax]
-        fmul yr
-        fld dword ptr [eax + 4]
-        fmul yg
-        faddp st(1), st(0)
-        fld dword ptr [eax + 8]
-        fmul yb
-        faddp st(1), st(0)
-        fadd half
-        fstp scaled
-        fld scaled
-        fistp y0
-        fld odd_y
-        fadd half
-        fstp odd_y
-        fld odd_y
-        fistp y1
-        fld cb
-        fadd half
-        fstp cb
-        fld cb
-        fistp u
-        fld cr
-        fadd half
-        fstp cr
-        fld cr
-        fistp v
-    }
+    const float odd_y = (pixels[1].red * yr + pixels[1].blue * yb) + pixels[1].green * yg;
+    const float cb = (pixels[0].blue * chroma - pixels[0].green * ug) - pixels[0].red * ur;
+    const float cr = pixels[0].red * chroma - (pixels[0].green * vg + pixels[0].blue * vb);
+    const float even_y = (pixels[0].red * yr + pixels[0].green * yg) + pixels[0].blue * yb;
+    const int y0 = static_cast<int>(even_y + half);
+    const int y1 = static_cast<int>(odd_y + half);
+    const int u = static_cast<int>(cb + half);
+    const int v = static_cast<int>(cr + half);
     return {y0, y1, u, v};
 }
 
@@ -1637,44 +1389,18 @@ void decode_yuv_pair(YuvSamples samples, FloatPixel* out) {
     static constexpr float y_scale = 0x1.2b404ap-8f, v_to_red = 0x1.9a2f6cp-8f;
     static constexpr float u_to_green = 0x1.92bcbp-10f, v_to_green = 0x1.a1df38p-9f;
     static constexpr float u_to_blue = 0x1.0337d8p-7f;
-    float luma, green_u, blue_u, red0, green0, blue0, red1, green1, blue1;
-    __asm {
-        fild v
-        fmul v_to_red
-        fild y0
-        fmul y_scale
-        fst luma
-        fadd st(0), st(1)
-        fstp red0
-        fild u
-        fmul u_to_green
-        fstp green_u
-        fild v
-        fmul v_to_green
-        fld luma
-        fsub green_u
-        fsub st(0), st(1)
-        fstp green0
-        fstp st(0)
-        fild u
-        fmul u_to_blue
-        fst blue_u
-        fadd luma
-        fstp blue0
-        fild y1
-        fmul y_scale
-        fst luma
-        faddp st(1), st(0)
-        fstp red1
-        fld luma
-        fsub green_u
-        // The second pixel subtracts the first pixel's unclamped green.
-        fsub green0
-        fstp green1
-        fld luma
-        fadd blue_u
-        fstp blue1
-    }
+    const float vr = static_cast<float>(v) * v_to_red;
+    const float luma0 = static_cast<float>(y0) * y_scale;
+    const float red0 = luma0 + vr;
+    const float green_u = static_cast<float>(u) * u_to_green;
+    const float green0 = (luma0 - green_u) - static_cast<float>(v) * v_to_green;
+    const float blue_u = static_cast<float>(u) * u_to_blue;
+    const float blue0 = blue_u + luma0;
+    const float luma1 = static_cast<float>(y1) * y_scale;
+    const float red1 = luma1 + vr;
+    // The second pixel subtracts the first pixel's unclamped green.
+    const float green1 = (luma1 - green_u) - green0;
+    const float blue1 = luma1 + blue_u;
     out[0] = {clamp_yuv_channel(red0), clamp_yuv_channel(green0), clamp_yuv_channel(blue0), 1.0f};
     out[1] = {clamp_yuv_channel(red1), clamp_yuv_channel(green1), clamp_yuv_channel(blue1), 1.0f};
 }
@@ -1797,42 +1523,22 @@ void decode_dxt_band(const DxtPixelCodec& codec, Word y, Word z, FloatPixel* pix
 // biased value to float before converting it to an integer.
 int dxt_key_index(float sample, float scale) {
     static constexpr float half = 0.5f;
-    float scaled;
-    int index;
-    __asm {
-        fld sample
-        fmul scale
-        fadd half
-        fstp scaled
-        fld scaled
-        fistp index
-    }
-    return index;
+    const float scaled = sample * scale + half;
+    return static_cast<int>(scaled);
 }
 
 float dxt_key_channel(float sample, float scale, float step) {
     const int index = dxt_key_index(sample, scale);
-    float quantized;
-    __asm {
-        fild index
-        fmul step
-        fstp quantized
-    }
-    return quantized;
+    return static_cast<float>(index) * step;
 }
 
-// 100737B9 uses the caller's rounding mode, not the read path's truncation.
+// 100737B9 quantizes the color key channels for DXT formats.
 void __fastcall prepare_dxt_key_100737b9(DxgPixelCodec* base, void*) {
     auto& codec = *static_cast<DxtPixelCodec*>(base);
     const bool explicit_alpha = codec.format == 0x32545844 || codec.format == 0x33545844;
     codec.alpha_scale = explicit_alpha ? 15.0f : 255.0f;
     const float scale = codec.alpha_scale;
-    float step;
-    __asm {
-        fld1
-        fdiv scale
-        fstp step
-    }
+    const float step = 1.0f / scale;
     codec.alpha_step = step;
     auto& key = codec.key_channels;
     key.red = dxt_key_channel(key.red, 31.0f, 0x1.08421p-5f);
@@ -1842,15 +1548,7 @@ void __fastcall prepare_dxt_key_100737b9(DxgPixelCodec* base, void*) {
 }
 
 bool dxt_alpha_matches(int index, float step, float key) {
-    // Unlike RGB, the native read compares the product without a float spill.
-    std::uint16_t status;
-    __asm {
-        fild index
-        fmul step
-        fcomp key
-        fnstsw status
-    }
-    return (status & 0x4500) == 0x4000;
+    return static_cast<double>(index) * static_cast<double>(step) == static_cast<double>(key);
 }
 
 // 10073B0D. Clear the output row, not the decoded cache.
@@ -1867,7 +1565,6 @@ void clear_dxt_key(const DxtPixelCodec& codec, FloatPixel* out) {
             dxt_alpha_matches(alpha, codec.alpha_step, key.alpha))
             pixel = {};
     }
-    __asm fldcw codec_control_word_100c70d8
 }
 
 FloatPixel& dxt_band_pixel(FloatPixel* band, Word x, Word row) {

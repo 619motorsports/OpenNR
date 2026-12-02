@@ -37,14 +37,13 @@ static_assert(sizeof(FloatProfileInitializationWord) == 4);
 static_assert(alignof(FloatProfileInitializationWord) == 1);
 
 __forceinline long double read_profile_default(const volatile float& cell) {
-    long double value;
-    __asm__ volatile("flds %1" : "=t"(value) : "m"(cell) : "memory");
-    return value;
+    return static_cast<long double>(cell);
 }
 
 __forceinline void store_profile_default(PhysicsFloatProfile& profile, long double value) {
-    __asm__ volatile("fsts %0; fstps %1"
-                     : "=m"(profile.default_value), "=m"(profile.current_value) : "t"(value) : "st", "memory");
+    const float rounded = static_cast<float>(value);
+    profile.default_value = rounded;
+    profile.current_value = rounded;
 }
 
 #if !defined(NR2003_SERVER_FOREGROUND)
@@ -289,7 +288,7 @@ void __cdecl load_category_coefficients_005296a0() {
             const auto value = nr::physics::read_profile_default(record.value);
             const auto* section = static_cast<const char* volatile&>(category_sections_0071d840[category]);
             auto& destination = values[category][i];
-            __asm__ volatile("fstps %0" : "=m"(destination) : "t"(value) : "st", "memory");
+            destination = static_cast<float>(value);
             ServerCoefficientImage::initialize(profiles[i].base, 0x48, section, key, description);
             bind_profile(profiles[i], destination);
         }

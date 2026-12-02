@@ -38,8 +38,8 @@ int __cdecl open_socket_list_005c6d40(SocketAddressList*) {
 }
 #pragma optimize("", on)
 
-// NR2003.exe 005C6DD0, 226 bytes. The actual address word becomes the option DWORD.
-__declspec(noinline) int __cdecl open_socket_005c6dd0(SOCKET*, SocketAddressEntry*) {
+// NR2003.exe 005C6DD0, 226 bytes.
+__declspec(noinline) int __cdecl open_socket_005c6dd0(SOCKET* output, SocketAddressEntry* address) {
     struct Frame { u_long nonblocking; sockaddr address; } frame;
     static_assert(sizeof(Frame) == 20 && offsetof(Frame, address) == 4);
     struct Capture {
@@ -50,32 +50,20 @@ __declspec(noinline) int __cdecl open_socket_005c6dd0(SOCKET*, SocketAddressEntr
         std::uint16_t port;
         const char* option;
     } volatile captured;
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov captured.address, eax
-    }
+    captured.address = address;
     captured.family = *reinterpret_cast<volatile std::int32_t*>(captured.address);
     if (captured.family == 0) captured.handle = create_native_socket_006c378e(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     else if (captured.family == 1) captured.handle = create_native_socket_006c378e(AF_IPX, SOCK_DGRAM, 1000);
     else {
-        __asm {
-            mov eax, dword ptr [ebp + 8]
-            mov captured.output, eax
-        }
+        captured.output = output;
         *captured.output = INVALID_SOCKET;
         return 0;
     }
-    __asm {
-        mov eax, dword ptr [ebp + 8]
-        mov captured.output, eax
-    }
+    captured.output = output;
     *captured.output = captured.handle;
     if (captured.handle == INVALID_SOCKET) return 0;
-    __asm {
-        mov dword ptr [ebp + 0Ch], 1
-        lea eax, [ebp + 0Ch]
-        mov captured.option, eax
-    }
+    const std::uint32_t dont_route = 1;
+    captured.option = reinterpret_cast<const char*>(&dont_route);
     if (captured.family != 1 && set_native_socket_option_006c3788(captured.handle, SOL_SOCKET,
         SO_DONTROUTE, captured.option, 4) != 0) goto close_handle;
     captured.port = socket_port_005c7ff0();
@@ -120,25 +108,18 @@ void __cdecl close_socket_005c6f20(SOCKET socket) {
 }
 
 // NR2003.exe 005C6BB0, 105 bytes. Preserve overlap and actual port-word timing.
-__declspec(noinline) void __cdecl make_socket_address_005c6bb0(sockaddr*, SocketAddressEntry*, u_short) {
+__declspec(noinline) void __cdecl make_socket_address_005c6bb0(sockaddr* output, SocketAddressEntry* input, u_short port) {
     struct Capture {
         std::uint8_t* input;
         std::uint8_t* output;
         std::uint32_t family, value, port;
         std::uint16_t word;
     } volatile captured;
-    __asm {
-        mov eax, dword ptr [ebp + 0Ch]
-        mov captured.input, eax
-    }
+    captured.input = reinterpret_cast<std::uint8_t*>(input);
     captured.family = *reinterpret_cast<volatile std::uint32_t*>(captured.input);
     if (captured.family == 0) {
-        __asm {
-            mov eax, dword ptr [ebp + 8]
-            mov captured.output, eax
-            mov eax, dword ptr [ebp + 10h]
-            mov captured.port, eax
-        }
+        captured.output = reinterpret_cast<std::uint8_t*>(output);
+        captured.port = port;
         *reinterpret_cast<volatile std::uint16_t*>(captured.output) = AF_INET;
         captured.word = htons(static_cast<u_short>(captured.port));
         captured.value = *reinterpret_cast<volatile std::uint32_t*>(captured.input + 4);
@@ -146,10 +127,7 @@ __declspec(noinline) void __cdecl make_socket_address_005c6bb0(sockaddr*, Socket
         captured.value = htonl(captured.value);
         *reinterpret_cast<volatile std::uint32_t*>(captured.output + 4) = captured.value;
     } else if (captured.family == 1) {
-        __asm {
-            mov eax, dword ptr [ebp + 8]
-            mov captured.output, eax
-        }
+        captured.output = reinterpret_cast<std::uint8_t*>(output);
         captured.value = *reinterpret_cast<volatile std::uint32_t*>(captured.input + 4);
         *reinterpret_cast<volatile std::uint32_t*>(captured.output + 2) = captured.value;
         captured.value = *reinterpret_cast<volatile std::uint32_t*>(captured.input + 8);
@@ -157,10 +135,7 @@ __declspec(noinline) void __cdecl make_socket_address_005c6bb0(sockaddr*, Socket
         *reinterpret_cast<volatile std::uint32_t*>(captured.output + 6) = captured.value;
         captured.word = *reinterpret_cast<volatile std::uint16_t*>(captured.input + 12);
         *reinterpret_cast<volatile std::uint16_t*>(captured.output + 10) = captured.word;
-        __asm {
-            mov eax, dword ptr [ebp + 10h]
-            mov captured.port, eax
-        }
+        captured.port = port;
         captured.word = htons(static_cast<u_short>(captured.port));
         *reinterpret_cast<volatile std::uint16_t*>(captured.output + 12) = captured.word;
     }

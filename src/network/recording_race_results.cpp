@@ -34,22 +34,17 @@ namespace {
 struct TimeWords { std::uint32_t low, high; };
 static_assert(sizeof(TimeWords) == sizeof(double));
 
-// The comparison operands are native qword cells, not copies of their values.
-template<class Left, class Right>
-std::uint16_t compare_qwords(const Left& left, const Right& right) {
-    static_assert(sizeof(Left) == 8 && sizeof(Right) == 8);
-    std::uint16_t status;
-    __asm__ volatile("fldl %1; fcompl %2; fnstsw %%ax"
-                     : "=a"(status) : "m"(left), "m"(right) : "st");
-    return status;
+template<class T>
+double read_double(const T& value) {
+    static_assert(sizeof(T) == 8);
+    double result;
+    std::memcpy(&result, &value, sizeof(result));
+    return result;
 }
 
 template<class T>
 long double load_qword(const T& value) {
-    static_assert(sizeof(T) == 8);
-    long double result;
-    __asm__ volatile("fldl %1" : "=t"(result) : "m"(value));
-    return result;
+    return static_cast<long double>(read_double(value));
 }
 
 bool earlier(const TimeWords& left, const TimeWords& right) {
@@ -89,7 +84,7 @@ void __cdecl rank_recorded_race_00594340(void* results_arg, RecordedGridView* gr
     const volatile std::uint32_t& low = cutoff_low_arg;
     const volatile std::uint32_t& high = cutoff_high_arg;
     const volatile std::uint32_t& mode = mode_arg;
-    const bool cached = (compare_qwords(TimeWords{low, high}, maximum_cell) & 0x4400u) == 0x4000u;
+    const bool cached = read_double(TimeWords{low, high}) == read_double(maximum_cell);
     reset_recorded_results_00593fc0(results);
     std::int32_t last, count;
     auto* const grid = incoming_grid;
@@ -109,7 +104,7 @@ void __cdecl rank_recorded_race_00594340(void* results_arg, RecordedGridView* gr
     const auto overall = static_cast<double>(cached
         ? grid_abi::cached_best_overall_00544410(grid, &overall_row, &overall_column)
         : grid_abi::best_overall_words_00544150(grid, cutoff_low, cutoff_high, &overall_row, &overall_column));
-    if ((compare_qwords(overall, missing_cell) & 0x4400u) != 0x4000u) {
+    if (!(overall == read_double(missing_cell))) {
         const auto raw = time_words(overall);
         write_recorded_result_00594060(add(results, 0x1e0), overall_row, 0, raw.low, raw.high, overall_column, 0, 0, 0);
     }
@@ -139,9 +134,7 @@ void __cdecl rank_recorded_race_00594340(void* results_arg, RecordedGridView* gr
             const volatile double first = static_cast<double>(grid_abi::cell_time_00543880(incoming_grid, selected, 0));
             bool zero_average = selected_column == 0;
             if (!zero_average) {
-                const auto condition = compare_qwords(first, zero_cell) & 0x4100u;
-                // Ordered less-than or equal sets one of these bits; unordered sets both.
-                zero_average = condition == 0x0100u || condition == 0x4000u;
+                zero_average = first <= read_double(zero_cell);
             }
             auto* const output = add(results, 0x1f2);
             const long double average = zero_average

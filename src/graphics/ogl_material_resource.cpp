@@ -53,17 +53,13 @@ std::uint32_t __fastcall begin_ogl_effect_material_list_10029760(void* self, voi
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
-// rend_ogl.dll 1002AC30..1002AC32. Keep native published packets and raw returns.
-__declspec(naked) std::uint32_t __fastcall end_ogl_effect_material_1002ac30(void*, void*, std::uint32_t) {
-    __asm {
-        ret 04h
-    }
+// rend_ogl.dll 1002AC30..1002AC32.
+std::uint32_t __fastcall end_ogl_effect_material_1002ac30(void*, void*, std::uint32_t) {
+    return 0;
 }
-// rend_ogl.dll 1002AC40..1002AC42. Keep native published packets and raw returns.
-__declspec(naked) std::uint32_t __fastcall end_ogl_material_1002ac40(void*, void*, std::uint32_t) {
-    __asm {
-        ret 04h
-    }
+// rend_ogl.dll 1002AC40..1002AC42.
+std::uint32_t __fastcall end_ogl_material_1002ac40(void*, void*, std::uint32_t) {
+    return 0;
 }
 // rend_ogl.dll 1002DE60..1002DE98, 57 bytes. Read the caller flag after base destruction.
 void* __fastcall delete_ogl_material_reference_1002de60(void* self, void*, std::uint32_t) {

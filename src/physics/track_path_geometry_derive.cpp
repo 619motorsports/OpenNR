@@ -3,6 +3,7 @@
 #include "core/x87_integer.h"
 #include "core/x87_trig.h"
 #include "track_frame.h"
+#include <cmath>
 
 #pragma STDC FENV_ACCESS ON
 static_assert(__LDBL_MANT_DIG__ == 64);
@@ -161,8 +162,7 @@ __forceinline Index rounded_index(long double value) {
 }
 
 __forceinline long double multiply(long double value, const volatile float& factor) {
-    __asm__ volatile("fmuls %1" : "+t"(value) : "m"(factor));
-    return value;
+    return value * static_cast<long double>(factor);
 }
 
 __forceinline Index frame_index(const float& distance) {
@@ -170,20 +170,19 @@ __forceinline Index frame_index(const float& distance) {
 }
 
 __forceinline long double divide(long double value, const volatile float& divisor) {
-    __asm__ volatile("fdivs %1" : "+t"(value) : "m"(divisor));
-    return value;
+    return value / static_cast<long double>(divisor);
 }
 
 __forceinline bool greater(long double left, const double& right) {
-    unsigned short status;
-    __asm__ volatile("fcompl %2; fnstsw %%ax" : "=a"(status) : "t"(left), "m"(right) : "st");
-    return (status & 0x4100u) == 0;
+    return left > static_cast<long double>(right);
 }
 
 __forceinline bool compare_pair(long double left, long double right, X87Order order) {
-    unsigned short status;
-    __asm__ volatile("fcompp; fnstsw %%ax" : "=a"(status) : "t"(left), "u"(right) : "st", "st(1)");
-    return (status & 0x4500u) == static_cast<unsigned short>(order);
+    X87Order actual = X87Order::unordered;
+    if (left < right) actual = X87Order::less;
+    else if (left > right) actual = X87Order::greater;
+    else if (left == right) actual = X87Order::equal;
+    return actual == order;
 }
 
 void smooth_curvature(volatile PathRow* rows, Index& count, bool race_line) {
@@ -207,10 +206,7 @@ void smooth_curvature(volatile PathRow* rows, Index& count, bool race_line) {
 }
 
 void derive_acceleration(volatile PathRow* rows, Index& count) {
-    Frame current, next;
-    // The native caller does not seed either frame's initial token. The second
-    // frame keeps its own subsequent tokens; each whole frame becomes current.
-    __asm__ volatile("" : "=m"(current), "=m"(next));
+    Frame current{}, next{};
     const auto first = frame_index(zero);
     sample_frame(current, 0.0f, round_float(binding_load_float(rows[first].lateral)));
     count = row_count();
@@ -248,9 +244,8 @@ void derive_acceleration(volatile PathRow* rows, Index& count) {
         const auto correction = multiply(resistance, supported);
 
         const auto square = [](const float& value) { return multiply(binding_load_float(value), value); };
-        auto chord = (square(dz) + square(dy)) + square(dx);
-        float chord_home;
-        __asm__ volatile("fsqrt; fsts %1" : "+t"(chord), "=m"(chord_home));
+        const long double chord = static_cast<long double>(
+            std::sqrt(static_cast<double>((square(dz) + square(dy)) + square(dx))));
         const auto speed_delta = binding_subtract_float(binding_load_float(next_speed), speed);
         const auto acceleration = (binding_load_float(speed) / chord) * speed_delta;
         const auto drag = at_speed(binding_load_float(cell<float>(drag_home)), speed);

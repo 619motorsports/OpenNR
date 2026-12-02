@@ -236,23 +236,12 @@ const std::uint8_t *refresh_connection_quality() {
     const auto *const context = background_context();
     auto *const row = table + 4 + index * 9;
     server_state_word<std::uint8_t>(row) = 1;
-    // Consume ST0 directly. Do not round through the MSVC double type.
-    __asm {
-            push context
-            call context_latency_005c2de0
-            mov eax, row
-            fadd st(0), st(0)
-            fstp dword ptr [eax + 1]
-            add esp, 4
-    }
+    const double latency =
+        static_cast<double>(context_latency_005c2de0(context));
+    server_state_word<float>(row + 1) = static_cast<float>(latency + latency);
     const auto *const updated_context = background_context();
-    __asm {
-            push updated_context
-            call context_status_ratio_005c2e30
-            mov eax, row
-            fstp dword ptr [eax + 5]
-            add esp, 4
-    }
+    server_state_word<float>(row + 5) =
+        static_cast<float>(context_status_ratio_005c2e30(updated_context));
   }
   return table;
 }
@@ -573,12 +562,8 @@ void __cdecl read_track_info_0059e2d0(void **output, std::uint32_t) {
   }
   auto *const target = foreground_track_info_00dabf7c;
   const auto *const track_length = server_state(0xbac988);
-  __asm {
-        mov eax, track_length
-        fld dword ptr [eax]
-        mov ecx, target
-        fstp qword ptr [ecx]
-  }
+  server_state_word<double>(target) =
+      static_cast<double>(read_server_state<float>(track_length));
   server_state_word<std::uint32_t>(target + 8) =
       (read_server_state<std::uint32_t>(configuration + 0x4c) >> 12) & 0xf;
   *output = target;
@@ -592,18 +577,9 @@ void __cdecl read_weather_0059e330(void **output, std::uint32_t) {
   }
   auto *const target = foreground_weather_00dae440;
   const auto *const source = server_state(0xe0a8a0);
-  __asm {
-        mov eax, source
-        mov ecx, target
-        fld dword ptr [eax]
-        fstp dword ptr [ecx]
-        fld dword ptr [eax + 4]
-        fstp dword ptr [ecx + 4]
-        fld dword ptr [eax + 8]
-        fstp dword ptr [ecx + 8]
-        fld dword ptr [eax + 12]
-        fstp dword ptr [ecx + 12]
-  }
+  for (unsigned offset = 0; offset != 16; offset += 4)
+    server_state_word<float>(target + offset) =
+        read_server_state<float>(source + offset);
   auto *const lock = server_state(0xe0a854);
   lock_protected_005f53a0(lock);
   const auto *const data =
@@ -1206,12 +1182,8 @@ void __cdecl read_track_info_0059e7c0(void **output, std::uint32_t) {
   }
   auto *const target = main_state(0x00dacf0c);
   const auto *const track_length = &nr::physics::track_length_value_00bad918;
-  __asm {
-        mov eax, track_length
-        fld dword ptr [eax]
-        mov ecx, target
-        fstp qword ptr [ecx]
-  }
+  background_detail::background_field<double>(target, 0) =
+      static_cast<double>(*reinterpret_cast<const volatile float *>(track_length));
   const auto flags =
       reinterpret_cast<const volatile PackedResultWord *>(configuration + 0x4c)
           ->value;
@@ -1227,21 +1199,12 @@ void __cdecl read_weather_0059e820(void **output, std::uint32_t) {
     *output = nullptr;
     return;
   }
-  auto *const target = main_state(0x00daf3d0);
-  const auto *const source = main_state(0x00e0b830);
-  __asm {
-        mov eax, source
-        mov ecx, target
-        fld dword ptr [eax]
-        fstp dword ptr [ecx]
-        fld dword ptr [eax + 4]
-        fstp dword ptr [ecx + 4]
-        fld dword ptr [eax + 8]
-        fstp dword ptr [ecx + 8]
-        fld dword ptr [eax + 12]
-        fstp dword ptr [ecx + 12]
-  }
   using background_detail::background_field;
+  auto *const target = main_state(0x00daf3d0);
+  auto *const source = main_state(0x00e0b830);
+  for (unsigned offset = 0; offset != 16; offset += 4)
+    background_field<float>(target, offset) =
+        background_field<float>(source, offset);
   auto *const lock = main_state(0x00e0b7e4);
   network::lock_protected_005f5890(lock);
   auto *const data =

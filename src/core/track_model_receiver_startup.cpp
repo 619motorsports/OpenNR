@@ -63,25 +63,16 @@ static_assert(offsetof(Receiver, model_index) == 0x10);
 static_assert(offsetof(Receiver, negative_action_word) == 0x14);
 static_assert(offsetof(Receiver, action_mask) == 0x18);
 
-// Main 005892D0 / Server 00588DE0: INC leaves EAX intact.
-__declspec(naked) void __fastcall increment(Receiver *) {
-  __asm {
-        inc dword ptr [ecx + 4]
-        ret
-  }
+// Main 005892D0 / Server 00588DE0.
+void __fastcall increment(Receiver *receiver) {
+  ++receiver->references;
 }
 
-// Main 005892E0 / Server 00588DF0: the counter wraps, then SETLE replaces AL
-// only.
-__declspec(naked) std::uint8_t __fastcall decrement(Receiver *) {
-  __asm {
-        mov eax, dword ptr [ecx + 4]
-        dec eax
-        test eax, eax
-        mov dword ptr [ecx + 4], eax
-        setle al
-        ret
-  }
+// Main 005892E0 / Server 00588DF0.
+std::uint8_t __fastcall decrement(Receiver *receiver) {
+  const auto remaining = static_cast<std::int32_t>(receiver->references - 1u);
+  receiver->references = static_cast<std::uint32_t>(remaining);
+  return remaining <= 0 ? 1u : 0u;
 }
 
 template <class Method> Method first_virtual(void *object) {
@@ -120,27 +111,17 @@ void __fastcall apply(const volatile Receiver *receiver, void *,
   }
 }
 
-// Main 00587BB0 / Server 005876C0: the receiver's current table controls
-// dispatch. Preserve the callee's upper EAX bytes and clear only AL.
-__declspec(naked) std::uint8_t __fastcall dispatch(const volatile Receiver *,
-                                                   void *, std::uint32_t) {
-  __asm {
-        mov edx, dword ptr [esp + 4]
-        mov eax, dword ptr [ecx]
-        push edx
-        call dword ptr [eax + 8]
-        xor al, al
-        ret 4
-  }
+// Main 00587BB0 / Server 005876C0.
+std::uint8_t __fastcall dispatch(const volatile Receiver *receiver,
+                                 void *, std::uint32_t arg) {
+  receiver->table->apply(receiver, nullptr, arg);
+  return 0u;
 }
 
 // Main 005892C0 / Server 00588DD0.
-__declspec(naked) std::uint8_t __fastcall ignore(const volatile Receiver *,
-                                                 void *, std::uint32_t) {
-  __asm {
-        xor al, al
-        ret 4
-  }
+std::uint8_t __fastcall ignore(const volatile Receiver *,
+                               void *, std::uint32_t) {
+  return 0u;
 }
 
 // Main 006F6980 / Server 006F5980. The zero dword at +0x14 and separate
