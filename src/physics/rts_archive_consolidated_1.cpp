@@ -443,6 +443,7 @@ void* __cdecl rts_archive_cache_allocator_10004250() {
 
 // rts.dll 10003A30, 18 bytes.
 void __stdcall rts_archive_release_compressed_10003a30(void* key) {
+    RtsArchiveCacheGuard cache_guard;
     auto* cache = field<void*>(rts_archive_decode_cache_1003bd1c);
     if (cache) {
         reinterpret_cast<RtsArchiveCacheOpaque*>(cache)->remove_10003540(key);

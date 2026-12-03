@@ -759,31 +759,7 @@ ProfileCacheDescriptor lessons_cache = {
     &menus::deactivate_application_view_005fb280};
 
 // multi.win (008CD6C0, cache 0073CFE8, controls 0073CD48, sec 008CE018)
-const menus::WindowDialogBinding multi_controls[] = {
-    {"chkLogChat", 0x0aaa0000u, 4u, nullptr,
-     reinterpret_cast<void *>(&multi_chk_log_chat_00491da0), 0u},
-    {"chkMaxLatency", 0x0aaa0000u, 4u, nullptr,
-     reinterpret_cast<void *>(&multi_chk_max_latency_00495190), 0u},
-    {"btnDnMaxlatency", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<void *>(&multi_btn_dn_latency_00495210), 0u},
-    {"btnUpMaxlatency", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<void *>(&multi_btn_up_latency_00495230), 0u},
-    {"btnConnectToFlipside", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<void *>(&multi_btn_flipside_00495460), 0u},
-    {"btnMltConfig", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<void *>(&multi_btn_config_00495250), 0u},
-    {"btnMOTDOk", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<void *>(&multi_btn_motd_dismiss), 0u},
-    {"btnMOTDCancel", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<void *>(&multi_btn_motd_dismiss), 0u},
-    {"btnModemStatusCancel", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<void *>(&multi_btn_modem_status_cancel), 0u},
-    {nullptr, 0u, 0u, nullptr, nullptr, 0u},
-};
-ProfileCacheDescriptor multi_cache = {
-    "multi.win", nullptr, multi_controls, "multi.lyt", nullptr,
-    &menus::activate_application_view_005fb070,
-    &menus::deactivate_application_view_005fb280};
+// Implemented in src/menus/multiplayer_screen.inc.
 
 // --- Shared widget lookup & text/visibility helpers ---
 
@@ -5107,11 +5083,14 @@ void __fastcall oppmgr_btn_delete_driver_0049b090(void *, void *) {
 }
 
 #include "menus/file_dialogs.inc"
+#include "menus/ratings_screen.inc"
 
 // oppmgr.win (008CE040, cache 0073DE24, controls 0073DC20, sec 008CEA5C)
 const menus::WindowDialogBinding oppmgr_controls[] = {
     {"tabOppmgr", 0x0aaa3000u, 4u, nullptr,
      reinterpret_cast<void *>(&oppmgr_tab_mode_0049b490), 0u},
+    {"btnRatings", 0x0aaa0000u, 2u, nullptr,
+     reinterpret_cast<void *>(&oppmgr_btn_ratings_0049ae00), 0u},
     {"btnImport", 0x0aaa0000u, 2u, nullptr,
      reinterpret_cast<void *>(&oppmgr_btn_import_0049a870), 0u},
     {"btnExport", 0x0aaa0000u, 2u, nullptr,
@@ -5287,62 +5266,8 @@ void __fastcall lessons_tbl_dblclick_004875e0(void *self, void *,
 
 // ============================================================================
 // Multiplayer Screen (multi.win, 008CD6C0, stock vtable 006F0FC8)
+// Implemented in src/menus/multiplayer_screen.inc.
 // ============================================================================
-
-struct MultiScreenState {
-  void *grp_motd;
-  void *grp_chk_tou;
-  void *grp_modem_status;
-};
-
-MultiScreenState multi_state = {nullptr, nullptr, nullptr};
-
-void __fastcall multi_btn_motd_dismiss(void *, void *) {
-  widget_hide(multi_state.grp_motd);
-  widget_hide(multi_state.grp_chk_tou);
-}
-
-void __fastcall multi_btn_modem_status_cancel(void *, void *) {
-  widget_hide(multi_state.grp_modem_status);
-}
-
-// NR2003.exe 00491E80 / 00491D77 / 0058B384 (UIMPHarness::onOpen): Multi onOpen ->
-// hide MOTD popup, RaceSierra EULA ("I accept" chkTOU/grpChkTOU), GameRanger button,
-// and Connection Status dialog (grpModemStatus).
-Word __fastcall multi_on_open_00491e80(void *self, void *) {
-  multi_state.grp_motd = nullptr;
-  multi_state.grp_chk_tou = nullptr;
-  multi_state.grp_modem_status = nullptr;
-  if (void *const resource = field<void *>(self, 0x20)) {
-    find_widget_by_kind(resource, &multi_state.grp_motd, "grpMOTD", 0x16u);
-    find_widget_by_kind(resource, &multi_state.grp_chk_tou, "grpChkTOU", 0x16u);
-    find_widget_by_kind(resource, &multi_state.grp_modem_status,
-                        "grpModemStatus", 0x16u);
-    widget_hide(multi_state.grp_motd);
-    widget_hide(multi_state.grp_chk_tou);
-    widget_hide(multi_state.grp_modem_status);
-    if (void *const root = field<void *>(resource, 0x29)) {
-      static const char *const kMultiHidden[] = {
-          "grpMOTD",
-          "grpChkTOU",
-          "chkTOU",
-          "btnConnectToGameRanger",
-          "grpModemStatus",
-      };
-      for (const char *name : kMultiHidden) {
-        if (void *const rec = menus::find_layout_record_0060e070(root, name)) {
-          if (void *const ctrl = field<void *>(rec, 0x46d))
-            widget_hide(ctrl);
-        }
-      }
-    }
-    checkbox_set_checked(resource, "chkLogChat", mp_read_log_chat());
-    checkbox_set_checked(resource, "chkMaxLatency",
-                         mp_read_max_latency_enabled());
-    multi_update_latency_label(self);
-  }
-  return ui_screen_on_open_004c1290(self, nullptr);
-}
 
 // NR2003.exe 00487420 / 00487760: Lessons onOpen (enumerate lesson\*.rpy into tblLessons).
 Word __fastcall lessons_on_open_00487420(void *self, void *) {
@@ -7875,6 +7800,7 @@ Word __fastcall driving_on_open_0047c6d0(void *self, void *) {
 
 #include "menus/carsetup_screen.inc"
 #include "menus/hud_fkeys_laptimes.inc"
+#include "menus/multiplayer_screen.inc"
 
 // options.win (008CEB58, cache 0073FB38, controls 0073EF20, sec 008CEFE8)
 const menus::WindowDialogBinding options_controls[] = {
@@ -8285,7 +8211,8 @@ void __fastcall main_menu_button_00489130(void *, void *, Word button_id) {
   }
 }
 
-// NR2003.exe 00489460: select active series and update txtActiveSeries label.
+// NR2003.exe 00489460: select active series, update txtActiveSeries label,
+// and load series\<dir>\mainback.stp onto the background bitmap control.
 void main_menu_select_series_00489460(void *self, std::int32_t idx) {
   if (!self)
     return;
@@ -8296,11 +8223,33 @@ void main_menu_select_series_00489460(void *self, std::int32_t idx) {
     idx = 0;
   if (idx == field<std::int32_t>(self, 0x55))
     return;
-  if (const char *const dir = series_directory_0056c0c0(idx))
+  const char *const dir = series_directory_0056c0c0(idx);
+  if (dir)
     menus::change_profile_series_00445150(dir);
   if (void *const lbl = field<void *>(self, 0x50)) {
     const char *const name = series_given_name_0056c090(idx);
     label_set_text(lbl, name ? name : "");
+  }
+  if (void *const bg = field<void *>(self, 0x44)) {
+    if (void *const old_res = field<void *>(self, 0x48)) {
+      if (auto *const rm = menus::resource_manager_00611db0())
+        rm->release_00612950(old_res);
+      field<void *>(self, 0x48) = nullptr;
+    }
+    void *new_res = nullptr;
+    if (dir && dir[0] != '\0') {
+      if (auto *const rm = menus::resource_manager_00611db0()) {
+        char dir_path[0x404] = {};
+        std::snprintf(dir_path, sizeof(dir_path), "%s\\%s",
+                      series_root_0056c020(), dir);
+        new_res = rm->load_00612160(dir_path, "mainback.stp");
+      }
+    }
+    field<void *>(self, 0x48) = new_res;
+    if (auto *const bvt = field<void *const *>(bg, 0); bvt && bvt[0x80 / 4]) {
+      reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+          bvt[0x80 / 4])(bg, nullptr, new_res);
+    }
   }
   field<std::int32_t>(self, 0x55) = idx;
 }
@@ -8369,14 +8318,19 @@ Word __fastcall main_menu_on_open_00488a60(void *self, void *) {
   field<std::uint8_t>(self, 0x54) = 1u;
   field<std::uint8_t>(self, 0x59) = 0u;
   field<std::int32_t>(self, 0x55) = -1;
-  field<Word>(self, 0x48) = 0u;
+  field<void *>(self, 0x44) = nullptr;
+  field<void *>(self, 0x48) = nullptr;
   field<void *>(self, 0x28) = arena_cell(0x008c5c44u);
   if (void *const resource = field<void *>(self, 0x20)) {
+    void *bg = nullptr;
     void *grp_series = nullptr;
     void *txt_series = nullptr;
+    if (!find_widget_by_kind(resource, &bg, "background", 9u))
+      find_widget_by_kind(resource, &bg, "background", 0x19u);
     find_widget_by_kind(resource, &grp_series, "grpActiveSeries", 0x16u);
     menus::find_dialog_title_005fbf80(resource, nullptr, &txt_series,
                                       "txtActiveSeries");
+    field<void *>(self, 0x44) = bg;
     field<void *>(self, 0x4c) = grp_series;
     field<void *>(self, 0x50) = txt_series;
     std::int32_t idx = 0;
@@ -8384,10 +8338,32 @@ Word __fastcall main_menu_on_open_00488a60(void *self, void *) {
       if (!find_series_directory_0056c190(dir, &idx))
         idx = 0;
     }
-    if (series_count_0056c030() > 0) {
+    const std::int32_t count = series_count_0056c030();
+    if (count > 0) {
       main_menu_select_series_00489460(self, idx);
+      if (count < 2 && grp_series)
+        widget_hide(grp_series);
     } else if (txt_series) {
       label_set_text(txt_series, "NASCAR Racing 2003 Season");
+    }
+  }
+  return 1u;
+}
+
+// NR2003.exe 00488C20: Main Menu onClose — detach and release mainback.stp.
+Word __fastcall main_menu_on_close_00488c20(void *self, void *) {
+  if (self) {
+    if (void *const bg = field<void *>(self, 0x44)) {
+      if (auto *const bvt = field<void *const *>(bg, 0); bvt && bvt[0x80 / 4]) {
+        reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+            bvt[0x80 / 4])(bg, nullptr, nullptr);
+      }
+      field<void *>(self, 0x44) = nullptr;
+    }
+    if (void *const res = field<void *>(self, 0x48)) {
+      if (auto *const rm = menus::resource_manager_00611db0())
+        rm->release_00612950(res);
+      field<void *>(self, 0x48) = nullptr;
     }
   }
   return 1u;
@@ -9374,7 +9350,8 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_00488920,
 #if !defined(NR2003_SERVER_FOREGROUND)
   field<const void *>(obj, 0x00) =
       ScreenVtable<&main_menu_profile_cache_0073bcf8, 0x008c5c54u,
-                   &main_menu_on_open_00488a60>::table;
+                   &main_menu_on_open_00488a60,
+                   &main_menu_on_close_00488c20>::table;
 #else
   field<const void *>(obj, 0x00) = ui_view_vtable;
 #endif
@@ -9394,7 +9371,10 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_00491af0,
   field<Word>(arena_cell(LOW_INIT_IMG(0x008cdfe0u, 0x008cd050u))) = 0u;
 #if !defined(NR2003_SERVER_FOREGROUND)
   field<const void *>(obj, 0x00) =
-      ScreenVtable<&multi_cache, 0x008ce018u, &multi_on_open_00491e80>::table;
+      ScreenVtable<&multi_cache, 0x008ce018u, &multi_on_open_00491e80,
+                   &multi_on_close_00492310, &multi_on_tick_004925b0,
+                   &multi_on_event_00494ec0, &multi_on_advance_00494d60,
+                   &multi_on_back_00494be0>::table;
 #else
   field<const void *>(obj, 0x00) = ui_view_vtable;
 #endif

@@ -737,9 +737,9 @@ void encode_groove_columns(const void* raceline, const void* minrace, const void
         const auto first_curve = groove_first_curve(normalized_x[i], inv_widths, left);
         store_double(columns[3][i], groove_second_curve(magnitude, inv_widths));
         store_double(columns[0][i], binding_load_float(lateral));
-        store_double(columns[1][i], first_curve);
-        store_double(columns[2][i], binding_load_float(right));
-        store_double(columns[4][i], binding_load_float(left));
+        store_double(columns[1][i], binding_load_float(right));
+        store_double(columns[2][i], binding_load_float(left));
+        store_double(columns[4][i], first_curve);
         count = sample_count;
     } while (++i < count);
 }

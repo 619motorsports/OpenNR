@@ -464,10 +464,12 @@ namespace {
 // Opponent Manager TGA Import / Export (stock 0x0049A780..0x0049AD85)
 // ----------------------------------------------------------------------------
 
-// Stock NR2003.exe 0049A780: write uncompressed 24-bit BGR TGA from RGBA buffer.
-bool oppmgr_write_tga_0049a780(const char *path, const std::uint8_t *rgba,
+// Stock NR2003.exe 0049A780 -> 005D4950 -> 005EC3E0: write uncompressed
+// 24-bit BGR TGA (top-left origin) from top-down BGRA buffer returned by
+// read_texture_pixels_005d4580 (B=[0], G=[1], R=[2], A=[3]).
+bool oppmgr_write_tga_0049a780(const char *path, const std::uint8_t *bgra,
                                std::int32_t width, std::int32_t height) {
-  if (!path || !rgba || width <= 0 || height <= 0)
+  if (!path || !bgra || width <= 0 || height <= 0)
     return false;
   std::FILE *fp = std::fopen(path, "wb");
   if (!fp)
@@ -487,11 +489,11 @@ bool oppmgr_write_tga_0049a780(const char *path, const std::uint8_t *rgba,
     auto *const row = static_cast<std::uint8_t *>(raw_row);
     for (std::int32_t y = 0; y < height && ok; ++y) {
       const std::uint8_t *src =
-          rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(width) * 4u;
+          bgra + static_cast<std::size_t>(y) * static_cast<std::size_t>(width) * 4u;
       for (std::int32_t x = 0; x < width; ++x) {
-        row[x * 3 + 0] = src[x * 4 + 2]; // B
+        row[x * 3 + 0] = src[x * 4 + 0]; // B
         row[x * 3 + 1] = src[x * 4 + 1]; // G
-        row[x * 3 + 2] = src[x * 4 + 0]; // R
+        row[x * 3 + 2] = src[x * 4 + 2]; // R
       }
       ok = (std::fwrite(row, 1u, row_bytes, fp) == row_bytes);
     }
@@ -503,13 +505,14 @@ bool oppmgr_write_tga_0049a780(const char *path, const std::uint8_t *rgba,
   return ok;
 }
 
-// Stock NR2003.exe 0049A7D0: read 24/32-bit uncompressed or RLE TGA into
-// _memAlloc'd top-down RGBA buffer.
-bool oppmgr_read_tga_0049a7d0(const char *path, std::uint8_t **out_rgba,
+// Stock NR2003.exe 0049A7D0 -> 005D4740 -> 005EC620: read 24/32-bit
+// uncompressed or RLE TGA into _memAlloc'd top-down BGRA buffer expected by
+// create_foreground_texture_005d4b50 (B=[0], G=[1], R=[2], A=[3]).
+bool oppmgr_read_tga_0049a7d0(const char *path, std::uint8_t **out_bgra,
                               std::int32_t *out_w, std::int32_t *out_h) {
-  if (!path || !out_rgba || !out_w || !out_h)
+  if (!path || !out_bgra || !out_w || !out_h)
     return false;
-  *out_rgba = nullptr;
+  *out_bgra = nullptr;
   *out_w = 0;
   *out_h = 0;
   std::FILE *fp = std::fopen(path, "rb");
@@ -525,6 +528,7 @@ bool oppmgr_read_tga_0049a7d0(const char *path, std::uint8_t **out_rgba,
   const std::int32_t w = static_cast<std::int32_t>(hdr[12] | (hdr[13] << 8));
   const std::int32_t h = static_cast<std::int32_t>(hdr[14] | (hdr[15] << 8));
   const std::uint8_t bpp = hdr[16];
+  const bool right_origin = (hdr[17] & 0x10u) != 0u;
   const bool top_origin = (hdr[17] & 0x20u) != 0u;
 
   if ((img_type != 2u && img_type != 10u) || (bpp != 24u && bpp != 32u) ||
@@ -547,15 +551,16 @@ bool oppmgr_read_tga_0049a7d0(const char *path, std::uint8_t **out_rgba,
   bool ok = true;
 
   auto write_pixel = [&](std::size_t idx, const std::uint8_t *px) {
-    const std::int32_t x = static_cast<std::int32_t>(idx % static_cast<std::size_t>(w));
+    const std::int32_t x_raw = static_cast<std::int32_t>(idx % static_cast<std::size_t>(w));
     const std::int32_t y_raw = static_cast<std::int32_t>(idx / static_cast<std::size_t>(w));
+    const std::int32_t x = right_origin ? (w - 1 - x_raw) : x_raw;
     const std::int32_t y = top_origin ? y_raw : (h - 1 - y_raw);
     std::uint8_t *out =
         dst + (static_cast<std::size_t>(y) * static_cast<std::size_t>(w) +
                static_cast<std::size_t>(x)) * 4u;
-    out[0] = px[2]; // R
+    out[0] = px[0]; // B
     out[1] = px[1]; // G
-    out[2] = px[0]; // B
+    out[2] = px[2]; // R
     out[3] = (src_bpp == 4u) ? px[3] : 255u;
   };
 
@@ -604,7 +609,7 @@ bool oppmgr_read_tga_0049a7d0(const char *path, std::uint8_t **out_rgba,
     ::_memFree(raw);
     return false;
   }
-  *out_rgba = dst;
+  *out_bgra = dst;
   *out_w = w;
   *out_h = h;
   return true;
@@ -626,17 +631,17 @@ void __fastcall oppmgr_btn_import_0049a870(void *, void *) {
   char full_path[MAX_PATH] = {};
   std::snprintf(full_path, sizeof(full_path), "%s\\%s", dir, name_buf);
 
-  std::uint8_t *rgba = nullptr;
+  std::uint8_t *bgra = nullptr;
   std::int32_t w = 0, h = 0;
-  if (!oppmgr_read_tga_0049a7d0(full_path, &rgba, &w, &h) || !rgba) {
+  if (!oppmgr_read_tga_0049a7d0(full_path, &bgra, &w, &h) || !bgra) {
     menus::show_error_dialog_00603f70(reinterpret_cast<const std::uint8_t *>(
         "Unable to load TGA image file."));
     return;
   }
   void *new_tex = nullptr;
   const std::int32_t ok = menus::create_foreground_texture_005d4b50(
-      &new_tex, w, h, w * 4, rgba, 0x3f4ccccdu, 1, 1, 0, 0);
-  ::_memFree(rgba);
+      &new_tex, w, h, w * 4, bgra, 0x3f4ccccdu, 1, 1, 0, 0);
+  ::_memFree(bgra);
   if (!ok || !new_tex) {
     menus::show_error_dialog_00603f70(reinterpret_cast<const std::uint8_t *>(
         "Unable to convert TGA image to car texture."));
@@ -728,9 +733,9 @@ void __fastcall oppmgr_btn_export_0049ab50(void *, void *) {
     if (::_memAlloc(&raw, static_cast<std::size_t>(w) *
                               static_cast<std::size_t>(h) * 4u) == 1 &&
         raw) {
-      auto *const rgba = static_cast<std::uint8_t *>(raw);
-      if (menus::read_texture_pixels_005d4580(tex, rgba) == 1) {
-        if (!oppmgr_write_tga_0049a780(full_path, rgba, w, h)) {
+      auto *const bgra = static_cast<std::uint8_t *>(raw);
+      if (menus::read_texture_pixels_005d4580(tex, bgra) == 1) {
+        if (!oppmgr_write_tga_0049a780(full_path, bgra, w, h)) {
           menus::show_error_dialog_00603f70(reinterpret_cast<const std::uint8_t *>(
               "Unable to write TGA image file."));
         }

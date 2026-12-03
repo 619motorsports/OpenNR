@@ -21,37 +21,32 @@ void* parent_slot(void* node) {
 // The three native insertions use the same color and rotation rules.
 void balance_rts_inserted_node(void* tree, void* inserted) {
     auto* working = inserted;
-    auto* slot = parent_slot(inserted);
     auto* end = parent_slot(tree);
-    auto* parent = field<void*>(slot, 0);
-    while (parent != end) {
-        parent = field<void*>(slot, 0);
+    auto* parent = field<void*>(working, 4);
+    while (parent != nullptr && parent != end) {
         if (field<std::uint32_t>(parent, 0) != 1)
             break;
         auto* grandparent = field<void*>(parent, 4);
+        if (grandparent == nullptr || grandparent == end)
+            break;
         if (parent == field<void*>(grandparent, 8)) {
             auto* uncle = field<void*>(grandparent, 12);
             if (uncle != nullptr && field<std::uint32_t>(uncle, 0) == 1) {
                 field<std::uint32_t>(parent, 0) = 0;
                 field<std::uint32_t>(uncle, 0) = 0;
-                parent = field<void*>(slot, 0);
-                grandparent = field<void*>(parent, 4);
                 field<std::uint32_t>(grandparent, 0) = 1;
-                parent = field<void*>(slot, 0);
-                working = field<void*>(parent, 4);
+                working = grandparent;
             } else {
                 if (working == field<void*>(parent, 12)) {
                     working = parent;
                     reinterpret_cast<RtsProfileOpaque*>(working)->rotate_left_10011f20();
-                    slot = parent_slot(working);
+                    parent = field<void*>(working, 4);
+                    grandparent = parent != nullptr ? field<void*>(parent, 4) : nullptr;
                 }
-                parent = field<void*>(slot, 0);
+                if (parent == nullptr || grandparent == nullptr)
+                    break;
                 field<std::uint32_t>(parent, 0) = 0;
-                parent = field<void*>(slot, 0);
-                grandparent = field<void*>(parent, 4);
                 field<std::uint32_t>(grandparent, 0) = 1;
-                parent = field<void*>(slot, 0);
-                grandparent = field<void*>(parent, 4);
                 reinterpret_cast<RtsProfileOpaque*>(grandparent)->rotate_right_10011f60();
             }
         } else {
@@ -59,29 +54,23 @@ void balance_rts_inserted_node(void* tree, void* inserted) {
             if (uncle != nullptr && field<std::uint32_t>(uncle, 0) == 1) {
                 field<std::uint32_t>(parent, 0) = 0;
                 field<std::uint32_t>(uncle, 0) = 0;
-                parent = field<void*>(slot, 0);
-                grandparent = field<void*>(parent, 4);
                 field<std::uint32_t>(grandparent, 0) = 1;
-                parent = field<void*>(slot, 0);
-                working = field<void*>(parent, 4);
+                working = grandparent;
             } else {
                 if (working == field<void*>(parent, 8)) {
                     working = parent;
                     reinterpret_cast<RtsProfileOpaque*>(working)->rotate_right_10011f60();
-                    slot = parent_slot(working);
+                    parent = field<void*>(working, 4);
+                    grandparent = parent != nullptr ? field<void*>(parent, 4) : nullptr;
                 }
-                parent = field<void*>(slot, 0);
+                if (parent == nullptr || grandparent == nullptr)
+                    break;
                 field<std::uint32_t>(parent, 0) = 0;
-                parent = field<void*>(slot, 0);
-                grandparent = field<void*>(parent, 4);
                 field<std::uint32_t>(grandparent, 0) = 1;
-                parent = field<void*>(slot, 0);
-                grandparent = field<void*>(parent, 4);
                 reinterpret_cast<RtsProfileOpaque*>(grandparent)->rotate_left_10011f20();
             }
         }
         parent = field<void*>(working, 4);
-        slot = parent_slot(working);
     }
 }
 

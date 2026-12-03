@@ -835,18 +835,20 @@ Word write_dxg_device_profile() {
 std::uint64_t query_dxg_vram_bytes() {
     Word vendorId = 0;
     Word deviceId = 0;
+    Word adapterOrdinal = 0;
     if (auto* renderer = dxg_active_renderer_100b5aa0) {
+        adapterOrdinal = get<Word>(renderer, 0x4d);
         if (auto* context = get<DxgRenderContext*>(renderer, current)) {
             if (auto* api = get<void*>(context, direct3d)) {
                 alignas(4) Byte identifier[0x42c]{};
-                if (com<HRESULT>(api, 0x14, get<Word>(renderer, 0x4d), 2u, identifier) >= 0) {
+                if (com<HRESULT>(api, 0x14, adapterOrdinal, 2u, identifier) >= 0) {
                     vendorId = get<Word>(identifier, 0x408);
                     deviceId = get<Word>(identifier, 0x40c);
                 }
             }
         }
     }
-    if (const std::uint64_t dxgiVram = query_dxgi_dedicated_vram_bytes(vendorId, deviceId); dxgiVram > 0) {
+    if (const std::uint64_t dxgiVram = query_dxgi_dedicated_vram_bytes(vendorId, deviceId, adapterOrdinal); dxgiVram > 0) {
         return dxgiVram;
     }
     if (auto* target = active_device()) {

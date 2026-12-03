@@ -1,11 +1,35 @@
 #include "rts_archive_lifecycle.h"
+#include <windows.h>
+#include <intrin.h>
 
 namespace nr::physics {
 using archive_detail::field;
 using archive_detail::add;
 
+namespace {
+CRITICAL_SECTION g_archive_cache_cs{};
+volatile long g_archive_cache_cs_state = 0;
+}
+
+void __cdecl rts_archive_cache_lock() {
+    while (g_archive_cache_cs_state != 2) {
+        if (_InterlockedCompareExchange(&g_archive_cache_cs_state, 1, 0) == 0) {
+            InitializeCriticalSection(&g_archive_cache_cs);
+            _InterlockedExchange(&g_archive_cache_cs_state, 2);
+            break;
+        }
+        Sleep(0);
+    }
+    EnterCriticalSection(&g_archive_cache_cs);
+}
+
+void __cdecl rts_archive_cache_unlock() {
+    LeaveCriticalSection(&g_archive_cache_cs);
+}
+
 // rts.dll 10003890, 172 bytes. Publish the cache only after both allocation attempts.
 void __cdecl rts_archive_cache_begin_10003890() {
+    RtsArchiveCacheGuard cache_guard;
     struct Scratch { void* cache; void* sentinel; } scratch;
     static_assert(sizeof(Scratch) == 8);
     const auto allocated = rts_memory_allocate_1000c530(&scratch.cache, 0x34);
@@ -129,6 +153,7 @@ void __cdecl rts_archive_buffers_clear_10003960() {
 
 // rts.dll 10003940, 20 bytes.
 void __cdecl rts_archive_cache_flush_10003940() {
+    RtsArchiveCacheGuard cache_guard;
     auto* cache = field<void*>(rts_archive_decode_cache_1003bd1c);
     if (cache) reinterpret_cast<RtsArchiveCacheLifecycleOpaque*>(cache)->clear_10003650();
     rts_archive_buffers_clear_10003960();
@@ -136,6 +161,7 @@ void __cdecl rts_archive_cache_flush_10003940() {
 
 // rts.dll 100039D0, 93 bytes. Keep the native dangling cache word after destruction.
 void __cdecl rts_archive_cache_end_100039d0() {
+    RtsArchiveCacheGuard cache_guard;
     auto* initial = field<void*>(rts_archive_decode_cache_1003bd1c);
     field<std::uint8_t>(rts_archive_decode_enabled_1003bd20) = 0;
     if (initial) {

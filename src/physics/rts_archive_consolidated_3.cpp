@@ -57,6 +57,7 @@ __declspec(noinline) void __cdecl rts_archive_decode_output_10003ba0(const void*
 
 // rts.dll 10003A50, 247 bytes.
 __declspec(noinline) std::uint32_t __stdcall rts_archive_read_compressed_10003a50(void* state, std::uint32_t* produced, void* output, std::uint32_t requested_count) {
+    RtsArchiveCacheGuard cache_guard;
     DecodeScratch scratch;
     if (field<std::uint8_t>(rts_archive_decode_enabled_1003bd20)) {
         auto* cache = reinterpret_cast<RtsArchiveCacheOpaque*>(field<void*>(rts_archive_decode_cache_1003bd1c));
@@ -96,6 +97,7 @@ __declspec(noinline) std::uint32_t __stdcall rts_archive_read_compressed_10003a5
 
 // rts.dll 10003BE0, 220 bytes.
 __declspec(noinline) std::uint32_t __stdcall rts_archive_read_compressed_exact_10003be0(void* state, void* output, std::uint32_t count) {
+    RtsArchiveCacheGuard cache_guard;
     DecodeScratch scratch;
     if (!field<std::uint8_t>(rts_archive_decode_enabled_1003bd20)) return 0;
     auto* cache = reinterpret_cast<RtsArchiveCacheOpaque*>(field<void*>(rts_archive_decode_cache_1003bd1c));

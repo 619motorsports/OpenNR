@@ -32,12 +32,9 @@ struct WriteScratch {
 static_assert(sizeof(ReadScratch) == 0x218 && offsetof(ReadScratch, profile) == 8 && offsetof(ReadScratch, text) == 280);
 static_assert(sizeof(WriteScratch) == 0x210 && offsetof(WriteScratch, text) == 272);
 
-// Query GPU dedicated VRAM in 64-bit via DXGI, falling back to GL_NVX_gpu_memory_info /
-// GL_ATI_meminfo, and finally to a 4096 MiB fallback if unavailable or wrapped.
+// Query GPU VRAM in 64-bit via OpenGL extensions (GL_NVX_gpu_memory_info / GL_ATI_meminfo),
+// falling back to dynamically loaded dxgi.dll, and finally to a 4096 MiB fallback if unavailable or wrapped.
 std::uint64_t query_ogl_vram_bytes() {
-    if (const std::uint64_t dxgiVram = query_dxgi_dedicated_vram_bytes(0, 0); dxgiVram > 0) {
-        return dxgiVram;
-    }
     if (wglGetCurrentContext() != nullptr) {
         const auto* extensions = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
         if (extensions != nullptr) {
@@ -46,6 +43,12 @@ std::uint64_t query_ogl_vram_bytes() {
                 glGetIntegerv(0x9049, &avail_kib);
                 if (glGetError() == GL_NO_ERROR && avail_kib > 0) {
                     const std::uint64_t bytes = static_cast<std::uint64_t>(avail_kib) << 10;
+                    if (bytes >= kMinTextureBudgetBytes) return bytes;
+                }
+                GLint dedicated_kib = 0;
+                glGetIntegerv(0x9048, &dedicated_kib);
+                if (glGetError() == GL_NO_ERROR && dedicated_kib > 0) {
+                    const std::uint64_t bytes = static_cast<std::uint64_t>(dedicated_kib) << 10;
                     if (bytes >= kMinTextureBudgetBytes) return bytes;
                 }
             }
@@ -58,6 +61,9 @@ std::uint64_t query_ogl_vram_bytes() {
                 }
             }
         }
+    }
+    if (const std::uint64_t dxgiVram = query_dxgi_dedicated_vram_bytes(0, 0); dxgiVram > 0) {
+        return dxgiVram;
     }
     return kWrapFallbackVramBytes;
 }

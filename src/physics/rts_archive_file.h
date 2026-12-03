@@ -36,6 +36,16 @@ void* __cdecl rts_archive_buffer_acquire_10003390(std::uint32_t);
 void __cdecl rts_archive_buffer_release_100034b0(void*);
 void* __cdecl rts_archive_cache_allocator_10004250();
 void __cdecl rts_archive_cache_exit_10004280();
+void __cdecl rts_archive_cache_lock();
+void __cdecl rts_archive_cache_unlock();
+
+struct RtsArchiveCacheGuard {
+    RtsArchiveCacheGuard() { rts_archive_cache_lock(); }
+    ~RtsArchiveCacheGuard() { rts_archive_cache_unlock(); }
+    RtsArchiveCacheGuard(const RtsArchiveCacheGuard&) = delete;
+    RtsArchiveCacheGuard& operator=(const RtsArchiveCacheGuard&) = delete;
+};
+
 void __stdcall rts_archive_release_compressed_10003a30(void*);
 std::uint32_t __stdcall rts_archive_read_compressed_10003a50(void*, std::uint32_t*, void*, std::uint32_t);
 std::uint32_t __stdcall rts_archive_read_compressed_exact_10003be0(void*, void*, std::uint32_t);

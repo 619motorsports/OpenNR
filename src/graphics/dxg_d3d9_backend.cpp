@@ -419,7 +419,10 @@ void upgrade_vs_bytecode_to_d3d9(const DWORD* pFunction,
         outCode.push_back(c.values[3]);
     }
 
-    // Copy instruction stream up to D3DVS_END (0x0000FFFF).
+    // Copy instruction stream up to D3DVS_END (0x0000FFFF), normalizing D3D8 vs.1.0 idioms
+    // that D3D9 vs_1_1 validation rejects (m3x3/m4x3/m3x2 write masks, scalar rsq/rcp replicate
+    // swizzles, and uninitialized temp-lane reads after m3x3).
+    std::uint8_t tempInit[16]{};
     const DWORD* cur = pFunction + 1;
     while (*cur != 0x0000FFFFu) {
         const DWORD opToken = *cur++;
@@ -432,20 +435,90 @@ void upgrade_vs_bytecode_to_d3d9(const DWORD* pFunction,
             }
             continue;
         }
-        outCode.push_back(opToken);
-        bool isFirstParam = true;
+        if (opcode == D3DSIO_DEF) {
+            outCode.push_back(opToken);
+            for (int i = 0; i < 5 && *cur != 0x0000FFFFu; ++i) {
+                outCode.push_back(*cur++);
+            }
+            continue;
+        }
+
+        DWORD params[8]{};
+        std::size_t paramCount = 0;
         while ((*cur & 0x80000000u) != 0 && *cur != 0x0000FFFFu) {
-            DWORD param = *cur++;
-            if (isFirstParam && opcode != D3DSIO_DEF) {
-                // Normalize scalar rasterizer outputs (oFog=1, oPts=2) to write mask .x (0x00010000).
-                const DWORD regType = (param & D3DSP_REGTYPE_MASK) >> D3DSP_REGTYPE_SHIFT;
-                const DWORD regNum = param & D3DSP_REGNUM_MASK;
-                if (regType == D3DSPR_RASTOUT && (regNum == 1u || regNum == 2u)) {
-                    param = (param & ~D3DSP_WRITEMASK_ALL) | D3DSP_WRITEMASK_0;
+            if (paramCount < 8) {
+                params[paramCount++] = *cur;
+            }
+            ++cur;
+        }
+
+        if (paramCount > 0) {
+            DWORD& dst = params[0];
+            const DWORD dstType = (dst & D3DSP_REGTYPE_MASK) >> D3DSP_REGTYPE_SHIFT;
+            const DWORD dstNum = dst & D3DSP_REGNUM_MASK;
+
+            // Normalize scalar rasterizer outputs (oFog=1, oPts=2) to write mask .x (0x00010000).
+            if (dstType == D3DSPR_RASTOUT && (dstNum == 1u || dstNum == 2u)) {
+                dst = (dst & ~D3DSP_WRITEMASK_ALL) | D3DSP_WRITEMASK_0;
+            }
+            // Matrix instructions in D3D9 vs_1_1 require exact output write masks.
+            if (opcode == D3DSIO_M3x3 || opcode == D3DSIO_M4x3) {
+                dst = (dst & ~D3DSP_WRITEMASK_ALL) | (D3DSP_WRITEMASK_0 | D3DSP_WRITEMASK_1 | D3DSP_WRITEMASK_2);
+            } else if (opcode == D3DSIO_M3x2) {
+                dst = (dst & ~D3DSP_WRITEMASK_ALL) | (D3DSP_WRITEMASK_0 | D3DSP_WRITEMASK_1);
+            }
+            // Scalar instructions (rcp, rsq, exp, log, expp, logp) require a replicate swizzle on src0.
+            if ((opcode == D3DSIO_RCP || opcode == D3DSIO_RSQ || opcode == D3DSIO_EXP ||
+                 opcode == D3DSIO_LOG || opcode == D3DSIO_EXPP || opcode == D3DSIO_LOGP) &&
+                paramCount >= 2) {
+                DWORD& src = params[1];
+                const DWORD swiz = (src >> 16) & 0xFFu;
+                if (swiz != 0x00u && swiz != 0x55u && swiz != 0xAAu && swiz != 0xFFu) {
+                    const DWORD srcType = (src & D3DSP_REGTYPE_MASK) >> D3DSP_REGTYPE_SHIFT;
+                    const DWORD srcNum = src & D3DSP_REGNUM_MASK;
+                    DWORD ch = (swiz >> 6) & 3u;
+                    if (srcType == D3DSPR_TEMP && srcNum < 16 && (tempInit[srcNum] & (1u << ch)) == 0) {
+                        ch = swiz & 3u;
+                    }
+                    const DWORD rep = ch | (ch << 2) | (ch << 4) | (ch << 6);
+                    src = (src & ~0x00FF0000u) | (rep << 16);
                 }
             }
-            isFirstParam = false;
-            outCode.push_back(param);
+            // Narrow component-wise vector ops that would read uninitialized temp lanes (e.g., mad r5, r1, r5, r2 after m3x3 r1).
+            const bool componentWise = (opcode == D3DSIO_MOV || opcode == D3DSIO_ADD || opcode == D3DSIO_SUB ||
+                                        opcode == D3DSIO_MUL || opcode == D3DSIO_MAD || opcode == D3DSIO_MIN ||
+                                        opcode == D3DSIO_MAX || opcode == D3DSIO_SLT || opcode == D3DSIO_SGE ||
+                                        opcode == D3DSIO_FRC);
+            if (componentWise) {
+                const DWORD wm = (dst >> 16) & 0xFu;
+                DWORD validMask = wm;
+                for (std::size_t s = 1; s < paramCount; ++s) {
+                    const DWORD srcType = (params[s] & D3DSP_REGTYPE_MASK) >> D3DSP_REGTYPE_SHIFT;
+                    const DWORD srcNum = params[s] & D3DSP_REGNUM_MASK;
+                    if (srcType == D3DSPR_TEMP && srcNum < 16) {
+                        const DWORD swiz = (params[s] >> 16) & 0xFFu;
+                        for (int c = 0; c < 4; ++c) {
+                            if (validMask & (1u << c)) {
+                                const DWORD sc = (swiz >> (2 * c)) & 3u;
+                                if ((tempInit[srcNum] & (1u << sc)) == 0) {
+                                    validMask &= ~(1u << c);
+                                }
+                            }
+                        }
+                    }
+                }
+                if (validMask != 0 && validMask != wm) {
+                    dst = (dst & ~D3DSP_WRITEMASK_ALL) | (validMask << 16);
+                }
+            }
+            if (dstType == D3DSPR_TEMP && dstNum < 16) {
+                tempInit[dstNum] |= static_cast<std::uint8_t>((dst >> 16) & 0xFu);
+            }
+        }
+
+        outCode.push_back(opToken);
+        for (std::size_t i = 0; i < paramCount; ++i) {
+            outCode.push_back(params[i]);
         }
     }
     outCode.push_back(0x0000FFFFu);
