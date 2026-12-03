@@ -17,6 +17,12 @@ inline float read_f32(const void* ptr) {
 
 inline float read_f32(float value) { return value; }
 
+inline float read_f32(std::uint32_t bits) {
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
 inline float u32_to_f32(std::uint32_t bits) {
     float value;
     std::memcpy(&value, &bits, sizeof(value));
@@ -82,7 +88,8 @@ void __cdecl track_pair_limit_0052b120(void* input_model, void* input_other, std
             0x3E800000u, 0x3ECCCCCDu, 0x3F800000u, 1));
     } else {
         const double pace =
-            static_cast<double>(read_f32(coefficient_records_0074aa70 + pace_speed_limit_offset)) *
+            static_cast<double>(read_f32(
+                reinterpret_cast<const std::uint8_t*>(coefficient_records_0074aa70) + pace_speed_limit_offset)) *
                 read_f32(track_pair_rate_006ea500) +
             read_f32(track_pair_two_006ea450);
         const double raw =

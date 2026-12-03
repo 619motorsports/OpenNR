@@ -30,6 +30,7 @@ extern char ogl_display_profile_text_100714a8[5];
 extern char ogl_display_profile_text_100714b0[9];
 extern char ogl_display_profile_text_100714bc[24];
 
+std::uint32_t query_ogl_available_texture_budget(const void* owner);
 std::uint32_t __fastcall read_ogl_display_profile_1001aaa0(void*, void*, void* volatile);
 std::uint32_t __fastcall write_ogl_display_profile_1001ae30(void*);
 }

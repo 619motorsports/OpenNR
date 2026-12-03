@@ -16,10 +16,7 @@ using integer_lifecycle_detail::release;
 }
 
 // Main 005A5BF0, 62 bytes. Capture both public words before the clock calls.
-__declspec(noinline) void __stdcall refill_integer_key_005a5bf0(void*,U) {
-    auto* homes=static_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    U remaining=homes[1];
-    auto* destination=reinterpret_cast<void*>(homes[0]);
+__declspec(noinline) void __stdcall refill_integer_key_005a5bf0(void* destination,U remaining) {
     if (static_cast<std::int32_t>(remaining)>=4) {
         U count=remaining>>2;
         remaining-=count*4;
@@ -64,8 +61,7 @@ std::uint32_t* __fastcall allocate_integer_cell_005a5c30(IntegerPool* pool) {
 }
 
 // Main 005A5CD0, 224 bytes. The native tail overwrites its public pointer word.
-__declspec(noinline) U* __fastcall free_integer_cell_005a5cd0(IntegerPool* pool,void*,U*) {
-    auto* home=static_cast<volatile U*>(_AddressOfReturnAddress())+1;
+__declspec(noinline) U* __fastcall free_integer_cell_005a5cd0(IntegerPool* pool,void*,U* cell_ptr) {
     U chosen=0,index=0,offset=0;
     std::int32_t minimum=0x180;
     auto bucket_count=word<std::int32_t>(pool,4);
@@ -90,27 +86,24 @@ __declspec(noinline) U* __fastcall free_integer_cell_005a5cd0(IntegerPool* pool,
     offset=chosen*12;
     auto* base=reinterpret_cast<void*>(word<U>(pool,8));
     const U head=word<U>(base,offset+8);
-    const U cell=*home;
+    const U cell=reinterpret_cast<U>(cell_ptr);
     word(reinterpret_cast<void*>(cell))=head;
     base=reinterpret_cast<void*>(word<U>(pool,8));
     word(base,offset+8)=cell;
     base=reinterpret_cast<void*>(word<U>(pool,8));
     word(base,offset+4)=word<U>(base,offset+4)+1;
     const U bucket=word<U>(pool,8)+offset;
-    *home=bucket;
-    const U released=*home;
-    release(reinterpret_cast<void*>(released),nullptr);
-    return reinterpret_cast<U*>(released);
+    release(reinterpret_cast<void*>(bucket),nullptr);
+    return reinterpret_cast<U*>(bucket);
 }
 
 // Main 005A5DB0, 168 bytes. Read the storage word after the initial receiver writes.
-__declspec(noinline) U __fastcall initialize_integer_pool_005a5db0(IntegerPool* pool,void*,void*,std::int32_t,std::int32_t) {
-    auto* homes=static_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    U available=homes[1];const U buckets=homes[2];const U header=buckets*12;
+__declspec(noinline) U __fastcall initialize_integer_pool_005a5db0(IntegerPool* pool,void*,void* storage,std::int32_t size,std::int32_t bucket_count) {
+    U available=static_cast<U>(size);const U buckets=static_cast<U>(bucket_count);const U header=buckets*12;
     available-=header;
     word(pool)=4;word(pool,4)=0;word(pool,8)=0;
     if (static_cast<std::int32_t>(available)<=0) return available;
-    U cursor=homes[0];word(pool,8)=cursor;cursor+=header;word(pool,4)=buckets;
+    U cursor=reinterpret_cast<U>(storage);word(pool,8)=cursor;cursor+=header;word(pool,4)=buckets;
     U index=0,offset=0;
     if (static_cast<std::int32_t>(buckets)>0) do {
         ++index;

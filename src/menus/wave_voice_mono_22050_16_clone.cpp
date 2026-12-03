@@ -1,4 +1,5 @@
 #include "wave_voice_mono_22050_16.h"
+#include <intrin.h>
 
 #pragma runtime_checks("", off)
 namespace nr2003::menus {
@@ -20,8 +21,7 @@ __declspec(noinline) WaveVoice* __fastcall clone_mono_22050_16_voice_004f1660(Wa
     target[0] = reinterpret_cast<Word>(wave_voice_table_006f3938);
     target[4] = first;
     if (first != 0) {
-        auto* const references = reinterpret_cast<volatile Word*>(first);
-        *references = *references + 1u;
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(first));
     }
     first = source[5];
     second = source[6];

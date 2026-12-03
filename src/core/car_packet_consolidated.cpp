@@ -128,7 +128,7 @@ std::uint8_t __cdecl car_packet_ratio_005a1e40() {
   const float absolute_average = std::fabs(average);
 
   const float min_average =
-      *reinterpret_cast<const float *>(menus::audio_percent_scale_006ea4a4);
+      *reinterpret_cast<const float *>(&menus::audio_percent_scale_006ea4a4);
   if (!(absolute_average > min_average)) {
     return 0;
   }

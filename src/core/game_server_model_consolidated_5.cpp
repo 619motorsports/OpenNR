@@ -168,7 +168,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
         * static_cast<double>(server_packet_field<float>(model, 0x128))
         * static_cast<double>(server_packet_field<float>(model, 0x124));
     const double strength_factor = (mode == 4)
-        ? static_cast<double>(surface_quarter_006ea50c)
+        ? static_cast<double>(*reinterpret_cast<const float*>(&surface_quarter_006ea50c))
         : coeff(ai_strength_to_traction_circle);
     server_packet_field<float>(model, 0x134) = static_cast<float>(
         ((strength_adj - one) * strength_factor + one) * traction_term);
@@ -191,7 +191,7 @@ void __thiscall ModelPreparationWeights::finalize_004f6e90() {
     double eng_power = eng_power_veh * eng_power_ai;
     server_packet_field<float>(model, 0x130) = static_cast<float>(eng_power);
     if (server_packet_field<std::uint32_t>(model_weight_selection_00bdbd00, 0) == 4) {
-        eng_power *= (static_cast<double>(first_delta) * static_cast<double>(input_span_threshold_006e9824) + one);
+        eng_power *= (static_cast<double>(first_delta) * static_cast<double>(*reinterpret_cast<const float*>(&input_span_threshold_006e9824)) + one);
         server_packet_field<float>(model, 0x130) = static_cast<float>(eng_power);
     }
 

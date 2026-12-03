@@ -34,7 +34,7 @@ void __thiscall SessionTrackModel::finish_0052b520() {
     using PathTableFn = std::uint8_t* (__thiscall*)(void*, void*);
 
     const float sum_abs = std::fabs(server_packet_field<float>(model, 0x1B85) + server_packet_field<float>(model, 0x1B89));
-    const float fade_step = *reinterpret_cast<const float*>(audio_fade_step_006ea4cc);
+    const float fade_step = *reinterpret_cast<const float*>(&audio_fade_step_006ea4cc);
     if (sum_abs < fade_step) {
         const float min_1bad = server_packet_field<float>(model, 0x1B95);
         const float cur_1bad = server_packet_field<float>(model, 0x1BAD);

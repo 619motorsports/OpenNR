@@ -324,10 +324,12 @@ bool __fastcall evaluate_bezier_curve_004e9250(
     const double u2 = u * u;
     const double u3 = u2 * u;
 
+    float three = 0.0f;
+    std::memcpy(&three, &track_field_three_006ea62c, sizeof(three));
     const double y =
         (((u * static_cast<double>(curve->controls[2].output) * t2 +
            u2 * static_cast<double>(curve->controls[1].output) * t) *
-          static_cast<double>(track_field_three_006ea62c)) +
+          static_cast<double>(three)) +
          u3 * static_cast<double>(curve->controls[0].output) +
          t3 * static_cast<double>(curve->controls[3].output)) *
         static_cast<double>(curve->scale);
@@ -337,7 +339,7 @@ bool __fastcall evaluate_bezier_curve_004e9250(
     const double x_norm =
         (((u * static_cast<double>(curve->controls[2].input) * t2 +
            u2 * static_cast<double>(curve->controls[1].input) * t) *
-          static_cast<double>(track_field_three_006ea62c)) +
+          static_cast<double>(three)) +
          u3 * static_cast<double>(curve->controls[0].input) +
          t3 * static_cast<double>(curve->controls[3].input));
     point->input = static_cast<float>(
@@ -452,9 +454,11 @@ float __fastcall exponential_curve_extent_004e9770(ExponentialSoundCurve* curve,
     using nr::physics::track_half_006ea44c;
 
     const double link_epsilon = double_from_words(track_link_constant_006ed098);
+    float milli = 0.0f;
+    std::memcpy(&milli, &surface_milli_006ea67c, sizeof(milli));
     float step = static_cast<float>(
         static_cast<double>(curve->last_exponent) *
-        static_cast<double>(surface_milli_006ea67c) *
+        static_cast<double>(milli) *
         static_cast<double>(float_from_words(track_constant_006ea478)));
     float position = 0.0f;
     SoundCurvePoint point;

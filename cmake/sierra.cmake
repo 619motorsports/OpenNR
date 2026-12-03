@@ -60,28 +60,3 @@ add_custom_command(TARGET SierraPt POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${sierra_game_dir}"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:SierraPt>" "${sierra_game_dir}/SierraPt.dll"
     VERBATIM)
-
-set(bink_stock "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/binkw32.dll")
-set(bink_resources "${CMAKE_CURRENT_SOURCE_DIR}/.local/bink-build/binkw32.res")
-add_custom_command(OUTPUT "${bink_resources}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
-        "${bink_stock}" "${bink_resources}"
-    DEPENDS tools/make-component-resources.py "${bink_stock}"
-    BYPRODUCTS "${bink_resources}.json"
-    VERBATIM)
-add_custom_target(binkw32_resources DEPENDS "${bink_resources}")
-add_library(binkw32 SHARED src/runtime/bink_crt_startup.cpp src/runtime/bink_exports.def)
-add_dependencies(binkw32 binkw32_resources nr2003_recovered)
-target_compile_features(binkw32 PRIVATE cxx_std_17)
-target_compile_definitions(binkw32 PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
-target_compile_options(binkw32 PRIVATE /GS-)
-target_link_libraries(binkw32 PRIVATE "${bink_resources}" "$<TARGET_FILE:nr2003_recovered>"
-    kernel32 user32 gdi32 winmm dxguid
-    "ucrt$<$<CONFIG:Debug>:d>" "vcruntime$<$<CONFIG:Debug>:d>")
-target_link_options(binkw32 PRIVATE "/ENTRY:bink_dll_entry_3002c325@12" /BASE:0x30000000
-    /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /OPT:REF /OPT:NOICF /MANIFEST:NO /SAFESEH:NO)
-set_target_properties(binkw32 PROPERTIES
-    LINKER_LANGUAGE CXX WINDOWS_EXPORT_ALL_SYMBOLS FALSE
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/Papyrus/NASCAR Racing 2003 Season"
-    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/binkw32/$<CONFIG>"
-    PDB_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/binkw32/$<CONFIG>")

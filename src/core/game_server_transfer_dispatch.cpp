@@ -7,6 +7,7 @@
 #include "game_server_model_prepare.h"
 #include "game_server_session_transition.h"
 #include "game_server_status_packets.h"
+#include "profile_series.h"
 #include "race_result_retirement.h"
 #include "series_flag.h"
 #include "network/communication.h"
@@ -22,6 +23,7 @@
 #include <intrin.h>
 
 namespace nr::physics {
+extern void* selected_model_00760b38;
 std::uint8_t* __cdecl get_model_record_004f5970(std::int32_t);
 bool __cdecl next_enabled_model_004f5f70(void**);
 }
@@ -29,6 +31,7 @@ namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[];
 std::int32_t __cdecl game_server_phase_00544e60();
 std::int32_t __cdecl series_car_count_0056c940(std::int32_t);
+ProfileCar* __cdecl series_car_0056c9f0(std::int32_t);
 std::uint32_t __cdecl configuration_track_capacity_00595640(void*);
 std::uint32_t __cdecl game_server_sequence_00544be0();
 char* __cdecl series_directory_0056c0c0(std::int32_t);
@@ -371,7 +374,7 @@ bool find_free_model_slot_004f5e10(void** out_model) {
     return false;
 }
 
-// Main 00411990: populates the 0xAF-byte model summary from an incoming request packet.
+// Main 00411990..00411A4A: populates the 0xAF-byte model summary from an incoming request packet.
 void copy_request_summary_00411990(std::uint8_t* dst, const std::uint8_t* src) {
     std::memset(dst, 0, 0xaf);
     std::memcpy(dst, src, 36);
@@ -385,6 +388,30 @@ void copy_request_summary_00411990(std::uint8_t* dst, const std::uint8_t* src) {
     field<std::uint32_t>(dst, 0x90) = field<std::uint32_t>(const_cast<std::uint8_t*>(src), 0xb4);
     field<std::uint32_t>(dst, 0x94) = field<std::uint32_t>(const_cast<std::uint8_t*>(src), 0xb8);
     field<std::uint32_t>(dst, 0x98) = field<std::uint32_t>(const_cast<std::uint8_t*>(src), 0xbc);
+    field<std::uint16_t>(dst, 0xa2) = field<std::uint16_t>(const_cast<std::uint8_t*>(src), 0xc0);
+    field<std::uint16_t>(dst, 0xa0) = field<std::uint16_t>(const_cast<std::uint8_t*>(src), 0xc2);
+    field<std::uint8_t>(dst, 0xac) = field<std::uint8_t>(const_cast<std::uint8_t*>(src), 0xe4);
+    field<std::uint8_t>(dst, 0xad) = field<std::uint8_t>(const_cast<std::uint8_t*>(src), 0xe5);
+}
+
+// Main 004F5A30: checks active models for a duplicate car number (+0x1222 vs req+0xB0)
+// or case-insensitive car filename (+0x11F6 vs req+0x70).
+void check_duplicate_model_request_004f5a30(bool* dup_number, bool* dup_file, const std::uint8_t* req) {
+    *dup_number = false;
+    *dup_file = false;
+    const auto req_number = field<std::int32_t>(const_cast<std::uint8_t*>(req), 0xb0);
+    const char* const req_file = reinterpret_cast<const char*>(req + 0x70);
+    void* cursor = nullptr;
+    while (nr::physics::next_enabled_model_004f5f70(&cursor)) {
+        auto* const existing = static_cast<std::uint8_t*>(cursor);
+        if (field<std::uint8_t>(existing, 0x1233) == 0)
+            continue;
+        if (field<std::int32_t>(existing, 0x1222) == req_number)
+            *dup_number = true;
+        if (req_file[0] != '\0' &&
+            ::_stricmp(reinterpret_cast<const char*>(existing + 0x11f6), req_file) == 0)
+            *dup_file = true;
+    }
 }
 
 bool match_admin_password_004f9290(std::uint8_t* ctx, const std::uint8_t* req) {
@@ -404,6 +431,110 @@ void __cdecl receive_server_recording_0059bfa0(std::uint8_t* ctx) {
         restore_background_recording_0059be50(service);
     if (!network::matching_context_transfer_005c37f0(ctx, 0xd3, nullptr))
         network::submit_external_transfer_005c3760(ctx, 0xd3, 0, nullptr, 0);
+}
+
+// Main 004F8A20..004F8B30: constructs an AI join request from a ProfileCar
+// and registers it via receive_server_model_request_004f81c0 with ctx == nullptr.
+bool add_ai_model_004f8a20(ProfileCar* car, std::int32_t* out_slot) {
+    if (car == nullptr || out_slot == nullptr)
+        return false;
+    std::uint8_t req[0xe6]{};
+    std::strncpy(reinterpret_cast<char*>(req + 0x00), reinterpret_cast<const char*>(car->data_29), 0x0f);
+    std::strncpy(reinterpret_cast<char*>(req + 0x10), reinterpret_cast<const char*>(car->data_29 + 0x10), 0x13);
+    std::strncpy(reinterpret_cast<char*>(req + 0x70), car->filename, 0x1f);
+    const char* const series_dir = series_directory_0056c0c0(-1);
+    if (series_dir != nullptr)
+        std::strncpy(reinterpret_cast<char*>(req + 0x90), series_dir, 0x1f);
+    const std::int32_t car_number = car->value_dd;
+    const std::uint32_t car_make = car->value_d1;
+    std::int32_t car_class = car->class_d5;
+    if (!allows_class_0056c150(car_class, -1)) {
+        car_class = first_nonzero_class_004233c0();
+        if (car_class < 0)
+            car_class = 1;
+    }
+    std::memcpy(req + 0xb0, &car_number, sizeof(car_number));
+    std::memcpy(req + 0xb4, &car_make, sizeof(car_make));
+    std::memcpy(req + 0xb8, &car_class, sizeof(car_class));
+    const std::uint16_t rate_word = 0x00fau;
+    std::memcpy(req + 0xc2, &rate_word, sizeof(rate_word));
+    req[0xe4] = 1u;
+    req[0xe5] = 1u;
+
+    void* model = nullptr;
+    receive_server_model_request_004f81c0(&model, nullptr, req);
+    if (model == nullptr)
+        return false;
+    *out_slot = field<std::int32_t>(model, 0x5b2);
+    return true;
+}
+
+// Main 004016A0 / 004F8920: spawns the Pace Car AI model (class 0, is_ai = 1,
+// is_driver = 0) and initializes its weights and selected_model_00760b38.
+void spawn_pace_car_004016a0() {
+    std::uint8_t req[0xe6]{};
+    std::strncpy(reinterpret_cast<char*>(req + 0x00), "Pace", 0x0f);
+    std::strncpy(reinterpret_cast<char*>(req + 0x10), "Car", 0x0f);
+    const char* const series_dir = series_directory_0056c0c0(-1);
+    if (series_dir != nullptr)
+        std::strncpy(reinterpret_cast<char*>(req + 0x90), series_dir, 0x1f);
+    const std::int32_t car_number = -1;
+    std::memcpy(req + 0xb0, &car_number, sizeof(car_number));
+    req[0xe4] = 1u;
+    req[0xe5] = 0u;
+
+    void* model = nullptr;
+    receive_server_model_request_004f81c0(&model, nullptr, req);
+    if (model == nullptr)
+        return;
+    auto* const model_bytes = static_cast<std::uint8_t*>(model);
+    auto* const weights = reinterpret_cast<ModelPreparationWeights*>(model_bytes + 0x16be);
+    weights->initialize_004f76b0(model_bytes, 0xffffffffu, "Pace", "Car");
+    weights->set_component_004f7a20(9, 0x43020000u, 0);
+    weights->set_component_004f7a20(10, 0x42340000u, 0);
+    weights->set_component_004f7a20(1, 0x40400000u, 0);
+    field<std::uint32_t>(model_bytes, 0x21ec) = 0u;
+    nr::physics::selected_model_00760b38 = model_bytes;
+}
+
+// Main 004F9840..004F992B: spawns the Pace Car (004016A0) and up to cfg[0x66]
+// (0x00BEBD9E) AI opponent models from the active series roster.
+void spawn_ai_opponents_004f9840() {
+    spawn_pace_car_004016a0();
+
+    auto* const cfg = static_cast<std::uint8_t*>(nr::physics::race_configuration_00544bf0());
+    if (cfg == nullptr)
+        return;
+    // Stock 004F984C..004F985D: Testing Session (session_count == 1 && type == 2) has no AI.
+    if (field<std::uint32_t>(cfg, 0x67) == 1u && field<std::uint16_t>(cfg, 0x6b) == 2u)
+        return;
+
+    const std::int32_t target_opps = static_cast<std::int32_t>(field<std::uint8_t>(cfg, 0x66));
+    if (target_opps <= 0)
+        return;
+
+    std::int32_t spawned = 0;
+    for (std::int32_t i = 0; i < series_car_count_0056c940(3) && spawned < target_opps; ++i) {
+        ProfileCar* const car = series_car_0056c9f0(i);
+        if (car == nullptr)
+            continue;
+        if (car->category != 0 && car->category != 1)
+            continue;
+        std::int32_t slot = -1;
+        if (!add_ai_model_004f8a20(car, &slot) || slot < 0)
+            continue;
+        auto* const model = nr::physics::get_model_record_004f5970(slot);
+        if (model != nullptr) {
+            auto* const weights = reinterpret_cast<ModelPreparationWeights*>(model + 0x16be);
+            weights->initialize_004f76b0(
+                model, static_cast<std::uint32_t>(car->value_dd),
+                reinterpret_cast<const char*>(car->data_29),
+                reinterpret_cast<const char*>(car->data_29 + 0x10));
+            weights->configure_004f7820(car);
+            field<std::uint32_t>(model, 0x21ec) = 0u;
+        }
+        ++spawned;
+    }
 }
 
 // Main 004FA070..004FA2BE, 591 bytes: validates client permissions and track
@@ -458,6 +589,9 @@ void __cdecl receive_server_offer_004fa070(std::uint8_t* ctx, void* payload) {
     auto* const offer = static_cast<const std::uint32_t*>(payload);
     if (offer[0] != 0 && offer[0] != game_server_sequence_00544be0())
         return;
+
+    // Stock 004FA1EB: spawn AI opponents from the active series roster before applying config.
+    spawn_ai_opponents_004f9840();
 
     if ((field<std::uint8_t>(main_state_at(0x00bebd9c)) & 1u) != 0) {
         auto* const sim = static_cast<std::uint8_t*>(server_simulation_interface_00538ad0());
@@ -551,8 +685,24 @@ void __cdecl receive_server_model_request_004f81c0(void* out_model, std::uint8_t
         return;
     }
 
+    // Stock 004F84FF..004F8544: reject duplicate AI car numbers/filenames; clear colliding human filename/number.
+    bool dup_number = false;
+    bool dup_file = false;
+    if (req[0xe5] != 0) {
+        check_duplicate_model_request_004f5a30(&dup_number, &dup_file, req);
+        if ((dup_number || dup_file) && req[0xe4] != 0) {
+            static_cast<ServerModelStatus*>(iface)->release_index_0053a550(static_cast<std::uint32_t>(model_slot));
+            return;
+        }
+    }
+
     std::memcpy(model_bytes + 0x1235, req, 0xe6);
     copy_request_summary_00411990(model_bytes + 0x1186, req);
+    if (dup_number || dup_file) {
+        std::memset(model_bytes + 0x11f6, 0, 32);
+        if (dup_number)
+            field<std::int32_t>(model_bytes, 0x1222) = model_slot + 300;
+    }
 
     if (ctx != nullptr && network::context_mode_005c2d20(ctx) == 1)
         set_game_background_index_0055ab30(model_slot);
@@ -602,6 +752,9 @@ void __cdecl receive_server_model_request_004f81c0(void* out_model, std::uint8_t
                 field<std::uint32_t>(client_entry, 0x19f) &= 0xfffeffffu;
             }
         }
+        field<std::uint8_t>(client_entry, 0x189) = 0;
+        field<std::uint8_t>(client_entry, 0x18a) = 0;
+        reset_server_context_models_00544c70(ctx);
     }
     *static_cast<void**>(out_model) = model_bytes;
 }

@@ -20,13 +20,12 @@ void activation_callback(void* object,std::uint32_t identity) {
 }
 }
 
-// Main 004F5AB0..004F5BF4. Capture mode before the model; retain each late identity read.
+// Main 004F5AB0..004F5BF4.
 #pragma runtime_checks("", off)
-__declspec(noinline) void __cdecl activate_server_model_004f5ab0(void*, std::uint32_t) {
+__declspec(noinline) void __cdecl activate_server_model_004f5ab0(void* model_ptr, std::uint32_t mode_arg) {
     using Word = std::uint32_t;
-    const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const auto mode = *reinterpret_cast<const volatile std::uint8_t*>(home + 1);
-    const Word model = home[0];
+    const auto mode = static_cast<std::uint8_t>(mode_arg);
+    const Word model = reinterpret_cast<Word>(model_ptr);
     auto* const serial = reinterpret_cast<volatile Word*>(server_model_serial_00b3c674);
     if (mode == 0) {
         const Word next = *serial + 1u;
@@ -73,12 +72,10 @@ __declspec(noinline) void __cdecl activate_server_model_004f5ab0(void*, std::uin
 }
 #pragma runtime_checks("", restore)
 
-// Main 00538D70..00538DD9, 106 bytes. Sample the public identity only after the first interface query.
-__declspec(noinline) void __cdecl notify_model_activation_00538d70(std::uint32_t) {
-    auto* home=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+// Main 00538D70..00538DD9, 106 bytes.
+__declspec(noinline) void __cdecl notify_model_activation_00538d70(std::uint32_t identity) {
     if (game_server_phase_00544e60()!=2 || game_server_phase_count_00544e90()<1) return;
     auto* first=nr::physics::model_interface_00538ab0();
-    const auto identity=*home;
     activation_callback(first,identity);
     activation_callback(server_session_interface_00538ac0(),identity);
     activation_callback(nr::physics::race_interface_00538ae0(),identity);
@@ -175,9 +172,10 @@ void __thiscall ModelPreparationWeights::reset_004f74b0() {
     server_packet_field<std::uint32_t>(model, 0x160) = 0;
     server_packet_field<std::uint32_t>(model, 0x164) = 0;
     server_packet_field<std::uint32_t>(model, 0x168) = 0;
+    const float fade_threshold = *reinterpret_cast<const float*>(&audio_fade_threshold_006f3e30);
     const double base_factor = track_one_006e97d8
         - (static_cast<double>(server_packet_field<float>(model, 0xbc)) - track_one_006e97d8)
-        * static_cast<double>(audio_fade_threshold_006f3e30);
+        * static_cast<double>(fade_threshold);
     for (std::uint32_t row = 0; row < 13; ++row) {
         const float baseline = *reinterpret_cast<const volatile float*>(model_weight_baselines_00748554 + row);
         server_packet_field<float>(model, 0xE4u + row * 4u) = static_cast<float>(base_factor * baseline);

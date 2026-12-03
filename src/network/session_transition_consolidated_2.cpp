@@ -136,10 +136,9 @@ void __thiscall SessionTransition::destroy_00568c30() {
 }
 
 // NR2003.exe 00568C60..00568D04. The actual input word holds both temporary references.
-__declspec(noinline) std::uint32_t __stdcall reset_session_snapshot_00568c60(void*) {
-    auto** const holder = static_cast<void**>(_AddressOfReturnAddress()) + 1;
+__declspec(noinline) std::uint32_t __stdcall reset_session_snapshot_00568c60(void* record) {
     struct Capture { void* record; void** holder; void* old; void* next; std::uint32_t raw; };
-    volatile Capture saved{client_field<void*>(holder, 0), holder, nullptr, nullptr, 0};
+    volatile Capture saved{record, &record, nullptr, nullptr, 0};
     if (client_field<void*>(saved.record, 4) != nullptr) {
         saved.raw = clear_session_audio_holder_006c4980(saved.holder);
         saved.old = client_field<void*>(saved.record, 4);

@@ -94,11 +94,11 @@ void* __fastcall construct_model_state_switch_005d92b0(void* object) {
     for (std::uint32_t offset = 0x3d; offset != 0x55; offset += 4) word(original, offset) = 0;
     return original;
 }
-__declspec(noinline) std::uint32_t __fastcall allocate_state_switch_pairs_005d93e0(void*, void*, std::uint32_t) {
-    auto* incoming = static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    const auto bytes = incoming[0] * 8u;
-    const auto status = ::_memAlloc(reinterpret_cast<void**>(const_cast<std::uint32_t*>(incoming)), bytes);
-    return static_cast<int>(status) != 0 ? incoming[0] : 0u;
+__declspec(noinline) std::uint32_t __fastcall allocate_state_switch_pairs_005d93e0(void*, void*, std::uint32_t count) {
+    const auto bytes = count * 8u;
+    void* allocation = reinterpret_cast<void*>(static_cast<std::uintptr_t>(count));
+    const auto status = ::_memAlloc(&allocation, bytes);
+    return static_cast<int>(status) != 0 ? static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(allocation)) : 0u;
 }
 __declspec(noinline) std::uint32_t __fastcall copy_model_state_switch_005d92e0(void* object, void*, void* destination, void* context) {
     auto* source = object;

@@ -10,6 +10,7 @@
 #include "network/session_protected_double.h"
 
 namespace nr2003::core {
+extern std::uint8_t main_zero_state_00761000[0x84f000];
 namespace {
 #pragma pack(push, 1)
 template<class T> struct Packed { T value; };
@@ -100,7 +101,7 @@ void __cdecl build_embedded_car_packet_005a2040(void* output) {
         static_cast<std::uint32_t>(packed_rate));
 
     replace_car_packet_bits<std::uint32_t>(packet, 0x3c, 31, 0x80000000u,
-        car_packet_flag_00555120());
+        read_car_word<std::uint32_t>(main_zero_state_00761000, 0x00c0819cu - 0x00761000u));
     replace_car_packet_bits<std::uint32_t>(packet, 0x3c, 14, 0x1c000u,
         car_packet_mode_00555060());
 

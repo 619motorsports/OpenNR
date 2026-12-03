@@ -4,6 +4,7 @@
 #include "../core/crt_startup.h"
 #include "audio_channel_lifetime.h"
 #include "audio_channel_reconcile.h"
+#include <intrin.h>
 
 // === src/menus/audio_channel_registration.cpp ===
 namespace nr2003::menus {
@@ -112,10 +113,7 @@ AudioChannelNode* __fastcall previous_audio_channel_node_004efd90(AudioChannelNo
 void __fastcall release_audio_channel_reference_004f0040(void** input) {
     auto* reference = static_cast<std::uint8_t*>(*static_cast<void* const volatile*>(input));
     if (reference) {
-        auto* count = reinterpret_cast<volatile std::uint32_t*>(reference + 4);
-        const auto remaining = *count - 1;
-        *count = remaining;
-        if (!remaining) {
+        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reference + 4)) == 0) {
             auto** table = *reinterpret_cast<void** const volatile*>(reference);
             using Destroy = void* (__fastcall*)(void*, void*, std::uint8_t);
             reinterpret_cast<Destroy>(table[0])(reference, nullptr, 1);

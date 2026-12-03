@@ -1110,7 +1110,7 @@ void __thiscall pace_pit_exit_steering_005290e0(Byte *overlay, Byte *car,
 
   const auto acceleration = binding_multiply_float(
       binding_subtract_float(
-          binding_add_float(binding_load_float(baseline), step), target),
+          binding_add_float(binding_load_float(target), step), baseline),
       pit_acceleration_scale_006f39d0);
   binding_copy_float(car + 0x1986, acceleration);
   if (binding_compare_float(acceleration, field<float>(car, 0x1b75)) ==

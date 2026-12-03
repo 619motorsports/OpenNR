@@ -391,11 +391,10 @@ CrtStream* __cdecl crt_open_stream_006c8b4d(const char* path, const char* mode) 
 }
 
 // Main 006D3B74..006D3CE3, 368 bytes. Invalid suffixes still read one following BYTE.
-__declspec(noinline) CrtStream* __cdecl crt_open_stream_locked_006d3b74(const char*,
-    const char*, std::uint32_t, CrtStream*) {
-    auto* arguments=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+__declspec(noinline) CrtStream* __cdecl crt_open_stream_locked_006d3b74(const char* path,
+    const char* mode, std::uint32_t share, CrtStream* file) {
     auto stream_flags=crt_default_stream_flags_00f9f568;
-    auto* cursor=reinterpret_cast<const char*>(arguments[1]);
+    const auto* cursor=mode;
     std::uint32_t open_flags;
     switch (*reinterpret_cast<const volatile std::uint8_t*>(cursor)) {
     case 'r':open_flags=0;stream_flags|=1;break;
@@ -434,11 +433,8 @@ __declspec(noinline) CrtStream* __cdecl crt_open_stream_locked_006d3b74(const ch
         default:valid=false;break;
         }
     }
-    const auto share=arguments[2];
-    const auto* name=reinterpret_cast<const char*>(arguments[0]);
-    const auto descriptor=crt_open_descriptor_006d7752(name,open_flags,share,0x1a4);
+    const auto descriptor=crt_open_descriptor_006d7752(path,open_flags,share,0x1a4);
     if (descriptor<0) return nullptr;
-    auto* file=reinterpret_cast<CrtStream*>(arguments[3]);
     ++*reinterpret_cast<volatile std::uint32_t*>(&crt_stream_buffer_requests_00f9f240);
     auto* words=reinterpret_cast<volatile std::uint32_t*>(file);
     words[3]=stream_flags;

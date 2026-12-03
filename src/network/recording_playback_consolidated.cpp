@@ -265,6 +265,13 @@ void order_models() {
     } while (current != recording_word(recording_model_head_00e4d4b8));
 }
 }
+}
+
+namespace nr2003::core {
+void __cdecl publish_replay_render_pose_snapshot_0055bfd0();
+}
+
+namespace nr2003::network {
 // NR2003.exe 00503700, 646 bytes. Iteration reuses the caller's original direction word.
 void __cdecl update_recorded_models_00503700(std::int32_t direction) {
     using namespace playback_step_detail;
@@ -305,6 +312,7 @@ void __cdecl update_recorded_models_00503700(std::int32_t direction) {
         }
     }
     if (static_cast<std::int32_t>(recording_word(recording_model_count_00e4d4bc)) > 1) order_models();
+    core::publish_replay_render_pose_snapshot_0055bfd0();
     const auto countdown = recording_word(recording_reset_words_00e56d08 + 0x1c) - 1u;
     recording_word(recording_reset_words_00e56d08 + 0x1c) = countdown;
     if (static_cast<std::int32_t>(countdown) <= 0) {

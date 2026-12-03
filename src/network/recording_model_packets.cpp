@@ -328,15 +328,14 @@ __declspec(noinline) std::uint32_t __cdecl incident_displacement_005ad090(float 
         == core::X87Order::greater;
 }
 
-// Main 005AD0D0 ignores the second argument and aliases nine coordinate outputs to the first home.
-__declspec(noinline) std::uint32_t __cdecl incident_wrong_way_005ad0d0(float, float, float) {
-    auto* const homes = reinterpret_cast<float*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8);
-    auto* const discarded = homes;
+// Main 005AD0D0 ignores the second argument and aliases nine coordinate outputs to a scratch slot.
+__declspec(noinline) std::uint32_t __cdecl incident_wrong_way_005ad0d0(float distance_arg, float, float heading_arg) {
+    float discarded;
     float axis_x, axis_y;
     nr::physics::calculate_track_coordinates_005150fa(
-        discarded, discarded, discarded, discarded, discarded, discarded, discarded,
-        &axis_x, &axis_y, discarded, discarded, *static_cast<volatile float*>(homes), 0.0f, 0);
-    const long double heading = core::binding_load_float(static_cast<volatile float&>(homes[2]));
+        &discarded, &discarded, &discarded, &discarded, &discarded, &discarded, &discarded,
+        &axis_x, &axis_y, &discarded, &discarded, distance_arg, 0.0f, 0);
+    const long double heading = core::binding_load_float(heading_arg);
     const long double dot = core::binding_cos(heading) * axis_x + core::binding_sin(heading) * axis_y;
     double zero;
     std::memcpy(&zero, nr::physics::track_constant_006ea4b0, sizeof(zero));

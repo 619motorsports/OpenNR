@@ -1404,10 +1404,9 @@ std::uint8_t __cdecl rts_valid_profile_name_100108b0(const char*) {
 // === src/physics/rts_profile_defer.cpp ===
 namespace nr::physics {
 // RTS 10010960: the original public profile word becomes the saved head anchor.
-std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue*) {
+std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue* profile_ptr) {
     using persistent_detail::Word;
-    auto* const homes = static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    const auto profile = homes[0];
+    const auto profile = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(profile_ptr));
     if (profile == 0)
         return 0;
     const auto section = reinterpret_cast<const Word*>(profile + 8u)->value;
@@ -1416,9 +1415,8 @@ std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue
         return 0;
     if (rts_valid_profile_name_100108b0(reinterpret_cast<const char*>(name)) == 0)
         return 0;
-    auto anchor = reinterpret_cast<std::uintptr_t>(rts_profile_deferred_head_10010340());
+    const auto anchor = reinterpret_cast<std::uintptr_t>(rts_profile_deferred_head_10010340());
     auto node = reinterpret_cast<const Word*>(anchor)->value;
-    homes[0] = anchor;
     std::uint32_t previous = 0;
     if (node != 0) {
         do {
@@ -1449,8 +1447,6 @@ std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue
                 previous = node;
             node = reinterpret_cast<const Word*>(node + 30u)->value;
         } while (node != 0);
-        if (previous == 0)
-            anchor = homes[0];
     }
     if (previous == 0) {
         const auto next = reinterpret_cast<const Word*>(anchor)->value;

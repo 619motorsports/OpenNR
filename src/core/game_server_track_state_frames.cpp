@@ -63,6 +63,8 @@ void TrackControllerState::snapshot_time_0051be20(std::uint32_t update_flag) {
 void TrackControllerState::update_background_lap_0051bf10() {
     auto* self = reinterpret_cast<std::uint8_t*>(this);
     auto* model = server_packet_field<std::uint8_t*>(self, 0x56E);
+    if (model == nullptr)
+        return;
     auto* state_obj = server_packet_field<std::uint8_t*>(model, 0x5AE);
     if (state_obj != nullptr) {
         const auto mode = server_packet_field<std::uint32_t>(state_obj, 0x50);
@@ -109,6 +111,8 @@ void TrackControllerState::update_background_lap_0051bf10() {
 void ServerStepModel::prepare_0051bfe0() {
     auto* self = reinterpret_cast<std::uint8_t*>(this);
     auto* model = server_packet_field<std::uint8_t*>(self, 0x56E);
+    if (model == nullptr)
+        return;
     auto* state_obj = server_packet_field<std::uint8_t*>(model, 0x5AE);
     if (state_obj != nullptr) {
         const auto mode = server_packet_field<std::uint32_t>(state_obj, 0x50);

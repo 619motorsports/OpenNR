@@ -116,7 +116,7 @@ __declspec(noinline) std::uint32_t __fastcall column_at_x_00608610(void* control
     return 0xFFFFFFFFu;
 }
 // Main 006094D0..006094FD returns the captured output-cell address.
-__declspec(noinline) std::uint32_t __fastcall column_tree_begin_006094d0(void* tree, void*, void**) {
+__declspec(noinline) std::uint32_t __fastcall column_tree_begin_006094d0(void* tree, void*, void** output) {
     using Word = std::uint32_t;
     const Word self = reinterpret_cast<Word>(tree);
     Word cursor = *reinterpret_cast<const volatile Word*>(self + 0xC);
@@ -129,10 +129,8 @@ __declspec(noinline) std::uint32_t __fastcall column_tree_begin_006094d0(void* t
             cursor = left;
         }
     }
-    auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const Word output = home[0];
     *reinterpret_cast<volatile Word*>(output) = result;
-    return output;
+    return reinterpret_cast<Word>(output);
 }
 
 // Main 00608580..006085EC keeps the column's upper result bits on every exit.

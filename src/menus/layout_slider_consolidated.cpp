@@ -205,9 +205,20 @@ std::uint32_t __fastcall adjust_slider_value_005fe6a0(void* slider, void*, std::
     pump_detail::field<std::int32_t>(slider, 0x1c4) = value;
     void* const sprite_slot = pump_detail::field<void*>(slider, 0x1d0);
     if (pump_detail::field<void*>(sprite_slot, 0) != nullptr) {
+        void* const sprite = pump_detail::field<void*>(sprite_slot, 0);
+        std::uint32_t display_value = static_cast<std::uint32_t>(value);
+        // Preserve the live drag thumb position if a value-change callback re-enters
+        // set_slider_range_005ffa40 -> adjust_slider_value_005fe6a0(0) during an active drag.
+        if (pump_detail::field<std::uint8_t>(slider, 0x1b2) != 0 &&
+            pump_detail::field<std::uint8_t>(sprite, 0x53) != 0) {
+            std::int32_t drag_value = pump_detail::field<std::int32_t>(slider, 0x1c8);
+            if (drag_value < lower) drag_value = lower;
+            if (drag_value > upper) drag_value = upper;
+            pump_detail::field<std::int32_t>(slider, 0x1c8) = drag_value;
+            display_value = static_cast<std::uint32_t>(drag_value);
+        }
         const std::uint32_t pos = slider_position_from_value_005fec60(
-            slider, nullptr, pump_detail::field<std::uint32_t>(slider, 0x1c4));
-        void* const sprite = pump_detail::field<void*>(pump_detail::field<void*>(slider, 0x1d0), 0);
+            slider, nullptr, display_value);
         pump_detail::field<std::uint32_t>(sprite, 0x47) = pos;
         auto* const vtable = pump_detail::field<void* const*>(sprite, 0);
         using Invalidate = std::uint32_t (__thiscall*)(void*);

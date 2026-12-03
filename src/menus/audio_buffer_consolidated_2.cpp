@@ -1,5 +1,6 @@
 #include "audio_buffer_layout.h"
 #include "../physics/track_coordinates.h"
+#include <intrin.h>
 
 // === src/menus/audio_buffer_voice.cpp ===
 namespace nr2003::menus {
@@ -14,38 +15,32 @@ std::uint8_t __fastcall attach_audio_buffer_voice_006c4650(void* storage, void*,
     auto* old = static_cast<std::uint8_t*>(buffer->voice);
     auto* next = *static_cast<void* const volatile*>(input);
     if (old != next) {
+        if (next) {
+            _InterlockedIncrement(
+                reinterpret_cast<volatile long*>(static_cast<std::uint8_t*>(next) + 4));
+        }
+        buffer->voice = next;
         if (old) {
-            auto* count = reinterpret_cast<volatile std::uint32_t*>(old + 4);
-            const auto remaining = *count - 1;
-            *count = remaining;
-            if (!remaining) {
+            if (_InterlockedDecrement(reinterpret_cast<volatile long*>(old + 4)) == 0) {
                 auto** table = *reinterpret_cast<void** const volatile*>(old);
                 using Destroy = void* (__fastcall*)(void*, void*, std::uint8_t);
                 reinterpret_cast<Destroy>(table[0])(old, nullptr, 1);
             }
-        }
-        buffer->voice = next;
-        if (next) {
-            auto* count = reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uint8_t*>(next) + 4);
-            *count = *count + 1;
         }
     }
     return 1;
 }
 
 void __fastcall detach_audio_buffer_voice_006c46a0(void* storage) {
-    auto* buffer = static_cast<volatile AudioBuffer*>(storage);
-    auto* voice = static_cast<std::uint8_t*>(buffer->voice);
+    auto* buffer = static_cast<AudioBuffer*>(storage);
+    auto* voice = static_cast<std::uint8_t*>(_InterlockedExchangePointer(
+        reinterpret_cast<void* volatile*>(&buffer->voice), nullptr));
     if (voice) {
-        auto* count = reinterpret_cast<volatile std::uint32_t*>(voice + 4);
-        const auto remaining = *count - 1;
-        *count = remaining;
-        if (!remaining) {
+        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(voice + 4)) == 0) {
             auto** table = *reinterpret_cast<void** const volatile*>(voice);
             using Destroy = void* (__fastcall*)(void*, void*, std::uint8_t);
             reinterpret_cast<Destroy>(table[0])(voice, nullptr, 1);
         }
-        buffer->voice = nullptr;
     }
 }
 
@@ -105,7 +100,7 @@ void update_audio_buffer_voice(void* storage, const volatile float* channel_gain
         }
         if (spatial_fade && mode == 2) {
             if (buffer->flag_1c) buffer->blend = 0;
-            if (buffer->blend < audio_fade_threshold_006f3e30) {
+            if (buffer->blend < *reinterpret_cast<const float*>(&audio_fade_threshold_006f3e30)) {
                 const double blend = static_cast<double>(buffer->blend);
                 const double blend_cubed = blend * blend * blend;
                 const double base_volume = static_cast<double>(read_voice_float(voice, 0x30)) *
@@ -114,7 +109,7 @@ void update_audio_buffer_voice(void* storage, const volatile float* channel_gain
                     ext_volume * blend_cubed;
                 volume = static_cast<float>(ext_volume);
                 const float next_blend = static_cast<float>(
-                    static_cast<double>(buffer->blend) + static_cast<double>(audio_fade_step_006ea4cc));
+                    static_cast<double>(buffer->blend) + static_cast<double>(*reinterpret_cast<const float*>(&audio_fade_step_006ea4cc)));
                 buffer->blend = next_blend;
                 if (next_blend > track_one_006e97d8) buffer->blend = 1;
             }

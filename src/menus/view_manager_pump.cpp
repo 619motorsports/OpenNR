@@ -1,12 +1,53 @@
 #include "view_manager_pump.h"
+#include "view_registry_finalizers.h"
 #include "view_tables.h"
 #include "audio_device_lifetime.h"
+#include "../core/application.h"
 #include "../core/task_feedback.h"
 #include "../core/task_state_exchange.h"
 #include "../core/task_scheduler.h"
+#include <windows.h>
 
 namespace nr2003::menus {
 using pump_detail::field;
+
+namespace {
+// Refresh the software cursor overlay coordinates every foreground frame
+// instead of waiting for the 36 Hz game_interrupt_005bea00 timer tick.
+// Leaves game_foreground_view_00f75168 (+0x04/+0x08/edges/ring) untouched so
+// the interrupt thread's pointer event dispatch stays race-free.
+void refresh_foreground_cursor_overlay() {
+    auto* input = core::game_foreground_view_00f75168;
+    if (!field<std::uint8_t>(input, 0x24) || !field<std::uint8_t>(input, 0x25) ||
+        field<std::uint8_t>(input, 0x2C) || field<std::uint32_t>(input, 0x2D)) {
+        return;
+    }
+    HWND hwnd = core::main_window_005f50b0();
+    if (!hwnd) return;
+    POINT cursor;
+    if (!GetCursorPos(&cursor) || !ScreenToClient(hwnd, &cursor)) return;
+    std::int32_t x = cursor.x;
+    std::int32_t y = cursor.y;
+    const auto min_x = field<std::int32_t>(input, 0x14);
+    const auto max_x = field<std::int32_t>(input, 0x1C);
+    const auto min_y = field<std::int32_t>(input, 0x18);
+    const auto max_y = field<std::int32_t>(input, 0x20);
+    if (x > max_x) x = max_x;
+    else if (x < min_x) x = min_x;
+    if (y > max_y) y = max_y;
+    else if (y < min_y) y = min_y;
+    auto& overlay_x = *reinterpret_cast<volatile std::int32_t*>(registry_overlay_width_00f72874);
+    auto& overlay_y = *reinterpret_cast<volatile std::int32_t*>(registry_overlay_height_00f72878);
+    if (overlay_x != x || overlay_y != y) {
+        overlay_x = x;
+        overlay_y = y;
+        if (*reinterpret_cast<volatile std::uint8_t*>(registry_overlay_guard_007564d1)) {
+            get_view_registry_00610890();
+            invalidate_primary_registry_00611930();
+        }
+    }
+}
+} // namespace
 
 // NR2003.exe 0060EFC0..0060F17E.
 __declspec(noinline) void __fastcall pump_view_manager_0060efc0(ViewManager* view, void*) {
@@ -52,6 +93,7 @@ __declspec(noinline) void __fastcall pump_view_manager_0060efc0(ViewManager* vie
             core::set_foreground_request_mode_005f8a30(2);
         }
         if (!saved.dirty) advance_active_view_005fb680();
+        refresh_foreground_cursor_overlay();
         advance_view_draw_0060f6c0();
         if (!field<std::uint8_t>(saved.view, 0x11)) advance_view_resources_0060f670(saved.view, nullptr);
         else {

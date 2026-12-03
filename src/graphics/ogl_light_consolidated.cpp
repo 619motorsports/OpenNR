@@ -66,11 +66,9 @@ void set_descriptor_vectors(void* object,void* descriptor,unsigned first_double)
 }
 }
 // rend_ogl.dll 1000FC20..1000FCDD,190 bytes. Descriptor is read after allocation.
-__declspec(noinline) void* __cdecl create_ogl_infinite_light_descriptor_1000fc20(void*,std::uint32_t,std::uint32_t){
- auto* homes=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+__declspec(noinline) void* __cdecl create_ogl_infinite_light_descriptor_1000fc20(void* descriptor,std::uint32_t,std::uint32_t){
  void* allocation;
  if(!ogl_mem_allocate_10057d0e(&allocation,48)||!allocation)return nullptr;
- auto* descriptor=reinterpret_cast<void*>(homes[0]);
  ogl_frame_field<void*>(allocation,0)=ogl_named_resource_table_10065550;
  const auto z=rounded_word(&ogl_frame_field<double>(descriptor,52));
  ogl_frame_field<std::uint32_t>(allocation,8)=1;
@@ -99,14 +97,12 @@ __declspec(noinline) void* __cdecl create_ogl_infinite_light_descriptor_1000fc20
  return allocation;
 }
 // rend_ogl.dll 1000FDE0..1001004E,623 bytes. Growth failure retains and returns the constructed object.
-__declspec(noinline) void* __cdecl create_ogl_point_light_descriptor_1000fde0(void*,std::uint32_t,std::uint32_t){
- auto* homes=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+__declspec(noinline) void* __cdecl create_ogl_point_light_descriptor_1000fde0(void* descriptor,std::uint32_t,std::uint32_t){
  struct {void* allocation;void* end;} scratch;
  static_assert(offsetof(decltype(scratch),end)==4);
  if(!ogl_mem_allocate_10057d0e(&scratch.allocation,92)||!scratch.allocation)return nullptr;
  auto* object=construct_ogl_point_light_10010350(scratch.allocation);
  if(!object)return nullptr;
- auto* descriptor=reinterpret_cast<void*>(homes[0]);
  set_descriptor_vectors(object,descriptor,44);
  ogl_frame_field<float>(object,88)=static_cast<float>(ogl_frame_field<double>(descriptor,36));
  BoundsValues values;

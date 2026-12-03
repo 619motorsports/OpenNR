@@ -389,7 +389,7 @@ void apply_region_damage_00549860(
     }
     reinterpret_cast<ModelDamageState*>(snapshot)->set_indexed_value_0054b6c0(
         static_cast<std::uint32_t>(comp), float_bits(updated));
-    if (nr::physics::damage_descriptor_special_00548740(static_cast<std::uint32_t>(comp)) != 0 &&
+    if ((nr::physics::damage_descriptor_special_00548740(static_cast<std::uint32_t>(comp)) & 0xffu) != 0 &&
         updated == 2.0f && in_background_005f8870()) {
         auto* const bg_model = server_model_interface_00562f70(index);
         if (bg_model != nullptr && server_packet_field<std::uint32_t>(bg_model, 0x596) != 0 &&

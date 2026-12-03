@@ -21,9 +21,8 @@ __declspec(noinline) WaveVoice* __fastcall initialize_wave_voice_004f1600(WaveVo
     const Word block = homes[1];
     static_cast<volatile WaveVoice*>(voice)->table = mono_22050_16_voice_table_006f3aa0;
     if (block != 0) {
-        auto* references = reinterpret_cast<volatile Word*>(block);
-        *references = *references - 1u;
-        if (*references == 0) mem_free_005cfccc(reinterpret_cast<void*>(block));
+        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(block)) == 0)
+            mem_free_005cfccc(reinterpret_cast<void*>(block));
     }
     return voice;
 }

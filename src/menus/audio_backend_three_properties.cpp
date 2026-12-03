@@ -1,5 +1,6 @@
 #include "audio_backend_three.h"
 #include "../core/task_clock_math.h"
+#include <cstring>
 #if defined(NR2003_SERVER_AUDIO)
 #include "../core/session_model_geometry.h"
 #else
@@ -38,8 +39,10 @@ std::uint8_t __fastcall set_backend_three_gain_004f4ae0(void* storage, void*, fl
     HRESULT result = 0;
     if (property && buffer->flag_4e) {
 #if defined(NR2003_SERVER_AUDIO)
+        float one = 0.0f;
+        std::memcpy(&one, &session_one_006e87d8, sizeof(one));
         std::int32_t value = static_cast<std::int32_t>(
-            (static_cast<double>(session_one_006e87d8) - static_cast<double>(gain)) *
+            (static_cast<double>(one) - static_cast<double>(gain)) *
             static_cast<double>(backend_three_gain_scale_006ec6e4));
         const auto& property_set = backend_three_buffer_properties_006f9ab0;
 #else

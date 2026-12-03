@@ -28,7 +28,8 @@ std::uint32_t __fastcall set_menu_voice_gain_004f0790(void* voice, void*, std::u
 
 // Main 004F06F0..004F070D captures the child before publishing the derived table.
 __declspec(noinline) void __fastcall dispose_menu_voice_004f06f0(void* voice, void*) {
-    const auto child = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(voice) + 8);
+    void* const child = _InterlockedExchangePointer(
+        reinterpret_cast<void* volatile*>(static_cast<std::uint8_t*>(voice) + 8), nullptr);
     *reinterpret_cast<void* const* volatile*>(voice) = menu_voice_table_006f3a30;
     if (child != nullptr) {
         const auto table = *reinterpret_cast<const volatile std::uint32_t*>(child);

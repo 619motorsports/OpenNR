@@ -41,8 +41,8 @@ void mute_d3d(int mute) {
             const auto module = LoadLibraryA(name);
             return module ? reinterpret_cast<DebugMute>(GetProcAddress(module, "DebugSetMute")) : nullptr;
         };
-        retail = find("d3d8.dll");
-        debug = find("d3d8d.dll");
+        retail = find("d3d9.dll");
+        debug = find("d3d9d.dll");
     }
     if (retail) retail(mute);
     if (debug) debug(mute);

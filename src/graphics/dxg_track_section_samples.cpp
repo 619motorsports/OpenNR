@@ -104,8 +104,9 @@ void build_curve(void* sample, const void* source, Edge left, Edge right, Byte f
         put(sample, 0x188, point(p1, left.height + tangent_left * left.slope));
         put(sample, 0x198, point(r2, right.height - tangent_right * right.slope));
         put(sample, 0x1a8, point(s, right.height));
-        left.slope = width_left * sin_half / (2 * half_sagitta) * left.slope;
-        right.slope = width_right * sin_half / (2 * half_sagitta) * right.slope;
+        const double inverse = 1.0 / (sin_half + sin_half);
+        left.slope = width_left * inverse * angle * left.slope;
+        right.slope = width_right * inverse * angle * right.slope;
     } else {
         put(sample, 4, Cubic{0, 0, 0, static_cast<float>(double(s.x) - p.x)});
         put(sample, 0x14, p.x);
@@ -363,28 +364,28 @@ void* __fastcall initialize_dxg_track_sample_geometry_10041640(
     auto a = read_start<true>(start_a);
     auto b = read_start<true>(start_b);
     if ((offset_left != 0 || offset_right != 0) && correct_for_turn) {
-        const double left_angle = std::atan2(b.left.height - a.left.height, b.left.station - a.left.station);
-        const double right_angle = std::atan2(b.right.height - a.right.height, b.right.station - a.right.station);
+        const double left_angle = std::atan2(a.left.height - b.left.height, a.left.station - b.left.station);
+        const double right_angle = std::atan2(a.right.height - b.right.height, a.right.station - b.right.station);
         left += std::sin(left_angle) * offset_left;
         right += std::sin(right_angle) * offset_right;
         offset_left *= std::abs(std::cos(left_angle));
         offset_right *= std::abs(std::cos(right_angle));
     }
-    const double tl = fraction(left, b.left.station, a.left.station);
-    const double tr = fraction(right, b.right.station, a.right.station);
-    build_curve(sample, source, {b.left.station, b.left.height + offset_left, b.left.slope},
-                {b.right.station, b.right.height + offset_right, b.right.slope}, b.flags);
-    const Cubic bz = read<Cubic>(sample, 0x30);
+    const double tl = fraction(left, a.left.station, b.left.station);
+    const double tr = fraction(right, a.right.station, b.right.station);
     build_curve(sample, source, {a.left.station, a.left.height + offset_left, a.left.slope},
                 {a.right.station, a.right.height + offset_right, a.right.slope}, a.flags);
     const Cubic az = read<Cubic>(sample, 0x30);
-    const double la = lerp(bz.a, az.a, tl), ra = lerp(bz.a, az.a, tr);
-    const double lb = lerp(bz.b, az.b, tl), rb = lerp(bz.b, az.b, tr);
-    const double lc = lerp(bz.c, az.c, tl), rc = lerp(bz.c, az.c, tr);
-    const double ld = lerp(bz.d, az.d, tl), rd = lerp(bz.d, az.d, tr);
+    build_curve(sample, source, {b.left.station, b.left.height + offset_left, b.left.slope},
+                {b.right.station, b.right.height + offset_right, b.right.slope}, b.flags);
+    const Cubic bz = read<Cubic>(sample, 0x30);
+    const double la = lerp(az.a, bz.a, tl), ra = lerp(az.a, bz.a, tr);
+    const double lb = lerp(az.b, bz.b, tl), rb = lerp(az.b, bz.b, tr);
+    const double lc = lerp(az.c, bz.c, tl), rc = lerp(az.c, bz.c, tr);
+    const double ld = lerp(az.d, bz.d, tl), rd = lerp(az.d, bz.d, tr);
     build_curve(sample, source,
-                {left, lerp(b.left.height, a.left.height, tl) + offset_left, lerp(b.left.slope, a.left.slope, tl)},
-                {right, lerp(b.right.height, a.right.height, tr) + offset_right, lerp(b.right.slope, a.right.slope, tr)},
+                {left, lerp(a.left.height, b.left.height, tl) + offset_left, lerp(a.left.slope, b.left.slope, tl)},
+                {right, lerp(a.right.height, b.right.height, tr) + offset_right, lerp(a.right.slope, b.right.slope, tr)},
                 flags);
     put(sample, 0x2c, static_cast<float>(ra - la));
     put(sample, 0x30, static_cast<float>(rb - lb + la));

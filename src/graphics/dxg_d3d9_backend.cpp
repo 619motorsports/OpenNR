@@ -1,0 +1,1745 @@
+#include "dxg_d3d9_backend.h"
+
+#include <d3d9.h>
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+
+namespace nr::graphics {
+
+namespace {
+
+using Word = std::uint32_t;
+
+// Lightweight exception-free dynamic array so rend_dxg.dll needs no MSVCP140.dll dependency.
+template<class T>
+class PodVec {
+public:
+    PodVec() = default;
+    ~PodVec() { std::free(data_); }
+    PodVec(const PodVec&) = delete;
+    PodVec& operator=(const PodVec&) = delete;
+
+    void clear() { size_ = 0; }
+    std::size_t size() const { return size_; }
+    T* data() { return data_; }
+    const T* data() const { return data_; }
+    T& operator[](std::size_t i) { return data_[i]; }
+    const T& operator[](std::size_t i) const { return data_[i]; }
+    T* begin() { return data_; }
+    T* end() { return data_ + size_; }
+    const T* begin() const { return data_; }
+    const T* end() const { return data_ + size_; }
+
+    void push_back(const T& v) {
+        if (size_ == cap_) {
+            const std::size_t nextCap = cap_ ? cap_ * 2 : 16;
+            auto* next = static_cast<T*>(std::realloc(data_, nextCap * sizeof(T)));
+            if (!next) return;
+            data_ = next;
+            cap_ = nextCap;
+        }
+        data_[size_++] = v;
+    }
+
+private:
+    T* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t cap_ = 0;
+};
+
+// D3D8 interface GUIDs that rend_dxg's D3DX8 helpers query via GetContainer/QueryInterface.
+constexpr GUID kIID_IDirect3DTexture8 = {
+    0xe4cdd575, 0x2866, 0x4f01, {0xb1, 0x2e, 0x7e, 0xec, 0xe1, 0xec, 0x93, 0x58}};
+constexpr GUID kIID_IDirect3DSurface8 = {
+    0xb96eebca, 0xb326, 0x4ea5, {0x88, 0x2f, 0x2f, 0xf5, 0xba, 0xe0, 0x21, 0xdd}};
+constexpr GUID kIID_IDirect3DVertexBuffer8 = {
+    0x8aeeeac7, 0x05f9, 0x44d4, {0xb5, 0x91, 0x00, 0x0b, 0x0d, 0xf1, 0xcb, 0x95}};
+constexpr GUID kIID_IDirect3DIndexBuffer8 = {
+    0x0e689c9a, 0x053d, 0x44a0, {0x9d, 0x92, 0xdb, 0x0e, 0x3d, 0x75, 0x0f, 0x86}};
+
+#pragma pack(push, 4)
+struct D3D8AdapterIdentifier {
+    char Driver[512];
+    char Description[512];
+    LARGE_INTEGER DriverVersion;
+    DWORD VendorId;
+    DWORD DeviceId;
+    DWORD SubSysId;
+    DWORD Revision;
+    GUID DeviceIdentifier;
+    DWORD WHQLLevel;
+};
+#pragma pack(pop)
+static_assert(sizeof(D3D8AdapterIdentifier) == 0x42c);
+
+struct D3D8PresentParameters {
+    UINT BackBufferWidth;
+    UINT BackBufferHeight;
+    D3DFORMAT BackBufferFormat;
+    UINT BackBufferCount;
+    D3DMULTISAMPLE_TYPE MultiSampleType;
+    DWORD SwapEffect;
+    HWND hDeviceWindow;
+    BOOL Windowed;
+    BOOL EnableAutoDepthStencil;
+    D3DFORMAT AutoDepthStencilFormat;
+    DWORD Flags;
+    UINT FullScreen_RefreshRateInHz;
+    UINT FullScreen_PresentationInterval;
+};
+static_assert(sizeof(D3D8PresentParameters) == 0x34);
+
+struct D3D8SurfaceDesc {
+    D3DFORMAT Format;
+    D3DRESOURCETYPE Type;
+    DWORD Usage;
+    D3DPOOL Pool;
+    UINT Size;
+    D3DMULTISAMPLE_TYPE MultiSampleType;
+    UINT Width;
+    UINT Height;
+};
+static_assert(sizeof(D3D8SurfaceDesc) == 0x20);
+
+struct D3D8Caps {
+    D3DDEVTYPE DeviceType;
+    UINT AdapterOrdinal;
+    DWORD Caps;
+    DWORD Caps2;
+    DWORD Caps3;
+    DWORD PresentationIntervals;
+    DWORD CursorCaps;
+    DWORD DevCaps;
+    DWORD PrimitiveMiscCaps;
+    DWORD RasterCaps;
+    DWORD ZCmpCaps;
+    DWORD SrcBlendCaps;
+    DWORD DestBlendCaps;
+    DWORD AlphaCmpCaps;
+    DWORD ShadeCaps;
+    DWORD TextureCaps;
+    DWORD TextureFilterCaps;
+    DWORD CubeTextureFilterCaps;
+    DWORD VolumeTextureFilterCaps;
+    DWORD TextureAddressCaps;
+    DWORD VolumeTextureAddressCaps;
+    DWORD LineCaps;
+    DWORD MaxTextureWidth;
+    DWORD MaxTextureHeight;
+    DWORD MaxVolumeExtent;
+    DWORD MaxTextureRepeat;
+    DWORD MaxTextureAspectRatio;
+    DWORD MaxAnisotropy;
+    float MaxVertexW;
+    float GuardBandLeft;
+    float GuardBandTop;
+    float GuardBandRight;
+    float GuardBandBottom;
+    float ExtentsAdjust;
+    DWORD StencilCaps;
+    DWORD FVFCaps;
+    DWORD TextureOpCaps;
+    DWORD MaxTextureBlendStages;
+    DWORD MaxSimultaneousTextures;
+    DWORD VertexProcessingCaps;
+    DWORD MaxActiveLights;
+    DWORD MaxUserClipPlanes;
+    DWORD MaxVertexBlendMatrices;
+    DWORD MaxVertexBlendMatrixIndex;
+    float MaxPointSize;
+    DWORD MaxPrimitiveCount;
+    DWORD MaxVertexIndex;
+    DWORD MaxStreams;
+    DWORD MaxStreamStride;
+    DWORD VertexShaderVersion;
+    DWORD MaxVertexShaderConst;
+    DWORD PixelShaderVersion;
+    float MaxPixelShaderValue;
+};
+static_assert(sizeof(D3D8Caps) == 0xd4);
+
+void convert_caps(const D3DCAPS9& src, D3D8Caps& dst) {
+    dst.DeviceType = src.DeviceType;
+    dst.AdapterOrdinal = src.AdapterOrdinal;
+    dst.Caps = src.Caps;
+    dst.Caps2 = src.Caps2;
+    dst.Caps3 = src.Caps3;
+    dst.PresentationIntervals = src.PresentationIntervals;
+    dst.CursorCaps = src.CursorCaps;
+    dst.DevCaps = src.DevCaps;
+    dst.PrimitiveMiscCaps = src.PrimitiveMiscCaps;
+    dst.RasterCaps = src.RasterCaps;
+    dst.ZCmpCaps = src.ZCmpCaps;
+    dst.SrcBlendCaps = src.SrcBlendCaps;
+    dst.DestBlendCaps = src.DestBlendCaps;
+    dst.AlphaCmpCaps = src.AlphaCmpCaps;
+    dst.ShadeCaps = src.ShadeCaps;
+    dst.TextureCaps = src.TextureCaps;
+    dst.TextureFilterCaps = src.TextureFilterCaps;
+    dst.CubeTextureFilterCaps = src.CubeTextureFilterCaps;
+    dst.VolumeTextureFilterCaps = src.VolumeTextureFilterCaps;
+    dst.TextureAddressCaps = src.TextureAddressCaps;
+    dst.VolumeTextureAddressCaps = src.VolumeTextureAddressCaps;
+    dst.LineCaps = src.LineCaps;
+    dst.MaxTextureWidth = src.MaxTextureWidth;
+    dst.MaxTextureHeight = src.MaxTextureHeight;
+    dst.MaxVolumeExtent = src.MaxVolumeExtent;
+    dst.MaxTextureRepeat = src.MaxTextureRepeat;
+    dst.MaxTextureAspectRatio = src.MaxTextureAspectRatio;
+    dst.MaxAnisotropy = src.MaxAnisotropy;
+    dst.MaxVertexW = src.MaxVertexW;
+    dst.GuardBandLeft = src.GuardBandLeft;
+    dst.GuardBandTop = src.GuardBandTop;
+    dst.GuardBandRight = src.GuardBandRight;
+    dst.GuardBandBottom = src.GuardBandBottom;
+    dst.ExtentsAdjust = src.ExtentsAdjust;
+    dst.StencilCaps = src.StencilCaps;
+    dst.FVFCaps = src.FVFCaps;
+    dst.TextureOpCaps = src.TextureOpCaps;
+    dst.MaxTextureBlendStages = src.MaxTextureBlendStages;
+    dst.MaxSimultaneousTextures = src.MaxSimultaneousTextures;
+    dst.VertexProcessingCaps = src.VertexProcessingCaps;
+    dst.MaxActiveLights = src.MaxActiveLights;
+    dst.MaxUserClipPlanes = src.MaxUserClipPlanes;
+    dst.MaxVertexBlendMatrices = src.MaxVertexBlendMatrices;
+    dst.MaxVertexBlendMatrixIndex = src.MaxVertexBlendMatrixIndex;
+    dst.MaxPointSize = src.MaxPointSize;
+    dst.MaxPrimitiveCount = src.MaxPrimitiveCount;
+    dst.MaxVertexIndex = src.MaxVertexIndex;
+    dst.MaxStreams = src.MaxStreams;
+    dst.MaxStreamStride = src.MaxStreamStride;
+    dst.VertexShaderVersion = src.VertexShaderVersion;
+    dst.MaxVertexShaderConst = src.MaxVertexShaderConst;
+    dst.PixelShaderVersion = src.PixelShaderVersion;
+    dst.MaxPixelShaderValue = src.PixelShader1xMaxValue;
+}
+
+void convert_surface_desc(const D3DSURFACE_DESC& src, D3D8SurfaceDesc& dst) {
+    dst.Format = src.Format;
+    dst.Type = src.Type;
+    dst.Usage = src.Usage;
+    dst.Pool = src.Pool;
+    dst.Size = 0;
+    dst.MultiSampleType = src.MultiSampleType;
+    dst.Width = src.Width;
+    dst.Height = src.Height;
+}
+
+D3DPRESENT_PARAMETERS convert_present_params(const D3D8PresentParameters& src) {
+    D3DPRESENT_PARAMETERS dst{};
+    dst.BackBufferWidth = src.BackBufferWidth;
+    dst.BackBufferHeight = src.BackBufferHeight;
+    dst.BackBufferFormat = src.BackBufferFormat;
+    dst.BackBufferCount = src.BackBufferCount;
+    dst.MultiSampleType = src.MultiSampleType;
+    dst.MultiSampleQuality = 0;
+    dst.hDeviceWindow = src.hDeviceWindow;
+    dst.Windowed = src.Windowed;
+    dst.EnableAutoDepthStencil = src.EnableAutoDepthStencil;
+    dst.AutoDepthStencilFormat = src.AutoDepthStencilFormat;
+    dst.Flags = src.Flags;
+    dst.FullScreen_RefreshRateInHz = src.Windowed ? 0u : src.FullScreen_RefreshRateInHz;
+
+    // D3D8 D3DSWAPEFFECT_COPY_VSYNC (4) was removed in D3D9; map to COPY + INTERVAL_ONE.
+    if (src.SwapEffect == 4u) {
+        dst.SwapEffect = D3DSWAPEFFECT_COPY;
+        dst.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
+    } else {
+        dst.SwapEffect = static_cast<D3DSWAPEFFECT>(src.SwapEffect);
+        dst.PresentationInterval = src.FullScreen_PresentationInterval;
+    }
+
+    // In windowed mode with FLIP, D3D9 requires DISCARD or COPY.
+    if (dst.Windowed && dst.SwapEffect == D3DSWAPEFFECT_FLIP) {
+        dst.SwapEffect = D3DSWAPEFFECT_DISCARD;
+    }
+    if (dst.BackBufferCount == 0) {
+        dst.BackBufferCount = 1;
+    }
+    return dst;
+}
+
+bool map_tss_to_sampler(DWORD d3d8State, D3DSAMPLERSTATETYPE& outSamplerState) {
+    switch (d3d8State) {
+    case 13: outSamplerState = D3DSAMP_ADDRESSU; return true;
+    case 14: outSamplerState = D3DSAMP_ADDRESSV; return true;
+    case 15: outSamplerState = D3DSAMP_BORDERCOLOR; return true;
+    case 16: outSamplerState = D3DSAMP_MAGFILTER; return true;
+    case 17: outSamplerState = D3DSAMP_MINFILTER; return true;
+    case 18: outSamplerState = D3DSAMP_MIPFILTER; return true;
+    case 19: outSamplerState = D3DSAMP_MIPMAPLODBIAS; return true;
+    case 20: outSamplerState = D3DSAMP_MAXMIPLEVEL; return true;
+    case 21: outSamplerState = D3DSAMP_MAXANISOTROPY; return true;
+    case 25: outSamplerState = D3DSAMP_ADDRESSW; return true;
+    default: return false;
+    }
+}
+
+void map_vreg_semantic(Word reg, BYTE& usage, BYTE& usageIndex) {
+    switch (reg) {
+    case 0:  usage = D3DDECLUSAGE_POSITION; usageIndex = 0; break;
+    case 1:  usage = D3DDECLUSAGE_TEXCOORD; usageIndex = 0; break;
+    case 2:  usage = D3DDECLUSAGE_TEXCOORD; usageIndex = 1; break;
+    case 3:  usage = D3DDECLUSAGE_NORMAL;   usageIndex = 0; break;
+    case 4:  usage = D3DDECLUSAGE_NORMAL;   usageIndex = 1; break;
+    case 5:  usage = D3DDECLUSAGE_COLOR;    usageIndex = 0; break;
+    case 6:  usage = D3DDECLUSAGE_COLOR;    usageIndex = 1; break;
+    case 7:  usage = D3DDECLUSAGE_TEXCOORD; usageIndex = 2; break;
+    case 8:  usage = D3DDECLUSAGE_TEXCOORD; usageIndex = 3; break;
+    case 9:  usage = D3DDECLUSAGE_TEXCOORD; usageIndex = 4; break;
+    case 10: usage = D3DDECLUSAGE_TEXCOORD; usageIndex = 5; break;
+    case 11: usage = D3DDECLUSAGE_TEXCOORD; usageIndex = 6; break;
+    case 12: usage = D3DDECLUSAGE_TEXCOORD; usageIndex = 7; break;
+    case 13: usage = D3DDECLUSAGE_TANGENT;  usageIndex = 0; break;
+    case 14: usage = D3DDECLUSAGE_BINORMAL; usageIndex = 0; break;
+    default: usage = D3DDECLUSAGE_POSITION; usageIndex = 1; break;
+    }
+}
+
+struct DeclaredReg {
+    Word reg;
+    BYTE usage;
+    BYTE usageIndex;
+};
+
+struct ConstDef {
+    Word reg;
+    Word values[4];
+};
+
+bool translate_d3d8_vertex_decl(const DWORD* pDecl,
+                                PodVec<D3DVERTEXELEMENT9>& outElements,
+                                PodVec<DeclaredReg>& outRegs,
+                                PodVec<ConstDef>& outConsts) {
+    outElements.clear();
+    outRegs.clear();
+    outConsts.clear();
+    if (!pDecl) return false;
+
+    WORD stream = 0;
+    WORD offset = 0;
+    const DWORD* cur = pDecl;
+    while (*cur != 0xFFFFFFFFu) {
+        const DWORD token = *cur++;
+        const DWORD tokenType = (token >> 29) & 0x7u;
+        if (tokenType == 1u) {
+            // D3DVSD_TOKEN_STREAM
+            stream = static_cast<WORD>(token & 0xFu);
+            offset = 0;
+        } else if (tokenType == 2u) {
+            // D3DVSD_TOKEN_STREAMDATA
+            if (token & 0x10000000u) {
+                // D3DVSD_SKIP
+                const WORD skipCount = static_cast<WORD>((token >> 16) & 0xFu);
+                offset = static_cast<WORD>(offset + skipCount * 4u);
+            } else {
+                const Word reg = token & 0x1Fu;
+                const DWORD dataType = (token >> 16) & 0xFu;
+                BYTE declType = D3DDECLTYPE_FLOAT3;
+                WORD size = 12;
+                switch (dataType) {
+                case 0: declType = D3DDECLTYPE_FLOAT1;   size = 4;  break;
+                case 1: declType = D3DDECLTYPE_FLOAT2;   size = 8;  break;
+                case 2: declType = D3DDECLTYPE_FLOAT3;   size = 12; break;
+                case 3: declType = D3DDECLTYPE_FLOAT4;   size = 16; break;
+                case 4: declType = D3DDECLTYPE_D3DCOLOR; size = 4;  break;
+                case 5: declType = D3DDECLTYPE_UBYTE4;   size = 4;  break;
+                case 6: declType = D3DDECLTYPE_SHORT2;   size = 4;  break;
+                case 7: declType = D3DDECLTYPE_SHORT4;   size = 8;  break;
+                default: return false;
+                }
+                BYTE usage = 0, usageIndex = 0;
+                map_vreg_semantic(reg, usage, usageIndex);
+                D3DVERTEXELEMENT9 elem{};
+                elem.Stream = stream;
+                elem.Offset = offset;
+                elem.Type = declType;
+                elem.Method = D3DDECLMETHOD_DEFAULT;
+                elem.Usage = usage;
+                elem.UsageIndex = usageIndex;
+                outElements.push_back(elem);
+                outRegs.push_back({reg, usage, usageIndex});
+                offset = static_cast<WORD>(offset + size);
+            }
+        } else if (tokenType == 4u) {
+            // D3DVSD_TOKEN_CONSTMEM
+            const Word baseReg = token & 0x7Fu;
+            const Word count = (token >> 25) & 0xFu;
+            for (Word i = 0; i < count; ++i) {
+                ConstDef def{};
+                def.reg = baseReg + i;
+                def.values[0] = *cur++;
+                def.values[1] = *cur++;
+                def.values[2] = *cur++;
+                def.values[3] = *cur++;
+                outConsts.push_back(def);
+            }
+        } else if (tokenType == 0u) {
+            // NOP
+        } else {
+            break;
+        }
+    }
+    outElements.push_back(D3DDECL_END());
+    return true;
+}
+
+// Upgrades D3D8 vs.1.0/vs.1.1 bytecode to D3D9 vs_1_1 bytecode with dcl_* and def instructions.
+void upgrade_vs_bytecode_to_d3d9(const DWORD* pFunction,
+                                 const PodVec<DeclaredReg>& regs,
+                                 const PodVec<ConstDef>& consts,
+                                 PodVec<DWORD>& outCode) {
+    outCode.clear();
+    if (!pFunction) return;
+
+    DWORD version = pFunction[0];
+    if (version == 0xFFFE0100u) {
+        version = 0xFFFE0101u; // vs.1.0 -> vs_1_1
+    }
+    outCode.push_back(version);
+
+    // Emit D3DSIO_DCL for every declared input register.
+    for (const auto& r : regs) {
+        outCode.push_back(D3DSIO_DCL);
+        outCode.push_back(0x80000000u | (static_cast<DWORD>(r.usage) & 0x1Fu) |
+                          ((static_cast<DWORD>(r.usageIndex) & 0xFu) << 16));
+        outCode.push_back(0x800F0000u | (static_cast<DWORD>(D3DSPR_INPUT) << 28) | (r.reg & 0x7FFu));
+    }
+
+    // Emit D3DSIO_DEF for any constants embedded in the D3D8 vertex declaration.
+    for (const auto& c : consts) {
+        outCode.push_back(D3DSIO_DEF);
+        outCode.push_back(0x800F0000u | (static_cast<DWORD>(D3DSPR_CONST) << 28) | (c.reg & 0x7FFu));
+        outCode.push_back(c.values[0]);
+        outCode.push_back(c.values[1]);
+        outCode.push_back(c.values[2]);
+        outCode.push_back(c.values[3]);
+    }
+
+    // Copy instruction stream up to D3DVS_END (0x0000FFFF).
+    const DWORD* cur = pFunction + 1;
+    while (*cur != 0x0000FFFFu) {
+        const DWORD opToken = *cur++;
+        const DWORD opcode = opToken & 0xFFFFu;
+        if (opcode == D3DSIO_COMMENT) {
+            const DWORD commentWords = (opToken >> 16) & 0x7FFFu;
+            outCode.push_back(opToken);
+            for (DWORD i = 0; i < commentWords; ++i) {
+                outCode.push_back(*cur++);
+            }
+            continue;
+        }
+        outCode.push_back(opToken);
+        bool isFirstParam = true;
+        while ((*cur & 0x80000000u) != 0 && *cur != 0x0000FFFFu) {
+            DWORD param = *cur++;
+            if (isFirstParam && opcode != D3DSIO_DEF) {
+                // Normalize scalar rasterizer outputs (oFog=1, oPts=2) to write mask .x (0x00010000).
+                const DWORD regType = (param & D3DSP_REGTYPE_MASK) >> D3DSP_REGTYPE_SHIFT;
+                const DWORD regNum = param & D3DSP_REGNUM_MASK;
+                if (regType == D3DSPR_RASTOUT && (regNum == 1u || regNum == 2u)) {
+                    param = (param & ~D3DSP_WRITEMASK_ALL) | D3DSP_WRITEMASK_0;
+                }
+            }
+            isFirstParam = false;
+            outCode.push_back(param);
+        }
+    }
+    outCode.push_back(0x0000FFFFu);
+}
+
+class D3D9ApiWrapper;
+class D3D9DeviceWrapper;
+class D3D9SwapChainWrapper;
+class D3D9TextureWrapper;
+class D3D9SurfaceWrapper;
+class D3D9VertexBufferWrapper;
+class D3D9IndexBufferWrapper;
+
+// ---------------------------------------------------------------------------
+// IDirect3DSurface8 -> IDirect3DSurface9
+// ---------------------------------------------------------------------------
+class D3D9SurfaceWrapper {
+public:
+    D3D9SurfaceWrapper(D3D9DeviceWrapper* dev, IDirect3DSurface9* surf)
+        : device_(dev), surface_(surf), refs_(1) {}
+
+    ~D3D9SurfaceWrapper() {
+        if (surface_) surface_->Release();
+    }
+
+    IDirect3DSurface9* raw() const { return surface_; }
+
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj);
+    virtual ULONG STDMETHODCALLTYPE AddRef() { return ++refs_; }
+    virtual ULONG STDMETHODCALLTYPE Release() {
+        const ULONG r = --refs_;
+        if (r == 0) delete this;
+        return r;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(void** ppDevice);
+    virtual HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID refguid, const void* pData, DWORD SizeOfData, DWORD Flags) {
+        return surface_->SetPrivateData(refguid, pData, SizeOfData, Flags);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID refguid, void* pData, DWORD* pSizeOfData) {
+        return surface_->GetPrivateData(refguid, pData, pSizeOfData);
+    }
+    virtual HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID refguid) {
+        return surface_->FreePrivateData(refguid);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetContainer(REFIID riid, void** ppContainer);
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(D3D8SurfaceDesc* pDesc) {
+        if (!pDesc) return D3DERR_INVALIDCALL;
+        D3DSURFACE_DESC desc9{};
+        const HRESULT hr = surface_->GetDesc(&desc9);
+        if (SUCCEEDED(hr)) convert_surface_desc(desc9, *pDesc);
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE LockRect(D3DLOCKED_RECT* pLockedRect, const RECT* pRect, DWORD Flags) {
+        return surface_->LockRect(pLockedRect, pRect, Flags);
+    }
+    virtual HRESULT STDMETHODCALLTYPE UnlockRect() {
+        return surface_->UnlockRect();
+    }
+
+private:
+    D3D9DeviceWrapper* device_;
+    IDirect3DSurface9* surface_;
+    ULONG refs_;
+};
+
+// ---------------------------------------------------------------------------
+// IDirect3DTexture8 -> IDirect3DTexture9
+// ---------------------------------------------------------------------------
+class D3D9TextureWrapper {
+public:
+    D3D9TextureWrapper(D3D9DeviceWrapper* dev, IDirect3DTexture9* tex)
+        : device_(dev), texture_(tex), refs_(1) {}
+
+    ~D3D9TextureWrapper() {
+        if (texture_) texture_->Release();
+    }
+
+    IDirect3DTexture9* raw() const { return texture_; }
+
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj) {
+        if (!ppvObj) return E_POINTER;
+        if (IsEqualGUID(riid, IID_IUnknown) || IsEqualGUID(riid, kIID_IDirect3DTexture8)) {
+            *ppvObj = this;
+            AddRef();
+            return S_OK;
+        }
+        *ppvObj = nullptr;
+        return E_NOINTERFACE;
+    }
+    virtual ULONG STDMETHODCALLTYPE AddRef() { return ++refs_; }
+    virtual ULONG STDMETHODCALLTYPE Release() {
+        const ULONG r = --refs_;
+        if (r == 0) delete this;
+        return r;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(void** ppDevice);
+    virtual HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID refguid, const void* pData, DWORD SizeOfData, DWORD Flags) {
+        return texture_->SetPrivateData(refguid, pData, SizeOfData, Flags);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID refguid, void* pData, DWORD* pSizeOfData) {
+        return texture_->GetPrivateData(refguid, pData, pSizeOfData);
+    }
+    virtual HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID refguid) {
+        return texture_->FreePrivateData(refguid);
+    }
+    virtual DWORD STDMETHODCALLTYPE SetPriority(DWORD PriorityNew) {
+        return texture_->SetPriority(PriorityNew);
+    }
+    virtual DWORD STDMETHODCALLTYPE GetPriority() {
+        return texture_->GetPriority();
+    }
+    virtual void STDMETHODCALLTYPE PreLoad() {
+        texture_->PreLoad();
+    }
+    virtual D3DRESOURCETYPE STDMETHODCALLTYPE GetType() {
+        return texture_->GetType();
+    }
+    virtual DWORD STDMETHODCALLTYPE SetLOD(DWORD LODNew) {
+        return texture_->SetLOD(LODNew);
+    }
+    virtual DWORD STDMETHODCALLTYPE GetLOD() {
+        return texture_->GetLOD();
+    }
+    virtual DWORD STDMETHODCALLTYPE GetLevelCount() {
+        return texture_->GetLevelCount();
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT Level, D3D8SurfaceDesc* pDesc) {
+        if (!pDesc) return D3DERR_INVALIDCALL;
+        D3DSURFACE_DESC desc9{};
+        const HRESULT hr = texture_->GetLevelDesc(Level, &desc9);
+        if (SUCCEEDED(hr)) convert_surface_desc(desc9, *pDesc);
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetSurfaceLevel(UINT Level, void** ppSurfaceLevel) {
+        if (!ppSurfaceLevel) return D3DERR_INVALIDCALL;
+        *ppSurfaceLevel = nullptr;
+        IDirect3DSurface9* surf9 = nullptr;
+        const HRESULT hr = texture_->GetSurfaceLevel(Level, &surf9);
+        if (SUCCEEDED(hr) && surf9) {
+            *ppSurfaceLevel = new D3D9SurfaceWrapper(device_, surf9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE LockRect(UINT Level, D3DLOCKED_RECT* pLockedRect, const RECT* pRect, DWORD Flags) {
+        return texture_->LockRect(Level, pLockedRect, pRect, Flags);
+    }
+    virtual HRESULT STDMETHODCALLTYPE UnlockRect(UINT Level) {
+        return texture_->UnlockRect(Level);
+    }
+    virtual HRESULT STDMETHODCALLTYPE AddDirtyRect(const RECT* pDirtyRect) {
+        return texture_->AddDirtyRect(pDirtyRect);
+    }
+
+private:
+    D3D9DeviceWrapper* device_;
+    IDirect3DTexture9* texture_;
+    ULONG refs_;
+};
+
+// ---------------------------------------------------------------------------
+// IDirect3DVertexBuffer8 -> IDirect3DVertexBuffer9
+// ---------------------------------------------------------------------------
+class D3D9VertexBufferWrapper {
+public:
+    D3D9VertexBufferWrapper(D3D9DeviceWrapper* dev, IDirect3DVertexBuffer9* vb)
+        : device_(dev), vb_(vb), refs_(1) {}
+
+    ~D3D9VertexBufferWrapper() {
+        if (vb_) vb_->Release();
+    }
+
+    IDirect3DVertexBuffer9* raw() const { return vb_; }
+
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj) {
+        if (!ppvObj) return E_POINTER;
+        if (IsEqualGUID(riid, IID_IUnknown) || IsEqualGUID(riid, kIID_IDirect3DVertexBuffer8)) {
+            *ppvObj = this;
+            AddRef();
+            return S_OK;
+        }
+        *ppvObj = nullptr;
+        return E_NOINTERFACE;
+    }
+    virtual ULONG STDMETHODCALLTYPE AddRef() { return ++refs_; }
+    virtual ULONG STDMETHODCALLTYPE Release() {
+        const ULONG r = --refs_;
+        if (r == 0) delete this;
+        return r;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(void** ppDevice);
+    virtual HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID refguid, const void* pData, DWORD SizeOfData, DWORD Flags) {
+        return vb_->SetPrivateData(refguid, pData, SizeOfData, Flags);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID refguid, void* pData, DWORD* pSizeOfData) {
+        return vb_->GetPrivateData(refguid, pData, pSizeOfData);
+    }
+    virtual HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID refguid) {
+        return vb_->FreePrivateData(refguid);
+    }
+    virtual DWORD STDMETHODCALLTYPE SetPriority(DWORD PriorityNew) { return vb_->SetPriority(PriorityNew); }
+    virtual DWORD STDMETHODCALLTYPE GetPriority() { return vb_->GetPriority(); }
+    virtual void STDMETHODCALLTYPE PreLoad() { vb_->PreLoad(); }
+    virtual D3DRESOURCETYPE STDMETHODCALLTYPE GetType() { return vb_->GetType(); }
+    virtual HRESULT STDMETHODCALLTYPE Lock(UINT OffsetToLock, UINT SizeToLock, BYTE** ppbData, DWORD Flags) {
+        return vb_->Lock(OffsetToLock, SizeToLock, reinterpret_cast<void**>(ppbData), Flags);
+    }
+    virtual HRESULT STDMETHODCALLTYPE Unlock() { return vb_->Unlock(); }
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(D3DVERTEXBUFFER_DESC* pDesc) { return vb_->GetDesc(pDesc); }
+
+private:
+    D3D9DeviceWrapper* device_;
+    IDirect3DVertexBuffer9* vb_;
+    ULONG refs_;
+};
+
+// ---------------------------------------------------------------------------
+// IDirect3DIndexBuffer8 -> IDirect3DIndexBuffer9
+// ---------------------------------------------------------------------------
+class D3D9IndexBufferWrapper {
+public:
+    D3D9IndexBufferWrapper(D3D9DeviceWrapper* dev, IDirect3DIndexBuffer9* ib)
+        : device_(dev), ib_(ib), refs_(1) {}
+
+    ~D3D9IndexBufferWrapper() {
+        if (ib_) ib_->Release();
+    }
+
+    IDirect3DIndexBuffer9* raw() const { return ib_; }
+
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj) {
+        if (!ppvObj) return E_POINTER;
+        if (IsEqualGUID(riid, IID_IUnknown) || IsEqualGUID(riid, kIID_IDirect3DIndexBuffer8)) {
+            *ppvObj = this;
+            AddRef();
+            return S_OK;
+        }
+        *ppvObj = nullptr;
+        return E_NOINTERFACE;
+    }
+    virtual ULONG STDMETHODCALLTYPE AddRef() { return ++refs_; }
+    virtual ULONG STDMETHODCALLTYPE Release() {
+        const ULONG r = --refs_;
+        if (r == 0) delete this;
+        return r;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(void** ppDevice);
+    virtual HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID refguid, const void* pData, DWORD SizeOfData, DWORD Flags) {
+        return ib_->SetPrivateData(refguid, pData, SizeOfData, Flags);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID refguid, void* pData, DWORD* pSizeOfData) {
+        return ib_->GetPrivateData(refguid, pData, pSizeOfData);
+    }
+    virtual HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID refguid) {
+        return ib_->FreePrivateData(refguid);
+    }
+    virtual DWORD STDMETHODCALLTYPE SetPriority(DWORD PriorityNew) { return ib_->SetPriority(PriorityNew); }
+    virtual DWORD STDMETHODCALLTYPE GetPriority() { return ib_->GetPriority(); }
+    virtual void STDMETHODCALLTYPE PreLoad() { ib_->PreLoad(); }
+    virtual D3DRESOURCETYPE STDMETHODCALLTYPE GetType() { return ib_->GetType(); }
+    virtual HRESULT STDMETHODCALLTYPE Lock(UINT OffsetToLock, UINT SizeToLock, BYTE** ppbData, DWORD Flags) {
+        return ib_->Lock(OffsetToLock, SizeToLock, reinterpret_cast<void**>(ppbData), Flags);
+    }
+    virtual HRESULT STDMETHODCALLTYPE Unlock() { return ib_->Unlock(); }
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(D3DINDEXBUFFER_DESC* pDesc) { return ib_->GetDesc(pDesc); }
+
+private:
+    D3D9DeviceWrapper* device_;
+    IDirect3DIndexBuffer9* ib_;
+    ULONG refs_;
+};
+
+// ---------------------------------------------------------------------------
+// IDirect3DSwapChain8 -> IDirect3DSwapChain9
+// ---------------------------------------------------------------------------
+class D3D9SwapChainWrapper {
+public:
+    D3D9SwapChainWrapper(D3D9DeviceWrapper* dev, IDirect3DSwapChain9* sc)
+        : device_(dev), swapChain_(sc), refs_(1) {}
+
+    ~D3D9SwapChainWrapper() {
+        if (swapChain_) swapChain_->Release();
+    }
+
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj) {
+        if (!ppvObj) return E_POINTER;
+        if (IsEqualGUID(riid, IID_IUnknown)) {
+            *ppvObj = this;
+            AddRef();
+            return S_OK;
+        }
+        *ppvObj = nullptr;
+        return E_NOINTERFACE;
+    }
+    virtual ULONG STDMETHODCALLTYPE AddRef() { return ++refs_; }
+    virtual ULONG STDMETHODCALLTYPE Release() {
+        const ULONG r = --refs_;
+        if (r == 0) delete this;
+        return r;
+    }
+    virtual HRESULT STDMETHODCALLTYPE Present(const RECT* pSourceRect, const RECT* pDestRect,
+                                              HWND hDestWindowOverride, const RGNDATA* pDirtyRegion) {
+        return swapChain_->Present(pSourceRect, pDestRect, hDestWindowOverride, pDirtyRegion, 0);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetBackBuffer(UINT BackBuffer, D3DBACKBUFFER_TYPE Type, void** ppBackBuffer) {
+        if (!ppBackBuffer) return D3DERR_INVALIDCALL;
+        *ppBackBuffer = nullptr;
+        IDirect3DSurface9* surf9 = nullptr;
+        const HRESULT hr = swapChain_->GetBackBuffer(BackBuffer, Type, &surf9);
+        if (SUCCEEDED(hr) && surf9) {
+            *ppBackBuffer = new D3D9SurfaceWrapper(device_, surf9);
+        }
+        return hr;
+    }
+
+private:
+    D3D9DeviceWrapper* device_;
+    IDirect3DSwapChain9* swapChain_;
+    ULONG refs_;
+};
+
+// ---------------------------------------------------------------------------
+// IDirect3DDevice8 -> IDirect3DDevice9
+// ---------------------------------------------------------------------------
+class D3D9DeviceWrapper {
+public:
+    D3D9DeviceWrapper(D3D9ApiWrapper* api, IDirect3DDevice9* dev)
+        : api_(api), device_(dev), refs_(1) {}
+
+    ~D3D9DeviceWrapper();
+
+    IDirect3DDevice9* raw() const { return device_; }
+
+    // 0x00..0x08 IUnknown
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj) {
+        if (!ppvObj) return E_POINTER;
+        if (IsEqualGUID(riid, IID_IUnknown)) {
+            *ppvObj = this;
+            AddRef();
+            return S_OK;
+        }
+        *ppvObj = nullptr;
+        return E_NOINTERFACE;
+    }
+    virtual ULONG STDMETHODCALLTYPE AddRef() { return ++refs_; }
+    virtual ULONG STDMETHODCALLTYPE Release() {
+        const ULONG r = --refs_;
+        if (r == 0) delete this;
+        return r;
+    }
+
+    // 0x0C..0x18
+    virtual HRESULT STDMETHODCALLTYPE TestCooperativeLevel() {
+        return device_->TestCooperativeLevel();
+    }
+    virtual UINT STDMETHODCALLTYPE GetAvailableTextureMem() {
+        return device_->GetAvailableTextureMem();
+    }
+    virtual HRESULT STDMETHODCALLTYPE ResourceManagerDiscardBytes(DWORD) {
+        return device_->EvictManagedResources();
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetDirect3D(void** ppD3D8);
+
+    // 0x1C..0x30
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(D3D8Caps* pCaps) {
+        if (!pCaps) return D3DERR_INVALIDCALL;
+        D3DCAPS9 caps9{};
+        const HRESULT hr = device_->GetDeviceCaps(&caps9);
+        if (SUCCEEDED(hr)) convert_caps(caps9, *pCaps);
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetDisplayMode(D3DDISPLAYMODE* pMode) {
+        return device_->GetDisplayMode(0, pMode);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetCreationParameters(D3DDEVICE_CREATION_PARAMETERS* pParameters) {
+        return device_->GetCreationParameters(pParameters);
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetCursorProperties(UINT XHotSpot, UINT YHotSpot, void* pCursorBitmap) {
+        auto* surf = static_cast<D3D9SurfaceWrapper*>(pCursorBitmap);
+        return device_->SetCursorProperties(XHotSpot, YHotSpot, surf ? surf->raw() : nullptr);
+    }
+    virtual void STDMETHODCALLTYPE SetCursorPosition(int X, int Y, DWORD Flags) {
+        device_->SetCursorPosition(X, Y, Flags);
+    }
+    virtual BOOL STDMETHODCALLTYPE ShowCursor(BOOL bShow) {
+        return device_->ShowCursor(bShow);
+    }
+
+    // 0x34..0x4C
+    virtual HRESULT STDMETHODCALLTYPE CreateAdditionalSwapChain(D3D8PresentParameters* pPP8, void** ppSwapChain) {
+        if (!pPP8 || !ppSwapChain) return D3DERR_INVALIDCALL;
+        *ppSwapChain = nullptr;
+        D3DPRESENT_PARAMETERS pp9 = convert_present_params(*pPP8);
+        IDirect3DSwapChain9* sc9 = nullptr;
+        const HRESULT hr = device_->CreateAdditionalSwapChain(&pp9, &sc9);
+        if (SUCCEEDED(hr) && sc9) {
+            *ppSwapChain = new D3D9SwapChainWrapper(this, sc9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE Reset(D3D8PresentParameters* pPP8) {
+        if (!pPP8) return D3DERR_INVALIDCALL;
+        D3DPRESENT_PARAMETERS pp9 = convert_present_params(*pPP8);
+        return device_->Reset(&pp9);
+    }
+    virtual HRESULT STDMETHODCALLTYPE Present(const RECT* pSourceRect, const RECT* pDestRect,
+                                              HWND hDestWindowOverride, const RGNDATA* pDirtyRegion) {
+        return device_->Present(pSourceRect, pDestRect, hDestWindowOverride, pDirtyRegion);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetBackBuffer(UINT BackBuffer, D3DBACKBUFFER_TYPE Type, void** ppBackBuffer) {
+        if (!ppBackBuffer) return D3DERR_INVALIDCALL;
+        *ppBackBuffer = nullptr;
+        IDirect3DSurface9* surf9 = nullptr;
+        const HRESULT hr = device_->GetBackBuffer(0, BackBuffer, Type, &surf9);
+        if (SUCCEEDED(hr) && surf9) {
+            *ppBackBuffer = new D3D9SurfaceWrapper(this, surf9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetRasterStatus(D3DRASTER_STATUS* pRasterStatus) {
+        return device_->GetRasterStatus(0, pRasterStatus);
+    }
+    virtual void STDMETHODCALLTYPE SetGammaRamp(DWORD Flags, const D3DGAMMARAMP* pRamp) {
+        device_->SetGammaRamp(0, Flags, pRamp);
+    }
+    virtual void STDMETHODCALLTYPE GetGammaRamp(D3DGAMMARAMP* pRamp) {
+        device_->GetGammaRamp(0, pRamp);
+    }
+
+    // 0x50..0x78 Resource creation & surface transfers
+    virtual HRESULT STDMETHODCALLTYPE CreateTexture(UINT Width, UINT Height, UINT Levels, DWORD Usage,
+                                                    D3DFORMAT Format, D3DPOOL Pool, void** ppTexture) {
+        if (!ppTexture) return D3DERR_INVALIDCALL;
+        *ppTexture = nullptr;
+        IDirect3DTexture9* tex9 = nullptr;
+        const HRESULT hr = device_->CreateTexture(Width, Height, Levels, Usage, Format, Pool, &tex9, nullptr);
+        if (SUCCEEDED(hr) && tex9) {
+            *ppTexture = new D3D9TextureWrapper(this, tex9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CreateVolumeTexture(UINT, UINT, UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, void**) {
+        return E_NOTIMPL;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CreateCubeTexture(UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, void**) {
+        return E_NOTIMPL;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CreateVertexBuffer(UINT Length, DWORD Usage, DWORD FVF, D3DPOOL Pool, void** ppVB) {
+        if (!ppVB) return D3DERR_INVALIDCALL;
+        *ppVB = nullptr;
+        IDirect3DVertexBuffer9* vb9 = nullptr;
+        const HRESULT hr = device_->CreateVertexBuffer(Length, Usage, FVF, Pool, &vb9, nullptr);
+        if (SUCCEEDED(hr) && vb9) {
+            *ppVB = new D3D9VertexBufferWrapper(this, vb9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CreateIndexBuffer(UINT Length, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, void** ppIB) {
+        if (!ppIB) return D3DERR_INVALIDCALL;
+        *ppIB = nullptr;
+        IDirect3DIndexBuffer9* ib9 = nullptr;
+        const HRESULT hr = device_->CreateIndexBuffer(Length, Usage, Format, Pool, &ib9, nullptr);
+        if (SUCCEEDED(hr) && ib9) {
+            *ppIB = new D3D9IndexBufferWrapper(this, ib9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CreateRenderTarget(UINT Width, UINT Height, D3DFORMAT Format,
+                                                         D3DMULTISAMPLE_TYPE MultiSample, BOOL Lockable, void** ppSurface) {
+        if (!ppSurface) return D3DERR_INVALIDCALL;
+        *ppSurface = nullptr;
+        IDirect3DSurface9* surf9 = nullptr;
+        const HRESULT hr = device_->CreateRenderTarget(Width, Height, Format, MultiSample, 0, Lockable, &surf9, nullptr);
+        if (SUCCEEDED(hr) && surf9) {
+            *ppSurface = new D3D9SurfaceWrapper(this, surf9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CreateDepthStencilSurface(UINT Width, UINT Height, D3DFORMAT Format,
+                                                                D3DMULTISAMPLE_TYPE MultiSample, void** ppSurface) {
+        if (!ppSurface) return D3DERR_INVALIDCALL;
+        *ppSurface = nullptr;
+        IDirect3DSurface9* surf9 = nullptr;
+        const HRESULT hr = device_->CreateDepthStencilSurface(Width, Height, Format, MultiSample, 0, FALSE, &surf9, nullptr);
+        if (SUCCEEDED(hr) && surf9) {
+            *ppSurface = new D3D9SurfaceWrapper(this, surf9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CreateImageSurface(UINT Width, UINT Height, D3DFORMAT Format, void** ppSurface) {
+        if (!ppSurface) return D3DERR_INVALIDCALL;
+        *ppSurface = nullptr;
+        IDirect3DSurface9* surf9 = nullptr;
+        HRESULT hr = device_->CreateOffscreenPlainSurface(Width, Height, Format, D3DPOOL_SYSTEMMEM, &surf9, nullptr);
+        if (FAILED(hr)) {
+            hr = device_->CreateOffscreenPlainSurface(Width, Height, Format, D3DPOOL_SCRATCH, &surf9, nullptr);
+        }
+        if (SUCCEEDED(hr) && surf9) {
+            *ppSurface = new D3D9SurfaceWrapper(this, surf9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CopyRects(void* pSourceSurface, const RECT* pSourceRectsArray, UINT cRects,
+                                                void* pDestinationSurface, const POINT* pDestPointsArray) {
+        auto* srcWrap = static_cast<D3D9SurfaceWrapper*>(pSourceSurface);
+        auto* dstWrap = static_cast<D3D9SurfaceWrapper*>(pDestinationSurface);
+        if (!srcWrap || !dstWrap) return D3DERR_INVALIDCALL;
+        IDirect3DSurface9* src = srcWrap->raw();
+        IDirect3DSurface9* dst = dstWrap->raw();
+
+        D3DSURFACE_DESC srcDesc{}, dstDesc{};
+        if (FAILED(src->GetDesc(&srcDesc)) || FAILED(dst->GetDesc(&dstDesc))) {
+            return D3DERR_INVALIDCALL;
+        }
+
+        const UINT count = (cRects == 0 || !pSourceRectsArray) ? 1u : cRects;
+        for (UINT i = 0; i < count; ++i) {
+            RECT sr = (cRects == 0 || !pSourceRectsArray)
+                          ? RECT{0, 0, static_cast<LONG>(srcDesc.Width), static_cast<LONG>(srcDesc.Height)}
+                          : pSourceRectsArray[i];
+            POINT dp = pDestPointsArray ? pDestPointsArray[i] : POINT{0, 0};
+            RECT dr{dp.x, dp.y, dp.x + (sr.right - sr.left), dp.y + (sr.bottom - sr.top)};
+
+            if (srcDesc.Pool == D3DPOOL_SYSTEMMEM && dstDesc.Pool == D3DPOOL_DEFAULT) {
+                const HRESULT hr = device_->UpdateSurface(src, &sr, dst, &dp);
+                if (FAILED(hr)) return hr;
+            } else if (srcDesc.Pool == D3DPOOL_DEFAULT && dstDesc.Pool == D3DPOOL_SYSTEMMEM) {
+                const HRESULT hr = device_->GetRenderTargetData(src, dst);
+                if (FAILED(hr)) return hr;
+            } else if (srcDesc.Pool == D3DPOOL_DEFAULT && dstDesc.Pool == D3DPOOL_DEFAULT) {
+                const HRESULT hr = device_->StretchRect(src, &sr, dst, &dr, D3DTEXF_NONE);
+                if (FAILED(hr)) return hr;
+            } else {
+                // Lockable CPU-to-CPU copy (SYSTEMMEM/SCRATCH/MANAGED).
+                D3DLOCKED_RECT sl{}, dl{};
+                HRESULT hr = src->LockRect(&sl, &sr, D3DLOCK_READONLY);
+                if (FAILED(hr)) return hr;
+                hr = dst->LockRect(&dl, &dr, 0);
+                if (FAILED(hr)) {
+                    src->UnlockRect();
+                    return hr;
+                }
+                const LONG w = sr.right - sr.left;
+                const LONG h = sr.bottom - sr.top;
+                const bool dxt1 = (srcDesc.Format == D3DFMT_DXT1);
+                const bool dxtN = (srcDesc.Format == D3DFMT_DXT2 || srcDesc.Format == D3DFMT_DXT3 ||
+                                   srcDesc.Format == D3DFMT_DXT4 || srcDesc.Format == D3DFMT_DXT5);
+                if (dxt1 || dxtN) {
+                    const LONG rows = (std::max)(1L, (h + 3) / 4);
+                    const std::size_t rowBytes = static_cast<std::size_t>((std::max)(1L, (w + 3) / 4)) * (dxt1 ? 8u : 16u);
+                    for (LONG r = 0; r < rows; ++r) {
+                        std::memcpy(static_cast<std::uint8_t*>(dl.pBits) + r * dl.Pitch,
+                                    static_cast<const std::uint8_t*>(sl.pBits) + r * sl.Pitch, rowBytes);
+                    }
+                } else {
+                    std::size_t bpp = 4;
+                    switch (srcDesc.Format) {
+                    case D3DFMT_R8G8B8: bpp = 3; break;
+                    case D3DFMT_R5G6B5: case D3DFMT_X1R5G5B5: case D3DFMT_A1R5G5B5:
+                    case D3DFMT_A4R4G4B4: case D3DFMT_X4R4G4B4: case D3DFMT_A8L8:
+                    case D3DFMT_V8U8: case D3DFMT_L6V5U5: bpp = 2; break;
+                    case D3DFMT_A8: case D3DFMT_L8: case D3DFMT_P8: case D3DFMT_R3G3B2: bpp = 1; break;
+                    default: bpp = 4; break;
+                    }
+                    const std::size_t rowBytes = static_cast<std::size_t>(w) * bpp;
+                    for (LONG y = 0; y < h; ++y) {
+                        std::memcpy(static_cast<std::uint8_t*>(dl.pBits) + y * dl.Pitch,
+                                    static_cast<const std::uint8_t*>(sl.pBits) + y * sl.Pitch, rowBytes);
+                    }
+                }
+                dst->UnlockRect();
+                src->UnlockRect();
+            }
+        }
+        return D3D_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE UpdateTexture(void* pSourceTexture, void* pDestinationTexture) {
+        auto* src = static_cast<D3D9TextureWrapper*>(pSourceTexture);
+        auto* dst = static_cast<D3D9TextureWrapper*>(pDestinationTexture);
+        return device_->UpdateTexture(src ? src->raw() : nullptr, dst ? dst->raw() : nullptr);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetFrontBuffer(void* pDestSurface) {
+        auto* dst = static_cast<D3D9SurfaceWrapper*>(pDestSurface);
+        return device_->GetFrontBufferData(0, dst ? dst->raw() : nullptr);
+    }
+
+    // 0x7C..0xA4 Render targets, scene, clear, transforms, viewport
+    virtual HRESULT STDMETHODCALLTYPE SetRenderTarget(void* pRenderTarget, void* pNewZStencil) {
+        HRESULT hr = D3D_OK;
+        if (pRenderTarget) {
+            auto* rt = static_cast<D3D9SurfaceWrapper*>(pRenderTarget);
+            hr = device_->SetRenderTarget(0, rt->raw());
+            if (FAILED(hr)) return hr;
+        }
+        auto* ds = static_cast<D3D9SurfaceWrapper*>(pNewZStencil);
+        return device_->SetDepthStencilSurface(ds ? ds->raw() : nullptr);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetRenderTarget(void** ppRenderTarget) {
+        if (!ppRenderTarget) return D3DERR_INVALIDCALL;
+        *ppRenderTarget = nullptr;
+        IDirect3DSurface9* rt9 = nullptr;
+        const HRESULT hr = device_->GetRenderTarget(0, &rt9);
+        if (SUCCEEDED(hr) && rt9) {
+            *ppRenderTarget = new D3D9SurfaceWrapper(this, rt9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetDepthStencilSurface(void** ppZStencilSurface) {
+        if (!ppZStencilSurface) return D3DERR_INVALIDCALL;
+        *ppZStencilSurface = nullptr;
+        IDirect3DSurface9* ds9 = nullptr;
+        const HRESULT hr = device_->GetDepthStencilSurface(&ds9);
+        if (SUCCEEDED(hr) && ds9) {
+            *ppZStencilSurface = new D3D9SurfaceWrapper(this, ds9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE BeginScene() { return device_->BeginScene(); }
+    virtual HRESULT STDMETHODCALLTYPE EndScene() { return device_->EndScene(); }
+    virtual HRESULT STDMETHODCALLTYPE Clear(DWORD Count, const D3DRECT* pRects, DWORD Flags,
+                                            D3DCOLOR Color, float Z, DWORD Stencil) {
+        return device_->Clear(Count, pRects, Flags, Color, Z, Stencil);
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetTransform(D3DTRANSFORMSTATETYPE State, const D3DMATRIX* pMatrix) {
+        return device_->SetTransform(State, pMatrix);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetTransform(D3DTRANSFORMSTATETYPE State, D3DMATRIX* pMatrix) {
+        return device_->GetTransform(State, pMatrix);
+    }
+    virtual HRESULT STDMETHODCALLTYPE MultiplyTransform(D3DTRANSFORMSTATETYPE State, const D3DMATRIX* pMatrix) {
+        return device_->MultiplyTransform(State, pMatrix);
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetViewport(const D3DVIEWPORT9* pViewport) {
+        return device_->SetViewport(pViewport);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetViewport(D3DVIEWPORT9* pViewport) {
+        return device_->GetViewport(pViewport);
+    }
+
+    // 0xA8..0xCC Material, lights, clip planes, render states
+    virtual HRESULT STDMETHODCALLTYPE SetMaterial(const D3DMATERIAL9* pMaterial) {
+        return device_->SetMaterial(pMaterial);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetMaterial(D3DMATERIAL9* pMaterial) {
+        return device_->GetMaterial(pMaterial);
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetLight(DWORD Index, const D3DLIGHT9* pLight) {
+        return device_->SetLight(Index, pLight);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetLight(DWORD Index, D3DLIGHT9* pLight) {
+        return device_->GetLight(Index, pLight);
+    }
+    virtual HRESULT STDMETHODCALLTYPE LightEnable(DWORD Index, BOOL Enable) {
+        return device_->LightEnable(Index, Enable);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetLightEnable(DWORD Index, BOOL* pEnable) {
+        return device_->GetLightEnable(Index, pEnable);
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetClipPlane(DWORD Index, const float* pPlane) {
+        return device_->SetClipPlane(Index, pPlane);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetClipPlane(DWORD Index, float* pPlane) {
+        return device_->GetClipPlane(Index, pPlane);
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetRenderState(DWORD State, DWORD Value) {
+        switch (State) {
+        case 10:  // D3DRS_LINEPATTERN (removed in D3D9)
+        case 30:  // D3DRS_ZVISIBLE (removed in D3D9)
+        case 40:  // D3DRS_EDGEANTIALIAS (removed in D3D9)
+        case 164: // D3DRS_PATCHSEGMENTS (removed in D3D9)
+            return D3D_OK;
+        case 47: { // D3DRS_ZBIAS -> D3DRS_DEPTHBIAS
+            const float bias = -static_cast<float>(Value) * 0.00001f;
+            DWORD bits = 0;
+            std::memcpy(&bits, &bias, sizeof(bits));
+            return device_->SetRenderState(D3DRS_DEPTHBIAS, bits);
+        }
+        case 153: // D3DRS_SOFTWAREVERTEXPROCESSING
+            return device_->SetSoftwareVertexProcessing(Value != 0);
+        default:
+            return device_->SetRenderState(static_cast<D3DRENDERSTATETYPE>(State), Value);
+        }
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetRenderState(DWORD State, DWORD* pValue) {
+        if (!pValue) return D3DERR_INVALIDCALL;
+        switch (State) {
+        case 10: case 30: case 40: case 164:
+            *pValue = 0;
+            return D3D_OK;
+        case 47:
+            *pValue = 0;
+            return D3D_OK;
+        case 153:
+            *pValue = device_->GetSoftwareVertexProcessing() ? 1u : 0u;
+            return D3D_OK;
+        default:
+            return device_->GetRenderState(static_cast<D3DRENDERSTATETYPE>(State), pValue);
+        }
+    }
+
+    // 0xD0..0xE4 State blocks (D3D8 DWORD tokens <-> IDirect3DStateBlock9*)
+    virtual HRESULT STDMETHODCALLTYPE BeginStateBlock() {
+        return device_->BeginStateBlock();
+    }
+    virtual HRESULT STDMETHODCALLTYPE EndStateBlock(DWORD* pToken) {
+        if (!pToken) return D3DERR_INVALIDCALL;
+        *pToken = 0;
+        IDirect3DStateBlock9* sb = nullptr;
+        const HRESULT hr = device_->EndStateBlock(&sb);
+        if (SUCCEEDED(hr) && sb) {
+            *pToken = alloc_state_block(sb);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE ApplyStateBlock(DWORD Token) {
+        IDirect3DStateBlock9* sb = get_state_block(Token);
+        return sb ? sb->Apply() : D3DERR_INVALIDCALL;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CaptureStateBlock(DWORD Token) {
+        IDirect3DStateBlock9* sb = get_state_block(Token);
+        return sb ? sb->Capture() : D3DERR_INVALIDCALL;
+    }
+    virtual HRESULT STDMETHODCALLTYPE DeleteStateBlock(DWORD Token) {
+        if (Token == 0 || Token > stateBlocks_.size()) return D3D_OK;
+        if (auto* sb = stateBlocks_[Token - 1]) {
+            sb->Release();
+            stateBlocks_[Token - 1] = nullptr;
+        }
+        return D3D_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE CreateStateBlock(D3DSTATEBLOCKTYPE Type, DWORD* pToken) {
+        if (!pToken) return D3DERR_INVALIDCALL;
+        *pToken = 0;
+        IDirect3DStateBlock9* sb = nullptr;
+        const HRESULT hr = device_->CreateStateBlock(Type, &sb);
+        if (SUCCEEDED(hr) && sb) {
+            *pToken = alloc_state_block(sb);
+        }
+        return hr;
+    }
+
+    // 0xE8..0x114 Clip status, textures, texture stage/sampler states, validate, palettes
+    virtual HRESULT STDMETHODCALLTYPE SetClipStatus(const D3DCLIPSTATUS9* pClipStatus) {
+        return device_->SetClipStatus(pClipStatus);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetClipStatus(D3DCLIPSTATUS9* pClipStatus) {
+        return device_->GetClipStatus(pClipStatus);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetTexture(DWORD Stage, void** ppTexture) {
+        if (!ppTexture) return D3DERR_INVALIDCALL;
+        *ppTexture = nullptr;
+        IDirect3DBaseTexture9* base = nullptr;
+        const HRESULT hr = device_->GetTexture(Stage, &base);
+        if (SUCCEEDED(hr) && base) {
+            IDirect3DTexture9* tex9 = nullptr;
+            if (SUCCEEDED(base->QueryInterface(__uuidof(IDirect3DTexture9), reinterpret_cast<void**>(&tex9)))) {
+                *ppTexture = new D3D9TextureWrapper(this, tex9);
+            }
+            base->Release();
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetTexture(DWORD Stage, void* pTexture) {
+        auto* tex = static_cast<D3D9TextureWrapper*>(pTexture);
+        return device_->SetTexture(Stage, tex ? tex->raw() : nullptr);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetTextureStageState(DWORD Stage, DWORD Type, DWORD* pValue) {
+        D3DSAMPLERSTATETYPE samp{};
+        if (map_tss_to_sampler(Type, samp)) {
+            return device_->GetSamplerState(Stage, samp, pValue);
+        }
+        return device_->GetTextureStageState(Stage, static_cast<D3DTEXTURESTAGESTATETYPE>(Type), pValue);
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetTextureStageState(DWORD Stage, DWORD Type, DWORD Value) {
+        D3DSAMPLERSTATETYPE samp{};
+        if (map_tss_to_sampler(Type, samp)) {
+            return device_->SetSamplerState(Stage, samp, Value);
+        }
+        return device_->SetTextureStageState(Stage, static_cast<D3DTEXTURESTAGESTATETYPE>(Type), Value);
+    }
+    virtual HRESULT STDMETHODCALLTYPE ValidateDevice(DWORD* pNumPasses) {
+        return device_->ValidateDevice(pNumPasses);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetInfo(DWORD, void*, DWORD) {
+        return S_FALSE;
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetPaletteEntries(UINT PaletteNumber, const PALETTEENTRY* pEntries) {
+        return device_->SetPaletteEntries(PaletteNumber, pEntries);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetPaletteEntries(UINT PaletteNumber, PALETTEENTRY* pEntries) {
+        return device_->GetPaletteEntries(PaletteNumber, pEntries);
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetCurrentTexturePalette(UINT PaletteNumber) {
+        return device_->SetCurrentTexturePalette(PaletteNumber);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetCurrentTexturePalette(UINT* pPaletteNumber) {
+        return device_->GetCurrentTexturePalette(pPaletteNumber);
+    }
+
+    // 0x118..0x128 Draw calls
+    virtual HRESULT STDMETHODCALLTYPE DrawPrimitive(D3DPRIMITIVETYPE PrimitiveType, UINT StartVertex, UINT PrimitiveCount) {
+        return device_->DrawPrimitive(PrimitiveType, StartVertex, PrimitiveCount);
+    }
+    virtual HRESULT STDMETHODCALLTYPE DrawIndexedPrimitive(D3DPRIMITIVETYPE Type, UINT minIndex, UINT NumVertices,
+                                                           UINT startIndex, UINT primCount) {
+        return device_->DrawIndexedPrimitive(Type, baseVertexIndex_, minIndex, NumVertices, startIndex, primCount);
+    }
+    virtual HRESULT STDMETHODCALLTYPE DrawPrimitiveUP(D3DPRIMITIVETYPE PrimitiveType, UINT PrimitiveCount,
+                                                      const void* pVertexStreamZeroData, UINT VertexStreamZeroStride) {
+        return device_->DrawPrimitiveUP(PrimitiveType, PrimitiveCount, pVertexStreamZeroData, VertexStreamZeroStride);
+    }
+    virtual HRESULT STDMETHODCALLTYPE DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE PrimitiveType, UINT MinVertexIndex,
+                                                             UINT NumVertexIndices, UINT PrimitiveCount,
+                                                             const void* pIndexData, D3DFORMAT IndexDataFormat,
+                                                             const void* pVertexStreamZeroData, UINT VertexStreamZeroStride) {
+        return device_->DrawIndexedPrimitiveUP(PrimitiveType, MinVertexIndex, NumVertexIndices, PrimitiveCount,
+                                               pIndexData, IndexDataFormat, pVertexStreamZeroData, VertexStreamZeroStride);
+    }
+    virtual HRESULT STDMETHODCALLTYPE ProcessVertices(UINT SrcStartIndex, UINT DestIndex, UINT VertexCount,
+                                                      void* pDestBuffer, DWORD Flags) {
+        auto* vb = static_cast<D3D9VertexBufferWrapper*>(pDestBuffer);
+        return device_->ProcessVertices(SrcStartIndex, DestIndex, VertexCount, vb ? vb->raw() : nullptr, nullptr, Flags);
+    }
+
+    // 0x12C..0x148 Vertex shaders & FVFs
+    virtual HRESULT STDMETHODCALLTYPE CreateVertexShader(const DWORD* pDeclaration, const DWORD* pFunction,
+                                                         DWORD* pHandle, DWORD) {
+        if (!pDeclaration || !pHandle) return D3DERR_INVALIDCALL;
+        *pHandle = 0;
+
+        PodVec<D3DVERTEXELEMENT9> elements;
+        PodVec<DeclaredReg> regs;
+        PodVec<ConstDef> consts;
+        if (!translate_d3d8_vertex_decl(pDeclaration, elements, regs, consts)) {
+            return D3DERR_INVALIDCALL;
+        }
+
+        IDirect3DVertexDeclaration9* decl9 = nullptr;
+        HRESULT hr = device_->CreateVertexDeclaration(elements.data(), &decl9);
+        if (FAILED(hr)) return hr;
+
+        IDirect3DVertexShader9* vs9 = nullptr;
+        if (pFunction) {
+            PodVec<DWORD> upgraded;
+            upgrade_vs_bytecode_to_d3d9(pFunction, regs, consts, upgraded);
+            hr = device_->CreateVertexShader(upgraded.data(), &vs9);
+            if (FAILED(hr)) {
+                decl9->Release();
+                return hr;
+            }
+        }
+
+        const DWORD slot = alloc_vertex_shader({decl9, vs9});
+        *pHandle = (slot << 1) | 1u; // Bit 0 set => custom shader handle (never collides with FVF).
+        return D3D_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetVertexShader(DWORD Handle) {
+        currentVertexShader_ = Handle;
+        if ((Handle & 1u) == 0u) {
+            device_->SetVertexShader(nullptr);
+            return device_->SetFVF(Handle);
+        }
+        const DWORD slot = Handle >> 1;
+        if (slot == 0 || slot > vertexShaders_.size()) return D3DERR_INVALIDCALL;
+        const auto& entry = vertexShaders_[slot - 1];
+        if (!entry.decl) return D3DERR_INVALIDCALL;
+        HRESULT hr = device_->SetVertexDeclaration(entry.decl);
+        if (FAILED(hr)) return hr;
+        return device_->SetVertexShader(entry.vs);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetVertexShader(DWORD* pHandle) {
+        if (!pHandle) return D3DERR_INVALIDCALL;
+        *pHandle = currentVertexShader_;
+        return D3D_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE DeleteVertexShader(DWORD Handle) {
+        if ((Handle & 1u) == 0u) return D3D_OK;
+        const DWORD slot = Handle >> 1;
+        if (slot == 0 || slot > vertexShaders_.size()) return D3D_OK;
+        auto& entry = vertexShaders_[slot - 1];
+        if (entry.vs) {
+            entry.vs->Release();
+            entry.vs = nullptr;
+        }
+        if (entry.decl) {
+            entry.decl->Release();
+            entry.decl = nullptr;
+        }
+        return D3D_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetVertexShaderConstant(DWORD Register, const void* pConstantData, DWORD ConstantCount) {
+        return device_->SetVertexShaderConstantF(Register, static_cast<const float*>(pConstantData), ConstantCount);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetVertexShaderConstant(DWORD Register, void* pConstantData, DWORD ConstantCount) {
+        return device_->GetVertexShaderConstantF(Register, static_cast<float*>(pConstantData), ConstantCount);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetVertexShaderDeclaration(DWORD, void*, DWORD*) {
+        return E_NOTIMPL;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetVertexShaderFunction(DWORD, void*, DWORD*) {
+        return E_NOTIMPL;
+    }
+
+    // 0x14C..0x158 Stream sources & indices
+    virtual HRESULT STDMETHODCALLTYPE SetStreamSource(UINT StreamNumber, void* pStreamData, UINT Stride) {
+        auto* vb = static_cast<D3D9VertexBufferWrapper*>(pStreamData);
+        return device_->SetStreamSource(StreamNumber, vb ? vb->raw() : nullptr, 0, Stride);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetStreamSource(UINT StreamNumber, void** ppStreamData, UINT* pStride) {
+        if (!ppStreamData) return D3DERR_INVALIDCALL;
+        *ppStreamData = nullptr;
+        IDirect3DVertexBuffer9* vb9 = nullptr;
+        UINT offset = 0;
+        const HRESULT hr = device_->GetStreamSource(StreamNumber, &vb9, &offset, pStride);
+        if (SUCCEEDED(hr) && vb9) {
+            *ppStreamData = new D3D9VertexBufferWrapper(this, vb9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetIndices(void* pIndexData, UINT BaseVertexIndex) {
+        baseVertexIndex_ = static_cast<INT>(BaseVertexIndex);
+        auto* ib = static_cast<D3D9IndexBufferWrapper*>(pIndexData);
+        return device_->SetIndices(ib ? ib->raw() : nullptr);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetIndices(void** ppIndexData, UINT* pBaseVertexIndex) {
+        if (pBaseVertexIndex) *pBaseVertexIndex = static_cast<UINT>(baseVertexIndex_);
+        if (!ppIndexData) return D3DERR_INVALIDCALL;
+        *ppIndexData = nullptr;
+        IDirect3DIndexBuffer9* ib9 = nullptr;
+        const HRESULT hr = device_->GetIndices(&ib9);
+        if (SUCCEEDED(hr) && ib9) {
+            *ppIndexData = new D3D9IndexBufferWrapper(this, ib9);
+        }
+        return hr;
+    }
+
+    // 0x15C..0x174 Pixel shaders
+    virtual HRESULT STDMETHODCALLTYPE CreatePixelShader(const DWORD* pFunction, DWORD* pHandle) {
+        if (!pFunction || !pHandle) return D3DERR_INVALIDCALL;
+        *pHandle = 0;
+        IDirect3DPixelShader9* ps9 = nullptr;
+        const HRESULT hr = device_->CreatePixelShader(pFunction, &ps9);
+        if (SUCCEEDED(hr) && ps9) {
+            *pHandle = alloc_pixel_shader(ps9);
+        }
+        return hr;
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetPixelShader(DWORD Handle) {
+        currentPixelShader_ = Handle;
+        if (Handle == 0) {
+            return device_->SetPixelShader(nullptr);
+        }
+        if (Handle > pixelShaders_.size() || !pixelShaders_[Handle - 1]) {
+            return D3DERR_INVALIDCALL;
+        }
+        return device_->SetPixelShader(pixelShaders_[Handle - 1]);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetPixelShader(DWORD* pHandle) {
+        if (!pHandle) return D3DERR_INVALIDCALL;
+        *pHandle = currentPixelShader_;
+        return D3D_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE DeletePixelShader(DWORD Handle) {
+        if (Handle == 0 || Handle > pixelShaders_.size()) return D3D_OK;
+        if (auto* ps = pixelShaders_[Handle - 1]) {
+            ps->Release();
+            pixelShaders_[Handle - 1] = nullptr;
+        }
+        return D3D_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE SetPixelShaderConstant(DWORD Register, const void* pConstantData, DWORD ConstantCount) {
+        return device_->SetPixelShaderConstantF(Register, static_cast<const float*>(pConstantData), ConstantCount);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetPixelShaderConstant(DWORD Register, void* pConstantData, DWORD ConstantCount) {
+        return device_->GetPixelShaderConstantF(Register, static_cast<float*>(pConstantData), ConstantCount);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetPixelShaderFunction(DWORD, void*, DWORD*) {
+        return E_NOTIMPL;
+    }
+
+    // 0x178..0x180 Patches
+    virtual HRESULT STDMETHODCALLTYPE DrawRectPatch(UINT Handle, const float* pNumSegs, const D3DRECTPATCH_INFO* pInfo) {
+        return device_->DrawRectPatch(Handle, pNumSegs, pInfo);
+    }
+    virtual HRESULT STDMETHODCALLTYPE DrawTriPatch(UINT Handle, const float* pNumSegs, const D3DTRIPATCH_INFO* pInfo) {
+        return device_->DrawTriPatch(Handle, pNumSegs, pInfo);
+    }
+    virtual HRESULT STDMETHODCALLTYPE DeletePatch(UINT Handle) {
+        return device_->DeletePatch(Handle);
+    }
+
+private:
+    struct VertexShaderEntry {
+        IDirect3DVertexDeclaration9* decl{};
+        IDirect3DVertexShader9* vs{};
+    };
+
+    DWORD alloc_state_block(IDirect3DStateBlock9* sb) {
+        for (std::size_t i = 0; i < stateBlocks_.size(); ++i) {
+            if (!stateBlocks_[i]) {
+                stateBlocks_[i] = sb;
+                return static_cast<DWORD>(i + 1);
+            }
+        }
+        stateBlocks_.push_back(sb);
+        return static_cast<DWORD>(stateBlocks_.size());
+    }
+
+    IDirect3DStateBlock9* get_state_block(DWORD token) const {
+        if (token == 0 || token > stateBlocks_.size()) return nullptr;
+        return stateBlocks_[token - 1];
+    }
+
+    DWORD alloc_vertex_shader(VertexShaderEntry entry) {
+        for (std::size_t i = 0; i < vertexShaders_.size(); ++i) {
+            if (!vertexShaders_[i].decl && !vertexShaders_[i].vs) {
+                vertexShaders_[i] = entry;
+                return static_cast<DWORD>(i + 1);
+            }
+        }
+        vertexShaders_.push_back(entry);
+        return static_cast<DWORD>(vertexShaders_.size());
+    }
+
+    DWORD alloc_pixel_shader(IDirect3DPixelShader9* ps) {
+        for (std::size_t i = 0; i < pixelShaders_.size(); ++i) {
+            if (!pixelShaders_[i]) {
+                pixelShaders_[i] = ps;
+                return static_cast<DWORD>(i + 1);
+            }
+        }
+        pixelShaders_.push_back(ps);
+        return static_cast<DWORD>(pixelShaders_.size());
+    }
+
+    D3D9ApiWrapper* api_;
+    IDirect3DDevice9* device_;
+    ULONG refs_;
+    INT baseVertexIndex_ = 0;
+    DWORD currentVertexShader_ = 0;
+    DWORD currentPixelShader_ = 0;
+    PodVec<IDirect3DStateBlock9*> stateBlocks_;
+    PodVec<VertexShaderEntry> vertexShaders_;
+    PodVec<IDirect3DPixelShader9*> pixelShaders_;
+};
+
+// ---------------------------------------------------------------------------
+// IDirect3D8 -> IDirect3D9
+// ---------------------------------------------------------------------------
+class D3D9ApiWrapper {
+public:
+    explicit D3D9ApiWrapper(IDirect3D9* d3d9) : d3d9_(d3d9), refs_(1) {}
+
+    ~D3D9ApiWrapper() {
+        if (d3d9_) d3d9_->Release();
+    }
+
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj) {
+        if (!ppvObj) return E_POINTER;
+        if (IsEqualGUID(riid, IID_IUnknown)) {
+            *ppvObj = this;
+            AddRef();
+            return S_OK;
+        }
+        *ppvObj = nullptr;
+        return E_NOINTERFACE;
+    }
+    virtual ULONG STDMETHODCALLTYPE AddRef() { return ++refs_; }
+    virtual ULONG STDMETHODCALLTYPE Release() {
+        const ULONG r = --refs_;
+        if (r == 0) delete this;
+        return r;
+    }
+    virtual HRESULT STDMETHODCALLTYPE RegisterSoftwareDevice(void* pInitializeFunction) {
+        return d3d9_->RegisterSoftwareDevice(pInitializeFunction);
+    }
+    virtual UINT STDMETHODCALLTYPE GetAdapterCount() {
+        return d3d9_->GetAdapterCount();
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetAdapterIdentifier(UINT Adapter, DWORD, D3D8AdapterIdentifier* pIdentifier) {
+        if (!pIdentifier) return D3DERR_INVALIDCALL;
+        D3DADAPTER_IDENTIFIER9 id9{};
+        // D3D9 does not accept D3DENUM_NO_WHQL_LEVEL (2); Flags must be 0.
+        const HRESULT hr = d3d9_->GetAdapterIdentifier(Adapter, 0, &id9);
+        if (FAILED(hr)) return hr;
+        std::memcpy(pIdentifier->Driver, id9.Driver, sizeof(pIdentifier->Driver));
+        std::memcpy(pIdentifier->Description, id9.Description, sizeof(pIdentifier->Description));
+        pIdentifier->DriverVersion = id9.DriverVersion;
+        pIdentifier->VendorId = id9.VendorId;
+        pIdentifier->DeviceId = id9.DeviceId;
+        pIdentifier->SubSysId = id9.SubSysId;
+        pIdentifier->Revision = id9.Revision;
+        pIdentifier->DeviceIdentifier = id9.DeviceIdentifier;
+        pIdentifier->WHQLLevel = id9.WHQLLevel;
+        return hr;
+    }
+    virtual UINT STDMETHODCALLTYPE GetAdapterModeCount(UINT Adapter) {
+        populate_modes(Adapter);
+        return static_cast<UINT>(cachedModes_.size());
+    }
+    virtual HRESULT STDMETHODCALLTYPE EnumAdapterModes(UINT Adapter, UINT Mode, D3DDISPLAYMODE* pMode) {
+        if (!pMode) return D3DERR_INVALIDCALL;
+        if (cachedAdapter_ != Adapter) {
+            populate_modes(Adapter);
+        }
+        if (Mode >= cachedModes_.size()) return D3DERR_INVALIDCALL;
+        *pMode = cachedModes_[Mode];
+        return D3D_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetAdapterDisplayMode(UINT Adapter, D3DDISPLAYMODE* pMode) {
+        return d3d9_->GetAdapterDisplayMode(Adapter, pMode);
+    }
+    virtual HRESULT STDMETHODCALLTYPE CheckDeviceType(UINT Adapter, D3DDEVTYPE CheckType, D3DFORMAT DisplayFormat,
+                                                      D3DFORMAT BackBufferFormat, BOOL Windowed) {
+        return d3d9_->CheckDeviceType(Adapter, CheckType, DisplayFormat, BackBufferFormat, Windowed);
+    }
+    virtual HRESULT STDMETHODCALLTYPE CheckDeviceFormat(UINT Adapter, D3DDEVTYPE DeviceType, D3DFORMAT AdapterFormat,
+                                                        DWORD Usage, D3DRESOURCETYPE RType, D3DFORMAT CheckFormat) {
+        return d3d9_->CheckDeviceFormat(Adapter, DeviceType, AdapterFormat, Usage, RType, CheckFormat);
+    }
+    virtual HRESULT STDMETHODCALLTYPE CheckDeviceMultiSampleType(UINT Adapter, D3DDEVTYPE DeviceType,
+                                                                 D3DFORMAT SurfaceFormat, BOOL Windowed,
+                                                                 D3DMULTISAMPLE_TYPE MultiSampleType) {
+        return d3d9_->CheckDeviceMultiSampleType(Adapter, DeviceType, SurfaceFormat, Windowed, MultiSampleType, nullptr);
+    }
+    virtual HRESULT STDMETHODCALLTYPE CheckDepthStencilMatch(UINT Adapter, D3DDEVTYPE DeviceType,
+                                                             D3DFORMAT AdapterFormat, D3DFORMAT RenderTargetFormat,
+                                                             D3DFORMAT DepthStencilFormat) {
+        return d3d9_->CheckDepthStencilMatch(Adapter, DeviceType, AdapterFormat, RenderTargetFormat, DepthStencilFormat);
+    }
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(UINT Adapter, D3DDEVTYPE DeviceType, D3D8Caps* pCaps) {
+        if (!pCaps) return D3DERR_INVALIDCALL;
+        D3DCAPS9 caps9{};
+        const HRESULT hr = d3d9_->GetDeviceCaps(Adapter, DeviceType, &caps9);
+        if (SUCCEEDED(hr)) convert_caps(caps9, *pCaps);
+        return hr;
+    }
+    virtual HMONITOR STDMETHODCALLTYPE GetAdapterMonitor(UINT Adapter) {
+        return d3d9_->GetAdapterMonitor(Adapter);
+    }
+    virtual HRESULT STDMETHODCALLTYPE CreateDevice(UINT Adapter, D3DDEVTYPE DeviceType, HWND hFocusWindow,
+                                                   DWORD BehaviorFlags, D3D8PresentParameters* pPP8,
+                                                   void** ppReturnedDeviceInterface) {
+        if (!pPP8 || !ppReturnedDeviceInterface) return D3DERR_INVALIDCALL;
+        *ppReturnedDeviceInterface = nullptr;
+        D3DPRESENT_PARAMETERS pp9 = convert_present_params(*pPP8);
+        IDirect3DDevice9* dev9 = nullptr;
+        const HRESULT hr = d3d9_->CreateDevice(Adapter, DeviceType, hFocusWindow, BehaviorFlags, &pp9, &dev9);
+        if (SUCCEEDED(hr) && dev9) {
+            pPP8->BackBufferWidth = pp9.BackBufferWidth;
+            pPP8->BackBufferHeight = pp9.BackBufferHeight;
+            pPP8->BackBufferFormat = pp9.BackBufferFormat;
+            pPP8->BackBufferCount = pp9.BackBufferCount;
+            AddRef();
+            *ppReturnedDeviceInterface = new D3D9DeviceWrapper(this, dev9);
+        }
+        return hr;
+    }
+
+private:
+    void populate_modes(UINT Adapter) {
+        cachedAdapter_ = Adapter;
+        cachedModes_.clear();
+        static constexpr D3DFORMAT kFormats[] = {D3DFMT_X8R8G8B8, D3DFMT_R5G6B5, D3DFMT_X1R5G5B5};
+        for (D3DFORMAT fmt : kFormats) {
+            const UINT count = d3d9_->GetAdapterModeCount(Adapter, fmt);
+            for (UINT i = 0; i < count; ++i) {
+                D3DDISPLAYMODE mode{};
+                if (SUCCEEDED(d3d9_->EnumAdapterModes(Adapter, fmt, i, &mode))) {
+                    cachedModes_.push_back(mode);
+                }
+            }
+        }
+    }
+
+    IDirect3D9* d3d9_;
+    ULONG refs_;
+    UINT cachedAdapter_ = 0xFFFFFFFFu;
+    PodVec<D3DDISPLAYMODE> cachedModes_;
+};
+
+// Out-of-line member definitions requiring complete types.
+D3D9DeviceWrapper::~D3D9DeviceWrapper() {
+    for (auto* sb : stateBlocks_) {
+        if (sb) sb->Release();
+    }
+    for (auto& vs : vertexShaders_) {
+        if (vs.vs) vs.vs->Release();
+        if (vs.decl) vs.decl->Release();
+    }
+    for (auto* ps : pixelShaders_) {
+        if (ps) ps->Release();
+    }
+    if (device_) device_->Release();
+    if (api_) api_->Release();
+}
+
+HRESULT STDMETHODCALLTYPE D3D9DeviceWrapper::GetDirect3D(void** ppD3D8) {
+    if (!ppD3D8) return D3DERR_INVALIDCALL;
+    if (!api_) {
+        *ppD3D8 = nullptr;
+        return D3DERR_INVALIDCALL;
+    }
+    api_->AddRef();
+    *ppD3D8 = api_;
+    return D3D_OK;
+}
+
+HRESULT STDMETHODCALLTYPE D3D9SurfaceWrapper::QueryInterface(REFIID riid, void** ppvObj) {
+    if (!ppvObj) return E_POINTER;
+    if (IsEqualGUID(riid, IID_IUnknown) || IsEqualGUID(riid, kIID_IDirect3DSurface8)) {
+        *ppvObj = this;
+        AddRef();
+        return S_OK;
+    }
+    *ppvObj = nullptr;
+    return E_NOINTERFACE;
+}
+
+HRESULT STDMETHODCALLTYPE D3D9SurfaceWrapper::GetDevice(void** ppDevice) {
+    if (!ppDevice || !device_) return D3DERR_INVALIDCALL;
+    device_->AddRef();
+    *ppDevice = device_;
+    return D3D_OK;
+}
+
+HRESULT STDMETHODCALLTYPE D3D9SurfaceWrapper::GetContainer(REFIID riid, void** ppContainer) {
+    if (!ppContainer) return D3DERR_INVALIDCALL;
+    *ppContainer = nullptr;
+    if (IsEqualGUID(riid, kIID_IDirect3DTexture8)) {
+        IDirect3DTexture9* tex9 = nullptr;
+        const HRESULT hr = surface_->GetContainer(__uuidof(IDirect3DTexture9), reinterpret_cast<void**>(&tex9));
+        if (SUCCEEDED(hr) && tex9) {
+            *ppContainer = new D3D9TextureWrapper(device_, tex9);
+        }
+        return hr;
+    }
+    return E_NOINTERFACE;
+}
+
+HRESULT STDMETHODCALLTYPE D3D9TextureWrapper::GetDevice(void** ppDevice) {
+    if (!ppDevice || !device_) return D3DERR_INVALIDCALL;
+    device_->AddRef();
+    *ppDevice = device_;
+    return D3D_OK;
+}
+
+HRESULT STDMETHODCALLTYPE D3D9VertexBufferWrapper::GetDevice(void** ppDevice) {
+    if (!ppDevice || !device_) return D3DERR_INVALIDCALL;
+    device_->AddRef();
+    *ppDevice = device_;
+    return D3D_OK;
+}
+
+HRESULT STDMETHODCALLTYPE D3D9IndexBufferWrapper::GetDevice(void** ppDevice) {
+    if (!ppDevice || !device_) return D3DERR_INVALIDCALL;
+    device_->AddRef();
+    *ppDevice = device_;
+    return D3D_OK;
+}
+
+} // namespace
+
+void* WINAPI dxg_create_d3d9() {
+    IDirect3D9* d3d9 = Direct3DCreate9(D3D_SDK_VERSION);
+    if (!d3d9) return nullptr;
+    return new D3D9ApiWrapper(d3d9);
+}
+
+void dxg_configure_borderless_fullscreen_window(HWND hwnd, RECT* outMonitorRect) {
+    RECT monRect{0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)};
+    if (hwnd) {
+        HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        MONITORINFO mi{};
+        mi.cbSize = sizeof(mi);
+        if (monitor && GetMonitorInfoA(monitor, &mi)) {
+            monRect = mi.rcMonitor;
+        }
+        LONG style = GetWindowLongA(hwnd, GWL_STYLE);
+        style &= ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_BORDER | WS_DLGFRAME);
+        style |= (WS_POPUP | WS_VISIBLE);
+        SetWindowLongA(hwnd, GWL_STYLE, style);
+
+        LONG exStyle = GetWindowLongA(hwnd, GWL_EXSTYLE);
+        exStyle &= ~(WS_EX_DLGMODALFRAME | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE | WS_EX_WINDOWEDGE);
+        SetWindowLongA(hwnd, GWL_EXSTYLE, exStyle);
+
+        const int width = monRect.right - monRect.left;
+        const int height = monRect.bottom - monRect.top;
+        SetWindowPos(hwnd, HWND_TOP, monRect.left, monRect.top, width, height,
+                     SWP_FRAMECHANGED | SWP_SHOWWINDOW | SWP_NOOWNERZORDER);
+    }
+    if (outMonitorRect) {
+        *outMonitorRect = monRect;
+    }
+}
+
+} // namespace nr::graphics

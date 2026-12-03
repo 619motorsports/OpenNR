@@ -33,8 +33,9 @@ void __thiscall SessionTrackModel::refresh_primary_0052bf80(void* input_owner) {
     auto* table = server_packet_field<std::uint8_t*>(receiver, 0);
     server_packet_field<std::uint32_t>(model, 0x1BCE) = server_packet_field<Query>(table, 0x4C)(receiver, parent);
 
+    const auto* const coeff_bytes = reinterpret_cast<const std::uint8_t*>(coefficient_records_0074aa70);
     const float lookahead_long = static_cast<float>(
-        static_cast<double>(read_f32(coefficient_records_0074aa70 + ai_offset_long_lookahead_offset)) *
+        static_cast<double>(read_f32(coeff_bytes + ai_offset_long_lookahead_offset)) *
             server_packet_field<float>(model, 0x1872) +
         server_packet_field<float>(model, 0x186A));
     const double wrapped = call_position_wrap(lookahead_long);
@@ -42,7 +43,7 @@ void __thiscall SessionTrackModel::refresh_primary_0052bf80(void* input_owner) {
     const std::int32_t position = static_cast<std::int32_t>(std::lrint(sample));
 
     const float lookahead_lat = static_cast<float>(
-        static_cast<double>(read_f32(coefficient_records_0074aa70 + ai_offset_lat_lookahead_offset)) *
+        static_cast<double>(read_f32(coeff_bytes + ai_offset_lat_lookahead_offset)) *
             server_packet_field<float>(model, 0x188A) +
         server_packet_field<float>(model, 0x1886));
 
@@ -61,8 +62,9 @@ void __thiscall SessionTrackModel::refresh_secondary_0052c010(void* input_owner)
     auto* table = server_packet_field<std::uint8_t*>(receiver, 0);
     server_packet_field<std::uint32_t>(model, 0x1BDA) = server_packet_field<Query>(table, 0x4C)(receiver, parent);
 
+    const auto* const coeff_bytes = reinterpret_cast<const std::uint8_t*>(coefficient_records_0074aa70);
     const float lookahead_long = static_cast<float>(
-        static_cast<double>(read_f32(coefficient_records_0074aa70 + ai_offset_long_lookahead_offset)) *
+        static_cast<double>(read_f32(coeff_bytes + ai_offset_long_lookahead_offset)) *
             server_packet_field<float>(model, 0x1872) +
         server_packet_field<float>(model, 0x186A));
     const double wrapped = call_position_wrap(lookahead_long);
@@ -70,7 +72,7 @@ void __thiscall SessionTrackModel::refresh_secondary_0052c010(void* input_owner)
     const std::int32_t position = static_cast<std::int32_t>(std::lrint(sample));
 
     const float lookahead_lat = static_cast<float>(
-        static_cast<double>(read_f32(coefficient_records_0074aa70 + ai_offset_lat_lookahead_offset)) *
+        static_cast<double>(read_f32(coeff_bytes + ai_offset_lat_lookahead_offset)) *
             server_packet_field<float>(model, 0x188A) +
         server_packet_field<float>(model, 0x1886));
 

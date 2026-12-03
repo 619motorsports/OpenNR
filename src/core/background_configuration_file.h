@@ -76,6 +76,7 @@ std::uint32_t __fastcall read_recorded_grid_chunk_body_005446f0(void*,void*,std:
 void __cdecl reset_client_model_005631c0(std::uint32_t);
 void* __cdecl recorded_model_at_005aa360(std::uint32_t);
 void __cdecl reset_recorded_model_005aa3c0(std::uint32_t);
+void __cdecl link_client_model_00563620(void*);
 void __cdecl unlink_client_model_00563730(void*);
 void __cdecl reset_model_packet_00563080(void*,std::uint32_t);
 void __cdecl reset_background_model_interfaces_005392c0(std::uint32_t);

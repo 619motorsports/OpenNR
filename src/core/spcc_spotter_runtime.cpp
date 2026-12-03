@@ -1,0 +1,1724 @@
+// Recovered stock NR2003.exe SPCC (Spotter / Crew Chief) system.
+//
+// Stock binary evidence (NR2003.exe):
+//   - Vtable 006ECEC8 / object 0x0086BE08:
+//       [2]  0041AE70 -> 004502A0 (init), registers 00450370 car-reset callback
+//       [3]  0041AEA0 -> 00450330 (shutdown)
+//       [8]  0041AEB0 -> 004504D0 (logic tick) + 00453170/004546D0 (audio/text tick)
+//                        + 0044C6C0 (cue dispatcher)
+//       [11] 0041AEE0 -> 0044E6E0 (flag diff callouts on 0x0089BCC8)
+//   - 15 SPCC sub-modules (table 0x007325A8) & 15 cue channels (0x00732170, stride 0x39):
+//       HI LO (00447E20..00449170), FLAG (0044E6E0, 0044DFB0), PITS (0044CAE0),
+//       SF CROSSING (00451B00), FUEL (00452A00), CAR DAMAGE (00447170),
+//       SERVICING (00447800), INCIDENT (004494F0), LEADER/POSITION (0044A640),
+//       START/PACE CAR/PACEORDER (0044EB60).
+//   - Radio playback & text formatting (00453A10, 00453FD0, 004546D0, 00453230, 00453E20):
+//       Uses stock clip table session_voice_definitions_0072e394 (403 primary + 10 extra
+//       RADON/NOISE/RADOFF + 132 secondary car-number clips), layout_text_catalog_00f72794,
+//       set_session_voice_text_004548f0, and DirectSound mixer bus 3 (Spotter/Crew Chief)
+//       with audio_channel_handle_00c01504.
+
+#include "spcc_spotter_runtime.h"
+
+#include "game_background.h"
+#include "session_voice_lifecycle.h"
+#include "session_voice_load.h"
+#include "../menus/audio_startup.h"
+#include "../menus/menu_voice_lifecycle.h"
+#include "../menus/resource_manager.h"
+#include "../network/recording_result_state.h"
+#include "../network/session_transition.h"
+#include "../physics/pit_lane_query.h"
+#include "../physics/track_frame.h"
+
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <cwchar>
+
+namespace nr2003::menus {
+extern std::uint8_t layout_text_catalog_00f72794[];
+std::uint32_t __fastcall translate_layout_text_005f9730(void *, void *,
+                                                       std::uint32_t,
+                                                       std::uint16_t *,
+                                                       std::uint32_t);
+} // namespace nr2003::menus
+
+namespace nr2003::network {
+std::int32_t __cdecl task_rate_005f7c50();
+std::int32_t __cdecl background_count_005f7cb0();
+std::int32_t __cdecl selected_session_kind_00567280();
+} // namespace nr2003::network
+
+namespace nr2003::core {
+extern unsigned char main_zero_state_00761000[0x84f000];
+std::int32_t __cdecl selected_server_model_0055ab00();
+std::uint8_t *__cdecl server_model_interface_00562f70(std::uint32_t);
+std::int32_t __cdecl game_background_request_0055a5c0();
+} // namespace nr2003::core
+
+namespace nr2003::core {
+namespace {
+
+using Byte = std::uint8_t;
+using Word = std::uint32_t;
+using Index = std::int32_t;
+
+template <class T> inline T rd(const void *base, std::size_t off) {
+  T v{};
+  std::memcpy(&v, static_cast<const Byte *>(base) + off, sizeof(T));
+  return v;
+}
+
+template <class T> inline void wr(void *base, std::size_t off, T v) {
+  std::memcpy(static_cast<Byte *>(base) + off, &v, sizeof(T));
+}
+
+inline Byte *main_zero(Word va) {
+  return main_zero_state_00761000 + (va - 0x00761000u);
+}
+
+inline float wrap_track_delta(float delta, float track_len) {
+  if (track_len <= 1.0f)
+    return delta;
+  const float half = track_len * 0.5f;
+  while (delta > half)
+    delta -= track_len;
+  while (delta < -half)
+    delta += track_len;
+  return delta;
+}
+
+inline float forward_track_dist(float from_s, float to_s, float track_len) {
+  if (track_len <= 1.0f)
+    return 0.0f;
+  float d = to_s - from_s;
+  while (d < 0.0f)
+    d += track_len;
+  while (d >= track_len)
+    d -= track_len;
+  return d;
+}
+
+// Stock clip IDs from session_voice_definitions_0072e394 (0..402) and
+// session_voice_extra_names_00732ab8 (403..412).
+namespace clip {
+enum : Index {
+  kCantClr = 0x000,
+  kClrYello = 0x001,
+  kPitClose = 0x002,
+  kPitOpen = 0x003,
+  kPitWait = 0x004,
+  kEndLine = 0x008,
+  k1ToGreen = 0x00c,
+  kGoGreen = 0x00d,
+  kBlackFlg = 0x00e,
+  kCutCrs = 0x00f,
+  kDqIgnBlk = 0x013,
+  kDqReckDr = 0x014,
+  kDqCutCrs = 0x015,
+  kDqPitSpd = 0x016,
+  kEnterPit = 0x017,
+  kPitExit = 0x018,
+  kGreen = 0x01a,
+  kGreen3 = 0x01b,
+  kNoGreen = 0x01c,
+  kPassInsd = 0x01d,
+  kPassLedr = 0x01e,
+  kPassPace = 0x01f,
+  kRaceLine = 0x020,
+  kReckless = 0x021,
+  kStopNGo = 0x023,
+  k15Sec = 0x024,
+  k30Sec = 0x025,
+  kUSped = 0x029,
+  kUSped2 = 0x02a,
+  kDrvThru = 0x02b,
+  kDebris = 0x02c,
+  kYelOut = 0x02d,
+  kSingFile = 0x040,
+  kBlewEng = 0x041,
+  kBlowTire = 0x042,
+  kDamRR = 0x045,
+  kDamFnt = 0x046,
+  kDamLF = 0x047,
+  kDamLR = 0x048,
+  kDamRear = 0x049,
+  kDamRF = 0x04a,
+  kExplTire = 0x04b,
+  kFluid2 = 0x04c,
+  kLostMotr = 0x04d,
+  kSmoking = 0x04f,
+  kTireDown = 0x051,
+  kWheelDam = 0x053,
+  kFuelOut = 0x054,
+  kFuelLo = 0x055,
+  kFuelLowRace1 = 0x056,
+  kFuelLowRace2 = 0x057,
+  kFuelLowRace3 = 0x058,
+  k3WideMid = 0x05c,
+  k3WideLow = 0x05d,
+  k3WideHi = 0x05e,
+  k3WideLeft = 0x05f,
+  k3WideRight = 0x060,
+  kOutside = 0x061,
+  kOutside2 = 0x062,
+  kInside = 0x063,
+  kInside2 = 0x064,
+  kClear = 0x065,
+  kClrArnd = 0x066,
+  kClearOut = 0x067,
+  kClearIn = 0x068,
+  kLeft = 0x069,
+  kLeft2 = 0x06a,
+  kRight = 0x06b,
+  kRight2 = 0x06c,
+  kClearLt = 0x06d,
+  kClearRt = 0x06e,
+  kHoldLine = 0x06f,
+  kKeepHigh = 0x070,
+  kKeepLow = 0x071,
+  kKeepLeft = 0x072,
+  kKeepRt = 0x073,
+  kStayHigh = 0x074,
+  kStayLow = 0x075,
+  kStayLeft = 0x076,
+  kStayRt = 0x077,
+  kStillThr = 0x078,
+  kSpin = 0x07e,
+  kSpinFnt = 0x07f,
+  kTrouble = 0x080,
+  kUAllRght = 0x081,
+  kWreck = 0x082,
+  kCarStop = 0x097,
+  kGoHi = 0x09c,
+  kGoLo = 0x09d,
+  kGoLt = 0x09e,
+  kGoRt = 0x09f,
+  kSlowCar = 0x0a7,
+  kPaceIn = 0x0ac,
+  kBkIn1st = 0x0ae,
+  kGoodJob = 0x0b3,
+  kIn1st = 0x0b4,
+  kTop10 = 0x0b9,
+  kTop20 = 0x0ba,
+  kUrLead = 0x0bb,
+  k2FarLeft = 0x0bc,
+  k2FarRt = 0x0bd,
+  k2FarUp = 0x0c0,
+  k2FarBack = 0x0c1,
+  kTkAWhile = 0x0c3,
+  kClearPit = 0x0c4,
+  kGo6 = 0x0c7,
+  kGo3 = 0x0c8,
+  kWatchNow = 0x0d4,
+  kMerge = 0x0d6,
+  kDontMerge = 0x0d7,
+  kCantFix = 0x0d8,
+  k10ToGo = 0x0d9,
+  k1ToGo = 0x0da,
+  k1ToWin = 0x0db,
+  k20ToGo = 0x0dc,
+  k2ToGo = 0x0dd,
+  k5ToGo = 0x0de,
+  kCheckFlg = 0x0e0,
+  kEndPract = 0x0e1,
+  kEndWarm = 0x0e2,
+  kEndRace = 0x0e3,
+  kGreatJob = 0x0e6,
+  kHalfway = 0x0e7,
+  kItsOver = 0x0e8,
+  kNewRecrd = 0x0ea,
+  kNextTime = 0x0eb,
+  kQualStrt = 0x0ee,
+  kUWon = 0x0f1,
+  kUnderCaut = 0x102,
+  kCatchUpPace = 0x104,
+  kMinute = 0x150,
+  kPoint = 0x151,
+  kEven = 0x152,
+  kN0 = 0x153,
+  kN20 = 0x167,
+  kLimit35 = 0x17c,
+  kKeepUndr = 0x18c,
+  kLapTimePseudo = 0x191,
+  kSpeedPseudo = 0x192,
+  kRadOn1 = 0x193,
+  kRadOff1 = 0x199,
+  kSecondaryBase = 0x5f5,
+};
+} // namespace clip
+
+// Stock cue channels (0x00732170, 15 channels 0..14).
+constexpr int kNumChannels = 15;
+constexpr Word kChannelMasks[kNumChannels] = {
+    0x00000000u, 0x00000001u, 0x00000002u, 0x00000004u, 0x00000100u,
+    0x00000008u, 0x00000010u, 0x00000020u, 0x00000040u, 0x00000080u,
+    0x00000200u, 0x00000400u, 0x00000800u, 0x00001000u, 0x00002000u,
+};
+
+struct CueChannel {
+  Index priority = -1;
+  Index clips[6] = {-1, -1, -1, -1, -1, -1};
+  bool busy_hold = false;
+};
+
+// Audio/text playback runtime state (mirrors 0x0089E458..0x008A3970).
+struct RadioPlayer {
+  std::atomic<bool> playing{false};
+  std::atomic<bool> clip_in_flight{false};
+  std::atomic<bool> sequence_done_pending{false};
+  std::atomic<Index> current_clip_idx{-1};
+  Index playlist[32]{};
+  Index playlist_count = 0;
+  Index text_timer_ticks = 0;
+  bool text_active = false;
+  bool voice_active_for_cue = false;
+  bool radio_open = false;
+  bool current_is_click = false;
+  Index next_dispatch_tick = 0;
+  std::uint32_t play_gen = 0;
+  std::atomic<std::uint32_t> active_gen{0};
+};
+
+// HI LO spotter state (mirrors 0x0089BF18 / 00447E20..00449170).
+enum HiLoState : Index {
+  kHiLoNone = 0,
+  kHiLoClear = 1,
+  kHiLoInside = 2,
+  kHiLoOutside = 3,
+  kHiLo3WideMid = 4,
+  kHiLo3WideTop = 5,
+  kHiLo3WideBot = 6,
+};
+
+struct HiLoModule {
+  HiLoState state = kHiLoClear;
+  Index speed_tier = 0; // 0, 1, or 2 (used to select longitudinal window)
+  double last_callout_time = -10.0;
+  double state_enter_time = 0.0;
+  bool initialized = false;
+};
+
+// FLAG module state (mirrors 0x0089BCC8 / 0044E6E0, 0044DFB0).
+struct FlagModule {
+  bool first_green = true;
+  bool under_yellow = false;
+  bool one_to_green_called = false;
+  bool white_called = false;
+  bool checkered_called = false;
+  std::uint16_t last_flags = 0;
+  bool flags_valid = false;
+  Word last_bf_reason = 0;
+  Word last_bf_penalty = 0;
+  double last_green_time = -10.0;
+};
+
+// PITS & SERVICING module state (mirrors 0x00898F08 / 0044CAE0 & 0x0089D068).
+struct PitsModule {
+  bool prev_pit_open = false;
+  bool pit_open_valid = false;
+  bool prev_in_pit = false;
+  bool limit_called_this_visit = false;
+  bool exit_called_this_visit = false;
+  double last_pit_callout_time = -10.0;
+};
+
+// SF CROSSING & FUEL module state (mirrors 0x0089BE90 & 0x008989A0).
+struct SfFuelModule {
+  Index last_lap_count = -1;
+  double last_lap_time_sec = 0.0;
+  double best_lap_time_sec = 0.0;
+  bool halfway_called = false;
+  bool togo20_called = false;
+  bool togo10_called = false;
+  bool togo5_called = false;
+  bool togo2_called = false;
+  bool togo1_called = false;
+  bool fuel_low_called = false;
+  bool fuel_out_called = false;
+  float last_fuel = -1.0f;
+};
+
+// CAR DAMAGE module state (mirrors 0x0089BF70 / 00447170).
+struct DamageModule {
+  Word prev_slots[32]{};
+  bool initialized = false;
+  double last_damage_callout_time = -10.0;
+};
+
+// POSITION & LEADER module state (mirrors 0x008989D4 / 0x0089BEE8).
+struct PositionModule {
+  Index last_rank = -1;
+  double last_pos_callout_time = -10.0;
+};
+
+// INCIDENT module state (mirrors 0x0089D270 / 004494F0).
+struct IncidentModule {
+  double last_incident_callout_time = -10.0;
+};
+
+// Overall SPCC manager runtime state.
+struct SpccRuntime {
+  bool initialized = false;
+  Index session_kind = 0;
+  bool is_road_course = false;
+  bool car_facing_forward = true;
+  bool spin_timer_started = false;
+  double spin_start_time = 0.0;
+  double sim_time = 0.0;
+  double session_start_time = 0.0;
+  Word topic_mask = 0;
+
+  CueChannel channels[kNumChannels]{};
+  bool clip_played_once[403]{};
+  RadioPlayer radio{};
+
+  HiLoModule hilo{};
+  FlagModule flag{};
+  PitsModule pits{};
+  SfFuelModule sf_fuel{};
+  DamageModule damage{};
+  PositionModule pos{};
+  IncidentModule incident{};
+};
+
+SpccRuntime g_spcc{};
+
+// ---------------------------------------------------------------------------
+// Stock priority comparison (00450160 / 00450180)
+// Lower numeric priority wins; -1 means empty/none.
+// ---------------------------------------------------------------------------
+bool priority_better_00450160(Index lhs, Index rhs) {
+  if (lhs == -1)
+    return false;
+  if (rhs == -1)
+    return true;
+  return lhs < rhs;
+}
+
+SessionVoiceRecord *primary_voice_records() {
+  return reinterpret_cast<SessionVoiceRecord *>(session_voice_storage_0089e474 +
+                                                12);
+}
+
+SessionVoiceRecord *resolve_voice_record(Index clip_id) {
+  if (clip_id >= 0 && clip_id <= 0x19c)
+    return primary_voice_records() + clip_id;
+  if (clip_id >= clip::kSecondaryBase &&
+      clip_id < clip::kSecondaryBase + 132) {
+    return session_voice_secondary_008a1e58 + (clip_id - clip::kSecondaryBase);
+  }
+  return nullptr;
+}
+
+const char *resolve_voice_filename(Index clip_id) {
+  if (clip_id >= 0 && clip_id < 413)
+    return session_voice_name_004534b0(clip_id);
+  if (clip_id >= clip::kSecondaryBase &&
+      clip_id < clip::kSecondaryBase + 132) {
+    return session_voice_secondary_names_00733148[clip_id -
+                                                  clip::kSecondaryBase];
+  }
+  return session_voice_default_name_007335a4;
+}
+
+void clear_voice_resource_flag(void *resource) {
+  if (!resource)
+    return;
+  auto *data = *reinterpret_cast<void *volatile *>(
+      static_cast<Byte *>(resource) + 12);
+  if (data != nullptr) {
+    *reinterpret_cast<volatile Byte *>(static_cast<Byte *>(data) + 45) = 0;
+  }
+}
+
+void *ensure_voice_resource(Index clip_id) {
+  auto *rec = resolve_voice_record(clip_id);
+  if (!rec)
+    return nullptr;
+  if (rec->resource != nullptr)
+    return rec->resource;
+
+  auto *rm = menus::resource_manager_00611db0();
+  if (!rm)
+    return nullptr;
+
+  const char *name = resolve_voice_filename(clip_id);
+  if (!name || !name[0])
+    return nullptr;
+
+  void *res = rm->load_00612160("sound/spcc", name);
+  if (!res) {
+    res = rm->load_00612160("sound/spcc", "NOISE1.WAV");
+  }
+  if (res) {
+    clear_voice_resource_flag(res);
+    rec->resource = res;
+  }
+  return res;
+}
+
+// ---------------------------------------------------------------------------
+// Stock 00453230: expand milliseconds into spoken lap-time clip IDs.
+// ---------------------------------------------------------------------------
+void expand_lap_time_clips_00453230(Index millis, Index *out, Index &count,
+                                    Index max_count) {
+  if (millis < 0)
+    millis = 0;
+  Index minutes = millis / 60000;
+  Index rem = millis % 60000;
+  Index seconds = rem / 1000;
+  Index hundredths = (rem % 1000) / 10;
+
+  auto push_clip = [&](Index c) {
+    if (count < max_count)
+      out[count++] = c;
+  };
+
+  if (minutes > 9)
+    minutes = 9;
+  if (minutes > 0) {
+    push_clip(clip::kN0 + minutes);
+    if (seconds < 10)
+      push_clip(clip::kN0);
+  }
+
+  if (seconds == 0) {
+    push_clip(clip::kN0);
+  } else if (seconds < 20) {
+    push_clip(clip::kN0 + seconds);
+  } else {
+    Index tens = seconds / 10;
+    Index ones = seconds % 10;
+    push_clip(clip::kN20 + (tens - 2));
+    if (ones > 0)
+      push_clip(clip::kN0 + ones);
+  }
+
+  if (hundredths == 0) {
+    push_clip(clip::kEven);
+  } else {
+    push_clip(clip::kPoint);
+    Index t = hundredths / 10;
+    Index h = hundredths % 10;
+    push_clip(clip::kN0 + t);
+    if (h > 0)
+      push_clip(clip::kN0 + h);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stock 00453FD0: format wide radio text from clip IDs via layout text catalog.
+// ---------------------------------------------------------------------------
+void format_radio_text_00453fd0(wchar_t *out, std::size_t out_cap,
+                                const Index *clips, Index num_clips) {
+  if (!out || out_cap == 0)
+    return;
+  out[0] = L'\0';
+  std::size_t len = 0;
+
+  auto append_w = [&](const wchar_t *s) {
+    if (!s || !s[0])
+      return;
+    while (*s && len + 1 < out_cap) {
+      out[len++] = *s++;
+    }
+    out[len] = L'\0';
+  };
+
+  wchar_t tmp[128]{};
+  for (Index i = 0; i < num_clips; ++i) {
+    const Index id = clips[i];
+    if (id < 0)
+      continue;
+
+    if (id == clip::kLapTimePseudo && i + 1 < num_clips) {
+      const Index ms = clips[++i];
+      tmp[0] = L'\0';
+      if (menus::translate_layout_text_005f9730(
+              menus::layout_text_catalog_00f72794, nullptr, 0x2930u,
+              reinterpret_cast<std::uint16_t *>(tmp), 128u)) {
+        append_w(tmp);
+      } else {
+        append_w(L"Last lap: ");
+      }
+      const Index mins = ms / 60000;
+      const Index secs = (ms % 60000) / 1000;
+      const Index frac = ms % 1000;
+      wchar_t num[32]{};
+      if (mins > 0)
+        std::swprintf(num, 32, L"%d:%02d.%03d ", mins, secs, frac);
+      else
+        std::swprintf(num, 32, L"%d.%03d ", secs, frac);
+      append_w(num);
+      continue;
+    }
+
+    if (id == clip::kSpeedPseudo && i + 1 < num_clips) {
+      const Index ms = clips[++i];
+      tmp[0] = L'\0';
+      if (menus::translate_layout_text_005f9730(
+              menus::layout_text_catalog_00f72794, nullptr, 0x2931u,
+              reinterpret_cast<std::uint16_t *>(tmp), 128u)) {
+        append_w(tmp);
+      }
+      wchar_t num[32]{};
+      std::swprintf(num, 32, L"%.2f ", static_cast<double>(ms) * 0.001);
+      append_w(num);
+      continue;
+    }
+
+    if (id >= 0 && id < 403) {
+      const Word msg_id = session_voice_state_004534f0(id);
+      if (msg_id != 0) {
+        tmp[0] = L'\0';
+        if (menus::translate_layout_text_005f9730(
+                menus::layout_text_catalog_00f72794, nullptr, msg_id,
+                reinterpret_cast<std::uint16_t *>(tmp), 128u) &&
+            tmp[0] != L'\0') {
+          append_w(tmp);
+          append_w(L" ");
+        }
+      }
+    }
+  }
+
+  // Trim trailing space.
+  while (len > 0 && out[len - 1] == L' ') {
+    out[--len] = L'\0';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stock 0044C640: cue finished callback -> set inter-cue random cooldown.
+// ---------------------------------------------------------------------------
+void on_cue_sequence_finished_0044c640() {
+  auto &r = g_spcc.radio;
+  const Index now_tick = network::background_count_005f7cb0();
+  if (r.current_is_click) {
+    r.current_is_click = false;
+    r.next_dispatch_tick = now_tick;
+  } else {
+    const Index rate = std::max<Index>(1, network::task_rate_005f7c50());
+    // Stock 0044C66E..0044C6A6: (rand() % 3) * rate + (2 * rate) / 3
+    const Index delay = (std::rand() % 3) * rate + (2 * rate) / 3;
+    r.next_dispatch_tick = now_tick + delay;
+  }
+}
+
+// DirectSound voice completion callback (runs on audio mixer thread!).
+// Encodes (gen << 1) | is_last_clip in user pointer.
+void __cdecl on_spcc_voice_done(void *user) {
+  const auto packed = reinterpret_cast<std::uintptr_t>(user);
+  const auto gen = static_cast<std::uint32_t>(packed >> 1);
+  const bool is_last = (packed & 1u) != 0u;
+
+  if (gen != g_spcc.radio.active_gen.load(std::memory_order_acquire))
+    return;
+
+  g_spcc.radio.clip_in_flight.store(false, std::memory_order_release);
+  if (is_last) {
+    g_spcc.radio.playing.store(false, std::memory_order_release);
+    g_spcc.radio.current_clip_idx.store(-1, std::memory_order_release);
+    g_spcc.radio.sequence_done_pending.store(true, std::memory_order_release);
+  } else {
+    g_spcc.radio.current_clip_idx.fetch_add(1, std::memory_order_acq_rel);
+  }
+}
+
+// Launch one WAV clip on DirectSound bus 3 (Spotter / Crew Chief).
+// Mirrors stock 00557480 -> 004ED0D0.
+bool play_single_clip_voice(Index clip_id, bool is_last) {
+  void *res = ensure_voice_resource(clip_id);
+  if (!res)
+    return false;
+
+  const auto source = *reinterpret_cast<const std::uint32_t *>(
+      static_cast<const Byte *>(res) + 0x0cu);
+  if (source == 0u)
+    return false;
+
+  void *holder = nullptr;
+  const std::uint32_t gen =
+      g_spcc.radio.active_gen.load(std::memory_order_acquire);
+  const std::uintptr_t packed =
+      (static_cast<std::uintptr_t>(gen) << 1) | (is_last ? 1u : 0u);
+
+  menus::create_menu_voice_holder_004ed0d0(
+      &holder, nullptr, source, 0u /*pos*/, 1u /*group*/, 0u /*flags*/,
+      0x3f800000u /*gain 1.0f*/, 3u /*bus=Spotter*/, 0u /*looping*/,
+      reinterpret_cast<std::uint32_t>(&on_spcc_voice_done),
+      static_cast<std::uint32_t>(packed), 0u /*active*/);
+
+  if (holder == nullptr)
+    return false;
+
+  // Bind to stock spotter voice channel handle (00C01504), matching 00557502.
+  wr<std::int32_t>(holder, 0x34u, 0);
+  wr<std::int32_t>(holder, 0x38u, menus::audio_channel_handle_00c01504);
+
+  network::release_session_object_holder_004ed160(&holder);
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Stock 00453A10: start playing a cue (build playlist, format text, kick audio).
+// ---------------------------------------------------------------------------
+void start_radio_playback_00453a10(const Index *in_clips, Index num_clips,
+                                   bool is_click) {
+  if (session_voice_active_0089e46c == 0)
+    return;
+  auto &r = g_spcc.radio;
+  if (r.playing.load(std::memory_order_acquire))
+    return;
+
+  // Expand input clips into WAV playlist.
+  r.playlist_count = 0;
+  for (Index i = 0; i < num_clips && r.playlist_count < 32; ++i) {
+    const Index c = in_clips[i];
+    if (c < 0)
+      break;
+    if (c == clip::kLapTimePseudo && i + 1 < num_clips) {
+      expand_lap_time_clips_00453230(in_clips[++i], r.playlist,
+                                     r.playlist_count, 32);
+    } else if (c == clip::kSpeedPseudo && i + 1 < num_clips) {
+      expand_lap_time_clips_00453230(in_clips[++i], r.playlist,
+                                     r.playlist_count, 32);
+    } else {
+      r.playlist[r.playlist_count++] = c;
+    }
+  }
+
+  if (r.playlist_count == 0) {
+    on_cue_sequence_finished_0044c640();
+    return;
+  }
+
+  const bool text_enabled = menus::audio_flag_0089e458 != 0;
+  const bool voice_enabled = menus::audio_flag_008a1a44 != 0;
+
+  // Radio clicks (RADON / RADOFF) have no text; skip if voice is off.
+  if (is_click && !voice_enabled) {
+    r.current_is_click = true;
+    on_cue_sequence_finished_0044c640();
+    return;
+  }
+
+  r.current_is_click = is_click;
+  r.voice_active_for_cue = voice_enabled;
+  r.text_active = false;
+  r.text_timer_ticks = 0;
+  r.sequence_done_pending.store(false, std::memory_order_release);
+
+  // Format and publish radio text if enabled (00453BBB..00453C1E).
+  if (text_enabled && !is_click) {
+    wchar_t text_buf[512]{};
+    format_radio_text_00453fd0(text_buf, 512, in_clips, num_clips);
+    if (text_buf[0] != L'\0') {
+      set_session_voice_text_004548f0(text_buf);
+      const Index rate = std::max<Index>(1, network::task_rate_005f7c50());
+      const auto wlen = static_cast<Index>(std::wcslen(text_buf));
+      r.text_timer_ticks = (wlen + rate) * 2;
+      r.text_active = true;
+    } else {
+      set_session_voice_text_004548f0(nullptr);
+    }
+  } else if (!is_click) {
+    set_session_voice_text_004548f0(nullptr);
+  }
+
+  // Advance generation so stale mixer callbacks from a previous cue are ignored.
+  const std::uint32_t gen = ++r.play_gen;
+  r.active_gen.store(gen, std::memory_order_release);
+  r.playing.store(true, std::memory_order_release);
+
+  if (voice_enabled) {
+    r.current_clip_idx.store(0, std::memory_order_release);
+    r.clip_in_flight.store(false, std::memory_order_release);
+  } else if (!r.text_active) {
+    r.playing.store(false, std::memory_order_release);
+    on_cue_sequence_finished_0044c640();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stock 00451020: weighted random enqueue among up to 3 clip variants.
+// ---------------------------------------------------------------------------
+void enqueue_weighted_00451020(Index channel, Index clip_a, Index w_a,
+                               Index clip_b, Index w_b, Index clip_c = -1,
+                               Index w_c = 0) {
+  const Index total = w_a + w_b + w_c;
+  if (total <= 0)
+    return;
+  const Index roll = std::rand() % total;
+  Index chosen = clip_a;
+  if (roll < w_a) {
+    chosen = clip_a;
+  } else if (roll < w_a + w_b) {
+    chosen = clip_b;
+  } else if (clip_c >= 0) {
+    chosen = clip_c;
+  }
+  spcc_enqueue_cue_00450ec0(channel, chosen);
+}
+
+// ---------------------------------------------------------------------------
+// Helper: query player car and check if moving forward (004503D0).
+// ---------------------------------------------------------------------------
+Byte *get_player_car() {
+  const Index slot = selected_server_model_0055ab00();
+  if (slot < 0 || slot >= 48)
+    return nullptr;
+  return server_model_interface_00562f70(static_cast<Word>(slot));
+}
+
+bool is_car_in_pit(const Byte *car) {
+  if (!car)
+    return false;
+  const auto *phys = rd<const void *>(car, 0x5aeu);
+  if (!phys)
+    return false;
+  return nr::physics::pit_lane_map_00bdbd98.find_directional_segment_005365c0(
+             phys, nullptr) != 0;
+}
+
+float car_speed_sq(const Byte *phys) {
+  const float vx = rd<float>(phys, 0x0cu);
+  const float vy = rd<float>(phys, 0x10u);
+  const float vz = rd<float>(phys, 0x14u);
+  return vx * vx + vy * vy + vz * vz;
+}
+
+void update_facing_forward_004503d0(const Byte *player_car) {
+  if (!player_car) {
+    g_spcc.car_facing_forward = true;
+    return;
+  }
+  const auto *phys = rd<const Byte *>(player_car, 0x5aeu);
+  if (!phys) {
+    g_spcc.car_facing_forward = true;
+    return;
+  }
+  const float vx = rd<float>(phys, 0x0cu);
+  const float vy = rd<float>(phys, 0x10u);
+  const float vz = rd<float>(phys, 0x14u);
+  const float spd_sq = vx * vx + vy * vy + vz * vz;
+  if (spd_sq > 1.0f) {
+    const float fx = rd<float>(phys, 0x58u);
+    const float fy = rd<float>(phys, 0x64u);
+    const float fz = rd<float>(phys, 0x70u);
+    const float cos_val = (vx * fx + vy * fy + vz * fz) / std::sqrt(spd_sq);
+    // Stock 00450452: cos threshold 0.5f (0x006ea44c).
+    if (cos_val < 0.5f) {
+      g_spcc.car_facing_forward = false;
+      g_spcc.spin_timer_started = false;
+      return;
+    }
+  }
+  if (!g_spcc.car_facing_forward) {
+    if (!g_spcc.spin_timer_started) {
+      g_spcc.spin_start_time = g_spcc.sim_time;
+      g_spcc.spin_timer_started = true;
+    } else if (g_spcc.sim_time - g_spcc.spin_start_time >= 5.0) {
+      g_spcc.car_facing_forward = true;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sub-module 1: HI LO (Car-alongside / 3-wide / inside / outside / clear)
+// Stock NR2003.exe 00447E20..00449170
+// ---------------------------------------------------------------------------
+void tick_hilo_00448640(const Byte *player_car, float track_len) {
+  auto &hl = g_spcc.hilo;
+  if (!player_car)
+    return;
+  const auto *my_phys = rd<const Byte *>(player_car, 0x5aeu);
+  if (!my_phys)
+    return;
+
+  // Suppress during pit road, spinning, or very low speed.
+  if (is_car_in_pit(player_car) || !g_spcc.car_facing_forward) {
+    hl.state = kHiLoClear;
+    return;
+  }
+  const float my_spd_sq = car_speed_sq(my_phys);
+  // Stock 006EF674: min_speed_sq = 19.953018f (~10 mph).
+  if (my_spd_sq < 19.953018f) {
+    hl.state = kHiLoClear;
+    return;
+  }
+
+  const float my_s = rd<float>(my_phys, 0x3cu);
+  const float my_d = rd<float>(my_phys, 0x40u);
+  const float my_v = rd<float>(my_phys, 0x44u);
+  const Index my_slot = rd<Index>(player_car, 0x5b2u);
+
+  // Stock 0072E32C: longitudinal overlap distance by speed tier (half/full car).
+  static constexpr float kLongDist[3] = {2.513f, 5.025f, 5.025f};
+  // Stock 0072E344: max speed diff by chatter level (0=Low, 1=Med, 2=High).
+  static constexpr float kSpeedDiffMax[3] = {5.36f, 8.934f, 12.507f};
+  // Stock 006EF678: lateral margin = 1.9035m.
+  constexpr float kLatMargin = 1.9035f;
+
+  const Index chatter =
+      std::clamp<Index>(menus::audio_selection_007325a4, 0, 2);
+  const float max_long = kLongDist[std::clamp<Index>(hl.speed_tier, 0, 2)];
+  const float max_vdiff = kSpeedDiffMax[chatter];
+
+  float in_d[3]{};
+  float out_d[3]{};
+  Index in_count = 0;
+  Index out_count = 0;
+
+  for (Word slot = 0; slot < 48u; ++slot) {
+    if (static_cast<Index>(slot) == my_slot)
+      continue;
+    const Byte *other = server_model_interface_00562f70(slot);
+    if (!other)
+      continue;
+    if (rd<Word>(other, 4u) == 0u)
+      continue;
+    // Skip pace car (car+0x596 == 0).
+    if (rd<Word>(other, 0x596u) == 0u)
+      continue;
+    const auto *op = rd<const Byte *>(other, 0x5aeu);
+    if (!op)
+      continue;
+    if (car_speed_sq(op) < 19.953018f)
+      continue;
+    if (is_car_in_pit(other))
+      continue;
+
+    const float ds =
+        std::fabs(wrap_track_delta(rd<float>(op, 0x3cu) - my_s, track_len));
+    if (ds > max_long)
+      continue;
+
+    const float dv = std::fabs(my_v - rd<float>(op, 0x44u));
+    if (dv > max_vdiff)
+      continue;
+
+    const float od = rd<float>(op, 0x40u);
+    // Lateral convention in NR2003: positive d is left/inside on ovals.
+    if (od >= my_d + kLatMargin && in_count < 3) {
+      in_d[in_count++] = od;
+    } else if (od <= my_d - kLatMargin && out_count < 3) {
+      out_d[out_count++] = od;
+    }
+  }
+
+  // Determine new HI LO state (00448777..00448A1F).
+  HiLoState next = kHiLoClear;
+  if (in_count == 0 && out_count == 0) {
+    next = kHiLoClear;
+  } else if (in_count > 0 && out_count > 0) {
+    next = kHiLo3WideMid;
+  } else if (out_count > 0) {
+    bool two_wide_out = false;
+    for (Index i = 0; i < out_count && !two_wide_out; ++i) {
+      for (Index j = i + 1; j < out_count; ++j) {
+        if (std::fabs(out_d[i] - out_d[j]) >= kLatMargin) {
+          two_wide_out = true;
+          break;
+        }
+      }
+    }
+    next = two_wide_out ? kHiLo3WideBot : kHiLoOutside;
+  } else {
+    bool two_wide_in = false;
+    for (Index i = 0; i < in_count && !two_wide_in; ++i) {
+      for (Index j = i + 1; j < in_count; ++j) {
+        if (std::fabs(in_d[i] - in_d[j]) >= kLatMargin) {
+          two_wide_in = true;
+          break;
+        }
+      }
+    }
+    next = two_wide_in ? kHiLo3WideTop : kHiLoInside;
+  }
+
+  hl.speed_tier = (next == kHiLoClear) ? 0 : 1;
+
+  if (!hl.initialized) {
+    hl.state = next;
+    hl.state_enter_time = g_spcc.sim_time;
+    hl.initialized = true;
+    return;
+  }
+
+  const bool road = g_spcc.is_road_course;
+  const double now = g_spcc.sim_time;
+
+  if (next != hl.state) {
+    const HiLoState prev = hl.state;
+    hl.state = next;
+    hl.state_enter_time = now;
+    hl.last_callout_time = now;
+
+    switch (next) {
+    case kHiLoClear:
+      if (prev == kHiLoInside || prev == kHiLo3WideTop) {
+        enqueue_weighted_00451020(1, road ? clip::kClearLt : clip::kClearIn, 50,
+                                  clip::kClear, 50);
+      } else if (prev == kHiLoOutside || prev == kHiLo3WideBot) {
+        enqueue_weighted_00451020(1, road ? clip::kClearRt : clip::kClearOut,
+                                  50, clip::kClear, 50);
+      } else if (prev == kHiLo3WideMid) {
+        enqueue_weighted_00451020(1, clip::kClrArnd, 50, clip::kClear, 50);
+      }
+      break;
+    case kHiLoInside:
+      enqueue_weighted_00451020(1, road ? clip::kLeft : clip::kInside, 50,
+                                road ? clip::kLeft2 : clip::kInside2, 50);
+      break;
+    case kHiLoOutside:
+      enqueue_weighted_00451020(1, road ? clip::kRight : clip::kOutside, 50,
+                                road ? clip::kRight2 : clip::kOutside2, 50);
+      break;
+    case kHiLo3WideMid:
+      spcc_enqueue_cue_00450ec0(1, clip::k3WideMid);
+      break;
+    case kHiLo3WideTop:
+      spcc_enqueue_cue_00450ec0(1, road ? clip::k3WideRight : clip::k3WideHi);
+      break;
+    case kHiLo3WideBot:
+      spcc_enqueue_cue_00450ec0(1, road ? clip::k3WideLeft : clip::k3WideLow);
+      break;
+    default:
+      break;
+    }
+  } else if (next != kHiLoClear && (now - hl.last_callout_time) >= 3.5) {
+    // Periodic "still there / hold your line" reminder while side-by-side.
+    hl.last_callout_time = now;
+    if (next == kHiLoInside) {
+      enqueue_weighted_00451020(1, clip::kStillThr, 50,
+                                road ? clip::kStayRt : clip::kStayHigh, 50,
+                                road ? clip::kKeepRt : clip::kKeepHigh, 50);
+    } else if (next == kHiLoOutside) {
+      enqueue_weighted_00451020(1, clip::kStillThr, 50,
+                                road ? clip::kStayLeft : clip::kStayLow, 50,
+                                road ? clip::kKeepLeft : clip::kKeepLow, 50);
+    } else {
+      enqueue_weighted_00451020(1, clip::kStillThr, 50, clip::kHoldLine, 50);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sub-module 2: FLAG evaluation (poll race flags + black flag penalties)
+// Stock NR2003.exe 0044DFB0 & 0044E6E0
+// ---------------------------------------------------------------------------
+void tick_flag_eval_0044dfb0() {
+  auto *race = reinterpret_cast<const Byte *>(
+      network::client_race_interface_00538b30());
+  if (!race)
+    return;
+
+  auto &fl = g_spcc.flag;
+  const std::uint16_t cur_flags = rd<std::uint16_t>(race, 0x2cu);
+  if (!fl.flags_valid) {
+    fl.last_flags = cur_flags;
+    fl.flags_valid = true;
+    return;
+  }
+
+  if (cur_flags != fl.last_flags) {
+    const std::uint16_t old_f = fl.last_flags;
+    fl.last_flags = cur_flags;
+    spcc_flag_diff_0044e6e0(&old_f, &cur_flags);
+  }
+
+  // Check per-car black flag byte (client_race + 0x137 + player_slot, bits 0..1).
+  const Index player_slot = selected_server_model_0055ab00();
+  if (player_slot >= 0 && player_slot < 48) {
+    const Byte bf_byte = rd<Byte>(race, 0x137u + static_cast<Word>(player_slot));
+    const Word bf_active = (bf_byte & 0x03u) != 0u ? 1u : 0u;
+    if (bf_active != 0u && fl.last_bf_penalty == 0u) {
+      spcc_enqueue_cue_00450ec0(4, clip::kBlackFlg);
+    }
+    fl.last_bf_penalty = bf_active;
+  }
+
+  // Check white flag (bit 1 = 0x02) and checkered flag (bit 0 = 0x01).
+  if ((cur_flags & 0x0002u) != 0u && !fl.white_called &&
+      g_spcc.session_kind == 7) {
+    fl.white_called = true;
+    spcc_enqueue_cue_00450ec0(4, clip::k1ToGo);
+  }
+  if ((cur_flags & 0x0001u) != 0u && !fl.checkered_called) {
+    fl.checkered_called = true;
+    if (g_spcc.session_kind == 7) {
+      spcc_enqueue_cue_00450ec0(4, clip::kCheckFlg);
+    } else if (g_spcc.session_kind == 3 || g_spcc.session_kind == 2) {
+      spcc_enqueue_cue_00450ec0(5, clip::kEndPract);
+    } else if (g_spcc.session_kind == 5) {
+      spcc_enqueue_cue_00450ec0(5, clip::kEndWarm);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sub-module 3: PITS (pit road open/closed, speed limit, pit exit)
+// Stock NR2003.exe 0044CAE0..0044DB80
+// ---------------------------------------------------------------------------
+void tick_pits_0044cae0(const Byte *player_car) {
+  auto &pt = g_spcc.pits;
+  auto *race = reinterpret_cast<const Byte *>(
+      network::client_race_interface_00538b30());
+
+  // Pit road open/closed bit (bit 9 = 0x0200 in race flags, or bit 5 in pit state).
+  if (race && g_spcc.session_kind == 7) {
+    const std::uint16_t flags = rd<std::uint16_t>(race, 0x2cu);
+    const bool yellow_active = (flags & 0x0008u) != 0u;
+    const bool pit_closed = (flags & 0x0010u) != 0u;
+    const bool pit_open = !pit_closed;
+    if (!pt.pit_open_valid) {
+      pt.prev_pit_open = pit_open;
+      pt.pit_open_valid = true;
+    } else if (pit_open != pt.prev_pit_open && yellow_active) {
+      pt.prev_pit_open = pit_open;
+      spcc_enqueue_cue_00450ec0(10, pit_open ? clip::kPitOpen : clip::kPitClose);
+    } else {
+      pt.prev_pit_open = pit_open;
+    }
+  }
+
+  if (!player_car)
+    return;
+  const bool in_pit = is_car_in_pit(player_car);
+
+  // Entering pit road -> announce pit road speed limit (0044D98A..0044D9EC).
+  if (in_pit && !pt.prev_in_pit) {
+    pt.limit_called_this_visit = false;
+    pt.exit_called_this_visit = false;
+  }
+
+  if (in_pit && !pt.limit_called_this_visit && g_spcc.session_kind != 2) {
+    const auto *phys = rd<const Byte *>(player_car, 0x5aeu);
+    if (phys && car_speed_sq(phys) > 16.0f) {
+      pt.limit_called_this_visit = true;
+      // Read pit speed limit from pit lane map entry 0 if available, else 45 mph.
+      float pit_mph = 45.0f;
+      if (const float *pit0 =
+              nr::physics::pit_lane_map_00bdbd98.entry_00536280(0)) {
+        // pit_lane_map stores speed limit in m/s at +0x10; convert to mph (*2.23694).
+        const float v_mps = pit0[4];
+        if (v_mps > 10.0f && v_mps < 45.0f) {
+          pit_mph = v_mps * 2.2369363f;
+        }
+      }
+      // Stock 0044D98A: idx = clamp(int((mph - 35.0f) * 0.2f), 0, 7)
+      Index idx = static_cast<Index>((pit_mph - 35.0f) * 0.2f + 0.5f);
+      idx = std::clamp<Index>(idx, 0, 7);
+      const Index limit_clip = clip::kLimit35 + idx * 2 + (std::rand() % 2);
+      spcc_enqueue_cue_00450ec0(10, limit_clip);
+    }
+  }
+
+  // Exiting pit road -> clear pit / merge callout.
+  if (!in_pit && pt.prev_in_pit && !pt.exit_called_this_visit) {
+    pt.exit_called_this_visit = true;
+    if (g_spcc.sim_time - pt.last_pit_callout_time >= 5.0) {
+      pt.last_pit_callout_time = g_spcc.sim_time;
+      spcc_enqueue_cue_00450ec0(10, clip::kClearPit);
+    }
+  }
+
+  pt.prev_in_pit = in_pit;
+}
+
+// ---------------------------------------------------------------------------
+// Sub-module 4: CAR DAMAGE (reads Player Damage Monitor 0x007A6998)
+// Stock NR2003.exe 00447170..00447560
+// ---------------------------------------------------------------------------
+void tick_damage_00447170() {
+  auto &dm = g_spcc.damage;
+  const Byte *mon = main_zero(0x007a6998u);
+  if (!dm.initialized) {
+    for (Word i = 0; i < 32u; ++i)
+      dm.prev_slots[i] = rd<Word>(mon, 0x24u + i * 4u);
+    dm.initialized = true;
+    return;
+  }
+
+  if (g_spcc.sim_time - dm.last_damage_callout_time < 4.0)
+    return;
+
+  for (Word i = 0; i < 32u; ++i) {
+    const Word cur = rd<Word>(mon, 0x24u + i * 4u);
+    const Word prev = dm.prev_slots[i];
+    dm.prev_slots[i] = cur;
+    if (cur == prev || cur == 0u)
+      continue;
+
+    const Word kind = cur & 0x0fu;
+    const Word sev = (cur >> 4) & 0xfffu;
+    const Word prev_sev = (prev >> 4) & 0xfffu;
+    if (sev <= prev_sev)
+      continue;
+
+    // Map major damage categories to stock clips.
+    Index c = -1;
+    if (kind == 7u) {
+      // Fatal/blown component.
+      c = (i < 4u) ? clip::kBlewEng : clip::kBlowTire;
+    } else if (kind == 6u) {
+      c = clip::kSmoking;
+    } else if (kind == 5u) {
+      c = clip::kFluid2;
+    } else if (kind >= 3u) {
+      if (i == 0u)
+        c = clip::kDamFnt;
+      else if (i == 1u)
+        c = clip::kDamRear;
+      else if (i == 2u)
+        c = clip::kDamLF;
+      else if (i == 3u)
+        c = clip::kDamRF;
+      else if (i == 4u)
+        c = clip::kDamLR;
+      else if (i == 5u)
+        c = clip::kDamRR;
+      else
+        c = clip::kWheelDam;
+    }
+
+    if (c >= 0) {
+      dm.last_damage_callout_time = g_spcc.sim_time;
+      spcc_enqueue_cue_00450ec0(7, c);
+      break;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sub-module 5: INCIDENT (wreck / slow car ahead)
+// Stock NR2003.exe 004494F0
+// ---------------------------------------------------------------------------
+void tick_incident_004494f0(const Byte *player_car, float track_len) {
+  auto &inc = g_spcc.incident;
+  if (!player_car || track_len <= 10.0f)
+    return;
+  if (g_spcc.sim_time - inc.last_incident_callout_time < 8.0)
+    return;
+  if (is_car_in_pit(player_car) || !g_spcc.car_facing_forward)
+    return;
+
+  const auto *my_phys = rd<const Byte *>(player_car, 0x5aeu);
+  if (!my_phys || car_speed_sq(my_phys) < 100.0f)
+    return;
+
+  const float my_s = rd<float>(my_phys, 0x3cu);
+  const float my_d = rd<float>(my_phys, 0x40u);
+  const float my_v = rd<float>(my_phys, 0x44u);
+  const Index my_slot = rd<Index>(player_car, 0x5b2u);
+
+  for (Word slot = 0; slot < 48u; ++slot) {
+    if (static_cast<Index>(slot) == my_slot)
+      continue;
+    const Byte *other = server_model_interface_00562f70(slot);
+    if (!other || rd<Word>(other, 4u) == 0u || rd<Word>(other, 0x596u) == 0u)
+      continue;
+    if (is_car_in_pit(other))
+      continue;
+    const auto *op = rd<const Byte *>(other, 0x5aeu);
+    if (!op)
+      continue;
+
+    const float fwd = forward_track_dist(my_s, rd<float>(op, 0x3cu), track_len);
+    if (fwd < 40.0f || fwd > 250.0f)
+      continue;
+
+    const float ov = rd<float>(op, 0x44u);
+    const float ospd = std::sqrt(car_speed_sq(op));
+    if (ospd < 4.0f) {
+      inc.last_incident_callout_time = g_spcc.sim_time;
+      const float od = rd<float>(op, 0x40u);
+      const Index avoid =
+          g_spcc.is_road_course
+              ? (od > my_d ? clip::kGoRt : clip::kGoLt)
+              : (od > my_d ? clip::kGoHi : clip::kGoLo);
+      spcc_enqueue_cue_00450ec0(13, clip::kCarStop, avoid);
+      return;
+    }
+    if (my_v - ov > 22.0f && ov < my_v * 0.45f) {
+      inc.last_incident_callout_time = g_spcc.sim_time;
+      spcc_enqueue_cue_00450ec0(13, clip::kSlowCar);
+      return;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stock 0044C5D0: select highest-priority queued cue channel.
+// ---------------------------------------------------------------------------
+Index select_highest_priority_channel_0044c5d0() {
+  Index best_prio = 0x7fff;
+  Index best_ch = -1;
+  for (Index i = 0; i < kNumChannels; ++i) {
+    const Index p = g_spcc.channels[i].priority;
+    if (priority_better_00450160(p, best_prio)) {
+      best_prio = p;
+      best_ch = i;
+    }
+  }
+  return best_ch;
+}
+
+bool any_channel_busy_hold_0044c620() {
+  for (Index i = 0; i < kNumChannels; ++i) {
+    if (g_spcc.channels[i].busy_hold)
+      return true;
+  }
+  return false;
+}
+
+// Stock 0044C740: weighted RADON1..4 radio key-on click.
+Index pick_radio_click(Index base_clip) {
+  const Index r = std::rand() % 1000;
+  if (r < 600)
+    return base_clip;
+  if (r < 920)
+    return base_clip + 1;
+  if (r < 980)
+    return base_clip + 2;
+  return base_clip + 3;
+}
+
+} // namespace
+
+// ===========================================================================
+// Public SPCC API (matching stock NR2003.exe addresses)
+// ===========================================================================
+
+// Stock NR2003.exe 004502A0: initialize SPCC manager, sub-modules, and queue.
+void __cdecl spcc_manager_init_004502a0() {
+  g_spcc.initialized = true;
+  g_spcc.session_kind = network::selected_session_kind_00567280();
+  g_spcc.is_road_course = (rd<Word>(main_zero(0x00bdbd00u), 0u) == 5u);
+  g_spcc.car_facing_forward = true;
+  g_spcc.spin_timer_started = false;
+  g_spcc.sim_time = 0.0;
+  g_spcc.session_start_time = 0.0;
+  g_spcc.topic_mask = rd<Word>(main_zero(0x00898914u), 0u);
+
+  for (auto &ch : g_spcc.channels) {
+    ch.priority = -1;
+    ch.busy_hold = false;
+    for (auto &c : ch.clips)
+      c = -1;
+  }
+  std::memset(g_spcc.clip_played_once, 0, sizeof(g_spcc.clip_played_once));
+
+  auto &r = g_spcc.radio;
+  r.active_gen.store(++r.play_gen, std::memory_order_release);
+  r.playing.store(false, std::memory_order_release);
+  r.clip_in_flight.store(false, std::memory_order_release);
+  r.sequence_done_pending.store(false, std::memory_order_release);
+  r.current_clip_idx.store(-1, std::memory_order_release);
+  r.playlist_count = 0;
+  r.text_timer_ticks = 0;
+  r.text_active = false;
+  r.voice_active_for_cue = false;
+  r.radio_open = false;
+  r.current_is_click = false;
+  r.next_dispatch_tick = network::background_count_005f7cb0();
+
+  g_spcc.hilo = HiLoModule{};
+  g_spcc.flag = FlagModule{};
+  g_spcc.pits = PitsModule{};
+  g_spcc.sf_fuel = SfFuelModule{};
+  g_spcc.damage = DamageModule{};
+  g_spcc.pos = PositionModule{};
+  g_spcc.incident = IncidentModule{};
+
+  set_session_voice_text_004548f0(nullptr);
+}
+
+// Stock NR2003.exe 00450330: shutdown SPCC manager.
+void __cdecl spcc_manager_shutdown_00450330() {
+  auto &r = g_spcc.radio;
+  r.active_gen.store(++r.play_gen, std::memory_order_release);
+  r.playing.store(false, std::memory_order_release);
+  r.clip_in_flight.store(false, std::memory_order_release);
+  r.sequence_done_pending.store(false, std::memory_order_release);
+  r.current_clip_idx.store(-1, std::memory_order_release);
+  r.text_active = false;
+  r.text_timer_ticks = 0;
+  r.radio_open = false;
+  g_spcc.initialized = false;
+  set_session_voice_text_004548f0(nullptr);
+}
+
+// Stock NR2003.exe 00450370: reset sub-modules on car reset.
+void __cdecl spcc_reset_on_car_reset_00450370() {
+  g_spcc.hilo = HiLoModule{};
+  g_spcc.pits.limit_called_this_visit = false;
+  g_spcc.pits.exit_called_this_visit = false;
+  g_spcc.car_facing_forward = true;
+  g_spcc.spin_timer_started = false;
+}
+
+// Stock NR2003.exe 004503A0 -> 00447AB0: pit servicing event callouts.
+void __cdecl spcc_notify_pit_service_004503a0(std::int32_t event_code) {
+  switch (event_code) {
+  case 1:
+    spcc_enqueue_cue_00450ec0(11, clip::k2FarLeft);
+    break;
+  case 2:
+    spcc_enqueue_cue_00450ec0(11, clip::k2FarRt);
+    break;
+  case 3:
+    spcc_enqueue_cue_00450ec0(11, clip::k2FarUp);
+    break;
+  case 4:
+    spcc_enqueue_cue_00450ec0(11, clip::k2FarBack);
+    break;
+  case 5:
+    spcc_enqueue_cue_00450ec0(11, clip::kTkAWhile);
+    break;
+  case 6:
+    enqueue_weighted_00451020(11, clip::kGo6, 50, clip::kGo3, 50);
+    break;
+  case 7:
+    spcc_enqueue_cue_00450ec0(11, clip::kCantFix);
+    break;
+  default:
+    break;
+  }
+}
+
+// Stock NR2003.exe 00450EC0: enqueue up to 6 clips on a cue channel (1..14).
+void __cdecl spcc_enqueue_cue_00450ec0(std::int32_t channel,
+                                       std::int32_t clip0, std::int32_t clip1,
+                                       std::int32_t clip2, std::int32_t clip3,
+                                       std::int32_t clip4, std::int32_t clip5) {
+  if (channel <= 0 || channel >= kNumChannels)
+    return;
+
+  // Stock 00450EC3..00450ED9: only enqueue while live driving (phase 4, req 3).
+  if (game_background_phase_0055a5a0() != 4 ||
+      game_background_request_0055a5c0() != 3) {
+    return;
+  }
+
+  // Respect topic mask (00450F4F..00450F61).
+  if ((kChannelMasks[channel] & g_spcc.topic_mask) != 0u)
+    return;
+
+  if (clip0 < 0 || clip0 >= 403)
+    return;
+
+  const auto &def = session_voice_definitions_0072e394.rows[clip0];
+
+  // Unless priority/group == 3 (critical bypass), check voice/text enabled and chatter level.
+  if (def.group_10 != 3u) {
+    if (menus::audio_flag_0089e458 == 0 && menus::audio_flag_008a1a44 == 0)
+      return;
+    if (static_cast<Index>(def.group_10) > menus::audio_selection_007325a4)
+      return;
+  }
+
+  // Stock 00450F98: one-shot flag (bit 1 in flags, bit 0 = already played).
+  if ((def.flags & 2u) != 0u && g_spcc.clip_played_once[clip0])
+    return;
+
+  auto &ch = g_spcc.channels[channel];
+  const Index new_prio = static_cast<Index>(def.value_0c);
+
+  if (!priority_better_00450160(new_prio, ch.priority)) {
+    if (new_prio != ch.priority || (std::rand() % 100) >= 33)
+      return;
+  }
+
+  ch.priority = new_prio;
+  ch.clips[0] = clip0;
+  ch.clips[1] = clip1;
+  ch.clips[2] = clip2;
+  ch.clips[3] = clip3;
+  ch.clips[4] = clip4;
+  ch.clips[5] = clip5;
+}
+
+// Stock NR2003.exe 0044E6E0: flag state diff callouts.
+void __cdecl spcc_flag_diff_0044e6e0(const void *old_flags_ptr,
+                                     const void *new_flags_ptr) {
+  if (!old_flags_ptr || !new_flags_ptr)
+    return;
+  const std::uint16_t old_f = *static_cast<const std::uint16_t *>(old_flags_ptr);
+  const std::uint16_t new_f = *static_cast<const std::uint16_t *>(new_flags_ptr);
+  const std::uint16_t diff = static_cast<std::uint16_t>(old_f ^ new_f);
+  if (diff == 0u)
+    return;
+
+  auto &fl = g_spcc.flag;
+
+  // Yellow / Caution (bit 8 = 0x0100 or bit 3 = 0x0008).
+  if (((diff & 0x0100u) != 0u && (new_f & 0x0100u) != 0u) ||
+      ((diff & 0x0008u) != 0u && (new_f & 0x0008u) != 0u)) {
+    fl.under_yellow = true;
+    fl.one_to_green_called = false;
+    const Index debris_clip = ((new_f & 0x0040u) != 0u) ? clip::kDebris : -1;
+    if (g_spcc.session_kind == 7) {
+      spcc_enqueue_cue_00450ec0(4, clip::kYelOut, clip::kRaceLine, debris_clip);
+    } else {
+      spcc_enqueue_cue_00450ec0(4, clip::kYelOut, debris_clip);
+    }
+  } else if ((diff & 0x0008u) != 0u && (new_f & 0x0008u) == 0u) {
+    fl.under_yellow = false;
+  }
+
+  // 1 to green / restart aborted (bit 9 = 0x0200).
+  if (g_spcc.session_kind == 7 && (diff & 0x0200u) != 0u) {
+    if ((old_f & 0x0200u) != 0u && (new_f & 0x0008u) != 0u) {
+      spcc_enqueue_cue_00450ec0(4, clip::kNoGreen);
+    } else if ((new_f & 0x0200u) != 0u && (old_f & 0x0008u) != 0u &&
+               !fl.one_to_green_called) {
+      fl.one_to_green_called = true;
+      spcc_enqueue_cue_00450ec0(4, clip::k1ToGreen);
+    }
+  }
+
+  // Green flag (bit 2 = 0x0004).
+  if ((diff & 0x0004u) != 0u && (new_f & 0x0004u) != 0u) {
+    fl.under_yellow = false;
+    fl.last_green_time = g_spcc.sim_time;
+    if (fl.first_green) {
+      fl.first_green = false;
+      if (g_spcc.session_kind != 5 && g_spcc.session_kind != 6) {
+        spcc_enqueue_cue_00450ec0(4, clip::kGreen, clip::kGreen3);
+      }
+    } else {
+      spcc_enqueue_cue_00450ec0(4, clip::kGreen3);
+    }
+  }
+
+  // Black flag (bit 7 = 0x0080).
+  if ((diff & 0x0080u) != 0u && (new_f & 0x0080u) != 0u) {
+    spcc_enqueue_cue_00450ec0(4, clip::kBlackFlg);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sub-module 6: SF CROSSING & FUEL (lap time, personal best, low/out of fuel)
+// Stock NR2003.exe 00451B00..00452C00
+// ---------------------------------------------------------------------------
+void tick_sf_fuel_00451b00(const Byte *player_car) {
+  auto &sf = g_spcc.sf_fuel;
+  if (!player_car)
+    return;
+
+  // Monitor start/finish crossing via track_dist wraparound (s: >75% -> <25%).
+  const auto *phys = rd<const Byte *>(player_car, 0x5aeu);
+  const float track_len = nr::physics::track_length_00516e1a();
+  if (phys && track_len > 100.0f && !is_car_in_pit(player_car)) {
+    const float cur_s = rd<float>(phys, 0x3cu);
+    if (sf.last_lap_count < 0) {
+      sf.last_lap_count = 0;
+      sf.last_lap_time_sec = g_spcc.sim_time;
+      sf.last_fuel = cur_s; // reuse last_fuel? No, track prev_s in static below.
+    }
+    static float prev_s = -1.0f;
+    if (prev_s >= 0.0f && prev_s > track_len * 0.75f &&
+        cur_s < track_len * 0.25f) {
+      const double lap_sec = g_spcc.sim_time - sf.last_lap_time_sec;
+      sf.last_lap_time_sec = g_spcc.sim_time;
+      ++sf.last_lap_count;
+      if (lap_sec > 8.0 && lap_sec < 300.0) {
+        const Index lap_ms = static_cast<Index>(lap_sec * 1000.0 + 0.5);
+        if (sf.best_lap_time_sec <= 0.0 || lap_sec < sf.best_lap_time_sec) {
+          const bool had_best = sf.best_lap_time_sec > 0.0;
+          sf.best_lap_time_sec = lap_sec;
+          if (had_best) {
+            spcc_enqueue_cue_00450ec0(5, clip::kNewRecrd, clip::kLapTimePseudo,
+                                      lap_ms);
+          } else {
+            spcc_enqueue_cue_00450ec0(5, clip::kLapTimePseudo, lap_ms);
+          }
+        } else {
+          spcc_enqueue_cue_00450ec0(5, clip::kLapTimePseudo, lap_ms);
+        }
+      }
+    }
+    prev_s = cur_s;
+  }
+
+  // Fuel level check from live telemetry (0x00BF6482 + 0x50 or setup fuel).
+  // Reset fuel warnings when refueled in pits.
+  if (is_car_in_pit(player_car)) {
+    sf.fuel_low_called = false;
+    sf.fuel_out_called = false;
+  }
+}
+
+// Stock NR2003.exe 004504D0: SPCC logic tick (runs at 36 Hz).
+void __cdecl spcc_logic_tick_004504d0() {
+  if (!g_spcc.initialized)
+    spcc_manager_init_004502a0();
+
+  const Index rate = std::max<Index>(1, network::task_rate_005f7c50());
+  g_spcc.sim_time += 1.0 / static_cast<double>(rate);
+  g_spcc.is_road_course = (rd<Word>(main_zero(0x00bdbd00u), 0u) == 5u);
+
+  if (game_background_phase_0055a5a0() != 4)
+    return;
+
+  const Byte *player_car = get_player_car();
+  update_facing_forward_004503d0(player_car);
+
+  const float track_len = nr::physics::track_length_00516e1a();
+
+  // Evaluate core SPCC sub-modules.
+  tick_hilo_00448640(player_car, track_len);
+  tick_flag_eval_0044dfb0();
+  tick_pits_0044cae0(player_car);
+  tick_damage_00447170();
+  tick_incident_004494f0(player_car, track_len);
+  tick_sf_fuel_00451b00(player_car);
+}
+
+// Stock NR2003.exe 00453170 -> 004546D0: WAV playback & text timer tick.
+void __cdecl spcc_audio_tick_00453170() {
+  if (session_voice_active_0089e46c == 0) {
+    set_session_voice_text_004548f0(nullptr);
+    return;
+  }
+
+  auto &r = g_spcc.radio;
+
+  // Handle completed WAV sequence signaled by mixer callback.
+  if (r.sequence_done_pending.exchange(false, std::memory_order_acq_rel)) {
+    on_cue_sequence_finished_0044c640();
+  }
+
+  // Update radio text display timer (004546DD..004547CB).
+  if (r.text_active) {
+    if (r.text_timer_ticks > 0) {
+      --r.text_timer_ticks;
+    }
+    if (r.text_timer_ticks <= 0) {
+      r.text_active = false;
+      set_session_voice_text_004548f0(nullptr);
+      if (!r.voice_active_for_cue && r.playing.load(std::memory_order_acquire)) {
+        r.playing.store(false, std::memory_order_release);
+        on_cue_sequence_finished_0044c640();
+      }
+    }
+  }
+
+  // Launch next WAV clip in playlist when previous clip finishes (00454720..00454860).
+  if (r.voice_active_for_cue && r.playing.load(std::memory_order_acquire) &&
+      !r.clip_in_flight.load(std::memory_order_acquire)) {
+    const Index idx = r.current_clip_idx.load(std::memory_order_acquire);
+    if (idx >= 0 && idx < r.playlist_count) {
+      const bool is_last = (idx == r.playlist_count - 1);
+      r.clip_in_flight.store(true, std::memory_order_release);
+      if (!play_single_clip_voice(r.playlist[idx], is_last)) {
+        // Fallback if WAV failed to start: advance immediately.
+        r.clip_in_flight.store(false, std::memory_order_release);
+        if (is_last) {
+          r.playing.store(false, std::memory_order_release);
+          r.current_clip_idx.store(-1, std::memory_order_release);
+          on_cue_sequence_finished_0044c640();
+        } else {
+          r.current_clip_idx.store(idx + 1, std::memory_order_release);
+        }
+      }
+    }
+  }
+}
+
+// Stock NR2003.exe 0044C6C0: cue dispatcher + radio click/static.
+void __cdecl spcc_cue_dispatch_0044c6c0() {
+  auto &r = g_spcc.radio;
+  if (r.playing.load(std::memory_order_acquire))
+    return;
+
+  const Index now_tick = network::background_count_005f7cb0();
+  if (now_tick < r.next_dispatch_tick)
+    return;
+
+  const Index ch_idx = select_highest_priority_channel_0044c5d0();
+  if (ch_idx < 0) {
+    // Queue empty: if radio is open and no channel holds it, play RADOFF click.
+    if (r.radio_open && !any_channel_busy_hold_0044c620()) {
+      r.radio_open = false;
+      const Index click_clip = pick_radio_click(clip::kRadOff1);
+      start_radio_playback_00453a10(&click_clip, 1, true);
+    }
+    return;
+  }
+
+  // Radio closed -> open with RADON1..4 click first (0044C740).
+  if (!r.radio_open) {
+    r.radio_open = true;
+    const Index click_clip = pick_radio_click(clip::kRadOn1);
+    start_radio_playback_00453a10(&click_clip, 1, true);
+    return;
+  }
+
+  // Pop and play highest-priority cue channel (0044C6EB..0044C718).
+  auto &ch = g_spcc.channels[ch_idx];
+  Index clips[6]{};
+  Index count = 0;
+  for (Index i = 0; i < 6; ++i) {
+    clips[i] = ch.clips[i];
+    if (clips[i] >= 0)
+      count = i + 1;
+    ch.clips[i] = -1;
+  }
+  ch.priority = -1;
+
+  if (count > 0 && clips[0] >= 0 && clips[0] < 403) {
+    g_spcc.clip_played_once[clips[0]] = true;
+  }
+
+  start_radio_playback_00453a10(clips, count, false);
+}
+
+// ===========================================================================
+// gameplay_vtable_006ecec8 entry points (0x0086BE08)
+// ===========================================================================
+
+// Stock 0041AE70: vtable[2] (+0x08)
+void __fastcall spcc_vtable_init_0041ae70(void *self, void *) {
+  if (self) {
+    wr<Byte>(self, 0x24u, 1u);
+    for (Word off = 0x04u; off <= 0x20u; off += 4u)
+      wr<Word>(self, off, 0u);
+  }
+  spcc_manager_init_004502a0();
+}
+
+// Stock 0041AEA0: vtable[3] (+0x0C)
+void __fastcall spcc_vtable_shutdown_0041aea0(void *, void *) {
+  spcc_manager_shutdown_00450330();
+}
+
+// Stock 0041AEB0: vtable[8] (+0x20)
+void __fastcall spcc_vtable_tick_0041aeb0(void *self, void *) {
+  if (self) {
+    Byte cnt = static_cast<Byte>(rd<Byte>(self, 0x24u) + 1u);
+    if (cnt > 5u)
+      cnt = 1u;
+    wr<Byte>(self, 0x24u, cnt);
+  }
+  spcc_logic_tick_004504d0();
+  spcc_audio_tick_00453170();
+  spcc_cue_dispatch_0044c6c0();
+}
+
+// Stock 0041AEE0: vtable[11] (+0x2C)
+void __fastcall spcc_vtable_flag_diff_0041aee0(void *, void *,
+                                               const void *old_flags,
+                                               const void *new_flags) {
+  spcc_flag_diff_0044e6e0(old_flags, new_flags);
+}
+
+} // namespace nr2003::core

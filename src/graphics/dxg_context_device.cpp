@@ -1,9 +1,8 @@
+#include "dxg_d3d9_backend.h"
 #include "dxg_renderer_dispatch.h"
 
 #include <windows.h>
 #include <cstring>
-
-extern "C" void* WINAPI Direct3DCreate8(UINT);
 
 namespace nr::graphics {
 
@@ -100,7 +99,7 @@ void save_mode(DxgRenderContext* context, const void* mode) {
 // 10007EB0: create the interface only if the context does not already own one.
 bool create_direct3d(DxgRenderContext* context) {
     if (load<void*>(context, direct3d)) return false;
-    auto* d3d = Direct3DCreate8(0xdc);
+    auto* d3d = dxg_create_d3d9();
     store(context, direct3d, d3d);
     return d3d != nullptr;
 }
@@ -223,36 +222,39 @@ bool create_device(DxgRenderContext* context, void* mode) {
     auto* renderer = dxg_active_renderer_100b5aa0;
     const auto* record = adapter_record(renderer, index);
     const bool fullscreenDevice = load<Byte>(renderer, 0x51) != 0;
-    const BOOL windowed = load<Byte>(renderer, 0x52) == 0;
+    const bool borderlessFullscreen = load<Byte>(renderer, 0x52) != 0;
+    // Always use D3D9 windowed presentation: borderless fullscreen uses WS_POPUP over rcMonitor
+    // with Windowed = TRUE so Alt-Tab never triggers an exclusive mode switch or D3DERR_DEVICELOST.
+    const BOOL windowed = TRUE;
     if (!fullscreenDevice) store(context, 0x4a, 1u);
 
     const auto adapter = load<Word>(record);
     const auto deviceType = load<Word>(record, 4);
     com<HRESULT>(load<void*>(context, direct3d), 0x20, adapter, bytes(context) + desktopMode);
-    bool desktopSize = false;
-    const auto requestedWidth = mode_value<0>(mode);
-    if (requestedWidth == load<Word>(context, desktopMode)) {
-        const auto requestedHeight = mode_value<1>(mode);
-        desktopSize = requestedHeight == load<Word>(context, desktopMode + 4);
-    }
 
     store(context, targetFormat, 23u);
     store(context, depthFormat, 80u);
+    const auto desktopFmt = load<Word>(context, desktopMode + 0x0c);
     if (fullscreenDevice) {
-        store(context, targetFormat, mode_value<3>(mode));
+        const auto modeFmt = mode_value<3>(mode);
+        if (com<HRESULT>(load<void*>(context, direct3d), 0x24, adapter, deviceType,
+                         desktopFmt, modeFmt, windowed) >= 0) {
+            store(context, targetFormat, modeFmt);
+        } else {
+            store(context, targetFormat, desktopFmt);
+        }
     } else {
-        const auto format = load<Word>(context, desktopMode + 0x0c);
-        store(context, targetFormat, format);
-        store(mode, 0x0c, format == 20 ? 24u : format == 22 ? 32u : 16u);
+        store(context, targetFormat, desktopFmt);
+        store(mode, 0x0c, desktopFmt == 20 ? 24u : desktopFmt == 22 ? 32u : 16u);
         store(mode, 4, load<Word>(context, desktopMode));
         store(mode, 8, load<Word>(context, desktopMode + 4));
-        store(mode, 0x10, format);
+        store(mode, 0x10, desktopFmt);
         store(mode, 0x14, index);
     }
 
     const auto format = load<Word>(context, targetFormat);
     if (com<HRESULT>(load<void*>(context, direct3d), 0x24, adapter, deviceType,
-                     format, format, windowed) < 0) return false;
+                     desktopFmt, format, windowed) < 0) return false;
 
     auto* params = field<PresentParameters>(context, presentation);
     *params = {};
@@ -261,7 +263,7 @@ bool create_device(DxgRenderContext* context, void* mode) {
     params->format = load<Word>(context, targetFormat);
     params->backBufferCount = load<Word>(context, 0x4a) - 1;
     params->multiSampleType = 0;
-    params->swapEffect = fullscreenDevice ? 2 : 3;
+    params->swapEffect = fullscreenDevice ? 1u : 3u; // D3DSWAPEFFECT_DISCARD for borderless fullscreen
     params->deviceWindow = load<HWND>(context, window);
     params->windowed = windowed;
     if (fullscreenDevice) {
@@ -269,12 +271,8 @@ bool create_device(DxgRenderContext* context, void* mode) {
         params->autoDepthStencilFormat = 0;
         params->flags = dxg_disable_lockable_backbuffer_100b58e8 == 0;
         params->refreshRate = 0;
-        if (windowed) {
-            params->presentationInterval = 0;
-        } else {
-            if (desktopSize) params->refreshRate = load<Word>(context, desktopMode + 8);
-            params->presentationInterval = device_config(0x18) == 0 ? 0x80000000u : 1u;
-        }
+        params->presentationInterval =
+            borderlessFullscreen ? (device_config(0x18) == 0 ? 0x80000000u : 1u) : 0u;
     }
 
     const bool hardware = load<Byte>(record, 0xdc) != 0;
@@ -311,6 +309,7 @@ Int __fastcall create_dxg_context_device_10007d70(DxgRenderContext* context, voi
     if (!load<void*>(context, direct3d) && !create_direct3d(context)) return 0;
 
     if (load<Byte>(dxg_active_renderer_100b5aa0, 0x52)) {
+        dxg_configure_borderless_fullscreen_window(load<HWND>(context, window), nullptr);
         const auto width = mode_value<0>(mode);
         store(context, client + 8, width + load<Word>(context, client));
         const auto height = mode_value<1>(mode);

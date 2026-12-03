@@ -1,10 +1,9 @@
+#include "dxg_d3d9_backend.h"
 #include "dxg_renderer_dispatch.h"
 #include "runtime/rts_startup.h"
 
 #include <windows.h>
 #include <cstring>
-
-extern "C" void* WINAPI Direct3DCreate8(UINT);
 
 #pragma STDC FENV_ACCESS ON
 
@@ -86,7 +85,6 @@ constexpr DWORD hardwareRasterization = 0x80000;
 constexpr DWORD hardwareTransformAndLight = 0x10000;
 constexpr DWORD perspectiveTextures = 1;
 constexpr DWORD noWhqlLevel = 2;
-constexpr UINT sdkVersion = 220;
 constexpr Int adapterCapacity = 16;
 constexpr Int modeCapacity = 128;
 
@@ -246,7 +244,7 @@ Int __fastcall initialize_dxg_adapter_10014340(void* object) {
     const Int selected = renderer_int(renderer, selectedAdapterOffset);
     auto& entry = adapter_entry(renderer, selected);
     const auto ordinal = static_cast<UINT>(selected);
-    auto* api = static_cast<Direct3D8*>(Direct3DCreate8(sdkVersion));
+    auto* api = static_cast<Direct3D8*>(dxg_create_d3d9());
     if (!api) return 0;
 
     entry.modeCount = 0;

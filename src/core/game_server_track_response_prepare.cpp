@@ -152,7 +152,8 @@ void __cdecl prepare_track_response_00533830(void* input) {
     const std::int32_t pos_row = static_cast<std::int32_t>(std::lrint(pos_scaled));
     auto* table18 = server_packet_field<std::uint8_t*>(track_obj, 0x18);
     const double draft_term =
-        static_cast<double>(read_f32(coefficient_records_0074aa70 + ai_drafting_distance_offset)) *
+        static_cast<double>(read_f32(
+            reinterpret_cast<const std::uint8_t*>(coefficient_records_0074aa70) + ai_drafting_distance_offset)) *
         read_f32(track_pair_three_006ea448) * (static_cast<double>(one) - blend);
     server_packet_field<float>(model, 0x1BE6) = static_cast<float>(
         static_cast<double>(server_packet_field<float>(table18, (static_cast<std::uint32_t>(pos_row) << 6) + 0x2Cu)) *

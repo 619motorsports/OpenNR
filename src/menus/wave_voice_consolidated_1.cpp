@@ -229,8 +229,7 @@ __declspec(noinline) WaveVoice* __fastcall clone_mono_voice_004f2110(WaveVoice* 
     target[0] = reinterpret_cast<Word>(wave_voice_table_006f3938);
     target[4] = first;
     if (first != 0) {
-        auto* const references = reinterpret_cast<volatile Word*>(first);
-        *references = *references + 1u;
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(first));
     }
     first = source[5];
     second = source[6];
@@ -349,7 +348,8 @@ WaveVoice* __fastcall initialize_wave_voice_004f1cc0(
     copy_wave_buffer_004ee120(&copy, nullptr, &input);
     initialize_pcm_voice_004edb70(voice, nullptr, scale, copy, argument);
     voice->table = const_cast<void**>(mono_5500_voice_table_006f3b08);
-    if (input.block && --input.block->references == 0) mem_free_005cfccc(input.block);
+    if (input.block && _InterlockedDecrement(reinterpret_cast<volatile long*>(&input.block->references)) == 0)
+        mem_free_005cfccc(input.block);
     return voice;
 }
 
@@ -373,7 +373,7 @@ WaveVoice* __fastcall clone_mono_5500_voice_004f1d20(WaveVoice* voice) {
     copy->scale = scale;
     copy->table = wave_voice_table_006f3938;
     copy->input.block = block;
-    if (block) ++block->references;
+    if (block) _InterlockedIncrement(reinterpret_cast<volatile long*>(&block->references));
     copy->data = voice->data;
     copy->cursor = voice->cursor;
     copy->unknown_1c = voice->unknown_1c;

@@ -392,7 +392,7 @@ __declspec(noinline) void __thiscall SessionTrackFinishChild::update_00530ca0(vo
     } else if (selector != 0 && selector != 1) {
         deposit_pos_bits = (kind == 6) ? 0xBC77CAA7u : 0u;
     } else {
-        const float percent_scale = *reinterpret_cast<const float*>(audio_percent_scale_006ea4a4);
+        const float percent_scale = *reinterpret_cast<const float*>(&audio_percent_scale_006ea4a4);
         if (!(server_packet_field<float>(neighbor, 0x1862) > percent_scale)) {
             deposit_pos_bits = 0;
         } else {

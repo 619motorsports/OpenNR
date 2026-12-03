@@ -756,32 +756,25 @@ __declspec(noinline) void* __stdcall allocate_game_view_record_node_0062ee60(voi
 }
 
 // Main 0062DA30/0062DA40,14 bytes each. EAX returns the actual output pointer.
-__declspec(noinline) void* __fastcall game_view_record_begin_0062da30(void* receiver, void*, void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+__declspec(noinline) void* __fastcall game_view_record_begin_0062da30(void* receiver, void*, void* output_ptr) {
     const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
     const auto first = view_field(head);
-    const auto output = homes[1];
-    view_field(output) = first;
-    return reinterpret_cast<void*>(output);
+    view_field(reinterpret_cast<std::uintptr_t>(output_ptr)) = first;
+    return output_ptr;
 }
-__declspec(noinline) void* __fastcall game_view_record_begin_0062da40(void* receiver, void*, void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+__declspec(noinline) void* __fastcall game_view_record_begin_0062da40(void* receiver, void*, void* output_ptr) {
     const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
     const auto first = view_field(head);
-    const auto output = homes[1];
-    view_field(output) = first;
-    return reinterpret_cast<void*>(output);
+    view_field(reinterpret_cast<std::uintptr_t>(output_ptr)) = first;
+    return output_ptr;
 }
 
 // Main 00634E90,42 bytes.
-__declspec(noinline) void __cdecl copy_game_view_record_reference_00634e90(void*, const void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
-    const auto output = homes[1];
-    if (output == 0) return;
-    const auto source = homes[2];
-    const auto object = view_field(source);
+__declspec(noinline) void __cdecl copy_game_view_record_reference_00634e90(void* output_ptr, const void* source_ptr) {
+    if (output_ptr == nullptr) return;
+    const auto object = view_field(reinterpret_cast<std::uintptr_t>(source_ptr));
     if (object != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(object + 4u));
-    view_field(output) = object;
+    view_field(reinterpret_cast<std::uintptr_t>(output_ptr)) = object;
 }
 
 // Main 0062EDE0,115 bytes. The second input home is reused as the running count.
@@ -1424,10 +1417,9 @@ __declspec(noinline) void* __fastcall replace_game_view_queue_reference_00640ef0
 }
 
 // Main 0065A250,62 bytes. Link words are reloaded after the first link store.
-__declspec(noinline) void* __fastcall erase_game_view_queue_node_0065a250(void* receiver, void*, void*, void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+__declspec(noinline) void* __fastcall erase_game_view_queue_node_0065a250(void* receiver, void*, void* output_ptr, void* node_ptr) {
     const auto self = reinterpret_cast<std::uintptr_t>(receiver);
-    const auto node = homes[2];
+    const auto node = reinterpret_cast<std::uintptr_t>(node_ptr);
     const auto previous = view_field(node, 4);
     const auto next = view_field(node);
     const auto result = view_field(node);
@@ -1439,9 +1431,8 @@ __declspec(noinline) void* __fastcall erase_game_view_queue_node_0065a250(void* 
     menus::delete_no_track_object_00401cf0(reinterpret_cast<void*>(node));
     const auto count = view_field(self, 8);
     view_field(self, 8) = count - 1u;
-    const auto output = homes[1];
-    view_field(output) = result;
-    return reinterpret_cast<void*>(output);
+    view_field(reinterpret_cast<std::uintptr_t>(output_ptr)) = result;
+    return output_ptr;
 }
 
 // Main 0065A200,70 bytes. This advances an iterator; it does not erase a node.
@@ -2555,37 +2546,29 @@ __declspec(noinline) void* __fastcall replace_game_view_cache_reference_0062ef00
 }
 
 // Main 0062F530,0062FC30,00630800,00630410;14 bytes each.
-__declspec(noinline) void* __fastcall game_view_cache_begin_0062f530(void* receiver, void*, void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+__declspec(noinline) void* __fastcall game_view_cache_begin_0062f530(void* receiver, void*, void* output_ptr) {
     const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
     const auto first = view_field(head);
-    const auto output = homes[1];
-    view_field(output) = first;
-    return reinterpret_cast<void*>(output);
+    view_field(reinterpret_cast<std::uintptr_t>(output_ptr)) = first;
+    return output_ptr;
 }
-__declspec(noinline) void* __fastcall game_view_cache_begin_0062fc30(void* receiver, void*, void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+__declspec(noinline) void* __fastcall game_view_cache_begin_0062fc30(void* receiver, void*, void* output_ptr) {
     const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
     const auto first = view_field(head);
-    const auto output = homes[1];
-    view_field(output) = first;
-    return reinterpret_cast<void*>(output);
+    view_field(reinterpret_cast<std::uintptr_t>(output_ptr)) = first;
+    return output_ptr;
 }
-__declspec(noinline) void* __fastcall game_view_cache_begin_00630800(void* receiver, void*, void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+__declspec(noinline) void* __fastcall game_view_cache_begin_00630800(void* receiver, void*, void* output_ptr) {
     const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
     const auto first = view_field(head);
-    const auto output = homes[1];
-    view_field(output) = first;
-    return reinterpret_cast<void*>(output);
+    view_field(reinterpret_cast<std::uintptr_t>(output_ptr)) = first;
+    return output_ptr;
 }
-__declspec(noinline) void* __fastcall game_view_cache_begin_00630410(void* receiver, void*, void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+__declspec(noinline) void* __fastcall game_view_cache_begin_00630410(void* receiver, void*, void* output_ptr) {
     const auto head = view_field(reinterpret_cast<std::uintptr_t>(receiver), 4);
     const auto first = view_field(head);
-    const auto output = homes[1];
-    view_field(output) = first;
-    return reinterpret_cast<void*>(output);
+    view_field(reinterpret_cast<std::uintptr_t>(output_ptr)) = first;
+    return output_ptr;
 }
 
 // Main 00629B10,524 bytes. Reset the five real caches in their original order.
@@ -3721,10 +3704,8 @@ __declspec(noinline) void __fastcall append_game_view_key_value_0062d7c0(void* r
 }
 
 // Main 0062E870,80 bytes.
-__declspec(noinline) void* __fastcall insert_game_view_key_value_0062e870(void* receiver, void*, void*, ViewWord, const void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+__declspec(noinline) void* __fastcall insert_game_view_key_value_0062e870(void* receiver, void*, void* output_ptr, ViewWord position, const void* value_ptr) {
     const auto self = reinterpret_cast<std::uintptr_t>(receiver);
-    const auto position = homes[2];
     auto previous = view_field(position, 4);
     const auto node = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(28));
     view_field(node) = position;
@@ -3732,12 +3713,10 @@ __declspec(noinline) void* __fastcall insert_game_view_key_value_0062e870(void* 
     view_field(node, 4) = previous;
     view_field(position, 4) = node;
     view_field(previous) = node;
-    const auto value = homes[3];
-    copy_game_view_key_value_00634c90(reinterpret_cast<void*>(node + 8u), reinterpret_cast<void*>(value));
+    copy_game_view_key_value_00634c90(reinterpret_cast<void*>(node + 8u), const_cast<void*>(value_ptr));
     view_field(self, 8) = view_field(self, 8) + 1u;
-    const auto output = homes[1];
-    view_field(output) = node;
-    return reinterpret_cast<void*>(output);
+    view_field(reinterpret_cast<std::uintptr_t>(output_ptr)) = node;
+    return output_ptr;
 }
 
 // Main 00634B40,330 bytes. The local allocator byte is the third input's low byte.
@@ -4114,32 +4093,30 @@ std::uint32_t __fastcall game_view_socket_kind_00635bc0(const void* receiver, vo
 
 // Main 0062E2A0,81 bytes. Keep the incoming reference across the old destructor.
 __declspec(noinline) void* __fastcall replace_game_view_completion_reference_0062e2a0(
-    void* receiver, void*, void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    void* receiver, void*, void* incoming_ptr) {
     const auto self = reinterpret_cast<std::uintptr_t>(receiver);
     const auto old = view_field(self);
-    const auto incoming = homes[1];
+    const auto incoming = reinterpret_cast<ViewWord>(incoming_ptr);
     if (old != incoming) {
         if (old != 0) delete_view_reference(old);
         if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
         view_field(self) = incoming;
     }
-    return reinterpret_cast<void*>(incoming);
+    return incoming_ptr;
 }
 
 // Main 00640FE0,81 bytes. This has the same native bytes as 0062E2A0.
 __declspec(noinline) void* __fastcall replace_game_view_socket_operation_reference_00640fe0(
-    void* receiver, void*, void*) {
-    auto* const homes = reinterpret_cast<volatile ViewWord*>(_AddressOfReturnAddress());
+    void* receiver, void*, void* incoming_ptr) {
     const auto self = reinterpret_cast<std::uintptr_t>(receiver);
     const auto old = view_field(self);
-    const auto incoming = homes[1];
+    const auto incoming = reinterpret_cast<ViewWord>(incoming_ptr);
     if (old != incoming) {
         if (old != 0) delete_view_reference(old);
         if (incoming != 0) InterlockedIncrement(reinterpret_cast<volatile LONG*>(incoming + 4u));
         view_field(self) = incoming;
     }
-    return reinterpret_cast<void*>(incoming);
+    return incoming_ptr;
 }
 
 namespace {

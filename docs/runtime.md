@@ -1,6 +1,6 @@
 # Runtime bindings and support DLLs
 
-`src/runtime` builds the core runtime library (`rts.dll`), audio codec DLLs, video playback DLL, Windows process helper, and Sierra updater components.
+`src/runtime` builds the core runtime library (`rts.dll`), audio codec DLLs, Windows process helper, and Sierra updater components.
 See [component status](components.md) for export counts and build boundaries.
 
 ## Shared RTS DLL
@@ -31,11 +31,10 @@ Hardware profiling remains untested.
 - `vorbisfile.dll` builds with all 25 matching export names and ordinals and 44 imports bound to original providers and Ogg ordinals.
 - `vorbis.dll` builds from the historical codec source and recovered startup with all 29 matching exports, including four data arrays and 61 backend callback slots. Compiler math lowering differs from stock.
 
-## Bink and Sierra components
+## Sierra components and Bink imports
 
-`binkw32.dll` builds from C++ with all 81 matching exports and seven local resources.
-Isolated tests cover loading, generated video and PCM audio, and Win32 bitmap output.
-Full in-game movie playback remains untested.
+A replacement `binkw32.dll` is out of scope for this project.
+The build generates `binkw32_imports.lib` from `src/runtime/binkw32_imports.def` so `NR2003.exe` and `server.exe` load the original `binkw32.dll` at runtime.
 
 `SierraPt.dll` (32 exports, 54 resources) and `SierraUp.exe` (nine resources) build from C++ with local resource payloads.
 Isolated tests cover patch inspection, loopback HTTP and passive FTP downloads, checksum dialogs, and wizard flows.

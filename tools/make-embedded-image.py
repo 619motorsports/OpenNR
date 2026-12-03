@@ -6,8 +6,6 @@ import sys
 
 
 embedded_images = {
-    'binkw32.dll': (0x38640, 0x3a00,
-        'e055d8d357f145b869c99911fcb82eaf4b2717e6b411fa50726ae8b550dfb73d'),
     'rend_dxg.dll': (0xa3c20, 0x4000,
         '2e3c3d40329382548f1d0eebff1e5dd86e42638d52d61ad5854a8324cd3f4369'),
 }

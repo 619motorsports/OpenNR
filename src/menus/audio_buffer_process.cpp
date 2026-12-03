@@ -1,6 +1,7 @@
 #include "../core/task_clock_math.h"
 #include "../network/socket_service.h"
 #include "audio_buffer_layout.h"
+#include <cstring>
 
 namespace nr2003::server {
 std::int32_t __cdecl task_get_rate_005f7760();
@@ -68,10 +69,12 @@ std::uint32_t process_native_audio_buffer(AudioBuffer *storage) {
       if (!marked) {
         const float factor = *reinterpret_cast<const volatile float *>(
             reinterpret_cast<const volatile std::uint8_t *>(buffer) + 0x44);
+        float byte_rate = 0.0f;
+        std::memcpy(&byte_rate, &audio_buffer_byte_rate_006ffa1c, sizeof(byte_rate));
         product = static_cast<float>(
             static_cast<double>(static_cast<std::int32_t>(channels)) *
             static_cast<double>(factor) *
-            static_cast<double>(audio_buffer_byte_rate_006ffa1c));
+            static_cast<double>(byte_rate));
         rate = TaskRate();
         minimum = static_cast<std::uint32_t>(static_cast<std::int32_t>(
             static_cast<double>(product) / static_cast<double>(rate)));

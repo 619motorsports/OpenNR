@@ -385,12 +385,17 @@ std::uint32_t __fastcall benchmark_ogl_display_1001b0e0(void* owner, void*, void
     }
 finish:
     draw_ogl_benchmark_progress_1001c850(owner, nullptr, ogl_adaptive_text_100714f0);
-    if (ogl_frame_field<std::uint32_t>(owner, 0x44) == 0) ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
-    if (ogl_frame_field<std::uint32_t>(owner, 0x44) > 0xF00000)
-        ogl_frame_field<std::uint32_t>(owner, 0x44) -= 0x400000;
-    current = ogl_frame_field<std::uint32_t>(owner, 0x44) - 0x80000u;
-    ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
-    if (current < 0x400000) ogl_frame_field<std::uint32_t>(owner, 0x44) = 0x400000;
+    {
+        // Guard against 32-bit unsigned underflow / signed int32 overflow when writing TextureSetSize.
+        std::uint64_t budget = ogl_frame_field<std::uint32_t>(owner, 0x44);
+        if (budget == 0) budget = current;
+        if (budget > 0xF00000ull) budget -= 0x400000ull;
+        budget = budget > 0x80000ull ? (budget - 0x80000ull) : 0ull;
+        if (budget < 0x400000ull) budget = 0x400000ull;
+        if (budget > 0x7F000000ull) budget = 0x7F000000ull;
+        current = static_cast<std::uint32_t>(budget);
+        ogl_frame_field<std::uint32_t>(owner, 0x44) = current;
+    }
     if (ogl_frame_field<std::uint32_t>(owner, 0x44) != 0) polygon_rate(owner, s.iterations, current_time);
     else ogl_frame_field<std::uint32_t>(owner, 0x1C) = 0;
     ogl_frame_field<std::uint32_t>(owner, 0x14) = 0x2703;
@@ -408,6 +413,7 @@ finish:
         remove(1, const_cast<GLuint*>(s.other_textures) + index);
         ++index;
     } while (static_cast<std::int32_t>(index) < s.other_count);
+    ogl_frame_field<std::uint32_t>(owner, 0x44) = query_ogl_available_texture_budget(owner);
     write_ogl_display_profile_1001ae30(owner);
     create_ogl_benchmark_texture_1001c620(0, 0, nullptr);
     if (ogl_frame_field<std::uint32_t>(owner, 0x44) == 0) return 0;

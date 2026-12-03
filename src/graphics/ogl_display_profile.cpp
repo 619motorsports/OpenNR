@@ -1,7 +1,9 @@
 #include "ogl_display_modes.h"
+#include "gpu_vram_query.h"
 #include "ogl_texture_interface.h"
 #include "ogl_crt_error.h"
 #include <GL/gl.h>
+#include <cstring>
 #include <intrin.h>
 #include "ogl_profile_export_leaves.h"
 #include "ogl_compiled_state.h"
@@ -29,6 +31,44 @@ struct WriteScratch {
 };
 static_assert(sizeof(ReadScratch) == 0x218 && offsetof(ReadScratch, profile) == 8 && offsetof(ReadScratch, text) == 280);
 static_assert(sizeof(WriteScratch) == 0x210 && offsetof(WriteScratch, text) == 272);
+
+// Query GPU dedicated VRAM in 64-bit via DXGI, falling back to GL_NVX_gpu_memory_info /
+// GL_ATI_meminfo, and finally to a 4096 MiB fallback if unavailable or wrapped.
+std::uint64_t query_ogl_vram_bytes() {
+    if (const std::uint64_t dxgiVram = query_dxgi_dedicated_vram_bytes(0, 0); dxgiVram > 0) {
+        return dxgiVram;
+    }
+    if (wglGetCurrentContext() != nullptr) {
+        const auto* extensions = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
+        if (extensions != nullptr) {
+            if (std::strstr(extensions, "GL_NVX_gpu_memory_info") != nullptr) {
+                GLint avail_kib = 0;
+                glGetIntegerv(0x9049, &avail_kib);
+                if (glGetError() == GL_NO_ERROR && avail_kib > 0) {
+                    const std::uint64_t bytes = static_cast<std::uint64_t>(avail_kib) << 10;
+                    if (bytes >= kMinTextureBudgetBytes) return bytes;
+                }
+            }
+            if (std::strstr(extensions, "GL_ATI_meminfo") != nullptr) {
+                GLint info[4]{};
+                glGetIntegerv(0x87FC, info);
+                if (glGetError() == GL_NO_ERROR && info[0] > 0) {
+                    const std::uint64_t bytes = static_cast<std::uint64_t>(info[0]) << 10;
+                    if (bytes >= kMinTextureBudgetBytes) return bytes;
+                }
+            }
+        }
+    }
+    return kWrapFallbackVramBytes;
+}
+}
+
+// Compute a real positive 32-bit TextureSetSize byte budget from 64-bit VRAM and active mode overhead.
+std::uint32_t query_ogl_available_texture_budget(const void* owner) {
+    const std::uint32_t width = owner ? ogl_frame_field<std::uint32_t>(const_cast<void*>(owner), 4) : 0u;
+    const std::uint32_t height = owner ? ogl_frame_field<std::uint32_t>(const_cast<void*>(owner), 8) : 0u;
+    const std::uint32_t bpp = owner ? ogl_frame_field<std::uint32_t>(const_cast<void*>(owner), 12) : 0u;
+    return compute_texture_set_size_bytes(query_ogl_vram_bytes(), width, height, bpp);
 }
 
 // rend_ogl.dll 1001AAA0..1001ACBC. Failed reads retain earlier configuration updates.
@@ -73,8 +113,12 @@ std::uint32_t __fastcall read_ogl_display_profile_1001aaa0(void* object, void*, 
     }
     if (ogl_rts_program_profile_get_integer(&scratch.profile, nullptr, ogl_display_profile_text_10071260,
         ogl_display_profile_text_10071250, &scratch.texture, 0) != 1) { scratch.texture = 0; goto failed; }
-    if (scratch.texture == 0) goto failed;
-    ogl_frame_field<std::int32_t>(owner, 0x44) = scratch.texture;
+    if (scratch.texture == 0 || scratch.texture < -1) goto failed;
+    if (scratch.texture == -1) {
+        ogl_frame_field<std::uint32_t>(owner, 0x44) = query_ogl_available_texture_budget(owner);
+    } else {
+        ogl_frame_field<std::int32_t>(owner, 0x44) = scratch.texture;
+    }
     if (ogl_rts_program_profile_get_integer(&scratch.profile, nullptr, ogl_display_profile_text_1007128c,
         ogl_display_profile_text_10071278, &scratch.value, -1) != 1) { scratch.value = -1; goto failed; }
     if (scratch.value == -1) goto failed;
@@ -119,8 +163,15 @@ std::uint32_t __fastcall write_ogl_display_profile_1001ae30(void* object) {
         ogl_display_profile_text_1007140c, ogl_frame_field<std::int32_t>(owner, 8), 0) != 1) goto failed;
     if (ogl_rts_program_profile_set_integer(&scratch.profile, nullptr, ogl_display_profile_text_1007143c,
         ogl_display_profile_text_1007142c, ogl_frame_field<std::int32_t>(owner, 12), 0) != 1) goto failed;
-    if (ogl_rts_program_profile_set_integer(&scratch.profile, nullptr, ogl_display_profile_text_10071464,
-        ogl_display_profile_text_10071454, ogl_frame_field<std::int32_t>(owner, 0x44), 0) != 1) goto failed;
+    {
+        const std::uint32_t raw_budget = ogl_frame_field<std::uint32_t>(owner, 0x44);
+        const std::int32_t texture_set_size = static_cast<std::int32_t>(
+            raw_budget >= kMinTextureBudgetBytes && raw_budget <= kMaxTextureBudgetBytes
+                ? raw_budget
+                : query_ogl_available_texture_budget(owner));
+        if (ogl_rts_program_profile_set_integer(&scratch.profile, nullptr, ogl_display_profile_text_10071464,
+            ogl_display_profile_text_10071454, texture_set_size, 0) != 1) goto failed;
+    }
     {
         const auto renderer = *reinterpret_cast<void* volatile*>(&ogl_renderer_interface_10079e64);
         if (ogl_rts_program_profile_set_integer(&scratch.profile, nullptr, ogl_display_profile_text_10071490,

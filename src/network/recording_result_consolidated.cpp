@@ -307,13 +307,10 @@ std::int32_t __cdecl find_recorded_row_005940d0(void* results,std::uint32_t iden
     return -1;
 }
 // NR2003.exe 00594B50, 133 bytes. The state provider precedes all row scans and argument reloads.
-void __cdecl insert_missing_recorded_row_00594b50(void*,std::uint32_t) {
-    auto* arguments=reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+void __cdecl insert_missing_recorded_row_00594b50(void* output,std::uint32_t identity) {
     const auto server=core::in_server_005f8890();
-    const auto identity=arguments[1];
     std::uint8_t* model=server?static_cast<std::uint8_t*>(add(nr::physics::get_model_record_004f5970(identity),0x1186u)):client_model_record_00574370(identity);
     const auto state=model==nullptr?0:word(model,0xa4);
-    auto* output=pointer(arguments[0]);
     for(std::uint32_t row=0;row<48;++row){
         const auto existing=recording_byte(address(output)+9u);
         if(existing==0xffu){

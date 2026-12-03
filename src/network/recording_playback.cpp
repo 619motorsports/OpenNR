@@ -47,10 +47,8 @@ __declspec(dllimport) extern void(__cdecl *volatile XYdprintf)(std::uint32_t,
 // NR2003.exe 005ACFE0..005AD029. RTS exports both callback slots as data.
 __declspec(noinline) void __cdecl recording_callback_005acfe0(std::uint32_t,
                                                               std::uint32_t,
-                                                              void *,
+                                                              void *text_arg,
                                                               std::uint32_t) {
-  auto *const homes = reinterpret_cast<const char *const volatile *>(
-      static_cast<const unsigned char *>(__builtin_frame_address(0)) + 8);
   auto &clear = recording_byte(
       reinterpret_cast<std::uintptr_t>(recording_descriptor_00e73430) + 0x70u);
   auto &row = recording_word(recording_descriptor_00e73430 + 0x6cu);
@@ -58,7 +56,7 @@ __declspec(noinline) void __cdecl recording_callback_005acfe0(std::uint32_t,
     clrDebugWin();
     clear = 0;
   }
-  const auto *text = homes[2];
+  const auto *text = static_cast<const char *>(text_arg);
   const auto index = row;
   std::atomic_signal_fence(std::memory_order_seq_cst);
   const auto print = XYdprintf;
@@ -92,44 +90,35 @@ void __cdecl release_recorded_sound_00557530(void *node) {
 // Main 00557480..00557523. The position argument also holds the temporary
 // voice.
 __declspec(noinline) std::uint32_t __cdecl play_recorded_sound_00557480(
-    std::uint32_t, const void *, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
+    std::uint32_t resource, const void *position_arg, std::uint32_t arg3,
+    std::uint32_t arg4, std::uint32_t arg5, std::uint32_t arg6,
+    std::uint32_t output, std::uint32_t channel, std::uint32_t finish,
+    std::uint32_t flags) {
   const auto slot = recording_word(recording_sound_pool_00bf8d68);
   if (slot == 0)
     return 0;
   recording_word(recording_sound_pool_00bf8d68) =
       recording_word(reinterpret_cast<void *>(slot));
-  auto *const homes = reinterpret_cast<std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
   auto *const node = reinterpret_cast<void *>(slot);
-  const auto position = recording_word(homes + 1);
+  const auto position = reinterpret_cast<std::uintptr_t>(position_arg);
   if (position != 0) {
-    core::write_track_position_005f58d0(
-        node, reinterpret_cast<const void *>(position));
+    core::write_track_position_005f58d0(node, position_arg);
     core::write_track_velocity_005f59f0(node, stationary_velocity_006f5a98);
   }
-  const auto finish = recording_word(homes + 8);
-  const auto flags = recording_word(homes + 9);
   recording_word(reinterpret_cast<void *>(slot + 0x58u)) = finish;
-  const auto arg6 = recording_word(homes + 5);
-  const auto arg5 = recording_word(homes + 4);
-  const auto arg4 = recording_word(homes + 3);
-  const auto arg3 = recording_word(homes + 2);
-  const auto resource = recording_word(homes);
+  void *voice_holder = nullptr;
   menus::create_menu_voice_holder_004ed0d0(
-      reinterpret_cast<void **>(homes + 1), nullptr, resource,
-      position == 0 ? 0 : slot, arg3, arg4, arg5, arg6, flags,
+      &voice_holder, nullptr, resource, position == 0 ? 0 : slot, arg3, arg4,
+      arg5, arg6, flags,
       reinterpret_cast<std::uintptr_t>(&release_recorded_sound_00557530), slot,
       0);
-  const auto voice = recording_word(homes + 1);
+  const auto voice = reinterpret_cast<std::uintptr_t>(voice_holder);
   if (voice != 0) {
-    const auto output = recording_word(homes + 6);
-    const auto channel = recording_word(homes + 7);
     recording_word(reinterpret_cast<void *>(voice + 0x34u)) = output;
-    const auto current = recording_word(homes + 1);
+    const auto current = reinterpret_cast<std::uintptr_t>(voice_holder);
     recording_word(reinterpret_cast<void *>(current + 0x38u)) = channel;
   }
-  release_session_object_holder_004ed160(reinterpret_cast<void **>(homes + 1));
+  release_session_object_holder_004ed160(&voice_holder);
   return voice != 0;
 }
 
@@ -156,21 +145,19 @@ void __cdecl start_recorded_sound_pool_00557380() {
 // Main 00523DE0..00523F78. Copy the frame, then blend the planar pose if
 // requested.
 __declspec(noinline) void __cdecl set_recorded_frame_row_00523de0(
-    void *row, const void *, const void *, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-  auto *const homes = reinterpret_cast<std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
+    void *row, const void *state_arg, const void *frame_arg,
+    std::uint32_t base_angle_bits, std::uint32_t from_x_bits,
+    std::uint32_t from_y_bits, std::uint32_t angle_bits,
+    std::uint32_t factor_bits, std::uint32_t field24_bits,
+    std::uint32_t selector) {
   auto *const output = static_cast<std::uint8_t *>(row);
-  const auto *state =
-      reinterpret_cast<const std::uint8_t *>(recording_word(homes + 1));
+  const auto *state = static_cast<const std::uint8_t *>(state_arg);
   recording_word(output) = 0;
   if (state == nullptr)
     return;
-  const auto *frame =
-      reinterpret_cast<const std::uint8_t *>(recording_word(homes + 2));
+  const auto *frame = static_cast<const std::uint8_t *>(frame_arg);
   if (frame == nullptr)
     return;
-  const auto selector = recording_word(homes + 9);
   const auto mask = 1u << (selector & 31u);
   const auto frame_modes = recording_word(state + 8);
   recording_word(output) = 1;
@@ -180,11 +167,11 @@ __declspec(noinline) void __cdecl set_recorded_frame_row_00523de0(
     recording_word(output) |= 4u;
   for (unsigned i = 0; i != 12; i += 4)
     recording_word(output + 4 + i) = recording_word(frame + i);
-  recording_word(output + 0x10) = recording_word(homes + 3);
+  recording_word(output + 0x10) = base_angle_bits;
   for (unsigned i = 0; i != 12; i += 4)
     recording_word(output + 0x14 + i) = recording_word(frame + 0x24 + i);
-  recording_word(output + 0x20) = recording_word(homes + 7);
-  recording_word(output + 0x24) = recording_word(homes + 8);
+  recording_word(output + 0x20) = factor_bits;
+  recording_word(output + 0x24) = field24_bits;
   const auto low_mode = recording_word(state + 8) & 0xffu;
   recording_word(output + 0x30) = selector;
   recording_word(output + 0x2c) = low_mode;
@@ -197,26 +184,27 @@ __declspec(noinline) void __cdecl set_recorded_frame_row_00523de0(
   const auto real = [](const void *field)->volatile float & {
     return *static_cast<volatile float *>(const_cast<void *>(field));
   };
-  auto &factor = real(homes + 7);
+  const float factor = __builtin_bit_cast(float, factor_bits);
   if (!(static_cast<long double>(factor) >
         real(&nr::physics::track_zero_006ea454)))
     return;
   long double inverse = real(&nr::physics::track_one_006e97d8);
   inverse -= factor;
+  const float from_coords[2] = {__builtin_bit_cast(float, from_x_bits),
+                                __builtin_bit_cast(float, from_y_bits)};
   for (unsigned i = 0; i != 2; ++i) {
     auto &position = real(output + 4 + i * 4);
     const long double to = inverse * position;
-    const long double from =
-        static_cast<long double>(real(homes + 4 + i)) * factor;
+    const long double from = static_cast<long double>(from_coords[i]) * factor;
     position = static_cast<float>(to + from);
   }
   const auto &turn = real(core::auxiliary_turn_006ee484);
   const auto &pi = real(core::track_frame_angle_006f4a4c);
-  auto &base_angle = real(homes + 3);
+  const float base_angle = __builtin_bit_cast(float, base_angle_bits);
   const long double lower = static_cast<long double>(base_angle) - pi;
-  real(homes) = static_cast<float>(lower);
-  long double angle = real(homes + 6);
-  const long double rounded_lower = real(homes);
+  volatile float lower_slot = static_cast<float>(lower);
+  long double angle = __builtin_bit_cast(float, angle_bits);
+  const long double rounded_lower = lower_slot;
   while (angle < rounded_lower)
     angle += turn;
   const long double upper = static_cast<long double>(base_angle) + pi;
@@ -275,12 +263,10 @@ void update_marker_seek_effects(std::int32_t direction) {
 
 // Main 00502260..00502457. Scan away from the requested record, then
 // reconstruct the interval after the last eligible marker in reverse.
-// Keep the four cdecl stack homes even under internal argument elimination.
 __attribute__((used, noinline)) void __cdecl
-seek_playback_marker_00502260(std::uint32_t, std::uint32_t, std::uint32_t,
-                              std::uint32_t) {
-  auto *const homes = reinterpret_cast<std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
+seek_playback_marker_00502260(std::uint32_t remaining_arg,
+                              std::uint32_t record_arg, std::uint32_t index_arg,
+                              std::uint32_t flag_arg) {
   auto &pending = recording_byte(
       reinterpret_cast<std::uintptr_t>(recording_pending_00b8e5b3));
   auto &playing = recording_word(&nr::physics::default_model_enabled_00b8e59a);
@@ -294,8 +280,8 @@ seek_playback_marker_00502260(std::uint32_t, std::uint32_t, std::uint32_t,
   pending = 1;
   clear_recorded_seek_effects_00507890();
 
-  auto remaining = recording_word(homes);
-  const auto index = recording_word(homes + 2);
+  auto remaining = remaining_arg;
+  const auto index = index_arg;
   const auto count = recording_word(recording_record_count_00b8e586);
   const auto target = remaining + index;
   const std::int32_t direction =
@@ -304,7 +290,7 @@ seek_playback_marker_00502260(std::uint32_t, std::uint32_t, std::uint32_t,
                   static_cast<std::int32_t>(index)
           ? -1
           : 1;
-  auto current = recording_word(homes + 1);
+  auto current = record_arg;
   playing = 1;
   speed = static_cast<std::uint32_t>(direction);
   reciprocal = 0;
@@ -320,6 +306,7 @@ seek_playback_marker_00502260(std::uint32_t, std::uint32_t, std::uint32_t,
 
   std::uint32_t retained = 0;
   auto active_speed = speed;
+  const auto skip_marker_reset = static_cast<std::uint8_t>(flag_arg & 0xffu);
   while (active_speed != 0 && static_cast<std::int32_t>(remaining) > 0 &&
          current != 0) {
     update_marker_seek_effects(direction);
@@ -327,9 +314,8 @@ seek_playback_marker_00502260(std::uint32_t, std::uint32_t, std::uint32_t,
       speed = 0;
       break;
     }
-    if (recording_byte(reinterpret_cast<std::uintptr_t>(homes + 3)) == 0 &&
-        (recording_byte(current + 6u) & 1u) != 0) {
-      remaining = recording_word(homes);
+    if (skip_marker_reset == 0 && (recording_byte(current + 6u) & 1u) != 0) {
+      remaining = remaining_arg;
       retained = 0;
     } else {
       ++retained;
@@ -343,13 +329,11 @@ seek_playback_marker_00502260(std::uint32_t, std::uint32_t, std::uint32_t,
   current = cursor;
   const auto reverse = -direction;
   playing = 1;
-  recording_word(homes + 3) = static_cast<std::uint32_t>(reverse);
   speed = static_cast<std::uint32_t>(reverse);
   reciprocal = 0;
   countdown = 0xffffffffu;
   if (current != 0) {
-    update_marker_seek_effects(
-        static_cast<std::int32_t>(recording_word(homes + 3)));
+    update_marker_seek_effects(reverse);
     if (!advance_controller_playback_00503480(0))
       speed = 0;
   }
@@ -358,8 +342,7 @@ seek_playback_marker_00502260(std::uint32_t, std::uint32_t, std::uint32_t,
     --retained;
     if (reverse_speed == 0 || cursor == 0)
       break;
-    update_marker_seek_effects(
-        static_cast<std::int32_t>(recording_word(homes + 3)));
+    update_marker_seek_effects(reverse);
     if (!advance_controller_playback_00503480(reverse)) {
       speed = 0;
       break;
@@ -378,14 +361,11 @@ seek_playback_marker_00502260(std::uint32_t, std::uint32_t, std::uint32_t,
 }
 } // namespace
 
-// Main 00501F70..005020D1. Native reuses the incoming record word as the
-// active-model iterator, while retaining the original record in EDI.
+// Main 00501F70..005020D1.
 __declspec(noinline) void __cdecl
-set_recording_position_00501f70(std::uint32_t, std::uint32_t, std::uint32_t) {
-  auto *const homes = reinterpret_cast<std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
+set_recording_position_00501f70(std::uint32_t record, std::uint32_t index_arg,
+                                std::uint32_t flag_arg) {
   reset_recorded_state_005020e0(0);
-  const auto record = recording_word(homes);
   if (record == 0)
     return;
 
@@ -419,25 +399,22 @@ set_recording_position_00501f70(std::uint32_t, std::uint32_t, std::uint32_t) {
   recording_transition_00503470()->set_00568e20(state != 0 ? state : 0x13u, 0,
                                                 0.0f, model);
 
-  auto index = recording_word(homes + 1);
+  auto index = index_arg;
   if (static_cast<std::int32_t>(index) < 0)
     index = replay_record_index_00502210(record);
-  recording_word(homes) = 0;
-  while (next_active_recorded_model_005aa650(reinterpret_cast<void **>(homes)))
-    reset_model_packet_00563080(reinterpret_cast<void *>(recording_word(homes)),
-                                1);
-  seek_playback_marker_00502260(0x24, record, index, recording_word(homes + 2));
+  void *model_cursor = nullptr;
+  while (next_active_recorded_model_005aa650(&model_cursor))
+    reset_model_packet_00563080(model_cursor, 1);
+  seek_playback_marker_00502260(0x24, record, index, flag_arg);
 }
 
-// Main 00502690..0050271A, 139 bytes. Keep all public homes live across the
-// timing providers.
+// Main 00502690..0050271A, 139 bytes.
 __declspec(noinline) void __cdecl
-seek_recording_backward_00502690(std::uint32_t, std::uint32_t, float) {
-  auto *incoming = reinterpret_cast<const volatile std::uint32_t *>(
-      static_cast<const unsigned char *>(__builtin_frame_address(0)) + 8);
+seek_recording_backward_00502690(std::uint32_t current_arg,
+                                 std::uint32_t index_arg, float duration_arg) {
   const auto rate = task_rate_005f7c50();
   long double interval = static_cast<long double>(rate);
-  interval = interval * *reinterpret_cast<const volatile float *>(incoming + 2);
+  interval = interval * duration_arg;
   auto steps =
       static_cast<std::int32_t>(recording_extended_abi::ftol_low(interval));
   const auto count = recording_word(recording_record_count_00b8e586);
@@ -446,8 +423,8 @@ seek_recording_backward_00502690(std::uint32_t, std::uint32_t, float) {
     set_recording_position_00501f70(oldest, 0, 0);
     return;
   }
-  auto current = incoming[0];
-  auto index = incoming[1];
+  auto current = current_arg;
+  auto index = index_arg;
   std::uint32_t previous = 0;
   if (current != 0) {
     while (steps > 0) {
@@ -589,13 +566,11 @@ advance_controller_playback_00503480(std::int32_t direction_arg) {
 // NR2003.exe 00507B90..00507BC8, 57 bytes. Read the wanted WORD only after
 // first success.
 __declspec(noinline) std::uint8_t __cdecl
-find_recorded_effect_kind_00507b90(std::uint32_t *cursor, std::uint32_t) {
+find_recorded_effect_kind_00507b90(std::uint32_t *cursor,
+                                   std::uint32_t wanted_arg) {
   if (next_recorded_effect_00508050(cursor) == 0)
     return 0;
-  auto *homes = reinterpret_cast<volatile std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
-  const auto wanted =
-      recording_half(reinterpret_cast<std::uintptr_t>(homes + 1));
+  const auto wanted = static_cast<std::uint16_t>(wanted_arg);
   for (;;) {
     const auto current = recording_word(cursor);
     const auto descriptor =
@@ -610,13 +585,10 @@ find_recorded_effect_kind_00507b90(std::uint32_t *cursor, std::uint32_t) {
 // NR2003.exe 00508600..0050863A, 59 bytes. Zero the real output before the
 // first real next.
 __declspec(noinline) std::uint8_t __cdecl
-find_recorded_resource_00508600(std::uint32_t *cursor, std::uint32_t) {
+find_recorded_resource_00508600(std::uint32_t *cursor, std::uint32_t wanted) {
   recording_word(cursor) = 0;
   if (next_recorded_resource_005086b0(cursor) == 0)
     return 0;
-  auto *homes = reinterpret_cast<volatile std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
-  const auto wanted = homes[1];
   for (;;) {
     const auto current = recording_word(cursor);
     if (recording_word(reinterpret_cast<void *>(current + 4u)) == wanted)
@@ -637,13 +609,11 @@ void *effect_pointer(std::uint32_t address) {
 // NR2003.exe 00507A90..00507AD6, 71 bytes. Clear the native private holder
 // before reading arg1.
 __declspec(noinline) void __cdecl
-complete_recorded_effect_reference_00507a90(void *) {
-  auto *home = reinterpret_cast<std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
+complete_recorded_effect_reference_00507a90(void *record_arg) {
   std::uint32_t temporary;
   const auto holder = clear_session_object_holder_004ed0c0(
       reinterpret_cast<void **>(&temporary));
-  const auto record = recording_word(home);
+  const auto record = reinterpret_cast<std::uintptr_t>(record_arg);
   const auto previous = recording_word(effect_pointer(record + 12u));
   if (previous != recording_word(effect_pointer(holder))) {
     if (previous != 0) {
@@ -665,17 +635,14 @@ complete_recorded_effect_reference_00507a90(void *) {
   release_session_object_holder_004ed160(reinterpret_cast<void **>(&temporary));
 }
 
-// NR2003.exe 00507B40..00507B8E, 79 bytes. The real incoming arg1 home is the
-// cleared holder.
+// NR2003.exe 00507B40..00507B8E, 79 bytes.
 __declspec(noinline) void __cdecl
 release_recorded_effect_reference_00507b40(void *slot) {
-  auto *home = reinterpret_cast<std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
   const auto record = reinterpret_cast<std::uintptr_t>(slot);
   recording_word(effect_pointer(record)) = 0;
   recording_word(effect_pointer(record + 4u)) = 0;
-  const auto holder =
-      clear_session_object_holder_004ed0c0(reinterpret_cast<void **>(home));
+  void *temporary = nullptr;
+  const auto holder = clear_session_object_holder_004ed0c0(&temporary);
   const auto previous = recording_word(effect_pointer(record + 12u));
   if (previous != recording_word(effect_pointer(holder))) {
     if (previous != 0) {
@@ -694,20 +661,16 @@ release_recorded_effect_reference_00507b40(void *slot) {
       recording_word(effect_pointer(replacement + 4u)) =
           recording_word(effect_pointer(replacement + 4u)) + 1u;
   }
-  release_session_object_holder_004ed160(reinterpret_cast<void **>(home));
+  release_session_object_holder_004ed160(&temporary);
 }
 
 // Main 00507AE0..00507B30. Read both argument homes once, after the first live
 // slot.
 __attribute__((used, noinline)) void __cdecl
-remove_recording_range_00507ae0(std::uint32_t, std::uint32_t) {
-  auto *const homes =
-      static_cast<std::uint8_t *>(__builtin_frame_address(0)) + 8;
+remove_recording_range_00507ae0(std::uint32_t begin, std::uint32_t end) {
   std::uint32_t cursor = 0;
   if (next_recorded_effect_00508050(&cursor) == 0)
     return;
-  const auto begin = recording_word(homes);
-  const auto end = recording_word(homes + 4);
   do {
     const auto slot = recording_word(&cursor);
     const auto event = recording_word(effect_pointer(slot + 4u));
@@ -741,18 +704,15 @@ release_recorded_resource_005085d0(void *resource) {
 // Main 005084F0..005085CB. Keep the end argument and the iterator cursor live
 // across release.
 __attribute__((used, noinline)) void __cdecl
-remove_recording_events_005084f0(std::uint32_t, std::uint32_t) {
-  auto *const homes =
-      static_cast<std::uint8_t *>(__builtin_frame_address(0)) + 8;
+remove_recording_events_005084f0(std::uint32_t begin, std::uint32_t end) {
   std::uint32_t cursor = 0;
   std::uint32_t previous = 0;
   if (next_recorded_resource_005086b0(&cursor) == 0)
     return;
-  const auto begin = recording_word(homes);
   do {
     auto node = recording_word(&cursor);
     const auto event = recording_word(effect_pointer(node + 4u));
-    if (event < begin || event >= recording_word(homes + 4)) {
+    if (event < begin || event >= end) {
       previous = node;
       continue;
     }
@@ -798,11 +758,9 @@ namespace nr2003::network {
 // playback-cursor read.
 __declspec(noinline) void __cdecl recording_callback_00508810(std::uint32_t,
                                                               std::uint32_t,
-                                                              void *,
+                                                              void *payload_arg,
                                                               std::uint32_t) {
-  auto *homes = reinterpret_cast<volatile std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
-  const auto payload = homes[2];
+  const auto payload = reinterpret_cast<std::uintptr_t>(payload_arg);
   const auto record_cursor = recording_word(recording_playback_cursor_00b8e59e);
   (void)insert_recorded_effect_00507900(
       record_cursor, reinterpret_cast<void *>(payload - 4u), 0);
@@ -811,11 +769,9 @@ __declspec(noinline) void __cdecl recording_callback_00508810(std::uint32_t,
 // NR2003.exe 00508830..00508849, 26 bytes.
 __declspec(noinline) void __cdecl recording_callback_00508830(std::uint32_t,
                                                               std::uint32_t,
-                                                              void *,
+                                                              void *payload_arg,
                                                               std::uint32_t) {
-  auto *homes = reinterpret_cast<volatile std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
-  const auto payload = homes[2];
+  const auto payload = reinterpret_cast<std::uintptr_t>(payload_arg);
   const auto record_cursor = recording_word(recording_playback_cursor_00b8e59e);
   (void)insert_recorded_effect_00507900(
       record_cursor, reinterpret_cast<void *>(payload - 4u), 0);
@@ -824,11 +780,9 @@ __declspec(noinline) void __cdecl recording_callback_00508830(std::uint32_t,
 // NR2003.exe 00508850..00508869, 26 bytes.
 __declspec(noinline) void __cdecl recording_callback_00508850(std::uint32_t,
                                                               std::uint32_t,
-                                                              void *,
+                                                              void *payload_arg,
                                                               std::uint32_t) {
-  auto *homes = reinterpret_cast<volatile std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
-  const auto payload = homes[2];
+  const auto payload = reinterpret_cast<std::uintptr_t>(payload_arg);
   const auto record_cursor = recording_word(recording_playback_cursor_00b8e59e);
   (void)insert_recorded_effect_00507900(
       record_cursor, reinterpret_cast<void *>(payload - 4u), 0);
@@ -837,11 +791,9 @@ __declspec(noinline) void __cdecl recording_callback_00508850(std::uint32_t,
 // NR2003.exe 00508AC0..00508AD9, 26 bytes.
 __declspec(noinline) void __cdecl recording_callback_00508ac0(std::uint32_t,
                                                               std::uint32_t,
-                                                              void *,
+                                                              void *payload_arg,
                                                               std::uint32_t) {
-  auto *homes = reinterpret_cast<volatile std::uint32_t *>(
-      static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);
-  const auto payload = homes[2];
+  const auto payload = reinterpret_cast<std::uintptr_t>(payload_arg);
   const auto record_cursor = recording_word(recording_playback_cursor_00b8e59e);
   (void)insert_recorded_effect_00507900(
       record_cursor, reinterpret_cast<void *>(payload - 4u), 0);
@@ -1234,16 +1186,12 @@ void __cdecl initialize_replay_lap_observer_00500390() {
 
 // ECX holds the receiver; the three explicit stack arguments are callee-popped.
 __declspec(noinline) void __fastcall
-start_replay_lap_search_00505390(void *receiver, void *, std::int32_t,
-                                 std::int32_t, std::uint32_t) {
-  auto *const homes = reinterpret_cast<const volatile std::uint32_t *>(
-      static_cast<const std::uint8_t *>(__builtin_frame_address(0)) + 8);
-  attach_replay_observer_00504e90(receiver, static_cast<std::int32_t>(homes[0]),
-                                  0x800);
-  const auto lap = homes[1];
-  const auto elapsed = homes[2];
+start_replay_lap_search_00505390(void *receiver, void *,
+                                 std::int32_t direction, std::int32_t lap,
+                                 std::uint32_t elapsed) {
+  attach_replay_observer_00504e90(receiver, direction, 0x800);
   auto *const bytes = static_cast<std::uint8_t *>(receiver);
-  recording_word(bytes + 0x18u) = lap;
+  recording_word(bytes + 0x18u) = static_cast<std::uint32_t>(lap);
   recording_word(bytes + 0x1cu) = elapsed;
   static_cast<volatile std::uint8_t &>(bytes[0x20]) = 0;
   core::binding_store_float(bytes + 0x21u, replay_clock_multiplier_00500860());

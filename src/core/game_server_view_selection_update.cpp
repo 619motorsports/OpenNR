@@ -108,6 +108,7 @@ void __thiscall stage_begin_engine_005a4100(
                     "QAEXIIPAX@Z");
 void __cdecl phase_four_provider_00572a10(void *, void *);
 void __cdecl stage_provider_00583200();
+std::uint8_t *__cdecl reset_local_replay_parameters_00559870();
 void __cdecl reset_foreground_newspaper_0059f740();
 void __cdecl stage_provider_005248d0(void *);
 void __cdecl set_model_pit_slot_00524af0(std::uint32_t, std::uint32_t);
@@ -194,6 +195,7 @@ void __cdecl phase_four_provider_00572520(void *, void *);
 void __cdecl request_foreground_action_005f74b0(void(__cdecl *)(void *, void *),
                                                 void *, void *);
 void __cdecl reset_track_render_pool_00582d10();
+std::uint8_t *__cdecl reset_local_replay_parameters_00559380();
 void __cdecl stage_provider_00562b90(void *, std::uint32_t);
 void __cdecl stage_provider_00538c90();
 void __cdecl reset_foreground_newspaper_0059f250();
@@ -1402,6 +1404,7 @@ constexpr auto stage_foreground_callback = phase_four_provider_00572520;
 constexpr auto stage_begin_interfaces = stage_provider_00538c90;
 constexpr auto stage_reset_tables = stage_provider_00584fb0;
 constexpr auto stage_reset_scene = reset_track_render_pool_00582d10;
+constexpr auto stage_reset_parameters = reset_local_replay_parameters_00559380;
 constexpr auto stage_reset_state = reset_foreground_newspaper_0059f250;
 constexpr auto stage_set_model = stage_provider_005243e0;
 constexpr auto stage_set_model_slot = set_model_pit_slot_00524600;
@@ -1458,6 +1461,7 @@ constexpr auto stage_foreground_callback = phase_four_provider_00572a10;
 constexpr auto stage_begin_interfaces = begin_background_interfaces_00539180;
 constexpr auto stage_reset_tables = stage_provider_005854a0;
 constexpr auto stage_reset_scene = stage_provider_00583200;
+constexpr auto stage_reset_parameters = reset_local_replay_parameters_00559870;
 constexpr auto stage_reset_state = reset_foreground_newspaper_0059f740;
 constexpr auto stage_set_model = stage_provider_005248d0;
 constexpr auto stage_set_model_slot = set_model_pit_slot_00524af0;
@@ -1630,6 +1634,7 @@ void select_background_stage(std::int32_t row, std::uint32_t mode,
   stage_begin_interfaces();
   stage_reset_tables();
   stage_reset_scene();
+  stage_reset_parameters(); // Stock Main 00567094 (00559870) / Server 00566BA4 (00559380)
   // 0057DD80 / 0057D890 return immediately.
   stage_reset_state();
   stage_set_model(stage_selected_model());

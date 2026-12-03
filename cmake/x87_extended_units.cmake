@@ -155,16 +155,6 @@ set_source_files_properties("${NR2003_PHYSICS_X87_OBJECT}" PROPERTIES GENERATED 
 
 target_sources(nr2003_recovered PRIVATE "${NR2003_PHYSICS_X87_OBJECT}")
 
-set(bink_stock "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/binkw32.dll")
-set(bink_asset_dir "${CMAKE_CURRENT_SOURCE_DIR}/.local/bink-build")
-set(bink_logo "${bink_asset_dir}/bink_logo_bytes.inc")
-add_custom_command(OUTPUT "${bink_logo}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-embedded-image.py"
-        "${bink_stock}" "${bink_logo}"
-    DEPENDS tools/make-embedded-image.py "${bink_stock}"
-    VERBATIM)
-add_custom_target(bink_logo_asset DEPENDS "${bink_logo}")
-add_dependencies(nr2003_recovered bink_logo_asset)
 foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_material_force_extended
         track_material_extended server_track_material_extended
         server_material_force server_session_collision_reaction
@@ -238,9 +228,8 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         server_vehicle_state_pit_enter
         main_vehicle_state_race_pit main_vehicle_state_pit_stall main_vehicle_state_pacing
         main_vehicle_state_pit_stall_transitions
-        bink_audio_payload bink_audio_transform
         wave_compressed_voice_playback wave_compressed_voice_metrics wave_voice_stereo_22050_16_playback
-        main_cpp_initializers server_cpp_initializers server_coefficient_table bink_component_entry bink_track random_normal server_random
+        main_cpp_initializers server_cpp_initializers server_coefficient_table random_normal server_random
         main_setup_calibration_startup server_setup_calibration_startup
         main_hud_startup server_hud_startup
         main_race_neighbor_startup
@@ -888,14 +877,6 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
             list(APPEND NR2003_EXTENDED_DEFINES -fomit-frame-pointer)
             set(NR2003_EXTENDED_DEBUG_OPT 2)
         endif()
-    elseif(NR2003_EXTENDED_UNIT MATCHES "^bink_(audio_(payload|transform)|component_entry)$")
-        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/${NR2003_EXTENDED_UNIT}.cpp")
-        set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/x87_trig.h")
-        set(NR2003_EXTENDED_DEFINES -DNR2003_EXTENDED_X87=1)
-    elseif(NR2003_EXTENDED_UNIT STREQUAL "bink_track")
-        set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/bink_track.cpp")
-        set(NR2003_EXTENDED_HEADER "${bink_logo}")
-        set(NR2003_EXTENDED_DEFINES "-I${bink_asset_dir}")
     elseif(NR2003_EXTENDED_UNIT MATCHES "^(random_normal|server_random)$")
         set(NR2003_EXTENDED_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/${NR2003_EXTENDED_UNIT}.cpp")
         set(NR2003_EXTENDED_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/src/core/random_sampling.h")

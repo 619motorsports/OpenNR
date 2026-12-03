@@ -1587,7 +1587,9 @@ __forceinline bool archive_x_section_float(Archive *archive, void *field,
   if (section_binary64_nan(&widened))
     return false;
 
-  const double bound = angle ? section_angle_bound : section_linear_bound;
+  double bound = section_linear_bound;
+  if constexpr (angle)
+    std::memcpy(&bound, &section_angle_bound, sizeof(bound));
   return !(std::fabs(widened) > bound);
 }
 

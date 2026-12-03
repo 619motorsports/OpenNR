@@ -74,7 +74,7 @@ LRESULT dispatch_window_input(const WindowInputState& state, WNDPROC current,
         if (Window::view()) Window::view()->flag_12 = 1;
         return 0;
     case WM_ACTIVATE:
-        return forward(reinterpret_cast<HWND>(lparam));
+        return forward(hwnd);
     case WM_ACTIVATEAPP:
         if (wparam) {
             Window::clear_keys();
@@ -85,7 +85,7 @@ LRESULT dispatch_window_input(const WindowInputState& state, WNDPROC current,
             while (state.drawing) Sleep(5);
             Window::disable_renderer();
         }
-        return forward(reinterpret_cast<HWND>(lparam));
+        return forward(hwnd);
     case WM_NCDESTROY:
         if (GetWindowLongA(hwnd, GWL_WNDPROC) == reinterpret_cast<LONG>(current)) {
             SetWindowLongA(hwnd, GWL_WNDPROC, static_cast<LONG>(state.previous));

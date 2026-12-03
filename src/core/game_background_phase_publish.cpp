@@ -2673,6 +2673,8 @@ __declspec(noinline) std::uintptr_t __cdecl registrar_0057c9b0(void *handle) {
         dispatch_handle_slot(next_callback_slot());
 
   auto *const cursor = callback_dispatch_cursors.cursor;
+  if (cursor >= dispatch_head_origin)
+    return reinterpret_cast<std::uintptr_t>(cursor);
   field<std::uint8_t *>(cursor, 0) = handle_bytes;
   const auto next =
       reinterpret_cast<std::uintptr_t>(callback_dispatch_cursors.cursor) + 4u;
@@ -2709,6 +2711,8 @@ reserve_callback_record_0057ca30(void *handle) {
   callback_slot_from_handle_005bcd80(handle);
 #endif
   auto *const cursor = callback_dispatch_cursors.cursor;
+  if (cursor >= dispatch_head_origin)
+    return cursor;
   field<std::uint8_t *>(cursor, 0) = static_cast<std::uint8_t *>(handle);
   auto *const next = reinterpret_cast<std::uint8_t *>(
       reinterpret_cast<std::uintptr_t>(callback_dispatch_cursors.cursor) + 4u);
@@ -3417,6 +3421,11 @@ void __cdecl refresh_local_replay_view_00574d00() {
   }
   request_foreground_action_005f79a0(foreground_replay_view_ready_00574c60,
                                      nullptr, nullptr);
+}
+
+// Main 00574C60: foreground entry point for loading replay driver 3D models & voices.
+void __cdecl load_foreground_replay_drivers_00574c60(void *a, void *b) {
+  foreground_replay_view_ready_00574c60(a, b);
 }
 
 // Main 0055D390. Phase zero and values outside 1..6 have no handler.

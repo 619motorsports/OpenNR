@@ -294,14 +294,15 @@ WaveVoice* __fastcall initialize_compressed_voice_004f0fa0(
 }
 
 void __fastcall dispose_compressed_voice_004f0fd0(WaveVoice* voice) {
-    auto* state = reinterpret_cast<CompressedWaveState*>(voice->unknown_20);
+    auto* state = static_cast<CompressedWaveState*>(_InterlockedExchangePointer(
+        reinterpret_cast<void* volatile*>(&voice->unknown_20), nullptr));
     voice->table = const_cast<void**>(compressed_voice_table_006f3a38);
     if (state) {
-        auto* block = state->input.block;
-        if (block && --block->references == 0) mem_free_005cfccc(block);
-        state->input.block = nullptr;
+        auto* block = static_cast<WaveBlock*>(_InterlockedExchangePointer(
+            reinterpret_cast<void* volatile*>(&state->input.block), nullptr));
+        if (block && _InterlockedDecrement(reinterpret_cast<volatile long*>(&block->references)) == 0)
+            mem_free_005cfccc(block);
         free_compressed_state_004f0da0(state, 0x2ED);
-        voice->unknown_20 = 0;
     }
     dispose_pcm_voice_004edbd0(voice);
 }
@@ -400,9 +401,10 @@ void __fastcall rebuild_compressed_voice_state_004ed690(WaveVoice* voice, void*,
     std::uint32_t channels = 0;
     auto* state = reinterpret_cast<CompressedWaveState*>(voice->unknown_20);
     if (state) {
-        auto* block = state->input.block;
-        if (block && --block->references == 0) mem_free_005cfccc(block);
-        state->input.block = nullptr;
+        auto* block = static_cast<WaveBlock*>(_InterlockedExchangePointer(
+            reinterpret_cast<void* volatile*>(&state->input.block), nullptr));
+        if (block && _InterlockedDecrement(reinterpret_cast<volatile long*>(&block->references)) == 0)
+            mem_free_005cfccc(block);
         free_compressed_state_004f0da0(state, 0x2ED);
     }
     state = allocate_compressed_state_004f0d80(0x2ED);
@@ -410,10 +412,11 @@ void __fastcall rebuild_compressed_voice_state_004ed690(WaveVoice* voice, void*,
     voice->unknown_20 = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(state));
     if (!state) return;
     WaveBuffer input{compressed_voice_state_004ed680(source)->input.block};
-    if (input.block) ++input.block->references;
+    if (input.block) _InterlockedIncrement(reinterpret_cast<volatile long*>(&input.block->references));
     read_compressed_wave_004edd70(&input, state, reinterpret_cast<std::uint16_t*>(&channels), &rate);
     auto* block = input.block;
-    if (block && --block->references == 0) mem_free_005cfccc(block);
+    if (block && _InterlockedDecrement(reinterpret_cast<volatile long*>(&block->references)) == 0)
+        mem_free_005cfccc(block);
 }
 
 WaveVoice* __fastcall clone_compressed_voice_004f1020(WaveVoice* voice) {
@@ -426,7 +429,7 @@ WaveVoice* __fastcall clone_compressed_voice_004f1020(WaveVoice* voice) {
         copy->scale = scale;
         copy->table = wave_voice_table_006f3938;
         copy->input.block = block;
-        if (block) ++block->references;
+        if (block) _InterlockedIncrement(reinterpret_cast<volatile long*>(&block->references));
         copy->data = voice->data;
         copy->cursor = voice->cursor;
         copy->unknown_1c = voice->unknown_1c;

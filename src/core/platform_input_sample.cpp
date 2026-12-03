@@ -1,4 +1,5 @@
 #include "platform_input.h"
+#include <atomic>
 #include <cstring>
 
 #if !defined(NR2003_SERVER_FOREGROUND)
@@ -88,6 +89,8 @@ span_ready:
 // NR2003.exe 005D0440: read axes before folding button edges into the latches.
 void __cdecl poll_platform_input_005d0440() {
     if (!platform_active_00f5d4f0) return;
+    static std::atomic_flag poll_busy = ATOMIC_FLAG_INIT;
+    if (poll_busy.test_and_set(std::memory_order_acquire)) return;
     input_query_axes_005d1ff0(const_cast<std::uint32_t*>(input_raw_centers_00f5d460), input_mask_00f5d20c);
     for (std::int32_t axis = 0; axis < static_cast<std::int32_t>(input_count_00f5d208); ++axis)
         input_update_axis_005d04d0(axis);
@@ -100,6 +103,7 @@ void __cdecl poll_platform_input_005d0440() {
     const auto changed = previous ^ buttons;
     input_button_changes_00f5d4ec |= changed & buttons;
     input_previous_buttons_00f5d4a0 |= changed & previous;
+    poll_busy.clear(std::memory_order_release);
 }
 
 }

@@ -55,7 +55,7 @@ void update_audio_root_spatial_voice(AudioRoot* root, void** input, const float*
         delta_z * delta_z + static_cast<double>(delta_y) * static_cast<double>(delta_y) + delta_x * delta_x);
     const float distance = static_cast<float>(raw_distance);
     float normalized[3];
-    if (raw_distance > audio_volume_threshold_006f3c68) {
+    if (raw_distance > double_constant(audio_volume_threshold_006f3c68)) {
         const double inv_distance = static_cast<double>(track_one_006e97d8) / static_cast<double>(distance);
         normalized[0] = static_cast<float>(delta_x * inv_distance);
         normalized[1] = static_cast<float>(static_cast<double>(delta_y) * inv_distance);
@@ -119,14 +119,15 @@ void update_audio_root_spatial_voice(AudioRoot* root, void** input, const float*
         static_cast<double>(normalized[1]) * static_cast<double>(velocity_pose[4]) +
         static_cast<double>(normalized[0]) * static_cast<double>(velocity_pose[3]) + sound_speed;
     *reinterpret_cast<volatile float*>(voice + 0x40) = static_cast<float>(listener_proj / voice_proj);
-    if (distance > input_span_threshold_006e9824) {
+    const float span_threshold = float_constant(input_span_threshold_006e9824);
+    if (distance > span_threshold) {
         const double pan_angle =
             std::atan2(static_cast<double>(transformed[1]), std::fabs(static_cast<double>(transformed[0]))) *
             double_constant(audio_pan_scale_006f3c48);
         if (!(pan_angle == static_cast<double>(track_zero_006ea454))) {
             *reinterpret_cast<volatile float*>(voice + 0x44) = static_cast<float>(
                 (pan_angle / static_cast<double>(distance)) *
-                (static_cast<double>(distance) - static_cast<double>(input_span_threshold_006e9824)));
+                (static_cast<double>(distance) - static_cast<double>(span_threshold)));
             return;
         }
     }

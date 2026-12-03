@@ -15,10 +15,10 @@
 // === src/menus/layout_column_row_remove.cpp ===
 namespace nr2003::menus {
 // Main 006074F0..00607577, 136 bytes. Keep the captured cell across both frees.
-__declspec(noinline) std::uint32_t __fastcall remove_column_cell_006074f0(void* column, void*, std::int32_t) {
+__declspec(noinline) std::uint32_t __fastcall remove_column_cell_006074f0(void* column, void*, std::int32_t row_index) {
     using Word = std::uint32_t;
     const Word self = reinterpret_cast<Word>(column);
-    const Word requested = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress())[1];
+    const Word requested = static_cast<Word>(row_index);
     Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x18u);
     if (static_cast<std::int32_t>(requested) > 0) {
         const Word count = *reinterpret_cast<const volatile Word*>(self + 0xCu);
@@ -56,7 +56,7 @@ __declspec(noinline) std::uint32_t __fastcall remove_column_cell_006074f0(void* 
 }
 
 // Main 00607C30..00607CFC, 205 bytes. Capture the row after the initial tree lookup.
-__declspec(noinline) std::uint32_t __fastcall remove_column_row_00607c30(void* column, void*, std::int32_t) {
+__declspec(noinline) std::uint32_t __fastcall remove_column_row_00607c30(void* column, void*, std::int32_t row_index) {
     using Word = std::uint32_t;
     const Word self = reinterpret_cast<Word>(column);
     const Word root = *reinterpret_cast<const volatile Word*>(self + 0x53u);
@@ -69,7 +69,7 @@ __declspec(noinline) std::uint32_t __fastcall remove_column_row_00607c30(void* c
             reinterpret_cast<void**>(const_cast<Word*>(&output)));
         node = output;
     }
-    Word remaining = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress())[1];
+    Word remaining = static_cast<Word>(row_index);
     const Word sentinel = self + 0x4Bu;
     if (node != sentinel) {
         do {
@@ -119,14 +119,10 @@ __declspec(noinline) std::uint32_t __fastcall remove_column_row_00607c30(void* c
     return reinterpret_cast<Invalidate>(method)(column, nullptr);
 }
 
-// Main 00609500..0060950B reads the output home before publication.
-__declspec(noinline) void** __fastcall column_tree_end_00609500(void* tree, void*, void**) {
-    using Word = std::uint32_t;
-    auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const Word output = home[0];
-    const Word sentinel = reinterpret_cast<Word>(tree) + 4u;
-    *reinterpret_cast<volatile Word*>(output) = sentinel;
-    return reinterpret_cast<void**>(output);
+// Main 00609500..0060950B publishes the sentinel node to the output pointer.
+__declspec(noinline) void** __fastcall column_tree_end_00609500(void* tree, void*, void** output) {
+    *output = static_cast<std::uint8_t*>(tree) + 4u;
+    return output;
 }
 }
 

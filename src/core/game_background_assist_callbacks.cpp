@@ -41,7 +41,7 @@ void __cdecl set_stability_assist_005501c0(std::uint8_t value) {
 // 00550210 multiplies the Float32 argument by Float32 0x3C23D70A in x87
 // and rounds only on the Float32 store to 00BF6F08.
 void __cdecl set_steering_assist_00550210(float percentage) {
-    const float scale = *reinterpret_cast<const float*>(menus::audio_percent_scale_006ea4a4);
+    const float scale = *reinterpret_cast<const float*>(&menus::audio_percent_scale_006ea4a4);
     steering_assist_00bf6f08 = static_cast<float>(
         static_cast<double>(percentage) * static_cast<double>(scale));
 }

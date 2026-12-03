@@ -100,8 +100,8 @@ void TrackFrameModel::rewind_segment_0052d340() {
 
         auto* configuration = static_cast<std::uint8_t*>(nr::physics::race_configuration_00544bf0());
         const auto configured_span = server_packet_field<std::uint32_t>(configuration, 0x60);
-        const float percent_scale = *reinterpret_cast<const float*>(audio_percent_scale_006ea4a4);
-        const float span_threshold = *reinterpret_cast<const float*>(input_span_threshold_006e9824);
+        const float percent_scale = *reinterpret_cast<const float*>(&audio_percent_scale_006ea4a4);
+        const float span_threshold = *reinterpret_cast<const float*>(&input_span_threshold_006e9824);
         const double scaled_span = static_cast<double>(configured_span) * static_cast<double>(percent_scale);
         const double denom = (scaled_span < static_cast<double>(span_threshold))
             ? (static_cast<double>(span_threshold) / scaled_span) * static_cast<double>(session_laps)
@@ -219,7 +219,7 @@ void TrackFrameModel::advance_segment_0052d470() {
             server_packet_field<float>(row, 4) = static_cast<float>(
                 (static_cast<double>(to_float(sample0)) + static_cast<double>(to_float(sample1)) +
                  static_cast<double>(to_float(sample2)) + static_cast<double>(to_float(sample3))) *
-                static_cast<double>(surface_quarter_006ea50c));
+                static_cast<double>(*reinterpret_cast<const float*>(&surface_quarter_006ea50c)));
         } else if (server_packet_field<std::uint32_t>(model, 0x5b2) == selected) {
             server_packet_field<float>(row, 0x0c) = timestamp;
             server_packet_field<std::uint32_t>(row, 0x14) = *reinterpret_cast<const std::uint32_t*>(track_target_first_00748520);
@@ -228,7 +228,7 @@ void TrackFrameModel::advance_segment_0052d470() {
                  static_cast<double>(server_packet_field<float>(model, 0x1cb6)) +
                  static_cast<double>(server_packet_field<float>(model, 0x1cb2)) +
                  static_cast<double>(server_packet_field<float>(model, 0x1cae))) *
-                static_cast<double>(surface_quarter_006ea50c));
+                static_cast<double>(*reinterpret_cast<const float*>(&surface_quarter_006ea50c)));
         }
     } while (false);
 
@@ -406,7 +406,7 @@ void step_store_protected_double_zero(std::uint8_t* cell) {
         std::uint32_t stamp = 0;
         do {
             stamp = static_cast<std::uint32_t>(rdtsc_005cfcfc());
-            *reinterpret_cast<volatile std::uint32_t*>(protected_fault_00f7212c) = stamp;
+            protected_fault_00f7212c = stamp;
         } while (stamp == 0);
     }
     if ((static_cast<std::uint32_t>(rdtsc_005cfcfc()) & 0x3Fu) == 0) {
@@ -472,7 +472,7 @@ void TrackFrameController::step_0051aac0(std::uint32_t dt_bits) {
     }
 
     const float dmg_60 = server_packet_field<float>(damage_state, 0x60);
-    const float percent_scale = *reinterpret_cast<const float*>(audio_percent_scale_006ea4a4);
+    const float percent_scale = *reinterpret_cast<const float*>(&audio_percent_scale_006ea4a4);
     if (dmg_60 > percent_scale) {
         if (!(dmg_60 > const_006f053c) && !(rand_uniform(0) < step_const_d(controller_step_constant_006ecfe8))) {
             server_packet_field<float>(self, 0x554) = static_cast<float>(
@@ -594,14 +594,14 @@ void TrackFrameController::step_0051aac0(std::uint32_t dt_bits) {
     const float rpm_lo = rpm_limit * step_const_f(controller_step_constant_006ec744);
     auto* spec = server_packet_field<std::uint8_t*>(self, 0x56A);
     const float oil_cap = server_packet_field<float>(spec, 0x34) *
-                          *reinterpret_cast<const float*>(surface_three_quarters_006ed6c8);
+                          *reinterpret_cast<const float*>(&surface_three_quarters_006ed6c8);
     double oil_max = static_cast<double>(step_const_f(controller_step_constant_006f47b0));
     if (server_packet_field<float>(self, 0x4A0) < oil_cap) {
         oil_max = (static_cast<double>(server_packet_field<float>(self, 0x4A0)) / static_cast<double>(oil_cap)) *
                   static_cast<double>(step_const_f(controller_step_constant_006f47b0));
     }
     const float oil_min = static_cast<float>(static_cast<double>(track_half_006ea44c) * oil_max);
-    const float phase_margin = *reinterpret_cast<const float*>(server_phase_margin_006f3fe8);
+    const float phase_margin = *reinterpret_cast<const float*>(&server_phase_margin_006f3fe8);
 
     if (server_packet_field<float>(self, 0x554) < phase_margin) {
         const float next_oil = static_cast<float>(
@@ -648,7 +648,7 @@ void TrackFrameController::step_0051aac0(std::uint32_t dt_bits) {
     auto* oil_temp_cell = self + 0x4A4;
     {
         const double inv_cap = static_cast<double>(dt) /
-            ((static_cast<double>(server_packet_field<float>(self, 0x4A0)) + static_cast<double>(track_field_three_006ea62c)) *
+            ((static_cast<double>(server_packet_field<float>(self, 0x4A0)) + static_cast<double>(*reinterpret_cast<const float*>(&track_field_three_006ea62c))) *
              static_cast<double>(step_const_f(controller_step_constant_006f47a0)));
         const float inv_cap_f = static_cast<float>(inv_cap);
         const float heat_in = static_cast<float>(inv_cap * static_cast<double>(server_packet_field<float>(self, 0x498)));
@@ -682,7 +682,7 @@ void TrackFrameController::step_0051aac0(std::uint32_t dt_bits) {
     auto* water_temp_cell = self + 0x4D4;
     {
         const double inv_cap = static_cast<double>(dt) /
-            ((static_cast<double>(server_packet_field<float>(self, 0x49C)) + static_cast<double>(track_field_three_006ea62c)) *
+            ((static_cast<double>(server_packet_field<float>(self, 0x49C)) + static_cast<double>(*reinterpret_cast<const float*>(&track_field_three_006ea62c))) *
              static_cast<double>(step_const_f(controller_step_constant_006f4798)));
         const float inv_cap_f = static_cast<float>(inv_cap);
         const float heat_in = static_cast<float>(inv_cap * static_cast<double>(server_packet_field<float>(self, 0x494)));
@@ -718,7 +718,7 @@ void TrackFrameController::step_0051aac0(std::uint32_t dt_bits) {
         const float next_oil_amt = static_cast<float>(
             static_cast<double>(server_packet_field<float>(self, 0x4A0)) -
             static_cast<double>(leak_oil) * static_cast<double>(leak_oil) *
-                static_cast<double>(dt) * static_cast<double>(*reinterpret_cast<const float*>(input_span_threshold_006e9824)));
+                static_cast<double>(dt) * static_cast<double>(*reinterpret_cast<const float*>(&input_span_threshold_006e9824)));
         server_packet_field<float>(self, 0x4A0) = (next_oil_amt < track_zero_006ea454) ? 0.0f : next_oil_amt;
     }
 
@@ -747,7 +747,7 @@ void TrackFrameController::step_0051aac0(std::uint32_t dt_bits) {
 
     const float accum_dt = dt + server_packet_field<float>(self, 0x558);
     server_packet_field<float>(self, 0x558) = accum_dt;
-    if (is_selected && accum_dt > *reinterpret_cast<const float*>(input_span_threshold_006e9824)) {
+    if (is_selected && accum_dt > *reinterpret_cast<const float*>(&input_span_threshold_006e9824)) {
         const double base_prob = static_cast<double>(accum_dt) * static_cast<double>(step_const_f(controller_step_constant_006f4794));
         const double load_raw = (static_cast<double>(server_packet_field<float>(self, 0x494)) +
                                  static_cast<double>(server_packet_field<float>(self, 0x498))) *
@@ -818,7 +818,7 @@ void TrackFrameController::step_0051aac0(std::uint32_t dt_bits) {
             overrev_time = step_const_f(controller_step_constant_006ed000);
         server_packet_field<float>(self, 0x508) = overrev_time;
 
-        const float fade_step = *reinterpret_cast<const float*>(audio_fade_step_006ea4cc);
+        const float fade_step = *reinterpret_cast<const float*>(&audio_fade_step_006ea4cc);
         fail_prob = static_cast<float>(
             (static_cast<double>(overrev_time) * static_cast<double>(fade_step)) *
                 (static_cast<double>(server_packet_field<float>(self, 0x558)) * static_cast<double>(fade_step)) +

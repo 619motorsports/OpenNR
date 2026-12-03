@@ -24,13 +24,17 @@ std::uint32_t __fastcall apply_ogl_gamma_1001497b(void* renderer) {
     const float brightness = field<float>(renderer, 0x77);
     double gamma_multiplier = 0.0;
     std::memcpy(&gamma_multiplier, ogl_gamma_multiplier_10065f40, sizeof(gamma_multiplier));
+    float gamma_divisor = 0.0f;
+    std::memcpy(&gamma_divisor, &ogl_gamma_divisor_100653d4, sizeof(gamma_divisor));
+    float gamma_maximum = 0.0f;
+    std::memcpy(&gamma_maximum, &ogl_gamma_maximum_10065f3c, sizeof(gamma_maximum));
     std::uint16_t ramp[3][256];
     for (int i = 0; i < 256; ++i) {
-        const double normalized = static_cast<double>(i) / ogl_gamma_divisor_100653d4;
+        const double normalized = static_cast<double>(i) / static_cast<double>(gamma_divisor);
         const double curved = std::pow(normalized, static_cast<double>(inv_gamma));
         float scaled = static_cast<float>((curved + brightness) * gamma_multiplier);
         if (scaled < ogl_image_zero_10065820) scaled = 0.0f;
-        else if (scaled > ogl_gamma_maximum_10065f3c) scaled = 65535.0f;
+        else if (scaled > gamma_maximum) scaled = 65535.0f;
         const auto entry = static_cast<std::uint16_t>(static_cast<std::int32_t>(scaled));
         ramp[0][i] = entry;
         ramp[1][i] = entry;

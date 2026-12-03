@@ -278,7 +278,8 @@ void __cdecl apply_track_response_00534050(void* volatile input, std::uint32_t f
     if (!(min_limit < row_limit)) min_limit = row_limit;
 
     const double panic_threshold = min_limit -
-        static_cast<double>(read_f32(coefficient_records_0074aa70 + ai_panic_decel_offset)) *
+        static_cast<double>(read_f32(
+            reinterpret_cast<const std::uint8_t*>(coefficient_records_0074aa70) + ai_panic_decel_offset)) *
             read_f32(model_prepare_numerator_006e9818);
     if (selected_sample > panic_threshold) {
         server_packet_field<std::uint8_t>(model, 0x16B7) = 0;

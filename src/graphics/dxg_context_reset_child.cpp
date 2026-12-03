@@ -158,9 +158,10 @@ Int __stdcall lose_dxg_render_to_surface_device_10065d31(void* object) {
     release_and_clear(self->saved_depth_stencil);
     release_and_clear(self->destination);
     if (const Word state_block = self->state_block) {
-        auto* const device = self->device;
-        using DeleteStateBlock = Int (__stdcall*)(void*, Word);
-        method<DeleteStateBlock>(device, 0xe0)(device, state_block);
+        if (auto* const device = self->device) {
+            using DeleteStateBlock = Int (__stdcall*)(void*, Word);
+            method<DeleteStateBlock>(device, 0xe0)(device, state_block);
+        }
         self->state_block = 0;
     }
     return 0;
@@ -406,16 +407,20 @@ void __fastcall setup_dxg_reset_child_surface_100090d0(void* child) {
 
     auto* const bytes = static_cast<Byte*>(child);
     auto* const texture = texture_from_slot(load<Int>(texture_record, 0x8e));
+    if (!texture) return;
     using GetSurfaceLevel = Int (__stdcall*)(void*, Word, void**);
-    method<GetSurfaceLevel>(texture, 0x3c)(texture, 0, reinterpret_cast<void**>(bytes + child_surface));
+    if (method<GetSurfaceLevel>(texture, 0x3c)(texture, 0, reinterpret_cast<void**>(bytes + child_surface)) < 0)
+        return;
 
     auto* const surface = load<void*>(child, child_surface);
+    if (!surface) return;
     SurfaceDescription description;
     using GetDescription = Int (__stdcall*)(void*, SurfaceDescription*);
-    method<GetDescription>(surface, 0x20)(surface, &description);
+    if (method<GetDescription>(surface, 0x20)(surface, &description) < 0) return;
 
     const auto* const context = load<const DxgRenderContext*>(dxg_active_renderer_100b5aa0, 0x96a4);
     auto* const device = context ? load<void*>(context, 0x32) : nullptr;
+    if (!device) return;
     create_dxg_render_to_surface_100652a0(device, description.width, description.height, description.format,
                                         0, 0, reinterpret_cast<void**>(bytes + child_render_to_surface));
 }

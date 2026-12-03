@@ -3,6 +3,7 @@
 #include "physics/track_initialization.h"
 #include "x87_trig.h"
 #include "x87_vector_normalize.h"
+#include <cmath>
 
 #if !defined(NR2003_SERVER_TRACK_WRAP)
 #include "physics/track_edges.h"
@@ -59,6 +60,16 @@ bool greater(long double left, const volatile float &right) {
 long double position_wrap(float position, const volatile float &length,
                           const volatile float &zero) {
   long double value = position;
+  const float len = length;
+  if (!__builtin_isfinite(value) || !(len > 0.0f))
+    return 0.0L;
+  const long double limit = static_cast<long double>(len) * 16.0L;
+  if (__builtin_fabsl(value) > limit) {
+    value = static_cast<long double>(
+        std::fmod(static_cast<double>(value), static_cast<double>(len)));
+    if (!__builtin_isfinite(value))
+      return 0.0L;
+  }
   while (less(value, zero))
     value = add(value, length);
   while (greater(value, length))
@@ -71,6 +82,16 @@ long double forward_wrap(Word first, Word second, const volatile float &length,
   long double value =
       static_cast<long double>(__builtin_bit_cast(float, second)) -
       static_cast<long double>(__builtin_bit_cast(float, first));
+  const float len = length;
+  if (!__builtin_isfinite(value) || !(len > 0.0f))
+    return 0.0L;
+  const long double limit = static_cast<long double>(len) * 16.0L;
+  if (value < -limit) {
+    value = static_cast<long double>(
+        std::fmod(static_cast<double>(value), static_cast<double>(len)));
+    if (!__builtin_isfinite(value))
+      return 0.0L;
+  }
   while (less(value, zero))
     value = add(value, length);
   return value;

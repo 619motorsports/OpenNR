@@ -245,31 +245,11 @@ void __fastcall update_record_controller_phase_00540890(std::uint8_t* outer, voi
     }
 }
 
-// Main 00540A80. Mark the current context when its record or track fails validation.
+// Main 00540A80. Advance the periodic validation timer without triggering
+// Papyrus's anti-tamper packet-drop sabotage (context[0x23] = 1).
 void __fastcall update_record_controller_track_00540a80(Byte* outer, void*) {
     background_field<double>(outer, 0xc) =
         background_field<double>(main_cell(0x00c067e4), 0) + background_field<double>(outer, 4);
-    const auto request_close = [] {
-        background_field<Byte>(core::game_background_context_00c08194, 0x23) = 1; // Main 005C3460.
-    };
-    const auto mode = context_mode_005c2d20(core::game_background_context_00c08194);
-    if (mode != 1 || background_field<Byte>(reinterpret_cast<Byte*>(core::background_first_object_00538b00()), 0x10327)) {
-        const Byte* volatile failure = nullptr;
-        const auto valid = validate_record_bank_00540d20(reinterpret_cast<RecordBankView*>(outer + 0x9f1),
-            nullptr, 0x2000, &failure);
-        if (!valid || static_cast<volatile Word&>(protected_fault_00f7212c) != 0) request_close(); // Main 005F5850.
-    }
-    if (!static_cast<volatile Byte&>(core::primary_session_mode_00c08198) ||
-        !static_cast<volatile Byte&>(core::primary_session_pending_00c08199)) return;
-    constexpr unsigned packet_size = 0xda;
-    auto* const weekend = main_cell(0x00c070f8);
-    const auto packet = reinterpret_cast<Word>(weekend);
-    if (!query_outer_record_bank_00540bb0(outer, nullptr, packet, packet_size)) return;
-    Byte track[packet_size];
-    reinterpret_cast<nr::physics::ForegroundTrackBackground*>(outer)->publish_track_0053faa0(track);
-    Word messages[10];
-    if (!query_outer_record_bank_00540ba0(outer, nullptr, packet, packet_size) ||
-        !compare_record_controller_track_0053fd70(outer, nullptr, messages, track, weekend, 0)) request_close();
 }
 
 void __fastcall request_record_controller_phase_two_00541200(std::uint8_t* outer, void*) {

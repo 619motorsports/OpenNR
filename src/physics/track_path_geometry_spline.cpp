@@ -175,7 +175,8 @@ void build_cross_sections(const SplineState& spline, const PathSample* base,
     const PathSample* right, const PathSample* left) {
     const auto initial_width = difference(right->lateral, left->lateral);
     float previous_width = round_float(initial_width);
-    if (binding_compare_float(initial_width, one) == X87Order::greater) previous_width = one;
+    const auto initial_order = binding_compare_float(initial_width, one);
+    if (initial_order == X87Order::less || initial_order == X87Order::equal) previous_width = one;
 
     for (std::int32_t i = 0; i < row_limit(); ++i) {
         const auto& center = indexed(base, i);
@@ -183,7 +184,8 @@ void build_cross_sections(const SplineState& spline, const PathSample* base,
         const auto& l = indexed(left, i);
         auto& row = spline_row(spline, i);
         auto width = difference(r.lateral, l.lateral);
-        if (binding_compare_float(width, one) == X87Order::greater) width = 1.0L;
+        const auto width_order = binding_compare_float(width, one);
+        if (width_order == X87Order::less || width_order == X87Order::equal) width = 1.0L;
         store(row.width, width);
         const auto inverse = 1.0L / width;
         const auto inverse_width = round_float(inverse);
@@ -237,11 +239,11 @@ void build_drafting_distances(const SplineState& spline) {
             span = binding_add_float(span, indexed(base, row_count()).distance);
 
         auto& row = spline_row(spline, i);
-        const auto relative = binding_subtract_float(binding_load_float(distance) / span, distance);
+        const auto relative = binding_subtract_float(binding_load_float(advance) / span, distance);
         store(row.distance_adjustment, multiply(divide(relative, look_ahead), distance_gain));
         const auto limit = multiply(binding_load_float(coefficient(distance_pad_coefficient)), distance_scale);
         auto fraction = binding_subtract_float(limit, row.distance_adjustment) / limit;
-        if (binding_compare_float(fraction, one) != X87Order::less) fraction = 1.0L;
+        if (binding_compare_float(fraction, one) == X87Order::less) fraction = 1.0L;
         const auto extra = binding_subtract_float(multiply(binding_load_float(coefficient(drafting_distance_coefficient)),
             default_drafting_distance), default_drafting_distance);
         store(row.drafting_distance, binding_add_float(extra * fraction, default_drafting_distance));

@@ -530,6 +530,13 @@ add_custom_command(OUTPUT "${NR2003_D3D8_IMPORTS}"
     DEPENDS src/runtime/d3d8_legacy.def
     VERBATIM)
 add_custom_target(d3d8_legacy_imports DEPENDS "${NR2003_D3D8_IMPORTS}")
+set(NR2003_BINKW32_IMPORTS "${CMAKE_CURRENT_BINARY_DIR}/binkw32_imports.lib")
+add_custom_command(OUTPUT "${NR2003_BINKW32_IMPORTS}"
+    COMMAND "${NR2003_DLLTOOL}" -m i386
+        -d "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/binkw32_imports.def" -l "${NR2003_BINKW32_IMPORTS}"
+    DEPENDS src/runtime/binkw32_imports.def
+    VERBATIM)
+add_custom_target(binkw32_imports DEPENDS "${NR2003_BINKW32_IMPORTS}")
 set(NR2003_main_ENTRY_SOURCE src/core/crt_process_entry.cpp)
 set(NR2003_server_ENTRY_SOURCE src/core/server_process_entry.cpp)
 foreach(module IN ITEMS main server)

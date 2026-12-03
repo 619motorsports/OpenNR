@@ -99,12 +99,11 @@ __declspec(noinline) std::uint32_t __fastcall append_column_row_00607b00(void* c
 }
 
 // Main 006093E0..006094BC, 221 bytes. Publish the output after the final count store.
-__declspec(noinline) void** __fastcall append_column_row_state_006093e0(void* vector, void*, void**, const std::uint32_t*) {
+__declspec(noinline) void** __fastcall append_column_row_state_006093e0(void* vector, void*, void** output, const std::uint32_t* source_ptr) {
     using Word = std::uint32_t;
     const Word self = reinterpret_cast<Word>(vector);
     const Word count = *reinterpret_cast<const volatile Word*>(self);
     const Word capacity = *reinterpret_cast<const volatile Word*>(self + 4u);
-    auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (static_cast<std::int32_t>(count) >= static_cast<std::int32_t>(capacity)) {
         const Word growth = *reinterpret_cast<const volatile Word*>(self + 8u);
         const Word next_capacity = growth + capacity;
@@ -113,9 +112,8 @@ __declspec(noinline) void** __fastcall append_column_row_state_006093e0(void* ve
             reinterpret_cast<void**>(const_cast<Word*>(&allocation)), next_capacity * 8u));
         if (status == 0) {
             const Word begin = *reinterpret_cast<const volatile Word*>(self + 0xCu);
-            const Word output = homes[0];
             *reinterpret_cast<volatile Word*>(output) = begin + count * 8u;
-            return reinterpret_cast<void**>(output);
+            return output;
         }
         *reinterpret_cast<volatile Word*>(self + 4u) = next_capacity;
         if (static_cast<std::int32_t>(count) > 0) {
@@ -143,15 +141,14 @@ __declspec(noinline) void** __fastcall append_column_row_state_006093e0(void* ve
     const Word begin = *reinterpret_cast<const volatile Word*>(self + 0xCu);
     const Word destination = begin + count * 8u;
     if (destination) {
-        const Word source = homes[1];
+        const Word source = reinterpret_cast<Word>(source_ptr);
         const Word first = *reinterpret_cast<const volatile Word*>(source);
         *reinterpret_cast<volatile Word*>(destination) = first;
         const Word second = *reinterpret_cast<const volatile Word*>(source + 4u);
         *reinterpret_cast<volatile Word*>(destination + 4u) = second;
     }
     *reinterpret_cast<volatile Word*>(self) = count + 1u;
-    const Word output = homes[0];
     *reinterpret_cast<volatile Word*>(output) = destination;
-    return reinterpret_cast<void**>(output);
+    return output;
 }
 }

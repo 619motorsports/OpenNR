@@ -172,9 +172,8 @@ WaveVoice* __fastcall initialize_wave_voice_004f1260(WaveVoice* voice, void*, fl
     auto* block = static_cast<volatile WaveBuffer*>(&buffer)->block;
     static_cast<volatile WaveVoice*>(voice)->table = const_cast<void**>(stereo_22050_16_voice_table_006f3a6c);
     if (block) {
-        auto* references = reinterpret_cast<volatile std::uint32_t*>(block);
-        *references = *references - 1;
-        if (*references == 0) mem_free_005cfccc(block);
+        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&block->references)) == 0)
+            mem_free_005cfccc(block);
     }
     return voice;
 }
@@ -199,8 +198,7 @@ WaveVoice* __fastcall clone_stereo_22050_16_voice_004f12c0(WaveVoice* voice) {
     target->table = wave_voice_table_006f3938;
     target->input.block = block;
     if (block) {
-        auto& references = static_cast<volatile WaveBlock*>(block)->references;
-        references = references + 1;
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(&block->references));
     }
     auto* data = source->data;
     auto* cursor = source->cursor;

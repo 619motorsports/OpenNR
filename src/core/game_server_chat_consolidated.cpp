@@ -347,11 +347,9 @@ std::uint32_t __cdecl accept_server_command_005a6710(char* text) {
 }
 
 // Main 005A6490..005A6530, 161 bytes. The handler receives the live public text after lookup callbacks.
-__declspec(noinline) std::uint32_t __thiscall ServerCommandRegistry::dispatch_005a6490(char*) {
-    auto* argument=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+__declspec(noinline) std::uint32_t __thiscall ServerCommandRegistry::dispatch_005a6490(char* text) {
     auto* registry=this;
     if (field<std::uint8_t>(registry,0x14)) rebuild_server_commands_005a63e0(registry);
-    auto* text=static_cast<char*>(pointer(*argument));
     Key key{reinterpret_cast<std::uint32_t>(text),0,0};
     const auto bytes=length(text);
     auto* node=pointer(field<std::uint32_t>(registry,12));
@@ -371,10 +369,9 @@ __declspec(noinline) std::uint32_t __thiscall ServerCommandRegistry::dispatch_00
     if (!selected) selected=sentinel;
     if (selected==sentinel) return 0;
     auto* handler=pointer(field<std::uint32_t>(selected,20));
-    auto* incoming=static_cast<char*>(pointer(*argument));
     auto* table=field<void*>(handler);
     using Callback=std::uint32_t (__fastcall*)(void*,void*,char*);
-    return field<Callback>(table)(handler,nullptr,incoming);
+    return field<Callback>(table)(handler,nullptr,text);
 }
 
 // Main 005A6540..005A65DB, 156 bytes. Lowercase calls keep their actual two-word pending packet.

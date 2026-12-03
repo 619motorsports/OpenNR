@@ -1,4 +1,6 @@
+#include "dxg_d3d9_backend.h"
 #include "dxg_renderer_dispatch.h"
+#include "gpu_vram_query.h"
 #include "ogl_rts_program_profile.h"
 #include "runtime/rts.h"
 
@@ -10,7 +12,6 @@
 
 #pragma comment(lib, "advapi32.lib")
 
-extern "C" void* WINAPI Direct3DCreate8(UINT);
 extern "C" __declspec(dllimport) void __cdecl _FatalError(const char*, ...);
 
 namespace nr::graphics {
@@ -144,7 +145,7 @@ void* active_device() {
 // 100296C0 and 10006590. Delete handles before clearing their cells.
 void delete_vertex_shader(void* device, volatile Word& shader) {
     if (const Word handle = shader) {
-        com<HRESULT>(device, 0x138, handle);
+        if (device) com<HRESULT>(device, 0x138, handle);
         shader = 0;
     }
 }
@@ -152,7 +153,7 @@ void delete_vertex_shader(void* device, volatile Word& shader) {
 void delete_main_shaders_10006590(void* device) {
     delete_vertex_shader(device, dxg_main_vertex_shader_100b5894);
     if (const Word handle = dxg_main_pixel_shader_100b5898) {
-        com<HRESULT>(device, 0x168, handle);
+        if (device) com<HRESULT>(device, 0x168, handle);
         dxg_main_pixel_shader_100b5898 = 0;
     }
 }
@@ -160,10 +161,15 @@ void delete_main_shaders_10006590(void* device) {
 // 10008C90 returns success when there is no presentation object.
 bool present_context(DxgRenderContext* context, const RECT* source = nullptr,
                      const RECT* destination = nullptr, HWND windowOverride = nullptr) {
+    if (!context) return false;
+    if (auto hwnd = get<HWND>(context, window); hwnd && IsIconic(hwnd)) return false;
     const bool fullscreen = get<Byte>(dxg_active_renderer_100b5aa0, 0x51) != 0;
     auto* target = fullscreen ? context_device(context) : dxg_context_swap_chain_100b5930;
-    return !target || com<HRESULT>(target, fullscreen ? 0x3c : 0x0c,
-                                  source, destination, windowOverride, static_cast<const RGNDATA*>(nullptr)) == 0;
+    if (!target) return true;
+    auto* dev = context_device(context);
+    if (!dev || com<HRESULT>(dev, 0x0c) < 0) return false;
+    return com<HRESULT>(target, fullscreen ? 0x3c : 0x0c,
+                        source, destination, windowOverride, static_cast<const RGNDATA*>(nullptr)) == 0;
 }
 
 // 1000A030 resets the full viewport through the active renderer, then clears the receiver's device.
@@ -172,10 +178,14 @@ void clear_presented_frame(DxgRenderer* renderer, const Byte* color) {
     static_assert(sizeof(Viewport) == 0x18);
     const Viewport viewport{0, 0, get<Word>(renderer, 0x39), get<Word>(renderer, 0x3d), 0.0f, 1.0f};
     auto* owner = dxg_active_renderer_100b5aa0;
-    auto* context = get<DxgRenderContext*>(owner, current);
-    if (com<HRESULT>(context ? context_device(context) : nullptr, 0xa0, &viewport) == 0)
-        put(owner, 0x9d76, viewport);
-    auto* target = context_device(get<DxgRenderContext*>(renderer, current));
+    auto* context = owner ? get<DxgRenderContext*>(owner, current) : nullptr;
+    if (auto* dev = context ? context_device(context) : nullptr) {
+        if (com<HRESULT>(dev, 0xa0, &viewport) == 0)
+            put(owner, 0x9d76, viewport);
+    }
+    auto* targetContext = get<DxgRenderContext*>(renderer, current);
+    auto* target = targetContext ? context_device(targetContext) : nullptr;
+    if (!target) return;
     const Word rgb = 0xff000000u | (Word{color[2]} << 16) | (Word{color[1]} << 8) | color[0];
     com<HRESULT>(target, 0x90, 0u, static_cast<const void*>(nullptr), 1u, rgb, 1.0f, 0u);
 }
@@ -257,23 +267,42 @@ Int dispatch_request(DxgRenderer* renderer, void (__cdecl* callback)()) {
 
 // 10008320. The active renderer's device can differ from the receiver's device.
 Int __fastcall reset_context_worker_10008320(DxgRenderContext* context) {
-    if (static_cast<Word>(com<HRESULT>(context_device(context), 0x0c)) != 0x88760869u)
+    if (!context) return 0;
+    auto* dev = context_device(context);
+    if (!dev) return 0;
+    if (static_cast<Word>(com<HRESULT>(dev, 0x0c)) != 0x88760869u)
         return 0;
+    if (auto hwnd = get<HWND>(context, window); hwnd && IsIconic(hwnd))
+        return 0;
+    if (get<Byte>(context, scene))
+        dxg_scene_suspend_device_10008c60(context);
     if (!clear_dxg_device_caches_10053660()) return 0;
+
+    for (Int i = 0; i < dxg_context_swap_count_100b592c; ++i) {
+        if (dxg_context_swap_chains_100b58ec[i]) {
+            com<ULONG>(dxg_context_swap_chains_100b58ec[i], 0x08);
+            dxg_context_swap_chains_100b58ec[i] = nullptr;
+            dxg_context_swap_windows_100b590c[i] = nullptr;
+        }
+    }
+    dxg_context_swap_count_100b592c = 0;
+    dxg_context_swap_chain_100b5930 = nullptr;
 
     for (auto* observer = dxg_context_device_observers_100b6be8; observer;
          observer = get<void*>(observer, 4))
         method<void>(observer, 0);
     method<void>(dxg_active_renderer_100b5aa0, 0x180);
-    com<HRESULT>(active_device(), 0x14, 0u);
-    com<HRESULT>(context_device(context), 0x7c, static_cast<void*>(nullptr), static_cast<void*>(nullptr));
-    if (com<HRESULT>(context_device(context), 0x38, bytes(context, 0x92)) < 0) return 0;
+    if (auto* active = active_device())
+        com<HRESULT>(active, 0x14, 0u);
+    com<HRESULT>(dev, 0x7c, static_cast<void*>(nullptr), static_cast<void*>(nullptr));
+    if (com<HRESULT>(dev, 0x38, bytes(context, 0x92)) < 0) return 0;
 
     Int result = get<Byte>(context, 0x52) ? attach_dxg_context_depth_10008230(context) : 1;
     for (auto* observer = dxg_context_device_observers_100b6be8; observer;
          observer = get<void*>(observer, 4))
         if (method<Int>(observer, 4) != 1) result = 0;
-    method<void>(dxg_scene_render_state_100aaf3c, 4);
+    if (dxg_scene_render_state_100aaf3c)
+        method<void>(dxg_scene_render_state_100aaf3c, 4);
     reset_dxg_renderer_states_10009a30(dxg_active_renderer_100b5aa0);
     reset_dxg_default_filters_10009d20(dxg_active_renderer_100b5aa0);
     return result;
@@ -289,25 +318,32 @@ void __cdecl reset_context_request_10008a50() {
 }
 
 Int __fastcall reset_context_bridge_100089c0(DxgRenderContext* context) {
+    if (!context) return 0;
+    auto* dev = context_device(context);
+    if (!dev) return 0;
+    if (static_cast<Word>(com<HRESULT>(dev, 0x0c)) != 0x88760869u) return 0;
+    if (auto hwnd = get<HWND>(context, window); hwnd && IsIconic(hwnd)) return 0;
+
     auto* renderer = dxg_active_renderer_100b5aa0;
     dxg_context_request_mode_100b5934 = nullptr;
     dxg_context_request_receiver_100b5938 = context;
     dxg_context_request_done_100b593c = 0;
     const bool sendToWindow = *static_cast<volatile Byte*>(bytes(renderer, 0x10)) != 0;
     dxg_context_request_result_100b5940 = 0;
+    dxg_context_reset_status_100b58e4 = 0;
 
+    suspend_dxg_reset_child_1000cdff(renderer);
+    reset_dxg_device_resources_10029470();
     if (sendToWindow) {
-        suspend_dxg_reset_child_1000cdff(renderer);
-        reset_dxg_device_resources_10029470();
         renderer = dxg_active_renderer_100b5aa0;
         SendMessageA(get<HWND>(renderer, 0x45), 0x0d88, 0,
                      reinterpret_cast<LPARAM>(reset_context_request_10008a50));
-        if (!dxg_context_reset_status_100b58e4) return 0;
-        rebuild_dxg_device_resources_10029330(context_device(context));
-        resume_dxg_reset_child_1000cdda(dxg_active_renderer_100b5aa0);
     } else {
         reset_context_request_10008a50();
     }
+    if (!dxg_context_reset_status_100b58e4) return 0;
+    rebuild_dxg_device_resources_10029330(context_device(context));
+    resume_dxg_reset_child_1000cdda(dxg_active_renderer_100b5aa0);
     return dxg_context_request_result_100b5940;
 }
 
@@ -538,7 +574,7 @@ const DxgRendererDispatch<4> basicAdapterTable{{DXG_SLOT(retain_basic_adapter_pr
 // 100149B0. Enumerating and populating a selected adapter are separate operations.
 Int select_adapter(DxgRenderer* renderer) {
     put(renderer, 0x968c, Word{0});
-    auto* api = Direct3DCreate8(220);
+    auto* api = dxg_create_d3d9();
     if (!api) return 0;
     const auto count = static_cast<Int>(com<UINT>(api, 0x10));
     for (Int i = 0; i < count; ++i) {
@@ -794,18 +830,57 @@ Word write_dxg_device_profile() {
     return profile.save();
 }
 
+// Query GPU dedicated VRAM in 64-bit via DXGI, falling back to D3D9 GetAvailableTextureMem()
+// with a 4096 MiB fallback if the 32-bit counter wraps or saturates.
+std::uint64_t query_dxg_vram_bytes() {
+    Word vendorId = 0;
+    Word deviceId = 0;
+    if (auto* renderer = dxg_active_renderer_100b5aa0) {
+        if (auto* context = get<DxgRenderContext*>(renderer, current)) {
+            if (auto* api = get<void*>(context, direct3d)) {
+                alignas(4) Byte identifier[0x42c]{};
+                if (com<HRESULT>(api, 0x14, get<Word>(renderer, 0x4d), 2u, identifier) >= 0) {
+                    vendorId = get<Word>(identifier, 0x408);
+                    deviceId = get<Word>(identifier, 0x40c);
+                }
+            }
+        }
+    }
+    if (const std::uint64_t dxgiVram = query_dxgi_dedicated_vram_bytes(vendorId, deviceId); dxgiVram > 0) {
+        return dxgiVram;
+    }
+    if (auto* target = active_device()) {
+        const Word reported = com<Word>(target, 0x10);
+        return resolve_d3d9_reported_vram_bytes(reported);
+    }
+    return kWrapFallbackVramBytes;
+}
+
+// Compute a real positive 32-bit TextureSetSize byte budget from 64-bit VRAM and active mode overhead.
+Word query_dxg_available_texture_budget(volatile DeviceConfig* config = &dxg_device_config_100b6138) {
+    const Word width = config ? profile_field<Word>(config, 4).value : 0u;
+    const Word height = config ? profile_field<Word>(config, 8).value : 0u;
+    const Word bpp = config ? profile_field<Word>(config, 0x0c).value : 0u;
+    return compute_texture_set_size_bytes(query_dxg_vram_bytes(), width, height, bpp);
+}
+
 // 1001EA30..1001ECA8. The benchmark writes mode results, not the device defaults.
 Word write_dxg_benchmark_profile(volatile DeviceConfig* config) {
     if (!::fileChDir(::fileGetHomeDir())) return 0;
     const ProfileAdapter adapterInfo;
     DxgAnalysisProfile profile;
+    const Word rawTextureBudget = profile_field<Word>(config, 0x64).value;
+    const Int textureSetSize = static_cast<Int>(
+        rawTextureBudget >= kMinTextureBudgetBytes && rawTextureBudget <= kMaxTextureBudgetBytes
+            ? rawTextureBudget
+            : query_dxg_available_texture_budget(config));
     if (!profile.set("Vendor", adapterInfo.description) || !profile.set("Version", adapterInfo.version) ||
         !profile.set("Renderer", adapterInfo.driver) ||
         !profile.set("Width", profile_field<Int>(config, 4).value) ||
         !profile.set("Height", profile_field<Int>(config, 8).value) ||
         !profile.set("TestedFullScreen", Int{get<Byte>(dxg_active_renderer_100b5aa0, 0x52) != 0}) ||
         !profile.set("BitsPerPixel", profile_field<Int>(config, 0x0c).value) ||
-        !profile.set("TextureSetSize", profile_field<Int>(config, 0x64).value) ||
+        !profile.set("TextureSetSize", textureSetSize) ||
         !profile.set("AnisotropicLevel", profile_field<Int>(config, 0x2c).value)) return 0;
     char text[64];
     dxg_crt_sprintf_1008620b(text, "%.2f", static_cast<double>(profile_field<float>(config, 0x59).value));
@@ -851,8 +926,9 @@ bool read_dxg_display_profile(void* requestedMode) {
     if (profile_field<Word>(config, 0x0c).value != depth || !matches("Renderer", adapterInfo.driver)) return false;
 
     const auto textureSize = profile.read_integer("TextureSetSize", 0);
-    if (!textureSize) return false;
-    profile_field<Int>(config, 0x64).value = textureSize;
+    if (textureSize == 0 || textureSize < -1) return false;
+    profile_field<Word>(config, 0x64).value =
+        textureSize == -1 ? query_dxg_available_texture_budget(config) : static_cast<Word>(textureSize);
     const auto anisotropy = profile.read_integer("AnisotropicLevel", -1);
     if (anisotropy == -1) return false;
     const auto maxAnisotropy = profile_field<Int>(&dxg_texture_config_100b5c14, 0x19).value;
@@ -1394,7 +1470,9 @@ const DxgRendererDispatch<1> dxg_texture_record_table_10097010{{DXG_SLOT(delete_
 
 Byte __fastcall reset_dxg_context_device_10009d30(DxgRenderer* renderer) {
     auto* context = *reinterpret_cast<DxgRenderContext* const volatile*>(bytes(renderer, current));
+    if (!context) return 0;
     auto& resetting = *static_cast<volatile Byte*>(bytes(renderer, 0x30));
+    if (resetting) return 0;
     resetting = 1;
     const bool succeeded = reset_context_bridge_100089c0(context) == 1;
     resetting = 0;
@@ -1453,7 +1531,7 @@ Int __fastcall create_dxg_basic_adapter_10014760(DxgRenderer*, void*, void** res
     }
     *result = nullptr;
     if (!object) return 0;
-    auto* api = Direct3DCreate8(220);
+    auto* api = dxg_create_d3d9();
     if (!api) {
         method<void*>(bytes(object, 4), 8, 1u);
         return 0;
@@ -1516,14 +1594,12 @@ Word __fastcall benchmark_dxg_display_1001ed40(volatile DeviceConfig* config, vo
     };
     prepare_dxg_benchmark_frame(config);
     if (!grow_dxg_benchmark_bank(config, reserve, 2 * mib)) return abort();
-    if (auto* target = active_device()) {
-        const auto reported = com<Word>(target, 0x10);
-        if (reported > 4 * mib && reported < 256 * mib) {
-            available = reported;
-            initialTarget = reported >> 1;
-        } else {
-            available = 32 * mib;
-        }
+    {
+        const std::uint64_t vramBytes = query_dxg_vram_bytes();
+        constexpr std::uint64_t maxSafeBudget = 1024ull * mib;
+        const std::uint64_t clamped = (std::min)((std::max)(vramBytes, 4ull * mib), maxSafeBudget);
+        available = static_cast<Word>(clamped);
+        initialTarget = static_cast<Word>((std::min)(clamped >> 1, 64ull * mib));
     }
     query_dxg_benchmark_adapter();
     const Word textureSize = grow(mib);
@@ -1722,11 +1798,13 @@ Word __fastcall benchmark_dxg_display_1001ed40(volatile DeviceConfig* config, vo
     draw_dxg_benchmark_progress(config, "measuring texture set size");
     if (!budget.value) budget.value = selected.bytes;
     auto* renderer = dxg_active_renderer_100b5aa0;
-    if (get<Word>(get<DxgRenderContext*>(renderer, current), 0x8e) == 64)
-        budget.value = budget.value - 4 * mib;
-    const auto reduced = budget.value - 0x80000u;
+    if (get<Word>(get<DxgRenderContext*>(renderer, current), 0x8e) == 64) {
+        budget.value = budget.value > 4 * mib ? budget.value - 4 * mib : 0u;
+    }
+    const auto reduced = budget.value > 0x80000u ? budget.value - 0x80000u : 0u;
     budget.value = reduced;
     if (reduced < 4 * mib) budget.value = 4 * mib;
+    if (budget.value > 0x7f000000u) budget.value = 0x7f000000u;
     if (budget.value) profile_field<float>(config, 0x59).value = dxg_benchmark_rate(iterations, selected.time);
     else profile_field<float>(config, 0x59).value = 0;
     reset_dxg_renderer_states_10009a30(renderer);
@@ -1734,6 +1812,7 @@ Word __fastcall benchmark_dxg_display_1001ed40(volatile DeviceConfig* config, vo
     release_dxg_benchmark_bank(reserve);
     create_dxg_benchmark_texture(0, 0, nullptr);
     if (!budget.value) return 0;
+    budget.value = query_dxg_available_texture_budget(config);
     write_dxg_benchmark_profile(config);
     Sleep(1000);
     return 1;
@@ -1781,7 +1860,32 @@ Word __fastcall analyze_dxg_display_1001da00(DxgRenderer* renderer, void*, void*
 // 10009D50. Batch rotation still runs when an existing context's Present fails.
 void __fastcall present_dxg_frame_10009d50(DxgRenderer* renderer, void*, Byte clear, const Byte* color) {
     update_dxg_frame_timing_10020bf0(dxg_frame_timing_100b6348);
-    if (!get<DxgRenderContext*>(renderer, current)) return;
+    auto* context = get<DxgRenderContext*>(renderer, current);
+    if (!context) return;
+    auto* dev = context_device(context);
+    if (!dev) return;
+
+    if (auto hwnd = get<HWND>(context, window); hwnd && IsIconic(hwnd)) {
+        if (get<Byte>(context, scene)) dxg_scene_suspend_device_10008c60(context);
+        Sleep(10);
+        return;
+    }
+    const auto coop = static_cast<Word>(com<HRESULT>(dev, 0x0c));
+    if (coop == 0x88760868u) {
+        if (get<Byte>(context, scene)) dxg_scene_suspend_device_10008c60(context);
+        Sleep(10);
+        return;
+    }
+    if (coop == 0x88760869u) {
+        if (get<Byte>(context, scene)) dxg_scene_suspend_device_10008c60(context);
+        if (!method<Byte>(renderer, 0x214)) {
+            Sleep(10);
+            return;
+        }
+        dxg_scene_resume_device_10008c10(context);
+        return;
+    }
+    if (static_cast<HRESULT>(coop) < 0) return;
 
     const auto* config = reinterpret_cast<const volatile Byte*>(&dxg_device_config_100b6138);
     if (config[0x5d]) {
@@ -1821,30 +1925,44 @@ void __fastcall set_dxg_brightness_1000dc00(DxgRenderer* renderer, void*, Word v
 
 void __fastcall minimize_dxg_window_10009f30(DxgRenderer* renderer, void*, Byte restore) {
     if (!restore) {
-        if (auto* context = get<DxgRenderContext*>(renderer, current); context && get<Byte>(context, scene))
-            dxg_scene_suspend_device_10008c60(context);
-        method<void>(renderer, 0x180);
-        auto* context = get<DxgRenderContext*>(renderer, current);
-        com<HRESULT>(context ? context_device(context) : nullptr, 0x14, 0u);
+        if (auto* context = get<DxgRenderContext*>(renderer, current)) {
+            if (get<Byte>(context, scene))
+                dxg_scene_suspend_device_10008c60(context);
+            method<void>(renderer, 0x180);
+            if (auto* dev = context_device(context))
+                com<HRESULT>(dev, 0x14, 0u);
+        } else {
+            method<void>(renderer, 0x180);
+        }
         return;
     }
 
-    if (get<Byte>(renderer, 0x52)) Sleep(1500);
+    // Borderless fullscreen stays in D3D9 windowed mode so Alt-Tab needs no 1500ms mode-switch stall.
     for (Int attempt = 0; attempt < 9; ++attempt) {
         if (auto* context = get<DxgRenderContext*>(renderer, current)) {
             if (get<Byte>(context, scene)) break;
-            if (com<HRESULT>(context_device(context), 0x0c) >= 0 || method<Byte>(renderer, 0x214)) {
-                if (dxg_scene_resume_device_10008c10(get<DxgRenderContext*>(renderer, current)) == 1) {
-                    method<void>(renderer, 0x108);
-                    break;
+            auto* dev = context_device(context);
+            if (!dev) break;
+            auto hwnd = get<HWND>(context, window);
+            if (!hwnd || !IsIconic(hwnd)) {
+                const auto coop = com<HRESULT>(dev, 0x0c);
+                if (coop >= 0 || (static_cast<Word>(coop) == 0x88760869u && method<Byte>(renderer, 0x214))) {
+                    if (dxg_scene_resume_device_10008c10(get<DxgRenderContext*>(renderer, current)) == 1) {
+                        method<void>(renderer, 0x108);
+                        break;
+                    }
                 }
             }
         }
         Sleep(500);
     }
     auto* context = get<DxgRenderContext*>(renderer, current);
-    if (com<HRESULT>(context ? context_device(context) : nullptr, 0x0c) < 0) {
-        ::_FatalError("Unable to reset the D3D device after switching back, Error = DEVICE_LOST.  You must restart the game.");
+    auto* dev = context ? context_device(context) : nullptr;
+    if (dev && com<HRESULT>(dev, 0x0c) < 0) {
+        auto hwnd = get<HWND>(context, window);
+        if (!hwnd || !IsIconic(hwnd)) {
+            ::_FatalError("Unable to reset the D3D device after switching back, Error = DEVICE_LOST.  You must restart the game.");
+        }
     }
 }
 

@@ -6,6 +6,7 @@
 #include "core/race_crash_providers.h"
 #include "core/task_scheduler.h"
 #include "model_auxiliary_math.h"
+#include <atomic>
 #include <cstring>
 
 #if !defined(NR2003_EXTENDED_X87)
@@ -79,6 +80,31 @@ void copy_frame_words(void *destination, const void *source) {
     output[i] = input[i];
 }
 
+#if !defined(NR2003_SERVER_AUXILIARY)
+// Protects server-thread capture_005a02b0 writes to aux+0x04..0x328 against
+// concurrent background-thread advance_005a0b60 reads on multi-core CPUs,
+// preventing tick/pose tearing (distance vs aux+4 mismatch) on the player car.
+std::atomic_flag aux_capture_locks[48]{};
+
+struct AuxCaptureLockGuard {
+  std::atomic_flag *flag{nullptr};
+  explicit AuxCaptureLockGuard(Word slot) {
+    if (slot < 48u) {
+      flag = &aux_capture_locks[slot];
+      while (flag->test_and_set(std::memory_order_acquire)) {
+      }
+    }
+  }
+  void unlock() {
+    if (flag) {
+      flag->clear(std::memory_order_release);
+      flag = nullptr;
+    }
+  }
+  ~AuxCaptureLockGuard() { unlock(); }
+};
+#endif
+
 // Main 005A02B0..005A0382 / Server 0059FDC0..0059FE92.
 // Call these entries from another TU without LTO so all four stack homes exist.
 __forceinline Word capture_crash_frame(Byte *self, const volatile Word *homes) {
@@ -91,6 +117,9 @@ __forceinline Word capture_crash_frame(Byte *self, const volatile Word *homes) {
     reinterpret_cast<Callback>(method)(self, index);
   }
 
+#if !defined(NR2003_SERVER_AUXILIARY)
+  AuxCaptureLockGuard capture_lock(homes[0]);
+#endif
   const auto *frame = reinterpret_cast<const Byte *>(homes[1]);
   word(self, 0xc4) = 0;
   word(self, 0xc8) = 0;
@@ -178,6 +207,10 @@ void correct_height(Byte *auxiliary, Byte *frame, float *first, float *second,
 // Main 005A0B60 / Server 005A0670 reuse the tick and step slots for scratch.
 void advance(Byte *auxiliary, volatile Word &tick, volatile Word &step) {
   float first[3], second[3], derivative[4], integrated[4];
+#if !defined(NR2003_SERVER_AUXILIARY)
+  const Word aux_slot = word(auxiliary, 0x270);
+  AuxCaptureLockGuard capture_lock(aux_slot == selected_model() ? aux_slot : 48u);
+#endif
   if ((byte(auxiliary, 0x324) & 1u) == 0) {
     word(auxiliary, 0x268) = 0;
     return;
@@ -231,11 +264,17 @@ void advance(Byte *auxiliary, volatile Word &tick, volatile Word &step) {
       word(auxiliary, 0x268) = 0;
       return;
     }
+#if !defined(NR2003_SERVER_AUXILIARY)
+    capture_lock.unlock();
+#endif
     reset_auxiliary(auxiliary);
     word(auxiliary, 0x278) = 0x3f800000u;
     word(auxiliary, 0x268) = 0;
     return;
   }
+#if !defined(NR2003_SERVER_AUXILIARY)
+  capture_lock.unlock();
+#endif
   if (distance < -36 || distance > 36) {
     reset_auxiliary(auxiliary);
     word(auxiliary, 0x268) = 0;
@@ -398,7 +437,7 @@ void *__cdecl SNAPSHOT_ORIENTATION(void *output, float t, const void *q0_ptr,
   delta_vec[2] = static_cast<float>(static_cast<long double>(v2) * t);
 
   float delta_q[4];
-  auxiliary_quaternion_delta_005f7150(delta_vec, q0, delta_q);
+  auxiliary_quaternion_delta_005f7150(delta_q, q0, delta_vec);
 
   auto *out = static_cast<float *>(output);
   out[0] = static_cast<float>(static_cast<long double>(delta_q[0]) + q0[0]);

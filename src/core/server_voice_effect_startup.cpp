@@ -51,7 +51,8 @@ void set_audio_volume_004f32d0(float value) {
         static_cast<volatile float&>(audio_volume_0074756c) = 0.0f;
         return;
     }
-    static_cast<volatile float&>(audio_volume_0074756c) = (value > session_one_006e87d8) ? 1.0f : value;
+    const float one = *reinterpret_cast<const float*>(&session_one_006e87d8);
+    static_cast<volatile float&>(audio_volume_0074756c) = (value > one) ? 1.0f : value;
 }
 
 } // namespace
@@ -114,9 +115,10 @@ std::int32_t __cdecl apply_audio_options_00443fc0() {
     static_cast<volatile std::int32_t&>(audio_channel_mode_0074749c) = enumerated_option<0x04, 0>(2);
     configure_audio_channels_00556dd0(clamped_option<0x50, 8, 24>()); // 00443E70 / 00443FE3
 
+    const float percent_scale = *reinterpret_cast<const float*>(&session_percent_006e94a4);
     auto percent = clamped_option<0x08, 0, 100>(); // 00443DC0
     const auto volume = static_cast<float>(
-        static_cast<double>(percent) * static_cast<double>(session_percent_006e94a4));
+        static_cast<double>(percent) * static_cast<double>(percent_scale));
     set_audio_volume_004f32d0(volume);
     const auto flags = enumerated_option<0x58, 2>(3); // 00443F30
     audio_cell<0x008a0ab4, std::uint8_t>() = static_cast<std::uint8_t>(flags >> 1); // 00453200 -> 004548E0
@@ -128,13 +130,13 @@ std::int32_t __cdecl apply_audio_options_00443fc0() {
     for (unsigned index = 0; index < 7; ++index) {
         percent = clamp(static_cast<std::int32_t>(sound_options_0072c82c.values[4 + index]), 0, 100);
         gains[index] = static_cast<float>(
-            static_cast<double>(percent) * static_cast<double>(session_percent_006e94a4) *
+            static_cast<double>(percent) * static_cast<double>(percent_scale) *
             static_cast<double>(relative_volumes_0072c88c[index]));
     }
     // Getter 00443E10 redirects channel 8 to 0072C858; 004440A1 writes gain 63.
     percent = clamp(static_cast<std::int32_t>(sound_options_0072c82c.values[11]), 0, 100);
     gains[63] = static_cast<float>(
-        static_cast<double>(percent) * static_cast<double>(session_percent_006e94a4));
+        static_cast<double>(percent) * static_cast<double>(percent_scale));
     const auto selection = enumerated_option<0x54, 2>(2); // 00443ED0 -> 00453210
     static_cast<volatile std::int32_t&>(audio_selection_007315a4) = selection;
     return selection;

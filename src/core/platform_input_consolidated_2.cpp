@@ -1,4 +1,5 @@
 #include "platform_input.h"
+#include "application.h"
 
 // === src/core/platform_input_devices.cpp ===
 namespace nr2003::core {
@@ -139,7 +140,21 @@ std::uint32_t __thiscall PlatformInputDevice::initialize_005d2710(void* interfac
     using Poll = HRESULT (__stdcall*)(void*);
     reinterpret_cast<Poll>(first_table[25])(interface);
     using State = HRESULT (__stdcall*)(void*, DWORD, void*);
-    if (reinterpret_cast<State>(table(interface)[9])(interface, 0x50, reinterpret_cast<void*>(base + 0x58)) == 0) {
+    const auto state_hr = reinterpret_cast<State>(table(interface)[9])(interface, 0x50, reinterpret_cast<void*>(base + 0x58));
+    bool state_ready = (state_hr == 0);
+    if (!state_ready &&
+        (static_cast<std::uint32_t>(state_hr) == 0x8007000cu ||
+         static_cast<std::uint32_t>(state_hr) == 0x8007001eu ||
+         static_cast<std::uint32_t>(state_hr) == 0x80070005u)) {
+        // Deferred foreground acquire: seed neutral DIJOYSTATE ([1000..25000] midpoint 13000,
+        // centered POVs 0xffffffff, released buttons 0) until poll_005d2a20 acquires on focus.
+        for (unsigned i = 0; i < 8; ++i) word(base, 0x58 + i * 4) = 13000u;
+        for (unsigned i = 8; i < 12; ++i) word(base, 0x58 + i * 4) = 0xffffffffu;
+        for (unsigned i = 12; i < 20; ++i) word(base, 0x58 + i * 4) = 0u;
+        state_ready = true;
+    }
+    if (state_ready) {
+        for (unsigned i = 0; i < 20; ++i) word(base, 8 + i * 4) = word(base, 0x58 + i * 4);
         auto* const current = reinterpret_cast<void*>(word(base, 4));
         std::uint32_t caps[11];
         caps[0] = 0x2c;
@@ -163,15 +178,34 @@ std::uint32_t __thiscall PlatformInputDevice::initialize_005d2710(void* interfac
 void __thiscall PlatformInputDevice::poll_005d2a20(std::uint32_t) {
     const auto base = reinterpret_cast<std::uintptr_t>(this);
     auto* const interface = reinterpret_cast<void*>(word(base, 4));
+    if (!interface) return;
     using Poll = HRESULT (__stdcall*)(void*);
     reinterpret_cast<Poll>(table(interface)[25])(interface);
     using State = HRESULT (__stdcall*)(void*, DWORD, void*);
-    const auto result = reinterpret_cast<State>(table(interface)[9])(interface, 0x50, reinterpret_cast<void*>(base + 8));
-    if (result == 0) return;
-    if (static_cast<std::uint32_t>(result) == 0x8007001e || static_cast<std::uint32_t>(result) == 0x8007000c) {
+    auto result = reinterpret_cast<State>(table(interface)[9])(interface, 0x50, reinterpret_cast<void*>(base + 8));
+    if (result == 0) {
+        // Keep the fallback DIJOYSTATE (+0x58) synced to live hardware so a transient
+        // poll failure never snaps a 0..65535 raw wheel back to the 13000 startup seed.
+        for (unsigned index = 0; index < 20; ++index) word(base, 0x58 + index * 4) = word(base, 8 + index * 4);
+        return;
+    }
+    if (static_cast<std::uint32_t>(result) == 0x8007001eu ||
+        static_cast<std::uint32_t>(result) == 0x8007000cu ||
+        static_cast<std::uint32_t>(result) == 0x80070005u) {
         auto* const current = reinterpret_cast<void*>(word(base, 4));
         using Acquire = HRESULT (__stdcall*)(void*);
-        reinterpret_cast<Acquire>(table(current)[7])(current);
+        // Stock 005D2A20: never downgrade SetCooperativeLevel to DISCL_NONEXCLUSIVE here!
+        // DirectInput Force Feedback (CreateEffect) requires DISCL_EXCLUSIVE; E_ACCESSDENIED
+        // (0x80070005) while unfocused is transient and clears automatically once focused.
+        const auto acq = reinterpret_cast<Acquire>(table(current)[7])(current);
+        if (acq == 0 || acq == 1) {
+            reinterpret_cast<Poll>(table(current)[25])(current);
+            result = reinterpret_cast<State>(table(current)[9])(current, 0x50, reinterpret_cast<void*>(base + 8));
+            if (result == 0) {
+                for (unsigned index = 0; index < 20; ++index) word(base, 0x58 + index * 4) = word(base, 8 + index * 4);
+                return;
+            }
+        }
     }
     for (unsigned index = 0; index < 20; ++index) word(base, 8 + index * 4) = word(base, 0x58 + index * 4);
 }

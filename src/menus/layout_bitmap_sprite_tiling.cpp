@@ -290,7 +290,7 @@ void __fastcall interpolate_tile_cubic_00616120(void *tile, void *, Word t_bits)
   const double u = static_cast<double>(track_one_006e97d8) - t;
   const double u2 = u * u;
   const double u3 = u * u2;
-  const double three = static_cast<double>(track_field_three_006ea62c);
+  const double three = static_cast<double>(bits_to_float(track_field_three_006ea62c));
 
   const double px =
       three * (static_cast<double>(field<SignedWord>(tile, 0x59)) * u * t2 +

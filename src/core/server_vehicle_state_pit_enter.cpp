@@ -118,7 +118,7 @@ void __thiscall step_pit_enter_00528410(Byte *, Byte *car) {
         track_position_wrap_00516b1a(__builtin_bit_cast(Word, delta)));
     const long double half_length =
         static_cast<long double>(track_length_0051692a()) *
-        static_cast<long double>(session_half_006e944c);
+        static_cast<long double>(__builtin_bit_cast(float, session_half_006e944c));
     if (half_length > static_cast<long double>(wrapped)) {
       const float fresh_pit_pos =
           field<float>(server_zero_state_00760000, pit_path_position_offset);

@@ -16,6 +16,12 @@ inline float read_f32(const void* ptr) {
 
 inline float read_f32(float value) { return value; }
 
+inline float read_f32(std::uint32_t bits) {
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
 inline std::uint32_t f32_to_u32(float value) {
     std::uint32_t bits;
     std::memcpy(&bits, &value, sizeof(bits));
@@ -55,7 +61,8 @@ __declspec(noinline) void __thiscall TrackNotifyModel::limit_00401a00() {
     auto* model = reinterpret_cast<std::uint8_t*>(this);
     double result;
     if (nr::physics::race_mode_005099b0() == 7 && track_session_rules_00415210()->mode_00417fc0() != 7) {
-        result = static_cast<double>(read_f32(coefficient_records_0074aa70 + pace_speed_limit_offset)) *
+        result = static_cast<double>(read_f32(
+            reinterpret_cast<const std::uint8_t*>(coefficient_records_0074aa70) + pace_speed_limit_offset)) *
             read_f32(track_pair_scale_006e9810);
     } else {
         const auto row_index = server_packet_field<std::uint32_t>(model, 0x186E);

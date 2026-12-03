@@ -165,16 +165,16 @@ __declspec(noinline) void __cdecl prepare_ambient_voices_00593650(std::uint32_t 
 }
 
 // 00593990: read and round the scaled gain again for each holder.
-__declspec(noinline) void __cdecl apply_ambient_gain_00593990(std::uint32_t, std::uint32_t) {
-    const auto* homes = static_cast<const unsigned char*>(__builtin_frame_address(0)) + 8;
-    const bool fixed = static_cast<const volatile std::uint8_t*>(homes)[4] != 0;
+__declspec(noinline) void __cdecl apply_ambient_gain_00593990(std::uint32_t gain_bits, std::uint32_t fixed_arg) {
+    const bool fixed = static_cast<std::uint8_t>(fixed_arg & 0xffu) != 0;
+    const float input_gain = __builtin_bit_cast(float, gain_bits);
     for (std::int32_t index = 0; index < count(); ++index) {
         std::uint32_t gain;
         if (fixed) {
             gain = state<std::uint32_t>(target_gain);
         } else {
             const auto scaled = core::binding_multiply_float(core::binding_load_float(ambient_voice_fade_00750988),
-                *reinterpret_cast<const volatile float*>(homes));
+                input_gain);
             core::binding_store_float(&gain, scaled);
         }
         menus::set_voice_holder_gain_004ed190(slot(index), nullptr, gain);
@@ -198,14 +198,11 @@ __declspec(noinline) void __cdecl publish_ambient_gain_00593a20(std::uint32_t ga
 }
 
 // 00593510: reuse the incoming mode word for the rounded gain and the publish tail.
-__declspec(noinline) void __cdecl update_ambient_voices_00593510(std::uint32_t) {
-    auto* const home = reinterpret_cast<volatile std::uint32_t*>(
-        static_cast<unsigned char*>(__builtin_frame_address(0)) + 8);
-    const auto& gain = *reinterpret_cast<const volatile float*>(home);
+__declspec(noinline) void __cdecl update_ambient_voices_00593510(std::uint32_t mode_arg) {
     auto tick = (state<std::uint32_t>(update_tick) + 1u) & 0x80000003u;
     if (static_cast<std::int32_t>(tick) < 0) tick = ((tick - 1u) | 0xfffffffcu) + 1u;
     state<std::uint32_t>(update_tick) = tick;
-    if (*reinterpret_cast<const volatile std::uint8_t*>(home) != 0) {
+    if (static_cast<std::uint8_t>(mode_arg & 0xffu) != 0) {
         prepare_ambient_voices_00593650(1);
         apply_ambient_gain_00593990(0, 1);
         return;
@@ -234,19 +231,20 @@ __declspec(noinline) void __cdecl update_ambient_voices_00593510(std::uint32_t) 
     }
 
     prepare_ambient_voices_00593650(0);
-    *home = 0;
+    std::uint32_t gain_bits = 0;
     if (selected_session_kind_00567280() == 7) {
-        core::binding_store_float(const_cast<std::uint32_t*>(home), ambient_gain_00593a00());
-        apply_ambient_gain_00593990(*home, 0);
+        core::binding_store_float(&gain_bits, ambient_gain_00593a00());
+        apply_ambient_gain_00593990(gain_bits, 0);
     }
 
+    const float gain = __builtin_bit_cast(float, gain_bits);
     // The native parity test skips equality only. An unordered gain still updates sent_gain.
     if (core::binding_compare_float(core::binding_load_float(gain), state<float>(sent_gain)) == X87Order::equal) return;
     const auto counter = state<std::uint32_t>(update_tick);
-    state<std::uint32_t>(sent_gain) = *home;
+    state<std::uint32_t>(sent_gain) = gain_bits;
     if (counter == 1 || core::binding_compare_double(core::binding_load_float(gain),
             menus::sound_bank_mix_threshold_006ef6d8) == X87Order::less) {
-        [[clang::musttail]] return publish_ambient_gain_00593a20(*home);
+        [[clang::musttail]] return publish_ambient_gain_00593a20(gain_bits);
     }
 }
 }

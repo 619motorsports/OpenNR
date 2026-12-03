@@ -172,7 +172,7 @@ __forceinline double derive_path_distance(void* receiver, PathWord reference) {
 
     auto previous = first_frame.position;
     float elapsed = 0.0f;
-    float traveled = 1.0f;
+    float traveled = 0.0f;
     if (row_count > 1) {
         static const float sample_spacing = 3.0f;
         PathDistanceFrame next_frame{};

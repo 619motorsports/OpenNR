@@ -83,7 +83,8 @@ void __cdecl initialize_server_phase_service_005a81b0() {
     const auto value = server_phase_percentage_00751ac4;
     if (value < 50) server_phase_percentage_00751ac4 = 50;
     else if (value > 99) server_phase_percentage_00751ac4 = 99;
-    field<float>(0x2e8) = static_cast<float>(server_phase_percentage_00751ac4) * nr2003::menus::audio_percent_scale_006ea4a4;
+    const float percent_scale = *reinterpret_cast<const float*>(&nr2003::menus::audio_percent_scale_006ea4a4);
+    field<float>(0x2e8) = static_cast<float>(server_phase_percentage_00751ac4) * percent_scale;
 }
 
 // NR2003.exe 005A8420, 92 bytes. The context pointer reload follows the actual validity call.

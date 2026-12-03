@@ -483,7 +483,7 @@ __declspec(noinline) void __fastcall
 refresh_auxiliary_samples_00520b10(void *switches) {
   refresh_auxiliary_samples<sample_switch_st0, get_damage_scale_005479d0>(
       switches, auxiliary_refresh_factors_0071e1d8,
-      auxiliary_refresh_limits_0071e248, session_one_006e87d8,
+      auxiliary_refresh_limits_0071e248, word_at<float>(&session_one_006e87d8),
       material_force_quarter_006e950c);
 }
 
@@ -1290,7 +1290,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::
                             main_auxiliary_damage_scale_st0>(
       this, auxiliary_refresh_factors_0071f1d8,
       auxiliary_refresh_limits_0071f248, nr::physics::track_one_006e97d8,
-      nr::physics::surface_quarter_006ea50c);
+      word_at<float>(&nr::physics::surface_quarter_006ea50c));
 }
 
 static void activate_main_switches(VehicleAuxiliarySwitches *switches,

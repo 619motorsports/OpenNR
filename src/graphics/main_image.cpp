@@ -837,7 +837,7 @@ static std::uint8_t *__fastcall sample_mip_rectangle_005eb320(
     return output;
   }
 
-  if (sum_weight < server_phase_margin_006f3fe8) {
+  if (sum_weight < *reinterpret_cast<const float *>(&server_phase_margin_006f3fe8)) {
     output[0] = 0;
     output[1] = 0;
     output[2] = 0;

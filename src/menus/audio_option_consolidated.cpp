@@ -2,6 +2,7 @@
 #include "../core/task_clock_math.h"
 #include "audio_backend_dispatch.h"
 #include "../physics/track_coordinates.h"
+#include <cstring>
 
 // === src/menus/audio_option_getters.cpp ===
 namespace nr2003::menus {
@@ -26,10 +27,18 @@ std::int32_t __cdecl audio_option_volume_00443dc0() {
 }
 
 std::int32_t __cdecl audio_option_channel_volume_00443e10(std::int32_t channel) {
-    const auto address = reinterpret_cast<std::uintptr_t>(&audio_option_channel_volume_0072d83c) +
-        static_cast<std::uint32_t>(channel) * 4;
-    auto value = channel == 8 ? audio_option_channel_volume_0072d858 :
-        *reinterpret_cast<const std::int32_t*>(address);
+    std::int32_t value = 0;
+    switch (channel) {
+    case 0: value = audio_option_channel_volume_0072d83c; break;
+    case 1: value = audio_option_channel_volume_0072d840; break;
+    case 2: value = audio_option_channel_volume_0072d844; break;
+    case 3: value = audio_option_channel_volume_0072d848; break;
+    case 4: value = audio_option_channel_volume_0072d84c; break;
+    case 5: value = audio_option_channel_volume_0072d850; break;
+    case 6: value = audio_option_channel_volume_0072d854; break;
+    case 8: value = audio_option_channel_volume_0072d858; break;
+    default: value = 0; break;
+    }
     if (value < 0) return 0;
     if (value > 100) return 100;
     return value;
@@ -72,8 +81,10 @@ std::int32_t __cdecl apply_audio_mode_00557270(std::int32_t value) {
 }
 
 std::int32_t __cdecl configure_audio_channels_005572c0(std::int32_t voices) {
+    float extra_scale = 0.0f;
+    std::memcpy(&extra_scale, &audio_extra_voice_scale_006f4a2c, sizeof(extra_scale));
     const auto extra = static_cast<std::int32_t>(
-        static_cast<double>(voices) * static_cast<double>(audio_extra_voice_scale_006f4a2c));
+        static_cast<double>(voices) * static_cast<double>(extra_scale));
     reset_audio_channel_capacity_004efc60(static_cast<std::int32_t>(
         static_cast<std::uint32_t>(extra) + static_cast<std::uint32_t>(voices) + 4));
     register_audio_channel_004ef940(static_cast<std::int32_t>(static_cast<std::uint32_t>(voices) - 1), 1, 12, 2);

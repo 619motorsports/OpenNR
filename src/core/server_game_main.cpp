@@ -284,25 +284,22 @@ __declspec(noinline) void *__cdecl allocate_filter_004697b0(std::uint32_t) {
   return status ? buffer : nullptr;
 }
 
-__declspec(noinline) int __cdecl load_filter_00469890(void **, const char *) {
-  auto *homes = static_cast<std::uintptr_t *>(_AddressOfReturnAddress()) + 1;
-  auto *const output = reinterpret_cast<void *volatile *>(homes[0]);
+__declspec(noinline) int __cdecl load_filter_00469890(void **output_ptr, const char *name) {
+  auto *const output = static_cast<void *volatile *>(output_ptr);
   if (!output)
     return 0;
-  const auto *const name = reinterpret_cast<const char *>(homes[1]);
   if (!name)
     return 0;
   if (::fileChDir(::fileGetHomeDir()) && ::fileChDir("layout")) {
-    auto *const file_cell = reinterpret_cast<PapyFile **>(homes);
-    if (::libfileOpenRead(file_cell, name)) {
-      auto &file = *static_cast<PapyFile *volatile *>(file_cell);
+    PapyFile *file_slot = nullptr;
+    if (::libfileOpenRead(&file_slot, name)) {
+      PapyFile *const file = file_slot;
       const auto size = ::fileSize(file);
       if (static_cast<std::int32_t>(size) > 0) {
-        auto *const buffer_cell = reinterpret_cast<void **>(homes + 1);
-        const auto status = ::_memAlloc(buffer_cell, size);
-        auto *const stored = *static_cast<void *volatile *>(buffer_cell);
+        void *buffer_slot = nullptr;
+        const auto status = ::_memAlloc(&buffer_slot, size);
         auto *const buffer =
-            status ? static_cast<std::uint8_t *>(stored) : nullptr;
+            status ? static_cast<std::uint8_t *>(buffer_slot) : nullptr;
         *output = buffer;
         if (buffer) {
           if (::_fileReadExact(file, buffer, size) == 1) {

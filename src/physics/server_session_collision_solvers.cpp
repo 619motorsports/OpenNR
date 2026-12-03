@@ -246,9 +246,9 @@ SESSION_MODEL_PROFILE(solve_variant_b_contact_005764e0, solve_variant_b_contact_
         delta_pos[1] = static_cast<float>(static_cast<double>(self_pos[1]) - other_pos[1]);
         delta_pos[2] = static_cast<float>(static_cast<double>(self_pos[2]) - other_pos[2]);
 
-        anchor_delta[0] = static_cast<float>(static_cast<double>(delta_pos[0]) + r_self[0]);
-        anchor_delta[1] = static_cast<float>(static_cast<double>(delta_pos[1]) + r_self[1]);
-        anchor_delta[2] = static_cast<float>(static_cast<double>(delta_pos[2]) + r_self[2]);
+        delta_pos[0] = static_cast<float>(static_cast<double>(delta_pos[0]) + r_self[0]);
+        delta_pos[1] = static_cast<float>(static_cast<double>(delta_pos[1]) + r_self[1]);
+        delta_pos[2] = static_cast<float>(static_cast<double>(delta_pos[2]) + r_self[2]);
 
         float other_vel[3];
         other_vel[2] = static_cast<float>(
@@ -476,6 +476,10 @@ void __fastcall solve_variant_a_contact_00576910(
         delta_pos[0] = static_cast<float>(static_cast<double>(self_pos[0]) - other_pos[0]);
         delta_pos[1] = static_cast<float>(static_cast<double>(self_pos[1]) - other_pos[1]);
         delta_pos[2] = static_cast<float>(static_cast<double>(self_pos[2]) - other_pos[2]);
+
+        delta_pos[0] = static_cast<float>(static_cast<double>(delta_pos[0]) + r_self[0]);
+        delta_pos[1] = static_cast<float>(static_cast<double>(delta_pos[1]) + r_self[1]);
+        delta_pos[2] = static_cast<float>(static_cast<double>(delta_pos[2]) + r_self[2]);
 
         other_vel[2] = static_cast<float>(
             static_cast<double>(delta_pos[1]) * other_omega_world[0] -

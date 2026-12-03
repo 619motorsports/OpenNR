@@ -1725,14 +1725,12 @@ void retire_replay_effect_kind(std::uint16_t kind) {
 
 // 00508110 walks the 005081C0 event list by exact header identity.
 __declspec(noinline) std::uint8_t __cdecl
-find_replay_effect_resource_00508110(std::uint32_t *cursor, std::uint32_t) {
-  const auto *const event_home =
-      static_cast<std::uint8_t *>(__builtin_frame_address(0)) + 12;
+find_replay_effect_resource_00508110(std::uint32_t *cursor,
+                                     std::uint32_t event) {
   recording_word(cursor) = 0;
   recording_word(cursor) = recording_word(cell(0x00b71662));
   if (!recording_word(cursor))
     return 0;
-  const auto event = recording_word(event_home);
   std::uint32_t next;
   do {
     const auto node = recording_word(cursor);
@@ -1748,10 +1746,8 @@ namespace {
 
 // 00507410 uses the all-slot 00507B30 scan, not the live-slot 00507B60 scan.
 __declspec(noinline) std::uint32_t __cdecl
-schedule_replay_effect_00507410(std::uint32_t, std::uint32_t, std::uint32_t) {
-  auto *const homes = reinterpret_cast<std::uint32_t *>(
-      static_cast<std::uint8_t *>(__builtin_frame_address(0)) + 8);
-  const auto event = recording_word(homes + 1);
+schedule_replay_effect_00507410(std::uint32_t record, std::uint32_t event,
+                                std::uint32_t elapsed) {
   std::uint8_t *free = nullptr;
   for (auto *row = replay_effect_rows; row != replay_effect_end; row += 0x10) {
     const auto current = recording_word(row + 4);
@@ -1764,42 +1760,40 @@ schedule_replay_effect_00507410(std::uint32_t, std::uint32_t, std::uint32_t) {
   }
   if (!free)
     return 0;
-  const auto record = recording_word(homes);
-  const auto elapsed = recording_word(homes + 2);
   recording_word(free) = record;
   recording_word(free + 4) = event;
   recording_word(free + 8) = elapsed;
   if (recording_half(event) != 0x14 || recording_flag(0x00b8d623))
     return 1;
 
-  recording_word(homes + 1) = 0;
-  if (!find_replay_effect_resource_00508110(homes + 1, event))
+  std::uint32_t node = 0;
+  if (!find_replay_effect_resource_00508110(&node, event))
     return 1;
-  const auto node = recording_word(homes + 1);
 
-  auto **const holder = reinterpret_cast<void **>(homes);
+  void *holder = nullptr;
   auto **const created = construct_replay_voice_004ecbe0(
-      holder, nullptr, model_word(node, 8), 0, 3, 0, 0x3f800000, 0, 0,
+      &holder, nullptr, model_word(node, 8), 0, 3, 0, 0x3f800000, 0, 0,
       reinterpret_cast<std::uintptr_t>(release_replay_effect_voice_005075a0),
       reinterpret_cast<std::uintptr_t>(free), 0);
   copy_transition_reference(recording_word(free + 0xc), created, 0);
-  release_replay_voice_holder_004ecc70(holder);
+  release_replay_voice_holder_004ecc70(&holder);
   if (const auto voice = recording_word(free + 0xc))
     model_word(voice, 0x38) = recording_word(cell(0x00c00574));
 
-  const auto resource = model_word(recording_word(homes + 1), 8);
-  core::binding_store_float(homes, replay_voice_time_004ecbb0(resource));
-  const auto &start_time =
-      replay_float(reinterpret_cast<std::uintptr_t>(homes + 2));
-  const auto &duration = replay_float(reinterpret_cast<std::uintptr_t>(homes));
+  const auto resource = model_word(node, 8);
+  volatile float duration_slot;
+  core::binding_store_float(const_cast<float *>(&duration_slot),
+                            replay_voice_time_004ecbb0(resource));
+  const float start_time = __builtin_bit_cast(float, elapsed);
+  const float duration = duration_slot;
   if (compare_effect_time(start_time) == core::X87Order::greater &&
       compare_effect_time(duration) == core::X87Order::greater) {
     const auto ratio = core::binding_divide_float(
         core::binding_load_float(start_time), duration);
     const auto voice = recording_word(free + 0xc);
-    core::binding_store_float(homes + 2, ratio);
+    std::uint32_t argument = 0;
+    core::binding_store_float(&argument, ratio);
     const auto target = voice ? model_word(voice, 8) : 0;
-    const auto argument = recording_word(homes + 2);
     using Seek = void(__thiscall *)(void *, std::uint32_t);
     const auto method = model_word(model_word(target, 0), 0x18);
     reinterpret_cast<Seek>(method)(reinterpret_cast<void *>(target), argument);
@@ -3683,49 +3677,38 @@ void __cdecl cpp_initializer_00556e90() {
   register_exit_006c4a50(finish_recorded_sound_pool_00556f00);
 }
 
-// 00556F90. Native passes the incoming position slot as the temporary voice
-// holder.
+// 00556F90.
 __declspec(noinline) std::uint32_t __cdecl play_recorded_sound_00556f90(
-    std::uint32_t, const void *, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
+    std::uint32_t resource, const void *position_arg, std::uint32_t group,
+    std::uint32_t flags, std::uint32_t gain, std::uint32_t bus,
+    std::uint32_t output, std::uint32_t channel, std::uint32_t finish,
+    std::uint32_t looping) {
   const auto slot = recording_word(recorded_sound_pool_00bf7dd8);
   if (!slot)
     return 0;
   auto *const node = reinterpret_cast<std::uint8_t *>(slot);
   recording_word(recorded_sound_pool_00bf7dd8) = recording_word(node);
-  auto *const homes = reinterpret_cast<std::uint32_t *>(
-      static_cast<std::uint8_t *>(__builtin_frame_address(0)) + 8);
-  const auto position = recording_word(homes + 1);
+  const auto position = reinterpret_cast<std::uintptr_t>(position_arg);
   if (position) {
-    write_track_position_005f53e0(node,
-                                  reinterpret_cast<const void *>(position));
+    write_track_position_005f53e0(node, position_arg);
     core::write_track_velocity_005f59f0(
         node, stationary_sound_velocity_006f4a98); // Server 005F5500.
   }
 
-  const auto finish = recording_word(homes + 8);
-  const auto looping = recording_word(homes + 9);
   recording_word(node + 0x58) = finish;
-  const auto bus = recording_word(homes + 5);
-  const auto gain = recording_word(homes + 4);
-  const auto flags = recording_word(homes + 3);
-  const auto group = recording_word(homes + 2);
-  const auto resource = recording_word(homes);
-  auto **const holder = reinterpret_cast<void **>(homes + 1);
+  void *holder = nullptr;
   construct_replay_voice_004ecbe0(
-      holder, nullptr, resource, position ? slot : 0, group, flags, gain, bus,
+      &holder, nullptr, resource, position ? slot : 0, group, flags, gain, bus,
       looping,
       reinterpret_cast<std::uintptr_t>(&release_recorded_sound_00557040), slot,
       0);
-  const auto voice = recording_word(holder);
+  const auto voice = reinterpret_cast<std::uintptr_t>(holder);
   if (voice) {
-    const auto output = recording_word(homes + 6);
-    const auto channel = recording_word(homes + 7);
     recording_word(reinterpret_cast<void *>(voice + 0x34)) = output;
-    const auto current = recording_word(holder);
+    const auto current = reinterpret_cast<std::uintptr_t>(holder);
     recording_word(reinterpret_cast<void *>(current + 0x38)) = channel;
   }
-  release_replay_voice_holder_004ecc70(holder);
+  release_replay_voice_holder_004ecc70(&holder);
   return voice != 0;
 }
 
@@ -3790,16 +3773,18 @@ std::uint32_t wrap_recorded_frame_angle(long double angle) {
 // 005238F0. The packet and frame may alias the row; keep native field order.
 __declspec(noinline) void __cdecl
 set_recorded_frame_row_005238f0(std::uint8_t *row, const std::uint8_t *packet,
-                                const std::uint32_t *frame, std::uint32_t,
-                                std::uint32_t, std::uint32_t, std::uint32_t,
-                                std::uint32_t, std::uint32_t, std::uint32_t) {
-  auto *const homes = reinterpret_cast<std::uint32_t *>(
-      static_cast<std::uint8_t *>(__builtin_frame_address(0)) + 8);
+                                const std::uint32_t *frame,
+                                std::uint32_t base_angle_bits,
+                                std::uint32_t from_x_bits,
+                                std::uint32_t from_y_bits,
+                                std::uint32_t heading_bits,
+                                std::uint32_t weight_bits,
+                                std::uint32_t field24_bits,
+                                std::uint32_t selector) {
   recording_word(row) = 0;
   if (!packet || !frame)
     return;
 
-  const auto selector = recording_word(homes + 9);
   const auto mask = 1u << (selector & 31u);
   const auto flags = recording_word(packet + 8);
   recording_word(row) = 1;
@@ -3809,11 +3794,11 @@ set_recorded_frame_row_005238f0(std::uint8_t *row, const std::uint8_t *packet,
     recording_word(row) |= 4u;
   for (unsigned i = 0; i != 3; ++i)
     recording_word(row + 4 + 4 * i) = recording_word(frame + i);
-  recording_word(row + 0x10) = recording_word(homes + 3);
+  recording_word(row + 0x10) = base_angle_bits;
   for (unsigned i = 0; i != 3; ++i)
     recording_word(row + 0x14 + 4 * i) = recording_word(frame + 9 + i);
-  recording_word(row + 0x20) = recording_word(homes + 7);
-  recording_word(row + 0x24) = recording_word(homes + 8);
+  recording_word(row + 0x20) = weight_bits;
+  recording_word(row + 0x24) = field24_bits;
   const auto model = recording_word(packet + 8) & 0xffu;
   recording_word(row + 0x30) = selector;
   recording_word(row + 0x2c) = model;
@@ -3831,22 +3816,23 @@ set_recorded_frame_row_005238f0(std::uint8_t *row, const std::uint8_t *packet,
   const auto write_f = [](void *address, float value) {
     std::memcpy(address, &value, sizeof(value));
   };
-  const float weight = read_f(homes + 7);
+  const float weight = __builtin_bit_cast(float, weight_bits);
   if (weight > recording_zero_006e9454) {
     const long double inv_weight = 1.0L - weight;
     write_f(row + 4,
-            static_cast<float>(inv_weight * read_f(row + 4) +
-                               static_cast<long double>(read_f(homes + 4)) *
-                                   weight));
+            static_cast<float>(
+                inv_weight * read_f(row + 4) +
+                static_cast<long double>(__builtin_bit_cast(float, from_x_bits)) *
+                    weight));
     write_f(row + 8,
-            static_cast<float>(inv_weight * read_f(row + 8) +
-                               static_cast<long double>(read_f(homes + 5)) *
-                                   weight));
-    const float base_angle = read_f(homes + 3);
+            static_cast<float>(
+                inv_weight * read_f(row + 8) +
+                static_cast<long double>(__builtin_bit_cast(float, from_y_bits)) *
+                    weight));
+    const float base_angle = __builtin_bit_cast(float, base_angle_bits);
     const float lower = static_cast<float>(
         static_cast<long double>(base_angle) - recorded_frame_half_turn);
-    write_f(homes, lower);
-    long double heading = read_f(homes + 6);
+    long double heading = __builtin_bit_cast(float, heading_bits);
     while (heading < lower) {
       heading += recorded_frame_turn;
     }
@@ -4584,7 +4570,7 @@ decode_live_extended_channels_005a28c0(void *model_pointer,
     const volatile auto stored_difference = difference;
     if (difference > 0) {
       const long double inv_diff =
-          static_cast<long double>(session_one_006e87d8) /
+          static_cast<long double>(__builtin_bit_cast(float, session_one_006e87d8)) /
           static_cast<long double>(stored_difference);
       const float first_f = __builtin_bit_cast(float, first);
       const float second_f = __builtin_bit_cast(float, second);
@@ -4642,7 +4628,7 @@ decode_replay_short_channels_005a2ae0(std::uintptr_t model,
     const auto difference = difference10_005ce6a0(tick, previous);
     if (difference > 0) {
       const long double inv_diff =
-          static_cast<long double>(session_one_006e87d8) /
+          static_cast<long double>(__builtin_bit_cast(float, session_one_006e87d8)) /
           static_cast<long double>(difference);
       const float first_f = __builtin_bit_cast(float, first);
       const float second_f = __builtin_bit_cast(float, second);

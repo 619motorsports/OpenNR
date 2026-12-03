@@ -1,0 +1,19 @@
+LIBRARY binkw32.dll
+EXPORTS
+    BinkBufferBlit@12 == _BinkBufferBlit@12
+    BinkBufferCheckWinPos@12 == _BinkBufferCheckWinPos@12
+    BinkBufferClose@4 == _BinkBufferClose@4
+    BinkBufferLock@4 == _BinkBufferLock@4
+    BinkBufferOpen@16 == _BinkBufferOpen@16
+    BinkBufferSetOffset@12 == _BinkBufferSetOffset@12
+    BinkBufferUnlock@4 == _BinkBufferUnlock@4
+    BinkClose@4 == _BinkClose@4
+    BinkCopyToBuffer@28 == _BinkCopyToBuffer@28
+    BinkDoFrame@4 == _BinkDoFrame@4
+    BinkGetRects@8 == _BinkGetRects@8
+    BinkNextFrame@4 == _BinkNextFrame@4
+    BinkOpen@8 == _BinkOpen@8
+    BinkOpenDirectSound@4 == _BinkOpenDirectSound@4
+    BinkPause@8 == _BinkPause@8
+    BinkSetSoundSystem@8 == _BinkSetSoundSystem@8
+    BinkWait@4 == _BinkWait@4

@@ -88,12 +88,8 @@ __attribute__((used)) void __cdecl interpolate_recorded_effect_00507e80(void *ro
 }
 } // namespace
 
-// Main 00507C90..00507E71. Read the caller's step word and seeking byte
-// from their stack slots when needed. A provider can change either value.
-__declspec(noinline) void __cdecl update_replay_effects_00507c90(std::uint32_t, std::uint8_t) {
-    const auto homes = reinterpret_cast<std::uintptr_t>(__builtin_frame_address(0)) + 8u;
-    const auto& step = replay_word(homes);
-    const auto& seeking = recording_byte(homes + 4u);
+// Main 00507C90..00507E71.
+__declspec(noinline) void __cdecl update_replay_effects_00507c90(std::uint32_t step, std::uint8_t seeking) {
     struct {
         std::uint32_t cursor;
         void* temporary_holder;
@@ -105,7 +101,7 @@ __declspec(noinline) void __cdecl update_replay_effects_00507c90(std::uint32_t, 
         const auto descriptor = replay_word(row + 4u);
         const bool default_speed_event =
             recording_half(descriptor) == 0x19u && (recording_byte(descriptor + 8u) & 0xfeu) == 0;
-        const float step_value = __builtin_bit_cast(float, static_cast<std::uint32_t>(step));
+        const float step_value = __builtin_bit_cast(float, step);
         const float updated_elapsed =
             static_cast<float>(static_cast<long double>(step_value) + read_replay_float(row + 8u));
         write_replay_float(row + 8u, updated_elapsed);
@@ -140,7 +136,7 @@ __declspec(noinline) void __cdecl update_replay_effects_00507c90(std::uint32_t, 
             switch (recording_half(current_descriptor)) {
             case 0x16: {
                 const bool positive_step =
-                    __builtin_bit_cast(float, static_cast<std::uint32_t>(step)) > track_zero_006ea454;
+                    __builtin_bit_cast(float, step) > track_zero_006ea454;
                 const bool invert = (recording_byte(current_descriptor + 8u) & 1u) != 0;
                 recording_word(recording_configuration_00b8e921 + 1) =
                     positive_step != invert ? 0x3f800000u : 0u;
@@ -148,7 +144,7 @@ __declspec(noinline) void __cdecl update_replay_effects_00507c90(std::uint32_t, 
             }
             case 0x1c: {
                 const bool positive_step =
-                    __builtin_bit_cast(float, static_cast<std::uint32_t>(step)) > track_zero_006ea454;
+                    __builtin_bit_cast(float, step) > track_zero_006ea454;
                 const auto endpoint = replay_word(current_descriptor + (positive_step ? 8u : 0xcu));
                 recording_word(recording_configuration_00b8e921 + 5) = endpoint;
                 break;

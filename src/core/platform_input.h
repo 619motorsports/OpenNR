@@ -69,8 +69,12 @@ void __cdecl dispose_input_context_005d1b90();
 std::int32_t __cdecl register_input_context_exit_005d1b80();
 std::int32_t __cdecl start_input_context_005d1b60();
 #if !defined(NR2003_SERVER_FOREGROUND)
+void __cdecl set_focused_input_condition_005d08a0(std::int32_t, float, float, float);
+void __cdecl set_focused_input_constant_force_005d08d0(std::int32_t, float);
 void __cdecl stop_focused_input_effects_005d0910();
 #endif
+void __cdecl set_direct_input_condition_005d2210(std::int32_t, float, float, float);
+void __cdecl set_direct_input_constant_force_005d2260(std::int32_t, float);
 void __cdecl input_stop_effects_005d22e0();
 void __cdecl input_play_effects_005d2300();
 extern const GUID input_device_iid_006fb700;
@@ -85,6 +89,14 @@ void __cdecl input_update_axis_005d04d0(std::int32_t);
 bool check_platform_input_samples();
 bool check_platform_input_calibration();
 void __cdecl input_calibrate_axis_005d0a40(std::int32_t);
+void __cdecl input_update_calibration_extrema_005d0cd0();
+void __cdecl input_capture_centers_005d0d60();
+float __cdecl input_axis_calibrated_005d0750(std::int32_t);
+bool __cdecl input_axis_is_unipolar_005d0770(std::int32_t);
+std::int32_t __cdecl input_axis_raw_005d07a0(std::int32_t);
+std::int32_t __cdecl input_axis_min_005d07c0(std::int32_t);
+std::int32_t __cdecl input_axis_max_005d07e0(std::int32_t);
+std::int32_t __cdecl input_axis_center_005d0800(std::int32_t);
 std::uint32_t __cdecl input_query_buttons_005d20a0();
 void __cdecl input_query_axes_005d1ff0(std::uint32_t*, std::uint32_t);
 void __cdecl input_reset_005d0690();

@@ -23,6 +23,7 @@
 #include "graphics/main_image.h"
 #include "graphics/ogl_configuration_filter.h"
 #include "graphics/ogl_perspective_view.h"
+#include "graphics/particle_system_runtime.h"
 #include "graphics/renderer_texture_callers.h"
 #include "menus/application_profile.h"
 #include "menus/layout_column_byte_text.h"
@@ -39,6 +40,8 @@
 #include "menus/resource_manager.h"
 #include "menus/session_renderer_queries.h"
 #include "menus/window_dialogs.h"
+#include "menus/window_dialog_virtual.h"
+#include "network/recording_playback.h"
 #include "network/socket_startup.h"
 #include "physics/coefficient_table.h"
 #include "physics/pit_lane_query.h"
@@ -73,11 +76,21 @@ namespace nr::physics {
 float __cdecl track_length_00516e1a();
 bool __cdecl compare_track_path_range_0052f2c0(float, float, float);
 } // namespace nr::physics
+namespace nr2003::network {
+void *__cdecl recorded_model_at_005aa360(std::uint32_t);
+std::uint32_t __cdecl selected_session_mode_index_0055a6a0();
+std::uint8_t *__cdecl selected_session_mode_record_0055a700();
+} // namespace nr2003::network
+namespace nr2003::menus {
+void __fastcall set_layout_text_control_predicate_00600600(void *, void *,
+                                                           std::uint32_t);
+} // namespace nr2003::menus
 #endif
 
 namespace nr2003::core {
 #if !defined(NR2003_SERVER_FOREGROUND)
 extern std::uint8_t main_zero_state_00761000[0x84f000];
+extern volatile std::uint32_t last_race_type_0073bab8;
 std::uint8_t *__cdecl select_pit_path_00526400(std::uint8_t *);
 void __cdecl cap_stall_approach_speed_00528260(std::uint8_t *, float *,
                                                std::uint8_t);
@@ -92,10 +105,49 @@ std::int32_t __cdecl sort_series_cars_0056ca90(CarSortKey key,
                                                std::int32_t direction);
 void *__fastcall bind_profile_paint_004fee00(ProfileCar *car, void *);
 std::int32_t __cdecl selected_server_model_0055ab00();
+std::int32_t __cdecl game_background_request_0055a5c0();
 std::uint8_t *__cdecl server_model_interface_00562f70(std::uint32_t);
 void *__cdecl write_track_quaternion_matrix_005f6e40(void *, const void *);
 std::uint32_t __cdecl extract_track_frame_angles_005f74c0(void *, void *,
                                                          void *, const void *);
+void update_track_scene_switches_00588c00();
+void __cdecl begin_render_pose_frame_0055bfd0();
+void __cdecl begin_replay_render_pose_frame_0055bfd0();
+void __cdecl end_render_pose_frame_0055bfd0();
+std::int32_t attach_active_cars_to_scene_00588450(
+    void *live_scene, std::int32_t cockpit_slot, void **out_attached,
+    std::int32_t max_attached, void **out_cockpit_drv = nullptr,
+    std::uint8_t **out_cockpit_view = nullptr);
+void detach_active_cars_from_scene_005891d7(void *live_scene,
+                                            void *const *attached,
+                                            std::int32_t count);
+struct StockCameraPose {
+  float x;
+  float y;
+  float z;
+  float qx;
+  float qy;
+  float qz;
+  float qw;
+  float yaw;
+  float pitch;
+  float roll;
+  float fov_rad;
+  float near_plane;
+  float shift_x;
+  float shift_y;
+  bool is_cockpit;
+  bool used_pit_fallback;
+  std::int32_t resolved_car_idx;
+};
+bool evaluate_stock_camera_pose(std::int32_t stock_kind,
+                                std::int32_t focus_car_idx,
+                                bool replay_active,
+                                StockCameraPose *out_pose,
+                                float *chopper_pos_xyz = nullptr,
+                                float *chopper_vel_xyz = nullptr,
+                                bool *chopper_valid = nullptr,
+                                float dt_sec = 0.016f);
 #else
 std::uint32_t *__fastcall allocate_background_double_cell_0040c090(
     network::ProtectedPool *);
@@ -370,6 +422,28 @@ void bind_standard_back_button(void *self) {
         reinterpret_cast<void *>(&upper_screen_advance_dispatch_004c1ac0), 0u};
     menus::register_resource_event_0060e140(btn_advance, &binding);
   }
+  // NR2003.exe 004C12DF..004C14B8: hide btnChat unless online (race_type == 3),
+  // and always hide the fxRect transition overlay on screen open.
+  if (void *const root = field<void *>(session, 0x29)) {
+    if (core::last_race_type_0073bab8 != 3u) {
+      if (void *const rec = menus::find_layout_record_0060e070(root, "btnChat")) {
+        if (void *const ctrl = field<void *>(rec, 0x46d)) {
+          auto *const cvt = field<void *const *>(ctrl, 0);
+          if (cvt && cvt[0x4c / 4])
+            reinterpret_cast<void(__fastcall *)(void *, void *)>(cvt[0x4c / 4])(
+                ctrl, nullptr);
+        }
+      }
+    }
+    if (void *const rec = menus::find_layout_record_0060e070(root, "fxRect")) {
+      if (void *const ctrl = field<void *>(rec, 0x46d)) {
+        auto *const cvt = field<void *const *>(ctrl, 0);
+        if (cvt && cvt[0x4c / 4])
+          reinterpret_cast<void(__fastcall *)(void *, void *)>(cvt[0x4c / 4])(
+              ctrl, nullptr);
+      }
+    }
+  }
 }
 
 void append_ascii_to_file_list(void *list_ctrl, const char *text) {
@@ -428,6 +502,22 @@ void set_label_wide(void *label_ctrl, const std::uint16_t *text) {
   if (vtbl && vtbl[0x68 / 4])
     reinterpret_cast<void(__fastcall *)(void *, void *, const std::uint16_t *)>(
         vtbl[0x68 / 4])(text_obj, nullptr, text);
+}
+
+// NR2003.exe 005FCE80 + 005FD0A0: populate kind-6 multiline text controls
+// (e.g., txtTrackName / txtPgTwoTrackName in weekend.win, looked up via 005FC020).
+void set_multiline_message_ascii(void *ctrl, const char *text) {
+  if (!ctrl)
+    return;
+  const Word kind = menus::layout_control_kind_00609e80(ctrl, nullptr);
+  if (kind == 5u) {
+    set_label_ascii(ctrl, text ? text : "");
+    return;
+  }
+  menus::clear_dialog_message_005fce80(ctrl, nullptr);
+  menus::set_dialog_message_005fd0a0(
+      ctrl, nullptr,
+      reinterpret_cast<const std::uint8_t *>(text ? text : ""));
 }
 
 void release_ref_obj(void *obj) {
@@ -1052,6 +1142,13 @@ void player_select_index_004af010(std::int32_t idx, bool reload_ini = true) {
       file_change_directory_005cfd14("players") &&
       file_change_directory_005cfd14(entry.dir_name)) {
     load_profile_005cfd26(20, "player.ini");
+    file_change_directory_005cfd14(file_home_directory_005cfd1a());
+  }
+  // Keep app.ini [Player] lastPlayer (0x0073B6B0) in sync with active player.
+  if (entry.dir_name[0] != '\0') {
+    char *const last_player = reinterpret_cast<char *>(cell(0x0073b6b0u));
+    std::strncpy(last_player, entry.dir_name, 0x404u);
+    last_player[0x404u] = '\0';
   }
   if (player_first_name_00897f3c[0] == '\0' &&
       player_last_name_00897f4c[0] == '\0') {
@@ -1532,6 +1629,7 @@ struct TrackEntry {
 struct TrackSelectConfig {
   bool initialized;
   std::int32_t mode; // 0=Testing, 1=Single Race, 2=Championship
+  char track_dir[64];
   bool quick_race;
   std::int32_t pract_length_min;  // 0..90, step 5 (stored in seconds at +0x6f)
   std::int32_t warmup_length_min; // 0..60, step 5 (stored in seconds at +0x7f)
@@ -1539,21 +1637,23 @@ struct TrackSelectConfig {
   std::int32_t pit_stop_freq;     // 0=1x, 1=2x, 2=3x, 3=4x (+0x50 bits 0..1)
   bool comp_opponents;            // +0x66
   std::int32_t roster_idx;
-  std::int32_t num_opponents;     // 0..42 (+0xa3)
+  char roster_name[64];
+  std::int32_t num_opponents;     // 0..42 (+0xab)
   std::int32_t opp_strength;      // 70..110 (+0x5f)
   bool adaptive_speed;            // +0x4c bit 30
-  std::int32_t ai_strength_mode;  // 0=Auto, 1=Manual (+0x50 bit 2)
-  bool full_pace_lap;             // +0x4c
+  std::int32_t ai_strength_mode;  // 0=Auto (+0x50 bit 2 set), 1=Manual (+0x50 bit 2 clear)
+  bool full_pace_lap;             // +0x4c bit 24
   bool yellow_flags;              // +0x4c bit 20
   bool double_file_restarts;      // +0x4c bits 17..18
-  bool fixed_setup;               // +0x68
+  bool fixed_setup;               // +0x64 bit 0
   std::int32_t fixed_setup_idx;
-  std::int32_t driving_mode;      // 0=Arcade, 1=Simulation (+0x4c bit 25)
+  char fixed_setup_name[64];
+  std::int32_t driving_mode;      // 0=Arcade (+0x4c bit 25 set), 1=Simulation (+0x4c bit 25 clear)
   std::int32_t damage_level;      // 0=None, 1=Moderate, 2=Realistic (+0x4c bits 22..23)
   bool mech_failures;             // +0x4c bit 21
   bool hardcore_mode;             // +0x4c bits 19, 29
   std::int32_t hardcore_level;    // 0..2
-  bool dynamic_weather;           // +0x54
+  bool dynamic_weather;           // +0x54 (0=Realistic, 1=Custom)
   std::int32_t weather_conditions;// 0=Clear, 1=Partly Cloudy, 2=Overcast
   std::int32_t temperature_f;     // 40..110 (+0x5c byte)
   std::int32_t wind_direction;    // 0..7 (+0x4c bits 26..28)
@@ -1581,11 +1681,21 @@ struct TrackSelectState {
   void *grp_track_shot;
   void *btn_show_all;
   void *btn_hide_all;
+  void *inp_pract_length;
+  void *inp_warmup_length;
+  void *inp_race_length;
+  void *inp_number;
+  void *inp_opp_strength;
+  void *inp_temperature;
+  void *inp_wind_speed;
+  bool committing_numeric_input;
   bool show_all_options;
   bool pending_session_launch;
   bool pending_config_submit;
   char roster_files[64][64];
   std::int32_t roster_count;
+  char setup_files[64][64];
+  std::int32_t setup_count;
   TrackSelectConfig cfg;
 };
 
@@ -1645,23 +1755,26 @@ void trksel_init_default_config(TrackSelectConfig &c) {
     return;
   c.initialized = true;
   c.mode = 1;
+  c.track_dir[0] = '\0';
   c.quick_race = false;
-  c.pract_length_min = 30;
-  c.warmup_length_min = 15;
+  c.pract_length_min = 20;
+  c.warmup_length_min = 10;
   c.race_length_pct = 10;
   c.pit_stop_freq = 0;
   c.comp_opponents = true;
   c.roster_idx = 0;
-  c.num_opponents = 42;
+  c.roster_name[0] = '\0';
+  c.num_opponents = 34;
   c.opp_strength = 90;
   c.adaptive_speed = false;
-  c.ai_strength_mode = 1;
+  c.ai_strength_mode = 1; // 0=Auto, 1=Manual
   c.full_pace_lap = false;
   c.yellow_flags = true;
-  c.double_file_restarts = false;
+  c.double_file_restarts = true;
   c.fixed_setup = false;
   c.fixed_setup_idx = 0;
-  c.driving_mode = 1;
+  c.fixed_setup_name[0] = '\0';
+  c.driving_mode = 1; // 0=Arcade, 1=Simulation
   c.damage_level = 2;
   c.mech_failures = true;
   c.hardcore_mode = false;
@@ -1671,6 +1784,413 @@ void trksel_init_default_config(TrackSelectConfig &c) {
   c.temperature_f = 70;
   c.wind_direction = 0;
   c.wind_speed_mph = 5;
+}
+
+const char *trksel_mode_ini_section(std::int32_t mode) {
+  if (mode == 0)
+    return "Testing";
+  if (mode == 2)
+    return "World Championship";
+  return "Single Race";
+}
+
+template <class T> T *trksel_profile_ptr(Word record_va) {
+  return field<T *>(cell(record_va), 0x22);
+}
+
+template <class T> T trksel_profile_read(Word record_va, T fallback) {
+  if (record_va != 0u) {
+    if (T *const p = trksel_profile_ptr<T>(record_va))
+      return *p;
+  }
+  return fallback;
+}
+
+template <class T> void trksel_profile_write(Word record_va, T value) {
+  if (record_va != 0u) {
+    if (T *const p = trksel_profile_ptr<T>(record_va))
+      *p = value;
+  }
+}
+
+const char *trksel_profile_read_str(Word record_va) {
+  if (record_va != 0u) {
+    if (char *const p = trksel_profile_ptr<char>(record_va))
+      return p;
+  }
+  return "";
+}
+
+void trksel_profile_write_str(Word record_va, const char *value) {
+  if (record_va != 0u) {
+    if (char *const p = trksel_profile_ptr<char>(record_va)) {
+      if (value) {
+        std::strncpy(p, value, 255);
+        p[255] = '\0';
+      } else {
+        p[0] = '\0';
+      }
+    }
+  }
+}
+
+struct TrkselProfileRecords {
+  Word track_dir;
+  Word display_all;
+  Word quick_race;
+  Word practice_time;
+  Word warmup_time;
+  Word race_length;
+  Word pit_freq;
+  Word roster_file;
+  Word num_ai;
+  Word strength_ai;
+  Word asc;
+  Word ai_strength_type;
+  Word full_pace_lap;
+  Word yellow_flags;
+  Word double_file;
+  Word driving_mode;
+  Word damage_model;
+  Word weather_cond;
+  Word temperature;
+  Word wind_dir;
+  Word wind_speed;
+  Word realistic_weather;
+};
+
+// Exact stock CRT_PLAYER_OPTION record VAs (crt_initializer_rows.inc 1743..1832).
+const TrkselProfileRecords &trksel_mode_profile_records(std::int32_t mode) {
+  static constexpr TrkselProfileRecords kTesting = {
+      0x008d6748u, 0x008d65dcu, 0u,          0u,          0u,
+      0u,          0x008d6634u, 0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,
+      0x008d6664u, 0x008d6714u, 0x008d6970u, 0x008d668cu, 0x008d6604u,
+      0x008d66bcu, 0x008d66ecu,
+  };
+  static constexpr TrkselProfileRecords kSingleRace = {
+      0x008d7438u, 0x008d6f80u, 0x008d7690u, 0x008d70b0u, 0x008d6f50u,
+      0x008d76e8u, 0x008d7058u, 0x008d7168u, 0x008d7028u, 0x008d7660u,
+      0x008d7390u, 0x008d7410u, 0x008d70e0u, 0x008d7000u, 0x008d6fd8u,
+      0x008d7088u, 0x008d73e0u, 0x008d76b8u, 0x008d7108u, 0x008d6fa8u,
+      0x008d7138u, 0x008d73b8u,
+  };
+  static constexpr TrkselProfileRecords kChampionship = {
+      0u,          0x008d7d98u, 0x008d84d8u, 0x008d7ef8u, 0x008d7d68u,
+      0x008d8530u, 0x008d7ea0u, 0x008d7fb0u, 0x008d7e70u, 0x008d84a8u,
+      0x008d81d8u, 0x008d8480u, 0x008d7f28u, 0x008d7e48u, 0x008d7df0u,
+      0x008d7ed0u, 0x008d8450u, 0x008d8500u, 0x008d7f50u, 0x008d7dc0u,
+      0x008d7f80u, 0x008d8200u,
+  };
+  if (mode == 0)
+    return kTesting;
+  if (mode == 2)
+    return kChampionship;
+  return kSingleRace;
+}
+
+// Resolve the active player directory name using stock precedence:
+//   1) build_player_directory_00445080 (firstName/lastName loaded from player.ini)
+//   2) app.ini [Player] lastPlayer in memory (0x0073B6B0, CRT_NETWORK_STRING 1267)
+//   3) app.ini [Player] lastPlayer (and legacy curPlayer fallback) on disk
+//   4) First players\* subdirectory containing player.ini
+bool trksel_resolve_player_dir(char *dir, std::size_t dir_size) {
+  if (!dir || dir_size == 0)
+    return false;
+  dir[0] = '\0';
+  build_player_directory_00445080(dir, static_cast<std::uint32_t>(dir_size));
+  if (dir[0] != '\0')
+    return true;
+
+  const char *const last_mem =
+      reinterpret_cast<const char *>(cell(0x0073b6b0u));
+  if (last_mem && last_mem[0] != '\0') {
+    std::strncpy(dir, last_mem, dir_size - 1);
+    dir[dir_size - 1] = '\0';
+    return true;
+  }
+
+  const char *const home = file_home_directory_005cfd1a();
+  char app_ini[MAX_PATH] = {};
+  if (home && home[0] != '\0')
+    std::snprintf(app_ini, sizeof(app_ini), "%s\\app.ini", home);
+  else
+    std::snprintf(app_ini, sizeof(app_ini), ".\\app.ini");
+
+  ::GetPrivateProfileStringA("Player", "lastPlayer", "", dir,
+                             static_cast<DWORD>(dir_size), app_ini);
+  if (dir[0] == '\0') {
+    ::GetPrivateProfileStringA("Player", "curPlayer", "", dir,
+                               static_cast<DWORD>(dir_size), app_ini);
+  }
+  if (dir[0] != '\0')
+    return true;
+
+  char pattern[MAX_PATH] = {};
+  if (home && home[0] != '\0')
+    std::snprintf(pattern, sizeof(pattern), "%s\\players\\*", home);
+  else
+    std::snprintf(pattern, sizeof(pattern), ".\\players\\*");
+  WIN32_FIND_DATAA fd = {};
+  HANDLE h = ::FindFirstFileA(pattern, &fd);
+  if (h != INVALID_HANDLE_VALUE) {
+    do {
+      if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
+        continue;
+      if (std::strcmp(fd.cFileName, ".") == 0 ||
+          std::strcmp(fd.cFileName, "..") == 0)
+        continue;
+      char probe[MAX_PATH] = {};
+      if (home && home[0] != '\0')
+        std::snprintf(probe, sizeof(probe), "%s\\players\\%s\\player.ini", home,
+                      fd.cFileName);
+      else
+        std::snprintf(probe, sizeof(probe), ".\\players\\%s\\player.ini",
+                      fd.cFileName);
+      if (::GetFileAttributesA(probe) != INVALID_FILE_ATTRIBUTES) {
+        std::strncpy(dir, fd.cFileName, dir_size - 1);
+        dir[dir_size - 1] = '\0';
+        break;
+      }
+    } while (::FindNextFileA(h, &fd));
+    ::FindClose(h);
+  }
+  return dir[0] != '\0';
+}
+
+bool trksel_player_ini_path(char *out, std::size_t out_size) {
+  if (!out || out_size == 0)
+    return false;
+  out[0] = '\0';
+  const char *const home = file_home_directory_005cfd1a();
+  char dir[0x405] = {};
+  if (!trksel_resolve_player_dir(dir, sizeof(dir)))
+    return false;
+  if (home && home[0] != '\0')
+    std::snprintf(out, out_size, "%s\\players\\%s\\player.ini", home, dir);
+  else
+    std::snprintf(out, out_size, ".\\players\\%s\\player.ini", dir);
+  return true;
+}
+
+// Ensure group-20 player.ini ProfileValue records are loaded from the active
+// player directory on first entry (stock NR2003 loads player.ini on startup via
+// lastPlayer [0x0073B6B0] before any Track Select screen opens).
+void trksel_ensure_player_profile_loaded() {
+  if (player_first_name_00897f3c[0] != '\0' ||
+      player_last_name_00897f4c[0] != '\0')
+    return;
+  char dir[0x405] = {};
+  if (!trksel_resolve_player_dir(dir, sizeof(dir)))
+    return;
+  const char *const home = file_home_directory_005cfd1a();
+  if (home && file_change_directory_005cfd14(home) &&
+      file_change_directory_005cfd14("players") &&
+      file_change_directory_005cfd14(dir)) {
+    load_profile_005cfd26(20, "player.ini");
+    file_change_directory_005cfd14(home);
+  }
+  char *const last_player = reinterpret_cast<char *>(cell(0x0073b6b0u));
+  if (last_player && last_player[0] == '\0') {
+    std::strncpy(last_player, dir, 0x404u);
+    last_player[0x404u] = '\0';
+  }
+}
+
+// NR2003.exe 004D0920 / 004D1720 / 004D2CB0: load per-mode settings from
+// stock CRT_PLAYER_OPTION ProfileValue records (backed by load_profile_005cfd26)
+// plus non-ProfileValue extras from players\<dir>\player.ini.
+void trksel_load_profile_options(std::int32_t mode) {
+  trksel_ensure_player_profile_loaded();
+  auto &st = g_trksel_state;
+  auto &c = st.cfg;
+  c.initialized = false;
+  trksel_init_default_config(c);
+  c.mode = mode;
+
+  const auto &rec = trksel_mode_profile_records(mode);
+  const auto clamp_i = [](std::int32_t v, std::int32_t lo, std::int32_t hi) {
+    return (v < lo) ? lo : ((v > hi) ? hi : v);
+  };
+
+  if (rec.track_dir != 0u) {
+    const char *td = trksel_profile_read_str(rec.track_dir);
+    if (td && td[0] != '\0') {
+      std::strncpy(c.track_dir, td, sizeof(c.track_dir) - 1);
+      c.track_dir[sizeof(c.track_dir) - 1] = '\0';
+    }
+  }
+  st.show_all_options =
+      (trksel_profile_read<std::uint8_t>(rec.display_all, 0u) != 0u);
+  c.pit_stop_freq = clamp_i(
+      trksel_profile_read<std::int32_t>(rec.pit_freq, c.pit_stop_freq), 0, 3);
+  // Stock player.ini: DrivingMode=1 -> Arcade (radio 0), DrivingMode=0 -> Simulation (radio 1).
+  c.driving_mode =
+      (trksel_profile_read<std::uint8_t>(rec.driving_mode, 0u) != 0u) ? 0 : 1;
+  c.damage_level = clamp_i(
+      trksel_profile_read<std::int32_t>(rec.damage_model, c.damage_level), 0,
+      2);
+  c.dynamic_weather =
+      (trksel_profile_read<std::uint8_t>(rec.realistic_weather, 0u) != 0u);
+  c.weather_conditions = clamp_i(
+      trksel_profile_read<std::int32_t>(rec.weather_cond, c.weather_conditions),
+      0, 2);
+  c.temperature_f = clamp_i(
+      trksel_profile_read<std::int32_t>(rec.temperature, c.temperature_f), 40,
+      110);
+  c.wind_direction = clamp_i(
+      trksel_profile_read<std::int32_t>(rec.wind_dir, c.wind_direction), 0, 7);
+  c.wind_speed_mph = clamp_i(
+      trksel_profile_read<std::int32_t>(rec.wind_speed, c.wind_speed_mph), 0,
+      30);
+
+  if (mode != 0) {
+    c.quick_race =
+        (trksel_profile_read<std::uint8_t>(rec.quick_race, 0u) != 0u);
+    c.pract_length_min = clamp_i(
+        trksel_profile_read<std::int32_t>(rec.practice_time,
+                                          c.pract_length_min),
+        0, 90);
+    c.warmup_length_min = clamp_i(
+        trksel_profile_read<std::int32_t>(rec.warmup_time, c.warmup_length_min),
+        0, 60);
+    c.race_length_pct = clamp_i(
+        trksel_profile_read<std::int32_t>(rec.race_length, c.race_length_pct),
+        5, 100);
+    c.num_opponents = clamp_i(
+        trksel_profile_read<std::int32_t>(rec.num_ai, c.num_opponents), 0, 42);
+    c.opp_strength = clamp_i(
+        trksel_profile_read<std::int32_t>(rec.strength_ai, c.opp_strength), 70,
+        110);
+    c.adaptive_speed = (trksel_profile_read<std::uint8_t>(rec.asc, 0u) != 0u);
+    // Stock player.ini: AIStrengthType=1 -> Auto (radio 0), AIStrengthType=0 -> Manual (radio 1).
+    c.ai_strength_mode =
+        (trksel_profile_read<std::uint8_t>(rec.ai_strength_type, 0u) != 0u) ? 0
+                                                                            : 1;
+    c.full_pace_lap =
+        (trksel_profile_read<std::uint8_t>(rec.full_pace_lap, 0u) != 0u);
+    c.yellow_flags =
+        (trksel_profile_read<std::uint8_t>(rec.yellow_flags, 0u) != 0u);
+    c.double_file_restarts =
+        (trksel_profile_read<std::uint8_t>(rec.double_file, 1u) != 0u);
+    const char *rf = trksel_profile_read_str(rec.roster_file);
+    if (rf && rf[0] != '\0') {
+      std::strncpy(c.roster_name, rf, sizeof(c.roster_name) - 1);
+      c.roster_name[sizeof(c.roster_name) - 1] = '\0';
+    }
+  }
+
+  // Read any non-ProfileValue extras from players\<dir>\player.ini.
+  char ini_path[MAX_PATH] = {};
+  if (!trksel_player_ini_path(ini_path, sizeof(ini_path)))
+    return;
+  const char *const sec = trksel_mode_ini_section(mode);
+
+  if (c.track_dir[0] == '\0') {
+    ::GetPrivateProfileStringA(sec, "TrackDir", "", c.track_dir,
+                               sizeof(c.track_dir), ini_path);
+  }
+  c.mech_failures =
+      (::GetPrivateProfileIntA(sec, "MechFailures", c.mech_failures ? 1 : 0,
+                               ini_path) != 0);
+  if (mode != 0) {
+    c.comp_opponents =
+        (::GetPrivateProfileIntA(sec, "UseAIOption", c.comp_opponents ? 1 : 0,
+                                 ini_path) != 0);
+    c.fixed_setup =
+        (::GetPrivateProfileIntA(sec, "FixedSetup", c.fixed_setup ? 1 : 0,
+                                 ini_path) != 0);
+    const int hc_mode =
+        ::GetPrivateProfileIntA(sec, "hardcoreMode", 0, ini_path);
+    const int hc_last =
+        ::GetPrivateProfileIntA(sec, "hardcoreModeLast", 0, ini_path);
+    c.hardcore_mode = (hc_mode > 0);
+    c.hardcore_level =
+        clamp_i((hc_mode > 0) ? (hc_mode - 1) : hc_last, 0, 2);
+    ::GetPrivateProfileStringA(sec, "FixedSetupFile", "", c.fixed_setup_name,
+                               sizeof(c.fixed_setup_name), ini_path);
+  }
+}
+
+void trksel_save_profile_options() {
+  const auto &st = g_trksel_state;
+  const auto &c = st.cfg;
+  const auto &rec = trksel_mode_profile_records(c.mode);
+
+  // Sync into stock CRT_PLAYER_OPTION ProfileValue records so ProfileManager::Save(20, "player.ini")
+  // preserves all per-mode settings across player saves and application exit.
+  if (rec.track_dir != 0u && c.track_dir[0] != '\0')
+    trksel_profile_write_str(rec.track_dir, c.track_dir);
+  trksel_profile_write<std::uint8_t>(rec.display_all,
+                                     st.show_all_options ? 1u : 0u);
+  trksel_profile_write<std::int32_t>(rec.pit_freq, c.pit_stop_freq);
+  trksel_profile_write<std::uint8_t>(rec.driving_mode,
+                                     (c.driving_mode == 0) ? 1u : 0u);
+  trksel_profile_write<std::int32_t>(rec.damage_model, c.damage_level);
+  trksel_profile_write<std::uint8_t>(rec.realistic_weather,
+                                     c.dynamic_weather ? 1u : 0u);
+  trksel_profile_write<std::int32_t>(rec.weather_cond, c.weather_conditions);
+  trksel_profile_write<std::int32_t>(rec.temperature, c.temperature_f);
+  trksel_profile_write<std::int32_t>(rec.wind_dir, c.wind_direction);
+  trksel_profile_write<std::int32_t>(rec.wind_speed, c.wind_speed_mph);
+
+  if (c.mode != 0) {
+    trksel_profile_write<std::uint8_t>(rec.quick_race, c.quick_race ? 1u : 0u);
+    trksel_profile_write<std::int32_t>(rec.practice_time, c.pract_length_min);
+    trksel_profile_write<std::int32_t>(rec.warmup_time, c.warmup_length_min);
+    trksel_profile_write<std::int32_t>(rec.race_length, c.race_length_pct);
+    trksel_profile_write<std::int32_t>(rec.num_ai, c.num_opponents);
+    trksel_profile_write<std::int32_t>(rec.strength_ai, c.opp_strength);
+    trksel_profile_write<std::uint8_t>(rec.asc, c.adaptive_speed ? 1u : 0u);
+    trksel_profile_write<std::uint8_t>(rec.ai_strength_type,
+                                       (c.ai_strength_mode == 0) ? 1u : 0u);
+    trksel_profile_write<std::uint8_t>(rec.full_pace_lap,
+                                       c.full_pace_lap ? 1u : 0u);
+    trksel_profile_write<std::uint8_t>(rec.yellow_flags,
+                                       c.yellow_flags ? 1u : 0u);
+    trksel_profile_write<std::uint8_t>(rec.double_file,
+                                       c.double_file_restarts ? 1u : 0u);
+    trksel_profile_write_str(rec.roster_file, c.roster_name);
+  }
+
+  // Flush player.ini via stock ProfileManager::Save(20, "player.ini") first.
+  // If player_first_name/last_name were not yet populated, fall back to
+  // trksel_resolve_player_dir() so ProfileManager::Save still persists.
+  const char *const home = file_home_directory_005cfd1a();
+  if (save_session_player_00444fc0() == 0u) {
+    char dir[0x405] = {};
+    if (home && trksel_resolve_player_dir(dir, sizeof(dir)) &&
+        file_change_directory_005cfd14(home) &&
+        file_change_directory_005cfd14("players") &&
+        file_change_directory_005cfd14(dir)) {
+      save_profile_005cfd44(20, "player.ini");
+    }
+  }
+  if (home && home[0] != '\0')
+    file_change_directory_005cfd14(home);
+
+  // Then persist non-ProfileValue extras to players\<dir>\player.ini.
+  char ini_path[MAX_PATH] = {};
+  if (!trksel_player_ini_path(ini_path, sizeof(ini_path)))
+    return;
+  const char *const sec = trksel_mode_ini_section(c.mode);
+  const auto write_i = [&](const char *key, std::int32_t v) {
+    char buf[32] = {};
+    std::snprintf(buf, sizeof(buf), "%d", v);
+    ::WritePrivateProfileStringA(sec, key, buf, ini_path);
+  };
+
+  if (rec.track_dir == 0u && c.track_dir[0] != '\0')
+    ::WritePrivateProfileStringA(sec, "TrackDir", c.track_dir, ini_path);
+  write_i("MechFailures", c.mech_failures ? 1 : 0);
+  if (c.mode != 0) {
+    write_i("UseAIOption", c.comp_opponents ? 1 : 0);
+    write_i("FixedSetup", c.fixed_setup ? 1 : 0);
+    write_i("hardcoreMode", c.hardcore_mode ? (c.hardcore_level + 1) : 0);
+    write_i("hardcoreModeLast", c.hardcore_level);
+    ::WritePrivateProfileStringA(sec, "FixedSetupFile", c.fixed_setup_name,
+                                 ini_path);
+  }
 }
 
 std::int32_t trksel_compute_session_count(const TrackSelectConfig &c) {
@@ -1699,11 +2219,24 @@ void trksel_ensure_offline_session_005709c0() {
   } else {
     std::strncpy(reinterpret_cast<char *>(player_cfg + 0x00), "Player", 0x23u);
   }
-  const auto &profile_car = core::profile_car_00897918;
+  auto &profile_car = core::profile_car_00897918;
   const char *car_file = profile_car_filename_00445590(0, -1);
   if (!car_file || car_file[0] == '\0')
     car_file = profile_car.filename;
   if (car_file && car_file[0] != '\0') {
+    if (::_stricmp(profile_car.filename, car_file) != 0) {
+      if (enter_series_cars_directory_0056c1e0())
+        profile_car.load_004fe280(car_file, 0x12u, 0, 1);
+      std::strncpy(profile_car.filename, car_file,
+                   sizeof(profile_car.filename) - 1);
+      profile_car.filename[sizeof(profile_car.filename) - 1] = '\0';
+      if (ProfileCar *const found =
+              find_series_car_by_name_0056ca20(car_file)) {
+        profile_car.value_d1 = found->value_d1;
+        profile_car.class_d5 = found->class_d5;
+        profile_car.value_dd = found->value_dd;
+      }
+    }
     std::strncpy(reinterpret_cast<char *>(player_cfg + 0x70), car_file, 0x1fu);
   }
   const char *series_dir = series_directory_0056c0c0(-1);
@@ -1748,7 +2281,8 @@ void trksel_ensure_offline_session_005709c0() {
 // NR2003.exe 004C5470..004C5AE6 / 004D12F0 / 005712D0: mirror TrackSelectConfig
 // into the exact 0xAD-byte stock session config at 0x008D3288 and optionally
 // submit via 0x00C6F6A4 (cmd 88 -> transfer 0x42) when background is in phase 3.
-void trksel_write_config_008d3288(bool submit_to_server) {
+void trksel_write_config_008d3288(bool submit_to_server,
+                                  bool save_profile = true) {
   auto &st = g_trksel_state;
   const auto &c = st.cfg;
   auto *const cfg = static_cast<std::uint8_t *>(cell(0x008d3288u));
@@ -1810,6 +2344,17 @@ void trksel_write_config_008d3288(bool submit_to_server) {
       (static_cast<Word>(active_opps + 1) & 0x7fu) << 2u;
 
   // +0x4C: session flags (004C550B..004C57FD, bit 7 = 0x80 always set).
+  // Verified against NR2003.exe 004C565E..004C57FD & 004C8D00:
+  //   bit 17..18: double_file_restarts
+  //   bit 19, 29: hardcore_mode (level 0=bit19, 1=bit29, 2=both)
+  //   bit 20:     yellow_flags
+  //   bit 21:     mech_failures
+  //   bit 22..23: damage_level (0..2)
+  //   bit 24:     full_pace_lap (004C565E..004C5674)
+  //   bit 25:     Arcade driving mode (004C8D39: radio 0 = Arcade -> bit 25 SET,
+  //               radio 1 = Simulation -> bit 25 CLEAR)
+  //   bit 26..28: wind_direction (0..7)
+  //   bit 30:     adaptive_speed
   Word flags = 0x00000080u;
   if (c.double_file_restarts)
     flags |= (1u << 17);
@@ -1818,7 +2363,9 @@ void trksel_write_config_008d3288(bool submit_to_server) {
   if (c.mech_failures)
     flags |= (1u << 21);
   flags |= (static_cast<Word>(c.damage_level & 3) << 22);
-  if (c.driving_mode != 0)
+  if (c.full_pace_lap)
+    flags |= (1u << 24);
+  if (c.driving_mode == 0)
     flags |= (1u << 25);
   flags |= (static_cast<Word>(c.wind_direction & 7) << 26);
   if (c.adaptive_speed)
@@ -1833,9 +2380,10 @@ void trksel_write_config_008d3288(bool submit_to_server) {
   }
   field<Word>(cfg, 0x4c) = flags;
 
-  // +0x50: pit stop frequency & AI strength mode (004C5643..004C584E).
+  // +0x50: pit stop frequency & AI strength mode (004C5643..004C584E, 004C8970).
+  // Verified against 004C89A9: radio 0 = Auto -> bit 2 SET, radio 1 = Manual -> bit 2 CLEAR.
   Word flags2 = static_cast<Word>(c.pit_stop_freq & 3);
-  if (c.ai_strength_mode != 0)
+  if (c.ai_strength_mode == 0)
     flags2 |= 0x00000004u;
   field<Word>(cfg, 0x50) = flags2;
 
@@ -1913,6 +2461,10 @@ void trksel_write_config_008d3288(bool submit_to_server) {
 
   field<std::uint8_t>(cell(0x008d33a1u), 0) = 1u;
 
+  // Persist per-mode player.ini options whenever config is updated.
+  if (save_profile)
+    trksel_save_profile_options();
+
   if (submit_to_server && core::game_background_phase_0055a5a0() == 3 &&
       task_update_available_005f8da0(cell(0x00c6f6a4u))) {
     std::memcpy(cell(0x00c5f518u), cfg, 0xadu);
@@ -1933,8 +2485,8 @@ void trksel_flush_pending_session_launch() {
     return;
   }
   if (phase >= 4) {
-    st.pending_config_submit = false;
-    st.pending_session_launch = false;
+    if (!st.pending_config_submit)
+      st.pending_session_launch = false;
     return;
   }
   if (phase != 3)
@@ -1988,12 +2540,29 @@ void trksel_sync_settings_ui(void *self) {
   if (void *rad_drv = find_layout_control_kind(self, "radDrivingMode", 0x12u))
     menus::select_radio_group_index_0060a670(rad_drv, nullptr, c.driving_mode);
 
+  // NR2003.exe 004C6235..004C6278 & 004C6632..004C6675: inpRaceLength and
+  // inpOppStrength are 3-char LayoutTextControl inputs that display "%" via
+  // the wide unit suffix (00436460 -> 00601E70) so 100%..110% never truncate.
+  static constexpr std::uint16_t kSuffixPercent[] = {'%', 0u};
+  auto set_percent_input = [&](const char *ctrl_name, std::int32_t value) {
+    void *const ctrl = find_layout_control(self, ctrl_name);
+    if (!ctrl)
+      return;
+    if (menus::layout_control_kind_00609e80(ctrl, nullptr) == 4u) {
+      std::snprintf(buf, sizeof(buf), "%d", value);
+      set_input_or_label_ascii(ctrl, buf);
+      set_text_control_suffix_wide(ctrl, kSuffixPercent);
+    } else {
+      std::snprintf(buf, sizeof(buf), "%d%%", value);
+      set_input_or_label_ascii(ctrl, buf);
+    }
+  };
+
   std::snprintf(buf, sizeof(buf), "%d", c.pract_length_min);
   set_input_or_label_ascii(find_layout_control(self, "inpPractLength"), buf);
   std::snprintf(buf, sizeof(buf), "%d", c.warmup_length_min);
   set_input_or_label_ascii(find_layout_control(self, "inpWarmupLength"), buf);
-  std::snprintf(buf, sizeof(buf), "%d%%", c.race_length_pct);
-  set_input_or_label_ascii(find_layout_control(self, "inpRaceLength"), buf);
+  set_percent_input("inpRaceLength", c.race_length_pct);
 
   // NR2003.exe 004C5xxx: format lap count as "%d Laps" (or "%d Lap" for 1).
   {
@@ -2021,8 +2590,7 @@ void trksel_sync_settings_ui(void *self) {
 
   std::snprintf(buf, sizeof(buf), "%d", c.num_opponents);
   set_input_or_label_ascii(find_layout_control(self, "inpNumber"), buf);
-  std::snprintf(buf, sizeof(buf), "%d%%", c.opp_strength);
-  set_input_or_label_ascii(find_layout_control(self, "inpOppStrength"), buf);
+  set_percent_input("inpOppStrength", c.opp_strength);
 
   // NR2003.exe 004C6F3D..004C7007: numeric text + wide unit suffix (00601E70)
   // based on metric flag [0x00895C74].
@@ -2054,7 +2622,7 @@ void trksel_sync_settings_ui(void *self) {
   set_input_or_label_ascii(inp_wind, buf);
   set_text_control_suffix_wide(inp_wind, metric ? kSuffixKph : kSuffixMph);
 
-  // Disable/gray out manual weather controls when Realistic Weather is checked.
+  // Disable/gray out dependent option controls matching stock NR2003.exe 004C7F00..004C92A0.
   const bool manual_weather = !c.dynamic_weather;
   set_control_enabled(find_layout_control(self, "ddnConditions"),
                       manual_weather);
@@ -2077,6 +2645,48 @@ void trksel_sync_settings_ui(void *self) {
   set_control_enabled(find_layout_control(self, "inpWindSpeed"),
                       manual_weather);
 
+  const bool allow_sessions = !c.quick_race;
+  set_control_enabled(find_layout_control(self, "inpPractLength"),
+                      allow_sessions);
+  set_control_enabled(find_layout_control(self, "btnDnPractLength"),
+                      allow_sessions);
+  set_control_enabled(find_layout_control(self, "btnUpPractLength"),
+                      allow_sessions);
+  set_control_enabled(find_layout_control(self, "inpWarmupLength"),
+                      allow_sessions);
+  set_control_enabled(find_layout_control(self, "btnDnWarmupLength"),
+                      allow_sessions);
+  set_control_enabled(find_layout_control(self, "btnUpWarmupLength"),
+                      allow_sessions);
+
+  const bool allow_ai = c.comp_opponents;
+  const bool allow_manual_str = allow_ai && (c.ai_strength_mode != 0);
+  set_control_enabled(find_layout_control(self, "ddnRoster"), allow_ai);
+  set_control_enabled(find_layout_control(self, "lstRoster"), allow_ai);
+  set_control_enabled(find_layout_control(self, "inpNumber"), allow_ai);
+  set_control_enabled(find_layout_control(self, "btnDnNumber"), allow_ai);
+  set_control_enabled(find_layout_control(self, "btnUpNumber"), allow_ai);
+  set_control_enabled(find_layout_control(self, "radAIStrength"), allow_ai);
+  set_control_enabled(find_layout_control(self, "chkAdaptiveSpeedControl"),
+                      allow_ai);
+  set_control_enabled(find_layout_control(self, "inpOppStrength"),
+                      allow_manual_str);
+  set_control_enabled(find_layout_control(self, "btnDnOppStrength"),
+                      allow_manual_str);
+  set_control_enabled(find_layout_control(self, "btnUpOppStrength"),
+                      allow_manual_str);
+
+  set_control_enabled(find_layout_control(self, "chkDoubleFileRestarts"),
+                      c.yellow_flags);
+  set_control_enabled(find_layout_control(self, "ddnFixedSetup"),
+                      c.fixed_setup);
+  set_control_enabled(find_layout_control(self, "lstFixedSetup"),
+                      c.fixed_setup);
+  set_control_enabled(find_layout_control(self, "ddnHardcoreMode"),
+                      c.hardcore_mode);
+  set_control_enabled(find_layout_control(self, "lstHardcoreMode"),
+                      c.hardcore_mode);
+
   if (void *lst = find_layout_control(self, "lstPitStopFrequency"))
     menus::set_file_list_selection_00606850(
         lst, nullptr, static_cast<Word>(c.pit_stop_freq));
@@ -2095,6 +2705,127 @@ void trksel_sync_settings_ui(void *self) {
   if (void *lst = find_layout_control(self, "lstRoster"))
     menus::set_file_list_selection_00606850(
         lst, nullptr, static_cast<Word>(c.roster_idx));
+  if (void *lst = find_layout_control(self, "lstFixedSetup"))
+    menus::set_file_list_selection_00606850(
+        lst, nullptr, static_cast<Word>(c.fixed_setup_idx));
+}
+
+// NR2003.exe 004C2930 (invoked by 004C28F0 Enter / 004C2910 focus-lost on
+// numeric LayoutTextControls 008D33B8..008D33D0): parse edited numeric text,
+// clamp to valid range, persist into 008D3288 + player.ini, and refresh UI.
+bool trksel_apply_numeric_input_004c2930(void *ctrl, bool sync_ui) {
+  auto &st = g_trksel_state;
+  if (!ctrl || !st.active_screen)
+    return false;
+  if (menus::layout_control_kind_00609e80(ctrl, nullptr) != 4u)
+    return false;
+
+  const char *text = nullptr;
+  if (field<Word>(ctrl, 0x1c6) != 0u) {
+    text = field<const char *>(ctrl, 0x1be);
+  }
+  if (!text) {
+    auto *const vt = field<void *const *>(ctrl, 0);
+    if (vt && vt[0x78 / 4]) {
+      text = reinterpret_cast<const char *(__fastcall *)(void *, void *)>(
+          vt[0x78 / 4])(ctrl, nullptr);
+    }
+  }
+
+  auto &c = st.cfg;
+  const auto clamp_i = [](std::int32_t v, std::int32_t lo, std::int32_t hi) {
+    return (v < lo) ? lo : ((v > hi) ? hi : v);
+  };
+  bool changed = false;
+  std::int32_t parsed = 0;
+  if (text && std::sscanf(text, "%d", &parsed) == 1) {
+    const bool metric = (field<std::int32_t>(cell(0x00895c74u), 0) != 0);
+    if (ctrl == st.inp_pract_length) {
+      const std::int32_t nv = clamp_i(parsed, 0, 90);
+      if (nv != c.pract_length_min) {
+        c.pract_length_min = nv;
+        changed = true;
+      }
+    } else if (ctrl == st.inp_warmup_length) {
+      const std::int32_t nv = clamp_i(parsed, 0, 60);
+      if (nv != c.warmup_length_min) {
+        c.warmup_length_min = nv;
+        changed = true;
+      }
+    } else if (ctrl == st.inp_race_length) {
+      const std::int32_t nv = clamp_i(parsed, 5, 100);
+      if (nv != c.race_length_pct) {
+        c.race_length_pct = nv;
+        changed = true;
+      }
+    } else if (ctrl == st.inp_number) {
+      const std::int32_t nv = clamp_i(parsed, 0, 42);
+      if (nv != c.num_opponents) {
+        c.num_opponents = nv;
+        changed = true;
+      }
+    } else if (ctrl == st.inp_opp_strength) {
+      const std::int32_t nv = clamp_i(parsed, 70, 110);
+      if (nv != c.opp_strength) {
+        c.opp_strength = nv;
+        changed = true;
+      }
+    } else if (ctrl == st.inp_temperature) {
+      const std::int32_t f_val =
+          metric ? static_cast<std::int32_t>(
+                       std::lround(static_cast<double>(parsed) * (9.0 / 5.0) +
+                                   32.0))
+                 : parsed;
+      const std::int32_t nv = clamp_i(f_val, 40, 110);
+      if (nv != c.temperature_f) {
+        c.temperature_f = nv;
+        changed = true;
+      }
+    } else if (ctrl == st.inp_wind_speed) {
+      const std::int32_t mph_val =
+          metric ? static_cast<std::int32_t>(
+                       std::lround(static_cast<double>(parsed) / 1.609344))
+                 : parsed;
+      const std::int32_t nv = clamp_i(mph_val, 0, 30);
+      if (nv != c.wind_speed_mph) {
+        c.wind_speed_mph = nv;
+        changed = true;
+      }
+    }
+  }
+  if (changed)
+    trksel_write_config_008d3288(true);
+  if (sync_ui)
+    trksel_sync_settings_ui(st.active_screen);
+  return changed;
+}
+
+// NR2003.exe 004C28F0 / 004C2910: LayoutTextControl Enter (+0x1DD) and
+// focus-lost (+0x1F9) callback for Track Select numeric inputs.
+void __cdecl trksel_numeric_input_commit_004c28f0(void *ctrl) {
+  auto &st = g_trksel_state;
+  if (!ctrl || !st.active_screen || st.committing_numeric_input)
+    return;
+  st.committing_numeric_input = true;
+  trksel_apply_numeric_input_004c2930(ctrl, true);
+  st.committing_numeric_input = false;
+}
+
+void trksel_commit_all_numeric_inputs() {
+  auto &st = g_trksel_state;
+  if (!st.active_screen || st.committing_numeric_input)
+    return;
+  st.committing_numeric_input = true;
+  void *const ctrls[7] = {
+      st.inp_pract_length, st.inp_warmup_length, st.inp_race_length,
+      st.inp_number,       st.inp_opp_strength,  st.inp_temperature,
+      st.inp_wind_speed,
+  };
+  for (void *ctrl : ctrls) {
+    if (ctrl)
+      trksel_apply_numeric_input_004c2930(ctrl, false);
+  }
+  st.committing_numeric_input = false;
 }
 
 void trksel_populate_dropdown(void *self, const char *lst_name,
@@ -2134,14 +2865,16 @@ void trksel_apply_options_visibility_004c7de0() {
 }
 
 // NR2003.exe 004C2800 / 004C5CF0 + 00434FB0: load trkshot.stp + trklogo.stp & labels.
-void trksel_select_track_004c5cf0(std::int32_t idx) {
+void trksel_select_track_004c5cf0(std::int32_t idx, bool save_profile = true) {
   auto &st = g_trksel_state;
   if (idx < 0 || idx >= st.track_count)
     return;
   st.selected_idx = idx;
   const auto &trk = st.tracks[idx];
 
-  // Store selected track directory name into stock session config at 008D3288.
+  // Store selected track directory name into TrackSelectConfig & stock session config at 008D3288.
+  std::strncpy(st.cfg.track_dir, trk.dir_name, sizeof(st.cfg.track_dir) - 1);
+  st.cfg.track_dir[sizeof(st.cfg.track_dir) - 1] = '\0';
   auto *const cfg_track = reinterpret_cast<char *>(cell(0x008d3288u));
   std::strncpy(cfg_track, trk.dir_name, 0x1fu);
   cfg_track[0x1f] = '\0';
@@ -2207,7 +2940,49 @@ void trksel_select_track_004c5cf0(std::int32_t idx) {
   set_label_wide(st.lbl_info2, line2_wide);
   set_label_wide(st.shd_info2, line2_wide);
 
-  trksel_write_config_008d3288(true);
+  // Enumerate track setup files (tracks\<dir>\*.sim) for lstFixedSetup.
+  if (void *const lst_setup = find_layout_control(st.active_screen, "lstFixedSetup")) {
+    st.setup_count = 0;
+    menus::clear_file_list_control_006063b0(lst_setup, nullptr);
+    char pat[MAX_PATH] = {};
+    const char *const home = file_home_directory_005cfd1a();
+    if (home && home[0] != '\0')
+      std::snprintf(pat, sizeof(pat), "%s\\tracks\\%s\\*.sim", home, trk.dir_name);
+    else
+      std::snprintf(pat, sizeof(pat), "tracks\\%s\\*.sim", trk.dir_name);
+    WIN32_FIND_DATAA fd = {};
+    HANDLE h = ::FindFirstFileA(pat, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+      do {
+        if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
+          continue;
+        if (st.setup_count >= 64)
+          break;
+        char *const slot = st.setup_files[st.setup_count++];
+        std::strncpy(slot, fd.cFileName, 63);
+        slot[63] = '\0';
+        append_ascii_to_file_list(lst_setup, slot);
+      } while (::FindNextFileA(h, &fd));
+      ::FindClose(h);
+    }
+    if (st.setup_count == 0) {
+      append_ascii_to_file_list(lst_setup, "fast.cup.sim");
+      st.cfg.fixed_setup_idx = 0;
+    } else {
+      std::int32_t matched = 0;
+      if (st.cfg.fixed_setup_name[0] != '\0') {
+        for (std::int32_t i = 0; i < st.setup_count; ++i) {
+          if (::_stricmp(st.setup_files[i], st.cfg.fixed_setup_name) == 0) {
+            matched = i;
+            break;
+          }
+        }
+      }
+      st.cfg.fixed_setup_idx = matched;
+    }
+  }
+
+  trksel_write_config_008d3288(true, save_profile);
   trksel_sync_settings_ui(st.active_screen);
 }
 
@@ -2506,13 +3281,12 @@ void __fastcall champ_btn_updn_event_004d2600(void *, void *, Word dir) {
 Word __fastcall trksel_on_open_004c2d70(void *self, void *) {
   bind_standard_back_button(self);
   auto &st = g_trksel_state;
-  trksel_init_default_config(st.cfg);
+  std::int32_t mode = 1;
   if (self == cell(0x008d63b0u))
-    st.cfg.mode = 0;
+    mode = 0;
   else if (self == cell(0x008d7a68u))
-    st.cfg.mode = 2;
-  else
-    st.cfg.mode = 1;
+    mode = 2;
+  trksel_load_profile_options(mode);
   st.active_screen = self;
 
   // Start the local offline server/session if not yet active (005709C0).
@@ -2521,7 +3295,6 @@ Word __fastcall trksel_on_open_004c2d70(void *self, void *) {
   trksel_release_artwork_004c28a0();
   st.track_count = 0;
   st.selected_idx = -1;
-  st.show_all_options = false;
 
   st.lst_trksel = find_layout_control(self, "lstTrkSel");
   st.stp_artwork = find_layout_control_stamp(self, "stpArtwork");
@@ -2537,6 +3310,29 @@ Word __fastcall trksel_on_open_004c2d70(void *self, void *) {
   st.grp_track_shot = find_layout_control(self, "grpTrackShot");
   st.btn_show_all = find_layout_control(self, "btnShowAllOptions");
   st.btn_hide_all = find_layout_control(self, "btnHideAllOptions");
+
+  // NR2003.exe 004C3F69..004C4050: bind numeric predicate (0x66 -> 00600130)
+  // and Enter (+0x1DD) / focus-lost (+0x1F9) commit callbacks on all 7 numeric
+  // LayoutTextControls so typed values persist into 008D3288 and player.ini.
+  auto bind_numeric_input = [&](const char *name) -> void * {
+    void *const ctrl = find_layout_control(self, name);
+    if (ctrl && menus::layout_control_kind_00609e80(ctrl, nullptr) == 4u) {
+      menus::set_layout_text_control_predicate_00600600(ctrl, nullptr, 0x66u);
+      field<void *>(ctrl, 0x1dd) =
+          reinterpret_cast<void *>(&trksel_numeric_input_commit_004c28f0);
+      field<void *>(ctrl, 0x1f9) =
+          reinterpret_cast<void *>(&trksel_numeric_input_commit_004c28f0);
+      return ctrl;
+    }
+    return nullptr;
+  };
+  st.inp_pract_length = bind_numeric_input("inpPractLength");
+  st.inp_warmup_length = bind_numeric_input("inpWarmupLength");
+  st.inp_race_length = bind_numeric_input("inpRaceLength");
+  st.inp_number = bind_numeric_input("inpNumber");
+  st.inp_opp_strength = bind_numeric_input("inpOppStrength");
+  st.inp_temperature = bind_numeric_input("inpTemperature");
+  st.inp_wind_speed = bind_numeric_input("inpWindSpeed");
 
   // Populate settings dropdown lists (NR2003.exe 004C4xxx).
   static const char *const kPitFreqItems[] = {"1x", "2x", "3x", "4x"};
@@ -2602,8 +3398,19 @@ Word __fastcall trksel_on_open_004c2d70(void *self, void *) {
         append_ascii_to_file_list(lst_roster, "Active Roster");
       st.cfg.roster_idx = 0;
     } else {
-      if (st.cfg.roster_idx < 0 || st.cfg.roster_idx >= st.roster_count)
-        st.cfg.roster_idx = 0;
+      std::int32_t matched = 0;
+      if (st.cfg.roster_name[0] != '\0') {
+        for (std::int32_t i = 0; i < st.roster_count; ++i) {
+          if (::_stricmp(st.roster_files[i], st.cfg.roster_name) == 0) {
+            matched = i;
+            break;
+          }
+        }
+      }
+      st.cfg.roster_idx = matched;
+      std::strncpy(st.cfg.roster_name, st.roster_files[matched],
+                   sizeof(st.cfg.roster_name) - 1);
+      st.cfg.roster_name[sizeof(st.cfg.roster_name) - 1] = '\0';
     }
     if (lst_roster)
       menus::set_file_list_selection_00606850(
@@ -2653,7 +3460,10 @@ Word __fastcall trksel_on_open_004c2d70(void *self, void *) {
   trksel_apply_options_visibility_004c7de0();
   trksel_sync_settings_ui(self);
 
-  const char *prev_track = reinterpret_cast<const char *>(cell(0x008d3288u));
+  const char *prev_track =
+      (st.cfg.track_dir[0] != '\0')
+          ? st.cfg.track_dir
+          : reinterpret_cast<const char *>(cell(0x008d3288u));
   std::int32_t match = 0;
   if (prev_track && prev_track[0] != '\0') {
     for (std::int32_t i = 0; i < st.track_count; ++i) {
@@ -2664,7 +3474,7 @@ Word __fastcall trksel_on_open_004c2d70(void *self, void *) {
     }
   }
   if (st.track_count > 0)
-    trksel_select_track_004c5cf0(match);
+    trksel_select_track_004c5cf0(match, false);
 
   if (st.cfg.mode == 2)
     champ_init_on_open_004d1f00(self);
@@ -2680,12 +3490,31 @@ Word __fastcall trksel_on_open_004c2d70(void *self, void *) {
 
 // NR2003.exe 004C2E60: Track Select onClose.
 Word __fastcall trksel_on_close_004c2e60(void *, void *) {
+  trksel_commit_all_numeric_inputs();
   if (task_update_available_005f8da0(cell(0x00c6fac4u))) {
     field<std::int32_t>(cell(0x00c6f904u), 0) = -1;
     field<std::int32_t>(cell(0x00c6f908u), 0) = 0;
     submit_task_update_005f8e20(cell(0x00c6fac4u));
   }
   auto &st = g_trksel_state;
+  void *const num_ctrls[7] = {
+      st.inp_pract_length, st.inp_warmup_length, st.inp_race_length,
+      st.inp_number,       st.inp_opp_strength,  st.inp_temperature,
+      st.inp_wind_speed,
+  };
+  for (void *ctrl : num_ctrls) {
+    if (ctrl) {
+      field<void *>(ctrl, 0x1dd) = nullptr;
+      field<void *>(ctrl, 0x1f9) = nullptr;
+    }
+  }
+  st.inp_pract_length = nullptr;
+  st.inp_warmup_length = nullptr;
+  st.inp_race_length = nullptr;
+  st.inp_number = nullptr;
+  st.inp_opp_strength = nullptr;
+  st.inp_temperature = nullptr;
+  st.inp_wind_speed = nullptr;
   if (st.stp_artwork) {
     auto *const avt = field<void *const *>(st.stp_artwork, 0);
     if (avt && avt[0x80 / 4])
@@ -2748,11 +3577,13 @@ void __fastcall trksel_btn_updn_trksel_004c7ad0(void *, void *, Word dir) {
 void __fastcall trksel_show_all_004c7ec0(void *, void *) {
   g_trksel_state.show_all_options = true;
   trksel_apply_options_visibility_004c7de0();
+  trksel_save_profile_options();
 }
 
 void __fastcall trksel_hide_all_004c7ee0(void *, void *) {
   g_trksel_state.show_all_options = false;
   trksel_apply_options_visibility_004c7de0();
+  trksel_save_profile_options();
 }
 
 // NR2003.exe 004C7F00..004C92A0: Track Select settings control handlers.
@@ -2812,11 +3643,19 @@ void __fastcall trksel_chk_comp_opponents_004c8410(void *self, void *,
 }
 
 void __fastcall trksel_ddn_roster_004c8550(void *self, void *, Word) {
+  auto &st = g_trksel_state;
   if (void *lst = find_layout_control(self, "lstRoster")) {
     const std::int32_t sel =
         menus::file_list_child_selection_00606840(lst, nullptr);
     if (sel >= 0)
-      g_trksel_state.cfg.roster_idx = sel;
+      st.cfg.roster_idx = sel;
+  }
+  if (st.roster_count > 0 && st.cfg.roster_idx >= 0 &&
+      st.cfg.roster_idx < st.roster_count) {
+    std::strncpy(st.cfg.roster_name, st.roster_files[st.cfg.roster_idx],
+                 sizeof(st.cfg.roster_name) - 1);
+    st.cfg.roster_name[sizeof(st.cfg.roster_name) - 1] = '\0';
+    load_series_cars_0056c230(2, st.roster_files[st.cfg.roster_idx], 3u);
   }
   trksel_write_config_008d3288(true);
 }
@@ -2880,11 +3719,18 @@ void __fastcall trksel_chk_fixed_setup_004c8b80(void *self, void *, Word val) {
 }
 
 void __fastcall trksel_ddn_fixed_setup_004c8c20(void *self, void *, Word) {
+  auto &st = g_trksel_state;
   if (void *lst = find_layout_control(self, "lstFixedSetup")) {
     const std::int32_t sel =
         menus::file_list_child_selection_00606840(lst, nullptr);
     if (sel >= 0)
-      g_trksel_state.cfg.fixed_setup_idx = sel;
+      st.cfg.fixed_setup_idx = sel;
+  }
+  if (st.setup_count > 0 && st.cfg.fixed_setup_idx >= 0 &&
+      st.cfg.fixed_setup_idx < st.setup_count) {
+    std::strncpy(st.cfg.fixed_setup_name, st.setup_files[st.cfg.fixed_setup_idx],
+                 sizeof(st.cfg.fixed_setup_name) - 1);
+    st.cfg.fixed_setup_name[sizeof(st.cfg.fixed_setup_name) - 1] = '\0';
   }
   trksel_write_config_008d3288(true);
 }
@@ -2985,11 +3831,18 @@ void __fastcall trksel_btn_wind_speed_004c92a0(void *self, void *, Word dir) {
 // queue cmd 88 + cmd 89 (flushed as soon as background reaches phase 3),
 // and open weekend.win.
 void __fastcall trksel_continue_handler(void *, void *) {
+  trksel_commit_all_numeric_inputs();
   auto &st = g_trksel_state;
+  if (st.roster_count > 0 && st.cfg.roster_idx >= 0 &&
+      st.cfg.roster_idx < st.roster_count) {
+    load_series_cars_0056c230(2, st.roster_files[st.cfg.roster_idx], 3u);
+  } else {
+    load_series_cars_0056c230(2, nullptr, 3u);
+  }
   trksel_ensure_offline_session_005709c0();
 
   if (st.selected_idx >= 0 && st.selected_idx < st.track_count) {
-    trksel_write_config_008d3288(false);
+    trksel_write_config_008d3288(false, true);
 
     // Seed weekend session count at 0x0097799F so weekend.win displays the
     // exact active session bar immediately upon opening.
@@ -2999,6 +3852,8 @@ void __fastcall trksel_continue_handler(void *, void *) {
     st.pending_config_submit = true;
     st.pending_session_launch = true;
     trksel_flush_pending_session_launch();
+  } else {
+    trksel_save_profile_options();
   }
   auto *const weekend = cell(0x0097b118u);
   menus::push_application_view_005fafa0(weekend, nullptr);
@@ -3013,6 +3868,20 @@ struct WeekendPortalViewer {
   void *camera;
   std::int32_t last_tick;
   float cam_angle;
+  float chopper_pos[3];
+  float chopper_vel[3];
+  bool chopper_valid;
+};
+
+struct WeekendTrackIniInfo {
+  char loaded_dir[64];
+  char track_name[96];
+  char length_n_type[96];
+  char misc_info[4][96];
+  std::int32_t default_event_laps;
+  float pit_speed_mph;
+  float record_lap_time;
+  char record_holder[96];
 };
 
 struct WeekendScreenState {
@@ -3020,11 +3889,23 @@ struct WeekendScreenState {
   void *grp_sessions[4];
   void *grp_info_pg1;
   void *grp_info_pg2;
+  void *grp_lap_times;
   void *grp_standings;
   void *grp_entrants;
   void *tab_modular;
+  void *btn_page_left;
+  void *btn_page_right;
+  void *tbl_lap_times;
   void *tbl_results;
   void *tbl_entrants;
+  void *scroll_lap_times;
+  void *scroll_results;
+  void *sli_entrants;
+  void *stp_track_art;
+  void *stp_track_map;
+  void *track_art_res;
+  void *track_map_res;
+  WeekendTrackIniInfo track_info;
   void *session_progress;
   void *session_progress_size;
   void *gfx_portal;
@@ -3037,11 +3918,14 @@ struct WeekendScreenState {
   std::int32_t current_session_idx;
   std::int32_t session_start_tick;
   std::int32_t active_tab;
+  std::int32_t tab_page[4];
   std::int32_t standings_sort_col;
+  bool laps_show_speed;
   std::int32_t cam_mode;
   std::int32_t focus_car_idx;
   std::int32_t focus_car_slots[48];
   std::int32_t focus_car_count;
+  std::uint64_t active_driver_mask;
   std::int32_t replay_rate;
   bool replay_live;
   bool replay_cut_open;
@@ -3052,10 +3936,21 @@ struct WeekendScreenState {
 
 WeekendScreenState g_weekend_state = {};
 
-constexpr std::int32_t kWeekendCameraCount = 8;
+constexpr std::int32_t kWeekendCameraCount = 9;
 const char *const kWeekendCameraNames[kWeekendCameraCount] = {
     "TV1", "TV2", "Chase", "Far Chase", "Cockpit", "Roof", "Nose",
-    "Track Orbit",
+    "Track Orbit", "Pit Lane 1",
+};
+constexpr std::int32_t kWeekendCameraStockKinds[kWeekendCameraCount] = {
+    19, // TV1
+    20, // TV2
+    4,  // Chase
+    5,  // Far Chase
+    1,  // Cockpit
+    13, // Roof (Roll Bar)
+    10, // Nose
+    16, // Track Orbit (Chopper)
+    17, // Pit Lane 1
 };
 
 void weekend_portal_render_004df300_impl(WeekendPortalViewer *vp,
@@ -3101,212 +3996,95 @@ void weekend_portal_render_004df300_impl(WeekendPortalViewer *vp,
 
   auto &wst = g_weekend_state;
 
-  // Focus target: live player physics (0x00BF6D40/48/50 + quat 0x00BF6D58) when enabled
-  // for player slot, else selected car from server_model_interface_00562f70(car_idx) + 0x5AE,
-  // falling back to track-surface CameraPose[0] (0x00C57378).
-  float tx = field<float>(cell(0x00c57378u), 0x00);
-  float ty = field<float>(cell(0x00c57378u), 0x04);
-  float tz = field<float>(cell(0x00c57378u), 0x08);
-  float car_yaw = 0.0f, car_pitch = 0.0f, car_roll = 0.0f;
-  float fx = 1.0f, fy = 0.0f, fz = 0.0f;
-  float lx = 0.0f, ly = 1.0f, lz = 0.0f;
-  float ux = 0.0f, uy = 0.0f, uz = 1.0f;
-
-  const std::int32_t player_idx = selected_server_model_0055ab00();
-  std::int32_t car_idx = player_idx;
+  const bool replay_active =
+      (core::game_background_phase_0055a5a0() == 1) ||
+      ((nr::physics::check_default_model_00502460() & 0xff) != 0);
+  std::int32_t focus_slot = -1;
   if (wst.focus_car_idx >= 0 && wst.focus_car_idx < wst.focus_car_count)
-    car_idx = wst.focus_car_slots[wst.focus_car_idx];
-  if (car_idx < 0 || car_idx >= 43)
-    car_idx = 0;
-  bool got_car_pos = false;
-  if (car_idx == player_idx &&
-      field<std::uint8_t>(cell(0x00bf6e04u), 0) != 0u) {
-    const float px = field<float>(cell(0x00bf6d40u), 0);
-    const float py = field<float>(cell(0x00bf6d48u), 0);
-    const float pz = field<float>(cell(0x00bf6d50u), 0);
-    if (px != 0.0f || py != 0.0f || pz != 0.0f) {
-      tx = px;
-      ty = py;
-      tz = pz;
-      float basis[9] = {};
-      write_track_quaternion_matrix_005f6e40(basis, cell(0x00bf6d58u));
-      extract_track_frame_angles_005f74c0(&car_yaw, &car_pitch, &car_roll,
-                                          basis);
-      if (basis[0] != 0.0f || basis[3] != 0.0f || basis[6] != 0.0f) {
-        fx = basis[0]; fy = basis[3]; fz = basis[6];
-        lx = basis[1]; ly = basis[4]; lz = basis[7];
-        ux = basis[2]; uy = basis[5]; uz = basis[8];
-      } else {
-        fx = std::cos(car_yaw); fy = std::sin(car_yaw); fz = 0.0f;
-        lx = -fy; ly = fx; lz = 0.0f;
-      }
-      got_car_pos = true;
-    }
-  }
-  if (!got_car_pos) {
-    if (std::uint8_t *const model =
-            server_model_interface_00562f70(static_cast<std::uint32_t>(car_idx))) {
-      if (std::uint8_t *const pos_state = field<std::uint8_t *>(model, 0x5ae)) {
-        const float px = field<float>(pos_state, 0x00);
-        const float py = field<float>(pos_state, 0x04);
-        const float pz = field<float>(pos_state, 0x08);
-        if (px != 0.0f || py != 0.0f || pz != 0.0f) {
-          tx = px;
-          ty = py;
-          tz = pz;
-          car_yaw = field<float>(model, 0x1530);
-          car_pitch = field<float>(model, 0x1534);
-          car_roll = field<float>(model, 0x1538);
-          const float r0 = field<float>(pos_state, 0x58);
-          const float r3 = field<float>(pos_state, 0x64);
-          const float r6 = field<float>(pos_state, 0x70);
-          if (r0 != 0.0f || r3 != 0.0f || r6 != 0.0f) {
-            fx = r0; fy = r3; fz = r6;
-            lx = field<float>(pos_state, 0x5c);
-            ly = field<float>(pos_state, 0x68);
-            lz = field<float>(pos_state, 0x74);
-            ux = field<float>(pos_state, 0x60);
-            uy = field<float>(pos_state, 0x6c);
-            uz = field<float>(pos_state, 0x78);
-          } else {
-            fx = std::cos(car_yaw); fy = std::sin(car_yaw); fz = 0.0f;
-            lx = -fy; ly = fx; lz = 0.0f;
-          }
-        }
-      }
-    }
-  }
-
-  float cx = 0.0f;
-  float cy = 0.0f;
-  float cz = 12.0f;
-  float yaw = car_yaw;
-  float pitch = 0.08f;
-  float roll = 0.0f;
-  bool aim_at_target = true;
-
-  const std::int32_t marker_count = field<std::int32_t>(cell(0x00c548a0u), 0);
+    focus_slot = wst.focus_car_slots[wst.focus_car_idx];
   const std::int32_t mode =
       (wst.cam_mode >= 0 && wst.cam_mode < kWeekendCameraCount) ? wst.cam_mode
                                                                 : 0;
-  if (mode == 0) {
-    // TV1: CameraMarkerBank[0] (0x00C548A0 + 0x24) if within 250m, else elevated front-left.
-    bool use_marker = false;
-    if (marker_count > 0 && marker_count < 64) {
-      const float mx = field<float>(cell(0x00c548a0u), 0x24);
-      const float my = field<float>(cell(0x00c548a0u), 0x28);
-      const float mz = field<float>(cell(0x00c548a0u), 0x2c);
-      const float mdx = tx - mx;
-      const float mdy = ty - my;
-      if (mdx * mdx + mdy * mdy < 250.0f * 250.0f) {
-        cx = mx;
-        cy = my;
-        cz = (mz < 1.5f) ? 4.0f : mz;
-        use_marker = true;
+  std::int32_t stock_kind = kWeekendCameraStockKinds[mode];
+  // In Driving Lesson mode (0x00B715C4 == 1), follow the lesson tape's scripted
+  // camera kind and focus car stored in recording_transition_00503470().
+  if (replay_active && field<Word>(cell(0x00b715c4u), 0) == 1u) {
+    if (auto *const tr = network::recording_transition_00503470()) {
+      const auto tr_kind = field<std::int32_t>(tr, 4);
+      if (tr_kind > 0)
+        stock_kind = tr_kind;
+      if (auto *const cur_mdl = field<std::uint8_t *>(tr, 0x0c)) {
+        const auto mdl_slot = field<std::int32_t>(cur_mdl, 0x5b2);
+        if (mdl_slot >= 0 && mdl_slot < 48)
+          focus_slot = mdl_slot;
       }
     }
-    if (!use_marker) {
-      cx = tx + 20.0f * fx + 12.0f * lx + 6.5f * ux;
-      cy = ty + 20.0f * fy + 12.0f * ly + 6.5f * uy;
-      cz = tz + 20.0f * fz + 12.0f * lz + 6.5f * uz;
-    }
-  } else if (mode == 1) {
-    // TV2: alternate elevated side-follow camera
-    cx = tx + 14.0f * lx + 5.2f * ux;
-    cy = ty + 14.0f * ly + 5.2f * uy;
-    cz = tz + 14.0f * lz + 5.2f * uz;
-  } else if (mode == 2) {
-    // Chase
-    cx = tx - 6.2f * fx + 2.1f * ux;
-    cy = ty - 6.2f * fy + 2.1f * uy;
-    cz = tz - 6.2f * fz + 2.1f * uz;
-    yaw = car_yaw;
-    pitch = 0.14f;
-    aim_at_target = false;
-  } else if (mode == 3) {
-    // Far Chase
-    cx = tx - 10.5f * fx + 3.4f * ux;
-    cy = ty - 10.5f * fy + 3.4f * uy;
-    cz = tz - 10.5f * fz + 3.4f * uz;
-    yaw = car_yaw;
-    pitch = 0.19f;
-    aim_at_target = false;
-  } else if (mode == 4) {
-    // Cockpit
-    cx = tx - 0.25f * fx + 0.38f * lx + 0.85f * ux;
-    cy = ty - 0.25f * fy + 0.38f * ly + 0.85f * uy;
-    cz = tz - 0.25f * fz + 0.38f * lz + 0.85f * uz;
-    yaw = car_yaw;
-    pitch = car_pitch;
-    roll = car_roll;
-    aim_at_target = false;
-  } else if (mode == 5) {
-    // Roof
-    cx = tx + 0.15f * fx + 1.25f * ux;
-    cy = ty + 0.15f * fy + 1.25f * uy;
-    cz = tz + 0.15f * fz + 1.25f * uz;
-    yaw = car_yaw;
-    pitch = car_pitch;
-    roll = car_roll;
-    aim_at_target = false;
-  } else if (mode == 6) {
-    // Nose
-    cx = tx + 2.15f * fx + 0.45f * ux;
-    cy = ty + 2.15f * fy + 0.45f * uy;
-    cz = tz + 2.15f * fz + 0.45f * uz;
-    yaw = car_yaw;
-    pitch = car_pitch;
-    roll = car_roll;
-    aim_at_target = false;
-  } else {
-    // Track Orbit
-    if (wst.replay_rate != 0)
-      vp->cam_angle += static_cast<float>(dt_ms) * 0.00035f;
-    cx = tx + std::cos(vp->cam_angle) * 16.0f;
-    cy = ty + std::sin(vp->cam_angle) * 16.0f;
-    cz = tz + 5.5f;
   }
+  const float dt_sec = static_cast<float>(dt_ms) * 0.001f;
 
-  if (aim_at_target) {
-    if (cx == 0.0f && cy == 0.0f) {
-      cx = tx - 10.0f * fx;
-      cy = ty - 10.0f * fy;
-      cz = tz + 4.0f;
-    }
-    if (cz < 1.5f)
-      cz = 4.0f;
-    const float dx = tx - cx;
-    const float dy = ty - cy;
-    const float dist = std::sqrt(dx * dx + dy * dy);
-    if (dist > 0.5f) {
-      yaw = std::atan2(dy, dx);
-      pitch = std::atan2(cz - (tz + 0.5f), dist);
-    }
-  }
+  // Shared stock NR2003 camera evaluator (00567E10 / 00569B10 / 00587D20):
+  // automatically falls back to Pit Lane 1 (0x00C57378) when the focused car
+  // is not yet spawned on track, and tracks the car once it spawns in.
+  if (replay_active)
+    nr2003::core::begin_replay_render_pose_frame_0055bfd0();
+  else
+    nr2003::core::begin_render_pose_frame_0055bfd0();
+
+  nr2003::core::StockCameraPose pose{};
+  nr2003::core::evaluate_stock_camera_pose(
+      stock_kind, focus_slot, replay_active, &pose, vp->chopper_pos,
+      vp->chopper_vel, &vp->chopper_valid, dt_sec);
 
   auto *const cvt = field<void *const *>(vp->camera, 0);
-  if (!cvt)
+  if (!cvt) {
+    nr2003::core::end_render_pose_frame_0055bfd0();
     return;
-  if (cvt[0x08 / 4])
-    reinterpret_cast<void(__fastcall *)(void *, void *, float, float, float)>(
-        cvt[0x08 / 4])(vp->camera, nullptr, cx, cy, cz);
-  if (cvt[0x0c / 4])
-    reinterpret_cast<void(__fastcall *)(void *, void *, float, float, float)>(
-        cvt[0x0c / 4])(vp->camera, nullptr, yaw, pitch, roll);
+  }
+  const auto float_bits = [](float v) {
+    Word bits = 0u;
+    std::memcpy(&bits, &v, sizeof(bits));
+    return bits;
+  };
+  std::int32_t draw_ahead_pct =
+      trksel_profile_read<std::int32_t>(0x0089574cu, 50);
+  if (draw_ahead_pct < 0)
+    draw_ahead_pct = 0;
+  if (draw_ahead_pct > 100)
+    draw_ahead_pct = 100;
+  const float far_plane =
+      240.0f + (static_cast<float>(draw_ahead_pct) * 0.01f) * 2000.0f;
+
   if (cvt[0x18 / 4])
     reinterpret_cast<void(__fastcall *)(void *, void *, std::int32_t,
                                         std::int32_t, std::int32_t,
                                         std::int32_t)>(cvt[0x18 / 4])(
         vp->camera, nullptr, vx, vy, vw, vh);
+  if (cvt[0x08 / 4])
+    reinterpret_cast<void(__fastcall *)(void *, void *, float, float, float)>(
+        cvt[0x08 / 4])(vp->camera, nullptr, pose.x, pose.y, pose.z);
+  // Stock NR2003.exe 00587E49..00587E6D: set orientation quaternion via
+  // vtable[+0x10] (w, x, y, z) — vtable[+0x0C] Euler is a no-op in rendserv.
+  if (cvt[0x10 / 4]) {
+    reinterpret_cast<void(__fastcall *)(void *, void *, Word, Word, Word,
+                                        Word)>(cvt[0x10 / 4])(
+        vp->camera, nullptr, float_bits(pose.qw), float_bits(pose.qx),
+        float_bits(pose.qy), float_bits(pose.qz));
+  } else if (cvt[0x0c / 4]) {
+    reinterpret_cast<void(__fastcall *)(void *, void *, float, float, float)>(
+        cvt[0x0c / 4])(vp->camera, nullptr, pose.yaw, pose.pitch, pose.roll);
+  }
   if (cvt[0x1c / 4])
     reinterpret_cast<void(__fastcall *)(void *, void *, float)>(
-        cvt[0x1c / 4])(vp->camera, nullptr, kDeg2Rad * 78.0f);
+        cvt[0x1c / 4])(vp->camera, nullptr, pose.fov_rad);
+  if (cvt[0x28 / 4])
+    reinterpret_cast<void(__fastcall *)(void *, void *, float, float)>(
+        cvt[0x28 / 4])(vp->camera, nullptr, pose.shift_x, pose.shift_y);
   if (cvt[0x20 / 4])
     reinterpret_cast<void(__fastcall *)(void *, void *, float)>(
         cvt[0x20 / 4])(vp->camera, nullptr, 1.0f);
   if (cvt[0x24 / 4])
     reinterpret_cast<void(__fastcall *)(void *, void *, float, float)>(
-        cvt[0x24 / 4])(vp->camera, nullptr, 0.5f, 5000.0f);
+        cvt[0x24 / 4])(vp->camera, nullptr, pose.near_plane, far_plane);
   if (cvt[0x38 / 4])
     reinterpret_cast<void(__fastcall *)(void *, void *, Word)>(
         cvt[0x38 / 4])(vp->camera, nullptr, 0u);
@@ -3327,9 +4105,35 @@ void weekend_portal_render_004df300_impl(WeekendPortalViewer *vp,
     reinterpret_cast<void(__fastcall *)(void *, void *, float, float, float,
                                         float)>(svt[0x18 / 4])(
         live_scene, nullptr, 0.0f, 0.0f, 0.0f, 0.0f);
+  nr2003::core::update_track_scene_switches_00588c00();
+  void *attached_cars[48] = {};
+  void *cockpit_drv = nullptr;
+  const std::int32_t attached_car_count =
+      nr2003::core::attach_active_cars_to_scene_00588450(
+          live_scene, pose.is_cockpit ? pose.resolved_car_idx : -1,
+          attached_cars, 48, &cockpit_drv);
+  nr2003::core::end_render_pose_frame_0055bfd0();
+  nr2003::network::build_primary_particle_render_lists_00582690();
+  nr2003::network::submit_primary_particle_lists_00582f80(live_scene);
+  void *attached_debris[32] = {};
+  const std::int32_t attached_debris_count =
+      nr2003::network::attach_debris_to_scene_00585b90(live_scene,
+                                                       attached_debris, 32);
+  if (cockpit_drv && svt && svt[0x18 / 4])
+    reinterpret_cast<void(__fastcall *)(void *, void *, void *, float, float,
+                                        float)>(svt[0x18 / 4])(
+        live_scene, nullptr, cockpit_drv, 0.05f, 0.1f, 1.6f);
   if (svt && svt[0x0c / 4])
     reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
         svt[0x0c / 4])(live_scene, nullptr, vp->camera);
+  if (cockpit_drv && svt && svt[0x18 / 4])
+    reinterpret_cast<void(__fastcall *)(void *, void *, float, float, float,
+                                        float)>(svt[0x18 / 4])(
+        live_scene, nullptr, 0.0f, 0.0f, 0.0f, 0.0f);
+  nr2003::network::detach_debris_from_scene(live_scene, attached_debris,
+                                            attached_debris_count);
+  nr2003::core::detach_active_cars_from_scene_005891d7(
+      live_scene, attached_cars, attached_car_count);
 }
 
 void __fastcall weekend_portal_render_004df300(
@@ -3344,6 +4148,54 @@ const void *const weekend_portal_vtable[2] = {
     reinterpret_cast<const void *>(&weekend_portal_render_004df300),
     reinterpret_cast<const void *>(&vtbl_ret4),
 };
+
+void weekend_format_car_number(char *out, std::size_t cap,
+                               std::uint32_t encoded,
+                               std::int32_t fallback_slot) {
+  if (encoded < 1000u)
+    std::snprintf(out, cap, "%u", encoded);
+  else if (encoded < 2000u)
+    std::snprintf(out, cap, "%01u", encoded % 1000u);
+  else if (encoded < 3000u)
+    std::snprintf(out, cap, "%02u", encoded % 1000u);
+  else if (encoded < 4000u)
+    std::snprintf(out, cap, "%03u", encoded % 1000u);
+  else
+    std::snprintf(out, cap, "%d", fallback_slot + 1);
+}
+
+void weekend_format_driver_name(char *out, std::size_t cap,
+                                const std::uint8_t *row, std::int32_t slot,
+                                bool is_player) {
+  const char *const first = reinterpret_cast<const char *>(row + 0x07);
+  const char *const last = reinterpret_cast<const char *>(row + 0x17);
+  const char *const alt = reinterpret_cast<const char *>(row + 0x2b);
+  if (alt[0] != '\0')
+    std::snprintf(out, cap, "%.47s", alt);
+  else if (first[0] != '\0' && last[0] != '\0')
+    std::snprintf(out, cap, "%.15s %.19s", first, last);
+  else if (first[0] != '\0')
+    std::snprintf(out, cap, "%.15s", first);
+  else if (last[0] != '\0')
+    std::snprintf(out, cap, "%.19s", last);
+  else if (is_player)
+    std::snprintf(out, cap, "Player");
+  else
+    std::snprintf(out, cap, "Driver #%d", slot + 1);
+}
+
+std::uint64_t weekend_compute_active_driver_mask() {
+  const auto *const records =
+      static_cast<const std::uint8_t *>(cell(0x00c72730u));
+  std::uint64_t mask = 0u;
+  for (std::int32_t i = 0; i < 48; ++i) {
+    const std::uint8_t *const row =
+        records + static_cast<std::size_t>(i) * 0xceu;
+    if (row[0x00] != 0u && row[0xb4] != 0u)
+      mask |= (std::uint64_t{1} << i);
+  }
+  return mask;
+}
 
 void weekend_populate_camera_and_focus_lists(void *self) {
   auto &wst = g_weekend_state;
@@ -3360,49 +4212,155 @@ void weekend_populate_camera_and_focus_lists(void *self) {
                                             static_cast<Word>(wst.cam_mode));
   }
 
+  const std::int32_t prev_slot =
+      (wst.focus_car_idx >= 0 && wst.focus_car_idx < wst.focus_car_count)
+          ? wst.focus_car_slots[wst.focus_car_idx]
+          : -1;
   wst.focus_car_count = 0;
   if (wst.lst_camera_focus)
     menus::clear_file_list_control_006063b0(wst.lst_camera_focus, nullptr);
 
   const std::int32_t player_slot = selected_server_model_0055ab00();
-  for (std::int32_t i = 0; i < 43 && wst.focus_car_count < 48; ++i) {
-    std::uint8_t *const model =
-        server_model_interface_00562f70(static_cast<std::uint32_t>(i));
-    if (!model)
+  const auto *const records =
+      static_cast<const std::uint8_t *>(cell(0x00c72730u));
+  std::uint64_t active_mask = 0u;
+  for (std::int32_t i = 0; i < 48 && wst.focus_car_count < 48; ++i) {
+    const std::uint8_t *const row =
+        records + static_cast<std::size_t>(i) * 0xceu;
+    if (row[0x00] == 0u || row[0xb4] == 0u)
       continue;
-    std::uint8_t *const pos_state = field<std::uint8_t *>(model, 0x5ae);
-    const bool has_pos =
-        pos_state &&
-        (field<float>(pos_state, 0x00) != 0.0f ||
-         field<float>(pos_state, 0x04) != 0.0f ||
-         field<float>(pos_state, 0x08) != 0.0f);
-    if (!has_pos && i != player_slot)
-      continue;
-    char label[48] = {};
-    if (i == player_slot) {
-      std::snprintf(label, sizeof(label), "Player (#%d)", i + 1);
-    } else {
-      std::snprintf(label, sizeof(label), "Car #%d", i + 1);
-    }
+    active_mask |= (std::uint64_t{1} << i);
+    std::uint32_t encoded_num = 0xffffffffu;
+    std::memcpy(&encoded_num, row + 0xa3, sizeof(encoded_num));
+    char num_buf[16] = {};
+    char name_buf[48] = {};
+    char label[64] = {};
+    weekend_format_car_number(num_buf, sizeof(num_buf), encoded_num, i);
+    weekend_format_driver_name(name_buf, sizeof(name_buf), row, i,
+                               i == player_slot);
+    std::snprintf(label, sizeof(label), "#%s %s", num_buf, name_buf);
     const std::int32_t list_idx = wst.focus_car_count;
     wst.focus_car_slots[list_idx] = i;
     ++wst.focus_car_count;
     if (wst.lst_camera_focus)
       append_ascii_to_file_list(wst.lst_camera_focus, label);
   }
+  wst.active_driver_mask = active_mask;
   if (wst.focus_car_count == 0) {
-    wst.focus_car_slots[0] = (player_slot >= 0 && player_slot < 43)
-                                 ? player_slot
-                                 : 0;
+    const std::int32_t fallback_slot =
+        (player_slot >= 0 && player_slot < 48) ? player_slot : -1;
+    wst.focus_car_slots[0] = fallback_slot;
     wst.focus_car_count = 1;
+    char num_buf[16] = {};
+    weekend_format_car_number(
+        num_buf, sizeof(num_buf),
+        static_cast<std::uint32_t>(core::profile_car_00897918.value_dd),
+        (fallback_slot >= 0) ? fallback_slot : 0);
+    const char *const pname = player_first_name_00897f3c;
+    char label[64] = {};
+    std::snprintf(label, sizeof(label), "#%s %s", num_buf,
+                  (pname && pname[0] != '\0') ? pname : "Player");
     if (wst.lst_camera_focus)
-      append_ascii_to_file_list(wst.lst_camera_focus, "Player");
+      append_ascii_to_file_list(wst.lst_camera_focus, label);
   }
-  if (wst.focus_car_idx < 0 || wst.focus_car_idx >= wst.focus_car_count)
+  std::int32_t restored_idx = -1;
+  if (prev_slot >= 0) {
+    for (std::int32_t i = 0; i < wst.focus_car_count; ++i) {
+      if (wst.focus_car_slots[i] == prev_slot) {
+        restored_idx = i;
+        break;
+      }
+    }
+  } else if (player_slot >= 0) {
+    for (std::int32_t i = 0; i < wst.focus_car_count; ++i) {
+      if (wst.focus_car_slots[i] == player_slot) {
+        restored_idx = i;
+        break;
+      }
+    }
+  }
+  if (restored_idx >= 0)
+    wst.focus_car_idx = restored_idx;
+  else if (wst.focus_car_idx < 0 || wst.focus_car_idx >= wst.focus_car_count)
     wst.focus_car_idx = 0;
   if (wst.lst_camera_focus)
     menus::set_file_list_selection_00606850(
         wst.lst_camera_focus, nullptr, static_cast<Word>(wst.focus_car_idx));
+}
+
+void weekend_invalidate_portal() {
+  auto &wst = g_weekend_state;
+  if (wst.gfx_portal && wst.portal_viewer.camera &&
+      field<void *>(cell(0x00c5c280u), 0) != nullptr) {
+    auto *const pvt = field<void *const *>(wst.gfx_portal, 0);
+    if (pvt && pvt[0x78 / 4])
+      reinterpret_cast<void(__fastcall *)(void *, void *)>(pvt[0x78 / 4])(
+          wst.gfx_portal, nullptr);
+  }
+}
+
+// NR2003.exe 004DF4E1..004DF55A: when replay is LIVE, show LIVE badge and hide
+// btnffend / btncut; when rewound/paused, hide LIVE and show btnffend / btncut.
+void weekend_sync_replay_live_controls(void *self) {
+  auto &wst = g_weekend_state;
+  set_control_visible(find_layout_control_kind(self, "LIVE", 5u),
+                      wst.replay_live);
+  set_control_visible(find_layout_control(self, "btnffend"), !wst.replay_live);
+  set_control_visible(find_layout_control(self, "btncut"), !wst.replay_live);
+  if (wst.replay_live && wst.replay_cut_open) {
+    wst.replay_cut_open = false;
+    set_control_visible(find_layout_control(self, "grpLeftCut"), false);
+    set_control_visible(find_layout_control(self, "grpCenterCut"), false);
+    set_control_visible(find_layout_control(self, "grpRightCut"), false);
+  }
+}
+
+// NR2003.exe 00570930 (command 53, {0x00C70D5C, 0x00C6904C}): apply focused car
+// to both weekend_portal_render_004df300_impl and recording_transition_00503470.
+void weekend_apply_focus_car(void *self, std::int32_t list_idx,
+                             bool sync_list) {
+  auto &wst = g_weekend_state;
+  if (list_idx < 0 || list_idx >= wst.focus_car_count)
+    return;
+  wst.focus_car_idx = list_idx;
+  const std::int32_t car_slot = wst.focus_car_slots[list_idx];
+  if (sync_list) {
+    void *const lst = wst.lst_camera_focus
+                          ? wst.lst_camera_focus
+                          : find_layout_control(self, "lstcameraFocus");
+    if (lst)
+      menus::set_file_list_selection_00606850(
+          lst, nullptr, static_cast<Word>(wst.focus_car_idx));
+  }
+  if (car_slot >= 0 && car_slot < 48 &&
+      task_update_available_005f8da0(cell(0x00c70d5cu))) {
+    field<std::uint32_t>(cell(0x00c6904cu), 0) =
+        static_cast<std::uint32_t>(car_slot);
+    submit_task_update_005f8e20(cell(0x00c70d5cu));
+  }
+  weekend_invalidate_portal();
+}
+
+// NR2003.exe command 50 ({0x00C6B550, 0x00C6FB1C}): apply camera mode.
+void weekend_apply_cam_mode(void *self, std::int32_t mode, bool sync_list) {
+  auto &wst = g_weekend_state;
+  if (mode < 0 || mode >= kWeekendCameraCount)
+    return;
+  wst.cam_mode = mode;
+  if (sync_list) {
+    void *const lst = wst.lst_camera_name
+                          ? wst.lst_camera_name
+                          : find_layout_control(self, "lstcameraName");
+    if (lst)
+      menus::set_file_list_selection_00606850(
+          lst, nullptr, static_cast<Word>(wst.cam_mode));
+  }
+  if (task_update_available_005f8da0(cell(0x00c6b550u))) {
+    field<std::uint32_t>(cell(0x00c6fb1cu), 0) =
+        static_cast<std::uint32_t>(kWeekendCameraStockKinds[wst.cam_mode]);
+    submit_task_update_005f8e20(cell(0x00c6b550u));
+  }
+  weekend_invalidate_portal();
 }
 
 // NR2003.exe 004DEED0..004DF025: hide all 4 overlapping session bars and show
@@ -3467,27 +4425,235 @@ const char *weekend_session_label(std::int32_t count, std::int32_t idx) {
   return "Race";
 }
 
-// NR2003.exe 0048B480 / 0048BAF0 / 004E2B90 / 004E30A0:
-// Populate the active Weekend ModularDisplay tab (0=Event Info, 1=Track Info,
-// 2=Standings, 3=Entrants).
+// NR2003.exe 004E2480 / 0048C560 / 0048E760: number of sub-pages in the given
+// ModularDisplay tab (0=Info [Event Info, Track Info], 1=Laps [per-session],
+// 2=Standings [per-session], 3=Entries [Entry List]).
+std::int32_t weekend_tab_page_count(std::int32_t tab_idx) {
+  auto &wst = g_weekend_state;
+  if (tab_idx == 0)
+    return 2; // EVENT INFO (grpInfoPgOne) + TRACK INFO (grpInfoPgTwo)
+  if (tab_idx == 1 || tab_idx == 2) {
+    std::int32_t total = wst.displayed_session_count;
+    if (total < 1 || total > 4)
+      total = trksel_compute_session_count(g_trksel_state.cfg);
+    std::int32_t reached = wst.current_session_idx + 1;
+    if (reached < 1)
+      reached = 1;
+    if (reached > total)
+      reached = total;
+    return reached;
+  }
+  return 1; // ENTRY LIST (grpEntrantsList)
+}
+
+// NR2003.exe 00489CB3..00489CF6 / 004E2510 / 004E2530: sync btnpagelft and
+// btnpagerite visibility to canPageLeft (page > 0) and canPageRight (page+1 < n).
+void weekend_update_page_arrows_00489cb3(void *self) {
+  auto &wst = g_weekend_state;
+  const std::int32_t tab =
+      (wst.active_tab >= 0 && wst.active_tab <= 3) ? wst.active_tab : 0;
+  const std::int32_t count = weekend_tab_page_count(tab);
+  if (wst.tab_page[tab] < 0)
+    wst.tab_page[tab] = 0;
+  if (wst.tab_page[tab] >= count)
+    wst.tab_page[tab] = count - 1;
+  const std::int32_t page = wst.tab_page[tab];
+  void *const btn_l = wst.btn_page_left
+                          ? wst.btn_page_left
+                          : find_layout_control(self, "btnpagelft");
+  void *const btn_r = wst.btn_page_right
+                          ? wst.btn_page_right
+                          : find_layout_control(self, "btnpagerite");
+  set_control_visible(btn_l, page > 0);
+  set_control_visible(btn_r, page + 1 < count);
+}
+
+// NR2003.exe 004E28A0 / 0048BAC6: unbind WKND_INFO_TRACK_ART & WKND_INFO_TRACK_MAP
+// stamps and release trklogo.stp / trkinfo.stp resources.
+void weekend_release_track_art_004e28a0() {
+  auto &wst = g_weekend_state;
+  if (wst.stp_track_art) {
+    auto *const vt = field<void *const *>(wst.stp_track_art, 0);
+    if (vt && vt[0x80 / 4])
+      reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+          vt[0x80 / 4])(wst.stp_track_art, nullptr, nullptr);
+  }
+  if (wst.stp_track_map) {
+    auto *const vt = field<void *const *>(wst.stp_track_map, 0);
+    if (vt && vt[0x80 / 4])
+      reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+          vt[0x80 / 4])(wst.stp_track_map, nullptr, nullptr);
+  }
+  auto *const rm = menus::resource_manager_00611db0();
+  if (wst.track_art_res) {
+    if (rm)
+      rm->release_00612950(wst.track_art_res);
+    wst.track_art_res = nullptr;
+  }
+  if (wst.track_map_res) {
+    if (rm)
+      rm->release_00612950(wst.track_map_res);
+    wst.track_map_res = nullptr;
+  }
+}
+
+// Parse tracks\<dir>\track.ini for Event Info (default_event_laps) and Track Info
+// (track_name, track_length_n_type, track_misc_info_1..4, pit_lane_0 speed_limit_MPH,
+// record_lap_time, record_holder) matching NR2003.exe 0048B7B0..0048BFEC.
+void weekend_load_track_ini_info(const char *track_dir) {
+  auto &info = g_weekend_state.track_info;
+  if (!track_dir || track_dir[0] == '\0')
+    return;
+  if (::_stricmp(info.loaded_dir, track_dir) == 0)
+    return;
+  std::memset(&info, 0, sizeof(info));
+  std::strncpy(info.loaded_dir, track_dir, sizeof(info.loaded_dir) - 1);
+  info.default_event_laps = 200;
+  info.pit_speed_mph = 55.0f;
+
+  char path[MAX_PATH] = {};
+  const char *const home = file_home_directory_005cfd1a();
+  if (home && home[0] != '\0')
+    std::snprintf(path, sizeof(path), "%s\\tracks\\%s\\track.ini", home,
+                  track_dir);
+  else
+    std::snprintf(path, sizeof(path), "tracks\\%s\\track.ini", track_dir);
+
+  std::FILE *fp = std::fopen(path, "rb");
+  if (!fp) {
+    std::snprintf(path, sizeof(path), "tracks\\%s\\track.ini", track_dir);
+    fp = std::fopen(path, "rb");
+  }
+  if (!fp)
+    return;
+
+  const char *const active_series = series_directory_0056c0c0(-1);
+  char section[64] = {};
+  bool have_series_record = false;
+  char line[512] = {};
+  while (std::fgets(line, sizeof(line), fp)) {
+    // Strip inline ';' comments and trailing whitespace.
+    if (char *semi = std::strchr(line, ';'))
+      *semi = '\0';
+    champ_trim_ascii(line);
+    if (line[0] == '\0')
+      continue;
+    if (line[0] == '[') {
+      char *rb = std::strchr(line, ']');
+      if (rb) {
+        *rb = '\0';
+        std::strncpy(section, line + 1, sizeof(section) - 1);
+        section[sizeof(section) - 1] = '\0';
+        champ_trim_ascii(section);
+      }
+      continue;
+    }
+    char *eq = std::strchr(line, '=');
+    if (!eq)
+      continue;
+    *eq = '\0';
+    char *key = line;
+    char *val = eq + 1;
+    champ_trim_ascii(key);
+    champ_trim_ascii(val);
+    if (::_stricmp(section, "track") == 0) {
+      if (::_stricmp(key, "track_name") == 0) {
+        std::strncpy(info.track_name, val, sizeof(info.track_name) - 1);
+      } else if (::_stricmp(key, "track_length_n_type") == 0) {
+        std::strncpy(info.length_n_type, val, sizeof(info.length_n_type) - 1);
+      } else if (::_stricmp(key, "track_misc_info_1") == 0) {
+        std::strncpy(info.misc_info[0], val, sizeof(info.misc_info[0]) - 1);
+      } else if (::_stricmp(key, "track_misc_info_2") == 0) {
+        std::strncpy(info.misc_info[1], val, sizeof(info.misc_info[1]) - 1);
+      } else if (::_stricmp(key, "track_misc_info_3") == 0) {
+        std::strncpy(info.misc_info[2], val, sizeof(info.misc_info[2]) - 1);
+      } else if (::_stricmp(key, "track_misc_info_4") == 0) {
+        std::strncpy(info.misc_info[3], val, sizeof(info.misc_info[3]) - 1);
+      } else if (::_stricmp(key, "default_event_laps") == 0) {
+        const int laps = std::atoi(val);
+        if (laps > 0)
+          info.default_event_laps = laps;
+      }
+    } else if (::_stricmp(section, "pit_lane_0") == 0) {
+      if (::_stricmp(key, "speed_limit_MPH") == 0) {
+        const float spd = static_cast<float>(std::atof(val));
+        if (spd > 1.0f)
+          info.pit_speed_mph = spd;
+      }
+    } else {
+      const bool is_active =
+          (active_series && active_series[0] != '\0' &&
+           ::_stricmp(section, active_series) == 0);
+      const bool is_cup = (::_stricmp(section, "cup") == 0);
+      if (is_active || (is_cup && !have_series_record)) {
+        if (::_stricmp(key, "record_lap_time") == 0) {
+          const float t = static_cast<float>(std::atof(val));
+          if (t > 0.0f) {
+            info.record_lap_time = t;
+            if (is_active)
+              have_series_record = true;
+          }
+        } else if (::_stricmp(key, "record_holder") == 0) {
+          std::strncpy(info.record_holder, val, sizeof(info.record_holder) - 1);
+          if (is_active)
+            have_series_record = true;
+        }
+      }
+    }
+  }
+  std::fclose(fp);
+}
+
+// NR2003.exe 0048B400..0048B458: load trklogo.stp (0x8c5ecc) & trkinfo.stp (0x8c5ed4).
+void weekend_load_track_art_0048b400(const char *track_dir) {
+  auto &wst = g_weekend_state;
+  weekend_release_track_art_004e28a0();
+  if (!track_dir || track_dir[0] == '\0')
+    return;
+  if (auto *const rm = menus::resource_manager_00611db0()) {
+    char dir_path[MAX_PATH] = {};
+    std::snprintf(dir_path, sizeof(dir_path), "tracks\\%s", track_dir);
+    wst.track_art_res = rm->load_00612160(dir_path, "trklogo.stp");
+    wst.track_map_res = rm->load_00612160(dir_path, "trkinfo.stp");
+  }
+}
+
+void weekend_populate_tab_content(void *self);
+#define NR2003_HUD_WEEKEND_PART
+#include "menus/hud_fkeys_laptimes.inc"
+#undef NR2003_HUD_WEEKEND_PART
+
+// NR2003.exe 0048B480 / 0048BAF0 / 0048C850 / 004E2B90 / 004E30A0:
+// Populate the active Weekend ModularDisplay tab & sub-page:
+//   Tab 0 (INFO):      Page 0 = Event Info (grpInfoPgOne), Page 1 = Track Info (grpInfoPgTwo)
+//   Tab 1 (LAPS):      Page 0..N-1 = session lap times (grpLapTimes / tblLapTimes)
+//   Tab 2 (STANDINGS): Page 0..N-1 = session standings (grpStandingsList / tblResults)
+//   Tab 3 (ENTRIES):   Page 0 = Entry List (grpEntrantsList / tblEntrantsList)
 void weekend_populate_tab_content(void *self) {
   auto &wst = g_weekend_state;
   const auto &tst = g_trksel_state;
   const auto &cfg = tst.cfg;
   const bool has_trk =
       (tst.selected_idx >= 0 && tst.selected_idx < tst.track_count);
+  const char *trk_dir = reinterpret_cast<const char *>(cell(0x008d3288u));
   const char *trk_name = "Track";
   float trk_len_m = 4023.36f;
   const char *trk_city = "";
   const char *trk_state = "";
   if (has_trk) {
     const auto &trk = tst.tracks[tst.selected_idx];
+    trk_dir = trk.dir_name;
     trk_name = (trk.full_name[0] != '\0') ? trk.full_name : trk.short_name;
     if (trk.length_meters > 10.0f)
       trk_len_m = trk.length_meters;
     trk_city = trk.city;
     trk_state = trk.state;
   }
+  if (trk_dir && trk_dir[0] != '\0')
+    weekend_load_track_ini_info(trk_dir);
+  const auto &tinfo = wst.track_info;
+  if ((!has_trk || trk_name[0] == '\0') && tinfo.track_name[0] != '\0')
+    trk_name = tinfo.track_name;
 
   static const char *const kDamageNames[3] = {"None", "Moderate", "Realistic"};
   const char *dmg_str =
@@ -3495,109 +4661,208 @@ void weekend_populate_tab_content(void *self) {
           ? kDamageNames[cfg.damage_level]
           : "Moderate";
   const char *drv_str = (cfg.driving_mode != 0) ? "Simulation" : "Arcade";
-  const char *wx_str = cfg.dynamic_weather ? "Realistic" : "Custom";
+  const char *wx_str = cfg.dynamic_weather ? "On" : "Off";
   const bool is_testing = (cfg.mode == 0);
+  const std::int32_t tab =
+      (wst.active_tab >= 0 && wst.active_tab <= 3) ? wst.active_tab : 0;
+  const std::int32_t page_count = weekend_tab_page_count(tab);
+  if (wst.tab_page[tab] < 0)
+    wst.tab_page[tab] = 0;
+  if (wst.tab_page[tab] >= page_count)
+    wst.tab_page[tab] = page_count - 1;
+  const std::int32_t page = wst.tab_page[tab];
 
-  if (wst.active_tab == 0) {
-    set_label_ascii(find_layout_control_kind(self, "pageHeading", 5u),
-                    "Event Info");
-    set_label_ascii(find_layout_control(self, "txtTrackName"), trk_name);
+  std::int32_t sess_count = wst.displayed_session_count;
+  if (sess_count < 1 || sess_count > 4)
+    sess_count = trksel_compute_session_count(cfg);
+
+  // Sync sub-panel group & scrollbar visibility for the active (tab, page).
+  set_control_visible(wst.grp_info_pg1, tab == 0 && page == 0);
+  set_control_visible(wst.grp_info_pg2, tab == 0 && page == 1);
+  set_control_visible(wst.grp_lap_times, tab == 1);
+  set_control_visible(wst.scroll_lap_times, tab == 1);
+  set_control_visible(wst.grp_standings, tab == 2);
+  set_control_visible(wst.scroll_results, tab == 2);
+  set_control_visible(wst.grp_entrants, tab == 3);
+  set_control_visible(wst.sli_entrants, tab == 3);
+  // NR2003.exe 004E0E00: btnExport is enabled only on Laps (1) and Standings (2).
+  set_control_enabled(find_layout_control(self, "btnExport"),
+                      tab == 1 || tab == 2);
+  weekend_update_page_arrows_00489cb3(self);
+
+  void *const heading_ctrl = find_layout_control_kind(self, "pageHeading", 5u);
+  set_control_visible(heading_ctrl, true);
+
+  if (tab == 0 && page == 0) {
+    // Stock Mod0 Page 0 (0048B480..0048BAE0 / 004E2960): Event Info.
+    set_label_ascii(heading_ctrl, "EVENT INFO");
+    void *const txt_trk = find_layout_control(self, "txtTrackName");
+    set_multiline_message_ascii(txt_trk, trk_name);
+    set_control_visible(txt_trk, true);
+
+    if (wst.stp_track_art) {
+      auto *const vt = field<void *const *>(wst.stp_track_art, 0);
+      if (vt && vt[0x80 / 4])
+        reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+            vt[0x80 / 4])(wst.stp_track_art, nullptr, wst.track_art_res);
+      set_control_visible(wst.stp_track_art, true);
+    }
+
+    const bool has_opps = (!is_testing && cfg.comp_opponents && cfg.num_opponents > 0);
     set_control_visible(find_layout_control(self, "grpTestingOptions"),
                         is_testing);
     set_control_visible(find_layout_control(self, "grpOptions"), !is_testing);
-    set_control_visible(find_layout_control(self, "grpOpponents"), !is_testing);
+    set_control_visible(find_layout_control(self, "grpOpponents"), has_opps);
     set_control_visible(find_layout_control(self, "grpFixedSetup"),
-                        cfg.fixed_setup);
+                        !is_testing && cfg.fixed_setup);
 
-    char buf[64] = {};
-    std::snprintf(buf, sizeof(buf), "%d%%", cfg.race_length_pct);
+    char buf[96] = {};
+    const std::int32_t base_laps =
+        (tinfo.default_event_laps > 0) ? tinfo.default_event_laps : 200;
+    std::int32_t race_laps =
+        static_cast<std::int32_t>(std::lround(base_laps * cfg.race_length_pct * 0.01));
+    if (race_laps < 1)
+      race_laps = 1;
+    std::snprintf(buf, sizeof(buf), "%d Laps", race_laps);
     set_input_or_label_ascii(find_layout_control(self, "inpRaceLength"), buf);
-    std::snprintf(buf, sizeof(buf), "%d", cfg.num_opponents);
-    set_input_or_label_ascii(find_layout_control(self, "inpNumber"), buf);
-    std::snprintf(buf, sizeof(buf), "%d%%", cfg.opp_strength);
-    set_input_or_label_ascii(find_layout_control(self, "inpOppStrength"), buf);
-    set_label_ascii(find_layout_control(self, "txtYellowFlags"),
-                    cfg.yellow_flags ? "On" : "Off");
-    set_label_ascii(find_layout_control(self, "txtDrivingMode"), drv_str);
+    if (has_opps) {
+      std::snprintf(buf, sizeof(buf), "%d", cfg.num_opponents);
+      set_input_or_label_ascii(find_layout_control(self, "inpNumber"), buf);
+      void *const inp_opp_str = find_layout_control(self, "inpOppStrength");
+      if (cfg.ai_strength_mode == 0) {
+        set_input_or_label_ascii(inp_opp_str, "Auto");
+        set_text_control_suffix_wide(inp_opp_str, nullptr);
+      } else if (inp_opp_str &&
+                 menus::layout_control_kind_00609e80(inp_opp_str, nullptr) ==
+                     4u) {
+        static constexpr std::uint16_t kSuffixPercent[] = {'%', 0u};
+        std::snprintf(buf, sizeof(buf), "%d", cfg.opp_strength);
+        set_input_or_label_ascii(inp_opp_str, buf);
+        set_text_control_suffix_wide(inp_opp_str, kSuffixPercent);
+      } else {
+        std::snprintf(buf, sizeof(buf), "%d%%", cfg.opp_strength);
+        set_input_or_label_ascii(inp_opp_str, buf);
+      }
+    } else {
+      set_input_or_label_ascii(find_layout_control(self, "inpNumber"), "None");
+    }
+    set_input_or_label_ascii(find_layout_control(self, "txtYellowFlags"),
+                             cfg.yellow_flags ? "On" : "Off");
+    set_input_or_label_ascii(find_layout_control(self, "txtDrivingMode"),
+                             drv_str);
     set_input_or_label_ascii(find_layout_control(self, "inpDamage"), dmg_str);
-    set_label_ascii(find_layout_control(self, "txtRealisticWeather"), wx_str);
-    set_label_ascii(find_layout_control(self, "txtTestDrivingMode"), drv_str);
+    set_input_or_label_ascii(find_layout_control(self, "txtRealisticWeather"),
+                             wx_str);
+    set_input_or_label_ascii(find_layout_control(self, "txtTestDrivingMode"),
+                             drv_str);
     set_input_or_label_ascii(find_layout_control(self, "inpTestDamage"),
                              dmg_str);
     set_input_or_label_ascii(
         find_layout_control(self, "inpTestRealisticWeather"), wx_str);
-    set_label_ascii(find_layout_control(self, "txtFixedSetup"),
-                    cfg.fixed_setup ? "On" : "Off");
-  } else if (wst.active_tab == 1) {
-    set_label_ascii(find_layout_control_kind(self, "pageHeading", 5u),
-                    "Track Info");
-    set_label_ascii(find_layout_control(self, "txtPgTwoTrackName"), trk_name);
+    set_input_or_label_ascii(find_layout_control(self, "txtFixedSetup"),
+                             cfg.fixed_setup ? "On" : "Off");
+  } else if (tab == 0 && page == 1) {
+    // Stock Mod0 Page 1 (0048BAF0..0048C000 / 004E29F0): Track Info.
+    set_label_ascii(heading_ctrl, "TRACK INFO");
+    void *const txt_trk2 = find_layout_control(self, "txtPgTwoTrackName");
+    set_multiline_message_ascii(txt_trk2, trk_name);
+    set_control_visible(txt_trk2, true);
+
+    if (wst.stp_track_map) {
+      auto *const vt = field<void *const *>(wst.stp_track_map, 0);
+      if (vt && vt[0x80 / 4])
+        reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+            vt[0x80 / 4])(wst.stp_track_map, nullptr, wst.track_map_res);
+      set_control_visible(wst.stp_track_map, true);
+    }
+
     const bool metric = (field<Word>(cell(0x00895c74u), 0) != 0u);
-    char buf[96] = {};
-    if (metric) {
-      std::snprintf(buf, sizeof(buf), "%.2f km",
-                    static_cast<double>(trk_len_m) / 1000.0);
+    const bool show_speed = (field<Word>(cell(0x00895c84u), 0) != 0u);
+    char buf[128] = {};
+    if (tinfo.length_n_type[0] != '\0') {
+      set_label_ascii(find_layout_control(self, "txtTrackLength_N_Type"),
+                      tinfo.length_n_type);
     } else {
-      std::snprintf(buf, sizeof(buf), "%.3f miles",
-                    static_cast<double>(trk_len_m) / 1609.344);
+      if (metric) {
+        std::snprintf(buf, sizeof(buf), "%.2f km",
+                      static_cast<double>(trk_len_m) / 1000.0);
+      } else {
+        std::snprintf(buf, sizeof(buf), "%.3f miles",
+                      static_cast<double>(trk_len_m) / 1609.344);
+      }
+      set_label_ascii(find_layout_control(self, "txtTrackLength_N_Type"), buf);
     }
-    set_label_ascii(find_layout_control(self, "txtTrackLength_N_Type"), buf);
-    set_label_ascii(find_layout_control(self, "txtTrackInfo_Pit_Speed"),
-                    metric ? "88 KPH" : "55 MPH");
-    if (trk_city[0] != '\0' && trk_state[0] != '\0')
-      std::snprintf(buf, sizeof(buf), "%s, %s", trk_city, trk_state);
-    else if (trk_city[0] != '\0')
-      std::snprintf(buf, sizeof(buf), "%s", trk_city);
-    else
-      std::snprintf(buf, sizeof(buf), "%s", trk_name);
-    set_label_ascii(find_layout_control(self, "txtTrackInfo_01"), buf);
-    set_label_ascii(find_layout_control(self, "txtTrackInfo_02"), "");
-    set_label_ascii(find_layout_control(self, "txtTrackInfo_03"), "");
-    set_label_ascii(find_layout_control(self, "txtTrackInfo_04"), "");
-    set_label_ascii(find_layout_control(self, "txtNascarTrackRecord"), "--");
-    set_label_ascii(find_layout_control(self, "txtPlayerTrackRecord"), "--");
-  } else if (wst.active_tab == 2) {
+
+    const float pit_mph =
+        (tinfo.pit_speed_mph > 1.0f) ? tinfo.pit_speed_mph : 55.0f;
+    if (metric) {
+      std::snprintf(buf, sizeof(buf), "Pit Road Speed Limit: %d KPH",
+                    static_cast<int>(std::lround(pit_mph * 1.609344)));
+    } else {
+      std::snprintf(buf, sizeof(buf), "Pit Road Speed Limit: %d MPH",
+                    static_cast<int>(std::lround(pit_mph)));
+    }
+    set_label_ascii(find_layout_control(self, "txtTrackInfo_Pit_Speed"), buf);
+
+    if (tinfo.misc_info[0][0] != '\0') {
+      set_label_ascii(find_layout_control(self, "txtTrackInfo_01"),
+                      tinfo.misc_info[0]);
+    } else {
+      if (trk_city[0] != '\0' && trk_state[0] != '\0')
+        std::snprintf(buf, sizeof(buf), "%s, %s", trk_city, trk_state);
+      else if (trk_city[0] != '\0')
+        std::snprintf(buf, sizeof(buf), "%s", trk_city);
+      else
+        std::snprintf(buf, sizeof(buf), "%s", trk_name);
+      set_label_ascii(find_layout_control(self, "txtTrackInfo_01"), buf);
+    }
+    set_label_ascii(find_layout_control(self, "txtTrackInfo_02"),
+                    tinfo.misc_info[1]);
+    set_label_ascii(find_layout_control(self, "txtTrackInfo_03"),
+                    tinfo.misc_info[2]);
+    set_label_ascii(find_layout_control(self, "txtTrackInfo_04"),
+                    tinfo.misc_info[3]);
+
+    if (tinfo.record_lap_time > 0.0f) {
+      char val_buf[48] = {};
+      if (show_speed) {
+        const double spd =
+            (static_cast<double>(trk_len_m) /
+             static_cast<double>(tinfo.record_lap_time)) *
+            (metric ? 3.6 : 2.2369362920544);
+        std::snprintf(val_buf, sizeof(val_buf), "%.3f %s", spd,
+                      metric ? "KPH" : "MPH");
+      } else {
+        std::snprintf(val_buf, sizeof(val_buf), "%.3f sec",
+                      static_cast<double>(tinfo.record_lap_time));
+      }
+      if (tinfo.record_holder[0] != '\0')
+        std::snprintf(buf, sizeof(buf), "%s - %s", val_buf, tinfo.record_holder);
+      else
+        std::snprintf(buf, sizeof(buf), "%s", val_buf);
+      set_label_ascii(find_layout_control(self, "txtNascarTrackRecord"), buf);
+    } else {
+      set_label_ascii(find_layout_control(self, "txtNascarTrackRecord"),
+                      "No Record");
+    }
+    set_label_ascii(find_layout_control(self, "txtPlayerTrackRecord"),
+                    "No Record");
+  } else if (tab == 1) {
+    // Tab 1 (LAPS, stock Mod2_Laps 004E2D40 / 0048C850): per-session lap table.
+    const char *sess_lbl = weekend_session_label(sess_count, page);
     set_label_ascii(find_layout_control_kind(self, "pageHeading", 5u),
-                    "Standings");
-    if (wst.tbl_results) {
-      while (menus::column_control_row_count_006090a0(wst.tbl_results,
-                                                      nullptr) > 0) {
-        menus::remove_column_control_row_00608f80(wst.tbl_results, nullptr, 0);
-      }
-      const std::int32_t player_slot = selected_server_model_0055ab00();
-      const std::int32_t rows =
-          (wst.focus_car_count > 0) ? wst.focus_car_count : 1;
-      for (std::int32_t i = 0; i < rows; ++i) {
-        const std::int32_t slot =
-            (i < wst.focus_car_count) ? wst.focus_car_slots[i] : 0;
-        const std::int32_t row =
-            menus::column_control_row_count_006090a0(wst.tbl_results, nullptr);
-        menus::append_column_control_row_00608f60(wst.tbl_results, nullptr);
-        char c0[16], c1[16], c2[48], c3[24];
-        std::snprintf(c0, sizeof(c0), "%d", i + 1);
-        std::snprintf(c1, sizeof(c1), "#%d", slot + 1);
-        if (slot == player_slot)
-          std::snprintf(c2, sizeof(c2), "Player");
-        else
-          std::snprintf(c2, sizeof(c2), "Driver #%d", slot + 1);
-        std::snprintf(c3, sizeof(c3), "--.--");
-        menus::set_column_byte_text_default_00608ea0(
-            wst.tbl_results, nullptr, row, 0,
-            reinterpret_cast<const std::uint8_t *>(c0));
-        menus::set_column_byte_text_default_00608ea0(
-            wst.tbl_results, nullptr, row, 1,
-            reinterpret_cast<const std::uint8_t *>(c1));
-        menus::set_column_byte_text_default_00608ea0(
-            wst.tbl_results, nullptr, row, 2,
-            reinterpret_cast<const std::uint8_t *>(c2));
-        menus::set_column_byte_text_default_00608ea0(
-            wst.tbl_results, nullptr, row, 3,
-            reinterpret_cast<const std::uint8_t *>(c3));
-      }
-    }
+                    sess_lbl);
+    weekend_populate_laptimes_0048c950(self, page, trk_len_m);
+  } else if (tab == 2) {
+    // Tab 2 (STANDINGS, stock Mod1_Standings 006F3560 / 004E2B90): per-session standings.
+    const char *sess_lbl = weekend_session_label(sess_count, page);
+    set_label_ascii(find_layout_control_kind(self, "pageHeading", 5u),
+                    sess_lbl);
+    weekend_populate_standings_004e2b90(self, page, trk_len_m);
   } else {
+    // Tab 3 (ENTRIES, stock Mod3_Entrants 006F3418 / 004E30A0): Entry List.
     set_label_ascii(find_layout_control_kind(self, "pageHeading", 5u),
-                    "Entrants");
+                    "ENTRY LIST");
     set_control_visible(find_layout_control(self, "btnMDSortByPing"), false);
     set_control_visible(find_layout_control(self, "btnMDSortByQuality"), false);
     if (wst.tbl_entrants) {
@@ -3606,6 +4871,8 @@ void weekend_populate_tab_content(void *self) {
         menus::remove_column_control_row_00608f80(wst.tbl_entrants, nullptr, 0);
       }
       const std::int32_t player_slot = selected_server_model_0055ab00();
+      const auto *const records =
+          static_cast<const std::uint8_t *>(cell(0x00c72730u));
       const std::int32_t rows =
           (wst.focus_car_count > 0) ? wst.focus_car_count : 1;
       for (std::int32_t i = 0; i < rows; ++i) {
@@ -3615,11 +4882,32 @@ void weekend_populate_tab_content(void *self) {
             menus::column_control_row_count_006090a0(wst.tbl_entrants, nullptr);
         menus::append_column_control_row_00608f60(wst.tbl_entrants, nullptr);
         char c0[16], c1[48];
-        std::snprintf(c0, sizeof(c0), "#%d", slot + 1);
-        if (slot == player_slot)
-          std::snprintf(c1, sizeof(c1), "Player");
-        else
+        const std::uint8_t *const rec =
+            (slot >= 0 && slot < 48)
+                ? (records + static_cast<std::size_t>(slot) * 0xceu)
+                : nullptr;
+        char num_buf[16] = {};
+        if (rec && rec[0x00] != 0u) {
+          std::uint32_t encoded_num = 0xffffffffu;
+          std::memcpy(&encoded_num, rec + 0xa3, sizeof(encoded_num));
+          weekend_format_car_number(num_buf, sizeof(num_buf), encoded_num,
+                                    slot);
+          weekend_format_driver_name(c1, sizeof(c1), rec, slot,
+                                     slot == player_slot);
+        } else if (slot == player_slot) {
+          weekend_format_car_number(
+              num_buf, sizeof(num_buf),
+              static_cast<std::uint32_t>(core::profile_car_00897918.value_dd),
+              slot);
+          const char *const pname =
+              reinterpret_cast<const char *>(cell(0x00897f3cu));
+          std::snprintf(c1, sizeof(c1), "%s",
+                        (pname && pname[0] != '\0') ? pname : "Player");
+        } else {
+          std::snprintf(num_buf, sizeof(num_buf), "%d", slot + 1);
           std::snprintf(c1, sizeof(c1), "AI Driver #%d", slot + 1);
+        }
+        std::snprintf(c0, sizeof(c0), "#%s", num_buf);
         menus::set_column_byte_text_default_00608ea0(
             wst.tbl_entrants, nullptr, row, 0,
             reinterpret_cast<const std::uint8_t *>(c0));
@@ -3631,7 +4919,8 @@ void weekend_populate_tab_content(void *self) {
   }
 }
 
-// NR2003.exe 004E1360 -> 00489C60: switch active ModularDisplay tab (0..3).
+// NR2003.exe 004E1DD0 -> 004E1360 -> 00489C60: switch active ModularDisplay tab
+// (0=Info, 1=Laps, 2=Standings, 3=Entries). Testing mode allows 0..1 only.
 void weekend_select_tab_004e1360(void *self, std::int32_t tab_idx) {
   auto &wst = g_weekend_state;
   const bool is_testing = (g_trksel_state.cfg.mode == 0);
@@ -3641,62 +4930,152 @@ void weekend_select_tab_004e1360(void *self, std::int32_t tab_idx) {
     tab_idx = 0;
   wst.active_tab = tab_idx;
 
-  set_control_visible(wst.grp_info_pg1, tab_idx == 0);
-  set_control_visible(wst.grp_info_pg2, tab_idx == 1);
-  set_control_visible(wst.grp_standings, tab_idx == 2);
-  set_control_visible(wst.grp_entrants, tab_idx == 3);
-
   if (wst.tab_modular)
     menus::select_radio_group_index_0060a670(wst.tab_modular, nullptr,
                                              static_cast<Word>(tab_idx));
   weekend_populate_tab_content(self);
 }
 
-// NR2003.exe 004DF080..004DF18C: update SessionProgress sprite width and live
-// session header labels (sessionStatus, sessionTime, sessionLapNums, sessionWeather).
+// NR2003.exe 004DFB93..004DFCF0 & 004E0E00: sync grpAcceleratedTime,
+// btnAccelerateTime/btnDecelerateTime, btnPause/btnContinue, and btnDrive
+// directly with live background phase (0055A5A0) and subphase (0055A5C0 -> 0097791C).
+// CRITICAL: grpAcceleratedTime MUST be shown BEFORE hiding btnDecelerateTime,
+// because showing a 0x16 group propagates SHOW to all child buttons.
+void weekend_sync_accel_and_pause_controls(void *self) {
+  auto &wst = g_weekend_state;
+  const std::int32_t phase = core::game_background_phase_0055a5a0();
+  const std::int32_t subphase = core::game_background_request_0055a5c0();
+  field<std::int32_t>(cell(0x0097791cu), 0) = subphase;
+
+  const bool is_accel = (phase == 4) && (subphase == 1 || subphase == 2);
+  const bool is_paused = (phase == 5) || (phase == 4 && subphase == 2);
+  wst.time_accelerated = is_accel;
+  wst.session_paused = is_paused;
+
+  const bool allow_accel = (g_trksel_state.cfg.mode != 0) &&
+                           (core::last_race_type_0073bab8 != 3u) &&
+                           (phase != 1);
+  void *grp_accel = find_layout_control_kind(self, "grpAcceleratedTime", 0x16u);
+  if (!grp_accel)
+    grp_accel = find_layout_control(self, "grpAcceleratedTime");
+  void *const btn_accel = find_layout_control(self, "btnAccelerateTime");
+  void *const btn_decel = find_layout_control(self, "btnDecelerateTime");
+  if (!allow_accel) {
+    set_control_enabled(grp_accel, false);
+    set_control_visible(grp_accel, false);
+  } else {
+    set_control_enabled(grp_accel, true);
+    set_control_visible(grp_accel, true);
+    // Stock 004DFC87..004DFCED: toggle child buttons AFTER showing the group.
+    set_control_visible(btn_accel, !is_accel);
+    set_control_visible(btn_decel, is_accel);
+  }
+
+  // Stock 004DFB9E..004DFBF7: Pause / Continue button visibility.
+  set_control_visible(find_layout_control(self, "btnPause"), !is_paused);
+  set_control_visible(find_layout_control(self, "btnContinue"), is_paused);
+
+  // Stock 004DFB93..004DFB96 -> 004E0E00: disable Drive while accelerating time.
+  set_control_enabled(find_layout_control(self, "btnDrive"), !is_accel);
+}
+
+// NR2003.exe 004DF080..004DF18C & 004DF5CA..004E1240: update SessionProgress
+// sprite width and live session header labels (sessionStatus, sessionTime,
+// sessionLapNums, sessionWeather) from the real server/background clock.
 void weekend_update_session_progress_004df080(void *self) {
   auto &wst = g_weekend_state;
   const auto &cfg = g_trksel_state.cfg;
+  const std::int32_t phase = core::game_background_phase_0055a5a0();
+  const std::int32_t subphase = core::game_background_request_0055a5c0();
+
   std::int32_t count = wst.displayed_session_count;
   if (count < 1 || count > 4)
     count = trksel_compute_session_count(cfg);
+
+  // Sync active session index with the real background/server session index
+  // (0055A6A0) so automatic transitions (e.g. Practice -> Qualifying under
+  // accelerated time) update the header and progress bar immediately.
+  if (phase >= 4) {
+    const std::uint32_t live_idx = network::selected_session_mode_index_0055a6a0();
+    if (live_idx != 0xffffffffu && static_cast<std::int32_t>(live_idx) < count) {
+      const std::int32_t idx = static_cast<std::int32_t>(live_idx);
+      if (wst.current_session_idx != idx) {
+        wst.current_session_idx = idx;
+        wst.tab_page[1] = idx;
+        wst.tab_page[2] = idx;
+        field<std::int32_t>(cell(0x009779f4u), 0) = idx;
+      }
+    }
+  }
   if (wst.current_session_idx < 0)
     wst.current_session_idx = 0;
   if (wst.current_session_idx >= count)
     wst.current_session_idx = count - 1;
 
-  const std::int32_t now_tick = network::interrupt_count_005f7cd0();
-  if (wst.session_start_tick == 0)
-    wst.session_start_tick = now_tick;
-  std::int32_t elapsed_ms = now_tick - wst.session_start_tick;
-  if (elapsed_ms < 0)
-    elapsed_ms = 0;
-  if (wst.time_accelerated)
-    elapsed_ms *= 8;
+  // Read the real live simulation clock at 0x00C067E4 (double seconds, synced
+  // from server model_time_00509a20 via status packet 5 / publish_background_clock
+  // during normal and accelerated time). Never fall back to a separate fake
+  // local counter.
+  double sim_clock = 0.0;
+  if (phase >= 4) {
+    sim_clock = field<double>(cell(0x00c067e4u), 0);
+    if (sim_clock < 0.0)
+      sim_clock = 0.0;
+  }
+  const std::int32_t elapsed_sec = static_cast<std::int32_t>(sim_clock);
 
-  // Compute session duration in seconds for active session.
+  // Read authoritative session kind & duration from the live background session
+  // record (0055A700: +0 kind, +2 laps, +4 float duration_sec), falling back to
+  // TrackSelectConfig only before phase 4.
   const char *sess_name =
       weekend_session_label(count, wst.current_session_idx);
-  std::int32_t total_sec = 3600;
-  if (count == 1) {
-    total_sec = 3600;
-  } else if (wst.current_session_idx == 0) {
-    total_sec = (cfg.pract_length_min > 0) ? (cfg.pract_length_min * 60) : 900;
-  } else if (wst.current_session_idx == count - 1) {
-    total_sec = 3600;
-  } else if (count == 4 && wst.current_session_idx == 2) {
-    total_sec =
-        (cfg.warmup_length_min > 0) ? (cfg.warmup_length_min * 60) : 600;
-  } else {
-    total_sec = 300;
+  std::int16_t live_kind = 0;
+  std::int32_t total_sec = 0;
+  bool has_live_rec = false;
+  if (phase >= 4) {
+    if (std::uint8_t *const rec = network::selected_session_mode_record_0055a700()) {
+      live_kind = field<std::int16_t>(rec, 0);
+      const float dur_f = field<float>(rec, 4);
+      if (dur_f > 0.0f)
+        total_sec = static_cast<std::int32_t>(dur_f + 0.5f);
+      has_live_rec = true;
+    }
+  }
+  if (!has_live_rec) {
+    if (count == 1) {
+      live_kind = 2;
+      total_sec = 0;
+    } else if (wst.current_session_idx == 0) {
+      live_kind = 3;
+      total_sec = (cfg.pract_length_min > 0) ? (cfg.pract_length_min * 60) : 900;
+    } else if (wst.current_session_idx == count - 1) {
+      live_kind = 7;
+      total_sec = 0;
+    } else if (count == 4 && wst.current_session_idx == 2) {
+      live_kind = 6;
+      total_sec =
+          (cfg.warmup_length_min > 0) ? (cfg.warmup_length_min * 60) : 600;
+    } else {
+      live_kind = 4;
+      total_sec = 300;
+    }
   }
 
-  const std::int32_t elapsed_sec = elapsed_ms / 1000;
-  std::int32_t rem_sec = total_sec - (elapsed_sec % (total_sec + 1));
-  if (rem_sec < 0)
-    rem_sec = 0;
-  float frac = static_cast<float>(elapsed_sec % (total_sec + 1)) /
-               static_cast<float>(total_sec);
+  // Stock 004E10C0: timed sessions (kind != 2 Testing && kind != 7 Race &&
+  // duration > 0) display remaining time clamped at 0; untimed sessions
+  // display elapsed simulation time.
+  const bool is_timed = (live_kind != 2 && live_kind != 7 && total_sec > 0);
+  std::int32_t disp_sec = 0;
+  float frac = 0.02f;
+  if (is_timed) {
+    disp_sec = total_sec - elapsed_sec;
+    if (disp_sec < 0)
+      disp_sec = 0;
+    frac = static_cast<float>(elapsed_sec) / static_cast<float>(total_sec);
+  } else {
+    disp_sec = elapsed_sec;
+    frac = static_cast<float>(elapsed_sec) / 3600.0f;
+  }
   if (frac < 0.02f)
     frac = 0.02f;
   if (frac > 1.0f)
@@ -3729,10 +5108,12 @@ void weekend_update_session_progress_004df080(void *self) {
     }
   }
 
+  const bool is_accel = (phase == 4) && (subphase == 1 || subphase == 2);
+  const bool is_paused = (phase == 5) || (phase == 4 && subphase == 2);
   char status_buf[64] = {};
-  if (wst.session_paused)
+  if (is_paused)
     std::snprintf(status_buf, sizeof(status_buf), "%s (Paused)", sess_name);
-  else if (wst.time_accelerated)
+  else if (is_accel)
     std::snprintf(status_buf, sizeof(status_buf), "%s (Fast)", sess_name);
   else
     std::snprintf(status_buf, sizeof(status_buf), "%s", sess_name);
@@ -3740,13 +5121,16 @@ void weekend_update_session_progress_004df080(void *self) {
                   status_buf);
 
   char time_buf[32] = {};
-  std::snprintf(time_buf, sizeof(time_buf), "%02d:%02d", rem_sec / 60,
-                rem_sec % 60);
+  std::snprintf(time_buf, sizeof(time_buf), "%02d:%02d", disp_sec / 60,
+                disp_sec % 60);
   set_label_ascii(find_layout_control_kind(self, "sessionTime", 5u), time_buf);
 
   char lap_buf[32] = {};
   if (wst.current_session_idx == count - 1 && count > 1) {
-    const std::int32_t laps = std::max<std::int32_t>(1, cfg.race_length_pct);
+    const std::int32_t base_laps =
+        (wst.track_info.default_event_laps > 0) ? wst.track_info.default_event_laps : 200;
+    const std::int32_t laps = std::max<std::int32_t>(
+        1, static_cast<std::int32_t>(std::lround(base_laps * cfg.race_length_pct * 0.01)));
     std::snprintf(lap_buf, sizeof(lap_buf), "%d Laps", laps);
   } else {
     std::snprintf(lap_buf, sizeof(lap_buf), "Open");
@@ -3784,29 +5168,49 @@ Word __fastcall weekend_on_open_004de380(void *self, void *) {
   wst.tech_report_visible = false;
   wst.displayed_session_count = 0;
   wst.grp_tech_report = find_layout_control_kind(self, "grpTechReport", 0x16u);
+  if (!wst.grp_tech_report)
+    wst.grp_tech_report = find_layout_control(self, "grpTechReport");
   wst.grp_sessions[0] = find_layout_control(self, "grp1Session");
   wst.grp_sessions[1] = find_layout_control(self, "grp2Sessions");
   wst.grp_sessions[2] = find_layout_control(self, "grp3Sessions");
   wst.grp_sessions[3] = find_layout_control(self, "grp4Sessions");
 
-  // Bind ModularDisplay tab control & 4 tab sub-panels (00489C60 / 004E1360).
+  // Bind ModularDisplay tab control, page arrows, & 5 sub-panel groups
+  // (00489B40 / 00489C60 / 004E1360 / 0048C850).
   wst.tab_modular = find_layout_control(self, "tabModularDisplay");
+  wst.btn_page_left = find_layout_control(self, "btnpagelft");
+  wst.btn_page_right = find_layout_control(self, "btnpagerite");
   wst.grp_info_pg1 = find_layout_control(self, "grpInfoPgOne");
   wst.grp_info_pg2 = find_layout_control(self, "grpInfoPgTwo");
+  wst.stp_track_art = find_layout_control_stamp(self, "WKND_INFO_TRACK_ART");
+  wst.stp_track_map = find_layout_control_stamp(self, "WKND_INFO_TRACK_MAP");
+  wst.grp_lap_times = find_layout_control(self, "grpLapTimes");
   wst.grp_standings = find_layout_control(self, "grpStandingsList");
   wst.grp_entrants = find_layout_control(self, "grpEntrantsList");
+  wst.tbl_lap_times = find_layout_control_kind(self, "tblLapTimes", 0x13u);
+  if (!wst.tbl_lap_times)
+    wst.tbl_lap_times = find_layout_control(self, "tblLapTimes");
   wst.tbl_results = find_layout_control_kind(self, "tblResults", 0x13u);
   if (!wst.tbl_results)
     wst.tbl_results = find_layout_control(self, "tblResults");
   wst.tbl_entrants = find_layout_control_kind(self, "tblEntrantsList", 0x13u);
   if (!wst.tbl_entrants)
     wst.tbl_entrants = find_layout_control(self, "tblEntrantsList");
+  wst.scroll_lap_times = find_layout_control(self, "scrollLapTimes");
+  wst.scroll_results = find_layout_control(self, "scrollResults");
+  wst.sli_entrants = find_layout_control(self, "sliEntrantslist");
+  for (std::int32_t i = 0; i < 4; ++i)
+    wst.tab_page[i] = 0;
 
-  // Hide Standings/Entries tabs in Testing mode (004DDFA8..004DDFFD).
+  // Hide Standings/Entries tabs & toggle Wknd_Folder/Wknd_Testing_Folder in
+  // Testing mode (004DDFA8..004DDFFD, 004DE35C..004DE383, 004DFC02..004DFC5B).
   const bool show_race_tabs = (g_trksel_state.cfg.mode != 0);
   set_control_visible(find_layout_control(self, "tabStandings"),
                       show_race_tabs);
   set_control_visible(find_layout_control(self, "tabEntries"), show_race_tabs);
+  set_control_visible(find_layout_control(self, "Wknd_Folder"), show_race_tabs);
+  set_control_visible(find_layout_control(self, "Wknd_Testing_Folder"),
+                      !show_race_tabs);
 
   // Bind SessionProgress & capture full bounding rect from SessionProgressSize (004DE000).
   wst.session_progress = find_layout_control(self, "SessionProgress");
@@ -3826,7 +5230,7 @@ Word __fastcall weekend_on_open_004de380(void *self, void *) {
   wst.time_accelerated = false;
   wst.session_paused = false;
 
-  // Hide replay cut groups and inactive overlays (004DE3AD..004DEC10).
+  // Hide replay cut groups and inactive overlays (004DE3AD..004DEC10, 004DF4E1..004DFD35).
   set_control_visible(find_layout_control(self, "grpLeftCut"), false);
   set_control_visible(find_layout_control(self, "grpCenterCut"), false);
   set_control_visible(find_layout_control(self, "grpRightCut"), false);
@@ -3834,28 +5238,43 @@ Word __fastcall weekend_on_open_004de380(void *self, void *) {
   set_control_visible(find_layout_control(self, "btnDone"), false);
   set_control_visible(find_layout_control(self, "btnSaveWeekend"), false);
   set_control_visible(find_layout_control(self, "BumpTapeIndicator"), false);
-  set_control_visible(find_layout_control_kind(self, "LIVE", 5u), false);
-  set_control_visible(find_layout_control(self, "btnDecelerateTime"), false);
-  set_control_visible(find_layout_control(self, "btnContinue"), false);
-  set_control_visible(
-      find_layout_control_kind(self, "grpAcceleratedTime", 0x16u), false);
+  // NR2003.exe 004DFB9E..004DFCED: in Testing mode (mode == 0), hide
+  // btnSessionAdv and grpAcceleratedTime; in Race/Champ mode, show
+  // grpAcceleratedTime FIRST and then toggle btnAccelerateTime/btnDecelerateTime
+  // so group show does not re-show btnDecelerateTime on top.
+  set_control_visible(find_layout_control(self, "btnSessionAdv"),
+                      show_race_tabs);
+  weekend_sync_accel_and_pause_controls(self);
+  // Hide online-only Entrants sort columns offline (004E30EB..004E30FF).
+  if (core::last_race_type_0073bab8 != 3u) {
+    set_control_visible(find_layout_control(self, "btnMDSortByPing"), false);
+    set_control_visible(find_layout_control(self, "btnMDSortByQuality"), false);
+  }
 
   // Show ONLY the active session bar for this weekend (004DEED0..004DF025).
   weekend_update_session_bars_004deed0(self, true);
 
   // Show active offline session controls.
-  set_control_visible(find_layout_control(self, "btnAccelerateTime"), true);
-  set_control_visible(find_layout_control(self, "btnffend"), true);
-  set_control_visible(find_layout_control(self, "btncut"), true);
   set_control_visible(find_layout_control(self, "btnCarSetup"), true);
   set_control_visible(find_layout_control(self, "btnOptions"), true);
 
-  // Populate top session status labels from selected track.
+  // Populate top session status labels and load track logo/map & track.ini info.
   const auto &tst = g_trksel_state;
   const char *track_title = "Testing";
+  const char *track_dir = reinterpret_cast<const char *>(cell(0x008d3288u));
   if (tst.selected_idx >= 0 && tst.selected_idx < tst.track_count) {
     const auto &trk = tst.tracks[tst.selected_idx];
+    track_dir = trk.dir_name;
     track_title = (trk.full_name[0] != '\0') ? trk.full_name : trk.short_name;
+  }
+  wst.track_info.loaded_dir[0] = '\0';
+  if (track_dir && track_dir[0] != '\0') {
+    weekend_load_track_ini_info(track_dir);
+    weekend_load_track_art_0048b400(track_dir);
+    if ((tst.selected_idx < 0 || tst.selected_idx >= tst.track_count) &&
+        wst.track_info.track_name[0] != '\0') {
+      track_title = wst.track_info.track_name;
+    }
   }
   set_label_ascii(find_layout_control_kind(self, "sessionName", 5u),
                   track_title);
@@ -3866,7 +5285,12 @@ Word __fastcall weekend_on_open_004de380(void *self, void *) {
   wst.replay_rate = 1;
   wst.replay_live = true;
   wst.replay_cut_open = false;
+  weekend_sync_replay_live_controls(self);
   weekend_populate_camera_and_focus_lists(self);
+  if (wst.focus_car_idx >= 0 && wst.focus_car_idx < wst.focus_car_count)
+    weekend_apply_focus_car(self, wst.focus_car_idx, false);
+  if (wst.cam_mode >= 0 && wst.cam_mode < kWeekendCameraCount)
+    weekend_apply_cam_mode(self, wst.cam_mode, false);
 
   // Activate default ModularDisplay tab (Tab 0: Event Info) & initialize SessionProgress.
   weekend_select_tab_004e1360(self, 0);
@@ -3883,6 +5307,7 @@ Word __fastcall weekend_on_open_004de380(void *self, void *) {
     wst.portal_viewer.vtable = weekend_portal_vtable;
     wst.portal_viewer.last_tick = network::interrupt_count_005f7cd0();
     wst.portal_viewer.cam_angle = 0.0f;
+    wst.portal_viewer.chopper_valid = false;
     if (wst.portal_viewer.camera)
       bind_gfx_portal_viewer(wst.gfx_portal, &wst.portal_viewer, 1u);
   }
@@ -3891,16 +5316,40 @@ Word __fastcall weekend_on_open_004de380(void *self, void *) {
 
 Word __fastcall weekend_on_tick_004df200(void *self, void *) {
   trksel_flush_pending_session_launch();
+  weekend_sync_accel_and_pause_controls(self);
   weekend_update_session_bars_004deed0(self, false);
   weekend_update_session_progress_004df080(self);
   auto &wst = g_weekend_state;
-  if (wst.gfx_portal && wst.portal_viewer.camera &&
-      field<void *>(cell(0x00c5c280u), 0) != nullptr) {
-    auto *const pvt = field<void *const *>(wst.gfx_portal, 0);
-    if (pvt && pvt[0x78 / 4])
-      reinterpret_cast<void(__fastcall *)(void *, void *)>(pvt[0x78 / 4])(
-          wst.gfx_portal, nullptr);
+  const std::uint64_t active_mask = weekend_compute_active_driver_mask();
+  if (active_mask != wst.active_driver_mask) {
+    weekend_populate_camera_and_focus_lists(self);
+    if (wst.active_tab == 2 || wst.active_tab == 3)
+      weekend_populate_tab_content(self);
   }
+  if (wst.lst_camera_focus && wst.focus_car_count > 0) {
+    const std::int32_t sel =
+        menus::file_list_child_selection_00606840(wst.lst_camera_focus, nullptr);
+    if (sel >= 0 && sel < wst.focus_car_count && sel != wst.focus_car_idx)
+      weekend_apply_focus_car(self, sel, false);
+  }
+  if (wst.lst_camera_name) {
+    const std::int32_t cam_sel =
+        menus::file_list_child_selection_00606840(wst.lst_camera_name, nullptr);
+    if (cam_sel >= 0 && cam_sel < kWeekendCameraCount &&
+        cam_sel != wst.cam_mode)
+      weekend_apply_cam_mode(self, cam_sel, false);
+  }
+  // NR2003.exe 004DF4CA..004DF55D: keep LIVE badge / btnffend / btncut synced
+  // with actual replay playback state (e.g. after scrubbing in fullrpy.win).
+  const bool is_live =
+      (core::game_background_phase_0055a5a0() != 1) &&
+      ((nr::physics::check_default_model_00502460() & 0xff) == 0);
+  if (is_live != wst.replay_live) {
+    wst.replay_live = is_live;
+    weekend_sync_replay_live_controls(self);
+  }
+  weekend_tick_refresh_laptimes_and_standings(self);
+  weekend_invalidate_portal();
   return 0u;
 }
 
@@ -3914,14 +5363,26 @@ Word __fastcall weekend_on_close_004def20(void *, void *) {
     release_ref_obj(wst.portal_viewer.camera);
     wst.portal_viewer.camera = nullptr;
   }
+  weekend_release_track_art_004e28a0();
+  wst.stp_track_art = nullptr;
+  wst.stp_track_map = nullptr;
   wst.grp_tech_report = nullptr;
   wst.grp_info_pg1 = nullptr;
   wst.grp_info_pg2 = nullptr;
+  wst.grp_lap_times = nullptr;
   wst.grp_standings = nullptr;
   wst.grp_entrants = nullptr;
   wst.tab_modular = nullptr;
+  wst.btn_page_left = nullptr;
+  wst.btn_page_right = nullptr;
+  wst.tbl_lap_times = nullptr;
   wst.tbl_results = nullptr;
   wst.tbl_entrants = nullptr;
+  wst.scroll_lap_times = nullptr;
+  wst.scroll_results = nullptr;
+  wst.sli_entrants = nullptr;
+  for (std::int32_t i = 0; i < 4; ++i)
+    wst.tab_page[i] = 0;
   wst.session_progress = nullptr;
   wst.session_progress_size = nullptr;
   wst.has_progress_rect = false;
@@ -3930,6 +5391,7 @@ Word __fastcall weekend_on_close_004def20(void *, void *) {
   for (std::int32_t i = 0; i < 4; ++i)
     wst.grp_sessions[i] = nullptr;
   wst.displayed_session_count = 0;
+  wst.active_driver_mask = 0u;
   wst.tech_report_visible = false;
   wst.replay_cut_open = false;
   wst.time_accelerated = false;
@@ -3937,12 +5399,15 @@ Word __fastcall weekend_on_close_004def20(void *, void *) {
   return 0u;
 }
 
-// Driving School (driving_school.win, 00971DB8): bind standard Back button and
-// live 3D portal viewport if present.
+// Driving School (driving_school.win, 00971DB8, stock vtable 006F2FE8):
+// Stock 004D8630 / 004D87B4 binds "gfxFullHires" (kind 0x0B) and calls
+// 0056FBF0(0, 0) (Command 3: rate=0.0f, paused=0) to start lesson playback.
 Word __fastcall driving_school_on_open_004d8400(void *self, void *) {
   bind_standard_back_button(self);
   auto &wst = g_weekend_state;
-  void *const portal = find_layout_control_kind(self, "gfxPortal", 0x0bu);
+  void *portal = find_layout_control_kind(self, "gfxFullHires", 0x0bu);
+  if (!portal)
+    portal = find_layout_control_kind(self, "gfxPortal", 0x0bu);
   if (portal && !mode_0056e2b0() && menus::renderer_00f5e874) {
     if (!wst.portal_viewer.camera) {
       void *cam = nullptr;
@@ -3952,15 +5417,29 @@ Word __fastcall driving_school_on_open_004d8400(void *self, void *) {
     wst.portal_viewer.vtable = weekend_portal_vtable;
     wst.portal_viewer.last_tick = network::interrupt_count_005f7cd0();
     wst.portal_viewer.cam_angle = 0.0f;
+    wst.portal_viewer.chopper_valid = false;
     if (wst.portal_viewer.camera) {
       wst.gfx_portal = portal;
       bind_gfx_portal_viewer(portal, &wst.portal_viewer, 1u);
     }
   }
+  // Stock NR2003.exe 004D8670 -> 0056FBF0(0, 0): unpause & begin lesson playback.
+  if (task_update_available_005f8da0(cell(0x00c6a39cu))) {
+    field<float>(cell(0x00c677bcu), 0) = 0.0f;
+    field<std::uint8_t>(cell(0x00c677c0u), 0) = 0u;
+    submit_task_update_005f8e20(cell(0x00c6a39cu));
+  }
   return 1u;
 }
 
-Word __fastcall driving_school_on_tick_004d8450(void *, void *) {
+// Stock NR2003.exe 004D8A00 / 004D8BE9..004D8C05: invalidate 3D viewport each
+// frame and pop screen once replay closes (phase returns to 0).
+Word __fastcall driving_school_on_tick_004d8450(void *self, void *) {
+  const std::int32_t phase = core::game_background_phase_0055a5a0();
+  if (phase != 1 && phase != 4 && phase != 5) {
+    ui_screen_pop_0(self, nullptr);
+    return 0u;
+  }
   auto &wst = g_weekend_state;
   if (wst.gfx_portal && wst.portal_viewer.camera &&
       field<void *>(cell(0x00c5c280u), 0) != nullptr) {
@@ -3985,13 +5464,48 @@ Word __fastcall driving_school_on_close_004d8500(void *, void *) {
   return 0u;
 }
 
+// Stock NR2003.exe 004D8D40 (vtable[32] / btnBack / ESC):
+// Close active lesson replay (Command 2, 0x00C6B46C -> 00501410) when phase==1
+// so background unloads the track/recording and returns phase to 0; pop once 0.
+void __fastcall driving_school_on_back_004d8d40(void *self, void *) {
+  if (core::game_background_phase_0055a5a0() == 1) {
+    if (task_update_available_005f8da0(cell(0x00c6b46cu)))
+      submit_task_update_005f8e20(cell(0x00c6b46cu));
+    return;
+  }
+  ui_screen_pop_0(self, nullptr);
+}
+
 // Submit a zero-payload background task update slot if currently available.
 void submit_upper_task_cmd(Word task_va) {
   if (task_update_available_005f8da0(cell(task_va)))
     submit_task_update_005f8e20(cell(task_va));
 }
 
+// Stock NR2003.exe 0056FBF0 (slot 003 -> 0x00C6A39C, payload 0x00C677BC):
+// toggle replay play/pause (rate=0.0f, paused=1).
+void submit_upper_replay_play_pause_cmd() {
+  if (!task_update_available_005f8da0(cell(0x00c6a39cu)))
+    return;
+  field<float>(cell(0x00c677bcu), 0) = 0.0f;
+  field<std::uint8_t>(cell(0x00c677c0u), 0) = 1u;
+  submit_task_update_005f8e20(cell(0x00c6a39cu));
+}
+
+// Stock NR2003.exe slot 053 (0x00C70D5C, payload 0x00C6904C -> cb_005bbbd0):
+// focus replay camera on car slot index.
+void submit_upper_replay_focus_car_cmd(std::int32_t slot) {
+  if (!task_update_available_005f8da0(cell(0x00c70d5cu)))
+    return;
+  field<Word>(cell(0x00c6904cu), 0) = static_cast<Word>(slot);
+  submit_task_update_005f8e20(cell(0x00c70d5cu));
+}
+
 // NR2003.exe 0056FB70: submit replay save request (slot 0x00C5F500, path 0x00C6F750).
+} // close anonymous namespace briefly for file_dialogs.inc externs
+bool file_dialog_prompt_save_replay(char *, std::size_t, const char *);
+bool file_dialog_prompt_export_html(char *, std::size_t, const char *);
+namespace {
 void submit_save_replay_cmd_0056fb70(const char *path, std::uint8_t cut_only) {
   if (!path || path[0] == '\0')
     return;
@@ -4011,7 +5525,7 @@ void __fastcall driving_school_btn_cmd_004d8ce0(void *, void *, Word cmd) {
   switch (cmd) {
   case 0u: submit_upper_task_cmd(0x00c68ff0u); break;
   case 1u: submit_upper_task_cmd(0x00c6a36cu); break;
-  case 2u: submit_upper_task_cmd(0x00c6f6ccu); break;
+  case 2u: submit_upper_replay_play_pause_cmd(); break;
   case 3u: submit_upper_task_cmd(0x00c68fdcu); break;
   default: break;
   }
@@ -4033,11 +5547,63 @@ void __fastcall weekend_btn_tech_report_004bd900(void *, void *) {
   set_control_visible(wst.grp_tech_report, wst.tech_report_visible);
 }
 
+// NR2003.exe 004E096C / 004E19F0..004E1B26 (weekend.win vtable[32] & btnBack):
+// Exit replay playback (0056FC60 -> 0x00C6F6CC), send leave/close session
+// commands (005713C0 -> 0x00C70380 & 00570C40 -> 0x00C69194, or cmd 107
+// 0x00C70D28 for standalone replay) so the background thread stops the game
+// server, releases track/car/replay resources, and returns phase to 0, reset
+// weekend/trksel launch state, and pop back to the previous menu.
+void __fastcall weekend_on_back_004e19f0(void *self, void *) {
+  // Cancel any pending session launch queued from track select.
+  g_trksel_state.pending_session_launch = false;
+  g_trksel_state.pending_config_submit = false;
+
+  // Clear input profile filters (stock 004E096C -> 00570D70(-1, 0)).
+  if (task_update_available_005f8da0(cell(0x00c6fac4u))) {
+    field<std::int32_t>(cell(0x00c6f904u), 0) = -1;
+    field<std::int32_t>(cell(0x00c6f908u), 0) = 0;
+    submit_task_update_005f8e20(cell(0x00c6fac4u));
+  }
+
+  // Exit replay playback to live feed (stock 004E1B0F -> 0056FC60, cmd 5).
+  submit_upper_task_cmd(0x00c6f6ccu);
+
+  const std::int32_t phase = core::game_background_phase_0055a5a0();
+  if (phase == 1) {
+    // Standalone replay playback: cmd 107 (0x00C70D28 -> deactivate_recording_session_005bb2f0).
+    submit_upper_task_cmd(0x00c70d28u);
+  } else if (phase >= 2 || core::game_background_context_00c08194 != nullptr) {
+    // Active offline/multiplayer session: send close request (cmd 92, 005713C0)
+    // and close client activation context (cmd 58, 00570C40 -> close_primary_context_005c2910)
+    // so background finalizes/leaves the session, stops the loopback server,
+    // releases track/car/replay resources, and returns phase to 0.
+    if (phase == 4 || phase == 5)
+      submit_upper_task_cmd(0x00c70380u);
+    submit_upper_task_cmd(0x00c69194u);
+  }
+
+  // Reset weekend session state & mark stock leave-pending flag (004E1A67).
+  field<std::int32_t>(cell(0x0097799fu), 0) = 0;
+  field<std::uint8_t>(cell(0x00986cadu), 0) = 1u;
+  auto &wst = g_weekend_state;
+  wst.current_session_idx = 0;
+  wst.displayed_session_count = 0;
+  wst.replay_rate = 1;
+  wst.replay_live = true;
+  wst.replay_cut_open = false;
+  wst.time_accelerated = false;
+  wst.session_paused = false;
+
+  ui_screen_pop_0(self, nullptr);
+}
+
 void __fastcall weekend_btn_drive_advance(void *, void *) {
   trksel_flush_pending_session_launch();
+  // Command 106 (0x00C70D98 -> cb_005bb280): enter driving mode (NOT command 93
+  // 0x00C6B564 -> cb_005bc030, which sends transfer code 7 and pauses server).
   if (core::game_background_phase_0055a5a0() == 4 &&
-      task_update_available_005f8da0(cell(0x00c6b564u))) {
-    submit_task_update_005f8e20(cell(0x00c6b564u));
+      task_update_available_005f8da0(cell(0x00c70d98u))) {
+    submit_task_update_005f8e20(cell(0x00c70d98u));
   }
   auto *const driving = cell(0x008b8f40u);
   menus::push_application_view_005fafa0(driving, nullptr);
@@ -4060,20 +5626,16 @@ void __fastcall weekend_btn_replay_cmd_00488530(void *self, void *, Word cmd) {
     return;
   }
   if (cmd == 9u) {
-    // btnsave (004E1C73 -> 0056FB70): save replay under <home>\replay\.
-    const char *const home = file_home_directory_005cfd1a();
-    if (home && home[0] != '\0') {
-      char dir_path[MAX_PATH] = {};
-      std::snprintf(dir_path, sizeof(dir_path), "%s\\replay", home);
-      ::CreateDirectoryA(dir_path, nullptr);
-      const char *trk = "session";
-      if (g_trksel_state.selected_idx >= 0 &&
-          g_trksel_state.selected_idx < g_trksel_state.track_count) {
-        trk = g_trksel_state.tracks[g_trksel_state.selected_idx].dir_name;
-      }
-      char out_path[MAX_PATH] = {};
-      std::snprintf(out_path, sizeof(out_path), "%s\\%s_%u.rpy", dir_path, trk,
-                    static_cast<unsigned>(network::interrupt_count_005f7cd0()));
+    // btnsave (004E1C73 / 004E1C8A -> 0056FB70): prompt wufile.win Save dialog
+    // in <home>\replay\*.rpy.
+    const char *trk = "session";
+    if (g_trksel_state.selected_idx >= 0 &&
+        g_trksel_state.selected_idx < g_trksel_state.track_count) {
+      trk = g_trksel_state.tracks[g_trksel_state.selected_idx].dir_name;
+    }
+    char out_path[MAX_PATH] = {};
+    if (nr2003::core::file_dialog_prompt_save_replay(out_path, sizeof(out_path),
+                                                     trk)) {
       submit_save_replay_cmd_0056fb70(out_path, wst.replay_cut_open ? 1u : 0u);
     }
     return;
@@ -4094,8 +5656,8 @@ void __fastcall weekend_btn_replay_cmd_00488530(void *self, void *, Word cmd) {
     wst.replay_rate = 0;
     wst.replay_live = false;
     break;
-  case 3u: // btnplapaus (0056FBF0 -> 0x00C6F6CC)
-    submit_upper_task_cmd(0x00c6f6ccu);
+  case 3u: // btnplapaus (0056FBF0 -> 0x00C6A39C, slot 003)
+    submit_upper_replay_play_pause_cmd();
     wst.replay_rate = (wst.replay_rate == 0) ? 1 : 0;
     wst.replay_live = false;
     break;
@@ -4114,59 +5676,60 @@ void __fastcall weekend_btn_replay_cmd_00488530(void *self, void *, Word cmd) {
     wst.replay_rate = 2;
     wst.replay_live = false;
     break;
-  case 7u: // btnffend (0056FC60 -> 0x00C70DD4)
-    submit_upper_task_cmd(0x00c70dd4u);
+  case 7u: // btnffend (0056FC60 -> 0x00C6F6CC, slot 005: exit replay / LIVE)
+    submit_upper_task_cmd(0x00c6f6ccu);
     wst.replay_rate = 1;
     wst.replay_live = true;
     break;
   default:
     break;
   }
-  set_control_visible(find_layout_control_kind(self, "LIVE", 5u),
-                      wst.replay_live);
+  weekend_sync_replay_live_controls(self);
 }
 
-// NR2003.exe 004E3300 (ddncameraName): select camera mode from lstcameraName.
-void __fastcall weekend_ddn_camera_004e3300(void *self, void *) {
+// NR2003.exe 004E3300 (ddncameraName, mode=4): select camera mode from lstcameraName.
+void __fastcall weekend_ddn_camera_004e3300(void *self, void *, Word payload) {
   auto &wst = g_weekend_state;
-  void *const lst = wst.lst_camera_name
-                        ? wst.lst_camera_name
-                        : find_layout_control(self, "lstcameraName");
-  if (!lst)
-    return;
-  const std::int32_t sel =
-      menus::file_list_child_selection_00606840(lst, nullptr);
+  std::int32_t sel = static_cast<std::int32_t>(payload);
+  if (sel < 0 || sel >= kWeekendCameraCount) {
+    void *const lst = wst.lst_camera_name
+                          ? wst.lst_camera_name
+                          : find_layout_control(self, "lstcameraName");
+    if (!lst)
+      return;
+    sel = menus::file_list_child_selection_00606840(lst, nullptr);
+  }
   if (sel >= 0 && sel < kWeekendCameraCount)
-    wst.cam_mode = sel;
+    weekend_apply_cam_mode(self, sel, false);
 }
 
 // NR2003.exe 004E3310 (btnCamDwn=0 / btnCamUp=1): cycle camera mode.
 void __fastcall weekend_btn_cam_step_004e3310(void *self, void *, Word dir) {
   auto &wst = g_weekend_state;
-  if (dir == 0u)
-    wst.cam_mode = (wst.cam_mode + kWeekendCameraCount - 1) % kWeekendCameraCount;
-  else
-    wst.cam_mode = (wst.cam_mode + 1) % kWeekendCameraCount;
-  void *const lst = wst.lst_camera_name
-                        ? wst.lst_camera_name
-                        : find_layout_control(self, "lstcameraName");
-  if (lst)
-    menus::set_file_list_selection_00606850(lst, nullptr,
-                                            static_cast<Word>(wst.cam_mode));
+  const std::int32_t next =
+      (dir == 0u) ? ((wst.cam_mode + kWeekendCameraCount - 1) % kWeekendCameraCount)
+                  : ((wst.cam_mode + 1) % kWeekendCameraCount);
+  weekend_apply_cam_mode(self, next, true);
 }
 
-// NR2003.exe 004BD880 (ddncameraFocus): select focused car from lstcameraFocus.
-void __fastcall weekend_ddn_focus_004bd880(void *self, void *) {
+// NR2003.exe 004BD880 (ddncameraFocus, mode=4): select focused car from lstcameraFocus.
+void __fastcall weekend_ddn_focus_004bd880(void *self, void *, Word payload) {
   auto &wst = g_weekend_state;
-  void *const lst = wst.lst_camera_focus
-                        ? wst.lst_camera_focus
-                        : find_layout_control(self, "lstcameraFocus");
-  if (!lst)
+  if (wst.focus_car_count <= 0)
+    weekend_populate_camera_and_focus_lists(self);
+  if (wst.focus_car_count <= 0)
     return;
-  const std::int32_t sel =
-      menus::file_list_child_selection_00606840(lst, nullptr);
+  std::int32_t sel = static_cast<std::int32_t>(payload);
+  if (sel < 0 || sel >= wst.focus_car_count) {
+    void *const lst = wst.lst_camera_focus
+                          ? wst.lst_camera_focus
+                          : find_layout_control(self, "lstcameraFocus");
+    if (!lst)
+      return;
+    sel = menus::file_list_child_selection_00606840(lst, nullptr);
+  }
   if (sel >= 0 && sel < wst.focus_car_count)
-    wst.focus_car_idx = sel;
+    weekend_apply_focus_car(self, sel, false);
 }
 
 // NR2003.exe 0047C290 (btndrvrdwn=0 / btndrvrup=1): cycle focused car.
@@ -4176,26 +5739,19 @@ void __fastcall weekend_btn_focus_step_0047c290(void *self, void *, Word dir) {
     weekend_populate_camera_and_focus_lists(self);
   if (wst.focus_car_count <= 0)
     return;
-  if (dir == 0u)
-    wst.focus_car_idx =
-        (wst.focus_car_idx + wst.focus_car_count - 1) % wst.focus_car_count;
-  else
-    wst.focus_car_idx = (wst.focus_car_idx + 1) % wst.focus_car_count;
-  void *const lst = wst.lst_camera_focus
-                        ? wst.lst_camera_focus
-                        : find_layout_control(self, "lstcameraFocus");
-  if (lst)
-    menus::set_file_list_selection_00606850(
-        lst, nullptr, static_cast<Word>(wst.focus_car_idx));
+  const std::int32_t next =
+      (dir == 0u) ? ((wst.focus_car_idx + wst.focus_car_count - 1) % wst.focus_car_count)
+                  : ((wst.focus_car_idx + 1) % wst.focus_car_count);
+  weekend_apply_focus_car(self, next, true);
 }
 
-// NR2003.exe 004B4AB0 (btnLive): seek replay to live feed (0056FC60 -> 0x00C70DD4).
+// NR2003.exe 004B4AB0 (btnLive): seek replay to live feed (0056FC60 -> 0x00C6F6CC).
 void __fastcall weekend_btn_live_004b4ab0(void *self, void *) {
   auto &wst = g_weekend_state;
-  submit_upper_task_cmd(0x00c70dd4u);
+  submit_upper_task_cmd(0x00c6f6ccu);
   wst.replay_live = true;
   wst.replay_rate = 1;
-  set_control_visible(find_layout_control_kind(self, "LIVE", 5u), true);
+  weekend_sync_replay_live_controls(self);
 }
 
 // NR2003.exe 004BD8C0 / 004BD8E0 (btnIncF / btnIncB): seek next/prev replay
@@ -4204,33 +5760,30 @@ void __fastcall weekend_btn_inc_f_004bd8c0(void *self, void *) {
   auto &wst = g_weekend_state;
   submit_upper_task_cmd(0x00c6b58cu);
   wst.replay_live = false;
-  set_control_visible(find_layout_control_kind(self, "LIVE", 5u), false);
+  weekend_sync_replay_live_controls(self);
 }
 
 void __fastcall weekend_btn_inc_b_004bd8e0(void *self, void *) {
   auto &wst = g_weekend_state;
   submit_upper_task_cmd(0x00c70368u);
   wst.replay_live = false;
-  set_control_visible(find_layout_control_kind(self, "LIVE", 5u), false);
+  weekend_sync_replay_live_controls(self);
 }
 
-// NR2003.exe 004BD8D0 (btnExport on weekend.win): export weekend session
-// standings table to <home>\exports\weekend_results.html.
+// NR2003.exe 004BD8D0 / 004E1EDE (btnExport on weekend.win): prompt wufile.win
+// Save dialog in <home>\exports_imports\*.html and export weekend standings.
 void __fastcall weekend_btn_export_004bd8d0(void *, void *) {
-  const char *const home = file_home_directory_005cfd1a();
-  if (!home || home[0] == '\0')
-    return;
-  char dir_path[MAX_PATH] = {};
-  std::snprintf(dir_path, sizeof(dir_path), "%s\\exports", home);
-  ::CreateDirectoryA(dir_path, nullptr);
   const char *trk = "session";
   if (g_trksel_state.selected_idx >= 0 &&
       g_trksel_state.selected_idx < g_trksel_state.track_count) {
     trk = g_trksel_state.tracks[g_trksel_state.selected_idx].dir_name;
   }
+  char default_stem[128] = {};
+  std::snprintf(default_stem, sizeof(default_stem), "weekend_%s", trk);
   char out_path[MAX_PATH] = {};
-  std::snprintf(out_path, sizeof(out_path), "%s\\weekend_%s.html", dir_path,
-                trk);
+  if (!nr2003::core::file_dialog_prompt_export_html(
+          out_path, sizeof(out_path), default_stem))
+    return;
   if (std::FILE *fp = std::fopen(out_path, "wb")) {
     std::fprintf(fp,
                  "<html><head><title>NR2003 Weekend Export - %s</title></head>"
@@ -4254,16 +5807,22 @@ void __fastcall weekend_tab_modular_0047c2a0(void *self, void *, Word tab_idx) {
   weekend_select_tab_004e1360(self, static_cast<std::int32_t>(tab_idx));
 }
 
-// NR2003.exe 0047C2B0 -> 004E1E40 (btnpagelft=0 / btnpagerite=1): step tabs.
+// NR2003.exe 0047C2B0 -> 004E1E40 -> 00489D10 / 00489D60 (btnpagelft=0 /
+// btnpagerite=1): step sub-pages within the active ModularDisplay tab
+// (BaseSection::pageLeft 004E26C0 / BaseSection::pageRight 004E2700).
 void __fastcall weekend_btn_page_step_0047c2b0(void *self, void *, Word dir) {
   auto &wst = g_weekend_state;
-  const std::int32_t max_tabs = (g_trksel_state.cfg.mode == 0) ? 2 : 4;
-  std::int32_t next = wst.active_tab;
-  if (dir == 0u)
-    next = (next + max_tabs - 1) % max_tabs;
-  else
-    next = (next + 1) % max_tabs;
-  weekend_select_tab_004e1360(self, next);
+  const std::int32_t tab =
+      (wst.active_tab >= 0 && wst.active_tab <= 3) ? wst.active_tab : 0;
+  const std::int32_t count = weekend_tab_page_count(tab);
+  if (dir == 0u) {
+    if (wst.tab_page[tab] > 0)
+      --wst.tab_page[tab];
+  } else if (dir == 1u) {
+    if (wst.tab_page[tab] + 1 < count)
+      ++wst.tab_page[tab];
+  }
+  weekend_populate_tab_content(self);
 }
 
 // NR2003.exe 0047C2C0..0047C2F0 (btnMDSortBy*): refresh standings/entrants sort.
@@ -4275,49 +5834,56 @@ void __fastcall weekend_btn_sort_0047c2c0(void *self, void *) {
 
 // NR2003.exe 004BD930 -> 004E2040 -> 005713F0 (btnPause).
 void __fastcall weekend_btn_pause_004bd930(void *self, void *) {
-  auto &wst = g_weekend_state;
-  wst.session_paused = true;
+  if (core::game_background_phase_0055a5a0() != 4 ||
+      core::game_background_request_0055a5c0() == 2)
+    return;
   if (task_update_available_005f8da0(cell(0x00c6b564u)))
     submit_task_update_005f8e20(cell(0x00c6b564u));
-  set_control_visible(find_layout_control(self, "btnPause"), false);
-  set_control_visible(find_layout_control(self, "btnContinue"), true);
+  weekend_sync_accel_and_pause_controls(self);
   weekend_update_session_progress_004df080(self);
 }
 
 // NR2003.exe 004BD940 -> 004E2060 -> 00571420 (btnContinue).
 void __fastcall weekend_btn_continue_004bd940(void *self, void *) {
-  auto &wst = g_weekend_state;
-  wst.session_paused = false;
+  const std::int32_t phase = core::game_background_phase_0055a5a0();
+  const std::int32_t sub = core::game_background_request_0055a5c0();
+  if (phase != 5 && !(phase == 4 && sub == 2))
+    return;
   if (task_update_available_005f8da0(cell(0x00c6f97cu)))
     submit_task_update_005f8e20(cell(0x00c6f97cu));
-  set_control_visible(find_layout_control(self, "btnContinue"), false);
-  set_control_visible(find_layout_control(self, "btnPause"), true);
+  weekend_sync_accel_and_pause_controls(self);
   weekend_update_session_progress_004df080(self);
 }
 
-// NR2003.exe 004BD870 -> 004E2090 -> 00571450 (btnAccelerateTime).
+// NR2003.exe 004BD870 -> 004E2090 -> 00571450 / 00571480 (btnAccelerateTime).
 void __fastcall weekend_btn_accel_time_004bd870(void *self, void *) {
-  auto &wst = g_weekend_state;
-  wst.time_accelerated = true;
-  if (task_update_available_005f8da0(cell(0x00c6908cu)))
-    submit_task_update_005f8e20(cell(0x00c6908cu));
-  set_control_visible(find_layout_control(self, "btnAccelerateTime"), false);
-  set_control_visible(find_layout_control(self, "btnDecelerateTime"), true);
-  set_control_visible(
-      find_layout_control_kind(self, "grpAcceleratedTime", 0x16u), true);
+  if (core::game_background_phase_0055a5a0() != 4)
+    return;
+  const std::int32_t sub = core::game_background_request_0055a5c0();
+  if (sub >= 1 && sub <= 2) {
+    if (task_update_available_005f8da0(cell(0x00c69078u)))
+      submit_task_update_005f8e20(cell(0x00c69078u));
+  } else {
+    if (task_update_available_005f8da0(cell(0x00c6908cu)))
+      submit_task_update_005f8e20(cell(0x00c6908cu));
+  }
+  weekend_sync_accel_and_pause_controls(self);
   weekend_update_session_progress_004df080(self);
 }
 
-// NR2003.exe 004BD8A0 -> 004E20B0 -> 00571480 (btnDecelerateTime).
+// NR2003.exe 004BD8A0 -> 004E20B0 -> 00571450 / 00571480 (btnDecelerateTime).
 void __fastcall weekend_btn_decel_time_004bd8a0(void *self, void *) {
-  auto &wst = g_weekend_state;
-  wst.time_accelerated = false;
-  if (task_update_available_005f8da0(cell(0x00c69078u)))
-    submit_task_update_005f8e20(cell(0x00c69078u));
-  set_control_visible(find_layout_control(self, "btnDecelerateTime"), false);
-  set_control_visible(find_layout_control(self, "btnAccelerateTime"), true);
-  set_control_visible(
-      find_layout_control_kind(self, "grpAcceleratedTime", 0x16u), false);
+  if (core::game_background_phase_0055a5a0() != 4)
+    return;
+  const std::int32_t sub = core::game_background_request_0055a5c0();
+  if (sub >= 1 && sub <= 2) {
+    if (task_update_available_005f8da0(cell(0x00c69078u)))
+      submit_task_update_005f8e20(cell(0x00c69078u));
+  } else {
+    if (task_update_available_005f8da0(cell(0x00c6908cu)))
+      submit_task_update_005f8e20(cell(0x00c6908cu));
+  }
+  weekend_sync_accel_and_pause_controls(self);
   weekend_update_session_progress_004df080(self);
 }
 
@@ -4329,6 +5895,8 @@ void __fastcall weekend_btn_session_adv_004bd8b0(void *self, void *) {
     count = trksel_compute_session_count(g_trksel_state.cfg);
   if (wst.current_session_idx + 1 < count) {
     ++wst.current_session_idx;
+    wst.tab_page[1] = wst.current_session_idx;
+    wst.tab_page[2] = wst.current_session_idx;
     wst.session_start_tick = network::interrupt_count_005f7cd0();
     field<std::int32_t>(cell(0x009779f4u), 0) = wst.current_session_idx;
     if (task_update_available_005f8da0(cell(0x00c6b5b4u))) {
@@ -4336,6 +5904,7 @@ void __fastcall weekend_btn_session_adv_004bd8b0(void *self, void *) {
       submit_task_update_005f8e20(cell(0x00c6b5b4u));
     }
     weekend_update_session_progress_004df080(self);
+    weekend_populate_tab_content(self);
   }
 }
 
@@ -4718,16 +6287,13 @@ void __fastcall champsea_btn_sort_004db3f0(void *, void *, Word col) {
   }
 }
 
-// NR2003.exe 00488520 -> 004DA250 / 004DC9E0 (btnExport on champres/champsea).
+// NR2003.exe 00488520 -> 004DA250 / 004DA2A7 & 004DC9E0 / 004DC227 (btnExport
+// on champres/champsea): prompt wufile.win Save dialog in exports_imports\*.html.
 void export_champ_standings_html(const char *file_stem, const char *title) {
-  const char *const home = file_home_directory_005cfd1a();
-  if (!home || home[0] == '\0')
-    return;
-  char dir_path[MAX_PATH] = {};
-  std::snprintf(dir_path, sizeof(dir_path), "%s\\exports", home);
-  ::CreateDirectoryA(dir_path, nullptr);
   char out_path[MAX_PATH] = {};
-  std::snprintf(out_path, sizeof(out_path), "%s\\%s.html", dir_path, file_stem);
+  if (!nr2003::core::file_dialog_prompt_export_html(
+          out_path, sizeof(out_path), file_stem))
+    return;
   if (std::FILE *fp = std::fopen(out_path, "wb")) {
     std::fprintf(fp,
                  "<html><head><title>%s</title></head><body><h2>%s</h2>"
@@ -4764,20 +6330,68 @@ struct SchedScreenState {
 
 SchedScreenState g_sched_state = {nullptr, -1};
 
+void sched_refresh_event_summary(void *self, std::int32_t sel) {
+  if (!self)
+    return;
+  const auto &cs = g_champ_state;
+  const char *summary_title = "Event Summary";
+  if (sel >= 0 && sel < cs.event_count)
+    summary_title = cs.events[sel].name;
+  else if (sel >= 0 && sel < g_trksel_state.track_count)
+    summary_title = g_trksel_state.tracks[sel].full_name[0]
+                        ? g_trksel_state.tracks[sel].full_name
+                        : g_trksel_state.tracks[sel].dir_name;
+  set_label_ascii(find_layout_control(self, "eventSummary"), summary_title);
+  set_label_ascii(find_layout_control(self, "txtWinnerValue"), "--");
+  set_label_ascii(find_layout_control(self, "txtPoleValue"), "--");
+  set_label_ascii(find_layout_control(self, "txtLapsValue"), "--");
+  set_label_ascii(find_layout_control(self, "txtTimeValue"), "--");
+  set_label_ascii(find_layout_control(self, "txtAvgSpeedValue"), "--");
+  set_label_ascii(find_layout_control(self, "txtMarginValue"), "--");
+  set_label_ascii(find_layout_control(self, "txtCautionFlagsValue"), "--");
+  set_label_ascii(find_layout_control(self, "txtCautionLapsValue"), "--");
+  set_label_ascii(find_layout_control(self, "txtLeadChangesValue"), "--");
+}
+
 Word __fastcall sched_on_open_004c01b0(void *self, void *) {
   bind_standard_back_button(self);
   g_sched_state.tbl_events = find_layout_control(self, "tblEvents");
   g_sched_state.selected_event = -1;
-  if (g_sched_state.tbl_events && g_trksel_state.track_count > 0) {
+  const auto &cs = g_champ_state;
+  std::int32_t total = 0;
+  if (g_sched_state.tbl_events) {
     menus::clear_file_list_control_006063b0(g_sched_state.tbl_events, nullptr);
-    for (std::int32_t i = 0; i < g_trksel_state.track_count; ++i) {
-      const char *name = g_trksel_state.tracks[i].full_name[0]
-                             ? g_trksel_state.tracks[i].full_name
-                             : g_trksel_state.tracks[i].dir_name;
-      append_ascii_to_file_list(g_sched_state.tbl_events, name);
+    if (cs.event_count > 0) {
+      total = cs.event_count;
+      for (std::int32_t i = 0; i < cs.event_count; ++i) {
+        char row_label[128] = {};
+        std::snprintf(row_label, sizeof(row_label), "%d. %s", i + 1,
+                      cs.events[i].name);
+        append_ascii_to_file_list(g_sched_state.tbl_events, row_label);
+      }
+      g_sched_state.selected_event =
+          (cs.event_idx >= 0 && cs.event_idx < cs.event_count) ? cs.event_idx
+                                                               : 0;
+    } else if (g_trksel_state.track_count > 0) {
+      total = g_trksel_state.track_count;
+      for (std::int32_t i = 0; i < g_trksel_state.track_count; ++i) {
+        const char *name = g_trksel_state.tracks[i].full_name[0]
+                               ? g_trksel_state.tracks[i].full_name
+                               : g_trksel_state.tracks[i].dir_name;
+        append_ascii_to_file_list(g_sched_state.tbl_events, name);
+      }
+      g_sched_state.selected_event = 0;
     }
-    g_sched_state.selected_event = 0;
+    if (g_sched_state.selected_event >= 0) {
+      menus::set_file_list_selection_00606850(
+          g_sched_state.tbl_events, nullptr,
+          static_cast<Word>(g_sched_state.selected_event));
+    }
   }
+  char total_buf[32] = {};
+  std::snprintf(total_buf, sizeof(total_buf), "%d", total);
+  set_label_ascii(find_layout_control(self, "lblTotalEvents"), total_buf);
+  sched_refresh_event_summary(self, g_sched_state.selected_event);
   return 1u;
 }
 
@@ -4786,13 +6400,17 @@ Word __fastcall sched_on_close_004c02b0(void *, void *) {
   return 0u;
 }
 
-void __fastcall sched_tbl_events_004c0690(void *, void *) {
+void __fastcall sched_tbl_events_004c0690(void *self, void *) {
   if (!g_sched_state.tbl_events)
     return;
   const std::int32_t sel = menus::file_list_child_selection_00606840(
       g_sched_state.tbl_events, nullptr);
-  if (sel >= 0)
+  if (sel >= 0) {
     g_sched_state.selected_event = sel;
+    if (sel < g_champ_state.event_count)
+      champ_select_event_004d2400(sel);
+    sched_refresh_event_summary(self, sel);
+  }
 }
 
 // ===========================================================================
@@ -4801,18 +6419,95 @@ void __fastcall sched_tbl_events_004c0690(void *, void *) {
 
 struct ReplayEditorState {
   void *gfx_portal;
+  void *sli_replay;
+  std::int32_t last_slider_val;
+  std::int32_t last_scrub_val;
+  std::int32_t pending_scrub_val;
   std::int32_t active_panel;
   std::int32_t cam_mode;
   std::int32_t focus_car_idx;
   bool cut_mode;
 };
 
-ReplayEditorState g_replay_editor_state = {nullptr, 0, 0, 0, false};
+ReplayEditorState g_replay_editor_state = {nullptr, nullptr, -1, -1, -1, 0,
+                                           0,       0,       false};
+
+// NR2003.exe 00570050: slot 026 (0x00C6901C, float payload 0x00C6FAEC) seek
+// replay to normalized fraction [0.0f..1.0f].
+bool submit_upper_replay_seek_fraction_00570050(float frac) {
+  if (frac < 0.0f)
+    frac = 0.0f;
+  else if (frac > 1.0f)
+    frac = 1.0f;
+  if (!task_update_available_005f8da0(cell(0x00c6901cu)))
+    return false;
+  field<float>(cell(0x00c6faecu), 0) = frac;
+  submit_task_update_005f8e20(cell(0x00c6901cu));
+  return true;
+}
+
+// NR2003.exe 004B9990..004B99E0 + 00500900: compute FullReplayTMaster slider
+// value [0..100] with 100 = LIVE.
+std::int32_t compute_upper_replay_slider_value_004b99a6(bool is_live) {
+  if (is_live)
+    return 100;
+  const std::int32_t count = field<std::int32_t>(cell(0x00b8e586u), 0);
+  const Word cur_frame = field<Word>(cell(0x00b8e59eu), 0);
+  if (count <= 1 || cur_frame == 0u)
+    return 0;
+  const std::int32_t idx = field<std::int32_t>(cell(0x00b8e5a2u), 0);
+  const float frac = static_cast<float>(static_cast<double>(idx) /
+                                        static_cast<double>(count - 1));
+  std::int32_t val = static_cast<std::int32_t>(frac * 100.0f + 0.5f);
+  if (val < 0)
+    val = 0;
+  else if (val > 100)
+    val = 100;
+  return val;
+}
+
+void replay_editor_scrub_to_slider_value(std::int32_t val, bool force_commit) {
+  auto &re = g_replay_editor_state;
+  if (val < 0)
+    val = 0;
+  else if (val > 100)
+    val = 100;
+  if (!force_commit && val == re.last_scrub_val)
+    return;
+  if (submit_upper_replay_seek_fraction_00570050(static_cast<float>(val) *
+                                                 0.01f)) {
+    re.last_scrub_val = val;
+    re.pending_scrub_val = -1;
+    re.last_slider_val = val;
+  } else {
+    re.pending_scrub_val = val;
+  }
+}
+
+// NR2003.exe 004B9B60 (FullReplayTMaster 0x0aaa0000): commit seek on release.
+void __fastcall replay_editor_sli_replay_commit_004b9b60(void *, void *,
+                                                         std::int32_t val) {
+  replay_editor_scrub_to_slider_value(val, true);
+  g_replay_editor_state.last_scrub_val = -1;
+}
+
+// NR2003.exe 004B9BA0 (FullReplayTMaster 0x0aaa2000): real-time scrub during drag.
+void __fastcall replay_editor_sli_replay_drag_004b9ba0(void *, void *,
+                                                       std::int32_t val) {
+  replay_editor_scrub_to_slider_value(val, false);
+}
 
 Word __fastcall replay_editor_on_open_004b83e0(void *self, void *) {
   bind_standard_back_button(self);
   auto &re = g_replay_editor_state;
   re.gfx_portal = find_layout_control_kind(self, "gfxPortal", 0x0bu);
+  // NR2003.exe 004B88F1 (005FC170): bind FullReplayTMaster slider (kind 0x0e).
+  re.sli_replay = find_layout_control_kind(self, "FullReplayTMaster", 0x0eu);
+  if (!re.sli_replay)
+    re.sli_replay = find_layout_control(self, "FullReplayTMaster");
+  re.last_slider_val = -1;
+  re.last_scrub_val = -1;
+  re.pending_scrub_val = -1;
   re.active_panel = 0;
   re.cut_mode = false;
   auto &wst = g_weekend_state;
@@ -4832,6 +6527,34 @@ Word __fastcall replay_editor_on_open_004b83e0(void *self, void *) {
 
 Word __fastcall replay_editor_on_tick_004b8e70(void *, void *) {
   auto &re = g_replay_editor_state;
+  if (re.pending_scrub_val >= 0) {
+    const std::int32_t pending = re.pending_scrub_val;
+    if (submit_upper_replay_seek_fraction_00570050(static_cast<float>(pending) *
+                                                   0.01f)) {
+      re.last_scrub_val = pending;
+      re.pending_scrub_val = -1;
+      re.last_slider_val = pending;
+    }
+  }
+  if (void *const sli = re.sli_replay) {
+    if (field<std::uint8_t>(sli, 0x1b2) != 0u) {
+      re.last_slider_val = -1;
+    } else if (re.pending_scrub_val < 0) {
+      const bool is_live =
+          (core::game_background_phase_0055a5a0() != 1) &&
+          ((nr::physics::check_default_model_00502460() & 0xff) == 0);
+      const std::int32_t target_val =
+          compute_upper_replay_slider_value_004b99a6(is_live);
+      if (target_val != re.last_slider_val) {
+        re.last_slider_val = target_val;
+        auto *const svtbl = field<void *const *>(sli, 0);
+        if (svtbl && svtbl[0x74 / 4]) {
+          reinterpret_cast<void(__fastcall *)(void *, void *, Word)>(
+              svtbl[0x74 / 4])(sli, nullptr, static_cast<Word>(target_val));
+        }
+      }
+    }
+  }
   if (re.gfx_portal && g_weekend_state.portal_viewer.camera &&
       field<void *>(cell(0x00c5c280u), 0) != nullptr) {
     auto *const pvt = field<void *const *>(re.gfx_portal, 0);
@@ -4848,6 +6571,10 @@ Word __fastcall replay_editor_on_close_004b8c70(void *, void *) {
     bind_gfx_portal_viewer(re.gfx_portal, nullptr, 0u);
     re.gfx_portal = nullptr;
   }
+  re.sli_replay = nullptr;
+  re.last_slider_val = -1;
+  re.last_scrub_val = -1;
+  re.pending_scrub_val = -1;
   return 0u;
 }
 
@@ -4858,20 +6585,15 @@ void __fastcall replay_editor_btn_transport_004bd950(void *, void *, Word cmd) {
   case 0u: submit_upper_task_cmd(0x00c68ff0u); break; // btnrwend
   case 1u: submit_upper_task_cmd(0x00c6777cu); break; // btnrw
   case 2u: submit_upper_task_cmd(0x00c6fb40u); break; // btnrwone
-  case 3u: submit_upper_task_cmd(0x00c6f6ccu); break; // btnplapaus
+  case 3u: submit_upper_replay_play_pause_cmd(); break; // btnplapaus (0056FBF0 -> 0x00C6A39C)
   case 4u: submit_upper_task_cmd(0x00c6a340u); break; // btnffone
   case 5u: submit_upper_task_cmd(0x00c6fad8u); break; // btnff
   case 6u: submit_upper_task_cmd(0x00c70dd4u); break; // btnffend
   case 8u: re.cut_mode = !re.cut_mode; break;         // btncut
-  case 11u: {                                         // btnsave
-    const char *const home = file_home_directory_005cfd1a();
-    if (home && home[0] != '\0') {
-      char dir_path[MAX_PATH] = {};
-      std::snprintf(dir_path, sizeof(dir_path), "%s\\replay", home);
-      ::CreateDirectoryA(dir_path, nullptr);
-      char out_path[MAX_PATH] = {};
-      std::snprintf(out_path, sizeof(out_path), "%s\\edited_%u.rpy", dir_path,
-                    static_cast<unsigned>(network::interrupt_count_005f7cd0()));
+  case 11u: { // btnsave (stock 004B9DC2): prompt wufile.win Save dialog in <home>\replay\*.rpy
+    char out_path[MAX_PATH] = {};
+    if (nr2003::core::file_dialog_prompt_save_replay(out_path, sizeof(out_path),
+                                                     "edited")) {
       submit_save_replay_cmd_0056fb70(out_path, re.cut_mode ? 1u : 0u);
     }
     break;
@@ -4883,14 +6605,22 @@ void __fastcall replay_editor_btn_transport_004bd950(void *, void *, Word cmd) {
 void __fastcall replay_editor_btn_cam_up_004bd900(void *, void *) {
   g_replay_editor_state.cam_mode =
       (g_replay_editor_state.cam_mode + 1) % kWeekendCameraCount;
-  submit_upper_task_cmd(0x00c6fb08u);
+  if (task_update_available_005f8da0(cell(0x00c6b550u))) {
+    field<std::uint32_t>(cell(0x00c6fb1cu), 0) = static_cast<std::uint32_t>(
+        kWeekendCameraStockKinds[g_replay_editor_state.cam_mode]);
+    submit_task_update_005f8e20(cell(0x00c6b550u));
+  }
 }
 
 void __fastcall replay_editor_btn_cam_dn_004bd920(void *, void *) {
   g_replay_editor_state.cam_mode =
       (g_replay_editor_state.cam_mode + kWeekendCameraCount - 1) %
       kWeekendCameraCount;
-  submit_upper_task_cmd(0x00c677a4u);
+  if (task_update_available_005f8da0(cell(0x00c6b550u))) {
+    field<std::uint32_t>(cell(0x00c6fb1cu), 0) = static_cast<std::uint32_t>(
+        kWeekendCameraStockKinds[g_replay_editor_state.cam_mode]);
+    submit_task_update_005f8e20(cell(0x00c6b550u));
+  }
 }
 
 void __fastcall replay_editor_btn_drv_up_004bd8b0(void *, void *) {
@@ -5350,6 +7080,12 @@ const ProfileControlEntry replay_editor_controls[] = {
      reinterpret_cast<const void *>(&replay_editor_btn_drv_up_004bd8b0), 0u},
     {"btndrvrdwn", 0x0aaa0000u, 2u, nullptr,
      reinterpret_cast<const void *>(&replay_editor_btn_drv_dn_004bd8c0), 0u},
+    {"FullReplayTMaster", 0x0aaa0000u, 4u, nullptr,
+     reinterpret_cast<const void *>(&replay_editor_sli_replay_commit_004b9b60),
+     0u},
+    {"FullReplayTMaster", 0x0aaa2000u, 4u, nullptr,
+     reinterpret_cast<const void *>(&replay_editor_sli_replay_drag_004b9ba0),
+     0u},
     {"btnBack", 0x0aaa0000u, 2u, nullptr,
      reinterpret_cast<const void *>(&ui_screen_pop_0), 0u},
     {"btnDone", 0x0aaa0000u, 2u, nullptr,
@@ -5384,13 +7120,13 @@ const ProfileControlEntry weekend_controls[] = {
      reinterpret_cast<const void *>(&weekend_btn_replay_cmd_00488530), 9u},
     {"btnfull", 0x0aaa0000u, 3u, nullptr,
      reinterpret_cast<const void *>(&weekend_btn_replay_cmd_00488530), 10u},
-    {"ddncameraName", 0x0aaa4000u, 2u, nullptr,
+    {"ddncameraName", 0x0aaa4000u, 4u, nullptr,
      reinterpret_cast<const void *>(&weekend_ddn_camera_004e3300), 0u},
     {"btnCamDwn", 0x0aaa0000u, 3u, nullptr,
      reinterpret_cast<const void *>(&weekend_btn_cam_step_004e3310), 0u},
     {"btnCamUp", 0x0aaa0000u, 3u, nullptr,
      reinterpret_cast<const void *>(&weekend_btn_cam_step_004e3310), 1u},
-    {"ddncameraFocus", 0x0aaa4000u, 2u, nullptr,
+    {"ddncameraFocus", 0x0aaa4000u, 4u, nullptr,
      reinterpret_cast<const void *>(&weekend_ddn_focus_004bd880), 0u},
     {"btndrvrdwn", 0x0aaa0000u, 3u, nullptr,
      reinterpret_cast<const void *>(&weekend_btn_focus_step_0047c290), 0u},
@@ -5423,11 +7159,11 @@ const ProfileControlEntry weekend_controls[] = {
     {"btnIncB", 0x0aaa0000u, 2u, nullptr,
      reinterpret_cast<const void *>(&weekend_btn_inc_b_004bd8e0), 0u},
     {"btnBack", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<const void *>(&ui_screen_pop_0), 0u},
+     reinterpret_cast<const void *>(&weekend_on_back_004e19f0), 0u},
     {"btnExit", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<const void *>(&ui_screen_pop_0), 0u},
+     reinterpret_cast<const void *>(&weekend_on_back_004e19f0), 0u},
     {"btnDone", 0x0aaa0000u, 2u, nullptr,
-     reinterpret_cast<const void *>(&ui_screen_pop_0), 0u},
+     reinterpret_cast<const void *>(&weekend_on_back_004e19f0), 0u},
     {"btnPause", 0x0aaa0000u, 2u, nullptr,
      reinterpret_cast<const void *>(&weekend_btn_pause_004bd930), 0u},
     {"btnContinue", 0x0aaa0000u, 2u, nullptr,
@@ -5444,6 +7180,8 @@ const ProfileControlEntry weekend_controls[] = {
      reinterpret_cast<const void *>(&weekend_btn_tech_report_004bd900), 0u},
     {"btnSessionAdv", 0x0aaa0000u, 2u, nullptr,
      reinterpret_cast<const void *>(&weekend_btn_session_adv_004bd8b0), 0u},
+    {"btnMDSortByTime", 0x0aaa0000u, 2u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_sort_by_time_0048c840), 0u},
     {nullptr, 0u, 0u, nullptr, nullptr, 0u},
 };
 
@@ -5987,7 +7725,7 @@ void pit_enter_steer_impl(void *self, std::uint8_t *car, float *out_a,
   const float approach_acc = pit_enter_approach_accel_005281a0(car);
   const float step_scale =
       is_pacing ? __builtin_bit_cast(float, 0x4019999au)  // 2.4f (006F5114)
-                : __builtin_bit_cast(float, 0x3ce38e39u); // 1/36 (006EA62C)
+                : __builtin_bit_cast(float, 0x40400000u); // 3.0f (006EA62C)
   const float dv = approach_acc * sample_t * step_scale;
   const float baseline = field<float>(car, 0x1872) + dv;
   float target = baseline;
@@ -6004,7 +7742,8 @@ void pit_enter_steer_impl(void *self, std::uint8_t *car, float *out_a,
     acc = max_acc;
   const float resp_floor =
       sample_t * field<float>(car, 0x1972) *
-      __builtin_bit_cast(float, 0x3f666666u); // 0.9f
+      (is_pacing ? __builtin_bit_cast(float, 0x3f4ccccdu)  // 0.8f (006EFB28)
+                 : __builtin_bit_cast(float, 0x3f666666u)); // 0.9f (006ED020)
   if (acc > resp_floor)
     acc = resp_floor;
   else if (acc < -resp_floor)
@@ -6019,6 +7758,10 @@ void pit_enter_steer_impl(void *self, std::uint8_t *car, float *out_a,
                                           float *, float *, float *)>(
           pvt[0x28 / 4])(pit_path, nullptr, car, out_a, out_b, out_c);
     }
+  }
+
+  if (is_pacing) {
+    return;
   }
 
   if (field<std::uint8_t>(cell(0x00bdbdd3u), 0) != 0u &&
@@ -6057,7 +7800,7 @@ void __fastcall speed_pit_enter_00528ca0(void *, void *, std::uint8_t *car,
                                          float *out_speed) {
   *out_speed = field<float>(car, 0x1872) +
                field<float>(car, 0x1986) *
-                   __builtin_bit_cast(float, 0x3ce38e39u);
+                   __builtin_bit_cast(float, 0x40400000u); // 3.0f (006EA62C)
 }
 
 // Slot 13 (+0x34): Main 00528D20 (PitEnter::speed_ratio)
@@ -7353,7 +9096,7 @@ void __cdecl HIGH_IMAGE(cpp_initializer_004d8380, cpp_initializer_004d81a0)() {
   field<const void *>(obj, 0x00) = UPPER_SCREEN_VTBL_EX(
       cache_driving_school_007460bc, 0x00971f14u,
       &driving_school_on_open_004d8400, &driving_school_on_close_004d8500,
-      &driving_school_on_tick_004d8450, &ui_screen_pop_0);
+      &driving_school_on_tick_004d8450, &driving_school_on_back_004d8d40);
   field<Word>(obj, 0x2c) = 7;
   register_atexit(&dtor_004d81a0);
 }
@@ -7399,7 +9142,7 @@ void __cdecl HIGH_IMAGE(cpp_initializer_004ddc30, cpp_initializer_004dda50)() {
   field<const void *>(obj, 0x00) =
       UpperScreenVtable<&cache_weekend_00747640, 0x00986cbcu,
                         &weekend_on_open_004de380, &weekend_on_close_004def20,
-                        &weekend_on_tick_004df200, &ui_screen_pop_0,
+                        &weekend_on_tick_004df200, &weekend_on_back_004e19f0,
                         &weekend_btn_drive_advance>::table;
 #endif
   field<const void *>(obj, 0x4d) = profile_vtable();

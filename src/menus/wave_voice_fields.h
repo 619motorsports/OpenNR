@@ -3,6 +3,7 @@
 #include "wave_voice.h"
 
 #include <cstring>
+#include <intrin.h>
 
 namespace nr2003::menus {
 
@@ -17,13 +18,18 @@ inline void initialize_wave_base_fields(WaveVoice* voice, void** table, WaveWord
     set_voice_scale_004ecfc0(voice, nullptr, scale);
 }
 
+inline void retain_wave_block(WaveBlock* block) {
+    if (block) {
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(&block->references));
+    }
+}
+
 template <auto Free>
 void release_wave_block(WaveBlock* block) {
     if (block) {
-        auto& references = static_cast<volatile WaveBlock*>(block)->references;
-        const auto remaining = references - 1;
-        references = remaining;
-        if (!remaining) Free(block);
+        const long remaining =
+            _InterlockedDecrement(reinterpret_cast<volatile long*>(&block->references));
+        if (remaining == 0) Free(block);
     }
 }
 
@@ -34,10 +40,11 @@ WaveVoice* initialize_pcm_fields(WaveVoice* voice, void** base_table, void** pcm
     auto& fields = *static_cast<volatile WaveVoice*>(voice);
     auto* const block = reinterpret_cast<WaveBlock*>(homes[1]);
     fields.input.block = block;
-    if (block) ++static_cast<volatile WaveBlock*>(block)->references;
+    retain_wave_block(block);
     const auto flag = *reinterpret_cast<const volatile std::uint8_t*>(homes + 2);
     auto* const data = reinterpret_cast<std::uint8_t*>(reinterpret_cast<WaveWord>(block) + 8);
     fields.data = data;
+    fields.unknown_1c = 0;
     fields.unknown_20 = 0;
     fields.unknown_24 = 0;
     fields.unknown_28 = 0;
@@ -59,26 +66,27 @@ inline void invoke_voice_source(void* source, unsigned slot) {
 template <auto Free, auto ReturnCompressed>
 void dispose_pcm_fields(WaveVoice* voice, void** base_table, void** pcm_table) {
     auto& fields = *static_cast<volatile WaveVoice*>(voice);
-    auto* const processor = reinterpret_cast<void*>(fields.unknown_1c);
+    void* const processor = _InterlockedExchangePointer(
+        reinterpret_cast<void* volatile*>(&voice->unknown_1c), nullptr);
     fields.table = pcm_table;
     if (processor) {
         invoke_voice_source(processor, 2);
-        fields.unknown_1c = 0;
-    } else if (auto* state = reinterpret_cast<CompressedWaveState*>(fields.unknown_20)) {
-        auto& input = *reinterpret_cast<WaveBlock* volatile*>(state);
+    } else if (auto* state = static_cast<CompressedWaveState*>(_InterlockedExchangePointer(
+                   reinterpret_cast<void* volatile*>(&voice->unknown_20), nullptr))) {
+        auto* const input = static_cast<WaveBlock*>(_InterlockedExchangePointer(
+            reinterpret_cast<void* volatile*>(state), nullptr));
         release_wave_block<Free>(input);
-        input = nullptr;
         ReturnCompressed(state, 0x2ed);
-        fields.unknown_20 = 0;
     }
-    if (auto* child = reinterpret_cast<void*>(fields.unknown_24)) {
+    if (void* const child = _InterlockedExchangePointer(
+            reinterpret_cast<void* volatile*>(&voice->unknown_24), nullptr)) {
         using Destroy = void (__fastcall*)(void*, void**, WaveWord);
         auto* const table = *static_cast<void** volatile*>(child);
         reinterpret_cast<Destroy>(table[0])(child, table, 1);
-        fields.unknown_24 = 0;
     }
-    release_wave_block<Free>(fields.input.block);
-    fields.input.block = nullptr;
+    auto* const block = static_cast<WaveBlock*>(_InterlockedExchangePointer(
+        reinterpret_cast<void* volatile*>(&voice->input.block), nullptr));
+    release_wave_block<Free>(block);
     fields.table = base_table;
 }
 
@@ -110,7 +118,7 @@ inline void copy_callback_fields(WaveVoice* copy, WaveVoice* original, void** ba
     reinterpret_cast<volatile WaveWord*>(copy)[2] = scale;
     fields.table = base_table;
     fields.input.block = block;
-    if (block) ++static_cast<volatile WaveBlock*>(block)->references;
+    retain_wave_block(block);
     auto* const data = source.data;
     auto* const cursor = source.cursor;
     fields.data = data;

@@ -2,12 +2,14 @@
 
 OpenNR2003 reconstructs NASCAR Racing 2003 Season from static binary analysis.
 Static binary analysis examines compiled files without running them.
-All 27 original Windows executables and dynamic-link libraries (DLLs) compile and link in the Win32 Release configuration.
+All 26 in-scope Windows executables and dynamic-link libraries (DLLs) compile and link in the Win32 Release configuration.
 Full runtime compatibility remains untested.
 
 ## Compatibility target
 
-The target is source-built drop-in replacements for all 27 original game components.
+The target is source-built drop-in replacements for 26 original game components.
+A replacement `binkw32.dll` is out of scope for this project.
+`NR2003.exe` and `server.exe` link against a generated import library so they use the original `binkw32.dll` at runtime.
 Each replacement must keep the original filename, exported symbols, calling conventions, data layouts, and runtime behavior.
 An exported symbol is a function or data address that a DLL makes available to other programs.
 A calling convention is the rule that controls how functions pass arguments and return values.
@@ -19,10 +21,10 @@ Do not run original game executables or load original game DLLs during recovery.
 
 ## Build instructions
 
-The 18-line `CMakeLists.txt` and 11 modules under `cmake/` build all 27 original components in the original game folder layout.
-Those outputs include six executables (`NR2003.exe`, `server.exe`, `config.exe`, `oggenc.exe`, `SierraUp.exe`, and `validate.exe`) and 21 DLLs.
+The 18-line `CMakeLists.txt` and 11 modules under `cmake/` build all 26 in-scope components in the original game folder layout.
+Those outputs include six executables (`NR2003.exe`, `server.exe`, `config.exe`, `oggenc.exe`, `SierraUp.exe`, and `validate.exe`) and 20 DLLs.
 The build has no standalone test targets.
-The `src/` tree contains 1,953 C++ source files and zero standalone assembly files.
+The `src/` tree contains 1,939 C++ source files and zero standalone assembly files.
 Only 78 files keep minimal inline assembly for x87 math, structured exception handling (SEH), stack probes, and custom calling conventions.
 
 Before you build, install these tools on Windows:
@@ -39,7 +41,7 @@ cmake -S . -B build -A Win32 -DPython3_EXECUTABLE=C:/Python313/python.exe
 cmake --build build --config Release
 ```
 
-The build writes the 27 executables and DLLs under `build/Release/Papyrus/NASCAR Racing 2003 Season`.
+The build writes the 26 executables and DLLs under `build/Release/Papyrus/NASCAR Racing 2003 Season`.
 The eight Paintkit DLLs stay in the `paintkit` subfolder.
 The first `oggenc` build downloads three public Xiph source archives into `.local/oggenc-build`.
 The `shader_libraries` target fetches a pinned public DirectX Shader Compiler revision with Git.
@@ -87,10 +89,10 @@ Do not upload generated files from `.local`. They contain original game assets o
 Read these pages for the current status and binary address evidence of each part of the project:
 
 - [Recovery status](docs/progress.md) summarizes the current build and subsystem coverage.
-- [Component status](docs/components.md) lists all 27 components, their exports, and their current runtime boundaries.
+- [Component status](docs/components.md) lists all 26 in-scope components, their exports, and their current runtime boundaries.
 - [Core](docs/core.md) covers `NR2003.exe` and `server.exe` startup, game logic, telemetry, and C runtime (CRT) support.
 - [Graphics](docs/graphics.md) covers `rendserv.dll`, `rend_ogl.dll`, `rend_dxg.dll`, and renderer interfaces.
 - [Physics](docs/physics.md) covers track descriptors, materials, collision routines, and vehicle dynamics.
 - [Menus and Config](docs/menus.md) covers `config.exe`, layout controls, Paintkit extensions, and sound banks.
 - [Networking and recording](docs/networking.md) covers transport, discovery, recording callbacks, and replay handling.
-- [Runtime](docs/runtime.md) covers `rts.dll`, `psapi.dll`, `binkw32.dll`, `ogg.dll`, `vorbis.dll`, `vorbisfile.dll`, and Sierra updater components.
+- [Runtime](docs/runtime.md) covers `rts.dll`, `psapi.dll`, `ogg.dll`, `vorbis.dll`, `vorbisfile.dll`, and Sierra updater components.

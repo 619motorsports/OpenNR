@@ -204,7 +204,7 @@ std::uint8_t __cdecl open_backend_one_004f4f80(HWND window, std::uint32_t tag,
                 if (!caps.dwMaxSecondarySampleRate) caps.dwMaxSecondarySampleRate = 100000;
                 set_audio_rate_limits_006c3b10(caps.dwMinSecondarySampleRate, caps.dwMaxSecondarySampleRate);
                 primary->QueryInterface(listener_iid_006fb200, reinterpret_cast<void**>(&backend_one_listener_00acca10));
-                global_listener->SetRolloffFactor(0.5f, 0);
+                if (global_listener) global_listener->SetRolloffFactor(0.5f, 0);
                 return 1;
             }
             primary->Release();
@@ -409,14 +409,19 @@ std::uint8_t __cdecl open_backend_three_004f4700(HWND window, std::uint32_t tag,
     if (global_sound && global_primary) return 1;
     IDirectSound* volatile sound = nullptr;
     ::CoInitialize(nullptr);
+    bool needs_initialize = true;
     auto creation_result = ::CoCreateInstance(backend_three_class_006faae0, nullptr, 1,
         direct_sound_iid_006fb220, reinterpret_cast<void**>(const_cast<IDirectSound**>(&sound)));
     if (creation_result < 0) {
         creation_result = ::CoCreateInstance(backend_three_fallback_class_006fb240, nullptr, 1,
             direct_sound_iid_006fb220, reinterpret_cast<void**>(const_cast<IDirectSound**>(&sound)));
-        if (creation_result < 0) return 0;
+        if (creation_result < 0) {
+            creation_result = direct_sound_fallback_0061b830(nullptr, const_cast<IDirectSound**>(&sound), nullptr);
+            if (creation_result < 0) return 0;
+            needs_initialize = false;
+        }
     }
-    if (sound->Initialize(nullptr) != 0) {
+    if (needs_initialize && sound->Initialize(nullptr) != 0) {
         sound->Release();
         return 0;
     }
@@ -448,7 +453,7 @@ std::uint8_t __cdecl open_backend_three_004f4700(HWND window, std::uint32_t tag,
                 if (!caps.dwMaxSecondarySampleRate) caps.dwMaxSecondarySampleRate = 100000;
                 set_audio_rate_limits_006c3b10(caps.dwMinSecondarySampleRate, caps.dwMaxSecondarySampleRate);
                 primary->QueryInterface(listener_iid_006fb200, reinterpret_cast<void**>(&backend_three_listener_00acc9e0));
-                global_listener->SetRolloffFactor(0.5f, 0);
+                if (global_listener) global_listener->SetRolloffFactor(0.5f, 0);
                 return 1;
             }
             primary->Release();
@@ -758,7 +763,7 @@ std::uint8_t __cdecl open_backend_two_004f3fa0(HWND window, std::uint32_t tag,
                 if (!caps.dwMaxSecondarySampleRate) caps.dwMaxSecondarySampleRate = 100000;
                 set_audio_rate_limits_006c3b10(caps.dwMinSecondarySampleRate, caps.dwMaxSecondarySampleRate);
                 primary->QueryInterface(listener_iid_006fb200, reinterpret_cast<void**>(&backend_two_listener_00acc9b0));
-                backend_two_listener_00acc9b0->SetRolloffFactor(0.5f, 0);
+                if (backend_two_listener_00acc9b0) backend_two_listener_00acc9b0->SetRolloffFactor(0.5f, 0);
                 return 1;
             }
             primary->Release();

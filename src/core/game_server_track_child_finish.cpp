@@ -231,7 +231,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
                              (static_cast<double>(model_lat_vel) - static_cast<double>(other_lat_vel)) *
                              wrap_factor * static_cast<double>(dir_scale);
             const float max_closing = static_cast<float>(
-                static_cast<double>(track_field_three_006ea62c) - static_cast<double>(damp));
+                static_cast<double>(*reinterpret_cast<const float*>(&track_field_three_006ea62c)) - static_cast<double>(damp));
             if (closing > static_cast<double>(max_closing))
                 closing = static_cast<double>(max_closing);
             sample = static_cast<float>(closing + static_cast<double>(sample));
@@ -435,7 +435,7 @@ void __thiscall SessionTrackFinishChild::finish_00530110(void* input_model) {
         if (mode == 0) {
             other = server_packet_field<std::uint8_t*>(child, 0x1C);
             if (other != nr::physics::selected_model_00760b38) {
-                const float dir_power = *reinterpret_cast<const float*>(audio_direction_power_006f1624);
+                const float dir_power = *reinterpret_cast<const float*>(&audio_direction_power_006f1624);
                 const double fwd = pair_forward_wrap(
                     server_packet_field<float>(model, 0x186A), server_packet_field<float>(other, 0x186A));
                 if (fwd < static_cast<double>(dir_power)) {

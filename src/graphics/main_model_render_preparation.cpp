@@ -249,22 +249,29 @@ void __cdecl PREPARE_FRAME(void *model, std::uint32_t mode) {
     field<std::uint32_t>(model, 0x14FC) = old_flags ^ ((old_flags ^ gear) & 7u);
 
     using Getter = std::uint8_t *(__thiscall *)(void *);
-    auto *matrix = reinterpret_cast<Getter>(table[7])(model) + 0x58;
+    auto *const raw_pos = reinterpret_cast<Getter>(table[7])(model);
     table = field<void **>(model, 0);
-    auto *vector = reinterpret_cast<Getter>(table[8])(model);
-    auto *chassis = field<std::uint8_t *>(model, 0x58A);
+    auto *const vector = reinterpret_cast<Getter>(table[8])(model);
+    auto *const chassis = field<std::uint8_t *>(model, 0x58A);
     const auto active_gear = field<std::uint32_t>(model, 0x14FC) & 7u;
-    const double accel_proj =
-        static_cast<double>(field<float>(matrix, 0x18)) * static_cast<double>(field<float>(vector, 8)) +
-        static_cast<double>(field<float>(vector, 4)) * static_cast<double>(field<float>(matrix, 0x0C)) +
-        static_cast<double>(field<float>(vector, 0)) * static_cast<double>(field<float>(matrix, 0));
-    const double drag =
-        (static_cast<double>(field<float>(chassis, 0xA8)) *
-         static_cast<double>(field<float>(chassis, 0xA0)) *
-         static_cast<double>(local_vel[0]) * static_cast<double>(local_vel[0]) *
-         static_cast<double>(load_f32(&preparation_literal_006f5e60))) /
-        (static_cast<double>(load_f32(&preparation_literal_006f5d1c)) +
-         static_cast<double>(field<float>(chassis, 8)));
+    double accel_proj = 0.0;
+    if (raw_pos != nullptr && vector != nullptr) {
+      auto *const matrix = raw_pos + 0x58;
+      accel_proj =
+          static_cast<double>(field<float>(matrix, 0x18)) * static_cast<double>(field<float>(vector, 8)) +
+          static_cast<double>(field<float>(vector, 4)) * static_cast<double>(field<float>(matrix, 0x0C)) +
+          static_cast<double>(field<float>(vector, 0)) * static_cast<double>(field<float>(matrix, 0));
+    }
+    double drag = 0.0;
+    if (chassis != nullptr) {
+      drag =
+          (static_cast<double>(field<float>(chassis, 0xA8)) *
+           static_cast<double>(field<float>(chassis, 0xA0)) *
+           static_cast<double>(local_vel[0]) * static_cast<double>(local_vel[0]) *
+           static_cast<double>(load_f32(&preparation_literal_006f5e60))) /
+          (static_cast<double>(load_f32(&preparation_literal_006f5d1c)) +
+           static_cast<double>(field<float>(chassis, 8)));
+    }
     const double step_const = static_cast<double>(load_f32(&controller_step_constant_006ef640));
     double throttle = ((accel_proj + drag) *
         static_cast<double>(gear_inv_table[active_gear]) *

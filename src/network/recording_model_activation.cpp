@@ -1,4 +1,5 @@
 #include "recording_playback_reset.h"
+#include "core/background_configuration_file.h"
 
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -63,6 +64,39 @@ void __cdecl activate_recorded_model_005aa460(void* record) {
     if (position == recording_word(recording_model_head_00e4d4b8) && !precedes(position, base))
         recording_word(recording_model_head_00e4d4b8) = base;
     recording_word(recording_model_count_00e4d4bc) = recording_word(recording_model_count_00e4d4bc) + 1u;
+}
+// Main 00563620..0056372A: activate and link a live client model into 00C08768/00C0876C.
+void __cdecl link_client_model_00563620(void* record) {
+    const auto base = reinterpret_cast<std::uintptr_t>(record);
+    set_recorded_model_phase_005632e0(pointer(base), 1);
+    reset_recorded_model_motion_005635c0(pointer(base));
+    const auto head = recording_word(core::background_configuration_view_00c08768);
+    if (head == 0) {
+        word(base, 8) = base + 4u;
+        word(base, 4) = base == 0 ? 0u : base + 4u;
+        const auto count = recording_word(core::background_configuration_view_00c0876c) + 1u;
+        recording_word(core::background_configuration_view_00c08768) = base;
+        recording_word(core::background_configuration_view_00c0876c) = count;
+        return;
+    }
+    auto position = head;
+    for (;;) {
+        const auto previous_link = word(position, 4);
+        const auto previous = previous_link == 0 ? 0u : previous_link - 4u;
+        if (previous == head || !precedes(position, base)) break;
+        position = previous;
+    }
+    const auto initial_next = word(position, 8);
+    word(base, 8) = initial_next == 0 || initial_next == 4 ? 0u : initial_next;
+    const auto fresh_next = word(position, 8);
+    const auto next_base = fresh_next == 0 ? 0u : fresh_next - 4u;
+    word(next_base, 4) = base + 4u;
+    word(base, 4) = position + 4u;
+    word(position, 8) = base + 4u;
+    if (position == recording_word(core::background_configuration_view_00c08768) && !precedes(position, base))
+        recording_word(core::background_configuration_view_00c08768) = base;
+    recording_word(core::background_configuration_view_00c0876c) =
+        recording_word(core::background_configuration_view_00c0876c) + 1u;
 }
 }
 #pragma optimize("", on)

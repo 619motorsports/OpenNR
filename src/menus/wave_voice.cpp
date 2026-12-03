@@ -53,9 +53,8 @@ __declspec(noinline) WaveVoice* __fastcall initialize_wave_voice_004f20b0(
     auto* const original = reinterpret_cast<WaveBlock*>(homes[1]);
     static_cast<volatile WaveVoice*>(voice)->table = mono_11025_voice_table_006f3b3c;
     if (original) {
-        auto& references = static_cast<volatile WaveBlock*>(original)->references;
-        references = references - 1;
-        if (!references) mem_free_005cfccc(original);
+        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&original->references)) == 0)
+            mem_free_005cfccc(original);
     }
     return voice;
 }

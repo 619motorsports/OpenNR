@@ -265,6 +265,7 @@ void draw_background() {
     const Vertex quad[]{ {0, 0, 0.5f, 1, grey}, {width, 0, 0.5f, 1, grey},
                          {width, height, 0.5f, 1, grey}, {0, height, 0.5f, 1, grey} };
     disable_material_lighting_10054d30();
+    stage(0, 1, 2);
     stage(0, 2, 0);
     state(0x13, 2);
     state(0x14, 2);

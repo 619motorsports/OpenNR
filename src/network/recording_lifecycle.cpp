@@ -391,19 +391,18 @@ __declspec(noinline) void __cdecl initialize_recording_reset_005087e0() {
 }
 
 // NR2003.exe 005004D0..00500723, 596 original bytes.
-__declspec(noinline) std::uint32_t __cdecl initialize_recording_005004d0(std::uint32_t, std::uint32_t) {
-    auto* const homes = reinterpret_cast<volatile std::uint32_t*>(
-        static_cast<unsigned char*>(__builtin_frame_address(0)) + 8);
-    auto size = homes[0];
+__declspec(noinline) std::uint32_t __cdecl initialize_recording_005004d0(std::uint32_t size_arg, std::uint32_t shrink_arg) {
+    auto size = size_arg;
+    const auto allow_shrink = static_cast<std::uint8_t>(shrink_arg & 0xffu);
     void* volatile allocation = nullptr;
     std::uint32_t captured = 0;
     if (size != 0) {
         for (;;) {
             const auto status = menus::mem_allocate_005cfce4(const_cast<void**>(&allocation), size);
-            if (status == 0 && *reinterpret_cast<volatile std::uint8_t*>(homes + 1) != 0)
+            if (status == 0 && allow_shrink != 0)
                 size = static_cast<std::uint32_t>(static_cast<std::int32_t>(size) >> 2) * 3u;
             captured = reinterpret_cast<std::uintptr_t>(allocation);
-            if (captured != 0 || *reinterpret_cast<volatile std::uint8_t*>(homes + 1) == 0 ||
+            if (captured != 0 || allow_shrink == 0 ||
                 static_cast<std::int32_t>(size) <= 0x400000) break;
         }
     }
@@ -423,9 +422,9 @@ __declspec(noinline) std::uint32_t __cdecl initialize_recording_005004d0(std::ui
     recording_word(recording_oldest_00b70dbc) = 0;
     recording_half(reinterpret_cast<std::uintptr_t>(recording_first_length_00b70dc0)) = 0;
     recording_word(recording_playback_mode_00b715c4) = 0;
-    homes[1] = static_cast<std::uint32_t>(task_rate_005f7c50());
+    const auto task_rate = task_rate_005f7c50();
     recording_byte(reinterpret_cast<std::uintptr_t>(recording_worker_enabled_00b71de8)) = 1;
-    long double step = static_cast<long double>(static_cast<std::int32_t>(homes[1]));
+    long double step = static_cast<long double>(task_rate);
     recording_word(recording_saved_header_00b715c8) = 0;
     recording_word(recording_saved_cursor_00b715cc) = 0;
     recording_byte(reinterpret_cast<std::uintptr_t>(recording_worker_state_00b71dd0)) = 0;
@@ -519,23 +518,20 @@ __declspec(noinline) void __cdecl shutdown_recording_00500730() {
 }
 
 // NR2003.exe 005024A0..00502681, 482 original bytes.
-__declspec(noinline) void __cdecl change_recording_playback_005024a0(float, std::uint32_t, std::uint32_t) {
-    auto* const homes = reinterpret_cast<volatile std::uint32_t*>(
-        static_cast<unsigned char*>(__builtin_frame_address(0)) + 8);
+__declspec(noinline) void __cdecl change_recording_playback_005024a0(float duration_arg, std::uint32_t paused_arg, std::uint32_t force_toggle_arg) {
     notify_recording_observer_00504f30();
     const auto mode = *static_cast<volatile std::uint32_t*>(&nr::physics::default_model_enabled_00b8e59a);
     if (mode == 0) {
         if (last_controller_record_00501f20() == 0) return;
         const auto count = recording_word(recording_record_count_00b8e586) - 1u;
-        const auto duration = homes[0];
         const auto record = last_controller_record_00501f20();
-        seek_recording_backward_00502690(record, count, __builtin_bit_cast(float, duration));
-        const auto paused = *reinterpret_cast<volatile std::uint8_t*>(homes + 1);
+        seek_recording_backward_00502690(record, count, duration_arg);
+        const auto paused = static_cast<std::uint8_t>(paused_arg & 0xffu);
         recording_word(recording_speed_00b8e5aa) = paused == 0 ? 1u : 0u;
         return;
     }
     if (mode != 1) return;
-    bool toggle = homes[2] != 0;
+    bool toggle = force_toggle_arg != 0;
     if (!toggle) toggle = recording_word(recording_playback_mode_00b715c4) != 1;
     if (!toggle) {
         const auto oldest = recording_word(recording_oldest_00b70dbc);
@@ -553,13 +549,12 @@ __declspec(noinline) void __cdecl change_recording_playback_005024a0(float, std:
         return;
     }
     const auto speed = recording_word(recording_speed_00b8e5aa);
-    homes[1] = 0;
-    auto* const iterator = const_cast<std::uint32_t*>(homes + 1);
+    std::uint32_t iterator = 0;
     if (speed != 0) {
         recording_word(recording_speed_00b8e5aa) = 0;
         recording_byte(reinterpret_cast<std::uintptr_t>(recording_reciprocal_00b8e5ae)) = 0;
-        while (next_recorded_effect_00508050(iterator) != 0) {
-            const auto event = homes[1];
+        while (next_recorded_effect_00508050(&iterator) != 0) {
+            const auto event = iterator;
             const auto type = recording_word(pointer(event + 4u));
             if (recording_half(type) == 20)
                 menus::restart_voice_state_004ed210(reinterpret_cast<void**>(event + 12u));
@@ -570,33 +565,32 @@ __declspec(noinline) void __cdecl change_recording_playback_005024a0(float, std:
     const auto saved_speed = recording_word(recording_configuration_00b8e921 + 17);
     recording_byte(reinterpret_cast<std::uintptr_t>(recording_reciprocal_00b8e5ae)) = reciprocal;
     recording_word(recording_speed_00b8e5aa) = saved_speed;
-    while (next_recorded_effect_00508050(iterator) != 0) {
-        const auto event = homes[1];
+    while (next_recorded_effect_00508050(&iterator) != 0) {
+        const auto event = iterator;
         const auto type = recording_word(pointer(event + 4u));
         if (recording_half(type) != 20) continue;
         const auto child = recording_word(pointer(event + 12u));
         if (child == 0 || recording_word(pointer(child + 8u)) == 0) continue;
         menus::rotate_voice_state_004ed230(reinterpret_cast<void**>(event + 12u));
-        const auto fresh_event = homes[1];
+        const auto fresh_event = iterator;
         const auto fresh_child = recording_word(pointer(fresh_event + 12u));
         const auto voice = fresh_child == 0 ? 0u : recording_word(pointer(fresh_child + 8u));
         const long double rate = recorded_voice_rate_004ed0a0(pointer(voice));
-        const auto ratio_event = homes[1];
-        recording_float(const_cast<std::uint32_t*>(homes + 2)) = static_cast<float>(rate);
+        const auto ratio_event = iterator;
+        volatile float measured_slot = static_cast<float>(rate);
         const auto recorded = recording_float(pointer(ratio_event + 8u));
         const auto zero = recording_float(&nr::physics::track_zero_006ea454);
         if (!(static_cast<long double>(recorded) > static_cast<long double>(zero))) continue;
-        const auto measured = recording_float(const_cast<std::uint32_t*>(homes + 2));
+        const float measured = measured_slot;
         const auto fresh_zero = recording_float(&nr::physics::track_zero_006ea454);
         if (!(static_cast<long double>(measured) > static_cast<long double>(fresh_zero))) continue;
         const auto numerator = recording_float(pointer(ratio_event + 8u));
-        const auto denominator = recording_float(const_cast<std::uint32_t*>(homes + 2));
+        const float denominator = measured_slot;
         const long double ratio = static_cast<long double>(numerator) / static_cast<long double>(denominator);
         const auto nested = recording_word(pointer(ratio_event + 12u));
-        recording_float(const_cast<std::uint32_t*>(homes + 2)) = static_cast<float>(ratio);
+        const float rounded_ratio = static_cast<float>(ratio);
         const auto receiver = nested == 0 ? 0u : recording_word(pointer(nested + 8u));
-        const auto argument = homes[2];
-        // Keep the ABI-home read before the virtual-target reads.
+        const auto argument = __builtin_bit_cast(std::uint32_t, rounded_ratio);
         __atomic_signal_fence(__ATOMIC_SEQ_CST);
         const auto table = recording_word(pointer(receiver));
         const auto target = recording_word(pointer(table + 24u));
@@ -924,14 +918,12 @@ __declspec(noinline) void __cdecl recording_callback_00508b40(std::uint32_t, std
 }
 
 namespace nr2003::network {
-// NR2003.exe 00507900..00507A81, 386 bytes. The incoming homes also hold the real finder/factory state.
-__declspec(noinline) std::uint32_t __cdecl insert_recorded_effect_00507900(std::uint32_t, void*, std::uint32_t) {
-    auto* homes = reinterpret_cast<std::uint32_t*>(
-        static_cast<unsigned char*>(__builtin_frame_address(0)) + 8);
+// NR2003.exe 00507900..00507A81, 386 bytes.
+__declspec(noinline) std::uint32_t __cdecl insert_recorded_effect_00507900(std::uint32_t record_cursor, void* descriptor_arg, std::uint32_t scale_bits) {
     std::uint32_t cursor = 0;
     std::uint32_t free_slot = 0;
     if (next_recorded_effect_slot_00508020(&cursor) == 0) return 0;
-    const auto descriptor = recording_word(homes + 1);
+    const auto descriptor = reinterpret_cast<std::uintptr_t>(descriptor_arg);
     do {
         const auto slot = recording_word(&cursor);
         const auto previous = recording_word(pointer(slot + 4u));
@@ -942,19 +934,17 @@ __declspec(noinline) std::uint32_t __cdecl insert_recorded_effect_00507900(std::
         }
     } while (next_recorded_effect_slot_00508020(&cursor) != 0);
     if (free_slot == 0) return 0;
-    const auto record_cursor = recording_word(homes);
-    const auto scale_bits = recording_word(homes + 2);
     recording_word(pointer(free_slot)) = record_cursor;
     recording_word(pointer(free_slot + 4u)) = descriptor;
     recording_word(pointer(free_slot + 8u)) = scale_bits;
     if (recording_half(descriptor) != 0x14u) return 1;
     if (recording_byte(reinterpret_cast<std::uintptr_t>(recording_pending_00b8e5b3)) != 0) return 1;
-    recording_word(homes + 1) = 0;
-    if (find_recorded_resource_00508600(homes + 1, descriptor) == 0) return 1;
-    const auto resource = recording_word(homes + 1);
+    std::uint32_t resource = 0;
+    if (find_recorded_resource_00508600(&resource, descriptor) == 0) return 1;
     const auto source = recording_word(pointer(resource + 8u));
+    void* voice_holder = nullptr;
     auto** returned = nr2003::menus::create_menu_voice_holder_004ed0d0(
-        reinterpret_cast<void**>(homes), pointer(resource), source, 0, 3, 0, 0x3f800000u, 0, 0,
+        &voice_holder, pointer(resource), source, 0, 3, 0, 0x3f800000u, 0, 0,
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&complete_recorded_effect_reference_00507a90)), free_slot, 0);
     const auto holder = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(returned));
     const auto previous = recording_word(pointer(free_slot + 12u));
@@ -973,29 +963,28 @@ __declspec(noinline) std::uint32_t __cdecl insert_recorded_effect_00507900(std::
         if (replacement != 0)
             recording_word(pointer(replacement + 4u)) = recording_word(pointer(replacement + 4u)) + 1u;
     }
-    release_session_object_holder_004ed160(reinterpret_cast<void**>(homes));
+    release_session_object_holder_004ed160(&voice_holder);
     const auto channel_voice = recording_word(pointer(free_slot + 12u));
     if (channel_voice != 0) {
         const auto channel = *static_cast<const volatile std::int32_t*>(&nr2003::menus::audio_channel_handle_00c01504);
         recording_word(pointer(channel_voice + 0x38u)) = static_cast<std::uint32_t>(channel);
     }
-    const auto fresh_resource = recording_word(homes + 1);
-    const auto rate_source = recording_word(pointer(fresh_resource + 8u));
+    const auto rate_source = recording_word(pointer(resource + 8u));
     const long double rate = recorded_voice_rate_004ed0a0(pointer(rate_source));
-    recording_float(homes) = static_cast<float>(rate);
-    const long double scale = static_cast<long double>(recording_float(homes + 2));
+    volatile float rate_slot = static_cast<float>(rate);
+    const long double scale = static_cast<long double>(__builtin_bit_cast(float, scale_bits));
     const long double zero = static_cast<long double>(recording_float(&nr::physics::track_zero_006ea454));
     if (!(scale > zero)) return 1;
-    const long double rounded_rate = static_cast<long double>(recording_float(homes));
+    const long double rounded_rate = static_cast<long double>(rate_slot);
     const long double fresh_zero = static_cast<long double>(recording_float(&nr::physics::track_zero_006ea454));
     if (!(rounded_rate > fresh_zero)) return 1;
-    const long double numerator = static_cast<long double>(recording_float(homes + 2));
-    const long double denominator = static_cast<long double>(recording_float(homes));
+    const long double numerator = static_cast<long double>(__builtin_bit_cast(float, scale_bits));
+    const long double denominator = static_cast<long double>(rate_slot);
     const long double ratio = numerator / denominator;
     const auto voice = recording_word(pointer(free_slot + 12u));
-    recording_float(homes + 2) = static_cast<float>(ratio);
+    const float rounded_ratio = static_cast<float>(ratio);
     const auto receiver = voice == 0 ? 0u : recording_word(pointer(voice + 8u));
-    const auto adjusted_bits = recording_word(homes + 2);
+    const auto adjusted_bits = __builtin_bit_cast(std::uint32_t, rounded_ratio);
     const auto table = recording_word(pointer(receiver));
     const auto target = recording_word(pointer(table + 0x18u));
     reinterpret_cast<void (__thiscall*)(void*, std::uint32_t)>(target)(pointer(receiver), adjusted_bits);
@@ -1058,12 +1047,9 @@ __declspec(noinline) void __cdecl recording_callback_005089a0(std::uint32_t, std
 
 namespace nr2003::network {
 // NR2003.exe 005B5150..005B51A7, 88 bytes. INT_MIN cutoff retains the native nonterminating scan.
-__declspec(noinline) void __thiscall RecordingHistoryBankView::trim_recording_history_005b5150(std::uint32_t) {
+__declspec(noinline) void __thiscall RecordingHistoryBankView::trim_recording_history_005b5150(std::uint32_t threshold) {
     const auto bank = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(this));
-    auto* homes = reinterpret_cast<volatile std::uint32_t*>(
-        static_cast<unsigned char*>(__builtin_frame_address(0)) + 8);
     auto index = (recording_word(pointer(bank)) - 1u) & 1023u;
-    const auto threshold = homes[0];
     while (static_cast<std::int32_t>(recording_word(pointer(bank + index * 35u + 39u)))
             >= static_cast<std::int32_t>(threshold)) {
         recording_word(pointer(bank + index * 35u + 39u)) = 0x80000000u;
@@ -1073,11 +1059,9 @@ __declspec(noinline) void __thiscall RecordingHistoryBankView::trim_recording_hi
 }
 
 // NR2003.exe 005B50F0..005B5148, 89 bytes. Keep forward DWORD, WORD, BYTE copies and live index reads.
-__declspec(noinline) void __thiscall RecordingHistoryBankView::append_recording_history_005b50f0(const void*) {
+__declspec(noinline) void __thiscall RecordingHistoryBankView::append_recording_history_005b50f0(const void* input_arg) {
     const auto bank = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(this));
-    auto* homes = reinterpret_cast<volatile std::uint32_t*>(
-        static_cast<unsigned char*>(__builtin_frame_address(0)) + 8);
-    const auto input = homes[0];
+    const auto input = reinterpret_cast<std::uintptr_t>(input_arg);
     const auto destination = bank + recording_word(pointer(bank)) * 35u + 8u;
     for (std::uint32_t offset = 0; offset != 32u; offset += 4u)
         recording_word(pointer(destination + offset)) = recording_word(pointer(input + offset));

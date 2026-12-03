@@ -1,5 +1,6 @@
 #include "background_configuration_file.h"
 #include "background_state_acquire.h"
+#include "embedded_car_interface.h"
 #include "game_background.h"
 #include "game_background_assist_callbacks.h"
 #include "game_current_view_rate.h"
@@ -8,9 +9,14 @@
 #include "game_server_session_step.h"
 #include "game_server_session_transition.h"
 #include "game_server_track_initialize.h"
+#include "graphics/main_model_render_particles.h"
+#include "graphics/main_model_render_quad_queue.h"
 #include "graphics/main_model_render_selection.h"
+#include "graphics/particle_system_runtime.h"
 #include "menus/application_profile.h"
 #include "menus/audio_backend_dispatch.h"
+#include "menus/audio_impact_sounds.h"
+#include "menus/audio_startup.h"
 #include "menus/audio_tick.h"
 #include "menus/session_ready.h"
 #include "menus/window_dialog_virtual.h"
@@ -18,6 +24,7 @@
 #include "network/context_protocol.h"
 #include "network/record_controller.h"
 #include "network/record_controller_phase.h"
+#include "network/recording_ambient.h"
 #include "network/recording_events.h"
 #include "network/recording_lifecycle.h"
 #include "network/recording_metadata.h"
@@ -31,6 +38,7 @@
 #include "network/socket_service.h"
 #include "physics/model_lap_discovery_value.h"
 #include "physics/model_wear.h"
+#include "physics/multibody_solver.h"
 #include "physics/pit_lane_query.h"
 #include "physics/session_collision_contacts.h"
 #include "physics/session_collision_helpers.h"
@@ -38,11 +46,15 @@
 #include "physics/track_fields.h"
 #include "physics/track_frame.h"
 #include "physics/track_model_resources.h"
+#include "physics/vehicle_damage_runtime.h"
+#include "platform_input.h"
+#include "recorded_model_activation.h"
 #include "runtime/rts.h"
 #include "session_model_geometry.h"
 #include "task_scheduler.h"
 #include "vehicle_state_startup.h"
 
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -80,6 +92,7 @@ void *__cdecl create_sound_sample_resource_004ed320(const char *, float, std::in
 std::uint32_t __cdecl load_named_stp_005d3a80(const char *, void **);
 bool __cdecl bind_bitmap_005d3930(void *, void **);
 void __cdecl prune_registered_audio_voices_004eec20();
+extern std::uint32_t profile_input_keys_00f5cd90[];
 } // namespace nr2003::menus
 
 namespace nr2003::core {
@@ -104,6 +117,9 @@ std::int32_t __cdecl set_game_background_request_0055a5b0(std::int32_t);
 std::int32_t __cdecl set_game_background_index_0055ab30(std::int32_t);
 void __cdecl suspend_foreground_requests_005f8a40();
 void __cdecl resume_foreground_requests_005f8ac0();
+void __cdecl forward_track_position_005f5a30(void *, const void *);
+void *__cdecl write_track_quaternion_005f5a60(void *, const void *);
+std::uint32_t __cdecl set_track_velocity_005f5ac0(std::uint32_t, const void *, const void *);
 void __cdecl background_sleep_005f7f90();
 bool __cdecl in_background_005f8870();
 void __cdecl request_foreground_action_005f79a0(void(__cdecl *)(void *, void *), void *, void *);
@@ -119,6 +135,7 @@ void __cdecl compose_replay_basis_005f6b50(float *, const float *, const float *
 std::uint32_t __cdecl extract_track_frame_angles_005f74c0(void *, void *, void *, const void *);
 std::uint32_t __cdecl build_track_quaternion_005f7200(void *, std::uint32_t, std::uint32_t, std::uint32_t);
 std::uint32_t __cdecl query_save_game_info_0059c870(void *);
+std::uint8_t *__fastcall finish_session_setup_calibration_00558770(std::uint8_t *);
 void __cdecl build_background_file_names_0059c990(char *, char *, std::int32_t, std::int32_t, const char *);
 void __cdecl build_background_replay_names_0059ca90(char *, char *, std::int32_t, std::int32_t, const char *);
 } // namespace nr2003::core
@@ -129,6 +146,7 @@ ClientRaceFlags *__cdecl client_race_interface_00538b30();
 std::int32_t __cdecl controller_stage_thunk_005672e0();
 SessionTransition *__cdecl default_session_transition_0055a610();
 std::uint8_t *__cdecl initialize_selected_double_00550c60();
+std::uint8_t *__cdecl selected_double_controller_0051a000();
 void __cdecl queue_record_controller_event_005acdd0(const void *);
 void __cdecl seek_replay_incident_forward_00504f40();
 void __cdecl seek_replay_incident_backward_00504f60();
@@ -168,6 +186,7 @@ std::uint8_t __cdecl model_frame_enabled_00551880();
 void __cdecl reset_model_packet_00563080(void *, std::uint32_t);
 std::uint8_t *__cdecl client_model_record_00574370(std::uint32_t);
 void __cdecl initialize_remote_client_models_005aa340();
+void __cdecl reset_client_view_00574000();
 void __cdecl clear_ambient_voices_00593470();
 void __cdecl flush_scene_effects_005ae5d0();
 void __cdecl recycle_scene_effect_005ae3f0(void *, std::uint32_t);
@@ -188,57 +207,35 @@ extern std::uint8_t track_notify_rows_00749378[];
 
 namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[];
+void __cdecl refresh_background_driver_00574020(void *);
+void __cdecl load_foreground_replay_drivers_00574c60(void *, void *);
 } // namespace nr2003::core
 
-namespace nr2003::physics {
-// Main 004348D0 / 004348C0: collision no-op update/remove slots.
-static std::uint32_t __fastcall main_collision_no_update_004348d0(void *, void *) {
-  return 0;
-}
-static void __fastcall main_collision_no_remove_004348c0(void *, void *) {}
-
-bool __fastcall query_collision_normal_distance_00579870(void *, void *,
-                                                         std::uint32_t,
-                                                         std::uint32_t,
-                                                         std::uint32_t);
-bool __fastcall query_collision_normal_00577280(void *, void *, std::uint32_t,
-                                                std::uint32_t, std::uint32_t,
-                                                std::uint32_t);
-
-namespace {
-using Word = CollisionWord;
-using core::main_zero_state_00761000;
-using core::model_material_response_00579e50;
-using menus::transform_audio_voice_vector_005f6d20;
-using menus::transform_listener_vector_005f6dc0;
-
-constexpr float variant_a_zero = 0.0f;            // Main 006EA454
-constexpr float variant_a_spring_clip = 1.3f;     // Main 006F5868 (0x3FA66666)
-
+namespace nr::physics {
 // Main 0055E1E0 (mirrors Server 0055DCF0): marshals spring state, invokes the
 // installed model evaluator in [00E84B90 + idx*4], and writes output impulse.
 float __cdecl solve_variant_model_0055e1e0(
-    float *out_force, Word stiffness_bits, float *out_point,
-    const float *in_vel, Word *state, Word model_index, float n_x, float n_y,
-    float n_z, float n_d, Word material) {
-  auto cell = [](Word offset) -> std::uint8_t * {
-    return main_zero_state_00761000 + offset;
+    float *out_force, std::uint32_t stiffness_bits, float *out_point,
+    const float *in_vel, std::uint32_t *state, std::uint32_t model_index,
+    float n_x, float n_y, float n_z, float n_d, std::uint32_t material) {
+  auto cell = [](std::uint32_t offset) -> std::uint8_t * {
+    return nr2003::core::main_zero_state_00761000 + offset;
   };
-  auto word_at = [&](Word offset) -> Word & {
-    return *reinterpret_cast<Word *>(cell(offset));
+  auto word_at = [&](std::uint32_t offset) -> std::uint32_t & {
+    return *reinterpret_cast<std::uint32_t *>(cell(offset));
   };
-  auto fptr_at = [&](Word offset) -> float * {
+  auto fptr_at = [&](std::uint32_t offset) -> float * {
     return *reinterpret_cast<float **>(cell(offset));
   };
 
   word_at(0x4a7620) = state[3];
   word_at(0x4a728c) = state[4];
   word_at(0x4a7444) = stiffness_bits;
-  const Word material_offset = model_index * 0xa39u;
+  const std::uint32_t material_offset = model_index * 0xa39u;
   word_at(0x492ce0 + material_offset) = material;
 
   float *const nx_slot = fptr_at(0x4a7628);
-  const Word callback = word_at(0x723b90 + model_index * 4u);
+  const std::uint32_t callback = word_at(0x723b90 + model_index * 4u);
   if (!nx_slot || !callback) {
     if (out_force) {
       out_force[0] = 0.0f;
@@ -262,9 +259,9 @@ float __cdecl solve_variant_model_0055e1e0(
   *fptr_at(0x4a7308) = in_vel[1];
   *fptr_at(0x4a730c) = in_vel[2];
 
-  *reinterpret_cast<Word *>(fptr_at(0x4a7538)) = state[0];
-  *reinterpret_cast<Word *>(fptr_at(0x4a753c)) = state[1];
-  *reinterpret_cast<Word *>(fptr_at(0x4a7540)) = state[2];
+  *reinterpret_cast<std::uint32_t *>(fptr_at(0x4a7538)) = state[0];
+  *reinterpret_cast<std::uint32_t *>(fptr_at(0x4a753c)) = state[1];
+  *reinterpret_cast<std::uint32_t *>(fptr_at(0x4a7540)) = state[2];
 
   reinterpret_cast<void(__cdecl *)()>(callback)();
 
@@ -279,7 +276,7 @@ float __cdecl solve_variant_model_0055e1e0(
   out_point[1] = *fptr_at(0x4a7558);
   out_point[2] = *fptr_at(0x4a755c);
 
-  const Word mode = word_at(0x4a7284);
+  const std::uint32_t mode = word_at(0x4a7284);
   auto *const state_f = reinterpret_cast<float *>(state);
   if (mode == 2u) {
     state_f[0] = out_point[0];
@@ -292,8 +289,43 @@ float __cdecl solve_variant_model_0055e1e0(
     state_f[2] = out_point[2] - scale * (*fptr_at(0x4a759c));
   }
 
-  return *fptr_at(0x4a75b4);
+  *reinterpret_cast<float *>(cell(0x493418u + material_offset)) = *fptr_at(0x4a72a0);
+  *reinterpret_cast<float *>(cell(0x49341cu + material_offset)) = *fptr_at(0x4a72a4);
+  *reinterpret_cast<float *>(cell(0x493420u + material_offset)) = *fptr_at(0x4a72a8);
+  *reinterpret_cast<float *>(cell(0x49340cu + material_offset)) = out_point[0];
+  *reinterpret_cast<float *>(cell(0x493410u + material_offset)) = out_point[1];
+  *reinterpret_cast<float *>(cell(0x493414u + material_offset)) = out_point[2];
+
+  // Stock 0055E399..0055E3D1: fabs(out_force[0]) * *(float*)0x006EA50C (0.25f) + fabs(out_force[1]).
+  return std::fabs(out_force[0]) * 0.25f + std::fabs(out_force[1]);
 }
+} // namespace nr::physics
+
+namespace nr2003::physics {
+// Main 004348D0 / 004348C0: collision no-op update/remove slots.
+static std::uint32_t __fastcall main_collision_no_update_004348d0(void *, void *) {
+  return 0;
+}
+static void __fastcall main_collision_no_remove_004348c0(void *, void *) {}
+
+bool __fastcall query_collision_normal_distance_00579870(void *, void *,
+                                                         std::uint32_t,
+                                                         std::uint32_t,
+                                                         std::uint32_t);
+bool __fastcall query_collision_normal_00577280(void *, void *, std::uint32_t,
+                                                std::uint32_t, std::uint32_t,
+                                                std::uint32_t);
+
+namespace {
+using Word = CollisionWord;
+using core::main_zero_state_00761000;
+using core::model_material_response_00579e50;
+using menus::transform_audio_voice_vector_005f6d20;
+using menus::transform_listener_vector_005f6dc0;
+using nr::physics::solve_variant_model_0055e1e0;
+
+constexpr float variant_a_zero = 0.0f;            // Main 006EA454
+constexpr float variant_a_spring_clip = 1.3f;     // Main 006F5868 (0x3FA66666)
 } // namespace
 
 // Main 00576E00..0057726F (mirrors Server 00576910): Variant A collision contact
@@ -448,6 +480,9 @@ namespace nr2003::core {
 extern char selected_player_profile_0073b6b0[];
 extern std::uint8_t server_selected_auxiliary_00c087a8[];
 extern volatile std::uint8_t low_speed_steering_ratio_enabled_0074c9a0;
+extern volatile std::uint32_t steering_ffb_mode_0074c974;
+extern volatile std::uint32_t steering_ffb_scalar_0074c980;
+extern volatile std::uint32_t steering_ffb_scalar_0074c9a4;
 
 bool __cdecl background_running_005f7c90();
 long double __cdecl background_session_clock_005672d0();
@@ -488,6 +523,8 @@ const volatile T &field_at(const void *base, std::uint32_t offset = 0) {
 
 void step_if_due(void *iface, double clock, std::uint32_t time_off = 0x0c,
                  std::uint32_t slot_off = 0x20) {
+  if (iface == nullptr)
+    return;
   const double due = *reinterpret_cast<const volatile double *>(
       static_cast<const std::uint8_t *>(iface) + time_off);
   if (due <= clock) {
@@ -532,26 +569,26 @@ std::int32_t __cdecl read_setup_angle_image_word(std::uint32_t byte_offset) {
 // interfaces whose scheduled timestamp (+0x0C / +0x1C) has been reached.
 void __cdecl phase_four_provider_00539390() {
   const double clock = static_cast<double>(background_session_clock_005672d0());
-  if (*reinterpret_cast<const volatile double *>(
-          static_cast<const std::uint8_t *>(
-              background_record_interface_00538b90(0)) +
-          0x0c) <= clock) {
-    for (std::uint32_t i = 0; i < 26; ++i)
-      step_if_due(background_record_interface_00538b90(i), clock);
+  if (auto *const rec0 = background_record_interface_00538b90(0)) {
+    if (*reinterpret_cast<const volatile double *>(
+            static_cast<const std::uint8_t *>(rec0) + 0x0c) <= clock) {
+      for (std::uint32_t i = 0; i < 26; ++i)
+        step_if_due(background_record_interface_00538b90(i), clock);
+    }
   }
-  if (*reinterpret_cast<const volatile double *>(
-          static_cast<const std::uint8_t *>(
-              background_named_interface_00538b70(0)) +
-          0x0c) <= clock) {
-    for (std::uint32_t i = 0; i < 2; ++i)
-      step_if_due(background_named_interface_00538b70(i), clock);
+  if (auto *const named0 = background_named_interface_00538b70(0)) {
+    if (*reinterpret_cast<const volatile double *>(
+            static_cast<const std::uint8_t *>(named0) + 0x0c) <= clock) {
+      for (std::uint32_t i = 0; i < 2; ++i)
+        step_if_due(background_named_interface_00538b70(i), clock);
+    }
   }
-  if (*reinterpret_cast<const volatile double *>(
-          static_cast<const std::uint8_t *>(
-              background_player_interface_00538b80(0)) +
-          0x0c) <= clock) {
-    for (std::uint32_t i = 0; i < 2; ++i)
-      step_if_due(background_player_interface_00538b80(i), clock);
+  if (auto *const player0 = background_player_interface_00538b80(0)) {
+    if (*reinterpret_cast<const volatile double *>(
+            static_cast<const std::uint8_t *>(player0) + 0x0c) <= clock) {
+      for (std::uint32_t i = 0; i < 2; ++i)
+        step_if_due(background_player_interface_00538b80(i), clock);
+    }
   }
   step_if_due(background_auxiliary_interface_00538b60(), clock);
   step_if_due(network::record_controller_receiver_00538b50(), clock);
@@ -604,6 +641,515 @@ void __cdecl phase_four_provider_00550b30() {
       nullptr);
 }
 
+namespace {
+struct RenderCarPoseSnapshot {
+  float prev_pos[3];
+  float cur_pos[3];
+  float vel[3];
+  float prev_quat[4]; // x, y, z, w
+  float cur_quat[4];  // x, y, z, w
+  float prev_s;
+  float cur_s;
+  float prev_d;
+  float cur_d;
+  float prev_track_z;
+  float cur_track_z;
+  // Sub-tick animated channels matching stock NR2003.exe 005BA170..005BA6C4
+  // (CurrentViewSnapshotInterpolation::interpolate_005ba170).
+  float prev_steer;
+  float cur_steer;
+  float prev_rpm;
+  float cur_rpm;
+  float prev_wheel_z[4];
+  float cur_wheel_z[4];
+  float prev_wheel_spin[4];
+  float cur_wheel_spin[4];
+  float wheel_omega[4];
+  float prev_head_pos[3];
+  float cur_head_pos[3];
+  float prev_head_pitch;
+  float cur_head_pitch;
+  float prev_head_roll;
+  float cur_head_roll;
+  float prev_body_pitch;
+  float cur_body_pitch;
+  float prev_body_roll;
+  float cur_body_roll;
+  std::uint8_t valid;
+};
+
+struct RenderPoseSnapshotTable {
+  std::atomic<std::uint32_t> seq{0u};
+  std::uint64_t end_rdtsc{0ull};
+  std::uint64_t tick_cycles{0ull};
+  std::uint64_t prev_wake_tsc{0ull};
+  RenderCarPoseSnapshot cars[48]{};
+};
+
+RenderPoseSnapshotTable g_render_pose_snapshot{};
+RenderPoseSnapshotTable g_replay_render_pose_snapshot{};
+
+struct FrozenRenderPoseFrame {
+  bool active{false};
+  float alpha{1.0f};
+  RenderCarPoseSnapshot cars[48]{};
+};
+
+FrozenRenderPoseFrame g_frozen_render_frame{};
+
+float compute_render_pose_alpha(std::uint64_t end_rdtsc,
+                                std::uint64_t tick_cycles,
+                                bool is_replay) {
+  if ((!is_replay && game_background_phase_0055a5a0() == 5) ||
+      tick_cycles == 0ull || end_rdtsc == 0ull)
+    return 1.0f;
+  const std::uint64_t now_tsc = rdtsc_005cfcfc();
+  // Match stock NR2003.exe 005B9F27..005B9F85 (refresh_current_view_rate_005b9ed0):
+  // elapsed = sel_ts - counter, alpha = 1.0 - elapsed / interval, with small
+  // extrapolation margin instead of hard-clamping at [0, 1] so slightly late
+  // 36Hz ticks never freeze for a frame and snap on the next tick.
+  const std::int64_t interval = static_cast<std::int64_t>(tick_cycles);
+  std::int64_t elapsed = static_cast<std::int64_t>(end_rdtsc - now_tsc);
+  const std::int64_t lower = -(interval >> 2);              // alpha <= 1.25 (~6.9ms late)
+  const std::int64_t upper = interval + (interval >> 3);    // alpha >= -0.125
+  if (elapsed < lower)
+    elapsed = lower;
+  else if (elapsed > upper)
+    elapsed = upper;
+  return static_cast<float>(
+      1.0 - static_cast<double>(elapsed) / static_cast<double>(interval));
+}
+
+float wrap_lerp_angle_f(float a0, float a1, float alpha) {
+  constexpr float kPi = 3.14159265358979323846f;
+  constexpr float kTwoPi = 6.28318530717958647692f;
+  float diff = a1 - a0;
+  if (diff > kPi)
+    diff -= kTwoPi;
+  else if (diff < -kPi)
+    diff += kTwoPi;
+  float res = a0 + diff * alpha;
+  if (res > kPi)
+    res -= kTwoPi;
+  else if (res < -kPi)
+    res += kTwoPi;
+  return res;
+}
+
+void interpolate_render_car_pose(const RenderCarPoseSnapshot &snap, float alpha,
+                                 float out_pos[3], float out_vel[3],
+                                 float out_quat[4], float *out_s, float *out_d,
+                                 float *out_track_z) {
+  for (unsigned k = 0; k < 3u; ++k) {
+    out_pos[k] = snap.prev_pos[k] + (snap.cur_pos[k] - snap.prev_pos[k]) * alpha;
+    if (out_vel)
+      out_vel[k] = snap.vel[k];
+  }
+  const float dot = snap.prev_quat[0] * snap.cur_quat[0] +
+                    snap.prev_quat[1] * snap.cur_quat[1] +
+                    snap.prev_quat[2] * snap.cur_quat[2] +
+                    snap.prev_quat[3] * snap.cur_quat[3];
+  const float sign = (dot < 0.0f) ? -1.0f : 1.0f;
+  float q[4];
+  for (unsigned k = 0; k < 4u; ++k)
+    q[k] = snap.prev_quat[k] + (sign * snap.cur_quat[k] - snap.prev_quat[k]) * alpha;
+  const float n2 = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
+  if (n2 > 1e-8f) {
+    const float inv_n = 1.0f / std::sqrt(n2);
+    for (unsigned k = 0; k < 4u; ++k)
+      out_quat[k] = q[k] * inv_n;
+  } else {
+    for (unsigned k = 0; k < 4u; ++k)
+      out_quat[k] = snap.cur_quat[k];
+  }
+  if (out_s) {
+    const float ds = snap.cur_s - snap.prev_s;
+    *out_s = (std::fabs(ds) > 100.0f) ? snap.cur_s : (snap.prev_s + ds * alpha);
+  }
+  if (out_d)
+    *out_d = snap.prev_d + (snap.cur_d - snap.prev_d) * alpha;
+  if (out_track_z)
+    *out_track_z = snap.prev_track_z + (snap.cur_track_z - snap.prev_track_z) * alpha;
+}
+
+void interpolate_render_car_anim(const RenderCarPoseSnapshot &snap, float alpha,
+                                 float *out_steer, float *out_rpm,
+                                 float out_wheel_z[4], float out_wheel_spin[4],
+                                 float out_head_pos[3], float *out_head_pitch,
+                                 float *out_head_roll, float *out_body_pitch,
+                                 float *out_body_roll) {
+  if (out_steer)
+    *out_steer = snap.prev_steer + (snap.cur_steer - snap.prev_steer) * alpha;
+  if (out_rpm)
+    *out_rpm = snap.prev_rpm + (snap.cur_rpm - snap.prev_rpm) * alpha;
+  if (out_wheel_z) {
+    for (unsigned w = 0; w < 4u; ++w)
+      out_wheel_z[w] = snap.prev_wheel_z[w] +
+                       (snap.cur_wheel_z[w] - snap.prev_wheel_z[w]) * alpha;
+  }
+  if (out_wheel_spin) {
+    // Match stock NR2003.exe 005BA570..005BA680: integrate wheel phase from
+    // wheel_omega * (1 / task_rate) * alpha and wrap modulo 2*pi.
+    const std::int32_t rate = network::task_rate_005f7c50();
+    const float inv_rate = (rate > 0) ? (1.0f / static_cast<float>(rate)) : (1.0f / 36.0f);
+    constexpr float kTwoPi = 6.28318530717958647692f;
+    constexpr float kInvTwoPi = 0.15915494309189533577f;
+    for (unsigned w = 0; w < 4u; ++w) {
+      const float omega = snap.wheel_omega[w];
+      if (std::isfinite(omega) && std::fabs(omega) > 1e-4f) {
+        float phase = snap.prev_wheel_spin[w] + omega * inv_rate * alpha;
+        const float turns = std::round(phase * kInvTwoPi);
+        if (turns != 0.0f)
+          phase -= turns * kTwoPi;
+        out_wheel_spin[w] = phase;
+      } else {
+        out_wheel_spin[w] =
+            wrap_lerp_angle_f(snap.prev_wheel_spin[w], snap.cur_wheel_spin[w], alpha);
+      }
+    }
+  }
+  if (out_head_pos) {
+    for (unsigned k = 0; k < 3u; ++k)
+      out_head_pos[k] = snap.prev_head_pos[k] +
+                        (snap.cur_head_pos[k] - snap.prev_head_pos[k]) * alpha;
+  }
+  if (out_head_pitch)
+    *out_head_pitch =
+        wrap_lerp_angle_f(snap.prev_head_pitch, snap.cur_head_pitch, alpha);
+  if (out_head_roll)
+    *out_head_roll =
+        wrap_lerp_angle_f(snap.prev_head_roll, snap.cur_head_roll, alpha);
+  if (out_body_pitch)
+    *out_body_pitch =
+        wrap_lerp_angle_f(snap.prev_body_pitch, snap.cur_body_pitch, alpha);
+  if (out_body_roll)
+    *out_body_roll =
+        wrap_lerp_angle_f(snap.prev_body_roll, snap.cur_body_roll, alpha);
+}
+
+void publish_render_pose_snapshot_impl(RenderPoseSnapshotTable &table,
+                                       bool is_replay) {
+  const std::uint64_t now_tsc = rdtsc_005cfcfc();
+  const std::uint64_t cpu_hz = task_cpu_rate_005f7fb0();
+  const std::int32_t rate = network::task_rate_005f7c50();
+  const std::uint64_t nominal_tick_cycles =
+      (rate > 0 && cpu_hz > 0ull) ? (cpu_hz / static_cast<std::uint64_t>(rate)) : 0ull;
+
+  // Use the phase-locked task timer grid (game_wake_0055a640 == expected_task_wake_005f7ff0,
+  // or recorded_deadline_005aa900 in replay) exactly like stock read_current_view_00599a80
+  // and refresh_current_view_rate_005b9ed0, avoiding OS Sleep() wake-up jitter.
+  const std::uint64_t wake_tsc =
+      is_replay ? network::recorded_deadline_005aa900() : game_wake_0055a640();
+  std::uint64_t end_rdtsc = now_tsc + nominal_tick_cycles;
+  std::uint64_t tick_cycles = nominal_tick_cycles;
+  if (wake_tsc != 0ull && nominal_tick_cycles > 0ull) {
+    end_rdtsc = wake_tsc;
+    const std::uint64_t prev_wake = table.prev_wake_tsc;
+    if (prev_wake != 0ull && wake_tsc > prev_wake) {
+      const std::uint64_t delta = wake_tsc - prev_wake;
+      if (delta >= (nominal_tick_cycles >> 2) &&
+          delta <= (nominal_tick_cycles << 4)) {
+        tick_cycles = delta;
+      }
+    }
+    table.prev_wake_tsc = wake_tsc;
+  }
+
+  std::uint8_t *const aux_base =
+      is_replay ? (main_zero_state_00761000 + (0x00e4d4c8u - 0x00761000u))
+                : server_selected_auxiliary_00c087a8;
+
+  table.seq.fetch_add(1u, std::memory_order_release);
+  table.end_rdtsc = end_rdtsc;
+  table.tick_cycles = tick_cycles;
+  for (std::uint32_t i = 0; i < 48u; ++i) {
+    auto &dst = table.cars[i];
+    auto *const model =
+        is_replay ? reinterpret_cast<std::uint8_t *>(network::recorded_model_at_005aa360(i))
+                  : server_model_interface_00562f70(i);
+    if (model == nullptr || field_at<std::uint8_t>(model, 0x59a) == 0u ||
+        field_at<std::uint8_t *>(model, 0x5ae) == nullptr) {
+      dst.valid = 0u;
+      continue;
+    }
+    const auto slot = field_at<std::uint32_t>(model, 0x5b2);
+    if (slot >= 48u) {
+      dst.valid = 0u;
+      continue;
+    }
+    const auto *const aux = aux_base + slot * 0x32cu;
+    const auto *const cur = aux + 0x164u;
+    const auto *const aux_prev = aux + 0x0ccu;
+
+    const float cx = field_at<float>(cur, 0x00u);
+    const float cy = field_at<float>(cur, 0x04u);
+    const float cz = field_at<float>(cur, 0x08u);
+    if (cx == 0.0f && cy == 0.0f && cz == 0.0f) {
+      dst.valid = 0u;
+      continue;
+    }
+
+    const float cur_steer = field_at<float>(model, 0x1554u);
+    const float cur_rpm = field_at<float>(model, 0x1508u);
+    float cur_wz[4], cur_ws[4], cur_wo[4];
+    for (unsigned w = 0; w < 4u; ++w) {
+      cur_wz[w] = field_at<float>(model, 0x1558u + 4u * w);
+      cur_ws[w] = field_at<float>(model, 0x1568u + 4u * w);
+      cur_wo[w] = field_at<float>(model, 0x1578u + 4u * w);
+    }
+    const float cur_hp[3] = {field_at<float>(model, 0x153cu),
+                             field_at<float>(model, 0x1540u),
+                             field_at<float>(model, 0x1544u)};
+    const float cur_head_pitch = field_at<float>(model, 0x154cu);
+    const float cur_head_roll = field_at<float>(model, 0x1550u);
+    const float cur_body_pitch = field_at<float>(model, 0x1534u);
+    const float cur_body_roll = field_at<float>(model, 0x1538u);
+
+    // True double-buffered previous pose: prefer the previous snapshot's cur_*
+    // (guarantees prev(N) == cur(N-1) even when AI advance_005a0b60 switches
+    // aux+0xcc to aux+0x27c), falling back to aux+0xcc only on initial spawn.
+    bool use_prev_snap = false;
+    if (dst.valid != 0u) {
+      const float sdx = cx - dst.cur_pos[0];
+      const float sdy = cy - dst.cur_pos[1];
+      const float sdz = cz - dst.cur_pos[2];
+      use_prev_snap = (sdx * sdx + sdy * sdy + sdz * sdz < 625.0f);
+    }
+
+    if (use_prev_snap) {
+      for (unsigned k = 0; k < 3u; ++k) {
+        dst.prev_pos[k] = dst.cur_pos[k];
+        dst.prev_head_pos[k] = dst.cur_head_pos[k];
+      }
+      for (unsigned k = 0; k < 4u; ++k) {
+        dst.prev_quat[k] = dst.cur_quat[k];
+        dst.prev_wheel_z[k] = dst.cur_wheel_z[k];
+        dst.prev_wheel_spin[k] = dst.cur_wheel_spin[k];
+      }
+      dst.prev_s = dst.cur_s;
+      dst.prev_d = dst.cur_d;
+      dst.prev_track_z = dst.cur_track_z;
+      dst.prev_steer = dst.cur_steer;
+      dst.prev_rpm = dst.cur_rpm;
+      dst.prev_head_pitch = dst.cur_head_pitch;
+      dst.prev_head_roll = dst.cur_head_roll;
+      dst.prev_body_pitch = dst.cur_body_pitch;
+      dst.prev_body_roll = dst.cur_body_roll;
+    } else {
+      const float px = field_at<float>(aux_prev, 0x00u);
+      const float py = field_at<float>(aux_prev, 0x04u);
+      const float pz = field_at<float>(aux_prev, 0x08u);
+      const float dx = cx - px;
+      const float dy = cy - py;
+      const float dz = cz - pz;
+      const bool aux_prev_ok =
+          (px != 0.0f || py != 0.0f || pz != 0.0f) &&
+          (dx * dx + dy * dy + dz * dz < 625.0f);
+      dst.prev_pos[0] = aux_prev_ok ? px : cx;
+      dst.prev_pos[1] = aux_prev_ok ? py : cy;
+      dst.prev_pos[2] = aux_prev_ok ? pz : cz;
+      for (unsigned k = 0; k < 4u; ++k) {
+        const float cq = field_at<float>(cur, 0x7cu + k * 4u);
+        dst.prev_quat[k] = aux_prev_ok ? field_at<float>(aux_prev, 0x7cu + k * 4u) : cq;
+        dst.prev_wheel_z[k] = cur_wz[k];
+        dst.prev_wheel_spin[k] = cur_ws[k];
+      }
+      for (unsigned k = 0; k < 3u; ++k)
+        dst.prev_head_pos[k] = cur_hp[k];
+      dst.prev_s = aux_prev_ok ? field_at<float>(aux_prev, 0x3cu) : field_at<float>(cur, 0x3cu);
+      dst.prev_d = aux_prev_ok ? field_at<float>(aux_prev, 0x40u) : field_at<float>(cur, 0x40u);
+      dst.prev_track_z = aux_prev_ok ? field_at<float>(aux_prev, 0x20u) : field_at<float>(cur, 0x20u);
+      dst.prev_steer = cur_steer;
+      dst.prev_rpm = cur_rpm;
+      dst.prev_head_pitch = cur_head_pitch;
+      dst.prev_head_roll = cur_head_roll;
+      dst.prev_body_pitch = cur_body_pitch;
+      dst.prev_body_roll = cur_body_roll;
+    }
+
+    dst.cur_pos[0] = cx;
+    dst.cur_pos[1] = cy;
+    dst.cur_pos[2] = cz;
+    dst.vel[0] = field_at<float>(cur, 0x0cu);
+    dst.vel[1] = field_at<float>(cur, 0x10u);
+    dst.vel[2] = field_at<float>(cur, 0x14u);
+    for (unsigned k = 0; k < 4u; ++k) {
+      dst.cur_quat[k] = field_at<float>(cur, 0x7cu + k * 4u);
+      dst.cur_wheel_z[k] = cur_wz[k];
+      dst.cur_wheel_spin[k] = cur_ws[k];
+      dst.wheel_omega[k] = cur_wo[k];
+    }
+    for (unsigned k = 0; k < 3u; ++k)
+      dst.cur_head_pos[k] = cur_hp[k];
+    dst.cur_steer = cur_steer;
+    dst.cur_rpm = cur_rpm;
+    dst.cur_head_pitch = cur_head_pitch;
+    dst.cur_head_roll = cur_head_roll;
+    dst.cur_body_pitch = cur_body_pitch;
+    dst.cur_body_roll = cur_body_roll;
+
+    const float pq_n2 = dst.prev_quat[0] * dst.prev_quat[0] +
+                        dst.prev_quat[1] * dst.prev_quat[1] +
+                        dst.prev_quat[2] * dst.prev_quat[2] +
+                        dst.prev_quat[3] * dst.prev_quat[3];
+    if (pq_n2 < 0.25f) {
+      for (unsigned k = 0; k < 4u; ++k)
+        dst.prev_quat[k] = dst.cur_quat[k];
+    }
+
+    dst.cur_s = field_at<float>(cur, 0x3cu);
+    dst.cur_d = field_at<float>(cur, 0x40u);
+    dst.cur_track_z = field_at<float>(cur, 0x20u);
+    dst.valid = 1u;
+  }
+  table.seq.fetch_add(1u, std::memory_order_release);
+}
+
+void publish_render_pose_snapshot() {
+  publish_render_pose_snapshot_impl(g_render_pose_snapshot, false);
+}
+
+void begin_render_pose_frame_from(RenderPoseSnapshotTable &table,
+                                  bool is_replay) {
+  std::uint64_t end_rdtsc = 0ull;
+  std::uint64_t tick_cycles = 0ull;
+  bool copied = false;
+  for (int attempt = 0; attempt < 6; ++attempt) {
+    const std::uint32_t s1 = table.seq.load(std::memory_order_acquire);
+    if ((s1 & 1u) != 0u)
+      continue;
+    std::memcpy(g_frozen_render_frame.cars, table.cars,
+                sizeof(g_frozen_render_frame.cars));
+    end_rdtsc = table.end_rdtsc;
+    tick_cycles = table.tick_cycles;
+    std::atomic_thread_fence(std::memory_order_acquire);
+    const std::uint32_t s2 = table.seq.load(std::memory_order_acquire);
+    if (s1 == s2) {
+      copied = true;
+      break;
+    }
+  }
+  if (copied) {
+    g_frozen_render_frame.alpha =
+        compute_render_pose_alpha(end_rdtsc, tick_cycles, is_replay);
+    g_frozen_render_frame.active = true;
+  } else {
+    g_frozen_render_frame.active = false;
+  }
+}
+} // namespace
+
+void __cdecl publish_replay_render_pose_snapshot_0055bfd0() {
+  publish_render_pose_snapshot_impl(g_replay_render_pose_snapshot, true);
+}
+
+// Freeze all 48 car snapshots + a single rdtsc alpha once at the start of a
+// foreground render frame so camera evaluation and all 48 car 3DO transforms
+// sample the exact same instant (eliminating camera-vs-car relative jitter).
+void __cdecl begin_render_pose_frame_0055bfd0() {
+  begin_render_pose_frame_from(g_render_pose_snapshot, false);
+}
+
+void __cdecl begin_replay_render_pose_frame_0055bfd0() {
+  begin_render_pose_frame_from(g_replay_render_pose_snapshot, true);
+}
+
+void __cdecl end_render_pose_frame_0055bfd0() {
+  g_frozen_render_frame.active = false;
+}
+
+// Tear-free sub-tick interpolated pose reader for foreground 3D rendering of BOTH
+// the player car and AI cars (live and replay).
+bool __cdecl sample_interpolated_car_pose_0055bfd0(
+    std::uint32_t car_idx, float out_pos[3], float out_vel[3], float out_quat[4],
+    float *out_s, float *out_d, float *out_track_z) {
+  if (car_idx >= 48u)
+    return false;
+  if (g_frozen_render_frame.active) {
+    const auto &snap = g_frozen_render_frame.cars[car_idx];
+    if (snap.valid == 0u)
+      return false;
+    interpolate_render_car_pose(snap, g_frozen_render_frame.alpha, out_pos,
+                                out_vel, out_quat, out_s, out_d, out_track_z);
+    return true;
+  }
+
+  RenderCarPoseSnapshot snap{};
+  std::uint64_t end_rdtsc = 0ull;
+  std::uint64_t tick_cycles = 0ull;
+  bool copied = false;
+  for (int attempt = 0; attempt < 6; ++attempt) {
+    const std::uint32_t s1 = g_render_pose_snapshot.seq.load(std::memory_order_acquire);
+    if ((s1 & 1u) != 0u)
+      continue;
+    snap = g_render_pose_snapshot.cars[car_idx];
+    end_rdtsc = g_render_pose_snapshot.end_rdtsc;
+    tick_cycles = g_render_pose_snapshot.tick_cycles;
+    std::atomic_thread_fence(std::memory_order_acquire);
+    const std::uint32_t s2 = g_render_pose_snapshot.seq.load(std::memory_order_acquire);
+    if (s1 == s2) {
+      copied = true;
+      break;
+    }
+  }
+  if (!copied || snap.valid == 0u)
+    return false;
+
+  const float alpha = compute_render_pose_alpha(end_rdtsc, tick_cycles, false);
+  interpolate_render_car_pose(snap, alpha, out_pos, out_vel, out_quat, out_s,
+                              out_d, out_track_z);
+  return true;
+}
+
+// Tear-free sub-tick interpolated animation reader (steering wheel, wheels,
+// suspension Z, tach RPM, cockpit driver head offset & pitch/roll) matching
+// stock NR2003.exe 005BA170..005BA6C4.
+bool __cdecl sample_interpolated_car_anim_0055bfd0(
+    std::uint32_t car_idx, float *out_steer, float *out_rpm,
+    float out_wheel_z[4], float out_wheel_spin[4], float out_head_pos[3],
+    float *out_head_pitch, float *out_head_roll, float *out_body_pitch,
+    float *out_body_roll) {
+  if (car_idx >= 48u)
+    return false;
+  if (g_frozen_render_frame.active) {
+    const auto &snap = g_frozen_render_frame.cars[car_idx];
+    if (snap.valid == 0u)
+      return false;
+    interpolate_render_car_anim(snap, g_frozen_render_frame.alpha, out_steer,
+                                out_rpm, out_wheel_z, out_wheel_spin,
+                                out_head_pos, out_head_pitch, out_head_roll,
+                                out_body_pitch, out_body_roll);
+    return true;
+  }
+
+  RenderCarPoseSnapshot snap{};
+  std::uint64_t end_rdtsc = 0ull;
+  std::uint64_t tick_cycles = 0ull;
+  bool copied = false;
+  for (int attempt = 0; attempt < 6; ++attempt) {
+    const std::uint32_t s1 = g_render_pose_snapshot.seq.load(std::memory_order_acquire);
+    if ((s1 & 1u) != 0u)
+      continue;
+    snap = g_render_pose_snapshot.cars[car_idx];
+    end_rdtsc = g_render_pose_snapshot.end_rdtsc;
+    tick_cycles = g_render_pose_snapshot.tick_cycles;
+    std::atomic_thread_fence(std::memory_order_acquire);
+    const std::uint32_t s2 = g_render_pose_snapshot.seq.load(std::memory_order_acquire);
+    if (s1 == s2) {
+      copied = true;
+      break;
+    }
+  }
+  if (!copied || snap.valid == 0u)
+    return false;
+
+  const float alpha = compute_render_pose_alpha(end_rdtsc, tick_cycles, false);
+  interpolate_render_car_anim(snap, alpha, out_steer, out_rpm, out_wheel_z,
+                              out_wheel_spin, out_head_pos, out_head_pitch,
+                              out_head_roll, out_body_pitch, out_body_roll);
+  return true;
+}
+
 // Main 0055BFD0..0055C204: advances phase-four background simulation clock,
 // alternate session engine, all 48 auxiliary model rows, and active model render state.
 void __cdecl phase_four_provider_0055bfd0() {
@@ -646,6 +1192,8 @@ void __cdecl phase_four_provider_0055bfd0() {
         server_selected_auxiliary_00c087a8 + slot * 0x32cu);
     if (aux->query_state_005a13f0(&state) != 0) {
       field_at<std::uint8_t *>(model, 0x5ae) = state;
+      if (field_at<std::uint32_t>(model, 4) == 0)
+        network::link_client_model_00563620(model);
       network::update_recorded_model_render_005637e0(model, 0);
       if (emit_event)
         network::queue_record_controller_event_005acdd0(model + 0x1493);
@@ -655,6 +1203,27 @@ void __cdecl phase_four_provider_0055bfd0() {
       field_at<std::uint8_t *>(model, 0x5ae) = nullptr;
     }
   }
+  publish_render_pose_snapshot();
+
+  // Stock 0055C347: process client/player collision damage events (00BF39F0),
+  // wheel/suspension damage queue (00BEF3B8), controller damage delays (00BF39EC),
+  // and fuel fire ignition checks (0054A2A0).
+  nr::physics::process_client_damage_events_00549c40();
+
+  // Stock 0055C380..0055C3B8: update live replay view, step all phase-four
+  // background interfaces (including client_race_interface_00538b30 for live
+  // session clock/timer progression), and update ambient/car audio voices.
+  if ((nr::physics::check_default_model_00502460() & 0xff) == 0) {
+    extern void __fastcall update_replay_view_005697e0(void *);
+    update_replay_view_005697e0(network::default_session_transition_0055a610());
+  }
+  // Stock 0055C395..0055C3A9: gearshift audio, primary particles, 3D debris, quad/skid flush.
+  menus::play_pending_gearshift_sound_005503f0();
+  network::update_primary_particles_00583b30();
+  network::update_debris_particles_00585b50();
+  network::flush_model_render_quad_stage_005b5920();
+  phase_four_provider_00539390();
+  network::update_ambient_voices_00593510(0);
 }
 
 // Main 0059EF30..0059F081, 338 bytes: populates the 12-byte out-of-car info
@@ -830,13 +1399,60 @@ void __cdecl read_current_view_00599a80(void **out_snapshot, std::uint32_t) {
   *out_snapshot = cur_row;
 }
 
-// Main 004888F0..0048891C, 45 bytes: checks player profile and controls readiness,
-// returning the foreground window state object at 008C5BD0.
+// Main 004888F0..0048891C, 45 bytes: loads players\<lastPlayer>\player.ini
+// (group 20) and controls.cfg (0043F1C0), checks player profile and controls
+// readiness, applies startup graphics, control assists, and audio options
+// (matching stock 00444BB0 -> 00444FA3..00444FAD / server_player_profile_load),
+// and returns the foreground window state object at 008C5BD0.
+void __cdecl apply_player_graphics_00441e50();
+std::uint32_t __cdecl apply_control_assists_00443180();
+std::int32_t __cdecl load_player_controls_0043f1c0();
+
 void *__cdecl foreground_window_004888f0() {
   static volatile std::uint8_t player_profile_missing_0073b6aa = 1;
   static volatile std::uint8_t player_controls_missing_0073b6ab = 1;
-  player_profile_missing_0073b6aa = (selected_player_profile_0073b6b0[0] == '\0') ? 1u : 0u;
+
+  const char *const home = ::fileGetHomeDir();
+  bool loaded_player = false;
+  if (home && home[0] != '\0') {
+    if (selected_player_profile_0073b6b0[0] == '\0' &&
+        static_cast<int>(::fileChDir(home)) != 0 &&
+        static_cast<int>(::fileChDir("players")) != 0) {
+      char found_dir[260] = {};
+      if (static_cast<int>(::fileFindFirstDir(found_dir, "*")) != 0) {
+        do {
+          if (found_dir[0] != '\0' && found_dir[0] != '.') {
+            if (static_cast<int>(::fileChDir(found_dir)) != 0) {
+              const bool has_ini = ::fileExists("player.ini");
+              ::fileChDir("..");
+              if (has_ini) {
+                std::strncpy(selected_player_profile_0073b6b0, found_dir, 0x404u);
+                selected_player_profile_0073b6b0[0x404u] = '\0';
+                break;
+              }
+            }
+          }
+        } while (static_cast<int>(::fileFindNextDir(found_dir)) != 0);
+        ::fileFindDone();
+      }
+      ::fileChDir(home);
+    }
+
+    if (selected_player_profile_0073b6b0[0] != '\0' &&
+        static_cast<int>(::fileChDir(home)) != 0 &&
+        static_cast<int>(::fileChDir("players")) != 0 &&
+        static_cast<int>(::fileChDir(selected_player_profile_0073b6b0)) != 0) {
+      loaded_player = (static_cast<int>(::ProfileManager::Load(20, "player.ini")) != 0);
+      ::fileChDir(home);
+    }
+  }
+
+  load_player_controls_0043f1c0();
+  player_profile_missing_0073b6aa = loaded_player ? 0u : 1u;
   player_controls_missing_0073b6ab = session_ready_0043f840() ? 0u : 1u;
+  apply_player_graphics_00441e50();
+  apply_control_assists_00443180();
+  nr2003::menus::apply_audio_options_00443fc0();
   return main_zero_state_00761000 + (0x008c5bd0 - 0x00761000);
 }
 
@@ -956,22 +1572,34 @@ void __cdecl cb_005bb710(std::uint32_t payload) {
   const auto target = *reinterpret_cast<const std::int32_t *>(payload);
   network::seek_replay_checkpoint_at_00502fb0(target, 0);
 }
+// Stock NR2003.exe 005BBAC0..005BBB00 (slot 050): set active camera kind on
+// recording_transition_00503470 (replay, 0.2f blend) or default_session_transition_0055a610 (live, 0.0f).
 void __cdecl cb_005bbac0(std::uint32_t payload) {
   (void)game_background_phase_0055a5a0();
+  const auto cam = *reinterpret_cast<const std::uint32_t *>(payload);
   if (nr::physics::check_default_model_00502460() != 0) {
-    const auto cam = *reinterpret_cast<const std::uint32_t *>(payload);
     network::recording_transition_00503470()->set_linked_00568d10(cam, 0, 0.2f);
+  } else {
+    network::default_session_transition_0055a610()->set_linked_00568d10(cam, 0, 0.0f);
   }
 }
+// Stock NR2003.exe 005BBBD0..005BBC4A (slot 053): set focused car model on
+// recording_transition_00503470 (replay) or default_session_transition_0055a610 (live).
 void __cdecl cb_005bbbd0(std::uint32_t payload) {
   (void)game_background_phase_0055a5a0();
+  const auto idx = *reinterpret_cast<const std::uint32_t *>(payload);
   if (nr::physics::check_default_model_00502460() != 0) {
-    const auto idx = *reinterpret_cast<const std::uint32_t *>(payload);
     void *const model = (idx == 0xffffffffu) ? nullptr : network::recorded_model_at_005aa360(idx);
     auto *const tr = network::recording_transition_00503470();
     tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, model);
+  } else {
+    void *const model = (idx == 0xffffffffu) ? nullptr : server_model_interface_00562f70(idx);
+    auto *const tr = network::default_session_transition_0055a610();
+    tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, model);
   }
 }
+// Stock NR2003.exe 005BBC50..005BBE32 (slot 054): advance focused car model on
+// recording_transition_00503470 (replay) or default_session_transition_0055a610 (live).
 void __cdecl cb_005bbc50(std::uint32_t) {
   (void)game_background_phase_0055a5a0();
   if (nr::physics::check_default_model_00502460() != 0) {
@@ -980,9 +1608,44 @@ void __cdecl cb_005bbc50(std::uint32_t) {
     if (cur != nullptr && field_at<std::uintptr_t>(cur, 4) != 0) {
       auto *const next = reinterpret_cast<void *>(field_at<std::uintptr_t>(cur, 4) - 4u);
       tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, next);
+      return;
     }
+    std::uint32_t sel = static_cast<std::uint32_t>(selected_server_model_0055ab00());
+    auto *mdl = reinterpret_cast<std::uint8_t *>(network::recorded_model_at_005aa360(sel));
+    if (mdl == nullptr || field_at<std::uintptr_t>(mdl, 4) == 0) {
+      for (std::uint32_t i = 0; i < 48u; ++i) {
+        auto *const cand = reinterpret_cast<std::uint8_t *>(network::recorded_model_at_005aa360(i));
+        if (cand != nullptr && field_at<std::uintptr_t>(cand, 4) != 0) {
+          sel = field_at<std::uint32_t>(cand, 0x5b2);
+          break;
+        }
+      }
+    }
+    tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, network::recorded_model_at_005aa360(sel));
+  } else {
+    auto *const tr = network::default_session_transition_0055a610();
+    auto *const cur = field_at<std::uint8_t *>(tr, 0x0c);
+    if (cur != nullptr && field_at<std::uintptr_t>(cur, 4) != 0) {
+      auto *const next = reinterpret_cast<void *>(field_at<std::uintptr_t>(cur, 4) - 4u);
+      tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, next);
+      return;
+    }
+    std::uint32_t sel = static_cast<std::uint32_t>(selected_server_model_0055ab00());
+    auto *mdl = server_model_interface_00562f70(sel);
+    if (mdl == nullptr || field_at<std::uintptr_t>(mdl, 4) == 0) {
+      for (std::uint32_t i = 0; i < 48u; ++i) {
+        auto *const cand = server_model_interface_00562f70(i);
+        if (cand != nullptr && field_at<std::uintptr_t>(cand, 4) != 0) {
+          sel = field_at<std::uint32_t>(cand, 0x5b2);
+          break;
+        }
+      }
+    }
+    tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, server_model_interface_00562f70(sel));
   }
 }
+// Stock NR2003.exe 005BBE40..005BC022 (slot 055): retreat focused car model on
+// recording_transition_00503470 (replay) or default_session_transition_0055a610 (live).
 void __cdecl cb_005bbe40(std::uint32_t) {
   (void)game_background_phase_0055a5a0();
   if (nr::physics::check_default_model_00502460() != 0) {
@@ -992,7 +1655,41 @@ void __cdecl cb_005bbe40(std::uint32_t) {
       const auto prev_link = field_at<std::uintptr_t>(cur, 8);
       void *const prev = prev_link ? reinterpret_cast<void *>(prev_link - 4u) : nullptr;
       tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, prev);
+      return;
     }
+    std::uint32_t sel = static_cast<std::uint32_t>(selected_server_model_0055ab00());
+    auto *mdl = reinterpret_cast<std::uint8_t *>(network::recorded_model_at_005aa360(sel));
+    if (mdl == nullptr || field_at<std::uintptr_t>(mdl, 4) == 0) {
+      for (std::uint32_t i = 0; i < 48u; ++i) {
+        auto *const cand = reinterpret_cast<std::uint8_t *>(network::recorded_model_at_005aa360(i));
+        if (cand != nullptr && field_at<std::uintptr_t>(cand, 4) != 0) {
+          sel = field_at<std::uint32_t>(cand, 0x5b2);
+          break;
+        }
+      }
+    }
+    tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, network::recorded_model_at_005aa360(sel));
+  } else {
+    auto *const tr = network::default_session_transition_0055a610();
+    auto *const cur = field_at<std::uint8_t *>(tr, 0x0c);
+    if (cur != nullptr && field_at<std::uintptr_t>(cur, 4) != 0) {
+      const auto prev_link = field_at<std::uintptr_t>(cur, 8);
+      void *const prev = prev_link ? reinterpret_cast<void *>(prev_link - 4u) : nullptr;
+      tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, prev);
+      return;
+    }
+    std::uint32_t sel = static_cast<std::uint32_t>(selected_server_model_0055ab00());
+    auto *mdl = server_model_interface_00562f70(sel);
+    if (mdl == nullptr || field_at<std::uintptr_t>(mdl, 4) == 0) {
+      for (std::uint32_t i = 0; i < 48u; ++i) {
+        auto *const cand = server_model_interface_00562f70(i);
+        if (cand != nullptr && field_at<std::uintptr_t>(cand, 4) != 0) {
+          sel = field_at<std::uint32_t>(cand, 0x5b2);
+          break;
+        }
+      }
+    }
+    tr->set_00568e20(field_at<std::uint32_t>(tr, 4), 0, 0.0f, server_model_interface_00562f70(sel));
   }
 }
 void __cdecl cb_005badb0(std::uint32_t payload) {
@@ -1007,10 +1704,8 @@ void __cdecl cb_005bae90(std::uint32_t payload) {
 void __cdecl cb_005baea0(std::uint32_t) { network::activate_discovery_adapters_005baea0(); }
 void __cdecl cb_005baf20(std::uint32_t) { network::stop_activation_discovery_005baf20(); }
 
-// Main 0074C9A4 / 0074C980 / 0074C974: steering/FFB .data scalars (stock initial values).
-volatile std::uint32_t steering_ffb_scalar_0074c9a4 = 0x42a00000u;
-volatile std::uint32_t steering_ffb_scalar_0074c980 = 0x3db851ecu;
-volatile std::uint32_t steering_ffb_mode_0074c974 = 1u;
+// Main 0074C9A4 (FFB strength), 0074C980 (shift_delay) & 0074C974 (transmission mode)
+// are defined in game_server_session_step.cpp.
 
 // Slots 67..76: force feedback & steering/assist parameter setters (00550290..00550380, 005500c0, 00550110).
 void __cdecl cb_005bb020(std::uint32_t payload) {
@@ -1025,9 +1720,11 @@ void __cdecl cb_005bb040(std::uint32_t payload) {
 void __cdecl cb_005bb050(std::uint32_t payload) {
   const auto val = *reinterpret_cast<const std::uint32_t *>(payload);
   if (val == 0) {
-    steering_ffb_scalar_0074c980 = 0x3df5c28fu;
+    steering_ffb_scalar_0074c980 = 0x3df5c28fu; // 0.12f (stock 00550340)
     steering_ffb_mode_0074c974 = 0;
   } else {
+    steering_ffb_scalar_0074c980 =
+        (cell_at<std::uint32_t>(0x00bf6f0c) == 0u) ? 0x3db851ecu : 0x3d3851ecu; // 0.09f / 0.045f
     steering_ffb_mode_0074c974 = val;
   }
 }
@@ -1035,10 +1732,16 @@ void __cdecl cb_005bb060(std::uint32_t payload) {
   const auto val = *reinterpret_cast<const std::uint32_t *>(payload);
   if (val <= 2u)
     cell_at<std::uint32_t>(0x00bf6f0c) = val;
+  if (steering_ffb_mode_0074c974 == 0u) {
+    steering_ffb_scalar_0074c980 = 0x3df5c28fu; // 0.12f (stock 00550380)
+  } else {
+    steering_ffb_scalar_0074c980 =
+        (cell_at<std::uint32_t>(0x00bf6f0c) == 0u) ? 0x3db851ecu : 0x3d3851ecu; // 0.09f / 0.045f
+  }
 }
 void __cdecl cb_005bb070(std::uint32_t payload) {
   const float val = *reinterpret_cast<const float *>(payload);
-  cell_at<float>(0x00bf6f00) = (val > 0.0f) ? val : 0.0f;
+  cell_at<float>(0x00bf6f00) = (val < 0.0f) ? 0.0f : ((val > 1.0f) ? 1.0f : val);
 }
 void __cdecl cb_005bb080(std::uint32_t payload) {
   const float v = *reinterpret_cast<const float *>(payload) * 0.01f;
@@ -1056,15 +1759,37 @@ void __cdecl cb_005bb0e0(std::uint32_t payload) {
   low_speed_steering_ratio_enabled_0074c9a0 = *reinterpret_cast<const std::uint8_t *>(payload);
 }
 
+void place_selected_vehicle_005512f0(float s, float d, float yaw_offset);
+bool lookup_track_spawn_pose(std::uint32_t slot, bool race_mode, float &out_s, float &out_d, float &out_yaw);
+
+// Offline local-host pit/tow reset helper: places the player car at its pit stall
+// and clears record-controller pending phase flags so RETURN TO PIT / CALL TOW TRUCK
+// can be invoked cleanly without waiting on unrecovered server-side 0041AE20/0041AE40.
+static void offline_return_selected_to_pit(std::uint8_t *bg) {
+  auto *const ctx = cell_at<std::uint8_t *>(0x00c08194);
+  if (ctx == nullptr || network::context_mode_005c2d20(ctx) != 1)
+    return;
+  const auto sel = static_cast<std::uint32_t>(selected_server_model_0055ab00());
+  float s = 0.0f, d = 0.0f, yaw = 0.0f;
+  if (!lookup_track_spawn_pose(sel, false, s, d, yaw))
+    lookup_track_spawn_pose(sel, true, s, d, yaw);
+  place_selected_vehicle_005512f0(s, d, yaw);
+  field_at<std::uint32_t>(bg, 0x438) = 0;
+  field_at<std::uint8_t>(bg, 0x43c) = 0;
+  field_at<std::uint8_t>(bg, 0x43d) = 0;
+}
+
 void __cdecl cb_005bb180(std::uint32_t) {
-  auto *const bg = server_background_interface_00538b20();
+  auto *const bg = static_cast<std::uint8_t *>(server_background_interface_00538b20());
   using Fn = void(__thiscall *)(void *);
   reinterpret_cast<Fn>((*reinterpret_cast<void **const *>(bg))[0x38 / 4])(bg);
+  offline_return_selected_to_pit(bg);
 }
 void __cdecl cb_005bb190(std::uint32_t) {
-  auto *const bg = server_background_interface_00538b20();
+  auto *const bg = static_cast<std::uint8_t *>(server_background_interface_00538b20());
   using Fn = void(__thiscall *)(void *);
   reinterpret_cast<Fn>((*reinterpret_cast<void **const *>(bg))[0x3c / 4])(bg);
+  offline_return_selected_to_pit(bg);
 }
 void __cdecl cb_005bb1c0(std::uint32_t payload) {
   network::submit_client_report_005bb1c0(reinterpret_cast<const void *>(payload));
@@ -1085,51 +1810,7 @@ bool lookup_track_spawn_pose(std::uint32_t slot, bool race_mode, float &out_s, f
 void place_ai_vehicle_at_track_pose(std::uint32_t slot, float s, float d, float yaw_offset);
 
 void __cdecl cb_005bc030(std::uint32_t) {
-  auto *const ctx = cell_at<std::uint8_t *>(0x00c08194);
-  network::submit_context_transfer_005c38b0(ctx, 7, 0, nullptr);
-  // Offline local-host Drive button (weekend_btn_drive_advance submits cmd 93):
-  // when entering driving from Weekend (request == 0), activate driving mode
-  // and spawn player + AI cars at their real track.ini pit-stall / starting-grid coordinates.
-  if (ctx != nullptr && network::context_mode_005c2d20(ctx) == 1 &&
-      game_background_request_0055a5c0() == 0) {
-    cb_005bb280(0);
-    const bool is_race = (network::selected_session_kind_00567280() == 7);
-    const auto sel = static_cast<std::uint32_t>(selected_server_model_0055ab00());
-    if (network::model_frame_enabled_00551880() == 0) {
-      float s = 0.0f, d = 0.0f, yaw = 0.0f;
-      if (!lookup_track_spawn_pose(sel, is_race, s, d, yaw)) {
-        if (auto *const srv_mdl = nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(sel))) {
-          if (auto *const phys = field_at<const std::uint8_t *>(srv_mdl, 0x5ae)) {
-            s = field_at<float>(phys, 0x3c);
-            d = field_at<float>(phys, 0x40);
-          }
-        }
-      }
-      place_selected_vehicle_005512f0(s, d, yaw);
-      if (auto *const mdl = server_model_interface_00562f70(sel))
-        field_at<std::uint32_t>(mdl, 0x1518) = 0;
-      suspend_recording_force_feedback_00550070(0);
-      cell_at<std::uint8_t>(0x00bf6f34) = 1;
-    }
-    // Spawn any active AI cars whose pos_state (+0x5AE) is not yet populated
-    // at their real track.ini pit-stall or starting-grid slot.
-    for (std::uint32_t i = 0; i < 48u; ++i) {
-      if (i == sel)
-        continue;
-      auto *const srv_mdl = nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(i));
-      auto *const cli_mdl = server_model_interface_00562f70(i);
-      const bool active = (srv_mdl != nullptr && field_at<std::uint8_t>(srv_mdl, 0x59a) != 0) ||
-                          (cli_mdl != nullptr && field_at<std::uint8_t>(cli_mdl, 0x59a) != 0);
-      if (!active)
-        continue;
-      const bool has_pose = (cli_mdl != nullptr && field_at<void *>(cli_mdl, 0x5ae) != nullptr);
-      if (!has_pose) {
-        float s = 0.0f, d = 0.0f, yaw = 0.0f;
-        if (lookup_track_spawn_pose(i, is_race, s, d, yaw))
-          place_ai_vehicle_at_track_pose(i, s, d, yaw);
-      }
-    }
-  }
+  network::submit_context_transfer_005c38b0(cell_at<std::uint8_t *>(0x00c08194), 7, 0, nullptr);
 }
 void __cdecl cb_005bc050(std::uint32_t) {
   network::submit_context_transfer_005c38b0(cell_at<std::uint8_t *>(0x00c08194), 8, 0, nullptr);
@@ -1289,7 +1970,10 @@ std::uint32_t load_replay_stamp_00508220(const char *name, std::uint8_t is_stp, 
     std::uint8_t is_stp;
   } req{name, is_stp};
   std::uint32_t res[2] = {0, 0};
-  request_foreground_action_005f79a0(replay_load_stamp_fg_00508270, res, &req);
+  if (in_background_005f8870())
+    request_foreground_action_005f79a0(replay_load_stamp_fg_00508270, res, &req);
+  else
+    replay_load_stamp_fg_00508270(res, &req);
   *out_handle = reinterpret_cast<void *>(res[0]);
   return res[1];
 }
@@ -2027,6 +2711,137 @@ fail:
   network::client_local_queue_0055c800()->write(4, 0x7dc);
 }
 
+// Main 00505FA0..005062DF: scans loaded replay frames to bind lesson/script sound (0x14)
+// and stamp (0x13) resources from lesson.dat / exports_imports, insert recorded effects,
+// apply scripted camera/focus/speed/HUD state, and populate waypoints at 00B85302/00B85306.
+std::uint32_t scan_replay_lesson_events_00505fa0() {
+  const auto first_frame = cell_at<std::uint32_t>(0x00b70dbc);
+  if (first_frame == 0)
+    return 1;
+  const auto mode = cell_at<std::uint32_t>(0x00b715c4);
+  const auto has_script = static_cast<std::uint8_t>(
+      (field_at<std::uint8_t>(reinterpret_cast<void *>(first_frame), 6) >> 2) & 1u);
+  const bool is_lesson = (has_script != 0 && mode == 1u);
+  const bool is_editor = (mode == 2u);
+  if (!has_script && !is_lesson && !is_editor)
+    return 1;
+  if (is_lesson)
+    cell_at<std::uint8_t>(0x00b8e5b3) = 1;
+
+  std::uint32_t ok = 1;
+  std::uint32_t frame = first_frame;
+  std::uint32_t frame_idx = 0;
+  while (frame != 0 && ok == 1u) {
+    if (is_editor)
+      field_at<std::uint8_t>(reinterpret_cast<void *>(frame), 6) |= 4u;
+    if (is_lesson) {
+      float step = cell_at<float>(0x00b715c0);
+      if (cell_at<std::uint8_t>(0x00b8e936) != 0) {
+        step = static_cast<float>(cell_at<std::int32_t>(0x00b8e932) + 1) * step;
+      }
+      std::uint32_t step_bits = 0;
+      std::memcpy(&step_bits, &step, sizeof(step_bits));
+      network::update_replay_effects_00507c90(step_bits, 1);
+    }
+    if (has_script || is_lesson) {
+      std::int32_t rem =
+          static_cast<std::int32_t>(field_at<std::uint16_t>(reinterpret_cast<void *>(frame), 0)) - 8;
+      auto *ev = reinterpret_cast<std::uint8_t *>(frame + 8u);
+      bool is_waypoint = false;
+      while (rem > 0 && ok == 1u) {
+        const auto kind = field_at<std::uint16_t>(ev, 0);
+        if (has_script) {
+          if (kind == 0x14u) {
+            if (bind_replay_resource_005080e0(frame, ev, static_cast<std::uint32_t>(~ev[4]) & 1u) == 0) {
+              if (is_lesson)
+                cell_at<std::uint8_t>(0x00b8e5b3) = 0;
+              return 0;
+            }
+          } else if (kind == 0x13u) {
+            if (bind_replay_resource_005080e0(frame, ev, static_cast<std::uint32_t>(~ev[0x10]) & 1u) == 0) {
+              ok = 0;
+            }
+          }
+        }
+        if (is_lesson) {
+          switch (kind) {
+          case 0x13u:
+          case 0x14u:
+          case 0x15u:
+          case 0x16u:
+          case 0x1cu:
+            network::insert_recorded_effect_00507900(frame, ev, 0);
+            break;
+          case 0x17u:
+            cell_at<std::uint32_t>(0x00b8e92a) = ev[4];
+            break;
+          case 0x18u:
+            cell_at<std::int32_t>(0x00b8e92e) = static_cast<std::int8_t>(ev[4]);
+            break;
+          case 0x19u:
+            if (ev[8] == 0) {
+              network::update_replay_effects_00507c90(field_at<std::uint32_t>(ev, 4), 1);
+              cell_at<std::uint32_t>(0x00b8e932) = 1;
+              cell_at<std::uint8_t>(0x00b8e936) = 0;
+            } else {
+              cell_at<std::uint32_t>(0x00b8e932) = static_cast<std::uint32_t>(ev[8]) >> 1;
+              cell_at<std::uint8_t>(0x00b8e936) = ev[8] & 1u;
+            }
+            break;
+          case 0x1au:
+            is_waypoint = true;
+            break;
+          case 0x1bu:
+            cell_at<std::uint8_t>(0x00b8e937u + ev[4]) = (ev[5] != 0) ? 1u : 0u;
+            break;
+          default:
+            break;
+          }
+        }
+        if (ok == 0)
+          break;
+        const auto sz = static_cast<std::uint32_t>(field_at<std::uint16_t>(ev, 2));
+        const auto pad = network::controller_event_alignment_005ad630(
+            reinterpret_cast<std::uint32_t>(ev) + sz);
+        const auto step_bytes = static_cast<std::int32_t>(sz + pad);
+        if (step_bytes <= 0)
+          break;
+        rem -= step_bytes;
+        ev += step_bytes;
+      }
+      if (is_waypoint && ok == 1u) {
+        auto &wp_count = cell_at<std::uint32_t>(0x00b85302);
+        if (wp_count >= 0x80u) {
+          ok = 0;
+        } else {
+          auto *const wp = main_zero_state_00761000 + (0x00b85306u - 0x00761000u) + wp_count * 0x125u;
+          ++wp_count;
+          field_at<std::uint32_t>(wp, 0) = frame_idx;
+          field_at<std::uint32_t>(wp, 4) = frame;
+          field_at<std::uint32_t>(wp, 8) = 0;
+          std::memset(wp + 0x0c, 0, 0x100u);
+          std::memcpy(wp + 0x10c, main_zero_state_00761000 + (0x00b8e921u - 0x00761000u), 0x19u);
+          std::uint32_t cur = 0;
+          while (field_at<std::uint32_t>(wp, 8) < 0x20u && next_active_effect_slot_00508050(&cur)) {
+            auto *const slot_ptr = reinterpret_cast<std::uint8_t *>(cur);
+            const auto idx = field_at<std::uint32_t>(wp, 8);
+            field_at<std::uint32_t>(wp, 0x0c + idx * 8u) = field_at<std::uint32_t>(slot_ptr, 4);
+            field_at<std::uint32_t>(wp, 0x10 + idx * 8u) = field_at<std::uint32_t>(slot_ptr, 8);
+            field_at<std::uint32_t>(wp, 8) = idx + 1u;
+          }
+          if (cur != 0)
+            ok = 0;
+        }
+      }
+    }
+    frame = network::next_controller_record_00501ea0(frame);
+    ++frame_idx;
+  }
+  if (is_lesson)
+    cell_at<std::uint8_t>(0x00b8e5b3) = 0;
+  return ok;
+}
+
 // Main 005011A0: foreground phase 2 of replay load — reads tape 'RPTP' and activates replay buffer.
 void __cdecl replay_load_phase2_005011a0(void *out_ok, void *req_ptr) {
   auto *const ok = reinterpret_cast<std::uint32_t *>(out_ok);
@@ -2064,7 +2879,12 @@ void __cdecl replay_load_phase2_005011a0(void *out_ok, void *req_ptr) {
                                  reinterpret_cast<const char *>(wknd + 0x20)) == 0) {
       std::memcpy(main_zero_state_00761000 + (0x00c0692au - 0x00761000u), wknd, 0xad);
       network::initialize_remote_client_models_005aa340();
-      // Stock 005012CE (00574EF0 -> 00574F40): consume 'DRLS' chunk before session grids.
+      // Stock 005012C4 -> 005934F0: clear ambient/spotter sound timers.
+      cell_at<std::uint32_t>(0x00d8c314) = 0;
+      cell_at<std::uint32_t>(0x00d8c310) = 0;
+      // Stock 005012CE (00574EF0 -> 00574F40 -> 00574FB0): reset driver view and
+      // parse 'DRLS' chunk ('DRNT' 0xAF-byte driver entries, slot at +0xA8 in 0..47).
+      network::reset_client_view_00574000();
       {
         unsigned long cid = 0, cver = 0;
         long csz = 0;
@@ -2072,10 +2892,38 @@ void __cdecl replay_load_phase2_005011a0(void *out_ok, void *req_ptr) {
             cid == 0x44524c53ul) {
           if (static_cast<int>(::piffReadChunkHeader(&cid, &cver, &csz, file)) != 0 &&
               csz > 0) {
-            ::fileSeekFromCurrent(file, (csz + 3L) & ~3L);
+            long rem = (csz + 3L) & ~3L;
+            while (rem >= 12L) {
+              unsigned long scid = 0, sver = 0;
+              long ssz = 0;
+              if (static_cast<int>(::piffPeekChunkHeader(&scid, &sver, &ssz, file)) == 0 ||
+                  ssz < 0)
+                break;
+              const long step = 12L + ((ssz + 3L) & ~3L);
+              if (step > rem)
+                break;
+              if (scid == 0x44524e54ul && ssz == 0xafL) {
+                std::uint8_t drnt_buf[0xb0] = {};
+                if (static_cast<int>(::piffReadChunk(drnt_buf, 0x44524e54ul, sver, ssz, file)) == 0)
+                  break;
+                const auto slot = field_at<std::int32_t>(drnt_buf, 0xa8);
+                if (slot >= 0 && slot < 48)
+                  refresh_background_driver_00574020(drnt_buf);
+              } else {
+                if (static_cast<int>(::piffReadChunkHeader(&scid, &sver, &ssz, file)) == 0)
+                  break;
+                if (ssz > 0)
+                  ::fileSeekFromCurrent(file, (ssz + 3L) & ~3L);
+              }
+              rem -= step;
+            }
+            if (rem > 0)
+              ::fileSeekFromCurrent(file, rem);
           }
         }
       }
+      // Stock 005012E2 (00574C60): instantiate foreground 3D car models & audio voices.
+      load_foreground_replay_drivers_00574c60(nullptr, nullptr);
       const auto first_sess = field_at<std::int32_t>(hdr, 0x34);
       const auto last_sess = field_at<std::int32_t>(hdr, 0x38);
       auto *const bg0 = background_first_object_00538b00();
@@ -2123,8 +2971,13 @@ void __cdecl replay_load_phase2_005011a0(void *out_ok, void *req_ptr) {
             cell_at<std::uint32_t>(0x00b8e58e) = base + tape_bytes - field_at<std::uint32_t>(hdr, 8);
             cell_at<std::uint32_t>(0x00b715c4) = req->mode;
             if (static_cast<int>(::fileClose(file)) != 0) {
-              *ok = 1;
-              return;
+              file = nullptr;
+              // Stock 005013A1 (00505FA0): bind lesson narration sounds (0x14), stamps (0x13),
+              // scripted effects, and waypoint table (00B85302/00B85306).
+              if (scan_replay_lesson_events_00505fa0() != 0) {
+                *ok = 1;
+                return;
+              }
             }
           }
         }
@@ -2133,7 +2986,8 @@ void __cdecl replay_load_phase2_005011a0(void *out_ok, void *req_ptr) {
   }
   if (rec_inited)
     network::shutdown_recording_00500730();
-  ::fileClose(file);
+  if (file != nullptr)
+    ::fileClose(file);
 fail:
   network::client_local_queue_0055c800()->write(4, 0x7dc);
 }
@@ -2283,15 +3137,15 @@ void apply_input_profile_filters_0057ab00(std::uint32_t mask) {
     if ((active & cell_at<std::uint32_t>(addr - 8u)) != 0) {
       const auto kind = cell_at<std::uint32_t>(addr);
       if (kind == 4u) {
-        const auto key = cell_at<std::uint32_t>(addr + 4u);
-        auto &state = cell_at<std::uint32_t>(0x00f5cd90u + key * 4u);
+        const auto key = cell_at<std::uint32_t>(addr + 4u) & 0xffu;
+        auto &state =
+            reinterpret_cast<volatile std::uint32_t *>(menus::profile_input_keys_00f5cd90)[key];
         if ((state & 2u) != 0)
           state &= ~2u;
       } else if (kind == 2u) {
-        for (std::int32_t b = 0; b < 32; ++b) {
-          if (cell_at<std::uint32_t>(addr + 4u) != 0 && cell_at<std::uint8_t>(0x00f5d4f0) != 0)
-            cell_at<std::uint32_t>(0x00f5d4ec) &= ~(1u << b);
-        }
+        const auto btn_mask = cell_at<std::uint32_t>(addr + 4u);
+        if (btn_mask != 0u && platform_active_00f5d4f0 != 0u)
+          input_button_changes_00f5d4ec &= ~btn_mask;
       }
     }
   }
@@ -2425,21 +3279,37 @@ void write_aux_pose_state(std::uint8_t *aux, float x, float y, float z,
   if (aux == nullptr)
     return;
   auto *const ps = aux + 0x164u;
-  field_at<float>(ps, 0x00u) = x;
-  field_at<float>(ps, 0x04u) = y;
-  field_at<float>(ps, 0x08u) = z;
-  field_at<float>(ps, 0x0cu) = 0.0f;
-  field_at<float>(ps, 0x10u) = 0.0f;
-  field_at<float>(ps, 0x14u) = 0.0f;
+  std::memset(ps, 0, 0x98u);
+  float pos[3] = {x, y, z};
+  float zero_vel[3] = {0.0f, 0.0f, 0.0f};
+  forward_track_position_005f5a30(ps, pos);
+  write_track_quaternion_005f5a60(ps, quat);
+  set_track_velocity_005f5ac0(reinterpret_cast<std::uint32_t>(ps), zero_vel, zero_vel);
   field_at<float>(ps, 0x3cu) = s;
   field_at<float>(ps, 0x40u) = d;
-  field_at<float>(ps, 0x44u) = 0.0f;
   for (std::uint32_t i = 0; i < 9u; ++i)
     field_at<float>(ps, 0x58u + i * 4u) = rot_mat[i];
-  for (std::uint32_t i = 0; i < 4u; ++i)
-    field_at<std::uint32_t>(ps, 0x7cu + i * 4u) = quat[i];
+  std::memcpy(aux + 0x04u, ps, 0x98u);
+  std::memset(aux + 0x9cu, 0, 0x24u);
   field_at<std::uint8_t>(aux, 0x324u) =
-      static_cast<std::uint8_t>(field_at<std::uint8_t>(aux, 0x324u) | 0x10u);
+      static_cast<std::uint8_t>(field_at<std::uint8_t>(aux, 0x324u) | 0x16u);
+}
+
+void ensure_client_model_embedded_car_initialized(std::uint8_t *cli_mdl) {
+  if (cli_mdl == nullptr || field_at<void *>(cli_mdl, 0x57a) != nullptr)
+    return;
+  const auto slot = field_at<std::uint32_t>(cli_mdl, 0x5b2);
+  auto *const client = network::client_model_record_00574370(slot);
+  std::uint32_t key[3] = {
+      car_context_004233a0(),
+      client != nullptr ? field_at<std::uint32_t>(client, 0x90) : 0u,
+      client != nullptr ? field_at<std::uint32_t>(client, 0x94) : 0u,
+  };
+  if (client != nullptr && map_car_configuration_00432cf0(key) != nullptr) {
+    initialize_recorded_model_geometry_00562e80(cli_mdl);
+  }
+  if (field_at<void *>(cli_mdl, 0x57a) == nullptr)
+    field_at<void *>(cli_mdl, 0x57a) = cli_mdl;
 }
 
 void place_ai_vehicle_at_track_pose(std::uint32_t slot, float s, float d, float yaw_offset) {
@@ -2466,6 +3336,8 @@ void place_ai_vehicle_at_track_pose(std::uint32_t slot, float s, float d, float 
   write_aux_pose_state(srv_aux, x, y, z + 0.35f, s, d, rot_mat, quat);
 
   if (auto *const cli_mdl = server_model_interface_00562f70(slot)) {
+    ensure_client_model_embedded_car_initialized(cli_mdl);
+    field_at<std::uint8_t>(cli_mdl, 0x59a) = 1;
     field_at<std::uint8_t *>(cli_mdl, 0x5ae) = cli_aux + 0x164u;
     field_at<std::uint32_t>(cli_mdl, 0x1530) = ang[0];
     field_at<std::uint32_t>(cli_mdl, 0x1534) = ang[1];
@@ -2473,6 +3345,8 @@ void place_ai_vehicle_at_track_pose(std::uint32_t slot, float s, float d, float 
   }
   if (auto *const srv_mdl = nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(slot))) {
     field_at<std::uint8_t *>(srv_mdl, 0x5ae) = srv_aux + 0x164u;
+    if (auto *const frame = field_at<std::uint8_t *>(srv_mdl, 0x1a76))
+      std::memcpy(frame, srv_aux + 0x164u, 0x98u);
   }
 }
 
@@ -2503,7 +3377,7 @@ void place_selected_vehicle_005512f0(float s, float d, float yaw_offset) {
   reset_session_model_state_00550530();
   cell_at<float>(0x00bf6d40) = x;
   cell_at<float>(0x00bf6d48) = y;
-  cell_at<float>(0x00bf6d50) = z + 0.35f;
+  cell_at<float>(0x00bf6d50) = z + 0.5f; // Stock 0055141A: *(float*)0x006EA44C = 0.5f
   cell_at<std::uint32_t>(0x00bf6384) = 0;
   cell_at<std::uint32_t>(0x00bf6ea8) = 0;
   cell_at<std::uint32_t>(0x00bf6d44) = 0;
@@ -2513,13 +3387,35 @@ void place_selected_vehicle_005512f0(float s, float d, float yaw_offset) {
   build_track_quaternion_005f7200(quat, ang[0], ang[1], ang[2]);
   for (int i = 0; i < 4; ++i)
     cell_at<std::uint32_t>(0x00bf6d58u + static_cast<std::uint32_t>(i) * 4u) = quat[i];
-  for (std::uint32_t off = 0x00bf6d68u; off <= 0x00bf6db8u; off += 4u)
+  for (std::uint32_t off = 0x00bf6d68u; off <= 0x00bf6dc4u; off += 4u)
     cell_at<std::uint32_t>(off) = 0;
+  // Main 005516AA..00551729: seed initial engine speed (rad/s = RPM * 2*pi/60)
+  // and clear remaining state coordinates through 00BF6DF0.
+  float init_engine_rad_s = 0.0f;
+  if (auto *const ctrl = network::selected_double_controller_0051a000())
+    init_engine_rad_s = field_at<float>(ctrl, 0x484) * 0.104719758f; // Main 006F59C8
+  cell_at<float>(0x00bf6dc8) = init_engine_rad_s;
+  for (std::uint32_t off = 0x00bf6dccu; off <= 0x00bf6df0u; off += 4u)
+    cell_at<std::uint32_t>(off) = 0;
+  // Main 0055172A..00551775: calibrate setup parameters (00558770), reset
+  // auxiliary positions (005503D0), stop recording (00501B30), and compile
+  // all 9 multi-body vehicle dynamics kernels (00551760 -> 005B2F20).
+  finish_session_setup_calibration_00558770(
+      main_zero_state_00761000 + (0x00c055c0u - 0x00761000u));
+  set_auxiliary_positions_005503d0(-1000000.0f, -1000000.0f);
+  network::stop_recording_00501b30();
+  if (auto *const chassis = cell_at<void *>(0x00bf6e1c)) {
+    nr::physics::multibody_compile_vehicle_005b2f20(
+        chassis,
+        reinterpret_cast<const float *>(
+            main_zero_state_00761000 + (0x00bf6d40u - 0x00761000u)));
+  }
   // Immediately publish placed pose into client/server auxiliary pos_state (+0x164)
   // and bind model+0x5AE so cameras and renderers see the car on frame 1.
-  write_aux_pose_state(cli_aux, x, y, z + 0.35f, s, d, rot_mat, quat);
-  write_aux_pose_state(srv_aux, x, y, z + 0.35f, s, d, rot_mat, quat);
+  write_aux_pose_state(cli_aux, x, y, z + 0.5f, s, d, rot_mat, quat);
+  write_aux_pose_state(srv_aux, x, y, z + 0.5f, s, d, rot_mat, quat);
   if (auto *const cli_mdl = server_model_interface_00562f70(static_cast<std::uint32_t>(sel))) {
+    ensure_client_model_embedded_car_initialized(cli_mdl);
     field_at<std::uint8_t>(cli_mdl, 0x59a) = 1;
     field_at<std::uint8_t *>(cli_mdl, 0x5ae) = cli_aux + 0x164u;
     field_at<std::uint32_t>(cli_mdl, 0x1530) = ang[0];
@@ -2527,6 +3423,17 @@ void place_selected_vehicle_005512f0(float s, float d, float yaw_offset) {
     field_at<std::uint32_t>(cli_mdl, 0x1538) = ang[2];
   }
   if (auto *const srv_mdl = nr::physics::get_model_record_004f5970(sel)) {
+    if (field_at<void *>(srv_mdl, 0x57a) == nullptr) {
+      std::uint32_t key[3] = {
+          car_context_004233a0(),
+          field_at<std::uint32_t>(srv_mdl, 0x1216),
+          field_at<std::uint32_t>(srv_mdl, 0x121a),
+      };
+      if (map_car_configuration_00432cf0(key) != nullptr)
+        prepare_embedded_car_004f6190(srv_mdl);
+      if (field_at<void *>(srv_mdl, 0x57a) == nullptr)
+        field_at<void *>(srv_mdl, 0x57a) = srv_mdl;
+    }
     field_at<std::uint8_t>(srv_mdl, 0x59a) = 1;
     field_at<std::uint8_t *>(srv_mdl, 0x5ae) = srv_aux + 0x164u;
   }
@@ -3364,12 +4271,16 @@ void __cdecl cb_005bbaa0(std::uint32_t payload) {
   }
 }
 
-// Slots 051 / 052 (005BBB10 / 005BBB70): cycle next/previous replay camera.
+// Slots 051 / 052 (005BBB10..005BBB66 / 005BBB70..005BBBC6): cycle next/previous camera
+// on recording_transition_00503470 (replay, 0.2f) or default_session_transition_0055a610 (live, 0.0f).
 void __cdecl cb_005bbb10(std::uint32_t) {
   (void)game_background_phase_0055a5a0();
   if (nr::physics::check_default_model_00502460() != 0) {
     auto *const tr = network::recording_transition_00503470();
     tr->set_linked_00568d10(next_replay_camera_00411570(field_at<std::uint32_t>(tr, 4)), 0, 0.2f);
+  } else {
+    auto *const tr = network::default_session_transition_0055a610();
+    tr->set_linked_00568d10(next_replay_camera_00411570(field_at<std::uint32_t>(tr, 4)), 0, 0.0f);
   }
 }
 
@@ -3378,6 +4289,9 @@ void __cdecl cb_005bbb70(std::uint32_t) {
   if (nr::physics::check_default_model_00502460() != 0) {
     auto *const tr = network::recording_transition_00503470();
     tr->set_linked_00568d10(prev_replay_camera_00411630(field_at<std::uint32_t>(tr, 4)), 0, 0.2f);
+  } else {
+    auto *const tr = network::default_session_transition_0055a610();
+    tr->set_linked_00568d10(prev_replay_camera_00411630(field_at<std::uint32_t>(tr, 4)), 0, 0.0f);
   }
 }
 
@@ -3488,7 +4402,16 @@ void __cdecl cb_005bc0d0(std::uint32_t payload) {
 
 // Slot 106 (005BB280 -> 00550930 + 004503A0): enter driving mode & notify 0089D068.
 void __cdecl cb_005bb280(std::uint32_t) {
-  if (game_background_request_0055a5c0() != 0)
+  const auto req = game_background_request_0055a5c0();
+  if (req == 3) {
+    // Re-entering driving.win while already in driving mode: ensure driving
+    // input filters and force feedback are re-enabled (driving_on_close mutes them).
+    suspend_recording_force_feedback_00550070(0);
+    set_control_pair_override_005500b0(0);
+    apply_input_profile_filters_0057ab00(0x03u);
+    return;
+  }
+  if (req != 0)
     return;
   set_game_background_request_0055a5b0(3);
   network::set_recording_mode_00502b50(1);
@@ -3517,7 +4440,66 @@ void __cdecl cb_005bb280(std::uint32_t) {
     cell_at<std::uint8_t>(0x00bf6f34) = 1;
   }
   network::reset_record_controller_position_00541080(bg, nullptr);
+
+  // Offline local-host fallback: if the server has not yet published a record-controller
+  // spawn pose, place the player car (and any active AI cars without a pose) at their
+  // track.ini pit-stall / starting-grid coordinates immediately.
+  auto *const ctx = cell_at<std::uint8_t *>(0x00c08194);
+  if (ctx != nullptr && network::context_mode_005c2d20(ctx) == 1) {
+    const bool is_race = (kind == 7);
+    if (network::model_frame_enabled_00551880() == 0) {
+      float s = 0.0f, d = 0.0f, yaw = 0.0f;
+      if (!lookup_track_spawn_pose(sel, is_race, s, d, yaw)) {
+        if (auto *const srv_mdl = nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(sel))) {
+          if (auto *const phys = field_at<const std::uint8_t *>(srv_mdl, 0x5ae)) {
+            s = field_at<float>(phys, 0x3c);
+            d = field_at<float>(phys, 0x40);
+          }
+        }
+      }
+      place_selected_vehicle_005512f0(s, d, yaw);
+      if (mdl != nullptr)
+        field_at<std::uint32_t>(mdl, 0x1518) = 0;
+      cell_at<std::uint8_t>(0x00bf6f34) = 1;
+    }
+    for (std::uint32_t i = 0; i < 48u; ++i) {
+      if (i == sel)
+        continue;
+      auto *const srv_mdl = nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(i));
+      if (srv_mdl == nullptr || field_at<std::uint32_t>(srv_mdl, 4) == 0u)
+        continue;
+      auto *const cli_mdl = server_model_interface_00562f70(i);
+      const bool active = (field_at<std::uint8_t>(srv_mdl, 0x59a) != 0) ||
+                          (cli_mdl != nullptr && field_at<std::uint8_t>(cli_mdl, 0x59a) != 0);
+      if (!active)
+        continue;
+      const bool has_pose = (cli_mdl != nullptr && field_at<void *>(cli_mdl, 0x5ae) != nullptr);
+      if (!has_pose) {
+        float s = 0.0f, d = 0.0f, yaw = 0.0f;
+        bool have_pose = false;
+        if (!is_race) {
+          const auto stall_idx = field_at<std::int32_t>(srv_mdl, 0x1397);
+          const auto total = nr::physics::pit_lane_map_00bdbd98.total_entries_00536170();
+          if (stall_idx >= 0 && stall_idx < total) {
+            if (const float *const entry = nr::physics::pit_lane_map_00bdbd98.entry_00536280(stall_idx);
+                entry != nullptr && entry[0] > -500.0f) {
+              s = entry[0];
+              d = entry[1];
+              yaw = entry[2];
+              have_pose = true;
+            }
+          }
+        }
+        if (!have_pose)
+          have_pose = lookup_track_spawn_pose(i, is_race, s, d, yaw);
+        if (have_pose)
+          place_ai_vehicle_at_track_pose(i, s, d, yaw);
+      }
+    }
+  }
+
   start_session_auxiliary_00524930();
+  suspend_recording_force_feedback_00550070(0);
   set_control_pair_override_005500b0(0);
   // Activate driving input profile filter bits (bits 0 and 1: steer/throttle/brake/clutch/shift).
   apply_input_profile_filters_0057ab00(0x03u);

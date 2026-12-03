@@ -18,14 +18,14 @@ foreach(module IN ITEMS main server)
     add_executable(${executable} WIN32
         "${NR2003_${module}_CLASS_EXPORT_OBJECT}" "src/core/${module}_exports.def")
     add_dependencies(${executable} ${executable}_resources nr2003_recovered rts rts_named_imports
-        dinput_legacy_imports msvcrt_legacy_imports wsock32_legacy_imports d3d8_legacy_imports)
+        dinput_legacy_imports msvcrt_legacy_imports wsock32_legacy_imports d3d8_legacy_imports binkw32_imports)
     target_link_options(${executable} PRIVATE "/ENTRY:${NR2003_${module}_ENTRY}"
         /INCREMENTAL:NO /OPT:REF /OPT:NOICF /MANIFEST:NO /SAFESEH:NO
         "/alternatename:__imp__DirectInputCreateA@16=__imp__DirectInputCreateA")
     target_link_libraries(${executable} PRIVATE "${resources}" "$<TARGET_FILE:nr2003_recovered>"
         "${NR2003_RTS_IMPORTS}" "${CMAKE_CURRENT_BINARY_DIR}/msvcrt_legacy.lib"
         "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib" "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib"
-        "${NR2003_D3D8_IMPORTS}" binkw32 vorbisfile
+        "${NR2003_D3D8_IMPORTS}" "${NR2003_BINKW32_IMPORTS}" vorbisfile
         kernel32 user32 gdi32 winmm advapi32 shell32 ole32 comdlg32 comctl32 version shlwapi imm32
         tapi32 dxguid opengl32 glu32 ddraw dsound uuid wsock32
         "ucrt$<$<CONFIG:Debug>:d>" "vcruntime$<$<CONFIG:Debug>:d>" "msvcrt$<$<CONFIG:Debug>:d>" oldnames)

@@ -7,6 +7,16 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include "../physics/coefficient_table.h"
+#if !defined(NR2003_SERVER_FOREGROUND)
+#include "../physics/pit_lane_query.h"
+#endif
+
+namespace nr2003::core {
+extern std::uint8_t track_initial_first_0074bc0c[];
+extern std::uint8_t track_initial_second_0074bc10[];
+std::uint8_t __cdecl track_pair_notify_gate_0052a860(void*, void*);
+}
 
 #if defined(NR2003_SERVER_FOREGROUND)
 #define VS_EDITION(main_sym, server_sym) server_sym
@@ -85,8 +95,11 @@ std::int32_t __cdecl vs_raw_005f7c50();
 std::int32_t __cdecl vs_raw_006c4f81(char* buf, const char* fmt, ...);
 #if defined(NR2003_SERVER_FOREGROUND)
 std::int32_t __fastcall vs_raw_00535c90(void* self, void*, std::int32_t idx, std::int32_t* out_slot);
+Byte __fastcall vs_raw_00536270(void* self, void*, const void* pose, const void* pos, std::int32_t idx, Byte* longitudinal);
 void __fastcall vs_raw_0051fe40(void* self, void*, Byte flag);
 bool __fastcall vs_raw_00520a50(void* self, void*);
+Byte __fastcall vs_raw_00520e50(void* self, void*);
+double __fastcall vs_raw_00520fb0(void* self, void*);
 double __fastcall vs_raw_0051ce80(void* self, void*, Byte* car, Byte* other);
 void __fastcall vs_raw_0051cf70(void* self, void*, Byte* car, Byte* other);
 void __fastcall vs_raw_0051cfa0(void* self, void*, Byte* car, Byte* other);
@@ -95,8 +108,12 @@ void __fastcall vs_raw_0051d0d0(void* self, void*, Byte* car, Byte* other);
 #else
 std::int32_t __cdecl vs_raw_004fabc0(Word level, const char* msg);
 void* __cdecl vs_raw_004fff50(std::int32_t idx);
+void __fastcall vs_raw_0051a870(void* self, void*, float* out, Word blend_bits, Word input_bits);
 void __fastcall vs_raw_00520170(void* self, void*);
+void __fastcall vs_raw_00520260(void* self, void*);
+Byte __fastcall vs_raw_00520e50(void* self, void*);
 Byte __fastcall vs_raw_00520f40(void* self, void*);
+double __fastcall vs_raw_00520fb0(void* self, void*);
 void __fastcall vs_raw_005215c0(void* self, void*);
 void __fastcall vs_raw_00521950(void* self, void*);
 Word __fastcall vs_raw_00521ee0(void* self, void*, Byte flag);
@@ -150,6 +167,8 @@ void* __cdecl vs_raw_005f6320(void* body, Word dt_bits);
 #pragma comment(linker, "/alternatename:_vs_raw_0051f7f0=?dispatch_crash_if_pit_motion_cannot_continue_0051f300@server@nr2003@@YAEPAE@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_0051fe40@12=?activate_switches_0051fe40@server@nr2003@@YIXPAX0E@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_00520a50@8=?auxiliary_switches_active_00520a50@server@nr2003@@YI_NPAX@Z")
+#pragma comment(linker, "/alternatename:@vs_raw_00520e50@8=?any_switch_activity_00520960@server@nr2003@@YIEPAX@Z")
+#pragma comment(linker, "/alternatename:@vs_raw_00520fb0@8=?sum_switch_value_loss_00520ac0@server@nr2003@@YIOPBX@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_00521bc0@8=?start_garage_auxiliary_005216d0@server@nr2003@@YIXPAE@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_00521fe0@8=?reset_stage_auxiliary_mode_00521af0@server@nr2003@@YIXPAX@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_00523b00@20=?write_group_00523610@StageAuxiliaryControl@server@nr2003@@QAEXPAXIE@Z")
@@ -159,6 +178,7 @@ void* __cdecl vs_raw_005f6320(void* body, Word dt_bits);
 #pragma comment(linker, "/alternatename:_vs_raw_0052f2c0=?compare_track_path_range_0052edd0@server@nr2003@@YA_NMMM@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_0052f7d0@8=?refresh_pace_car_garage_0052f2e0@server@nr2003@@YIIPAE@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_00535c90@16=?select_track_range_segment_00535c90@server@nr2003@@YEHPAUTrackRangeDirectory@12@HPAH@Z")
+#pragma comment(linker, "/alternatename:@vs_raw_00536270@24=?test_track_range_point_00536270@server@nr2003@@YEEPAUTrackRangeDirectory@12@PBXPBUTrackRangePoint@12@HPAE@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_00536280@12=?resolve_stage_range_point_00535d90@server@nr2003@@YIPBUTrackRangePoint@12@PAUTrackRangeDirectory@12@PAXH@Z")
 #pragma comment(linker, "/alternatename:_vs_raw_00538ab0=?model_interface_005385c0@server@nr2003@@YAPAUStartupModel@12@XZ")
 #pragma comment(linker, "/alternatename:_vs_raw_00538ac0=?server_session_interface_005385d0@server@nr2003@@YAPAUStartupSession@12@XZ")
@@ -202,13 +222,17 @@ void* __cdecl vs_raw_005f6320(void* body, Word dt_bits);
 #pragma comment(linker, "/alternatename:_vs_raw_00516daa=?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z")
 #pragma comment(linker, "/alternatename:_vs_raw_00516e1a=?track_length_00516e1a@physics@nr@@YAMXZ")
 #pragma comment(linker, "/alternatename:_vs_raw_0051700a=?track_position_wrap_0051700a@core@nr2003@@YAXI@Z")
+#pragma comment(linker, "/alternatename:@vs_raw_0051a870@20=?query_0051a870@TrackFrameController@core@nr2003@@QAEXPAXII@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_0051ce70@12=?update_track_surface_pose_slot_0051ce70@core@nr2003@@YEXPAXPAE@Z")
 #pragma comment(linker, "/alternatename:_vs_raw_0051db70=?apply_pit_motion_correction_0051db70@core@nr2003@@YAXPAE@Z")
 #pragma comment(linker, "/alternatename:_vs_raw_0051dc10=?counter_rotate_pit_car_motion_0051dc10@core@nr2003@@YAXPAE@Z")
 #pragma comment(linker, "/alternatename:_vs_raw_0051dd90=?update_pit_motion_tail_0051dd90@core@nr2003@@YAIPAEI@Z")
 #pragma comment(linker, "/alternatename:_vs_raw_0051f7f0=?dispatch_crash_if_pit_motion_cannot_continue_0051f7f0@core@nr2003@@YAEPAE@Z")
 #pragma comment(linker, "/alternatename:@vs_raw_00520170@8=?update_00520170@VehicleAuxiliarySwitches@core@nr2003@@QAEXXZ")
+#pragma comment(linker, "/alternatename:@vs_raw_00520260@8=?start_00520260@VehicleAuxiliarySwitches@core@nr2003@@QAEXXZ")
+#pragma comment(linker, "/alternatename:@vs_raw_00520e50@8=?any_active_00520e50@VehicleAuxiliarySwitches@core@nr2003@@QAEEXZ")
 #pragma comment(linker, "/alternatename:@vs_raw_00520f40@8=?active_00520f40@VehicleAuxiliarySwitches@core@nr2003@@QAEEXZ")
+#pragma comment(linker, "/alternatename:@vs_raw_00520fb0@8=?sum_switch_value_loss_00520fb0@VehicleAuxiliarySwitches@core@nr2003@@QAEOXZ")
 #pragma comment(linker, "/alternatename:@vs_raw_005215c0@8=?update_contact_flags_005215c0@VehicleAuxiliaryControl@core@nr2003@@QAEXXZ")
 #pragma comment(linker, "/alternatename:@vs_raw_00521950@8=?refresh_binding_00521950@VehicleAuxiliaryControl@core@nr2003@@QAEXXZ")
 #pragma comment(linker, "/alternatename:@vs_raw_00521bc0@8=?start_auxiliary_00521bc0@VehicleAuxiliaryControl@core@nr2003@@QAEXXZ")
@@ -264,7 +288,35 @@ template <class T> inline const T& field(const void* obj, std::size_t off) {
     return *reinterpret_cast<const T*>(static_cast<const Byte*>(obj) + off);
 }
 
+// Stock NR2003.exe 0071E8A8..0071E8BF: 6-entry pace-lap deceleration table (track types 0..5).
+static const Word kPaceDecelBits_0071e8a8[6] = {
+    0xbb238adfu, // -0.00249546f
+    0xbaede144u, // -0.00181488f
+    0xbac63bb9u, // -0.00151240f
+    0xbaa87f90u, // -0.00128554f
+    0xba94accbu, // -0.00113430f
+    0xbaf7caa7u, // -0.00189050f
+};
+
 inline Byte* state_ptr(Word main_address) {
+    if (main_address == 0x0071e8a8u) {
+        return reinterpret_cast<Byte*>(const_cast<Word*>(kPaceDecelBits_0071e8a8));
+    }
+    if (main_address >= 0x0074aa70u && main_address < 0x0074b7f0u) {
+#if defined(NR2003_SERVER_FOREGROUND)
+        return reinterpret_cast<Byte*>(nr2003::server::coefficient_records_00749ad8) +
+               (main_address - 0x0074aa70u);
+#else
+        return reinterpret_cast<Byte*>(nr::physics::coefficient_records_0074aa70) +
+               (main_address - 0x0074aa70u);
+#endif
+    }
+    if (main_address == 0x0074bc0cu) {
+        return nr2003::core::track_initial_first_0074bc0c;
+    }
+    if (main_address == 0x0074bc10u) {
+        return nr2003::core::track_initial_second_0074bc10;
+    }
 #if defined(NR2003_SERVER_FOREGROUND)
     const Word address = main_address - 0xf90u;
     return address < 0x00760000u
@@ -291,28 +343,32 @@ inline Word float_bits(float v) {
     return bits;
 }
 
-static const Word kCrewTable_0071f580[168] = {
-    0x00000000u, 0x00000000u, 0x0040cc10u, 0x00000000u, 0x0040cc50u, 0x00000000u, 0x0040cc90u, 0x00000000u,
-    0x0040ccc0u, 0x0040cd10u, 0x0040cd40u, 0x0040cd90u, 0x0040cdc0u, 0x0040cdf0u, 0x0040ce30u, 0x0040ce60u,
-    0x0040cea0u, 0x0040c830u, 0x0040d0e0u, 0x0040d1d0u, 0x0040d2d0u, 0x0040d3a0u, 0x0040d440u, 0x0040c830u,
-    0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u, 0x0040d500u, 0x0040c830u, 0x0040c600u, 0x0040c830u,
-    0x0040c600u, 0x0040c830u, 0x0040d5c0u, 0x0040d690u, 0x0040c600u, 0x0040c830u, 0x0040d900u, 0x0040c830u,
-    0x0040c7a0u, 0x0040c830u, 0x0040c7a0u, 0x0040c9b0u, 0x0040c7a0u, 0x0040c880u, 0x0040d960u, 0x0040c830u,
-    0x0040c7a0u, 0x0040c910u, 0x0040c7a0u, 0x0040c830u, 0x0040c7a0u, 0x0040c830u, 0x0040c7a0u, 0x0040c910u,
-    0x0040c7a0u, 0x0040c910u, 0x0040c7a0u, 0x0040c830u, 0x0040d9c0u, 0x0040c830u, 0x0040da00u, 0x0040c830u,
-    0x0040da40u, 0x0040daa0u, 0x0040c600u, 0x0040dca0u, 0x0040dd40u, 0x0040de00u, 0x0040c600u, 0x0040de80u,
-    0x0040c600u, 0x0040de80u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u,
-    0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c880u,
-    0x0040c600u, 0x0040c910u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c880u, 0x0040c600u, 0x0040c880u,
-    0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u,
-    0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c910u, 0x0040c600u, 0x0040c830u,
-    0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040dee0u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u,
-    0x0040c600u, 0x0040ca70u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040e000u, 0x0040c600u, 0x0040c830u,
-    0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040ca70u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u,
-    0x0040c600u, 0x0040c880u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c9b0u,
-    0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c9b0u, 0x0040c600u, 0x0040c880u, 0x0040c600u, 0x0040c830u,
-    0x0040c600u, 0x0040c830u, 0x0040c600u, 0x0040c830u, 0x0040cb30u, 0x0040cb90u, 0x0040e190u, 0x0040e3b0u,
-    0x0040e3f0u, 0x00000000u, 0x0040e470u, 0x0040e4c0u, 0x0040e6a0u, 0x00000000u, 0x0040e6d0u, 0x0040e740u,
+// Stock 0071F580 holds 84 (start_fn, update_fn) pairs pointing to pit-crew
+// animation callbacks (0040C600..0040E740). Keep them null (0) until those
+// callbacks are recovered so ext_0040e780 never dispatches raw stock VAs.
+static const Word kCrewTable_0071f580[168] = {};
+
+// Stock 006EC5A8 is a 62-entry table of pointers to 19-byte null-terminated
+// pit-crew command sequences (006EA6B0..006EC5A7). ext_00520030 (via 0051FDA0)
+// stores &kCrewSeqTable_006ec5a8[seq_idx] in queue slot[0].
+alignas(4) static const Byte kCrewEmptySeq_006ea6b0[0x13] = {};
+static const void* const kCrewSeqTable_006ec5a8[62] = {
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
+    kCrewEmptySeq_006ea6b0, kCrewEmptySeq_006ea6b0,
 };
 
 // Forward declarations for inline-recovered helpers.
@@ -408,16 +464,17 @@ inline bool can_restore_previous_state(void* car) {
     const float alignment = field<float>(pose, 0x78) * field<float>(pose, 0x2c) +
                             field<float>(pose, 0x6c) * field<float>(pose, 0x28) +
                             field<float>(pose, 0x60) * field<float>(pose, 0x24);
-    if (std::fabs(field<float>(car, 0x197e)) >= 0.5f && field<float>(car, 0x1862) >= 0.12408f) {
+    if (std::fabs(field<float>(car, 0x197e)) >= state_var<float>(0x0074aff0) &&
+        field<float>(car, 0x1862) >= 0.12408f) {
         return false;
     }
-    if (std::fabs(field<float>(car, 0x18ae)) >= 0.5f) {
+    if (std::fabs(field<float>(car, 0x18ae)) >= state_var<float>(0x0074b008)) {
         return false;
     }
-    if (alignment < 0.85f) {
+    if (alignment < state_var<float>(0x0074b020)) {
         return false;
     }
-    return field<float>(car, 0x18b6) < 0.5f;
+    return field<float>(car, 0x18b6) < state_var<float>(0x0074b038);
 }
 // 0052A1B0 / 00529CC0: change_vehicle_state
 inline void change_vehicle_state(void* car, void* next_state) {
@@ -446,7 +503,7 @@ inline void ext_0051d610(void*, void* car) {
                        field<float>(phys, 0x14) * field<float>(phys, 0x14) +
                        field<float>(phys, 0x10) * field<float>(phys, 0x10) +
                        field<float>(phys, 0x0c) * field<float>(phys, 0x0c);
-    if (v_sq <= 0.5f) {
+    if (v_sq < 0.01f) {
         ++field<Word>(car, 0x1b16);
     } else {
         field<Word>(car, 0x1b16) = 0;
@@ -472,19 +529,19 @@ inline void ext_005237b0(void* self, std::int32_t arg) {
 #endif
 }
 inline void ext_005267a0(void* self, void* a1, float* a2, float* a3, void* veh2) {
-    using Fn = void(__thiscall*)(void*, void*, float*, float*, float, float);
-    vcall<Fn>(self, 0x0c)(self, a1, a2, a3, field<float>(veh2, 0x186e), field<float>(veh2, 0x1886));
+    using Fn = void(__thiscall*)(void*, void*, float*, float*, Word, float);
+    vcall<Fn>(self, 0x0c)(self, a1, a2, a3, field<Word>(veh2, 0x186e), field<float>(veh2, 0x1886));
 }
 inline void ext_005267d0(void* self, void* a1, float* a2, float* a3, void* veh2) {
-    using Fn = void(__thiscall*)(void*, void*, float*, float*, float, float);
-    vcall<Fn>(self, 0x10)(self, a1, a2, a3, field<float>(veh2, 0x186e), field<float>(veh2, 0x1886));
+    using Fn = void(__thiscall*)(void*, void*, float*, float*, Word, float);
+    vcall<Fn>(self, 0x10)(self, a1, a2, a3, field<Word>(veh2, 0x186e), field<float>(veh2, 0x1886));
 }
 // 005273A0 / 00526EB0: path_forward_distances
 inline void ext_005273a0(void* path, void* car, float position, float* first, float* second, float* third) {
-    const float scale = state_var<float>(0x00bdaa34);
+    const float scale = state_var<float>(0x00bd7914);
     const auto dest = static_cast<Word>(std::lrintf(scale * position)) + 1u;
     const Word origin = field<Word>(car, 0x186e) + 1u;
-    const Word count = state_var<Word>(0x00bdaa38);
+    const Word count = state_var<Word>(0x00b8faa0);
     auto delta = [&](Byte* rows) -> float {
         float d = field<float>(rows, dest * 0x1cu) - field<float>(rows, origin * 0x1cu);
         if (d < 0.0f) d += field<float>(rows, count * 0x1cu);
@@ -495,18 +552,20 @@ inline void ext_005273a0(void* path, void* car, float position, float* first, fl
     *third = delta(field<Byte*>(path, 0x14));
 }
 // 005274A0 / 00526FB0: path_lateral
-inline float ext_005274a0(void* path, void*, std::int32_t index, std::int32_t, std::int32_t offset_bits) {
-    float offset = 0.0f;
-    std::memcpy(&offset, &offset_bits, sizeof(offset));
-    auto* geom = field<Byte*>(path, 0x08) + static_cast<std::size_t>(index) * 0x14u;
+inline float ext_005274a0(void* path, void*, std::int32_t index, std::int32_t w1_bits, std::int32_t w2_bits) {
+    float w1 = 0.0f;
+    float w2 = 0.0f;
+    std::memcpy(&w1, &w1_bits, sizeof(w1));
+    std::memcpy(&w2, &w2_bits, sizeof(w2));
+    auto* geom = field<Byte*>(path, 0x18) + (static_cast<std::size_t>(index) << 6);
     auto* center = field<Byte*>(path, 0x0c) + static_cast<std::size_t>(index) * 0x1cu;
-    float lat = field<float>(center, 0x14) + field<float>(geom, 4) * offset + field<float>(geom, 0x0c) * offset;
+    float lat = field<float>(center, 0x14) + field<float>(geom, 4) * w1 + field<float>(geom, 0x0c) * w2;
     if (lat > 1000.0f) return 1000.0f;
     if (lat < -1000.0f) return -1000.0f;
     return lat;
 }
-inline float ext_00527560(void* self, void* car, float arg) {
-    return vs_raw_00527560(self, nullptr, car, float_bits(arg));
+inline float ext_00527560(void* self, void* car, Word index) {
+    return vs_raw_00527560(self, nullptr, car, index);
 }
 // 0052A220 / 00529D30: publish_neighbor
 inline void ext_0052a220(void* car, std::int32_t kind, void* code, void* neighbor, float extra) {
@@ -518,7 +577,8 @@ inline void ext_0052a220(void* car, std::int32_t kind, void* code, void* neighbo
         field<Word>(entry, 0x10) = static_cast<Word>(kind);
         field<void*>(entry, 0x14) = code;
         field<void*>(entry, 0x1c) = neighbor;
-        field<float>(entry, 0x20) = extra;
+        field<float>(entry, 0x0c) = extra;
+        field<Byte>(entry, 0x48) &= ~0x10u;
     };
     Byte* entries = static_cast<Byte*>(car) + 0x13c3;
     for (unsigned i = 0; i < 8; ++i) {
@@ -593,13 +653,41 @@ inline void ext_0052bea0(void* self, std::int32_t flag) {
 inline void ext_0052bec0(void* self, std::int32_t flag) {
     field<Word>(self, 0x16ba) &= ~(1u << (flag & 31));
 }
+// Stock Main 0x0052C0A0 -> 0x00536690 -> PitLaneMap::contains_entry_00536760
+// (Server 0x0052BBB0 -> 0x005361A0 -> test_track_range_point_00536270).
 inline Byte ext_0052c0a0(void* self) {
     float pos[3] = {};
     void* stage = field<void*>(self, 0x13a3);
     using PosFn = void(__thiscall*)(void*, void*, float*, float*, float*);
     vcall<PosFn>(stage, 0x10)(stage, self, &pos[0], &pos[1], &pos[2]);
     void* pose = field<void*>(self, 0x5ae);
-    return (pose != nullptr && field<Word>(pose, 0x50) == 4u) ? 1 : 0;
+    if (pose == nullptr) {
+        return 0;
+    }
+    void* const pit_map = state_ptr(0x00bdbd98);
+    const std::int32_t total = field<std::int32_t>(pit_map, 0x04);
+    std::int32_t best_idx = -1;
+    float best_dist_sq = 10.0f; // stock 0x41200000
+    for (std::int32_t i = 0; i < total; ++i) {
+        const auto* stall = static_cast<const float*>(vs_raw_00536280(pit_map, nullptr, i));
+        const float ds = ext_00516d3a(stall[0], pos[0]);
+        const float dd = stall[1] - pos[1];
+        const float dist_sq = ds * ds + dd * dd;
+        if (dist_sq < best_dist_sq) {
+            best_dist_sq = dist_sq;
+            best_idx = i;
+            if (dist_sq < 1.0f) { // stock 0x006E97D8
+                break;
+            }
+        }
+    }
+    const std::int32_t query_idx = (best_idx < 0) ? -5000 : best_idx; // stock 0xFFFFEC78 at 0x00536749
+#if defined(NR2003_SERVER_FOREGROUND)
+    return vs_raw_00536270(pit_map, nullptr, pose, pos, query_idx, nullptr);
+#else
+    return nr::physics::pit_lane_map_00bdbd98.contains_entry_00536760(
+        pose, pos, query_idx, nullptr);
+#endif
 }
 inline Byte ext_0052f2c0(float s, float start_s, float end_s) {
     return vs_raw_0052f2c0(s, start_s, end_s) ? 1 : 0;
@@ -617,11 +705,21 @@ inline void* ext_005319c0(std::int32_t base, void* car, void* neighbor) {
         void* path = vcall<PathFn>(ctrl, 0x4c)(ctrl, owner);
         if (path == field<void*>(target, 0x1bce)) return;
         field<void*>(target, 0x1bce) = path;
-        const float pos = ext_0051700a(field<float>(target, 0x186a) + field<float>(target, 0x1872) * 0.5f);
-        const float lat = field<float>(target, 0x1886) + field<float>(target, 0x188a) * 0.5f;
-        using LimFn = void(__thiscall*)(void*, void*, void*, void*, float, float);
+#if defined(NR2003_SERVER_FOREGROUND)
+        const float long_lookahead = nr2003::server::coefficient_records_00749ad8[91].value;
+        const float lat_lookahead = nr2003::server::coefficient_records_00749ad8[92].value;
+#else
+        const float long_lookahead = nr::physics::coefficient_records_0074aa70[91].value;
+        const float lat_lookahead = nr::physics::coefficient_records_0074aa70[92].value;
+#endif
+        const float wrapped = ext_0051700a(
+            field<float>(target, 0x186a) + field<float>(target, 0x1872) * long_lookahead);
+        const float sample = state_var<float>(0x00bd79d0u) * wrapped;
+        const std::int32_t row_idx = static_cast<std::int32_t>(std::lrintf(sample));
+        const float lat = field<float>(target, 0x1886) + field<float>(target, 0x188a) * lat_lookahead;
+        using LimFn = void(__thiscall*)(void*, void*, void*, void*, std::int32_t, float);
         vcall<LimFn>(path, 0x10)(path, owner, static_cast<Byte*>(target) + 0x1bd2,
-                                 static_cast<Byte*>(target) + 0x1bd6, pos, lat);
+                                 static_cast<Byte*>(target) + 0x1bd6, row_idx, lat);
     };
     refresh_cache(neighbor, car);
     const float n_width = field<float>(neighbor, 0x1bd6) - field<float>(neighbor, 0x1bd2);
@@ -713,7 +811,7 @@ inline void ext_005f5a60(void* a1, void* a2) {
     Byte* base = static_cast<Byte*>(a1) + 0x58;
     const float* q = static_cast<const float*>(a2);
     std::memcpy(base + 0x24, q, 16);
-    const float w = q[0], x = q[1], y = q[2], z = q[3];
+    const float x = q[0], y = q[1], z = q[2], w = q[3];
     float* m = reinterpret_cast<float*>(base);
     m[0] = 1.0f - 2.0f * (y * y + z * z);
     m[1] = 2.0f * (x * y - w * z);
@@ -739,6 +837,8 @@ inline void ext_005f60c0(void* body, float dt) {
         field<float>(c, 0x154 + i * 4) = field<float>(c, 0x148 + i * 4) + field<float>(c, 0x16c + i * 4) * dt;
         field<float>(c, 0x098 + i * 4) = field<float>(c, 0x000 + i * 4) + field<float>(c, 0x00c + i * 4) * dt;
         field<float>(c, 0x0a4 + i * 4) = field<float>(c, 0x188) * field<float>(c, 0x13c + i * 4);
+        field<float>(c, 0x160 + i * 4) = 0.0f;
+        field<float>(c, 0x16c + i * 4) = 0.0f;
     }
 #else
     vs_raw_005f60c0(body, float_bits(dt));
@@ -753,6 +853,8 @@ inline void ext_005f6320(void* body, float dt) {
         field<float>(c, 0x154 + i * 4) = field<float>(c, 0x148 + i * 4) + field<float>(c, 0x16c + i * 4) * h;
         field<float>(c, 0x098 + i * 4) = field<float>(c, 0x000 + i * 4) + (field<float>(c, 0x00c + i * 4) + field<float>(c, 0x0a4 + i * 4)) * h;
         field<float>(c, 0x0a4 + i * 4) = field<float>(c, 0x188) * field<float>(c, 0x13c + i * 4);
+        field<float>(c, 0x160 + i * 4) = 0.0f;
+        field<float>(c, 0x16c + i * 4) = 0.0f;
     }
 #else
     vs_raw_005f6320(body, float_bits(dt));
@@ -777,16 +879,16 @@ inline float sub_ext_0051f8d0(void* car) {
     const float yaw_norm = static_cast<float>(static_cast<double>(field<float>(car, 0x197e)) * 1.2732395447351628);
     float scale = 1.0f;
     if (field<Word>(car, 0x1d1a) != 0x3f800000u) {
-        scale = field<float>(car, 0x1d1a) + 0.15f * yaw_norm;
+        scale = field<float>(car, 0x1d1a) + state_var<float>(0x0074ad08) * yaw_norm;
     }
     if (field<Word>(car, 0x1d1e) != 0x3f800000u) {
-        scale *= field<float>(car, 0x1d1e) - 0.15f * yaw_norm;
+        scale *= field<float>(car, 0x1d1e) - state_var<float>(0x0074ad08) * yaw_norm;
     }
     if (field<Word>(car, 0x1cfe) != 0x3f800000u) {
-        scale *= field<float>(car, 0x1cfe) + 0.15f * yaw_norm;
+        scale *= field<float>(car, 0x1cfe) + state_var<float>(0x0074ad68) * yaw_norm;
     }
     if (field<Word>(car, 0x1d02) != 0x3f800000u) {
-        scale *= field<float>(car, 0x1d02) - 0.15f * yaw_norm;
+        scale *= field<float>(car, 0x1d02) - state_var<float>(0x0074ad68) * yaw_norm;
     }
     field<float>(car, 0x1d56) = scale;
     const float grip = field<float>(car, 0x1cfa) * field<float>(car, 0x1a86) * scale;
@@ -820,11 +922,58 @@ inline float sub_ext_0051f0a0(float x) {
     return static_cast<float>(3.0 - std::pow(static_cast<double>((1.0f - x) * 27.0f), 1.0 / 3.0));
 }
 inline void sub_ext_0051a870(void* self, float* out, float throttle, float rpm) {
-    (void)self;
-    if (out != nullptr) {
-        out[0] = throttle * rpm;
-        out[1] = 0.0f;
-    }
+#if defined(NR2003_SERVER_FOREGROUND)
+    if (self == nullptr || out == nullptr)
+        return;
+    auto eval_curve = [](const Byte* tbl, float x) -> float {
+        const float x_min = field<float>(tbl, 0);
+        const float inv_step = field<float>(tbl, 4);
+        const std::int32_t max_idx = field<std::int32_t>(tbl, 8);
+        const float scaled = (x - x_min) * inv_step;
+        std::int32_t idx = static_cast<std::int32_t>(std::floor(scaled));
+        float base_idx = 0.0f;
+        if (idx < 0) {
+            idx = 0;
+            base_idx = 0.0f;
+        } else if (idx > max_idx) {
+            idx = max_idx;
+            base_idx = static_cast<float>(max_idx);
+        } else {
+            base_idx = static_cast<float>(idx);
+        }
+        const float frac = scaled - base_idx;
+        const float y0 = field<float>(tbl, 0x0cu + static_cast<std::size_t>(idx) * 4u);
+        const float y1 = field<float>(tbl, 0x10u + static_cast<std::size_t>(idx) * 4u);
+        return y0 + (y1 - y0) * frac;
+    };
+    auto* const base = static_cast<Byte*>(self);
+    const float clamped_input = (rpm < 0.0f) ? 0.0f : rpm;
+    field<float>(base, 0x484) = clamped_input;
+    const float weight = (field<float>(base, 0x550) > 0.0f) ? 0.0f : throttle;
+    field<float>(base, 0x488) = weight;
+    const float scale_554 = field<float>(base, 0x554);
+    const float first_curve = eval_curve(base + 0x10, clamped_input) * scale_554;
+    field<float>(base, 0x48c) = first_curve;
+    constexpr float prep_limit = 1000.0f;
+    constexpr float query_scale = 65.0f;
+    const float denom = (rpm < prep_limit) ? prep_limit : rpm;
+    const double penalty = (static_cast<double>(prep_limit) / static_cast<double>(denom)) *
+                           static_cast<double>(scale_554) * static_cast<double>(query_scale);
+    const double adjusted = static_cast<double>(first_curve) - penalty;
+    const float clamped_adjusted = (adjusted < 0.0) ? 0.0f : static_cast<float>(adjusted);
+    field<float>(base, 0x48c) =
+        static_cast<float>(static_cast<double>(clamped_adjusted) * static_cast<double>(weight) + penalty);
+    float second_value = eval_curve(base + 0x224, field<float>(base, 0x484));
+    const float bias_560 = field<float>(base, 0x560);
+    if (bias_560 > 0.0f)
+        second_value += bias_560;
+    if (rpm < 0.0f)
+        second_value = -second_value;
+    field<float>(base, 0x490) = second_value;
+    *out = field<float>(base, 0x48c) - second_value;
+#else
+    vs_raw_0051a870(self, nullptr, out, float_bits(throttle), float_bits(rpm));
+#endif
 }
 inline void* sub_ext_00538b20() { return vs_raw_00538b20(); }
 inline void* sub_ext_00538b40() {
@@ -928,13 +1077,18 @@ inline void sub_ext_00540880(void*) {}
 // Extra leaf helpers used by aux2.inc.
 inline Byte ext_0040e780(void* self, std::int32_t idx) {
     field<std::int32_t>(self, 8) = idx;
-    if (idx < 0 || idx >= 0x54) {
+    if (idx <= 0 || idx >= 0x54) {
         field<Word>(self, 0) = 0;
         field<Word>(self, 4) = 0;
         return 0;
     }
-    field<Word>(self, 0) = kCrewTable_0071f580[idx * 2];
-    field<Word>(self, 4) = kCrewTable_0071f580[idx * 2 + 1];
+    const Word start_fn = kCrewTable_0071f580[idx * 2];
+    const Word update_fn = kCrewTable_0071f580[idx * 2 + 1];
+    field<Word>(self, 0) = start_fn;
+    field<Word>(self, 4) = update_fn;
+    if (start_fn == 0 && update_fn == 0) {
+        return 0;
+    }
     return 1;
 }
 inline std::int32_t ext_0040ece0(void*) { return 0x27; }
@@ -943,16 +1097,25 @@ inline void ext_0040ed10(void*) { state_var<Word>(0x00898f37) = 1; }
 inline void ext_0040ed70(void*) { state_var<Byte>(0x00898f52) = 1; }
 inline void ext_0040eed0(void*) {}
 inline void ext_0040f620(void*) {}
+// M=0x00520030 -> 0x0051FDA0: stores &kCrewSeqTable_006ec5a8[a] (pointer to
+// sequence pointer, NOT raw integer a) in slot[0] and b in slot[4].
 inline void ext_00520030(void* self, std::int32_t a, std::int32_t b) {
     std::int32_t idx = field<std::int32_t>(self, 0x6a);
     Byte* slot = static_cast<Byte*>(self) + 0x6e + idx * 8;
-    field<std::int32_t>(slot, 0) = a;
+    const std::int32_t clamped = (a >= 0 && a < 62) ? a : 0;
+    field<const void*>(slot, 0) = &kCrewSeqTable_006ec5a8[clamped];
     field<std::int32_t>(slot, 4) = b;
     field<std::int32_t>(self, 0x6a) = (idx + 1) % 10;
 }
-inline void ext_00520260(void* self) { field<Byte>(self, 0) = 1; }
-inline Byte ext_00520e50(void* self) { return sub_ext_00520f40(self); }
-inline float ext_00520fb0(void*) { return 0.0f; }
+inline void ext_00520260(void* self) {
+#if defined(NR2003_SERVER_FOREGROUND)
+    field<Byte>(self, 9) = 1;
+#else
+    vs_raw_00520260(self, nullptr);
+#endif
+}
+inline Byte ext_00520e50(void* self) { return vs_raw_00520e50(self, nullptr); }
+inline float ext_00520fb0(void* self) { return static_cast<float>(vs_raw_00520fb0(self, nullptr)); }
 inline void ext_00521ee0(void* self, std::int32_t flag) { sub_ext_00521ee0(self, static_cast<Byte>(flag)); }
 inline std::int32_t ext_00548b90(void* ptr, std::int32_t idx) {
     return static_cast<std::int32_t>((field<std::uint16_t>(ptr, 2) & 0xfffu) >> ((idx & 15) * 2)) & 3;
@@ -985,12 +1148,76 @@ inline std::int32_t ext_005672e0() { return sub_ext_005672e0(); }
 void __fastcall ai_fn_0051ce70(void* self, void*, Byte* car) {
     vs_raw_0051ce70(self, nullptr, car);
 }
+#if !defined(NR2003_SERVER_FOREGROUND)
+// Stock Main 0x0052A450: neighbor closing/curvature distance gate used by 0x0051CFA0.
+inline bool ai_distance_gate_0052a450(Byte* neighbor, Byte* car) {
+    auto bits_f32 = [](Word bits) -> float {
+        float v = 0.0f;
+        std::memcpy(&v, &bits, sizeof(v));
+        return v;
+    };
+    const float gap = ext_00516d3a(field<float>(car, 0x186a), field<float>(neighbor, 0x186a));
+    const float adjusted = gap - bits_f32(0x40a8d91au);
+    const Word neighbor_seg = field<Word>(neighbor, 0x186e);
+    const Word car_seg = field<Word>(car, 0x186e);
+    Byte* path = nullptr;
+    float reference = 0.0f;
+    if (field<Byte>(car, 0x59b) != 0) {
+        void* ctrl = field<void*>(car, 0x13b3);
+        using LimitFn = double(__thiscall*)(void*, Byte*, Word);
+        using RatioFn = double(__thiscall*)(void*, Byte*);
+        using PathFn = Byte*(__thiscall*)(void*, Byte*);
+        const float limit = static_cast<float>(vcall<LimitFn>(ctrl, 0x20)(ctrl, car, neighbor_seg));
+        reference = static_cast<float>(vcall<RatioFn>(ctrl, 0x34)(ctrl, car) * static_cast<double>(limit));
+        ctrl = field<void*>(car, 0x13b3);
+        path = vcall<PathFn>(ctrl, 0x4c)(ctrl, car);
+    } else {
+        path = state_ptr(0x00bd7954);
+        const float limit = vs_raw_00527560(path, nullptr, car, neighbor_seg);
+        Byte* rows = field<Byte*>(path, 0x0c);
+        const double scale = static_cast<double>(field<float>(car, 0x1872)) /
+                             static_cast<double>(field<float>(rows + car_seg * 0x1cu, 0x18));
+        reference = static_cast<float>(scale * static_cast<double>(limit));
+    }
+    const float car_speed = field<float>(car, 0x1872);
+    const float curvature = field<float>(field<Byte*>(path, 0x0c) + car_seg * 0x1cu, 0x10);
+    const float curved_speed_sq = curvature * car_speed * car_speed;
+    const float distance_limit = bits_f32(0x40a0cec4u);
+    double weight = 0.0;
+    if (!(adjusted < distance_limit)) {
+        const double beyond = static_cast<double>(adjusted) - static_cast<double>(distance_limit);
+        if (!(car_speed < bits_f32(0x3f6e3bcdu))) {
+            weight = (static_cast<double>(bits_f32(0x3ecccccd)) / static_cast<double>(car_speed)) * beyond;
+        } else {
+            weight = beyond * static_cast<double>(bits_f32(0x3edc12b5u));
+        }
+        if (weight > 1.0) {
+            weight = 1.0;
+        }
+    }
+    const double target = (1.0 - weight) * static_cast<double>(car_speed) +
+                          weight * static_cast<double>(reference);
+    const float delta = static_cast<float>(target - static_cast<double>(field<float>(neighbor, 0x1872)));
+    const float abs_curved = std::fabs(curved_speed_sq);
+    constexpr std::uint64_t exp_scale_bits = 0xc00357a4e3c68f99ull;
+    double exp_scale = 0.0;
+    std::memcpy(&exp_scale, &exp_scale_bits, sizeof(exp_scale));
+    const double first_power = std::pow(2.0, static_cast<double>(delta) * exp_scale);
+    const double second_power = std::pow(4.0, static_cast<double>(delta) * static_cast<double>(bits_f32(0x42a12fb3u)));
+    const float second_power_f = static_cast<float>(second_power);
+    const double curv_weight = static_cast<double>(abs_curved) * static_cast<double>(bits_f32(0x41d39591u)) + 1.0;
+    const double denom = (first_power * second_power) * curv_weight * 0.25;
+    const double result = (static_cast<double>(second_power_f) / denom) * static_cast<double>(bits_f32(0x3f18d41au));
+    return delta < 0.0f || result > 1.0;
+}
+#endif
+
 long double __fastcall ai_fn_0051ce80(void* self, void*, Byte* car, Byte* neighbor) {
 #if defined(NR2003_SERVER_FOREGROUND)
     return static_cast<long double>(vs_raw_0051ce80(self, nullptr, car, neighbor));
 #else
     if (neighbor == state_var<void*>(0x00760b38)) return 0.0L;
-    float distance = ext_00516d3a(field<float>(neighbor, 0x186a), field<float>(car, 0x186a));
+    float distance = ext_00516d3a(field<float>(car, 0x186a), field<float>(neighbor, 0x186a));
     if (distance > 0.0f) {
         const float speed = field<float>(car, 0x1872);
         const float speed_sq = speed * speed;
@@ -1020,12 +1247,18 @@ void __fastcall ai_fn_0051cfa0(void* self, void*, Byte* car, Byte* neighbor) {
 #if defined(NR2003_SERVER_FOREGROUND)
     vs_raw_0051cfa0(self, nullptr, car, neighbor);
 #else
-    const float dist = ext_00516d3a(field<float>(neighbor, 0x186a), field<float>(car, 0x186a));
+    if (nr2003::core::track_pair_notify_gate_0052a860(car, neighbor) != 0) {
+        ext_0052a220(car, 6, ext_005319c0(9, car, neighbor), neighbor, 0.0f);
+        return;
+    }
     if (field<float>(neighbor, 0x1872) + 0.024815999f < field<float>(car, 0x1872)) {
         ext_0052a220(car, 4, nullptr, neighbor, 0.0f);
-    } else if (dist > 25.0f) {
+    } else if (ext_00516d3a(field<float>(car, 0x186a), field<float>(neighbor, 0x186a)) > 25.0f) {
         ext_0052a220(car, 3, nullptr, neighbor, 0.0f);
+    } else if (ai_distance_gate_0052a450(neighbor, car)) {
+        ext_0052a220(car, 4, nullptr, neighbor, 0.0f);
     } else {
+        const float dist = ext_00516d3a(field<float>(car, 0x186a), field<float>(neighbor, 0x186a));
         void* code = dist > 6.0f ? ext_005319c0(9, car, neighbor) : ext_00531820(7, car, neighbor);
         ext_0052a220(car, 4, code, neighbor, 0.0f);
     }
@@ -1035,7 +1268,7 @@ void __fastcall ai_fn_0051d080(void* self, void*, Byte* car, Byte* neighbor) {
 #if defined(NR2003_SERVER_FOREGROUND)
     vs_raw_0051d080(self, nullptr, car, neighbor);
 #else
-    const float dist = ext_00516d3a(field<float>(car, 0x186a), field<float>(neighbor, 0x186a));
+    const float dist = ext_00516d3a(field<float>(neighbor, 0x186a), field<float>(car, 0x186a));
     void* code = dist > 6.0f ? nullptr : ext_00531820(5, car, neighbor);
     ext_0052a220(car, 1, code, neighbor, 0.0f);
 #endif
@@ -1148,6 +1381,15 @@ inline float sub_ext_0051f110(void* car) {
         tau *= static_cast<float>(decay + static_cast<double>(abs_err * 0.12f));
     }
 
+    // Stock CRT initializers 0x0051D950 / 0x0051D980 compute the AI lateral PD gains
+    // from damping ratio zeta = 0.82f (0x006F4980 = 0x3F51EB85).
+    if (state_var<float>(0x00bcf854) == 0.0f) {
+        state_var<float>(0x00bcf83c) = 0.6724f;      // zeta^2
+        state_var<float>(0x00bcf82c) = 0.5723635f;   // sqrt(1 - zeta^2)
+        state_var<float>(0x00bcf854) = 7.53174925f;  // pi^2 / (4*(1 - zeta^2)), 0x40F1040B
+        state_var<float>(0x00bcf850) = 4.50082254f;  // (zeta*pi) / sqrt(1 - zeta^2), 0x409006BD
+    }
+
     const float inv_tau = 1.0f / tau;
     const std::int32_t mode = field<std::int32_t>(field<void*>(car, 0x13b3), 8);
     float kp = state_var<float>(0x00bcf854) * inv_tau * inv_tau;
@@ -1225,7 +1467,7 @@ inline void sub_ext_0051f440(void* car) {
         dscale = 0.5f;
     }
 
-    const float grip_raw = 0.32f * field<float>(car, 0x1af6);  // 0x0074ac00
+    const float grip_raw = state_var<float>(0x0074ac00) * field<float>(car, 0x1af6);  // 0x0074ac00
     const float grip_clamped = (grip_raw < 0.4f) ? grip_raw : 0.4f;
     float slip_term = inv_1972 * grip_clamped * field<float>(car, 0x197e);
 
@@ -1236,18 +1478,19 @@ inline void sub_ext_0051f440(void* car) {
         slip_term = (speed - 0.37224f) * slip_term * 4.029658f;  // 0x006f49e0 (0x4080f2f6)
     }
 
+    const float control_angle = state_var<float>(0x0074aab0);
     const float abs_slip = std::fabs(slip_term);
-    if (abs_slip > 2.6f) {  // 0x0074aab0
-        const float excess = abs_slip - 2.6f;
+    if (abs_slip > control_angle) {  // 0x0074aab0
+        const float excess = abs_slip - control_angle;
         const float wear = (field<float>(car, 0x176e) + field<float>(car, 0x1702)) * 0.25f;
         const float num = 0.85f - 0.15f * wear;
-        const float denom = 1.0f + (1.0f - 0.5f * wear) * 5.0f * excess * excess * excess;
+        const float denom = 1.0f + (1.0f - 0.5f * wear) * state_var<float>(0x0074aac8) * excess * excess * excess;
         const float factor = num / denom + (wear + 1.0f) * 0.15f;
         dscale *= factor;
     }
 
     float target_slip = (f1972 / grip_raw) * sub_ext_0051f0a0(ratio_lat);
-    const float max_slip = (1.1f / grip_clamped) * f1972 * 2.6f;
+    const float max_slip = (1.1f / grip_clamped) * f1972 * control_angle;
     if (target_slip < 0.0f) {
         if (target_slip < -max_slip) {
             target_slip = -max_slip;
@@ -1273,8 +1516,8 @@ inline void sub_ext_0051f440(void* car) {
     }
 
     const float delta_yaw =
-        (target_slip - field<float>(car, 0x197e)) * (0.02f * dscale) +  // 0x0074aa80
-        (yaw_target - field<float>(car, 0x18ae)) * (0.2f * dscale);     // 0x0074aa98
+        (target_slip - field<float>(car, 0x197e)) * (state_var<float>(0x0074aa80) * dscale) +  // 0x0074aa80
+        (yaw_target - field<float>(car, 0x18ae)) * (state_var<float>(0x0074aa98) * dscale);    // 0x0074aa98
     field<float>(car, 0x18b2) = delta_yaw;
 
     if (field<float>(car, 0x1862) < 0.24816f) {  // 0x006f49d8 (0x3e7e1da8)
@@ -1309,15 +1552,17 @@ inline void sub_ext_0052dc70(void* car) {
     }
 
     if (field<std::int32_t>(car, 0x18fa) > 0 && field<std::int32_t>(car, 0x1b26) <= 0) {
-        float r1 = field<float>(car, 0x1902) - 19.0f;  // 0x0074abe8
-        if (r1 <= 1000.0f) {  // 0x0074abd0
-            r1 = 1000.0f;
+        const float rpm_drop = state_var<float>(0x0074abe8);
+        const float rpm_min = state_var<float>(0x0074abd0);
+        float r1 = field<float>(car, 0x1902) - rpm_drop;  // 0x0074abe8
+        if (r1 <= rpm_min) {  // 0x0074abd0
+            r1 = rpm_min;
         }
         field<float>(car, 0x1902) = r1;
 
-        float r2 = field<float>(car, 0x1906) - 19.0f;
-        if (r2 <= 1000.0f) {
-            r2 = 1000.0f;
+        float r2 = field<float>(car, 0x1906) - rpm_drop;
+        if (r2 <= rpm_min) {
+            r2 = rpm_min;
         }
         field<float>(car, 0x1906) = r2;
         return;
@@ -1402,8 +1647,9 @@ inline void sub_ext_0052dc70(void* car) {
     }
 
     float rpm = field<float>(car, 0x1902);
-    if (rpm < 1000.0f) {
-        rpm = 1000.0f;
+    const float rpm_floor = state_var<float>(0x0074abd0);
+    if (rpm < rpm_floor) {
+        rpm = rpm_floor;
     }
     if (rpm > 32000.0f) {
         rpm = 32000.0f;
@@ -1439,7 +1685,7 @@ inline float sub_ext_0051e930(void* car) {
         0.002253087f *  // 0x006f49a4 (0x3b13a885)
         field<float>(car, 0x17ee);
     const float drag =
-        0.25f *        // 0x0074ac18 (0x3e800000)
+        state_var<float>(0x0074ac18) *  // 0x0074ac18 (0x3e800000)
         1.8e-08f *     // 0x006f49a0 (0x329a9e6b)
         field<float>(car, 0x1902) *
         ratio;
@@ -2161,7 +2407,17 @@ void sub_ext_0051ff60(void* crew_member) {
         field<std::int32_t>(crew_member, 0x62) = step;
 
         void* seq_holder = field<void*>(crew_member, 0x6e + static_cast<std::size_t>(head) * 8);
+        if (seq_holder == nullptr) {
+            field<std::int32_t>(crew_member, 0x2d) = 0;
+            field<std::int32_t>(crew_member, 0x66) = (head + 1) % 10;
+            return;
+        }
         Byte* seq_base = field<Byte*>(seq_holder, 0);
+        if (seq_base == nullptr) {
+            field<std::int32_t>(crew_member, 0x2d) = 0;
+            field<std::int32_t>(crew_member, 0x66) = (head + 1) % 10;
+            return;
+        }
         Byte* entry = seq_base + static_cast<std::size_t>(step) * 0x13;
 
         if (field<std::int32_t>(entry, 0) == 0) {
@@ -2174,6 +2430,10 @@ void sub_ext_0051ff60(void* crew_member) {
             }
             void* next_holder =
                 field<void*>(crew_member, 0x6e + static_cast<std::size_t>(next_head) * 8);
+            if (next_holder == nullptr || field<Byte*>(next_holder, 0) == nullptr) {
+                field<std::int32_t>(crew_member, 0x2d) = 0;
+                return;
+            }
             entry = field<Byte*>(next_holder, 0);
         }
 
@@ -2214,10 +2474,10 @@ std::int32_t sub_ext_0051fe50(void* crew_member, float dt) {
 
         field<std::int32_t>(crew_member, 0x62) = 0;
         void* seq_holder = field<void*>(crew_member, 0x6e + static_cast<std::size_t>(head) * 8);
-        void* entry = field<void*>(seq_holder, 0);
+        void* entry = (seq_holder != nullptr) ? field<void*>(seq_holder, 0) : nullptr;
         void* fsm = base + 0x25;
 
-        if (ext_0040e780(fsm, field<std::int32_t>(entry, 0)) == 0) {
+        if (entry == nullptr || ext_0040e780(fsm, field<std::int32_t>(entry, 0)) == 0) {
             field<std::int32_t>(crew_member, 0x2d) = 0;
             field<std::int32_t>(crew_member, 0x66) = (head + 1) % 10;
             return field<std::int32_t>(crew_member, 0x2d) != 0 ? 1 : 0;
@@ -3239,8 +3499,8 @@ Byte __fastcall ai_fn_00403ad0(void* self, void* /*edx*/, void* car, void* other
   }
   void* state_obj = field<void*>(car, 0x13b3);
   void* lane = vcall<void*(__thiscall*)(void*, void*)>(state_obj, 0x4c)(state_obj, car);
-  const float lane_lat = vcall<float(__thiscall*)(void*, void*, float, Word, Word)>(
-      lane, 0x18)(lane, car, field<float>(other, 0x186e), 0, 0);
+  const float lane_lat = vcall<float(__thiscall*)(void*, void*, Word, Word, Word)>(
+      lane, 0x18)(lane, car, field<Word>(other, 0x186e), 0, 0);
   const float lat_diff = std::fabs(field<float>(other, 0x1886) - lane_lat);
 
   void* stall = ext_00536280(state_ptr(0x00bdbd98), field<std::int32_t>(other, 0x1397));
@@ -3288,8 +3548,8 @@ Byte __fastcall ai_fn_00403c50(void* self, void* /*edx*/, void* car, void* other
   }
   void* state_obj = field<void*>(car, 0x13b3);
   void* lane = vcall<void*(__thiscall*)(void*, void*)>(state_obj, 0x4c)(state_obj, car);
-  const float lane_lat = vcall<float(__thiscall*)(void*, void*, float, Word, Word)>(
-      lane, 0x18)(lane, car, field<float>(other, 0x186e), 0, 0);
+  const float lane_lat = vcall<float(__thiscall*)(void*, void*, Word, Word, Word)>(
+      lane, 0x18)(lane, car, field<Word>(other, 0x186e), 0, 0);
   const float lat_diff = std::fabs(field<float>(other, 0x1886) - lane_lat);
   const float my_pit_dlat = field<float>(field<void*>(car, 0x21e8), 8);
 
@@ -3347,8 +3607,8 @@ Byte __fastcall ai_fn_00403e70(void* self, void* /*edx*/, void* car, void* other
   }
   void* state_obj = field<void*>(car, 0x13b3);
   void* lane = vcall<void*(__thiscall*)(void*, void*)>(state_obj, 0x4c)(state_obj, car);
-  const float lane_lat = vcall<float(__thiscall*)(void*, void*, float, Word, Word)>(
-      lane, 0x18)(lane, car, field<float>(other, 0x186e), 0, 0);
+  const float lane_lat = vcall<float(__thiscall*)(void*, void*, Word, Word, Word)>(
+      lane, 0x18)(lane, car, field<Word>(other, 0x186e), 0, 0);
   const float lat_diff = std::fabs(field<float>(other, 0x1886) - lane_lat);
   const float my_pit_dlat = field<float>(field<void*>(car, 0x21e8), 8);
 
@@ -3471,8 +3731,8 @@ void __cdecl ai_fn_00404230(void* car) {
     void* other = field<void*>(entry, 0);
     void* state_obj = field<void*>(car, 0x13b3);
     void* lane = vcall<void*(__thiscall*)(void*, void*)>(state_obj, 0x4c)(state_obj, car);
-    const float lane_lat = vcall<float(__thiscall*)(void*, void*, float, Word, Word)>(
-        lane, 0x18)(lane, car, field<float>(other, 0x186e), 0, 0);
+    const float lane_lat = vcall<float(__thiscall*)(void*, void*, Word, Word, Word)>(
+        lane, 0x18)(lane, car, field<Word>(other, 0x186e), 0, 0);
     const float diff = std::fabs(field<float>(other, 0x1886) - lane_lat);
     const float thresh = std::fabs(field<float>(field<void*>(car, 0x21e8), 0x3c) * 0.4f);
     if (thresh < diff) {
@@ -4760,7 +5020,7 @@ void __fastcall ai_fn_00406820(void* self, void* /*edx*/, void* car) {
   }
   ext_004f7680(static_cast<Byte*>(car) + 0x16be, 0.7f);
   float v_pace = state_var<float>(0x0074b080) * 0.012408f;
-  float v_target = ext_00527560(state_ptr(0x00bd7954), car, 0.0f);
+  float v_target = ext_00527560(state_ptr(0x00bd7954), car, 0u);
   std::int32_t idx = state_var<std::int32_t>(0x00bdbd00);
   float inv_decel =
       1.0f / field<float>(state_ptr(0x0071e8a8), static_cast<Word>(idx) * 4u);
@@ -4841,7 +5101,7 @@ void __fastcall ai_fn_004069e0(void* self, void* /*edx*/, void* car) {
         ext_005273a0(state_ptr(0x00bd7954), leader, 0.0f, &leader_s, &lead_t,
                      &tmp_c);
         float leader_target_v = ext_00527560(state_ptr(0x00bd7954), leader,
-                                             field<float>(leader, 0x186e));
+                                             field<Word>(leader, 0x186e));
         lead_t = (leader_target_v / leader_speed) * lead_t +
                  field<float>(self, 0x10);
       }
@@ -5028,8 +5288,8 @@ void __fastcall ai_fn_00406db0(void* self, void* /*edx*/, void* car) {
 void __fastcall ai_fn_00406fd0(void* self, void* /*edx*/, void* car) {
   field<Word>(car, 0x139f) &= ~0x200u;
   void* sub = field<void*>(car, 0x13b3);
-  float lat = vcall<float(__thiscall*)(void*, void*, float)>(sub, 0x40)(
-                  sub, car, field<float>(car, 0x186e)) *
+  float lat = vcall<float(__thiscall*)(void*, void*, Word)>(sub, 0x40)(
+                  sub, car, field<Word>(car, 0x186e)) *
               0.4f;
   field<float>(car, 0x1b89) = lat;
   field<float>(car, 0x1b85) = lat;
@@ -5068,8 +5328,8 @@ void __fastcall ai_fn_004070f0(void* self, void* /*edx*/, void* car) {
   field<float>(self, 0x20) = elapsed;
   field<std::int32_t>(car, 0x1b2e) = 0;
   void* sub = field<void*>(car, 0x13b3);
-  float lat = vcall<float(__thiscall*)(void*, void*, float)>(sub, 0x40)(
-                  sub, car, field<float>(car, 0x186e)) *
+  float lat = vcall<float(__thiscall*)(void*, void*, Word)>(sub, 0x40)(
+                  sub, car, field<Word>(car, 0x186e)) *
               0.4f;
   field<float>(car, 0x1b89) = lat;
   field<float>(car, 0x1b85) = lat;
@@ -5121,8 +5381,8 @@ void __fastcall ai_fn_00407210(void* /*self*/, void* /*edx*/, void* car) {
                reinterpret_cast<float*>(static_cast<Byte*>(car) + 0x1b85),
                reinterpret_cast<float*>(static_cast<Byte*>(car) + 0x1b89), car);
   void* sub = field<void*>(car, 0x13b3);
-  float lat = vcall<float(__thiscall*)(void*, void*, float)>(sub, 0x40)(
-                  sub, car, field<float>(car, 0x186e)) *
+  float lat = vcall<float(__thiscall*)(void*, void*, Word)>(sub, 0x40)(
+                  sub, car, field<Word>(car, 0x186e)) *
               0.4f;
   field<float>(car, 0x1b71) = 0.0022686f;
   field<std::int32_t>(car, 0x16ba) = 0;
@@ -5138,8 +5398,8 @@ void __fastcall ai_fn_00407210(void* /*self*/, void* /*edx*/, void* car) {
 void __fastcall ai_fn_00407300(void* /*self*/, void* /*edx*/, void* car) {
   field<std::int32_t>(car, 0x1b2e) = 0;
   void* sub = field<void*>(car, 0x13b3);
-  float lat = vcall<float(__thiscall*)(void*, void*, float)>(sub, 0x40)(
-                  sub, car, field<float>(car, 0x186e)) *
+  float lat = vcall<float(__thiscall*)(void*, void*, Word)>(sub, 0x40)(
+                  sub, car, field<Word>(car, 0x186e)) *
               0.4f;
   field<float>(car, 0x1b89) = lat;
   field<float>(car, 0x1b85) = lat;

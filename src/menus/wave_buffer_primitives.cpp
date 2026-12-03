@@ -1,4 +1,5 @@
 #include "wave_input.h"
+#include <intrin.h>
 
 #if defined(NR2003_SERVER_AUDIO)
 namespace nr2003::server {
@@ -12,8 +13,7 @@ static __forceinline WaveBuffer* copy_wave_buffer(WaveBuffer* target, const Wave
     auto* block = static_cast<const volatile WaveBuffer*>(source)->block;
     static_cast<volatile WaveBuffer*>(target)->block = block;
     if (block) {
-        volatile auto* owned = block;
-        owned->references = owned->references + 1u;
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(&block->references));
     }
     return target;
 }
@@ -45,8 +45,7 @@ __declspec(noinline) WaveBuffer* __fastcall initialize_wave_buffer_004ee1b0(Wave
 #endif
     static_cast<volatile WaveBuffer*>(target)->block = block;
     if (block) {
-        volatile auto* owned = block;
-        owned->references = owned->references + 1u;
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(&block->references));
     }
     return target;
 }

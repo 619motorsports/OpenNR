@@ -1,6 +1,7 @@
 #include "audio_buffer_layout.h"
 #include "../network/socket_service.h"
 #include <cstring>
+#include <intrin.h>
 #include "../core/crt_startup.h"
 
 // === src/menus/audio_buffer_data.cpp ===
@@ -81,12 +82,12 @@ namespace nr2003::menus {
 void __fastcall dispose_audio_buffer_base_006c4630(void* storage) {
     auto* buffer = static_cast<AudioBuffer*>(storage);
     buffer->table = const_cast<void**>(audio_buffer_base_table_006ffa20);
-    auto* voice = static_cast<std::uint8_t*>(buffer->voice);
+    auto* voice = static_cast<std::uint8_t*>(_InterlockedExchangePointer(
+        reinterpret_cast<void* volatile*>(&buffer->voice), nullptr));
     if (voice) {
-        auto* count = reinterpret_cast<volatile std::uint32_t*>(voice + 4);
-        const auto remaining = *count - 1;
-        *count = remaining;
-        if (!remaining) {
+        const long remaining =
+            _InterlockedDecrement(reinterpret_cast<volatile long*>(voice + 4));
+        if (remaining == 0) {
             auto** table = *reinterpret_cast<void** const volatile*>(voice);
             using Destroy = void* (__fastcall*)(void*, void*, std::uint8_t);
             reinterpret_cast<Destroy>(table[0])(voice, nullptr, 1);

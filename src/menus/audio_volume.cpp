@@ -9,12 +9,16 @@ namespace nr2003::menus {
 std::int32_t convert_audio_volume_bits(std::uint32_t volume_bits) {
     float volume = 0.0f;
     std::memcpy(&volume, &volume_bits, sizeof(volume));
+    double threshold = 0.0;
+    std::memcpy(&threshold, &audio_volume_threshold_006f3c68, sizeof(threshold));
     constexpr std::int32_t minimum = -9586;
-    if (!(static_cast<double>(volume) > audio_volume_threshold_006f3c68)) {
+    if (!(static_cast<double>(volume) > threshold)) {
         return minimum;
     }
+    double scale = 0.0;
+    std::memcpy(&scale, &audio_volume_scale_006ee688, sizeof(scale));
     const auto converted = static_cast<std::int32_t>(
-        static_cast<std::int64_t>(std::log10(static_cast<double>(volume)) * audio_volume_scale_006ee688));
+        static_cast<std::int64_t>(std::log10(static_cast<double>(volume)) * scale));
     if (converted > 0) return 0;
     return converted < minimum ? minimum : converted;
 }

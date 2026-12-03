@@ -24,34 +24,27 @@ struct HeaderWords {
 
 // rts.dll 1000D4C0. Save the file and position, but reload each output pointer.
 __declspec(noinline) std::uint32_t __cdecl rts_piff_peek_1000d4c0(
-    std::uint32_t*, std::uint32_t*, std::int32_t*, void*) {
-    const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-    void* const file = reinterpret_cast<void*>(homes[3]);
+    std::uint32_t* identifier, std::uint32_t* secondary, std::int32_t* size, void* file) {
     const Word position = rts_archive_file_position_100060d0(file);
-    if (rts_archive_read_uint32_100067e0(file, reinterpret_cast<void*>(homes[0])) != 1) return 0;
-    if (rts_archive_read_uint32_100067e0(file, reinterpret_cast<void*>(homes[1])) != 1) return 0;
-    if (rts_file_read_int32_10006780(file, reinterpret_cast<void*>(homes[2])) != 1) return 0;
+    if (rts_archive_read_uint32_100067e0(file, identifier) != 1) return 0;
+    if (rts_archive_read_uint32_100067e0(file, secondary) != 1) return 0;
+    if (rts_file_read_int32_10006780(file, size) != 1) return 0;
     return seek_stream_file_10006900(file, position) == 1;
 }
 
 // rts.dll 1000D530. A failed scalar read stops the read at that point.
 __declspec(noinline) std::uint32_t __cdecl rts_piff_header_1000d530(
-    std::uint32_t*, std::uint32_t*, std::int32_t*, void*) {
-    const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-    void* const identifier = reinterpret_cast<void*>(homes[0]);
-    void* const file = reinterpret_cast<void*>(homes[3]);
+    std::uint32_t* identifier, std::uint32_t* secondary, std::int32_t* size, void* file) {
     if (rts_archive_read_uint32_100067e0(file, identifier) != 1) return 0;
-    if (rts_archive_read_uint32_100067e0(file, reinterpret_cast<void*>(homes[1])) != 1) return 0;
-    return rts_file_read_int32_10006780(file, reinterpret_cast<void*>(homes[2])) == 1;
+    if (rts_archive_read_uint32_100067e0(file, secondary) != 1) return 0;
+    return rts_file_read_int32_10006780(file, size) == 1;
 }
 
 // rts.dll 1000D630. The file and count homes become the remaining and child size words.
 __declspec(noinline) std::uint32_t __cdecl rts_piff_parse_1000d630(
-    void*, RtsPiffParseEntry*, std::int32_t, void*) {
-    auto* const homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
-    volatile Word& child_size = homes[2];
-    volatile Word& remaining = homes[3];
-    void* const file = reinterpret_cast<void*>(remaining);
+    void* context, RtsPiffParseEntry* entries, std::int32_t count, void* file) {
+    volatile Word child_size = static_cast<Word>(count);
+    volatile Word remaining = 0;
     struct {
         volatile HeaderWords child;
         volatile HeaderWords container;
@@ -62,7 +55,6 @@ __declspec(noinline) std::uint32_t __cdecl rts_piff_parse_1000d630(
             reinterpret_cast<std::int32_t*>(const_cast<Word*>(&remaining)), file) == 0)
         return 0;
 
-    const auto count = static_cast<std::int32_t>(child_size);
     while (static_cast<std::int32_t>(remaining) > 0) {
         if (rts_piff_peek_1000d4c0(const_cast<Word*>(&headers.child.identifier),
                 const_cast<Word*>(&headers.child.secondary),
@@ -74,9 +66,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_piff_parse_1000d630(
         const auto size = static_cast<std::int32_t>(child_size);
         if (size > static_cast<std::int32_t>(remaining)) return 0;
 
-        auto* const entries = reinterpret_cast<RtsPiffParseEntry*>(homes[1]);
         const Word secondary = headers.child.secondary;
-        void* const context = reinterpret_cast<void*>(homes[0]);
         const Word identifier = headers.child.identifier;
         if (rts_piff_dispatch_1000d750(context, identifier, secondary, size, entries, count, file) == 0)
             return 0;
@@ -100,11 +90,8 @@ __declspec(noinline) std::uint32_t __cdecl rts_piff_parse_1000d630(
 
 // rts.dll 1000D750. The first match wins, even if its callback is null or fails.
 __declspec(noinline) std::uint32_t __cdecl rts_piff_dispatch_1000d750(
-    void*, std::uint32_t, std::uint32_t, std::int32_t, RtsPiffParseEntry*, std::int32_t, void*) {
-    const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const auto count = static_cast<std::int32_t>(homes[5]);
-    auto* const entries = reinterpret_cast<RtsPiffParseEntry*>(homes[4]);
-    const Word identifier = homes[1];
+    void* context, std::uint32_t identifier, std::uint32_t secondary, std::int32_t size,
+    RtsPiffParseEntry* entries, std::int32_t count, void* file) {
     const volatile RtsPiffParseEntry* const list = entries;
 
     std::int32_t index = 0;
@@ -115,17 +102,11 @@ __declspec(noinline) std::uint32_t __cdecl rts_piff_dispatch_1000d750(
     }
     if (index < count) {
         const auto callback = list[index].callback;
-        void* const file = reinterpret_cast<void*>(homes[6]);
         if (callback == nullptr) {
-            return rts_piff_parse_1000d630(reinterpret_cast<void*>(homes[0]), entries, count, file);
+            return rts_piff_parse_1000d630(context, entries, count, file);
         }
-        const auto size = static_cast<std::int32_t>(homes[3]);
-        const Word secondary = homes[2];
-        void* const context = reinterpret_cast<void*>(homes[0]);
         return callback(context, identifier, secondary, size, file);
     }
-    const auto size = static_cast<std::int32_t>(homes[3]);
-    void* const file = reinterpret_cast<void*>(homes[6]);
     return rts_file_seek_current_10006800(file, size);
 }
 

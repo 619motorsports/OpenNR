@@ -792,45 +792,8 @@ void define_shader_constant(ShaderAssemblerState& state, Word target, const Word
     for (const auto value : values) push_shader_token(constants, value);
 }
 
-HMODULE shader_validator_module() {
-    HKEY key;
-    if (RegOpenKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Direct3D", &key) == ERROR_SUCCESS) {
-        DWORD type, enabled, size = sizeof enabled;
-        const bool debug = RegQueryValueExA(key, "LoadDebugRuntime", nullptr, &type,
-            reinterpret_cast<BYTE*>(&enabled), &size) == ERROR_SUCCESS &&
-            type == REG_DWORD && size == sizeof enabled && enabled != 0;
-        RegCloseKey(key);
-        if (debug) {
-            auto module = GetModuleHandleA("d3d8d.dll");
-            if (module || (module = LoadLibraryA("d3d8d.dll"))) return module;
-        }
-    }
-    auto module = GetModuleHandleA("d3d8.dll");
-    return module ? module : LoadLibraryA("d3d8.dll");
-}
-
-void validate_shader_tokens(ShaderAssemblerState& state, void* bytecode, bool report_errors) {
-    const auto module = shader_validator_module();
-    if (!module) return;
-    char* message = nullptr;
-    HRESULT result = S_OK;
-    if (state.pixel) {
-        using Validate = HRESULT (WINAPI*)(const Word*, const void*, BOOL, char**);
-        const auto proc = GetProcAddress(module, "ValidatePixelShader");
-        if (proc) result = reinterpret_cast<Validate>(proc)(com<Word*>(bytecode, 0x0c), nullptr,
-            report_errors, report_errors ? &message : nullptr);
-    } else {
-        using Validate = HRESULT (WINAPI*)(const Word*, const Word*, const void*, BOOL, char**);
-        const auto proc = GetProcAddress(module, "ValidateVertexShader");
-        if (proc) result = reinterpret_cast<Validate>(proc)(com<Word*>(bytecode, 0x0c), nullptr, nullptr,
-            report_errors, report_errors ? &message : nullptr);
-    }
-    if (result < 0) state.failed = 1;
-    if (message) {
-        append_shader_string(state.diagnostics, message);
-        ++state.messages;
-        HeapFree(GetProcessHeap(), 0, message);
-    }
+void validate_shader_tokens(ShaderAssemblerState&, void*, bool) {
+    // D3D9 validates vertex and pixel shaders directly during CreateVertexShader / CreatePixelShader.
 }
 
 // 10087530. The saved locale belongs to the renderer's private CRT heap.
@@ -2717,7 +2680,7 @@ HRESULT __stdcall create_dxg_effect_1006531c(void* device, const void* data, Wor
 
 // 10029330. A failed effect leaves earlier outputs in their native cells.
 void __cdecl rebuild_dxg_device_resources_10029330(void* device) {
-    if (dxg_device_resource_refs_100b6ad4 != 0) return;
+    if (!device || dxg_device_resource_refs_100b6ad4 != 0) return;
 
     Word caps[0x35];
     // The native path tests the written version, not the GetDeviceCaps result.

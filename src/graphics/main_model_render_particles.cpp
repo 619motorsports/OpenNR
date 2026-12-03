@@ -716,3 +716,7 @@ void __cdecl MODEL_CONTRIBUTION(void* model) {
 
 }
 #pragma optimize("", on)
+
+#if !defined(NR2003_SERVER_FOREGROUND)
+#include "particle_system_runtime.inc"
+#endif

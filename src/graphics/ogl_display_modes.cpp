@@ -36,15 +36,10 @@ static_assert(offsetof(ModeScratch,mode)==8 && offsetof(ModeScratch,modes)==0x9c
 }
 
 // rend_ogl.dll 1000A350..1000A4BB, 364 bytes.
-__declspec(noinline) std::uint32_t __fastcall insert_ogl_display_mode_1000a350(void* object,void*,void**,std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t*) {
-    auto* arguments=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
-    const auto width=arguments[1];
+__declspec(noinline) std::uint32_t __fastcall insert_ogl_display_mode_1000a350(void* object,void*,void** modes,std::uint32_t width,std::uint32_t height,std::uint32_t depth,std::uint32_t* count) {
     if (width<512) return 1;
-    const auto height=arguments[2];
     if (height<384 || !accepted_aspect(width,height)) return 1;
     std::uint32_t index=0;
-    auto* count=reinterpret_cast<std::uint32_t*>(arguments[4]);
-    auto* modes=reinterpret_cast<void**>(arguments[0]);
     if (word<std::uint32_t>(count)) {
         do {
             auto* mode=word<void*>(modes,4*index);
@@ -61,18 +56,16 @@ __declspec(noinline) std::uint32_t __fastcall insert_ogl_display_mode_1000a350(v
                 }
             }
             ++index;
-            count=reinterpret_cast<std::uint32_t*>(arguments[4]);
         } while (index<word<std::uint32_t>(count));
     }
-    const auto allocated=ogl_mem_allocate_10057d0e(reinterpret_cast<void**>(const_cast<std::uint32_t*>(arguments+1)),16);
-    if (allocated && arguments[1]) {
-        auto* mode=reinterpret_cast<void*>(arguments[1]);
+    void* allocated_mode=nullptr;
+    const auto allocated=ogl_mem_allocate_10057d0e(&allocated_mode,16);
+    if (allocated && allocated_mode) {
+        auto* mode=allocated_mode;
         word<const void*>(mode)=ogl_display_mode_base_table_100657a4;
         word<std::uint32_t>(mode,4)=0;word<std::uint32_t>(mode,8)=0;word<std::uint32_t>(mode,12)=0;
-        const auto depth=arguments[3];
         word<const void*>(mode)=ogl_display_mode_table_10065798;
         word<std::uint32_t>(mode,8)=height;
-        count=reinterpret_cast<std::uint32_t*>(arguments[4]);
         word<std::uint32_t>(mode,12)=depth;
         word<std::uint32_t>(mode,4)=width;
         const auto total=word<std::uint32_t>(count);
@@ -81,7 +74,6 @@ __declspec(noinline) std::uint32_t __fastcall insert_ogl_display_mode_1000a350(v
         word<std::uint32_t>(count)=total+1;
         return 1;
     }
-    count=reinterpret_cast<std::uint32_t*>(arguments[4]);
     if (word<std::uint32_t>(count)) {
         auto* first=word<void*>(modes);
         if (first) {

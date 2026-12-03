@@ -107,17 +107,15 @@ __declspec(noinline) void __cdecl release_active_server_models_004f9930() {
     }
 }
 
-// Main 004F7FE0..004F80E9, 266 bytes. Capture identity only after the first iterator callback.
-__declspec(noinline) void __cdecl mark_server_model_removed_004f7fe0(std::uint8_t*, std::uint32_t) {
+// Main 004F7FE0..004F80E9, 266 bytes.
+__declspec(noinline) void __cdecl mark_server_model_removed_004f7fe0(std::uint8_t* sender_ptr, std::uint32_t identity) {
     using Word = std::uint32_t;
-    auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     volatile Word cursor = 0;
     auto** published = reinterpret_cast<std::uint8_t**>(const_cast<Word*>(&cursor));
     if (!network::next_state_context_005c2db0(published)) return;
-    const Word identity = homes[1];
+    const Word sender = reinterpret_cast<Word>(sender_ptr);
     do {
         const Word current = cursor;
-        const Word sender = homes[0];
         if (sender != current && network::context_state_005c2d40(reinterpret_cast<std::uint8_t*>(current)) == 2) {
             const Word index = static_cast<Word>(network::context_index_005c2e10(reinterpret_cast<std::uint8_t*>(cursor)));
             const Word row = reinterpret_cast<Word>(game_server_records_00be11a7) + index * 1004u;

@@ -2606,6 +2606,9 @@ void __fastcall dxg_traversal_extra_queue_100599e0(Byte*, void*, float*, DxgTrav
         if (resource && call_member<Byte>(resource, 0x40)) {
             drew_stencil = true;
             set_render_state(0x34, 1);
+            set_render_state(0x35, 1);
+            set_render_state(0x3a, 0xffffffffu);
+            set_render_state(0x3b, 0xffffffffu);
             set_render_state(0xe, 0);
             set_render_state(9, 1);
             set_render_state(0x38, 8);
@@ -2625,6 +2628,7 @@ void __fastcall dxg_traversal_extra_queue_100599e0(Byte*, void*, float*, DxgTrav
     if (drew_stencil) {
         set_render_state(7, 0);
         set_render_state(0x1c, 0);
+        set_render_state(0x36, 1);
         set_render_state(0x37, 1);
         set_render_state(0x39, 1);
         set_render_state(0x38, 4);
@@ -2632,6 +2636,9 @@ void __fastcall dxg_traversal_extra_queue_100599e0(Byte*, void*, float*, DxgTrav
         set_render_state(0x1b, 1);
         set_render_state(0x13, 9);
         set_render_state(0x14, 1);
+        flush_stage_state(0, 1, 2);
+        flush_stage_state(0, 2, 0);
+        set_dxg_cull_mode_1000c278(dxg_active_renderer_100b5aa0, nullptr, 1);
 
         const Word gray = static_cast<Word>(truncate_10085ce4(static_cast<long double>(opacity) * 255.f)) & 0xffu;
         const Word color = 0xff000000u | gray * 0x010101u;
@@ -2639,9 +2646,20 @@ void __fastcall dxg_traversal_extra_queue_100599e0(Byte*, void*, float*, DxgTrav
         const Word y = read<Word>(rect + 4);
         const Word width = read<Word>(rect + 8) - x + 1u;
         const Word height = read<Word>(rect + 0xc) - y + 1u;
+        // rect is already in absolute backbuffer coordinates; suppress the 2D scissor origin
+        // offset in fill_dxg_integer_rectangle_1000aa70 so small viewports are not double-shifted.
+        auto* const renderer_mem = reinterpret_cast<Byte*>(dxg_active_renderer_100b5aa0);
+        const Word saved_origin_x = read<Word>(renderer_mem + 0x63);
+        const Word saved_origin_y = read<Word>(renderer_mem + 0x67);
+        write(renderer_mem + 0x63, Word{0});
+        write(renderer_mem + 0x67, Word{0});
         call_member(dxg_active_renderer_100b5aa0, 0x84, static_cast<SignedWord>(x), static_cast<SignedWord>(y),
                     static_cast<SignedWord>(width), static_cast<SignedWord>(height), static_cast<const void*>(&color));
+        write(renderer_mem + 0x63, saved_origin_x);
+        write(renderer_mem + 0x67, saved_origin_y);
 
+        const Word view_cull = call_member<Word>(dxg_scene_view_100c589c, 0x30);
+        set_dxg_cull_mode_1000c278(dxg_active_renderer_100b5aa0, nullptr, view_cull);
         set_render_state(0x34, 0);
         set_render_state(7, 1);
         set_render_state(0xe, 1);
@@ -4020,7 +4038,6 @@ void __fastcall traverse_dxg_scene_10055d50(DxgSceneEffect* receiver, void*, Wor
     const TraversalScene scene{reinterpret_cast<Byte*>(receiver)};
     const Byte nested = static_cast<Byte>(nested_arg);
     const Byte extended = static_cast<Byte>(flags_arg);
-    if (has_texture_stencil() && call_member<Byte>(dxg_active_renderer_100b5aa0, 0x1e8)) clear_view(4, 0.f);
 
     // Native leaves these scratch records unwritten until a path supplies their contents.
     float light[4];
@@ -4036,6 +4053,8 @@ void __fastcall traverse_dxg_scene_10055d50(DxgSceneEffect* receiver, void*, Wor
     const Byte lighting_mask = renderer_bytes()[0x29] & scene.lighting();
     const int passes = 1 + static_cast<int>(device_option(0x45) != 0) + static_cast<int>(extra_pass);
     call_member(dxg_scene_view_100c589c, 0x0c);
+    // Clear stencil after the view installs its D3D9 viewport so Clear is not clipped to a prior smaller viewport.
+    if (has_texture_stencil() && call_member<Byte>(dxg_active_renderer_100b5aa0, 0x1e8)) clear_view(4, 0.f);
     call_member(dxg_scene_view_100c589c, 0x3c);
     const auto queues = choose_traversal_queues(scene, nested, view_flag);
 
@@ -6163,11 +6182,14 @@ void __fastcall draw_shape_car_1002b3d0(CompiledShape* shape) {
         const Word lane = read<Word>(dxg_material_pass_record_100b6bcc + offset);
         if (lane != 8) bind_shape_texture(*shape, lane, stage++);
     }
-    auto* const binding = read<void*>(dxg_traversal_child_packet_100b6bf0);
-    call_member(binding, 0x0c, Word{3}, read<Word>(shape_vertices(*shape) + 0x54));
-    setup_dxg_mega_shader_100065e0(dxg_traversal_child_packet_100b6bf0);
+    auto* const packet = dxg_traversal_child_packet_100b6bf0;
+    auto* const binding = packet ? read<void*>(packet) : nullptr;
+    if (binding) {
+        call_member(binding, 0x0c, Word{3}, read<Word>(shape_vertices(*shape) + 0x54));
+        setup_dxg_mega_shader_100065e0(packet);
+    }
     draw_shape_geometry(*shape, 0, 0);
-    finish_dxg_mega_shader_10006e10();
+    if (binding) finish_dxg_mega_shader_10006e10();
 }
 
 #define SHAPE_SLOT(method) reinterpret_cast<const void*>(method)

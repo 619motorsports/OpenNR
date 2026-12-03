@@ -23,6 +23,12 @@ inline float read_f32(const void* ptr) {
 
 inline float read_f32(float value) { return value; }
 
+inline float read_f32(std::uint32_t bits) {
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
 inline double read_f64(const void* ptr) {
     double value;
     std::memcpy(&value, ptr, sizeof(value));

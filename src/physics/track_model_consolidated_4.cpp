@@ -82,23 +82,20 @@ void* __fastcall share_animated_transform_005d98b0(void* object) {
     if (child) word(child, 4) = word(child, 4) + 1u;
     return destination;
 }
-__declspec(noinline) std::uint32_t __fastcall copy_animated_transform_005d99b0(void* object, void*, void*, void*) {
+__declspec(noinline) std::uint32_t __fastcall copy_animated_transform_005d99b0(void* object, void*, void* destination, void* context) {
     auto* source = object;
-    auto* incoming = static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    auto* destination = pointer(incoming[0]);
-    auto raw = copy_model_transform_005d96a0(source, nullptr, destination, pointer(incoming[1]));
+    auto raw = copy_model_transform_005d96a0(source, nullptr, destination, context);
     const auto copied = static_cast<std::uint8_t>(raw);
     if (copied) {
         word(destination, 0x74) = word(source, 0x74);
         const auto bytes = terminated_bytes(static_cast<const char*>(pointer(word(source, 0x70))));
-        // Both native allocator outputs reuse the actual public context word.
-        const auto name_status = ::_memAlloc(reinterpret_cast<void**>(const_cast<std::uint32_t*>(incoming + 1)), bytes);
-        raw = static_cast<int>(name_status) != 0 ? incoming[1] : 0u;
+        const auto name_status = ::_memAlloc(&context, bytes);
+        raw = static_cast<int>(name_status) != 0 ? address(context) : 0u;
         word(destination, 0x70) = raw;
         if (!raw) return 0;
         copy_string(static_cast<char*>(pointer(raw)), static_cast<const char*>(pointer(word(source, 0x70))));
-        const auto data_status = ::_memAlloc(reinterpret_cast<void**>(const_cast<std::uint32_t*>(incoming + 1)), word(source, 0x74) * 32u);
-        raw = static_cast<int>(data_status) != 0 ? incoming[1] : 0u;
+        const auto data_status = ::_memAlloc(&context, word(source, 0x74) * 32u);
+        raw = static_cast<int>(data_status) != 0 ? address(context) : 0u;
         word(destination, 0x78) = raw;
         if (!raw) return 0;
         copy_words(pointer(raw), pointer(word(source, 0x78)), word(source, 0x74) * 32u);

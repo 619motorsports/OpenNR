@@ -1,10 +1,12 @@
 #include "game_server_session_step.h"
+#include "game_background_assist_callbacks.h"
 #include "game_server_frame_decode.h"
 #include "game_server_session_transition.h"
 #include "game_server_track_extended.h"
 #include "game_server_track_frame.h"
 #include "game_server_track_initialize.h"
 #include "game_server_track_response.h"
+#include "main_player_control_flags.h"
 #include "physical_model_bank_visit.h"
 #include "physical_model_contact_pass.h"
 #include "race_crash_providers.h"
@@ -14,17 +16,22 @@
 #include "network/communication.h"
 #include "network/context_protocol.h"
 #include "network/session_protected_double.h"
+#include "menus/audio_impact_sounds.h"
 #include "menus/audio_tick.h"
 #include "physics/model_damage_input.h"
 #include "physics/model_initialize.h"
+#include "physics/multibody_solver.h"
 #include "physics/pit_lane_query.h"
 #include "physics/track_coordinates.h"
 #include "physics/track_frame.h"
+#include "physics/vehicle_damage_runtime.h"
+#include "physics/vehicle_forces.h"
 #include <cmath>
 #include <cstring>
 #include <intrin.h>
 
 namespace nr2003::network {
+extern std::uint8_t model_frame_view_0074c978[];
 std::uint8_t __cdecl model_frame_enabled_00551880();
 std::int32_t __cdecl context_mode_005c2d20(const std::uint8_t*);
 void __cdecl select_model_render_frame_00551990(void*);
@@ -33,6 +40,7 @@ void __cdecl normalize_auxiliary_quaternion_005f6ff0(void*);
 }
 
 namespace nr::physics {
+std::uint8_t* __cdecl get_model_record_004f5970(std::int32_t);
 std::uint32_t __cdecl calculate_track_coordinates_005150fa(
     float*, float*, float*, float*, float*, float*, float*, float*,
     float*, float*, float*, float, float, std::uint32_t);
@@ -46,7 +54,16 @@ namespace nr2003::menus {
 extern std::uint32_t profile_input_keys_00f5cd90[];
 }
 
+namespace nr2003::graphics {
+void* __cdecl model_draw_state_0051c2d0();
+}
+
+namespace nr::physics {
+void __cdecl reduce_front_wheel_ffb_00554d30();
+}
+
 namespace nr2003::core {
+void __cdecl set_focused_input_constant_force_005d08d0(std::int32_t, float);
 bool __cdecl in_background_005f8870();
 bool __cdecl primary_voice_connected_005b0540();
 bool __cdecl telemetry_field_enabled_005b0900(std::int32_t);
@@ -62,6 +79,9 @@ void* __cdecl server_model_packet_00592db0(void*);
 extern std::uint8_t server_selected_auxiliary_00c087a8[];
 extern std::uint32_t recorded_bank_step_0074fd74;
 extern std::uint8_t car_query_mode_0074c97c[4];
+volatile std::uint32_t steering_ffb_mode_0074c974 = 1u;
+volatile std::uint32_t steering_ffb_scalar_0074c980 = 0x3db851ecu;
+volatile std::uint32_t steering_ffb_scalar_0074c9a4 = 0x42a00000u;
 static std::uintptr_t model_from_link(std::uintptr_t link) { return link ? link - 4u : 0; }
 
 static void sort_session_models() {
@@ -234,11 +254,8 @@ __declspec(noinline) void* __cdecl apply_contact_model_005b2410(void* record) {
 // Main 005B2190, 275 bytes. The counter is read after each limit call.
 #pragma optimize("gt", on)
 __declspec(noinline) std::uint32_t __cdecl visit_session_models_005b2190(
-    unsigned char* (__cdecl*)(int),bool (__cdecl*)(void**)) {
+    unsigned char* (__cdecl* lookup)(int), bool (__cdecl* next)(void**)) {
     using U=std::uint32_t;
-    auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    const auto next=reinterpret_cast<PhysicalBankNext>(home[1]);
-    const auto lookup=reinterpret_cast<PhysicalBankLookup>(home[0]);
     auto& iteration=*reinterpret_cast<volatile U*>(session_contact_iteration_00e8441c);
     auto& phase=*reinterpret_cast<volatile std::uint8_t*>(session_contact_phase_00e843fc);
     begin_physical_contact_pass_005789c0(server_model_bank_00c74e20,nullptr,lookup,next);
@@ -468,41 +485,74 @@ void* __cdecl finish_contact_model_005b25a0(void* record) {
     return reinterpret_cast<void*>(tick);
 }
 
-// Main 005544D0..005544DE, 15 bytes: refreshes session contacts via indirect
-// hook at 00E84BDC when model frame is enabled.
+// Main 005543F0..005544CA: publish exported player chassis pose/velocity from
+// 00BF6D40..00BF6D70 into the active auxiliary pose slot (+0x164) before
+// clearing the selected finish packet.
+static void publish_selected_contact_pose_005543f0() {
+    std::uint8_t* pose_slot = nullptr;
+    const auto idx = static_cast<std::uint32_t>(selected_server_model_0055ab00());
+    if (in_background_005f8870()) {
+        auto* const model = static_cast<std::uint8_t*>(server_model_interface_00562f70(idx));
+        if (!model || server_packet_field<std::uint32_t>(model, 4) == 0)
+            return;
+        pose_slot = server_selected_auxiliary_00c087a8 + idx * 0x32cu + 0x164u;
+    } else {
+        auto* const model = nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(idx));
+        if (!model || server_packet_field<std::uint32_t>(model, 4) == 0)
+            return;
+        pose_slot = reinterpret_cast<std::uint8_t*>(
+            reinterpret_cast<std::uintptr_t>(nr::physics::model_aux_records_00b32e20) +
+            idx * 0x32cu + 0x164u);
+    }
+    auto* const base = main_zero_state_00761000;
+    float pos[3] = {
+        server_packet_field<float>(base + (0x00bf6d40u - 0x00761000u), 0),
+        server_packet_field<float>(base + (0x00bf6d48u - 0x00761000u), 0),
+        server_packet_field<float>(base + (0x00bf6d50u - 0x00761000u), 0),
+    };
+    float vel[3] = {
+        server_packet_field<float>(base + (0x00bf6d44u - 0x00761000u), 0),
+        server_packet_field<float>(base + (0x00bf6d4cu - 0x00761000u), 0),
+        server_packet_field<float>(base + (0x00bf6d54u - 0x00761000u), 0),
+    };
+    forward_track_position_005f5a30(pose_slot, pos);
+    write_track_quaternion_005f5a60(pose_slot, base + (0x00bf6d58u - 0x00761000u));
+    set_track_velocity_005f5ac0(reinterpret_cast<std::uint32_t>(pose_slot), vel,
+                                base + (0x00bf6d68u - 0x00761000u));
+}
+
+// Main 005544D0..005544DE, 15 bytes: evaluates multi-body forces via 005B2BD0
+// (compiled kernel 00E84BDC) when model frame is enabled.
 void __cdecl refresh_session_contacts_005544d0() {
     if (!network::model_frame_enabled_00551880())
         return;
-    using Hook = void(__cdecl*)();
-    if (auto* const fn = *reinterpret_cast<Hook volatile*>(
-            main_zero_state_00761000 + (0x00e84bdc - 0x00761000)))
-        fn();
+    nr::physics::multibody_eval_forces_005b2bd0();
 }
 
-// Main 00554510..0055451E, 15 bytes: restores session contacts via indirect
-// hook at 00E84604 when model frame is enabled.
+// Main 00554510..0055451E, 15 bytes: commits multi-body state via 005B2C00
+// (compiled kernel 00E84604) when model frame is enabled.
 void __cdecl restore_session_contacts_00554510() {
     if (!network::model_frame_enabled_00551880())
         return;
-    using Hook = void(__cdecl*)();
-    if (auto* const fn = *reinterpret_cast<Hook volatile*>(
-            main_zero_state_00761000 + (0x00e84604 - 0x00761000)))
-        fn();
+    nr::physics::multibody_commit_state_005b2c00();
 }
 
-// Main 005544E0..0055450B, 44 bytes: applies session contacts via indirect hooks
-// at 00E84BA0/00E84498 and clears the selected finish packet (00551480).
+// Main 005544E0..0055450B, 44 bytes: executes RK2 phase 2 (005B2BE0), exports
+// chassis state to 00BF6D40 (005B2CB0), publishes pose (005543F0), and clears
+// the selected finish packet (00551480).
 std::uint8_t* __cdecl clear_selected_finish_packet_00551480();
 void __cdecl apply_session_contacts_005544e0() {
     if (!network::model_frame_enabled_00551880())
         return;
-    using Hook = void(__cdecl*)();
-    if (auto* const first = *reinterpret_cast<Hook volatile*>(
-            main_zero_state_00761000 + (0x00e84ba0 - 0x00761000)))
-        first();
-    if (auto* const second = *reinterpret_cast<Hook volatile*>(
-            main_zero_state_00761000 + (0x00e84498 - 0x00761000)))
-        second();
+    nr::physics::multibody_step_phase2_005b2be0();
+    auto* const chassis = server_packet_field<void*>(
+        main_zero_state_00761000 + (0x00bf6e1cu - 0x00761000u), 0);
+    if (chassis != nullptr) {
+        nr::physics::multibody_export_state_005b2cb0(
+            reinterpret_cast<float*>(main_zero_state_00761000 + (0x00bf6d40u - 0x00761000u)),
+            chassis);
+    }
+    publish_selected_contact_pose_005543f0();
     clear_selected_finish_packet_00551480();
 }
 
@@ -533,8 +583,8 @@ void capture_selected_contact_state_005547a0() {
         server_packet_field<float>(step_cell(0x00bf6d54u), 0),
     };
     forward_track_position_005f5a30(frame + 0x18, pos);
-    write_track_quaternion_005f5a60(frame + 0x24, step_cell(0x00bf6d58u));
-    set_track_velocity_005f5ac0(reinterpret_cast<std::uint32_t>(frame + 0x30), vel,
+    write_track_quaternion_005f5a60(frame + 0x18, step_cell(0x00bf6d58u));
+    set_track_velocity_005f5ac0(reinterpret_cast<std::uint32_t>(frame + 0x18), vel,
                                 step_cell(0x00bf6d68u));
 
     const auto flag = server_packet_field<std::uint32_t>(step_cell(0x00c0819cu), 0);
@@ -554,36 +604,462 @@ void capture_selected_contact_state_005547a0() {
             ->capture_005a02b0(idx, frame + 0x18, tick, flag);
     }
 
-    // Keep client and server pos_state (aux + 0x164) and model+0x5AE directly synced
-    // with the live player chassis (00BF6D40..00BF6D70) every tick so cameras and
-    // renderers never see a null or stale (0,0,0) pose.
-    float rot_mat[9]{};
-    write_track_quaternion_matrix_005f6e40(rot_mat, step_cell(0x00bf6d58u));
-    const float v_sq = vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2];
-    const float speed = (v_sq > 0.0f) ? std::sqrt(v_sq) : 0.0f;
-    auto sync_aux = [&](std::uint8_t* aux) {
-        auto* const ps = aux + 0x164u;
-        server_packet_field<float>(ps, 0x00u) = pos[0];
-        server_packet_field<float>(ps, 0x04u) = pos[1];
-        server_packet_field<float>(ps, 0x08u) = pos[2];
-        server_packet_field<float>(ps, 0x0cu) = vel[0];
-        server_packet_field<float>(ps, 0x10u) = vel[1];
-        server_packet_field<float>(ps, 0x14u) = vel[2];
-        server_packet_field<float>(ps, 0x44u) = speed;
-        for (std::uint32_t i = 0; i < 9u; ++i)
-            server_packet_field<float>(ps, 0x58u + i * 4u) = rot_mat[i];
-        for (std::uint32_t i = 0; i < 4u; ++i)
-            server_packet_field<std::uint32_t>(ps, 0x7cu + i * 4u) =
-                server_packet_field<std::uint32_t>(step_cell(0x00bf6d58u + i * 4u), 0);
-        server_packet_field<std::uint8_t>(aux, 0x324u) =
-            static_cast<std::uint8_t>(server_packet_field<std::uint8_t>(aux, 0x324u) | 0x10u);
+    // Stock NR2003.exe 005547A0..005548C1 ONLY calls capture_005a02b0 here and lets
+    // advance_005a0b60 own aux+0xcc (prev tick) and aux+0x164 (cur tick) cleanly.
+    // Overwriting cli_aux+0x164 / cli_aux+0x04 every tick from the server thread raced
+    // with phase_four_provider_0055bfd0's advance_005a0b60(bg_count, step) on the
+    // background thread, causing the player car to ping-pong between server_count and
+    // bg_count and clobbering s/d/track_z. Only seed aux+0x164/0xcc once on initial
+    // spawn (before bit 0x10 has been set by advance_005a0b60).
+    auto seed_aux_if_uninitialized = [&](std::uint8_t* aux) {
+        if ((server_packet_field<std::uint8_t>(aux, 0x324u) & 0x10u) == 0u) {
+            std::memcpy(aux + 0x164u, aux + 0x04u, 0x98u);
+            std::memcpy(aux + 0x0ccu, aux + 0x04u, 0x98u);
+            server_packet_field<std::uint8_t>(aux, 0x324u) =
+                static_cast<std::uint8_t>(server_packet_field<std::uint8_t>(aux, 0x324u) | 0x10u);
+        }
     };
-    sync_aux(cli_aux);
-    sync_aux(srv_aux);
-    if (auto* const cli_mdl = static_cast<std::uint8_t*>(server_model_interface_00562f70(idx)))
-        server_packet_field<std::uint8_t*>(cli_mdl, 0x5ae) = cli_aux + 0x164u;
-    if (auto* const srv_mdl = nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(idx)))
-        server_packet_field<std::uint8_t*>(srv_mdl, 0x5ae) = srv_aux + 0x164u;
+    seed_aux_if_uninitialized(cli_aux);
+    if (!in_background_005f8870())
+        seed_aux_if_uninitialized(srv_aux);
+    if (auto* const cli_mdl = static_cast<std::uint8_t*>(server_model_interface_00562f70(idx))) {
+        if (server_packet_field<std::uint8_t*>(cli_mdl, 0x5ae) == nullptr)
+            server_packet_field<std::uint8_t*>(cli_mdl, 0x5ae) = cli_aux + 0x164u;
+    }
+    if (auto* const srv_mdl = nr::physics::get_model_record_004f5970(static_cast<std::int32_t>(idx))) {
+        if (server_packet_field<std::uint8_t*>(srv_mdl, 0x5ae) == nullptr)
+            server_packet_field<std::uint8_t*>(srv_mdl, 0x5ae) = srv_aux + 0x164u;
+    }
+}
+
+// --- Stock NR2003.exe driver assist implementations ---
+// 00552400: true when automatic shifting is active (mode 0, or default mode 1 with UI chkAutoShift=1).
+bool is_auto_shift_00552400() {
+    const auto mode = steering_ffb_mode_0074c974;
+    return (mode == 0u) || (mode == 1u && input_automatic_shift_0072c5e8 != 0u);
+}
+
+// 005542E0: true when automatic clutch is active (mode != 3).
+bool is_auto_clutch_005542e0() {
+    return steering_ffb_mode_0074c974 != 3u;
+}
+
+// 00554F50: current player vehicle speed magnitude (m/s).
+float player_speed_mps_00554f50() {
+    const float vx = server_packet_field<float>(step_cell(0x00bf6d44u), 0);
+    const float vy = server_packet_field<float>(step_cell(0x00bf6d4cu), 0);
+    const float vz = server_packet_field<float>(step_cell(0x00bf6d54u), 0);
+    return std::sqrt(vx * vx + vy * vy + vz * vz);
+}
+
+// 00554EE0: current rear-wheel speed magnitude (mph).
+float player_wheel_speed_mph_00554ee0() {
+    const float raw = server_packet_field<float>(step_cell(0x00bf6d88u), 0);
+    if (raw != 0.0f)
+        return std::fabs(raw * 0.6818182f);
+    return player_speed_mps_00554f50() * 2.23693629f;
+}
+
+// 00552410..00552446: speed-sensitive steering linearity factor.
+float steering_linearity_00552410() {
+    float base = server_packet_field<float>(step_cell(0x00bf6f00u), 0);
+    if (base < 0.0f) base = 0.0f;
+    if (base > 1.0f) base = 1.0f;
+    if (car_configuration_flag_0055a770() != 0u || get_steering_assist_00550230() > 0.0f)
+        return base * 0.66f + 0.34f;
+    return base;
+}
+
+// 00552450: queue upshift request in shift state machine (00BF6EA0 / 00BF63CC).
+void request_shift_up_00552450() {
+    const auto st = server_packet_field<std::int32_t>(step_cell(0x00bf6ea0u), 0);
+    if (st == 0 || st == 3 || st == 4) {
+        server_packet_field<std::int32_t>(step_cell(0x00bf63ccu), 0) = 1;
+        server_packet_field<std::int32_t>(step_cell(0x00bf6e98u), 0) = 0;
+    }
+}
+
+// 00552480: queue downshift request in shift state machine (00BF6EA0 / 00BF63CC).
+void request_shift_dn_00552480() {
+    const auto st = server_packet_field<std::int32_t>(step_cell(0x00bf6ea0u), 0);
+    if (st == 0 || st == 3 || st == 4) {
+        server_packet_field<std::int32_t>(step_cell(0x00bf63ccu), 0) = 5;
+        server_packet_field<std::int32_t>(step_cell(0x00bf6e98u), 0) = 0;
+    }
+}
+
+// 00552720..00552CF5: steering sampling with speed sensitivity, Arcade yaw damping,
+// and Steering Assistance blending (00BF6F08).
+float sample_steering_with_assist_00552720(float raw_r, float raw_l, bool digital_steering,
+                                           float& digital_steer_state) {
+    float v = player_speed_mps_00554f50();
+    if (v < 0.01f) v = 0.01f;
+    const float v2 = v * v;
+    float yaw_abs = std::fabs(server_packet_field<float>(step_cell(0x00bf6d70u), 0));
+    if (yaw_abs < 0.01f) yaw_abs = 0.01f;
+
+    const float speed_exp = std::exp(-0.0004938272f * v2);
+    const float yaw_limit = 12.25f / v;
+    const float yaw_ratio = (yaw_limit < yaw_abs) ? (yaw_limit / yaw_abs) : 1.0f;
+    const float arcade_yaw_scale = yaw_ratio * 0.9f + 0.1f;
+
+    const float lin = steering_linearity_00552410() * 0.15f;
+    const float steer_gain = (1.0f - lin) + lin * speed_exp;
+
+    const float target_norm = raw_r - raw_l;
+    float norm_steer = target_norm;
+    if (digital_steering) {
+        const float rate = (target_norm != 0.0f) ? 0.12f : 0.18f;
+        if (digital_steer_state < target_norm) {
+            digital_steer_state += rate;
+            if (digital_steer_state > target_norm) digital_steer_state = target_norm;
+        } else if (digital_steer_state > target_norm) {
+            digital_steer_state -= rate;
+            if (digital_steer_state < target_norm) digital_steer_state = target_norm;
+        }
+        norm_steer = digital_steer_state;
+    } else {
+        digital_steer_state = target_norm;
+    }
+
+    float player_steer = norm_steer * steer_gain;
+    if (car_configuration_flag_0055a770() != 0u)
+        player_steer *= arcade_yaw_scale;
+
+    if (get_steering_assist_00550230() > 0.0f) {
+        const float speed_scale = std::exp(-0.0016f * v2) * 0.7f + 0.3f;
+        const float blend_exp = std::exp(-0.004444445f * v2);
+        auto& filtered_in = server_packet_field<float>(step_cell(0x00bf63bcu), 0);
+        if (!digital_steering) {
+            filtered_in = norm_steer * speed_scale;
+        } else {
+            const float damp_k = 50.0f / (v + 50.0f);
+            auto& vel = server_packet_field<float>(step_cell(0x00bf638cu), 0);
+            const float accel = ((norm_steer * damp_k - filtered_in) * damp_k * 0.02f) -
+                                (std::sqrt(damp_k) * vel * 0.22f);
+            vel += accel;
+            filtered_in += vel;
+            if (filtered_in > 1.0f) filtered_in = 1.0f;
+            else if (filtered_in < -1.0f) filtered_in = -1.0f;
+        }
+
+        // Compute track-alignment assist steering toward racing groove/centerline (00552986..00552C68).
+        float assist_cmd = 0.0f;
+        const auto sel = static_cast<std::uint32_t>(selected_server_model_0055ab00());
+        auto* const cli_aux = server_selected_auxiliary_00c087a8 + sel * 0x32cu;
+        const float cur_s = server_packet_field<float>(cli_aux + 0x164u, 0x3cu);
+        const float cur_d = server_packet_field<float>(cli_aux + 0x164u, 0x40u);
+        float tx = 0, ty = 0, tz = 0, adj_z = 0, nx = 0, ny = 0, nz = 1.0f, ttx = 1.0f, tty = 0, mat = 0, sec = 0;
+        nr::physics::calculate_track_coordinates_005150fa(
+            &tx, &ty, &tz, &adj_z, &nx, &ny, &nz, &ttx, &tty, &mat, &sec, cur_s, cur_d, 0);
+        float basis[9]{};
+        write_track_quaternion_matrix_005f6e40(basis, step_cell(0x00bf6d58u));
+        const float fx = basis[0], fy = basis[3];
+        const float cross_hdg = fx * tty - fy * ttx;
+        const float dot_hdg = fx * ttx + fy * tty;
+        const float hdg_err = std::atan2(cross_hdg, dot_hdg);
+        const float lat_err = -cur_d * 0.15f;
+        float raw_assist = (hdg_err * 0.28f + lat_err) * (1.0f - blend_exp) + filtered_in * speed_scale;
+        auto& prev_assist = server_packet_field<float>(step_cell(0x00bf6388u), 0);
+        prev_assist += (raw_assist - prev_assist) * 0.3f;
+        assist_cmd = prev_assist;
+        if (assist_cmd > 1.0f) assist_cmd = 1.0f;
+        else if (assist_cmd < -1.0f) assist_cmd = -1.0f;
+
+        const float w = steering_assist_00bf6f08;
+        player_steer = (1.0f - w) * player_steer + w * assist_cmd;
+    }
+    return player_steer * 0.35f;
+}
+
+// 00552DF0..00553079: throttle sampling with digital ramp & Throttle/Traction Help (00550180).
+float sample_throttle_with_assist_00552df0(float raw_thr, bool digital_thr, float raw_brk) {
+    float prev_thr = server_packet_field<float>(step_cell(0x00bf6390u), 0);
+    float target_thr = raw_thr;
+    if (digital_thr) {
+        server_packet_field<std::uint8_t>(step_cell(0x00bf6ebau), 0) = (raw_thr > 0.5f) ? 1u : 0u;
+        if (prev_thr < raw_thr) {
+            target_thr = prev_thr + 0.1f;
+        } else if (prev_thr > raw_thr) {
+            target_thr = prev_thr - ((raw_brk > 0.5f) ? 0.15f : 0.05f);
+        } else {
+            target_thr = prev_thr;
+        }
+        if (target_thr < 0.0f) target_thr = 0.0f;
+        else if (target_thr > 1.0f) target_thr = 1.0f;
+    } else {
+        server_packet_field<std::uint8_t>(step_cell(0x00bf6ebau), 0) = 0u;
+    }
+
+    const auto cur_gear = *reinterpret_cast<const volatile std::int32_t*>(car_query_mode_0074c97c);
+    if (get_traction_assist_00550180() != 0u && cur_gear != 1 && prev_thr <= target_thr) {
+        float rl_slip = std::fabs(server_packet_field<float>(step_cell(0x00bf513eu), 0));
+        float rr_slip = std::fabs(server_packet_field<float>(step_cell(0x00bf5b77u), 0));
+        float rear_slip = (rr_slip > rl_slip) ? rr_slip : rl_slip;
+        float v = player_speed_mps_00554f50();
+        if (v < 0.01f) v = 0.01f;
+        if (v < 10.0f) {
+            const float out = prev_thr + 0.2f;
+            return (out < target_thr) ? out : target_thr;
+        }
+        if (v < 25.0f)
+            rear_slip *= (v - 10.0f) / 15.0f;
+        float speed_blend = (25.0f - v) / 15.0f;
+        if (speed_blend < 0.0f) speed_blend = 0.0f;
+        const float thresh = speed_blend * 3.2f + 1.6f;
+        const float err = (rear_slip > thresh)
+            ? -((rear_slip - thresh) / (4.8f - thresh))
+            : ((thresh - rear_slip) / thresh);
+        float out = prev_thr + err * 0.0625f;
+        if (out < 0.3f) out = 0.3f;
+        if (out > target_thr) out = target_thr;
+        return out;
+    }
+    return target_thr;
+}
+
+// 00553080..005534E5: brake sampling with low-speed hold, digital ramp & Braking Help (00550130).
+float sample_brake_with_assist_00553080(float raw_brk, bool digital_brk, float raw_thr) {
+    float prev_brk = server_packet_field<float>(step_cell(0x00bf6eacu), 0);
+    float prev_thr = server_packet_field<float>(step_cell(0x00bf6390u), 0);
+    const auto cur_gear = *reinterpret_cast<const volatile std::int32_t*>(car_query_mode_0074c97c);
+    const float speed = player_speed_mps_00554f50();
+
+    // Low-speed auto-hold (005530C4..0055327B) when stopped and not applying throttle.
+    if (speed < 0.8f && (prev_thr < 0.2f || cur_gear == 1) && raw_brk < 0.98f) {
+        const float hold = prev_brk + 0.08333334f;
+        return (hold < 0.98f) ? hold : 0.98f;
+    }
+
+    float target_brk = raw_brk;
+    if (digital_brk) {
+        if (prev_brk < raw_brk) {
+            target_brk = prev_brk + 0.08333334f;
+        } else if (prev_brk > raw_brk) {
+            target_brk = prev_brk - ((raw_thr > 0.5f) ? 0.125f : 0.04166667f);
+        } else {
+            target_brk = prev_brk;
+        }
+        if (target_brk < 0.0f) target_brk = 0.0f;
+        else if (target_brk > 1.0f) target_brk = 1.0f;
+    }
+
+    if (get_braking_assist_00550130() != 0u && prev_brk <= target_brk) {
+        if (speed <= 11.0f)
+            return target_brk * 0.9f;
+        const float fl = server_packet_field<float>(step_cell(0x00bf3cd4u), 0);
+        const float fr = server_packet_field<float>(step_cell(0x00bf470du), 0);
+        const float rl = server_packet_field<float>(step_cell(0x00bf5146u), 0);
+        const float rr = server_packet_field<float>(step_cell(0x00bf5b7fu), 0);
+        const float front_slip = (fr > fl) ? fr : fl;
+        const float rear_slip = (rr > rl) ? rr : rl;
+        float min_pos = fl;
+        if (fr < min_pos && fr > 0.0f) min_pos = fr;
+        if (rl < min_pos && rl > 0.0f) min_pos = rl;
+        if (rr < min_pos && rr > 0.0f) min_pos = rr;
+        if (min_pos < 12.5f) {
+            const float d_rear = (rear_slip - 1.5f) * -0.4444444f;
+            const float d_front = (front_slip - 2.1f) * -0.6060606f;
+            float delta = (d_front < d_rear) ? d_front : d_rear;
+            if (delta >= 0.0f)
+                delta = (1.5f - rear_slip) * 0.6666667f;
+            float out = prev_brk + delta * 0.125f;
+            if (out < 0.3f) out = 0.3f;
+            if (out > target_brk) out = target_brk;
+            return out;
+        }
+    }
+    return target_brk;
+}
+
+// 005534F0..00553535: clutch input sampling with low-speed anti-stall (1.0=engaged, 0.0=disengaged).
+float sample_clutch_with_assist_005534f0() {
+    if (!is_auto_shift_00552400() &&
+        player_wheel_speed_mph_00554ee0() < 10.0f &&
+        server_packet_field<float>(step_cell(0x00bf6390u), 0) < 0.2f) {
+        return 0.0f;
+    }
+    float raw_clt = sampled_input_value_0057af30(4);
+    if (raw_clt < 0.0f) raw_clt = 0.0f;
+    if (raw_clt > 1.0f) raw_clt = 1.0f;
+    return 1.0f - raw_clt;
+}
+
+// 005536B0..005539BF: stock automatic shifting logic.
+void step_auto_shift_005536b0(bool shift_up_req, bool shift_dn_req) {
+    if (!is_auto_shift_00552400())
+        return;
+    const float cur_rpm = car_packet_x87_00554f10();
+    const auto g = *reinterpret_cast<const volatile std::int32_t*>(car_query_mode_0074c97c);
+    const float thr = server_packet_field<float>(step_cell(0x00bf6ea4u), 0);
+
+    if (g == 0) {
+        if (shift_up_req || server_packet_field<std::int32_t>(step_cell(0x00c086e0u), 0) != 0)
+            request_shift_up_00552450();
+        return;
+    }
+    if (g == 1) {
+        if (shift_dn_req) {
+            request_shift_dn_00552480();
+            return;
+        }
+        float launch_rpm = server_packet_field<float>(step_cell(0x00c53400u), 0);
+        if (launch_rpm <= 100.0f) launch_rpm = 1200.0f;
+        if (cur_rpm > launch_rpm && thr > 0.4f)
+            request_shift_up_00552450();
+        return;
+    }
+
+    auto* const ctrl = network::selected_double_controller_0051a000();
+    const std::int32_t max_gear = ctrl ? (server_packet_field<std::int32_t>(ctrl, 0x444) + 1) : 5;
+    const std::int32_t top_gear = (max_gear >= 2 && max_gear <= 7) ? max_gear : 5;
+
+    if (g == 2 && cur_rpm < 500.0f && thr < 0.2f &&
+        server_packet_field<std::uint8_t>(step_cell(0x00bf6ebau), 0) == 0u) {
+        request_shift_dn_00552480();
+        return;
+    }
+
+    static constexpr float kUpshiftMult[8] = {0.0f, 0.0f, 0.83f, 0.87f, 0.91f, 0.93f, 0.94f, 0.95f};
+    float max_rpm = server_packet_field<float>(step_cell(0x00c08728u), 0);
+    if (max_rpm < 1000.0f)
+        max_rpm = (ctrl && server_packet_field<float>(ctrl, 0x438) > 1000.0f)
+            ? server_packet_field<float>(ctrl, 0x438) : 8500.0f;
+    if (g >= 2 && g < top_gear && cur_rpm > max_rpm * kUpshiftMult[g]) {
+        request_shift_up_00552450();
+        return;
+    }
+    if (g > 2) {
+        float downshift_rpm = server_packet_field<float>(step_cell(0x00c533f8u + static_cast<std::uint32_t>(g) * 4u), 0);
+        if (downshift_rpm <= 100.0f)
+            downshift_rpm = max_rpm * 0.48f;
+        if (cur_rpm <= downshift_rpm)
+            request_shift_dn_00552480();
+    }
+}
+
+// 00553E50..0055432F: stock shift & Auto-Clutch state machine (delay, throttle cut/blip, clutch ramp).
+void step_shift_and_autoclutch_00553e50(float step_dt) {
+    static float auto_thr_override = -1.0f;  // stock 0074C96C (-1.0f = inactive)
+    static float auto_clt_target = 1.0f;     // stock 0074C970 (1.0f = engaged)
+    static float smooth_clutch = 1.0f;       // stock 0074C9A8 (1.0f = engaged)
+
+    auto& shift_state = server_packet_field<std::int32_t>(step_cell(0x00bf6ea0u), 0);
+    auto& shift_cmd = server_packet_field<std::int32_t>(step_cell(0x00bf63ccu), 0);
+    auto& shift_timer = server_packet_field<std::int32_t>(step_cell(0x00bf6e98u), 0);
+    auto& target_gear = server_packet_field<std::int32_t>(step_cell(0x00bf63acu), 0);
+    auto& cur_gear = *reinterpret_cast<volatile std::int32_t*>(car_query_mode_0074c97c);
+
+    float shift_delay = 0.09f;
+    const auto delay_bits = steering_ffb_scalar_0074c980;
+    std::memcpy(&shift_delay, &delay_bits, sizeof(shift_delay));
+    if (shift_delay <= 0.01f || shift_delay > 0.5f) shift_delay = 0.09f;
+
+    if (shift_timer > 0) {
+        --shift_timer;
+    } else if (shift_cmd != 0) {
+        auto* const ctrl = network::selected_double_controller_0051a000();
+        const std::int32_t max_gear = ctrl ? (server_packet_field<std::int32_t>(ctrl, 0x444) + 1) : 5;
+        const std::int32_t top_gear = (max_gear >= 2 && max_gear <= 7) ? max_gear : 5;
+        switch (shift_cmd) {
+        case 1: // Upshift start (00553EB6)
+            target_gear = cur_gear + 1;
+            if (target_gear > top_gear || target_gear == cur_gear) {
+                shift_cmd = 0;
+            } else {
+                shift_timer = 0;
+                shift_state = 1;
+                shift_cmd = 2;
+                if (is_auto_shift_00552400())
+                    auto_thr_override = 0.0f;
+            }
+            break;
+        case 2: // Upshift disengage -> neutral (00553F4A)
+            cur_gear = 1;
+            if (is_auto_clutch_005542e0())
+                auto_clt_target = 0.0f;
+            shift_timer = static_cast<std::int32_t>(shift_delay / step_dt);
+            shift_state = 2;
+            shift_cmd = 3;
+            break;
+        case 3: // Upshift hold (00553F98)
+            shift_timer = static_cast<std::int32_t>(shift_delay / step_dt);
+            shift_state = 2;
+            shift_cmd = 4;
+            break;
+        case 4: // Upshift engage target gear (00553FDB)
+            cur_gear = target_gear;
+            menus::trigger_gearshift_sound_005543e0();
+            auto_thr_override = -1.0f;
+            auto_clt_target = 1.0f;
+            shift_timer = static_cast<std::int32_t>(0.2f / step_dt);
+            shift_state = 4;
+            shift_cmd = 0;
+            break;
+        case 5: // Downshift start (00554026)
+            target_gear = cur_gear - 1;
+            if (target_gear < 0 || target_gear == cur_gear) {
+                shift_cmd = 0;
+            } else {
+                shift_timer = 0;
+                shift_state = (shift_state == 3) ? 2 : 1;
+                shift_cmd = 6;
+            }
+            break;
+        case 6: // Downshift disengage + throttle blip (00554096)
+            cur_gear = 1;
+            if (car_packet_x87_00554f10() > 1800.0f && target_gear >= 2 && is_auto_clutch_005542e0())
+                auto_thr_override = 0.48f; // 0x3ef5c28f
+            shift_timer = static_cast<std::int32_t>(0.285f / step_dt); // 0x3e91eb85
+            shift_state = 2;
+            shift_cmd = 7;
+            break;
+        case 7: // Downshift clutch release (00554127)
+            auto_thr_override = -1.0f;
+            if (is_auto_clutch_005542e0())
+                auto_clt_target = 0.0f;
+            shift_timer = static_cast<std::int32_t>(0.065f / step_dt); // 0074C984
+            shift_state = 2;
+            shift_cmd = 8;
+            break;
+        case 8: // Downshift engage target gear (00554185)
+            cur_gear = target_gear;
+            menus::trigger_gearshift_sound_005543e0();
+            auto_clt_target = 1.0f;
+            if (target_gear <= 2) {
+                shift_timer = static_cast<std::int32_t>(0.2f / step_dt);
+                shift_state = 4;
+            } else {
+                shift_timer = static_cast<std::int32_t>(0.8f / step_dt);
+                shift_state = 3;
+            }
+            shift_cmd = 0;
+            break;
+        default:
+            shift_cmd = 0;
+            break;
+        }
+    } else if (shift_state == 3 || shift_state == 4) {
+        shift_state = 0;
+    }
+
+    if (auto_thr_override >= 0.0f)
+        server_packet_field<float>(step_cell(0x00bf6368u), 0) = auto_thr_override;
+
+    // 00554210..0055432F: smooth clutch engagement ramp (rate = 10.0f * step_dt).
+    const float pedal_clt = server_packet_field<float>(step_cell(0x00bf6370u), 0);
+    const float desired_clt = is_auto_clutch_005542e0()
+        ? ((auto_clt_target < pedal_clt) ? auto_clt_target : pedal_clt)
+        : pedal_clt;
+    const float ramp = 10.0f * step_dt;
+    if (smooth_clutch > desired_clt) {
+        smooth_clutch -= ramp;
+        if (smooth_clutch < desired_clt) smooth_clutch = desired_clt;
+    } else if (smooth_clutch < desired_clt) {
+        smooth_clutch += ramp;
+        if (smooth_clutch > desired_clt) smooth_clutch = desired_clt;
+    }
+    server_packet_field<float>(step_cell(0x00bf6370u), 0) = smooth_clutch;
 }
 } // namespace
 
@@ -646,72 +1122,75 @@ void __cdecl prepare_session_contacts_00551e80() {
         const auto* const keys = reinterpret_cast<const volatile std::uint32_t*>(menus::profile_input_keys_00f5cd90);
         auto key_down = [keys](std::uint32_t vk) -> bool { return (keys[vk & 0xffu] & 1u) != 0; };
 
-        float raw_r = sampled_input_value_0057af30(7);
-        float raw_l = sampled_input_value_0057af30(8);
+        // Stock 0055289A..005528AA: channel 8 = Steer Right (+), channel 7 = Steer Left (-).
+        float raw_r = sampled_input_value_0057af30(8);
+        float raw_l = sampled_input_value_0057af30(7);
         bool digital_steering = input_binding_is_not_axis_0057af60(7) || input_binding_is_not_axis_0057af60(8);
         if (raw_r == 0.0f && (key_down(0x27u) || key_down('D'))) { raw_r = 1.0f; digital_steering = true; }
         if (raw_l == 0.0f && (key_down(0x25u) || key_down('A'))) { raw_l = 1.0f; digital_steering = true; }
-        const float target_norm = (raw_r - raw_l);
-        if (digital_steering) {
-            const float rate = (target_norm != 0.0f) ? 0.12f : 0.18f;
-            if (digital_steer < target_norm) {
-                digital_steer += rate;
-                if (digital_steer > target_norm) digital_steer = target_norm;
-            } else if (digital_steer > target_norm) {
-                digital_steer -= rate;
-                if (digital_steer < target_norm) digital_steer = target_norm;
-            }
-            server_packet_field<float>(step_cell(0x00bf63c8u), 0) = digital_steer * 0.35f;
-        } else {
-            digital_steer = target_norm;
-            server_packet_field<float>(step_cell(0x00bf63c8u), 0) = target_norm * 0.35f;
-        }
 
-        float thr = sampled_input_value_0057af30(5);
-        if (thr == 0.0f && (key_down(0x26u) || key_down('W'))) thr = 1.0f;
-        if (thr < 0.0f) thr = 0.0f;
-        if (thr > 1.0f) thr = 1.0f;
-        server_packet_field<float>(step_cell(0x00bf6390u), 0) = thr;
+        float raw_thr = sampled_input_value_0057af30(5);
+        bool digital_thr = input_binding_is_not_axis_0057af60(5);
+        if (raw_thr == 0.0f && (key_down(0x26u) || key_down('W'))) { raw_thr = 1.0f; digital_thr = true; }
+        if (raw_thr < 0.0f) raw_thr = 0.0f;
+        if (raw_thr > 1.0f) raw_thr = 1.0f;
 
+        float raw_brk = sampled_input_value_0057af30(6);
+        bool digital_brk = input_binding_is_not_axis_0057af60(6);
+        if (raw_brk == 0.0f && (key_down(0x28u) || key_down('S'))) { raw_brk = 1.0f; digital_brk = true; }
+        if (raw_brk < 0.0f) raw_brk = 0.0f;
+        if (raw_brk > 1.0f) raw_brk = 1.0f;
+
+        // Stock order (00552594..005525DE): brake, clutch, steering, throttle.
         if (server_packet_field<std::uint8_t>(step_cell(0x00bf6eb9u), 0) != 0) {
             server_packet_field<float>(step_cell(0x00bf6eacu), 0) = 1.0f;
             server_packet_field<float>(step_cell(0x00bf6eb0u), 0) = 0.0f;
         } else {
-            float brk = sampled_input_value_0057af30(6);
-            if (brk == 0.0f && (key_down(0x28u) || key_down('S'))) brk = 1.0f;
-            if (brk < 0.0f) brk = 0.0f;
-            if (brk > 1.0f) brk = 1.0f;
-            float clt = sampled_input_value_0057af30(4);
-            if (clt < 0.0f) clt = 0.0f;
-            if (clt > 1.0f) clt = 1.0f;
-            server_packet_field<float>(step_cell(0x00bf6eacu), 0) = brk;
-            server_packet_field<float>(step_cell(0x00bf6eb0u), 0) = clt;
+            server_packet_field<float>(step_cell(0x00bf6eacu), 0) =
+                sample_brake_with_assist_00553080(raw_brk, digital_brk, raw_thr);
+            server_packet_field<float>(step_cell(0x00bf6eb0u), 0) =
+                sample_clutch_with_assist_005534f0();
         }
+        server_packet_field<float>(step_cell(0x00bf63c8u), 0) =
+            sample_steering_with_assist_00552720(raw_r, raw_l, digital_steering, digital_steer);
+        server_packet_field<float>(step_cell(0x00bf6390u), 0) =
+            sample_throttle_with_assist_00552df0(raw_thr, digital_thr, raw_brk);
 
+        // Stock NR2003.exe 00553597..005536AB: gearbox mode at 00BF6F0C
+        // (0 = sequential 0x0D/0x0C, 1 = direct click 0x0E..0x15, 2 = direct hold 0x0E..0x15).
+        const auto gearbox_mode = server_packet_field<std::uint32_t>(step_cell(0x00bf6f0cu), 0);
         const bool su = sampled_input_is_one_0057af40(0x0d) != 0;
         const bool sd = sampled_input_is_one_0057af40(0x0c) != 0;
-        std::int32_t g = gear_word;
-        if (g < 0 || g > 5) g = 1;
-        if (su && !prev_shift_up && g < 5) ++g;
-        if (sd && !prev_shift_dn && g > 0) --g;
+        const bool su_edge = su && !prev_shift_up;
+        const bool sd_edge = sd && !prev_shift_dn;
         prev_shift_up = su;
         prev_shift_dn = sd;
-        for (std::int32_t dg = 0; dg < 6; ++dg) {
-            if (sampled_input_is_one_0057af40(0x0f + dg) != 0)
-                g = dg;
+        std::int32_t g = gear_word;
+        if (g < 0 || g > 7) {
+            g = 1;
+            gear_word = g;
         }
-        // Auto-engage 1st gear from neutral when throttle is pressed, and auto-shift
-        // based on current engine RPM so keyboard/default-profile driving works immediately.
-        auto* const ctrl_in = network::selected_double_controller_0051a000();
-        const float cur_rpm = ctrl_in ? server_packet_field<float>(ctrl_in, 0x484) : 0.0f;
-        if (g == 1 && thr > 0.05f) {
-            g = 2;
-        } else if (g >= 2 && g < 5 && cur_rpm > 7800.0f && thr > 0.2f) {
-            ++g;
-        } else if (g > 2 && cur_rpm < 3400.0f) {
-            --g;
+        if (gearbox_mode != 0u) {
+            bool direct_hit = false;
+            for (std::int32_t dg = 0; dg < 8; ++dg) {
+                if (sampled_input_is_one_0057af40(0x0e + dg) != 0) {
+                    gear_word = dg;
+                    g = dg;
+                    direct_hit = true;
+                    break;
+                }
+            }
+            if (!direct_hit && gearbox_mode == 2u) {
+                gear_word = 1;
+                g = 1;
+            }
         }
-        gear_word = g;
+        if (is_auto_shift_00552400()) {
+            step_auto_shift_005536b0(su_edge, sd_edge);
+        } else if (gearbox_mode == 0u) {
+            if (su_edge) request_shift_up_00552450();
+            if (sd_edge) request_shift_dn_00552480();
+        }
     } else {
         digital_steer = 0.0f;
         prev_shift_up = false;
@@ -761,6 +1240,8 @@ void __cdecl prepare_session_contacts_00551e80() {
     server_packet_field<float>(step_cell(0x00bf6358u), 0) = (sq_brk - prev_brk) * inv_iters;
     const float target_clt = server_packet_field<float>(step_cell(0x00bf6eb0u), 0);
     server_packet_field<float>(step_cell(0x00bf6e50u), 0) = (target_clt - prev_clt) * inv_iters;
+    server_packet_field<float>(step_cell(0x00bf6e80u), 0) = target_steer;
+    server_packet_field<float>(step_cell(0x00bf6e38u), 0) = target_clt;
     __movsd(reinterpret_cast<unsigned long*>(step_cell(0x00bf6e58u)),
             reinterpret_cast<const unsigned long*>(step_cell(0x00bf6e28u)), 9);
 }
@@ -784,6 +1265,9 @@ void __cdecl solve_session_contacts_005539c0() {
     server_packet_field<float>(step_cell(0x00bf63c0u), 0) +=
         server_packet_field<float>(step_cell(0x00bf6e88u), 0);
 
+    // Main 00553A64: reduce accumulated front-wheel FFB samples (00554D30).
+    nr::physics::reduce_front_wheel_ffb_00554d30();
+
     const float steer = server_packet_field<float>(step_cell(0x00bf63c0u), 0);
     server_packet_field<float>(step_cell(0x00bf6368u), 0) =
         server_packet_field<float>(step_cell(0x00bf6ea4u), 0);
@@ -798,7 +1282,12 @@ void __cdecl solve_session_contacts_005539c0() {
     server_packet_field<float>(step_cell(0x00bf6e14u), 0) = clutch;
     server_packet_field<float>(step_cell(0x00bf6370u), 0) = clutch;
 
+    // Main 00553E50..0055432F: advance shift & Auto-Clutch state machine.
+    step_shift_and_autoclutch_00553e50(step_dt);
+
     const auto cur_gear = *reinterpret_cast<const volatile std::int32_t*>(car_query_mode_0074c97c);
+    *reinterpret_cast<std::int32_t*>(network::model_frame_view_0074c978) =
+        nr::physics::map_gear_index_00565830(cur_gear);
     server_packet_field<float>(step_cell(0x00bf6374u), 0) = static_cast<float>(cur_gear);
 
     auto* const ctrl = network::selected_double_controller_0051a000();
@@ -812,178 +1301,6 @@ void __cdecl solve_session_contacts_005539c0() {
         limiter = 1;
     } else if (cur_rpm < rpm_limit - hyst) {
         limiter = 0;
-    }
-
-    // Main 00553D41..00553D5A: step multi-body chassis hooks if installed, or
-    // integrate rigid-body player vehicle kinematics (00BF6D40..00BF6D70) directly.
-    using Hook = void(__cdecl*)();
-    auto* const jit_step = *reinterpret_cast<Hook volatile*>(step_cell(0x00e84548u));
-    if (jit_step != nullptr) {
-        jit_step();
-        if (auto* const jit_apply = *reinterpret_cast<Hook volatile*>(step_cell(0x00e84498u)))
-            jit_apply();
-    } else {
-        float basis[9]{};
-        auto* const quat = reinterpret_cast<float*>(step_cell(0x00bf6d58u));
-        write_track_quaternion_matrix_005f6e40(basis, quat);
-        const float fx = basis[0], fy = basis[3], fz = basis[6];
-        const float lx = basis[1], ly = basis[4], lz = basis[7];
-
-        float vx = server_packet_field<float>(step_cell(0x00bf6d44u), 0);
-        float vy = server_packet_field<float>(step_cell(0x00bf6d4cu), 0);
-        float vz = server_packet_field<float>(step_cell(0x00bf6d54u), 0);
-        float px = server_packet_field<float>(step_cell(0x00bf6d40u), 0);
-        float py = server_packet_field<float>(step_cell(0x00bf6d48u), 0);
-        float pz = server_packet_field<float>(step_cell(0x00bf6d50u), 0);
-
-        float v_fwd = vx * fx + vy * fy + vz * fz;
-        float v_lat = vx * lx + vy * ly + vz * lz;
-
-        const float thr = server_packet_field<float>(step_cell(0x00bf6368u), 0);
-        const float brk = server_packet_field<float>(step_cell(0x00bf636cu), 0);
-        const float clt = server_packet_field<float>(step_cell(0x00bf6370u), 0);
-        const float steer_ang = server_packet_field<float>(step_cell(0x00bf6360u), 0);
-
-        // Stock NR2003 NASCAR Cup drivetrain, aero, tire grip, and track-banking model
-        // (mass 1565 kg, wheelbase 2.794 m, 358 ci V8 ~750 hp / 720 Nm peak torque).
-        static constexpr float mass = 1565.0f;
-        static constexpr float gravity = 9.81f;
-        static constexpr float gear_ratios[6] = {-2.64f, 0.0f, 2.64f, 1.78f, 1.30f, 1.00f};
-        static constexpr float final_drive = 3.55f;
-        static constexpr float wheel_radius = 0.355f;
-        const float ratio = (cur_gear >= 0 && cur_gear <= 5) ? gear_ratios[cur_gear] : 0.0f;
-        const float clutch_engage = (clt < 0.95f) ? (1.0f - clt) : 0.0f;
-
-        // Compute engine RPM from rear wheel speed or idle/throttle.
-        float eng_rpm = 900.0f + thr * 2800.0f;
-        if (ratio != 0.0f) {
-            const float wheel_rps = std::fabs(v_fwd) / (2.0f * 3.14159265f * wheel_radius);
-            const float gear_rpm = wheel_rps * 60.0f * std::fabs(ratio) * final_drive;
-            if (gear_rpm > eng_rpm) eng_rpm = gear_rpm;
-        }
-        if (eng_rpm < 850.0f) eng_rpm = 850.0f;
-        if (eng_rpm > 8600.0f) eng_rpm = 8600.0f;
-
-        // 358 ci Cup V8 torque curve (Nm): broad midrange peaking ~720 Nm @ 5800 RPM.
-        float peak_torque = 720.0f;
-        if (eng_rpm < 5800.0f) {
-            const float u = (eng_rpm - 850.0f) / 4950.0f;
-            peak_torque = 420.0f + 300.0f * (2.0f * u - u * u);
-        } else {
-            const float u = (eng_rpm - 5800.0f) / 2800.0f;
-            peak_torque = 720.0f - 160.0f * u * u;
-        }
-
-        // Aerodynamic drag + downforce (increases tire normal load at speed).
-        const float v_sq = v_fwd * v_fwd;
-        const float f_downforce = 0.85f * v_sq;
-        const float normal_load = mass * gravity + f_downforce;
-        const float max_tire_force = 1.38f * normal_load;
-
-        float f_fwd = 0.0f;
-        if (ratio != 0.0f && clutch_engage > 0.01f) {
-            const float sign = (ratio > 0.0f) ? 1.0f : -1.0f;
-            const float drive_torque = (thr * peak_torque - (1.0f - thr) * 95.0f) * clutch_engage;
-            const float wheel_force = (drive_torque * std::fabs(ratio) * final_drive * 0.90f) / wheel_radius;
-            const float clamped_drive = (wheel_force > max_tire_force) ? max_tire_force : wheel_force;
-            f_fwd += clamped_drive * sign;
-        }
-        // Aero drag + rolling resistance.
-        f_fwd -= 0.50f * v_fwd * std::fabs(v_fwd) + 230.0f * (v_fwd > 0.1f ? 1.0f : (v_fwd < -0.1f ? -1.0f : 0.0f));
-
-        float a_fwd = f_fwd / mass;
-        if (brk > 0.001f) {
-            const float brk_decel = brk * (1.28f * normal_load / mass);
-            if (std::fabs(v_fwd) <= brk_decel * step_dt) {
-                v_fwd = 0.0f;
-                a_fwd = 0.0f;
-            } else {
-                a_fwd -= (v_fwd > 0.0f ? brk_decel : -brk_decel);
-            }
-        }
-        v_fwd += a_fwd * step_dt;
-        if (v_fwd > 96.0f) v_fwd = 96.0f;
-        if (v_fwd < -22.0f) v_fwd = -22.0f;
-
-        // Lateral tire grip with aerodynamic downforce scaling + Ackermann yaw response.
-        const float lat_stiffness = 7.5f + 4.5f * (f_downforce / (mass * gravity + 1.0f));
-        const float lat_damp = 1.0f - lat_stiffness * step_dt;
-        v_lat *= (lat_damp > 0.0f ? lat_damp : 0.0f);
-        if (v_lat > 14.0f) v_lat = 14.0f;
-        if (v_lat < -14.0f) v_lat = -14.0f;
-
-        const float speed_abs = std::fabs(v_fwd);
-        const float tan_steer = steer_ang + (steer_ang * steer_ang * steer_ang) * (1.0f / 3.0f);
-        const float understeer_k = 0.0011f / (1.0f + 0.35f * (f_downforce / (mass * gravity + 1.0f)));
-        const float yaw_rate = (speed_abs > 0.1f)
-            ? ((v_fwd / 2.794f) * tan_steer / (1.0f + understeer_k * v_sq))
-            : 0.0f;
-
-        vx = v_fwd * fx + v_lat * lx;
-        vy = v_fwd * fy + v_lat * ly;
-        vz = v_fwd * fz + v_lat * lz;
-        const float dpx = vx * step_dt;
-        const float dpy = vy * step_dt;
-        px += dpx;
-        py += dpy;
-        pz += vz * step_dt;
-
-        // Advance track (s, d) via track tangent/lateral projection, apply banking
-        // gravity component, and keep car seated on the track surface height tz + 0.35f.
-        const auto sel = static_cast<std::uint32_t>(selected_server_model_0055ab00());
-        auto* const cli_aux = server_selected_auxiliary_00c087a8 + sel * 0x32cu;
-        auto* const srv_aux = reinterpret_cast<std::uint8_t*>(
-            reinterpret_cast<std::uintptr_t>(nr::physics::model_aux_records_00b32e20) + sel * 0x32cu);
-        float cur_s = server_packet_field<float>(cli_aux + 0x164u, 0x3cu);
-        float cur_d = server_packet_field<float>(cli_aux + 0x164u, 0x40u);
-        float tx = 0, ty = 0, tz = 0, adj_z = 0, nx = 0, ny = 0, nz = 1.0f, ttx = 1.0f, tty = 0, mat = 0, sec = 0;
-        nr::physics::calculate_track_coordinates_005150fa(
-            &tx, &ty, &tz, &adj_z, &nx, &ny, &nz, &ttx, &tty, &mat, &sec, cur_s, cur_d, 0);
-        // Project horizontal displacement onto track tangent (ttx, tty) and left normal (-tty, ttx).
-        const float ds = dpx * ttx + dpy * tty;
-        const float dd = dpx * (-tty) + dpy * ttx;
-        cur_s += ds;
-        cur_d += dd;
-        const float track_len = nr::physics::track_length_00516e1a();
-        if (track_len > 1.0f) {
-            while (cur_s >= track_len) cur_s -= track_len;
-            while (cur_s < 0.0f) cur_s += track_len;
-        }
-        // Re-evaluate track height at updated (cur_s, cur_d).
-        nr::physics::calculate_track_coordinates_005150fa(
-            &tx, &ty, &tz, &adj_z, &nx, &ny, &nz, &ttx, &tty, &mat, &sec, cur_s, cur_d, 0);
-        pz = tz + 0.35f;
-        server_packet_field<float>(cli_aux + 0x164u, 0x3cu) = cur_s;
-        server_packet_field<float>(cli_aux + 0x164u, 0x40u) = cur_d;
-        server_packet_field<float>(srv_aux + 0x164u, 0x3cu) = cur_s;
-        server_packet_field<float>(srv_aux + 0x164u, 0x40u) = cur_d;
-
-        server_packet_field<float>(step_cell(0x00bf6d40u), 0) = px;
-        server_packet_field<float>(step_cell(0x00bf6d48u), 0) = py;
-        server_packet_field<float>(step_cell(0x00bf6d50u), 0) = pz;
-        server_packet_field<float>(step_cell(0x00bf6d44u), 0) = vx;
-        server_packet_field<float>(step_cell(0x00bf6d4cu), 0) = vy;
-        server_packet_field<float>(step_cell(0x00bf6d54u), 0) = vz;
-        server_packet_field<float>(step_cell(0x00bf6d68u), 0) = 0.0f;
-        server_packet_field<float>(step_cell(0x00bf6d6cu), 0) = 0.0f;
-        server_packet_field<float>(step_cell(0x00bf6d70u), 0) = yaw_rate;
-
-        if (std::fabs(yaw_rate) > 1e-6f) {
-            float ang_step[3] = {0.0f, 0.0f, yaw_rate * step_dt};
-            float q_delta[4]{};
-            network::auxiliary_quaternion_delta_005f7150(q_delta, quat, ang_step);
-            for (int i = 0; i < 4; ++i)
-                quat[i] += q_delta[i];
-            network::normalize_auxiliary_quaternion_005f6ff0(quat);
-        }
-
-        // Update engine RPM in selected_double_controller (+0x484) for gauges/audio/shifting.
-        if (ctrl != nullptr)
-            server_packet_field<float>(ctrl, 0x484) = eng_rpm;
-        server_packet_field<float>(step_cell(0x00bf3a00u), 0) = speed_abs;
-        server_packet_field<float>(step_cell(0x00bf6ed0u), 0) = v_fwd * yaw_rate;
-        server_packet_field<std::int32_t>(
-            step_cell(0x00c08874u) + sel * 0x32cu, 0x0cu) = cur_gear;
     }
 
     if (server_packet_field<std::uint8_t>(step_cell(0x00bf63d8u), 0) != 0) {
@@ -1011,6 +1328,16 @@ void __cdecl solve_session_contacts_005539c0() {
             static_cast<std::int32_t>(server_packet_field<float>(step_cell(0x00bf6374u), 0)) - 1;
     }
 
+    // Main 00553D35..00553D66: execute RK2 phase 1 (005B2B90), export 45-DOF
+    // chassis state to 00BF6D40 (005B2CB0), publish pose (005543F0), and clear
+    // the selected finish packet (00551480).
+    if (auto* const chassis = server_packet_field<void*>(step_cell(0x00bf6e1cu), 0)) {
+        nr::physics::multibody_step_phase1_005b2b90(
+            chassis, reinterpret_cast<const float*>(step_cell(0x00bf6360u)));
+        nr::physics::multibody_export_state_005b2cb0(
+            reinterpret_cast<float*>(step_cell(0x00bf6d40u)), chassis);
+    }
+    publish_selected_contact_pose_005543f0();
     clear_selected_finish_packet_00551480();
 }
 
@@ -1048,6 +1375,11 @@ std::uint32_t __cdecl finish_session_contacts_00554520() {
         const auto rate = network::task_rate_005f7c50();
         const float dt = (rate > 0) ? (1.0f / static_cast<float>(rate)) : 0.0f;
         ctrl->step_0051aac0(float_bits_step(dt));
+        // Stock NR2003.exe 00554602..0055460F: step gearbox/clutch failures (0051C3D0)
+        // and update chassis fuel body mass/inertia (005605C0).
+        nr::physics::step_drivetrain_failures_0051c3d0(
+            nr2003::graphics::model_draw_state_0051c2d0(), dt);
+        nr::physics::update_fuel_body_mass_005605c0();
 
         if (in_background_005f8870()) {
             if (phys != nullptr) {
@@ -1075,6 +1407,23 @@ std::uint32_t __cdecl finish_session_contacts_00554520() {
                             server_packet_field<float>(step_cell(0x00bf6eccu), 0)) *
                            0.5f;
         server_packet_field<float>(step_cell(0x00bf6eccu), 0) = filt;
+
+        // Main 0055472E..0055479D: scale by FFB strength (0074C9A4) / (cfg[0x30] * 1600.0f),
+        // clamp to [-1.0f, 1.0f], and submit to DirectInput constant-force effect (005D08D0).
+        auto* const cfg_obj = reinterpret_cast<network::ProtectedDoubleConfiguration*>(
+            step_cell(0x00c055c0u));
+        const float ffb_ref = *reinterpret_cast<const float*>(cfg_obj->field_00557d60(0x30)) * 1600.0f;
+        float ffb_strength = 80.0f;
+        const auto strength_bits = steering_ffb_scalar_0074c9a4;
+        std::memcpy(&ffb_strength, &strength_bits, sizeof(ffb_strength));
+        float force = (std::fabs(ffb_ref) > 1e-6f) ? ((ffb_strength / ffb_ref) * filt) : 0.0f;
+        if (force > 1.0f) {
+            force = 1.0f;
+        } else if (force < -1.0f) {
+            force = -1.0f;
+        }
+        const auto ffb_axis = server_packet_field<std::int32_t>(step_cell(0x00bf6ebcu), 0);
+        set_focused_input_constant_force_005d08d0(ffb_axis, force);
     }
     return 0;
 }

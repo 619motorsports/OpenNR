@@ -2,6 +2,7 @@
 #include "runtime/rts.h"
 
 #include <cstring>
+#include <intrin.h>
 
 #if defined(NR2003_SERVER_AUDIO)
 namespace nr2003::server {
@@ -31,7 +32,8 @@ static std::uint8_t* payload(WaveBlock* block) {
     return reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(block) + 8);
 }
 static void release_block(WaveBlock* block) {
-    if (block && --block->references == 0) ::_memFree(block);
+    if (block && _InterlockedDecrement(reinterpret_cast<volatile long*>(&block->references)) == 0)
+        ::_memFree(block);
 }
 static WaveBlock* allocate_zero_block(std::uint32_t size) {
     void* allocation;
@@ -45,7 +47,7 @@ static WaveBlock* allocate_zero_block(std::uint32_t size) {
     return block;
 }
 static void assign_buffer(WaveBuffer* output, WaveBlock* block) {
-    if (block) ++block->references;
+    if (block) _InterlockedIncrement(reinterpret_cast<volatile long*>(&block->references));
     release_block(output->block);
     output->block = block;
 }

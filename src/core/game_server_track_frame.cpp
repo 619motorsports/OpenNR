@@ -152,7 +152,7 @@ __declspec(noinline) void __cdecl update_track_models_0052c640() {
     const float cache_wrap = *reinterpret_cast<const float*>(track_cache_wrap_00bd79d0);
     const float speed_bias = *reinterpret_cast<const float*>(track_child_update_speed_bias_006efe48);
     const float finish_limit = *reinterpret_cast<const float*>(track_finish_limit_006ef678);
-    const float fade_step = *reinterpret_cast<const float*>(audio_fade_step_006ea4cc);
+    const float fade_step = *reinterpret_cast<const float*>(&audio_fade_step_006ea4cc);
 
     if (!*track_target_pending_00bd79b8) {
         initialize_track_frame_0052c120();
@@ -347,7 +347,7 @@ __declspec(noinline) void __cdecl update_track_models_0052c640() {
                 reinterpret_cast<TrackFrameController*>(model + 12)->query_0051a870(&query_out, middle, last);
 
                 const float fuel_step = static_cast<float>(
-                    static_cast<double>(coeff_float(ai_fuel_use)) * static_cast<double>(surface_quarter_006ea50c));
+                    static_cast<double>(coeff_float(ai_fuel_use)) * static_cast<double>(*reinterpret_cast<const float*>(&surface_quarter_006ea50c)));
                 reinterpret_cast<TrackFrameController*>(model + 12)->step_0051aac0(float_to_bits(fuel_step));
 
                 auto* protected_value = model + 0x518;

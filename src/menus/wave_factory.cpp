@@ -1,5 +1,6 @@
 #include "wave_factory.h"
 #include "wave_compressed.h"
+#include <intrin.h>
 
 #if defined(NR2003_SERVER_AUDIO)
 #include "wave_voice_pool.h"
@@ -36,9 +37,8 @@ using WaveFile = PapyFile;
 namespace {
 void release_block(WaveBlock* block) {
     if (!block) return;
-    auto& references = static_cast<volatile WaveBlock*>(block)->references;
-    references = references - 1u;
-    if (references == 0) NR2003_WAVE(mem_free_005cfccc, ::_memFree)(block);
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&block->references)) == 0)
+        NR2003_WAVE(mem_free_005cfccc, ::_memFree)(block);
 }
 
 template<auto Allocate, auto Initialize>

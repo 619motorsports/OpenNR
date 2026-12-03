@@ -310,9 +310,9 @@ __forceinline Word write_candidate(Homes home, Record row, Word segment_index, P
         normal_scale *= subtract_from((half_squared * normal_scale) * normal_scale, three_halves);
     store(home.real(y_word), normal_scale);
 
-    // Only the unclamped exit uses lateral in the distance handed to the material leaf.
-    const auto& distance_input = Clamped ? point.along : point.lateral;
-    const long double unwrapped = linear(row, 8, 4, distance_input);
+    // Both exits compute unwrapped distance from point.along (stock 00514B96 loads
+    // [esp+0x14] after `push edx`, which is the same point.along slot as 0051502D).
+    const long double unwrapped = linear(row, 8, 4, point.along);
     const Word material = boundary.field(0);
     const Word raw_lateral = __builtin_bit_cast(Word, point.lateral);
     const Word raw_along = __builtin_bit_cast(Word, point.along);

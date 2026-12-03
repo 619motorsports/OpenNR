@@ -342,8 +342,7 @@ __declspec(noinline) I __cdecl bounded_string_length_1000440c(const char*, I) {
 }
 
 // 100041E8..1000440B. Only stack-buffer allocation is inside each exception scope.
-__declspec(noinline) I __cdecl map_locale_string_100041e8(LCID, U, const char*, I, void*, I, UINT, I) {
-    auto* homes = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+__declspec(noinline) I __cdecl map_locale_string_100041e8(LCID locale, U flags, const char* src, I src_len, void* dst, I dst_len, UINT code_page, I error_flag) {
     if (global(0x10008c3c) == 0) {
         if (papyres_lcmap_w_import(0, 0x100, L"", 1, nullptr, 0) != 0) global(0x10008c3c) = 1;
         else {
@@ -351,40 +350,39 @@ __declspec(noinline) I __cdecl map_locale_string_100041e8(LCID, U, const char*, 
             global(0x10008c3c) = 2;
         }
     }
-    if (static_cast<I>(homes[3]) > 0) homes[3] = static_cast<U>(bounded_string_length_1000440c(reinterpret_cast<const char*>(homes[2]), static_cast<I>(homes[3])));
+    if (src_len > 0) src_len = bounded_string_length_1000440c(src, src_len);
     const U mode = global(0x10008c3c);
-    if (mode == 2) return papyres_lcmap_a_import(homes[0], homes[1], reinterpret_cast<const char*>(homes[2]), static_cast<I>(homes[3]), reinterpret_cast<char*>(homes[4]), static_cast<I>(homes[5]));
+    if (mode == 2) return papyres_lcmap_a_import(locale, flags, src, src_len, static_cast<char*>(dst), dst_len);
     if (mode != 1) return 0;
-    if (homes[6] == 0) homes[6] = global(0x10008c34);
-    const I units = papyres_multibyte_to_wide_import(homes[6], homes[7] != 0 ? 9u : 1u,
-        reinterpret_cast<const char*>(homes[2]), static_cast<I>(homes[3]), nullptr, 0);
+    if (code_page == 0) code_page = global(0x10008c34);
+    const I units = papyres_multibyte_to_wide_import(code_page, error_flag != 0 ? 9u : 1u,
+        src, src_len, nullptr, 0);
     if (units == 0) return 0;
     wchar_t* converted = nullptr;
     __try { converted = static_cast<wchar_t*>(_alloca((static_cast<U>(units) * 2u + 3u) & ~3u)); }
     __except (EXCEPTION_EXECUTE_HANDLER) { converted = nullptr; }
     if (converted == nullptr) return 0;
-    if (papyres_multibyte_to_wide_import(homes[6], 1, reinterpret_cast<const char*>(homes[2]), static_cast<I>(homes[3]), converted, units) == 0) return 0;
-    const I mapped_units = papyres_lcmap_w_import(homes[0], homes[1], converted, units, nullptr, 0);
+    if (papyres_multibyte_to_wide_import(code_page, 1, src, src_len, converted, units) == 0) return 0;
+    const I mapped_units = papyres_lcmap_w_import(locale, flags, converted, units, nullptr, 0);
     if (mapped_units == 0) return 0;
-    if ((homes[1] & 0x400u) != 0) {
-        if (homes[5] == 0) return mapped_units;
-        if (mapped_units > static_cast<I>(homes[5])) return 0;
-        return papyres_lcmap_w_import(homes[0], homes[1], converted, units,
-            reinterpret_cast<wchar_t*>(homes[4]), static_cast<I>(homes[5])) != 0 ? mapped_units : 0;
+    if ((flags & 0x400u) != 0) {
+        if (dst_len == 0) return mapped_units;
+        if (mapped_units > dst_len) return 0;
+        return papyres_lcmap_w_import(locale, flags, converted, units,
+            static_cast<wchar_t*>(dst), dst_len) != 0 ? mapped_units : 0;
     }
     wchar_t* mapped = nullptr;
     __try { mapped = static_cast<wchar_t*>(_alloca((static_cast<U>(mapped_units) * 2u + 3u) & ~3u)); }
     __except (EXCEPTION_EXECUTE_HANDLER) { mapped = nullptr; }
     if (mapped == nullptr) return 0;
-    if (papyres_lcmap_w_import(homes[0], homes[1], converted, units, mapped, mapped_units) == 0) return 0;
+    if (papyres_lcmap_w_import(locale, flags, converted, units, mapped, mapped_units) == 0) return 0;
     // A zero capacity passes a null destination without changing its caller home.
-    return papyres_wide_to_multibyte_import(homes[6], 0x220, mapped, mapped_units,
-        homes[5] == 0 ? nullptr : reinterpret_cast<char*>(homes[4]), static_cast<I>(homes[5]), nullptr, nullptr);
+    return papyres_wide_to_multibyte_import(code_page, 0x220, mapped, mapped_units,
+        dst_len == 0 ? nullptr : static_cast<char*>(dst), dst_len, nullptr, nullptr);
 }
 
 // 10004437..1000457F. Allocation and zero fill share the native exception scope.
-__declspec(noinline) BOOL __cdecl classify_locale_string_10004437(U, const char*, I, WORD*, UINT, LCID, I) {
-    auto* homes = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
+__declspec(noinline) BOOL __cdecl classify_locale_string_10004437(U info_type, const char* src, I src_len, WORD* char_type, UINT code_page, LCID locale_arg, I error_flag) {
     U mode = global(0x10008c40);
     if (mode == 0) {
         WORD probe[2] = {};
@@ -396,14 +394,13 @@ __declspec(noinline) BOOL __cdecl classify_locale_string_10004437(U, const char*
         global(0x10008c40) = mode;
     }
     if (mode == 2) {
-        const LCID locale = homes[5] == 0 ? global(0x10008c24) : homes[5];
-        return papyres_string_type_a_import(locale, homes[0], reinterpret_cast<const char*>(homes[1]),
-            static_cast<I>(homes[2]), reinterpret_cast<WORD*>(homes[3]));
+        const LCID locale = locale_arg == 0 ? global(0x10008c24) : locale_arg;
+        return papyres_string_type_a_import(locale, info_type, src, src_len, char_type);
     }
     if (mode != 1) return 0;
-    if (homes[4] == 0) homes[4] = global(0x10008c34);
-    const I units = papyres_multibyte_to_wide_import(homes[4], homes[6] != 0 ? 9u : 1u,
-        reinterpret_cast<const char*>(homes[1]), static_cast<I>(homes[2]), nullptr, 0);
+    if (code_page == 0) code_page = global(0x10008c34);
+    const I units = papyres_multibyte_to_wide_import(code_page, error_flag != 0 ? 9u : 1u,
+        src, src_len, nullptr, 0);
     if (units == 0) return 0;
     wchar_t* converted = nullptr;
     const U bytes = static_cast<U>(units) * 2u;
@@ -412,10 +409,9 @@ __declspec(noinline) BOOL __cdecl classify_locale_string_10004437(U, const char*
         fill_bytes_10003fc0(converted, 0, bytes);
     } __except (EXCEPTION_EXECUTE_HANDLER) { converted = nullptr; }
     if (converted == nullptr) return 0;
-    const I written = papyres_multibyte_to_wide_import(homes[4], 1, reinterpret_cast<const char*>(homes[1]),
-        static_cast<I>(homes[2]), converted, units);
+    const I written = papyres_multibyte_to_wide_import(code_page, 1, src, src_len, converted, units);
     if (written == 0) return 0;
-    return papyres_string_type_w_import(homes[0], converted, written, reinterpret_cast<WORD*>(homes[3]));
+    return papyres_string_type_w_import(info_type, converted, written, char_type);
 }
 namespace {
 bool lead_byte(std::uint8_t value) { return (byte(image(0x10008ee1) + value) & 4u) != 0; }

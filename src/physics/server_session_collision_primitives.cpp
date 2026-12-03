@@ -190,6 +190,7 @@ SESSION_MODEL_PROFILE(query_collision_normal_00577280, query_collision_normal_00
     }
 
     Plane* hit = *selected;
+    if (hit == nullptr) return false;
     if ((field<U>(hit, 4) & 0x40000000u) != 0u) return false;
 
     const float proj = rf(obj, 0x30) + *out_distance;

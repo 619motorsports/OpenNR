@@ -141,56 +141,51 @@ __declspec(noinline) U __fastcall link_active_contact_model_005799a0(void* objec
 __declspec(noinline) U __fastcall contact_iterator_link_005799c0(void* object,void*) { return word<U>(object); }
 
 // Main 005799D0, 17 bytes. Capture the owner before reading the output home.
-__declspec(noinline) PhysicalContactIterator* __fastcall first_contact_links_005799d0(void* object,void*,PhysicalContactIterator*) {
+__declspec(noinline) PhysicalContactIterator* __fastcall first_contact_links_005799d0(void* object,void*,PhysicalContactIterator* output) {
     void* owner=word<void*>(object);
-    const U output=*(reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1);
     const U head=word<U>(owner,0x10);
-    word(reinterpret_cast<void*>(output),4)=reinterpret_cast<U>(owner);
-    word(reinterpret_cast<void*>(output))=head;
-    return reinterpret_cast<PhysicalContactIterator*>(output);
+    word(output,4)=reinterpret_cast<U>(owner);
+    word(output)=head;
+    return output;
 }
 
 // Main 005799F0, 20 bytes.
-__declspec(noinline) PhysicalContactIterator* __fastcall first_contact_links_end_005799f0(void*,void*,PhysicalContactIterator*) {
-    const U output=*(reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1);
-    word(reinterpret_cast<void*>(output))=0;word(reinterpret_cast<void*>(output),4)=0;
-    return reinterpret_cast<PhysicalContactIterator*>(output);
+__declspec(noinline) PhysicalContactIterator* __fastcall first_contact_links_end_005799f0(void*,void*,PhysicalContactIterator* output) {
+    word(output)=0;word(output,4)=0;
+    return output;
 }
 
 // Main 00579A10, 18 bytes. Keep the second owner's publication order.
-__declspec(noinline) PhysicalContactIterator* __fastcall second_contact_links_00579a10(void* object,void*,PhysicalContactIterator*) {
+__declspec(noinline) PhysicalContactIterator* __fastcall second_contact_links_00579a10(void* object,void*,PhysicalContactIterator* output) {
     void* owner=word<void*>(object,4);
-    const U output=*(reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1);
     const U head=word<U>(owner,0x10);
-    word(reinterpret_cast<void*>(output),4)=reinterpret_cast<U>(owner);
-    word(reinterpret_cast<void*>(output))=head;
-    return reinterpret_cast<PhysicalContactIterator*>(output);
+    word(output,4)=reinterpret_cast<U>(owner);
+    word(output)=head;
+    return output;
 }
 
 // Main 00579A30, 20 bytes.
-__declspec(noinline) PhysicalContactIterator* __fastcall second_contact_links_end_00579a30(void*,void*,PhysicalContactIterator*) {
-    const U output=*(reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1);
-    word(reinterpret_cast<void*>(output))=0;word(reinterpret_cast<void*>(output),4)=0;
-    return reinterpret_cast<PhysicalContactIterator*>(output);
+__declspec(noinline) PhysicalContactIterator* __fastcall second_contact_links_end_00579a30(void*,void*,PhysicalContactIterator* output) {
+    word(output)=0;word(output,4)=0;
+    return output;
 }
 
 // Main 00579A50, 32 bytes. Return the captured model even when it is already queued.
-__declspec(noinline) U __fastcall queue_contact_model_00579a50(void* object,void*,void*) {
-    const U model=*(reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1);
-    if(!word<std::uint8_t>(reinterpret_cast<void*>(model),0x58)) {
+__declspec(noinline) U __fastcall queue_contact_model_00579a50(void* object,void*,void* model_ptr) {
+    const U model=reinterpret_cast<U>(model_ptr);
+    if(!word<std::uint8_t>(model_ptr,0x58)) {
         const U count=word<U>(object,4);
         word(object,8u+count*4u)=model;
         const U next=word<U>(object,4)+1u;
-        word(object,4)=next;word<std::uint8_t>(reinterpret_cast<void*>(model),0x58)=1;
+        word(object,4)=next;word<std::uint8_t>(model_ptr,0x58)=1;
     }
     return model;
 }
 
 // Main 00579A70, 23 bytes. Reload the count after the potentially aliased store.
-__declspec(noinline) U __fastcall append_contact_model_00579a70(void* object,void*,U*) {
-    const U input=*(reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1);
+__declspec(noinline) U __fastcall append_contact_model_00579a70(void* object,void*,U* input) {
     const U count=word<U>(object);
-    const U value=word<U>(reinterpret_cast<void*>(input));
+    const U value=word<U>(input);
     word(object,4u+count*4u)=value;
     const U next=word<U>(object)+1u;
     word(object)=next;
@@ -198,10 +193,9 @@ __declspec(noinline) U __fastcall append_contact_model_00579a70(void* object,voi
 }
 
 // Main 00579A90, 23 bytes. Retain the separate native link-array entry.
-__declspec(noinline) U __fastcall append_contact_link_00579a90(void* object,void*,U*) {
-    const U input=*(reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1);
+__declspec(noinline) U __fastcall append_contact_link_00579a90(void* object,void*,U* input) {
     const U count=word<U>(object);
-    const U value=word<U>(reinterpret_cast<void*>(input));
+    const U value=word<U>(input);
     word(object,4u+count*4u)=value;
     const U next=word<U>(object)+1u;
     word(object)=next;

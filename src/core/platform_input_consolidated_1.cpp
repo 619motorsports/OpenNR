@@ -23,6 +23,12 @@ void __cdecl platform_initialize_005d0950() {
     input_count_00f5d208 = 0;
     input_mask_00f5d20c = 0;
     std::uint32_t mask = 0;
+    if (input_direct_mode_00f5e844 != 0) {
+        // Invalidate the per-tick DirectInput cache (+0x1318) so calibration always reads
+        // fresh live hardware positions rather than a stale earlier-in-tick snapshot.
+        *reinterpret_cast<volatile std::uint32_t*>(
+            reinterpret_cast<std::uintptr_t>(&input_context_00f5d508) + 0x1318) = 0xffffffffu;
+    }
     input_query_axes_005d1ff0(const_cast<std::uint32_t*>(input_raw_centers_00f5d460), 0xffff);
     std::uint32_t count = 0;
     for (unsigned index = 0; index < 16; ++index) {
@@ -40,14 +46,23 @@ void __cdecl platform_initialize_005d0950() {
             input_center_00f5d290[count] = center;
             input_axis_indices_00f5d4a8[count] = index;
             mask |= 1u << index;
-            input_minimum_00f5d210[count] = center - 1;
-            input_maximum_00f5d2d0[count] = input_center_00f5d290[count] + 1;
+            if (input_direct_mode_00f5e844 != 0 && center >= 0x3e8u && center <= 0x61a8u) {
+                // DirectInput axes are configured to [0x3e8, 0x61a8] in 005D1DB0; seed that
+                // hardware span so uncalibrated wheels/pedals produce live samples immediately
+                // while still allowing controls.cfg or joystick.win calibration to refine it.
+                input_minimum_00f5d210[count] = 0x3e8u;
+                input_maximum_00f5d2d0[count] = 0x61a8u;
+            } else {
+                input_minimum_00f5d210[count] = center - 1;
+                input_maximum_00f5d2d0[count] = input_center_00f5d290[count] + 1;
+            }
             input_calibrate_axis_005d0a40(static_cast<std::int32_t>(count));
             ++count;
         }
     }
     input_count_00f5d208 = count;
     input_mask_00f5d20c = mask;
+    // Stock 005D0A26: clear curve mask after the initialization loop.
     input_curve_mask_00f5d350 = 0;
     input_reset_005d0690();
 }
@@ -130,6 +145,9 @@ void __cdecl platform_option_005d1ba0(std::uint8_t direct) {
             }
         }
     } else {
+        if (*reinterpret_cast<const volatile std::uint32_t*>(input_context_00f5d508.storage) == 0u) {
+            input_context_00f5d508.initialize_005d2320();
+        }
         if (DirectInputCreateA(application_instance_005f50c0(), 0x700,
                 const_cast<void**>(&input_direct_interface_00f5e848), nullptr) != 0) {
             input_initialized_00f5e845 = 1;
@@ -193,6 +211,7 @@ void __thiscall PlatformInputContext::prepare_005d24a0() {
         ++index;
         device += 0x262;
     }
+    *reinterpret_cast<volatile std::uint32_t*>(base + 0x1318) = 0xffffffffu;
 }
 
 // NR2003.exe 005D2520, 58 bytes.
@@ -234,7 +253,7 @@ std::uint32_t __thiscall PlatformInputContext::add_device_005d2450(void* interfa
 void __thiscall PlatformInputContext::refresh_005d2670(std::uint32_t mask) {
     const auto base = reinterpret_cast<std::uintptr_t>(this);
     const auto tick = static_cast<std::uint32_t>(nr2003::network::interrupt_count_005f7cd0());
-    if (tick == word(base, 0x1318)) return;
+    if (tick != 0 && tick == word(base, 0x1318)) return;
     auto count = word(base, 0x1314);
     std::uint32_t index = 0;
     auto device = base + 4;
@@ -394,6 +413,79 @@ void __cdecl input_calibrate_axis_005d0a40(std::int32_t axis) {
     input_linear_00f5d394[axis] = store_f32_bits(static_cast<float>(slope));
     input_constant_00f5d3d4[axis] = store_f32_bits(static_cast<float>(-(slope * low_d)));
     input_update_axis_005d04d0(axis);
+}
+
+// NR2003.exe 005D0CD0..005D0D50: expand live calibration min/max extrema for each axis.
+void __cdecl input_update_calibration_extrema_005d0cd0() {
+    if (!platform_active_00f5d4f0) return;
+    for (std::int32_t axis = 0; axis < static_cast<std::int32_t>(input_count_00f5d208); ++axis) {
+        const auto mapped = input_axis_indices_00f5d4a8[axis];
+        const auto sample = static_cast<std::int32_t>(input_raw_centers_00f5d460[mapped]);
+        if (sample == -1) {
+            input_mask_00f5d20c &= ~(1u << (mapped & 31u));
+        } else {
+            if (sample < static_cast<std::int32_t>(input_minimum_00f5d210[axis])) {
+                input_minimum_00f5d210[axis] = static_cast<std::uint32_t>(sample);
+                input_calibrate_axis_005d0a40(axis);
+            }
+            if (sample > static_cast<std::int32_t>(input_maximum_00f5d2d0[axis])) {
+                input_maximum_00f5d2d0[axis] = static_cast<std::uint32_t>(sample);
+                input_calibrate_axis_005d0a40(axis);
+            }
+        }
+    }
+}
+
+// NR2003.exe 005D0D60..005D0D9E: capture current raw axis positions as calibration centers.
+void __cdecl input_capture_centers_005d0d60() {
+    if (!platform_active_00f5d4f0) return;
+    for (std::int32_t axis = 0; axis < static_cast<std::int32_t>(input_count_00f5d208) && axis < 16; ++axis) {
+        const auto mapped = input_axis_indices_00f5d4a8[axis];
+        if (mapped < 16u)
+            input_center_00f5d290[axis] = input_raw_centers_00f5d460[mapped];
+        input_calibrate_axis_005d0a40(axis);
+    }
+}
+
+// NR2003.exe 005D0750..005D076B: read calibrated normalized float axis value from 00F5D418.
+float __cdecl input_axis_calibrated_005d0750(std::int32_t axis) {
+    if (!platform_active_00f5d4f0 || axis < 0 || axis >= 16) return 0.0f;
+    const std::uint32_t bits = input_samples_00f5d418[axis];
+    float value = 0.0f;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+// NR2003.exe 005D0770..005D0790: true if axis uses unipolar [0..1] curve (bit in 00F5D350).
+bool __cdecl input_axis_is_unipolar_005d0770(std::int32_t axis) {
+    if (!platform_active_00f5d4f0) return false;
+    return (input_curve_mask_00f5d350 & (1u << (static_cast<std::uint32_t>(axis) & 31u))) != 0u;
+}
+
+// NR2003.exe 005D07A0..005D07BE: read raw integer axis sample via 00F5D4A8 -> 00F5D460.
+std::int32_t __cdecl input_axis_raw_005d07a0(std::int32_t axis) {
+    if (!platform_active_00f5d4f0 || axis < 0 || axis >= 16) return 0;
+    const auto mapped = input_axis_indices_00f5d4a8[axis];
+    if (mapped >= 16u) return 0;
+    return static_cast<std::int32_t>(input_raw_centers_00f5d460[mapped]);
+}
+
+// NR2003.exe 005D07C0..005D07DA: read calibrated minimum raw value from 00F5D210.
+std::int32_t __cdecl input_axis_min_005d07c0(std::int32_t axis) {
+    if (!platform_active_00f5d4f0 || axis < 0 || axis >= 16) return 1;
+    return static_cast<std::int32_t>(input_minimum_00f5d210[axis]);
+}
+
+// NR2003.exe 005D07E0..005D07FA: read calibrated maximum raw value from 00F5D2D0.
+std::int32_t __cdecl input_axis_max_005d07e0(std::int32_t axis) {
+    if (!platform_active_00f5d4f0 || axis < 0 || axis >= 16) return 3;
+    return static_cast<std::int32_t>(input_maximum_00f5d2d0[axis]);
+}
+
+// NR2003.exe 005D0800..005D081A: read calibrated center raw value from 00F5D290.
+std::int32_t __cdecl input_axis_center_005d0800(std::int32_t axis) {
+    if (!platform_active_00f5d4f0 || axis < 0 || axis >= 16) return 2;
+    return static_cast<std::int32_t>(input_center_00f5d290[axis]);
 }
 
 }

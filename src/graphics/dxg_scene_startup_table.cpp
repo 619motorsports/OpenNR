@@ -259,19 +259,24 @@ void* __fastcall dxg_scene_get_dimensions_10007ea0(void* resource) {
 
 // 10008C10 and 10008C60: resume or suspend the device scene.
 Word __fastcall dxg_scene_resume_device_10008c10(void* renderer) {
+    if (!renderer) return 0;
     auto& active = static_cast<Byte*>(renderer)[0x53];
-    if (active || com_status<0xc>(read_at<void*>(renderer, 0x32)) < 0) return 0;
-    const auto status = com_status<0x88>(read_at<void*>(renderer, 0x32));
-    method<0>(dxg_scene_render_state_100aaf3c);
+    auto* const device = read_at<void*>(renderer, 0x32);
+    if (active || !device || com_status<0xc>(device) < 0) return 0;
+    const auto status = com_status<0x88>(device);
+    if (dxg_scene_render_state_100aaf3c) method<0>(dxg_scene_render_state_100aaf3c);
     if (status < 0) return 0;
     active = 1;
     return 1;
 }
 Word __fastcall dxg_scene_suspend_device_10008c60(void* renderer) {
+    if (!renderer) return 0;
     auto& active = static_cast<Byte*>(renderer)[0x53];
     if (!active) return 0;
-    const auto status = com_status<0x8c>(read_at<void*>(renderer, 0x32));
     active = 0;
+    auto* const device = read_at<void*>(renderer, 0x32);
+    if (!device) return 0;
+    const auto status = com_status<0x8c>(device);
     return status >= 0;
 }
 

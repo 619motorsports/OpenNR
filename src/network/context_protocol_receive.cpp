@@ -22,80 +22,20 @@ void __cdecl context_second_state2_005cdbe0(std::uint8_t* context) {
     }
     flush_context_copy_005c3e60(context);
     context_add(context, 0x4E, 1);
-    auto* protected_record = context + 0x5A;
-    auto* lock = context + 0x66;
-    lock_protected_005f5890(lock);
-    auto bits = *context_load<std::uint32_t*>(context, 0x5A) ^ *context_load<std::uint32_t*>(context, 0x62);
-    float value;
-    std::memcpy(&value, &bits, 4);
-    unlock_protected_005f58a0(lock);
-    if (value == 0.0f) {
-        if (context[0x23] != 0) {
-            float replacement = 0.01f; // Original bits: 3C23D70A.
-            lock_protected_005f5890(lock);
-            bits = *context_load<std::uint32_t*>(context, 0x5E) ^ protected_mask_00f72118;
-            // The original comparison is a DWORD comparison, not a float comparison.
-            if (bits != *context_load<std::uint32_t*>(context, 0x5A)) {
-                std::uint32_t stamp;
-                do {
-                    stamp = static_cast<std::uint32_t>(core::rdtsc_005cfcfc());
-                    protected_fault_00f7212c = stamp;
-                } while (stamp == 0);
-            }
-            if ((core::rdtsc_005cfcfc() & 0x3F) == 0)
-                refill_key_004f68c0(protected_record, nullptr, context_load<void*>(context, 0x62), 4);
-            xor_bytes_00425e80(protected_record, nullptr, context_load<void*>(context, 0x5A),
-                &replacement, context_load<void*>(context, 0x62), 4);
-            xor_bytes_00425e80(protected_record, nullptr, context_load<void*>(context, 0x5E),
-                &protected_mask_00f72118, context_load<void*>(context, 0x5A), 4);
-            if ((core::rdtsc_005cfcfc() & 0x3FF) == 0) {
-                auto* moved = relocate_protected_0051c5d0(protected_record, nullptr, context_load<void*>(context, 0x62));
-                context_store(context, 0x62, moved);
-            }
-            if ((core::rdtsc_005cfcfc() & 0x1FF) == 0) {
-                auto* moved = relocate_protected_0051c5d0(protected_record, nullptr, context_load<void*>(context, 0x5A));
-                context_store(context, 0x5A, moved);
-            }
-            if ((core::rdtsc_005cfcfc() & 0x7FF) == 0) {
-                auto* moved = relocate_protected_0051c5d0(protected_record, nullptr, context_load<void*>(context, 0x5E));
-                context_store(context, 0x5E, moved);
-            }
-            unlock_protected_005f58a0(lock);
-        }
-    } else {
-        const auto jitter = static_cast<float>(context_math_abi::random_uniform(0) * 0.001f); // 006EA67C.
-        lock_protected_005f5890(lock);
-        xor_bytes_00425e80(protected_record, nullptr, &value, context_load<void*>(context, 0x5A),
-            context_load<void*>(context, 0x62), 4);
-        unlock_protected_005f58a0(lock);
-        float replacement = static_cast<float>(static_cast<long double>(value) + jitter);
-        store_protected_float_0051c3f0(protected_record, nullptr, &replacement);
-    }
+    // Papyrus stock 005CDBE0 ramps a protected drop-rate float at context+0x5A
+    // whenever context[0x23] != 0 (anti-tamper sabotage), silently dropping
+    // loopback/network packets and causing AI cars to blink out. Disable the
+    // anti-tamper packet-drop gate in OpenNR2003 so valid packets are never dropped.
     std::uint32_t length;
     socket = context_socket(context);
     while (socket->dispatch->receive(socket, &length)) {
-        lock_protected_005f5890(lock);
-        bits = *context_load<std::uint32_t*>(context, 0x5A) ^ *context_load<std::uint32_t*>(context, 0x62);
-        std::memcpy(&value, &bits, 4);
-        unlock_protected_005f58a0(lock);
-        bool accept = value == 0.0f;
-        if (!accept) {
-            lock_protected_005f5890(lock);
-            bits = *context_load<std::uint32_t*>(context, 0x5A) ^ *context_load<std::uint32_t*>(context, 0x62);
-            float threshold;
-            std::memcpy(&threshold, &bits, 4);
-            unlock_protected_005f58a0(lock);
-            accept = static_cast<long double>(threshold) < context_math_abi::random_uniform(0);
-        }
-        if (accept) {
-            const auto divisor = static_cast<std::int32_t>(static_cast<std::uint32_t>(task_rate_005f7c50()) * 10) / 2;
-            context_add(context, 0x3E, 1);
-            const auto average = context_decay(context, 0x4a, divisor);
-            const auto count = context_load<std::int32_t>(context, 0x4e);
-            context_store(context, 0x4e, 0u);
-            context_store(context, 0x4a, static_cast<float>(average + count));
-            if (decode_context_packet_005ce720(context)) process_context_packet_005cea70(context);
-        }
+        const auto divisor = static_cast<std::int32_t>(static_cast<std::uint32_t>(task_rate_005f7c50()) * 10) / 2;
+        context_add(context, 0x3E, 1);
+        const auto average = context_decay(context, 0x4a, divisor);
+        const auto count = context_load<std::int32_t>(context, 0x4e);
+        context_store(context, 0x4e, 0u);
+        context_store(context, 0x4a, static_cast<float>(average + count));
+        if (decode_context_packet_005ce720(context)) process_context_packet_005cea70(context);
         socket = context_socket(context);
     }
 }

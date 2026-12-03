@@ -393,15 +393,16 @@ void __thiscall path_forward_distances_00526eb0(Byte *path, Byte *car,
 }
 
 long double __thiscall path_lateral_00526fb0(Byte *path, Byte *, Word index,
-                                             Word, float offset) {
+                                             float first_weight,
+                                             float second_weight) {
   auto *const geometry = geometry_row(path, index);
   auto *const center = path_row(path, 0xc, index);
   const auto base = binding_load_float(field<float>(center, 0x14));
   const auto first = binding_multiply_float(
-      binding_load_float(field<float>(geometry, 4)), offset);
+      binding_load_float(field<float>(geometry, 4)), first_weight);
   const auto partial = base + first;
   const auto second = binding_multiply_float(
-      binding_load_float(field<float>(geometry, 0xc)), offset);
+      binding_load_float(field<float>(geometry, 0xc)), second_weight);
   const auto lateral = partial + second;
   if (binding_compare_float(lateral, stock_float<0x447a0000>) ==
       X87Order::greater)
@@ -964,8 +965,9 @@ void __cdecl cap_pit_exit_speed_00527d70(Byte *car, float *target,
 
   long double dist = track_pair_forward_wrap_005168ba(
       field<Word>(car, 0x186a), __builtin_bit_cast(Word, lane_pos));
-  if (dist < static_cast<long double>(session_one_006e87d8))
-    dist = static_cast<long double>(session_one_006e87d8);
+  const float one_f = __builtin_bit_cast(float, session_one_006e87d8);
+  if (dist < static_cast<long double>(one_f))
+    dist = static_cast<long double>(one_f);
 
   const long double rate =
       ((static_cast<long double>(lane_limit) +
@@ -1026,15 +1028,17 @@ void __cdecl audit_pit_exit_speed_005281d0(Byte *car, float *target) {
 
   Byte *const record = pit_lane_record_00535d70(
       track_range_directory_00bdae08, field<Word>(field<Byte *>(car, 0x21e8), 0));
+  const float one_f = __builtin_bit_cast(float, session_one_006e87d8);
+  const float percent_f = __builtin_bit_cast(float, session_percent_006e94a4);
   const long double raw_distance =
       track_pair_wrap_0051684a(field<Word>(car, 0x186a),
                                field<Word>(record, 0xf)) -
-      static_cast<long double>(session_one_006e87d8);
+      static_cast<long double>(one_f);
   float distance = static_cast<float>(raw_distance);
-  if (raw_distance < static_cast<long double>(session_percent_006e94a4) &&
+  if (raw_distance < static_cast<long double>(percent_f) &&
       distance > pit_audit_wrap_threshold_006f4110) {
     distance = __builtin_bit_cast(float, 0x3c23d70au);
-  } else if (!(distance >= session_percent_006e94a4)) {
+  } else if (!(distance >= percent_f)) {
     return;
   }
 
@@ -1048,7 +1052,7 @@ void __cdecl audit_pit_exit_speed_005281d0(Byte *car, float *target) {
 
   const long double travel_time =
       static_cast<long double>(distance) / pit_speed +
-      static_cast<long double>(session_one_006e87d8);
+      static_cast<long double>(one_f);
   const long double scaled_remaining =
       static_cast<long double>(remaining_f) *
       static_cast<long double>(pit_audit_time_scale_006f310c);

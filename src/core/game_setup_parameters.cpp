@@ -1001,13 +1001,17 @@ static_assert(sizeof(ReplaySetupRequest) == 0x128 &&
 
 // Main 00559400 / Server 00558F10.
 void __cdecl load_replay_presets_on_foreground(void *result, void *data) {
+  auto *const request = static_cast<ReplaySetupRequest *>(data);
+  if (fileChDir(fileGetHomeDir()) && fileChDir("tracks") &&
+      request->track[0] != '\0') {
+    (void)fileChDir(request->track);
+  }
   char name[256];
   build_track_settings_name_004243d0(name);
   if (load_track_settings(name) == 0) {
     build_default_track_settings_name_00424430(name);
     load_track_settings(name);
   }
-  auto *const request = static_cast<ReplaySetupRequest *>(data);
   const auto loaded =
       load_presets(request->setup, nullptr, request->player, request->track);
   replay_field<Word>(result) = loaded;

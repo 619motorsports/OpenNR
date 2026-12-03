@@ -30,7 +30,7 @@ std::uint32_t __thiscall SessionTransition::set_linked_00568d10(
 
 // NR2003.exe 00568E20..005691E0. Keep actual argument words live across reference callbacks.
 __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
-    std::uint32_t, std::uint32_t, float, void*) {
+    std::uint32_t state, std::uint32_t kind, float duration, void* link) {
     struct Capture {
         std::uint8_t* receiver;
         void** holder;
@@ -40,9 +40,9 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
         std::int32_t rate;
         std::uint8_t interpolate;
     } volatile saved;
+    void* holder_slot = nullptr;
     saved.receiver = reinterpret_cast<std::uint8_t*>(this);
-    auto* const homes = static_cast<std::uint8_t*>(_AddressOfReturnAddress()) + 4;
-    saved.holder = reinterpret_cast<void**>(homes);
+    saved.holder = &holder_slot;
     reset_session_snapshot_00568c60(saved.receiver + 0x196);
     client_field<std::uint32_t>(saved.receiver, 0x196) = client_field<std::uint32_t>(saved.receiver, 4);
     saved.next = client_field<void*>(saved.receiver, 8);
@@ -77,7 +77,7 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
         client_field<void*>(saved.receiver, 0x324) = saved.next;
         if (saved.next != nullptr) ++client_field<std::uint32_t>(saved.next, 4);
     }
-    saved.state = client_field<std::uint32_t>(homes, 0);
+    saved.state = state;
     client_field<std::uint32_t>(saved.receiver, 4) = saved.state;
     saved.raw = clear_session_audio_holder_006c4980(saved.holder);
     saved.old = client_field<void*>(saved.receiver, 8);
@@ -96,9 +96,9 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
         if (saved.next != nullptr) ++client_field<std::uint32_t>(saved.next, 4);
     }
     release_session_audio_holder_006c4a00(saved.holder, saved.raw);
-    saved.next = client_field<void*>(homes, 0xC);
+    saved.next = link;
     client_field<void*>(saved.receiver, 0xC) = saved.next;
-    saved.kind = client_field<std::uint32_t>(homes, 4);
+    saved.kind = kind;
     bool changed = saved.kind == 1;
     if (!changed) {
         saved.previous = client_field<std::uint32_t>(saved.receiver, 0x196);
@@ -164,8 +164,7 @@ __declspec(noinline) std::uint32_t __thiscall SessionTransition::set_00568e20(
         client_field<std::uint32_t>(saved.receiver, 0x16D) = 0xFFFFFFFF;
         break;
     }
-    saved.kind = client_field<std::uint32_t>(homes, 4);
-    const float duration = client_field<float>(homes, 8);
+    saved.kind = kind;
     if (saved.kind == 1) {
         reset_session_snapshot_00568c60(saved.receiver + 0x196);
         client_field<std::uint32_t>(saved.receiver, 0x338) = 0x3F800000;

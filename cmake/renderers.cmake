@@ -187,13 +187,14 @@ add_custom_command(OUTPUT "${dxg_resources}"
 add_custom_target(rend_dxg_resources DEPENDS "${dxg_resources}")
 add_library(rend_dxg SHARED
     src/graphics/dxg_crt_startup.cpp src/graphics/dxg_exports.def
+    src/graphics/dxg_d3d9_backend.cpp
     src/graphics/renderer_decimal_scale_data.cpp)
-add_dependencies(rend_dxg rend_dxg_resources nr2003_recovered rts rts_named_imports d3d8_legacy_imports)
+add_dependencies(rend_dxg rend_dxg_resources nr2003_recovered rts rts_named_imports)
 target_compile_features(rend_dxg PRIVATE cxx_std_17)
 target_compile_definitions(rend_dxg PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(rend_dxg PRIVATE /GS-)
 target_include_directories(rend_dxg PRIVATE src)
-target_link_libraries(rend_dxg PRIVATE "${dxg_resources}" "${NR2003_RTS_IMPORTS}" "${NR2003_D3D8_IMPORTS}"
+target_link_libraries(rend_dxg PRIVATE "${dxg_resources}" "${NR2003_RTS_IMPORTS}" d3d9
     "$<TARGET_FILE:nr2003_recovered>" kernel32 user32 advapi32
     "ucrt$<$<CONFIG:Debug>:d>" "vcruntime$<$<CONFIG:Debug>:d>")
 target_link_options(rend_dxg PRIVATE "/ENTRY:dxg_crt_dll_entry_10086c2d@12"

@@ -51,20 +51,16 @@ using network::submit_context_transfer_005c38b0;
 }
 
 // Main 004F9780..004F9838, 185 bytes. The iterator uses the actual first public word.
-__declspec(noinline) void __cdecl apply_server_configuration_004f9780(void*,std::uint32_t*) {
-    auto* homes=reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
-    auto* output=pointer(homes[1]);
-    auto* configuration=pointer(homes[0]);
+__declspec(noinline) void __cdecl apply_server_configuration_004f9780(void* configuration,std::uint32_t* output) {
     if (!field(output)) {
         copy_configuration(configuration);
         field(game_server_session_00bebd38,0x40)=next_server_sequence_00544bc0();
     } else {
         if (field(game_server_session_00bebd38,0x40)==field(configuration,0x40)) {
-            homes[0]=0;
-            auto** cursor=reinterpret_cast<std::uint8_t**>(writable(homes));
-            while (network::next_state_context_005c2db0(cursor)) {
-                if (network::context_state_005c2d40(context(homes[0]))==2) {
-                    const auto index=network::context_index_005c2e10(context(homes[0]));
+            std::uint8_t* cursor=nullptr;
+            while (network::next_state_context_005c2db0(&cursor)) {
+                if (network::context_state_005c2d40(cursor)==2) {
+                    const auto index=network::context_index_005c2e10(cursor);
                     field<std::uint8_t>(game_server_records_00be11a7,index*1004u+5u)=1;
                 }
             }
@@ -86,12 +82,9 @@ std::uint32_t __cdecl report_server_model_004f9e70(std::uint8_t* target,std::uin
 }
 
 // Main 004F9EC0..004F9F93, 212 bytes.
-__declspec(noinline) std::uint32_t __cdecl validate_server_configuration_004f9ec0(void*,std::uint32_t*) {
-    auto* homes=reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
-    auto* output=pointer(homes[1]);
+__declspec(noinline) std::uint32_t __cdecl validate_server_configuration_004f9ec0(void* configuration,std::uint32_t* output) {
     field(output)=0;
     const auto limit=server_slot_limit_0056e1b0();
-    auto* configuration=pointer(homes[0]);
     if (limit) {
         const auto current_limit=server_slot_limit_0056e1b0();
         if (field<std::int32_t>(configuration,0x60)>current_limit) {
@@ -100,35 +93,34 @@ __declspec(noinline) std::uint32_t __cdecl validate_server_configuration_004f9ec
     }
     if (!server_duration_limit_0056e190()) return 1;
     const auto kind=configuration_track_kind_00595670(configuration);
-    duration_sum(configuration,kind,homes+1);
+    volatile std::uint32_t sum_bits=0;
+    duration_sum(configuration,kind,&sum_bits);
     const auto limit_seconds=static_cast<std::int32_t>(server_duration_limit_0056e190()*60u);
     float sum_seconds=0.0f;
-    std::memcpy(&sum_seconds,const_cast<std::uint32_t*>(homes+1),sizeof(sum_seconds));
+    std::memcpy(&sum_seconds,const_cast<std::uint32_t*>(&sum_bits),sizeof(sum_seconds));
     if (static_cast<float>(limit_seconds)<sum_seconds) {field(output)=0x88e;return 0;}
     return 1;
 }
 
 // Main 004F9FA0..004FA068, 201 bytes. The legacy chat name identifies a configuration request.
-__declspec(noinline) void __cdecl receive_server_chat_004f9fa0(std::uint8_t*,void*) {
-    auto* homes=reinterpret_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
-    auto* sender=context(homes[0]);
+__declspec(noinline) void __cdecl receive_server_chat_004f9fa0(std::uint8_t* sender,void* configuration) {
     auto index=network::context_index_005c2e10(sender);
     auto* record=pointer(field(game_server_records_00be11a7,index*1004u));
     if (!(field<std::uint8_t>(record,0x1234)&1)) return;
-    auto* configuration=pointer(homes[1]);
     if (static_cast<std::int32_t>(configuration_track_index_005954d0(configuration))<0) {
         report_server_model_004f9e70(sender,2,0x890,static_cast<const char*>(configuration));
     } else {
         index=network::context_index_005c2e10(sender);
         record=pointer(field(game_server_records_00be11a7,index*1004u));
+        std::uint32_t error_code=0;
         if (!(field<std::uint8_t>(record,0x1234)&2)
             && server_configuration_limits_enabled_0056e130()
-            && !validate_server_configuration_004f9ec0(configuration,writable(homes))) {
-            report_server_model_004f9e70(sender,2,homes[0],nullptr);
+            && !validate_server_configuration_004f9ec0(configuration,&error_code)) {
+            report_server_model_004f9e70(sender,2,error_code,nullptr);
         } else {
             if (game_server_phase_00544e60()!=1) return;
-            homes[0]=0;
-            apply_server_configuration_004f9780(configuration,writable(homes));
+            std::uint32_t apply_flag=0;
+            apply_server_configuration_004f9780(configuration,&apply_flag);
             return;
         }
     }

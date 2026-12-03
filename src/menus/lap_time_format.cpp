@@ -4,6 +4,7 @@
 #include "../core/crt_formatted_output.h"
 #include "../core/game_server_session_advance.h"
 #include "../physics/track_initialization.h"
+#include <cstring>
 
 namespace nr2003::menus {
 
@@ -49,8 +50,10 @@ std::uint32_t __cdecl format_lap_duration_00434cf0(
     const std::int32_t minutes = static_cast<std::int32_t>(seconds * read_double(lap_time_view_006ee690));
     seconds -= static_cast<double>(minutes * 60);
     const std::int32_t whole_seconds = static_cast<std::int32_t>(seconds);
+    double millis_scale = 0.0;
+    std::memcpy(&millis_scale, &audio_volume_scale_006ee688, sizeof(millis_scale));
     const std::int32_t millis = static_cast<std::int32_t>(
-        (seconds - static_cast<double>(whole_seconds)) * audio_volume_scale_006ee688);
+        (seconds - static_cast<double>(whole_seconds)) * millis_scale);
 
     if (hours > 9 || hours < 0) {
         core::format_wide_006c5990(cursor, reinterpret_cast<const std::uint16_t*>(lap_time_view_00725db8),

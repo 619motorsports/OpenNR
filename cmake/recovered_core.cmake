@@ -506,20 +506,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/svcar_descriptor_data.cpp
     src/core/background_car_tree.cpp
     src/runtime/rts_timestamp.cpp
-    src/runtime/bink_state.cpp
-    src/runtime/bink_buffer_lifetime.cpp
-    src/runtime/bink_buffer_present.cpp
-    src/runtime/bink_movie_lifetime.cpp
-    src/runtime/bink_movie_frame.cpp
-    src/runtime/bink_crt_heap.cpp
-    src/runtime/bink_sound_directsound.cpp
-    src/runtime/bink_sound_miles.cpp
-    src/runtime/bink_sound_waveout.cpp
-    src/runtime/bink_video_plane.cpp
-    src/runtime/bink_movie_timing.cpp
-    src/runtime/bink_yuv_consolidated.cpp
-    src/runtime/bink_yuv_rgb32.cpp
-    src/runtime/bink_yuv_interpolation.cpp
     src/runtime/sierrapt_browse.cpp
     src/runtime/sierrapt_config.cpp
     src/runtime/sierrapt_patch_file.cpp
@@ -982,6 +968,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/session_profile_defaults.cpp
     src/core/session_voice_consolidated.cpp
     src/core/session_voice_source_read.cpp
+    src/core/spcc_spotter_runtime.cpp
     src/core/session_resource_close.cpp
     src/core/session_race_cleanup.cpp
     src/core/player_directory.cpp
@@ -1487,6 +1474,7 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/menus/server_wave_voice.cpp
     src/menus/audio_startup.cpp
     src/menus/audio_startup_data.cpp
+    src/menus/audio_impact_sounds.cpp
     src/menus/audio_option_consolidated.cpp
     src/menus/audio_channel_consolidated.cpp
     src/menus/audio_channel_targets.cpp
@@ -2160,6 +2148,13 @@ set_source_files_properties(
 )
 
 target_sources(nr2003_recovered PRIVATE src/core/physical_model_contact_pass.cpp)
+target_sources(nr2003_recovered PRIVATE
+    src/physics/multibody_math_vm.cpp
+    src/physics/multibody_solver.cpp
+    src/physics/vehicle_tire_setup.cpp
+    src/physics/vehicle_forces.cpp
+    src/physics/vehicle_damage_runtime.cpp
+)
 set_source_files_properties(src/core/physical_model_contact_pass.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 set_source_files_properties(src/core/physical_model_bank_visit.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/arch:IA32;/fp:precise")
 set_source_files_properties(src/core/physical_model_bank_shared.cpp PROPERTIES COMPILE_OPTIONS "/Oy-;/Gy-;/arch:IA32;/fp:precise")

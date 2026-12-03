@@ -110,11 +110,10 @@ namespace nr2003::network {
 
 // Main 004F6A80, 168 bytes. Read the backing home after the initial pool stores.
 __declspec(noinline) std::uint32_t __fastcall initialize_protected_pool_004f6a80(
-    ProtectedPool* pool,void*,void*,std::int32_t,std::int32_t) {
+    ProtectedPool* pool,void*,void* backing_ptr,std::int32_t size,std::int32_t bucket_count) {
     using U=std::uint32_t;
-    auto* home=reinterpret_cast<const volatile U*>(_AddressOfReturnAddress())+1;
-    const U bytes=home[1];
-    const U buckets=home[2];
+    const U bytes=static_cast<U>(size);
+    const U buckets=static_cast<U>(bucket_count);
     const U header_bytes=buckets*12u;
     const U remaining=bytes-header_bytes;
     auto* state=static_cast<volatile ProtectedPool*>(pool);
@@ -122,7 +121,7 @@ __declspec(noinline) std::uint32_t __fastcall initialize_protected_pool_004f6a80
     state->bucket_count=0;
     state->buckets=nullptr;
     if(static_cast<std::int32_t>(remaining)<=0)return remaining;
-    const U backing=home[0];
+    const U backing=reinterpret_cast<U>(backing_ptr);
     state->buckets=reinterpret_cast<ProtectedPoolBucket*>(backing);
     U cursor=backing+header_bytes;
     state->bucket_count=static_cast<std::int32_t>(buckets);

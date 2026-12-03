@@ -39,7 +39,7 @@ LONG scale_effect_value(float value) {
 // Main 005D2370 / Server 005D1E80. The axis indexes the concatenated device
 // axis counts, not the per-device masked input bit numbers.
 std::uintptr_t find_effect_device(std::int32_t& axis) {
-    if (!EFFECT_SYMBOL(input_direct_mode, 00f5e844, 00f5d8b4)) return 0;
+    if (!EFFECT_SYMBOL(input_direct_mode, 00f5e844, 00f5d8b4) || axis < 0) return 0;
     const auto context = reinterpret_cast<std::uintptr_t>(&EFFECT_SYMBOL(input_context, 00f5d508, 00f5c578));
     const auto count = static_cast<std::int32_t>(word(context, 0x1314));
     auto device = context + 4;
@@ -106,7 +106,16 @@ void __cdecl EFFECT_SYMBOL(set_direct_input_constant_force, 005d2260, 005d1d70)(
     parameters.dwFlags = DIEFF_OBJECTOFFSETS;
     parameters.cbTypeSpecificParams = sizeof(force);
     parameters.lpvTypeSpecificParams = &force;
-    effect->SetParameters(&parameters, DIEP_START | DIEP_TYPESPECIFICPARAMS);
+    const HRESULT hr = effect->SetParameters(&parameters, DIEP_START | DIEP_TYPESPECIFICPARAMS);
+    if (static_cast<std::uint32_t>(hr) == 0x8007001eu ||
+        static_cast<std::uint32_t>(hr) == 0x8007000cu) {
+        if (auto* const di_dev = reinterpret_cast<IDirectInputDevice2A*>(word(device, 4))) {
+            const HRESULT acq = di_dev->Acquire();
+            if (acq == S_OK || acq == S_FALSE) {
+                effect->SetParameters(&parameters, DIEP_START | DIEP_TYPESPECIFICPARAMS);
+            }
+        }
+    }
 }
 
 namespace {
@@ -177,6 +186,21 @@ void __thiscall PlatformInputContext::play_effects_005d2420() {
 // NR2003.exe 005D22E0 and 005D2300, twenty bytes each.
 void __cdecl input_stop_effects_005d22e0() { if (input_direct_mode_00f5e844 != 0) input_context_00f5d508.stop_effects_005d23f0(); }
 void __cdecl input_play_effects_005d2300() { if (input_direct_mode_00f5e844 != 0) input_context_00f5d508.play_effects_005d2420(); }
+
+// Main 005D08A0..005D08CF: condition effect update guarded by platform_active & effects_active.
+void __cdecl set_focused_input_condition_005d08a0(
+        std::int32_t axis, float offset, float primary_coefficient, float secondary_coefficient) {
+    if (static_cast<const volatile std::uint8_t&>(platform_active_00f5d4f0) &&
+        static_cast<const volatile std::uint8_t&>(main_zero_state_00761000[0x00f5d414 - 0x00761000]))
+        set_direct_input_condition_005d2210(axis, offset, primary_coefficient, secondary_coefficient);
+}
+
+// Main 005D08D0..005D08EF: constant-force update guarded by platform_active & effects_active.
+void __cdecl set_focused_input_constant_force_005d08d0(std::int32_t axis, float magnitude) {
+    if (static_cast<const volatile std::uint8_t&>(platform_active_00f5d4f0) &&
+        static_cast<const volatile std::uint8_t&>(main_zero_state_00761000[0x00f5d414 - 0x00761000]))
+        set_direct_input_constant_force_005d2260(axis, magnitude);
+}
 
 // Main 005D0910..005D0927, the stop counterpart to 005D0930.
 void __cdecl stop_focused_input_effects_005d0910() {

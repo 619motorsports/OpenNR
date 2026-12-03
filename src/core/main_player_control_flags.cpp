@@ -6,7 +6,16 @@
 namespace nr2003::core {
 
 volatile std::uint8_t input_automatic_shift_0072c5e8 = 1;
+volatile std::uint8_t input_automatic_clutch_0072c5e9 = 1;
 volatile std::uint8_t low_speed_steering_ratio_enabled_0074c9a0 = 1;
+
+std::uint8_t __cdecl read_automatic_clutch_0043ef50() {
+  return input_automatic_clutch_0072c5e9;
+}
+
+void __cdecl set_automatic_clutch_0043ef60(std::uint8_t value) {
+  input_automatic_clutch_0072c5e9 = value;
+}
 
 std::uint8_t __cdecl read_racing_line_00442fb0() {
   return racing_line_0072d593;
