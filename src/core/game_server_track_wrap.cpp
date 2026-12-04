@@ -261,16 +261,11 @@ __forceinline void wrap_main_pit_gate_edge(float &longitude, const float &home,
                                            const float &length,
                                            unsigned length_order) {
   if ((length_order & 0x0100u) == 0) {
-    // ABI: 006C522A (_CIfmod) takes dividend in ST(1) and divisor in ST(0), returning in ST(0);
-    // no C++ calling convention passes arguments in ST(0)/ST(1).
+    // Main 006C522A (_CIfmod): wrap longitude modulo track length.
     const auto value = binding_load_float(home);
     const auto divisor = binding_load_float(length);
-    long double result;
-    __asm__ volatile(
-        "call \"?model_render_binary_math_006c522a@network@nr2003@@YAXXZ\""
-        : "=t"(result)
-        : "0"(divisor), "u"(value)
-        : "st(1)", "eax", "ecx", "edx", "cc", "memory");
+    const long double result = static_cast<long double>(
+        std::fmod(static_cast<double>(value), static_cast<double>(divisor)));
     binding_store_float(&longitude, result);
   } else if (less(binding_load_float(home), track_zero_006ea454)) {
     binding_store_float(&longitude, add(binding_load_float(home), length));

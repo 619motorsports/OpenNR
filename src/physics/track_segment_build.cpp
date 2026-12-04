@@ -1,5 +1,6 @@
 #include "track_initialization.h"
 #include "core/x87_trig.h"
+#include <cmath>
 #include <cstring>
 
 #pragma STDC FENV_ACCESS ON
@@ -117,14 +118,6 @@ __forceinline long double negate(long double value) {
     return -value;
 }
 
-// Custom x87 ABI edge case: MSVC 6.0 CRT _CIsqrt/_CIcos/_CIsin take input in ST(0) and return in ST(0).
-template<void (__cdecl* Entry)()>
-__forceinline long double call_st0(long double value) {
-    __asm__ volatile("call %P[entry]" : "+t"(value)
-        : [entry] "i"(Entry) : "eax", "ecx", "edx", "cc", "memory");
-    return value;
-}
-
 #if defined(NR2003_SERVER_TRACK_INITIALIZE)
 auto* volatile& segment_base = track_segments_00bce7a4;
 constexpr auto sqrt_st0 = crt_square_root_006c69b0;
@@ -132,9 +125,15 @@ constexpr auto cos_st0 = crt_cosine_006c6900;
 constexpr auto sin_st0 = crt_sine_006c6850;
 #else
 auto* volatile& segment_base = track_segments_00bcf734;
-constexpr auto sqrt_st0 = call_st0<track_x87_006c6ea0>;
-constexpr auto cos_st0 = call_st0<track_x87_006c6df0>;
-constexpr auto sin_st0 = call_st0<track_x87_006c6d40>;
+inline long double sqrt_st0(long double value) {
+    return static_cast<long double>(std::sqrt(static_cast<double>(value)));
+}
+inline long double cos_st0(long double value) {
+    return static_cast<long double>(std::cos(static_cast<double>(value)));
+}
+inline long double sin_st0(long double value) {
+    return static_cast<long double>(std::sin(static_cast<double>(value)));
+}
 #endif
 
 using nr::physics::build_polynomial;

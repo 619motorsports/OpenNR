@@ -21,11 +21,8 @@ void* __cdecl build_track_reset_axes_005f57f0(void*, void*, const void*);
 namespace nr::physics {
 
 long double __cdecl evaluate_track_path_power(long double base, long double exponent) {
-    // The Main CRT entry takes base in ST1 and exponent in ST0.
-    __asm__ volatile("call *%[entry]" : "+t"(exponent)
-                     : "u"(base), [entry] "r"(&nr2003::core::crt_x87_pow_006c5c40)
-                     : "st(1)", "eax", "ecx", "edx", "cc", "memory");
-    return exponent;
+    // Main 006C5C40 (_CIpow): compute base^exponent.
+    return static_cast<long double>(std::pow(static_cast<double>(base), static_cast<double>(exponent)));
 }
 #endif
 

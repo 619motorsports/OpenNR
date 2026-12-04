@@ -2,6 +2,7 @@
 #include "core/series_flag.h"
 #include "track_material_profile_lifetime.h"
 #include "core/crt_startup.h"
+#include <cstring>
 
 // === src/physics/track_material_record.cpp ===
 namespace nr::physics {
@@ -21,23 +22,22 @@ void __cdecl write_track_material_record_00510040(const void* record) {
 }
 
 // === src/physics/track_material_auxiliary.cpp ===
-namespace nr::physics {
-
-// NR2003.exe 0x005100E0, complete original body.
-__declspec(naked) void __cdecl track_material_auxiliary_005100e0(std::uint32_t) {
-    __asm {
-        MOV EAX,dword ptr [ESP + 0x4]
-        CMP EAX,0x13
-        JA L005100f1
-        FLD dword ptr [EAX*0x4 + track_material_auxiliary_006f65c0]
-        RET
-    L005100f1:
-        FLD dword ptr [track_zero_006ea454]
-        RET
+// NR2003.exe 0x005100E0: returns track_material_auxiliary_006f65c0[index] for
+// index <= 19, or 0.0f otherwise. Returns float in x87 ST(0) and aliases the
+// legacy void-declared C++ symbol for callers.
+extern "C" float __cdecl track_material_auxiliary_005100e0_impl(std::uint32_t index) {
+    float value = 0.0f;
+    if (index <= 0x13u) {
+        std::memcpy(&value, &nr::physics::track_material_auxiliary_006f65c0[index], sizeof(value));
+    } else {
+        std::memcpy(&value, &nr::physics::track_zero_006ea454, sizeof(value));
     }
+    return value;
 }
 
-}
+#if defined(_MSC_VER)
+#pragma comment(linker, "/alternatename:?track_material_auxiliary_005100e0@physics@nr@@YAXI@Z=_track_material_auxiliary_005100e0_impl")
+#endif
 
 // === src/physics/track_material_data.cpp ===
 namespace nr::physics {

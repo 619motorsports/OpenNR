@@ -3,6 +3,8 @@
 #include "ogl_resource_partition_rebuild.h"
 #include "ogl_texture_upload.h"
 #include "ogl_frame_timing.h"
+#include <cmath>
+#include <cstring>
 namespace nr::graphics {
 extern std::uint8_t ogl_scene_light_state_1017a8c8[];
 extern const std::uint8_t ogl_scene_light_view_10067144[];
@@ -24,15 +26,10 @@ void __cdecl classify_ogl_light_double_1005b4b8();
 void __cdecl classify_ogl_light_nan_1005b45c();
 void __cdecl exit_ogl_light_math_1005b4db();
 
-#if defined(__clang__) && defined(NR2003_EXTENDED_X87)
-// Irreproducible custom x87 ST(0)->ST(0) ABI: the recovered MSVCRT _CIacos
-// entry point (10059860) accepts its operand in ST(0) and returns in ST(0).
+// rend_ogl.dll 10059860: compute arccosine of the IEEE-754 float bits.
 inline long double acos_ogl_float_bits(std::uint32_t scalar) {
-    long double angle;
-    __asm__ volatile("flds %1; call *%2; fstpt %0" : "=m"(angle)
-                     : "m"(scalar), "r"(&acos_ogl_light_st0_10059860)
-                     : "eax", "ecx", "edx", "cc", "memory", "st", "st(1)");
-    return angle;
+    float value = 0.0f;
+    std::memcpy(&value, &scalar, sizeof(value));
+    return static_cast<long double>(std::acos(static_cast<double>(value)));
 }
-#endif
 }

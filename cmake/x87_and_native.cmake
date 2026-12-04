@@ -98,7 +98,6 @@ foreach(NR2003_RTS_DIRECTORY_UNIT IN ITEMS rts_directory_frames rts_public_file_
         set(NR2003_RTS_DIRECTORY_SOURCE src/network/rts_pdevice_import_bindings.cpp)
     endif()
     set(NR2003_RTS_DIRECTORY_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/${NR2003_RTS_DIRECTORY_UNIT}.obj")
-    set(NR2003_RTS_DIRECTORY_IR "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/${NR2003_RTS_DIRECTORY_UNIT}.ll")
     add_custom_command(OUTPUT "${NR2003_RTS_DIRECTORY_OBJECT}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
         COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -fms-extensions
@@ -112,12 +111,9 @@ foreach(NR2003_RTS_DIRECTORY_UNIT IN ITEMS rts_directory_frames rts_public_file_
             "$<$<CONFIG:Debug>:-g;-gcodeview>"
             "-I${CMAKE_CURRENT_SOURCE_DIR}/src" "-I${CMAKE_CURRENT_SOURCE_DIR}/src/physics"
             -MD -MF "${NR2003_RTS_DIRECTORY_OBJECT}.d"
-            -S -emit-llvm "${CMAKE_CURRENT_SOURCE_DIR}/${NR2003_RTS_DIRECTORY_SOURCE}" -o "${NR2003_RTS_DIRECTORY_IR}"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -fno-addrsig -fomit-frame-pointer
-            "-O$<IF:$<CONFIG:Debug>,1,2>" -c "${NR2003_RTS_DIRECTORY_IR}" -o "${NR2003_RTS_DIRECTORY_OBJECT}"
+            -c "${CMAKE_CURRENT_SOURCE_DIR}/${NR2003_RTS_DIRECTORY_SOURCE}" -o "${NR2003_RTS_DIRECTORY_OBJECT}"
         DEPENDS "${NR2003_RTS_DIRECTORY_SOURCE}" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
         DEPFILE "${NR2003_RTS_DIRECTORY_OBJECT}.d"
-        BYPRODUCTS "${NR2003_RTS_DIRECTORY_IR}"
         COMMAND_EXPAND_LISTS VERBATIM)
     set_source_files_properties("${NR2003_RTS_DIRECTORY_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
     if(NR2003_RTS_DIRECTORY_UNIT STREQUAL "transport_file_bindings")
@@ -235,7 +231,6 @@ foreach(NR2003_EXTENDED_SOURCE IN ITEMS
 endforeach()
 set(NR2003_TASK_FEEDBACK_RESET_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/task_feedback_reset.cpp")
 set(NR2003_TASK_FEEDBACK_RESET_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/task_feedback_reset.obj")
-set(NR2003_TASK_FEEDBACK_RESET_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/task_feedback_reset.ll")
 add_custom_command(OUTPUT "${NR2003_TASK_FEEDBACK_RESET_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
     COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
@@ -250,21 +245,16 @@ add_custom_command(OUTPUT "${NR2003_TASK_FEEDBACK_RESET_OBJECT}"
         "$<$<CONFIG:Debug>:-g;-gcodeview>"
         "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
         -MD -MF "${NR2003_TASK_FEEDBACK_RESET_OBJECT}.d"
-        -S -emit-llvm "${NR2003_TASK_FEEDBACK_RESET_SOURCE}"
-        -o "${NR2003_TASK_FEEDBACK_RESET_IR}"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc
-        "-O$<IF:$<CONFIG:Debug>,1,2>" -fno-addrsig
-        -c "${NR2003_TASK_FEEDBACK_RESET_IR}" -o "${NR2003_TASK_FEEDBACK_RESET_OBJECT}"
+        -c "${NR2003_TASK_FEEDBACK_RESET_SOURCE}"
+        -o "${NR2003_TASK_FEEDBACK_RESET_OBJECT}"
     DEPENDS "${NR2003_TASK_FEEDBACK_RESET_SOURCE}" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
     DEPFILE "${NR2003_TASK_FEEDBACK_RESET_OBJECT}.d"
-    BYPRODUCTS "${NR2003_TASK_FEEDBACK_RESET_IR}"
     COMMAND_EXPAND_LISTS VERBATIM)
 set_source_files_properties("${NR2003_TASK_FEEDBACK_RESET_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 target_sources(nr2003_recovered PRIVATE "${NR2003_TASK_FEEDBACK_RESET_OBJECT}")
 # Keep physical caller homes opaque to cross-module argument elimination.
 set(NR2003_LAYOUT_PRIMITIVES_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/menus/layout_primitives.cpp")
 set(NR2003_LAYOUT_PRIMITIVES_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/layout_primitives.obj")
-set(NR2003_LAYOUT_PRIMITIVES_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/layout_primitives.ll")
 add_custom_command(OUTPUT "${NR2003_LAYOUT_PRIMITIVES_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
     COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
@@ -277,13 +267,9 @@ add_custom_command(OUTPUT "${NR2003_LAYOUT_PRIMITIVES_OBJECT}"
         "$<$<CONFIG:Debug>:-g;-gcodeview>"
         "-I${CMAKE_CURRENT_SOURCE_DIR}/src" "-I${CMAKE_CURRENT_SOURCE_DIR}/src/graphics"
         -MD -MF "${NR2003_LAYOUT_PRIMITIVES_OBJECT}.d"
-        -S -emit-llvm "${NR2003_LAYOUT_PRIMITIVES_SOURCE}" -o "${NR2003_LAYOUT_PRIMITIVES_IR}"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc
-        -fno-lto "-O$<IF:$<CONFIG:Debug>,1,2>" -fno-addrsig
-        -c "${NR2003_LAYOUT_PRIMITIVES_IR}" -o "${NR2003_LAYOUT_PRIMITIVES_OBJECT}"
+        -c "${NR2003_LAYOUT_PRIMITIVES_SOURCE}" -o "${NR2003_LAYOUT_PRIMITIVES_OBJECT}"
     DEPENDS "${NR2003_LAYOUT_PRIMITIVES_SOURCE}" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
     DEPFILE "${NR2003_LAYOUT_PRIMITIVES_OBJECT}.d"
-    BYPRODUCTS "${NR2003_LAYOUT_PRIMITIVES_IR}"
     COMMAND_EXPAND_LISTS VERBATIM)
 set_source_files_properties("${NR2003_LAYOUT_PRIMITIVES_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 target_sources(nr2003_recovered PRIVATE "${NR2003_LAYOUT_PRIMITIVES_OBJECT}")
@@ -311,7 +297,6 @@ set_source_files_properties("${NR2003_GAME_VIEW_NATIVE_CLOSE_OBJECT}" PROPERTIES
 target_sources(nr2003_recovered PRIVATE "${NR2003_GAME_VIEW_NATIVE_CLOSE_OBJECT}")
 # Clang keeps the nine native-thiscall entries in one readable source unit.
 set(NR2003_OGL_RESOURCE_RECORDS_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/ogl_resource_records.obj")
-set(NR2003_OGL_RESOURCE_RECORDS_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/ogl_resource_records.ll")
 add_custom_command(OUTPUT "${NR2003_OGL_RESOURCE_RECORDS_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
     COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
@@ -324,14 +309,10 @@ add_custom_command(OUTPUT "${NR2003_OGL_RESOURCE_RECORDS_OBJECT}"
         "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
         "-I${CMAKE_CURRENT_SOURCE_DIR}/src/graphics"
         -MD -MF "${NR2003_OGL_RESOURCE_RECORDS_OBJECT}.d"
-        -S -emit-llvm "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/ogl_resource_records.cpp"
-        -o "${NR2003_OGL_RESOURCE_RECORDS_IR}"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc
-        "-O$<IF:$<CONFIG:Debug>,0,2>" -fno-addrsig
-        -c "${NR2003_OGL_RESOURCE_RECORDS_IR}" -o "${NR2003_OGL_RESOURCE_RECORDS_OBJECT}"
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/ogl_resource_records.cpp"
+        -o "${NR2003_OGL_RESOURCE_RECORDS_OBJECT}"
     DEPENDS src/graphics/ogl_resource_records.cpp "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
     DEPFILE "${NR2003_OGL_RESOURCE_RECORDS_OBJECT}.d"
-    BYPRODUCTS "${NR2003_OGL_RESOURCE_RECORDS_IR}"
     COMMAND_EXPAND_LISTS
     VERBATIM)
 set_source_files_properties("${NR2003_OGL_RESOURCE_RECORDS_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
@@ -374,7 +355,6 @@ foreach(NR2003_OGL_NATIVE_UNIT IN ITEMS
         set(NR2003_OGL_NATIVE_DEFINES -DNR2003_OGL_CHARACTER_ONLY=1)
     endif()
     set(NR2003_OGL_NATIVE_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${NR2003_OGL_NATIVE_UNIT}.obj")
-    set(NR2003_OGL_NATIVE_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${NR2003_OGL_NATIVE_UNIT}.ll")
     set(NR2003_OGL_NATIVE_COMPILED_OBJECT "${NR2003_OGL_NATIVE_OBJECT}")
     if(NR2003_OGL_NATIVE_UNIT STREQUAL "ogl_compiled_state_tables")
         set(NR2003_OGL_NATIVE_COMPILED_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${NR2003_OGL_NATIVE_UNIT}.raw.obj")
@@ -393,14 +373,10 @@ foreach(NR2003_OGL_NATIVE_UNIT IN ITEMS
             "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
             "-I${CMAKE_CURRENT_SOURCE_DIR}/src/graphics"
             -MD -MF "${NR2003_OGL_NATIVE_OBJECT}.d"
-            -S -emit-llvm "${NR2003_OGL_NATIVE_SOURCE}"
-            -o "${NR2003_OGL_NATIVE_IR}"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc
-            "-O$<IF:$<CONFIG:Debug>,${NR2003_OGL_NATIVE_DEBUG_OPT},2>" -fno-addrsig
-            -c "${NR2003_OGL_NATIVE_IR}" -o "${NR2003_OGL_NATIVE_COMPILED_OBJECT}"
+            -c "${NR2003_OGL_NATIVE_SOURCE}"
+            -o "${NR2003_OGL_NATIVE_COMPILED_OBJECT}"
         DEPENDS "${NR2003_OGL_NATIVE_SOURCE}" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
         DEPFILE "${NR2003_OGL_NATIVE_OBJECT}.d"
-        BYPRODUCTS "${NR2003_OGL_NATIVE_IR}"
         COMMAND_EXPAND_LISTS
         VERBATIM)
     if(NR2003_OGL_NATIVE_UNIT STREQUAL "ogl_compiled_state_tables")
@@ -423,7 +399,6 @@ add_custom_target(nr2003_ogl_native_objects DEPENDS ${NR2003_OGL_NATIVE_OBJECTS}
 add_dependencies(nr2003_ogl_native_objects nr2003_recovered)
 set(NR2003_RTS_FILE_TAIL_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/rts_file_dispatch_closure.cpp")
 set(NR2003_RTS_FILE_TAIL_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts_file_tail_leaves.obj")
-set(NR2003_RTS_FILE_TAIL_IR "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts_file_tail_leaves.ll")
 add_custom_command(OUTPUT "${NR2003_RTS_FILE_TAIL_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
     COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
@@ -436,20 +411,15 @@ add_custom_command(OUTPUT "${NR2003_RTS_FILE_TAIL_OBJECT}"
         "$<$<CONFIG:Debug>:-g;-gcodeview>"
         "-I${CMAKE_CURRENT_SOURCE_DIR}/src" "-I${CMAKE_CURRENT_SOURCE_DIR}/src/physics"
         -MD -MF "${NR2003_RTS_FILE_TAIL_OBJECT}.d"
-        -S -emit-llvm "${NR2003_RTS_FILE_TAIL_SOURCE}" -o "${NR2003_RTS_FILE_TAIL_IR}"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc
-        "-O$<IF:$<CONFIG:Debug>,1,2>" -fno-addrsig
-        -c "${NR2003_RTS_FILE_TAIL_IR}" -o "${NR2003_RTS_FILE_TAIL_OBJECT}"
+        -c "${NR2003_RTS_FILE_TAIL_SOURCE}" -o "${NR2003_RTS_FILE_TAIL_OBJECT}"
     DEPENDS "${NR2003_RTS_FILE_TAIL_SOURCE}" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
     DEPFILE "${NR2003_RTS_FILE_TAIL_OBJECT}.d"
-    BYPRODUCTS "${NR2003_RTS_FILE_TAIL_IR}"
     COMMAND_EXPAND_LISTS VERBATIM)
 set_source_files_properties("${NR2003_RTS_FILE_TAIL_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 target_sources(nr2003_recovered PRIVATE "${NR2003_RTS_FILE_TAIL_OBJECT}")
 add_custom_target(nr2003_rts_native_objects DEPENDS "${NR2003_RTS_FILE_TAIL_OBJECT}")
 add_dependencies(nr2003_rts_native_objects nr2003_recovered)
 set(NR2003_OGL_RESOURCE_MATRIX_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/ogl_resource_matrix.obj")
-set(NR2003_OGL_RESOURCE_MATRIX_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/ogl_resource_matrix.ll")
 add_custom_command(OUTPUT "${NR2003_OGL_RESOURCE_MATRIX_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
     COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
@@ -464,14 +434,10 @@ add_custom_command(OUTPUT "${NR2003_OGL_RESOURCE_MATRIX_OBJECT}"
         "$<$<CONFIG:Debug>:-g;-gcodeview>"
         "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
         -MMD -MF "${NR2003_OGL_RESOURCE_MATRIX_OBJECT}.d"
-        -S -emit-llvm "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/ogl_resource_matrix.cpp"
-        -o "${NR2003_OGL_RESOURCE_MATRIX_IR}"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc
-        "-O$<IF:$<CONFIG:Debug>,0,2>" -fno-addrsig
-        -c "${NR2003_OGL_RESOURCE_MATRIX_IR}" -o "${NR2003_OGL_RESOURCE_MATRIX_OBJECT}"
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/ogl_resource_matrix.cpp"
+        -o "${NR2003_OGL_RESOURCE_MATRIX_OBJECT}"
     DEPENDS src/graphics/ogl_resource_matrix.cpp "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
     DEPFILE "${NR2003_OGL_RESOURCE_MATRIX_OBJECT}.d"
-    BYPRODUCTS "${NR2003_OGL_RESOURCE_MATRIX_IR}"
     COMMAND_EXPAND_LISTS
     VERBATIM)
 set_source_files_properties("${NR2003_OGL_RESOURCE_MATRIX_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)

@@ -1339,17 +1339,23 @@ std::int32_t __thiscall ServerResults::session_laps_00539160() {
 }
 
 // Exported as void __thiscall while returning float/double in x87 ST(0).
-void __thiscall ServerResults::session_seconds_00539170() {
-  using SecondsFn = float(__cdecl *)();
-  const float result = reinterpret_cast<SecondsFn>(&session_seconds_005094f0)();
-  __asm { fld dword ptr [result] }
+// 0-arg __thiscall and __cdecl share identical x86 stack cleanup (ret 0) and ST(0) return.
+} // namespace nr2003::server
+
+extern "C" float __cdecl server_results_session_seconds_00539170_impl() {
+  return nr2003::server::session_seconds_005094f0();
 }
 
-void __thiscall ServerResults::race_clock_00539180() {
-  using ClockFn = double(__cdecl *)();
-  const double result = reinterpret_cast<ClockFn>(&race_clock_00509530)();
-  __asm { fld qword ptr [result] }
+extern "C" double __cdecl server_results_race_clock_00539180_impl() {
+  return static_cast<double>(nr2003::server::race_clock_00509530());
 }
+
+#if defined(_MSC_VER)
+#pragma comment(linker, "/alternatename:?session_seconds_00539170@ServerResults@server@nr2003@@QAEXXZ=_server_results_session_seconds_00539170_impl")
+#pragma comment(linker, "/alternatename:?race_clock_00539180@ServerResults@server@nr2003@@QAEXXZ=_server_results_race_clock_00539180_impl")
+#endif
+
+namespace nr2003::server {
 
 Word __thiscall ServerResults::session_count_00539190() {
   return server_word(0x00beae0f); // Server 005094E0

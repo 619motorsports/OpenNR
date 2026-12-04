@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 
@@ -529,13 +530,9 @@ constexpr unsigned replay_fov_upper_address = 0x00c5736c,
 constexpr unsigned replay_input_receiver_address = 0x00c5c280;
 constexpr auto set_replay_renderer_gamma = menus::set_renderer_gamma_005d4f10;
 
-// The native intrinsic consumes exponent in ST0 and base in ST1, returning ST0.
+// Main 006C5C40 (_CIpow): exponential decay factor 0.5^exponent.
 long double replay_look_decay(long double exponent) {
-  __asm__ volatile("call *%[entry]"
-                   : "+t"(exponent)
-                   : "u"(0.5L), [entry] "r"(&crt_x87_pow_006c5c40)
-                   : "st(1)", "eax", "ecx", "edx", "cc", "memory");
-  return exponent;
+  return static_cast<long double>(std::pow(0.5, static_cast<double>(exponent)));
 }
 
 void set_replay_transition(std::uint8_t *view, std::uint32_t kind) {

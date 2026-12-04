@@ -6,6 +6,7 @@
 #include "core/crt_x87.h"
 #endif
 #include <atomic>
+#include <cfloat>
 #include <cmath>
 #include <cstring>
 
@@ -566,13 +567,32 @@ long double __cdecl crt_asin_006c6f60(long double input) {
     constexpr std::uint64_t infinity = 0x7ff0000000000000ull, quiet = 0x0008000000000000ull;
     constexpr std::uint16_t default_control = 0x027f, inexact = 0x20;
     const std::uint64_t argument = __builtin_bit_cast(std::uint64_t, static_cast<double>(input));
-    // Hardware x87 CW/SW edge case: crt_x87_error_dispatch expects the raw 16-bit x87 control word.
-    std::uint16_t control;
-    __asm__ volatile("fstcw %0" : "=m"(control));
+
+    // Reconstruct raw 16-bit x87 control word from _control87 for crt_x87_error_dispatch.
+    const unsigned int saved_cw = _control87(0u, 0u);
+    std::uint16_t control = 0x0040u;
+    if (saved_cw & _EM_INVALID)    control |= 0x0001u;
+    if (saved_cw & _EM_DENORMAL)   control |= 0x0002u;
+    if (saved_cw & _EM_ZERODIVIDE) control |= 0x0004u;
+    if (saved_cw & _EM_OVERFLOW)   control |= 0x0008u;
+    if (saved_cw & _EM_UNDERFLOW)  control |= 0x0010u;
+    if (saved_cw & _EM_INEXACT)    control |= 0x0020u;
+    switch (saved_cw & _MCW_PC) {
+        case _PC_24: break;
+        case _PC_53: control |= 0x0200u; break;
+        case _PC_64: control |= 0x0300u; break;
+    }
+    switch (saved_cw & _MCW_RC) {
+        case _RC_NEAR: break;
+        case _RC_DOWN: control |= 0x0400u; break;
+        case _RC_UP:   control |= 0x0800u; break;
+        case _RC_CHOP: control |= 0x0c00u; break;
+    }
+
     const auto magnitude = argument & ~sign;
     if (magnitude < infinity && control != default_control) {
-        const auto working = static_cast<std::uint16_t>((control & 0x0300u) | 0x007fu);
-        __asm__ volatile("fldcw %0" : : "m"(working) : "memory");
+        // Mask all exceptions and round to nearest, preserving precision bits.
+        _control87(_RC_NEAR | _MCW_EM, _MCW_RC | _MCW_EM);
     }
 
     unsigned error = 0;
@@ -600,9 +620,7 @@ long double __cdecl crt_asin_006c6f60(long double input) {
 #endif
     if (!fast) {
         if (!error && control != default_control && (control & inexact)) {
-            std::uint16_t status;
-            __asm__ volatile("fstsw %0" : "=a"(status) : "t"(input));
-            if (status & inexact) error = 8;
+            if ((_status87() & _SW_INEXACT) != 0u) error = 8;
         }
         if (error) {
 #if defined(NR2003_SERVER_TRACK_FRAME)
@@ -623,7 +641,7 @@ long double __cdecl crt_asin_006c6f60(long double input) {
         }
     }
     if (control != default_control)
-        __asm__ volatile("fldcw %1" : "+t"(input) : "m"(control) : "memory");
+        _control87(saved_cw, _MCW_RC | _MCW_EM);
     return input;
 }
 }
@@ -838,36 +856,30 @@ std::uint32_t __cdecl calculate_track_coordinates_00514c0a(
     float*, float*, float*, float*, float*, float*, float*, float*, float*, float*, float*,
     Word, Word, Word);
 
-// Server 005F5470..005F54FC. The coordinate provider overwrites the receiver's public argument home.
+// Server 005F5470..005F54FC.
 __declspec(noinline) void __cdecl calculate_track_range_frame_005f5470(
     TrackRangeFrame* receiver_arg, Word distance_arg, Word lateral_arg, Word height_arg) {
-    // Keep stack arguments live at [ebp+8..20]; required by tools/lower-x87-word-store.py.
-    __asm__ volatile("" : : "m"(receiver_arg), "m"(distance_arg), "m"(lateral_arg), "m"(height_arg));
-    auto* const home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8);
-    const auto offset = home[2];
-    const auto distance = home[1];
-    auto* const frame = reinterpret_cast<volatile Word*>(home[0]);
+    auto* const frame = reinterpret_cast<volatile Word*>(receiver_arg);
     const auto previous_token = frame[0x54 / 4];
-    float integer_y;
+    float integer_x = 0.0f;
+    float integer_y = 0.0f;
     auto* const output = reinterpret_cast<float*>(const_cast<Word*>(frame));
     const auto token = calculate_track_coordinates_00514c0a(
         output + 6, output + 7, output + 8, output + 12, output + 9,
         output + 10, output + 11, output + 13, output + 14,
-        reinterpret_cast<float*>(const_cast<Word*>(home)), &integer_y, distance, offset, previous_token);
+        &integer_x, &integer_y, distance_arg, lateral_arg, previous_token);
 
-    const long double height = __builtin_bit_cast(float, home[3]);
+    const long double height = __builtin_bit_cast(float, height_arg);
     frame[0x54 / 4] = token;
     frame[0] = frame[0x18 / 4];
     const auto y = frame[0x1c / 4];
-    const auto late_distance = home[1];
-    const auto late_offset = home[2];
     frame[1] = y;
     const long double z = height + __builtin_bit_cast(float, frame[0x20 / 4]);
-    frame[0x3c / 4] = late_distance;
-    frame[0x40 / 4] = late_offset;
+    frame[0x3c / 4] = distance_arg;
+    frame[0x40 / 4] = lateral_arg;
     *reinterpret_cast<volatile float*>(frame + 2) = static_cast<float>(z);
 
-    const auto x = core::binding_truncate_integer(__builtin_bit_cast(float, home[0]));
+    const auto x = core::binding_truncate_integer(integer_x);
     const long double next_y = integer_y;
     frame[0x4c / 4] = static_cast<Word>(x);
     frame[0x50 / 4] = static_cast<Word>(core::binding_truncate_integer(next_y));
@@ -908,7 +920,7 @@ __forceinline long double frame_float(Word value) {
 
 // Main 006C5018..006C503E. Convert ST0 with truncation, then restore caller rounding.
 extern "C" __declspec(noinline) FtolRegisters __attribute__((regcall))
-ftol_006c5018(long double value) {
+legacy_ftol_006c5018(long double value) {
     const int rounding = __builtin_flt_rounds();
     __builtin_set_flt_rounds(0);
     const auto integer = __builtin_llrintl(value);
@@ -917,43 +929,35 @@ ftol_006c5018(long double value) {
     return {static_cast<Word>(bits), 0, static_cast<Word>(bits >> 32)};
 }
 
-// Main 005F5960..005F59EB. The coordinate provider overwrites the receiver's public argument home.
+// Main 005F5960..005F59EB.
 __declspec(noinline) void __cdecl calculate_track_frame_005f5960(
     void* receiver_arg, float distance_arg, float lateral_arg, float height_arg) {
-    // Keep stack arguments live at [ebp+8..20]; required by tools/lower-x87-word-store.py.
-    __asm__ volatile("" : : "m"(receiver_arg), "m"(distance_arg), "m"(lateral_arg), "m"(height_arg));
-    auto* const homes = reinterpret_cast<volatile Word*>(
-        static_cast<unsigned char*>(__builtin_frame_address(0)) + 8);
-    const Word offset = homes[2];
-    std::atomic_signal_fence(std::memory_order_seq_cst);
-    const Word distance = homes[1];
-    std::atomic_signal_fence(std::memory_order_seq_cst);
-    auto* const frame = reinterpret_cast<volatile Word*>(homes[0]);
+    const Word distance = __builtin_bit_cast(Word, distance_arg);
+    const Word offset = __builtin_bit_cast(Word, lateral_arg);
+    auto* const frame = reinterpret_cast<volatile Word*>(receiver_arg);
     const Word previous_state = frame[0x54 / 4];
-    volatile Word integer_y;
+    float integer_x_val = 0.0f;
+    float integer_y_val = 0.0f;
     auto* const outputs = reinterpret_cast<float*>(const_cast<Word*>(frame));
     const Word state = track_frame_abi::calculate_track_coordinates_words_005150fa(
         outputs + 6, outputs + 7, outputs + 8, outputs + 12,
         outputs + 9, outputs + 10, outputs + 11, outputs + 13, outputs + 14,
-        reinterpret_cast<float*>(const_cast<Word*>(homes)),
-        reinterpret_cast<float*>(const_cast<Word*>(&integer_y)),
+        &integer_x_val, &integer_y_val,
         distance, offset, previous_state);
 
-    const long double height = frame_float(homes[3]);
+    const long double height = static_cast<long double>(height_arg);
     frame[0x54 / 4] = state;
     const Word x = frame[0x18 / 4];
     frame[0] = x;
     const Word y = frame[0x1c / 4];
-    const Word late_distance = homes[1];
-    const Word late_offset = homes[2];
     frame[1] = y;
     const long double z = height + frame_float(frame[0x20 / 4]);
-    frame[0x3c / 4] = late_distance;
-    frame[0x40 / 4] = late_offset;
+    frame[0x3c / 4] = distance;
+    frame[0x40 / 4] = offset;
     __atomic_store_n(frame + 2, __builtin_bit_cast(Word, static_cast<float>(z)), __ATOMIC_RELEASE);
 
-    const auto integer_x = legacy_ftol_006c5018(frame_float(homes[0]));
-    const long double y_for_conversion = frame_float(integer_y);
+    const auto integer_x = legacy_ftol_006c5018(static_cast<long double>(integer_x_val));
+    const long double y_for_conversion = static_cast<long double>(integer_y_val);
     frame[0x4c / 4] = integer_x.low;
     const auto converted_y = legacy_ftol_006c5018(y_for_conversion);
     frame[0x50 / 4] = converted_y.low;

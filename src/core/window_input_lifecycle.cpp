@@ -45,7 +45,11 @@ __declspec(noinline) void __cdecl configure_window_input_0060e300(std::uint32_t,
     window_input_word(input_previous_class_icon_00f72894) = GetClassLongA(main_window_005f50b0(), GCL_HICON);
     const auto icon = window_input_word(input_icon_00f72898);
     if (icon) SetClassLongA(main_window_005f50b0(), GCL_HICON, static_cast<LONG>(icon));
-    ShowCursor(window_input_byte(registry_overlay_ready_007564d0) == 0);
+    if (window_input_byte(registry_overlay_ready_007564d0) == 0) {
+        while (ShowCursor(TRUE) < 0) {}
+    } else {
+        while (ShowCursor(FALSE) >= 0) {}
+    }
     window_input_byte(registry_overlay_guard_007564d1) = 1;
 }
 

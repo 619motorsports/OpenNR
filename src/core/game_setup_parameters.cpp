@@ -34,7 +34,11 @@
 
 __declspec(dllimport) bool __cdecl libfileExists(const char *);
 __declspec(dllimport) success __cdecl fileOpenRead(PapyFile **, const char *);
+__declspec(dllimport) success __cdecl fileCreate(PapyFile **, const char *);
 __declspec(dllimport) success __cdecl fileMkDir(const char *);
+__declspec(dllimport) success __cdecl piffWriteChunk(PapyFile *, unsigned long,
+                                                     unsigned long, long,
+                                                     void *);
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
@@ -1203,29 +1207,66 @@ std::uint32_t read_track_settings(Byte *settings, const char *name) {
   return 0;
 }
 
-// Main 00558FA0 and 005591F0 / Server 00558AB0 and 00558D00.
-void read_replay_preset_names(Byte *settings, const char *player,
-                              const char *track, char (&names)[3][260]) {
+// Main 00558FA0 / Server 00558AB0: read raw PLSD preset list (3 x 257 bytes)
+// from <home>\players\<player>\setups\<track>\<settings + 0x2ec>.
+bool read_replay_preset_list(Byte *settings, const char *player,
+                             const char *track, char (&list)[3][257]) {
+  if (!player || !player[0] || !track || !track[0])
+    return false;
   if (!fileChDir(fileGetHomeDir()) || !fileChDir("players") ||
       !fileChDir(player))
-    return;
+    return false;
   if (!fileChDir("setups") && (!fileMkDir("setups") || !fileChDir("setups")))
-    return;
+    return false;
   if (!fileChDir(track) && (!fileMkDir(track) || !fileChDir(track)))
-    return;
+    return false;
 
   const auto *const path = reinterpret_cast<const char *>(settings + 0x2ec);
   PapyFile *file;
-  if (!fileExists(path) || !fileOpenRead(&file, path))
-    return;
-  char list[3][257]{};
+  if (!path[0] || !fileExists(path) || !fileOpenRead(&file, path))
+    return false;
   if (piffReadChunk(list, 0x44534c50, 4, sizeof list, file) &&
       fileClose(file)) {
-    for (unsigned i = 0; i != 3; ++i)
-      copy_request_text(names[i], list[i]);
-    return;
+    return true;
   }
   fileClose(file);
+  return false;
+}
+
+// Main 005590D0 / Server 00558BE0: write raw PLSD preset list (3 x 257 bytes)
+// to <home>\players\<player>\setups\<track>\<settings + 0x2ec>.
+bool write_replay_preset_list(Byte *settings, const char *player,
+                              const char *track, char (&list)[3][257]) {
+  if (!player || !player[0] || !track || !track[0])
+    return false;
+  if (!fileChDir(fileGetHomeDir()) || !fileChDir("players") ||
+      !fileChDir(player))
+    return false;
+  if (!fileChDir("setups") && (!fileMkDir("setups") || !fileChDir("setups")))
+    return false;
+  if (!fileChDir(track) && (!fileMkDir(track) || !fileChDir(track)))
+    return false;
+
+  const auto *const path = reinterpret_cast<const char *>(settings + 0x2ec);
+  PapyFile *file;
+  if (!path[0] || !fileCreate(&file, path))
+    return false;
+  if (piffWriteChunk(file, 0x44534c50, 4, sizeof list, list) &&
+      fileClose(file)) {
+    return true;
+  }
+  fileClose(file);
+  return false;
+}
+
+// Main 00558FA0 and 005591F0 / Server 00558AB0 and 00558D00.
+void read_replay_preset_names(Byte *settings, const char *player,
+                              const char *track, char (&names)[3][260]) {
+  char list[3][257]{};
+  if (!read_replay_preset_list(settings, player, track, list))
+    return;
+  for (unsigned i = 0; i != 3; ++i)
+    copy_request_text(names[i], list[i]);
 }
 
 // Main 005596D0 / Server 005591E0. A leading backslash selects the track
@@ -2223,6 +2264,57 @@ std::uint32_t __fastcall load_track_setup_00558aa0(Byte *settings, void *,
   return read_track_settings(settings, name);
 }
 #endif
+
+// Main 005591F0 / Server 00558D00: read Qualify/Race/Default preset names
+// from <home>\players\<player>\setups\<track>\<settings + 0x2ec>.
+#if defined(NR2003_SERVER_FOREGROUND)
+std::uint32_t __fastcall read_replay_preset_names_00558d00(
+    Byte *setup, void *, const char *player, const char *track,
+    char *qualify_out, char *race_out, char *default_out) {
+#else
+std::uint32_t __fastcall read_replay_preset_names_005591f0(
+    Byte *setup, void *, const char *player, const char *track,
+    char *qualify_out, char *race_out, char *default_out) {
+#endif
+  char list[3][257]{};
+  if (!read_replay_preset_list(setup, player, track, list))
+    return 0;
+  if (qualify_out)
+    copy_request_text(qualify_out, list[0]);
+  if (race_out)
+    copy_request_text(race_out, list[1]);
+  if (default_out)
+    copy_request_text(default_out, list[2]);
+  return 1;
+}
+
+// Main 005592B0 / Server 00558DC0: save Qualify/Race/Default preset names
+// to <home>\players\<player>\setups\<track>\<settings + 0x2ec>.
+#if defined(NR2003_SERVER_FOREGROUND)
+std::uint32_t __fastcall save_replay_preset_names_00558dc0(
+    Byte *setup, void *, const char *player, const char *track,
+    const char *qualify_name, const char *race_name, const char *default_name) {
+#else
+std::uint32_t __fastcall save_replay_preset_names_005592b0(
+    Byte *setup, void *, const char *player, const char *track,
+    const char *qualify_name, const char *race_name, const char *default_name) {
+#endif
+  char list[3][257]{};
+  (void)read_replay_preset_list(setup, player, track, list);
+  auto copy_slot = [](char (&dst)[257], const char *src) {
+    std::size_t i = 0;
+    for (; i + 1u < sizeof(dst) && src[i] != '\0'; ++i)
+      dst[i] = src[i];
+    dst[i] = '\0';
+  };
+  if (qualify_name)
+    copy_slot(list[0], qualify_name);
+  if (race_name)
+    copy_slot(list[1], race_name);
+  if (default_name)
+    copy_slot(list[2], default_name);
+  return write_replay_preset_list(setup, player, track, list) ? 1u : 0u;
+}
 
 // Main 00559470 / Server 00558F80.
 #if defined(NR2003_SERVER_FOREGROUND)

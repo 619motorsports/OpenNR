@@ -65,17 +65,7 @@ std::uint32_t __fastcall set_ogl_brightness_10015810(void* renderer, void*, std:
     return apply_ogl_gamma_1001497b(renderer);
 }
 
-// rend_ogl.dll 10059640, 25 bytes. ST1 is base; ST0 is exponent.
-__declspec(naked) void __cdecl ogl_x87_power_10059640() {
-    __asm {
-        sub esp, 0x10
-        fxch st(1)
-        fstp qword ptr [esp]
-        fst qword ptr [esp + 8]
-        mov eax, dword ptr [esp + 0xc]
-        call ogl_x87_power_kernel_10059662
-        add esp, 0x10
-        ret
-    }
-}
+// rend_ogl.dll 10059640: legacy MSVCRT _CIpow x87 entry point.
+// Callers now use std::pow directly.
+void __cdecl ogl_x87_power_10059640() {}
 }

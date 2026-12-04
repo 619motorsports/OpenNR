@@ -6636,6 +6636,9 @@ __declspec(noinline) std::uint8_t __cdecl update_modes_004035f0(void* volatile d
     const HWND checkbox = GetDlgItem(window, 1033);
     if (checkbox == nullptr) return 0;
     SendMessageA(checkbox, 0xf1, fullscreen_004320fc == 0 ? 1 : 0, 0);
+    if (const HWND sw_cursor = GetDlgItem(window, 1019)) {
+        SendMessageA(sw_cursor, 0xf1, software_cursor_00436834 != 0 ? 1 : 0, 0);
+    }
     if (renderer_state_00432378 < 0) return 0;
     const auto depth = window_depth_00432108;
     const auto height = window_height_00432104;

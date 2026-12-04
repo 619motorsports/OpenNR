@@ -58,7 +58,6 @@ set(NR2003_OGG_OBJECTS)
 foreach(unit IN ITEMS ogg_bitpack ogg_framing ogg_module)
     set(source "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/${unit}.cpp")
     set(object "${CMAKE_CURRENT_BINARY_DIR}/ogg/$<CONFIG>/${unit}.obj")
-    set(ir "${CMAKE_CURRENT_BINARY_DIR}/ogg/$<CONFIG>/${unit}.ll")
     add_custom_command(OUTPUT "${object}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/ogg/$<CONFIG>"
         COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
@@ -71,13 +70,10 @@ foreach(unit IN ITEMS ogg_bitpack ogg_framing ogg_module)
             "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
             "$<$<CONFIG:Debug>:-g;-gcodeview>"
             -MMD -MF "${object}.d"
-            -S -emit-llvm "${source}" -o "${ir}"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -fno-addrsig
-            "-O$<IF:$<CONFIG:Debug>,1,2>" -c "${ir}" -o "${object}"
+            -c "${source}" -o "${object}"
         DEPENDS "${source}" src/runtime/ogg_native.h
             "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
         DEPFILE "${object}.d"
-        BYPRODUCTS "${ir}"
         COMMAND_EXPAND_LISTS VERBATIM)
     set_source_files_properties("${object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
     list(APPEND NR2003_OGG_OBJECTS "${object}")
@@ -125,18 +121,9 @@ set(NR2003_VORBISFILE_OBJECTS)
 foreach(unit IN ITEMS vorbisfile_stream vorbisfile_metadata vorbisfile_seek vorbisfile_module vorbisfile_fp)
     set(source "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/${unit}.cpp")
     set(object "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>/${unit}.obj")
-    set(ir "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>/${unit}.ll")
-    set(codegen_ir "${ir}")
-    set(abi_commands)
-    set(abi_byproducts)
     set(fp_options -frounding-math -ffp-exception-behavior=strict)
     if(unit STREQUAL "vorbisfile_fp")
         set(fp_options -ffp-exception-behavior=ignore)
-        set(codegen_ir "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>/${unit}.abi.ll")
-        set(abi_manifest "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>/${unit}.abi.json")
-        set(abi_commands COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/lower-vorbisfile-abi.py"
-            "${ir}" "${codegen_ir}" --manifest "${abi_manifest}")
-        set(abi_byproducts "${codegen_ir}" "${abi_manifest}")
     endif()
     add_custom_command(OUTPUT "${object}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>"
@@ -152,14 +139,10 @@ foreach(unit IN ITEMS vorbisfile_stream vorbisfile_metadata vorbisfile_seek vorb
             "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
             "$<$<CONFIG:Debug>:-g;-gcodeview>"
             -MMD -MF "${object}.d"
-            -S -emit-llvm "${source}" -o "${ir}"
-        ${abi_commands}
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -fno-addrsig
-            "-O$<IF:$<CONFIG:Debug>,1,2>" -c "${codegen_ir}" -o "${object}"
+            -c "${source}" -o "${object}"
         DEPENDS "${source}" src/runtime/vorbisfile_native.h src/runtime/ogg_native.h
-            tools/lower-vorbisfile-abi.py "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
+            "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
         DEPFILE "${object}.d"
-        BYPRODUCTS "${ir}" ${abi_byproducts}
         COMMAND_EXPAND_LISTS VERBATIM)
     set_source_files_properties("${object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
     list(APPEND NR2003_VORBISFILE_OBJECTS "${object}")
@@ -258,8 +241,6 @@ foreach(NR2003_SAFESEH_UNIT IN ITEMS crt_seh_safe ogl_exception_safe)
     add_custom_target(nr2003_${NR2003_SAFESEH_UNIT}_source DEPENDS "${NR2003_SAFESEH_OBJECT}")
     target_sources(nr2003_recovered PRIVATE "${NR2003_SAFESEH_OBJECT}")
 endforeach()
-set(NR2003_VORBISFILE_INTEGER_COMPILER_OBJECT
-    "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>/integer.compiler.obj")
 set(NR2003_VORBISFILE_INTEGER_OBJECT
     "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>/vorbisfile_integer_runtime.obj")
 add_custom_command(OUTPUT "${NR2003_VORBISFILE_INTEGER_OBJECT}"
@@ -268,15 +249,13 @@ add_custom_command(OUTPUT "${NR2003_VORBISFILE_INTEGER_OBJECT}"
         "$<$<CONFIG:Debug>:/Z7>"
         "/I${NR2003_MSVC_INCLUDE}" "/I${NR2003_UCRT_INCLUDE}"
         /c "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/vorbisfile_integer_runtime.cpp"
-        "/Fo${NR2003_VORBISFILE_INTEGER_COMPILER_OBJECT}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/lower-vorbisfile-abi.py"
-        "${NR2003_VORBISFILE_INTEGER_COMPILER_OBJECT}" "${NR2003_VORBISFILE_INTEGER_OBJECT}"
-        --integer-runtime
-        --manifest "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>/integer.abi.json"
-    DEPENDS src/runtime/vorbisfile_integer_runtime.cpp tools/lower-vorbisfile-abi.py
-        "${CMAKE_CXX_COMPILER}" "${CMAKE_CURRENT_LIST_FILE}"
-    BYPRODUCTS "${NR2003_VORBISFILE_INTEGER_COMPILER_OBJECT}"
-        "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>/integer.abi.json"
+        "/Fo${NR2003_VORBISFILE_INTEGER_OBJECT}"
+    COMMAND "${NR2003_COFF_COPY}"
+        --redefine-sym=_native_allmul_10003310@16=__allmul
+        --redefine-sym=_native_alldiv_10003350@16=__alldiv
+        "${NR2003_VORBISFILE_INTEGER_OBJECT}"
+    DEPENDS src/runtime/vorbisfile_integer_runtime.cpp
+        "${CMAKE_CXX_COMPILER}" "${NR2003_COFF_COPY}" "${CMAKE_CURRENT_LIST_FILE}"
     COMMAND_EXPAND_LISTS VERBATIM)
 set_source_files_properties("${NR2003_VORBISFILE_INTEGER_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 list(APPEND NR2003_VORBISFILE_OBJECTS "${NR2003_VORBISFILE_INTEGER_OBJECT}")

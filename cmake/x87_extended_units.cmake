@@ -913,20 +913,6 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
         message(FATAL_ERROR "No x87 source mapping for ${NR2003_EXTENDED_UNIT}")
     endif()
     set(NR2003_EXTENDED_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${NR2003_EXTENDED_UNIT}.obj")
-    set(NR2003_EXTENDED_FRONTEND_MODE -c)
-    set(NR2003_EXTENDED_FRONTEND_OUTPUT "${NR2003_EXTENDED_OBJECT}")
-    set(NR2003_EXTENDED_BYPRODUCTS)
-    set(NR2003_EXTENDED_DEP_TARGET)
-    if(NR2003_EXTENDED_UNIT MATCHES "^(short_model_auxiliary|short_model_unpack|(server_)?track_frame|track_velocity)$")
-        set(NR2003_EXTENDED_FRONTEND_MODE -S -emit-llvm)
-        set(NR2003_EXTENDED_FRONTEND_OUTPUT "${NR2003_EXTENDED_OBJECT}.frontend.ll")
-        set(NR2003_EXTENDED_BYPRODUCTS
-            "${NR2003_EXTENDED_FRONTEND_OUTPUT}" "${NR2003_EXTENDED_OBJECT}.bound.ll")
-        if(NR2003_EXTENDED_UNIT MATCHES "^track_(frame|velocity)$")
-            list(APPEND NR2003_EXTENDED_BYPRODUCTS "${NR2003_EXTENDED_OBJECT}.stores.ll")
-        endif()
-        set(NR2003_EXTENDED_DEP_TARGET -MT "${NR2003_EXTENDED_OBJECT}")
-    endif()
     add_custom_command(OUTPUT "${NR2003_EXTENDED_OBJECT}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
         COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
@@ -940,33 +926,15 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
             "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
             "$<$<CONFIG:Debug>:-g;-gcodeview>"
             -Wall -Wextra -Werror "-I${CMAKE_CURRENT_SOURCE_DIR}/src"
-            -MD -MF "${NR2003_EXTENDED_OBJECT}.d" ${NR2003_EXTENDED_DEP_TARGET}
-            ${NR2003_EXTENDED_FRONTEND_MODE} "${NR2003_EXTENDED_SOURCE}" -o "${NR2003_EXTENDED_FRONTEND_OUTPUT}"
+            -MD -MF "${NR2003_EXTENDED_OBJECT}.d"
+            -c "${NR2003_EXTENDED_SOURCE}" -o "${NR2003_EXTENDED_OBJECT}"
         DEPENDS "${NR2003_EXTENDED_SOURCE}" "${NR2003_EXTENDED_HEADER}"
             "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
-        BYPRODUCTS ${NR2003_EXTENDED_BYPRODUCTS}
         DEPFILE "${NR2003_EXTENDED_OBJECT}.d"
         COMMAND_EXPAND_LISTS VERBATIM)
     set_source_files_properties("${NR2003_EXTENDED_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
     target_sources(nr2003_recovered PRIVATE "${NR2003_EXTENDED_OBJECT}")
     if(NR2003_EXTENDED_UNIT MATCHES "^(short_model_auxiliary|short_model_unpack|(server_)?track_frame|track_velocity)$")
-        set(NR2003_EXTENDED_STORE_IR "${NR2003_EXTENDED_OBJECT}.bound.ll")
-        if(NR2003_EXTENDED_UNIT MATCHES "^track_(frame|velocity)$")
-            set(NR2003_EXTENDED_STORE_IR "${NR2003_EXTENDED_OBJECT}.stores.ll")
-        endif()
-        add_custom_command(OUTPUT "${NR2003_EXTENDED_OBJECT}" APPEND
-            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/lower-x87-word-store.py"
-                "${NR2003_EXTENDED_FRONTEND_OUTPUT}" "${NR2003_EXTENDED_STORE_IR}"
-            DEPENDS tools/lower-x87-word-store.py "${Python3_EXECUTABLE}")
-        if(NR2003_EXTENDED_UNIT MATCHES "^track_(frame|velocity)$")
-            add_custom_command(OUTPUT "${NR2003_EXTENDED_OBJECT}" APPEND
-                COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/lower-x87-frame-abi.py"
-                    "${NR2003_EXTENDED_STORE_IR}" "${NR2003_EXTENDED_OBJECT}.bound.ll"
-                DEPENDS tools/lower-x87-frame-abi.py)
-        endif()
-        add_custom_command(OUTPUT "${NR2003_EXTENDED_OBJECT}" APPEND
-            COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -O2
-                -c "${NR2003_EXTENDED_OBJECT}.bound.ll" -o "${NR2003_EXTENDED_OBJECT}")
         add_custom_target(nr2003_${NR2003_EXTENDED_UNIT}_source DEPENDS "${NR2003_EXTENDED_OBJECT}")
     endif()
     if(NR2003_EXTENDED_UNIT STREQUAL "ogl_noise_finish")

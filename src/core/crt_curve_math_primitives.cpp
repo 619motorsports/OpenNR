@@ -1,6 +1,8 @@
 #include "crt_curve_math.h"
 
+#include <cmath>
 #include <cstring>
+#include <limits>
 
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "task_clock_math.h"
@@ -35,27 +37,19 @@ double __cdecl crt_copy_sign_006c75e6(double number, double sign) {
   return number;
 }
 
-// NR2003.exe 006CD58B..006CD59C. x87 FRNDINT under the live x87 control word.
+// NR2003.exe 006CD58B..006CD59C. Round to integral double under the live rounding mode.
 double __cdecl crt_round_x87_006cd58b(double value) {
-  double result;
-  __asm {
-    fld value
-    frndint
-    fstp result
-  }
-  return result;
+  return std::rint(value);
 }
 
-// ABI bridge only: _ftol consumes ST0 and returns EDX:EAX.
+// Truncate double toward zero to int64, matching _ftol out-of-range/NaN semantics.
 std::int64_t __cdecl crt_ftol_double(double value) {
-  std::int64_t result;
-  __asm {
-    fld value
-    call _ftol
-    mov dword ptr result, eax
-    mov dword ptr result[4], edx
+  constexpr double kMinInt64 = -9223372036854775808.0;
+  constexpr double kMaxInt64PlusOne = 9223372036854775808.0;
+  if (!std::isfinite(value) || value < kMinInt64 || value >= kMaxInt64PlusOne) {
+    return (std::numeric_limits<std::int64_t>::min)();
   }
-  return result;
+  return static_cast<std::int64_t>(value);
 }
 
 } // namespace nr2003::core
@@ -63,15 +57,9 @@ std::int64_t __cdecl crt_ftol_double(double value) {
 
 namespace nr2003::server {
 
-// server.exe 006CD09B..006CD0AC. x87 FRNDINT under the live x87 control word.
+// server.exe 006CD09B..006CD0AC. Round to integral double under the live rounding mode.
 double __cdecl crt_round_x87_006cd09b(double value) {
-  double result;
-  __asm {
-    fld value
-    frndint
-    fstp result
-  }
-  return result;
+  return std::rint(value);
 }
 
 // server.exe 006CD13A..006CD193: classify binary64 without an x87 load.

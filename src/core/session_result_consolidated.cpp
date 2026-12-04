@@ -39,17 +39,16 @@ __declspec(noinline) void __cdecl initialize_default_results_00414e40() {
 }
 
 // === src/core/session_result_clock_view.cpp ===
-namespace nr2003::core {
 // Main 005099E0. Exported as void __cdecl while returning float in x87 ST(0).
-void __cdecl session_seconds_005099e0() {
-    game_server_phase_00544e60();
-    const auto index = *reinterpret_cast<const std::uint32_t*>(game_server_session_index_00bebde9);
-    const float seconds =
-        *reinterpret_cast<const float*>(game_server_session_00bebd38 + 0x6fu + index * 8u);
-    __asm { fld dword ptr [seconds] }
+extern "C" float __cdecl session_seconds_005099e0_impl() {
+    nr2003::core::game_server_phase_00544e60();
+    const auto index = *reinterpret_cast<const std::uint32_t*>(nr2003::core::game_server_session_index_00bebde9);
+    return *reinterpret_cast<const float*>(nr2003::core::game_server_session_00bebd38 + 0x6fu + index * 8u);
 }
 
-}
+#if defined(_MSC_VER)
+#pragma comment(linker, "/alternatename:?session_seconds_005099e0@core@nr2003@@YAXXZ=_session_seconds_005099e0_impl")
+#endif
 
 // === src/core/session_result_ranks.cpp ===
 #pragma runtime_checks("", off)

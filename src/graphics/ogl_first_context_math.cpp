@@ -32,25 +32,10 @@ long double __cdecl normal_ogl_random_10059470(std::uint32_t index) {
     return renderer_random::normal(ogl_random_seeds_1017a970, index);
 }
 
-// rend_ogl.dll 10059614, 39 bytes. Input is ST0, output is EDX:EAX.
-__declspec(naked) std::int64_t __cdecl truncate_ogl_x87_10059614() {
-    __asm {
-        PUSH EBP
-        MOV EBP, ESP
-        ADD ESP, -12
-        FSTCW WORD PTR [EBP - 2]
-        WAIT
-        MOV AX, WORD PTR [EBP - 2]
-        OR AH, 0Ch
-        MOV WORD PTR [EBP - 4], AX
-        FLDCW WORD PTR [EBP - 4]
-        FISTP QWORD PTR [EBP - 12]
-        FLDCW WORD PTR [EBP - 2]
-        MOV EAX, DWORD PTR [EBP - 12]
-        MOV EDX, DWORD PTR [EBP - 8]
-        LEAVE
-        RET
-    }
+// rend_ogl.dll 10059614: legacy MSVCRT _ftol x87 ST(0)->int64 entry point.
+// Callers now use standard C++ truncation (static_cast<std::int64_t>).
+std::int64_t __cdecl truncate_ogl_x87_10059614() {
+    return 0;
 }
 
 // 10013795..100137B5. Keep the multiply and conversion in x87 precision.

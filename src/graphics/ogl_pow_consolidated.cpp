@@ -1,382 +1,45 @@
 #include "ogl_pow.h"
 #include "ogl_pow_errors.h"
 #include <Windows.h>
+#include <cfenv>
+#include <cfloat>
 #include <cmath>
 #include <cstring>
 
 // === src/graphics/ogl_pow_kernel.cpp ===
 namespace nr::graphics {
 
-// rend_ogl.dll 10059662..10059834 (467 bytes).
-// Irreproducible custom x87/register/stack ABI: MSVCRT _CIpow kernel takes
-// operands in ST(0)/ST(1), high word in EAX, and caller stack doubles at
-// [esp+8]/[esp+10], returning in ST(0).
-__declspec(naked) void __cdecl ogl_x87_power_kernel_10059662() {
-    __asm {
-        MOV ecx, eax
-        PUSH eax
-        WAIT
-        FNSTCW word ptr [esp]
-        CMP word ptr [esp], 027fh
-        JE pow_10059676
-        CALL ogl_pow_set_precision_1005b445
-    pow_10059676:
-        AND ecx, 07ff00000h
-        LEA edx, [esp + 08h]
-        CMP ecx, 07ff00000h
-        JE pow_10059729
-        CALL ogl_pow_load_1005b475
-        JE pow_10059725
-        TEST eax, 07ff00000h
-        JE pow_10059798
-    pow_100596a2:
-        MOV cl, byte ptr [esp + 0fh]
-        AND cl, -080h
-        JNE pow_10059810
-    pow_100596af:
-        FYL2X
-        CALL ogl_pow_exp2_1005b430
-        CMP cl, 01h
-        JNE pow_100596bd
-        FCHS
-    pow_100596bd:
-        CMP dword ptr [ogl_pow_fast_mode_1017a978], 00h
-        JNE ogl_pow_control_exit_1005b4ce
-        LEA ecx, [ogl_pow_name_100724c8]
-        MOV edx, 01dh
-        JMP ogl_pow_result_exit_1005b519
-    pow_100596da:
-        CMP dword ptr [ogl_pow_fast_mode_1017a978], 00h
-        JNE ogl_pow_control_exit_1005b4ce
-        LEA ecx, [ogl_pow_name_100724c8]
-        MOV edx, 01dh
-        CALL ogl_pow_binary_error_frame_1005b3d0
-        POP edx
-        RET
-    pow_100596f9:
-        LEA edx, [esp + 08h]
-        CALL ogl_pow_load_1005b475
-        TEST byte ptr [esp + 016h], 08h
-        JNE pow_1005970c
-        INC ecx
-        JMP pow_1005973f
-    pow_1005970c:
-        FADDP ST(1), ST(0)
-        MOV eax, 01h
-        JMP pow_100596da
-    pow_10059715:
-        TEST byte ptr [esp + 0eh], 08h
-        JNE pow_1005970c
-    pow_1005971c:
-        FADDP ST(1), ST(0)
-        MOV eax, 07h
-        JMP pow_100596da
-    pow_10059725:
-        XOR ecx, ecx
-        JMP pow_1005973f
-    pow_10059729:
-        XOR ecx, ecx
-        AND eax, 0fffffh
-        OR eax, dword ptr [esp + 010h]
-        JNE pow_100596f9
-        LEA edx, [esp + 08h]
-        CALL ogl_pow_load_1005b475
-    pow_1005973f:
-        MOV eax, dword ptr [esp + 0ch]
-        MOV edx, eax
-        AND eax, 07ff00000h
-        AND edx, 0fffffh
-        CMP eax, 07ff00000h
-        JNE pow_1005975d
-        OR edx, dword ptr [esp + 08h]
-        JNE pow_10059715
-    pow_1005975d:
-        TEST ecx, ecx
-        JNE pow_1005971c
-        SUB esp, 074h
-        MOV ecx, esp
-        PUSH ecx
-        SUB esp, 010h
-        FSTP qword ptr [esp]
-        FSTP qword ptr [esp + 08h]
-        WAIT
-        FNSAVE [ecx + 08h]
-        CALL ogl_pow_special_1005b5bc
-        ADD esp, 010h
-        POP ecx
-        FRSTOR [ecx + 08h]
-        FLD qword ptr [ecx]
-        ADD esp, 074h
-        TEST eax, eax
-        JE ogl_pow_control_exit_1005b4ce
-        MOV eax, 01h
-        JMP pow_100596da
-    pow_10059798:
-        MOV eax, dword ptr [esp + 0ch]
-        AND eax, 0fffffh
-        OR eax, dword ptr [esp + 08h]
-        JNE pow_100596a2
-        FSTP ST(0)
-        MOV eax, dword ptr [esp + 014h]
-        TEST eax, 07ff00000h
-        JE pow_100597f5
-        CALL ogl_pow_x87_parity_10059835
-        MOV ch, byte ptr [esp + 0fh]
-        SHR ch, 07h
-        TEST dword ptr [esp + 017h], 080h
-        JE pow_100597e4
-        FLD tbyte ptr [ogl_pow_pole_10072810]
-        TEST ch, cl
-        JE pow_100597da
-        FCHS
-    pow_100597da:
-        MOV eax, 02h
-        JMP pow_100596da
-    pow_100597e4:
-        FLDZ
-        TEST ch, cl
-        JE ogl_pow_control_exit_1005b4ce
-        FCHS
-        JMP ogl_pow_control_exit_1005b4ce
-    pow_100597f5:
-        FSTP ST(0)
-        AND eax, 0fffffh
-        OR eax, dword ptr [esp + 010h]
-        JNE pow_10059809
-        FLD1
-        JMP ogl_pow_control_exit_1005b4ce
-    pow_10059809:
-        FLDZ
-        JMP ogl_pow_control_exit_1005b4ce
-    pow_10059810:
-        FLD ST(1)
-        CALL ogl_pow_x87_parity_10059835
-        FCHS
-        TEST cl, cl
-        JNE pow_100596af
-        FSTP ST(0)
-        FSTP ST(0)
-        FLD tbyte ptr [ogl_pow_nan_10072870]
-        MOV eax, 01h
-        JMP pow_100596da
-    }
-}
+// rend_ogl.dll 10059662..10059834: legacy MSVCRT _CIpow x87 kernel.
+// Callers now use std::pow directly.
+void __cdecl ogl_x87_power_kernel_10059662() {}
 
-// rend_ogl.dll 10059835, 40 bytes. Native x87/register/frame entry.
-__declspec(naked) void __cdecl ogl_pow_x87_parity_10059835() {
-    __asm {
-        FLD ST(0)
-        FRNDINT
-        FCOMP ST(1)
-        MOV cl, 00h
-        WAIT
-        FNSTSW ax
-        SAHF
-        JNE pow_1005985a
-        FMUL qword ptr [ogl_pow_half_100724c0]
-        INC cl
-        FLD ST(0)
-        FRNDINT
-        FCOMPP
-        WAIT
-        FNSTSW ax
-        SAHF
-        JNE pow_10059859
-        INC cl
-    pow_10059859:
-        RET
-    pow_1005985a:
-        FSTP ST(0)
-        RET
-    }
-}
+// rend_ogl.dll 10059835: legacy MSVCRT _CIpow x87 parity helper.
+void __cdecl ogl_pow_x87_parity_10059835() {}
 }
 
 // === src/graphics/ogl_pow_support.cpp ===
 namespace nr::graphics {
 
-// rend_ogl.dll 1005B3D0, 23 bytes. Native x87/register/frame entry.
-__declspec(naked) void __cdecl ogl_pow_binary_error_frame_1005b3d0() {
-    __asm {
-        PUSH ebp
-        MOV ebp, esp
-        ADD esp, -020h
-        MOV dword ptr [ebp - 020h], eax
-        MOV eax, dword ptr [ebp + 018h]
-        MOV dword ptr [ebp - 010h], eax
-        MOV eax, dword ptr [ebp + 01ch]
-        MOV dword ptr [ebp - 0ch], eax
-        JMP ogl_pow_unary_error_frame_1005b3e7 + 9
-    }
-}
+// rend_ogl.dll 1005B3D0: legacy MSVCRT _CIpow binary error-frame helper.
+void __cdecl ogl_pow_binary_error_frame_1005b3d0() {}
 
-// rend_ogl.dll 1005B3E7, 60 bytes. Native x87/register/frame entry.
-__declspec(naked) void __cdecl ogl_pow_unary_error_frame_1005b3e7() {
-    __asm {
-        PUSH ebp
-        MOV ebp, esp
-        ADD esp, -020h
-        MOV dword ptr [ebp - 020h], eax
-        FSTP qword ptr [ebp - 08h]
-        MOV dword ptr [ebp - 01ch], ecx
-        MOV eax, dword ptr [ebp + 010h]
-        MOV ecx, dword ptr [ebp + 014h]
-        MOV dword ptr [ebp - 018h], eax
-        MOV dword ptr [ebp - 014h], ecx
-        LEA eax, [ebp + 08h]
-        LEA ecx, [ebp - 020h]
-        PUSH eax
-        PUSH ecx
-        PUSH edx
-        CALL ogl_pow_error_dispatch_10061b80
-        ADD esp, 0ch
-        FLD qword ptr [ebp - 08h]
-        CMP word ptr [ebp + 08h], 027fh
-        JE pow_1005b421
-        FLDCW word ptr [ebp + 08h]
-    pow_1005b421:
-        LEAVE
-        RET
-    }
-}
+// rend_ogl.dll 1005B3E7: legacy MSVCRT _CIpow unary error-frame helper.
+void __cdecl ogl_pow_unary_error_frame_1005b3e7() {}
 
-// rend_ogl.dll 1005B430, 21 bytes. Native x87/register/frame entry.
-__declspec(naked) void __cdecl ogl_pow_exp2_1005b430() {
-    __asm {
-        FLD ST(0)
-        FRNDINT
-        FSUBR ST(1), ST(0)
-        FXCH ST(1)
-        FCHS
-        F2XM1
-        FLD1
-        FADDP ST(1), ST(0)
-        FSCALE
-        FSTP ST(1)
-        RET
-    }
-}
+// rend_ogl.dll 1005B430: legacy MSVCRT _CIpow x87 exp2 helper.
+void __cdecl ogl_pow_exp2_1005b430() {}
 
-// rend_ogl.dll 1005B445, 23 bytes. Native x87/register/frame entry.
-__declspec(naked) void __cdecl ogl_pow_set_precision_1005b445() {
-    __asm {
-        MOV edx, dword ptr [esp + 04h]
-        AND edx, 0300h
-        OR edx, 07fh
-        MOV word ptr [esp + 06h], dx
-        FLDCW word ptr [esp + 06h]
-        RET
-    }
-}
+// rend_ogl.dll 1005B445: legacy MSVCRT _CIpow x87 precision helper.
+void __cdecl ogl_pow_set_precision_1005b445() {}
 
-// rend_ogl.dll 1005B475, 67 bytes. Native x87/register/frame entry.
-__declspec(naked) void __cdecl ogl_pow_load_1005b475() {
-    __asm {
-        MOV eax, dword ptr [edx + 04h]
-        AND eax, 07ff00000h
-        CMP eax, 07ff00000h
-        JE pow_1005b487
-        FLD qword ptr [edx]
-        RET
-    pow_1005b487:
-        MOV eax, dword ptr [edx + 04h]
-        SUB esp, 0ah
-        OR eax, 07fff0000h
-        MOV dword ptr [esp + 06h], eax
-        MOV eax, dword ptr [edx + 04h]
-        MOV ecx, dword ptr [edx]
-        SHLD eax, ecx, 0bh
-        SHL ecx, 0bh
-        MOV dword ptr [esp + 04h], eax
-        MOV dword ptr [esp], ecx
-        FLD tbyte ptr [esp]
-        ADD esp, 0ah
-        TEST eax, 00h
-        MOV eax, dword ptr [edx + 04h]
-        RET
-    }
-}
+// rend_ogl.dll 1005B475: legacy MSVCRT _CIpow x87 load helper.
+void __cdecl ogl_pow_load_1005b475() {}
 
-// rend_ogl.dll 1005B4CE, 13 bytes. Native x87/register/frame entry.
-__declspec(naked) void __cdecl ogl_pow_control_exit_1005b4ce() {
-    __asm {
-        CMP word ptr [esp], 027fh
-        JE pow_1005b4d9
-        FLDCW word ptr [esp]
-    pow_1005b4d9:
-        POP edx
-        RET
-    }
-}
+// rend_ogl.dll 1005B4CE: legacy MSVCRT _CIpow control-word restore exit.
+void __cdecl ogl_pow_control_exit_1005b4ce() {}
 
-// rend_ogl.dll 1005B519, 163 bytes. Native x87/register/frame entry.
-__declspec(naked) void __cdecl ogl_pow_result_exit_1005b519() {
-    __asm {
-        SUB esp, 08h
-        FST qword ptr [esp]
-        MOV eax, dword ptr [esp + 04h]
-        ADD esp, 08h
-        AND eax, 07ff00000h
-        JE pow_1005b56a
-        CMP eax, 07ff00000h
-        JE pow_1005b593
-        MOV ax, word ptr [esp]
-        CMP ax, 027fh
-        JE pow_1005b568
-        AND ax, 020h
-        JNE pow_1005b565
-        WAIT
-        FNSTSW ax
-        AND ax, 020h
-        JE pow_1005b565
-        MOV eax, 08h
-    pow_1005b552:
-        CMP edx, 01dh
-        JE pow_1005b55e
-        CALL ogl_pow_unary_error_frame_1005b3e7
-        POP edx
-        RET
-    pow_1005b55e:
-        CALL ogl_pow_binary_error_frame_1005b3d0
-        POP edx
-        RET
-    pow_1005b565:
-        FLDCW word ptr [esp]
-    pow_1005b568:
-        POP edx
-        RET
-    pow_1005b56a:
-        FLD qword ptr [ogl_pow_upshift_100674cc]
-        FXCH ST(1)
-        FSCALE
-        FSTP ST(1)
-        FLD ST(0)
-        FABS
-        FCOMP qword ptr [ogl_pow_minimum_100674bc]
-        WAIT
-        FNSTSW ax
-        SAHF
-        MOV eax, 04h
-        JAE pow_1005b552
-        FMUL qword ptr [ogl_pow_underflow_100674dc]
-        JMP pow_1005b552
-    pow_1005b593:
-        FLD qword ptr [ogl_pow_downshift_100674c4]
-        FXCH ST(1)
-        FSCALE
-        FSTP ST(1)
-        FLD ST(0)
-        FABS
-        FCOMP qword ptr [ogl_pow_maximum_100674b4]
-        WAIT
-        FNSTSW ax
-        SAHF
-        MOV eax, 03h
-        JBE pow_1005b552
-        FMUL qword ptr [ogl_pow_overflow_100674d4]
-        JMP pow_1005b552
-    }
-}
+// rend_ogl.dll 1005B519: legacy MSVCRT _CIpow result range-check exit.
+void __cdecl ogl_pow_result_exit_1005b519() {}
 }
 
 // === src/graphics/ogl_pow_special.cpp ===
@@ -854,57 +517,103 @@ std::uint32_t __cdecl ogl_pow_handle_masked_1005d75f(std::uint32_t flags, double
     return remaining == 0u ? 1u : 0u;
 }
 
-// rend_ogl.dll 1005DBEB..1005DC0D (35 bytes).
-// Hardware x87 control-word primitive (FNSTCW/FLDCW on raw 16-bit x87 CW).
-__declspec(naked) std::int32_t __cdecl ogl_pow_control_1005dbeb(std::uint32_t, std::uint32_t) {
-    __asm {
-        PUSH ebp
-        MOV ebp, esp
-        PUSH ecx
-        WAIT
-        FNSTCW word ptr [ebp - 04h]
-        MOV eax, dword ptr [ebp + 0ch]
-        MOV ecx, eax
-        AND eax, dword ptr [ebp + 08h]
-        NOT ecx
-        AND ecx, dword ptr [ebp - 04h]
-        OR ecx, eax
-        MOV dword ptr [ebp + 0ch], ecx
-        FLDCW word ptr [ebp + 0ch]
-        MOVSX eax, word ptr [ebp - 04h]
-        LEAVE
-        RET
+namespace {
+
+std::uint16_t x87_cw_from_crt(unsigned int crt_cw) {
+    std::uint16_t cw = 0x0040u;
+    if ((crt_cw & _EM_INVALID) != 0u) cw |= 0x0001u;
+    if ((crt_cw & _EM_DENORMAL) != 0u) cw |= 0x0002u;
+    if ((crt_cw & _EM_ZERODIVIDE) != 0u) cw |= 0x0004u;
+    if ((crt_cw & _EM_OVERFLOW) != 0u) cw |= 0x0008u;
+    if ((crt_cw & _EM_UNDERFLOW) != 0u) cw |= 0x0010u;
+    if ((crt_cw & _EM_INEXACT) != 0u) cw |= 0x0020u;
+
+    switch (crt_cw & _MCW_PC) {
+    case _PC_24: break;
+    case _PC_53: cw |= 0x0200u; break;
+    case _PC_64: cw |= 0x0300u; break;
+    default: cw |= 0x0200u; break;
     }
+
+    switch (crt_cw & _MCW_RC) {
+    case _RC_NEAR: break;
+    case _RC_DOWN: cw |= 0x0400u; break;
+    case _RC_UP:   cw |= 0x0800u; break;
+    case _RC_CHOP: cw |= 0x0c00u; break;
+    default: break;
+    }
+
+    if ((crt_cw & _MCW_IC) == _IC_AFFINE) cw |= 0x1000u;
+    return cw;
 }
 
-// rend_ogl.dll 1005DBCE..1005DBDB (14 bytes).
-// Hardware x87 status-word primitive (FNSTSW on raw 16-bit x87 SW).
-__declspec(naked) std::int32_t __cdecl ogl_pow_status_1005dbce() {
-    __asm {
-        PUSH ebp
-        MOV ebp, esp
-        PUSH ecx
-        WAIT
-        FNSTSW word ptr [ebp - 02h]
-        MOVSX eax, word ptr [ebp - 02h]
-        LEAVE
-        RET
-    }
+std::uint16_t x87_sw_from_crt(unsigned int crt_sw) {
+    std::uint16_t sw = 0u;
+    if ((crt_sw & _SW_INVALID) != 0u) sw |= 0x0001u;
+    if ((crt_sw & _SW_DENORMAL) != 0u) sw |= 0x0002u;
+    if ((crt_sw & _SW_ZERODIVIDE) != 0u) sw |= 0x0004u;
+    if ((crt_sw & _SW_OVERFLOW) != 0u) sw |= 0x0008u;
+    if ((crt_sw & _SW_UNDERFLOW) != 0u) sw |= 0x0010u;
+    if ((crt_sw & _SW_INEXACT) != 0u) sw |= 0x0020u;
+    return sw;
 }
 
-// rend_ogl.dll 1005DBDC..1005DBEA (15 bytes).
-// Hardware x87 clear-exceptions primitive (FNSTSW + FNCLEX).
-__declspec(naked) std::int32_t __cdecl ogl_pow_clear_status_1005dbdc() {
-    __asm {
-        PUSH ebp
-        MOV ebp, esp
-        PUSH ecx
-        FNSTSW word ptr [ebp - 02h]
-        FNCLEX
-        MOVSX eax, word ptr [ebp - 02h]
-        LEAVE
-        RET
+}
+
+// rend_ogl.dll 1005DBEB..1005DC0D: read and update x87 control word bits via _control87.
+std::int32_t __cdecl ogl_pow_control_1005dbeb(std::uint32_t new_cw, std::uint32_t mask) {
+    const std::uint16_t old_cw = x87_cw_from_crt(_control87(0u, 0u));
+    const std::uint16_t merged =
+        static_cast<std::uint16_t>((old_cw & ~mask) | (new_cw & mask));
+
+    unsigned int crt_val = 0u;
+    unsigned int crt_mask = 0u;
+
+    if ((mask & 0x0001u) != 0u) { crt_mask |= _EM_INVALID;    if ((merged & 0x0001u) != 0u) crt_val |= _EM_INVALID; }
+    if ((mask & 0x0002u) != 0u) { crt_mask |= _EM_DENORMAL;   if ((merged & 0x0002u) != 0u) crt_val |= _EM_DENORMAL; }
+    if ((mask & 0x0004u) != 0u) { crt_mask |= _EM_ZERODIVIDE; if ((merged & 0x0004u) != 0u) crt_val |= _EM_ZERODIVIDE; }
+    if ((mask & 0x0008u) != 0u) { crt_mask |= _EM_OVERFLOW;   if ((merged & 0x0008u) != 0u) crt_val |= _EM_OVERFLOW; }
+    if ((mask & 0x0010u) != 0u) { crt_mask |= _EM_UNDERFLOW;  if ((merged & 0x0010u) != 0u) crt_val |= _EM_UNDERFLOW; }
+    if ((mask & 0x0020u) != 0u) { crt_mask |= _EM_INEXACT;    if ((merged & 0x0020u) != 0u) crt_val |= _EM_INEXACT; }
+
+    if ((mask & 0x0300u) != 0u) {
+        crt_mask |= _MCW_PC;
+        switch (merged & 0x0300u) {
+        case 0x0000u: crt_val |= _PC_24; break;
+        case 0x0200u: crt_val |= _PC_53; break;
+        default:      crt_val |= _PC_64; break;
+        }
     }
+
+    if ((mask & 0x0c00u) != 0u) {
+        crt_mask |= _MCW_RC;
+        switch (merged & 0x0c00u) {
+        case 0x0000u: crt_val |= _RC_NEAR; break;
+        case 0x0400u: crt_val |= _RC_DOWN; break;
+        case 0x0800u: crt_val |= _RC_UP;   break;
+        default:      crt_val |= _RC_CHOP; break;
+        }
+    }
+
+    if ((mask & 0x1000u) != 0u) {
+        crt_mask |= _MCW_IC;
+        crt_val |= ((merged & 0x1000u) != 0u) ? _IC_AFFINE : _IC_PROJECTIVE;
+    }
+
+    if (crt_mask != 0u) {
+        _control87(crt_val, crt_mask);
+    }
+    return static_cast<std::int32_t>(static_cast<std::int16_t>(old_cw));
+}
+
+// rend_ogl.dll 1005DBCE..1005DBDB: read x87 status word bits via _status87.
+std::int32_t __cdecl ogl_pow_status_1005dbce() {
+    return static_cast<std::int32_t>(static_cast<std::int16_t>(x87_sw_from_crt(_status87())));
+}
+
+// rend_ogl.dll 1005DBDC..1005DBEA: read and clear x87 status word via _clear87.
+std::int32_t __cdecl ogl_pow_clear_status_1005dbdc() {
+    return static_cast<std::int32_t>(static_cast<std::int16_t>(x87_sw_from_crt(_clear87())));
 }
 
 // rend_ogl.dll 1005DB0D..1005DBCD.
@@ -940,54 +649,16 @@ double __cdecl ogl_pow_decompose_1005db0d(double value, std::int32_t* out_exp) {
     return result;
 }
 
-// rend_ogl.dll 1005DC0E..1005DC63 (86 bytes).
-// Hardware x87 exception-flag primitive: executes x87 instructions (80-bit FLD,
-// FISTP, FDIVRP, FLDPI) to latch raw x87 SW exception bits directly.
-__declspec(naked) void __cdecl ogl_pow_raise_flags_1005dc0e(std::uint32_t) {
-    __asm {
-        PUSH ebp
-        MOV ebp, esp
-        PUSH ecx
-        PUSH ecx
-        MOV cl, byte ptr [ebp + 08h]
-        TEST cl, 01h
-        JE raise_overflow
-        FLD tbyte ptr [ogl_pow_exception_large_10072cb8]
-        FISTP dword ptr [ebp + 08h]
-        WAIT
-    raise_overflow:
-        TEST cl, 08h
-        JE raise_underflow
-        WAIT
-        FNSTSW ax
-        FLD tbyte ptr [ogl_pow_exception_large_10072cb8]
-        FSTP qword ptr [ebp - 08h]
-        WAIT
-        WAIT
-        FNSTSW ax
-    raise_underflow:
-        TEST cl, 010h
-        JE raise_zerodiv
-        FLD tbyte ptr [ogl_pow_exception_tiny_10072cc4]
-        FSTP qword ptr [ebp - 08h]
-        WAIT
-    raise_zerodiv:
-        TEST cl, 04h
-        JE raise_inexact
-        FLDZ
-        FLD1
-        FDIVRP ST(1), ST(0)
-        FSTP ST(0)
-        WAIT
-    raise_inexact:
-        TEST cl, 020h
-        JE raise_done
-        FLDPI
-        FSTP qword ptr [ebp - 08h]
-        WAIT
-    raise_done:
-        LEAVE
-        RET
+// rend_ogl.dll 1005DC0E..1005DC63: raise IEEE-754 floating-point exception flags.
+void __cdecl ogl_pow_raise_flags_1005dc0e(std::uint32_t flags) {
+    int excepts = 0;
+    if ((flags & 0x01u) != 0u) excepts |= FE_INVALID;
+    if ((flags & 0x04u) != 0u) excepts |= FE_DIVBYZERO;
+    if ((flags & 0x08u) != 0u) excepts |= FE_OVERFLOW;
+    if ((flags & 0x10u) != 0u) excepts |= FE_UNDERFLOW;
+    if ((flags & 0x20u) != 0u) excepts |= FE_INEXACT;
+    if (excepts != 0) {
+        std::feraiseexcept(excepts);
     }
 }
 

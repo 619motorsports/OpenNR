@@ -72,7 +72,7 @@ const Word minimum_006f42cc = 0xbe75c28f;
 
 // 00560060..005600BA. The final two cases add the common frame and apply a
 // bias. Guard against null chassis entry pointers before JIT/setup binding.
-__declspec(noinline) void __cdecl model_frame_suspension_00560060(Word wheel) {
+__declspec(noinline) float __cdecl model_frame_suspension_00560060(Word wheel) {
   float value = 0.0f;
   switch (wheel) {
   case 0: {
@@ -104,9 +104,7 @@ __declspec(noinline) void __cdecl model_frame_suspension_00560060(Word wheel) {
   default:
     break;
   }
-  __asm {
-    fld dword ptr [value]
-  }
+  return value;
 }
 
 // 00565680..00565734. Computes steering column render position and side offsets.
@@ -173,10 +171,6 @@ float server_bits_to_float(std::uint32_t bits) {
   return value;
 }
 
-float server_call_x87_wheel_query(void(__cdecl *fn)(Word), Word wheel) {
-  return reinterpret_cast<float(__cdecl *)(Word)>(fn)(wheel);
-}
-
 void publish_blend(void *model, bool complement, Word numerator,
                    const void *denominator) {
   const auto total = field<std::int32_t>(denominator);
@@ -213,8 +207,9 @@ void refresh_selected_model() {
 }
 } // namespace
 
-// 005513A0..00551426: void-mangled export returning clamped height in ST0.
-__declspec(noinline) void __cdecl model_frame_height_005513a0(Word wheel) {
+// 005513A0..00551426: void-mangled export returning clamped height in ST(0).
+extern "C" __declspec(noinline) float __cdecl
+nr2003_server_model_frame_height_005513a0_impl(Word wheel) {
   float base = 0.0f;
   if (wheel < 2) {
     base = field<float>(cell(wheel == 0 ? 0xbf5de4 : 0xbf5dfc));
@@ -224,7 +219,7 @@ __declspec(noinline) void __cdecl model_frame_height_005513a0(Word wheel) {
     const double origin = static_cast<double>(field<float>(cell(0xbf5e14)));
     base = static_cast<float>(wheel == 2 ? (origin + sway) : (origin - sway));
   }
-  double height = static_cast<double>(server_call_x87_wheel_query(model_frame_suspension_00560060, wheel)) +
+  double height = static_cast<double>(model_frame_suspension_00560060(wheel)) +
                   static_cast<double>(base);
   const double zero_val = static_cast<double>(server_bits_to_float(zero_006e9454));
   const double min_val = static_cast<double>(server_bits_to_float(minimum_006f42cc));
@@ -233,33 +228,35 @@ __declspec(noinline) void __cdecl model_frame_height_005513a0(Word wheel) {
   } else if (height < min_val) {
     height = min_val;
   }
-  const float result = static_cast<float>(height);
-  __asm { fld dword ptr [result] }
+  return static_cast<float>(height);
 }
+#if defined(_MSC_VER)
+#pragma comment(linker, "/alternatename:?model_frame_height_005513a0@server@nr2003@@YAXI@Z=_nr2003_server_model_frame_height_005513a0_impl")
+#endif
 
 // 00551430..0055145A. Select the fourth operand for every index above two.
-__declspec(noinline) void __cdecl model_frame_lateral_00551430(Word wheel) {
-  const auto *value = cell(wheel == 0   ? 0xbf5df4
+extern "C" __declspec(noinline) float __cdecl
+nr2003_server_model_frame_lateral_00551430_impl(Word wheel) {
+  return field<float>(cell(wheel == 0   ? 0xbf5df4
                            : wheel == 1 ? 0xbf5e0c
                            : wheel == 2 ? 0xbf5e24
-                                        : 0xbf5e2c);
-  __asm {
-        mov eax, value
-        fld dword ptr [eax]
-  }
+                                        : 0xbf5e2c));
 }
+#if defined(_MSC_VER)
+#pragma comment(linker, "/alternatename:?model_frame_lateral_00551430@server@nr2003@@YAXI@Z=_nr2003_server_model_frame_lateral_00551430_impl")
+#endif
 
-// 00551460..0055148A. Return the selected memory load in ST0.
-__declspec(noinline) void __cdecl model_frame_motion_00551460(Word wheel) {
-  const auto *value = cell(wheel == 0   ? 0xbf5df8
+// 00551460..0055148A. Return the selected memory load in ST(0).
+extern "C" __declspec(noinline) float __cdecl
+nr2003_server_model_frame_motion_00551460_impl(Word wheel) {
+  return field<float>(cell(wheel == 0   ? 0xbf5df8
                            : wheel == 1 ? 0xbf5e10
                            : wheel == 2 ? 0xbf5e28
-                                        : 0xbf5e30);
-  __asm {
-        mov eax, value
-        fld dword ptr [eax]
-  }
+                                        : 0xbf5e30));
 }
+#if defined(_MSC_VER)
+#pragma comment(linker, "/alternatename:?model_frame_motion_00551460@server@nr2003@@YAXI@Z=_nr2003_server_model_frame_motion_00551460_impl")
+#endif
 
 // Server 005514A0..005517E3 pairs with Main 00551990..00551CD3.
 __declspec(noinline) void __cdecl
@@ -268,11 +265,11 @@ select_model_render_frame_005514a0(void *model_argument) {
   for (Word wheel = 0; wheel != 4; ++wheel) {
     const auto offset = wheel * sizeof(float);
     field<float>(model, 0x1558 + offset) =
-        server_call_x87_wheel_query(model_frame_height_005513a0, wheel);
+        nr2003_server_model_frame_height_005513a0_impl(wheel);
     field<float>(model, 0x1568 + offset) =
-        server_call_x87_wheel_query(model_frame_lateral_00551430, wheel);
+        nr2003_server_model_frame_lateral_00551430_impl(wheel);
     field<float>(model, 0x1578 + offset) =
-        server_call_x87_wheel_query(model_frame_motion_00551460, wheel);
+        nr2003_server_model_frame_motion_00551460_impl(wheel);
   }
   field<float>(model, 0x1554) =
       (field<float>(cell(0xbf5dec)) + field<float>(cell(0xbf5e04))) * 0.5f;
@@ -453,10 +450,11 @@ void refresh_selected_model_00551c60() {
 }
 } // namespace
 
-// The native caller reads the result from x87 ST0.
+// The native caller reads the result from x87 ST(0).
 // Guard against null chassis entry pointers (00C084C0/00C08310/00C084B4/00C084B8/00C08254)
 // before JIT/setup binding populates them.
-void __cdecl model_frame_suspension_00560550(std::uint32_t wheel) {
+extern "C" float __cdecl
+nr2003_network_model_frame_suspension_00560550_impl(std::uint32_t wheel) {
   float value = 0.0f;
   switch (wheel) {
   case 0: {
@@ -490,10 +488,11 @@ void __cdecl model_frame_suspension_00560550(std::uint32_t wheel) {
   default:
     break;
   }
-  __asm {
-    fld dword ptr [value]
-  }
+  return value;
 }
+#if defined(_MSC_VER)
+#pragma comment(linker, "/alternatename:?model_frame_suspension_00560550@network@nr2003@@YAXI@Z=_nr2003_network_model_frame_suspension_00560550_impl")
+#endif
 
 // Main 00551880..00551885, 6 bytes. Return the unmodified flag byte.
 std::uint8_t __cdecl model_frame_enabled_00551880() {
@@ -501,8 +500,9 @@ std::uint8_t __cdecl model_frame_enabled_00551880() {
       core::server_background_pending_00bf6e04);
 }
 
-// Main 00551890: void-mangled export returning clamped height in ST0.
-void __cdecl model_frame_height_00551890(std::uint32_t wheel) {
+// Main 00551890: void-mangled export returning clamped height in ST(0).
+extern "C" float __cdecl
+nr2003_network_model_frame_height_00551890_impl(std::uint32_t wheel) {
   float base = 0.0f;
   if (wheel == 0) {
     base = field<float>(model_frame_view_00bf6d74);
@@ -514,7 +514,7 @@ void __cdecl model_frame_height_00551890(std::uint32_t wheel) {
     const double origin = static_cast<double>(field<float>(model_frame_view_00bf6da4));
     base = static_cast<float>(wheel == 2 ? (origin + sway) : (origin - sway));
   }
-  double height = static_cast<double>(call_x87_wheel_query(model_frame_suspension_00560550, wheel)) +
+  double height = static_cast<double>(nr2003_network_model_frame_suspension_00560550_impl(wheel)) +
                   static_cast<double>(base);
   const double zero_val = static_cast<double>(nr::physics::track_zero_006ea454);
   const double min_val = static_cast<double>(field<float>(core::track_response_positive_scale_006f52cc));
@@ -523,9 +523,11 @@ void __cdecl model_frame_height_00551890(std::uint32_t wheel) {
   } else if (height < min_val) {
     height = min_val;
   }
-  const float result = static_cast<float>(height);
-  __asm { fld dword ptr [result] }
+  return static_cast<float>(height);
 }
+#if defined(_MSC_VER)
+#pragma comment(linker, "/alternatename:?model_frame_height_00551890@network@nr2003@@YAXI@Z=_nr2003_network_model_frame_height_00551890_impl")
+#endif
 
 // Main 004284F0, 25 bytes. Keep unsigned wrap and the single index read.
 void *__cdecl model_render_configuration_004284f0(void *state) {
@@ -572,7 +574,7 @@ void __cdecl select_model_render_frame_00551990(void *model) {
   for (std::uint32_t wheel = 0; wheel < 4; ++wheel) {
     const auto offset = wheel * sizeof(float);
     field<float>(base, 0x1558 + offset) =
-        call_x87_wheel_query(model_frame_height_00551890, wheel);
+        nr2003_network_model_frame_height_00551890_impl(wheel);
     field<float>(base, 0x1568 + offset) =
         call_x87_wheel_query(model_frame_lateral_00551920, wheel);
     field<float>(base, 0x1578 + offset) =

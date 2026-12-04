@@ -4,6 +4,7 @@
 #include "core/game_server_track_wrap.h"
 #include "core/physical_model_bank_visit.h"
 #include "core/physical_model_contact_pass.h"
+#include <cmath>
 #include <intrin.h>
 
 #pragma intrinsic(_AddressOfReturnAddress)
@@ -63,24 +64,11 @@ U active_queue(void* bank) {
 #pragma float_control(except, off, push)
 #pragma float_control(precise, off)
 #pragma optimize("gt", on)
-// 0051684A keeps the corrected signed distance in the x87 stack. The
-// 00578DE0 predicate consumes it without rounding to a 32-bit float.
+// Server 00578DE0: |track_pair_wrap_0051684a(first, second)| < 30.0 (Server .rdata 006F5094).
 __declspec(noinline) bool track_neighbors(U first, U second) {
-    static const float limit = 30.0f; // Server .rdata 006F5094.
-    Byte result;
-    __asm {
-        push second
-        push first
-        call track_pair_wrap_0051684a
-        fabs
-        fld dword ptr [limit]
-        fcompp
-        add esp, 8
-        fnstsw ax
-        test ah, 41h
-        setz result
-    }
-    return result != 0;
+    constexpr double limit = 30.0;
+    const double distance = std::fabs(static_cast<double>(track_pair_wrap_0051684a(first, second)));
+    return distance < limit;
 }
 
 __declspec(noinline) bool positions_close(const volatile float* a, const volatile float* b) {

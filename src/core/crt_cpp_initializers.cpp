@@ -650,16 +650,15 @@ long double read_environment_timer(unsigned char *timer) {
   return load_startup_record<const EnvironmentTime *>(timer)[0](timer);
 }
 
-// Keep the ordered x87 comparison and the second live clock read.
+// Ordered comparison returning x87 FPU status word bits (C0=0x0100, C2=0x0400, C3=0x4000).
 unsigned short
 compare_environment_time(long double now,
                          const volatile StartupRecordField<double> &deadline) {
-  unsigned short status;
-  __asm__ volatile("fcompl %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(now), "m"(deadline)
-                   : "st");
-  return status;
+  const long double target = static_cast<long double>(deadline.value);
+  if (now < target) return 0x0100u;
+  if (now > target) return 0x0000u;
+  if (now == target) return 0x4000u;
+  return 0x4500u;
 }
 
 long double remaining_environment_time(unsigned char *timer) {
@@ -2348,13 +2347,8 @@ bool cut_course_near_gate(std::uint32_t first, std::uint32_t second) {
   const auto distance =
       CRT_IMAGE(track_pair_forward_wrap_x87,
                 track_pair_forward_wrap_005168ba)(first, second);
-  static const double limit = 12.0;
-  std::uint16_t status;
-  __asm__ volatile("fcompl %2; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(distance), "m"(limit)
-                   : "st");
-  return (status & 0x0500u) == 0x0100u;
+  constexpr long double limit = 12.0L;
+  return distance < limit;
 }
 
 bool cut_course_within_gate(RuleReceiver259 *self, std::uint32_t lane,
@@ -2367,17 +2361,12 @@ bool cut_course_within_gate(RuleReceiver259 *self, std::uint32_t lane,
     return false;
 
   auto *const pose = cut_course_model_pose(lane);
-  std::uint16_t status;
-  __asm__ volatile("flds 0x40(%1); fcomps 4(%2); fnstsw %%ax"
-                   : "=a"(status)
-                   : "r"(pose), "r"(checkpoint)
-                   : "st", "memory");
-  if ((status & 0x4100u) == 0) {
-    __asm__ volatile("flds 0x40(%1); fcomps 8(%2); fnstsw %%ax"
-                     : "=a"(status)
-                     : "r"(pose), "r"(checkpoint)
-                     : "st", "memory");
-    if ((status & 0x0500u) == 0x0100u)
+  const float lateral = startup_record_field<float>(pose, 0x40).value;
+  const float min_lateral = startup_record_field<float>(checkpoint, 4).value;
+  if (lateral > min_lateral) {
+    const float lateral_recheck = startup_record_field<float>(pose, 0x40).value;
+    const float max_lateral = startup_record_field<float>(checkpoint, 8).value;
+    if (lateral_recheck < max_lateral)
       return true;
   }
 
@@ -2790,13 +2779,8 @@ unsigned char *timed_rule_pose(unsigned char *model) {
 
 // Both bodies stage a float distance but test its still-extended value.
 bool timed_rule_positive_distance(long double distance, volatile float &saved) {
-  static constexpr float zero = 0.0f;
-  std::uint16_t status;
-  __asm__ volatile("fsts %1; fcomps %3; fnstsw %%ax"
-                   : "=a"(status), "=m"(saved)
-                   : "t"(distance), "m"(zero)
-                   : "st");
-  return (status & 0x4100u) == 0;
+  saved = static_cast<float>(distance);
+  return distance > 0.0L;
 }
 
 template <bool Paired>
@@ -2824,13 +2808,10 @@ void __thiscall update_timed_rule_lane(RuleReceiver259 *self,
 
   const volatile double start =
       load_startup_record<double>(timed_rule_session(), 0x45c + 8 * lane);
-  static constexpr double grace = 1.0;
-  std::uint16_t status;
-  __asm__ volatile("fldl %2; faddl %3; fcompp; fnstsw %%ax"
-                   : "=a"(status)
-                   : "t"(timed_rule_race_clock()), "m"(start), "m"(grace)
-                   : "st");
-  if (status & 0x4100u)
+  constexpr long double grace = 1.0L;
+  const long double race_clock = timed_rule_race_clock();
+  const long double deadline = static_cast<long double>(start) + grace;
+  if (!(deadline > race_clock))
     return;
   if constexpr (Paired)
     if (paired_index == -1)
@@ -3203,12 +3184,10 @@ set_graphics_draw_behind_00441980(std::int32_t value) {
 
 __declspec(noinline) std::int32_t __cdecl
 derive_graphics_draw_behind_004414e0() {
-  long double scaled;
-  __asm__ volatile("fildl %1; fmull %2"
-                   : "=t"(scaled)
-                   : "m"(GraphicsDefault<620>::live()),
-                     "m"(CRT_IMAGE(graphics_draw_behind_scale_006ef4c0,
-                                   graphics_draw_behind_scale_006ee4c0)));
+  const long double scaled =
+      static_cast<long double>(GraphicsDefault<620>::live()) *
+      static_cast<long double>(CRT_IMAGE(graphics_draw_behind_scale_006ef4c0,
+                                         graphics_draw_behind_scale_006ee4c0));
   return set_graphics_draw_behind_00441980(static_cast<std::int32_t>(
       nr2003::core::binding_truncate_integer(scaled)));
 }
@@ -4410,28 +4389,33 @@ constexpr auto &progress_denominator_zero = CRT_IMAGE(
     nr::physics::track_constant_006ea4b0, game_expiration_threshold_006e94b0);
 
 [[gnu::always_inline]] inline long double load_progress_zero() {
-  long double result;
-  __asm__ volatile("flds %1" : "=t"(result) : "m"(progress_zero));
-  return result;
+  float value = 0.0f;
+  std::memcpy(&value, &progress_zero, sizeof(value));
+  return static_cast<long double>(value);
 }
 
-// Leave an in-range or unordered result in ST0 without rounding it.
-#define CRT_CLAMP_PROGRESS                                                     \
-  "fcoms %[zero]\n\t"                                                          \
-  "fnstsw %%ax\n\t"                                                            \
-  "testb $5, %%ah\n\t"                                                         \
-  "jp 1f\n\t"                                                                  \
-  "fstp %%st(0)\n\t"                                                           \
-  "flds %[zero]\n\t"                                                           \
-  "jmp 2f\n"                                                                   \
-  "1:\n\t"                                                                     \
-  "fcoms %[one]\n\t"                                                           \
-  "fnstsw %%ax\n\t"                                                            \
-  "testw $0x4100, %%ax\n\t"                                                    \
-  "jnz 2f\n\t"                                                                 \
-  "fstp %%st(0)\n\t"                                                           \
-  "flds %[one]\n"                                                              \
-  "2:"
+[[gnu::always_inline]] inline long double load_progress_one() {
+  float value = 0.0f;
+  std::memcpy(&value, &progress_one, sizeof(value));
+  return static_cast<long double>(value);
+}
+
+[[gnu::always_inline]] inline long double load_progress_denominator_zero() {
+  double value = 0.0;
+  std::memcpy(&value, &progress_denominator_zero, sizeof(value));
+  return static_cast<long double>(value);
+}
+
+// Clamp to [0.0, 1.0] while leaving in-range or unordered values unchanged.
+inline long double clamp_progress(long double value) {
+  const long double zero = load_progress_zero();
+  if (value < zero)
+    return zero;
+  const long double one = load_progress_one();
+  if (value > one)
+    return one;
+  return value;
+}
 
 long double __thiscall
 CRT_IMAGE(progress_time_004e2230,
@@ -4440,30 +4424,19 @@ CRT_IMAGE(progress_time_004e2230,
   if (!peer)
     return load_progress_zero();
 
-  // Round the sum to binary64; compare it while the fallback zero is live.
+  // Round the sum to binary64; compare against denominator_zero before dividing.
   // The division uses a fresh read of the second peer field.
-  double sum;
-  long double result;
-  __asm__ volatile("fldl %[first]\n\t"
-                   "faddl %[second]\n\t"
-                   "fstpl %[sum]\n\t"
-                   "flds %[zero]\n\t"
-                   "fldl %[sum]\n\t"
-                   "fcompl %[denominator_zero]\n\t"
-                   "fnstsw %%ax\n\t"
-                   "testw $0x4100, %%ax\n\t"
-                   "jnz 2f\n\t"
-                   "fstp %%st(0)\n\t"
-                   "fldl %[second]\n\t"
-                   "fdivl %[sum]\n\t"
-                   "fsubrs %[one]\n\t" CRT_CLAMP_PROGRESS
-                   : "=t"(result), [sum] "=m"(sum)
-                   : [first] "m"(startup_record_field<double>(peer, 0x10)),
-                     [second] "m"(startup_record_field<double>(peer, 0x18)),
-                     [denominator_zero] "m"(progress_denominator_zero),
-                     [zero] "m"(progress_zero), [one] "m"(progress_one)
-                   : "eax", "cc", "st(1)");
-  return result;
+  const double first = startup_record_field<double>(peer, 0x10).value;
+  const double second_initial = startup_record_field<double>(peer, 0x18).value;
+  const double sum = static_cast<double>(
+      static_cast<long double>(first) + static_cast<long double>(second_initial));
+  if (!(static_cast<long double>(sum) > load_progress_denominator_zero()))
+    return load_progress_zero();
+
+  const double second = startup_record_field<double>(peer, 0x18).value;
+  const long double progress =
+      load_progress_one() - (static_cast<long double>(second) / static_cast<long double>(sum));
+  return clamp_progress(progress);
 }
 
 long double __thiscall
@@ -4476,18 +4449,11 @@ CRT_IMAGE(progress_count_004e22b0,
   if (divisor <= 0)
     return load_progress_zero();
 
-  long double result;
-  __asm__ volatile(
-      "fildl %[numerator]\n\t"
-      "fidivl %[divisor]\n\t" CRT_CLAMP_PROGRESS
-      : "=t"(result)
-      : [numerator] "m"(startup_record_field<std::int32_t>(peer, 0x24)),
-        [divisor] "m"(divisor), [zero] "m"(progress_zero),
-        [one] "m"(progress_one)
-      : "eax", "cc");
-  return result;
+  const auto numerator = startup_record_field<std::int32_t>(peer, 0x24).value;
+  const long double ratio =
+      static_cast<long double>(numerator) / static_cast<long double>(divisor);
+  return clamp_progress(ratio);
 }
-#undef CRT_CLAMP_PROGRESS
 
 using ProgressMethod = long double(__thiscall *)(unsigned char *);
 constexpr ProgressMethod CRT_IMAGE(progress_time_methods_006f32f0,

@@ -54,7 +54,6 @@ foreach(role handler guard local_unwind notify)
 endforeach()
 set(NR2003_CONFIG_FLOAT_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/menus/config_application.cpp")
 set(NR2003_CONFIG_FLOAT_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/config_float_initializer.obj")
-set(NR2003_CONFIG_FLOAT_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/config_float_initializer.ll")
 add_custom_command(OUTPUT "${NR2003_CONFIG_FLOAT_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
     COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
@@ -67,15 +66,11 @@ add_custom_command(OUTPUT "${NR2003_CONFIG_FLOAT_OBJECT}"
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
         "$<$<CONFIG:Debug>:-g;-gcodeview>"
         -MMD -MF "${NR2003_CONFIG_FLOAT_OBJECT}.d"
-        -S -emit-llvm "${NR2003_CONFIG_FLOAT_SOURCE}" -o "${NR2003_CONFIG_FLOAT_IR}"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -O2 -fno-addrsig
-        -c "${NR2003_CONFIG_FLOAT_IR}" -o "${NR2003_CONFIG_FLOAT_OBJECT}"
+        -c "${NR2003_CONFIG_FLOAT_SOURCE}" -o "${NR2003_CONFIG_FLOAT_OBJECT}"
     DEPENDS "${NR2003_CONFIG_FLOAT_SOURCE}" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
     DEPFILE "${NR2003_CONFIG_FLOAT_OBJECT}.d"
-    BYPRODUCTS "${NR2003_CONFIG_FLOAT_IR}"
     COMMAND_EXPAND_LISTS VERBATIM)
 set(NR2003_CONFIG_HEAP_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/config/$<CONFIG>/config_heap_resize.obj")
-set(NR2003_CONFIG_HEAP_IR "${CMAKE_CURRENT_BINARY_DIR}/config/$<CONFIG>/config_heap_resize.ll")
 add_custom_command(OUTPUT "${NR2003_CONFIG_HEAP_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/config/$<CONFIG>"
     COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
@@ -86,12 +81,9 @@ add_custom_command(OUTPUT "${NR2003_CONFIG_HEAP_OBJECT}"
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
         "$<$<CONFIG:Debug>:-g;-gcodeview>"
         -MMD -MF "${NR2003_CONFIG_HEAP_OBJECT}.d"
-        -S -emit-llvm "${NR2003_CONFIG_FLOAT_SOURCE}" -o "${NR2003_CONFIG_HEAP_IR}"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -O2 -fno-addrsig
-        -c "${NR2003_CONFIG_HEAP_IR}" -o "${NR2003_CONFIG_HEAP_OBJECT}"
+        -c "${NR2003_CONFIG_FLOAT_SOURCE}" -o "${NR2003_CONFIG_HEAP_OBJECT}"
     DEPENDS "${NR2003_CONFIG_FLOAT_SOURCE}" "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
     DEPFILE "${NR2003_CONFIG_HEAP_OBJECT}.d"
-    BYPRODUCTS "${NR2003_CONFIG_HEAP_IR}"
     COMMAND_EXPAND_LISTS VERBATIM)
 set(NR2003_CONFIG_STRICT_OBJECTS)
 foreach(unit config_descriptor_math config_native_exports config_float_startup)

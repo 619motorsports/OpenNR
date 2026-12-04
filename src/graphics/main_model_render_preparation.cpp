@@ -65,15 +65,20 @@ const std::uint32_t material_auxiliary_006f55c0[] = {
     0, 0,          0,          0x3f000000, 0,          0};
 } // namespace
 
-// 0050FBF0 returns the Float32 load in ST0 without rounding it again.
-void __cdecl track_material_auxiliary_0050fbf0(std::uint32_t surface) {
-  const auto *const value = surface < 20 ? material_auxiliary_006f55c0 + surface
-                                         : &track_zero_006ea454;
-  __asm {
-        mov eax, value
-        fld dword ptr [eax]
-  }
+// Server 0050FBF0: returns the Float32 material auxiliary value in ST(0).
+// Aliased to the void-mangled C++ symbol expected by callers.
+extern "C" float __cdecl nr2003_server_track_material_auxiliary_0050fbf0_impl(
+    std::uint32_t surface) {
+  const std::uint32_t bits =
+      surface < 20 ? material_auxiliary_006f55c0[surface] : track_zero_006ea454;
+  float result = 0.0f;
+  std::memcpy(&result, &bits, sizeof(result));
+  return result;
 }
+#if defined(_MSC_VER)
+#pragma comment(linker, "/alternatename:?track_material_auxiliary_0050fbf0@server@nr2003@@YAXI@Z=_nr2003_server_track_material_auxiliary_0050fbf0_impl")
+#endif
+void __cdecl track_material_auxiliary_0050fbf0(std::uint32_t surface);
 
 std::uint32_t __cdecl
 emit_model_render_sparks_00583530(void *position, void *velocity, std::uint32_t,

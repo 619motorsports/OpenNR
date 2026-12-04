@@ -23,10 +23,20 @@ std::uint32_t __fastcall load_track_setup_00558aa0(std::uint8_t *, void *,
                                                    const char *);
 std::int32_t __fastcall unpack_track_settings_words_00558830(
     std::uint8_t *, void *, int, unsigned long, void *, std::uint32_t);
+std::uint32_t __fastcall read_replay_preset_names_005591f0(
+    std::uint8_t *, void *, const char *, const char *, char *, char *, char *);
+std::uint32_t __fastcall save_replay_preset_names_005592b0(
+    std::uint8_t *, void *, const char *, const char *, const char *,
+    const char *, const char *);
+std::uint32_t __fastcall load_replay_preset_setups_00559470(std::uint8_t *,
+                                                            void *,
+                                                            const char *,
+                                                            void *);
 void __cdecl build_player_directory_00445080(char *, std::uint32_t);
 namespace {
 
 struct CarSetupEntry {
+  char filename[160];
   char stem[128];
   char display_name[128];
   char full_path[MAX_PATH];
@@ -55,12 +65,17 @@ struct CarSetupState {
   bool dirty;                      // [self + 0x4dd] unsaved edits flag
   bool setup_loaded;               // true once working_setup copied from 0x00C055C0
   char track_dir[64];              // active track folder (e.g. "daytona")
+  char player_dir[128];            // active player folder (e.g. "Player")
   char user_setups_dir[MAX_PATH];  // <home>\players\<player>\setups\<track>
+  char qualify_setup_name[260];    // [self + 0xbd] PLSD slot 0 (leading '\' = track preset)
+  char race_setup_name[260];       // [self + 0x1bd] PLSD slot 1
+  char default_setup_name[260];    // [self + 0x2bd] PLSD slot 2
+  char current_setup_name[260];    // [self + 0x3bd] active setup preset key
   CarSetupEntry setups[128];       // enumerated user + track setups
   std::int32_t setup_count;
   std::int32_t current_setup_idx;
-  std::int32_t qualify_setup_idx;
-  std::int32_t race_setup_idx;
+  std::int32_t qualify_setup_idx;  // -1 = <-None->, >= 0 = index into setups[]
+  std::int32_t race_setup_idx;     // -1 = <-None->, >= 0 = index into setups[]
   alignas(4) std::uint8_t working_setup[0xF00]; // [self + 0x4e2], 0xEFD bytes
 };
 
@@ -1096,10 +1111,69 @@ inline void carsetup_append_ascii_list(void *list_ctrl, const char *text) {
   menus::append_file_list_text_00606460(list_ctrl, nullptr, wide);
 }
 
+// Ensure setup + 0x2E0 (ext) and + 0x2EC (<ext>.def) are populated.
+inline void carsetup_ensure_def_filename(std::uint8_t *setup) {
+  if (!setup)
+    return;
+  char *const ext_slot = reinterpret_cast<char *>(setup + 0x2e0u);
+  if (ext_slot[0] == '\0') {
+    std::snprintf(ext_slot, 12u, "%s",
+                  carsetup_state.is_arcade ? "cup.acd" : "cup.sim");
+  }
+  char *const def_slot = reinterpret_cast<char *>(setup + 0x2ecu);
+  if (def_slot[0] == '\0') {
+    std::snprintf(def_slot, 256u, "%s.def", ext_slot);
+  }
+}
+
+// Format the stock PLSD preset key for a CarSetupEntry:
+// track presets carry a leading '\' (e.g. "\fast.cup.sim"),
+// user setups are plain filenames (e.g. "my_setup.cup.sim").
+inline void carsetup_entry_preset_key(const CarSetupEntry &e, char *out,
+                                      std::size_t cap) {
+  if (!out || cap == 0u)
+    return;
+  if (e.is_user) {
+    std::snprintf(out, cap, "%s", e.filename);
+  } else {
+    std::snprintf(out, cap, "\\%s", e.filename);
+  }
+}
+
+// Match a PLSD preset key (e.g. "\fast.cup.sim", "my_setup.cup.sim",
+// "<fast>", or stem) against carsetup_state.setups[]. Returns -1 for empty or
+// "-NONE-".
+inline std::int32_t carsetup_find_by_preset_name(const char *preset_name) {
+  if (!preset_name || preset_name[0] == '\0' ||
+      ::_stricmp(preset_name, "-NONE-") == 0) {
+    return -1;
+  }
+  const bool want_track = (preset_name[0] == '\\');
+  const char *const target = want_track ? (preset_name + 1) : preset_name;
+  for (std::int32_t i = 0; i < carsetup_state.setup_count; ++i) {
+    const auto &e = carsetup_state.setups[i];
+    if (e.is_user == !want_track &&
+        (::_stricmp(e.filename, target) == 0 ||
+         ::_stricmp(e.stem, target) == 0)) {
+      return i;
+    }
+  }
+  for (std::int32_t i = 0; i < carsetup_state.setup_count; ++i) {
+    const auto &e = carsetup_state.setups[i];
+    if (::_stricmp(e.filename, target) == 0 ||
+        ::_stricmp(e.display_name, preset_name) == 0 ||
+        ::_stricmp(e.stem, target) == 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
 // Resolve current track directory and ensure <home>\players\<player>\setups\<track>
 // exists.
 void carsetup_resolve_dirs() {
   carsetup_state.track_dir[0] = '\0';
+  carsetup_state.player_dir[0] = '\0';
   carsetup_state.user_setups_dir[0] = '\0';
 
   const char *const home = file_home_directory_005cfd1a();
@@ -1114,13 +1188,10 @@ void carsetup_resolve_dirs() {
                   "%s", active_track);
   }
 
-  // 2) Fallback: extract track folder from working_setup + 0x3ec / + 0x4f1.
+  // 2) Fallback: extract track folder from working_setup + 0x4f1 (STGH track).
   if (carsetup_state.track_dir[0] == '\0') {
-    const char *cand =
-        reinterpret_cast<const char *>(carsetup_state.working_setup + 0x3ecu);
-    if (cand[0] == '\0') {
-      cand = reinterpret_cast<const char *>(carsetup_state.working_setup + 0x4f1u);
-    }
+    const char *const cand =
+        reinterpret_cast<const char *>(carsetup_state.working_setup + 0x4f1u);
     if (cand[0] != '\0') {
       const char *slash = std::strrchr(cand, '\\');
       const char *fslash = std::strrchr(cand, '/');
@@ -1158,6 +1229,8 @@ void carsetup_resolve_dirs() {
   }
   if (cur_player[0] == '\0')
     std::snprintf(cur_player, sizeof(cur_player), "Player");
+  std::snprintf(carsetup_state.player_dir, sizeof(carsetup_state.player_dir),
+                "%s", cur_player);
 
   // 3) Fallback: read TrackDir from players\<player>\player.ini ["Single Race"] / ["Testing"].
   if (carsetup_state.track_dir[0] == '\0') {
@@ -1189,12 +1262,13 @@ void carsetup_resolve_dirs() {
   ::CreateDirectoryA(carsetup_state.user_setups_dir, nullptr);
 }
 
-// Stock NR2003.exe 0047FA80 / 0047FDB0 / 00481EA0 / 00482130:
+// Stock NR2003.exe 0047FA80 / 00480070 / 00480200 / 004803A0:
 // 1) Scan read-only track default setups (<home>\tracks\<track>\*.<ext>) first
 //    (kind = 2): strip ".<ext>" and wrap in angle brackets "<name>".
 // 2) Scan user setups (<home>\players\<player>\setups\<track>\*.<ext>) second
 //    (kind = 4): skip "savefile.<ext>", strip ".<ext>", display plain "name".
-// Populate lstCurrentSetup, lstQualifySetup, lstRaceSetup.
+// Populate lstCurrentSetup (setups[0..N-1]) and lstQualifySetup / lstRaceSetup
+// (index 0 = "<-None->", indices 1..N = setups[0..N-1]).
 void carsetup_populate_setups_0047fdb0(const char *select_name) {
   carsetup_resolve_dirs();
   carsetup_state.setup_count = 0;
@@ -1223,6 +1297,7 @@ void carsetup_populate_setups_0047fdb0(const char *select_name) {
       if (carsetup_state.setup_count >= 128)
         break;
       auto &e = carsetup_state.setups[carsetup_state.setup_count++];
+      std::snprintf(e.filename, sizeof(e.filename), "%s", fd.cFileName);
       std::snprintf(e.stem, sizeof(e.stem), "%s", fd.cFileName);
       carsetup_strip_ext_00482130(e.stem, ext);
       if (is_user) {
@@ -1245,43 +1320,55 @@ void carsetup_populate_setups_0047fdb0(const char *select_name) {
   scan_dir(track_dir_path, false);
   scan_dir(carsetup_state.user_setups_dir, true);
 
-  std::int32_t match_idx = (carsetup_state.setup_count > 0) ? 0 : -1;
-  if (select_name && select_name[0] != '\0') {
+  const char *const cur_target =
+      (select_name && select_name[0] != '\0')
+          ? select_name
+          : carsetup_state.current_setup_name;
+  std::int32_t match_idx = carsetup_find_by_preset_name(cur_target);
+  if (match_idx < 0 && carsetup_state.setup_count > 0)
+    match_idx = 0;
+
+  carsetup_state.current_setup_idx = match_idx;
+  carsetup_state.qualify_setup_idx =
+      carsetup_find_by_preset_name(carsetup_state.qualify_setup_name);
+  carsetup_state.race_setup_idx =
+      carsetup_find_by_preset_name(carsetup_state.race_setup_name);
+
+  if (carsetup_state.lst_current_setup) {
+    menus::clear_file_list_control_006063b0(carsetup_state.lst_current_setup,
+                                            nullptr);
     for (std::int32_t i = 0; i < carsetup_state.setup_count; ++i) {
-      if (::_stricmp(carsetup_state.setups[i].display_name, select_name) == 0 ||
-          ::_stricmp(carsetup_state.setups[i].stem, select_name) == 0) {
-        match_idx = i;
-        break;
-      }
+      carsetup_append_ascii_list(carsetup_state.lst_current_setup,
+                                 carsetup_state.setups[i].display_name);
+    }
+    if (carsetup_state.current_setup_idx >= 0 &&
+        carsetup_state.current_setup_idx < carsetup_state.setup_count) {
+      menus::set_file_list_selection_00606850(
+          carsetup_state.lst_current_setup, nullptr,
+          static_cast<Word>(carsetup_state.current_setup_idx));
     }
   }
 
-  auto fill_list = [&](void *lst, std::int32_t sel) {
+  auto fill_preset_list = [&](void *lst, std::int32_t setup_idx) {
     if (!lst)
       return;
     menus::clear_file_list_control_006063b0(lst, nullptr);
+    carsetup_append_ascii_list(lst, "<-None->");
     for (std::int32_t i = 0; i < carsetup_state.setup_count; ++i) {
       carsetup_append_ascii_list(lst, carsetup_state.setups[i].display_name);
     }
-    if (sel >= 0 && sel < carsetup_state.setup_count) {
-      menus::set_file_list_selection_00606850(lst, nullptr,
-                                              static_cast<Word>(sel));
-    }
+    const std::int32_t sel =
+        (setup_idx >= 0 && setup_idx < carsetup_state.setup_count)
+            ? (setup_idx + 1)
+            : 0;
+    menus::set_file_list_selection_00606850(lst, nullptr,
+                                            static_cast<Word>(sel));
   };
 
-  carsetup_state.current_setup_idx = match_idx;
-  if (carsetup_state.qualify_setup_idx < 0 ||
-      carsetup_state.qualify_setup_idx >= carsetup_state.setup_count) {
-    carsetup_state.qualify_setup_idx = match_idx;
-  }
-  if (carsetup_state.race_setup_idx < 0 ||
-      carsetup_state.race_setup_idx >= carsetup_state.setup_count) {
-    carsetup_state.race_setup_idx = match_idx;
-  }
-
-  fill_list(carsetup_state.lst_current_setup, carsetup_state.current_setup_idx);
-  fill_list(carsetup_state.lst_qualify_setup, carsetup_state.qualify_setup_idx);
-  fill_list(carsetup_state.lst_race_setup, carsetup_state.race_setup_idx);
+  fill_preset_list(carsetup_state.lst_qualify_setup,
+                   carsetup_state.qualify_setup_idx);
+  fill_preset_list(carsetup_state.lst_race_setup,
+                   carsetup_state.race_setup_idx);
 }
 
 // Write working_setup in stock PIFF STGP v5 format (STGH + STGD + STGT + CRC16),
@@ -1361,7 +1448,14 @@ bool carsetup_load_entry(void *self, std::int32_t idx) {
         "Unable to load the selected car setup file."));
     return false;
   }
+  // Stock 005596D0 / 004811DC: record loaded preset key in setup + 0x3EC and
+  // current_setup_name (leading '\' for read-only track presets).
+  carsetup_entry_preset_key(e, carsetup_state.current_setup_name,
+                            sizeof(carsetup_state.current_setup_name));
+  std::snprintf(reinterpret_cast<char *>(temp + 0x3ecu), 256u, "%s",
+                carsetup_state.current_setup_name);
   std::memcpy(carsetup_state.working_setup, temp, 0xefdu);
+  carsetup_ensure_def_filename(carsetup_state.working_setup);
   apply_setup_calibration_00425ad0(carsetup_state.working_setup);
   refresh_live_setup_00425c20(carsetup_state.working_setup);
   finish_session_setup_calibration_00558770(carsetup_state.working_setup);
@@ -1372,7 +1466,7 @@ bool carsetup_load_entry(void *self, std::int32_t idx) {
   return true;
 }
 
-// Stock NR2003.exe 00480C60: ddnCurrentSetup / ddnQualifySetup / ddnRaceSetup.
+// Stock NR2003.exe 00480E60: ddnCurrentSetup loads the selected setup.
 void __fastcall carsetup_ddn_current_00480c60(void *self, void *,
                                               Word payload) {
   std::int32_t sel = static_cast<std::int32_t>(payload);
@@ -1384,38 +1478,49 @@ void __fastcall carsetup_ddn_current_00480c60(void *self, void *,
   carsetup_load_entry(self, sel);
 }
 
-void __fastcall carsetup_ddn_qualify_00480c60(void *self, void *,
-                                              Word payload) {
+// Stock NR2003.exe 00480C60: ddnQualifySetup selects the Qualifying preset
+// (index 0 = "<-None->", indices 1..N = setups[0..N-1]) without altering the
+// active working setup or lstCurrentSetup.
+void __fastcall carsetup_ddn_qualify_00480c60(void *, void *, Word payload) {
   std::int32_t sel = static_cast<std::int32_t>(payload);
-  if ((sel < 0 || sel >= carsetup_state.setup_count) &&
+  if ((sel < 0 || sel > carsetup_state.setup_count) &&
       carsetup_state.lst_qualify_setup) {
     sel = menus::file_list_child_selection_00606840(
         carsetup_state.lst_qualify_setup, nullptr);
   }
-  if (sel >= 0 && sel < carsetup_state.setup_count) {
-    carsetup_state.qualify_setup_idx = sel;
-    carsetup_load_entry(self, sel);
-    if (carsetup_state.lst_current_setup) {
-      menus::set_file_list_selection_00606850(carsetup_state.lst_current_setup,
-                                              nullptr, static_cast<Word>(sel));
-    }
+  if (sel <= 0 || sel > carsetup_state.setup_count) {
+    carsetup_state.qualify_setup_idx = -1;
+    std::snprintf(carsetup_state.qualify_setup_name,
+                  sizeof(carsetup_state.qualify_setup_name), "-NONE-");
+  } else {
+    const std::int32_t idx = sel - 1;
+    carsetup_state.qualify_setup_idx = idx;
+    carsetup_entry_preset_key(carsetup_state.setups[idx],
+                              carsetup_state.qualify_setup_name,
+                              sizeof(carsetup_state.qualify_setup_name));
   }
 }
 
-void __fastcall carsetup_ddn_race_00480c60(void *self, void *, Word payload) {
+// Stock NR2003.exe 00480D60: ddnRaceSetup selects the Race preset
+// (index 0 = "<-None->", indices 1..N = setups[0..N-1]) without altering the
+// active working setup or lstCurrentSetup.
+void __fastcall carsetup_ddn_race_00480c60(void *, void *, Word payload) {
   std::int32_t sel = static_cast<std::int32_t>(payload);
-  if ((sel < 0 || sel >= carsetup_state.setup_count) &&
+  if ((sel < 0 || sel > carsetup_state.setup_count) &&
       carsetup_state.lst_race_setup) {
     sel = menus::file_list_child_selection_00606840(
         carsetup_state.lst_race_setup, nullptr);
   }
-  if (sel >= 0 && sel < carsetup_state.setup_count) {
-    carsetup_state.race_setup_idx = sel;
-    carsetup_load_entry(self, sel);
-    if (carsetup_state.lst_current_setup) {
-      menus::set_file_list_selection_00606850(carsetup_state.lst_current_setup,
-                                              nullptr, static_cast<Word>(sel));
-    }
+  if (sel <= 0 || sel > carsetup_state.setup_count) {
+    carsetup_state.race_setup_idx = -1;
+    std::snprintf(carsetup_state.race_setup_name,
+                  sizeof(carsetup_state.race_setup_name), "-NONE-");
+  } else {
+    const std::int32_t idx = sel - 1;
+    carsetup_state.race_setup_idx = idx;
+    carsetup_entry_preset_key(carsetup_state.setups[idx],
+                              carsetup_state.race_setup_name,
+                              sizeof(carsetup_state.race_setup_name));
   }
 }
 
@@ -1443,10 +1548,11 @@ void __fastcall carsetup_btn_save_as_00481d40(void *, void *) {
     return;
   }
   carsetup_state.dirty = false;
-  char stem[260] = {};
-  std::snprintf(stem, sizeof(stem), "%s", name_buf);
-  carsetup_strip_ext_00482130(stem, ext);
-  carsetup_populate_setups_0047fdb0(stem);
+  std::snprintf(carsetup_state.current_setup_name,
+                sizeof(carsetup_state.current_setup_name), "%s", name_buf);
+  std::snprintf(reinterpret_cast<char *>(carsetup_state.working_setup + 0x3ecu),
+                256u, "%s", name_buf);
+  carsetup_populate_setups_0047fdb0(name_buf);
 }
 
 // Stock NR2003.exe 00481B00 / 004810BE: btnSave -> overwrite user setup or
@@ -1461,6 +1567,11 @@ void __fastcall carsetup_btn_save_00481b00(void *self, void *) {
           "Unable to save car setup file."));
       return;
     }
+    carsetup_entry_preset_key(e, carsetup_state.current_setup_name,
+                              sizeof(carsetup_state.current_setup_name));
+    std::snprintf(
+        reinterpret_cast<char *>(carsetup_state.working_setup + 0x3ecu), 256u,
+        "%s", carsetup_state.current_setup_name);
     carsetup_state.dirty = false;
     return;
   }
@@ -1485,7 +1596,18 @@ void __fastcall carsetup_btn_delete_004818d0(void *, void *) {
           reinterpret_cast<const std::uint8_t *>(prompt)) != 0xabeu) {
     return;
   }
+  char deleted_key[260] = {};
+  carsetup_entry_preset_key(e, deleted_key, sizeof(deleted_key));
   ::DeleteFileA(e.full_path);
+  if (::_stricmp(carsetup_state.qualify_setup_name, deleted_key) == 0) {
+    std::snprintf(carsetup_state.qualify_setup_name,
+                  sizeof(carsetup_state.qualify_setup_name), "-NONE-");
+  }
+  if (::_stricmp(carsetup_state.race_setup_name, deleted_key) == 0) {
+    std::snprintf(carsetup_state.race_setup_name,
+                  sizeof(carsetup_state.race_setup_name), "-NONE-");
+  }
+  carsetup_state.current_setup_name[0] = '\0';
   carsetup_populate_setups_0047fdb0(nullptr);
 }
 
@@ -1557,12 +1679,28 @@ void __fastcall carsetup_btn_back_00481620(void *self, void *) {
   menus::pop_application_view_005fb000(self, nullptr);
 }
 
-// Stock 0x004812E0 (vtable[33] OnAdvance / btnDone) + 0x00571100:
+// Stock 0x004812E0 (vtable[33] OnAdvance / btnDone) + 0x00571100 + 0x005592B0
+// + 0x00559470:
 // Calibrate the working setup, submit it via task queue 0x00C6B480 (payload
 // 0x00C680B0 -> cb_005bb150 -> copies to 0x00C055C0 & recalibrates physics),
-// and return to the previous screen.
+// persist the selected Qualify/Race/Default preset names to <ext>.def (PLSD),
+// reload the preset buffers (0x00C01528 / 0x00C02430 / 0x00C04250), and return.
 Word __fastcall carsetup_btn_done_004812e0(void *self, void *) {
   if (carsetup_state.setup_loaded) {
+    if (carsetup_state.current_setup_name[0] == '\0' &&
+        carsetup_state.current_setup_idx >= 0 &&
+        carsetup_state.current_setup_idx < carsetup_state.setup_count) {
+      carsetup_entry_preset_key(
+          carsetup_state.setups[carsetup_state.current_setup_idx],
+          carsetup_state.current_setup_name,
+          sizeof(carsetup_state.current_setup_name));
+    }
+    if (carsetup_state.current_setup_name[0] != '\0') {
+      std::snprintf(
+          reinterpret_cast<char *>(carsetup_state.working_setup + 0x3ecu), 256u,
+          "%s", carsetup_state.current_setup_name);
+    }
+    carsetup_ensure_def_filename(carsetup_state.working_setup);
     apply_setup_calibration_00425ad0(carsetup_state.working_setup);
     finish_session_setup_calibration_00558770(carsetup_state.working_setup);
 
@@ -1578,6 +1716,35 @@ Word __fastcall carsetup_btn_done_004812e0(void *self, void *) {
     if (game_background_phase_0055a5a0() < 4) {
       std::memcpy(arena_cell(0x00c055c0u), carsetup_state.working_setup,
                   0xefdu);
+    }
+
+    // Stock 0x004814F6..0x0048153C: persist Qualify/Race/Default preset names
+    // into players\<player>\setups\<track>\<ext>.def (PLSD) and reload the
+    // preset slots (0x00C01528 / 0x00C02430 / 0x00C04250) on a scratch copy so
+    // session transitions and future sessions apply the user's selected setups.
+    if (carsetup_state.player_dir[0] != '\0' &&
+        carsetup_state.track_dir[0] != '\0') {
+      std::snprintf(carsetup_state.default_setup_name,
+                    sizeof(carsetup_state.default_setup_name), "%s",
+                    carsetup_state.current_setup_name);
+      if (carsetup_state.qualify_setup_name[0] == '\0') {
+        std::snprintf(carsetup_state.qualify_setup_name,
+                      sizeof(carsetup_state.qualify_setup_name), "-NONE-");
+      }
+      if (carsetup_state.race_setup_name[0] == '\0') {
+        std::snprintf(carsetup_state.race_setup_name,
+                      sizeof(carsetup_state.race_setup_name), "-NONE-");
+      }
+      alignas(4) std::uint8_t scratch_setup[0xF00];
+      std::memcpy(scratch_setup, carsetup_state.working_setup, 0xefdu);
+      carsetup_ensure_def_filename(scratch_setup);
+      save_replay_preset_names_005592b0(
+          scratch_setup, nullptr, carsetup_state.player_dir,
+          carsetup_state.track_dir, carsetup_state.qualify_setup_name,
+          carsetup_state.race_setup_name, carsetup_state.default_setup_name);
+      load_replay_preset_setups_00559470(
+          scratch_setup, nullptr, carsetup_state.player_dir,
+          carsetup_state.track_dir);
     }
   }
   carsetup_state.dirty = false;
@@ -1608,10 +1775,34 @@ Word __fastcall carsetup_on_open_0047ccd0(void *self, void *) {
 
   // Snapshot active car setup from 0x00C055C0 (0xEFD bytes) and calibrate.
   std::memcpy(carsetup_state.working_setup, arena_cell(0x00c055c0u), 0xefdu);
+  carsetup_ensure_def_filename(carsetup_state.working_setup);
   apply_setup_calibration_00425ad0(carsetup_state.working_setup);
   refresh_live_setup_00425c20(carsetup_state.working_setup);
   finish_session_setup_calibration_00558770(carsetup_state.working_setup);
   carsetup_state.setup_loaded = true;
+
+  // Stock 0x0047F916..0x0047F99E: resolve dirs and read saved Qualify / Race /
+  // Default preset names from players\<player>\setups\<track>\<ext>.def (PLSD).
+  carsetup_resolve_dirs();
+  std::snprintf(carsetup_state.qualify_setup_name,
+                sizeof(carsetup_state.qualify_setup_name), "-NONE-");
+  std::snprintf(carsetup_state.race_setup_name,
+                sizeof(carsetup_state.race_setup_name), "-NONE-");
+  read_replay_preset_names_005591f0(
+      carsetup_state.working_setup, nullptr, carsetup_state.player_dir,
+      carsetup_state.track_dir, carsetup_state.qualify_setup_name,
+      carsetup_state.race_setup_name, carsetup_state.default_setup_name);
+  const char *const active_name =
+      reinterpret_cast<const char *>(carsetup_state.working_setup + 0x3ecu);
+  const bool had_active_name = (active_name[0] != '\0');
+  if (had_active_name) {
+    std::snprintf(carsetup_state.current_setup_name,
+                  sizeof(carsetup_state.current_setup_name), "%s", active_name);
+  } else if (carsetup_state.default_setup_name[0] != '\0') {
+    std::snprintf(carsetup_state.current_setup_name,
+                  sizeof(carsetup_state.current_setup_name), "%s",
+                  carsetup_state.default_setup_name);
+  }
 
   if (void *const resource = field<void *>(self, 0x20)) {
     // Base widgets (stock 0x0047CE30)
@@ -1727,8 +1918,17 @@ Word __fastcall carsetup_on_open_0047ccd0(void *self, void *) {
   // Bind btnBack (btnRed -> OnBack) & btnAdvance (btnGreen -> OnAdvance/Done).
   const Word ok = ui_screen_on_open_004c1290(self, nullptr);
 
-  // Enumerate player & track .sim/.acd setups into all three dropdowns.
+  // Enumerate player & track .sim/.acd setups into all three dropdowns,
+  // selecting the active setup and saved Qualify / Race presets.
   carsetup_populate_setups_0047fdb0(nullptr);
+
+  // If active_setup (0x00C055C0) had no loaded preset name yet but the player
+  // has a saved default setup, load and apply it immediately upon entering
+  // Garage so the displayed values and car setup match the saved default.
+  if (!had_active_name && carsetup_state.default_setup_name[0] != '\0' &&
+      carsetup_state.current_setup_idx >= 0) {
+    carsetup_load_entry(self, carsetup_state.current_setup_idx);
+  }
 
   // Activate tab 0 (hides tabs 1 & 2 and unused subpanels) & populate values.
   if (!carsetup_state.is_arcade) {
