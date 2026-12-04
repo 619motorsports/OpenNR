@@ -57,7 +57,7 @@ set(NR2003_CONFIG_FLOAT_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/config
 set(NR2003_CONFIG_FLOAT_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/config_float_initializer.ll")
 add_custom_command(OUTPUT "${NR2003_CONFIG_FLOAT_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -fomit-frame-pointer -ffunction-sections -fno-stack-protector
         -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387
@@ -78,7 +78,7 @@ set(NR2003_CONFIG_HEAP_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/config/$<CONFIG>/conf
 set(NR2003_CONFIG_HEAP_IR "${CMAKE_CURRENT_BINARY_DIR}/config/$<CONFIG>/config_heap_resize.ll")
 add_custom_command(OUTPUT "${NR2003_CONFIG_HEAP_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/config/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -fomit-frame-pointer -ffunction-sections -fno-stack-protector
         -mno-sse -mno-sse2 -DNR2003_CONFIG_HEAP_RESIZE_ONLY=1
@@ -99,7 +99,7 @@ foreach(unit config_descriptor_math config_native_exports config_float_startup)
     list(APPEND NR2003_CONFIG_STRICT_OBJECTS "${object}")
     add_custom_command(OUTPUT "${object}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/config/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
             -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig -ffunction-sections
             -DNR2003_EXTENDED_X87=1 -DWIN32_LEAN_AND_MEAN -DWIN32=1 -D_MT -D_DLL
             -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387

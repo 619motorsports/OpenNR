@@ -1,7 +1,7 @@
 set(NR2003_X87_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/session_engine_polynomial_005a3be0.obj")
 add_custom_command(OUTPUT "${NR2003_X87_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
         -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
@@ -14,7 +14,7 @@ target_sources(nr2003_recovered PRIVATE "${NR2003_X87_OBJECT}")
 set(NR2003_UNIFORM_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/random_uniform_extended.obj")
 add_custom_command(OUTPUT "${NR2003_UNIFORM_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
         -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
@@ -29,7 +29,7 @@ foreach(part IN ITEMS random control_services)
     set(object "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/rendserv_${part}.obj")
     add_custom_command(OUTPUT "${object}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
             -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
             -frounding-math -ffp-exception-behavior=strict
             -mno-sse -mfpmath=387 -fno-addrsig -O2
@@ -45,7 +45,7 @@ endforeach()
 set(NR2003_VEHICLE_STATE_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/vehicle_state_extended.obj")
 add_custom_command(OUTPUT "${NR2003_VEHICLE_STATE_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -DNR2003_EXTENDED_X87=1 -DWIN32=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
         -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
@@ -69,7 +69,7 @@ foreach(recording_unit IN ITEMS recording_playback recording_replay_effects)
     set(recording_object "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${recording_unit}_extended.obj")
     add_custom_command(OUTPUT "${recording_object}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -fasm-blocks
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -fasm-blocks
             -DNR2003_EXTENDED_X87=1 -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX
             -mlong-double-80 -fno-fast-math -ffp-contract=off
             -frounding-math -ffp-exception-behavior=strict
@@ -87,7 +87,7 @@ endforeach()
 set(NR2003_RECORDING_LIFECYCLE_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/recording_lifecycle_extended.obj")
 add_custom_command(OUTPUT "${NR2003_RECORDING_LIFECYCLE_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -DNR2003_EXTENDED_X87=1 -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX
         -mlong-double-80 -fno-fast-math -ffp-contract=off
         -frounding-math -ffp-exception-behavior=strict
@@ -106,7 +106,7 @@ set_property(TARGET nr2003_recovered PROPERTY INTERPROCEDURAL_OPTIMIZATION FALSE
 set(NR2003_GRAPHICS_X87_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/ogl_material_draw_extended.obj")
 add_custom_command(OUTPUT "${NR2003_GRAPHICS_X87_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
         -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
@@ -122,7 +122,7 @@ target_sources(nr2003_recovered PRIVATE "${NR2003_GRAPHICS_X87_OBJECT}")
 set(NR2003_MAIN_MODEL_X87_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/main_model_render_state_x87.obj")
 add_custom_command(OUTPUT "${NR2003_MAIN_MODEL_X87_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
         -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
@@ -138,7 +138,7 @@ target_sources(nr2003_recovered PRIVATE "${NR2003_MAIN_MODEL_X87_OBJECT}")
 set(NR2003_PHYSICS_X87_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/damage_extended.obj")
 add_custom_command(OUTPUT "${NR2003_PHYSICS_X87_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -DNR2003_EXTENDED_X87=1 -mlong-double-80 -fno-fast-math -ffp-contract=off
         -fno-omit-frame-pointer -mno-sse -mfpmath=387 -fno-addrsig -O2
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
@@ -929,7 +929,7 @@ foreach(NR2003_EXTENDED_UNIT IN ITEMS session_model_type_predicate track_materia
     endif()
     add_custom_command(OUTPUT "${NR2003_EXTENDED_OBJECT}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
             -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
             -fno-omit-frame-pointer -fno-delete-null-pointer-checks
             -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387
@@ -987,7 +987,7 @@ foreach(NR2003_RANDOM_UNIT IN ITEMS random_seed random_integer)
     set(NR2003_RANDOM_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/random/$<CONFIG>/${NR2003_RANDOM_UNIT}_cpp.obj")
     add_custom_command(OUTPUT "${NR2003_RANDOM_OBJECT}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/random/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -march=i386 -std=c++17
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -march=i386 -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
             -fno-omit-frame-pointer -mno-sse -fno-addrsig -O2
             "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>" -Wall -Wextra -Werror
             -c "${CMAKE_CURRENT_SOURCE_DIR}/src/core/${NR2003_RANDOM_UNIT}.cpp"

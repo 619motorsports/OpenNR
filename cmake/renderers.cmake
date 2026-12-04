@@ -2,7 +2,7 @@ function(paintkit_x87_object output source runtime)
     get_filename_component(output_dir "${output}" DIRECTORY)
     add_custom_command(OUTPUT "${output}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${output_dir}"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
             -fms-extensions -fno-addrsig -DNR2003_EXTENDED_X87=1
             -DWIN32_LEAN_AND_MEAN -DNOMINMAX -D_CRT_SECURE_NO_WARNINGS
             -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387 -fno-math-errno

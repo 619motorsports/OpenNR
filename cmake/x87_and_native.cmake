@@ -5,7 +5,7 @@ set(wear_source "src/physics/${wear_unit}.cpp")
 set(wear_object "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${wear_unit}.obj")
 add_custom_command(OUTPUT "${wear_object}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -fno-omit-frame-pointer -fno-delete-null-pointer-checks
         -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387 -fno-fast-math -fno-math-errno
@@ -27,7 +27,7 @@ set(NR2003_RTS_DATA_RAW "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts-image-dat
 set(NR2003_RTS_DATA_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts-image-data.views.obj")
 add_custom_command(OUTPUT "${NR2003_RTS_DATA_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -Werror=section -Werror=unknown-pragmas -O0
         -c "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/rts_image_data_static.cpp"
@@ -45,7 +45,7 @@ target_sources(nr2003_recovered PRIVATE "${NR2003_RTS_DATA_OBJECT}" src/physics/
 set(NR2003_RTS_INITIALIZERS_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts_native_module_initializers.obj")
 add_custom_command(OUTPUT "${NR2003_RTS_INITIALIZERS_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -fms-extensions
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -fms-extensions
         -fno-exceptions -fno-rtti -fno-addrsig -fno-omit-frame-pointer -fno-delete-null-pointer-checks
         -DWIN32=1 -DWIN32_LEAN_AND_MEAN -Werror=section
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
@@ -69,7 +69,7 @@ foreach(NR2003_RTS_STRING_UNIT IN ITEMS rts_string_profiles rts_cstring64)
     set(NR2003_RTS_STRING_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/${NR2003_RTS_STRING_UNIT}.obj")
     add_custom_command(OUTPUT "${NR2003_RTS_STRING_OBJECT}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -fms-extensions
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -fms-extensions
             -fno-exceptions -fno-rtti -fno-addrsig -fomit-frame-pointer -fno-delete-null-pointer-checks
             -DWIN32=1 -DWIN32_LEAN_AND_MEAN ${NR2003_RTS_STRING_DEFINE}
             "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
@@ -101,7 +101,7 @@ foreach(NR2003_RTS_DIRECTORY_UNIT IN ITEMS rts_directory_frames rts_public_file_
     set(NR2003_RTS_DIRECTORY_IR "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/${NR2003_RTS_DIRECTORY_UNIT}.ll")
     add_custom_command(OUTPUT "${NR2003_RTS_DIRECTORY_OBJECT}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -fms-extensions
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -fms-extensions
             -fno-exceptions -fno-rtti -fno-addrsig -fno-stack-protector
             -fomit-frame-pointer -fno-delete-null-pointer-checks -ffunction-sections
             -ftrivial-auto-var-init=uninitialized
@@ -131,7 +131,7 @@ endforeach()
 set(NR2003_WORKER_REFERENCE_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/worker_reference_lifetime.obj")
 add_custom_command(OUTPUT "${NR2003_WORKER_REFERENCE_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -fms-extensions
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -fms-extensions
         -fno-exceptions -fno-rtti -fno-addrsig -fno-stack-protector
         -fno-omit-frame-pointer -fno-delete-null-pointer-checks
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
@@ -149,7 +149,7 @@ target_sources(nr2003_recovered PRIVATE "${NR2003_WORKER_REFERENCE_OBJECT}")
 set(NR2003_RTS_FLOAT_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts_native_float_startup.obj")
 add_custom_command(OUTPUT "${NR2003_RTS_FLOAT_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -fno-omit-frame-pointer -fno-delete-null-pointer-checks
         -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387 -mfxsr
@@ -215,7 +215,7 @@ foreach(NR2003_EXTENDED_SOURCE IN ITEMS
     endif()
     add_custom_command(OUTPUT "${NR2003_EXTENDED_OBJECT}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
             -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig -fno-omit-frame-pointer
             -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387 -fno-fast-math -fno-math-errno
             -ffp-contract=off -frounding-math -ffp-exception-behavior=strict
@@ -238,7 +238,7 @@ set(NR2003_TASK_FEEDBACK_RESET_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>
 set(NR2003_TASK_FEEDBACK_RESET_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/task_feedback_reset.ll")
 add_custom_command(OUTPUT "${NR2003_TASK_FEEDBACK_RESET_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -fomit-frame-pointer -fno-delete-null-pointer-checks
         -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387
@@ -267,7 +267,7 @@ set(NR2003_LAYOUT_PRIMITIVES_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/l
 set(NR2003_LAYOUT_PRIMITIVES_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/layout_primitives.ll")
 add_custom_command(OUTPUT "${NR2003_LAYOUT_PRIMITIVES_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fno-lto -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -fno-omit-frame-pointer -fno-delete-null-pointer-checks
         -mlong-double-80 -mno-sse -mfpmath=387 -fno-fast-math -ffp-contract=off
@@ -291,7 +291,7 @@ target_sources(nr2003_recovered PRIVATE "${NR2003_LAYOUT_PRIMITIVES_OBJECT}")
 set(NR2003_GAME_VIEW_NATIVE_CLOSE_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/game_server_view_transfer.obj")
 add_custom_command(OUTPUT "${NR2003_GAME_VIEW_NATIVE_CLOSE_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fexceptions -fcxx-exceptions -fno-addrsig
         -fno-omit-frame-pointer -DWIN32=1 -DWIN32_LEAN_AND_MEAN
         -DNR2003_GAME_VIEW_NATIVE_CLOSE=1 -Wall -Wextra -H
@@ -314,7 +314,7 @@ set(NR2003_OGL_RESOURCE_RECORDS_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG
 set(NR2003_OGL_RESOURCE_RECORDS_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/ogl_resource_records.ll")
 add_custom_command(OUTPUT "${NR2003_OGL_RESOURCE_RECORDS_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -fno-omit-frame-pointer -fno-delete-null-pointer-checks
         -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX -D_MT -D_DLL
@@ -381,7 +381,7 @@ foreach(NR2003_OGL_NATIVE_UNIT IN ITEMS
     endif()
     add_custom_command(OUTPUT "${NR2003_OGL_NATIVE_COMPILED_OBJECT}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
             -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
             "${NR2003_OGL_NATIVE_FRAME_FLAG}" -fno-delete-null-pointer-checks
             -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX -D_MT -D_DLL
@@ -426,7 +426,7 @@ set(NR2003_RTS_FILE_TAIL_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts_f
 set(NR2003_RTS_FILE_TAIL_IR "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts_file_tail_leaves.ll")
 add_custom_command(OUTPUT "${NR2003_RTS_FILE_TAIL_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -fomit-frame-pointer -fno-delete-null-pointer-checks -ffunction-sections
         -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX -D_MT -D_DLL
@@ -452,7 +452,7 @@ set(NR2003_OGL_RESOURCE_MATRIX_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>
 set(NR2003_OGL_RESOURCE_MATRIX_IR "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/ogl_resource_matrix.ll")
 add_custom_command(OUTPUT "${NR2003_OGL_RESOURCE_MATRIX_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -fno-omit-frame-pointer -fno-delete-null-pointer-checks
         -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387
@@ -480,7 +480,7 @@ set(NR2003_MAIN_DATA_RAW "${CMAKE_CURRENT_BINARY_DIR}/main/$<CONFIG>/main-data.r
 set(NR2003_MAIN_DATA_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/main/$<CONFIG>/main-data.views.obj")
 add_custom_command(OUTPUT "${NR2003_MAIN_DATA_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/main/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -Werror=section -Werror=unknown-pragmas -O0
         -c "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/main_static_data.cpp"
@@ -499,7 +499,7 @@ set(NR2003_SERVER_STARTUP_RAW "${CMAKE_CURRENT_BINARY_DIR}/server/$<CONFIG>/serv
 set(NR2003_SERVER_STARTUP_DATA "${CMAKE_CURRENT_BINARY_DIR}/server/$<CONFIG>/server-startup-data.obj")
 add_custom_command(OUTPUT "${NR2003_SERVER_STARTUP_DATA}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/server/$<CONFIG>"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
         -Werror=section -Werror=unknown-pragmas -O0
         -c "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/server_static_data.cpp"
@@ -585,7 +585,7 @@ foreach(module IN ITEMS main server)
         set(export_object "${entry_directory}/${module}-${unit}.obj")
         add_custom_command(OUTPUT "${export_object}"
             COMMAND "${CMAKE_COMMAND}" -E make_directory "${entry_directory}"
-            COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+            COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
                 -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig -fno-strict-aliasing
                 -ffunction-sections -fno-omit-frame-pointer
                 -DWIN32=1 -DWIN32_LEAN_AND_MEAN -DNOMINMAX ${export_defines}

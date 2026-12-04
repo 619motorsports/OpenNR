@@ -3,7 +3,7 @@ set(NR2003_PAPYRES_DATA_RAW "${NR2003_PAPYRES_BUILD}/resource_image_data.raw.obj
 set(NR2003_PAPYRES_DATA "${NR2003_PAPYRES_BUILD}/resource_image_data.obj")
 add_custom_command(OUTPUT "${NR2003_PAPYRES_DATA}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${NR2003_PAPYRES_BUILD}"
-    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         -fno-addrsig -O2 -Wall -Wextra -Werror
         "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
         -c "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/papyres_static_data.cpp"
@@ -61,7 +61,7 @@ foreach(unit IN ITEMS ogg_bitpack ogg_framing ogg_module)
     set(ir "${CMAKE_CURRENT_BINARY_DIR}/ogg/$<CONFIG>/${unit}.ll")
     add_custom_command(OUTPUT "${object}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/ogg/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
             -fms-extensions -fno-exceptions -fno-rtti -fno-stack-protector
             -fno-strict-aliasing -fno-builtin -fno-addrsig -fomit-frame-pointer
             -ffunction-sections -fdata-sections
@@ -140,7 +140,7 @@ foreach(unit IN ITEMS vorbisfile_stream vorbisfile_metadata vorbisfile_seek vorb
     endif()
     add_custom_command(OUTPUT "${object}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/vorbisfile/$<CONFIG>"
-        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17 -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
             -fms-extensions -fno-exceptions -fno-rtti -fno-stack-protector
             -fno-strict-aliasing -fno-builtin -fno-addrsig -fomit-frame-pointer
             -mlong-double-80 -mno-sse -mno-sse2 -mfpmath=387
