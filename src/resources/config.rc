@@ -1,0 +1,89 @@
+#include <winver.h>
+
+#pragma code_page(65001)
+
+LANGUAGE 0x09, 0x01
+
+104 ICON "config_app.ico"
+
+107 DIALOG 0, 0, 280, 146
+STYLE 0x80C800C0
+CAPTION "NASCAR Racing 2003 Season Graphics Configuration"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CONTROL "Exit...", 1015, "BUTTON", 0x50010000, 214, 120, 50, 14
+    CONTROL "Select a Renderer:", -1, "STATIC", 0x50020000, 14, 10, 204, 11
+    CONTROL "", 1030, "COMBOBOX", 0x50210143, 14, 22, 252, 75
+    CONTROL "Select a Display Adapter:", -1, "STATIC", 0x50020000, 14, 40, 204, 11
+    CONTROL "", 1031, "COMBOBOX", 0x50210143, 14, 52, 252, 75
+    CONTROL "Graphics Mode:", -1, "STATIC", 0x50020000, 14, 70, 204, 10
+    CONTROL "", 1032, "COMBOBOX", 0x50210043, 14, 82, 252, 75
+    CONTROL "Run in a window", 1033, "BUTTON", 0x50010003, 14, 100, 69, 10
+    CONTROL "Use software cursor", 1019, "BUTTON", 0x50010003, 140, 100, 79, 10
+    CONTROL "Finish >>", 1014, "BUTTON", 0x50010000, 14, 120, 50, 14
+    CONTROL "Help...", 9, "BUTTON", 0x50010000, 160, 120, 50, 14
+END
+
+1 VERSIONINFO
+ FILEVERSION 1,2,0,1
+ PRODUCTVERSION 1,2,0,1
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS__WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "OpenNR2003"
+            VALUE "FileDescription", "Graphics Configuration"
+            VALUE "FileVersion", "1, 2, 0, 1"
+            VALUE "InternalName", "Config"
+            VALUE "LegalCopyright", "OpenNR2003 Contributors"
+            VALUE "OriginalFilename", "config.exe"
+            VALUE "ProductName", "Config"
+            VALUE "ProductVersion", "1, 2, 0, 1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+LANGUAGE 0x09, 0x01
+STRINGTABLE
+BEGIN
+    1 "Cannot create dialog box."
+    2 "Error"
+    3 "Confirmation"
+    4 "Configuration is not complete. Any changes will be lost.  Exit anyway?"
+    5 "Cannot start run-time system (rts.dll)."
+    6 "Cannot create main window."
+    7 "Cannot load the selected renderer."
+    8 "Cannot start the selected renderer."
+    9 "You must first set your desktop to a hi-color (16 bit) or true-color (32 bit) color mode. "
+    10 "Cannot obtain a list of available adapters from the selected renderer."
+    11 "Could not locate any display adapters properly configured for the selected renderer type. "
+    12 "Cannot obtain a list of available display modes from the selected renderer and display adapter."
+    13 "Could not locate any display modes for the selected renderer and display adapter. "
+    14 "Performance analysis of your settings failed.  You should try some other settings (suggested: 800x600x16 on DirectX D3D, full screen).   Do you want to save the current configuration settings even though they may not work correctly?"
+    15 "Your configuration settings have been saved successfully. "
+    16 "The configuration settings could not be saved. "
+    17 "Information"
+    18 "This program is now going to test your selections. If your settings are not compatible with your display adapter or video drivers your system may stop responding, reboot, or terminate this program. In the event of a failure,  restart your system and try different settings. Suggested settings in case of problems are: DirectX D3D, 800x600x16, full-screen. "
+    19 "Cannot start lib file system."
+    20 "The current driver can only run full screen. Please change your selections and re-test."
+    21 "The current driver does must use a software cursor. Please change your selections and re-test."
+    22 "Select the desired renderer"
+    23 "Select the desired display adapter"
+    24 "Select the desired resolution and color depth"
+    25 "Enable to run game in a window"
+    26 "Enable to use software mouse cursor"
+    27 "Discard changes and exit"
+    28 "Display help topics"
+    29 "Save changes and finish"
+    30 "The tested configuration did not detect enough video memory for game textures to fit.  Please reduce your selections and re-test."
+END

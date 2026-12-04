@@ -327,7 +327,7 @@ void __cdecl process_client_damage_events_00549c40() {
                 const float rel_vel[3] = {
                     rd<float>(ev, 0x34u), rd<float>(ev, 0x38u), rd<float>(ev, 0x3cu)
                 };
-                const Word surface_b = rd<Word>(ev, 0x4cu);
+                const Word surface_b = rd<Word>(ev, 0x0cu);
 
                 // Stock 00549E38..00549F1E: spawn 3D crash debris + check fuel fire ignition
                 // on high-energy impacts.

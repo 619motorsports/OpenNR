@@ -12,7 +12,6 @@ set_source_files_properties(
     PROPERTIES COMPILE_OPTIONS "/Oy-")
 set_source_files_properties(src/menus/layout_row_append.cpp PROPERTIES COMPILE_OPTIONS "/Gy-")
 set_source_files_properties(src/core/model_frame_lookups.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
-set_source_files_properties(src/core/platform_input_effects.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
 set_source_files_properties(src/core/startup_ratios.cpp src/core/game_background_startup_providers.cpp src/core/server_background_startup_providers.cpp src/core/game_server_track_reset_startup.cpp src/graphics/ogl_convex_region.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
 set_source_files_properties(src/network/recording_playback_reset.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
 set_source_files_properties(src/network/record_controller_phase.cpp PROPERTIES COMPILE_OPTIONS "/arch:IA32;/fp:strict")
@@ -506,14 +505,6 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/core/svcar_descriptor_data.cpp
     src/core/background_car_tree.cpp
     src/runtime/rts_timestamp.cpp
-    src/runtime/sierrapt_browse.cpp
-    src/runtime/sierrapt_config.cpp
-    src/runtime/sierrapt_patch_file.cpp
-    src/runtime/sierrapt_message_dialog.cpp
-    src/runtime/sierrapt_startup.cpp
-    src/runtime/sierraup_startup.cpp
-    src/runtime/sierraup_crt_initializers.cpp
-    src/runtime/sierraup_crt_heap.cpp
     src/physics/track_model_consolidated_1.cpp
     src/physics/track_model_consolidated_2.cpp
     src/physics/track_model_consolidated_3.cpp
@@ -921,13 +912,8 @@ add_library(nr2003_recovered STATIC EXCLUDE_FROM_ALL
     src/graphics/startup_dib_consolidated.cpp
     src/core/platform_begin.cpp
     src/core/platform_end.cpp
-    src/core/platform_input_consolidated_1.cpp
-    src/core/platform_input_consolidated_2.cpp
-    src/core/platform_input_consolidated_3.cpp
+    src/core/platform_input_sdl3.cpp
     src/core/platform_input_format.cpp
-    src/core/platform_input_context_buttons.cpp
-    src/core/platform_input_device_buttons.cpp
-    src/core/platform_input_effects.cpp
     src/network/tapi_begin.cpp
     src/network/tapi_end.cpp
     src/network/tapi_loader.cpp
@@ -1904,8 +1890,7 @@ add_library(nr2003_server_foreground_objects OBJECT EXCLUDE_FROM_ALL
     src/menus/layout_text_services.cpp
     src/core/game_client_transfer.cpp
     src/core/game_server_transfer_accept.cpp
-    src/core/platform_input_sample.cpp
-    src/core/platform_input_effects.cpp
+    src/core/platform_input_sdl3.cpp
     src/core/series_loader.cpp
     src/core/model_row_force.cpp
     src/core/model_row_wear.cpp
@@ -2032,6 +2017,7 @@ set_source_files_properties(
     PROPERTIES COMPILE_OPTIONS "/Oy-")
 add_dependencies(nr2003_recovered wsock32_legacy_imports dinput_legacy_imports msvcrt_legacy_imports)
 target_link_libraries(nr2003_recovered PUBLIC
+    SDL3::SDL3-static
     nr2003_transport_rts_compat
     "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib" "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib"
     "${CMAKE_CURRENT_BINARY_DIR}/msvcrt_legacy.lib"

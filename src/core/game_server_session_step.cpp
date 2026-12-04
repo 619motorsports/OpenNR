@@ -41,6 +41,7 @@ void __cdecl normalize_auxiliary_quaternion_005f6ff0(void*);
 
 namespace nr::physics {
 std::uint8_t* __cdecl get_model_record_004f5970(std::int32_t);
+std::int32_t __cdecl check_default_model_00502460();
 std::uint32_t __cdecl calculate_track_coordinates_005150fa(
     float*, float*, float*, float*, float*, float*, float*, float*,
     float*, float*, float*, float, float, std::uint32_t);
@@ -71,7 +72,10 @@ bool __cdecl publish_telemetry_record_005b0980(std::uint8_t, std::int32_t, const
 std::uint32_t __cdecl game_server_sequence_00544be0();
 std::uint32_t __cdecl game_server_session_index_00509990();
 std::uint32_t __cdecl game_server_session_mode_005099a0();
+std::int32_t __cdecl game_background_phase_0055a5a0();
 std::int32_t __cdecl game_background_request_0055a5c0();
+std::int32_t __cdecl game_server_phase_count_00544e90();
+void __cdecl publish_live_288hz_render_pose_snapshot_0055bfd0(std::uint32_t, std::uint32_t);
 float __cdecl sampled_input_value_0057af30(std::int32_t);
 std::uint32_t __cdecl sampled_input_is_one_0057af40(std::int32_t);
 bool __cdecl input_binding_is_not_axis_0057af60(std::int32_t);
@@ -265,6 +269,18 @@ __declspec(noinline) std::uint32_t __cdecl visit_session_models_005b2190(
     iteration=0;
     U limit=session_contact_iteration_limit_00555140();
     U current=iteration;
+    // Record all 8 exact 288 Hz RK2 player substeps (dt = 1/288s = 0x3b638e39)
+    // at full CPU speed without sleeping inside the synchronous 36 Hz task
+    // scheduler callback. Sleeping here stalls suspend_background_advance_server,
+    // starves the background/client thread, inflates callback_cycles, and
+    // triggers pending_interrupts drops and phantom offline lag.
+    const bool record_player_288hz =
+        (game_server_phase_count_00544e90() == 1) &&
+        (limit == 8u) &&
+        !in_background_005f8870() &&
+        (game_background_phase_0055a5a0() == 4) &&
+        ((nr::physics::check_default_model_00502460() & 0xff) == 0) &&
+        (network::model_frame_enabled_00551880() != 0u);
     while(static_cast<std::int32_t>(current)<static_cast<std::int32_t>(limit)) {
         phase=1;
         visit_other_model_payloads_00578e20(server_model_bank_00c74e20,nullptr,advance_contact_model_005b23f0);
@@ -281,6 +297,9 @@ __declspec(noinline) std::uint32_t __cdecl visit_session_models_005b2190(
         visit_other_model_payloads_00578e20(server_model_bank_00c74e20,nullptr,restore_car_samples_005f6020);
         restore_session_contacts_00554510();
         update_contact_session_models_005548d0(lookup,next);
+        if (record_player_288hz) {
+            publish_live_288hz_render_pose_snapshot_0055bfd0(current, limit);
+        }
         const U incremented=iteration+1u;
         iteration=incremented;
         limit=session_contact_iteration_limit_00555140();

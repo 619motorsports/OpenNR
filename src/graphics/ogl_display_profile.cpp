@@ -117,13 +117,33 @@ std::uint32_t __fastcall read_ogl_display_profile_1001aaa0(void* object, void*, 
         const auto value = query(provider);
         if (ogl_frame_field<std::uint32_t>(owner, 12) != value) goto failed;
     }
-    if (ogl_rts_program_profile_get_integer(&scratch.profile, nullptr, ogl_display_profile_text_10071260,
-        ogl_display_profile_text_10071250, &scratch.texture, 0) != 1) { scratch.texture = 0; goto failed; }
-    if (scratch.texture == 0 || scratch.texture < -1) goto failed;
-    if (scratch.texture == -1) {
-        ogl_frame_field<std::uint32_t>(owner, 0x44) = query_ogl_available_texture_budget(owner);
-    } else {
-        ogl_frame_field<std::int32_t>(owner, 0x44) = scratch.texture;
+    if (ogl_rts_program_profile_get_text(&scratch.profile, nullptr, ogl_display_profile_text_10071260,
+        ogl_display_profile_text_10071250, scratch.text, "", 255) != 1) { scratch.texture = 0; goto failed; }
+    {
+        const char* p = scratch.text;
+        while (*p == ' ' || *p == '\t') ++p;
+        bool neg = false;
+        if (*p == '-') { neg = true; ++p; }
+        else if (*p == '+') { ++p; }
+        if (*p < '0' || *p > '9') { scratch.texture = 0; goto failed; }
+        std::uint64_t acc = 0;
+        constexpr std::uint64_t kMaxAcc = 0x7FFFFFFFFFFFFFFFull;
+        while (*p >= '0' && *p <= '9') {
+            const std::uint64_t digit = static_cast<std::uint64_t>(*p - '0');
+            acc = (acc > (kMaxAcc - digit) / 10ull) ? kMaxAcc : (acc * 10ull + digit);
+            ++p;
+        }
+        const std::int64_t parsed = neg ? -static_cast<std::int64_t>(acc) : static_cast<std::int64_t>(acc);
+        if (parsed == 0 || parsed < -1) { scratch.texture = 0; goto failed; }
+        if (parsed == -1) {
+            ogl_frame_field<std::uint32_t>(owner, 0x44) = query_ogl_available_texture_budget(owner);
+        } else {
+            std::uint64_t bytes = static_cast<std::uint64_t>(parsed);
+            if (bytes <= 65536ull) bytes *= kVramMiB;
+            if (bytes < kMinTextureBudgetBytes) bytes = kMinTextureBudgetBytes;
+            if (bytes > kMaxTextureBudgetBytes) bytes = kMaxTextureBudgetBytes;
+            ogl_frame_field<std::uint32_t>(owner, 0x44) = static_cast<std::uint32_t>(bytes);
+        }
     }
     if (ogl_rts_program_profile_get_integer(&scratch.profile, nullptr, ogl_display_profile_text_1007128c,
         ogl_display_profile_text_10071278, &scratch.value, -1) != 1) { scratch.value = -1; goto failed; }

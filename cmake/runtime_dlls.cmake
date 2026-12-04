@@ -1,23 +1,22 @@
-set(NR2003_PAPYRES_BUILD "${CMAKE_CURRENT_SOURCE_DIR}/.local/papyres-build/$<CONFIG>")
+set(NR2003_PAPYRES_BUILD "${CMAKE_CURRENT_BINARY_DIR}/papyres/$<CONFIG>")
+set(NR2003_PAPYRES_DATA_RAW "${NR2003_PAPYRES_BUILD}/resource_image_data.raw.obj")
 set(NR2003_PAPYRES_DATA "${NR2003_PAPYRES_BUILD}/resource_image_data.obj")
-set(NR2003_PAPYRES_RESOURCES "${NR2003_PAPYRES_BUILD}/PapyRes.res")
 add_custom_command(OUTPUT "${NR2003_PAPYRES_DATA}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-papyres-data.py"
-        --build --compiler "${NR2003_X87_CXX}" --configuration "$<CONFIG>"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${NR2003_PAPYRES_BUILD}"
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        -fno-addrsig -O2 -Wall -Wextra -Werror
+        "-fms-runtime-lib=$<IF:$<CONFIG:Debug>,dll_dbg,dll>"
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/papyres_static_data.cpp"
+        -o "${NR2003_PAPYRES_DATA_RAW}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/publish-coff-views.py"
+        "${NR2003_PAPYRES_DATA_RAW}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/papyres-data-views.json"
         --output "${NR2003_PAPYRES_DATA}"
-    DEPENDS tools/make-papyres-data.py tools/publish-coff-views.py "${NR2003_X87_CXX}"
-        "NR_stock/Papyrus/NASCAR Racing 2003 Season/PapyRes.dll" "${CMAKE_CURRENT_LIST_FILE}"
+    DEPENDS src/runtime/papyres_static_data.cpp tools/papyres-data-views.json
+        tools/publish-coff-views.py "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
+    BYPRODUCTS "${NR2003_PAPYRES_DATA_RAW}" "${NR2003_PAPYRES_DATA}.views.json"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     VERBATIM)
-add_custom_command(OUTPUT "${NR2003_PAPYRES_RESOURCES}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
-        "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/PapyRes.dll"
-        "${NR2003_PAPYRES_RESOURCES}"
-    DEPENDS tools/make-component-resources.py
-        "NR_stock/Papyrus/NASCAR Racing 2003 Season/PapyRes.dll"
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-    VERBATIM)
-set_source_files_properties("${NR2003_PAPYRES_DATA}" "${NR2003_PAPYRES_RESOURCES}"
+set_source_files_properties("${NR2003_PAPYRES_DATA}"
     PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 add_library(papyres SHARED
     src/runtime/resource_module.cpp
@@ -26,11 +25,12 @@ add_library(papyres SHARED
     src/runtime/resource_crt_text.cpp
     src/runtime/resource_heap_regions.cpp
     src/runtime/resource_diagnostics.cpp
-    "${NR2003_PAPYRES_DATA}" "${NR2003_PAPYRES_RESOURCES}")
+    src/resources/papyres.rc
+    "${NR2003_PAPYRES_DATA}")
 target_compile_features(papyres PRIVATE cxx_std_17)
 target_compile_definitions(papyres PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(papyres PRIVATE /W4 /WX /EHsc /Oy-)
-target_link_libraries(papyres PRIVATE kernel32 "${NR2003_PAPYRES_RESOURCES}")
+target_link_libraries(papyres PRIVATE kernel32)
 target_link_options(papyres PRIVATE /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /OPT:NOICF /OPT:NOREF /MANIFEST:NO
     "/MAP:${NR2003_PAPYRES_BUILD}/PapyRes.map")
 set_target_properties(papyres PROPERTIES
@@ -397,23 +397,12 @@ set_target_properties(rts PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
     PDB_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>")
 
-set(NR2003_PSAPI_BUILD "${CMAKE_CURRENT_SOURCE_DIR}/.local/psapi-build")
-set(NR2003_PSAPI_RESOURCES "${NR2003_PSAPI_BUILD}/psapi.res")
-add_custom_command(OUTPUT "${NR2003_PSAPI_RESOURCES}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
-        "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/psapi.dll"
-        "${NR2003_PSAPI_RESOURCES}"
-    DEPENDS tools/make-component-resources.py
-        "NR_stock/Papyrus/NASCAR Racing 2003 Season/psapi.dll"
-    BYPRODUCTS "${NR2003_PSAPI_RESOURCES}.json"
-    VERBATIM)
-add_custom_target(psapi_resources DEPENDS "${NR2003_PSAPI_RESOURCES}")
-add_library(psapi SHARED src/runtime/psapi.cpp src/runtime/psapi_exports.def)
-add_dependencies(psapi psapi_resources)
+set(NR2003_PSAPI_BUILD "${CMAKE_CURRENT_BINARY_DIR}/psapi")
+add_library(psapi SHARED src/runtime/psapi.cpp src/runtime/psapi_exports.def src/resources/psapi.rc)
 target_compile_features(psapi PRIVATE cxx_std_17)
 target_compile_definitions(psapi PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(psapi PRIVATE /W4 /WX)
-target_link_libraries(psapi PRIVATE "${NR2003_PSAPI_RESOURCES}" ntdll imagehlp delayimp)
+target_link_libraries(psapi PRIVATE ntdll imagehlp delayimp)
 target_link_options(psapi PRIVATE /INCREMENTAL:NO /MANIFEST:NO /SUBSYSTEM:CONSOLE
     /BASE:0x690A0000 /DELAYLOAD:IMAGEHLP.dll)
 set_target_properties(psapi PROPERTIES

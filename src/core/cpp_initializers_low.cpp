@@ -1328,10 +1328,10 @@ void __fastcall flipside_chk_host_lpi_004706e0(void *, void *) {
   field<std::uint8_t>(arena_cell(0x008b8858u), 0) = cur ? 0u : 1u;
 }
 void __fastcall flipside_btn_ping_00470790(void *, void *) {
-  // Online server ping requires SierraPt.dll lobby client wiring.
+  // Discontinued Sierra online lobby ping (clean no-op).
 }
 void __fastcall flipside_btn_details_00470830(void *, void *) {
-  // Online server details query requires SierraPt.dll lobby client wiring.
+  // Discontinued Sierra online lobby server details query (clean no-op).
 }
 void __fastcall flipside_btn_host_race_004708d0(void *, void *) {
   // Hosting an online race from Flipside pushes the multiplayer host setup flow.

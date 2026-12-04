@@ -103,7 +103,7 @@ constexpr unsigned device = 0x32;
 constexpr unsigned window = 0x1a;
 constexpr unsigned scene = 0x53;
 constexpr Byte debugFontPixels[0x4000]{
-#include "dxg_debug_font_bytes.inc"
+#include "clean_debug_font_atlas.inc"
 };
 constexpr unsigned mode = 0x62;
 static_assert(sizeof(void*) == 4);
@@ -441,6 +441,8 @@ Int change_context_mode(DxgRenderContext* context, void* replacement) {
     for (auto* observer = dxg_context_device_observers_100b6be8; observer; observer = get<void*>(observer, 4))
         if (method<Int>(observer, 4) != 1) observersReady = false;
     if (!observersReady) return 0;
+    if (dxg_scene_render_state_100aaf3c)
+        method<void>(dxg_scene_render_state_100aaf3c, 4);
     dxg_scene_resume_device_10008c10(context);
     return result;
 }
@@ -651,7 +653,19 @@ void configure_texture_caps() {
     write(0x2c, static_cast<Byte>((caps[0x0c/4] >> 17) & 1));
     const Int maxDimension = (std::max)(static_cast<Int>(caps[0x58/4]), static_cast<Int>(caps[0x5c/4]));
     if (maxDimension > 256) write(4, static_cast<Word>(maxDimension));
-    write(0x19, caps[0x6c/4] > 1 ? caps[0x6c/4] : 0u);
+    const Word maxAniso = caps[0x6c/4] > 1 ? caps[0x6c/4] : 0u;
+    write(0x19, maxAniso);
+    if (maxAniso > 1) {
+        auto* devCfg = reinterpret_cast<volatile Byte*>(&dxg_device_config_100b6138);
+        Word activeAniso = 0;
+        for (unsigned i = 0; i < sizeof(Word); ++i)
+            reinterpret_cast<Byte*>(&activeAniso)[i] = devCfg[0x2c + i];
+        if (activeAniso <= 1) {
+            const Word defaultAniso = (std::min)(maxAniso, 16u);
+            for (unsigned i = 0; i < sizeof(Word); ++i)
+                devCfg[0x2c + i] = reinterpret_cast<const Byte*>(&defaultAniso)[i];
+        }
+    }
     write(0x2d, static_cast<Byte>((caps[0x24/4] >> 16) & 1));
     const Word ops = caps[0x90/4];
     write(0x13, static_cast<Byte>((ops & 0x600000) != 0));
@@ -691,10 +705,49 @@ volatile ProfileCell<T>& profile_field(volatile void* object, unsigned offset) {
 
 constexpr char analysisSection[] = "3D Accelerator Analysis";
 
-// Both renderer DLLs use the same RTS ProgramProfile storage and import ABI.
+// Derive "<dll_stem>.ini" from the currently loaded renderer DLL so each backend
+// (rend_dxg.dll, rend_dx12.dll, rend_vk.dll) reads and writes its own INI file.
+const char* resolve_renderer_ini_filename() {
+    static char filename[MAX_PATH] = {};
+    static bool initialized = false;
+    if (initialized) return filename;
+
+    const char* fallback = "rend_dxg.ini";
+    std::strcpy(filename, fallback);
+
+    HMODULE module = nullptr;
+    if (::GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                                 GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                             reinterpret_cast<LPCSTR>(&resolve_renderer_ini_filename),
+                             &module) &&
+        module) {
+        char modulePath[MAX_PATH] = {};
+        const DWORD len = ::GetModuleFileNameA(module, modulePath, MAX_PATH);
+        if (len > 0 && len < MAX_PATH) {
+            const char* base = modulePath;
+            for (const char* p = modulePath; *p; ++p) {
+                if (*p == '\\' || *p == '/') base = p + 1;
+            }
+            const char* dot = std::strrchr(base, '.');
+            const std::size_t stemLen = dot ? static_cast<std::size_t>(dot - base) : std::strlen(base);
+            if (stemLen > 0 && stemLen + 5 < sizeof(filename)) {
+                for (std::size_t i = 0; i < stemLen; ++i) {
+                    const char c = base[i];
+                    filename[i] = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+                }
+                std::memcpy(filename + stemLen, ".ini", 5);
+            }
+        }
+    }
+
+    initialized = true;
+    return filename;
+}
+
+// All renderer DLLs use the same RTS ProgramProfile storage and import ABI.
 class DxgAnalysisProfile {
 public:
-    DxgAnalysisProfile() { ogl_rts_program_profile_open(&profile, nullptr, "rend_dxg.ini"); }
+    DxgAnalysisProfile() { ogl_rts_program_profile_open(&profile, nullptr, resolve_renderer_ini_filename()); }
     ~DxgAnalysisProfile() { ogl_rts_program_profile_destroy(&profile); }
     DxgAnalysisProfile(const DxgAnalysisProfile&) = delete;
     DxgAnalysisProfile& operator=(const DxgAnalysisProfile&) = delete;
@@ -779,6 +832,8 @@ bool read_profile_integer(DxgAnalysisProfile& profile, const char* key, unsigned
     return true;
 }
 
+Word query_dxg_available_texture_budget(volatile DeviceConfig* config = &dxg_device_config_100b6138);
+
 // 1001DE30. A later failed lookup does not undo earlier option writes.
 bool read_dxg_device_profile() {
     if (!::fileChDir(::fileGetHomeDir())) return false;
@@ -804,6 +859,50 @@ bool read_dxg_device_profile() {
     if (stencil == -1) return false;
     profile_field<Byte>(config, 0x58).value = stencil != 0;
     read_profile_float(profile, "PolyRate", text, 0x59);
+
+    // NR2003.exe only calls initialize_dxg_profile_1001d990 (not analyze_dxg_display_1001da00),
+    // so also resolve TextureSetSize and AnisotropicLevel here with real DXGI VRAM fallback.
+    profile.read_text("TextureSetSize", text);
+    Word resolvedBudget = 0;
+    if (text[0] != '\0') {
+        const char* p = text;
+        while (*p == ' ' || *p == '\t') ++p;
+        bool neg = false;
+        if (*p == '-') { neg = true; ++p; }
+        else if (*p == '+') { ++p; }
+        if (*p >= '0' && *p <= '9') {
+            std::uint64_t acc = 0;
+            constexpr std::uint64_t kMaxAcc = 0x7FFFFFFFFFFFFFFFull;
+            while (*p >= '0' && *p <= '9') {
+                const std::uint64_t digit = static_cast<std::uint64_t>(*p - '0');
+                acc = (acc > (kMaxAcc - digit) / 10ull) ? kMaxAcc : (acc * 10ull + digit);
+                ++p;
+            }
+            const std::int64_t parsed = neg ? -static_cast<std::int64_t>(acc) : static_cast<std::int64_t>(acc);
+            if (parsed > 0) {
+                std::uint64_t bytes = static_cast<std::uint64_t>(parsed);
+                if (bytes <= 65536ull) bytes *= kVramMiB;
+                if (bytes < kMinTextureBudgetBytes) bytes = kMinTextureBudgetBytes;
+                if (bytes > kMaxTextureBudgetBytes) bytes = kMaxTextureBudgetBytes;
+                resolvedBudget = static_cast<Word>(bytes);
+            }
+        }
+    }
+    if (resolvedBudget < 0x08000000u) {
+        const Word vramBudget = query_dxg_available_texture_budget(config);
+        if (resolvedBudget < vramBudget) {
+            resolvedBudget = vramBudget;
+        }
+    }
+    if (resolvedBudget >= kMinTextureBudgetBytes) {
+        profile_field<Word>(config, 0x64).value = resolvedBudget;
+        profile_field<Word>(config, 0x68).value = resolvedBudget;
+    }
+    const auto anisotropy = profile.read_integer("AnisotropicLevel", -1);
+    const auto maxAnisotropy = profile_field<Int>(&dxg_texture_config_100b5c14, 0x19).value;
+    if (anisotropy > 1 && maxAnisotropy > 1) {
+        profile_field<Int>(config, 0x2c).value = (std::min)(anisotropy, maxAnisotropy);
+    }
     return true;
 }
 
@@ -859,7 +958,7 @@ std::uint64_t query_dxg_vram_bytes() {
 }
 
 // Compute a real positive 32-bit TextureSetSize byte budget from 64-bit VRAM and active mode overhead.
-Word query_dxg_available_texture_budget(volatile DeviceConfig* config = &dxg_device_config_100b6138) {
+Word query_dxg_available_texture_budget(volatile DeviceConfig* config) {
     const Word width = config ? profile_field<Word>(config, 4).value : 0u;
     const Word height = config ? profile_field<Word>(config, 8).value : 0u;
     const Word bpp = config ? profile_field<Word>(config, 0x0c).value : 0u;
@@ -899,6 +998,11 @@ Word set_dxg_profile_defaults() {
     const auto mip = profile_field<Word>(texture, 0x25).value;
     profile_field<Word>(config, 0x20).value = min;
     profile_field<Word>(config, 0x24).value = mip;
+    const Word vramBudget = query_dxg_available_texture_budget(config);
+    if (profile_field<Word>(config, 0x64).value <= 0x08000000u && vramBudget > 0x08000000u) {
+        profile_field<Word>(config, 0x64).value = vramBudget;
+        profile_field<Word>(config, 0x68).value = vramBudget;
+    }
     write_dxg_device_profile();
     return 1;
 }
@@ -927,10 +1031,41 @@ bool read_dxg_display_profile(void* requestedMode) {
     const auto depth = method<Word>(requestedMode, 8);
     if (profile_field<Word>(config, 0x0c).value != depth || !matches("Renderer", adapterInfo.driver)) return false;
 
-    const auto textureSize = profile.read_integer("TextureSetSize", 0);
-    if (textureSize == 0 || textureSize < -1) return false;
-    profile_field<Word>(config, 0x64).value =
-        textureSize == -1 ? query_dxg_available_texture_budget(config) : static_cast<Word>(textureSize);
+    // Parse TextureSetSize in 64-bit so values >= 2 GiB (e.g. 4294967296 for 4096 MiB)
+    // never overflow signed 32-bit int32_t to 0 or negative, and clamp safely to
+    // [kMinTextureBudgetBytes, kMaxTextureBudgetBytes].
+    profile.read_text("TextureSetSize", text);
+    std::int64_t parsedTextureSize = 0;
+    {
+        const char* p = text;
+        while (*p == ' ' || *p == '\t') ++p;
+        bool neg = false;
+        if (*p == '-') { neg = true; ++p; }
+        else if (*p == '+') { ++p; }
+        if (*p < '0' || *p > '9') return false;
+        std::uint64_t acc = 0;
+        constexpr std::uint64_t kMaxAcc = 0x7FFFFFFFFFFFFFFFull;
+        while (*p >= '0' && *p <= '9') {
+            const std::uint64_t digit = static_cast<std::uint64_t>(*p - '0');
+            acc = (acc > (kMaxAcc - digit) / 10ull) ? kMaxAcc : (acc * 10ull + digit);
+            ++p;
+        }
+        parsedTextureSize = neg ? -static_cast<std::int64_t>(acc) : static_cast<std::int64_t>(acc);
+    }
+    if (parsedTextureSize == 0 || parsedTextureSize < -1) return false;
+    Word resolvedBudget = 0;
+    if (parsedTextureSize == -1) {
+        resolvedBudget = query_dxg_available_texture_budget(config);
+    } else {
+        std::uint64_t bytes = static_cast<std::uint64_t>(parsedTextureSize);
+        // Values <= 65536 cannot be a valid byte budget (minimum is 4 MiB); treat as MiB shorthand.
+        if (bytes <= 65536ull) bytes *= kVramMiB;
+        if (bytes < kMinTextureBudgetBytes) bytes = kMinTextureBudgetBytes;
+        if (bytes > kMaxTextureBudgetBytes) bytes = kMaxTextureBudgetBytes;
+        resolvedBudget = static_cast<Word>(bytes);
+    }
+    profile_field<Word>(config, 0x64).value = resolvedBudget;
+    profile_field<Word>(config, 0x68).value = resolvedBudget;
     const auto anisotropy = profile.read_integer("AnisotropicLevel", -1);
     if (anisotropy == -1) return false;
     const auto maxAnisotropy = profile_field<Int>(&dxg_texture_config_100b5c14, 0x19).value;
@@ -1043,30 +1178,9 @@ void release_texture_record(void* record) {
     if (static_cast<Int>(refs) <= 0) method<void*>(record, 0, 1u);
 }
 
-// 100209F0..10020BA3. Unlike the texture tree warmup wrapper, this takes the
-// benchmark's configuration and does not draw any cached texture records.
-void prepare_dxg_benchmark_frame(volatile DeviceConfig* config) {
-    reset_dxg_renderer_states_10009a30(dxg_active_renderer_100b5aa0);
-    set_dxg_cull_mode_1000c278(dxg_active_renderer_100b5aa0, nullptr, 1);
-    constexpr Word states[][2]{
-        {7, 0}, {0x17, 8}, {0xe, 0}, {0x2f, 0}, {0x18, 1}, {0x19, 7}, {0x1d, 0},
-        {0x1a, 1}, {0x1c, 0}, {0x28, 0}, {8, 3}, {9, 2}, {0xf, 0}, {0x1b, 0}
-    };
-    for (const auto& state : states)
-        method<Int>(dxg_scene_render_state_100aaf3c, 8, state[0], state[1]);
-    constexpr Word stageDefaults[]{2, 2, 0, 2, 2, 0};
-    for (Word i = 0; i != 6; ++i)
-        method<Int>(dxg_scene_render_state_100aaf3c, 0x0c, 0u, i + 1, stageDefaults[i]);
-    for (Word i = 0; i != 4; ++i)
-        method<Int>(dxg_scene_render_state_100aaf3c, 0x0c, 0u, i + 0x10,
-                    profile_field<Word>(config, 0x1c + i * 4).value);
-    method<Int>(dxg_scene_render_state_100aaf3c, 8, 0x89u, 0u);
-}
-
 alignas(4) Byte benchmarkAdapterId[0x42c]; // 100B5D08
 char benchmarkDriverVersion[0x108]; // 100B6238
 bool benchmarkAdapterKnown; // 100B6911
-Word benchmarkSpinner; // 100B6934
 
 void query_dxg_benchmark_adapter() {
     benchmarkDriverVersion[0] = '0';
@@ -1085,247 +1199,6 @@ void query_dxg_benchmark_adapter() {
                             static_cast<Int>(high >> 16), static_cast<Int>(high & 0xffff),
                             static_cast<Int>(low >> 16), static_cast<Int>(low & 0xffff));
 }
-
-// 10020740..100209E9. Present the progress frame before restoring draw state.
-void draw_dxg_benchmark_progress(volatile DeviceConfig* config, const char* phase) {
-    reset_dxg_renderer_states_10009a30(dxg_active_renderer_100b5aa0);
-    constexpr Byte black[]{0, 0, 0, 0xff};
-    clear_presented_frame(dxg_active_renderer_100b5aa0, black);
-    benchmarkSpinner = (benchmarkSpinner + 1) & 3;
-
-    char text[512];
-    const auto line = [&](Int y, Word color) {
-        method<void>(dxg_active_renderer_100b5aa0, 0x8c, 30, y,
-                     reinterpret_cast<const Byte*>(text), color, 0u);
-    };
-    constexpr Word heading = 0xff9bffffu, detail = 0xff9b9bffu;
-    dxg_crt_sprintf_1008620b(text, "Measuring your display adapter's DirectX Graphics capabilities.");
-    line(80, heading);
-    dxg_crt_sprintf_1008620b(text, "This may take a few minutes, please wait...");
-    line(94, heading);
-    dxg_crt_sprintf_1008620b(text, "(%c) Currently %s.", "|\\-/"[benchmarkSpinner], phase);
-    line(130, heading);
-    const Word kib = profile_field<Word>(config, 0x64).value >> 10;
-    if (kib > 0x7d00)
-        dxg_crt_sprintf_1008620b(text, "Detected %dMB of fast texture memory available.", static_cast<Int>(kib >> 10));
-    else
-        dxg_crt_sprintf_1008620b(text, "Detected %dKB of fast texture memory available.", static_cast<Int>(kib));
-    line(144, heading);
-    dxg_crt_sprintf_1008620b(text, "Driver Name: %s", dxg_startup_name_100b6340);
-    line(194, detail);
-    dxg_crt_sprintf_1008620b(text, "Driver Description: %s", dxg_startup_name_100b6234);
-    line(208, detail);
-    dxg_crt_sprintf_1008620b(text, "Driver Version: %s", benchmarkDriverVersion);
-    line(222, detail);
-    method<void>(dxg_active_renderer_100b5aa0, 0x48, Byte{0}, black);
-    prepare_dxg_benchmark_frame(config);
-}
-
-// 10018740..1001883A. The upload borrows every bitmap and owns only its list.
-bool upload_dxg_benchmark_mips(void* record, const char* name, Int levels, void* const* mipmaps) {
-    const auto nameSize = std::strlen(name) + 1;
-    auto* const nameCopy = allocate(static_cast<Word>(nameSize));
-    put(record, 8, nameCopy);
-    if (!nameCopy) return false;
-    std::memcpy(nameCopy, name, nameSize);
-    put(record, 0x28, levels);
-    put(record, 0x35, 0u);
-    put(record, 0x1c, get<Word>(mipmaps[0], 4));
-    put(record, 0x20, get<Word>(mipmaps[0], 8));
-    put(record, 0x24, 0x00010001u);
-    put(record, 0x34, Byte{0});
-    const auto listSize = static_cast<Word>(levels) * sizeof(void*);
-    auto* const list = allocate(static_cast<Word>(listSize));
-    put(record, 0x30, list);
-    if (!list) return false;
-    std::memcpy(list, mipmaps, listSize);
-    const auto status = method<Int>(dxg_bound_renderer_100b5aac, 0xf4, bytes(record, 0x18), record, 1u);
-    std::memset(get<void*>(record, 0x30), 0, listSize);
-    put(record, 0x28, 0u);
-    finish_dxg_texture_upload_10017970(record);
-    return status == 1;
-}
-
-struct BenchmarkMipCache {
-    Int width, height;
-    Byte* pixels;
-    Int levels;
-    void** mipmaps;
-    Int allocatedLevels;
-};
-BenchmarkMipCache benchmarkMips; // 100B691C..100B6934
-Word benchmarkTextureSerial; // 100B6918
-Word benchmarkTextureRefresh; // 100B6914
-
-// 10020450..10020738. All mip descriptors borrow the same cached pixel block.
-Word create_dxg_benchmark_texture(Int width, Int height, void** output) {
-    auto& cache = benchmarkMips;
-    const bool clear = width == 0 && height == 0;
-    if (clear || width != cache.width || height != cache.height) {
-        cache.width = cache.height = 0;
-        if (cache.pixels) {
-            ::_memFree(cache.pixels);
-            cache.pixels = nullptr;
-        }
-        if (cache.mipmaps) {
-            for (Int i = 0; i < cache.allocatedLevels; ++i) {
-                put(cache.mipmaps[i], 0x10, static_cast<void*>(nullptr));
-                free_dxg_bitmap_10001f90(cache.mipmaps[i]);
-            }
-            ::_memFree(cache.mipmaps);
-            cache.mipmaps = nullptr;
-        }
-        if (clear) return 0;
-    }
-
-    *output = nullptr;
-    char name[256];
-    dxg_crt_sprintf_1008620b(name, "testTex%d.mip", static_cast<Int>(benchmarkTextureSerial++));
-    cache.width = width;
-    cache.height = height;
-    if (!cache.pixels) {
-        const auto imageSize = static_cast<Word>(width) * static_cast<Word>(height) * 4;
-        cache.pixels = static_cast<Byte*>(allocate(imageSize));
-        if (!cache.pixels) return 0;
-        for (Int i = 0; i < static_cast<Int>(imageSize); ++i) cache.pixels[i] = static_cast<Byte>(i);
-        cache.levels = 1;
-        for (Int edge = (std::min)(width, height); edge > 1; edge >>= 1) ++cache.levels;
-    }
-    auto* const record = allocate(0x42);
-    if (!record) return 0;
-    initialize_texture_record(record);
-    if (!cache.mipmaps) {
-        cache.mipmaps = static_cast<void**>(allocate(static_cast<Word>(cache.levels) * 4));
-        cache.allocatedLevels = 0;
-        if (cache.mipmaps) {
-            for (Int i = 0; i < cache.levels; ++i) {
-                auto* bitmap = allocate(0x18);
-                cache.mipmaps[i] = bitmap;
-                if (!bitmap) break;
-                put(bitmap, 0, 7u);
-                put(bitmap, 4, width);
-                put(bitmap, 8, height);
-                put(bitmap, 0x0c, static_cast<Word>(width) * 4);
-                put(bitmap, 0x10, cache.pixels);
-                ++cache.allocatedLevels;
-                width >>= 1;
-                height >>= 1;
-            }
-        }
-    }
-    Word size = 0;
-    if (cache.mipmaps && cache.allocatedLevels == cache.levels &&
-        upload_dxg_benchmark_mips(record, name, cache.levels, cache.mipmaps)) {
-        auto* texture = get<Byte*>(record, 0x18);
-        auto* base = texture ? texture - 0x34 : nullptr;
-        *output = base;
-        method<void>(bytes(base, 8), 0);
-        size = get<Word>(*output, 0x84);
-    }
-    release_texture_record(record);
-    return size;
-}
-
-struct BenchmarkTextureBank {
-    void** textures;
-    Int capacity;
-    Word allocated = 0;
-    Int count = 0;
-};
-
-// 10020390..10020439. A lower target keeps the previously allocated textures.
-Word grow_dxg_benchmark_bank(volatile DeviceConfig* config, BenchmarkTextureBank& bank, Word target) {
-    draw_dxg_benchmark_progress(config, "creating textures");
-    Word size = 1;
-    while (bank.allocated < target) {
-        if (bank.count >= bank.capacity) return 0;
-        size = create_dxg_benchmark_texture(256, 256, bank.textures + bank.count);
-        if (!bank.textures[bank.count] || size == 0) return 0;
-        ++bank.count;
-        bank.allocated += size;
-        if (static_cast<Int>(benchmarkTextureRefresh++) > 8) {
-            draw_dxg_benchmark_progress(config, "creating textures");
-            benchmarkTextureRefresh = 0;
-        }
-    }
-    return size;
-}
-
-void release_dxg_benchmark_bank(BenchmarkTextureBank& bank) {
-    for (Int i = 0; i < bank.count; ++i) {
-        if (auto* texture = bank.textures[i]) method<void>(bytes(texture, 8), 4);
-        bank.textures[i] = nullptr;
-    }
-}
-
-// 1001ECE0..1001ECFE. Recheck narrower intervals with more samples.
-Word dxg_benchmark_attempts(Word span) {
-    if (span < 0x96000) return 4;
-    return span < 0x226000 ? 3u : 2u;
-}
-
-void seed_dxg_benchmark_quad() {
-    auto& quad = dxg_warmup_quad_100b61b0;
-    quad[2] = 0x3f000000;
-    quad[3] = 0x3f800000;
-    quad[4] = 0xffffffff;
-    quad[5] = 0;
-    for (unsigned offset = 8; offset < 32; offset += 8)
-        for (unsigned i = 0; i < 8; ++i) quad[offset + i] = quad[i];
-}
-
-void shape_dxg_benchmark_quad(Word extent, Word low, Word high) {
-    auto& quad = dxg_warmup_quad_100b61b0;
-    quad[0] = 0;       quad[1] = 0;       quad[6] = low;   quad[7] = low;
-    quad[8] = extent;  quad[9] = 0;       quad[14] = high; quad[15] = low;
-    quad[16] = extent; quad[17] = extent; quad[22] = high; quad[23] = high;
-    quad[24] = 0;      quad[25] = extent; quad[30] = low;  quad[31] = high;
-}
-
-void draw_dxg_benchmark_quad() {
-    com<HRESULT>(active_device(), 0x120, 6u, 2u, dxg_warmup_quad_100b61b0, 32u);
-}
-
-// 1001FE10..100201CC. Ignore the warmup pass and keep the fastest measured pass.
-Word time_dxg_benchmark_draw(volatile DeviceConfig* config, Int textureCount, void* const* textures,
-                            Word iterations, Word threshold, Word attempts) {
-    draw_dxg_benchmark_progress(config, "using textures");
-    Word best = 0xffffffff;
-    const Word passes = attempts + 1;
-    for (Word pass = 0; pass != passes; ++pass) {
-        const auto start = static_cast<Word>(__rdtsc() >> 6);
-        Int index = 0;
-        for (Word remaining = iterations; remaining; --remaining) {
-            if (++index >= textureCount) index = 0;
-            dxg_scene_apply_record_1003bd90(textures[index], nullptr, 0, 0);
-            auto* renderer = dxg_active_renderer_100b5aa0;
-            if (get<Word>(renderer, 0x35) != 0x1c4) {
-                com<HRESULT>(context_device(get<DxgRenderContext*>(renderer, current)), 0x130, 0x1c4u);
-                put(renderer, 0x35, 0x1c4u);
-            }
-
-            shape_dxg_benchmark_quad(0x40800000, 0, 0x3f800000);
-            for (unsigned i = 0; i != 98; ++i) draw_dxg_benchmark_quad();
-            shape_dxg_benchmark_quad(0x42800000, 0, 0x3f800000);
-            draw_dxg_benchmark_quad();
-            shape_dxg_benchmark_quad(0x43800000, 0x3f000000, 0x3f0ccccd);
-            draw_dxg_benchmark_quad();
-            const auto elapsed = static_cast<Word>(__rdtsc() >> 6) - start;
-            if (elapsed > threshold && pass != 0) break;
-        }
-        com<HRESULT>(active_device(), 0x8c);
-        const auto elapsed = static_cast<Word>(__rdtsc() >> 6) - start;
-        if (pass != 0 && elapsed < best) best = elapsed;
-        com<HRESULT>(active_device(), 0x88);
-    }
-    return best;
-}
-
-struct BenchmarkPoint {
-    Word bytes = 0;
-    Word time = 0;
-    Int age = 0;
-};
 
 void publish_texture(DxgRenderer* renderer, unsigned field, void* record) {
     auto* inner = get<Byte*>(record, 0x18);
@@ -1562,261 +1435,27 @@ DxgRenderContext* __fastcall transition_dxg_display_1000bb00(DxgRenderer* render
     return get<DxgRenderContext*>(renderer, current);
 }
 
-// 1001ED40..1001FDEC. Search for the texture working set that preserves draw rate.
+// 1001ED40..1001FDEC. Compute TextureSetSize directly in O(1) from 64-bit VRAM
+// instead of allocating probe textures and timing draw loops.
 Word __fastcall benchmark_dxg_display_1001ed40(volatile DeviceConfig* config, void*, void* requestedMode) {
     profile_field<Int>(config, 4).value = method<Int>(requestedMode, 0);
     profile_field<Int>(config, 8).value = method<Int>(requestedMode, 4);
-    const auto depth = method<Word>(requestedMode, 8);
-    seed_dxg_benchmark_quad();
-    profile_field<Word>(config, 0x0c).value = depth;
-    RegFlushKey(HKEY_CLASSES_ROOT);
-    RegFlushKey(HKEY_CURRENT_USER);
-    RegFlushKey(HKEY_LOCAL_MACHINE);
-    RegFlushKey(HKEY_USERS);
+    profile_field<Word>(config, 0x0c).value = method<Word>(requestedMode, 8);
 
     auto& anisotropy = profile_field<Word>(config, 0x2c);
-    anisotropy.value = profile_field<Word>(&dxg_texture_config_100b5c14, 0x19).value;
-    if (anisotropy.value > 2 && profile_field<Int>(config, 4).value >= 1600) anisotropy.value = 2;
-    if (anisotropy.value > 4 && profile_field<Int>(config, 4).value >= 1280) anisotropy.value = 4;
-    if (anisotropy.value > 8 && profile_field<Int>(config, 4).value >= 1024) anisotropy.value = 8;
-    if (anisotropy.value > 16 && profile_field<Int>(config, 4).value >= 800) anisotropy.value = 16;
-    if (anisotropy.value > 32) anisotropy.value = 32;
+    const Word maxAniso = profile_field<Word>(&dxg_texture_config_100b5c14, 0x19).value;
+    anisotropy.value = maxAniso > 1 ? (std::min)(maxAniso, 16u) : 1u;
 
-    constexpr Word mib = 0x100000;
-    Word available = 256 * mib;
-    Word initialTarget = 8 * mib;
-    void* sampleTextures[0x1000];
-    void* reserveTextures[0x400];
-    BenchmarkTextureBank samples{sampleTextures, 0x1000}, reserve{reserveTextures, 0x400};
-    const auto grow = [&](Word target) { return grow_dxg_benchmark_bank(config, samples, target); };
-    const auto abort = []() -> Word {
-        // The early native exits reset renderer state but do not visit bank cleanup.
-        reset_dxg_renderer_states_10009a30(dxg_active_renderer_100b5aa0);
-        return 0;
-    };
-    prepare_dxg_benchmark_frame(config);
-    if (!grow_dxg_benchmark_bank(config, reserve, 2 * mib)) return abort();
-    {
-        const std::uint64_t vramBytes = query_dxg_vram_bytes();
-        constexpr std::uint64_t maxSafeBudget = 1024ull * mib;
-        const std::uint64_t clamped = (std::min)((std::max)(vramBytes, 4ull * mib), maxSafeBudget);
-        available = static_cast<Word>(clamped);
-        initialTarget = static_cast<Word>((std::min)(clamped >> 1, 64ull * mib));
-    }
     query_dxg_benchmark_adapter();
-    const Word textureSize = grow(mib);
-    if (!textureSize) return abort();
 
-    const Word batches = available / textureSize + 1;
-    const Word iterations = (std::max)(0x400u, batches + static_cast<Word>(static_cast<Int>(batches) >> 2));
-    const auto measure = [&](Word target, Word attempts) {
-        return time_dxg_benchmark_draw(config, static_cast<Int>(target / textureSize + 1),
-                                      samples.textures, iterations, 0xffffffff, attempts);
-    };
-    auto& budget = profile_field<Word>(config, 0x64);
-    budget.value = 0;
-    draw_dxg_benchmark_progress(config, "measuring texture set size");
-    prepare_dxg_benchmark_frame(config);
-    Sleep(2000);
+    const Word textureBudget = query_dxg_available_texture_budget(config);
+    profile_field<Word>(config, 0x64).value = textureBudget;
+    profile_field<Word>(config, 0x68).value = textureBudget;
+    profile_field<float>(config, 0x59).value = textureBudget ? 1000000.0f : 0.0f;
 
-    BenchmarkPoint lower, selected, upper;
-    float lowerSlope = 0, upperSlope = 0;
-    Word baseline = 0, timeLimit = 0;
-    for (;;) {
-        ++lower.age;
-        ++selected.age;
-        ++upper.age;
-        const auto isStale = [lowerSlope](const BenchmarkPoint& point) {
-            return point.bytes && (point.age > 4 || (point.age > 2 && lowerSlope < -0.0002f));
-        };
-        const bool refreshLower = isStale(lower);
-        const bool refreshSelected = isStale(selected);
-        const bool refreshUpper = upper.bytes && upper.age > 4;
-        const auto refresh = [&](BenchmarkPoint& point, Word span) {
-            const auto time = point.bytes > available ? 2 * timeLimit
-                                                       : measure(point.bytes, dxg_benchmark_attempts(span));
-            if (!time) return false;
-            point.time = time;
-            point.age = 0;
-            return true;
-        };
-        if (refreshLower && !refresh(lower, selected.bytes - lower.bytes)) break;
-        if (refreshSelected && !refresh(selected, (std::min)(selected.bytes - lower.bytes,
-                                                             upper.bytes - selected.bytes))) break;
-        if (refreshUpper && !refresh(upper, upper.bytes - selected.bytes)) break;
-        if (refreshLower || refreshSelected)
-            lowerSlope = dxg_benchmark_slope(selected.time, lower.time, selected.bytes - lower.bytes, baseline);
-        if (refreshSelected || refreshUpper)
-            upperSlope = dxg_benchmark_slope(upper.time, selected.time, upper.bytes - selected.bytes, baseline);
-
-        bool steppedDown = false;
-        if (lower.bytes && selected.bytes && (selected.time > timeLimit || lowerSlope > dxg_benchmark_slope_limit)) {
-            upper = selected;
-            selected = lower;
-            budget.value = selected.bytes;
-            steppedDown = true;
-        } else if (selected.bytes && upper.bytes && upper.time <= timeLimit && upperSlope <= dxg_benchmark_slope_limit) {
-            lower = selected;
-            selected = upper;
-            lowerSlope = upperSlope;
-            upper.bytes = upper.time = 0;
-            upperSlope = 0;
-            budget.value = selected.bytes;
-        }
-
-        const bool hasLower = lower.bytes && !steppedDown;
-        if (!hasLower && !upper.bytes) {
-            if (!grow(initialTarget)) break;
-            measure(initialTarget, 3);
-            if (!grow(mib)) break;
-            baseline = measure(mib, 3);
-            if (!baseline) return abort();
-            float roundedBase;
-            timeLimit = dxg_benchmark_time_limit(baseline, roundedBase);
-            lower = {mib, baseline, 0};
-            budget.value = mib;
-            if (!grow(initialTarget)) break;
-            const auto time = initialTarget > available ? 4 * timeLimit : measure(initialTarget, 3);
-            if (!time) break;
-            selected = {initialTarget, time, 0};
-            budget.value = initialTarget;
-            lowerSlope = dxg_initial_benchmark_slope(time, initialTarget - mib, roundedBase);
-            if (time > timeLimit || lowerSlope > dxg_benchmark_slope_limit) {
-                upper = selected;
-                upperSlope = lowerSlope;
-                selected = lower;
-                lowerSlope = 0;
-                budget.value = mib;
-            }
-            continue;
-        }
-
-        const auto clampStep = [&](Word step) {
-            return (std::min)((std::min)((std::max)(step, selected.bytes >> 8), selected.bytes >> 2), 16 * mib);
-        };
-        const auto probe = [&](Word target, Word step) {
-            if (samples.allocated < target && !grow(target)) return 0u;
-            return target > available ? 4 * timeLimit : measure(target, dxg_benchmark_attempts(step));
-        };
-        if (!upper.bytes) {
-            const auto step = clampStep(((selected.bytes - lower.bytes) * 16) / 10);
-            const auto target = selected.bytes + step;
-            const auto time = probe(target, step);
-            if (!time) break;
-            upper = {target, time, 0};
-            upperSlope = dxg_benchmark_slope(time, selected.time, target - selected.bytes, baseline);
-            if (time <= timeLimit && upperSlope <= dxg_benchmark_slope_limit) {
-                lower = selected;
-                selected = upper;
-                lowerSlope = upperSlope;
-                upper.bytes = upper.time = 0;
-                upperSlope = 0;
-                budget.value = target;
-            }
-            continue;
-        }
-
-        if (!hasLower) {
-            auto step = upper.bytes - selected.bytes;
-            if (step < selected.bytes) step *= 2;
-            else if (step > (selected.bytes >> 1)) step >>= 1;
-            step = (std::max)(clampStep(step), textureSize);
-            const auto target = selected.bytes - step;
-            const auto time = probe(target, step);
-            if (!time) break;
-            lower = {target, time, 0};
-            lowerSlope = dxg_benchmark_slope(selected.time, time, selected.bytes - target, baseline);
-            if (time > timeLimit || lowerSlope > dxg_benchmark_slope_limit) {
-                upper = selected;
-                selected = lower;
-                upperSlope = lowerSlope;
-                lower.bytes = lower.time = 0;
-                lowerSlope = 0;
-                budget.value = target;
-            }
-            continue;
-        }
-
-        const Word left = selected.bytes - lower.bytes, right = upper.bytes - selected.bytes;
-        const bool descend = static_cast<Int>(left) > static_cast<Int>(right);
-        auto step = (descend ? left : right) >> 1;
-        if (step <= textureSize || step <= (selected.bytes >> 8)) {
-            budget.value = selected.bytes;
-            break;
-        }
-        step = (std::min)((std::min)(step, selected.bytes >> 2), 16 * mib);
-        const auto target = descend ? selected.bytes - step : selected.bytes + step;
-        const auto time = probe(target, step);
-        if (!time) break;
-        const BenchmarkPoint candidate{target, time, 0};
-        if (target < selected.bytes) {
-            const auto slopes = dxg_refine_benchmark_slopes(lower.time, time, selected.time,
-                                                           target - lower.bytes, selected.bytes - target, baseline);
-            if (selected.time <= timeLimit && !(slopes.after > dxg_benchmark_slope_limit)) {
-                lower = candidate;
-                lowerSlope = slopes.after;
-            } else if (time <= timeLimit && slopes.beforeOrder != DxgSlopeOrder::AboveLimit) {
-                upper = selected;
-                selected = candidate;
-                lowerSlope = slopes.before;
-                upperSlope = slopes.after;
-                budget.value = target;
-            } else {
-                selected = lower;
-                upper = candidate;
-                upperSlope = slopes.before;
-                lower.bytes = lower.time = 0;
-                lowerSlope = 0;
-                budget.value = selected.bytes;
-                continue;
-            }
-        } else {
-            const auto slopes = dxg_refine_benchmark_slopes(selected.time, time, upper.time,
-                                                           target - selected.bytes, upper.bytes - target, baseline);
-            if (time > timeLimit || slopes.beforeOrder != DxgSlopeOrder::AtMostLimit) {
-                upper = candidate;
-                upperSlope = slopes.before;
-            } else if (upper.time > timeLimit || !(slopes.after <= dxg_benchmark_slope_limit)) {
-                lower = selected;
-                selected = candidate;
-                lowerSlope = slopes.before;
-                upperSlope = slopes.after;
-                budget.value = target;
-            } else {
-                lower = candidate;
-                selected = upper;
-                lowerSlope = slopes.after;
-                upper.bytes = upper.time = 0;
-                upperSlope = 0;
-                budget.value = selected.bytes;
-            }
-        }
-        if (lowerSlope < 0.0f && lowerSlope < -0.0003f) {
-            budget.value = selected.bytes;
-            break;
-        }
-    }
-
-    draw_dxg_benchmark_progress(config, "measuring texture set size");
-    if (!budget.value) budget.value = selected.bytes;
-    auto* renderer = dxg_active_renderer_100b5aa0;
-    if (get<Word>(get<DxgRenderContext*>(renderer, current), 0x8e) == 64) {
-        budget.value = budget.value > 4 * mib ? budget.value - 4 * mib : 0u;
-    }
-    const auto reduced = budget.value > 0x80000u ? budget.value - 0x80000u : 0u;
-    budget.value = reduced;
-    if (reduced < 4 * mib) budget.value = 4 * mib;
-    if (budget.value > 0x7f000000u) budget.value = 0x7f000000u;
-    if (budget.value) profile_field<float>(config, 0x59).value = dxg_benchmark_rate(iterations, selected.time);
-    else profile_field<float>(config, 0x59).value = 0;
-    reset_dxg_renderer_states_10009a30(renderer);
-    release_dxg_benchmark_bank(samples);
-    release_dxg_benchmark_bank(reserve);
-    create_dxg_benchmark_texture(0, 0, nullptr);
-    if (!budget.value) return 0;
-    budget.value = query_dxg_available_texture_budget(config);
+    reset_dxg_renderer_states_10009a30(dxg_active_renderer_100b5aa0);
+    if (!textureBudget) return 0;
     write_dxg_benchmark_profile(config);
-    Sleep(1000);
     return 1;
 }
 

@@ -1,4 +1,5 @@
 #include "dxg_d3d9_backend.h"
+#include "video_driver_info.h"
 
 #include <d3d9.h>
 #include <algorithm>
@@ -8,6 +9,14 @@
 #include <cstring>
 
 namespace nr::graphics {
+
+static_assert(sizeof(video_driver_detail::D3D9AdapterIdentifierMin) == sizeof(D3DADAPTER_IDENTIFIER9));
+static_assert(offsetof(video_driver_detail::D3D9AdapterIdentifierMin, DriverVersion) ==
+              offsetof(D3DADAPTER_IDENTIFIER9, DriverVersion));
+static_assert(offsetof(video_driver_detail::D3D9AdapterIdentifierMin, VendorId) ==
+              offsetof(D3DADAPTER_IDENTIFIER9, VendorId));
+static_assert(offsetof(video_driver_detail::D3D9AdapterIdentifierMin, DeviceId) ==
+              offsetof(D3DADAPTER_IDENTIFIER9, DeviceId));
 
 namespace {
 
@@ -452,14 +461,26 @@ void upgrade_vs_bytecode_to_d3d9(const DWORD* pFunction,
             ++cur;
         }
 
+        DWORD outOpToken = opToken;
         if (paramCount > 0) {
             DWORD& dst = params[0];
             const DWORD dstType = (dst & D3DSP_REGTYPE_MASK) >> D3DSP_REGTYPE_SHIFT;
             const DWORD dstNum = dst & D3DSP_REGNUM_MASK;
 
-            // Normalize scalar rasterizer outputs (oFog=1, oPts=2) to write mask .x (0x00010000).
+            // D3D9 vs_1_1 rejects D3DSIO_SUB (accepted in D3D8 vs.1.0); lower `sub dst, a, b` -> `add dst, a, -b`.
+            if (opcode == D3DSIO_SUB && paramCount >= 3) {
+                outOpToken = (opToken & ~0xFFFFu) | D3DSIO_ADD;
+                DWORD& src1 = params[2];
+                const DWORD mod = src1 & D3DSP_SRCMOD_MASK;
+                if (mod == D3DSPSM_NEG) {
+                    src1 = (src1 & ~D3DSP_SRCMOD_MASK) | D3DSPSM_NONE;
+                } else if (mod == D3DSPSM_NONE) {
+                    src1 = (src1 & ~D3DSP_SRCMOD_MASK) | D3DSPSM_NEG;
+                }
+            }
+            // D3D9 vs_1_1 requires scalar rasterizer outputs (oFog=1, oPts=2) to use write mask .xyzw (0x000F0000).
             if (dstType == D3DSPR_RASTOUT && (dstNum == 1u || dstNum == 2u)) {
-                dst = (dst & ~D3DSP_WRITEMASK_ALL) | D3DSP_WRITEMASK_0;
+                dst = (dst & ~D3DSP_WRITEMASK_ALL) | D3DSP_WRITEMASK_ALL;
             }
             // Matrix instructions in D3D9 vs_1_1 require exact output write masks.
             if (opcode == D3DSIO_M3x3 || opcode == D3DSIO_M4x3) {
@@ -516,7 +537,7 @@ void upgrade_vs_bytecode_to_d3d9(const DWORD* pFunction,
             }
         }
 
-        outCode.push_back(opToken);
+        outCode.push_back(outOpToken);
         for (std::size_t i = 0; i < paramCount; ++i) {
             outCode.push_back(params[i]);
         }
@@ -845,7 +866,11 @@ private:
 class D3D9DeviceWrapper {
 public:
     D3D9DeviceWrapper(D3D9ApiWrapper* api, IDirect3DDevice9* dev)
-        : api_(api), device_(dev), refs_(1) {}
+        : api_(api), device_(dev), refs_(1) {
+        if (device_) {
+            device_->GetDeviceCaps(&caps_);
+        }
+    }
 
     ~D3D9DeviceWrapper();
 
@@ -874,7 +899,12 @@ public:
         return device_->TestCooperativeLevel();
     }
     virtual UINT STDMETHODCALLTYPE GetAvailableTextureMem() {
-        return device_->GetAvailableTextureMem();
+        const UINT reported = device_->GetAvailableTextureMem();
+        // Guard against 32-bit byte-counter wrap-around on modern >4 GiB GPUs.
+        if (reported < (4u * 1024u * 1024u) || reported >= 0xFF000000u) {
+            return 0xFFF00000u;
+        }
+        return reported;
     }
     virtual HRESULT STDMETHODCALLTYPE ResourceManagerDiscardBytes(DWORD) {
         return device_->EvictManagedResources();
@@ -1047,17 +1077,43 @@ public:
             } else if (srcDesc.Pool == D3DPOOL_DEFAULT && dstDesc.Pool == D3DPOOL_SYSTEMMEM) {
                 const HRESULT hr = device_->GetRenderTargetData(src, dst);
                 if (FAILED(hr)) return hr;
-            } else if (srcDesc.Pool == D3DPOOL_DEFAULT && dstDesc.Pool == D3DPOOL_DEFAULT) {
-                const HRESULT hr = device_->StretchRect(src, &sr, dst, &dr, D3DTEXF_NONE);
-                if (FAILED(hr)) return hr;
+            } else if (srcDesc.Pool == D3DPOOL_DEFAULT && dstDesc.Pool == D3DPOOL_DEFAULT &&
+                       (dstDesc.Usage & D3DUSAGE_RENDERTARGET) != 0 &&
+                       SUCCEEDED(device_->StretchRect(src, &sr, dst, &dr, D3DTEXF_NONE))) {
+                // Fast GPU-to-GPU copy when destination is a render target.
             } else {
-                // Lockable CPU-to-CPU copy (SYSTEMMEM/SCRATCH/MANAGED).
+                // Lockable CPU-to-CPU copy (including DEFAULT lockable/RT -> DEFAULT DYNAMIC
+                // texture such as **dynlight %d** from ID3DXRenderToSurface::EndScene, and
+                // SYSTEMMEM/SCRATCH/MANAGED surfaces).
+                IDirect3DSurface9* srcToLock = src;
+                IDirect3DSurface9* tempSys = nullptr;
                 D3DLOCKED_RECT sl{}, dl{};
-                HRESULT hr = src->LockRect(&sl, &sr, D3DLOCK_READONLY);
-                if (FAILED(hr)) return hr;
+                HRESULT hr = srcToLock->LockRect(&sl, &sr, D3DLOCK_READONLY);
+                if (FAILED(hr) && srcDesc.Pool == D3DPOOL_DEFAULT &&
+                    (srcDesc.Usage & D3DUSAGE_RENDERTARGET) != 0) {
+                    hr = device_->CreateOffscreenPlainSurface(srcDesc.Width, srcDesc.Height, srcDesc.Format,
+                                                              D3DPOOL_SYSTEMMEM, &tempSys, nullptr);
+                    if (FAILED(hr)) return hr;
+                    hr = device_->GetRenderTargetData(src, tempSys);
+                    if (FAILED(hr)) {
+                        tempSys->Release();
+                        return hr;
+                    }
+                    srcToLock = tempSys;
+                    hr = srcToLock->LockRect(&sl, &sr, D3DLOCK_READONLY);
+                }
+                if (FAILED(hr)) {
+                    if (tempSys) tempSys->Release();
+                    return hr;
+                }
                 hr = dst->LockRect(&dl, &dr, 0);
                 if (FAILED(hr)) {
-                    src->UnlockRect();
+                    srcToLock->UnlockRect();
+                    if (tempSys) {
+                        hr = device_->UpdateSurface(tempSys, &sr, dst, &dp);
+                        tempSys->Release();
+                        if (SUCCEEDED(hr)) continue;
+                    }
                     return hr;
                 }
                 const LONG w = sr.right - sr.left;
@@ -1089,7 +1145,8 @@ public:
                     }
                 }
                 dst->UnlockRect();
-                src->UnlockRect();
+                srcToLock->UnlockRect();
+                if (tempSys) tempSys->Release();
             }
         }
         return D3D_OK;
@@ -1113,7 +1170,16 @@ public:
             if (FAILED(hr)) return hr;
         }
         auto* ds = static_cast<D3D9SurfaceWrapper*>(pNewZStencil);
-        return device_->SetDepthStencilSurface(ds ? ds->raw() : nullptr);
+        hr = device_->SetDepthStencilSurface(ds ? ds->raw() : nullptr);
+        if (SUCCEEDED(hr) && ds && ds->raw()) {
+            D3DSURFACE_DESC dsDesc{};
+            if (SUCCEEDED(ds->raw()->GetDesc(&dsDesc))) {
+                depthIs16Bit_ = (dsDesc.Format == D3DFMT_D16 ||
+                                 dsDesc.Format == D3DFMT_D16_LOCKABLE ||
+                                 dsDesc.Format == D3DFMT_D15S1);
+            }
+        }
+        return hr;
     }
     virtual HRESULT STDMETHODCALLTYPE GetRenderTarget(void** ppRenderTarget) {
         if (!ppRenderTarget) return D3DERR_INVALIDCALL;
@@ -1190,7 +1256,14 @@ public:
         case 164: // D3DRS_PATCHSEGMENTS (removed in D3D9)
             return D3D_OK;
         case 47: { // D3DRS_ZBIAS -> D3DRS_DEPTHBIAS
-            const float bias = -static_cast<float>(Value) * 0.00001f;
+            lastZBias_ = Value;
+            // Scale D3D8 integer ZBIAS (0..16) to D3D9 normalized DEPTHBIAS according to
+            // the active depth-buffer precision. On a 24-bit Z-buffer (D24S8/D24X8, 1 LSB
+            // = 1/16777215 ~= 5.96e-8), a 16-bit-scale step (-1e-5) pulls biased passes
+            // (car window envmap/shiny ZBIAS=1, dynlight/bump ZBIAS=8) meters forward at
+            // 100-300m, causing distant cars to bleed through and appear transparent.
+            const float step = depthIs16Bit_ ? (1.0f / 65535.0f) : 2.0e-7f;
+            const float bias = (Value == 0u) ? 0.0f : -static_cast<float>(Value) * step;
             DWORD bits = 0;
             std::memcpy(&bits, &bias, sizeof(bits));
             return device_->SetRenderState(D3DRS_DEPTHBIAS, bits);
@@ -1208,7 +1281,7 @@ public:
             *pValue = 0;
             return D3D_OK;
         case 47:
-            *pValue = 0;
+            *pValue = lastZBias_;
             return D3D_OK;
         case 153:
             *pValue = device_->GetSoftwareVertexProcessing() ? 1u : 0u;
@@ -1294,6 +1367,17 @@ public:
     virtual HRESULT STDMETHODCALLTYPE SetTextureStageState(DWORD Stage, DWORD Type, DWORD Value) {
         D3DSAMPLERSTATETYPE samp{};
         if (map_tss_to_sampler(Type, samp)) {
+            if (samp == D3DSAMP_MAGFILTER && Value == D3DTEXF_ANISOTROPIC &&
+                !(caps_.TextureFilterCaps & D3DPTFILTERCAPS_MAGFANISOTROPIC)) {
+                Value = D3DTEXF_LINEAR;
+            } else if (samp == D3DSAMP_MINFILTER && Value == D3DTEXF_ANISOTROPIC &&
+                       !(caps_.TextureFilterCaps & D3DPTFILTERCAPS_MINFANISOTROPIC)) {
+                Value = D3DTEXF_LINEAR;
+            } else if (samp == D3DSAMP_MAXANISOTROPY) {
+                const DWORD maxAniso = caps_.MaxAnisotropy > 0 ? caps_.MaxAnisotropy : 1u;
+                if (Value < 1u) Value = 1u;
+                if (Value > maxAniso) Value = maxAniso;
+            }
             return device_->SetSamplerState(Stage, samp, Value);
         }
         return device_->SetTextureStageState(Stage, static_cast<D3DTEXTURESTAGESTATETYPE>(Type), Value);
@@ -1556,6 +1640,9 @@ private:
     D3D9ApiWrapper* api_;
     IDirect3DDevice9* device_;
     ULONG refs_;
+    D3DCAPS9 caps_{};
+    DWORD lastZBias_ = 0;
+    bool depthIs16Bit_ = false;
     INT baseVertexIndex_ = 0;
     DWORD currentVertexShader_ = 0;
     DWORD currentPixelShader_ = 0;
@@ -1604,7 +1691,9 @@ public:
         const HRESULT hr = d3d9_->GetAdapterIdentifier(Adapter, 0, &id9);
         if (FAILED(hr)) return hr;
         std::memcpy(pIdentifier->Driver, id9.Driver, sizeof(pIdentifier->Driver));
+        pIdentifier->Driver[sizeof(pIdentifier->Driver) - 1] = '\0';
         std::memcpy(pIdentifier->Description, id9.Description, sizeof(pIdentifier->Description));
+        pIdentifier->Description[sizeof(pIdentifier->Description) - 1] = '\0';
         pIdentifier->DriverVersion = id9.DriverVersion;
         pIdentifier->VendorId = id9.VendorId;
         pIdentifier->DeviceId = id9.DeviceId;
@@ -1612,6 +1701,20 @@ public:
         pIdentifier->Revision = id9.Revision;
         pIdentifier->DeviceIdentifier = id9.DeviceIdentifier;
         pIdentifier->WHQLLevel = id9.WHQLLevel;
+        if (pIdentifier->Driver[0] == '\0' || pIdentifier->DriverVersion.QuadPart == 0) {
+            char fallbackDriver[512]{};
+            LARGE_INTEGER fallbackVersion{};
+            if (query_windows_video_driver_info(nullptr, pIdentifier->VendorId, pIdentifier->DeviceId,
+                                                fallbackDriver, sizeof(fallbackDriver),
+                                                nullptr, 0, &fallbackVersion)) {
+                if (pIdentifier->Driver[0] == '\0' && fallbackDriver[0] != '\0') {
+                    std::memcpy(pIdentifier->Driver, fallbackDriver, sizeof(pIdentifier->Driver));
+                }
+                if (pIdentifier->DriverVersion.QuadPart == 0 && fallbackVersion.QuadPart != 0) {
+                    pIdentifier->DriverVersion = fallbackVersion;
+                }
+            }
+        }
         return hr;
     }
     virtual UINT STDMETHODCALLTYPE GetAdapterModeCount(UINT Adapter) {

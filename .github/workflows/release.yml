@@ -38,6 +38,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Initialize git submodules (shallow)
+        id: submodules
+        shell: pwsh
+        run: |
+          git submodule update --init --depth=1 third_party/vorbis third_party/DirectXShaderCompiler
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to initialize git submodules."
+          }
+          $dxcSha = (git -C third_party/DirectXShaderCompiler rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($dxcSha)) {
+            throw "Failed to resolve DirectXShaderCompiler submodule commit SHA."
+          }
+          "dxc_sha=$dxcSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "DirectXShaderCompiler submodule SHA: $dxcSha"
+
       - name: Resolve build and release metadata
         id: meta
         shell: pwsh
@@ -115,14 +130,59 @@ jobs:
           & cmake --version
           & python --version
 
+      - name: Cache DirectXShaderCompiler binaries
+        id: dxc-cache
+        uses: actions/cache@v4
+        with:
+          path: .local/dxc-cache
+          key: dxc-win32-${{ runner.os }}-${{ steps.submodules.outputs.dxc_sha }}-${{ hashFiles('tools/build-shader-libraries.cmake', 'tools/dxc-resource-version/version.inc') }}
+
+      - name: Build DirectXShaderCompiler (dxc + dxcompiler + dxil)
+        if: steps.dxc-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          git -C third_party/DirectXShaderCompiler submodule update --init --depth=1 `
+            external/DirectX-Headers external/SPIRV-Headers external/SPIRV-Tools
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to initialize DXC nested submodules."
+          }
+
+          $pythonExe = (Get-Command python -ErrorAction Stop).Source
+          $dxcWork = Join-Path (Get-Location) '.local\dxc-build'
+          $dxcSrc = Join-Path (Get-Location) 'third_party\DirectXShaderCompiler'
+          $dxcCache = Join-Path (Get-Location) '.local\dxc-cache'
+
+          cmake `
+            "-DWORK_DIR=$dxcWork" `
+            "-DSOURCE_DIR=$dxcSrc" `
+            "-DPYTHON=$pythonExe" `
+            -P tools/build-shader-libraries.cmake
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to build DirectXShaderCompiler."
+          }
+
+          New-Item -ItemType Directory -Path $dxcCache -Force | Out-Null
+          $dxcBin = Join-Path $dxcWork 'build\Release\bin'
+          foreach ($artifact in @('dxc.exe', 'dxcompiler.dll', 'dxil.dll')) {
+            $src = Join-Path $dxcBin $artifact
+            if (-not (Test-Path $src -PathType Leaf)) {
+              throw "Expected DXC build artifact not found: $src"
+            }
+            Copy-Item -Path $src -Destination (Join-Path $dxcCache $artifact) -Force
+          }
+          Write-Host "Staged DXC artifacts in $dxcCache"
+
       - name: Configure CMake (Win32)
         shell: pwsh
         run: |
-          # Note: cmake/x87_and_native.cmake and several component CMake files
-          # currently reference local stock binaries under NR_stock/ and JSON
-          # manifests under .local/physics/ at build time until those build-time
-          # dependencies are fully eliminated.
-          cmake -S . -B build -A Win32
+          $dxcCache = (Resolve-Path '.local\dxc-cache').Path
+          $dxcExe = Join-Path $dxcCache 'dxc.exe'
+          if (-not (Test-Path $dxcExe -PathType Leaf)) {
+            throw "Expected cached dxc.exe not found: $dxcExe"
+          }
+          cmake -S . -B build -A Win32 `
+            "-DDXC_EXECUTABLE=$dxcExe" `
+            "-DNR2003_PREBUILT_DXC_BIN_DIR=$dxcCache"
 
       - name: Build Release
         shell: pwsh
@@ -143,8 +203,6 @@ jobs:
             'config.exe'
             'validate.exe'
             'oggenc.exe'
-            'SierraUp.exe'
-            'SierraPt.dll'
             'rts.dll'
             'PapyRes.dll'
             'ogg.dll'
@@ -154,6 +212,8 @@ jobs:
             'rendserv.dll'
             'rend_ogl.dll'
             'rend_dxg.dll'
+            'rend_dx12.dll'
+            'rend_vk.dll'
             'dxcompiler.dll'
             'dxil.dll'
             'paintkit\convert.dll'

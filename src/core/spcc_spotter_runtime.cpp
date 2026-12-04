@@ -27,6 +27,7 @@
 #include "../menus/menu_voice_lifecycle.h"
 #include "../menus/resource_manager.h"
 #include "../network/recording_result_state.h"
+#include "../network/session_protected_double.h"
 #include "../network/session_transition.h"
 #include "../physics/pit_lane_query.h"
 #include "../physics/track_frame.h"
@@ -56,6 +57,8 @@ std::int32_t __cdecl selected_session_kind_00567280();
 
 namespace nr2003::core {
 extern unsigned char main_zero_state_00761000[0x84f000];
+extern std::uint8_t track_notify_rows_00749378[];
+extern std::uint8_t track_frame_row_00b8faa0[];
 std::int32_t __cdecl selected_server_model_0055ab00();
 std::uint8_t *__cdecl server_model_interface_00562f70(std::uint32_t);
 std::int32_t __cdecl game_background_request_0055a5c0();
@@ -215,6 +218,7 @@ enum : Index {
   kClearPit = 0x0c4,
   kGo6 = 0x0c7,
   kGo3 = 0x0c8,
+  kKeepOn = 0x0c9,
   kWatchNow = 0x0d4,
   kMerge = 0x0d6,
   kDontMerge = 0x0d7,
@@ -243,6 +247,7 @@ enum : Index {
   kEven = 0x152,
   kN0 = 0x153,
   kN20 = 0x167,
+  kN2000 = 0x16f,
   kLimit35 = 0x17c,
   kKeepUndr = 0x18c,
   kLapTimePseudo = 0x191,
@@ -261,10 +266,50 @@ constexpr Word kChannelMasks[kNumChannels] = {
     0x00000200u, 0x00000400u, 0x00000800u, 0x00001000u, 0x00002000u,
 };
 
-struct CueChannel {
+constexpr int kChannelQueueCap = 8;
+
+struct CueEntry {
   Index priority = -1;
   Index clips[6] = {-1, -1, -1, -1, -1, -1};
+  double enqueue_time = 0.0;
+  std::uint64_t seq = 0;
+};
+
+struct CueChannel {
+  CueEntry queue[kChannelQueueCap]{};
+  Index head = 0;
+  Index count = 0;
   bool busy_hold = false;
+
+  bool empty() const { return count <= 0; }
+  void clear() {
+    head = 0;
+    count = 0;
+    busy_hold = false;
+  }
+  const CueEntry &front() const { return queue[head]; }
+  CueEntry &front() { return queue[head]; }
+  const CueEntry &back() const {
+    return queue[(head + count - 1) % kChannelQueueCap];
+  }
+  void pop_front() {
+    if (count <= 0)
+      return;
+    head = (head + 1) % kChannelQueueCap;
+    --count;
+  }
+  void push_back(const CueEntry &entry) {
+    if (count >= kChannelQueueCap) {
+      pop_front();
+    }
+    queue[(head + count) % kChannelQueueCap] = entry;
+    ++count;
+  }
+  void replace_all(const CueEntry &entry) {
+    head = 0;
+    count = 1;
+    queue[0] = entry;
+  }
 };
 
 // Audio/text playback runtime state (mirrors 0x0089E458..0x008A3970).
@@ -279,6 +324,7 @@ struct RadioPlayer {
   bool text_active = false;
   bool voice_active_for_cue = false;
   bool radio_open = false;
+  bool speech_played_since_open = false;
   bool current_is_click = false;
   Index next_dispatch_tick = 0;
   std::uint32_t play_gen = 0;
@@ -323,14 +369,22 @@ struct PitsModule {
   bool prev_pit_open = false;
   bool pit_open_valid = false;
   bool prev_in_pit = false;
+  bool was_in_pit_for_exit = false;  // stock [esi+0x1b]
+  bool prev_not_approaching = true;  // stock [esi+0x74]
+  bool prev_in_pit_stall = false;    // stock [esi+0x75]
   bool limit_called_this_visit = false;
+  bool speeding_warned_this_visit = false; // stock [esi+0x54]
   bool exit_called_this_visit = false;
+  Index merge_state = 0;             // stock [esi+0x68] (0..9)
+  double merge_timer = -1.0;         // stock [esi+0x6c]
+  double pit_enter_grace_time = 0.0; // stock [esi+0x1d]
   double last_pit_callout_time = -10.0;
 };
 
 // SF CROSSING & FUEL module state (mirrors 0x0089BE90 & 0x008989A0).
 struct SfFuelModule {
   Index last_lap_count = -1;
+  float prev_s = -1.0f;
   double last_lap_time_sec = 0.0;
   double best_lap_time_sec = 0.0;
   bool halfway_called = false;
@@ -375,6 +429,7 @@ struct SpccRuntime {
   Word topic_mask = 0;
 
   CueChannel channels[kNumChannels]{};
+  std::uint64_t next_cue_seq = 1;
   bool clip_played_once[403]{};
   RadioPlayer radio{};
 
@@ -437,12 +492,46 @@ void clear_voice_resource_flag(void *resource) {
   }
 }
 
+bool is_radio_click_clip(Index clip_id) {
+  return (clip_id >= clip::kRadOn1 && clip_id <= clip::kRadOn1 + 3) ||
+         (clip_id >= clip::kRadOff1 && clip_id <= clip::kRadOff1 + 3);
+}
+
+bool is_valid_speech_clip_id(Index clip_id) {
+  if (clip_id >= 0 && clip_id < 403 &&
+      clip_id != clip::kLapTimePseudo && clip_id != clip::kSpeedPseudo) {
+    return true;
+  }
+  if (clip_id >= clip::kSecondaryBase &&
+      clip_id < clip::kSecondaryBase + 132) {
+    return true;
+  }
+  return false;
+}
+
+bool resource_has_valid_source(const void *res) {
+  if (!res)
+    return false;
+  const auto source = *reinterpret_cast<const std::uint32_t *>(
+      static_cast<const Byte *>(res) + 0x0cu);
+  return source != 0u;
+}
+
 void *ensure_voice_resource(Index clip_id) {
   auto *rec = resolve_voice_record(clip_id);
   if (!rec)
     return nullptr;
-  if (rec->resource != nullptr)
-    return rec->resource;
+
+  const bool is_primary_speech = (clip_id >= 0 && clip_id < 403);
+  if (rec->resource != nullptr) {
+    // In load_session_voice_primary_004533f0(), missing WAVs fall back to
+    // NOISE1.WAV and set rec->state = 0 (all valid primary speech clips have
+    // a non-zero message_id in rec->state). Never treat NOISE1.WAV fallback as
+    // a valid speech clip.
+    if (is_primary_speech && rec->state == 0u)
+      return nullptr;
+    return resource_has_valid_source(rec->resource) ? rec->resource : nullptr;
+  }
 
   auto *rm = menus::resource_manager_00611db0();
   if (!rm)
@@ -452,13 +541,17 @@ void *ensure_voice_resource(Index clip_id) {
   if (!name || !name[0])
     return nullptr;
 
+  // Never substitute NOISE1.WAV for a missing speech or click clip; returning
+  // nullptr allows the caller to skip unplayable clips rather than playing
+  // stray radio clicks or static bursts.
   void *res = rm->load_00612160("sound/spcc", name);
-  if (!res) {
-    res = rm->load_00612160("sound/spcc", "NOISE1.WAV");
-  }
-  if (res) {
-    clear_voice_resource_flag(res);
-    rec->resource = res;
+  if (!res || !resource_has_valid_source(res))
+    return nullptr;
+
+  clear_voice_resource_flag(res);
+  rec->resource = res;
+  if (is_primary_speech) {
+    rec->state = session_voice_state_004534f0(clip_id);
   }
   return res;
 }
@@ -666,6 +759,37 @@ bool play_single_clip_voice(Index clip_id, bool is_last) {
   return true;
 }
 
+// Expand input clips and filter to only valid, loadable speech WAV clips.
+// Returns the number of playable speech clips written to out_playlist.
+Index build_validated_speech_playlist(const Index *in_clips, Index num_clips,
+                                      Index *out_playlist, Index max_count) {
+  Index raw[32]{};
+  Index raw_count = 0;
+  for (Index i = 0; i < num_clips && raw_count < 32; ++i) {
+    const Index c = in_clips[i];
+    if (c < 0)
+      break;
+    if (c == clip::kLapTimePseudo || c == clip::kSpeedPseudo) {
+      if (i + 1 < num_clips && in_clips[i + 1] >= 0) {
+        expand_lap_time_clips_00453230(in_clips[++i], raw, raw_count, 32);
+      }
+      continue;
+    }
+    raw[raw_count++] = c;
+  }
+
+  Index out_count = 0;
+  for (Index i = 0; i < raw_count && out_count < max_count; ++i) {
+    const Index c = raw[i];
+    if (!is_valid_speech_clip_id(c))
+      continue;
+    if (ensure_voice_resource(c) == nullptr)
+      continue;
+    out_playlist[out_count++] = c;
+  }
+  return out_count;
+}
+
 // ---------------------------------------------------------------------------
 // Stock 00453A10: start playing a cue (build playlist, format text, kick audio).
 // ---------------------------------------------------------------------------
@@ -677,40 +801,28 @@ void start_radio_playback_00453a10(const Index *in_clips, Index num_clips,
   if (r.playing.load(std::memory_order_acquire))
     return;
 
-  // Expand input clips into WAV playlist.
-  r.playlist_count = 0;
-  for (Index i = 0; i < num_clips && r.playlist_count < 32; ++i) {
-    const Index c = in_clips[i];
-    if (c < 0)
-      break;
-    if (c == clip::kLapTimePseudo && i + 1 < num_clips) {
-      expand_lap_time_clips_00453230(in_clips[++i], r.playlist,
-                                     r.playlist_count, 32);
-    } else if (c == clip::kSpeedPseudo && i + 1 < num_clips) {
-      expand_lap_time_clips_00453230(in_clips[++i], r.playlist,
-                                     r.playlist_count, 32);
-    } else {
-      r.playlist[r.playlist_count++] = c;
-    }
-  }
-
-  if (r.playlist_count == 0) {
-    on_cue_sequence_finished_0044c640();
-    return;
-  }
-
   const bool text_enabled = menus::audio_flag_0089e458 != 0;
   const bool voice_enabled = menus::audio_flag_008a1a44 != 0;
 
-  // Radio clicks (RADON / RADOFF) have no text; skip if voice is off.
-  if (is_click && !voice_enabled) {
-    r.current_is_click = true;
-    on_cue_sequence_finished_0044c640();
-    return;
+  // Radio clicks (RADON / RADOFF) have no text; skip if voice is off or WAV missing.
+  if (is_click) {
+    if (!voice_enabled || num_clips <= 0 || !is_radio_click_clip(in_clips[0]) ||
+        ensure_voice_resource(in_clips[0]) == nullptr) {
+      r.current_is_click = true;
+      on_cue_sequence_finished_0044c640();
+      return;
+    }
+    r.playlist[0] = in_clips[0];
+    r.playlist_count = 1;
+  } else {
+    r.playlist_count =
+        voice_enabled
+            ? build_validated_speech_playlist(in_clips, num_clips, r.playlist, 32)
+            : 0;
   }
 
   r.current_is_click = is_click;
-  r.voice_active_for_cue = voice_enabled;
+  r.voice_active_for_cue = voice_enabled && (r.playlist_count > 0);
   r.text_active = false;
   r.text_timer_ticks = 0;
   r.sequence_done_pending.store(false, std::memory_order_release);
@@ -732,17 +844,19 @@ void start_radio_playback_00453a10(const Index *in_clips, Index num_clips,
     set_session_voice_text_004548f0(nullptr);
   }
 
+  if (!r.voice_active_for_cue && !r.text_active) {
+    on_cue_sequence_finished_0044c640();
+    return;
+  }
+
   // Advance generation so stale mixer callbacks from a previous cue are ignored.
   const std::uint32_t gen = ++r.play_gen;
   r.active_gen.store(gen, std::memory_order_release);
   r.playing.store(true, std::memory_order_release);
 
-  if (voice_enabled) {
+  if (r.voice_active_for_cue) {
     r.current_clip_idx.store(0, std::memory_order_release);
     r.clip_in_flight.store(false, std::memory_order_release);
-  } else if (!r.text_active) {
-    r.playing.store(false, std::memory_order_release);
-    on_cue_sequence_finished_0044c640();
   }
 }
 
@@ -1064,15 +1178,324 @@ void tick_flag_eval_0044dfb0() {
 }
 
 // ---------------------------------------------------------------------------
-// Sub-module 3: PITS (pit road open/closed, speed limit, pit exit)
-// Stock NR2003.exe 0044CAE0..0044DB80
+// Stock 00536360: read pit road speed limit (in MPH) for pit lane segment.
 // ---------------------------------------------------------------------------
-void tick_pits_0044cae0(const Byte *player_car) {
+float pit_lane_speed_limit_mph_00536360(Index seg_idx) {
+  const Index count = nr::physics::pit_lane_map_00bdbd98.count_00536160();
+  if (seg_idx < 0 || seg_idx >= count)
+    return 45.0f;
+  const auto *map_bytes =
+      reinterpret_cast<const Byte *>(&nr::physics::pit_lane_map_00bdbd98);
+  const float mph =
+      rd<float>(map_bytes, static_cast<std::size_t>(seg_idx) * 0x394u + 0x37u);
+  if (mph > 15.0f && mph < 120.0f)
+    return mph;
+  return 45.0f;
+}
+
+// ---------------------------------------------------------------------------
+// Stock 00536400: check if car_s is within max_dist meters of pit lane entry.
+// ---------------------------------------------------------------------------
+bool pit_lane_approaching_00536400(float car_s, Index seg_idx, float max_dist,
+                                   float track_len) {
+  const Index count = nr::physics::pit_lane_map_00bdbd98.count_00536160();
+  if (seg_idx < 0 || seg_idx >= count || track_len <= 1.0f)
+    return false;
+  const auto *map_bytes =
+      reinterpret_cast<const Byte *>(&nr::physics::pit_lane_map_00bdbd98);
+  const std::size_t seg_off = static_cast<std::size_t>(seg_idx) * 0x394u;
+  float entry_s = rd<float>(map_bytes, seg_off + 0x1fu);
+  if (entry_s < 0.0f) {
+    entry_s = rd<float>(map_bytes, seg_off + 0x17u);
+    while (entry_s < 0.0f)
+      entry_s += track_len;
+    while (entry_s >= track_len)
+      entry_s -= track_len;
+  }
+  return forward_track_dist(car_s, entry_s, track_len) <= max_dist;
+}
+
+// ---------------------------------------------------------------------------
+// Stock 00536470: check if car_s is within pit-exit merge prohibition zone
+// (between pit exit dlong +0x1B and lane_merge_dlong +0x23, default +100m).
+// ---------------------------------------------------------------------------
+bool pit_lane_in_merge_zone_00536470(float car_s, Index seg_idx,
+                                     float track_len) {
+  const Index count = nr::physics::pit_lane_map_00bdbd98.count_00536160();
+  if (seg_idx < 0 || seg_idx >= count || track_len <= 1.0f)
+    return false;
+  const auto *map_bytes =
+      reinterpret_cast<const Byte *>(&nr::physics::pit_lane_map_00bdbd98);
+  const std::size_t seg_off = static_cast<std::size_t>(seg_idx) * 0x394u;
+  const float exit_s = rd<float>(map_bytes, seg_off + 0x1bu);
+  float merge_s = rd<float>(map_bytes, seg_off + 0x23u);
+  if (merge_s < 0.0f) {
+    merge_s = exit_s + 100.0f; // stock 0x006ed00c = 100.0f
+    while (merge_s < 0.0f)
+      merge_s += track_len;
+    while (merge_s >= track_len)
+      merge_s -= track_len;
+  }
+  const float dist_car = forward_track_dist(exit_s, car_s, track_len);
+  const float dist_merge = forward_track_dist(exit_s, merge_s, track_len);
+  return dist_car < dist_merge && car_s != exit_s;
+}
+
+// Stock NR2003.exe surface helpers (005354B0, 005354D0, 005354F0, 00535510).
+bool is_surface_apron_or_access_005354b0(const Byte *phys) {
+  if (!phys)
+    return false;
+  const Index kind = rd<Index>(phys, 0x50u);
+  return kind == 3 || kind == 5;
+}
+
+bool is_surface_pit_road_005354d0(const Byte *phys) {
+  if (!phys)
+    return false;
+  return rd<Index>(phys, 0x50u) == 4;
+}
+
+bool is_surface_pit_area_005354f0(const Byte *phys) {
+  if (!phys)
+    return false;
+  const Index kind = rd<Index>(phys, 0x50u);
+  return kind == 2 || kind == 4;
+}
+
+// Stock NR2003.exe 00535530 (client mirror of 00535040):
+// Racing surface section kind is 1 (2=pit stall, 3=apron, 4=pit road,
+// 5=pit entry/exit apron, 0/other=grass/off-track).
+bool is_surface_racing_00535530(const Byte *phys) {
+  if (!phys)
+    return false;
+  return rd<Index>(phys, 0x50u) == 1;
+}
+
+// Stock NR2003.exe 0044ABF3..0044AC86 (car-ahead filter in 0044AB90):
+// Checks that the car's lateral offset (phys+0x40) lies within the track's
+// racing-surface LP edges [minrace.lp - 2.0m, maxrace.lp + 2.0m] at
+// row = lrint(dlong / 3.0f) (0x00898898 = 1/3.0f, 0x006EA4A0 = 2.0f).
+bool is_within_racing_surface_lp_bounds_0044abf3(const Byte *phys) {
+  if (!phys)
+    return false;
+  const auto *const *lp_tables =
+      rd<const Byte *const *>(track_notify_rows_00749378, 0u);
+  if (!lp_tables)
+    return true;
+  const Byte *minrace = lp_tables[1];
+  const Byte *maxrace = lp_tables[2];
+  const Index row_count = rd<Index>(track_frame_row_00b8faa0, 0u);
+  if (!minrace || !maxrace || row_count <= 0)
+    return true;
+
+  const float s = rd<float>(phys, 0x3cu);
+  const float d = rd<float>(phys, 0x40u);
+  Index row = static_cast<Index>(std::lrint(s * (1.0f / 3.0f)));
+  if (row < 0)
+    row = 0;
+  else if (row >= row_count)
+    row = row_count - 1;
+
+  const std::size_t off = static_cast<std::size_t>(row) * 28u + 0x14u;
+  const float d_min = rd<float>(minrace, off);
+  const float d_max = rd<float>(maxrace, off);
+  const float lo = (d_min < d_max ? d_min : d_max) - 2.0f;
+  const float hi = (d_min > d_max ? d_min : d_max) + 2.0f;
+  return d >= lo && d <= hi;
+}
+
+// ---------------------------------------------------------------------------
+// Stock NR2003.exe 0044CB60..0044CF6F:
+// Pit-exit merge / don't-merge state machine ([esi+0x68], states 0..9).
+// Calls kDontMerge (0xD7) if driver merges onto racing surface before
+// lane_merge_dlong, and kMerge (0xD6) once past lane_merge_dlong on apron.
+// ---------------------------------------------------------------------------
+void tick_pit_merge_0044cb60(const Byte *player_car, const Byte *phys,
+                             bool in_pit, float track_len) {
+  if (!player_car || !phys || track_len <= 1.0f)
+    return;
+  if (game_background_phase_0055a5a0() != 4)
+    return;
+
+  auto &pt = g_spcc.pits;
+  const Index seg_count = nr::physics::pit_lane_map_00bdbd98.count_00536160();
+  if (seg_count <= 0)
+    return;
+
+  const Index player_slot = rd<Index>(player_car, 0x5b2u);
+  Index rem = 0;
+  Index seg_idx = nr::physics::pit_lane_map_00bdbd98.select_00536180(
+      player_slot, &rem);
+  if (seg_idx < 0 || seg_idx >= seg_count)
+    seg_idx = 0;
+
+  const float car_s = rd<float>(phys, 0x3cu);
+  const double now = g_spcc.sim_time;
+  const bool in_merge = pit_lane_in_merge_zone_00536470(car_s, seg_idx, track_len);
+  const bool on_apron = is_surface_apron_or_access_005354b0(phys);
+  const bool on_pit_or_apron = on_apron || is_surface_pit_road_005354d0(phys) ||
+                               is_surface_pit_area_005354f0(phys);
+
+  switch (pt.merge_state) {
+  case 0: // Idle: wait for car to enter pit road.
+    if (in_pit)
+      pt.merge_state = 1;
+    break;
+  case 1: // In pit road: wait for pit exit.
+    if (!in_pit) {
+      if (in_merge) {
+        pt.merge_state = 2;
+      } else {
+        pt.merge_state = 3;
+        pt.merge_timer = now + 0.75; // stock 0x6ecfe8
+      }
+    }
+    break;
+  case 3: // Brief grace if left pit road outside merge zone.
+    if (now >= pt.merge_timer) {
+      pt.merge_state = 0;
+    } else if (in_pit) {
+      pt.merge_state = 1;
+    }
+    break;
+  case 2: // Active post-pit-exit monitoring.
+    if (in_merge) {
+      if (!on_pit_or_apron) {
+        pt.merge_state = 4;
+        pt.merge_timer = now + 0.5; // stock 0x6ea668
+      }
+    } else {
+      if (in_pit) {
+        pt.merge_state = 1;
+      } else if (on_apron) {
+        pt.merge_state = 7;
+        pt.merge_timer = now + 0.5; // stock 0x6ea668
+      } else {
+        pt.merge_state = 0;
+      }
+    }
+    break;
+  case 4: // Pulled onto racing surface inside merge zone: debounce 0.5s.
+    if (now >= pt.merge_timer) {
+      const float spd_v = rd<float>(phys, 0x44u);
+      float lookahead_s = car_s + 2.0f * spd_v;
+      while (lookahead_s >= track_len)
+        lookahead_s -= track_len;
+      if (spd_v > 0.0f &&
+          pit_lane_in_merge_zone_00536470(lookahead_s, seg_idx, track_len)) {
+        pt.merge_state = 5;
+      } else {
+        pt.merge_state = 2;
+      }
+    } else if (on_apron) {
+      pt.merge_state = 2;
+    }
+    break;
+  case 5: // Emit DONTMERGE callout (0xD7).
+    if (g_spcc.session_kind != 2) {
+      spcc_enqueue_cue_00450ec0(10, clip::kDontMerge);
+    }
+    pt.merge_state = 6;
+    pt.merge_timer = -1.0;
+    break;
+  case 6: // Wait until leaving merge zone or returning to apron for 1.0s.
+    if (!in_merge) {
+      pt.merge_state = 2;
+    } else if (!on_pit_or_apron) {
+      pt.merge_timer = -1.0;
+    } else if (pt.merge_timer < 0.0) {
+      pt.merge_timer = now + 1.0; // stock 0x6e9808
+    } else if (now >= pt.merge_timer) {
+      pt.merge_state = 2;
+    }
+    break;
+  case 7: // Past merge zone while still on apron: debounce 0.5s.
+    if (now >= pt.merge_timer) {
+      pt.merge_state = 8;
+      pt.merge_timer = now + 0.5; // stock 0x6ea668
+    } else if (in_merge) {
+      pt.merge_state = 2;
+    }
+    break;
+  case 8: // Confirm still on apron for another 0.5s.
+    if (now >= pt.merge_timer) {
+      pt.merge_state = on_apron ? 9 : 0;
+    }
+    break;
+  case 9: // Emit MERGE callout (0xD6).
+    if (g_spcc.session_kind != 2) {
+      spcc_enqueue_cue_00450ec0(10, clip::kMerge);
+    }
+    pt.merge_state = 0;
+    break;
+  default:
+    pt.merge_state = 0;
+    break;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stock NR2003.exe 0044DC00..0044DC7E:
+// Compute target pit-road RPM clip ID (0x16F = N2000.WAV .. 0x17B = N8000.WAV)
+// in 2nd gear from pit_speed_mph, setup param 0x6E (final drive), setup param
+// 0x69 (2nd gear ratio), and RR tire radius at *(float**)(0x00BF593B).
+// ---------------------------------------------------------------------------
+Index compute_pit_rpm_clip_0044dc00(float pit_speed_mph) {
+  auto *cfg = reinterpret_cast<network::ProtectedDoubleConfiguration *>(
+      network::protected_double_configuration_00c055c0);
+  float final_drive = 0.0f;
+  float gear2_ratio = 0.0f;
+  if (cfg) {
+    const auto *fd_ptr =
+        reinterpret_cast<const float *>(cfg->field_00557d60(0x6eu));
+    const auto *g2_ptr =
+        reinterpret_cast<const float *>(cfg->field_00557d60(0x69u));
+    if (fd_ptr)
+      final_drive = *fd_ptr;
+    if (g2_ptr)
+      gear2_ratio = *g2_ptr;
+  }
+
+  float tire_radius = 0.0f;
+  const auto *tire_spec = rd<const float *>(main_zero(0x00bf593bu), 0u);
+  if (tire_spec)
+    tire_radius = *tire_spec;
+
+  // Fallback defaults if setup/tire bank is not yet populated.
+  if (tire_radius <= 0.05f || tire_radius > 1.5f)
+    tire_radius = 0.355f;
+  if (final_drive <= 0.1f || final_drive > 20.0f)
+    final_drive = 3.70f;
+  if (gear2_ratio <= 0.1f || gear2_ratio > 10.0f)
+    gear2_ratio = 1.85f;
+
+  // Exact stock formula (0044DC27..0044DC78):
+  //   pit_mps    = pit_speed_mph * 0.447           (0x006EF7B0)
+  //   wheel_circ = tire_radius * 6.2831855f        (0x006EE484)
+  //   rpm        = (pit_mps / wheel_circ) * (final_drive * gear2_ratio) * 60.0 (0x006EA440)
+  //   idx        = clamp(int((rpm - 2000.0f) * 0.002f + 0.5), 0, 12)
+  const double pit_mps = static_cast<double>(pit_speed_mph) * 0.447;
+  const double wheel_circ =
+      static_cast<double>(tire_radius) * 6.2831854820251465;
+  const double rpm =
+      (pit_mps / wheel_circ) *
+      (static_cast<double>(final_drive) * static_cast<double>(gear2_ratio)) *
+      60.0;
+  Index idx = static_cast<Index>((rpm - 2000.0) * 0.002 + 0.5);
+  idx = std::clamp<Index>(idx, 0, 12);
+  return clip::kN2000 + idx;
+}
+
+// ---------------------------------------------------------------------------
+// Sub-module 3: PITS (pit road open/closed, speed limit + RPM, pit exit)
+// Stock NR2003.exe 0044CAE0..0044DC7E
+// ---------------------------------------------------------------------------
+void tick_pits_0044cae0(const Byte *player_car, float track_len) {
   auto &pt = g_spcc.pits;
   auto *race = reinterpret_cast<const Byte *>(
       network::client_race_interface_00538b30());
 
-  // Pit road open/closed bit (bit 9 = 0x0200 in race flags, or bit 5 in pit state).
+  // Pit road open/closed bit (bit 4 = 0x0010 in race flags while under yellow).
   if (race && g_spcc.session_kind == 7) {
     const std::uint16_t flags = rd<std::uint16_t>(race, 0x2cu);
     const bool yellow_active = (flags & 0x0008u) != 0u;
@@ -1091,43 +1514,130 @@ void tick_pits_0044cae0(const Byte *player_car) {
 
   if (!player_car)
     return;
-  const bool in_pit = is_car_in_pit(player_car);
+  const auto *phys = rd<const Byte *>(player_car, 0x5aeu);
+  if (!phys)
+    return;
 
-  // Entering pit road -> announce pit road speed limit (0044D98A..0044D9EC).
-  if (in_pit && !pt.prev_in_pit) {
-    pt.limit_called_this_visit = false;
-    pt.exit_called_this_visit = false;
+  Index pit_seg = -1;
+  const bool in_pit =
+      nr::physics::pit_lane_map_00bdbd98.find_directional_segment_005365c0(
+          phys, &pit_seg) != 0;
+
+  bool should_call_limit = false;
+  float pit_mph = 45.0f;
+
+  if (in_pit) {
+    pit_mph = pit_lane_speed_limit_mph_00536360(pit_seg);
+
+    // Stock 0044D530..0044D5A4: leaving pit stall (slow_entry 1 -> 0) triggers
+    // the speed limit + RPM reminder.
+    const Index player_slot = rd<Index>(player_car, 0x5b2u);
+    const bool in_stall =
+        nr::physics::pit_lane_map_00bdbd98.slow_entry_00536960(
+            const_cast<Byte *>(phys), player_slot) != 0u;
+    if (pt.prev_in_pit_stall && !in_stall &&
+        game_background_phase_0055a5a0() == 4) {
+      should_call_limit = true;
+    }
+    pt.prev_in_pit_stall = in_stall;
+
+    if (!pt.prev_in_pit) {
+      // Stock 0044D5E6..0044D5F8: 3.0s grace period before speeding callout.
+      pt.pit_enter_grace_time = g_spcc.sim_time + 3.0;
+      pt.speeding_warned_this_visit = false;
+      pt.exit_called_this_visit = false;
+      pt.was_in_pit_for_exit = true;
+    }
+
+    // Fallback: if player entered pit road without crossing apron within 500m,
+    // still announce pit speed limit + RPM once on entry.
+    if (!pt.limit_called_this_visit && car_speed_sq(phys) > 16.0f) {
+      should_call_limit = true;
+    }
+  } else {
+    pt.prev_in_pit_stall = false;
+    // Stock 0044D6B7..0044D71D + 0044D5A4..0044D5D7:
+    // Approaching pit entry within 500m while on apron/pit-entry lane
+    // (phys+0x50 == 5, stock 00535510) announces pit speed limit + RPM!
+    const float car_s = rd<float>(phys, 0x3cu);
+    const Index seg_count = nr::physics::pit_lane_map_00bdbd98.count_00536160();
+    bool approaching = false;
+    for (Index i = 0; i < seg_count; ++i) {
+      if (pit_lane_approaching_00536400(car_s, i, 500.0f, track_len)) {
+        approaching = true;
+        pit_seg = i;
+        pit_mph = pit_lane_speed_limit_mph_00536360(i);
+        break;
+      }
+    }
+    if (approaching) {
+      if (pt.prev_not_approaching && rd<Index>(phys, 0x50u) == 5) {
+        should_call_limit = true;
+        pt.prev_not_approaching = false;
+      }
+    } else {
+      pt.prev_not_approaching = true;
+      pt.limit_called_this_visit = false;
+    }
   }
 
-  if (in_pit && !pt.limit_called_this_visit && g_spcc.session_kind != 2) {
-    const auto *phys = rd<const Byte *>(player_car, 0x5aeu);
-    if (phys && car_speed_sq(phys) > 16.0f) {
-      pt.limit_called_this_visit = true;
-      // Read pit speed limit from pit lane map entry 0 if available, else 45 mph.
-      float pit_mph = 45.0f;
-      if (const float *pit0 =
-              nr::physics::pit_lane_map_00bdbd98.entry_00536280(0)) {
-        // pit_lane_map stores speed limit in m/s at +0x10; convert to mph (*2.23694).
-        const float v_mps = pit0[4];
-        if (v_mps > 10.0f && v_mps < 45.0f) {
-          pit_mph = v_mps * 2.2369363f;
+  // Stock 0044D978..0044D9F1:
+  // "Pit road speed limit is X. Keep it under Y RPM in 2nd."
+  if (should_call_limit && g_spcc.session_kind != 2) {
+    pt.limit_called_this_visit = true;
+    Index idx = static_cast<Index>((pit_mph - 35.0f) * 0.2f);
+    idx = std::clamp<Index>(idx, 0, 7);
+    const Index limit_clip = clip::kLimit35 + idx * 2 + (std::rand() % 2);
+    const Index rpm_clip = compute_pit_rpm_clip_0044dc00(pit_mph);
+    spcc_enqueue_cue_00450ec0(10, limit_clip, clip::kKeepUndr, rpm_clip);
+  }
+
+  // Stock 0044DB87..0044DBEA:
+  // Speeding on pit road after 3.0s grace period -> WATCHNOW + KEEPON + RPM.
+  if (in_pit && g_spcc.session_kind != 2 && !pt.speeding_warned_this_visit &&
+      g_spcc.sim_time >= pt.pit_enter_grace_time) {
+    const float pit_mps = static_cast<float>(static_cast<double>(pit_mph) * 0.447);
+    if (car_speed_sq(phys) > pit_mps * pit_mps) {
+      pt.speeding_warned_this_visit = true;
+      const Index rpm_clip = compute_pit_rpm_clip_0044dc00(pit_mph);
+      spcc_enqueue_cue_00450ec0(10, clip::kWatchNow, clip::kKeepOn, rpm_clip);
+    }
+  }
+
+  // Stock 0044D602..0044D73B + 0044D9F1..0044DAB4:
+  // Exiting pit road -> clear pit callout (always queued, no 5s suppression).
+  if (pt.was_in_pit_for_exit && !in_pit) {
+    const float car_s = rd<float>(phys, 0x3cu);
+    const float car_d = rd<float>(phys, 0x40u);
+    const Index seg_count = nr::physics::pit_lane_map_00bdbd98.count_00536160();
+    const auto *map_bytes =
+        reinterpret_cast<const Byte *>(&nr::physics::pit_lane_map_00bdbd98);
+    bool still_in_pit_range = false;
+    for (Index i = 0; i < seg_count; ++i) {
+      if (nr::physics::pit_lane_map_00bdbd98.contains_range_00536510(car_s, i) !=
+          0u) {
+        const Byte lane_on_right =
+            rd<Byte>(map_bytes, 0x14u + static_cast<std::size_t>(i) * 0x394u);
+        if ((car_d < 0.0f && lane_on_right != 0u) ||
+            (car_d > 0.0f && lane_on_right == 0u)) {
+          still_in_pit_range = true;
+          break;
         }
       }
-      // Stock 0044D98A: idx = clamp(int((mph - 35.0f) * 0.2f), 0, 7)
-      Index idx = static_cast<Index>((pit_mph - 35.0f) * 0.2f + 0.5f);
-      idx = std::clamp<Index>(idx, 0, 7);
-      const Index limit_clip = clip::kLimit35 + idx * 2 + (std::rand() % 2);
-      spcc_enqueue_cue_00450ec0(10, limit_clip);
+    }
+    if (!still_in_pit_range) {
+      pt.was_in_pit_for_exit = false;
+      pt.exit_called_this_visit = true;
+      if (game_background_phase_0055a5a0() == 4 && g_spcc.session_kind != 2) {
+        pt.last_pit_callout_time = g_spcc.sim_time;
+        spcc_enqueue_cue_00450ec0(10, clip::kClearPit);
+      }
     }
   }
 
-  // Exiting pit road -> clear pit / merge callout.
-  if (!in_pit && pt.prev_in_pit && !pt.exit_called_this_visit) {
-    pt.exit_called_this_visit = true;
-    if (g_spcc.sim_time - pt.last_pit_callout_time >= 5.0) {
-      pt.last_pit_callout_time = g_spcc.sim_time;
-      spcc_enqueue_cue_00450ec0(10, clip::kClearPit);
-    }
+  // Stock 0044CB60: pit-exit merge / don't-merge callouts.
+  if (g_spcc.session_kind != 2) {
+    tick_pit_merge_0044cb60(player_car, phys, in_pit, track_len);
   }
 
   pt.prev_in_pit = in_pit;
@@ -1199,11 +1709,14 @@ void tick_damage_00447170() {
 
 // ---------------------------------------------------------------------------
 // Sub-module 5: INCIDENT (wreck / slow car ahead)
-// Stock NR2003.exe 004494F0
+// Stock NR2003.exe 004494F0 + car-ahead stopped/slow pass 0044AB90 / 0044B040
 // ---------------------------------------------------------------------------
 void tick_incident_004494f0(const Byte *player_car, float track_len) {
   auto &inc = g_spcc.incident;
   if (!player_car || track_len <= 10.0f)
+    return;
+  // Stock 0044B129..0044B13A: suppress in qualifying / lone-car sessions (5, 6).
+  if (g_spcc.session_kind == 5 || g_spcc.session_kind == 6)
     return;
   if (g_spcc.sim_time - inc.last_incident_callout_time < 8.0)
     return;
@@ -1212,6 +1725,9 @@ void tick_incident_004494f0(const Byte *player_car, float track_len) {
 
   const auto *my_phys = rd<const Byte *>(player_car, 0x5aeu);
   if (!my_phys || car_speed_sq(my_phys) < 100.0f)
+    return;
+  // Suppress if player is on pit road, pit stall, apron, pit access, or off-track.
+  if (!is_surface_racing_00535530(my_phys))
     return;
 
   const float my_s = rd<float>(my_phys, 0x3cu);
@@ -1223,13 +1739,24 @@ void tick_incident_004494f0(const Byte *player_car, float track_len) {
     if (static_cast<Index>(slot) == my_slot)
       continue;
     const Byte *other = server_model_interface_00562f70(slot);
-    if (!other || rd<Word>(other, 4u) == 0u || rd<Word>(other, 0x596u) == 0u)
+    // Stock 0044966B / 004498C3 / 00449AB4: require active car (car+0x59a != 0),
+    // linked on track (car+0x04 != 0), and not the pace car (car+0x596 != 0).
+    if (!other || rd<Word>(other, 4u) == 0u || rd<Word>(other, 0x596u) == 0u ||
+        rd<Byte>(other, 0x59au) == 0u) {
       continue;
+    }
     if (is_car_in_pit(other))
       continue;
     const auto *op = rd<const Byte *>(other, 0x5aeu);
     if (!op)
       continue;
+    // Exclude cars on pit road (4), pit stall (2), apron (3), pit entry/exit
+    // access (5), or grass/off-track (0) -- only cars on racing surface (1)
+    // and within stock minrace.lp / maxrace.lp lateral bounds (0044ABF3..0044AC86).
+    if (!is_surface_racing_00535530(op) ||
+        !is_within_racing_surface_lp_bounds_0044abf3(op)) {
+      continue;
+    }
 
     const float fwd = forward_track_dist(my_s, rd<float>(op, 0x3cu), track_len);
     if (fwd < 40.0f || fwd > 250.0f)
@@ -1256,15 +1783,54 @@ void tick_incident_004494f0(const Byte *player_car, float track_len) {
 }
 
 // ---------------------------------------------------------------------------
-// Stock 0044C5D0: select highest-priority queued cue channel.
+// Cue channel queueing policy:
+//   - Channel 1 (HI LO traffic): ephemeral live state; newest call replaces
+//     stale pending call and expires quickly so old "car inside" calls never
+//     pile up.
+//   - Channel 13 (INCIDENT): short TTL (5s) so stale slow-car calls expire.
+//   - Persistent event channels (FLAG, PITS, SERVICING, DAMAGE, SF): FIFO
+//     queueing with generous TTL (15s) so sequential callouts (e.g. speeding
+//     warning -> clear of pit road -> don't merge yet) always play in order.
+// ---------------------------------------------------------------------------
+bool is_ephemeral_channel(Index channel) { return channel == 1; }
+
+double channel_cue_ttl_sec(Index channel) {
+  if (channel == 1)
+    return 2.5;
+  if (channel == 13)
+    return 5.0;
+  return 15.0;
+}
+
+void purge_expired_channel_cues() {
+  const double now = g_spcc.sim_time;
+  for (Index i = 0; i < kNumChannels; ++i) {
+    auto &ch = g_spcc.channels[i];
+    const double ttl = channel_cue_ttl_sec(i);
+    while (!ch.empty() && (now - ch.front().enqueue_time) > ttl) {
+      ch.pop_front();
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stock 0044C5D0: select highest-priority queued cue channel (FIFO tie-break).
 // ---------------------------------------------------------------------------
 Index select_highest_priority_channel_0044c5d0() {
+  purge_expired_channel_cues();
   Index best_prio = 0x7fff;
+  std::uint64_t best_seq = UINT64_MAX;
   Index best_ch = -1;
   for (Index i = 0; i < kNumChannels; ++i) {
-    const Index p = g_spcc.channels[i].priority;
-    if (priority_better_00450160(p, best_prio)) {
+    const auto &ch = g_spcc.channels[i];
+    if (ch.empty())
+      continue;
+    const auto &front = ch.front();
+    const Index p = front.priority;
+    if (priority_better_00450160(p, best_prio) ||
+        (p == best_prio && front.seq < best_seq)) {
       best_prio = p;
+      best_seq = front.seq;
       best_ch = i;
     }
   }
@@ -1309,11 +1875,9 @@ void __cdecl spcc_manager_init_004502a0() {
   g_spcc.topic_mask = rd<Word>(main_zero(0x00898914u), 0u);
 
   for (auto &ch : g_spcc.channels) {
-    ch.priority = -1;
-    ch.busy_hold = false;
-    for (auto &c : ch.clips)
-      c = -1;
+    ch.clear();
   }
+  g_spcc.next_cue_seq = 1;
   std::memset(g_spcc.clip_played_once, 0, sizeof(g_spcc.clip_played_once));
 
   auto &r = g_spcc.radio;
@@ -1327,6 +1891,7 @@ void __cdecl spcc_manager_init_004502a0() {
   r.text_active = false;
   r.voice_active_for_cue = false;
   r.radio_open = false;
+  r.speech_played_since_open = false;
   r.current_is_click = false;
   r.next_dispatch_tick = network::background_count_005f7cb0();
 
@@ -1352,6 +1917,7 @@ void __cdecl spcc_manager_shutdown_00450330() {
   r.text_active = false;
   r.text_timer_ticks = 0;
   r.radio_open = false;
+  r.speech_played_since_open = false;
   g_spcc.initialized = false;
   set_session_voice_text_004548f0(nullptr);
 }
@@ -1359,10 +1925,21 @@ void __cdecl spcc_manager_shutdown_00450330() {
 // Stock NR2003.exe 00450370: reset sub-modules on car reset.
 void __cdecl spcc_reset_on_car_reset_00450370() {
   g_spcc.hilo = HiLoModule{};
+  g_spcc.pits.was_in_pit_for_exit = false;
   g_spcc.pits.limit_called_this_visit = false;
+  g_spcc.pits.speeding_warned_this_visit = false;
   g_spcc.pits.exit_called_this_visit = false;
+  g_spcc.pits.prev_not_approaching = true;
+  g_spcc.pits.prev_in_pit_stall = false;
+  g_spcc.pits.merge_state = 0;
+  g_spcc.pits.merge_timer = -1.0;
+  g_spcc.sf_fuel.prev_s = -1.0f;
   g_spcc.car_facing_forward = true;
   g_spcc.spin_timer_started = false;
+  // Clear transient traffic/pit/incident queues from before reset.
+  g_spcc.channels[1].clear();
+  g_spcc.channels[10].clear();
+  g_spcc.channels[13].clear();
 }
 
 // Stock NR2003.exe 004503A0 -> 00447AB0: pit servicing event callouts.
@@ -1432,18 +2009,31 @@ void __cdecl spcc_enqueue_cue_00450ec0(std::int32_t channel,
   auto &ch = g_spcc.channels[channel];
   const Index new_prio = static_cast<Index>(def.value_0c);
 
-  if (!priority_better_00450160(new_prio, ch.priority)) {
-    if (new_prio != ch.priority || (std::rand() % 100) >= 33)
-      return;
+  CueEntry entry{};
+  entry.priority = new_prio;
+  entry.clips[0] = clip0;
+  entry.clips[1] = clip1;
+  entry.clips[2] = clip2;
+  entry.clips[3] = clip3;
+  entry.clips[4] = clip4;
+  entry.clips[5] = clip5;
+  entry.enqueue_time = g_spcc.sim_time;
+  entry.seq = g_spcc.next_cue_seq++;
+
+  if (is_ephemeral_channel(channel)) {
+    // Live traffic state (HI LO): latest state supersedes any unplayed call.
+    ch.replace_all(entry);
+    return;
   }
 
-  ch.priority = new_prio;
-  ch.clips[0] = clip0;
-  ch.clips[1] = clip1;
-  ch.clips[2] = clip2;
-  ch.clips[3] = clip3;
-  ch.clips[4] = clip4;
-  ch.clips[5] = clip5;
+  // Persistent/sequential event channels: avoid exact consecutive duplicates,
+  // otherwise append to FIFO queue so back-to-back callouts play in order.
+  if (!ch.empty()) {
+    const auto &prev = ch.back();
+    if (std::memcmp(prev.clips, entry.clips, sizeof(entry.clips)) == 0)
+      return;
+  }
+  ch.push_back(entry);
 }
 
 // Stock NR2003.exe 0044E6E0: flag state diff callouts.
@@ -1522,10 +2112,9 @@ void tick_sf_fuel_00451b00(const Byte *player_car) {
     if (sf.last_lap_count < 0) {
       sf.last_lap_count = 0;
       sf.last_lap_time_sec = g_spcc.sim_time;
-      sf.last_fuel = cur_s; // reuse last_fuel? No, track prev_s in static below.
+      sf.prev_s = cur_s;
     }
-    static float prev_s = -1.0f;
-    if (prev_s >= 0.0f && prev_s > track_len * 0.75f &&
+    if (sf.prev_s >= 0.0f && sf.prev_s > track_len * 0.75f &&
         cur_s < track_len * 0.25f) {
       const double lap_sec = g_spcc.sim_time - sf.last_lap_time_sec;
       sf.last_lap_time_sec = g_spcc.sim_time;
@@ -1546,7 +2135,7 @@ void tick_sf_fuel_00451b00(const Byte *player_car) {
         }
       }
     }
-    prev_s = cur_s;
+    sf.prev_s = cur_s;
   }
 
   // Fuel level check from live telemetry (0x00BF6482 + 0x50 or setup fuel).
@@ -1577,7 +2166,7 @@ void __cdecl spcc_logic_tick_004504d0() {
   // Evaluate core SPCC sub-modules.
   tick_hilo_00448640(player_car, track_len);
   tick_flag_eval_0044dfb0();
-  tick_pits_0044cae0(player_car);
+  tick_pits_0044cae0(player_car, track_len);
   tick_damage_00447170();
   tick_incident_004494f0(player_car, track_len);
   tick_sf_fuel_00451b00(player_car);
@@ -1619,7 +2208,11 @@ void __cdecl spcc_audio_tick_00453170() {
     if (idx >= 0 && idx < r.playlist_count) {
       const bool is_last = (idx == r.playlist_count - 1);
       r.clip_in_flight.store(true, std::memory_order_release);
-      if (!play_single_clip_voice(r.playlist[idx], is_last)) {
+      if (play_single_clip_voice(r.playlist[idx], is_last)) {
+        if (!r.current_is_click) {
+          r.speech_played_since_open = true;
+        }
+      } else {
         // Fallback if WAV failed to start: advance immediately.
         r.clip_in_flight.store(false, std::memory_order_release);
         if (is_last) {
@@ -1637,43 +2230,101 @@ void __cdecl spcc_audio_tick_00453170() {
 // Stock NR2003.exe 0044C6C0: cue dispatcher + radio click/static.
 void __cdecl spcc_cue_dispatch_0044c6c0() {
   auto &r = g_spcc.radio;
+  if (session_voice_active_0089e46c == 0) {
+    r.radio_open = false;
+    r.speech_played_since_open = false;
+    return;
+  }
+  if (r.sequence_done_pending.exchange(false, std::memory_order_acq_rel)) {
+    on_cue_sequence_finished_0044c640();
+  }
   if (r.playing.load(std::memory_order_acquire))
     return;
 
-  const Index now_tick = network::background_count_005f7cb0();
-  if (now_tick < r.next_dispatch_tick)
-    return;
+  const bool voice_enabled = menus::audio_flag_008a1a44 != 0;
+  const bool text_enabled = menus::audio_flag_0089e458 != 0;
 
-  const Index ch_idx = select_highest_priority_channel_0044c5d0();
+  // Find highest-priority queued cue (FIFO tie-break) that has playable content.
+  // Stock 0044C6C0 dispatches queued cues immediately once the previous cue
+  // finishes, without closing the radio or adding an artificial delay.
+  Index ch_idx = -1;
+  Index valid_speech_count = 0;
+  for (;;) {
+    ch_idx = select_highest_priority_channel_0044c5d0();
+    if (ch_idx < 0)
+      break;
+
+    auto &ch = g_spcc.channels[ch_idx];
+    const auto &front = ch.front();
+    Index count = 0;
+    for (Index i = 0; i < 6; ++i) {
+      if (front.clips[i] < 0)
+        break;
+      count = i + 1;
+    }
+
+    Index validated[32]{};
+    valid_speech_count =
+        voice_enabled
+            ? build_validated_speech_playlist(front.clips, count, validated, 32)
+            : 0;
+
+    bool has_text = false;
+    if (text_enabled && count > 0) {
+      wchar_t text_probe[512]{};
+      format_radio_text_00453fd0(text_probe, 512, front.clips, count);
+      has_text = (text_probe[0] != L'\0');
+    }
+
+    if (valid_speech_count > 0 || has_text)
+      break;
+
+    // Discard empty / unplayable cue so RADON/RADOFF never plays without speech.
+    ch.pop_front();
+  }
+
   if (ch_idx < 0) {
-    // Queue empty: if radio is open and no channel holds it, play RADOFF click.
+    // Queue empty: if radio is open and no channel holds it, close with RADOFF
+    // ONLY if speech actually played while the radio was open.
     if (r.radio_open && !any_channel_busy_hold_0044c620()) {
+      const bool should_play_radoff =
+          voice_enabled && r.speech_played_since_open;
       r.radio_open = false;
-      const Index click_clip = pick_radio_click(clip::kRadOff1);
-      start_radio_playback_00453a10(&click_clip, 1, true);
+      r.speech_played_since_open = false;
+      if (should_play_radoff) {
+        const Index click_clip = pick_radio_click(clip::kRadOff1);
+        if (ensure_voice_resource(click_clip) != nullptr) {
+          start_radio_playback_00453a10(&click_clip, 1, true);
+        }
+      }
     }
     return;
   }
 
-  // Radio closed -> open with RADON1..4 click first (0044C740).
-  if (!r.radio_open) {
-    r.radio_open = true;
+  // Radio closed -> open with RADON1..4 click ONLY when voice is enabled and
+  // at least one valid, successfully-loaded speech clip is ready to follow.
+  if (!r.radio_open && voice_enabled && valid_speech_count > 0) {
     const Index click_clip = pick_radio_click(clip::kRadOn1);
-    start_radio_playback_00453a10(&click_clip, 1, true);
-    return;
+    if (ensure_voice_resource(click_clip) != nullptr) {
+      r.radio_open = true;
+      r.speech_played_since_open = false;
+      start_radio_playback_00453a10(&click_clip, 1, true);
+      return;
+    }
   }
 
-  // Pop and play highest-priority cue channel (0044C6EB..0044C718).
+  // Pop front cue from highest-priority channel and play (0044C6EB..0044C718).
   auto &ch = g_spcc.channels[ch_idx];
+  const CueEntry cue = ch.front();
+  ch.pop_front();
+
   Index clips[6]{};
   Index count = 0;
   for (Index i = 0; i < 6; ++i) {
-    clips[i] = ch.clips[i];
-    if (clips[i] >= 0)
+    clips[i] = cue.clips[i];
+    if (clips[i] >= 0 && count == i)
       count = i + 1;
-    ch.clips[i] = -1;
   }
-  ch.priority = -1;
 
   if (count > 0 && clips[0] >= 0 && clips[0] < 403) {
     g_spcc.clip_played_once[clips[0]] = true;

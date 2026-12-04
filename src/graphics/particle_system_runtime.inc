@@ -25,7 +25,12 @@ std::int32_t __cdecl check_default_model_00502460();
 void __cdecl normalize_track_vector_005f6a70(float*);
 } // namespace nr::physics
 
+namespace nr2003::core {
+std::int32_t __cdecl game_background_phase_0055a5a0();
+} // namespace nr2003::core
+
 namespace nr2003::network {
+void* __cdecl recorded_model_at_005aa360(std::uint32_t);
 
 // Stock NR2003.exe 00750138 (debris enabled flag, bit 0) and 0075012E (forward render flag).
 std::uint32_t debris_flags_00750138 = 1u;
@@ -779,6 +784,11 @@ std::int32_t __cdecl attach_debris_to_scene_00585b90(
     }
     sweep_unmarked();
 
+    const bool replay_active =
+        (core::game_background_phase_0055a5a0() == 1) ||
+        ((nr::physics::check_default_model_00502460() & 0xff) != 0);
+    Byte* const class_bank = main_cell(0x008726f8u);
+
     std::int32_t attached_count = 0;
     for (std::int32_t i = 0; i < 32 && attached_count < max_attached; ++i) {
         if (sim_used[i] == 0u)
@@ -790,13 +800,18 @@ std::int32_t __cdecl attach_debris_to_scene_00585b90(
 
         Byte* const rec = rec_pool + static_cast<std::size_t>(i) * 0x20au;
         const Word seq = rd<Word>(effect, 0x96u);
-        const Word car_idx = static_cast<Word>(effect[0x90u] & 0x7fu);
+        const std::uint16_t meta = rd<std::uint16_t>(effect, 0x90u);
+        const Word car_idx = static_cast<Word>(meta & 0x7fu);
 
         void* drv = rd<void*>(rec, 0x18u);
         void* root_xf = rd<void*>(rec, 0x1cu);
         if (rec_used[i] == 0u || rd<Word>(rec, 0x20u) != seq || !drv) {
             if (drv) {
                 auto* const dvt = rd<void* const*>(drv, 0u);
+                if (dvt && dvt[0x0c / 4]) {
+                    reinterpret_cast<void(__fastcall*)(void*, void*, void*)>(
+                        dvt[0x0c / 4])(drv, nullptr, nullptr);
+                }
                 if (dvt && dvt[1])
                     reinterpret_cast<void(__fastcall*)(void*)>(dvt[1])(drv);
                 drv = nullptr;
@@ -825,15 +840,51 @@ std::int32_t __cdecl attach_debris_to_scene_00585b90(
                 }
             }
             rec_used[i] = 1u;
+            wr<Word>(rec, 0x14u, 2u);
             wr<void*>(rec, 0x18u, drv);
             wr<void*>(rec, 0x1cu, root_xf);
             wr<Word>(rec, 0x20u, seq);
             wr<Word>(rec, 0x24u, kind);
+            wr<std::uint16_t>(rec, 0x28u, meta);
             wr<Word>(rec, 0x36u, car_idx);
         }
 
         if (!drv)
             continue;
+
+        // Stock NR2003.exe 005851E2..00585251: populate debris record's source car
+        // paint texture (+0x2e, from 005747B0), car make (+0x32), class view (+0x3a,
+        // from 004284F0), and car config (+0x3e) so the stock MODEL_VIEW_PRIMARY
+        // pre-draw callback (005867C0 / 005868D0) binds the car's paintjob onto
+        // pieces.3do (+0xe8) and selects the right make, kind, and fragment piece.
+        void* paint_tex = nullptr;
+        void* class_view = nullptr;
+        void* car_config = nullptr;
+        Word make_idx = 0u;
+        if (car_idx < 48u) {
+            const Byte* const car_row = client_model_records_00c72730 + car_idx * 0xceu;
+            paint_tex = (car_row[3] != 0u && rd<void*>(car_row, 0xc2u) != nullptr)
+                            ? rd<void*>(car_row, 0xc2u)
+                            : rd<void*>(car_row, 0xbeu);
+            const Byte* car_model = replay_active
+                ? static_cast<const Byte*>(recorded_model_at_005aa360(car_idx))
+                : static_cast<const Byte*>(core::server_model_interface_00562f70(car_idx));
+            if (!car_model)
+                car_model = static_cast<const Byte*>(core::server_model_interface_00562f70(car_idx));
+            if (car_model) {
+                const Word class_idx = rd<Word>(car_model, 0x596u);
+                if (class_idx < 5u &&
+                    rd<void*>(class_bank, ((class_idx * 7u) << 9) + 4u) != nullptr) {
+                    class_view = class_bank + ((class_idx * 7u) << 9);
+                }
+                car_config = rd<void*>(car_model, 0x58au);
+                make_idx = rd<Word>(car_model, 0x592u);
+            }
+        }
+        wr<void*>(rec, 0x2eu, paint_tex);
+        wr<Word>(rec, 0x32u, make_idx);
+        wr<void*>(rec, 0x3au, class_view);
+        wr<void*>(rec, 0x3eu, car_config);
 
         if (root_xf) {
             auto* const xvt = rd<void* const*>(root_xf, 0u);
@@ -850,6 +901,18 @@ std::int32_t __cdecl attach_debris_to_scene_00585b90(
                                    rd<float>(effect, 0x1cu),
                                    rd<float>(effect, 0x20u),
                                    rd<float>(effect, 0x24u));
+            }
+        }
+
+        auto* const dvt = rd<void* const*>(drv, 0u);
+        if (dvt) {
+            if (dvt[0x0c / 4] && rd<const void*>(rec, 0u) != nullptr) {
+                reinterpret_cast<void(__fastcall*)(void*, void*, void*)>(
+                    dvt[0x0c / 4])(drv, nullptr, rec);
+            }
+            if (dvt[0x10 / 4]) {
+                reinterpret_cast<void(__fastcall*)(void*, void*, Word)>(
+                    dvt[0x10 / 4])(drv, nullptr, 0u);
             }
         }
 
@@ -871,6 +934,11 @@ void __cdecl detach_debris_from_scene(
         return;
     for (std::int32_t i = 0; i < count; ++i) {
         if (attached[i]) {
+            auto* const dvt = rd<void* const*>(attached[i], 0u);
+            if (dvt && dvt[0x0c / 4]) {
+                reinterpret_cast<void(__fastcall*)(void*, void*, void*)>(
+                    dvt[0x0c / 4])(attached[i], nullptr, nullptr);
+            }
             reinterpret_cast<void(__fastcall*)(void*, void*, void*)>(
                 svt[0x44 / 4])(live_scene, nullptr, attached[i]);
         }

@@ -55,10 +55,11 @@ void allocate_audio_channel_buffer(volatile AudioChannelRecord* record, std::int
     const auto spatial = static_cast<std::uint8_t>(index != special);
     std::uint32_t read_ahead = 0;
     const float forced = forcedReadAhead;
+    // Stock 004EFAD8..004EFB04: fcomp 0.0f; fnstsw ax; test ah, 5; jp -> use forced when >= 0.0f.
 #if defined(NR2003_SERVER_AUDIO)
-    if (forced < audio_channel_zero_006e9454) {
+    if (!(forced < audio_channel_zero_006e9454)) {
 #else
-    if (forced < track_zero_006ea454) {
+    if (!(forced < track_zero_006ea454)) {
 #endif
         const auto* bits = reinterpret_cast<const std::uint32_t*>(&forced);
         read_ahead = *bits;

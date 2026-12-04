@@ -80,6 +80,26 @@ HINSTANCE __cdecl application_instance_005f4bd0() {
 // Server 005F4C30. Its 006C4610 copy is byte-identical to Main 006C4B00.
 void __cdecl request_launch_005f4c30(const char *path, const char *arguments,
                                      std::int32_t mode) {
+  if (!path || path[0] == '\0')
+    return;
+  const char *name = path;
+  for (const char *p = path; *p != '\0'; ++p) {
+    if (*p == '\\' || *p == '/')
+      name = p + 1;
+  }
+  constexpr char prefix[] = "sierraup";
+  bool is_sierraup = true;
+  for (std::size_t i = 0; i < sizeof(prefix) - 1; ++i) {
+    const char ch = name[i];
+    const char lower =
+        (ch >= 'A' && ch <= 'Z') ? static_cast<char>(ch - 'A' + 'a') : ch;
+    if (lower != prefix[i]) {
+      is_sierraup = false;
+      break;
+    }
+  }
+  if (is_sierraup)
+    return;
   auto &state = application_state_00f6d938;
   core::copy_n_006c4b00(state.launch_path, path, 0x104);
   state.launch_path[0x104] = '\0';

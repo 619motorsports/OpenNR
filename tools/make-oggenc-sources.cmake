@@ -18,8 +18,17 @@ extract_xiph(vorbis-tools-1.0rc2 vorbis 2808e16eca780da40f35e58c19d46a677349b8c7
     "vorbis-tools-1.0rc2/oggenc/*" "vorbis-tools-1.0rc2/COPYING")
 extract_xiph(libogg-1.0rc2 ogg c5f5924f25402a59a2586c3d037d3e79dae97de30531b8dd8b8b4abc20d5f036
     "libogg-1.0rc2/include/*" "libogg-1.0rc2/src/*" "libogg-1.0rc2/COPYING")
-extract_xiph(libvorbis-1.0rc2 vorbis bc9ddf648ae79ef65cff6199f998e65fd8c8f9dbe92e96731cb52ec2cfcbe5ce
-    "libvorbis-1.0rc2/include/*" "libvorbis-1.0rc2/lib/*" "libvorbis-1.0rc2/COPYING")
+
+set(vorbis_stage "${SOURCE_DIR}/libvorbis-1.0rc2")
+if(DEFINED VORBIS_SUBMODULE_DIR AND EXISTS "${VORBIS_SUBMODULE_DIR}/lib/os.h")
+    file(REMOVE_RECURSE "${vorbis_stage}")
+    file(MAKE_DIRECTORY "${vorbis_stage}")
+    file(COPY "${VORBIS_SUBMODULE_DIR}/include" "${VORBIS_SUBMODULE_DIR}/lib"
+        "${VORBIS_SUBMODULE_DIR}/COPYING" DESTINATION "${vorbis_stage}")
+else()
+    extract_xiph(libvorbis-1.0rc2 vorbis bc9ddf648ae79ef65cff6199f998e65fd8c8f9dbe92e96731cb52ec2cfcbe5ce
+        "libvorbis-1.0rc2/include/*" "libvorbis-1.0rc2/lib/*" "libvorbis-1.0rc2/COPYING")
+endif()
 
 # The Win32 x87 store rounds to an integer in the current rounding mode.
 set(header "${SOURCE_DIR}/libvorbis-1.0rc2/lib/os.h")

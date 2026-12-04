@@ -86,6 +86,17 @@ Word device_config(unsigned offset) {
     return *reinterpret_cast<const volatile Word*>(config + offset);
 }
 
+void sync_device_config_mode(void* mode) {
+    if (!mode) return;
+    const Word width = mode_value<0>(mode);
+    const Word height = mode_value<1>(mode);
+    const Word depth = mode_value<2>(mode);
+    auto* config = reinterpret_cast<volatile Byte*>(&dxg_device_config_100b6138);
+    if (width != 0) store(const_cast<Byte*>(config), 4, width);
+    if (height != 0) store(const_cast<Byte*>(config), 8, height);
+    if (depth != 0) store(const_cast<Byte*>(config), 0x0c, depth);
+}
+
 const Byte* adapter_record(DxgRenderer* renderer, Word index) {
     return bytes(renderer) + 0x7c + index * 0x961u;
 }
@@ -188,6 +199,7 @@ Int __fastcall attach_dxg_context_depth_10008230(DxgRenderContext* context) {
 
 // 10008680: check all formats and require all five texture roles to have a winner.
 Int __fastcall probe_dxg_context_texture_formats_10008680(DxgRenderContext* context, void*, void* mode) {
+    sync_device_config_mode(mode);
     const auto index = load<Word>(mode, 0x14);
     for (unsigned offset = 4; offset <= 0x14; offset += 4) store(context, offset, Int{-1});
     store(context, 0x18, Byte{0});

@@ -139,7 +139,6 @@ add_custom_command(OUTPUT "${NR2003_CONFIG_DATA_OBJECT}"
     DEPENDS src/menus/config_image_data.cpp src/menus/config_descriptors.inc
         tools/make-config-data.py tools/publish-coff-views.py
         "${NR2003_CONFIG_DATA_VIEWS}" "${CMAKE_CXX_COMPILER}"
-        "NR_stock/Papyrus/NASCAR Racing 2003 Season/config.exe"
     BYPRODUCTS "${NR2003_CONFIG_BOUND_DIRECTORY}/config-image-data.views.recipe.json"
         "${NR2003_CONFIG_BOUND_DIRECTORY}/config-image-data.views.layout.json"
         "${NR2003_CONFIG_BOUND_DIRECTORY}/config-image-data.views.obj.views.json"
@@ -152,17 +151,6 @@ add_custom_target(nr2003_config_recovered_objects
 add_dependencies(nr2003_config_recovered_objects
     nr2003_config_descriptor_source nr2003_config_crt_data_source nr2003_config_float_engine)
 
-set(NR2003_CONFIG_RESOURCES "${CMAKE_CURRENT_SOURCE_DIR}/.local/config-build/config.res")
-add_custom_command(OUTPUT "${NR2003_CONFIG_RESOURCES}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
-        "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/config.exe"
-        "${NR2003_CONFIG_RESOURCES}"
-    DEPENDS tools/make-component-resources.py
-        "NR_stock/Papyrus/NASCAR Racing 2003 Season/config.exe"
-    BYPRODUCTS "${NR2003_CONFIG_RESOURCES}.json"
-    VERBATIM)
-add_custom_target(nr2003_config_resources DEPENDS "${NR2003_CONFIG_RESOURCES}")
-
 set(NR2003_CONFIG_LINK_OBJECTS ${NR2003_CONFIG_BOUND_OBJECTS} ${NR2003_CONFIG_STRICT_OBJECTS}
     "${NR2003_CONFIG_DATA_OBJECT}" "${NR2003_CONFIG_SECTION_DATA_OBJECT}"
     "${NR2003_CONFIG_FLOAT_OBJECT}" "${NR2003_CONFIG_HEAP_OBJECT}")
@@ -173,16 +161,16 @@ add_executable(nr2003_config WIN32
     $<TARGET_OBJECTS:nr2003_config_crt_data_source>
     $<TARGET_OBJECTS:nr2003_config_descriptor_source>
     $<TARGET_OBJECTS:nr2003_config_float_engine>
-    src/menus/config_exports.def)
+    src/menus/config_exports.def
+    src/resources/config.rc)
 add_dependencies(nr2003_config nr2003_config_recovered_objects
-    nr2003_config_resources msvcrt_legacy_imports rts rts_named_imports)
+    msvcrt_legacy_imports rts rts_named_imports)
 target_link_options(nr2003_config PRIVATE
     "/ENTRY:?config_process_entry_00424e82@@YAXXZ"
     "/DEF:${CMAKE_CURRENT_SOURCE_DIR}/src/menus/config_exports.def"
     /MANIFEST:NO /INCREMENTAL:NO)
 target_link_libraries(nr2003_config PRIVATE "${NR2003_RTS_IMPORTS}"
     "${CMAKE_CURRENT_BINARY_DIR}/msvcrt_legacy.lib"
-    "${NR2003_CONFIG_RESOURCES}"
     kernel32 user32 gdi32 version comctl32
     "ucrt$<$<CONFIG:Debug>:d>" "vcruntime$<$<CONFIG:Debug>:d>")
 set_target_properties(nr2003_config PROPERTIES

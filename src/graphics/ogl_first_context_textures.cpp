@@ -2,7 +2,7 @@
 
 namespace nr::graphics {
 std::uint8_t ogl_alpha_pixels_1006a4d0[128 * 128] = {
-#include "ogl_alpha_atlas.inc"
+#include "clean_debug_font_atlas.inc"
 };
 
 // rend_ogl.dll 10006F80, 175 bytes.

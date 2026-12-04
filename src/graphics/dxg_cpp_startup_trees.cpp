@@ -507,7 +507,9 @@ void* __fastcall delete_texture_record_1003e9f0(Byte* record, void*, Word flags)
     if (copy_string_key_text_1003e730(key, budget_field<const char*>(record, 0x50))) {
         remove_texture(tree_100b9c28, key);
         remove_texture(tree_100b9c3c, key);
-        const Word remaining = dxg_texture_bytes_100b9c70 - budget_field<Word>(record, 0x84);
+        const Word record_bytes = budget_field<Word>(record, 0x84);
+        const Word remaining = dxg_texture_bytes_100b9c70 >= record_bytes
+            ? dxg_texture_bytes_100b9c70 - record_bytes : 0u;
         dxg_texture_bytes_100b9c70 = remaining;
         if (remaining < 4000000u) texture_budget_latch_100b9c78 = 0;
         for (unsigned offset : {0x50u, 0x54u, 0x58u})
@@ -733,14 +735,22 @@ Word __cdecl reduce_dxg_texture_budget_1003d4c0() {
     bool changed = true;
     while (dxg_texture_bytes_100b9c70 > limit) {
         if (!changed) return 0;
+        const float saved_priority = budget_priority();
         const auto* const end = &tree_100b9c28.sentinel;
         auto* first = first_texture(tree_100b9c28);
         set_budget_priority(1000.0f);
+        bool found_candidate = false;
         for (auto* row = first; row != end; row = texture_successor(row)) {
             const auto* const record = reinterpret_cast<const StringKeyNode*>(row)->value;
             volatile float priority = static_cast<float>(texture_priority(record));
-            if (can_shrink_texture(record) && priority < budget_priority())
+            if (can_shrink_texture(record) && priority < budget_priority()) {
                 set_budget_priority(priority);
+                found_candidate = true;
+            }
+        }
+        if (!found_candidate) {
+            set_budget_priority(saved_priority);
+            return 0;
         }
 
         const auto cutoff = static_cast<long double>(budget_priority()) + 0.0001f;
@@ -751,6 +761,10 @@ Word __cdecl reduce_dxg_texture_budget_1003d4c0() {
             auto* const record = reinterpret_cast<const StringKeyNode*>(row)->value;
             if (can_shrink_texture(record) && texture_priority(record) < budget_priority() &&
                 shrink_dxg_texture_1003d680(record) == 1) changed = true;
+        }
+        if (!changed) {
+            set_budget_priority(saved_priority);
+            return 0;
         }
     }
     return 1;

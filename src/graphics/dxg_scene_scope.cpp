@@ -575,7 +575,14 @@ Byte __cdecl dxg_begin_item_bump_effect_10028c80(Word no_luminance) {
         dxg_bump_env_map_technique_100aaab4 = no_luminance;
     }
     Word passes;
-    if (flush_bump_effect(0x7c, &passes, Word{1}) < 0) return 0;
+    if (flush_bump_effect(0x7c, &passes, Word{1}) < 0) {
+        if (flush_uses_anisotropy()) {
+            flush_stage_state(0, 0x10, 3);
+            flush_stage_state(0, 0x11, 3);
+            flush_stage_state(0, 0x15, config_word<Word>(dxg_device_config_100b6138, 0x2c));
+        }
+        return 0;
+    }
     flush_bump_effect(0x80, Word{0});
     write(reinterpret_cast<Byte*>(dxg_active_renderer_100b5aa0) + 0x35, Word{0});
     return 1;
@@ -1064,8 +1071,9 @@ void __fastcall set_traversal_filters_1001dd10(volatile DeviceConfig* config) {
         set(0x12, field(0x38));
         set(0x13, field(0x28));
     };
-    stage(0);
-    if (config_word<SignedWord>(dxg_texture_config_100b5c14, 8) > 1) stage(1);
+    const SignedWord stage_limit = config_word<SignedWord>(dxg_texture_config_100b5c14, 0x0c);
+    const SignedWord stage_count = stage_limit > 4 ? 4 : (stage_limit > 1 ? stage_limit : 1);
+    for (SignedWord i = 0; i < stage_count; ++i) stage(i);
 }
 
 void __fastcall clear_traversal_renderer_flag_10009ce0(DxgRenderer* renderer) {

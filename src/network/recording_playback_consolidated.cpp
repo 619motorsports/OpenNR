@@ -312,6 +312,11 @@ void __cdecl update_recorded_models_00503700(std::int32_t direction) {
         }
     }
     if (static_cast<std::int32_t>(recording_word(recording_model_count_00e4d4bc)) > 1) order_models();
+    // Refresh recording_deadline_00e6fa74 BEFORE publishing the replay render pose
+    // snapshot; advance_controller_playback_00503480 otherwise updates the deadline
+    // after update_recorded_models_00503700 returns, leaving end_rdtsc one tick stale
+    // in the past and pinning sub-tick interpolation alpha at its extrapolation clamp.
+    update_recording_deadline_005036a0();
     core::publish_replay_render_pose_snapshot_0055bfd0();
     const auto countdown = recording_word(recording_reset_words_00e56d08 + 0x1c) - 1u;
     recording_word(recording_reset_words_00e56d08 + 0x1c) = countdown;

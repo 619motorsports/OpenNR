@@ -14,7 +14,27 @@ HINSTANCE __cdecl application_instance_005f50c0() { return application_state_00f
 std::int32_t __cdecl show_mode_005f50d0() { return show_mode_00755504; }
 bool __cdecl launch_requested_005f5110() { return application_state_00f6e8c8.launch_path[0] != '\0'; }
 
+namespace {
+
+bool is_discontinued_sierra_updater(const char* path) {
+    if (!path || path[0] == '\0') return true;
+    const char* name = path;
+    for (const char* p = path; *p != '\0'; ++p) {
+        if (*p == '\\' || *p == '/') name = p + 1;
+    }
+    constexpr char prefix[] = "sierraup";
+    for (std::size_t i = 0; i < sizeof(prefix) - 1; ++i) {
+        const char ch = name[i];
+        const char lower = (ch >= 'A' && ch <= 'Z') ? static_cast<char>(ch - 'A' + 'a') : ch;
+        if (lower != prefix[i]) return false;
+    }
+    return true;
+}
+
+} // namespace
+
 void __cdecl request_launch_005f5120(const char* path, const char* arguments, std::int32_t mode) {
+    if (is_discontinued_sierra_updater(path)) return;
     auto& state = application_state_00f6e8c8;
     std::strncpy(state.launch_path, path, 0x104);
     state.launch_path[0x104] = '\0';

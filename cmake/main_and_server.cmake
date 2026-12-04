@@ -5,24 +5,17 @@ set(NR2003_server_ENTRY "?crt_process_entry_006c6110@server@nr2003@@YAXXZ")
 foreach(module IN ITEMS main server)
     set(output_name "${NR2003_${module}_OUTPUT_NAME}")
     set(executable "nr2003_${module}")
-    set(local_directory "${CMAKE_CURRENT_SOURCE_DIR}/.local/${module}-build")
-    set(stock "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/${output_name}.exe")
-    set(resources "${local_directory}/${output_name}.res")
-    add_custom_command(OUTPUT "${resources}"
-        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
-            "${stock}" "${resources}"
-        DEPENDS tools/make-component-resources.py "${stock}"
-        BYPRODUCTS "${resources}.json"
-        VERBATIM)
-    add_custom_target(${executable}_resources DEPENDS "${resources}")
+    set(local_directory "${CMAKE_CURRENT_BINARY_DIR}/${module}")
     add_executable(${executable} WIN32
-        "${NR2003_${module}_CLASS_EXPORT_OBJECT}" "src/core/${module}_exports.def")
-    add_dependencies(${executable} ${executable}_resources nr2003_recovered rts rts_named_imports
+        "${NR2003_${module}_CLASS_EXPORT_OBJECT}" "src/core/${module}_exports.def"
+        src/resources/nr2003.rc)
+    add_dependencies(${executable} nr2003_recovered rts rts_named_imports
         dinput_legacy_imports msvcrt_legacy_imports wsock32_legacy_imports d3d8_legacy_imports binkw32_imports)
     target_link_options(${executable} PRIVATE "/ENTRY:${NR2003_${module}_ENTRY}"
         /INCREMENTAL:NO /OPT:REF /OPT:NOICF /MANIFEST:NO /SAFESEH:NO
         "/alternatename:__imp__DirectInputCreateA@16=__imp__DirectInputCreateA")
-    target_link_libraries(${executable} PRIVATE "${resources}" "$<TARGET_FILE:nr2003_recovered>"
+    target_link_libraries(${executable} PRIVATE "$<TARGET_FILE:nr2003_recovered>"
+        SDL3::SDL3-static
         "${NR2003_RTS_IMPORTS}" "${CMAKE_CURRENT_BINARY_DIR}/msvcrt_legacy.lib"
         "${CMAKE_CURRENT_BINARY_DIR}/dinput_legacy.lib" "${CMAKE_CURRENT_BINARY_DIR}/wsock32_legacy.lib"
         "${NR2003_D3D8_IMPORTS}" "${NR2003_BINKW32_IMPORTS}" vorbisfile

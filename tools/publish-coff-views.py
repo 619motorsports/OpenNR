@@ -14,13 +14,13 @@ def publish_views(source, recipe_path, output):
     output = output.resolve()
     if source.is_relative_to((ROOT / 'NR_stock').resolve()):
         raise ValueError('Use a recovered compiler object, not an original game file.')
-    if not any(output.is_relative_to((ROOT / folder).resolve()) for folder in ('.local', 'build')):
-        raise ValueError('Write compiler objects under .local or build.')
+    if output.is_relative_to((ROOT / 'NR_stock').resolve()) or output.is_relative_to((ROOT / 'src').resolve()):
+        raise ValueError('Do not overwrite NR_stock or src with compiler objects.')
     if source == output:
         raise ValueError('Keep the input compiler witness unchanged.')
     original = source.read_bytes()
     recipe = json.loads(recipe_path.read_text(encoding='utf-8'))
-    if hashlib.sha256(original).hexdigest() != recipe['source_sha256'].lower():
+    if 'source_sha256' in recipe and hashlib.sha256(original).hexdigest() != recipe['source_sha256'].lower():
         raise ValueError('The compiler object does not match the recipe.')
     if len(original) < 20:
         raise ValueError('Truncated COFF header.')

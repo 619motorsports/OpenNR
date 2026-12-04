@@ -211,8 +211,9 @@ void set_default_filters(volatile DeviceConfig* config) {
         set_stage_state(index, 0x12, read(0x24));
         set_stage_state(index, 0x13, read(0x28));
     };
-    stage(0);
-    if (packed_cell<Int>(&dxg_texture_config_100b5c14, 8).value > 1) stage(1);
+    const Int stageLimit = packed_cell<Int>(&dxg_texture_config_100b5c14, 0x0c).value;
+    const Int stageCount = stageLimit > 4 ? 4 : (stageLimit > 1 ? stageLimit : 1);
+    for (Int i = 0; i < stageCount; ++i) stage(static_cast<Word>(i));
 }
 
 Word floor_power_of_two(Word size, Word defaultSize) {
@@ -2279,6 +2280,7 @@ void __fastcall import_dxg_draw_profile_1001e9a0(volatile DeviceConfig* config, 
 void __fastcall apply_dxg_draw_settings_1001d720(DxgRenderer* renderer, void*, const void* profile) {
     auto* config = &dxg_device_config_100b6138;
     import_dxg_draw_profile_1001e9a0(config, nullptr, profile);
+    set_default_filters(config);
     const auto drawFlag = packed_cell<Byte>(config, 0x3d).value;
     Word mask = 0;
     dxg_draw_mask_100b6bd0 = mask;

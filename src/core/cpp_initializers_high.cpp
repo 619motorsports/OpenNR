@@ -2211,13 +2211,20 @@ void trksel_ensure_offline_session_005709c0() {
   if (!task_update_available_005f8da0(cell(0x00c6faf4u)))
     return;
 
+  // Stock NR2003.exe 00445D10..00445D20: copy 36 bytes (9 dwords) from
+  // 0x00897F3C = 16-byte player_first_name_00897f3c (+0x00) + 20-byte
+  // player_last_name_00897f4c (+0x10).
   std::uint8_t player_cfg[0xe6] = {};
-  const char *player_name = reinterpret_cast<const char *>(cell(0x00897f3cu));
-  if (player_name && player_name[0] != '\0') {
-    std::strncpy(reinterpret_cast<char *>(player_cfg + 0x00), player_name,
-                 0x23u);
+  if (player_first_name_00897f3c[0] != '\0' ||
+      player_last_name_00897f4c[0] != '\0') {
+    std::strncpy(reinterpret_cast<char *>(player_cfg + 0x00),
+                 player_first_name_00897f3c, 15u);
+    player_cfg[0x0fu] = 0u;
+    std::strncpy(reinterpret_cast<char *>(player_cfg + 0x10),
+                 player_last_name_00897f4c, 19u);
+    player_cfg[0x23u] = 0u;
   } else {
-    std::strncpy(reinterpret_cast<char *>(player_cfg + 0x00), "Player", 0x23u);
+    std::strncpy(reinterpret_cast<char *>(player_cfg + 0x00), "Player", 15u);
   }
   auto &profile_car = core::profile_car_00897918;
   const char *car_file = profile_car_filename_00445590(0, -1);
@@ -2540,29 +2547,35 @@ void trksel_sync_settings_ui(void *self) {
   if (void *rad_drv = find_layout_control_kind(self, "radDrivingMode", 0x12u))
     menus::select_radio_group_index_0060a670(rad_drv, nullptr, c.driving_mode);
 
-  // NR2003.exe 004C6235..004C6278 & 004C6632..004C6675: inpRaceLength and
-  // inpOppStrength are 3-char LayoutTextControl inputs that display "%" via
-  // the wide unit suffix (00436460 -> 00601E70) so 100%..110% never truncate.
+  // NR2003.exe 004C614C..004C6215 (inpPractLength [0x8d33b8] & inpWarmupLength
+  // [0x8d33bc], PapyRes 0x2905 "%1 Minutes" with "" -> L" Minutes" via 00601E70)
+  // and 004C6235..004C6278 & 004C6632..004C6675 (inpRaceLength & inpOppStrength
+  // "%" via 00436460 -> 00601E70) so numeric inputs display stock units without
+  // truncating typed digits.
+  static constexpr std::uint16_t kSuffixMinutes[] = {
+      ' ', 'M', 'i', 'n', 'u', 't', 'e', 's', 0u};
   static constexpr std::uint16_t kSuffixPercent[] = {'%', 0u};
-  auto set_percent_input = [&](const char *ctrl_name, std::int32_t value) {
+  auto set_suffixed_input = [&](const char *ctrl_name, std::int32_t value,
+                                const std::uint16_t *wide_suffix,
+                                const char *ascii_suffix) {
     void *const ctrl = find_layout_control(self, ctrl_name);
     if (!ctrl)
       return;
     if (menus::layout_control_kind_00609e80(ctrl, nullptr) == 4u) {
       std::snprintf(buf, sizeof(buf), "%d", value);
       set_input_or_label_ascii(ctrl, buf);
-      set_text_control_suffix_wide(ctrl, kSuffixPercent);
+      set_text_control_suffix_wide(ctrl, wide_suffix);
     } else {
-      std::snprintf(buf, sizeof(buf), "%d%%", value);
+      std::snprintf(buf, sizeof(buf), "%d%s", value, ascii_suffix);
       set_input_or_label_ascii(ctrl, buf);
     }
   };
 
-  std::snprintf(buf, sizeof(buf), "%d", c.pract_length_min);
-  set_input_or_label_ascii(find_layout_control(self, "inpPractLength"), buf);
-  std::snprintf(buf, sizeof(buf), "%d", c.warmup_length_min);
-  set_input_or_label_ascii(find_layout_control(self, "inpWarmupLength"), buf);
-  set_percent_input("inpRaceLength", c.race_length_pct);
+  set_suffixed_input("inpPractLength", c.pract_length_min, kSuffixMinutes,
+                     " Minutes");
+  set_suffixed_input("inpWarmupLength", c.warmup_length_min, kSuffixMinutes,
+                     " Minutes");
+  set_suffixed_input("inpRaceLength", c.race_length_pct, kSuffixPercent, "%");
 
   // NR2003.exe 004C5xxx: format lap count as "%d Laps" (or "%d Lap" for 1).
   {
@@ -2590,7 +2603,7 @@ void trksel_sync_settings_ui(void *self) {
 
   std::snprintf(buf, sizeof(buf), "%d", c.num_opponents);
   set_input_or_label_ascii(find_layout_control(self, "inpNumber"), buf);
-  set_percent_input("inpOppStrength", c.opp_strength);
+  set_suffixed_input("inpOppStrength", c.opp_strength, kSuffixPercent, "%");
 
   // NR2003.exe 004C6F3D..004C7007: numeric text + wide unit suffix (00601E70)
   // based on metric flag [0x00895C74].
@@ -3966,7 +3979,9 @@ void weekend_portal_render_004df300_impl(WeekendPortalViewer *vp,
     return;
 
   // Main live track scene is camera_cell(0x00C5B2F0) = 0x00C5B2F0 + 0xF90 = 0x00C5C280.
-  void *const live_scene = field<void *>(cell(0x00c5c280u), 0);
+  void *live_scene = field<void *>(cell(0x00c5c280u), 0);
+  if (!live_scene)
+    live_scene = field<void *>(cell(0x00c72160u), 0);
   if (!live_scene)
     return;
 
@@ -4082,9 +4097,21 @@ void weekend_portal_render_004df300_impl(WeekendPortalViewer *vp,
   if (cvt[0x20 / 4])
     reinterpret_cast<void(__fastcall *)(void *, void *, float)>(
         cvt[0x20 / 4])(vp->camera, nullptr, 1.0f);
-  if (cvt[0x24 / 4])
+  if (cvt[0x24 / 4]) {
+    // Stock NR2003.exe 00587F1B..00587F8E: scale near/far clip planes by
+    // telephoto zoom = tan(0.68062828 rad) / tan(fov_rad * 0.5), clamped to
+    // <= 3.0f (near) and <= 5.0f (far). Prevents Z-buffer precision loss and
+    // far-plane clipping of Z-fail shadow volume back caps on zoomed TV1/TV2
+    // cameras in weekend.lyt gfxPortal.
+    const float half_tan = std::tan(pose.fov_rad * 0.5f);
+    const float zoom =
+        (half_tan > 1e-4f) ? (std::tan(0.6806282813137551f) / half_tan) : 1.0f;
+    const float near_zoom = (zoom > 3.0f) ? 3.0f : zoom;
+    const float far_zoom = (zoom > 5.0f) ? 5.0f : zoom;
     reinterpret_cast<void(__fastcall *)(void *, void *, float, float)>(
-        cvt[0x24 / 4])(vp->camera, nullptr, pose.near_plane, far_plane);
+        cvt[0x24 / 4])(vp->camera, nullptr, pose.near_plane * near_zoom,
+                       far_plane * far_zoom);
+  }
   if (cvt[0x38 / 4])
     reinterpret_cast<void(__fastcall *)(void *, void *, Word)>(
         cvt[0x38 / 4])(vp->camera, nullptr, 0u);
@@ -4256,10 +4283,21 @@ void weekend_populate_camera_and_focus_lists(void *self) {
         num_buf, sizeof(num_buf),
         static_cast<std::uint32_t>(core::profile_car_00897918.value_dd),
         (fallback_slot >= 0) ? fallback_slot : 0);
-    const char *const pname = player_first_name_00897f3c;
+    char name_buf[48] = {};
+    if (player_first_name_00897f3c[0] != '\0' &&
+        player_last_name_00897f4c[0] != '\0')
+      std::snprintf(name_buf, sizeof(name_buf), "%.15s %.19s",
+                    player_first_name_00897f3c, player_last_name_00897f4c);
+    else if (player_last_name_00897f4c[0] != '\0')
+      std::snprintf(name_buf, sizeof(name_buf), "%.19s",
+                    player_last_name_00897f4c);
+    else if (player_first_name_00897f3c[0] != '\0')
+      std::snprintf(name_buf, sizeof(name_buf), "%.15s",
+                    player_first_name_00897f3c);
+    else
+      std::snprintf(name_buf, sizeof(name_buf), "Player");
     char label[64] = {};
-    std::snprintf(label, sizeof(label), "#%s %s", num_buf,
-                  (pname && pname[0] != '\0') ? pname : "Player");
+    std::snprintf(label, sizeof(label), "#%s %s", num_buf, name_buf);
     if (wst.lst_camera_focus)
       append_ascii_to_file_list(wst.lst_camera_focus, label);
   }
@@ -4899,10 +4937,17 @@ void weekend_populate_tab_content(void *self) {
               num_buf, sizeof(num_buf),
               static_cast<std::uint32_t>(core::profile_car_00897918.value_dd),
               slot);
-          const char *const pname =
-              reinterpret_cast<const char *>(cell(0x00897f3cu));
-          std::snprintf(c1, sizeof(c1), "%s",
-                        (pname && pname[0] != '\0') ? pname : "Player");
+          if (player_first_name_00897f3c[0] != '\0' &&
+              player_last_name_00897f4c[0] != '\0')
+            std::snprintf(c1, sizeof(c1), "%.15s %.19s",
+                          player_first_name_00897f3c,
+                          player_last_name_00897f4c);
+          else if (player_last_name_00897f4c[0] != '\0')
+            std::snprintf(c1, sizeof(c1), "%.19s", player_last_name_00897f4c);
+          else if (player_first_name_00897f3c[0] != '\0')
+            std::snprintf(c1, sizeof(c1), "%.15s", player_first_name_00897f3c);
+          else
+            std::snprintf(c1, sizeof(c1), "Player");
         } else {
           std::snprintf(num_buf, sizeof(num_buf), "%d", slot + 1);
           std::snprintf(c1, sizeof(c1), "AI Driver #%d", slot + 1);
@@ -5770,36 +5815,345 @@ void __fastcall weekend_btn_inc_b_004bd8e0(void *self, void *) {
   weekend_sync_replay_live_controls(self);
 }
 
-// NR2003.exe 004BD8D0 / 004E1EDE (btnExport on weekend.win): prompt wufile.win
-// Save dialog in <home>\exports_imports\*.html and export weekend standings.
-void __fastcall weekend_btn_export_004bd8d0(void *, void *) {
-  const char *trk = "session";
-  if (g_trksel_state.selected_idx >= 0 &&
-      g_trksel_state.selected_idx < g_trksel_state.track_count) {
-    trk = g_trksel_state.tracks[g_trksel_state.selected_idx].dir_name;
+// Stock NR2003.exe 00599610 (NASCAR 2003 points table: 175 down to 34, +5 for
+// leading a lap, +5 for leading the most laps).
+std::int32_t weekend_nascar_points_00599610(std::int32_t finish_pos_1based,
+                                            std::int32_t laps_led,
+                                            bool led_most) {
+  if (finish_pos_1based < 1 || finish_pos_1based > 43)
+    return 0;
+  std::int32_t pts = 0;
+  if (finish_pos_1based <= 6) {
+    pts = 175 - (finish_pos_1based - 1) * 5;
+  } else if (finish_pos_1based <= 11) {
+    pts = 150 - (finish_pos_1based - 6) * 4;
+  } else {
+    pts = 130 - (finish_pos_1based - 11) * 3;
   }
+  if (laps_led > 0)
+    pts += 5;
+  if (led_most)
+    pts += 5;
+  return pts;
+}
+
+void weekend_html_write_escaped(std::FILE *fp, const char *s) {
+  if (!fp || !s)
+    return;
+  for (const unsigned char *p = reinterpret_cast<const unsigned char *>(s);
+       *p != 0u; ++p) {
+    switch (*p) {
+    case '&':
+      std::fputs("&amp;", fp);
+      break;
+    case '<':
+      std::fputs("&lt;", fp);
+      break;
+    case '>':
+      std::fputs("&gt;", fp);
+      break;
+    case '"':
+      std::fputs("&quot;", fp);
+      break;
+    default:
+      std::fputc(static_cast<int>(*p), fp);
+      break;
+    }
+  }
+}
+
+// NR2003.exe 004BD8D0 / 004E1EDE -> 00412EF0 / 0048ED70 (Mod1_Standings) &
+// Mod2_Laps (0x5294) / 00413030 (btnExport on weekend.win): prompt wufile.win
+// Save dialog in <home>\exports_imports\*.html and export active session
+// standings (or lap times when on the Laps tab).
+void __fastcall weekend_btn_export_004bd8d0(void *, void *) {
+  const auto &wst = g_weekend_state;
+  const auto &tst = g_trksel_state;
+  const auto &cfg = tst.cfg;
+
+  const char *trk_dir = reinterpret_cast<const char *>(cell(0x008d3288u));
+  const char *trk_name = nullptr;
+  float trk_len_m = 4023.36f;
+  if (tst.selected_idx >= 0 && tst.selected_idx < tst.track_count) {
+    const auto &trk = tst.tracks[tst.selected_idx];
+    if (trk.dir_name[0] != '\0')
+      trk_dir = trk.dir_name;
+    if (trk.full_name[0] != '\0')
+      trk_name = trk.full_name;
+    else if (trk.short_name[0] != '\0')
+      trk_name = trk.short_name;
+    if (trk.length_meters > 10.0f)
+      trk_len_m = trk.length_meters;
+  }
+  if (!trk_dir || trk_dir[0] == '\0')
+    trk_dir = "session";
+  if ((!trk_name || trk_name[0] == '\0') && wst.track_info.track_name[0] != '\0')
+    trk_name = wst.track_info.track_name;
+  if (!trk_name || trk_name[0] == '\0')
+    trk_name = trk_dir;
+
+  const std::int32_t tab =
+      (wst.active_tab >= 0 && wst.active_tab <= 3) ? wst.active_tab : 2;
+  std::int32_t sess_count = wst.displayed_session_count;
+  if (sess_count < 1 || sess_count > 4)
+    sess_count = trksel_compute_session_count(cfg);
+  std::int32_t page = (tab == 1 || tab == 2) ? wst.tab_page[tab] : wst.current_session_idx;
+  if (page < 0)
+    page = 0;
+  if (page >= sess_count)
+    page = sess_count - 1;
+  const char *const sess_lbl = weekend_session_label(sess_count, page);
+
   char default_stem[128] = {};
-  std::snprintf(default_stem, sizeof(default_stem), "weekend_%s", trk);
+  std::snprintf(default_stem, sizeof(default_stem), "weekend_%s", trk_dir);
   char out_path[MAX_PATH] = {};
   if (!nr2003::core::file_dialog_prompt_export_html(
           out_path, sizeof(out_path), default_stem))
     return;
-  if (std::FILE *fp = std::fopen(out_path, "wb")) {
-    std::fprintf(fp,
-                 "<html><head><title>NR2003 Weekend Export - %s</title></head>"
-                 "<body><h2>Session: %s</h2><table border=\"1\">"
-                 "<tr><th>Pos</th><th>Car</th></tr>\n",
-                 trk, trk);
-    const std::int32_t count = series_car_count_0056c940(-1);
-    for (std::int32_t i = 0; i < count && i < 43; ++i) {
-      if (const ProfileCar *car = series_car_0056c9f0(i)) {
-        std::fprintf(fp, "<tr><td>%d</td><td>%s</td></tr>\n",
-                     static_cast<int>(i + 1), car->filename);
+
+  std::FILE *const fp = std::fopen(out_path, "wb");
+  if (!fp)
+    return;
+
+  const bool metric = (field<Word>(cell(0x00895c74u), 0) != 0u);
+  const bool show_speed = (field<Word>(cell(0x00895c84u), 0) != 0u);
+  const float live_len = field<float>(cell(0x00bddf2cu), 0);
+  const float len_m = (live_len > 10.0f) ? live_len : trk_len_m;
+  const std::int32_t player_slot = selected_server_model_0055ab00();
+
+  SYSTEMTIME st{};
+  ::GetLocalTime(&st);
+  char date_buf[32] = {};
+  std::snprintf(date_buf, sizeof(date_buf), "%02u/%02u/%04u",
+                static_cast<unsigned>(st.wMonth),
+                static_cast<unsigned>(st.wDay),
+                static_cast<unsigned>(st.wYear));
+
+  // Stock NR2003.exe 00412EF0 HTML 4.0 header.
+  std::fprintf(
+      fp,
+      "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\"\r\n"
+      "\t\"http://www.w3.org/TR/REC-html40/strict.dtd\">\r\n"
+      "<HTML>\r\n"
+      "<HEAD>\r\n"
+      "\t<TITLE>Race Results</TITLE>\r\n"
+      "\t<META name=\"author\" content=\"Papyrus Racing Games\">\r\n"
+      "\t<META name=\"copyright\" content=\"&copy; 2002 Papyrus Racing Games\">\r\n"
+      "</HEAD>\r\n"
+      "<BODY style=\"background : white\">\r\n");
+
+  if (tab == 1) {
+    // Stock Mod2_Laps HTML export (PapyRes 0x5294 / 0x5295 / 0x5296).
+    std::fprintf(fp, "<H1>NASCAR Racing 2003 Season Exported Lap Times</H1>\r\n");
+    std::fputs("<H3>Track: ", fp);
+    weekend_html_write_escaped(fp, trk_name);
+    std::fprintf(fp, "</H3>\r\n<H3>Date: %s</H3>\r\n<BR>\r\n<H3>Session: ",
+                 date_buf);
+    weekend_html_write_escaped(fp, sess_lbl);
+    std::fputs("</H3>\r\n<BR>\r\n", fp);
+
+    std::int32_t lap_slot = (player_slot >= 0 && player_slot < 48) ? player_slot : 0;
+    char num_buf[16] = {};
+    char drv_buf[48] = {};
+    hud_fkeys_detail::hud_format_driver_info(lap_slot, player_slot, num_buf,
+                                             sizeof(num_buf), drv_buf,
+                                             sizeof(drv_buf), false);
+    std::fputs("<H3>Driver: #", fp);
+    weekend_html_write_escaped(fp, num_buf);
+    std::fputc(' ', fp);
+    weekend_html_write_escaped(fp, drv_buf);
+    std::fputs("</H3>\r\n", fp);
+
+    const std::uint8_t *grid =
+        hud_fkeys_detail::hud_session_grid_view(page, false);
+    std::uint32_t row_idx = static_cast<std::uint32_t>(lap_slot);
+    std::int32_t lap_count =
+        grid ? hud_fkeys_detail::hud_grid_lap_count(grid, row_idx) : 0;
+    if (lap_count <= 0) {
+      const std::uint8_t *fin =
+          hud_fkeys_detail::hud_player_finalized_grid(page);
+      if (fin) {
+        const std::int32_t fin_laps =
+            hud_fkeys_detail::hud_grid_lap_count(fin, 0u);
+        if (fin_laps > 0) {
+          grid = fin;
+          row_idx = 0u;
+          lap_count = fin_laps;
+        }
       }
     }
-    std::fprintf(fp, "</table></body></html>\n");
-    std::fclose(fp);
+
+    std::fprintf(fp,
+                 "<TABLE cellpadding=\"2\" cellspacing=\"0\" border=\"0\">\r\n"
+                 "<TR><TD>LAP</TD><TD>%s</TD></TR>\r\n",
+                 show_speed ? "SPEED" : "TIME");
+    for (std::int32_t l = 1; l <= lap_count; ++l) {
+      const double lt = hud_fkeys_detail::hud_grid_lap_time(grid, row_idx, l);
+      char tbuf[32] = {};
+      hud_fkeys_detail::hud_format_lap_or_speed(tbuf, sizeof(tbuf), lt, len_m,
+                                                show_speed, metric);
+      std::fprintf(fp, "<TR><TD>%d</TD><TD>%s</TD></TR>\r\n",
+                   static_cast<int>(l), tbuf);
+    }
+    std::fputs("</TABLE>\r\n<BR>\r\n", fp);
+  } else {
+    // Stock Mod1_Standings::exportHTML (0048ED70 -> 0048EEC0 / 0048F530).
+    std::fprintf(
+        fp, "<H1>NASCAR Racing 2003 Season EXPORTED STANDINGS</H1>\r\n");
+    std::fputs("<H3>Track: ", fp);
+    weekend_html_write_escaped(fp, trk_name);
+    std::fprintf(fp, "</H3>\r\n<H3>Date: %s</H3>\r\n<BR>\r\n<H3>Session: ",
+                 date_buf);
+    weekend_html_write_escaped(fp, sess_lbl);
+    std::fputs("</H3>\r\n<BR>\r\n", fp);
+
+    hud_fkeys_detail::HudResultEntry rows[48];
+    std::int32_t sess_kind = 6;
+    const std::int32_t count = hud_fkeys_detail::hud_collect_standings(
+        page, false, rows, 48, &sess_kind);
+
+    const bool is_race =
+        (sess_kind == 7) || (::_stricmp(sess_lbl, "Race") == 0);
+
+    if (is_race) {
+      // Build starting grid map from Qualifying session if present.
+      std::int32_t start_pos_by_slot[48];
+      for (std::int32_t k = 0; k < 48; ++k)
+        start_pos_by_slot[k] = 0;
+      if (sess_count >= 3) {
+        const std::int32_t qual_page = 1;
+        hud_fkeys_detail::HudResultEntry qrows[48];
+        std::int32_t qkind = 0;
+        const std::int32_t qcount = hud_fkeys_detail::hud_collect_standings(
+            qual_page, false, qrows, 48, &qkind);
+        for (std::int32_t q = 0; q < qcount; ++q) {
+          if (qrows[q].car_slot >= 0 && qrows[q].car_slot < 48)
+            start_pos_by_slot[qrows[q].car_slot] = q + 1;
+        }
+      }
+
+      std::int32_t max_laps_led = 0;
+      for (std::int32_t i = 0; i < count; ++i) {
+        if (rows[i].laps_led > max_laps_led)
+          max_laps_led = rows[i].laps_led;
+      }
+
+      // Stock 0048F7B0..0048FC78: F, S, #, DRIVER, INTERVAL, LAPS, LED, POINTS, STATUS.
+      std::fputs(
+          "<TABLE cellpadding=\"2\" cellspacing=\"0\" border=\"0\">\r\n"
+          "<TR><TD>F</TD><TD>S</TD><TD>#</TD><TD>DRIVER</TD>"
+          "<TD>INTERVAL</TD><TD>LAPS</TD><TD>LED</TD>"
+          "<TD>POINTS</TD><TD>STATUS</TD></TR>\r\n",
+          fp);
+      for (std::int32_t i = 0; i < count; ++i) {
+        const auto &e = rows[i];
+        const std::int32_t fin_pos = i + 1;
+        const std::int32_t start_pos =
+            (e.car_slot >= 0 && e.car_slot < 48 &&
+             start_pos_by_slot[e.car_slot] > 0)
+                ? start_pos_by_slot[e.car_slot]
+                : fin_pos;
+        char num_buf[16] = {};
+        char drv_buf[48] = {};
+        hud_fkeys_detail::hud_format_driver_info(e.car_slot, player_slot,
+                                                 num_buf, sizeof(num_buf),
+                                                 drv_buf, sizeof(drv_buf),
+                                                 false);
+        char interval_buf[32] = {};
+        if (i == 0) {
+          if (e.best_lap > 0.001) {
+            hud_fkeys_detail::hud_format_lap_or_speed(
+                interval_buf, sizeof(interval_buf), e.best_lap, len_m,
+                show_speed, metric);
+          } else {
+            std::snprintf(interval_buf, sizeof(interval_buf), "--");
+          }
+        } else if (e.laps_down > 0) {
+          std::snprintf(interval_buf, sizeof(interval_buf), "-%dL",
+                        static_cast<int>(e.laps_down));
+        } else if (e.time_val > 0.001f && e.time_val < 100000.0f) {
+          std::snprintf(interval_buf, sizeof(interval_buf), "-%.2f",
+                        static_cast<double>(e.time_val));
+        } else {
+          std::snprintf(interval_buf, sizeof(interval_buf), "--.--");
+        }
+        const bool led_most =
+            (max_laps_led > 0 && e.laps_led == max_laps_led);
+        const std::int32_t pts =
+            weekend_nascar_points_00599610(fin_pos, e.laps_led, led_most);
+        const char *const status =
+            hud_fkeys_detail::hud_status_label(e.state);
+
+        std::fprintf(fp, "<TR><TD>%d</TD><TD>%d</TD><TD>",
+                     static_cast<int>(fin_pos), static_cast<int>(start_pos));
+        weekend_html_write_escaped(fp, num_buf);
+        std::fputs("</TD><TD>", fp);
+        weekend_html_write_escaped(fp, drv_buf);
+        std::fprintf(fp,
+                     "</TD><TD>%s</TD><TD>%d</TD><TD>%d%s</TD>"
+                     "<TD>%d</TD><TD>%s</TD></TR>\r\n",
+                     interval_buf, static_cast<int>(e.laps_completed),
+                     static_cast<int>(e.laps_led), led_most ? "*" : "",
+                     static_cast<int>(pts), status);
+      }
+      std::fputs("</TABLE>\r\n<BR>\r\n<BR>\r\n", fp);
+    } else {
+      // Stock 0048F090..0048F309: Practice / Qualifying / Happy Hour / Testing:
+      // P, #, DRIVER, TIME.
+      std::fputs(
+          "<TABLE cellpadding=\"2\" cellspacing=\"0\" border=\"0\">\r\n"
+          "<TR><TD>P</TD><TD>#</TD><TD>DRIVER</TD><TD>TIME</TD></TR>\r\n",
+          fp);
+      for (std::int32_t i = 0; i < count; ++i) {
+        const auto &e = rows[i];
+        char num_buf[16] = {};
+        char drv_buf[48] = {};
+        char time_buf[32] = {};
+        hud_fkeys_detail::hud_format_driver_info(e.car_slot, player_slot,
+                                                 num_buf, sizeof(num_buf),
+                                                 drv_buf, sizeof(drv_buf),
+                                                 false);
+        hud_fkeys_detail::hud_format_lap_or_speed(time_buf, sizeof(time_buf),
+                                                  e.best_lap, len_m, show_speed,
+                                                  metric);
+        std::fprintf(fp, "<TR><TD>%d</TD><TD>", static_cast<int>(i + 1));
+        weekend_html_write_escaped(fp, num_buf);
+        std::fputs("</TD><TD>", fp);
+        weekend_html_write_escaped(fp, drv_buf);
+        std::fprintf(fp, "</TD><TD>%s</TD></TR>\r\n", time_buf);
+      }
+      std::fputs("</TABLE>\r\n<BR>\r\n<BR>\r\n", fp);
+    }
+
+    // Stock 0048F310..0048F51F (0x5274 "Weather: %1, %2, %3 %4").
+    static const char *const kSkyNames[3] = {"Clear", "Cloudy", "Overcast"};
+    static const char *const kWindDirs[8] = {
+        "North", "Northeast", "East", "Southeast",
+        "South", "Southwest", "West", "Northwest"};
+    const char *const sky =
+        (cfg.weather_conditions >= 0 && cfg.weather_conditions <= 2)
+            ? kSkyNames[cfg.weather_conditions]
+            : "Clear";
+    const char *const wdir =
+        (cfg.wind_direction >= 0 && cfg.wind_direction <= 7)
+            ? kWindDirs[cfg.wind_direction]
+            : "North";
+    const std::int32_t temp_disp =
+        metric ? static_cast<std::int32_t>(
+                     std::lround((cfg.temperature_f - 32.0) * (5.0 / 9.0)))
+               : cfg.temperature_f;
+    const std::int32_t wind_disp =
+        metric ? static_cast<std::int32_t>(
+                     std::lround(cfg.wind_speed_mph * 1.609344))
+               : cfg.wind_speed_mph;
+    std::fprintf(fp, "<H3>Weather: %s, %d &deg;%c, %s %d %s</H3>\r\n<BR>\r\n",
+                 sky, static_cast<int>(temp_disp), metric ? 'C' : 'F', wdir,
+                 static_cast<int>(wind_disp), metric ? "kph" : "mph");
   }
+
+  // Stock NR2003.exe 00413030 HTML footer.
+  std::fputs("</BODY>\r\n</HTML>\r\n", fp);
+  std::fclose(fp);
 }
 
 // NR2003.exe 0047C2A0 -> 004E1DD0 -> 004E1360 (tabModularDisplay): switch tab.

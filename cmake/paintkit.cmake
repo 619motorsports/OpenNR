@@ -1,16 +1,3 @@
-foreach(plugin IN ITEMS script filetool play50 sprstuff)
-    set(stock "NR_stock/Papyrus/NASCAR Racing 2003 Season/paintkit/${plugin}.dll")
-    set(bundle "${CMAKE_CURRENT_SOURCE_DIR}/.local/paintkit-${plugin}-build/${plugin}.res")
-    add_custom_command(OUTPUT "${bundle}"
-        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
-            "${CMAKE_CURRENT_SOURCE_DIR}/${stock}" "${bundle}"
-        DEPENDS tools/make-component-resources.py "${stock}"
-        BYPRODUCTS "${bundle}.json"
-        VERBATIM)
-    add_custom_target(${plugin}_resources DEPENDS "${bundle}")
-    set(NR2003_${plugin}_RESOURCES "${bundle}")
-endforeach()
-
 add_library(convert SHARED src/menus/paintkit_convert.cpp)
 add_library(soundext SHARED src/menus/paintkit_soundext.cpp)
 add_library(script SHARED
@@ -19,14 +6,12 @@ add_library(script SHARED
     src/menus/paintkit_script_vm.cpp
     src/menus/paintkit_script_vm_integer.cpp
     src/menus/paintkit_script_vm_string.cpp
+    src/resources/paintkit_script.rc
     "${NR2003_SCRIPT_FLOAT_OBJECT}")
-add_library(filetool SHARED src/menus/paintkit_filetool_directory.cpp "${NR2003_FILETOOL_OBJECT}")
-add_dependencies(script script_resources)
-add_dependencies(filetool filetool_resources)
+add_library(filetool SHARED src/menus/paintkit_filetool_directory.cpp src/resources/paintkit_filetool.rc "${NR2003_FILETOOL_OBJECT}")
 target_include_directories(script PRIVATE src)
 target_compile_definitions(filetool PRIVATE _CRT_SECURE_NO_WARNINGS)
-target_link_libraries(script PRIVATE "${NR2003_script_RESOURCES}")
-target_link_libraries(filetool PRIVATE "${NR2003_filetool_RESOURCES}" user32)
+target_link_libraries(filetool PRIVATE user32)
 foreach(plugin IN ITEMS convert soundext script filetool)
     target_sources(${plugin} PRIVATE src/menus/paintkit_subscriber_exports.def)
     target_compile_features(${plugin} PRIVATE cxx_std_17)
@@ -44,14 +29,14 @@ target_link_libraries(soundext PRIVATE winmm)
 add_library(play50 SHARED
     src/menus/paintkit_play50_module.cpp
     src/menus/paintkit_play50_exports.def
+    src/resources/paintkit_play50.rc
     ${NR2003_PLAY50_SOURCES}
     "${NR2003_PLAY50_RESOURCES_OBJECT}" "${NR2003_PLAY50_VIEW_OBJECT}")
-add_dependencies(play50 play50_resources)
 target_compile_features(play50 PRIVATE cxx_std_17)
 target_compile_definitions(play50 PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(play50 PRIVATE /W4 /WX /EHsc /GR-)
 target_link_options(play50 PRIVATE /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /MANIFEST:NO)
-target_link_libraries(play50 PRIVATE "${NR2003_play50_RESOURCES}" gdi32 winmm)
+target_link_libraries(play50 PRIVATE gdi32 winmm)
 set_target_properties(play50 PROPERTIES
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/Papyrus/NASCAR Racing 2003 Season/paintkit"
@@ -155,15 +140,16 @@ add_library(sprstuff SHARED
     src/menus/paintkit_sprstuff_registration.cpp
     src/menus/paintkit_sprstuff_single.cpp
     src/menus/paintkit_subscriber_exports.def
+    src/resources/paintkit_sprstuff.rc
     $<TARGET_OBJECTS:spriteeng_ijg>
     $<TARGET_OBJECTS:sprstuff_ijg_encode>)
-add_dependencies(sprstuff sprstuff_resources paintkit_sprstuff_objects)
+add_dependencies(sprstuff paintkit_sprstuff_objects)
 target_include_directories(sprstuff PRIVATE "${NR2003_IJG_ROOT}/jpeg-6a")
 target_compile_features(sprstuff PRIVATE cxx_std_17)
 target_compile_definitions(sprstuff PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
 target_compile_options(sprstuff PRIVATE /W4 /WX /EHsc /GR- /arch:IA32 /fp:strict)
 target_link_options(sprstuff PRIVATE /INCREMENTAL:NO /MANIFEST:NO /SUBSYSTEM:WINDOWS)
-target_link_libraries(sprstuff PRIVATE "${NR2003_sprstuff_RESOURCES}" ${NR2003_SPRSTUFF_X87_OBJECTS})
+target_link_libraries(sprstuff PRIVATE ${NR2003_SPRSTUFF_X87_OBJECTS})
 set_target_properties(sprstuff PROPERTIES
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/Papyrus/NASCAR Racing 2003 Season/paintkit"

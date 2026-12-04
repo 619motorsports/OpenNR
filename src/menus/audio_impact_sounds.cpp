@@ -247,11 +247,10 @@ void __cdecl apply_collision_impact_and_scrape_sounds_00549db6(
                 gain = env;
             wr<float>(model, 0x119eu, gain);
 
-            float world_pos[3];
-            nr2003::core::write_track_position_005f58d0(world_pos, ev + 0x10u);
-            wr<float>(model, 0x12ffu, world_pos[0]);
-            wr<float>(model, 0x1303u, world_pos[1]);
-            wr<float>(model, 0x1307u, world_pos[2]);
+            // Stock 0054A01E..0054A037: copy contact world position (ev + 0x10..0x18) to model + 0x12FF.
+            wr<float>(model, 0x12ffu, rd<float>(ev, 0x10u));
+            wr<float>(model, 0x1303u, rd<float>(ev, 0x14u));
+            wr<float>(model, 0x1307u, rd<float>(ev, 0x18u));
         }
     } else if (branch == 2u) {
         // Stock 0054A0C7..0054A1B7: wall/rail/car scrape (scr_rail -> model+0x119A, pos model+0x12A7).
@@ -267,11 +266,10 @@ void __cdecl apply_collision_impact_and_scrape_sounds_00549db6(
                 gain = env;
             wr<float>(model, 0x119au, gain);
 
-            float world_pos[3];
-            nr2003::core::write_track_position_005f58d0(world_pos, ev + 0x10u);
-            wr<float>(model, 0x12a7u, world_pos[0]);
-            wr<float>(model, 0x12abu, world_pos[1]);
-            wr<float>(model, 0x12afu, world_pos[2]);
+            // Stock 0054A193..0054A1AC: copy contact world position (ev + 0x10..0x18) to model + 0x12A7.
+            wr<float>(model, 0x12a7u, rd<float>(ev, 0x10u));
+            wr<float>(model, 0x12abu, rd<float>(ev, 0x14u));
+            wr<float>(model, 0x12afu, rd<float>(ev, 0x18u));
         }
     }
 }

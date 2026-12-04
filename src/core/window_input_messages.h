@@ -55,9 +55,18 @@ LRESULT dispatch_window_input(const WindowInputState& state, WNDPROC current,
     };
 
     switch (message) {
-    case 0xd81: ShowCursor(static_cast<BOOL>(wparam)); return 1;
+    case 0xd81:
+        if (wparam) {
+            while (ShowCursor(TRUE) < 0) {}
+        } else {
+            while (ShowCursor(FALSE) >= 0) {}
+        }
+        return 1;
     case 0xd82: {
-        SetClassLongA(hwnd, GCL_HCURSOR, static_cast<LONG>(lparam));
+        HCURSOR hcursor = reinterpret_cast<HCURSOR>(lparam);
+        if (!hcursor) hcursor = LoadCursorA(nullptr, IDC_ARROW);
+        SetClassLongA(hwnd, GCL_HCURSOR, reinterpret_cast<LONG>(hcursor));
+        SetCursor(hcursor);
         POINT cursor;
         GetCursorPos(&cursor);
         SetCursorPos(static_cast<LONG>(static_cast<DWORD>(cursor.x) + 1), cursor.y);

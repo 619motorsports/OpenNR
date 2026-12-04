@@ -413,7 +413,9 @@ float __fastcall dxg_texture_priority_1003d8e0(DxgRenderer*) {
 // 1003C640 releases the table's reference before clearing the reread index.
 void __fastcall dxg_release_texture_upload_1003c640(void* record) {
     auto* bytes = static_cast<Byte*>(record);
-    const Word remaining = dxg_texture_bytes_100b9c70 - load<Word>(bytes + 0x84);
+    const Word record_bytes = load<Word>(bytes + 0x84);
+    const Word remaining = dxg_texture_bytes_100b9c70 >= record_bytes
+        ? dxg_texture_bytes_100b9c70 - record_bytes : 0u;
     const Word index = load<Word>(bytes + 0x8e);
     dxg_texture_bytes_100b9c70 = remaining;
     if (index != unset) {
@@ -654,8 +656,9 @@ Word __fastcall shrink_dxg_texture_1003d680(void* record) {
 
     const auto levels = load<Word>(bytes + 0x74) - 1u;
     const auto dropped = load<Word>(bytes + 0x80);
-    const auto total = dxg_texture_bytes_100b9c70 - dropped;
-    const auto retained = load<Word>(bytes + 0x84) - dropped;
+    const auto total = dxg_texture_bytes_100b9c70 >= dropped ? dxg_texture_bytes_100b9c70 - dropped : 0u;
+    const auto old_retained = load<Word>(bytes + 0x84);
+    const auto retained = old_retained >= dropped ? old_retained - dropped : 0u;
     store(bytes + 0x92, replacement);
     store(bytes + 0x74, levels);
     dxg_texture_bytes_100b9c70 = total;

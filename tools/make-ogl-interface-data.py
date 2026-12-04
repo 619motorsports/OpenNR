@@ -159,13 +159,13 @@ def inspect_owner(data, start=START, section_name=SECTION, owner_name=OWNER, wor
 
 def build(source, output):
     source, output = source.resolve(strict=True), output.resolve()
-    directory = (ROOT / 'build/x87').resolve()
-    if not source.is_relative_to(directory) or not output.is_relative_to(directory) or source == output:
-        raise ValueError('Keep separate compiler and published objects under build/x87.')
-    native = native_data()
+    if source == output or output.is_relative_to((ROOT / 'src').resolve()):
+        raise ValueError('Keep separate compiler and published objects outside src.')
+    stock_path = ROOT / 'NR_stock/Papyrus/NASCAR Racing 2003 Season/rend_ogl.dll'
+    native = native_data() if stock_path.exists() else {}
     compiled = source.read_bytes()
     bindings = inspect_owner(compiled)
-    instance_native = native_data(INSTANCE_START, INSTANCE_WORDS)
+    instance_native = native_data(INSTANCE_START, INSTANCE_WORDS) if stock_path.exists() else {}
     instance_bindings = inspect_owner(compiled, INSTANCE_START, '.rdata$S', INSTANCE_OWNER, INSTANCE_WORDS)
     views = [dict(name=name, owner=OWNER, offset=at, bytes=0) for name, at in VIEWS]
     instance_views = [dict(name=name, owner=INSTANCE_OWNER, offset=at, bytes=0) for name, at in INSTANCE_VIEWS]

@@ -23,23 +23,21 @@ target_sources(nr2003_recovered PRIVATE "${wear_object}")
 endforeach()
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-set(NR2003_RTS_DATA_OBJECT "${CMAKE_CURRENT_SOURCE_DIR}/.local/rts-build/$<CONFIG>/rts-image-data.views.obj")
-set(NR2003_RTS_FACTS "${CMAKE_CURRENT_SOURCE_DIR}/.local/physics/rts-module-data-manifest-v1")
+set(NR2003_RTS_DATA_RAW "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts-image-data.raw.obj")
+set(NR2003_RTS_DATA_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>/rts-image-data.views.obj")
 add_custom_command(OUTPUT "${NR2003_RTS_DATA_OBJECT}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-rts-image-data.py" build
-        --compiler "${NR2003_X87_CXX}" --output "${NR2003_RTS_DATA_OBJECT}"
-    DEPENDS tools/make-rts-image-data.py tools/publish-coff-views.py "${NR2003_X87_CXX}"
-        "${NR2003_RTS_FACTS}/manifest.json"
-        "${NR2003_RTS_FACTS}/source-recipe.json"
-        "${NR2003_RTS_FACTS}/pointer-initializers.json"
-        "${NR2003_RTS_FACTS}/typed-initializers.json"
-        "${NR2003_RTS_FACTS}/exact-owner-spans.json"
-        .local/physics/rts-whole-data-owner-cutover-v1/retained-pre-cutover-coff-archive.json
-        .local/physics/rts-native-locale-initializers-v1/object-archive.json
-        .local/physics/rts-native-module-initializers-v1/object-archive.json
-        .local/physics/rts-loader-entry-v1/qualified-view-map.json
-        "NR_stock/Papyrus/NASCAR Racing 2003 Season/rts.dll"
-        "${CMAKE_CURRENT_LIST_FILE}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rts/$<CONFIG>"
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
+        -Werror=section -Werror=unknown-pragmas -O0
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/rts_image_data_static.cpp"
+        -o "${NR2003_RTS_DATA_RAW}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/publish-coff-views.py"
+        "${NR2003_RTS_DATA_RAW}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/rts-data-views.json"
+        --output "${NR2003_RTS_DATA_OBJECT}"
+    DEPENDS src/runtime/rts_image_data_static.cpp tools/rts-data-views.json
+        tools/publish-coff-views.py "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
+    BYPRODUCTS "${NR2003_RTS_DATA_RAW}" "${NR2003_RTS_DATA_OBJECT}.views.json"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     VERBATIM)
 set_source_files_properties("${NR2003_RTS_DATA_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
@@ -410,7 +408,7 @@ foreach(NR2003_OGL_NATIVE_UNIT IN ITEMS
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-ogl-interface-data.py"
                 --object "${NR2003_OGL_NATIVE_COMPILED_OBJECT}" --output "${NR2003_OGL_NATIVE_OBJECT}"
             DEPENDS "${NR2003_OGL_NATIVE_COMPILED_OBJECT}" tools/make-ogl-interface-data.py
-                tools/publish-coff-views.py "NR_stock/Papyrus/NASCAR Racing 2003 Season/rend_ogl.dll"
+                tools/publish-coff-views.py
             BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${NR2003_OGL_NATIVE_UNIT}.recipe.json"
                 "${CMAKE_CURRENT_BINARY_DIR}/x87/$<CONFIG>/${NR2003_OGL_NATIVE_UNIT}.layout.json"
                 "${NR2003_OGL_NATIVE_OBJECT}.views.json"
@@ -478,41 +476,55 @@ add_custom_command(OUTPUT "${NR2003_OGL_RESOURCE_MATRIX_OBJECT}"
     VERBATIM)
 set_source_files_properties("${NR2003_OGL_RESOURCE_MATRIX_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 target_sources(nr2003_recovered PRIVATE "${NR2003_OGL_RESOURCE_MATRIX_OBJECT}")
-set(NR2003_MAIN_DATA_OBJECT "${CMAKE_CURRENT_SOURCE_DIR}/.local/main-build/$<CONFIG>/main-data.views.obj")
+set(NR2003_MAIN_DATA_RAW "${CMAKE_CURRENT_BINARY_DIR}/main/$<CONFIG>/main-data.raw.obj")
+set(NR2003_MAIN_DATA_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/main/$<CONFIG>/main-data.views.obj")
 add_custom_command(OUTPUT "${NR2003_MAIN_DATA_OBJECT}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-main-data.py"
-        --build --compiler "${NR2003_X87_CXX}" --output "${NR2003_MAIN_DATA_OBJECT}"
-    DEPENDS tools/make-main-data.py tools/publish-coff-views.py "${NR2003_X87_CXX}"
-        "NR_stock/Papyrus/NASCAR Racing 2003 Season/NR2003.exe" "${CMAKE_CURRENT_LIST_FILE}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/main/$<CONFIG>"
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
+        -Werror=section -Werror=unknown-pragmas -O0
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/main_static_data.cpp"
+        -o "${NR2003_MAIN_DATA_RAW}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/publish-coff-views.py"
+        "${NR2003_MAIN_DATA_RAW}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/main-static-views.json"
+        --output "${NR2003_MAIN_DATA_OBJECT}"
+    DEPENDS src/runtime/main_static_data.cpp tools/main-static-views.json
+        tools/publish-coff-views.py "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
+    BYPRODUCTS "${NR2003_MAIN_DATA_RAW}" "${NR2003_MAIN_DATA_OBJECT}.views.json"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     VERBATIM)
 set_source_files_properties("${NR2003_MAIN_DATA_OBJECT}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 target_sources(nr2003_recovered PRIVATE "${NR2003_MAIN_DATA_OBJECT}")
-set(NR2003_SERVER_STARTUP_DATA "${CMAKE_CURRENT_SOURCE_DIR}/.local/server-build/$<CONFIG>/server-startup-data.obj")
-set(NR2003_SERVER_STOCK "NR_stock/Papyrus/NASCAR Racing 2003 Season/server.exe")
+set(NR2003_SERVER_STARTUP_RAW "${CMAKE_CURRENT_BINARY_DIR}/server/$<CONFIG>/server-startup-data.raw.obj")
+set(NR2003_SERVER_STARTUP_DATA "${CMAKE_CURRENT_BINARY_DIR}/server/$<CONFIG>/server-startup-data.obj")
 add_custom_command(OUTPUT "${NR2003_SERVER_STARTUP_DATA}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-main-data.py"
-        --module server --stock "${NR2003_SERVER_STOCK}" --build --compiler "${NR2003_X87_CXX}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/server/$<CONFIG>"
+    COMMAND "${NR2003_X87_CXX}" --target=i686-pc-windows-msvc -std=c++17
+        -fms-extensions -fno-exceptions -fno-rtti -fno-addrsig
+        -Werror=section -Werror=unknown-pragmas -O0
+        -c "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/server_static_data.cpp"
+        -o "${NR2003_SERVER_STARTUP_RAW}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/publish-coff-views.py"
+        "${NR2003_SERVER_STARTUP_RAW}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/server-static-views.json"
         --output "${NR2003_SERVER_STARTUP_DATA}"
-    DEPENDS tools/make-main-data.py tools/publish-coff-views.py "${NR2003_X87_CXX}"
-        "${NR2003_SERVER_STOCK}" "${CMAKE_CURRENT_LIST_FILE}"
+    DEPENDS src/runtime/server_static_data.cpp tools/server-static-views.json
+        tools/publish-coff-views.py "${NR2003_X87_CXX}" "${CMAKE_CURRENT_LIST_FILE}"
+    BYPRODUCTS "${NR2003_SERVER_STARTUP_RAW}" "${NR2003_SERVER_STARTUP_DATA}.views.json"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     VERBATIM)
 set_source_files_properties("${NR2003_SERVER_STARTUP_DATA}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
 target_sources(nr2003_recovered PRIVATE "${NR2003_SERVER_STARTUP_DATA}")
-set(NR2003_main_ZERO_STOCK NR2003.exe)
-set(NR2003_server_ZERO_STOCK server.exe)
 foreach(module IN ITEMS main server)
-    set(zero_stock "NR_stock/Papyrus/NASCAR Racing 2003 Season/${NR2003_${module}_ZERO_STOCK}")
     set(zero_source "src/runtime/${module}_image_data.cpp")
     set(zero_views "${CMAKE_CURRENT_SOURCE_DIR}/tools/${module}-data-views.json")
-    set(zero_object "${CMAKE_CURRENT_SOURCE_DIR}/.local/${module}-build/$<CONFIG>/${module}-zero.views.obj")
+    set(zero_object "${CMAKE_CURRENT_BINARY_DIR}/${module}/$<CONFIG>/${module}-zero.views.obj")
     add_custom_command(OUTPUT "${zero_object}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/${module}/$<CONFIG>"
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-main-data.py"
             --build --compiler "${CMAKE_CXX_COMPILER}" --zero-views "${zero_views}"
-            --zero-module "${module}" --stock "${zero_stock}" --output "${zero_object}"
+            --zero-module "${module}" --output "${zero_object}"
         DEPENDS "${zero_source}" tools/make-main-data.py tools/publish-coff-views.py
-            "${zero_views}" "${CMAKE_CXX_COMPILER}" "${zero_stock}" "${CMAKE_CURRENT_LIST_FILE}"
+            "${zero_views}" "${CMAKE_CXX_COMPILER}" "${CMAKE_CURRENT_LIST_FILE}"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         VERBATIM)
     set_source_files_properties("${zero_object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)

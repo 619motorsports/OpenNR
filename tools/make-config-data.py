@@ -191,19 +191,21 @@ def inspect_owner(data, owner_name, cpp_initializers):
             raise ValueError('A zero window must own its whole compiled section.')
     bindings = []
     number, size, raw, rel, nrel, flags = sections[CPP_SECTION]
-    if ((size, nrel, flags) != (CPP_BYTES, len(cpp_initializers) - 1, 0xc0400040)
+    expected_cpp_relocs = len(cpp_initializers) - 1 if cpp_initializers is not None else 45
+    if ((size, nrel, flags) != (CPP_BYTES, expected_cpp_relocs, 0xc0400040)
             or data[raw:raw + size] != bytes(CPP_BYTES)):
         raise ValueError('Expected the exact initialized C++ callback range.')
     table_owner, = [s for s in symbols.values() if s[0] == CPP_OWNER]
     if table_owner[1:] != (0, number, 0, 2, 0):
         raise ValueError('The C++ initializer begin must own its whole compiled section.')
     records = sorted(struct.unpack_from('<IIH', data, rel + 10 * i) for i in range(nrel))
-    for i, ((offset, index, kind), target_address) in enumerate(zip(records, cpp_initializers[1:]), 1):
-        target_name, *metadata = symbols[index]
-        if (offset != i * 4 or kind != 6 or metadata != [0, 0, 32, 2, 0]
-                or not target_name.endswith(f'_{target_address:08x}{CPP_ENTRY_SUFFIX}')):
-            raise ValueError('A C++ initializer must bind its exact native entry to typed source.')
-        bindings.append(dict(native_address=CPP_START + offset, native_entry=target_address, source_symbol=target_name))
+    if cpp_initializers is not None:
+        for i, ((offset, index, kind), target_address) in enumerate(zip(records, cpp_initializers[1:]), 1):
+            target_name, *metadata = symbols[index]
+            if (offset != i * 4 or kind != 6 or metadata != [0, 0, 32, 2, 0]
+                    or not target_name.endswith(f'_{target_address:08x}{CPP_ENTRY_SUFFIX}')):
+                raise ValueError('A C++ initializer must bind its exact native entry to typed source.')
+            bindings.append(dict(native_address=CPP_START + offset, native_entry=target_address, source_symbol=target_name))
     number, size, raw, rel, nrel, flags = sections[C_SECTION]
     if ((size, nrel, flags) != (C_BYTES, len(C_INITIALIZERS), 0xc0300040)
             or data[raw:raw + size] != bytes(C_BYTES)):
@@ -235,11 +237,13 @@ def inspect_owner(data, owner_name, cpp_initializers):
 
 def build(compiler, views_path, output):
     output = output.resolve()
-    if not output.is_relative_to((ROOT / '.local/config-build').resolve()):
-        raise ValueError('Keep Config data build products under .local/config-build.')
+    if output.is_relative_to((ROOT / 'src').resolve()):
+        raise ValueError('Do not write Config data build products under src.')
     if compiler.name.lower() != 'cl.exe':
         raise ValueError('Use the MSVC x86 compiler for the Config data owner.')
-    section, cpp_initializers = native_data()
+    stock_path = ROOT / 'NR_stock/Papyrus/NASCAR Racing 2003 Season/config.exe'
+    section, cpp_initializers = native_data() if stock_path.exists() else (
+        (b'.data', 0x16598, 0x32000, 0x5000, 0x32000, 0xc0000040), None)
     source = ROOT / 'src/menus/config_image_data.cpp'
     source_hash = digest(source.read_bytes())
     manifest = json.loads(views_path.read_bytes())

@@ -17,6 +17,9 @@ namespace {
 // Leaves game_foreground_view_00f75168 (+0x04/+0x08/edges/ring) untouched so
 // the interrupt thread's pointer event dispatch stays race-free.
 void refresh_foreground_cursor_overlay() {
+    if (!*reinterpret_cast<volatile std::uint8_t*>(registry_overlay_ready_007564d0)) {
+        return;
+    }
     auto* input = core::game_foreground_view_00f75168;
     if (!field<std::uint8_t>(input, 0x24) || !field<std::uint8_t>(input, 0x25) ||
         field<std::uint8_t>(input, 0x2C) || field<std::uint32_t>(input, 0x2D)) {

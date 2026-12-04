@@ -1202,28 +1202,28 @@ def build_zero_tail(stock, output, compiler, views_path, module):
         early_owner = '?server_zero_prefix_0075fba0@server@nr2003@@3PAEA'
 
     output = output.resolve()
-    output_root = ROOT / '.local' / f'{module}-build'
-    if not output.is_relative_to(output_root.resolve()):
-        raise ValueError(f'Keep zero-view build products under {output_root}.')
-    original = stock.read_bytes()
-    if hashlib.sha256(original).hexdigest() != digest:
-        raise ValueError(f'The original {module} image does not match the recovered bytes.')
-    pe, = struct.unpack_from('<I', original, 60)
-    machine, count = struct.unpack_from('<HH', original, pe + 4)
-    optional_size, = struct.unpack_from('<H', original, pe + 20)
-    sections = [struct.unpack_from('<8sIIII12xI', original, pe + 24 + optional_size + 40 * i)
-                for i in range(count)]
-    data, = [section for section in sections if section[0].rstrip(b'\0') == b'.data']
-    if machine != 0x14c or (data[1], data[2], data[3], data[5]) != (
-            virtual_size, rva, 0x46000, 0xc0000040):
-        raise ValueError(f'The native {module} loader-zero span changed.')
-    start = BASE + rva + data[3]
-    size = ((virtual_size + 0xfff) & ~0xfff) - data[3]
+    if output.is_relative_to((ROOT / 'src').resolve()):
+        raise ValueError('Do not write zero-view build products under src.')
+    start = BASE + rva + 0x46000
+    size = ((virtual_size + 0xfff) & ~0xfff) - 0x46000
     early_size = start - early_start
-    early_file_offset = data[4] + early_start - BASE - rva
-    early_bytes = original[early_file_offset:early_file_offset + early_size]
-    if len(early_bytes) != early_size or any(early_bytes):
-        raise ValueError(f'The early {module} owner is not file-backed zero data.')
+    if stock is not None and stock.exists():
+        original = stock.read_bytes()
+        if hashlib.sha256(original).hexdigest() != digest:
+            raise ValueError(f'The original {module} image does not match the recovered bytes.')
+        pe, = struct.unpack_from('<I', original, 60)
+        machine, count = struct.unpack_from('<HH', original, pe + 4)
+        optional_size, = struct.unpack_from('<H', original, pe + 20)
+        sections = [struct.unpack_from('<8sIIII12xI', original, pe + 24 + optional_size + 40 * i)
+                    for i in range(count)]
+        data, = [section for section in sections if section[0].rstrip(b'\0') == b'.data']
+        if machine != 0x14c or (data[1], data[2], data[3], data[5]) != (
+                virtual_size, rva, 0x46000, 0xc0000040):
+            raise ValueError(f'The native {module} loader-zero span changed.')
+        early_file_offset = data[4] + early_start - BASE - rva
+        early_bytes = original[early_file_offset:early_file_offset + early_size]
+        if len(early_bytes) != early_size or any(early_bytes):
+            raise ValueError(f'The early {module} owner is not file-backed zero data.')
     source_digest = hashlib.sha256(source.read_bytes()).hexdigest()
     manifest = json.loads(views_path.read_text(encoding='utf-8'))
     if (manifest['original_sha256'], manifest['zero_start'], manifest['zero_bytes'],

@@ -1,0 +1,248 @@
+{
+  "owners": [
+    {
+      "name": "_server_recording_prime_0071e908",
+      "bytes": 7484
+    },
+    {
+      "name": "_server_session_defaults",
+      "bytes": 2924
+    },
+    {
+      "name": "_server_session_formats",
+      "bytes": 164
+    },
+    {
+      "name": "_server_recorded_bank_step",
+      "bytes": 4
+    },
+    {
+      "name": "_server_player_save_paths_0072d1a0",
+      "bytes": 20
+    },
+    {
+      "name": "_server_track_path_options",
+      "bytes": 52
+    },
+    {
+      "name": "_server_track_path_basenames",
+      "bytes": 116
+    },
+    {
+      "name": "_server_track_path_names",
+      "bytes": 52
+    },
+    {
+      "name": "_server_track_path_directory",
+      "bytes": 8
+    },
+    {
+      "name": "_server_track_path_extension",
+      "bytes": 4
+    },
+    {
+      "name": "_server_track_path_smooth_time",
+      "bytes": 4
+    },
+    {
+      "name": "_server_track_path_selected",
+      "bytes": 4
+    },
+    {
+      "name": "_server_track_path_none",
+      "bytes": 8
+    },
+    {
+      "name": "_server_track_path_status_format",
+      "bytes": 37
+    },
+    {
+      "name": "_server_track_path_divisor",
+      "bytes": 4
+    },
+    {
+      "name": "_server_track_child_update_speed_bias",
+      "bytes": 4
+    },
+    {
+      "name": "_server_track_pose_roll_scale",
+      "bytes": 4
+    },
+    {
+      "name": "_server_track_pose_pitch_scale",
+      "bytes": 4
+    },
+    {
+      "name": "_server_car_records_00722550",
+      "bytes": 9576
+    },
+    {
+      "name": "_server_car_configuration_map",
+      "bytes": 120
+    },
+    {
+      "name": "_server_car_records_006edca8",
+      "bytes": 1792
+    },
+    {
+      "name": "_server_car_template_map",
+      "bytes": 64
+    },
+    {
+      "name": "_server_car_template_directory",
+      "bytes": 12
+    }
+  ],
+  "views": [
+    {
+      "name": "?session_speed_thresholds_007326e8@server@nr2003@@3RCHC",
+      "owner": "_server_session_defaults",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_system_defaults_00732700@server@nr2003@@3RCIC",
+      "owner": "_server_session_defaults",
+      "offset": 24,
+      "bytes": 0
+    },
+    {
+      "name": "?session_speed_key_format_00733254@server@nr2003@@3QBDB",
+      "owner": "_server_session_formats",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_speed_section_00733260@server@nr2003@@3QBDB",
+      "owner": "_server_session_formats",
+      "offset": 12,
+      "bytes": 0
+    },
+    {
+      "name": "?session_speed_filename_00733268@server@nr2003@@3QBDB",
+      "owner": "_server_session_formats",
+      "offset": 20,
+      "bytes": 0
+    },
+    {
+      "name": "?session_speed_scan_format_00733278@server@nr2003@@3QBDB",
+      "owner": "_server_session_formats",
+      "offset": 36,
+      "bytes": 0
+    },
+    {
+      "name": "?session_system_key_format_0073327c@server@nr2003@@3QBDB",
+      "owner": "_server_session_formats",
+      "offset": 40,
+      "bytes": 0
+    },
+    {
+      "name": "?session_system_section_00733288@server@nr2003@@3QBDB",
+      "owner": "_server_session_formats",
+      "offset": 52,
+      "bytes": 0
+    },
+    {
+      "name": "?session_system_filename_00733290@server@nr2003@@3QBDB",
+      "owner": "_server_session_formats",
+      "offset": 60,
+      "bytes": 0
+    },
+    {
+      "name": "?session_system_scan_format_007332a0@server@nr2003@@3QBDB",
+      "owner": "_server_session_formats",
+      "offset": 76,
+      "bytes": 0
+    },
+    {
+      "name": "?recorded_bank_step_0074eddc@server@nr2003@@3IA",
+      "owner": "_server_recorded_bank_step",
+      "offset": 0,
+      "bytes": 4
+    },
+    {
+      "name": "?track_path_options_0071d7f4@server@nr2003@@3PAEA",
+      "owner": "_server_track_path_options",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_names_00748458@server@nr2003@@3PAEA",
+      "owner": "_server_track_path_names",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_directory_007484f4@server@nr2003@@3PAEA",
+      "owner": "_server_track_path_directory",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_extension_007484fc@server@nr2003@@3PAEA",
+      "owner": "_server_track_path_extension",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_smooth_time_0074848c@server@nr2003@@3PAEA",
+      "owner": "_server_track_path_smooth_time",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_selected_00748490@server@nr2003@@3PAEA",
+      "owner": "_server_track_path_selected",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_none_007485a4@server@nr2003@@3PAEA",
+      "owner": "_server_track_path_none",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_status_format_007485ac@server@nr2003@@3PAEA",
+      "owner": "_server_track_path_status_format",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_divisor_006f30b0@server@nr2003@@3QBEB",
+      "owner": "_server_track_path_divisor",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_update_speed_bias_006eee48@server@nr2003@@3QBEB",
+      "owner": "_server_track_child_update_speed_bias",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pose_roll_scale_006f41e4@server@nr2003@@3QBEB",
+      "owner": "_server_track_pose_roll_scale",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pose_pitch_scale_006f41e8@server@nr2003@@3QBEB",
+      "owner": "_server_track_pose_pitch_scale",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?car_configuration_map_00724ab8@server@nr2003@@3PAIA",
+      "owner": "_server_car_configuration_map",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?car_template_head_00726280@server@nr2003@@3PAEA",
+      "owner": "_server_car_template_directory",
+      "offset": 0,
+      "bytes": 0
+    }
+  ]
+}

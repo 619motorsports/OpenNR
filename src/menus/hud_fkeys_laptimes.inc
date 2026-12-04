@@ -153,10 +153,23 @@ inline void hud_format_driver_info(std::int32_t slot, std::int32_t player_slot,
       name_out[19] = '\0';
   } else if (slot == player_slot) {
     std::snprintf(num_out, num_cap, "%d", slot + 1);
-    const char *const pname =
+    const char *const first =
         reinterpret_cast<const char *>(hud_cell(0x00897f3cu));
-    std::snprintf(name_out, name_cap, "%s",
-                  (pname && pname[0] != '\0') ? pname : "Player");
+    const char *const last =
+        reinterpret_cast<const char *>(hud_cell(0x00897f4cu));
+    if (short_name && first && first[0] != '\0' && last && last[0] != '\0') {
+      std::snprintf(name_out, name_cap, "%c %s", first[0], last);
+      if (name_cap > 20u)
+        name_out[19] = '\0';
+    } else if (first && first[0] != '\0' && last && last[0] != '\0') {
+      std::snprintf(name_out, name_cap, "%.15s %.19s", first, last);
+    } else if (last && last[0] != '\0') {
+      std::snprintf(name_out, name_cap, "%.19s", last);
+    } else if (first && first[0] != '\0') {
+      std::snprintf(name_out, name_cap, "%.15s", first);
+    } else {
+      std::snprintf(name_out, name_cap, "Player");
+    }
   } else {
     std::snprintf(num_out, num_cap, "%d", slot + 1);
     std::snprintf(name_out, name_cap, "Driver #%d", slot + 1);
@@ -416,6 +429,21 @@ struct HudResultEntry {
   bool from_results_block;
 };
 
+// Stock NR2003.exe 00479643 / 00503990: read session kind (2=Testing,
+// 4=Practice/Happy Hour, 5/6=Qualifying, 7=Race) from
+// background_configuration_0055a680() (0x00C0692A) at +0x6B + session_idx * 8.
+inline std::int32_t hud_session_kind_for_index(std::int32_t session_idx) {
+  const auto *const cfg = hud_cell(0x00c0692au);
+  if (!cfg || session_idx < 0)
+    return 4;
+  const auto count = hud_read<std::int32_t>(cfg, 0x67u);
+  if (count <= 0 || count > 8 || session_idx >= count)
+    return 4;
+  const auto kind = hud_read<std::int16_t>(
+      cfg, 0x6bu + static_cast<std::size_t>(session_idx) * 8u);
+  return (kind >= 1 && kind <= 7) ? static_cast<std::int32_t>(kind) : 4;
+}
+
 // Gather ranked standings rows from SessionResults block + RecordedGridView.
 inline std::int32_t hud_collect_standings(std::int32_t session_idx,
                                           bool prefer_replay,
@@ -426,14 +454,17 @@ inline std::int32_t hud_collect_standings(std::int32_t session_idx,
     return 0;
   const auto *const block = hud_session_results_block(session_idx, prefer_replay);
   const auto *const grid = hud_session_grid_view(session_idx, prefer_replay);
-  std::int32_t sess_kind = 6;
+  std::int32_t resolved_idx = session_idx;
   std::int32_t leader_laps = 0;
   if (block) {
-    const auto k = hud_read<std::uint32_t>(block, 0x1eau);
-    if (k >= 1u && k <= 8u)
-      sess_kind = static_cast<std::int32_t>(k);
+    // Stock NR2003.exe 00503990 / 00594000: block+0x1EA stores the 0-based
+    // session index (0..7, or 8/0xFFFFFFFF when unset), NOT the session kind.
+    const auto blk_idx = hud_read<std::uint32_t>(block, 0x1eau);
+    if (blk_idx < 8u)
+      resolved_idx = static_cast<std::int32_t>(blk_idx);
     leader_laps = static_cast<std::int32_t>(hud_read<std::uint32_t>(block, 0x1f6u));
   }
+  const std::int32_t sess_kind = hud_session_kind_for_index(resolved_idx);
   if (out_session_kind)
     *out_session_kind = sess_kind;
 
@@ -2300,21 +2331,31 @@ inline bool hud_handle_blackbox_event(HudBlackBoxState &st, const Word *event) {
   if (event[0] == 0x0b0du)
     return hud_dispatch_blackbox_action(st, event[1]);
 
-  // Raw keyboard events (0x0B0B): fallback when InputProfile does not translate
-  // keys to 0x0B0D (extended VK in high byte: F1..F10 = 0xC500..0xCE00,
-  // Left=0x2500, Up=0x2600, Right=0x2700, Down=0x2800, Space=0x20).
+  // Raw keyboard events (0x0B0B):
+  // When InputProfile filter bit 1 (0x00D3B028 & 2, active while driving) is set,
+  // sample_input_profiles() (0057ABC0) already translates F1..F10 (0xC5..0xCE),
+  // Right/Left/Down/Up (0x27/0x25/0x28/0x26), and Space (0x20) into 0x0B0D
+  // action events (0x31..0x3A, 0x3B..0x3F). Handling those same keys on 0x0B0B
+  // as well caused a double-dispatch (0x0B0B opened the F-box, then 0x0B0D
+  // toggled it right back off 1 frame later, and arrows/Space fired twice).
+  // Only fall back to raw 0x0B0B for F1..F10 / arrows / Space when filter bit 1
+  // is inactive (e.g. fullrpy.win with filter 4).
   if (event[0] == 0x0b0bu) {
     const Word raw = event[1];
-    if (raw >= 0xc500u && raw <= 0xce00u && (raw & 0xffu) == 0u) {
-      const Word fcode = static_cast<Word>(0x31u + ((raw >> 8) - 0xc5u));
-      return hud_dispatch_blackbox_action(st, fcode);
-    }
-    if (st.active_fbox >= 0) {
-      if (raw == 0x2700u) return hud_dispatch_blackbox_action(st, 0x3bu); // Right
-      if (raw == 0x2500u) return hud_dispatch_blackbox_action(st, 0x3cu); // Left
-      if (raw == 0x2800u) return hud_dispatch_blackbox_action(st, 0x3du); // Down
-      if (raw == 0x2600u) return hud_dispatch_blackbox_action(st, 0x3eu); // Up
-      if (raw == 0x20u)   return hud_dispatch_blackbox_action(st, 0x3fu); // Space
+    const bool input_profile_handles_fkeys =
+        (field<std::uint32_t>(arena_cell(0x00d3b028u), 0) & 2u) != 0u;
+    if (!input_profile_handles_fkeys) {
+      if (raw >= 0xc500u && raw <= 0xce00u && (raw & 0xffu) == 0u) {
+        const Word fcode = static_cast<Word>(0x31u + ((raw >> 8) - 0xc5u));
+        return hud_dispatch_blackbox_action(st, fcode);
+      }
+      if (st.active_fbox >= 0) {
+        if (raw == 0x2700u) return hud_dispatch_blackbox_action(st, 0x3bu); // Right
+        if (raw == 0x2500u) return hud_dispatch_blackbox_action(st, 0x3cu); // Left
+        if (raw == 0x2800u) return hud_dispatch_blackbox_action(st, 0x3du); // Down
+        if (raw == 0x2600u) return hud_dispatch_blackbox_action(st, 0x3eu); // Up
+        if (raw == 0x20u)   return hud_dispatch_blackbox_action(st, 0x3fu); // Space
+      }
     }
     const unsigned char ch = static_cast<unsigned char>(raw & 0xffu);
     if (raw <= 0xffu && (ch == 'r' || ch == 'R')) {
@@ -2386,24 +2427,349 @@ inline void fullrpy_overlay_sync_visibility() {
   ov.last_refresh_tick = 0;
 }
 
+// ============================================================================
+// Stock FPS Counter ('F' key, 0x0B0D action 0x46) &
+// Communication Meters ('Ctrl+C' / 'C', 0x0B0D action 0x45)
+//
+// Stock NR2003.exe addresses:
+//   - showFrameRate  (player.ini): byte [0x00897F60] (00444750 / 00445740 / 00445750)
+//   - showCommMeters (player.ini): byte [0x00897F61] (00444850 / 004457C0 / 004457D0)
+//   - Smoothed FPS float:          float [0x00F72820] (advance_registry_timing_0060fcb0)
+//   - FPS widgets (driving/fullrpy): frameRateGroup, txtFrameRate, shdFrameRate
+//       (00473FAE..00473FF4, 0047520D..00475293, 004777D6..00477815, 00478D10..00478D94)
+//       Format: "%2.2f %s" (00737270) with PapyRes 0x3AB2 suffix ("fps")
+//   - Comm meters (driving.lyt):   grpLQS_Meters, Latency_BkgrndBar, Latency_Tab,
+//       Quality_BkgrndBar, Quality_Tab, Skew_BkgrndBar, Skew_Tab
+//       (00473B01..00473C13, 00474D0D..00474F64, bar helper 00475580..00475748)
+//   - Live Comm stats provider:    read_audio_levels_0059f200 -> 0x00DACEF8
+//       (+0x00 latency_s, +0x04 avg_latency_s, +0x08 quality_01, +0x10 skew_s)
+// ============================================================================
+
+} // namespace
+void __cdecl read_audio_levels_0059f200(void **output, std::uint32_t);
+namespace {
+
+struct HudFpsCommState {
+  void *resource;
+  void *grp_fps;
+  void *txt_fps;
+  void *shd_fps;
+  void *grp_comm;
+  void *lat_bg;
+  void *lat_tab;
+  void *qual_bg;
+  void *qual_tab;
+  void *skew_bg;
+  void *skew_tab;
+  char fps_suffix[32];
+  bool fps_visible;
+  bool comm_visible;
+};
+
+static HudFpsCommState g_driving_fps_comm = {};
+static HudFpsCommState g_fullrpy_fps_comm = {};
+
+inline bool hud_get_show_fps_00445740() {
+  return field<std::uint8_t>(arena_cell(0x00897f60u), 0) != 0u;
+}
+
+inline void hud_set_show_fps_00445750(bool on) {
+  field<std::uint8_t>(arena_cell(0x00897f60u), 0) = on ? 1u : 0u;
+}
+
+inline bool hud_get_show_comm_004457c0() {
+  return field<std::uint8_t>(arena_cell(0x00897f61u), 0) != 0u;
+}
+
+inline void hud_set_show_comm_004457d0(bool on) {
+  field<std::uint8_t>(arena_cell(0x00897f61u), 0) = on ? 1u : 0u;
+}
+
+inline void hud_set_text_sprite_ascii(void *lbl, const char *text) {
+  if (!lbl || !text)
+    return;
+  if (menus::layout_control_kind_00609e80(lbl, nullptr) != 5u)
+    return;
+  void **const holder = field<void **>(lbl, 0x1ae);
+  if (!holder || !*holder)
+    return;
+  void *const sprite = *holder;
+  auto *const vtbl = field<void *const *>(sprite, 0);
+  if (vtbl && vtbl[0x6c / 4]) {
+    reinterpret_cast<void(__fastcall *)(void *, void *, const char *)>(
+        vtbl[0x6c / 4])(sprite, nullptr, text);
+  }
+}
+
+// Stock NR2003.exe 00475580..00475748: position, size, and color a FilledRect
+// meter tab inside its background bar.
+//   centered == 0: grows upward from bottom (Latency, Quality)
+//   centered == 1: grows up/down from vertical midpoint (Skew)
+inline void hud_update_comm_meter_bar_00475580(bool centered, void *bkgrnd_bar,
+                                               void *tab, float min_val,
+                                               float max_val, float val,
+                                               std::uint32_t bgra) {
+  if (!bkgrnd_bar || !tab)
+    return;
+  if (val < min_val)
+    val = min_val;
+  if (val > max_val)
+    val = max_val;
+
+  std::int32_t rc[4] = {};
+  auto *const bvtbl = field<void *const *>(bkgrnd_bar, 0);
+  if (!bvtbl || !bvtbl[0x64 / 4])
+    return;
+  reinterpret_cast<void(__fastcall *)(void *, void *, std::int32_t *)>(
+      bvtbl[0x64 / 4])(bkgrnd_bar, nullptr, rc);
+
+  const std::int32_t w = rc[2] - rc[0] + 1;
+  const std::int32_t h = rc[3] - rc[1] + 1;
+  if (w <= 0 || h <= 0)
+    return;
+  const std::int32_t half_h = h >> 1;
+
+  std::int32_t bar_h = 0;
+  std::int32_t bar_y = rc[1];
+  const float span = max_val - min_val;
+  if (span > 1e-6f) {
+    if (centered) {
+      const float mid = (min_val + max_val) * 0.5f;
+      if (val >= mid) {
+        const float half_span = max_val - mid;
+        bar_h = (half_span > 1e-6f)
+                    ? static_cast<std::int32_t>(
+                          ((val - mid) / half_span) * static_cast<float>(half_h) +
+                          0.5f)
+                    : 0;
+        bar_y = (half_h - bar_h) + rc[1] + 1;
+      } else {
+        const float half_span = mid - min_val;
+        bar_h = (half_span > 1e-6f)
+                    ? static_cast<std::int32_t>(
+                          ((mid - val) / half_span) * static_cast<float>(half_h) +
+                          0.5f)
+                    : 0;
+        bar_y = half_h + rc[1];
+      }
+    } else {
+      bar_h = static_cast<std::int32_t>(
+          ((val - min_val) / span) * static_cast<float>(h) + 0.5f);
+      bar_y = rc[3] - bar_h + 1;
+    }
+  }
+
+  void *const inner = field<void *>(tab, 0x12);
+  if (!inner)
+    return;
+  auto *const svtbl = field<void *const *>(inner, 0);
+  if (!svtbl)
+    return;
+  if (bar_h > 0) {
+    if (svtbl[0x1c / 4]) {
+      reinterpret_cast<void(__fastcall *)(void *, void *, std::int32_t,
+                                          std::int32_t)>(svtbl[0x1c / 4])(
+          inner, nullptr, rc[0], bar_y);
+    }
+    if (svtbl[0x24 / 4]) {
+      reinterpret_cast<void(__fastcall *)(void *, void *, std::int32_t,
+                                          std::int32_t)>(svtbl[0x24 / 4])(
+          inner, nullptr, w, bar_h);
+    }
+    if (svtbl[0x68 / 4]) {
+      reinterpret_cast<void(__fastcall *)(void *, void *, std::uint32_t)>(
+          svtbl[0x68 / 4])(inner, nullptr, bgra);
+    }
+  } else if (svtbl[0x68 / 4]) {
+    // Stock 004756FB..0047573E: clear color to transparent when bar height <= 0.
+    reinterpret_cast<void(__fastcall *)(void *, void *, std::uint32_t)>(
+        svtbl[0x68 / 4])(inner, nullptr, 0x00000000u);
+  }
+}
+
+inline void hud_bind_fps_comm(HudFpsCommState &st, void *resource,
+                              bool with_comm) {
+  std::memset(&st, 0, sizeof(st));
+  st.resource = resource;
+  std::snprintf(st.fps_suffix, sizeof(st.fps_suffix), "fps");
+  if (!resource)
+    return;
+
+  // Load localized "fps" suffix (stock 004738CE: PapyRes 0x3AB2).
+  std::uint16_t wbuf[32] = {};
+  if (menus::translate_layout_text_005f9730(
+          menus::layout_text_catalog_00f72794, nullptr, 0x3ab2u, wbuf, 32u) &&
+      wbuf[0] != 0u) {
+    std::size_t n = 0;
+    while (n < sizeof(st.fps_suffix) - 1 && wbuf[n] != 0u) {
+      st.fps_suffix[n] = (wbuf[n] < 0x80u) ? static_cast<char>(wbuf[n]) : '?';
+      ++n;
+    }
+    st.fps_suffix[n] = '\0';
+  }
+
+  st.grp_fps = find_named_widget_any_kind(resource, "frameRateGroup");
+  st.txt_fps = find_named_widget_any_kind(resource, "txtFrameRate");
+  st.shd_fps = find_named_widget_any_kind(resource, "shdFrameRate");
+  if (st.grp_fps) {
+    widget_hide(st.grp_fps);
+    st.fps_visible = false;
+  }
+
+  if (with_comm) {
+    st.grp_comm = find_named_widget_any_kind(resource, "grpLQS_Meters");
+    st.lat_bg = find_named_widget_any_kind(resource, "Latency_BkgrndBar");
+    st.lat_tab = find_named_widget_any_kind(resource, "Latency_Tab");
+    st.qual_bg = find_named_widget_any_kind(resource, "Quality_BkgrndBar");
+    st.qual_tab = find_named_widget_any_kind(resource, "Quality_Tab");
+    st.skew_bg = find_named_widget_any_kind(resource, "Skew_BkgrndBar");
+    st.skew_tab = find_named_widget_any_kind(resource, "Skew_Tab");
+    if (st.grp_comm) {
+      widget_hide(st.grp_comm);
+      st.comm_visible = false;
+    }
+  }
+}
+
+inline void hud_tick_fps_comm(HudFpsCommState &st) {
+  if (!st.resource)
+    return;
+
+  // 1. FPS Counter (stock 0047520D..00475293 & 00478D10..00478D94).
+  if (st.grp_fps) {
+    if (hud_get_show_fps_00445740()) {
+      const float fps = field<float>(arena_cell(0x00f72820u), 0);
+      char buf[64] = {};
+      std::snprintf(buf, sizeof(buf), "%2.2f %s", static_cast<double>(fps),
+                    st.fps_suffix);
+      hud_set_text_sprite_ascii(st.txt_fps, buf);
+      hud_set_text_sprite_ascii(st.shd_fps, buf);
+      if (!st.fps_visible) {
+        widget_show(st.grp_fps);
+        st.fps_visible = true;
+      }
+    } else if (st.fps_visible) {
+      widget_hide(st.grp_fps);
+      st.fps_visible = false;
+    }
+  }
+
+  // 2. Communication Meters L/Q/S (stock 00474D0D..00474F64).
+  if (st.grp_comm) {
+    if (hud_get_show_comm_004457c0()) {
+      if (!st.comm_visible) {
+        widget_show(st.grp_comm);
+        st.comm_visible = true;
+      }
+      void *comm_raw = nullptr;
+      ::nr2003::core::read_audio_levels_0059f200(&comm_raw, 0u);
+      const auto *const comm = static_cast<const std::uint8_t *>(comm_raw);
+      const float latency =
+          comm ? hud_fkeys_detail::hud_read<float>(comm, 0x00u) : 0.0f;
+      const float quality =
+          comm ? hud_fkeys_detail::hud_read<float>(comm, 0x08u) : 1.0f;
+      const float skew =
+          comm ? hud_fkeys_detail::hud_read<float>(comm, 0x10u) : 0.0f;
+
+      // Exact stock BGRA colors (00474D5B..00474D95):
+      constexpr std::uint32_t kGreen = 0xff63e84fu;
+      constexpr std::uint32_t kYellow = 0xfffaaa02u;
+      constexpr std::uint32_t kRed = 0xfff90825u;
+
+      // Latency (L): [0.0..1.0s], <=0.15 green, <=0.35 yellow, >0.35 red.
+      const std::uint32_t lat_col =
+          (latency <= 0.15f) ? kGreen : ((latency <= 0.35f) ? kYellow : kRed);
+      hud_update_comm_meter_bar_00475580(false, st.lat_bg, st.lat_tab, 0.0f,
+                                         1.0f, latency, lat_col);
+
+      // Quality (Q): plots (1.0 - quality) in [0.0..0.5], >=0.95 green, >=0.75 yellow, <0.75 red.
+      const std::uint32_t qual_col =
+          (quality >= 0.95f) ? kGreen : ((quality >= 0.75f) ? kYellow : kRed);
+      hud_update_comm_meter_bar_00475580(false, st.qual_bg, st.qual_tab, 0.0f,
+                                         0.5f, 1.0f - quality, qual_col);
+
+      // Skew (S): centered in [-1.0..+1.0s], |s|<0.20 green, |s|<=0.40 yellow, >0.40 red.
+      const float abs_skew = std::fabs(skew);
+      const std::uint32_t skew_col =
+          (abs_skew < 0.20f) ? kGreen : ((abs_skew <= 0.40f) ? kYellow : kRed);
+      hud_update_comm_meter_bar_00475580(true, st.skew_bg, st.skew_tab, -1.0f,
+                                         1.0f, skew, skew_col);
+    } else if (st.comm_visible) {
+      widget_hide(st.grp_comm);
+      st.comm_visible = false;
+    }
+  }
+}
+
+// Handle stock FPS ('F' -> 0x0B0D 0x46) and Comm Meters ('Ctrl+C' -> 0x0B0D 0x45)
+// toggle keys without double-toggling against InputProfile filters.
+inline bool hud_handle_fps_comm_event(HudFpsCommState &st, const Word *event,
+                                      bool allow_comm) {
+  if (!event || !st.resource)
+    return false;
+
+  if (event[0] == 0x0b0du) {
+    if (event[1] == 0x46u && st.grp_fps) {
+      hud_set_show_fps_00445750(!hud_get_show_fps_00445740());
+      hud_tick_fps_comm(st);
+      return true;
+    }
+    if (event[1] == 0x45u && allow_comm && st.grp_comm) {
+      hud_set_show_comm_004457d0(!hud_get_show_comm_004457c0());
+      hud_tick_fps_comm(st);
+      return true;
+    }
+    return false;
+  }
+
+  if (event[0] == 0x0b0bu && event[1] <= 0xffu) {
+    const unsigned char ch = static_cast<unsigned char>(event[1]);
+    const std::uint32_t filter_mask =
+        field<std::uint32_t>(arena_cell(0x00d3b028u), 0);
+    // InputProfile filter bits 1 (driving=2) and 2 (fullrpy=4) bind 'F' -> 0x46
+    // and 'Ctrl+C' -> 0x45. Only fall back on raw 0x0B0B when those are inactive.
+    if ((ch == 'f' || ch == 'F') && st.grp_fps && (filter_mask & 6u) == 0u) {
+      hud_set_show_fps_00445750(!hud_get_show_fps_00445740());
+      hud_tick_fps_comm(st);
+      return true;
+    }
+    if (allow_comm && st.grp_comm) {
+      // In driving.win, plain 'C'/'c' is unbound in InputProfile (only Ctrl+C -> 0x45),
+      // so allow plain 'C' or fallback Ctrl+C (0x03) when filter bit 1 is off.
+      if (ch == 'c' || ch == 'C' || (ch == 0x03u && (filter_mask & 2u) == 0u)) {
+        hud_set_show_comm_004457d0(!hud_get_show_comm_004457c0());
+        hud_tick_fps_comm(st);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 void driving_hud_on_open(void *resource) {
   hud_bind_blackbox(g_driving_fbox, resource);
+  hud_bind_fps_comm(g_driving_fps_comm, resource, true);
 }
 
 void driving_hud_on_close() {
   std::memset(&g_driving_fbox, 0, sizeof(g_driving_fbox));
+  std::memset(&g_driving_fps_comm, 0, sizeof(g_driving_fps_comm));
 }
 
 void driving_hud_on_tick(const DrivingViewport3D *vp) {
   hud_tick_blackbox(g_driving_fbox, vp);
+  hud_tick_fps_comm(g_driving_fps_comm);
 }
 
 bool driving_hud_on_event(const Word *event) {
+  if (hud_handle_fps_comm_event(g_driving_fps_comm, event, true))
+    return true;
   return hud_handle_blackbox_event(g_driving_fbox, event);
 }
 
 void fullrpy_hud_on_open(void *resource) {
   hud_bind_blackbox(g_fullrpy_fbox, resource);
+  hud_bind_fps_comm(g_fullrpy_fps_comm, resource, false);
   std::memset(&g_fullrpy_overlay, 0, sizeof(g_fullrpy_overlay));
   g_fullrpy_overlay.resource = resource;
   g_fullrpy_overlay.visible = false;
@@ -2442,6 +2808,7 @@ void fullrpy_hud_on_open(void *resource) {
 
 void fullrpy_hud_on_close() {
   std::memset(&g_fullrpy_fbox, 0, sizeof(g_fullrpy_fbox));
+  std::memset(&g_fullrpy_fps_comm, 0, sizeof(g_fullrpy_fps_comm));
   std::memset(&g_fullrpy_overlay, 0, sizeof(g_fullrpy_overlay));
 }
 
@@ -2560,17 +2927,21 @@ inline void fullrpy_update_bar_laptimes(void *resource,
     }
   }
 
+  // Stock NR2003.exe 00479620..00479788 (jump table 0047978C):
+  //   kind 2 -> Testing, kind 4 -> Practice (idx 0) / Happy Hour (idx 2),
+  //   kind 5/6 -> Qualifying, kind 7 -> Race.
   const char *sname = "Practice";
-  if (sess_kind == 5) sname = "Qualifying";
+  if (sess_kind == 2) sname = "Testing";
+  else if (sess_kind == 4) sname = (session_idx == 2) ? "Happy Hour" : "Practice";
+  else if (sess_kind == 5 || sess_kind == 6) sname = "Qualifying";
   else if (sess_kind == 7) sname = "Race";
-  else if (sess_kind == 2) sname = "Testing";
-  else if (sess_kind == 6) sname = "Happy Hour";
   hud_set_lbl(resource, "SessionName", sname);
 }
 
 // Populate the active fullrpy overlay panel (Standings, FastestLap, LapInfo, or Relative).
 void fullrpy_hud_on_tick(void *resource, const DrivingViewport3D *vp) {
   hud_tick_blackbox(g_fullrpy_fbox, vp);
+  hud_tick_fps_comm(g_fullrpy_fps_comm);
   auto &ov = g_fullrpy_overlay;
   const std::int32_t focus_car = hud_resolve_focus_car(vp);
   const std::int32_t now = network::interrupt_count_005f7cd0();
@@ -2784,6 +3155,9 @@ bool fullrpy_hud_on_event(const Word *event) {
   if (!event)
     return false;
 
+  if (hud_handle_fps_comm_event(g_fullrpy_fps_comm, event, false))
+    return true;
+
   // If fullrpy.lyt has BlackBox F1..F10 widgets, let BlackBox handle F-keys first.
   if (g_fullrpy_fbox.has_any_fbox && hud_handle_blackbox_event(g_fullrpy_fbox, event))
     return true;
@@ -2821,7 +3195,10 @@ bool fullrpy_hud_on_event(const Word *event) {
     }
     if (raw <= 0xffu) {
       const unsigned char ch = static_cast<unsigned char>(raw);
-      if (ch == 's' || ch == 'S') {
+      // When InputProfile filter bit 2 (0x00D3B028 & 4, active in fullrpy.win) is set,
+      // 'S' is already translated to 0x0B0D action 0x67; avoid double-toggling on 0x0B0B.
+      if ((ch == 's' || ch == 'S') &&
+          (field<std::uint32_t>(arena_cell(0x00d3b028u), 0) & 4u) == 0u) {
         ov.visible = !ov.visible;
         ov.scroll_offset = 0;
         fullrpy_overlay_sync_visibility();

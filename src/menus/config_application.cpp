@@ -5624,12 +5624,13 @@ __declspec(noinline) std::uint8_t __cdecl describe_renderer_00403030(
     char information[1024];
     if (read_version_text_00403150(filename, version_private_build_004323a0,
         information, 0x3ff) == 0) return 0;
+    information[sizeof(information) - 1] = '\0';
     auto* token = tokenize_command_00424bf9(information, description_delimiters_004323b0);
-    if (compare_prefix_00424d70(token, renderer_type_match_004323c4,
+    if (token == nullptr || compare_prefix_00424d70(token, renderer_type_match_004323c4,
         static_cast<std::uint32_t>(text_length(renderer_type_length_004323b4))) != 0)
         return 0;
     token = tokenize_command_00424bf9(nullptr, description_delimiters_004323d4);
-    if (compare_prefix_00424d70(token, display_name_match_004323e8,
+    if (token == nullptr || compare_prefix_00424d70(token, display_name_match_004323e8,
         static_cast<std::uint32_t>(text_length(display_name_length_004323d8))) != 0)
         return 0;
     token += text_length(display_name_skip_004323f8);
@@ -6370,8 +6371,10 @@ __declspec(noinline) void __cdecl change_mode_00402bd0(HWND volatile dialog) {
         SendMessageA(control, 0xf1, 0, 0);
         EnableWindow(control, FALSE);
     } else if (adapter_windowed_00436c54 != 0) {
-        EnableWindow(control, TRUE);
-        SendMessageA(control, 0xf1, software_cursor_00436834 != 0 ? 1 : 0, 0);
+        if (IsWindowEnabled(control) == FALSE) {
+            EnableWindow(control, TRUE);
+            SendMessageA(control, 0xf1, software_cursor_00436834 != 0 ? 1 : 0, 0);
+        }
     } else {
         SendMessageA(control, 0xf1, 1, 0);
         EnableWindow(control, FALSE);
@@ -6649,10 +6652,12 @@ __declspec(noinline) std::uint8_t __cdecl update_modes_004035f0(void* volatile d
             auto* table = table_of(factory);
             const auto adapter_windowed = reinterpret_cast<Flag>(table[0x14 / 4])(factory);
             factory = dialog;
-            adapter_windowed_00436c54 = adapter_windowed;
             table = table_of(factory);
             const auto renderer_windowed = reinterpret_cast<Flag>(table[0x18 / 4])(factory);
             factory = dialog;
+            // D3D9 removed D3DCAPS2_CANRENDERWINDOWED (always 0 in D3DCAPS9::Caps2)
+            // because all D3D9 hardware devices support windowed rendering and OS cursors.
+            adapter_windowed_00436c54 = (adapter_windowed != 0 || renderer_windowed != 0) ? 1 : 0;
             renderer_windowed_0043237c = renderer_windowed;
             table = table_of(factory);
             if (reinterpret_cast<Count>(table[2])(factory) == 0) {
@@ -6768,7 +6773,9 @@ __declspec(noinline) std::uint8_t __cdecl test_renderer_00402020() {
         if (surface_factory_004043a0(&factory, 1) == 1 && factory != nullptr) {
             void* const current = factory;
             const auto* table = table_of(current);
-            if (reinterpret_cast<std::uint8_t(__thiscall*)(void*)>(table[0x14 / 4])(current) == 0) {
+            const auto adapter_windowed = reinterpret_cast<std::uint8_t(__thiscall*)(void*)>(table[0x14 / 4])(current);
+            const auto renderer_windowed = reinterpret_cast<std::uint8_t(__thiscall*)(void*)>(table[0x18 / 4])(current);
+            if (adapter_windowed == 0 && renderer_windowed == 0) {
                 UINT error = 0;
                 if (fullscreen_004320fc == 0) error = 20;
                 else if (software_cursor_00436834 == 0) error = 21;
@@ -6816,18 +6823,27 @@ __declspec(noinline) int WINAPI WinMain(HINSTANCE volatile instance, HINSTANCE, 
     char* executable = nullptr;
     bool saved = false;
     if (command != nullptr && text_length(command) < 520u) {
+        const auto command_len = text_length(command);
         copy_text(copied_command, command);
-        char* token = tokenize_command_00424bf9(copied_command, command_delimiters_00432128);
-        if (token != nullptr && text_length(token) + 1u < text_length(command)) {
-            const char* delimiters = token[text_length(token) + 1u] == '"' ? quoted_delimiters_00432130 : argument_delimiters_00432134;
+        const char* program_delimiters = copied_command[0] == '"' ? quoted_delimiters_00432130 : command_delimiters_00432128;
+        char* token = tokenize_command_00424bf9(copied_command, program_delimiters);
+        const auto consumed = token != nullptr
+            ? static_cast<std::size_t>(token - copied_command) + text_length(token) + 1u
+            : command_len;
+        std::size_t next = consumed;
+        while (next < command_len && (command[next] == ' ' || command[next] == '\t')) ++next;
+        if (token != nullptr && next < command_len) {
+            const char* delimiters = command[next] == '"' ? quoted_delimiters_00432130 : argument_delimiters_00432134;
             executable = tokenize_command_00424bf9(nullptr, delimiters);
-            current_directory_00424ac6(command_line, 260);
-            append_word(command_line, command_separator_0043213a);
-            append_text(command_line, executable);
-            token = tokenize_command_00424bf9(nullptr, next_argument_delimiters_0043213c);
-            if (token != nullptr) {
-                append_word(command_line, argument_separator_00432142);
-                append_text(command_line, token);
+            if (executable != nullptr) {
+                current_directory_00424ac6(command_line, 260);
+                append_word(command_line, command_separator_0043213a);
+                append_text(command_line, executable);
+                token = tokenize_command_00424bf9(nullptr, next_argument_delimiters_0043213c);
+                if (token != nullptr) {
+                    append_word(command_line, argument_separator_00432142);
+                    append_text(command_line, token);
+                }
             }
         }
     }

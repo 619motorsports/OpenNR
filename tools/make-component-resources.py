@@ -1,4 +1,4 @@
-"""Copy local component resources or startup data without loading the PE."""
+"""Copy local component resources without loading the PE."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -92,73 +92,12 @@ def make_resources(source, output):
     return len(records)
 
 
-def locale_qualifier_lines(image):
-    def quote(raw):
-        return json.dumps(raw.split(b'\0', 1)[0].decode('ascii'))
-
-    def at(address):
-        offset = address - 0x400000
-        return quote(image[offset:image.index(0, offset)])
-
-    for name, offset, count in (('country', 0x0c7da8, 23), ('language', 0x0c7e60, 65)):
-        yield f'constexpr LocaleAlias {name}_aliases[]{{'
-        for pointer, alias in struct.iter_unpack('<I4s', image[offset:offset + count * 8]):
-            yield f'    {{{at(pointer)}, {quote(alias)}}},'
-        yield '};'
-
-    yield 'constexpr LANGID excluded_country_languages[]{'
-    values = struct.unpack_from('<10H', image, 0x0c7d94)
-    yield '    ' + ', '.join(hex(value) for value in values) + ','
-    yield '};'
-    yield 'constexpr LegacyLocale legacy_locales[]{'
-    for entry in struct.iter_unpack('<I8sI4sI4s8s8s', image[0x0c78f0:0x0c7d94]):
-        locale, hex_id, language, language_short, country, country_short, oem, ansi = entry
-        fields = (hex(locale), quote(hex_id), at(language), quote(language_short),
-                  at(country), quote(country_short), quote(oem), quote(ansi))
-        yield '    {' + ', '.join(fields) + '},'
-    yield '};'
-
-
-def make_sierraup_startup_data(source, output):
-    source = source.resolve(strict=True)
-    output = output.resolve()
-    if not source.is_relative_to((ROOT / 'NR_stock').resolve()):
-        raise ValueError('Read the SierraUp image from NR_stock.')
-    if not output.is_relative_to((ROOT / '.local').resolve()):
-        raise ValueError('Keep the original startup data under .local.')
-    image = source.read_bytes()
-    expected = '56f21b881c1fecbad69914352ee60290e92ef951f4c01eee21f6afec2d317bef'
-    if hashlib.sha256(image).hexdigest() != expected:
-        raise ValueError('The SierraUp image does not match the recovered input.')
-    output.mkdir(parents=True, exist_ok=True)
-
-    payload = image[0x0c3f30:0x0c4260]
-    lines = ('"' + ''.join(f'\\x{byte:02x}' for byte in payload[offset:offset + 16]) + '"'
-             for offset in range(0, len(payload), 16))
-    (output / 'sierraup-startup-key.inc').write_text('\n'.join(lines) + '\n', encoding='ascii')
-    (output / 'sierraup-qualifier-data.inc').write_text(
-        '\n'.join(locale_qualifier_lines(image)) + '\n', encoding='ascii')
-    cursor_offsets = (('cursor_xor_004a9008', 0xa9008), ('cursor_and_004a9088', 0xa9088))
-    cursor_lines = []
-    for name, start in cursor_offsets:
-        cursor_lines.append(f'constexpr BYTE {name}[]{{')
-        for row in range(start, start + 128, 16):
-            cursor_lines.append('    ' + ', '.join(f'0x{byte:02x}' for byte in image[row:row + 16]) + ',')
-        cursor_lines.append('};')
-    (output / 'sierraup-cursor-data.inc').write_text('\n'.join(cursor_lines) + '\n', encoding='ascii')
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='Original EXE or DLL under NR_stock')
     parser.add_argument('output', type=Path, help='Private output under .local')
-    parser.add_argument('--sierraup-startup-data', action='store_true')
     args = parser.parse_args()
     try:
-        if args.sierraup_startup_data:
-            make_sierraup_startup_data(args.source, args.output)
-            print(f'Wrote private SierraUp startup data to {args.output}. No component code ran.')
-            return
         count = make_resources(args.source, args.output)
     except (ValueError, OSError, pefile.PEFormatError) as error:
         parser.exit(1, str(error) + '\n')

@@ -1,7 +1,7 @@
 # Component replacement status
 
-The target covers 26 original game executables and dynamic-link libraries (DLLs).
-A replacement `binkw32.dll` is out of scope for this project.
+The target covers 24 original game executables and dynamic-link libraries (DLLs).
+Replacements for `binkw32.dll`, `SierraPt.dll`, and `SierraUp.exe` are out of scope for this project.
 No component qualifies as a full drop-in replacement yet.
 A drop-in replacement must keep the original interfaces and runtime behavior with existing assets and other components.
 
@@ -32,7 +32,7 @@ Across the inventory, 579 imports match bundled exports, and 116 external import
 
 ## Current build boundaries
 
-The default Win32 Release build produces all 26 in-scope executables and DLLs from source in the original folder layout.
+The default Win32 Release build produces all 24 in-scope executables and DLLs from source in the original folder layout.
 The build does not copy stock binaries into any output slot.
 Each component keeps its private resources in `.local` when original resource payloads are needed.
 
@@ -50,8 +50,7 @@ Each component keeps its private resources in `.local` when original resource pa
 | `vorbis.dll` | Source-built DLL from historical codec source with 29 matching exports, including four data arrays. Compiler math lowering differs from stock. |
 | `psapi.dll` | Source-built DLL with 19 matching exports, one version resource, and seven delay imports from `IMAGEHLP.dll`. Hardware profiling remains untested. |
 | `binkw32.dll` | Out of scope. `NR2003.exe` and `server.exe` link against `binkw32_imports.lib` generated from `src/runtime/binkw32_imports.def` and load the original `binkw32.dll` at runtime. |
-| `SierraPt.dll` | Source-built DLL with 32 matching exports and 54 resource payloads. Isolated tests cover patch inspection and loopback downloads. |
-| `SierraUp.exe` | Source-built executable with nine resources. Isolated tests cover wizard dialogs, checksum dialog, and queued HTTP, passive FTP, and WON requests. |
+| `SierraPt.dll`, `SierraUp.exe` | Out of scope. The Sierra online updater services shut down in 2007. |
 | `validate.exe` | Source-built console executable. Isolated tests pass with synthetic files. |
 | `oggenc.exe` | Source-built encoder from public Xiph releases. Stereo encoding passes with synthetic audio. |
 | `dxcompiler.dll`, `dxil.dll` | Source-built 32-bit DLLs from the pinned public DirectX Shader Compiler revision. Shader compile passes in isolation. |
@@ -89,5 +88,5 @@ Several standalone utilities and support libraries build from recovered C++ or p
 - `validate.exe` implements the stock SHA-1 file validator in C++ and accepts synthetic manifest files.
 - `oggenc.exe` builds from pinned public Xiph source archives (`libogg`, `libvorbis`, and `vorbis-tools`) stored under `.local/oggenc-build`.
 - `dxcompiler.dll` and `dxil.dll` build from a pinned public DirectX Shader Compiler Git revision using Visual Studio ATL and the DIA SDK.
-- `SierraPt.dll` and `SierraUp.exe` build from recovered C++ with local resource payloads. Live remote update servers remain untested.
+- `SierraPt.dll` and `SierraUp.exe` are out of scope because the Sierra online updater services shut down in 2007.
 - `binkw32.dll` is out of scope. The build generates only an import library (`binkw32_imports.lib`) for the original `binkw32.dll`.

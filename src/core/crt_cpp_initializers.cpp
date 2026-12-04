@@ -1736,7 +1736,7 @@ struct NetworkSeeds {
 };
 static_assert(offsetof(NetworkSeeds, directory) == 256 &&
               sizeof(NetworkSeeds) == 0x900);
-NetworkSeeds network_seeds{"SierraUp.exe",
+NetworkSeeds network_seeds{"",
                            {"nr2003.m1.sierra.com:15101",
                             "nr2003.m2.sierra.com:15101",
                             "nr2003.m3.sierra.com:15101"}};

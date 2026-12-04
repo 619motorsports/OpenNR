@@ -80,51 +80,8 @@ target_sources(nr2003_recovered PRIVATE ${NR2003_RENDSERV_X87_OBJECTS}
     "${NR2003_PLAY50_RESOURCES_OBJECT}" "${NR2003_PLAY50_VIEW_OBJECT}" "${NR2003_SPRITEENG_VIEWS_OBJECT}"
     "${NR2003_VECTORGFX_GEOMETRY_OBJECT}" "${NR2003_VECTORGFX_SUBDIVISION_OBJECT}")
 
-set(rendserv_atlas_dir "${CMAKE_CURRENT_SOURCE_DIR}/.local/rendserv-viewport")
-set(rendserv_atlas "${rendserv_atlas_dir}/rendserv_glyph_atlas.inc")
-set(ogl_atlas "${rendserv_atlas_dir}/ogl_alpha_atlas.inc")
-set(rendserv_stock "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/rendserv.dll")
-add_custom_command(OUTPUT "${rendserv_atlas}" "${ogl_atlas}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-rendserv-glyph-atlas.py"
-        "${rendserv_stock}" "${rendserv_atlas}" "${ogl_atlas}"
-    DEPENDS tools/make-rendserv-glyph-atlas.py "${rendserv_stock}"
-    VERBATIM)
-add_custom_target(rendserv_glyph_atlas DEPENDS "${rendserv_atlas}" "${ogl_atlas}")
-add_dependencies(rendserv_objects rendserv_glyph_atlas)
-add_dependencies(nr2003_recovered rendserv_glyph_atlas)
-set_property(SOURCE src/graphics/rendserv_viewport_draw.cpp PROPERTY
-    INCLUDE_DIRECTORIES "${rendserv_atlas_dir}")
-set_property(SOURCE src/graphics/ogl_first_context_textures.cpp PROPERTY
-    INCLUDE_DIRECTORIES "${rendserv_atlas_dir}")
+target_sources(nr2003_recovered PRIVATE src/graphics/dxg_program_sources.cpp)
 
-set(dxg_stock "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/rend_dxg.dll")
-set(dxg_asset_dir "${CMAKE_CURRENT_SOURCE_DIR}/.local/dxg-build")
-set(dxg_debug_font "${dxg_asset_dir}/dxg_debug_font_bytes.inc")
-set(dxg_program_source "${dxg_asset_dir}/dxg_program_sources.cpp")
-add_custom_command(OUTPUT "${dxg_debug_font}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-embedded-image.py"
-        "${dxg_stock}" "${dxg_debug_font}"
-    DEPENDS tools/make-embedded-image.py "${dxg_stock}"
-    VERBATIM)
-add_custom_command(OUTPUT "${dxg_program_source}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-embedded-image.py"
-        --dxg-programs "${dxg_stock}" "${dxg_program_source}"
-    DEPENDS tools/make-embedded-image.py "${dxg_stock}"
-    VERBATIM)
-set_source_files_properties("${dxg_program_source}" PROPERTIES GENERATED TRUE)
-target_sources(nr2003_recovered PRIVATE "${dxg_program_source}")
-add_custom_target(dxg_embedded_assets DEPENDS "${dxg_debug_font}")
-add_dependencies(nr2003_recovered dxg_embedded_assets)
-set_property(SOURCE src/graphics/dxg_renderer_context.cpp PROPERTY INCLUDE_DIRECTORIES "${dxg_asset_dir}")
-
-set(NR2003_RENDSERV_RESOURCES "${CMAKE_CURRENT_SOURCE_DIR}/.local/rendserv-build/rendserv.res")
-add_custom_command(OUTPUT "${NR2003_RENDSERV_RESOURCES}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
-        "${rendserv_stock}" "${NR2003_RENDSERV_RESOURCES}"
-    DEPENDS tools/make-component-resources.py "${rendserv_stock}"
-    BYPRODUCTS "${NR2003_RENDSERV_RESOURCES}.json"
-    VERBATIM)
-add_custom_target(rendserv_resources DEPENDS "${NR2003_RENDSERV_RESOURCES}")
 add_library(rendserv SHARED
     src/graphics/rendserv_component_entry.cpp src/graphics/rendserv_exports.def
     src/graphics/renderer_decimal_scale_data.cpp
@@ -134,12 +91,13 @@ add_library(rendserv SHARED
     src/physics/rts_native_float_control.cpp src/physics/rts_native_float_digits.cpp
     src/physics/rts_native_float_words.cpp src/physics/rts_native_ldtoa.cpp
     src/physics/rts_native_strings.cpp src/physics/rts_profile_move_bytes.cpp
+    src/resources/rendserv.rc
     $<TARGET_OBJECTS:rendserv_objects> ${NR2003_RENDSERV_X87_OBJECTS})
-add_dependencies(rendserv rendserv_resources rts rts_named_imports)
+add_dependencies(rendserv rts rts_named_imports)
 target_compile_features(rendserv PRIVATE cxx_std_17)
 target_compile_definitions(rendserv PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
 target_include_directories(rendserv PRIVATE src)
-target_link_libraries(rendserv PRIVATE "${NR2003_RENDSERV_RESOURCES}" "${NR2003_RTS_IMPORTS}" kernel32 user32 gdi32
+target_link_libraries(rendserv PRIVATE "${NR2003_RTS_IMPORTS}" kernel32 user32 gdi32
     "ucrt$<$<CONFIG:Debug>:d>" "vcruntime$<$<CONFIG:Debug>:d>")
 target_link_options(rendserv PRIVATE "/ENTRY:rendserv_component_entry@12"
     /SUBSYSTEM:WINDOWS /INCREMENTAL:NO /OPT:REF /OPT:NOICF /MANIFEST:NO /SAFESEH)
@@ -149,23 +107,14 @@ set_target_properties(rendserv PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/rendserv/$<CONFIG>"
     PDB_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/rendserv/$<CONFIG>")
 
-set(ogl_stock "${CMAKE_CURRENT_SOURCE_DIR}/NR_stock/Papyrus/NASCAR Racing 2003 Season/rend_ogl.dll")
-set(ogl_resources "${CMAKE_CURRENT_SOURCE_DIR}/.local/rend-ogl-build/rend_ogl.res")
-add_custom_command(OUTPUT "${ogl_resources}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
-        "${ogl_stock}" "${ogl_resources}"
-    DEPENDS tools/make-component-resources.py "${ogl_stock}"
-    BYPRODUCTS "${ogl_resources}.json"
-    VERBATIM)
-add_custom_target(rend_ogl_resources DEPENDS "${ogl_resources}")
-add_library(rend_ogl SHARED src/graphics/ogl_loading_head.cpp src/graphics/ogl_exports.def)
-add_dependencies(rend_ogl rend_ogl_resources nr2003_recovered rts rts_named_imports)
+add_library(rend_ogl SHARED src/graphics/ogl_loading_head.cpp src/graphics/ogl_exports.def src/resources/rend_ogl.rc)
+add_dependencies(rend_ogl nr2003_recovered rts rts_named_imports)
 target_compile_features(rend_ogl PRIVATE cxx_std_17)
 target_compile_definitions(rend_ogl PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(rend_ogl PRIVATE /W4 /WX /GS-)
 target_include_directories(rend_ogl PRIVATE src)
 # Use the archive without force-linking Main's exception handlers.
-target_link_libraries(rend_ogl PRIVATE "${ogl_resources}" "${NR2003_RTS_IMPORTS}"
+target_link_libraries(rend_ogl PRIVATE "${NR2003_RTS_IMPORTS}"
     "$<TARGET_FILE:nr2003_recovered>" "${CMAKE_CURRENT_BINARY_DIR}/msvcrt_legacy.lib"
     kernel32 user32 gdi32 advapi32 opengl32 glu32 version
     "ucrt$<$<CONFIG:Debug>:d>" "vcruntime$<$<CONFIG:Debug>:d>")
@@ -177,24 +126,17 @@ set_target_properties(rend_ogl PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/rend_ogl/$<CONFIG>"
     PDB_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/rend_ogl/$<CONFIG>")
 
-set(dxg_resources "${dxg_asset_dir}/rend_dxg.res")
-add_custom_command(OUTPUT "${dxg_resources}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-component-resources.py"
-        "${dxg_stock}" "${dxg_resources}"
-    DEPENDS tools/make-component-resources.py "${dxg_stock}"
-    BYPRODUCTS "${dxg_resources}.json"
-    VERBATIM)
-add_custom_target(rend_dxg_resources DEPENDS "${dxg_resources}")
 add_library(rend_dxg SHARED
     src/graphics/dxg_crt_startup.cpp src/graphics/dxg_exports.def
     src/graphics/dxg_d3d9_backend.cpp
-    src/graphics/renderer_decimal_scale_data.cpp)
-add_dependencies(rend_dxg rend_dxg_resources nr2003_recovered rts rts_named_imports)
+    src/graphics/renderer_decimal_scale_data.cpp
+    src/resources/rend_dxg.rc)
+add_dependencies(rend_dxg nr2003_recovered rts rts_named_imports)
 target_compile_features(rend_dxg PRIVATE cxx_std_17)
 target_compile_definitions(rend_dxg PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(rend_dxg PRIVATE /GS-)
 target_include_directories(rend_dxg PRIVATE src)
-target_link_libraries(rend_dxg PRIVATE "${dxg_resources}" "${NR2003_RTS_IMPORTS}" d3d9
+target_link_libraries(rend_dxg PRIVATE "${NR2003_RTS_IMPORTS}" d3d9
     "$<TARGET_FILE:nr2003_recovered>" kernel32 user32 advapi32
     "ucrt$<$<CONFIG:Debug>:d>" "vcruntime$<$<CONFIG:Debug>:d>")
 target_link_options(rend_dxg PRIVATE "/ENTRY:dxg_crt_dll_entry_10086c2d@12"

@@ -66,7 +66,7 @@ std::uintptr_t pixel_at(std::uintptr_t base, std::uint32_t pitch, std::int32_t x
 
 // 10038328: 128x128 coverage atlas. Each mask packs eight 0/255 samples, leftmost in bit 0.
 constexpr std::uint8_t glyph_atlas[128 * 16] = {
-#include "rendserv_glyph_atlas.inc"
+#include "clean_debug_font_packed.inc"
 };
 } // namespace
 
