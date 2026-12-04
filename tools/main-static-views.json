@@ -1,0 +1,2594 @@
+{
+  "owners": [
+    {
+      "name": "_main_type_info_table_006ffaf0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_type_descriptor_007570d0",
+      "bytes": 77
+    },
+    {
+      "name": "_main_type_descriptor_007571b0",
+      "bytes": 95
+    },
+    {
+      "name": "_main_pit_segment_table_006f5388",
+      "bytes": 20
+    },
+    {
+      "name": "_main_category_table_006f6d8c",
+      "bytes": 36
+    },
+    {
+      "name": "_main_flagger_table_006f6d5c",
+      "bytes": 8
+    },
+    {
+      "name": "_main_flagger_table_006f6d48",
+      "bytes": 20
+    },
+    {
+      "name": "_main_flagger_table_006f6d64",
+      "bytes": 20
+    },
+    {
+      "name": "_main_flagger_table_006f6d78",
+      "bytes": 20
+    },
+    {
+      "name": "_main_recording_copy_direction_0075012f",
+      "bytes": 1
+    },
+    {
+      "name": "_main_recording_prime_0071f908",
+      "bytes": 7484
+    },
+    {
+      "name": "_main_layout_color_format_00755e44",
+      "bytes": 5
+    },
+    {
+      "name": "_main_background_configuration_names_00751380",
+      "bytes": 52
+    },
+    {
+      "name": "_main_recording_history_tick_007522b0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_recording_history_tick_007522bc",
+      "bytes": 4
+    },
+    {
+      "name": "_main_model_bank_descriptors_007216d8",
+      "bytes": 64
+    },
+    {
+      "name": "_main_foreground_class_slots_0072233c",
+      "bytes": 20
+    },
+    {
+      "name": "_main_session_defaults",
+      "bytes": 2924
+    },
+    {
+      "name": "_main_player_control_0072d58e",
+      "bytes": 2
+    },
+    {
+      "name": "_main_player_control_0072d593",
+      "bytes": 2
+    },
+    {
+      "name": "_main_track_model_outputs",
+      "bytes": 36
+    },
+    {
+      "name": "_main_track_initial_rows",
+      "bytes": 8
+    },
+    {
+      "name": "_main_track_initial_outputs",
+      "bytes": 8
+    },
+    {
+      "name": "_main_model_row_threshold_0074c954",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006e9810",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006e9814",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006e9818",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006e9820",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006e9828",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea448",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea450",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea488",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea498",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea49c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea500",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea510",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea61c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea620",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea628",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ea68c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ec748",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ed020",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ed070",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ed078",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006ed740",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ee350",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ee370",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ee398",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ee4d0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ee584",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ee5b0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ee5e0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ee728",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006eebb8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ef678",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006ef688",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006ef7b0",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006ef808",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006efe48",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006efe80",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f0e78",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4094",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4098",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f40a8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f40ac",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f40b0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f40c0",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f40c8",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f40d0",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f40d8",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f40e0",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f40e8",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f40f0",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f40f8",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f4100",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f4108",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f410c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4110",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4114",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4118",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f411c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4120",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f4128",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4130",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4134",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4138",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f4140",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f4148",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4150",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f4158",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f415c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4160",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4164",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4168",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4738",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4988",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f49ac",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f49b0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f49d8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f49e4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4a98",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f4aa8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f50d0",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f50d8",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f50e0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f50e4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5134",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5148",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f514c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5150",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5168",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f516c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5174",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5178",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f517c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5180",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5184",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5188",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f518c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5190",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5194",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5198",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f519c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51a0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51a4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51a8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51ac",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51b0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51b4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51b8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51bc",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51c0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51c4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51c8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51cc",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51d0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51d4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51d8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51dc",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51e4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51e8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51ec",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f51f0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5244",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5254",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5258",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f525c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5260",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5264",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5268",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f5270",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5274",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5278",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f527c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52b8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52bc",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52c0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52c4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52c8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52cc",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52d0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52d4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52d8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52dc",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f52e0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f53b8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5878",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f587c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f590c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5950",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5d00",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5d1c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e24",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e40",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e44",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e48",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e4c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e50",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e54",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e58",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e5c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e60",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f5e64",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6094",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6ea0",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6ea4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6f14",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6f18",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6f1c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6f74",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6f78",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6f7c",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6f84",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f6f88",
+      "bytes": 8
+    },
+    {
+      "name": "_main_x87_literal_006f73a4",
+      "bytes": 4
+    },
+    {
+      "name": "_main_x87_literal_006f73b8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_track_path_options",
+      "bytes": 52
+    },
+    {
+      "name": "_main_track_path_basenames",
+      "bytes": 116
+    },
+    {
+      "name": "_main_track_path_names",
+      "bytes": 52
+    },
+    {
+      "name": "_main_track_path_directory",
+      "bytes": 8
+    },
+    {
+      "name": "_main_track_path_extension",
+      "bytes": 4
+    },
+    {
+      "name": "_main_track_path_smooth_time",
+      "bytes": 4
+    },
+    {
+      "name": "_main_track_path_selected",
+      "bytes": 4
+    },
+    {
+      "name": "_main_track_path_none",
+      "bytes": 8
+    },
+    {
+      "name": "_main_track_path_status_format",
+      "bytes": 37
+    },
+    {
+      "name": "_main_crt_floor_control",
+      "bytes": 4
+    },
+    {
+      "name": "_main_track_notification_rows",
+      "bytes": 4
+    },
+    {
+      "name": "_main_track_targets",
+      "bytes": 8
+    },
+    {
+      "name": "_main_track_response",
+      "bytes": 12
+    },
+    {
+      "name": "_main_flagger_defaults",
+      "bytes": 28
+    },
+    {
+      "name": "_main_flagger_profile_names",
+      "bytes": 186
+    },
+    {
+      "name": "_main_flagger_scene_names",
+      "bytes": 546
+    },
+    {
+      "name": "_main_flagger_file_keys",
+      "bytes": 8
+    },
+    {
+      "name": "_main_protocol_status_text_00759300",
+      "bytes": 9586
+    },
+    {
+      "name": "_main_time_locale_text_006ffc68",
+      "bytes": 216
+    },
+    {
+      "name": "_main_time_locale_text_00758cd8",
+      "bytes": 48
+    },
+    {
+      "name": "_main_time_locale_text_007590b0",
+      "bytes": 28
+    },
+    {
+      "name": "_main_time_locale_default_0075d100",
+      "bytes": 172
+    },
+    {
+      "name": "_lap_crt_data_0075d0f8",
+      "bytes": 4
+    },
+    {
+      "name": "_main_car_records_00723550",
+      "bytes": 9576
+    },
+    {
+      "name": "_main_car_configuration_map",
+      "bytes": 120
+    },
+    {
+      "name": "_main_car_records_006eeca8",
+      "bytes": 1792
+    },
+    {
+      "name": "_main_car_template_map",
+      "bytes": 64
+    },
+    {
+      "name": "_main_car_template_directory",
+      "bytes": 12
+    }
+  ],
+  "views": [
+    {
+      "name": "?game_view_type_info_table_006ffaf0@core@nr2003@@3PAEA",
+      "owner": "_main_type_info_table_006ffaf0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?game_view_completion_base_type_007570d0@core@nr2003@@3PAEA",
+      "owner": "_main_type_descriptor_007570d0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?game_view_queue_fast_completion_type_007571b0@core@nr2003@@3PAEA",
+      "owner": "_main_type_descriptor_007571b0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?pit_lane_segment_table_006f5388@physics@nr@@3PAPAXA",
+      "owner": "_main_pit_segment_table_006f5388",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?category_table_006f6d8c@core@nr2003@@3PAPAXA",
+      "owner": "_main_category_table_006f6d8c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_006f6d5c@physics@nr@@3QBEB",
+      "owner": "_main_flagger_table_006f6d5c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_006f6d48@physics@nr@@3QBEB",
+      "owner": "_main_flagger_table_006f6d48",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_006f6d64@physics@nr@@3QBEB",
+      "owner": "_main_flagger_table_006f6d64",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_006f6d78@physics@nr@@3QBEB",
+      "owner": "_main_flagger_table_006f6d78",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?recording_copy_direction_0075012f@network@nr2003@@3PAEA",
+      "owner": "_main_recording_copy_direction_0075012f",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?layout_color_format_00755e44@menus@nr2003@@3QBDB",
+      "owner": "_main_layout_color_format_00755e44",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?background_configuration_view_00751380@core@nr2003@@3PAEA",
+      "owner": "_main_background_configuration_names_00751380",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?background_configuration_view_0075138c@core@nr2003@@3PAEA",
+      "owner": "_main_background_configuration_names_00751380",
+      "offset": 12,
+      "bytes": 0
+    },
+    {
+      "name": "?background_configuration_view_00751396@core@nr2003@@3PAEA",
+      "owner": "_main_background_configuration_names_00751380",
+      "offset": 22,
+      "bytes": 0
+    },
+    {
+      "name": "?background_configuration_view_00751398@core@nr2003@@3PAEA",
+      "owner": "_main_background_configuration_names_00751380",
+      "offset": 24,
+      "bytes": 0
+    },
+    {
+      "name": "?background_configuration_view_0075139c@core@nr2003@@3PAEA",
+      "owner": "_main_background_configuration_names_00751380",
+      "offset": 28,
+      "bytes": 0
+    },
+    {
+      "name": "?background_configuration_view_007513a0@core@nr2003@@3PAEA",
+      "owner": "_main_background_configuration_names_00751380",
+      "offset": 32,
+      "bytes": 0
+    },
+    {
+      "name": "?background_configuration_view_007513aa@core@nr2003@@3PAEA",
+      "owner": "_main_background_configuration_names_00751380",
+      "offset": 42,
+      "bytes": 0
+    },
+    {
+      "name": "?background_configuration_view_007513ac@core@nr2003@@3PAEA",
+      "owner": "_main_background_configuration_names_00751380",
+      "offset": 44,
+      "bytes": 0
+    },
+    {
+      "name": "?background_configuration_view_007513b0@core@nr2003@@3PAEA",
+      "owner": "_main_background_configuration_names_00751380",
+      "offset": 48,
+      "bytes": 0
+    },
+    {
+      "name": "?recording_history_tick_007522b0@network@nr2003@@3PAEA",
+      "owner": "_main_recording_history_tick_007522b0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?recording_history_tick_007522bc@network@nr2003@@3PAEA",
+      "owner": "_main_recording_history_tick_007522bc",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?model_bank_descriptors_007216d8@graphics@nr2003@@3PAEA",
+      "owner": "_main_model_bank_descriptors_007216d8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?foreground_class_slots_0072233c@core@nr2003@@3PAEA",
+      "owner": "_main_foreground_class_slots_0072233c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_speed_thresholds_007336e8@core@nr2003@@3RCHC",
+      "owner": "_main_session_defaults",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_system_defaults_00733700@core@nr2003@@3RCIC",
+      "owner": "_main_session_defaults",
+      "offset": 24,
+      "bytes": 0
+    },
+    {
+      "name": "?braking_help_0072d58e@core@nr2003@@3EC",
+      "owner": "_main_player_control_0072d58e",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?traction_help_0072d58f@core@nr2003@@3EC",
+      "owner": "_main_player_control_0072d58e",
+      "offset": 1,
+      "bytes": 0
+    },
+    {
+      "name": "?racing_line_0072d593@core@nr2003@@3EC",
+      "owner": "_main_player_control_0072d593",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?stability_control_0072d594@core@nr2003@@3EC",
+      "owner": "_main_player_control_0072d593",
+      "offset": 1,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_field_00749468@physics@nr@@3PAEA",
+      "owner": "_main_track_model_outputs",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_field_0074946c@physics@nr@@3PAEA",
+      "owner": "_main_track_model_outputs",
+      "offset": 4,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_field_00749470@physics@nr@@3PAEA",
+      "owner": "_main_track_model_outputs",
+      "offset": 8,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_field_00749474@physics@nr@@3PAEA",
+      "owner": "_main_track_model_outputs",
+      "offset": 12,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_field_00749478@physics@nr@@3PAEA",
+      "owner": "_main_track_model_outputs",
+      "offset": 16,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_field_0074947c@physics@nr@@3PAEA",
+      "owner": "_main_track_model_outputs",
+      "offset": 20,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_field_00749480@physics@nr@@3PAEA",
+      "owner": "_main_track_model_outputs",
+      "offset": 24,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_field_00749484@physics@nr@@3PAEA",
+      "owner": "_main_track_model_outputs",
+      "offset": 28,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_field_00749488@physics@nr@@3PAEA",
+      "owner": "_main_track_model_outputs",
+      "offset": 32,
+      "bytes": 0
+    },
+    {
+      "name": "?track_initial_rows_0074bb5c@core@nr2003@@3PAEA",
+      "owner": "_main_track_initial_rows",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_initial_first_0074bc0c@core@nr2003@@3PAEA",
+      "owner": "_main_track_initial_outputs",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_initial_second_0074bc10@core@nr2003@@3PAEA",
+      "owner": "_main_track_initial_outputs",
+      "offset": 4,
+      "bytes": 0
+    },
+    {
+      "name": "?model_row_view_0074c954@core@nr2003@@3PAEA",
+      "owner": "_main_model_row_threshold_0074c954",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_scale_006e9810@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006e9810",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_small_006e9814@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006e9814",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?model_prepare_numerator_006e9818@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006e9818",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_braking_base_006e9820@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006e9820",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_braking_scale_006e9828@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006e9828",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_three_006ea448@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea448",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_two_006ea450@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea450",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_blend_limit_006ea488@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea488",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_curve_negative_limit_006ea498@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea498",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_cap_006ea49c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea49c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_rate_006ea500@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea500",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006ea510@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea510",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_update_speed_limit_006ea61c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea61c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_power_scale_006ea620@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea620",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_speed_bias_006ea628@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea628",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_initial_power_scale_006ea68c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ea68c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006ec748@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006ec748",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_finish_floor_006ed020@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ed020",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?model_prepare_history_scale_006ed070@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ed070",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_curve_power_exponent_006ed078@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ed078",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_update_power_scale_006ed740@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ed740",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_engine_response_bias_006ee350@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ee350",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_mode_base_006ee370@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ee370",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?model_render_constant_006ee398@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ee398",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006ee4d0@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ee4d0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006ee584@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ee584",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006ee5b0@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006ee5b0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_baseline_006ee5e0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ee5e0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_engine_scale_006ee728@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ee728",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006eebb8@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006eebb8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_finish_limit_006ef678@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ef678",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_initial_power_006ef688@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ef688",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_configuration_speed_scale_006ef7b0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ef7b0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_engine_scale_006ef808@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006ef808",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_update_speed_bias_006efe48@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006efe48",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006efe80@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006efe80",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f0e78@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f0e78",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4094@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4094",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4098@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4098",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40a8@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40a8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40ac@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40ac",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_divisor_006f40b0@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40b0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40c0@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40c0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40c8@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40c8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40d0@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40d0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40d8@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40d8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40e0@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40e0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40e8@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40e8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40f0@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40f0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f40f8@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f40f8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4100@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4100",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4108@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4108",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_forward_scale_006f410c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f410c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4110@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4110",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4114@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4114",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4118@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4118",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f411c@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f411c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4120@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4120",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4128@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4128",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4130@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4130",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4134@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4134",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4138@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4138",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4140@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4140",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4148@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4148",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4150@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4150",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4158@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4158",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f415c@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f415c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4160@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4160",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_grip_006f4164@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f4164",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_backward_scale_006f4168@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f4168",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?controller_query_scale_006f4738@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f4738",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_update_speed_margin_006f4988@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f4988",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_limit_scale_006f49ac@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f49ac",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_curve_overlap_scale_006f49b0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f49b0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_notify_speed_limit_006f49d8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f49d8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_notify_speed_bias_006f49e4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f49e4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4a98@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4a98",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f4aa8@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f4aa8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f50d0@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f50d0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f50d8@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f50d8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f50e0@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f50e0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_constant_006f50e4@physics@nr@@3QBEB",
+      "owner": "_main_x87_literal_006f50e4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_frame_height_bias_006f5134@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5134",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?model_prepare_bias_006f5148@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5148",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_neighbor_distance_006f514c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f514c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_neighbor_speed_scale_006f5150@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5150",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_gate_scale_006f5168@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5168",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_gate_speed_006f516c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f516c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_notify_time_006f5174@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5174",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_gate_time_006f5178@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5178",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_gate_positive_006f517c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f517c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_gate_negative_006f5180@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5180",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_neighbor_lateral_006f5184@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5184",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_curve_power_bias_006f5188@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5188",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_curve_power_scale_006f518c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f518c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_curve_power_limit_006f5190@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5190",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_curve_limit_scale_006f5194@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5194",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_curve_limit_bias_006f5198@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5198",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_curve_brake_scale_006f519c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f519c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_blend_scale_006f51a0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51a0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_blend_upper_006f51a4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51a4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_limit_floor_006f51a8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51a8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_limit_scale_006f51ac@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51ac",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_limit_upper_006f51b0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51b0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_limit_lower_006f51b4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51b4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_mode_scale_006f51b8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51b8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_mode_bias_006f51bc@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51bc",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_mode_cap_006f51c0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51c0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pair_mode_offset_006f51c4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51c4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_finish_scale_006f51c8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51c8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_finish_span_006f51cc@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51cc",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_initial_bank_scale_006f51d0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51d0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_frame_speed_scale_006f51d4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51d4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_frame_angle_scale_006f51d8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51d8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_reset_projection_scale_006f51dc@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51dc",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pose_roll_scale_006f51e4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51e4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_pose_pitch_scale_006f51e8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51e8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_reset_angle_limit_006f51ec@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51ec",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_reset_channel_scale_006f51f0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f51f0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_minimum_006f5244@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5244",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_cell_limit_006f5254@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5254",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_index_scale_006f5258@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5258",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_time_006f525c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f525c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_blend_scale_006f5260@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5260",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_blend_bias_006f5264@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5264",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_power_scale_006f5268@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5268",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_wrap_scale_006f5270@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5270",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_update_back_006f5274@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5274",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_update_time_scale_006f5278@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5278",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_child_update_front_006f527c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f527c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_rank_forward_limit_006f52b8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52b8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_rank_lateral_bias_006f52bc@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52bc",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_rank_position_bias_006f52c0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52c0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_step_bias_006f52c4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52c4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_negative_scale_006f52c8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52c8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_positive_scale_006f52cc@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52cc",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_power_second_006f52d0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52d0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_power_first_006f52d4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52d4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_power_bias_006f52d8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52d8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_deposit_limit_006f52dc@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52dc",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_boundary_bias_006f52e0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f52e0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_configuration_level_scale_006f53b8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f53b8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_frame_damage_limit_006f5878@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5878",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_frame_damage_scale_006f587c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f587c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f590c@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f590c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?model_render_constant_006f5950@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5950",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?model_render_constant_006f5d00@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5d00",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5d1c@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5d1c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?model_render_constant_006f5e24@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e24",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e40@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e40",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e44@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e44",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e48@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e48",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e4c@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e4c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e50@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e50",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e54@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e54",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e58@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e58",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e5c@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e5c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e60@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e60",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?preparation_literal_006f5e64@network@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f5e64",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?contact_track_limit_006f6094@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6094",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?short_model_literal_006f6ea0@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6ea0",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?short_model_literal_006f6ea4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6ea4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_reset_literal_006f6f14@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6f14",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_reset_literal_006f6f18@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6f18",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_reset_literal_006f6f1c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6f1c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_engine_response_drag_006f6f74@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6f74",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_engine_response_scale_006f6f78@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6f78",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_engine_response_input_006f6f7c@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6f7c",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_engine_level_bias_006f6f84@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6f84",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?session_engine_probability_006f6f88@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f6f88",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?contact_prepare_bias_006f73a4@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f73a4",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?contact_prepare_scale_006f73b8@core@nr2003@@3QBEB",
+      "owner": "_main_x87_literal_006f73b8",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_options_0071e7f4@physics@nr@@3PAEA",
+      "owner": "_main_track_path_options",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_names_007493f0@physics@nr@@3PAEA",
+      "owner": "_main_track_path_names",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_directory_0074948c@physics@nr@@3PAEA",
+      "owner": "_main_track_path_directory",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_extension_00749494@physics@nr@@3PAEA",
+      "owner": "_main_track_path_extension",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_smooth_time_00749424@physics@nr@@3PAEA",
+      "owner": "_main_track_path_smooth_time",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_selected_00749428@physics@nr@@3PAEA",
+      "owner": "_main_track_path_selected",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_none_0074953c@physics@nr@@3PAEA",
+      "owner": "_main_track_path_none",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_path_status_format_00749544@physics@nr@@3PAEA",
+      "owner": "_main_track_path_status_format",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?crt_floor_control_0075cbb0@core@nr2003@@3PAIA",
+      "owner": "_main_crt_floor_control",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_notify_rows_00749378@core@nr2003@@3PAEA",
+      "owner": "_main_track_notification_rows",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_target_second_0074851c@core@nr2003@@3PAEA",
+      "owner": "_main_track_targets",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_target_first_00748520@core@nr2003@@3PAEA",
+      "owner": "_main_track_targets",
+      "offset": 4,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_samples_0074bf4c@core@nr2003@@3PAEA",
+      "owner": "_main_track_response",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_marks_0074bf50@core@nr2003@@3PAEA",
+      "owner": "_main_track_response",
+      "offset": 4,
+      "bytes": 0
+    },
+    {
+      "name": "?track_response_limits_0074bf54@core@nr2003@@3PAEA",
+      "owner": "_main_track_response",
+      "offset": 8,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721740@physics@nr@@3PAEA",
+      "owner": "_main_flagger_defaults",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721744@physics@nr@@3PAEA",
+      "owner": "_main_flagger_defaults",
+      "offset": 4,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721748@physics@nr@@3PAEA",
+      "owner": "_main_flagger_defaults",
+      "offset": 8,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721764@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721770@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 12,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721780@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 28,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721784@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 32,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721788@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 36,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_0072178c@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 40,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721790@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 44,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_0072179c@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 56,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_007217a8@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 68,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_007217b8@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 84,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_007217c0@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 92,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_007217cc@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 104,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_007217d8@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 116,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_007217e8@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 132,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_007217f0@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 140,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_007217fc@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 152,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721808@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 164,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00721818@physics@nr@@3PAEA",
+      "owner": "_main_flagger_profile_names",
+      "offset": 180,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750c34@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750c48@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 20,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750c58@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 36,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750c68@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 52,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750c78@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 68,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750c88@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 84,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750c98@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 100,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750ca4@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 112,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750cc4@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 144,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750ce0@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 172,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750ce8@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 180,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750d04@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 208,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750d1c@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 232,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750d34@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 256,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750d4c@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 280,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750d64@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 304,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750d70@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 316,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750d78@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 324,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750d8c@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 344,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750da0@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 364,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750db4@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 384,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750dc8@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 404,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750dd8@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 420,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750de8@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 436,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750df4@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 448,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750e14@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 480,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750e34@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 512,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_00750e3c@physics@nr@@3PAEA",
+      "owner": "_main_flagger_scene_names",
+      "offset": 520,
+      "bytes": 0
+    },
+    {
+      "name": "?track_section_view_0072175c@physics@nr@@3PAEA",
+      "owner": "_main_flagger_file_keys",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?car_configuration_map_00725ab8@core@nr2003@@3PAIA",
+      "owner": "_main_car_configuration_map",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?car_template_head_00727280@core@nr2003@@3PAEA",
+      "owner": "_main_car_template_directory",
+      "offset": 0,
+      "bytes": 0
+    }
+  ]
+}

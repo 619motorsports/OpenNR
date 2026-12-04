@@ -1,0 +1,5 @@
+--target=i686-pc-windows-msvc
+-xc++
+-std=c++17
+-fms-extensions
+-Isrc

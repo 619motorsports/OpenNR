@@ -1,0 +1,15 @@
+LIBRARY MSVCRT.dll
+EXPORTS
+    _errno
+    free
+    malloc
+    calloc
+    ftell
+    fclose
+    realloc
+    floor
+    fseek
+    _initterm
+    _adjust_fdiv DATA
+    fread
+    _ftol

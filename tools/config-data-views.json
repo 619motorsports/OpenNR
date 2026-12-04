@@ -1,0 +1,358 @@
+{
+  "original_sha256": "fa403f159bd137fb0dc4ce2d77bae88440c783a08cfd23b0e9f31ecbd20ac0a3",
+  "owner_source_sha256": "f16207e60ffc117ceaf0cfb855b52ac26bb2fe170e5ddf02ae2e6aa9fae92d0a",
+  "zero_start": 4419584,
+  "zero_bytes": 71064,
+  "owner_symbol": "?config_zero_state_00437000@config@menus@nr2003@@3PAEA",
+  "views": [
+    {"name": "?accepted_mode_initial_00436c5d@config@menus@nr2003@@3SDDD", "native_address": 4418653},
+    {"name": "?adapter_count_00436c4c@config@menus@nr2003@@3IC", "native_address": 4418636},
+    {"name": "?adapter_windowed_00436c54@config@menus@nr2003@@3EC", "native_address": 4418644},
+    {"name": "?aspect_factor_00436c74@config@menus@nr2003@@3HC", "native_address": 4418676},
+    {"name": "?clone_indices_00436d98@config@menus@nr2003@@3RCIC", "native_address": 4418968},
+    {"name": "?copyright_bitmap_00436830@config@menus@nr2003@@3RAXA", "native_address": 4417584},
+    {"name": "?error_caption_00436844@config@menus@nr2003@@3SDDD", "native_address": 4417604},
+    {"name": "?error_text_00436843@config@menus@nr2003@@3SDDD", "native_address": 4417603},
+    {"name": "?horizontal_offset_00436c80@config@menus@nr2003@@3HC", "native_address": 4418688},
+    {"name": "?instance_00436824@config@menus@nr2003@@3RAUHINSTANCE__@@A", "native_address": 4417572},
+    {"name": "?mode_initial_00436c5c@config@menus@nr2003@@3SDDD", "native_address": 4418652},
+    {"name": "?notice_caption_00436846@config@menus@nr2003@@3SDDD", "native_address": 4417606},
+    {"name": "?notice_text_00436845@config@menus@nr2003@@3SDDD", "native_address": 4417605},
+    {"name": "?original_width_00436c7c@config@menus@nr2003@@3HC", "native_address": 4418684},
+    {"name": "?profile_path_00436618@config@menus@nr2003@@3PADA", "native_address": 4417048},
+    {"name": "?question_caption_00436842@config@menus@nr2003@@3SDDD", "native_address": 4417602},
+    {"name": "?question_text_00436841@config@menus@nr2003@@3SDDD", "native_address": 4417601},
+    {"name": "?renderer_collection_00436c6c@config@menus@nr2003@@3RAXA", "native_address": 4418668},
+    {"name": "?renderer_context_00436c68@config@menus@nr2003@@3RAXA", "native_address": 4418664},
+    {"name": "?renderer_count_00436c48@config@menus@nr2003@@3HC", "native_address": 4418632},
+    {"name": "?renderer_image_00436c70@config@menus@nr2003@@3RAXA", "native_address": 4418672},
+    {"name": "?renderer_interface_00436c88@config@menus@nr2003@@3RAXA", "native_address": 4418696},
+    {"name": "?renderer_module_00436c60@config@menus@nr2003@@3RAUHINSTANCE__@@A", "native_address": 4418656},
+    {"name": "?renderer_name_00436720@config@menus@nr2003@@3PADA", "native_address": 4417312},
+    {"name": "?renderer_names_00436848@config@menus@nr2003@@3RCRADC", "native_address": 4417608},
+    {"name": "?renderer_rejected_00436840@config@menus@nr2003@@3EC", "native_address": 4417600},
+    {"name": "?renderer_window_00436c64@config@menus@nr2003@@3RAUHWND__@@A", "native_address": 4418660},
+    {"name": "?scaled_width_00436c78@config@menus@nr2003@@3HC", "native_address": 4418680},
+    {"name": "?screen_saver_disabled_0043682c@config@menus@nr2003@@3EC", "native_address": 4417580},
+    {"name": "?selected_adapter_00436c50@config@menus@nr2003@@3IC", "native_address": 4418640},
+    {"name": "?software_cursor_00436834@config@menus@nr2003@@3HC", "native_address": 4417588},
+    {"name": "?tooltip_window_00436c58@config@menus@nr2003@@3RAUHWND__@@A", "native_address": 4418648},
+    {"name": "?viewport_right_00436c84@config@menus@nr2003@@3HC", "native_address": 4418692},
+    {"name": "?window_00436828@config@menus@nr2003@@3RAUHWND__@@A", "native_address": 4417576},
+    {"name": "?window_top_left_x_00436838@config@menus@nr2003@@3HC", "native_address": 4417592},
+    {"name": "?window_top_left_y_0043683c@config@menus@nr2003@@3HC", "native_address": 4417596},
+    {
+      "name": "?clone_reverse_winding_00446874@config@menus@nr2003@@3EC",
+      "native_address": 4483188
+    },
+    {
+      "name": "?clone_index_count_00446878@config@menus@nr2003@@3IC",
+      "native_address": 4483192
+    },
+    {
+      "name": "?crt_raw_environment_00446cf4@config@menus@nr2003@@3RADA",
+      "native_address": 4484340
+    },
+    {
+      "name": "?crt_application_mode_00446cfc@config@menus@nr2003@@3IC",
+      "native_address": 4484348
+    },
+    {
+      "name": "?crt_windows_build_00446d04@config@menus@nr2003@@3IC",
+      "native_address": 4484356
+    },
+    {
+      "name": "?crt_windows_version_00446d08@config@menus@nr2003@@3IC",
+      "native_address": 4484360
+    },
+    {
+      "name": "?crt_windows_major_00446d0c@config@menus@nr2003@@3IC",
+      "native_address": 4484364
+    },
+    {
+      "name": "?crt_windows_minor_00446d10@config@menus@nr2003@@3IC",
+      "native_address": 4484368
+    },
+    {
+      "name": "?crt_argument_count_00446d14@config@menus@nr2003@@3HC",
+      "native_address": 4484372
+    },
+    {
+      "name": "?crt_argument_vector_00446d18@config@menus@nr2003@@3RAPADA",
+      "native_address": 4484376
+    },
+    {
+      "name": "?crt_environment_vector_00446d20@config@menus@nr2003@@3RAPADA",
+      "native_address": 4484384
+    },
+    {
+      "name": "?crt_module_name_00446d30@config@menus@nr2003@@3RADA",
+      "native_address": 4484400
+    },
+    {
+      "name": "?crt_exit_returning_00446d38@config@menus@nr2003@@3EC",
+      "native_address": 4484408
+    },
+    {
+      "name": "?crt_exit_requested_00446d3c@config@menus@nr2003@@3IC",
+      "native_address": 4484412
+    },
+    {
+      "name": "?crt_exit_completed_00446d40@config@menus@nr2003@@3IC",
+      "native_address": 4484416
+    },
+    {
+      "name": "?crt_stream_buffer_count_00446d44@config@menus@nr2003@@3IC",
+      "native_address": 4484420
+    },
+    {
+      "name": "?crt_module_path_00446da8@config@menus@nr2003@@3PADA",
+      "native_address": 4484520
+    },
+    {
+      "name": "?crt_environment_api_00446eac@config@menus@nr2003@@3IC",
+      "native_address": 4484780
+    },
+    {
+      "name": "?crt_error_hook_00446eb0@config@menus@nr2003@@3R6AXXZA",
+      "native_address": 4484784
+    },
+    {
+      "name": "?crt_old_empty_pages_00446ebc@config@menus@nr2003@@3IC",
+      "native_address": 4484796
+    },
+    {
+      "name": "?crt_new_handler_00446ec0@config@menus@nr2003@@3R6AHI@ZA",
+      "native_address": 4484800
+    },
+    {
+      "name": "?crt_new_handler_enabled_00446ec4@config@menus@nr2003@@3IC",
+      "native_address": 4484804
+    },
+    {
+      "name": "?crt_character_backend_00446ec8@config@menus@nr2003@@3IC",
+      "native_address": 4484808
+    },
+    {
+      "name": "?crt_multibyte_default_00446ecc@config@menus@nr2003@@3IC",
+      "native_address": 4484812
+    },
+    {
+      "name": "?crt_message_box_00446ed0@config@menus@nr2003@@3R6GHPAUHWND__@@PBD1I@ZA",
+      "native_address": 4484816
+    },
+    {
+      "name": "?crt_active_window_00446ed4@config@menus@nr2003@@3R6GPAUHWND__@@XZA",
+      "native_address": 4484820
+    },
+    {
+      "name": "?crt_last_popup_00446ed8@config@menus@nr2003@@3R6GPAUHWND__@@PAU4@@ZA",
+      "native_address": 4484824
+    },
+    {
+      "name": "?locale_enabled_00446f04@config@menus@nr2003@@3IC",
+      "native_address": 4484868
+    },
+    {
+      "name": "?crt_code_page_00446f14@config@menus@nr2003@@3IC",
+      "native_address": 4484884
+    },
+    {
+      "name": "?crt_mapping_backend_00446f1c@config@menus@nr2003@@3IC",
+      "native_address": 4484892
+    },
+    {
+      "name": "?crt_locale_gate_004471f8@config@menus@nr2003@@3IC",
+      "native_address": 4485624
+    },
+    {
+      "name": "?locale_writers_004471f8@config@menus@nr2003@@3JC",
+      "native_address": 4485624
+    },
+    {
+      "name": "?crt_locale_users_004471fc@config@menus@nr2003@@3JC",
+      "native_address": 4485628
+    },
+    {
+      "name": "?locale_readers_004471fc@config@menus@nr2003@@3JC",
+      "native_address": 4485628
+    },
+    {
+      "name": "?crt_multibyte_page_00447200@config@menus@nr2003@@3IC",
+      "native_address": 4485632
+    },
+    {
+      "name": "?crt_multibyte_attributes_00447210@config@menus@nr2003@@3RCIC",
+      "native_address": 4485648
+    },
+    {
+      "name": "?crt_multibyte_enabled_0044721c@config@menus@nr2003@@3IC",
+      "native_address": 4485660
+    },
+    {
+      "name": "?crt_multibyte_case_00447220@config@menus@nr2003@@3RCEC",
+      "native_address": 4485664
+    },
+    {
+      "name": "?crt_multibyte_flags_00447320@config@menus@nr2003@@3RCEC",
+      "native_address": 4485920
+    },
+    {
+      "name": "?crt_multibyte_locale_00447424@config@menus@nr2003@@3IC",
+      "native_address": 4486180
+    },
+    {
+      "name": "?crt_small_header_capacity_00447428@config@menus@nr2003@@3IC",
+      "native_address": 4486184
+    },
+    {
+      "name": "?crt_small_empty_page_0044742c@config@menus@nr2003@@3IC",
+      "native_address": 4486188
+    },
+    {
+      "name": "?crt_small_search_00447430@config@menus@nr2003@@3RAXA",
+      "native_address": 4486192
+    },
+    {
+      "name": "?crt_small_empty_00447434@config@menus@nr2003@@3RAXA",
+      "native_address": 4486196
+    },
+    {
+      "name": "?crt_small_header_count_00447438@config@menus@nr2003@@3IC",
+      "native_address": 4486200
+    },
+    {
+      "name": "?crt_small_headers_0044743c@config@menus@nr2003@@3RAXA",
+      "native_address": 4486204
+    },
+    {
+      "name": "?crt_small_heap_limit_00447440@config@menus@nr2003@@3IC",
+      "native_address": 4486208
+    },
+    {
+      "name": "?crt_heap_00447444@config@menus@nr2003@@3RAXA",
+      "native_address": 4486212
+    },
+    {
+      "name": "?crt_heap_mode_00447448@config@menus@nr2003@@3IC",
+      "native_address": 4486216
+    },
+    {
+      "name": "?crt_descriptor_pages_00447460@config@menus@nr2003@@3RCRAXC",
+      "native_address": 4486240
+    },
+    {
+      "name": "?crt_descriptor_limit_00447560@config@menus@nr2003@@3IC",
+      "native_address": 4486496
+    },
+    {
+      "name": "?crt_stream_table_00447564@config@menus@nr2003@@3RCRCEC",
+      "native_address": 4486500
+    },
+    {
+      "name": "?crt_stream_limit_00448580@config@menus@nr2003@@3HC",
+      "native_address": 4490624
+    },
+    {
+      "name": "?crt_environment_ready_00448584@config@menus@nr2003@@3IC",
+      "native_address": 4490628
+    },
+    {
+      "name": "?crt_multibyte_initialized_00448588@config@menus@nr2003@@3IC",
+      "native_address": 4490632
+    },
+    {
+      "name": "?crt_onexit_end_0044858c@config@menus@nr2003@@3RCR6AXXZC",
+      "native_address": 4490636
+    },
+    {
+      "name": "?crt_onexit_begin_00448590@config@menus@nr2003@@3RCR6AXXZC",
+      "native_address": 4490640
+    },
+    {
+      "name": "?crt_raw_command_line_00448594@config@menus@nr2003@@3RADA",
+      "native_address": 4490644
+    },
+    {
+      "name": "?trilist_loading_node_00446840@config@menus@nr2003@@3PAEA",
+      "native_address": 4483136
+    },
+    {
+      "name": "?geometry_loading_node_00446810@config@menus@nr2003@@3PAEA",
+      "native_address": 4483088
+    },
+    {
+      "name": "?startup_pointer_source_00446ce0@config@menus@nr2003@@3IC",
+      "native_address": 4484320
+    },
+    {
+      "name": "?crt_x87_fast_mode_00446cec@config@menus@nr2003@@3IC",
+      "native_address": 4484332
+    },
+    {
+      "name": "?config_random_seed_00446ce4@config@menus@nr2003@@3RCIC",
+      "native_address": 4484324
+    },
+    {
+      "name": "?crt_fdiv_bug_00446cf0@config@menus@nr2003@@3HC",
+      "native_address": 4484336
+    },
+    {
+      "name": "?startup_pointer_snapshot_00446cdc@config@menus@nr2003@@3IC",
+      "native_address": 4484316
+    },
+    {
+      "name": "?appearance_load_hook_00446870@config@menus@nr2003@@3R6AXPAX@ZA",
+      "native_address": 4483184
+    },
+    {
+      "name": "?startup_float_00446c98@config@menus@nr2003@@3MC",
+      "native_address": 4484248
+    },
+    {
+      "name": "?texture_surface_bytes_00446c9c@config@menus@nr2003@@3IC",
+      "native_address": 4484252
+    },
+    {
+      "name": "?config_exit_tree_0044687c@config@menus@nr2003@@3PAEA",
+      "native_address": 4483196
+    },
+    {
+      "name": "?config_archive_id_guard_004470b5@config@menus@nr2003@@3EC",
+      "native_address": 4485301
+    },
+    {
+      "name": "?config_archive_name_guard_004470b6@config@menus@nr2003@@3EC",
+      "native_address": 4485302
+    },
+    {
+      "name": "?config_loader_flag_004470b7@config@menus@nr2003@@3EC",
+      "native_address": 4485303
+    },
+    {
+      "name": "?config_tree_flag_004470db@config@menus@nr2003@@3EC",
+      "native_address": 4485339
+    },
+    {
+      "name": "?config_shared_flag_004470dc@config@menus@nr2003@@3EC",
+      "native_address": 4485340
+    },
+    {
+      "name": "?config_resource_flag_004470dd@config@menus@nr2003@@3EC",
+      "native_address": 4485341
+    },
+    {
+      "name": "?config_resource_004470e0@config@menus@nr2003@@3PAEA",
+      "native_address": 4485344
+    },
+    {"name": "?crt_lock_storage_00446d48@config@menus@nr2003@@3U_RTL_CRITICAL_SECTION@@A", "native_address": 4484424},
+    {"name": "?crt_lock_storage_00446d60@config@menus@nr2003@@3U_RTL_CRITICAL_SECTION@@A", "native_address": 4484448},
+    {"name": "?crt_lock_storage_00446d78@config@menus@nr2003@@3U_RTL_CRITICAL_SECTION@@A", "native_address": 4484472},
+    {"name": "?crt_lock_storage_00446d90@config@menus@nr2003@@3U_RTL_CRITICAL_SECTION@@A", "native_address": 4484496},
+    {
+      "name": "?crt_temporary_stream_buffers_00446eb4@config@menus@nr2003@@3RCRAXC",
+      "native_address": 4484788
+    }
+  ],
+  "scope": "Config loader-zero tail and two file-backed zero windows, with typed address views. Separate sections own the initializer ranges, writable names, readonly floats, and inline stream storage. No broader object extent or final PE placement claim."
+}

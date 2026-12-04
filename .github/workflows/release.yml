@@ -1,0 +1,326 @@
+name: Build and Release OpenNR2003
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional release tag (e.g. v0.1.0). When set, publishes a GitHub Release.'
+        required: false
+        type: string
+        default: ''
+      prerelease:
+        description: 'Mark the published GitHub Release as a prerelease.'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build-win32:
+    name: Build Win32 (MSVC + LLVM)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize git submodules (shallow)
+        id: submodules
+        shell: pwsh
+        run: |
+          git submodule update --init --depth=1 third_party/vorbis third_party/DirectXShaderCompiler
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to initialize git submodules."
+          }
+          $dxcSha = (git -C third_party/DirectXShaderCompiler rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($dxcSha)) {
+            throw "Failed to resolve DirectXShaderCompiler submodule commit SHA."
+          }
+          "dxc_sha=$dxcSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "DirectXShaderCompiler submodule SHA: $dxcSha"
+
+      - name: Resolve build and release metadata
+        id: meta
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_FULL: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          $shortSha = $env:SHA.Substring(0, 7)
+          $shouldRelease = 'false'
+          $prerelease = 'false'
+
+          if ($env:REF_FULL -like 'refs/tags/v*') {
+            $tag = $env:REF_NAME
+            $shouldRelease = 'true'
+            if ($tag -match '-') {
+              $prerelease = 'true'
+            }
+          } elseif ($env:EVENT_NAME -eq 'workflow_dispatch' -and -not [string]::IsNullOrWhiteSpace($env:INPUT_RELEASE_TAG)) {
+            $tag = $env:INPUT_RELEASE_TAG.Trim()
+            if ($tag -notmatch '^[A-Za-z0-9._-]+$') {
+              throw "Invalid release_tag '$tag'. Allowed characters: A-Z, a-z, 0-9, '.', '_', '-'."
+            }
+            $shouldRelease = 'true'
+            if ($env:INPUT_PRERELEASE -eq 'true') {
+              $prerelease = 'true'
+            }
+          } else {
+            $tag = "dev-$shortSha"
+          }
+
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "should_release=$shouldRelease" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "prerelease=$prerelease" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Build tag: $tag (publish release: $shouldRelease, prerelease: $prerelease)"
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Ensure LLVM/Clang toolchain is available
+        shell: pwsh
+        run: |
+          $llvmBin = 'C:\Program Files\LLVM\bin'
+          if (Test-Path $llvmBin) {
+            $env:PATH = "$llvmBin;$env:PATH"
+          }
+
+          $requiredTools = @('clang++', 'llvm-objcopy', 'llvm-dlltool')
+          $missing = @($requiredTools | Where-Object { -not (Get-Command $_ -ErrorAction SilentlyContinue) })
+          if ($missing.Count -gt 0) {
+            Write-Host "Missing LLVM tools ($($missing -join ', ')); installing LLVM via Chocolatey..."
+            choco install llvm -y --no-progress
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to install LLVM via Chocolatey (exit code $LASTEXITCODE)."
+            }
+            if (Test-Path $llvmBin) {
+              $env:PATH = "$llvmBin;$env:PATH"
+            }
+          }
+
+          $clangPath = (Get-Command clang++ -ErrorAction Stop).Source
+          $resolvedLlvmBin = Split-Path -Parent $clangPath
+          $resolvedLlvmBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+          foreach ($tool in $requiredTools) {
+            $cmd = Get-Command $tool -ErrorAction Stop
+            Write-Host "$tool -> $($cmd.Source)"
+          }
+          & clang++ --version
+          & cmake --version
+          & python --version
+
+      - name: Cache DirectXShaderCompiler binaries
+        id: dxc-cache
+        uses: actions/cache@v4
+        with:
+          path: .local/dxc-cache
+          key: dxc-win32-${{ runner.os }}-${{ steps.submodules.outputs.dxc_sha }}-${{ hashFiles('tools/build-shader-libraries.cmake', 'tools/dxc-resource-version/version.inc') }}
+
+      - name: Build DirectXShaderCompiler (dxc + dxcompiler + dxil)
+        if: steps.dxc-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          git -C third_party/DirectXShaderCompiler submodule update --init --depth=1 `
+            external/DirectX-Headers external/SPIRV-Headers external/SPIRV-Tools
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to initialize DXC nested submodules."
+          }
+
+          $pythonExe = (Get-Command python -ErrorAction Stop).Source
+          $dxcWork = Join-Path (Get-Location) '.local\dxc-build'
+          $dxcSrc = Join-Path (Get-Location) 'third_party\DirectXShaderCompiler'
+          $dxcCache = Join-Path (Get-Location) '.local\dxc-cache'
+
+          cmake `
+            "-DWORK_DIR=$dxcWork" `
+            "-DSOURCE_DIR=$dxcSrc" `
+            "-DPYTHON=$pythonExe" `
+            -P tools/build-shader-libraries.cmake
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to build DirectXShaderCompiler."
+          }
+
+          New-Item -ItemType Directory -Path $dxcCache -Force | Out-Null
+          $dxcBin = Join-Path $dxcWork 'build\Release\bin'
+          foreach ($artifact in @('dxc.exe', 'dxcompiler.dll', 'dxil.dll')) {
+            $src = Join-Path $dxcBin $artifact
+            if (-not (Test-Path $src -PathType Leaf)) {
+              throw "Expected DXC build artifact not found: $src"
+            }
+            Copy-Item -Path $src -Destination (Join-Path $dxcCache $artifact) -Force
+          }
+          Write-Host "Staged DXC artifacts in $dxcCache"
+
+      - name: Configure CMake (Win32)
+        shell: pwsh
+        run: |
+          $dxcCache = (Resolve-Path '.local\dxc-cache').Path
+          $dxcExe = Join-Path $dxcCache 'dxc.exe'
+          if (-not (Test-Path $dxcExe -PathType Leaf)) {
+            throw "Expected cached dxc.exe not found: $dxcExe"
+          }
+          cmake -S . -B build -A Win32 `
+            "-DDXC_EXECUTABLE=$dxcExe" `
+            "-DNR2003_PREBUILT_DXC_BIN_DIR=$dxcCache"
+
+      - name: Build Release
+        shell: pwsh
+        run: |
+          cmake --build build --config Release -- /m
+
+      - name: Verify 26 in-scope binaries and absence of forbidden assets
+        shell: pwsh
+        run: |
+          $stageRoot = Join-Path (Get-Location) 'build\Release\Papyrus\NASCAR Racing 2003 Season'
+          if (-not (Test-Path $stageRoot)) {
+            throw "Expected output directory not found: $stageRoot"
+          }
+
+          $expectedRelPaths = @(
+            'NR2003.exe'
+            'server.exe'
+            'config.exe'
+            'validate.exe'
+            'oggenc.exe'
+            'rts.dll'
+            'PapyRes.dll'
+            'ogg.dll'
+            'vorbis.dll'
+            'vorbisfile.dll'
+            'psapi.dll'
+            'rendserv.dll'
+            'rend_ogl.dll'
+            'rend_dxg.dll'
+            'rend_dx12.dll'
+            'rend_vk.dll'
+            'dxcompiler.dll'
+            'dxil.dll'
+            'paintkit\convert.dll'
+            'paintkit\soundext.dll'
+            'paintkit\script.dll'
+            'paintkit\filetool.dll'
+            'paintkit\play50.dll'
+            'paintkit\spriteeng.dll'
+            'paintkit\vectorgfx.dll'
+            'paintkit\sprstuff.dll'
+          )
+
+          $missing = @()
+          foreach ($rel in $expectedRelPaths) {
+            $full = Join-Path $stageRoot $rel
+            if (-not (Test-Path $full -PathType Leaf)) {
+              $missing += $rel
+            }
+          }
+          if ($missing.Count -gt 0) {
+            throw "Missing expected binaries ($($missing.Count)): $($missing -join ', ')"
+          }
+
+          $forbidden = Join-Path $stageRoot 'binkw32.dll'
+          if (Test-Path $forbidden) {
+            throw "Forbidden binary found in output directory: $forbidden"
+          }
+
+          $expectedSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+          foreach ($rel in $expectedRelPaths) {
+            [void]$expectedSet.Add($rel)
+          }
+
+          $actualFiles = Get-ChildItem -Path $stageRoot -Recurse -File
+          $unexpected = @()
+          foreach ($file in $actualFiles) {
+            $rel = [System.IO.Path]::GetRelativePath($stageRoot, $file.FullName)
+            if (-not $expectedSet.Contains($rel)) {
+              $unexpected += $rel
+            }
+          }
+          if ($unexpected.Count -gt 0) {
+            throw "Unexpected files in release staging directory (must contain only the 26 in-scope binaries): $($unexpected -join ', ')"
+          }
+
+          Write-Host "Verified all $($expectedRelPaths.Count) in-scope binaries with no forbidden or unexpected files."
+
+      - name: Package release archive and SHA256 checksums
+        shell: pwsh
+        env:
+          BUILD_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          $stageRoot = Join-Path (Get-Location) 'build\Release\Papyrus\NASCAR Racing 2003 Season'
+          $distDir = Join-Path (Get-Location) 'dist'
+          New-Item -ItemType Directory -Path $distDir -Force | Out-Null
+
+          $zipName = "OpenNR2003-$($env:BUILD_TAG)-win32.zip"
+          $zipPath = Join-Path $distDir $zipName
+          $shaPath = Join-Path $distDir "OpenNR2003-$($env:BUILD_TAG)-win32.sha256"
+
+          @'
+          import os, sys, zipfile
+          stage_root, zip_path = sys.argv[1], sys.argv[2]
+          with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+              for root, _, files in os.walk(stage_root):
+                  for name in sorted(files):
+                      full = os.path.join(root, name)
+                      arc = os.path.relpath(full, stage_root).replace(os.sep, '/')
+                      zf.write(full, arc)
+          '@ | python - "$stageRoot" "$zipPath"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to create release archive $zipPath"
+          }
+
+          $lines = @()
+          $zipHash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $lines += "$zipHash  $zipName"
+
+          Get-ChildItem -Path $stageRoot -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $rel = [System.IO.Path]::GetRelativePath($stageRoot, $_.FullName).Replace('\', '/')
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $lines += "$hash  $rel"
+          }
+
+          $lines -join "`n" | Set-Content -Path $shaPath -NoNewline -Encoding utf8
+          "`n" | Add-Content -Path $shaPath -NoNewline -Encoding utf8
+
+          Write-Host "Packaged $zipPath"
+          Get-Content -Path $shaPath
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenNR2003-${{ steps.meta.outputs.tag }}-win32
+          path: |
+            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-win32.zip
+            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-win32.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.should_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          files: |
+            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-win32.zip
+            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-win32.sha256

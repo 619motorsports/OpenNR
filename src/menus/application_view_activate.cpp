@@ -1,0 +1,116 @@
+#include "application_view_session.h"
+#include "view_registry_geometry.h"
+#include "view_registry_renderer.h"
+#include "../core/task_clock_math.h"
+#include "../core/game_server_session_transition.h"
+#include "../network/discovery_configuration.h"
+#include "../physics/track_coordinates.h"
+
+namespace nr2003::menus {
+using pump_detail::field;
+using nr::physics::track_one_006e97d8;
+using core::session_packet_third_006f49d0;
+using network::discovery_minimum_interval_006e9804;
+
+// NR2003.exe 005FB070..005FB272.
+__declspec(noinline) std::uint32_t __cdecl activate_application_view_005fb070() {
+    struct Capture { void* view; void* surface; std::uint32_t origin, result; };
+    volatile Capture saved;
+    saved.view = *application_view_00f727b0;
+    if (!saved.view || !field<void*>(saved.view, 0x20)) return 0;
+    using Query = std::uint32_t(__thiscall*)(void*);
+    auto mode = *reinterpret_cast<volatile std::uint32_t*>(application_view_mode_00f727b4);
+    if (mode == 0 || mode == 2) {
+        auto* table = field<const volatile std::uintptr_t*>(saved.view, 0);
+        if (!reinterpret_cast<Query>(table[0x70 / 4])(saved.view)) return 0;
+        saved.view = *application_view_00f727b0;
+    }
+    field<std::uint8_t>(saved.view, 0x32) = 0;
+    auto* resource = field<void*>(saved.view, 0x20);
+    field<void*>(resource, 0x3D) = saved.view;
+    clear_application_registry_flag_005fba00();
+    struct Packet {
+        std::uint32_t format, width_bits, requested_height, requested_width;
+        std::uint32_t logical_width, logical_height, low, high;
+    };
+    static_assert(sizeof(Packet) == 32);
+    volatile Packet packet;
+    packet.logical_width = 800;
+    packet.logical_height = 600;
+    packet.requested_width = 800;
+    packet.requested_height = 600;
+    packet.format = 0xFFFFFFFFu;
+    saved.surface = get_renderer_surface_005d35f0();
+    saved.view = *application_view_00f727b0;
+    auto* table = field<const volatile std::uintptr_t*>(saved.view, 0);
+    using Dimensions = void(__thiscall*)(void*, std::uint32_t*, std::uint32_t*, std::uint32_t*, std::uint32_t*, std::uint32_t*);
+    reinterpret_cast<Dimensions>(table[0x64 / 4])(saved.view,
+        const_cast<std::uint32_t*>(&packet.logical_width), const_cast<std::uint32_t*>(&packet.logical_height),
+        const_cast<std::uint32_t*>(&packet.requested_width), const_cast<std::uint32_t*>(&packet.requested_height),
+        const_cast<std::uint32_t*>(&packet.format));
+    if (!application_fullscreen_0060e2a0()) {
+        table = field<const volatile std::uintptr_t*>(saved.surface, 0);
+        bool change = reinterpret_cast<Query>(table[0])(saved.surface) != packet.requested_width;
+        if (!change) {
+            table = field<const volatile std::uintptr_t*>(saved.surface, 0);
+            change = reinterpret_cast<Query>(table[1])(saved.surface) != packet.requested_height;
+        }
+        if (!change && packet.format != 0xFFFFFFFFu) {
+            table = field<const volatile std::uintptr_t*>(saved.surface, 0);
+            change = reinterpret_cast<Query>(table[2])(saved.surface) != packet.format;
+        }
+        if (change) {
+            // Stage the three words before the manager callback, as in the native call.
+            auto format = packet.format;
+            auto height = packet.requested_height;
+            auto width = packet.requested_width;
+            if (select_view_mode_0060edd0(get_view_manager_0060ebc0(), nullptr, width, height, format) != 1) return 0;
+        }
+    }
+    saved.surface = get_renderer_surface_005d35f0();
+    saved.origin = 0;
+    table = field<const volatile std::uintptr_t*>(saved.surface, 0);
+    const std::uint32_t surface_width = reinterpret_cast<Query>(table[0])(saved.surface);
+    float width_f = static_cast<float>(static_cast<std::int64_t>(static_cast<std::uint64_t>(surface_width)));
+    table = field<const volatile std::uintptr_t*>(saved.surface, 0);
+    const std::uint32_t surface_height = reinterpret_cast<Query>(table[1])(saved.surface);
+    const double height_d = static_cast<double>(static_cast<std::int64_t>(static_cast<std::uint64_t>(surface_height)));
+    if (!(static_cast<double>(width_f) / height_d < static_cast<double>(registry_aspect_limit_006f8e34))) {
+        const double cropped_width = static_cast<double>(discovery_minimum_interval_006e9804) * height_d *
+            static_cast<double>(session_packet_third_006f49d0);
+        const std::uint32_t cropped = static_cast<std::uint32_t>(static_cast<std::int32_t>(cropped_width));
+        const std::uint32_t original = static_cast<std::uint32_t>(static_cast<std::int32_t>(width_f));
+        auto factor = *reinterpret_cast<volatile std::uint32_t*>(registry_renderer_start_00754638);
+        auto difference = original - cropped;
+        width_f = static_cast<float>(cropped_width);
+        saved.origin = factor * static_cast<std::uint32_t>(static_cast<std::int32_t>(difference) / 2);
+    }
+    const float scale_x = static_cast<float>(
+        static_cast<double>(width_f) / static_cast<double>(static_cast<std::int64_t>(static_cast<std::uint64_t>(packet.logical_width))));
+    const float scale_y = static_cast<float>(
+        height_d / static_cast<double>(static_cast<std::int64_t>(static_cast<std::uint64_t>(packet.logical_height))));
+    auto* manager = get_view_manager_0060ebc0();
+    field<float>(manager, 0x16) = scale_x;
+    saved.view = *application_view_00f727b0;
+    field<float>(manager, 0x1A) = scale_y;
+    field<std::uint32_t>(manager, 0x26) = saved.origin;
+    field<float>(manager, 0x1E) = static_cast<float>(static_cast<double>(track_one_006e97d8) / static_cast<double>(scale_x));
+    field<float>(manager, 0x22) = static_cast<float>(static_cast<double>(track_one_006e97d8) / static_cast<double>(scale_y));
+    table = field<const volatile std::uintptr_t*>(saved.view, 0);
+    saved.result = reinterpret_cast<Query>(table[0x20 / 4])(saved.view);
+    if (saved.result) *active_view_profile_00f7279c = *application_view_00f727b0;
+    return saved.result;
+}
+
+// NR2003.exe 005FB280..005FB2B0.
+__declspec(noinline) void __cdecl deactivate_application_view_005fb280() {
+    struct Capture { void* view; std::uint32_t mode; };
+    volatile Capture saved;
+    saved.view = *active_view_profile_00f7279c;
+    *active_view_profile_00f7279c = nullptr;
+    field<std::uint8_t>(saved.view, 0x32) = 0;
+    pump_detail::invoke(saved.view, 0x24);
+    saved.mode = *reinterpret_cast<volatile std::uint32_t*>(application_view_mode_00f727b4);
+    if (saved.mode == 1 || saved.mode == 2) pump_detail::invoke(saved.view, 0x74);
+}
+}

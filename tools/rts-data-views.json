@@ -1,0 +1,5813 @@
+{
+  "owners": [
+    {
+      "name": "_rts_image_prefix",
+      "bytes": 20480,
+      "section": ".rtsd$a"
+    },
+    {
+      "name": "_rts_image_zero",
+      "bytes": 172956,
+      "section": ".rtsz"
+    },
+    {
+      "name": "_rts_text_10025550",
+      "bytes": 14,
+      "section": ".rtsro$10025550"
+    },
+    {
+      "name": "_rts_text_10025560",
+      "bytes": 7,
+      "section": ".rtsro$10025560"
+    },
+    {
+      "name": "_rts_text_10025618",
+      "bytes": 8,
+      "section": ".rtsro$10025618"
+    },
+    {
+      "name": "_rts_text_10025620",
+      "bytes": 11,
+      "section": ".rtsro$10025620"
+    },
+    {
+      "name": "_rts_text_1002562c",
+      "bytes": 12,
+      "section": ".rtsro$1002562c"
+    },
+    {
+      "name": "_rts_text_10025638",
+      "bytes": 9,
+      "section": ".rtsro$10025638"
+    },
+    {
+      "name": "_rts_text_10025644",
+      "bytes": 11,
+      "section": ".rtsro$10025644"
+    },
+    {
+      "name": "_rts_text_10025650",
+      "bytes": 7,
+      "section": ".rtsro$10025650"
+    },
+    {
+      "name": "_rts_text_100256c0",
+      "bytes": 15,
+      "section": ".rtsro$100256c0"
+    },
+    {
+      "name": "_rts_text_100256d0",
+      "bytes": 3,
+      "section": ".rtsro$100256d0"
+    },
+    {
+      "name": "_rts_text_100256d4",
+      "bytes": 14,
+      "section": ".rtsro$100256d4"
+    },
+    {
+      "name": "_rts_text_100256e4",
+      "bytes": 13,
+      "section": ".rtsro$100256e4"
+    },
+    {
+      "name": "_rts_text_100256f4",
+      "bytes": 15,
+      "section": ".rtsro$100256f4"
+    },
+    {
+      "name": "_rts_text_10025704",
+      "bytes": 37,
+      "section": ".rtsro$10025704"
+    },
+    {
+      "name": "_rts_text_1002572c",
+      "bytes": 53,
+      "section": ".rtsro$1002572c"
+    },
+    {
+      "name": "_rts_text_10025764",
+      "bytes": 53,
+      "section": ".rtsro$10025764"
+    },
+    {
+      "name": "_rts_text_1002579c",
+      "bytes": 38,
+      "section": ".rtsro$1002579c"
+    },
+    {
+      "name": "_rts_text_100257c4",
+      "bytes": 53,
+      "section": ".rtsro$100257c4"
+    },
+    {
+      "name": "_rts_text_100257fc",
+      "bytes": 41,
+      "section": ".rtsro$100257fc"
+    },
+    {
+      "name": "_rts_text_10025828",
+      "bytes": 33,
+      "section": ".rtsro$10025828"
+    },
+    {
+      "name": "_rts_text_1002584c",
+      "bytes": 45,
+      "section": ".rtsro$1002584c"
+    },
+    {
+      "name": "_rts_text_1002587c",
+      "bytes": 44,
+      "section": ".rtsro$1002587c"
+    },
+    {
+      "name": "_rts_text_100258a8",
+      "bytes": 33,
+      "section": ".rtsro$100258a8"
+    },
+    {
+      "name": "_rts_text_100258cc",
+      "bytes": 44,
+      "section": ".rtsro$100258cc"
+    },
+    {
+      "name": "_rts_text_100258f8",
+      "bytes": 42,
+      "section": ".rtsro$100258f8"
+    },
+    {
+      "name": "_rts_text_10025924",
+      "bytes": 37,
+      "section": ".rtsro$10025924"
+    },
+    {
+      "name": "_rts_text_100259d8",
+      "bytes": 9,
+      "section": ".rtsro$100259d8"
+    },
+    {
+      "name": "_rts_text_100259e4",
+      "bytes": 8,
+      "section": ".rtsro$100259e4"
+    },
+    {
+      "name": "_rts_text_100259ec",
+      "bytes": 6,
+      "section": ".rtsro$100259ec"
+    },
+    {
+      "name": "_rts_text_100259f4",
+      "bytes": 8,
+      "section": ".rtsro$100259f4"
+    },
+    {
+      "name": "_rts_text_100259fc",
+      "bytes": 10,
+      "section": ".rtsro$100259fc"
+    },
+    {
+      "name": "_rts_text_10025a08",
+      "bytes": 5,
+      "section": ".rtsro$10025a08"
+    },
+    {
+      "name": "_rts_text_10025a10",
+      "bytes": 9,
+      "section": ".rtsro$10025a10"
+    },
+    {
+      "name": "_rts_text_10025a1c",
+      "bytes": 10,
+      "section": ".rtsro$10025a1c"
+    },
+    {
+      "name": "_rts_text_10025a28",
+      "bytes": 19,
+      "section": ".rtsro$10025a28"
+    },
+    {
+      "name": "_rts_text_10025a3c",
+      "bytes": 13,
+      "section": ".rtsro$10025a3c"
+    },
+    {
+      "name": "_rts_text_10025a4c",
+      "bytes": 7,
+      "section": ".rtsro$10025a4c"
+    },
+    {
+      "name": "_rts_text_10025a54",
+      "bytes": 11,
+      "section": ".rtsro$10025a54"
+    },
+    {
+      "name": "_rts_text_10025a60",
+      "bytes": 11,
+      "section": ".rtsro$10025a60"
+    },
+    {
+      "name": "_rts_text_10025a6c",
+      "bytes": 12,
+      "section": ".rtsro$10025a6c"
+    },
+    {
+      "name": "_rts_text_10025a78",
+      "bytes": 10,
+      "section": ".rtsro$10025a78"
+    },
+    {
+      "name": "_rts_text_10025a84",
+      "bytes": 7,
+      "section": ".rtsro$10025a84"
+    },
+    {
+      "name": "_rts_text_10025a8c",
+      "bytes": 22,
+      "section": ".rtsro$10025a8c"
+    },
+    {
+      "name": "_rts_text_10025aa4",
+      "bytes": 10,
+      "section": ".rtsro$10025aa4"
+    },
+    {
+      "name": "_rts_text_10025ab0",
+      "bytes": 8,
+      "section": ".rtsro$10025ab0"
+    },
+    {
+      "name": "_rts_text_10025ab8",
+      "bytes": 8,
+      "section": ".rtsro$10025ab8"
+    },
+    {
+      "name": "_rts_text_10025ac0",
+      "bytes": 7,
+      "section": ".rtsro$10025ac0"
+    },
+    {
+      "name": "_rts_text_10025ac8",
+      "bytes": 8,
+      "section": ".rtsro$10025ac8"
+    },
+    {
+      "name": "_rts_text_10025ad0",
+      "bytes": 7,
+      "section": ".rtsro$10025ad0"
+    },
+    {
+      "name": "_rts_text_10025ad8",
+      "bytes": 8,
+      "section": ".rtsro$10025ad8"
+    },
+    {
+      "name": "_rts_text_10025ae0",
+      "bytes": 7,
+      "section": ".rtsro$10025ae0"
+    },
+    {
+      "name": "_rts_text_10025ae8",
+      "bytes": 7,
+      "section": ".rtsro$10025ae8"
+    },
+    {
+      "name": "_rts_text_10025af0",
+      "bytes": 8,
+      "section": ".rtsro$10025af0"
+    },
+    {
+      "name": "_rts_text_10025af8",
+      "bytes": 8,
+      "section": ".rtsro$10025af8"
+    },
+    {
+      "name": "_rts_text_10025b00",
+      "bytes": 10,
+      "section": ".rtsro$10025b00"
+    },
+    {
+      "name": "_rts_text_10025b0c",
+      "bytes": 7,
+      "section": ".rtsro$10025b0c"
+    },
+    {
+      "name": "_rts_text_10025b14",
+      "bytes": 7,
+      "section": ".rtsro$10025b14"
+    },
+    {
+      "name": "_rts_text_10025b1c",
+      "bytes": 8,
+      "section": ".rtsro$10025b1c"
+    },
+    {
+      "name": "_rts_text_10025b24",
+      "bytes": 8,
+      "section": ".rtsro$10025b24"
+    },
+    {
+      "name": "_rts_text_10025b2c",
+      "bytes": 6,
+      "section": ".rtsro$10025b2c"
+    },
+    {
+      "name": "_rts_text_10025b34",
+      "bytes": 27,
+      "section": ".rtsro$10025b34"
+    },
+    {
+      "name": "_rts_text_10025b50",
+      "bytes": 14,
+      "section": ".rtsro$10025b50"
+    },
+    {
+      "name": "_rts_text_10025b60",
+      "bytes": 15,
+      "section": ".rtsro$10025b60"
+    },
+    {
+      "name": "_rts_text_10025b70",
+      "bytes": 18,
+      "section": ".rtsro$10025b70"
+    },
+    {
+      "name": "_rts_text_10025b84",
+      "bytes": 12,
+      "section": ".rtsro$10025b84"
+    },
+    {
+      "name": "_rts_text_10025b90",
+      "bytes": 13,
+      "section": ".rtsro$10025b90"
+    },
+    {
+      "name": "_rts_text_10025ba0",
+      "bytes": 12,
+      "section": ".rtsro$10025ba0"
+    },
+    {
+      "name": "_rts_text_10025bac",
+      "bytes": 13,
+      "section": ".rtsro$10025bac"
+    },
+    {
+      "name": "_rts_text_10025bbc",
+      "bytes": 7,
+      "section": ".rtsro$10025bbc"
+    },
+    {
+      "name": "_rts_text_10025bc4",
+      "bytes": 12,
+      "section": ".rtsro$10025bc4"
+    },
+    {
+      "name": "_rts_text_10025bd0",
+      "bytes": 9,
+      "section": ".rtsro$10025bd0"
+    },
+    {
+      "name": "_rts_text_10025bdc",
+      "bytes": 9,
+      "section": ".rtsro$10025bdc"
+    },
+    {
+      "name": "_rts_text_10025be8",
+      "bytes": 3,
+      "section": ".rtsro$10025be8"
+    },
+    {
+      "name": "_rts_text_10025bec",
+      "bytes": 12,
+      "section": ".rtsro$10025bec"
+    },
+    {
+      "name": "_rts_text_10025bf8",
+      "bytes": 10,
+      "section": ".rtsro$10025bf8"
+    },
+    {
+      "name": "_rts_text_10025c04",
+      "bytes": 8,
+      "section": ".rtsro$10025c04"
+    },
+    {
+      "name": "_rts_text_10025c0c",
+      "bytes": 14,
+      "section": ".rtsro$10025c0c"
+    },
+    {
+      "name": "_rts_text_10025c1c",
+      "bytes": 8,
+      "section": ".rtsro$10025c1c"
+    },
+    {
+      "name": "_rts_text_10025c24",
+      "bytes": 6,
+      "section": ".rtsro$10025c24"
+    },
+    {
+      "name": "_rts_text_10025c2c",
+      "bytes": 6,
+      "section": ".rtsro$10025c2c"
+    },
+    {
+      "name": "_rts_text_10025c34",
+      "bytes": 8,
+      "section": ".rtsro$10025c34"
+    },
+    {
+      "name": "_rts_text_10025c3c",
+      "bytes": 8,
+      "section": ".rtsro$10025c3c"
+    },
+    {
+      "name": "_rts_text_10025c44",
+      "bytes": 4,
+      "section": ".rtsro$10025c44"
+    },
+    {
+      "name": "_rts_text_10025c48",
+      "bytes": 3,
+      "section": ".rtsro$10025c48"
+    },
+    {
+      "name": "_rts_text_10025c4c",
+      "bytes": 3,
+      "section": ".rtsro$10025c4c"
+    },
+    {
+      "name": "_rts_text_10025c50",
+      "bytes": 6,
+      "section": ".rtsro$10025c50"
+    },
+    {
+      "name": "_rts_text_10025c58",
+      "bytes": 16,
+      "section": ".rtsro$10025c58"
+    },
+    {
+      "name": "_rts_text_10025c68",
+      "bytes": 18,
+      "section": ".rtsro$10025c68"
+    },
+    {
+      "name": "_rts_text_10025c7c",
+      "bytes": 16,
+      "section": ".rtsro$10025c7c"
+    },
+    {
+      "name": "_rts_text_10025c8c",
+      "bytes": 20,
+      "section": ".rtsro$10025c8c"
+    },
+    {
+      "name": "_rts_text_10025ca0",
+      "bytes": 13,
+      "section": ".rtsro$10025ca0"
+    },
+    {
+      "name": "_rts_text_10025cb0",
+      "bytes": 17,
+      "section": ".rtsro$10025cb0"
+    },
+    {
+      "name": "_rts_text_10025cc4",
+      "bytes": 15,
+      "section": ".rtsro$10025cc4"
+    },
+    {
+      "name": "_rts_text_10025cd4",
+      "bytes": 18,
+      "section": ".rtsro$10025cd4"
+    },
+    {
+      "name": "_rts_text_10025ce8",
+      "bytes": 15,
+      "section": ".rtsro$10025ce8"
+    },
+    {
+      "name": "_rts_text_10025cf8",
+      "bytes": 16,
+      "section": ".rtsro$10025cf8"
+    },
+    {
+      "name": "_rts_text_10025d08",
+      "bytes": 17,
+      "section": ".rtsro$10025d08"
+    },
+    {
+      "name": "_rts_text_10025d1c",
+      "bytes": 18,
+      "section": ".rtsro$10025d1c"
+    },
+    {
+      "name": "_rts_text_10025d30",
+      "bytes": 20,
+      "section": ".rtsro$10025d30"
+    },
+    {
+      "name": "_rts_text_10025d44",
+      "bytes": 16,
+      "section": ".rtsro$10025d44"
+    },
+    {
+      "name": "_rts_text_10025d54",
+      "bytes": 27,
+      "section": ".rtsro$10025d54"
+    },
+    {
+      "name": "_rts_text_10025d70",
+      "bytes": 19,
+      "section": ".rtsro$10025d70"
+    },
+    {
+      "name": "_rts_text_10025d84",
+      "bytes": 17,
+      "section": ".rtsro$10025d84"
+    },
+    {
+      "name": "_rts_text_10025d98",
+      "bytes": 14,
+      "section": ".rtsro$10025d98"
+    },
+    {
+      "name": "_rts_text_10025da8",
+      "bytes": 16,
+      "section": ".rtsro$10025da8"
+    },
+    {
+      "name": "_rts_text_10025db8",
+      "bytes": 18,
+      "section": ".rtsro$10025db8"
+    },
+    {
+      "name": "_rts_text_10025dcc",
+      "bytes": 21,
+      "section": ".rtsro$10025dcc"
+    },
+    {
+      "name": "_rts_text_10025de4",
+      "bytes": 18,
+      "section": ".rtsro$10025de4"
+    },
+    {
+      "name": "_rts_text_10025df8",
+      "bytes": 17,
+      "section": ".rtsro$10025df8"
+    },
+    {
+      "name": "_rts_text_10025e0c",
+      "bytes": 10,
+      "section": ".rtsro$10025e0c"
+    },
+    {
+      "name": "_rts_text_10025e18",
+      "bytes": 14,
+      "section": ".rtsro$10025e18"
+    },
+    {
+      "name": "_rts_text_10025e28",
+      "bytes": 14,
+      "section": ".rtsro$10025e28"
+    },
+    {
+      "name": "_rts_text_10025e38",
+      "bytes": 13,
+      "section": ".rtsro$10025e38"
+    },
+    {
+      "name": "_rts_text_10025e48",
+      "bytes": 18,
+      "section": ".rtsro$10025e48"
+    },
+    {
+      "name": "_rts_text_10025e5c",
+      "bytes": 20,
+      "section": ".rtsro$10025e5c"
+    },
+    {
+      "name": "_rts_text_10025e70",
+      "bytes": 16,
+      "section": ".rtsro$10025e70"
+    },
+    {
+      "name": "_rts_text_10025e80",
+      "bytes": 13,
+      "section": ".rtsro$10025e80"
+    },
+    {
+      "name": "_rts_text_10025e90",
+      "bytes": 18,
+      "section": ".rtsro$10025e90"
+    },
+    {
+      "name": "_rts_text_10025ea4",
+      "bytes": 16,
+      "section": ".rtsro$10025ea4"
+    },
+    {
+      "name": "_rts_text_10025eb4",
+      "bytes": 15,
+      "section": ".rtsro$10025eb4"
+    },
+    {
+      "name": "_rts_text_10025ec4",
+      "bytes": 12,
+      "section": ".rtsro$10025ec4"
+    },
+    {
+      "name": "_rts_text_10025ed0",
+      "bytes": 11,
+      "section": ".rtsro$10025ed0"
+    },
+    {
+      "name": "_rts_text_10025edc",
+      "bytes": 11,
+      "section": ".rtsro$10025edc"
+    },
+    {
+      "name": "_rts_text_10025ee8",
+      "bytes": 26,
+      "section": ".rtsro$10025ee8"
+    },
+    {
+      "name": "_rts_text_10025f04",
+      "bytes": 21,
+      "section": ".rtsro$10025f04"
+    },
+    {
+      "name": "_rts_text_10025f1c",
+      "bytes": 11,
+      "section": ".rtsro$10025f1c"
+    },
+    {
+      "name": "_rts_text_10025f28",
+      "bytes": 16,
+      "section": ".rtsro$10025f28"
+    },
+    {
+      "name": "_rts_text_10025f38",
+      "bytes": 12,
+      "section": ".rtsro$10025f38"
+    },
+    {
+      "name": "_rts_text_10025f44",
+      "bytes": 18,
+      "section": ".rtsro$10025f44"
+    },
+    {
+      "name": "_rts_text_10025f58",
+      "bytes": 12,
+      "section": ".rtsro$10025f58"
+    },
+    {
+      "name": "_rts_text_10025f64",
+      "bytes": 15,
+      "section": ".rtsro$10025f64"
+    },
+    {
+      "name": "_rts_text_10025f74",
+      "bytes": 12,
+      "section": ".rtsro$10025f74"
+    },
+    {
+      "name": "_rts_text_10025f80",
+      "bytes": 17,
+      "section": ".rtsro$10025f80"
+    },
+    {
+      "name": "_rts_text_10025f94",
+      "bytes": 14,
+      "section": ".rtsro$10025f94"
+    },
+    {
+      "name": "_rts_text_10025fa4",
+      "bytes": 20,
+      "section": ".rtsro$10025fa4"
+    },
+    {
+      "name": "_rts_text_10025fb8",
+      "bytes": 18,
+      "section": ".rtsro$10025fb8"
+    },
+    {
+      "name": "_rts_text_10025fcc",
+      "bytes": 19,
+      "section": ".rtsro$10025fcc"
+    },
+    {
+      "name": "_rts_text_10025fe0",
+      "bytes": 17,
+      "section": ".rtsro$10025fe0"
+    },
+    {
+      "name": "_rts_text_10025ff4",
+      "bytes": 8,
+      "section": ".rtsro$10025ff4"
+    },
+    {
+      "name": "_rts_text_10025ffc",
+      "bytes": 4,
+      "section": ".rtsro$10025ffc"
+    },
+    {
+      "name": "_rts_text_10026000",
+      "bytes": 4,
+      "section": ".rtsro$10026000"
+    },
+    {
+      "name": "_rts_text_10026004",
+      "bytes": 9,
+      "section": ".rtsro$10026004"
+    },
+    {
+      "name": "_rts_text_10026010",
+      "bytes": 8,
+      "section": ".rtsro$10026010"
+    },
+    {
+      "name": "_rts_text_10026018",
+      "bytes": 11,
+      "section": ".rtsro$10026018"
+    },
+    {
+      "name": "_rts_text_10026024",
+      "bytes": 17,
+      "section": ".rtsro$10026024"
+    },
+    {
+      "name": "_rts_text_10026038",
+      "bytes": 17,
+      "section": ".rtsro$10026038"
+    },
+    {
+      "name": "_rts_text_1002604c",
+      "bytes": 9,
+      "section": ".rtsro$1002604c"
+    },
+    {
+      "name": "_rts_text_100260bc",
+      "bytes": 8,
+      "section": ".rtsro$100260bc"
+    },
+    {
+      "name": "_rts_text_100260c4",
+      "bytes": 20,
+      "section": ".rtsro$100260c4"
+    },
+    {
+      "name": "_rts_text_100260d8",
+      "bytes": 7,
+      "section": ".rtsro$100260d8"
+    },
+    {
+      "name": "_rts_text_100260e0",
+      "bytes": 3,
+      "section": ".rtsro$100260e0"
+    },
+    {
+      "name": "_rts_text_100260e4",
+      "bytes": 3,
+      "section": ".rtsro$100260e4"
+    },
+    {
+      "name": "_rts_text_100260e8",
+      "bytes": 9,
+      "section": ".rtsro$100260e8"
+    },
+    {
+      "name": "_rts_text_100260f4",
+      "bytes": 9,
+      "section": ".rtsro$100260f4"
+    },
+    {
+      "name": "_rts_text_10026100",
+      "bytes": 8,
+      "section": ".rtsro$10026100"
+    },
+    {
+      "name": "_rts_text_10026108",
+      "bytes": 10,
+      "section": ".rtsro$10026108"
+    },
+    {
+      "name": "_rts_text_10026114",
+      "bytes": 7,
+      "section": ".rtsro$10026114"
+    },
+    {
+      "name": "_rts_text_1002611c",
+      "bytes": 5,
+      "section": ".rtsro$1002611c"
+    },
+    {
+      "name": "_rts_text_10026124",
+      "bytes": 5,
+      "section": ".rtsro$10026124"
+    },
+    {
+      "name": "_rts_text_1002612c",
+      "bytes": 6,
+      "section": ".rtsro$1002612c"
+    },
+    {
+      "name": "_rts_text_10026134",
+      "bytes": 6,
+      "section": ".rtsro$10026134"
+    },
+    {
+      "name": "_rts_text_1002613c",
+      "bytes": 9,
+      "section": ".rtsro$1002613c"
+    },
+    {
+      "name": "_rts_text_10026148",
+      "bytes": 8,
+      "section": ".rtsro$10026148"
+    },
+    {
+      "name": "_rts_text_10026150",
+      "bytes": 4,
+      "section": ".rtsro$10026150"
+    },
+    {
+      "name": "_rts_text_10026154",
+      "bytes": 4,
+      "section": ".rtsro$10026154"
+    },
+    {
+      "name": "_rts_text_10026158",
+      "bytes": 4,
+      "section": ".rtsro$10026158"
+    },
+    {
+      "name": "_rts_text_1002615c",
+      "bytes": 4,
+      "section": ".rtsro$1002615c"
+    },
+    {
+      "name": "_rts_text_10026160",
+      "bytes": 4,
+      "section": ".rtsro$10026160"
+    },
+    {
+      "name": "_rts_text_10026164",
+      "bytes": 4,
+      "section": ".rtsro$10026164"
+    },
+    {
+      "name": "_rts_text_10026168",
+      "bytes": 4,
+      "section": ".rtsro$10026168"
+    },
+    {
+      "name": "_rts_text_1002616c",
+      "bytes": 4,
+      "section": ".rtsro$1002616c"
+    },
+    {
+      "name": "_rts_text_10026170",
+      "bytes": 4,
+      "section": ".rtsro$10026170"
+    },
+    {
+      "name": "_rts_text_10026174",
+      "bytes": 4,
+      "section": ".rtsro$10026174"
+    },
+    {
+      "name": "_rts_text_10026178",
+      "bytes": 4,
+      "section": ".rtsro$10026178"
+    },
+    {
+      "name": "_rts_text_1002617c",
+      "bytes": 4,
+      "section": ".rtsro$1002617c"
+    },
+    {
+      "name": "_rts_text_10026180",
+      "bytes": 9,
+      "section": ".rtsro$10026180"
+    },
+    {
+      "name": "_rts_text_1002618c",
+      "bytes": 7,
+      "section": ".rtsro$1002618c"
+    },
+    {
+      "name": "_rts_text_10026194",
+      "bytes": 9,
+      "section": ".rtsro$10026194"
+    },
+    {
+      "name": "_rts_text_100261a0",
+      "bytes": 10,
+      "section": ".rtsro$100261a0"
+    },
+    {
+      "name": "_rts_text_100261ac",
+      "bytes": 8,
+      "section": ".rtsro$100261ac"
+    },
+    {
+      "name": "_rts_text_100261b4",
+      "bytes": 7,
+      "section": ".rtsro$100261b4"
+    },
+    {
+      "name": "_rts_text_100261bc",
+      "bytes": 7,
+      "section": ".rtsro$100261bc"
+    },
+    {
+      "name": "_rts_text_100261c4",
+      "bytes": 4,
+      "section": ".rtsro$100261c4"
+    },
+    {
+      "name": "_rts_text_100261c8",
+      "bytes": 4,
+      "section": ".rtsro$100261c8"
+    },
+    {
+      "name": "_rts_text_100261cc",
+      "bytes": 4,
+      "section": ".rtsro$100261cc"
+    },
+    {
+      "name": "_rts_text_100261d0",
+      "bytes": 4,
+      "section": ".rtsro$100261d0"
+    },
+    {
+      "name": "_rts_text_100261d4",
+      "bytes": 4,
+      "section": ".rtsro$100261d4"
+    },
+    {
+      "name": "_rts_text_100261d8",
+      "bytes": 4,
+      "section": ".rtsro$100261d8"
+    },
+    {
+      "name": "_rts_text_100261dc",
+      "bytes": 4,
+      "section": ".rtsro$100261dc"
+    }
+  ],
+  "views": [
+    {
+      "name": "?rts_cpp_initializers@physics@nr@@3PAP6AXXZA",
+      "owner": "_rts_image_prefix",
+      "offset": 0,
+      "bytes": 220,
+      "native_address": 268611584,
+      "source_storage_bytes": 220,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_crt_initializers@physics@nr@@3PAP6AXXZA",
+      "owner": "_rts_image_prefix",
+      "offset": 224,
+      "bytes": 16,
+      "native_address": 268611808,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_preterm_1002b0f4@physics@nr@@3PAP6AXXZA",
+      "owner": "_rts_image_prefix",
+      "offset": 244,
+      "bytes": 12,
+      "native_address": 268611828,
+      "source_storage_bytes": 12,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_term_1002b100@physics@nr@@3PAP6AXXZA",
+      "owner": "_rts_image_prefix",
+      "offset": 256,
+      "bytes": 4,
+      "native_address": 268611840,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_node_name_1002b190@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 400,
+      "bytes": 5,
+      "native_address": 268611984,
+      "source_storage_bytes": 5,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_archive_cache_limit_1002b198@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 408,
+      "bytes": 4,
+      "native_address": 268611992,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_cache_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_cache_description_1002b19c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 412,
+      "bytes": 45,
+      "native_address": 268611996,
+      "source_storage_bytes": 45,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_cache_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_cache_key_1002b1cc@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 460,
+      "bytes": 10,
+      "native_address": 268612044,
+      "source_storage_bytes": 10,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_cache_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_cache_section_1002b1d8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 472,
+      "bytes": 13,
+      "native_address": 268612056,
+      "source_storage_bytes": 13,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_cache_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_integer_format_1002b1e8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 488,
+      "bytes": 3,
+      "native_address": 268612072,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_cache_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_kind_1002b238@network@nr2003@@3IC",
+      "owner": "_rts_image_prefix",
+      "offset": 568,
+      "bytes": 4,
+      "native_address": 268612152,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_newline_1002b240@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 576,
+      "bytes": 2,
+      "native_address": 268612160,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_find_dot_1002b278@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 632,
+      "bytes": 2,
+      "native_address": 268612216,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_find_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_find_parent_1002b27c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 636,
+      "bytes": 3,
+      "native_address": 268612220,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_find_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_remove_files_1002b280@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 640,
+      "bytes": 4,
+      "native_address": 268612224,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_find_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_remove_directories_1002b284@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 644,
+      "bytes": 2,
+      "native_address": 268612228,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_find_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_remove_dot_1002b286@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 646,
+      "bytes": 2,
+      "native_address": 268612230,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_find_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_remove_parent_1002b288@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 648,
+      "bytes": 3,
+      "native_address": 268612232,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_find_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_closing_message_1002b28c@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 652,
+      "bytes": 17,
+      "native_address": 268612236,
+      "source_storage_bytes": 17,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_close_log_1002b2cc@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 716,
+      "bytes": 6,
+      "native_address": 268612300,
+      "source_storage_bytes": 6,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_file_create.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_create_log_1002b2d4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 724,
+      "bytes": 7,
+      "native_address": 268612308,
+      "source_storage_bytes": 7,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_file_create.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_mode_1002b2dc@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 732,
+      "bytes": 4,
+      "native_address": 268612316,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_concrete_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_mode_1002b2e0@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 736,
+      "bytes": 3,
+      "native_address": 268612320,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_concrete_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_mode_1002b2e4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 740,
+      "bytes": 3,
+      "native_address": 268612324,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_concrete_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_mode_1002b2e8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 744,
+      "bytes": 4,
+      "native_address": 268612328,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_concrete_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_mode_1002b2ec@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 748,
+      "bytes": 4,
+      "native_address": 268612332,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_concrete_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_mode_1002b2f0@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 752,
+      "bytes": 4,
+      "native_address": 268612336,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_concrete_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_mode_1002b2f4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 756,
+      "bytes": 3,
+      "native_address": 268612340,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_concrete_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_pool_unknown_error_1002b338@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 824,
+      "bytes": 70,
+      "native_address": 268612408,
+      "source_storage_bytes": 70,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_file_registry.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_pool_named_error_1002b380@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 896,
+      "bytes": 65,
+      "native_address": 268612480,
+      "source_storage_bytes": 65,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_file_registry.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_directory_depth_1002b3c4@physics@nr@@3HC",
+      "owner": "_rts_image_prefix",
+      "offset": 964,
+      "bytes": 4,
+      "native_address": 268612548,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_state.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_directory_log_operation_1002b3cc@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 972,
+      "bytes": 6,
+      "native_address": 268612556,
+      "source_storage_bytes": 6,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_change.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_archive_unspecified_path_1002b434@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1076,
+      "bytes": 19,
+      "native_address": 268612660,
+      "source_storage_bytes": 19,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_archive_registration_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_archive_unspecified_name_1002b448@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1096,
+      "bytes": 23,
+      "native_address": 268612680,
+      "source_storage_bytes": 23,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_archive_registration_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_region_bytes_1002b49c@physics@nr@@3IA",
+      "owner": "_rts_image_prefix",
+      "offset": 1180,
+      "bytes": 4,
+      "native_address": 268612764,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_allocate_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_empty_region_limit_1002b4a0@physics@nr@@3IA",
+      "owner": "_rts_image_prefix",
+      "offset": 1184,
+      "bytes": 4,
+      "native_address": 268612768,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_large_threshold_1002b4a4@physics@nr@@3IA",
+      "owner": "_rts_image_prefix",
+      "offset": 1188,
+      "bytes": 4,
+      "native_address": 268612772,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_allocate_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_pool_size_description_1002b4a8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1192,
+      "bytes": 18,
+      "native_address": 268612776,
+      "source_storage_bytes": 18,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_pool_size_key_1002b4bc@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1212,
+      "bytes": 9,
+      "native_address": 268612796,
+      "source_storage_bytes": 9,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_pool_size_section_1002b4c8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1224,
+      "bytes": 7,
+      "native_address": 268612808,
+      "source_storage_bytes": 7,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_empty_pools_description_1002b4d0@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1232,
+      "bytes": 30,
+      "native_address": 268612816,
+      "source_storage_bytes": 30,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_empty_pools_key_1002b4f0@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1264,
+      "bytes": 14,
+      "native_address": 268612848,
+      "source_storage_bytes": 14,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_empty_pools_section_1002b500@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1280,
+      "bytes": 7,
+      "native_address": 268612864,
+      "source_storage_bytes": 7,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_block_size_description_1002b508@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1288,
+      "bytes": 43,
+      "native_address": 268612872,
+      "source_storage_bytes": 43,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_block_size_key_1002b534@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1332,
+      "bytes": 13,
+      "native_address": 268612916,
+      "source_storage_bytes": 13,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_block_size_section_1002b544@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1348,
+      "bytes": 7,
+      "native_address": 268612932,
+      "source_storage_bytes": 7,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_statistics_description_1002b54c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1356,
+      "bytes": 32,
+      "native_address": 268612940,
+      "source_storage_bytes": 32,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_boolean_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_statistics_key_1002b56c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1388,
+      "bytes": 13,
+      "native_address": 268612972,
+      "source_storage_bytes": 13,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_boolean_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_statistics_section_1002b57c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1404,
+      "bytes": 7,
+      "native_address": 268612988,
+      "source_storage_bytes": 7,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_boolean_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_reserved_memory_description_1002b584@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1412,
+      "bytes": 51,
+      "native_address": 268612996,
+      "source_storage_bytes": 51,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_reserved_memory_key_1002b5b8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1464,
+      "bytes": 18,
+      "native_address": 268613048,
+      "source_storage_bytes": 18,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_reserved_memory_section_1002b5cc@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1484,
+      "bytes": 7,
+      "native_address": 268613068,
+      "source_storage_bytes": 7,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_core_profile_1002b5d4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1492,
+      "bytes": 9,
+      "native_address": 268613076,
+      "source_storage_bytes": 9,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_heap_lifecycle.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_peak_report_mode_1002b5de@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1502,
+      "bytes": 2,
+      "native_address": 268613086,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_startup_peak_report.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_peak_report_name_1002b5e0@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1504,
+      "bytes": 13,
+      "native_address": 268613088,
+      "source_storage_bytes": 13,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_startup_peak_report.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_peak_report_format_1002b5f0@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1520,
+      "bytes": 26,
+      "native_address": 268613104,
+      "source_storage_bytes": 26,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_startup_peak_report.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_unsigned_format_1002b60c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1548,
+      "bytes": 4,
+      "native_address": 268613132,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_message_number_format_1002b610@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1552,
+      "bytes": 5,
+      "native_address": 268613136,
+      "source_storage_bytes": 5,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_message_format.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_options_write_mode_1002b9dc@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2524,
+      "bytes": 3,
+      "native_address": 268614108,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_options_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_options_line_format_1002b9e0@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2528,
+      "bytes": 4,
+      "native_address": 268614112,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_options_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_program_profile_assignment_format_1002b9e4@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2532,
+      "bytes": 6,
+      "native_address": 268614116,
+      "source_storage_bytes": 6,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/graphics/rts_program_profile_setters_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_program_profile_new_section_format_1002b9ec@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2540,
+      "bytes": 5,
+      "native_address": 268614124,
+      "source_storage_bytes": 5,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/graphics/rts_program_profile_setters_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_program_profile_set_number_format_1002b9f4@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2548,
+      "bytes": 3,
+      "native_address": 268614132,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/graphics/rts_program_profile_setters_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_program_profile_number_format_1002b9f8@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2552,
+      "bytes": 3,
+      "native_address": 268614136,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/graphics/rts_program_profile_native_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_options_read_mode_1002b9fc@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2556,
+      "bytes": 3,
+      "native_address": 268614140,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_options_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_program_profile_section_format_1002ba00@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2560,
+      "bytes": 5,
+      "native_address": 268614144,
+      "source_storage_bytes": 5,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/graphics/rts_program_profile_native_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_source_name_1002ba2c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2604,
+      "bytes": 51,
+      "native_address": 268614188,
+      "source_storage_bytes": 51,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_manager_name_1002ba60@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2656,
+      "bytes": 16,
+      "native_address": 268614240,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_source_name_1002ba70@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2672,
+      "bytes": 51,
+      "native_address": 268614256,
+      "source_storage_bytes": 51,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_manager_name_1002baa4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2724,
+      "bytes": 16,
+      "native_address": 268614308,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_first_marker_1002bab4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2740,
+      "bytes": 2,
+      "native_address": 268614324,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_option_prefix_1002bab8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2744,
+      "bytes": 4,
+      "native_address": 268614328,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_option_format_1002babc@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2748,
+      "bytes": 18,
+      "native_address": 268614332,
+      "source_storage_bytes": 18,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_file_prefix_1002bad0@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2768,
+      "bytes": 4,
+      "native_address": 268614352,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_file_format_1002bad4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2772,
+      "bytes": 18,
+      "native_address": 268614356,
+      "source_storage_bytes": 18,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_next_marker_1002bae6@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2790,
+      "bytes": 2,
+      "native_address": 268614374,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_section_delimiter_1002bae8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2792,
+      "bytes": 2,
+      "native_address": 268614376,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_section_format_1002baec@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2796,
+      "bytes": 6,
+      "native_address": 268614380,
+      "source_storage_bytes": 6,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_key_delimiter_1002baf2@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2802,
+      "bytes": 2,
+      "native_address": 268614386,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_value_delimiter_1002baf4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2804,
+      "bytes": 2,
+      "native_address": 268614388,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_command_assignment_separator_1002baf6@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2806,
+      "bytes": 2,
+      "native_address": 268614390,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_command_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_deferred_first_line_1002baf8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2808,
+      "bytes": 2,
+      "native_address": 268614392,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_deferred_loader_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_deferred_space_set_1002bafc@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2812,
+      "bytes": 7,
+      "native_address": 268614396,
+      "source_storage_bytes": 7,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_deferred_loader_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_deferred_next_line_1002bb04@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2820,
+      "bytes": 2,
+      "native_address": 268614404,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_deferred_loader_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_initialized_first_line_1002bb06@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2822,
+      "bytes": 2,
+      "native_address": 268614406,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_initialized_loader_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_initialized_space_set_1002bb08@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2824,
+      "bytes": 7,
+      "native_address": 268614408,
+      "source_storage_bytes": 7,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_initialized_loader_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_initialized_next_line_1002bb10@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2832,
+      "bytes": 2,
+      "native_address": 268614416,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_initialized_loader_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_cwd_fallback_1002bb3c@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2876,
+      "bytes": 2,
+      "native_address": 268614460,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_error_prefix_1002bb40@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2880,
+      "bytes": 4,
+      "native_address": 268614464,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_memory_prefix_1002bb44@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2884,
+      "bytes": 4,
+      "native_address": 268614468,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_profile_prefix_1002bb48@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2888,
+      "bytes": 4,
+      "native_address": 268614472,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_default_options_1002bb4c@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2892,
+      "bytes": 12,
+      "native_address": 268614476,
+      "source_storage_bytes": 12,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_options_message_1002bb58@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2904,
+      "bytes": 54,
+      "native_address": 268614488,
+      "source_storage_bytes": 54,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_unavailable_1002bb94@physics@nr@@3P6AEXZA",
+      "owner": "_rts_image_prefix",
+      "offset": 2964,
+      "bytes": 4,
+      "native_address": 268614548,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_dispatch_enabled_1002bb98@physics@nr@@3P6AEXZA",
+      "owner": "_rts_image_prefix",
+      "offset": 2968,
+      "bytes": 4,
+      "native_address": 268614552,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_direct_enabled_1002bb9c@physics@nr@@3P6AEXZA",
+      "owner": "_rts_image_prefix",
+      "offset": 2972,
+      "bytes": 4,
+      "native_address": 268614556,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_dispatch_1002bba0@physics@nr@@3P6AXP6AXPAHPAI@ZPAPAX1@ZA",
+      "owner": "_rts_image_prefix",
+      "offset": 2976,
+      "bytes": 4,
+      "native_address": 268614560,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_product_version_text_1002bba8@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2984,
+      "bytes": 64,
+      "native_address": 268614568,
+      "source_storage_bytes": 64,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_product_version.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_product_name_query_1002bc28@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 3112,
+      "bytes": 37,
+      "native_address": 268614696,
+      "source_storage_bytes": 37,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_product_initialize.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_product_version_separator_1002bc4e@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 3150,
+      "bytes": 2,
+      "native_address": 268614734,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_product_initialize.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_product_version_query_1002bc50@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 3152,
+      "bytes": 40,
+      "native_address": 268614736,
+      "source_storage_bytes": 40,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_product_initialize.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_product_version_format_1002bc94@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 3220,
+      "bytes": 15,
+      "native_address": 268614804,
+      "source_storage_bytes": 15,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_product_version.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_console_base_1002bcc2@network@nr2003@@3IC",
+      "owner": "_rts_image_prefix",
+      "offset": 3266,
+      "bytes": 4,
+      "native_address": 268614850,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_console_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_console_end_1002bcc6@network@nr2003@@3IC",
+      "owner": "_rts_image_prefix",
+      "offset": 3270,
+      "bytes": 4,
+      "native_address": 268614854,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_console_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_implode_distance_lengths_1002bcd0@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 3280,
+      "bytes": 64,
+      "native_address": 268614864,
+      "source_storage_bytes": 64,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_implode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_implode_distance_codes_1002bd10@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 3344,
+      "bytes": 64,
+      "native_address": 268614928,
+      "source_storage_bytes": 64,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_implode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_implode_extra_lengths_1002bd50@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 3408,
+      "bytes": 16,
+      "native_address": 268614992,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_implode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_implode_length_lengths_1002bd60@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 3424,
+      "bytes": 16,
+      "native_address": 268615008,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_implode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_implode_length_codes_1002bd70@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 3440,
+      "bytes": 16,
+      "native_address": 268615024,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_implode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_implode_literal_lengths_1002bd80@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 3456,
+      "bytes": 256,
+      "native_address": 268615040,
+      "source_storage_bytes": 256,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_implode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_implode_literal_codes_1002be80@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 3712,
+      "bytes": 512,
+      "native_address": 268615296,
+      "source_storage_bytes": 512,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_implode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_explode_distance_lengths_1002c148@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 4424,
+      "bytes": 64,
+      "native_address": 268616008,
+      "source_storage_bytes": 64,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_explode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_explode_distance_codes_1002c188@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 4488,
+      "bytes": 64,
+      "native_address": 268616072,
+      "source_storage_bytes": 64,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_explode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_explode_extra_lengths_1002c1c8@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 4552,
+      "bytes": 16,
+      "native_address": 268616136,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_explode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_explode_length_bases_1002c1d8@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 4568,
+      "bytes": 32,
+      "native_address": 268616152,
+      "source_storage_bytes": 32,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_explode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_explode_length_lengths_1002c1f8@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 4600,
+      "bytes": 16,
+      "native_address": 268616184,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_explode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_explode_length_codes_1002c208@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 4616,
+      "bytes": 16,
+      "native_address": 268616200,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_explode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_explode_literal_lengths_1002c218@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 4632,
+      "bytes": 256,
+      "native_address": 268616216,
+      "source_storage_bytes": 256,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_explode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_explode_literal_codes_1002c318@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 4888,
+      "bytes": 512,
+      "native_address": 268616472,
+      "source_storage_bytes": 512,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_explode_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_fp_initialization@physics@nr@@3P6AXXZA",
+      "owner": "_rts_image_prefix",
+      "offset": 5608,
+      "bytes": 4,
+      "native_address": 268617192,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_exit_1002c600@physics@nr@@3P6AXH@ZA",
+      "owner": "_rts_image_prefix",
+      "offset": 5632,
+      "bytes": 4,
+      "native_address": 268617216,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_format_null_text_pointer_1002c610@network@nr2003@@3RBDB",
+      "owner": "_rts_image_prefix",
+      "offset": 5648,
+      "bytes": 4,
+      "native_address": 268617232,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_stream_formatter_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_format_null_wide_pointer_1002c614@network@nr2003@@3RB_WB",
+      "owner": "_rts_image_prefix",
+      "offset": 5652,
+      "bytes": 4,
+      "native_address": 268617236,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_stream_formatter_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_scan_space_set_1002c618@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 5656,
+      "bytes": 6,
+      "native_address": 268617240,
+      "source_storage_bytes": 6,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_scan_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_scan_character_set_1002c620@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 5664,
+      "bytes": 2,
+      "native_address": 268617248,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_scan_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_character_pointer_1002c630@physics@nr@@3PAGA",
+      "owner": "_rts_image_prefix",
+      "offset": 5680,
+      "bytes": 4,
+      "native_address": 268617264,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_character_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_character_table_1002c638@physics@nr@@3PAGA",
+      "owner": "_rts_image_prefix",
+      "offset": 5688,
+      "bytes": 514,
+      "native_address": 268617272,
+      "source_storage_bytes": 514,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_character_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_multibyte_width_1002c83c@physics@nr@@3HA",
+      "owner": "_rts_image_prefix",
+      "offset": 6204,
+      "bytes": 4,
+      "native_address": 268617788,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_character_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_decimal_point_1002c840@physics@nr@@3IA",
+      "owner": "_rts_image_prefix",
+      "offset": 6208,
+      "bytes": 4,
+      "native_address": 268617792,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_float_conversion_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_float_dispatch@physics@nr@@3URtsFloatDispatch@12@C",
+      "owner": "_rts_image_prefix",
+      "offset": 6216,
+      "bytes": 24,
+      "native_address": 268617800,
+      "source_storage_bytes": 24,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_float_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_iob_1002c860@physics@nr@@3PAURtsFile@12@A",
+      "owner": "_rts_image_prefix",
+      "offset": 6240,
+      "bytes": 640,
+      "native_address": 268617824,
+      "source_storage_bytes": 640,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_stdio_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_lock_table_1002cae0@physics@nr@@3PAPAU_RTL_CRITICAL_SECTION@@A",
+      "owner": "_rts_image_prefix",
+      "offset": 6880,
+      "bytes": 192,
+      "native_address": 268618464,
+      "source_storage_bytes": 192,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_os_error_map_1002cba0@physics@nr@@3PAURtsOsError@12@A",
+      "owner": "_rts_image_prefix",
+      "offset": 7072,
+      "bytes": 360,
+      "native_address": 268618656,
+      "source_storage_bytes": 360,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_lowio_error.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_tls_index_1002ce88@physics@nr@@3IA",
+      "owner": "_rts_image_prefix",
+      "offset": 7816,
+      "bytes": 4,
+      "native_address": 268619400,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_selector_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_messages_1002ce90@physics@nr@@3PAURtsRuntimeMessage@12@A",
+      "owner": "_rts_image_prefix",
+      "offset": 7824,
+      "bytes": 144,
+      "native_address": 268619408,
+      "source_storage_bytes": 144,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "_rts_profile_old_region_1002cf20",
+      "owner": "_rts_image_prefix",
+      "offset": 7968,
+      "bytes": 8224,
+      "native_address": 268619552,
+      "source_storage_bytes": 8224,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_old_region_data.asm",
+      "stale_source_binding": true
+    },
+    {
+      "name": "_rts_profile_old_current_1002ef40",
+      "owner": "_rts_image_prefix",
+      "offset": 16192,
+      "bytes": 4,
+      "native_address": 268627776,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_old_region_data.asm",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_old_heap_threshold_1002ef44@physics@nr@@3IA",
+      "owner": "_rts_image_prefix",
+      "offset": 16196,
+      "bytes": 4,
+      "native_address": 268627780,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_seh_notification_1002ef48@physics@nr@@3PAIA",
+      "owner": "_rts_image_prefix",
+      "offset": 16200,
+      "bytes": 16,
+      "native_address": 268627784,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_seh_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_double_descriptor_1002ef60@physics@nr@@3URtsFloatDescriptor@12@A",
+      "owner": "_rts_image_prefix",
+      "offset": 16224,
+      "bytes": 24,
+      "native_address": 268627808,
+      "source_storage_bytes": 24,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_float_conversion_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_single_descriptor_1002ef78@physics@nr@@3URtsFloatDescriptor@12@A",
+      "owner": "_rts_image_prefix",
+      "offset": 16248,
+      "bytes": 24,
+      "native_address": 268627832,
+      "source_storage_bytes": 24,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_float_conversion_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_XcptActTab@physics@nr@@3PAIA",
+      "owner": "_rts_image_prefix",
+      "offset": 18184,
+      "bytes": 120,
+      "native_address": 268629768,
+      "source_storage_bytes": 120,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_thread_allocation_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_mbctype_flags@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 18320,
+      "bytes": 4,
+      "native_address": 268629904,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_multibyte_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_code_page_records@physics@nr@@3PAURtsCodePageRecord@12@A",
+      "owner": "_rts_image_prefix",
+      "offset": 18328,
+      "bytes": 240,
+      "native_address": 268629912,
+      "source_storage_bytes": 240,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_multibyte_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_pow10_positive_1002fa30@physics@nr@@3PAURtsWord96@12@A",
+      "owner": "_rts_image_prefix",
+      "offset": 18992,
+      "bytes": 348,
+      "native_address": 268630576,
+      "source_storage_bytes": 348,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_decimal_scale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_pow10_negative_1002fb90@physics@nr@@3PAURtsWord96@12@A",
+      "owner": "_rts_image_prefix",
+      "offset": 19344,
+      "bytes": 348,
+      "native_address": 268630928,
+      "source_storage_bytes": 348,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_decimal_scale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_archive_cache_profile_1002fdd8@physics@nr@@3USeriesIntegerProfile@core@nr2003@@A",
+      "owner": "_rts_image_prefix",
+      "offset": 19928,
+      "bytes": 46,
+      "native_address": 268631512,
+      "source_storage_bytes": 46,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_cache_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd30@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48432,
+      "bytes": 4,
+      "native_address": 268680496,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd34@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48436,
+      "bytes": 4,
+      "native_address": 268680500,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd38@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48440,
+      "bytes": 4,
+      "native_address": 268680504,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd3c@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48444,
+      "bytes": 4,
+      "native_address": 268680508,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd40@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48448,
+      "bytes": 4,
+      "native_address": 268680512,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd44@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48452,
+      "bytes": 4,
+      "native_address": 268680516,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd48@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48456,
+      "bytes": 4,
+      "native_address": 268680520,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd4c@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48460,
+      "bytes": 4,
+      "native_address": 268680524,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd50@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48464,
+      "bytes": 4,
+      "native_address": 268680528,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd58@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48472,
+      "bytes": 4,
+      "native_address": 268680536,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd5c@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48476,
+      "bytes": 4,
+      "native_address": 268680540,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd60@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48480,
+      "bytes": 4,
+      "native_address": 268680544,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd64@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48484,
+      "bytes": 4,
+      "native_address": 268680548,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd68@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48488,
+      "bytes": 4,
+      "native_address": 268680552,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd6c@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48492,
+      "bytes": 4,
+      "native_address": 268680556,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_callback_1003bd70@network@nr2003@@3R6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 48496,
+      "bytes": 4,
+      "native_address": 268680560,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_error_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_directory_finder_1003bd78@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 48504,
+      "bytes": 8,
+      "native_address": 268680568,
+      "source_storage_bytes": 8,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_finder_storage.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_pool_1003bd80@network@nr2003@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 48512,
+      "bytes": 100,
+      "native_address": 268680576,
+      "source_storage_bytes": 100,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_file_pool_storage.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_started_1003bde4@network@nr2003@@3EC",
+      "owner": "_rts_image_zero",
+      "offset": 48612,
+      "bytes": 1,
+      "native_address": 268680676,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_directory_find_mode_1003bde8@physics@nr@@3IC",
+      "owner": "_rts_image_zero",
+      "offset": 48616,
+      "bytes": 4,
+      "native_address": 268680680,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_directory_find_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_file_log_handle_1003bdec@network@nr2003@@3RAXA",
+      "owner": "_rts_image_zero",
+      "offset": 48620,
+      "bytes": 4,
+      "native_address": 268680684,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_file_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_archive_manager_1003ca10@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 51728,
+      "bytes": 1224,
+      "native_address": 268683792,
+      "source_storage_bytes": 1224,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_archive_manager_storage.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_reserved_memory_profile_1003df00@physics@nr@@3URtsUnsignedProfile@12@A",
+      "owner": "_rts_image_zero",
+      "offset": 57088,
+      "bytes": 46,
+      "native_address": 268689152,
+      "source_storage_bytes": 46,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_statistics_profile_1003df30@physics@nr@@3URtsBooleanProfile@12@A",
+      "owner": "_rts_image_zero",
+      "offset": 57136,
+      "bytes": 40,
+      "native_address": 268689200,
+      "source_storage_bytes": 40,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_boolean_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_touch_enabled_1003df58@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 57176,
+      "bytes": 4,
+      "native_address": 268689240,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_touch.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_region_count_1003df5c@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 57180,
+      "bytes": 4,
+      "native_address": 268689244,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_touch.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_regions_1003df60@physics@nr@@3PAURtsMemoryRegionRecord@12@A",
+      "owner": "_rts_image_zero",
+      "offset": 57184,
+      "bytes": 4096,
+      "native_address": 268689248,
+      "source_storage_bytes": 4096,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_touch.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_initial_touch_stats_1003ef64@physics@nr@@3URtsMemoryTouchStats@12@A",
+      "owner": "_rts_image_zero",
+      "offset": 61284,
+      "bytes": 12,
+      "native_address": 268693348,
+      "source_storage_bytes": 12,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_touch.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_incremental_touch_stats_1003ef70@physics@nr@@3URtsMemoryTouchStats@12@A",
+      "owner": "_rts_image_zero",
+      "offset": 61296,
+      "bytes": 12,
+      "native_address": 268693360,
+      "source_storage_bytes": 12,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_touch.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_global_bytes_1003ef7c@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 61308,
+      "bytes": 4,
+      "native_address": 268693372,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_empty_pools_profile_1003ef80@physics@nr@@3URtsUnsignedProfile@12@A",
+      "owner": "_rts_image_zero",
+      "offset": 61312,
+      "bytes": 46,
+      "native_address": 268693376,
+      "source_storage_bytes": 46,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_block_size_profile_1003efb0@physics@nr@@3URtsUnsignedProfile@12@A",
+      "owner": "_rts_image_zero",
+      "offset": 61360,
+      "bytes": 46,
+      "native_address": 268693424,
+      "source_storage_bytes": 46,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_pool_size_profile_1003efe0@physics@nr@@3URtsUnsignedProfile@12@A",
+      "owner": "_rts_image_zero",
+      "offset": 61408,
+      "bytes": 46,
+      "native_address": 268693472,
+      "source_storage_bytes": 46,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_region_exit_guard_1003f00e@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 61454,
+      "bytes": 1,
+      "native_address": 268693518,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_region_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_regions_1003f010@physics@nr@@3PAURtsCustomRegion@12@A",
+      "owner": "_rts_image_zero",
+      "offset": 61456,
+      "bytes": 24832,
+      "native_address": 268693520,
+      "source_storage_bytes": 24832,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_global_mode_10045110@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 86288,
+      "bytes": 1,
+      "native_address": 268718352,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_heap_enabled_10045111@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 86289,
+      "bytes": 1,
+      "native_address": 268718353,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_reserved_bytes_10045114@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 86292,
+      "bytes": 4,
+      "native_address": 268718356,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_capacity.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_physical_bytes_10045118@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 86296,
+      "bytes": 4,
+      "native_address": 268718360,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_memory_capacity.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_large_head_1004511c@physics@nr@@3PAIA",
+      "owner": "_rts_image_zero",
+      "offset": 86300,
+      "bytes": 4,
+      "native_address": 268718364,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_memory_report_peak_10045120@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 86304,
+      "bytes": 1,
+      "native_address": 268718368,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_boolean_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_allocated_bytes_10045124@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 86308,
+      "bytes": 4,
+      "native_address": 268718372,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_peak_bytes_10045128@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 86312,
+      "bytes": 4,
+      "native_address": 268718376,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_allocate_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_custom_missing_provider_1004512c@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 86316,
+      "bytes": 4,
+      "native_address": 268718380,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_custom_memory_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_collection_pool_10048b70@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 101232,
+      "bytes": 4016,
+      "native_address": 268733296,
+      "source_storage_bytes": 4016,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_profile_collection_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_file_tree_storage_1004ce58@physics@nr@@3PAIA",
+      "owner": "_rts_image_zero",
+      "offset": 118360,
+      "bytes": 20,
+      "native_address": 268750424,
+      "source_storage_bytes": 20,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_tree_lifecycle_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_file_tree_guard_1004ce6c@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 118380,
+      "bytes": 1,
+      "native_address": 268750444,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_tree_lifecycle_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_deferred_profile_head_1004ce70@physics@nr@@3PAUSeriesProfileValue@core@nr2003@@A",
+      "owner": "_rts_image_zero",
+      "offset": 118384,
+      "bytes": 4,
+      "native_address": 268750448,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profiles_initialized_1004ce74@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 118388,
+      "bytes": 1,
+      "native_address": 268750452,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profiles_initializing_1004ce75@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 118389,
+      "bytes": 1,
+      "native_address": 268750453,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_cached_profile_file_1004ce78@physics@nr@@3PAXA",
+      "owner": "_rts_image_zero",
+      "offset": 118392,
+      "bytes": 4,
+      "native_address": 268750456,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_cached_profile_id_1004ce7c@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 118396,
+      "bytes": 4,
+      "native_address": 268750460,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_cached_profile_section_1004ce80@physics@nr@@3PAXA",
+      "owner": "_rts_image_zero",
+      "offset": 118400,
+      "bytes": 4,
+      "native_address": 268750464,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_cached_profile_section_name_1004ce84@physics@nr@@3PBDB",
+      "owner": "_rts_image_zero",
+      "offset": 118404,
+      "bytes": 4,
+      "native_address": 268750468,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_defaults_head_1004ce88@physics@nr@@3RCRAXC",
+      "owner": "_rts_image_zero",
+      "offset": 118408,
+      "bytes": 4,
+      "native_address": 268750472,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/menus/rts_profile_defaults_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_mmx_1004d294@network@nr2003@@3EC",
+      "owner": "_rts_image_zero",
+      "offset": 119444,
+      "bytes": 1,
+      "native_address": 268751508,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_sse_1004d295@network@nr2003@@3EC",
+      "owner": "_rts_image_zero",
+      "offset": 119445,
+      "bytes": 1,
+      "native_address": 268751509,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_sse2_1004ea40@network@nr2003@@3EC",
+      "owner": "_rts_image_zero",
+      "offset": 125504,
+      "bytes": 1,
+      "native_address": 268757568,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_runtime_handle_1004ea44@network@nr2003@@3RAXA",
+      "owner": "_rts_image_zero",
+      "offset": 125508,
+      "bytes": 4,
+      "native_address": 268757572,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_runtime_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?stream_source_pool_1004ea50@menus@nr2003@@3PAPAXA",
+      "owner": "_rts_image_zero",
+      "offset": 125520,
+      "bytes": 4,
+      "native_address": 268757584,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/menus/rts_streaming_source_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?stream_source_pool_storage_1004ea58@menus@nr2003@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 125528,
+      "bytes": 40336,
+      "native_address": 268757592,
+      "source_storage_bytes": 40336,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/menus/rts_streaming_source_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_product_version_numbers_10058b30@network@nr2003@@3RCHC",
+      "owner": "_rts_image_zero",
+      "offset": 166704,
+      "bytes": 16,
+      "native_address": 268798768,
+      "source_storage_bytes": 16,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/network/rts_product_version.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_fdiv_bug@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 166724,
+      "bytes": 4,
+      "native_address": 268798788,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_float_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_dll_process_attach_count@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 166728,
+      "bytes": 4,
+      "native_address": 268798792,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_environment_block@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 166732,
+      "bytes": 4,
+      "native_address": 268798796,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_mode_10058b54@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 166740,
+      "bytes": 4,
+      "native_address": 268798804,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_application_type_10058b58@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 166744,
+      "bytes": 4,
+      "native_address": 268798808,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_osver@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 166752,
+      "bytes": 4,
+      "native_address": 268798816,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_winver@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 166756,
+      "bytes": 4,
+      "native_address": 268798820,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_winmajor@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 166760,
+      "bytes": 4,
+      "native_address": 268798824,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_winminor@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 166764,
+      "bytes": 4,
+      "native_address": 268798828,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_argc@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 166768,
+      "bytes": 4,
+      "native_address": 268798832,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_argv@physics@nr@@3PAPADA",
+      "owner": "_rts_image_zero",
+      "offset": 166772,
+      "bytes": 4,
+      "native_address": 268798836,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_environ@physics@nr@@3PAPADA",
+      "owner": "_rts_image_zero",
+      "offset": 166780,
+      "bytes": 4,
+      "native_address": 268798844,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_pgmptr@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 166796,
+      "bytes": 4,
+      "native_address": 268798860,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_callable_exit_10058b94@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 166804,
+      "bytes": 1,
+      "native_address": 268798868,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_exit_in_progress_10058b98@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 166808,
+      "bytes": 4,
+      "native_address": 268798872,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_process_exit_10058b9c@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 166812,
+      "bytes": 4,
+      "native_address": 268798876,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_stream_buffer_requests_10058ba0@physics@nr@@3IC",
+      "owner": "_rts_image_zero",
+      "offset": 166816,
+      "bytes": 4,
+      "native_address": 268798880,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_scan_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_static_lock_10058ba8@physics@nr@@3U_RTL_CRITICAL_SECTION@@A",
+      "owner": "_rts_image_zero",
+      "offset": 166824,
+      "bytes": 24,
+      "native_address": 268798888,
+      "source_storage_bytes": 24,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_static_lock_10058bc0@physics@nr@@3U_RTL_CRITICAL_SECTION@@A",
+      "owner": "_rts_image_zero",
+      "offset": 166848,
+      "bytes": 24,
+      "native_address": 268798912,
+      "source_storage_bytes": 24,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_static_lock_10058bd8@physics@nr@@3U_RTL_CRITICAL_SECTION@@A",
+      "owner": "_rts_image_zero",
+      "offset": 166872,
+      "bytes": 24,
+      "native_address": 268798936,
+      "source_storage_bytes": 24,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_static_lock_10058bf0@physics@nr@@3U_RTL_CRITICAL_SECTION@@A",
+      "owner": "_rts_image_zero",
+      "offset": 166896,
+      "bytes": 24,
+      "native_address": 268798960,
+      "source_storage_bytes": 24,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_locale_ids_10058c1c@physics@nr@@3PAIA",
+      "owner": "_rts_image_zero",
+      "offset": 166940,
+      "bytes": 24,
+      "native_address": 268799004,
+      "source_storage_bytes": 24,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_locale_codepage@physics@nr@@3IC",
+      "owner": "_rts_image_zero",
+      "offset": 166964,
+      "bytes": 4,
+      "native_address": 268799028,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_wrappers_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_lcmap_api@physics@nr@@3HC",
+      "owner": "_rts_image_zero",
+      "offset": 166972,
+      "bytes": 4,
+      "native_address": 268799036,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_wrappers_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_module_filename@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 166976,
+      "bytes": 260,
+      "native_address": 268799040,
+      "source_storage_bytes": 260,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_environment_api@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 167236,
+      "bytes": 4,
+      "native_address": 268799300,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_banner_callback_10058d48@physics@nr@@3P6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 167240,
+      "bytes": 4,
+      "native_address": 268799304,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_old_empty_pages_10058d4c@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 167244,
+      "bytes": 4,
+      "native_address": 268799308,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_backends_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_pnhHeap@physics@nr@@3R6AHI@ZA",
+      "owner": "_rts_image_zero",
+      "offset": 167248,
+      "bytes": 4,
+      "native_address": 268799312,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_thread_allocation_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_new_handler_mode_10058d54@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 167252,
+      "bytes": 4,
+      "native_address": 268799316,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_character_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_string_type_api@physics@nr@@3HC",
+      "owner": "_rts_image_zero",
+      "offset": 167256,
+      "bytes": 4,
+      "native_address": 268799320,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_wrappers_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_mbcp_default@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 167364,
+      "bytes": 4,
+      "native_address": 268799428,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_multibyte_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_message_box_10058dc8@physics@nr@@3P6GHXZA",
+      "owner": "_rts_image_zero",
+      "offset": 167368,
+      "bytes": 4,
+      "native_address": 268799432,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_active_window_10058dcc@physics@nr@@3P6GHXZA",
+      "owner": "_rts_image_zero",
+      "offset": 167372,
+      "bytes": 4,
+      "native_address": 268799436,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_last_active_popup_10058dd0@physics@nr@@3P6GHXZA",
+      "owner": "_rts_image_zero",
+      "offset": 167376,
+      "bytes": 4,
+      "native_address": 268799440,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_file_pool_guard_10058f35@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 167733,
+      "bytes": 1,
+      "native_address": 268799797,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_tree_lifecycle_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_guard_10058f36@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 167734,
+      "bytes": 1,
+      "native_address": 268799798,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_node_pool_guard_10058f37@physics@nr@@3EA",
+      "owner": "_rts_image_zero",
+      "offset": 167735,
+      "bytes": 1,
+      "native_address": 268799799,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_tree_lifecycle_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_persistent_registration_guard_10058f96@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167830,
+      "bytes": 1,
+      "native_address": 268799894,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_persistent_service_guards.asm",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_persistent_registration_guard_10058f97@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167831,
+      "bytes": 1,
+      "native_address": 268799895,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_persistent_service_guards.asm",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?persistent_id_pool_guard_10058ff5@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167925,
+      "bytes": 1,
+      "native_address": 268799989,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_archive_pool_guards.asm",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?persistent_name_pool_guard_10058ff6@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167926,
+      "bytes": 1,
+      "native_address": 268799990,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_archive_pool_guards.asm",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_mbcodepage@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 167936,
+      "bytes": 4,
+      "native_address": 268800000,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_multibyte_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_mbulinfo@physics@nr@@3PAIA",
+      "owner": "_rts_image_zero",
+      "offset": 167952,
+      "bytes": 12,
+      "native_address": 268800016,
+      "source_storage_bytes": 12,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_multibyte_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_ismbcodepage@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 167964,
+      "bytes": 4,
+      "native_address": 268800028,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_multibyte_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_mbcasemap@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167968,
+      "bytes": 256,
+      "native_address": 268800032,
+      "source_storage_bytes": 256,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_multibyte_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_mbctype@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 168224,
+      "bytes": 257,
+      "native_address": 268800288,
+      "source_storage_bytes": 257,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_mblcid@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 168484,
+      "bytes": 4,
+      "native_address": 268800548,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_multibyte_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_small_heap_capacity_10059228@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 168488,
+      "bytes": 4,
+      "native_address": 268800552,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_small_heap_group_1005922c@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 168492,
+      "bytes": 4,
+      "native_address": 268800556,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_backends_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_small_heap_cursor_10059230@physics@nr@@3PAXA",
+      "owner": "_rts_image_zero",
+      "offset": 168496,
+      "bytes": 4,
+      "native_address": 268800560,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_small_heap_unused_10059238@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 168504,
+      "bytes": 4,
+      "native_address": 268800568,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_small_heap_count_1005923c@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 168508,
+      "bytes": 4,
+      "native_address": 268800572,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_small_heap_entries_10059240@physics@nr@@3PAXA",
+      "owner": "_rts_image_zero",
+      "offset": 168512,
+      "bytes": 4,
+      "native_address": 268800576,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_small_heap_threshold_10059244@physics@nr@@3IA",
+      "owner": "_rts_image_zero",
+      "offset": 168516,
+      "bytes": 4,
+      "native_address": 268800580,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_heap_handle_10059248@physics@nr@@3PAXA",
+      "owner": "_rts_image_zero",
+      "offset": 168520,
+      "bytes": 4,
+      "native_address": 268800584,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_heap_mode_1005924c@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 168524,
+      "bytes": 4,
+      "native_address": 268800588,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_heap_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_locale_writers_10059250@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 168528,
+      "bytes": 4,
+      "native_address": 268800592,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_profile_locale_readers_10059254@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 168532,
+      "bytes": 4,
+      "native_address": 268800596,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_profile_locale_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_lowio_pages_10059260@physics@nr@@3RCRAXC",
+      "owner": "_rts_image_zero",
+      "offset": 168544,
+      "bytes": 256,
+      "native_address": 268800608,
+      "source_storage_bytes": 256,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_stdio_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_lowio_limit_10059360@physics@nr@@3IC",
+      "owner": "_rts_image_zero",
+      "offset": 168800,
+      "bytes": 4,
+      "native_address": 268800864,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_stdio_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_stream_table_10059364@physics@nr@@3RCRAURtsFile@12@C",
+      "owner": "_rts_image_zero",
+      "offset": 168804,
+      "bytes": 4,
+      "native_address": 268800868,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_stdio_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_stdin_buffer_10059380@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 168832,
+      "bytes": 4096,
+      "native_address": 268800896,
+      "source_storage_bytes": 4096,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_stdio_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_stream_limit_1005a380@physics@nr@@3HC",
+      "owner": "_rts_image_zero",
+      "offset": 172928,
+      "bytes": 4,
+      "native_address": 268804992,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_stdio_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_environment_initialized@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 172932,
+      "bytes": 4,
+      "native_address": 268804996,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_mbctable_initialized@physics@nr@@3HA",
+      "owner": "_rts_image_zero",
+      "offset": 172936,
+      "bytes": 4,
+      "native_address": 268805000,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_onexit_end_1005a38c@physics@nr@@3PAP6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 172940,
+      "bytes": 4,
+      "native_address": 268805004,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_onexit_begin_1005a390@physics@nr@@3PAP6AXXZA",
+      "owner": "_rts_image_zero",
+      "offset": 172944,
+      "bytes": 4,
+      "native_address": 268805008,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_error_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_acmdln@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 172948,
+      "bytes": 4,
+      "native_address": 268805012,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-retained-strong-COFF-name",
+      "source_path": "src/physics/rts_native_crt_startup_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_locale_info_w_api@physics@nr@@3HC",
+      "owner": "_rts_image_zero",
+      "offset": 167612,
+      "bytes": 4,
+      "native_address": 268799676,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "explicit-current-addition-with-actual-COFF-spelling",
+      "source_path": "src/physics/rts_profile_locale_wrappers_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_locale_info_a_api@physics@nr@@3HC",
+      "owner": "_rts_image_zero",
+      "offset": 167616,
+      "bytes": 4,
+      "native_address": 268799680,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "explicit-current-addition-with-actual-COFF-spelling",
+      "source_path": "src/physics/rts_profile_locale_wrappers_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_locale_info_numeric_scratch_10058dec@physics@nr@@3PA_WA",
+      "owner": "_rts_image_zero",
+      "offset": 167404,
+      "bytes": 8,
+      "native_address": 268799468,
+      "source_storage_bytes": 8,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "explicit-current-addition-with-actual-COFF-spelling",
+      "source_path": "src/physics/rts_profile_locale_wrappers_data.cpp",
+      "stale_source_binding": true
+    },
+    {
+      "name": "?rts_error_device_1002b234@network@nr2003@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 564,
+      "bytes": 0,
+      "native_address": 268612148,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_error_console.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_exists_mode_1002b2a0@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 672,
+      "bytes": 0,
+      "native_address": 268612256,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_file_dispatch_closure.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_mode_log_1002b2f8@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 760,
+      "bytes": 0,
+      "native_address": 268612344,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_file_dispatch_closure.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_mode_log_1002b300@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 768,
+      "bytes": 0,
+      "native_address": 268612352,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_file_dispatch_closure.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_path_separator_1002b30c@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 780,
+      "bytes": 0,
+      "native_address": 268612364,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_profile_file_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_open_log_1002b310@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 784,
+      "bytes": 0,
+      "native_address": 268612368,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_profile_file_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_directory_mode_1002b3c8@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 968,
+      "bytes": 0,
+      "native_address": 268612552,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_manager.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_config_probe_1002b3d4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 980,
+      "bytes": 0,
+      "native_address": 268612564,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_lifecycle.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_config_name_1002b3dc@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 988,
+      "bytes": 0,
+      "native_address": 268612572,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_lifecycle.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_close_log_1002b3e4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 996,
+      "bytes": 0,
+      "native_address": 268612580,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_cached_log_1002b3ec@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1004,
+      "bytes": 0,
+      "native_address": 268612588,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_report_measure_1002b3f4@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1012,
+      "bytes": 0,
+      "native_address": 268612596,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_report_prefix_1002b400@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1024,
+      "bytes": 0,
+      "native_address": 268612608,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_report_newline_1002b40a@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1034,
+      "bytes": 0,
+      "native_address": 268612618,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_open_log_1002b40c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1036,
+      "bytes": 0,
+      "native_address": 268612620,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_log_prefix_1002b414@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1044,
+      "bytes": 0,
+      "native_address": 268612628,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_manager.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_main_name_1002b41c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1052,
+      "bytes": 0,
+      "native_address": 268612636,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_manager.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_name_suffix_1002b428@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 1064,
+      "bytes": 0,
+      "native_address": 268612648,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_manager.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_path_separator_1002b42e@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 1070,
+      "bytes": 0,
+      "native_address": 268612654,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_profile_file_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_alternate_separator_1002b430@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 1072,
+      "bytes": 0,
+      "native_address": 268612656,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_profile_file_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_log_contents_1002b460@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1120,
+      "bytes": 0,
+      "native_address": 268612704,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_manager.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_key_allocation_name_1002b478@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1144,
+      "bytes": 0,
+      "native_address": 268612728,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_key_tree.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_key_source_name_1002b488@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 1160,
+      "bytes": 0,
+      "native_address": 268612744,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_key_tree.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_collection_separator_1002ba06@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2566,
+      "bytes": 0,
+      "native_address": 268614150,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_profile_collection.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_collection_separator_1002ba08@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2568,
+      "bytes": 0,
+      "native_address": 268614152,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_profile_collection.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_collection_number_format_1002ba0c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2572,
+      "bytes": 0,
+      "native_address": 268614156,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_profile_collection.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_initial_section_1002bb14@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2836,
+      "bytes": 0,
+      "native_address": 268614420,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/menus/rts_profile_save.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_section_format_1002bb18@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2840,
+      "bytes": 0,
+      "native_address": 268614424,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/menus/rts_profile_save.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_key_format_1002bb24@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2852,
+      "bytes": 0,
+      "native_address": 268614436,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/menus/rts_profile_save.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_value_format_1002bb28@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2856,
+      "bytes": 0,
+      "native_address": 268614440,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/menus/rts_profile_save.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_padding_format_1002bb2c@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2860,
+      "bytes": 0,
+      "native_address": 268614444,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/menus/rts_profile_save.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_description_format_1002bb30@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2864,
+      "bytes": 0,
+      "native_address": 268614448,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/menus/rts_profile_save.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_newline_format_1002bb38@physics@nr@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 2872,
+      "bytes": 0,
+      "native_address": 268614456,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/menus/rts_profile_save.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_product_name_1002bbe8@network@nr2003@@3PADA",
+      "owner": "_rts_image_prefix",
+      "offset": 3048,
+      "bytes": 0,
+      "native_address": 268614632,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_product_version.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_error_window_1002bcac@network@nr2003@@3RCEC",
+      "owner": "_rts_image_prefix",
+      "offset": 3244,
+      "bytes": 0,
+      "native_address": 268614828,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_error_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_error_hex_1002bcb1@network@nr2003@@3SDED",
+      "owner": "_rts_image_prefix",
+      "offset": 3249,
+      "bytes": 0,
+      "native_address": 268614833,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_error_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_error_disabled_1002bcc1@network@nr2003@@3RCEC",
+      "owner": "_rts_image_prefix",
+      "offset": 3265,
+      "bytes": 0,
+      "native_address": 268614849,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_error_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_bad_lowio_1002cd08@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 7432,
+      "bytes": 0,
+      "native_address": 268619016,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_native_scan.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_loading_abort_state_1002fd8c@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 19852,
+      "bytes": 0,
+      "native_address": 268631436,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_loading_head.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_public_explode_work_1002fe08@physics@nr@@3PAEA",
+      "owner": "_rts_image_prefix",
+      "offset": 19976,
+      "bytes": 0,
+      "native_address": 268631560,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_public_compressed.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_public_implode_work_10032f40@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 12096,
+      "bytes": 0,
+      "native_address": 268644160,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_public_compressed.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_buffer_head_1003bd18@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 48408,
+      "bytes": 0,
+      "native_address": 268680472,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_decode_cache_1003bd1c@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 48412,
+      "bytes": 0,
+      "native_address": 268680476,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_decode_enabled_1003bd20@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 48416,
+      "bytes": 0,
+      "native_address": 268680480,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_failed_load_callback_1003bdf0@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 48624,
+      "bytes": 0,
+      "native_address": 268680688,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_profile_file_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_log_name_1003bdf4@network@nr2003@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 48628,
+      "bytes": 0,
+      "native_address": 268680692,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_runtime_file_lifecycle.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_directory_alternate_root_1003bdf8@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 48632,
+      "bytes": 0,
+      "native_address": 268680696,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_directory_change.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_directory_alternate_base_1003c1fc@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 49660,
+      "bytes": 0,
+      "native_address": 268681724,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_directory_change.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_extension_1003c200@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 49664,
+      "bytes": 0,
+      "native_address": 268681728,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_manager.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_pattern_1003c400@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 50176,
+      "bytes": 0,
+      "native_address": 268682240,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_manager.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_drive_prefix_1003c600@network@nr2003@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 50688,
+      "bytes": 0,
+      "native_address": 268682752,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_runtime_file_lifecycle.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_start_directory_1003c608@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 50696,
+      "bytes": 0,
+      "native_address": 268682760,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_startup_providers.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_directory_stack_1003ced8@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 52952,
+      "bytes": 0,
+      "native_address": 268685016,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_directory_state.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_iterator_1003dee0@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 57056,
+      "bytes": 0,
+      "native_address": 268689120,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_manager.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_current_1003dee4@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 57060,
+      "bytes": 0,
+      "native_address": 268689124,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_manager.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_started_1003dee8@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 57064,
+      "bytes": 0,
+      "native_address": 268689128,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_lifecycle.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_owns_files_1003dee9@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 57065,
+      "bytes": 0,
+      "native_address": 268689129,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_lifecycle.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_primary_drive_1003deec@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 57068,
+      "bytes": 0,
+      "native_address": 268689132,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_profile_file_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_alternate_enabled_1003def0@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 57072,
+      "bytes": 0,
+      "native_address": 268689136,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_profile_file_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_alternate_drive_1003def4@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 57076,
+      "bytes": 0,
+      "native_address": 268689140,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_profile_file_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_alternate_active_1003def8@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 57080,
+      "bytes": 0,
+      "native_address": 268689144,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_profile_file_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_runtime_program_profile_10046fe0@network@nr2003@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 94176,
+      "bytes": 0,
+      "native_address": 268726240,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_runtime_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_collection_global_1004b5e8@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 112104,
+      "bytes": 0,
+      "native_address": 268744168,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_profile_collection.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_collection_names_1004b630@physics@nr@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 112176,
+      "bytes": 0,
+      "native_address": 268744240,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_profile_collection.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_runtime_directory_1004ce90@network@nr2003@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 118416,
+      "bytes": 0,
+      "native_address": 268750480,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_runtime_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_runtime_debug_memory_1004d298@network@nr2003@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 119448,
+      "bytes": 0,
+      "native_address": 268751512,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_runtime_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_runtime_executable_1004e238@network@nr2003@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 123448,
+      "bytes": 0,
+      "native_address": 268755512,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_runtime_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_runtime_command_1004ea48@network@nr2003@@3PADA",
+      "owner": "_rts_image_zero",
+      "offset": 125512,
+      "bytes": 0,
+      "native_address": 268757576,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_runtime_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_product_startup_receiver_10058b2c@network@nr2003@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 166700,
+      "bytes": 0,
+      "native_address": 268798764,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_product_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_permission_mask_10058b5c@physics@nr@@3IC",
+      "owner": "_rts_image_zero",
+      "offset": 166748,
+      "bytes": 0,
+      "native_address": 268798812,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_native_descriptor_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_stream_temporary_buffers_10058c08@physics@nr@@3RCRADC",
+      "owner": "_rts_image_zero",
+      "offset": 166920,
+      "bytes": 0,
+      "native_address": 268798984,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/network/rts_runtime_stdio_buffer.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_stream_commit_mode_10058d5c@physics@nr@@3IC",
+      "owner": "_rts_image_zero",
+      "offset": 167260,
+      "bytes": 0,
+      "native_address": 268799324,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_native_stream_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_file_default_mode_10058de8@physics@nr@@3IC",
+      "owner": "_rts_image_zero",
+      "offset": 167400,
+      "bytes": 0,
+      "native_address": 268799464,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_native_descriptor_open.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_node_pool_storage_10058ee0@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167648,
+      "bytes": 0,
+      "native_address": 268799712,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_tree_lifecycle.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_file_pool_storage_10058f00@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167680,
+      "bytes": 0,
+      "native_address": 268799744,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_tree_lifecycle.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_profile_section_pool_storage_10058f20@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167712,
+      "bytes": 0,
+      "native_address": 268799776,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_tree_lifecycle.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_key_allocator_10058f40@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167744,
+      "bytes": 0,
+      "native_address": 268799808,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_key_tree.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_key_guard_10058f67@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167783,
+      "bytes": 0,
+      "native_address": 268799847,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_key_tree.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_cache_allocator_10058f80@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167808,
+      "bytes": 0,
+      "native_address": 268799872,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_archive_cache_guard_10058f95@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167829,
+      "bytes": 0,
+      "native_address": 268799893,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_archive_file.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?persistent_id_pool_10058fa0@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167840,
+      "bytes": 0,
+      "native_address": 268799904,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_persistent_transfer.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?persistent_name_pool_10058fc0@physics@nr@@3PAEA",
+      "owner": "_rts_image_zero",
+      "offset": 167872,
+      "bytes": 0,
+      "native_address": 268799936,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_persistent_transfer.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_raw_dll_main_1005a398@physics@nr@@3P6GHPAUHINSTANCE__@@IPAX@ZA",
+      "owner": "_rts_image_zero",
+      "offset": 172952,
+      "bytes": 0,
+      "native_address": 268805016,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "actual-two-compiler-direct-address-proof",
+      "source_path": "src/physics/rts_native_crt_startup.h",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_additional_setup_1003bd24",
+      "owner": "_rts_image_zero",
+      "offset": 48420,
+      "bytes": 1,
+      "native_address": 268680484,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_system_profile_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_request_result_1003bd28",
+      "owner": "_rts_image_zero",
+      "offset": 48424,
+      "bytes": 4,
+      "native_address": 268680488,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_system_profile_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_request_low_1003bd28",
+      "owner": "_rts_image_zero",
+      "offset": 48424,
+      "bytes": 2,
+      "native_address": 268680488,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_system_profile_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_request_high_1003bd2a",
+      "owner": "_rts_image_zero",
+      "offset": 48426,
+      "bytes": 2,
+      "native_address": 268680490,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_system_profile_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_request_high_byte_1003bd2a",
+      "owner": "_rts_image_zero",
+      "offset": 48426,
+      "bytes": 1,
+      "native_address": 268680490,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_system_profile_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_request_disabled_1003bd2c",
+      "owner": "_rts_image_zero",
+      "offset": 48428,
+      "bytes": 1,
+      "native_address": 268680492,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_system_profile_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_confidentiality_text_1003bd2d",
+      "owner": "_rts_image_zero",
+      "offset": 48429,
+      "bytes": 1,
+      "native_address": 268680493,
+      "source_storage_bytes": 1,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_system_profile_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_system_probe_name_1002b21c",
+      "owner": "_rts_image_prefix",
+      "offset": 540,
+      "bytes": 10,
+      "native_address": 268612124,
+      "source_storage_bytes": 10,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_system_profile_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_filename_forbidden_1002b2a4",
+      "owner": "_rts_image_prefix",
+      "offset": 676,
+      "bytes": 10,
+      "native_address": 268612260,
+      "source_storage_bytes": 10,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_public_file_operations.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_reserved_filenames_1002b2b0",
+      "owner": "_rts_image_prefix",
+      "offset": 688,
+      "bytes": 28,
+      "native_address": 268612272,
+      "source_storage_bytes": 28,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_public_file_operations.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_public_error_mode_1002b238",
+      "owner": "_rts_image_prefix",
+      "offset": 568,
+      "bytes": 4,
+      "native_address": 268612152,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_public_error_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_public_error_stream_1003bd54",
+      "owner": "_rts_image_zero",
+      "offset": 48468,
+      "bytes": 4,
+      "native_address": 268680532,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_public_error_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_public_error_newline_1002b242",
+      "owner": "_rts_image_prefix",
+      "offset": 578,
+      "bytes": 2,
+      "native_address": 268612162,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_public_error_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_public_error_caption_1002b244",
+      "owner": "_rts_image_prefix",
+      "offset": 580,
+      "bytes": 9,
+      "native_address": 268612164,
+      "source_storage_bytes": 9,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_public_error_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_public_error_line_format_1002b250",
+      "owner": "_rts_image_prefix",
+      "offset": 592,
+      "bytes": 4,
+      "native_address": 268612176,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_public_error_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_public_fatal_newline_1002b254",
+      "owner": "_rts_image_prefix",
+      "offset": 596,
+      "bytes": 2,
+      "native_address": 268612180,
+      "source_storage_bytes": 2,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_public_error_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_public_fatal_caption_1002b258",
+      "owner": "_rts_image_prefix",
+      "offset": 600,
+      "bytes": 14,
+      "native_address": 268612184,
+      "source_storage_bytes": 14,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/physics/rts_public_error_exports.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_trim_set_1002bb90",
+      "owner": "_rts_image_prefix",
+      "offset": 2960,
+      "bytes": 3,
+      "native_address": 268614544,
+      "source_storage_bytes": 3,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/network/rts_product_version_queries.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_version_query_prefix_1002bc78",
+      "owner": "_rts_image_prefix",
+      "offset": 3192,
+      "bytes": 26,
+      "native_address": 268614776,
+      "source_storage_bytes": 26,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "verified-native-data-operand",
+      "source_path": "src/network/rts_product_version_queries.cpp",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1002b23c",
+      "owner": "_rts_image_prefix",
+      "offset": 572,
+      "bytes": 0,
+      "native_address": 268612156,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1002b618",
+      "owner": "_rts_image_prefix",
+      "offset": 1560,
+      "bytes": 0,
+      "native_address": 268613144,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_exported_profile_ptr_1002b618@physics@nr@@3PAVProgramProfile@@A",
+      "owner": "_rts_image_prefix",
+      "offset": 1560,
+      "bytes": 4,
+      "native_address": 268613144,
+      "source_storage_bytes": 4,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "named-program-profile-pointer-export",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd30",
+      "owner": "_rts_image_zero",
+      "offset": 48432,
+      "bytes": 0,
+      "native_address": 268680496,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd34",
+      "owner": "_rts_image_zero",
+      "offset": 48436,
+      "bytes": 0,
+      "native_address": 268680500,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd38",
+      "owner": "_rts_image_zero",
+      "offset": 48440,
+      "bytes": 0,
+      "native_address": 268680504,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd3c",
+      "owner": "_rts_image_zero",
+      "offset": 48444,
+      "bytes": 0,
+      "native_address": 268680508,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd40",
+      "owner": "_rts_image_zero",
+      "offset": 48448,
+      "bytes": 0,
+      "native_address": 268680512,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd44",
+      "owner": "_rts_image_zero",
+      "offset": 48452,
+      "bytes": 0,
+      "native_address": 268680516,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd48",
+      "owner": "_rts_image_zero",
+      "offset": 48456,
+      "bytes": 0,
+      "native_address": 268680520,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd4c",
+      "owner": "_rts_image_zero",
+      "offset": 48460,
+      "bytes": 0,
+      "native_address": 268680524,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd50",
+      "owner": "_rts_image_zero",
+      "offset": 48464,
+      "bytes": 0,
+      "native_address": 268680528,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd58",
+      "owner": "_rts_image_zero",
+      "offset": 48472,
+      "bytes": 0,
+      "native_address": 268680536,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd5c",
+      "owner": "_rts_image_zero",
+      "offset": 48476,
+      "bytes": 0,
+      "native_address": 268680540,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd60",
+      "owner": "_rts_image_zero",
+      "offset": 48480,
+      "bytes": 0,
+      "native_address": 268680544,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd64",
+      "owner": "_rts_image_zero",
+      "offset": 48484,
+      "bytes": 0,
+      "native_address": 268680548,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd68",
+      "owner": "_rts_image_zero",
+      "offset": 48488,
+      "bytes": 0,
+      "native_address": 268680552,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd6c",
+      "owner": "_rts_image_zero",
+      "offset": 48492,
+      "bytes": 0,
+      "native_address": 268680556,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_1003bd70",
+      "owner": "_rts_image_zero",
+      "offset": 48496,
+      "bytes": 0,
+      "native_address": 268680560,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "_rts_exported_data_10046fe0",
+      "owner": "_rts_image_zero",
+      "offset": 94176,
+      "bytes": 0,
+      "native_address": 268726240,
+      "source_storage_bytes": 0,
+      "crosses_prefix_bss_boundary": false,
+      "authority": "native-export-address-only",
+      "source_path": "tools/make-rts-image-data.py",
+      "stale_source_binding": false
+    },
+    {
+      "name": "?rts_format_null_text_10025560@network@nr2003@@3QBDB",
+      "owner": "_rts_text_10025560",
+      "offset": 0,
+      "bytes": 0,
+      "native_address": 268588384,
+      "authority": "retained-external-readonly-expression"
+    },
+    {
+      "name": "?rts_format_null_wide_10025550@network@nr2003@@3QB_WB",
+      "owner": "_rts_text_10025550",
+      "offset": 0,
+      "bytes": 0,
+      "native_address": 268588368,
+      "authority": "retained-external-readonly-expression"
+    }
+  ]
+}

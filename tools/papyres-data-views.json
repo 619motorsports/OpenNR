@@ -1,0 +1,82 @@
+{
+  "owners": [
+    {
+      "name": "_papyres_prefix_10006000",
+      "bytes": 12576
+    },
+    {
+      "name": "_papyres_readonly_10005100",
+      "bytes": 752
+    },
+    {
+      "name": "_papyres_readonly_10005438",
+      "bytes": 60
+    },
+    {
+      "name": "_papyres_readonly_100054a4",
+      "bytes": 292
+    }
+  ],
+  "views": [
+    {
+      "name": "?image_data_10006000@resource@runtime@nr2003@@3PAEA",
+      "owner": "_papyres_prefix_10006000",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?runtime_caption_1000538c@resource@runtime@nr2003@@3QBDB",
+      "owner": "_papyres_readonly_10005100",
+      "offset": 652,
+      "bytes": 0
+    },
+    {
+      "name": "?runtime_separator_100053b4@resource@runtime@nr2003@@3QBDB",
+      "owner": "_papyres_readonly_10005100",
+      "offset": 692,
+      "bytes": 0
+    },
+    {
+      "name": "?runtime_prefix_100053b8@resource@runtime@nr2003@@3QBDB",
+      "owner": "_papyres_readonly_10005100",
+      "offset": 696,
+      "bytes": 0
+    },
+    {
+      "name": "?runtime_ellipsis_100053d4@resource@runtime@nr2003@@3QBDB",
+      "owner": "_papyres_readonly_10005100",
+      "offset": 724,
+      "bytes": 0
+    },
+    {
+      "name": "?unknown_program_100053d8@resource@runtime@nr2003@@3QBDB",
+      "owner": "_papyres_readonly_10005100",
+      "offset": 728,
+      "bytes": 0
+    },
+    {
+      "name": "?last_popup_name_10005438@resource@runtime@nr2003@@3QBDB",
+      "owner": "_papyres_readonly_10005438",
+      "offset": 0,
+      "bytes": 0
+    },
+    {
+      "name": "?active_window_name_1000544c@resource@runtime@nr2003@@3QBDB",
+      "owner": "_papyres_readonly_10005438",
+      "offset": 20,
+      "bytes": 0
+    },
+    {
+      "name": "?message_box_name_1000545c@resource@runtime@nr2003@@3QBDB",
+      "owner": "_papyres_readonly_10005438",
+      "offset": 36,
+      "bytes": 0
+    },
+    {
+      "name": "?user_library_name_10005468@resource@runtime@nr2003@@3QBDB",
+      "owner": "_papyres_readonly_10005438",
+      "offset": 48,
+      "bytes": 0
+    }
+  ]
+}

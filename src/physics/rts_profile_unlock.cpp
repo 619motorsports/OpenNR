@@ -1,0 +1,18 @@
+#include "rts_profile_locale.h"
+#include <intrin.h>
+
+extern "C" decltype(&::LeaveCriticalSection) volatile rts_lock_leave_import;
+#pragma comment(linker, "/alternatename:_rts_lock_leave_import=__imp__LeaveCriticalSection@4")
+
+namespace nr::physics {
+
+// RTS 1001A84D, 21 bytes. Capture the original argument before the live slot read.
+void __cdecl rts_profile_unlock_1001a84d(std::int32_t) {
+    using Word = std::uint32_t;
+    const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
+    const Word slot = reinterpret_cast<Word>(rts_profile_lock_table_1002cae0) + index * 4u;
+    auto* entry = *reinterpret_cast<CRITICAL_SECTION* volatile*>(slot);
+    rts_lock_leave_import(entry);
+}
+
+}

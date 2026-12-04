@@ -1,0 +1,19 @@
+EXPORTS
+    ??0Archive@@QAE@XZ=@config_construct_archive_00401130@4 @1
+    ??0ArchiveHashEntry@@QAE@PAXJPAV0@@Z=@config_construct_hash_entry_00401110@20 @2
+    ??0PersistentLoadingInfo@@QAE@PBDP6APAVPersistentObject@@XZ@Z=@config_construct_loading_info_004010c0@16 @3
+    ??0PersistentObject@@QAE@XZ=@config_construct_persistent_00401070@4 @4
+    ??1Archive@@QAE@XZ=@config_destroy_archive_004011a0@4 @5
+    ??1PersistentObject@@MAE@XZ=@config_destroy_persistent_00401090@4 @6
+    ?GetFileName@ProgramProfile@@QAEPBDXZ=@config_profile_filename_00401040@4 @7
+    ?SetFileName@ProgramProfile@@QAEXPBD@Z=@config_set_profile_filename_00401050@12 @8
+    ?addRef@PersistentObject@@QAEXXZ=@config_add_persistent_ref_00401080@4 @9
+    ?getClassName@PersistentLoadingInfo@@QBEPBDXZ=@config_loading_name_004010f0@4 @10
+    ?getConstructor@PersistentLoadingInfo@@QAEP6APAVPersistentObject@@XZXZ=@config_loading_factory_00401100@4 @11
+    ?isMustLoadMips@Archive@@QAE_NXZ=@config_archive_get_mips_004012a0@4 @12
+    ?isReading@Archive@@QAE_NXZ=@config_archive_is_reading_00401290@4 @13
+    ?rndInt@@YAHI@Z=?config_random_int_004246c0@config@menus@nr2003@@YAHI@Z @14
+    ?rndNormal@@YANI@Z=?config_random_normal_00424730@config@menus@nr2003@@YAOI@Z @15
+    ?rndSeed@@YAXHI@Z=?config_seed_004246a0@config@menus@nr2003@@YAXHI@Z @16
+    ?rndUniform@@YANI@Z=?config_random_uniform_00424700@config@menus@nr2003@@YAOI@Z @17
+    ?setMustLoadMips@Archive@@QAEX_N@Z=@config_archive_set_mips_004012b0@12 @18

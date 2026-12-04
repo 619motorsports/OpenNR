@@ -1,0 +1,16 @@
+LIBRARY vorbis.dll
+EXPORTS
+    vorbis_info_init
+    vorbis_synthesis
+    vorbis_synthesis_blockin
+    vorbis_synthesis_init
+    vorbis_block_init
+    vorbis_synthesis_pcmout
+    vorbis_comment_init
+    vorbis_synthesis_headerin
+    vorbis_block_clear
+    vorbis_dsp_clear
+    vorbis_info_clear
+    vorbis_comment_clear
+    vorbis_packet_blocksize
+    vorbis_synthesis_read

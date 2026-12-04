@@ -1,0 +1,17 @@
+LIBRARY MSVCRT.dll
+EXPORTS
+    malloc
+    free
+    realloc
+    _adjust_fdiv DATA
+    _initterm
+    _CIpow
+    _CIacos
+    calloc
+    ldexp
+    _strdup
+    memmove
+    floor
+    _ftol
+    qsort
+    toupper

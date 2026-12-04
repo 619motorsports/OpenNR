@@ -1,0 +1,21 @@
+LIBRARY psapi.dll
+EXPORTS
+    EmptyWorkingSet=_PsEmptyWorkingSet@4                          @1
+    EnumDeviceDrivers=_PsEnumDeviceDrivers@12                      @2
+    EnumProcessModules=_PsEnumProcessModules@16                    @3
+    EnumProcesses=_PsEnumProcesses@12                              @4
+    GetDeviceDriverBaseNameA=_PsGetDeviceDriverBaseNameA@12          @5
+    GetDeviceDriverBaseNameW=_PsGetDeviceDriverBaseNameW@12          @6
+    GetDeviceDriverFileNameA=_PsGetDeviceDriverFileNameA@12          @7
+    GetDeviceDriverFileNameW=_PsGetDeviceDriverFileNameW@12          @8
+    GetMappedFileNameA=_PsGetMappedFileNameA@16                     @9
+    GetMappedFileNameW=_PsGetMappedFileNameW@16                    @10
+    GetModuleBaseNameA=_PsGetModuleBaseNameA@16                    @11
+    GetModuleBaseNameW=_PsGetModuleBaseNameW@16                    @12
+    GetModuleFileNameExA=_PsGetModuleFileNameExA@16                @13
+    GetModuleFileNameExW=_PsGetModuleFileNameExW@16                @14
+    GetModuleInformation=_PsGetModuleInformation@16               @15
+    GetProcessMemoryInfo=_PsGetProcessMemoryInfo@12               @16
+    GetWsChanges=_PsGetWsChanges@12                               @17
+    InitializeProcessForWsWatch=_PsInitializeProcessForWsWatch@4   @18
+    QueryWorkingSet=_PsQueryWorkingSet@12                         @19
