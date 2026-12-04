@@ -175,13 +175,20 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
           try {
+            $sampleEntries = @($zip.Entries | Select-Object -First 20 -ExpandProperty FullName)
             foreach ($artifact in @('dxc.exe', 'dxcompiler.dll', 'dxil.dll')) {
-              $entryPath = "bin/x86/$artifact"
-              $entry = $zip.GetEntry($entryPath)
+              $pattern = "(^|/)bin/x86/$([regex]::Escape($artifact))$"
+              $entry = $zip.Entries |
+                Where-Object {
+                  $_.Length -gt 0 -and
+                  (($_.FullName -replace '\\', '/').ToLowerInvariant() -match $pattern)
+                } |
+                Select-Object -First 1
               if ($null -eq $entry) {
-                throw "Expected entry '$entryPath' not found in $assetUrl"
+                throw "Expected entry matching 'bin/x86/$artifact' not found in $assetUrl. Sample entries: $($sampleEntries -join ', ')"
               }
               $destPath = Join-Path $dxcCache $artifact
+              Write-Host "Extracting $($entry.FullName) -> $destPath"
               [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $destPath, $true)
             }
           } finally {
