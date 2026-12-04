@@ -345,12 +345,13 @@ Byte render_tile(Byte* scene, Byte* packet, Byte* item) {
             state(0x13, 5);
             state(0x14, 6);
             cull(2);
+            stage(0, 2, 0);
             const auto ambient = begin_shadow_ambient();
             result = draw_other_items(scene, item);
             if (result) {
                 draw_background();
-                stage(0, 2, 2);
             }
+            stage(0, 2, 2);
             snap_origin(dxg_active_renderer_100b5aa0, item, packet, 2);
             install_view(scene, packet);
             state(0x13, 9);

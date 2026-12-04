@@ -3405,8 +3405,10 @@ void __fastcall options_chk_effects_004a26a0(void *self, void *, Word,
 }
 
 // NR2003.exe 004A36D0: chkDynLight -> on_car_shadow_method (PLAYER 636, 0x008956ec).
+// Stock NR2003 uses method 2 ("render lightmaps", matching reset_graphics_default_set_00442290)
+// rather than method 1 ("render world").
 void __fastcall options_chk_dyn_light_004a36d0(void *self, void *, Word checked) {
-  options_profile_write<std::int32_t>(0x008956ecu, checked ? 1 : 0);
+  options_profile_write<std::int32_t>(0x008956ecu, checked ? 2 : 0);
   if (self)
     field<std::uint8_t>(self, 0x329) = 1u;
 }
