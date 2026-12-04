@@ -52,6 +52,8 @@ struct BackendState {
     bool joystick_subsys_init = false;
     bool haptic_subsys_init = false;
     bool initialized = false;
+    bool app_focused = true;
+    std::int32_t active_ffb_axis = -1;
     std::uint32_t count = 0;
     SdlDeviceSlot devices[kMaxDevices]{};
 };
@@ -111,6 +113,26 @@ void close_all_devices_locked(BackendState& s) {
     s.count = 0;
 }
 
+int create_steering_effect(SDL_Haptic* haptic, SDL_HapticEffect& eff) {
+    // Prefer SDL_HAPTIC_STEERING_AXIS: on Windows DirectInput this sets cAxes = 1,
+    // DIEFF_OBJECTOFFSETS | DIEFF_CARTESIAN, and rglDirection[0] = 0, matching stock
+    // NR2003's 1-axis wheel DIEFFECT even on wheels that report 2 FF actuators.
+    eff.constant.direction.type = SDL_HAPTIC_STEERING_AXIS;
+    eff.constant.direction.dir[0] = 0;
+    eff.constant.direction.dir[1] = 0;
+    eff.constant.direction.dir[2] = 0;
+    int id = SDL_CreateHapticEffect(haptic, &eff);
+    if (id >= 0) {
+        return id;
+    }
+
+    eff.constant.direction.type = SDL_HAPTIC_CARTESIAN;
+    eff.constant.direction.dir[0] = 1;
+    eff.constant.direction.dir[1] = 0;
+    eff.constant.direction.dir[2] = 0;
+    return SDL_CreateHapticEffect(haptic, &eff);
+}
+
 void init_device_haptics(SdlDeviceSlot& slot, bool haptic_ready) {
     if (!haptic_ready || !slot.joystick || !SDL_IsJoystickHaptic(slot.joystick)) {
         return;
@@ -124,17 +146,15 @@ void init_device_haptics(SdlDeviceSlot& slot, bool haptic_ready) {
     if (features & SDL_HAPTIC_GAIN) {
         SDL_SetHapticGain(haptic, 100);
     }
+    // Keep driver autocenter enabled until open_axis_feedback() activates FFB
+    // (matching stock NR2003's DIPROP_AUTOCENTER lifecycle).
     if (features & SDL_HAPTIC_AUTOCENTER) {
-        SDL_SetHapticAutocenter(haptic, 0);
+        SDL_SetHapticAutocenter(haptic, 100);
     }
 
     if (features & SDL_HAPTIC_CONSTANT) {
         SDL_HapticEffect eff{};
         eff.type = SDL_HAPTIC_CONSTANT;
-        eff.constant.direction.type = SDL_HAPTIC_CARTESIAN;
-        eff.constant.direction.dir[0] = 1;
-        eff.constant.direction.dir[1] = 0;
-        eff.constant.direction.dir[2] = 0;
         eff.constant.length = SDL_HAPTIC_INFINITY;
         eff.constant.delay = 0;
         eff.constant.button = 0;
@@ -144,7 +164,7 @@ void init_device_haptics(SdlDeviceSlot& slot, bool haptic_ready) {
         eff.constant.attack_level = 0;
         eff.constant.fade_length = 0;
         eff.constant.fade_level = 0;
-        const int id = SDL_CreateHapticEffect(haptic, &eff);
+        const int id = create_steering_effect(haptic, eff);
         if (id >= 0) {
             slot.constant_effect_id = id;
             slot.constant_effect = eff;
@@ -155,12 +175,10 @@ void init_device_haptics(SdlDeviceSlot& slot, bool haptic_ready) {
     if (features & SDL_HAPTIC_SPRING) {
         SDL_HapticEffect eff{};
         eff.type = SDL_HAPTIC_SPRING;
-        eff.condition.direction.type = SDL_HAPTIC_CARTESIAN;
-        eff.condition.direction.dir[0] = 1;
         eff.condition.length = SDL_HAPTIC_INFINITY;
         eff.condition.right_sat[0] = 0xffffu;
         eff.condition.left_sat[0] = 0xffffu;
-        const int id = SDL_CreateHapticEffect(haptic, &eff);
+        const int id = create_steering_effect(haptic, eff);
         if (id >= 0) {
             slot.spring_effect_id = id;
             slot.spring_effect = eff;
@@ -171,12 +189,10 @@ void init_device_haptics(SdlDeviceSlot& slot, bool haptic_ready) {
     if (features & SDL_HAPTIC_DAMPER) {
         SDL_HapticEffect eff{};
         eff.type = SDL_HAPTIC_DAMPER;
-        eff.condition.direction.type = SDL_HAPTIC_CARTESIAN;
-        eff.condition.direction.dir[0] = 1;
         eff.condition.length = SDL_HAPTIC_INFINITY;
         eff.condition.right_sat[0] = 0xffffu;
         eff.condition.left_sat[0] = 0xffffu;
-        const int id = SDL_CreateHapticEffect(haptic, &eff);
+        const int id = create_steering_effect(haptic, eff);
         if (id >= 0) {
             slot.damper_effect_id = id;
             slot.damper_effect = eff;
@@ -254,6 +270,20 @@ void enumerate_devices_locked(BackendState& s) {
         slot.hat_count = accepted_hats;
     }
 
+    // Preserve autocenter-off state on the active FFB device across device refreshes.
+    if (s.active_ffb_axis >= 0) {
+        const auto target = static_cast<std::uint32_t>(s.active_ffb_axis);
+        for (std::uint32_t d = 0; d < s.count; ++d) {
+            SdlDeviceSlot& slot = s.devices[d];
+            if (target >= slot.first_axis && target < slot.first_axis + slot.axis_count) {
+                if (slot.haptic && (SDL_GetHapticFeatures(slot.haptic) & SDL_HAPTIC_AUTOCENTER)) {
+                    SDL_SetHapticAutocenter(slot.haptic, 0);
+                }
+                break;
+            }
+        }
+    }
+
     SDL_free(ids);
 }
 
@@ -312,6 +342,7 @@ void shutdown() {
         SDL_QuitSubSystem(SDL_INIT_JOYSTICK);
         s.joystick_subsys_init = false;
     }
+    s.active_ffb_axis = -1;
     s.initialized = false;
 }
 
@@ -402,10 +433,83 @@ std::uint32_t query_buttons(std::uint32_t mask, bool update_joysticks) {
     return result;
 }
 
-void set_constant_force(std::int32_t axis, float magnitude) {
+bool axis_supports_haptic(std::int32_t axis) {
     BackendState& s = state();
     std::lock_guard<std::mutex> lock(s.mutex);
     if (!s.initialized || !s.haptic_subsys_init) {
+        return false;
+    }
+    SdlDeviceSlot* const slot = find_device_for_axis_locked(s, axis);
+    return slot && slot->haptic && slot->has_constant_force && slot->constant_effect_id >= 0;
+}
+
+bool open_axis_feedback(std::int32_t axis) {
+    BackendState& s = state();
+    std::lock_guard<std::mutex> lock(s.mutex);
+    if (!s.initialized || !s.haptic_subsys_init) {
+        return false;
+    }
+    SdlDeviceSlot* const slot = find_device_for_axis_locked(s, axis);
+    if (!slot || !slot->haptic || !slot->has_constant_force || slot->constant_effect_id < 0) {
+        return false;
+    }
+
+    s.active_ffb_axis = axis;
+    const Uint32 features = SDL_GetHapticFeatures(slot->haptic);
+    if (features & SDL_HAPTIC_AUTOCENTER) {
+        SDL_SetHapticAutocenter(slot->haptic, 0);
+    }
+
+    slot->constant_effect.constant.level = 0;
+    if (SDL_UpdateHapticEffect(slot->haptic, slot->constant_effect_id, &slot->constant_effect)) {
+        if (s.app_focused &&
+            SDL_RunHapticEffect(slot->haptic, slot->constant_effect_id, SDL_HAPTIC_INFINITY)) {
+            slot->constant_running = true;
+        }
+    }
+    return true;
+}
+
+void release_axis_feedback(std::int32_t axis) {
+    BackendState& s = state();
+    std::lock_guard<std::mutex> lock(s.mutex);
+    s.active_ffb_axis = -1;
+    if (!s.initialized || !s.haptic_subsys_init) {
+        return;
+    }
+    SdlDeviceSlot* const slot = find_device_for_axis_locked(s, axis);
+    if (!slot || !slot->haptic) {
+        return;
+    }
+    SDL_StopHapticEffects(slot->haptic);
+    slot->constant_running = false;
+    slot->spring_running = false;
+    slot->damper_running = false;
+    if (SDL_GetHapticFeatures(slot->haptic) & SDL_HAPTIC_AUTOCENTER) {
+        SDL_SetHapticAutocenter(slot->haptic, 100);
+    }
+}
+
+void set_app_focused(bool focused) {
+    BackendState& s = state();
+    std::lock_guard<std::mutex> lock(s.mutex);
+    s.app_focused = focused;
+    if (!focused && s.initialized && s.haptic_subsys_init) {
+        for (std::uint32_t d = 0; d < s.count; ++d) {
+            SdlDeviceSlot& slot = s.devices[d];
+            if (!slot.haptic) continue;
+            SDL_StopHapticEffects(slot.haptic);
+            slot.constant_running = false;
+            slot.spring_running = false;
+            slot.damper_running = false;
+        }
+    }
+}
+
+void set_constant_force(std::int32_t axis, float magnitude) {
+    BackendState& s = state();
+    std::lock_guard<std::mutex> lock(s.mutex);
+    if (!s.initialized || !s.haptic_subsys_init || !s.app_focused) {
         return;
     }
 
@@ -414,10 +518,15 @@ void set_constant_force(std::int32_t axis, float magnitude) {
         return;
     }
 
-    slot->constant_effect.constant.level = scale_signed_16(magnitude);
+    const Sint16 level = scale_signed_16(magnitude);
+    if (slot->constant_running && slot->constant_effect.constant.level == level) {
+        return;
+    }
+
+    slot->constant_effect.constant.level = level;
     if (SDL_UpdateHapticEffect(slot->haptic, slot->constant_effect_id, &slot->constant_effect)) {
         if (!slot->constant_running) {
-            if (SDL_RunHapticEffect(slot->haptic, slot->constant_effect_id, 1)) {
+            if (SDL_RunHapticEffect(slot->haptic, slot->constant_effect_id, SDL_HAPTIC_INFINITY)) {
                 slot->constant_running = true;
             }
         }
@@ -428,7 +537,7 @@ void set_condition_effect(
     std::int32_t axis, float offset, float primary_coefficient, float secondary_coefficient) {
     BackendState& s = state();
     std::lock_guard<std::mutex> lock(s.mutex);
-    if (!s.initialized || !s.haptic_subsys_init) {
+    if (!s.initialized || !s.haptic_subsys_init || !s.app_focused) {
         return;
     }
 
@@ -440,15 +549,21 @@ void set_condition_effect(
     if (slot->has_spring && slot->spring_effect_id >= 0) {
         const Sint16 center = scale_signed_16(offset);
         const Sint16 coeff = scale_signed_16(primary_coefficient);
-        slot->spring_effect.condition.center[0] = center;
-        slot->spring_effect.condition.right_coeff[0] = coeff;
-        slot->spring_effect.condition.left_coeff[0] = coeff;
-        slot->spring_effect.condition.right_sat[0] = scale_unsigned_16(1.0f);
-        slot->spring_effect.condition.left_sat[0] = scale_unsigned_16(1.0f);
-        if (SDL_UpdateHapticEffect(slot->haptic, slot->spring_effect_id, &slot->spring_effect)) {
-            if (!slot->spring_running) {
-                if (SDL_RunHapticEffect(slot->haptic, slot->spring_effect_id, 1)) {
-                    slot->spring_running = true;
+        const Uint16 sat = scale_unsigned_16(1.0f);
+        if (!slot->spring_running ||
+            slot->spring_effect.condition.center[0] != center ||
+            slot->spring_effect.condition.right_coeff[0] != coeff ||
+            slot->spring_effect.condition.left_coeff[0] != coeff) {
+            slot->spring_effect.condition.center[0] = center;
+            slot->spring_effect.condition.right_coeff[0] = coeff;
+            slot->spring_effect.condition.left_coeff[0] = coeff;
+            slot->spring_effect.condition.right_sat[0] = sat;
+            slot->spring_effect.condition.left_sat[0] = sat;
+            if (SDL_UpdateHapticEffect(slot->haptic, slot->spring_effect_id, &slot->spring_effect)) {
+                if (!slot->spring_running) {
+                    if (SDL_RunHapticEffect(slot->haptic, slot->spring_effect_id, SDL_HAPTIC_INFINITY)) {
+                        slot->spring_running = true;
+                    }
                 }
             }
         }
@@ -456,13 +571,17 @@ void set_condition_effect(
 
     if (slot->has_damper && slot->damper_effect_id >= 0) {
         const Sint16 coeff = scale_signed_16(secondary_coefficient);
-        slot->damper_effect.condition.center[0] = 0;
-        slot->damper_effect.condition.right_coeff[0] = coeff;
-        slot->damper_effect.condition.left_coeff[0] = coeff;
-        if (SDL_UpdateHapticEffect(slot->haptic, slot->damper_effect_id, &slot->damper_effect)) {
-            if (!slot->damper_running) {
-                if (SDL_RunHapticEffect(slot->haptic, slot->damper_effect_id, 1)) {
-                    slot->damper_running = true;
+        if (!slot->damper_running ||
+            slot->damper_effect.condition.right_coeff[0] != coeff ||
+            slot->damper_effect.condition.left_coeff[0] != coeff) {
+            slot->damper_effect.condition.center[0] = 0;
+            slot->damper_effect.condition.right_coeff[0] = coeff;
+            slot->damper_effect.condition.left_coeff[0] = coeff;
+            if (SDL_UpdateHapticEffect(slot->haptic, slot->damper_effect_id, &slot->damper_effect)) {
+                if (!slot->damper_running) {
+                    if (SDL_RunHapticEffect(slot->haptic, slot->damper_effect_id, SDL_HAPTIC_INFINITY)) {
+                        slot->damper_running = true;
+                    }
                 }
             }
         }
@@ -488,24 +607,24 @@ void stop_all_effects() {
 void play_all_effects() {
     BackendState& s = state();
     std::lock_guard<std::mutex> lock(s.mutex);
-    if (!s.initialized || !s.haptic_subsys_init) {
+    if (!s.initialized || !s.haptic_subsys_init || !s.app_focused) {
         return;
     }
     for (std::uint32_t d = 0; d < s.count; ++d) {
         SdlDeviceSlot& slot = s.devices[d];
         if (!slot.haptic) continue;
         if (slot.has_constant_force && slot.constant_effect_id >= 0) {
-            if (SDL_RunHapticEffect(slot.haptic, slot.constant_effect_id, 1)) {
+            if (SDL_RunHapticEffect(slot.haptic, slot.constant_effect_id, SDL_HAPTIC_INFINITY)) {
                 slot.constant_running = true;
             }
         }
         if (slot.has_spring && slot.spring_effect_id >= 0) {
-            if (SDL_RunHapticEffect(slot.haptic, slot.spring_effect_id, 1)) {
+            if (SDL_RunHapticEffect(slot.haptic, slot.spring_effect_id, SDL_HAPTIC_INFINITY)) {
                 slot.spring_running = true;
             }
         }
         if (slot.has_damper && slot.damper_effect_id >= 0) {
-            if (SDL_RunHapticEffect(slot.haptic, slot.damper_effect_id, 1)) {
+            if (SDL_RunHapticEffect(slot.haptic, slot.damper_effect_id, SDL_HAPTIC_INFINITY)) {
                 slot.damper_running = true;
             }
         }

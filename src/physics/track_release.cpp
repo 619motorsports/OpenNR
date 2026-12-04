@@ -1,11 +1,9 @@
 #include "track_startup.h"
 #include "network/recording_events.h"
+#include "core/platform_input_sdl3.h"
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "core/platform_input.h"
 #endif
-
-#define DIRECTINPUT_VERSION 0x0700
-#include <dinput.h>
 
 #include <cstddef>
 #include <cstring>
@@ -18,92 +16,6 @@ volatile T& field(std::uint8_t* storage, std::ptrdiff_t offset = 0) {
 
 using Word = std::int32_t;
 using Byte = std::uint8_t;
-struct DeviceAxis {
-    Byte* device;
-    Word index;
-};
-
-// Server 005D1E80 / Main 005D2370 map a handle across the device axis counts.
-DeviceAxis find_device_axis(Byte* context, Word handle) {
-    const auto count = field<Word>(context, 0x1314);
-    auto* device = context + 4;
-    std::uint32_t first = 0;
-    for (Word index = 0; index < count; ++index, device += 0x262) {
-        const auto end = first + static_cast<std::uint32_t>(field<Word>(device, 0xae));
-        if (handle < static_cast<Word>(end))
-            return {device, static_cast<Word>(static_cast<std::uint32_t>(handle) - first)};
-        first = end;
-    }
-    return {nullptr, 0};
-}
-
-bool supports_force_feedback(DeviceAxis axis) {
-    return axis.device && axis.index < field<Word>(axis.device, 0xae) &&
-           field<Byte>(axis.device, 0x112 + axis.index);
-}
-
-// Server 005D2810 / Main 005D2D00 retry Unacquire unless it returns 1.
-HRESULT unacquire_feedback_device(IDirectInputDevice2A* device) {
-    auto status = device->Unacquire();
-    for (unsigned attempt = 1; attempt < 5 && status != S_FALSE; ++attempt)
-        status = device->Unacquire();
-    return status;
-}
-
-HRESULT acquire_feedback_device(IDirectInputDevice2A* device, DWORD autocenter) {
-    const DIPROPDWORD property{{sizeof(DIPROPDWORD), sizeof(DIPROPHEADER), 0, DIPH_DEVICE}, autocenter};
-    device->SetProperty(DIPROP_AUTOCENTER, &property.diph);
-    return device->Acquire();
-}
-
-// Server 005D26C0 / Main 005D2BB0 create and start the selected axis's constant force.
-Word create_constant_force(DeviceAxis axis) {
-    if (axis.index >= field<Word>(axis.device, 0xae)) return 0;
-    auto* const device = field<IDirectInputDevice2A*>(axis.device, 4);
-    if (unacquire_feedback_device(device) < 0 || acquire_feedback_device(device, 0) < 0) return 0;
-
-    static constexpr GUID constant_force_guid{0x13541c20, 0x8e33, 0x11d0,
-                                               {0x9a, 0xd0, 0x00, 0xa0, 0xc9, 0xa0, 0x6e, 0x35}};
-    auto axis_offset = field<DWORD>(axis.device, 0xb2 + axis.index * 4);
-    LONG direction = 0;
-    DICONSTANTFORCE force{};
-    DIEFFECT parameters{};
-    parameters.dwSize = sizeof(parameters);
-    parameters.dwFlags = DIEFF_OBJECTOFFSETS | DIEFF_CARTESIAN;
-    parameters.dwDuration = INFINITE;
-    parameters.dwGain = DI_FFNOMINALMAX;
-    parameters.dwTriggerButton = DIEB_NOTRIGGER;
-    parameters.cAxes = 1;
-    parameters.rgdwAxes = &axis_offset;
-    parameters.rglDirection = &direction;
-    parameters.cbTypeSpecificParams = sizeof(force);
-    parameters.lpvTypeSpecificParams = &force;
-    auto** const slot = reinterpret_cast<IDirectInputEffect**>(axis.device + 0x1e2 + axis.index * 4);
-    const auto status = device->CreateEffect(constant_force_guid, &parameters, slot, nullptr);
-    if (status != S_OK && status != S_FALSE) return 0;
-    auto* const effect = *slot;
-    effect->Download();
-    effect->Start(1, 0);
-    return 1;
-}
-
-// Server 005D2830 / Main 005D2D20 release the effects before restoring autocenter.
-void release_axis_effects(DeviceAxis axis) {
-    if (axis.index >= field<Word>(axis.device, 0xae)) return;
-    auto* const row = axis.device + axis.index * 4;
-    constexpr unsigned slots[]{0x162, 0x1a2, 0x1e2, 0x222};
-    for (auto offset : slots)
-        if (auto* const effect = field<IDirectInputEffect*>(row, offset)) effect->Release();
-    field<IDirectInputEffect*>(row, 0x162) = nullptr;
-    field<IDirectInputEffect*>(row, 0x1e2) = nullptr;
-    field<IDirectInputEffect*>(row, 0x222) = nullptr;
-    field<IDirectInputEffect*>(row, 0x1a2) = nullptr;
-
-    auto* const device = field<IDirectInputDevice2A*>(axis.device, 4);
-    if (unacquire_feedback_device(device) >= 0) acquire_feedback_device(device, 1);
-}
-
-static_assert(sizeof(DIEFFECT) == 0x38);
 } // namespace
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -144,7 +56,6 @@ constexpr auto stop_recording = network::stop_recording_00501b30;
 #endif
 constexpr const volatile auto& platform_active = CHASSIS_SYMBOL(platform_active, 00f5d4f0, 00f5c560);
 constexpr auto& input_direct_mode = CHASSIS_SYMBOL(input_direct_mode, 00f5e844, 00f5d8b4);
-constexpr auto& input_context = CHASSIS_SYMBOL(input_context, 00f5d508, 00f5c578);
 
 template<class T>
 volatile T& image_cell(unsigned address) {
@@ -173,21 +84,16 @@ void publish_chassis_button_description() {
     }
 }
 
-DeviceAxis find_live_axis(Word handle) {
-    if (!input_direct_mode) return {nullptr, 0};
-    return find_device_axis(reinterpret_cast<Byte*>(&input_context), handle);
-}
-
-// Server 005D0330 / Main 005D0820 check the platform and the live axis.
+// Server 005D0330 / Main 005D0820 check the platform and the live SDL3 haptic axis.
 bool validate_feedback_axis(Word handle) {
-    return platform_active && supports_force_feedback(find_live_axis(handle));
+    return platform_active && input_direct_mode &&
+           nr2003::core::sdl3_input::axis_supports_haptic(handle);
 }
 
-// Server 005D0350 / Main 005D0840 resolve the axis again after validation.
+// Server 005D0350 / Main 005D0840 open SDL3 force feedback on the bound steering axis.
 Word open_axis_feedback(Word handle) {
     if (!validate_feedback_axis(handle)) return 0;
-    const auto axis = find_live_axis(handle);
-    if (!supports_force_feedback(axis) || !create_constant_force(axis)) return 0;
+    if (!nr2003::core::sdl3_input::open_axis_feedback(handle)) return 0;
     effects_active() = 1;
     return 1;
 }
@@ -212,11 +118,10 @@ void __cdecl CHASSIS_SYMBOL(open_chassis_feedback, 00550000, 0054fb10)(void* res
 }
 } // namespace
 
-// Server 005D0380 / Main 005D0870 validate, then release against the live context.
+// Server 005D0380 / Main 005D0870 stop SDL3 haptic effects and restore autocenter.
 void __cdecl CHASSIS_SYMBOL(release_axis_force_feedback, 005d0870, 005d0380)(Word handle) {
-    if (!validate_feedback_axis(handle)) return;
-    const auto axis = find_live_axis(handle);
-    if (supports_force_feedback(axis)) release_axis_effects(axis);
+    if (!platform_active) return;
+    nr2003::core::sdl3_input::release_axis_feedback(handle);
     effects_active() = 0;
 }
 

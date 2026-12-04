@@ -87,9 +87,11 @@ LRESULT dispatch_window_input(const WindowInputState& state, WNDPROC current,
     case WM_ACTIVATEAPP:
         if (wparam) {
             Window::clear_keys();
+            Window::on_activate_app(true);
             state.draw = 1;
             state.draw_countdown = 10;
         } else {
+            Window::on_activate_app(false);
             state.draw = 0;
             while (state.drawing) Sleep(5);
             Window::disable_renderer();

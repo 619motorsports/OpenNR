@@ -39,6 +39,18 @@ void query_axes(std::uint32_t* out_axes, std::uint32_t mask);
 // Pass update_joysticks=false when SDL_UpdateJoysticks() was already called in the same poll.
 std::uint32_t query_buttons(std::uint32_t mask, bool update_joysticks = true);
 
+// Query whether the device owning the given global axis index supports constant-force FFB.
+bool axis_supports_haptic(std::int32_t axis);
+
+// Prepare/activate FFB on the device owning the given global axis index (disables autocenter).
+bool open_axis_feedback(std::int32_t axis);
+
+// Stop FFB on the device owning the given global axis index and restore autocenter.
+void release_axis_feedback(std::int32_t axis);
+
+// Track window activation state so Alt-Tab silences background DirectInput FFB.
+void set_app_focused(bool focused);
+
 // Submit a normalized constant-force value in [-1.0, 1.0] for the given global axis index.
 void set_constant_force(std::int32_t axis, float magnitude);
 

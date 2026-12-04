@@ -227,6 +227,8 @@ struct ServerWindowInput {
         table[0x184 / sizeof(void*)](renderer, 0);
     }
 
+    static void on_activate_app(bool) {}
+
     // Wheel packets use the sampled pointer position.
     static std::int32_t pointer_x() {
         return scaled_pointer_x_006195c0(foreground_input_00f741d8, nullptr);

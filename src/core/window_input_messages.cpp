@@ -1,5 +1,6 @@
 #include "window_input_startup.h"
 #include "window_input_messages.h"
+#include "platform_input_sdl3.h"
 #include "graphics/main_renderer.h"
 #include "menus/view_event_graph.h"
 #include "menus/window_services.h"
@@ -14,6 +15,10 @@ struct MainWindowInput {
     static constexpr auto view = menus::get_view_manager_0060ebc0;
     static constexpr auto clear_keys = menus::clear_profile_input_005d0050;
     static constexpr auto disable_renderer = menus::renderer_flag_off_005d3350;
+
+    static void on_activate_app(bool active) {
+        sdl3_input::set_app_focused(active);
+    }
 
     static std::int32_t pointer_x() {
         return menus::scaled_pointer_x_00619ab0(game_foreground_view_00f75168, nullptr);
