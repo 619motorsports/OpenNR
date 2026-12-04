@@ -1224,7 +1224,7 @@ def build_zero_tail(stock, output, compiler, views_path, module):
         early_bytes = original[early_file_offset:early_file_offset + early_size]
         if len(early_bytes) != early_size or any(early_bytes):
             raise ValueError(f'The early {module} owner is not file-backed zero data.')
-    source_digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    source_digest = hashlib.sha256(source.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
     manifest = json.loads(views_path.read_text(encoding='utf-8'))
     if (manifest['original_sha256'], manifest['zero_start'], manifest['zero_bytes'],
             manifest['owner_source_sha256']) != (digest, start, size, source_digest):

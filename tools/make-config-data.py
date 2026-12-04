@@ -245,7 +245,7 @@ def build(compiler, views_path, output):
     section, cpp_initializers = native_data() if stock_path.exists() else (
         (b'.data', 0x16598, 0x32000, 0x5000, 0x32000, 0xc0000040), None)
     source = ROOT / 'src/menus/config_image_data.cpp'
-    source_hash = digest(source.read_bytes())
+    source_hash = digest(source.read_bytes().replace(b'\r\n', b'\n'))
     manifest = json.loads(views_path.read_bytes())
     if (manifest['original_sha256'], manifest['owner_source_sha256'],
             manifest['zero_start'], manifest['zero_bytes']) != (DIGEST, source_hash, ZERO_START, ZERO_BYTES):
@@ -279,7 +279,7 @@ def build(compiler, views_path, output):
                                      owners=owners, views=[*views, c_end_view, *stream_views, cpp_end_view]), indent=2) + '\n', encoding='utf-8')
     subprocess.run([sys.executable, str(ROOT / 'tools/publish-coff-views.py'),
                     str(raw), str(recipe), '--output', str(output)], check=True)
-    if digest(source.read_bytes()) != source_hash or raw.read_bytes() != compiled:
+    if digest(source.read_bytes().replace(b'\r\n', b'\n')) != source_hash or raw.read_bytes() != compiled:
         raise ValueError('A compiler input changed during Config data publication.')
     facts = dict(original_sha256=DIGEST, source_sha256=source_hash, raw_coff_sha256=digest(compiled),
                  output_sha256=digest(output.read_bytes()), manifest_sha256=digest(views_path.read_bytes()),
