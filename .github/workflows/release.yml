@@ -38,20 +38,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Initialize git submodules (shallow)
-        id: submodules
+      - name: Initialize Vorbis git submodule (shallow)
         shell: pwsh
         run: |
-          git submodule update --init --depth=1 third_party/vorbis third_party/DirectXShaderCompiler
+          git submodule update --init --depth=1 third_party/vorbis
           if ($LASTEXITCODE -ne 0) {
-            throw "Failed to initialize git submodules."
+            throw "Failed to initialize third_party/vorbis git submodule."
           }
-          $dxcSha = (git -C third_party/DirectXShaderCompiler rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($dxcSha)) {
-            throw "Failed to resolve DirectXShaderCompiler submodule commit SHA."
-          }
-          "dxc_sha=$dxcSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host "DirectXShaderCompiler submodule SHA: $dxcSha"
 
       - name: Resolve build and release metadata
         id: meta
@@ -130,47 +123,81 @@ jobs:
           & cmake --version
           & python --version
 
-      - name: Cache DirectXShaderCompiler binaries
-        id: dxc-cache
-        uses: actions/cache@v4
-        with:
-          path: .local/dxc-cache
-          key: dxc-win32-${{ runner.os }}-${{ steps.submodules.outputs.dxc_sha }}-${{ hashFiles('tools/build-shader-libraries.cmake', 'tools/dxc-resource-version/version.inc') }}
-
-      - name: Build DirectXShaderCompiler (dxc + dxcompiler + dxil)
-        if: steps.dxc-cache.outputs.cache-hit != 'true'
+      - name: Download prebuilt DirectXShaderCompiler (Win32 x86)
         shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git -C third_party/DirectXShaderCompiler submodule update --init --depth=1 `
-            external/DirectX-Headers external/SPIRV-Headers external/SPIRV-Tools
-          if ($LASTEXITCODE -ne 0) {
-            throw "Failed to initialize DXC nested submodules."
-          }
+          $ProgressPreference = 'SilentlyContinue'
+          $fallbackTag = 'v1.10.2611'
+          $fallbackUrl = 'https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.10.2611/dxc_2026_11_26.zip'
 
-          $pythonExe = (Get-Command python -ErrorAction Stop).Source
-          $dxcWork = Join-Path (Get-Location) '.local\dxc-build'
-          $dxcSrc = Join-Path (Get-Location) 'third_party\DirectXShaderCompiler'
-          $dxcCache = Join-Path (Get-Location) '.local\dxc-cache'
+          $releaseTag = $fallbackTag
+          $assetUrl = $fallbackUrl
 
-          cmake `
-            "-DWORK_DIR=$dxcWork" `
-            "-DSOURCE_DIR=$dxcSrc" `
-            "-DPYTHON=$pythonExe" `
-            -P tools/build-shader-libraries.cmake
-          if ($LASTEXITCODE -ne 0) {
-            throw "Failed to build DirectXShaderCompiler."
-          }
-
-          New-Item -ItemType Directory -Path $dxcCache -Force | Out-Null
-          $dxcBin = Join-Path $dxcWork 'build\Release\bin'
-          foreach ($artifact in @('dxc.exe', 'dxcompiler.dll', 'dxil.dll')) {
-            $src = Join-Path $dxcBin $artifact
-            if (-not (Test-Path $src -PathType Leaf)) {
-              throw "Expected DXC build artifact not found: $src"
+          try {
+            $headers = @{
+              'User-Agent' = 'OpenNR2003-CI'
+              'Accept'     = 'application/vnd.github+json'
             }
-            Copy-Item -Path $src -Destination (Join-Path $dxcCache $artifact) -Force
+            if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_TOKEN)) {
+              $headers['Authorization'] = "Bearer $($env:GITHUB_TOKEN)"
+            }
+
+            $release = Invoke-RestMethod `
+              -Uri 'https://api.github.com/repos/microsoft/DirectXShaderCompiler/releases/latest' `
+              -Headers $headers `
+              -TimeoutSec 30
+
+            $asset = $release.assets |
+              Where-Object { $_.name -match '^dxc_.*\.zip$' } |
+              Select-Object -First 1
+
+            if ($null -ne $asset -and -not [string]::IsNullOrWhiteSpace($asset.browser_download_url)) {
+              $releaseTag = $release.tag_name
+              $assetUrl = $asset.browser_download_url
+              Write-Host "Resolved latest official DXC release: $releaseTag ($($asset.name))"
+            } else {
+              Write-Warning "Latest DXC release did not contain a dxc_*.zip asset; falling back to $fallbackTag."
+            }
+          } catch {
+            Write-Warning "Failed to query latest DXC release from GitHub API ($($_.Exception.Message)); falling back to $fallbackTag."
           }
-          Write-Host "Staged DXC artifacts in $dxcCache"
+
+          $localDir = Join-Path (Get-Location) '.local'
+          $dxcCache = Join-Path $localDir 'dxc-cache'
+          $zipPath = Join-Path $localDir 'dxc-release.zip'
+          New-Item -ItemType Directory -Path $dxcCache -Force | Out-Null
+
+          Write-Host "Downloading DXC $releaseTag from $assetUrl"
+          Invoke-WebRequest -Uri $assetUrl -OutFile $zipPath -Headers @{ 'User-Agent' = 'OpenNR2003-CI' }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            foreach ($artifact in @('dxc.exe', 'dxcompiler.dll', 'dxil.dll')) {
+              $entryPath = "bin/x86/$artifact"
+              $entry = $zip.GetEntry($entryPath)
+              if ($null -eq $entry) {
+                throw "Expected entry '$entryPath' not found in $assetUrl"
+              }
+              $destPath = Join-Path $dxcCache $artifact
+              [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $destPath, $true)
+            }
+          } finally {
+            $zip.Dispose()
+          }
+          Remove-Item -Path $zipPath -Force -ErrorAction SilentlyContinue
+
+          foreach ($artifact in @('dxc.exe', 'dxcompiler.dll', 'dxil.dll')) {
+            $destPath = Join-Path $dxcCache $artifact
+            if (-not (Test-Path $destPath -PathType Leaf) -or (Get-Item $destPath).Length -le 0) {
+              throw "Expected extracted DXC binary not found or empty: $destPath"
+            }
+          }
+
+          Write-Host "Staged prebuilt DXC ($releaseTag, x86) binaries in $dxcCache"
+          & (Join-Path $dxcCache 'dxc.exe') --version
 
       - name: Configure CMake (Win32)
         shell: pwsh
@@ -178,7 +205,7 @@ jobs:
           $dxcCache = (Resolve-Path '.local\dxc-cache').Path
           $dxcExe = Join-Path $dxcCache 'dxc.exe'
           if (-not (Test-Path $dxcExe -PathType Leaf)) {
-            throw "Expected cached dxc.exe not found: $dxcExe"
+            throw "Expected prebuilt dxc.exe not found: $dxcExe"
           }
           cmake -S . -B build -A Win32 `
             "-DDXC_EXECUTABLE=$dxcExe" `
