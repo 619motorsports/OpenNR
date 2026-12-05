@@ -5,6 +5,7 @@
 #include "network/socket_startup.h"
 #include "core/application.h"
 #include "core/game_main.h"
+#include "core/game_server_track_initialize.h"
 #include "core/game_server_track_providers.h"
 #include "core/main_player_control_flags.h"
 #include "core/platform_input.h"
@@ -13,6 +14,10 @@
 #include "core/series_flag.h"
 #include "core/series_profiles.h"
 #include "core/series_selection.h"
+#include "core/vehicle_state_startup.h"
+#include "physics/ai_blowover_aero.h"
+#include "physics/crew_texture_load.h"
+#include "physics/track_model_resource_queries.h"
 #include "physics/track_model_resources.h"
 #include "physics/vehicle_damage_runtime.h"
 #include "graphics/ogl_configuration_filter.h"
@@ -236,6 +241,11 @@ void set_car_predraw_mirror_fallback(std::int32_t slot, bool hide);
 void detach_active_cars_from_scene_005891d7(void *live_scene,
                                             void *const *attached,
                                             std::int32_t count);
+std::int32_t attach_active_pit_crews_to_scene_00588dc0(
+    void *live_scene, void **out_attached, std::int32_t max_attached);
+void detach_active_pit_crews_from_scene_0058914b(void *live_scene,
+                                                 void *const *attached,
+                                                 std::int32_t count);
 #endif
 
 namespace {
@@ -2731,7 +2741,7 @@ void __cdecl apply_player_graphics_impl_00441e50() {
     const std::uint32_t car_lod =
         (car_detail == 0) ? 8u : ((car_detail == 2) ? 0u : 4u);
     const std::int32_t pit_crew =
-        options_profile_read<std::int32_t>(0x00895250u, 0);
+        options_profile_read<std::int32_t>(0x00895250u, 2);
     const std::uint32_t pit_lod =
         (pit_crew == 0) ? 0u : ((pit_crew == 2) ? 2u : 1u);
 
@@ -4108,7 +4118,7 @@ void options_populate_controls_0049dcb0(void *resource) {
   options_populate_dropdown(
       resource, "lstOpponentPitcrews", &options_state.lst_opp_pitcrews,
       kNoneLowHigh, kNoneLowHighFb, 3,
-      options_profile_read<std::int32_t>(0x00895250u, 0));
+      options_profile_read<std::int32_t>(0x00895250u, 2));
   options_populate_dropdown(
       resource, "lstTextureFilteringQuality", &options_state.lst_tex_filter,
       kTexFilterIds, kTexFilterFb, 3,
@@ -6218,6 +6228,10 @@ void __fastcall driving_viewport_render_004c0b80(
     const std::int32_t attached_car_count = attach_active_cars_to_scene_00588450(
         live_scene, cockpit_slot, attached_cars, 48, &cockpit_drv,
         &cockpit_view);
+    void *attached_pit_crews[48 * 11] = {};
+    const std::int32_t attached_pit_crew_count =
+        attach_active_pit_crews_to_scene_00588dc0(live_scene,
+                                                  attached_pit_crews, 48 * 11);
     end_render_pose_frame_0055bfd0();
 
     // Stock NR2003.exe 0059A603/0059A610 + 00587D61: build & submit primary
@@ -6382,6 +6396,8 @@ void __fastcall driving_viewport_render_004c0b80(
     }
     network::detach_debris_from_scene(live_scene, attached_debris,
                                       attached_debris_count);
+    detach_active_pit_crews_from_scene_0058914b(live_scene, attached_pit_crews,
+                                                attached_pit_crew_count);
     detach_active_cars_from_scene_005891d7(live_scene, attached_cars,
                                            attached_car_count);
     return;
@@ -8092,7 +8108,11 @@ template <ProfileCacheDescriptor *Cache, Word SectionVA,
           void(__fastcall *OnEvent)(void *, void *, const Word *) =
               &ui_screen_on_event_004c1960,
           Word(__fastcall *OnAdvance)(void *, void *) = &slot_ret0_zero,
-          void(__fastcall *OnBack)(void *, void *) = &ui_screen_pop_back>
+          void(__fastcall *OnBack)(void *, void *) = &ui_screen_pop_back,
+          void(__fastcall *GetDims)(void *, void *, std::uint32_t *,
+                                    std::uint32_t *, std::uint32_t *,
+                                    std::uint32_t *, std::int32_t *) =
+              &menus::application_profile_bounds_0045b040>
 struct ScreenVtable {
   static void *__fastcall get_cache(void *, void *) { return Cache; }
   static void *__fastcall get_section(void *, void *) {
@@ -8132,7 +8152,7 @@ struct ScreenVtable {
           &menus::finish_application_profile_005faf20), // [23] +0x5c finish
       reinterpret_cast<const void *>(
           &menus::run_application_profile_005faf50),    // [24] +0x60 run
-      reinterpret_cast<const void *>(&slot_ret20_dims), // [25] +0x64 getDims
+      reinterpret_cast<const void *>(GetDims),          // [25] +0x64 getDims
       reinterpret_cast<const void *>(&get_cache),       // [26] +0x68 getCache
       reinterpret_cast<const void *>(&get_section),     // [27] +0x6c getSection
       reinterpret_cast<const void *>(&slot_ret0_one),   // [28] +0x70 canActivate
@@ -8419,6 +8439,8 @@ const void *const ui_view_vtable[42] = {
         &menus::finish_application_profile_005faf20), // [23] +0x5c
     reinterpret_cast<const void *>(
         &menus::run_application_profile_005faf50),    // [24] +0x60
+    reinterpret_cast<const void *>(
+        &menus::application_profile_bounds_0045b040), // [25] +0x64
 #else
     reinterpret_cast<const void *>(&slot_ret0_zero),  // [18] +0x48
     reinterpret_cast<const void *>(&slot_ret0_zero),  // [19] +0x4c
@@ -8427,8 +8449,8 @@ const void *const ui_view_vtable[42] = {
     reinterpret_cast<const void *>(&slot_ret0_zero),  // [22] +0x58
     reinterpret_cast<const void *>(&slot_ret0_zero),  // [23] +0x5c
     reinterpret_cast<const void *>(&slot_ret0_zero),  // [24] +0x60
-#endif
     reinterpret_cast<const void *>(&slot_ret20_dims), // [25] +0x64
+#endif
     reinterpret_cast<const void *>(&slot_ret0_null),  // [26] +0x68
     reinterpret_cast<const void *>(&slot_ret0_null),  // [27] +0x6c
     reinterpret_cast<const void *>(&slot_ret0_one),   // [28] +0x70
@@ -9152,7 +9174,9 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_004734a0,
   field<const void *>(obj, 0x00) =
       ScreenVtable<&driving_cache, 0x008b968cu, &driving_on_open_0047c6d0,
                    &driving_on_close_00474050, &driving_on_tick_00474110,
-                   &driving_on_event_00476590>::table;
+                   &driving_on_event_00476590, &slot_ret0_zero,
+                   &ui_screen_pop_back,
+                   &menus::driving_profile_bounds_0047c650>::table;
 #else
   field<const void *>(obj, 0x00) = ui_view_vtable;
 #endif
@@ -9248,8 +9272,9 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_00477240,
   field<const void *>(obj, 0x00) =
       ScreenVtable<&fullrpy_cache, 0x008b99c0u, &fullrpy_on_open_00477500,
                    &fullrpy_on_close_00477560, &fullrpy_on_tick_004775c0,
-                   &fullrpy_on_event_00477620,
-                   &fullrpy_on_done_00479b90>::table;
+                   &fullrpy_on_event_00477620, &fullrpy_on_done_00479b90,
+                   &ui_screen_pop_back,
+                   &menus::driving_profile_bounds_0047c650>::table;
 #else
   field<const void *>(obj, 0x00) = ui_view_vtable;
 #endif
@@ -9519,7 +9544,10 @@ struct CarPreDrawAdapter {
   float shifter_x;
   float shifter_y;
   float backfire;
+  float roof_flap_pos;
 };
+
+extern std::uint32_t employ_roof_flaps_0071f904;
 
 void __fastcall car_predraw_noop_ref(void *, void *) {}
 
@@ -9602,6 +9630,34 @@ void __fastcall car_predraw_apply_005662d0(void *self_raw, void *, void *item) {
         *static_cast<float *>(ws_val) = self->windshield_dirt;
       }
     }
+    // roofFlapsEnable (view + 0x54 / +0x320) & roof_flap_state (view + 0x58 / +0x324)
+    // (stock NR2003.exe 00566481..005664D0), uniformly gated by player.ini
+    // [Aerodynamics] employRoofFlaps for ALL cars (player + AI).
+    auto apply_roof_flap_visual = [&](unsigned enable_off, unsigned state_off) {
+      void *const rf_enable = field<void *>(view, enable_off);
+      void *const rf_state = field<void *>(view, state_off);
+      if (!rf_enable || !rf_state)
+        return;
+      const float rf_pos =
+          (employ_roof_flaps_0071f904 != 0u && std::isfinite(self->roof_flap_pos))
+              ? self->roof_flap_pos
+              : 0.0f;
+      if (rf_pos > 0.01f) {
+        set_sv(rf_enable, 1.0f);
+        auto *const rfvt = field<void *const *>(rf_state, 0);
+        if (rfvt && rfvt[1]) {
+          const float clamped = rf_pos < 1.0f ? rf_pos : 1.0f;
+          const std::uint32_t morph = static_cast<std::uint32_t>(clamped * 255.0f);
+          reinterpret_cast<void(__fastcall *)(void *, void *, std::uint32_t)>(
+              rfvt[1])(rf_state, nullptr, morph);
+        }
+      } else {
+        set_sv(rf_enable, 0.0f);
+      }
+    };
+    apply_roof_flap_visual(0x54u, 0x58u);
+    apply_roof_flap_visual(0x320u, 0x324u);
+
     // backfireFrame (view + 0x60) (stock NR2003.exe 005664D0..005664E2).
     set_sv(field<void *>(view, 0x60), self->backfire);
 
@@ -9953,6 +10009,15 @@ std::int32_t attach_active_cars_to_scene_00588450(
     adapter.shifter_x = field<float>(cli_mdl, 0x1588u);
     adapter.shifter_y = field<float>(cli_mdl, 0x158cu);
     adapter.backfire = field<float>(cli_mdl, 0x15b0u);
+    if (!replay_active && i != sel) {
+      const float ai_rf =
+          nr::physics::get_ai_roof_flap_pos(static_cast<std::uint32_t>(i));
+      field<float>(cli_mdl, 0x15acu) = ai_rf;
+      adapter.roof_flap_pos = ai_rf;
+    } else {
+      adapter.roof_flap_pos =
+          (employ_roof_flaps_0071f904 != 0u) ? field<float>(cli_mdl, 0x15acu) : 0.0f;
+    }
     for (unsigned w = 0; w != 4u; ++w) {
       adapter.wheel_z[w] = field<float>(cli_mdl, 0x1558u + 4u * w);
       adapter.wheel_spin[w] = field<float>(cli_mdl, 0x1568u + 4u * w);
@@ -10021,6 +10086,265 @@ std::int32_t attach_active_cars_to_scene_00588450(
 void detach_active_cars_from_scene_005891d7(void *live_scene,
                                             void *const *attached,
                                             std::int32_t count) {
+  if (!live_scene || !attached || count <= 0)
+    return;
+  auto *const svtbl = field<void *const *>(live_scene, 0);
+  if (!svtbl || !svtbl[0x44 / 4])
+    return;
+  for (std::int32_t i = 0; i < count; ++i) {
+    if (attached[i]) {
+      auto *const dvtbl = field<void *const *>(attached[i], 0);
+      if (dvtbl && dvtbl[0x0c / 4])
+        reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+            dvtbl[0x0c / 4])(attached[i], nullptr, nullptr);
+      reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+          svtbl[0x44 / 4])(live_scene, nullptr, attached[i]);
+    }
+  }
+}
+
+// Per-pit-crew-member CompiledScene::shared pre-draw adapter (stock NR2003.exe
+// 006F6980 / 00587B10 / 00587BB0 / 005892C0). Expanded from stock's 11 + 96
+// pool to a full 48 x 11 (528) pool so every opponent pit stall renders all 11
+// animated crew members with per-team uniforms matching the player's pit crew.
+struct PitCrewPreDrawAdapter {
+  const void *const *vtable;
+  std::uint32_t references;
+  std::uint32_t first_bank;
+  std::uint32_t car_idx;
+  std::uint32_t group_idx;
+  float anim_time;
+  std::uint32_t action_mask;
+};
+
+void __fastcall pit_crew_predraw_noop(void *, void *) {}
+std::uint8_t __fastcall pit_crew_predraw_release(void *, void *) { return 0u; }
+
+void __fastcall pit_crew_predraw_apply_00587b10(void *self_raw, void *,
+                                                void *) {
+  auto *const self = static_cast<PitCrewPreDrawAdapter *>(self_raw);
+  if (!self)
+    return;
+  using PaintMethod = void(__thiscall *)(void *, void *);
+  using ActionMethod = void(__thiscall *)(void *, float);
+
+  if (void *const paint = nr::physics::track_model_paint_00525a40(
+          self->group_idx, self->first_bank)) {
+    void *tex = lookup_crew_texture_00574840(self->car_idx);
+    if (!tex)
+      tex = nr::physics::shared_track_model_resource_00525a70();
+    if (tex) {
+      auto *const pvt = field<void *const *>(paint, 0);
+      if (pvt && pvt[0])
+        reinterpret_cast<PaintMethod>(pvt[0])(paint, tex);
+    }
+  }
+  if (void *const time_sv = nr::physics::track_model_time_or_action_005259e0(
+          self->group_idx, -1, self->first_bank)) {
+    auto *const tvt = field<void *const *>(time_sv, 0);
+    if (tvt && tvt[0])
+      reinterpret_cast<ActionMethod>(tvt[0])(time_sv, self->anim_time);
+  }
+  for (std::int32_t a = 0; a < 2; ++a) {
+    if (void *const act_sv = nr::physics::track_model_time_or_action_005259e0(
+            self->group_idx, a, self->first_bank)) {
+      auto *const avt = field<void *const *>(act_sv, 0);
+      if (avt && avt[0]) {
+        const float val =
+            ((self->action_mask & (1u << a)) != 0u) ? 1.0f : 0.0f;
+        reinterpret_cast<ActionMethod>(avt[0])(act_sv, val);
+      }
+    }
+  }
+}
+
+std::uint8_t __fastcall pit_crew_predraw_traverse_00587bb0(void *self_raw,
+                                                           void *, void *arg) {
+  pit_crew_predraw_apply_00587b10(self_raw, nullptr, arg);
+  return 0u;
+}
+
+std::uint8_t __fastcall pit_crew_predraw_ignore_005892c0(void *, void *,
+                                                         void *) {
+  return 0u;
+}
+
+const void *const pit_crew_predraw_vtable[5] = {
+    reinterpret_cast<const void *>(&pit_crew_predraw_noop),
+    reinterpret_cast<const void *>(&pit_crew_predraw_release),
+    reinterpret_cast<const void *>(&pit_crew_predraw_apply_00587b10),
+    reinterpret_cast<const void *>(&pit_crew_predraw_traverse_00587bb0),
+    reinterpret_cast<const void *>(&pit_crew_predraw_ignore_005892c0),
+};
+
+PitCrewPreDrawAdapter pit_crew_predraw_adapters[48 * 11] = {};
+
+// Stock NR2003.exe 00588DC0..00589114 extended to render full 11-member
+// animated opponent pit crews matching the player's pit crew.
+std::int32_t attach_active_pit_crews_to_scene_00588dc0(
+    void *live_scene, void **out_attached, std::int32_t max_attached) {
+  if (!live_scene || !out_attached || max_attached <= 0)
+    return 0;
+  auto *const svtbl = field<void *const *>(live_scene, 0);
+  if (!svtbl || !svtbl[0x34 / 4])
+    return 0;
+
+  const std::int32_t group_count =
+      nr::physics::track_model_group_count_0040ecf0();
+  if (group_count <= 0)
+    return 0;
+  const std::int32_t clamped_groups = (group_count > 11) ? 11 : group_count;
+  const bool animated_crew_enabled = (auxiliary_all_flags_0040edc0() != 0u);
+  const std::uint32_t *const ds = menus::get_renderer_draw_settings_005d44c0();
+  const std::int32_t opp_detail =
+      ds ? static_cast<std::int32_t>(ds[6])
+         : options_profile_read<std::int32_t>(0x00895250u, 2);
+
+  const bool replay_active =
+      (game_background_phase_0055a5a0() == 1) ||
+      ((nr::physics::check_default_model_00502460() & 0xff) != 0);
+  const std::int32_t sel = selected_server_model_0055ab00();
+
+  std::int32_t count = 0;
+
+  auto attach_row = [&](const std::uint8_t *row,
+                        std::int32_t fallback_car_idx) {
+    if (count >= max_attached)
+      return;
+    auto *const row_mut = const_cast<std::uint8_t *>(row);
+    const std::uint32_t flags = field<std::uint32_t>(row_mut, 0);
+    if ((flags & 1u) == 0u)
+      return;
+    if ((flags & 2u) == 0u && !animated_crew_enabled)
+      return;
+
+    std::uint32_t car_idx = field<std::uint32_t>(row_mut, 0x2c);
+    if (car_idx >= 48u) {
+      if (fallback_car_idx < 0 || fallback_car_idx >= 48)
+        return;
+      car_idx = static_cast<std::uint32_t>(fallback_car_idx);
+    }
+    const std::uint32_t group_idx = field<std::uint32_t>(row_mut, 0x30);
+    if (group_idx >= 11u)
+      return;
+
+    const std::uint32_t first_bank = (flags >> 2u) & 1u;
+    void *const drv = nr::physics::acquire_track_model_resource_00525960(
+        car_idx, group_idx, first_bank);
+    if (!drv)
+      return;
+    auto *const dvtbl = field<void *const *>(drv, 0);
+    if (!dvtbl || !dvtbl[0x1c / 4])
+      return;
+
+    void *xform = nullptr;
+    if (reinterpret_cast<std::int32_t(__fastcall *)(
+            void *, void *, std::uint32_t, void **)>(dvtbl[0x1c / 4])(
+            drv, nullptr, 0u, &xform) != 1 ||
+        !xform)
+      return;
+
+    alignas(4) std::uint8_t track_pose[0x58] = {};
+    write_track_position_005f58d0(track_pose, row + 4);
+    const float px = field<float>(track_pose, 0x00);
+    const float py = field<float>(track_pose, 0x04);
+    const float pz = field<float>(track_pose, 0x08);
+    const float s = field<float>(track_pose, 0x3c);
+    const float d = field<float>(track_pose, 0x40);
+    if (!std::isfinite(px) || !std::isfinite(py) || !std::isfinite(pz))
+      return;
+
+    const float angle = field<float>(row_mut, 0x10);
+    const float ax = field<float>(row_mut, 0x14);
+    const float ay = field<float>(row_mut, 0x18);
+    const float az = field<float>(row_mut, 0x1c);
+    const float half_angle = angle * 0.5f;
+    const float sin_h = std::sin(half_angle);
+    const float cos_h = std::cos(half_angle);
+
+    auto *const xvtbl = field<void *const *>(xform, 0);
+    if (xvtbl && xvtbl[0x00 / 4])
+      reinterpret_cast<void(__fastcall *)(void *, void *, float, float, float)>(
+          xvtbl[0x00 / 4])(xform, nullptr, px, py, pz);
+    if (xvtbl && xvtbl[0x04 / 4])
+      reinterpret_cast<void(__fastcall *)(void *, void *, float, float)>(
+          xvtbl[0x04 / 4])(xform, nullptr, s, d);
+    if (xvtbl && xvtbl[0x0c / 4])
+      reinterpret_cast<void(__fastcall *)(void *, void *, float, float, float,
+                                          float)>(xvtbl[0x0c / 4])(
+          xform, nullptr, cos_h, sin_h * ax, sin_h * ay, sin_h * az);
+
+    PitCrewPreDrawAdapter &adapter =
+        pit_crew_predraw_adapters[car_idx * 11u + group_idx];
+    adapter.vtable = pit_crew_predraw_vtable;
+    adapter.references = 0u;
+    adapter.first_bank = first_bank;
+    adapter.car_idx = car_idx;
+    adapter.group_idx = group_idx;
+    adapter.anim_time = field<float>(row_mut, 0x24);
+    adapter.action_mask = field<std::uint32_t>(row_mut, 0x28);
+
+    if (dvtbl[0x0c / 4])
+      reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+          dvtbl[0x0c / 4])(drv, nullptr, &adapter);
+    reinterpret_cast<void(__fastcall *)(void *, void *, void *)>(
+        svtbl[0x34 / 4])(live_scene, nullptr, drv);
+    out_attached[count++] = drv;
+  };
+
+  // 1. Player pit crew (all 11 groups).
+  for (std::int32_t g = 0; g < clamped_groups; ++g) {
+    alignas(4) std::uint8_t row[0x34] = {};
+    if (replay_active)
+      copy_replay_shared_stage_row_00524a70(row, static_cast<std::uint32_t>(g));
+    else
+      copy_live_shared_stage_row_005249e0(row, static_cast<std::uint32_t>(g));
+    attach_row(row, sel);
+  }
+
+  // 2. Opponent pit crews (all 48 cars, full 11 animated groups on High detail,
+  //    or war wagon + crew chief on Low detail; 0 = Off).
+  if (opp_detail > 0) {
+    for (std::int32_t car = 0; car < 48 && count < max_attached; ++car) {
+      if (car == sel)
+        continue;
+      if (replay_active) {
+        static constexpr std::uint32_t kReplayGroups[2] = {10u, 7u};
+        const std::int32_t limit = (opp_detail >= 2) ? 2 : 1;
+        for (std::int32_t idx = 0; idx < limit; ++idx) {
+          alignas(4) std::uint8_t row[0x34] = {};
+          copy_replay_model_stage_row_00524aa0(
+              row, static_cast<std::uint32_t>(car), kReplayGroups[idx]);
+          attach_row(row, car);
+        }
+      } else if (opp_detail == 1) {
+        static constexpr std::uint32_t kLowGroups[2] = {10u, 7u};
+        for (std::int32_t idx = 0; idx < 2; ++idx) {
+          alignas(4) std::uint8_t row[0x34] = {};
+          copy_full_live_model_stage_row(
+              row, static_cast<std::uint32_t>(car), kLowGroups[idx]);
+          attach_row(row, car);
+        }
+      } else {
+        for (std::int32_t g = 0; g < clamped_groups; ++g) {
+          alignas(4) std::uint8_t row[0x34] = {};
+          copy_full_live_model_stage_row(
+              row, static_cast<std::uint32_t>(car),
+              static_cast<std::uint32_t>(g));
+          attach_row(row, car);
+        }
+      }
+    }
+  }
+
+  return count;
+}
+
+// Stock NR2003.exe 0058914B..0058919D: detach pit crew drawables from
+// live_scene and clear pre-draw callbacks.
+void detach_active_pit_crews_from_scene_0058914b(void *live_scene,
+                                                 void *const *attached,
+                                                 std::int32_t count) {
   if (!live_scene || !attached || count <= 0)
     return;
   auto *const svtbl = field<void *const *>(live_scene, 0);

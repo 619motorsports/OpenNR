@@ -7,6 +7,7 @@
 
 #include "dxg_dx12_backend.h"
 #include "modern_gfx_options.h"
+#include "smaa_luts.h"
 #include "shaders/compiled_shaders.h"
 #include "video_driver_info.h"
 
@@ -309,6 +310,14 @@ struct alignas(16) RtReflectCBData {
 };
 static_assert(sizeof(RtReflectCBData) == 176);
 
+struct alignas(16) SmaaCBData {
+    float gRtMetrics[4];       // (1/W, 1/H, W, H)
+    float gSubsampleIndices[4];// T2x frame 0: (1,1,1,0), frame 1: (2,2,2,0)
+    float gReprojParams[4];    // x = weightScale (30), y = maxBlend (0.5 or 0.0), z = clampGamma (1.25), w = 0
+    float gCurrToPrevClip[16]; // row_major inv(currViewProj) * prevViewProj
+};
+static_assert(sizeof(SmaaCBData) == 112);
+
 constexpr UINT kRtReflectSize = 256u;
 
 DXGI_FORMAT depth_dsv_to_typeless(DXGI_FORMAT dsvFmt) {
@@ -362,6 +371,62 @@ void mat_transpose(const float in[16], float out[16]) {
         }
     }
     std::memcpy(out, tmp, sizeof(tmp));
+}
+
+bool mat_inverse(const float in[16], float out[16]) {
+    double a[4][8]{};
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            a[r][c] = static_cast<double>(in[r * 4 + c]);
+            a[r][c + 4] = (r == c) ? 1.0 : 0.0;
+        }
+    }
+    for (int col = 0; col < 4; ++col) {
+        int pivot = col;
+        double maxVal = std::fabs(a[col][col]);
+        for (int r = col + 1; r < 4; ++r) {
+            const double v = std::fabs(a[r][col]);
+            if (v > maxVal) {
+                maxVal = v;
+                pivot = r;
+            }
+        }
+        if (maxVal < 1e-12) {
+            return false;
+        }
+        if (pivot != col) {
+            for (int c = 0; c < 8; ++c) {
+                std::swap(a[col][c], a[pivot][c]);
+            }
+        }
+        const double invDiag = 1.0 / a[col][col];
+        for (int c = 0; c < 8; ++c) {
+            a[col][c] *= invDiag;
+        }
+        for (int r = 0; r < 4; ++r) {
+            if (r == col) continue;
+            const double factor = a[r][col];
+            if (factor != 0.0) {
+                for (int c = 0; c < 8; ++c) {
+                    a[r][c] -= factor * a[col][c];
+                }
+            }
+        }
+    }
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            out[r * 4 + c] = static_cast<float>(a[r][c + 4]);
+        }
+    }
+    return true;
+}
+
+void apply_clip_jitter(float m[16], float jx, float jy) {
+    for (int r = 0; r < 4; ++r) {
+        const float w = m[r * 4 + 3];
+        m[r * 4 + 0] += w * jx;
+        m[r * 4 + 1] += w * jy;
+    }
 }
 
 void color_u32_to_float4(DWORD argb, float out[4]) {
@@ -1681,9 +1746,12 @@ public:
         }
         if (cmdListOpen_) {
             DX12SurfaceWrapper* bb = backBuffers_[frameIndex_];
-            if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections) &&
-                rendered3dThisFrame_ && !postFxDoneThisFrame_ && bb && bb->resource()) {
-                run_modern_post_fx(bb);
+            const bool needPostFx =
+                ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections) &&
+                 rendered3dThisFrame_ && !postFxDoneThisFrame_) ||
+                (modernOpts_.enableSmaaT2x && any3dRenderedThisFrame_ && !smaaDoneThisFrame_);
+            if (needPostFx && bb && bb->resource()) {
+                run_modern_post_fx(bb, false);
             }
             if (bb && bb->resource()) {
                 transition_resource(bb->resource(), bb->state(), D3D12_RESOURCE_STATE_PRESENT);
@@ -1713,9 +1781,19 @@ public:
         frameFenceValues_[frameIndex_] = fenceVal;
         ++frameCounter_;
         frameIndex_ = swapChain_->GetCurrentBackBufferIndex();
+        if (modernOpts_.enableSmaaT2x) {
+            if (smaaDoneThisFrame_) {
+                smaaFrameIdx_ ^= 1u;
+                frameCbDirty_ = true;
+            } else {
+                smaaHistoryValid_ = false;
+            }
+        }
         rendered3dThisFrame_ = false;
+        any3dRenderedThisFrame_ = false;
         postFxDoneThisFrame_ = false;
         rtReflectDoneThisFrame_ = false;
+        smaaDoneThisFrame_ = false;
         depthCopiedThisFrame_ = false;
         return hr;
     }
@@ -2195,7 +2273,7 @@ public:
             (viewport_.Width == 0u || viewport_.Width >= backBufferWidth_ / 2u) &&
             (viewport_.Height == 0u || viewport_.Height >= backBufferHeight_ / 2u) &&
             rt && rt->resource()) {
-            run_modern_post_fx(rt);
+            run_modern_post_fx(rt, true);
             rendered3dThisFrame_ = false;
             postFxDoneThisFrame_ = false;
             depthCopiedThisFrame_ = false;
@@ -3324,8 +3402,8 @@ private:
         D3D12_HEAP_PROPERTIES hp{};
         hp.Type = D3D12_HEAP_TYPE_DEFAULT;
 
-        // 1) Readable depth copy texture (for XeGTAO and Volumetric Smoke soft-particle depth)
-        if ((modernOpts_.enableXeGTAO || modernOpts_.enableVolumetricSmoke) &&
+        // 1) Readable depth copy texture (for XeGTAO, Volumetric Smoke, and SMAA T2x reprojection)
+        if ((modernOpts_.enableXeGTAO || modernOpts_.enableVolumetricSmoke || modernOpts_.enableSmaaT2x) &&
             autoDepthStencil_ && autoDepthStencil_->resource()) {
             const DXGI_FORMAT dsvFmt = autoDepthStencil_->dxgi_format();
             const DXGI_FORMAT typelessFmt = depth_dsv_to_typeless(dsvFmt);
@@ -3412,55 +3490,58 @@ private:
             }
         }
 
-        // 3) Real-Time Reflections (256x256 ping-pong RTV+SRV + backbuffer scene color copy SRV)
-        if (modernOpts_.enableRealtimeReflections) {
-            auto create_rt_srv_tex = [&](UINT w, UINT h, DXGI_FORMAT fmt,
-                                         ID3D12Resource*& outRes, D3D12_RESOURCE_STATES& outState,
-                                         UINT& outRtv, UINT& outSrv) {
-                D3D12_RESOURCE_DESC rd{};
-                rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-                rd.Width = w;
-                rd.Height = h;
-                rd.DepthOrArraySize = 1u;
-                rd.MipLevels = 1u;
-                rd.Format = fmt;
-                rd.SampleDesc.Count = 1u;
-                rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+        auto create_rt_srv_tex = [&](UINT w, UINT h, DXGI_FORMAT fmt,
+                                     ID3D12Resource*& outRes, D3D12_RESOURCE_STATES& outState,
+                                     UINT& outRtv, UINT& outSrv) {
+            D3D12_RESOURCE_DESC rd{};
+            rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+            rd.Width = w;
+            rd.Height = h;
+            rd.DepthOrArraySize = 1u;
+            rd.MipLevels = 1u;
+            rd.Format = fmt;
+            rd.SampleDesc.Count = 1u;
+            rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
 
-                D3D12_CLEAR_VALUE cv{};
-                cv.Format = fmt;
+            D3D12_CLEAR_VALUE cv{};
+            cv.Format = fmt;
 
-                ID3D12Resource* res = nullptr;
-                if (SUCCEEDED(device_->CreateCommittedResource(
-                        &hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COMMON,
-                        &cv, IID_PPV_ARGS(&res))) && res) {
-                    const UINT rtvSlot = rtvAlloc_.alloc();
-                    const UINT srvSlot = cpuSrvAlloc_.alloc();
-                    if (rtvSlot != 0xFFFFFFFFu && srvSlot != 0xFFFFFFFFu) {
-                        device_->CreateRenderTargetView(res, nullptr, rtv_handle(rtvSlot));
-                        D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
-                        srvDesc.Format = fmt;
-                        srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
-                        srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-                        srvDesc.Texture2D.MipLevels = 1u;
-                        device_->CreateShaderResourceView(res, &srvDesc, cpu_srv_handle(srvSlot));
-                        outRes = res;
-                        outState = D3D12_RESOURCE_STATE_COMMON;
-                        outRtv = rtvSlot;
-                        outSrv = srvSlot;
-                    } else {
-                        if (rtvSlot != 0xFFFFFFFFu) rtvAlloc_.free(rtvSlot);
-                        if (srvSlot != 0xFFFFFFFFu) cpuSrvAlloc_.free(srvSlot);
-                        res->Release();
-                    }
+            ID3D12Resource* res = nullptr;
+            if (SUCCEEDED(device_->CreateCommittedResource(
+                    &hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COMMON,
+                    &cv, IID_PPV_ARGS(&res))) && res) {
+                const UINT rtvSlot = rtvAlloc_.alloc();
+                const UINT srvSlot = cpuSrvAlloc_.alloc();
+                if (rtvSlot != 0xFFFFFFFFu && srvSlot != 0xFFFFFFFFu) {
+                    device_->CreateRenderTargetView(res, nullptr, rtv_handle(rtvSlot));
+                    D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+                    srvDesc.Format = fmt;
+                    srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+                    srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                    srvDesc.Texture2D.MipLevels = 1u;
+                    device_->CreateShaderResourceView(res, &srvDesc, cpu_srv_handle(srvSlot));
+                    outRes = res;
+                    outState = D3D12_RESOURCE_STATE_COMMON;
+                    outRtv = rtvSlot;
+                    outSrv = srvSlot;
+                } else {
+                    if (rtvSlot != 0xFFFFFFFFu) rtvAlloc_.free(rtvSlot);
+                    if (srvSlot != 0xFFFFFFFFu) cpuSrvAlloc_.free(srvSlot);
+                    res->Release();
                 }
-            };
+            }
+        };
 
+        // 3) Real-Time Reflections (256x256 ping-pong RTV+SRV)
+        if (modernOpts_.enableRealtimeReflections) {
             create_rt_srv_tex(kRtReflectSize, kRtReflectSize, DXGI_FORMAT_R8G8B8A8_UNORM,
                               rtReflectTex_, rtReflectState_, rtReflectRtvSlot_, rtReflectSrvSlot_);
             create_rt_srv_tex(kRtReflectSize, kRtReflectSize, DXGI_FORMAT_R8G8B8A8_UNORM,
                               rtReflectTempTex_, rtReflectTempState_, rtReflectTempRtvSlot_, rtReflectTempSrvSlot_);
+        }
 
+        // 3b) Backbuffer scene color copy SRV (shared by Real-Time Reflections and SMAA T2x)
+        if (modernOpts_.enableRealtimeReflections || modernOpts_.enableSmaaT2x) {
             D3D12_RESOURCE_DESC scRd{};
             scRd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
             scRd.Width = backBufferWidth_;
@@ -3492,6 +3573,63 @@ private:
                 }
             }
         }
+
+        // 4) SMAA T2x + Reprojection (LUTs + full-res edges/weights/blend + ping-pong history)
+        if (modernOpts_.enableSmaaT2x) {
+            auto create_srv_only_tex = [&](UINT w, UINT h, DXGI_FORMAT fmt,
+                                           ID3D12Resource*& outRes, UINT& outSrv) {
+                D3D12_RESOURCE_DESC rd{};
+                rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+                rd.Width = w;
+                rd.Height = h;
+                rd.DepthOrArraySize = 1u;
+                rd.MipLevels = 1u;
+                rd.Format = fmt;
+                rd.SampleDesc.Count = 1u;
+                rd.Flags = D3D12_RESOURCE_FLAG_NONE;
+
+                ID3D12Resource* res = nullptr;
+                if (SUCCEEDED(device_->CreateCommittedResource(
+                        &hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COMMON,
+                        nullptr, IID_PPV_ARGS(&res))) && res) {
+                    const UINT srvSlot = cpuSrvAlloc_.alloc();
+                    if (srvSlot != 0xFFFFFFFFu) {
+                        D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+                        srvDesc.Format = fmt;
+                        srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+                        srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                        srvDesc.Texture2D.MipLevels = 1u;
+                        device_->CreateShaderResourceView(res, &srvDesc, cpu_srv_handle(srvSlot));
+                        outRes = res;
+                        outSrv = srvSlot;
+                    } else {
+                        res->Release();
+                    }
+                }
+            };
+
+            create_srv_only_tex(nr::graphics::smaa::kAreaTexWidth, nr::graphics::smaa::kAreaTexHeight,
+                                DXGI_FORMAT_R8G8_UNORM, smaaAreaTex_, smaaAreaSrvSlot_);
+            create_srv_only_tex(nr::graphics::smaa::kSearchTexWidth, nr::graphics::smaa::kSearchTexHeight,
+                                DXGI_FORMAT_R8_UNORM, smaaSearchTex_, smaaSearchSrvSlot_);
+            smaaLutsUploaded_ = false;
+
+            create_rt_srv_tex(backBufferWidth_, backBufferHeight_, DXGI_FORMAT_R8G8_UNORM,
+                              smaaEdgesTex_, smaaEdgesState_, smaaEdgesRtvSlot_, smaaEdgesSrvSlot_);
+            create_rt_srv_tex(backBufferWidth_, backBufferHeight_, DXGI_FORMAT_R8G8B8A8_UNORM,
+                              smaaWeightsTex_, smaaWeightsState_, smaaWeightsRtvSlot_, smaaWeightsSrvSlot_);
+            create_rt_srv_tex(backBufferWidth_, backBufferHeight_, DXGI_FORMAT_R8G8B8A8_UNORM,
+                              smaaBlendTex_, smaaBlendState_, smaaBlendRtvSlot_, smaaBlendSrvSlot_);
+            // Use B8G8R8A8_UNORM for history targets to match swapchain backbuffer format for CopyTextureRegion.
+            for (UINT i = 0u; i < 2u; ++i) {
+                create_rt_srv_tex(backBufferWidth_, backBufferHeight_, DXGI_FORMAT_B8G8R8A8_UNORM,
+                                  smaaHistoryTex_[i], smaaHistoryState_[i],
+                                  smaaHistoryRtvSlot_[i], smaaHistorySrvSlot_[i]);
+            }
+            smaaHistoryValid_ = false;
+            smaaHistoryWidth_ = 0u;
+            smaaHistoryHeight_ = 0u;
+        }
     }
 
     void release_modern_fx_resources() {
@@ -3518,14 +3656,47 @@ private:
         safe_release(sceneColorCopyTex_);
         sceneColorCopyState_ = D3D12_RESOURCE_STATE_COMMON;
 
+        if (smaaAreaSrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(smaaAreaSrvSlot_); smaaAreaSrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(smaaAreaTex_);
+        if (smaaSearchSrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(smaaSearchSrvSlot_); smaaSearchSrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(smaaSearchTex_);
+        smaaLutsUploaded_ = false;
+
+        if (smaaEdgesRtvSlot_ != 0xFFFFFFFFu) { free_rtv_slot(smaaEdgesRtvSlot_); smaaEdgesRtvSlot_ = 0xFFFFFFFFu; }
+        if (smaaEdgesSrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(smaaEdgesSrvSlot_); smaaEdgesSrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(smaaEdgesTex_);
+        smaaEdgesState_ = D3D12_RESOURCE_STATE_COMMON;
+
+        if (smaaWeightsRtvSlot_ != 0xFFFFFFFFu) { free_rtv_slot(smaaWeightsRtvSlot_); smaaWeightsRtvSlot_ = 0xFFFFFFFFu; }
+        if (smaaWeightsSrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(smaaWeightsSrvSlot_); smaaWeightsSrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(smaaWeightsTex_);
+        smaaWeightsState_ = D3D12_RESOURCE_STATE_COMMON;
+
+        if (smaaBlendRtvSlot_ != 0xFFFFFFFFu) { free_rtv_slot(smaaBlendRtvSlot_); smaaBlendRtvSlot_ = 0xFFFFFFFFu; }
+        if (smaaBlendSrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(smaaBlendSrvSlot_); smaaBlendSrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(smaaBlendTex_);
+        smaaBlendState_ = D3D12_RESOURCE_STATE_COMMON;
+
+        for (UINT i = 0u; i < 2u; ++i) {
+            if (smaaHistoryRtvSlot_[i] != 0xFFFFFFFFu) { free_rtv_slot(smaaHistoryRtvSlot_[i]); smaaHistoryRtvSlot_[i] = 0xFFFFFFFFu; }
+            if (smaaHistorySrvSlot_[i] != 0xFFFFFFFFu) { free_cpu_srv_slot(smaaHistorySrvSlot_[i]); smaaHistorySrvSlot_[i] = 0xFFFFFFFFu; }
+            safe_release(smaaHistoryTex_[i]);
+            smaaHistoryState_[i] = D3D12_RESOURCE_STATE_COMMON;
+        }
+        smaaHistoryValid_ = false;
+        smaaHistoryWidth_ = 0u;
+        smaaHistoryHeight_ = 0u;
+
         if (lastStaticEnvMap_) {
             lastStaticEnvMap_->Release();
             lastStaticEnvMap_ = nullptr;
         }
         rtReflectReady_ = false;
         rendered3dThisFrame_ = false;
+        any3dRenderedThisFrame_ = false;
         postFxDoneThisFrame_ = false;
         rtReflectDoneThisFrame_ = false;
+        smaaDoneThisFrame_ = false;
         depthCopiedThisFrame_ = false;
     }
 
@@ -3550,7 +3721,7 @@ private:
 
         if (createAutoDs) {
             D3DFORMAT dsFmt = is_depth_d3dfmt(autoDsFmt) ? autoDsFmt : D3DFMT_D24S8;
-            if (modernOpts_.enableXeGTAO || modernOpts_.enableVolumetricSmoke) {
+            if (modernOpts_.enableXeGTAO || modernOpts_.enableVolumetricSmoke || modernOpts_.enableSmaaT2x) {
                 HRESULT hr = create_typeless_depth_stencil(backBufferWidth_, backBufferHeight_, dsFmt, &autoDepthStencil_);
                 if (FAILED(hr)) return hr;
             } else {
@@ -4127,6 +4298,7 @@ private:
 
     void pack_frame_cb(ShaderId vsId, const DX12SurfaceWrapper* rt, FrameCBData& frame) {
         std::memset(&frame, 0, sizeof(frame));
+        cachedUnjitteredViewProjValid_ = false;
         const bool customVs = (currentVertexShader_ & 1u) != 0u;
         if (customVs) {
             switch (vsId) {
@@ -4136,6 +4308,8 @@ private:
                 load_vs_mat_t(8u, frame.gMatViewProject);
                 load_vs_mat_t(12u, frame.gMatWorldViewProject);
                 std::memcpy(frame.gEyePosition, vsConst_[19], 16);
+                std::memcpy(cachedUnjitteredViewProj_, frame.gMatViewProject, 64);
+                cachedUnjitteredViewProjValid_ = true;
                 break;
             case ShaderId::Fx0EnvMapOnlyVS:
             case ShaderId::Fx0EnvMapShinyVS:
@@ -4146,6 +4320,8 @@ private:
                 std::memcpy(frame.gEyePosition, vsConst_[8], 16);
                 load_vs_mat_t(14u, frame.gMatWorldViewProject);
                 load_vs_mat_t(18u, frame.gMatWorldView);
+                std::memcpy(cachedUnjitteredViewProj_, frame.gMatViewProject, 64);
+                cachedUnjitteredViewProjValid_ = true;
                 break;
             case ShaderId::Fx2DynLightVS:
                 load_vs_mat_t(0u, frame.gMatWorldViewProject);
@@ -4166,6 +4342,8 @@ private:
                 load_vs_mat_t(8u, frame.gMatViewProject);
                 load_vs_mat_t(12u, frame.gMatWorldViewProject);
                 std::memcpy(frame.gEyePosition, vsConst_[19], 16);
+                std::memcpy(cachedUnjitteredViewProj_, frame.gMatViewProject, 64);
+                cachedUnjitteredViewProjValid_ = true;
                 break;
             }
         } else {
@@ -4177,6 +4355,8 @@ private:
             mat_mul(matWorld_, matView_, frame.gMatWorldView);
             std::memcpy(frame.gMatViewProject, cachedMatViewProj_, 64);
             mat_mul(matWorld_, cachedMatViewProj_, frame.gMatWorldViewProject);
+            std::memcpy(cachedUnjitteredViewProj_, cachedMatViewProj_, 64);
+            cachedUnjitteredViewProjValid_ = true;
             // Approximate camera world position from view matrix translation.
             frame.gEyePosition[0] = -(matView_[12] * matView_[0] + matView_[13] * matView_[1] + matView_[14] * matView_[2]);
             frame.gEyePosition[1] = -(matView_[12] * matView_[4] + matView_[13] * matView_[5] + matView_[14] * matView_[6]);
@@ -4196,6 +4376,26 @@ private:
                 const float* proj = (std::fabs(last3dProj_[0]) > 0.01f) ? last3dProj_ : matProj_;
                 frame.gMatWorldView[0] = (std::fabs(proj[0]) > 1e-5f) ? (1.0f / proj[0]) : 0.75f;
                 frame.gMatWorldView[5] = (std::fabs(proj[5]) > 1e-5f) ? (1.0f / proj[5]) : 0.56f;
+            }
+        }
+
+        // SMAA T2x subpixel projection jitter (+/-0.25 px alternating) on 3D main-backbuffer draws.
+        // cachedUnjitteredViewProj_ remains unjittered so static objects have exact zero velocity.
+        if (modernOpts_.enableSmaaT2x && currentRt_ == nullptr &&
+            vsId != ShaderId::Ui2dVS && vsId != ShaderId::VolumetricSmokeVS) {
+            const UINT effVpW = viewport_.Width > 0u ? viewport_.Width : (rt ? rt->width() : backBufferWidth_);
+            const UINT effVpH = viewport_.Height > 0u ? viewport_.Height : (rt ? rt->height() : backBufferHeight_);
+            const bool is3dProj = customVs ||
+                (std::fabs(matProj_[0]) > 0.01f && std::fabs(matProj_[5]) > 0.01f && matProj_[11] > 0.5f);
+            if (is3dProj && effVpW >= backBufferWidth_ / 2u && effVpH >= backBufferHeight_ / 2u) {
+                const float jitterX = (smaaFrameIdx_ & 1u) ? 0.25f : -0.25f;
+                const float jitterY = (smaaFrameIdx_ & 1u) ? -0.25f : 0.25f;
+                const float jx = jitterX * (2.0f / static_cast<float>((std::max)(1u, effVpW)));
+                const float jy = -jitterY * (2.0f / static_cast<float>((std::max)(1u, effVpH)));
+                apply_clip_jitter(frame.gMatWorldViewProject, jx, jy);
+                if (cachedUnjitteredViewProjValid_) {
+                    apply_clip_jitter(frame.gMatViewProject, jx, jy);
+                }
             }
         }
 
@@ -4959,26 +5159,328 @@ private:
         rtReflectReady_ = true;
     }
 
-    void run_modern_post_fx(DX12SurfaceWrapper* bb) {
-        if (postFxDoneThisFrame_ || !rendered3dThisFrame_ || !bb || !bb->resource()) {
+    bool upload_smaa_luts_if_needed() {
+        if (smaaLutsUploaded_) return true;
+        if (!device_ || !cmdListOpen_ || !smaaAreaTex_ || !smaaSearchTex_) return false;
+
+        auto upload_lut = [&](ID3D12Resource* tex, const std::uint8_t* srcBytes, UINT srcPitch, UINT height) -> bool {
+            const D3D12_RESOURCE_DESC resDesc = tex->GetDesc();
+            D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp{};
+            UINT numRows = 0u;
+            UINT64 rowSizeInBytes = 0ull;
+            UINT64 totalBytes = 0ull;
+            device_->GetCopyableFootprints(&resDesc, 0u, 1u, 0ull, &fp, &numRows, &rowSizeInBytes, &totalBytes);
+
+            UploadAlloc up = alloc_upload(totalBytes, D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT);
+            if (!up.cpuPtr) return false;
+
+            auto* dst = static_cast<std::uint8_t*>(up.cpuPtr);
+            const UINT dstPitch = fp.Footprint.RowPitch;
+            const std::size_t copyBytes = static_cast<std::size_t>((std::min)(static_cast<UINT64>(srcPitch), rowSizeInBytes));
+            const UINT rows = (std::min)(numRows, height);
+            for (UINT r = 0u; r < rows; ++r) {
+                std::memcpy(dst + static_cast<std::size_t>(r) * dstPitch,
+                            srcBytes + static_cast<std::size_t>(r) * srcPitch, copyBytes);
+            }
+
+            transition_resource(tex, D3D12_RESOURCE_STATE_COMMON, D3D12_RESOURCE_STATE_COPY_DEST);
+
+            D3D12_TEXTURE_COPY_LOCATION dstLoc{};
+            dstLoc.pResource = tex;
+            dstLoc.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+            dstLoc.SubresourceIndex = 0u;
+
+            D3D12_TEXTURE_COPY_LOCATION srcLoc{};
+            srcLoc.pResource = uploadRing_;
+            srcLoc.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+            srcLoc.PlacedFootprint = fp;
+            srcLoc.PlacedFootprint.Offset = up.offset;
+
+            cmdList_->CopyTextureRegion(&dstLoc, 0u, 0u, 0u, &srcLoc, nullptr);
+            transition_resource(tex, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+            return true;
+        };
+
+        if (!upload_lut(smaaAreaTex_, nr::graphics::smaa::kAreaTexBytes,
+                        nr::graphics::smaa::kAreaTexPitch, nr::graphics::smaa::kAreaTexHeight)) {
+            return false;
+        }
+        if (!upload_lut(smaaSearchTex_, nr::graphics::smaa::kSearchTexBytes,
+                        nr::graphics::smaa::kSearchTexPitch, nr::graphics::smaa::kSearchTexHeight)) {
+            return false;
+        }
+        smaaLutsUploaded_ = true;
+        return true;
+    }
+
+    void run_smaa_pass(DX12SurfaceWrapper* bb) {
+        if (!modernOpts_.enableSmaaT2x || !bb || !bb->resource() ||
+            !sceneColorCopyTex_ || sceneColorCopySrvSlot_ == 0xFFFFFFFFu ||
+            !depthCopyTex_ || depthCopySrvSlot_ == 0xFFFFFFFFu ||
+            !smaaAreaTex_ || smaaAreaSrvSlot_ == 0xFFFFFFFFu ||
+            !smaaSearchTex_ || smaaSearchSrvSlot_ == 0xFFFFFFFFu ||
+            !smaaEdgesTex_ || smaaEdgesRtvSlot_ == 0xFFFFFFFFu || smaaEdgesSrvSlot_ == 0xFFFFFFFFu ||
+            !smaaWeightsTex_ || smaaWeightsRtvSlot_ == 0xFFFFFFFFu || smaaWeightsSrvSlot_ == 0xFFFFFFFFu ||
+            !smaaBlendTex_ || smaaBlendRtvSlot_ == 0xFFFFFFFFu || smaaBlendSrvSlot_ == 0xFFFFFFFFu ||
+            !smaaHistoryTex_[0] || !smaaHistoryTex_[1] ||
+            smaaHistoryRtvSlot_[0] == 0xFFFFFFFFu || smaaHistorySrvSlot_[0] == 0xFFFFFFFFu ||
+            smaaHistoryRtvSlot_[1] == 0xFFFFFFFFu || smaaHistorySrvSlot_[1] == 0xFFFFFFFFu) {
             return;
         }
-        postFxDoneThisFrame_ = true;
+        if (!upload_smaa_luts_if_needed()) {
+            return;
+        }
+
+        // Pass 0: Copy backbuffer -> sceneColorCopyTex_ (and snapshot depth if not already copied).
+        if (!depthCopiedThisFrame_) {
+            if (!snapshot_scene_depth()) {
+                return;
+            }
+        }
+        transition_resource(bb->resource(), bb->state(), D3D12_RESOURCE_STATE_COPY_SOURCE);
+        transition_resource(sceneColorCopyTex_, sceneColorCopyState_, D3D12_RESOURCE_STATE_COPY_DEST);
+        cmdList_->CopyResource(sceneColorCopyTex_, bb->resource());
+        transition_resource(bb->resource(), D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        bb->set_state(D3D12_RESOURCE_STATE_RENDER_TARGET);
+        transition_resource(sceneColorCopyTex_, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        sceneColorCopyState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+
+        // Build SmaaCB (112 bytes) with camera-cut / resize / sub-viewport guard.
+        const float w = static_cast<float>((std::max)(1u, backBufferWidth_));
+        const float h = static_cast<float>((std::max)(1u, backBufferHeight_));
+        const UINT currIdx = smaaFrameIdx_ & 1u;
+        const UINT prevIdx = currIdx ^ 1u;
+
+        SmaaCBData cb{};
+        cb.gRtMetrics[0] = 1.0f / w;
+        cb.gRtMetrics[1] = 1.0f / h;
+        cb.gRtMetrics[2] = w;
+        cb.gRtMetrics[3] = h;
+        if (currIdx == 0u) {
+            cb.gSubsampleIndices[0] = 1.0f;
+            cb.gSubsampleIndices[1] = 1.0f;
+            cb.gSubsampleIndices[2] = 1.0f;
+            cb.gSubsampleIndices[3] = 0.0f;
+        } else {
+            cb.gSubsampleIndices[0] = 2.0f;
+            cb.gSubsampleIndices[1] = 2.0f;
+            cb.gSubsampleIndices[2] = 2.0f;
+            cb.gSubsampleIndices[3] = 0.0f;
+        }
+
+        bool canReproject = smaaHistoryValid_ &&
+                            smaaHistoryWidth_ == backBufferWidth_ &&
+                            smaaHistoryHeight_ == backBufferHeight_ &&
+                            smaaPrevViewport_.X == last3dViewport_.X &&
+                            smaaPrevViewport_.Y == last3dViewport_.Y &&
+                            smaaPrevViewport_.Width == last3dViewport_.Width &&
+                            smaaPrevViewport_.Height == last3dViewport_.Height;
+        if (canReproject) {
+            const float dx = last3dEyePos_[0] - smaaPrevEyePos_[0];
+            const float dy = last3dEyePos_[1] - smaaPrevEyePos_[1];
+            const float dz = last3dEyePos_[2] - smaaPrevEyePos_[2];
+            if ((dx * dx + dy * dy + dz * dz) > (15.0f * 15.0f)) {
+                canReproject = false;
+            }
+        }
+
+        float invCurrVP[16]{};
+        if (canReproject && mat_inverse(last3dViewProj_, invCurrVP)) {
+            mat_mul(invCurrVP, smaaPrevViewProj_, cb.gCurrToPrevClip);
+        } else {
+            canReproject = false;
+            mat_identity(cb.gCurrToPrevClip);
+        }
+        cb.gReprojParams[0] = 30.0f;
+        cb.gReprojParams[1] = canReproject ? 0.5f : 0.0f;
+        cb.gReprojParams[2] = 1.25f;
+        cb.gReprojParams[3] = 0.0f;
+
+        UploadAlloc cbAlloc = alloc_upload(align_up_u64(sizeof(SmaaCBData), 256ull), 256ull);
+        if (!cbAlloc.cpuPtr) return;
+        std::memcpy(cbAlloc.cpuPtr, &cb, sizeof(SmaaCBData));
+
+        auto get_smaa_pso = [&](ShaderId psId, DXGI_FORMAT rtvFmt) -> ID3D12PipelineState* {
+            PsoKey key;
+            std::memset(&key, 0, sizeof(key));
+            key.vsId = ShaderId::FullscreenVS;
+            key.psId = psId;
+            key.rtvFormat = rtvFmt;
+            key.dsvFormat = DXGI_FORMAT_UNKNOWN;
+            key.topoType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+            key.colorWriteMask = 0xFu;
+            key.cullMode = D3DCULL_NONE;
+            key.fillMode = D3DFILL_SOLID;
+            return get_or_create_pso(key, nullptr, 0u);
+        };
+
+        ID3D12PipelineState* edgePso = get_smaa_pso(ShaderId::SmaaEdgePS, DXGI_FORMAT_R8G8_UNORM);
+        ID3D12PipelineState* weightPso = get_smaa_pso(ShaderId::SmaaWeightPS, DXGI_FORMAT_R8G8B8A8_UNORM);
+        ID3D12PipelineState* blendPso = get_smaa_pso(ShaderId::SmaaBlendPS, DXGI_FORMAT_R8G8B8A8_UNORM);
+        ID3D12PipelineState* reprojPso = get_smaa_pso(ShaderId::SmaaReprojectPS, DXGI_FORMAT_B8G8R8A8_UNORM);
+        if (!edgePso || !weightPso || !blendPso || !reprojPso) return;
+
+        // Shared sampler table for all 4 passes: s0=linear-clamp, s1=linear-clamp, s2=point-clamp
+        const UINT sampSlots[4]{linearClampSampSlot_, linearClampSampSlot_, pointClampSampSlot_, 0u};
+        const UINT sampBase = get_or_alloc_gpu_sampler_table(sampSlots);
+
+        auto get_srv_table = [&](UINT s0, UINT s1, UINT s2) -> UINT {
+            const UINT slots[4]{s0, s1, s2, 0u};
+            UINT base = 0u;
+            if (!find_cached_gpu_srv_table(slots, base)) {
+                base = alloc_gpu_srv_table(slots);
+            }
+            return base;
+        };
+
+        const UINT edgeSrvBase = get_srv_table(sceneColorCopySrvSlot_, 0u, 0u);
+        const UINT weightSrvBase = get_srv_table(smaaEdgesSrvSlot_, smaaAreaSrvSlot_, smaaSearchSrvSlot_);
+        const UINT blendSrvBase = get_srv_table(sceneColorCopySrvSlot_, smaaWeightsSrvSlot_, depthCopySrvSlot_);
+        const UINT reprojSrvBase = get_srv_table(smaaBlendSrvSlot_, smaaHistorySrvSlot_[prevIdx], depthCopySrvSlot_);
+
+        D3D12_VIEWPORT fullVp{0.0f, 0.0f, w, h, 0.0f, 1.0f};
+        D3D12_RECT fullScissor{0, 0, static_cast<LONG>(backBufferWidth_), static_cast<LONG>(backBufferHeight_)};
+        cmdList_->RSSetViewports(1u, &fullVp);
+        cmdList_->RSSetScissorRects(1u, &fullScissor);
+        cmdList_->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        cmdList_->SetGraphicsRootConstantBufferView(0u, cbAlloc.gpuAddr);
+        cmdList_->SetGraphicsRootDescriptorTable(5u, gpu_samp_gpu_handle(sampBase));
+
+        const float clearZero[4]{0.0f, 0.0f, 0.0f, 0.0f};
+
+        // Pass 1: Color Edge Detection (FullscreenVS + SmaaEdgePS) -> smaaEdgesTex_
+        transition_resource(smaaEdgesTex_, smaaEdgesState_, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        smaaEdgesState_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        const D3D12_CPU_DESCRIPTOR_HANDLE edgesRtv = rtv_handle(smaaEdgesRtvSlot_);
+        cmdList_->ClearRenderTargetView(edgesRtv, clearZero, 0u, nullptr);
+        cmdList_->OMSetRenderTargets(1u, &edgesRtv, FALSE, nullptr);
+        cmdList_->SetPipelineState(edgePso);
+        cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(edgeSrvBase));
+        cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
+
+        // Pass 2: Blending Weight Calculation (FullscreenVS + SmaaWeightPS) -> smaaWeightsTex_
+        transition_resource(smaaEdgesTex_, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        smaaEdgesState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        transition_resource(smaaWeightsTex_, smaaWeightsState_, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        smaaWeightsState_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        const D3D12_CPU_DESCRIPTOR_HANDLE weightsRtv = rtv_handle(smaaWeightsRtvSlot_);
+        cmdList_->ClearRenderTargetView(weightsRtv, clearZero, 0u, nullptr);
+        cmdList_->OMSetRenderTargets(1u, &weightsRtv, FALSE, nullptr);
+        cmdList_->SetPipelineState(weightPso);
+        cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(weightSrvBase));
+        cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
+
+        // Pass 3: Neighborhood Blending + Encoded Velocity (FullscreenVS + SmaaBlendPS) -> smaaBlendTex_
+        transition_resource(smaaWeightsTex_, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        smaaWeightsState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        transition_resource(smaaBlendTex_, smaaBlendState_, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        smaaBlendState_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        const D3D12_CPU_DESCRIPTOR_HANDLE blendRtv = rtv_handle(smaaBlendRtvSlot_);
+        cmdList_->OMSetRenderTargets(1u, &blendRtv, FALSE, nullptr);
+        cmdList_->SetPipelineState(blendPso);
+        cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(blendSrvBase));
+        cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
+
+        // Pass 4: Temporal Resolve with Reprojection (FullscreenVS + SmaaReprojectPS) -> smaaHistoryTex_[currIdx]
+        transition_resource(smaaBlendTex_, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        smaaBlendState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        transition_resource(smaaHistoryTex_[prevIdx], smaaHistoryState_[prevIdx], D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        smaaHistoryState_[prevIdx] = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        transition_resource(smaaHistoryTex_[currIdx], smaaHistoryState_[currIdx], D3D12_RESOURCE_STATE_RENDER_TARGET);
+        smaaHistoryState_[currIdx] = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        const D3D12_CPU_DESCRIPTOR_HANDLE histRtv = rtv_handle(smaaHistoryRtvSlot_[currIdx]);
+        cmdList_->OMSetRenderTargets(1u, &histRtv, FALSE, nullptr);
+        cmdList_->SetPipelineState(reprojPso);
+        cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(reprojSrvBase));
+        cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
+
+        // Copy resolved T2x result back to backbuffer, respecting last3dViewport_ sub-rect (Weekend/Player Info preview).
+        const UINT clipW = last3dViewport_.Width > 0u ? last3dViewport_.Width : backBufferWidth_;
+        const UINT clipH = last3dViewport_.Height > 0u ? last3dViewport_.Height : backBufferHeight_;
+        const UINT boxLeft = (std::min)(backBufferWidth_, static_cast<UINT>(last3dViewport_.X));
+        const UINT boxTop = (std::min)(backBufferHeight_, static_cast<UINT>(last3dViewport_.Y));
+        const UINT boxRight = (std::min)(backBufferWidth_, boxLeft + clipW);
+        const UINT boxBottom = (std::min)(backBufferHeight_, boxTop + clipH);
+
+        transition_resource(smaaHistoryTex_[currIdx], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        smaaHistoryState_[currIdx] = D3D12_RESOURCE_STATE_COPY_SOURCE;
+        transition_resource(bb->resource(), bb->state(), D3D12_RESOURCE_STATE_COPY_DEST);
+
+        if (boxRight > boxLeft && boxBottom > boxTop &&
+            (boxLeft > 0u || boxTop > 0u || boxRight < backBufferWidth_ || boxBottom < backBufferHeight_)) {
+            D3D12_TEXTURE_COPY_LOCATION dstLoc{};
+            dstLoc.pResource = bb->resource();
+            dstLoc.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+            dstLoc.SubresourceIndex = 0u;
+
+            D3D12_TEXTURE_COPY_LOCATION srcLoc{};
+            srcLoc.pResource = smaaHistoryTex_[currIdx];
+            srcLoc.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+            srcLoc.SubresourceIndex = 0u;
+
+            D3D12_BOX srcBox{};
+            srcBox.left = boxLeft;
+            srcBox.top = boxTop;
+            srcBox.front = 0u;
+            srcBox.right = boxRight;
+            srcBox.bottom = boxBottom;
+            srcBox.back = 1u;
+
+            cmdList_->CopyTextureRegion(&dstLoc, boxLeft, boxTop, 0u, &srcLoc, &srcBox);
+        } else {
+            cmdList_->CopyResource(bb->resource(), smaaHistoryTex_[currIdx]);
+        }
+
+        transition_resource(bb->resource(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        bb->set_state(D3D12_RESOURCE_STATE_RENDER_TARGET);
+        transition_resource(smaaHistoryTex_[currIdx], D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        smaaHistoryState_[currIdx] = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+
+        // Update history tracking for next frame's reprojection.
+        std::memcpy(smaaPrevViewProj_, last3dViewProj_, 64);
+        std::memcpy(smaaPrevEyePos_, last3dEyePos_, 16);
+        smaaPrevViewport_ = last3dViewport_;
+        smaaHistoryWidth_ = backBufferWidth_;
+        smaaHistoryHeight_ = backBufferHeight_;
+        smaaHistoryValid_ = true;
+    }
+
+    void run_modern_post_fx(DX12SurfaceWrapper* bb, bool isPreClearPass = false) {
+        if (!bb || !bb->resource()) {
+            return;
+        }
+        const bool runAoOrRefl =
+            (modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections) &&
+            rendered3dThisFrame_ && !postFxDoneThisFrame_;
+        const bool runSmaa =
+            !isPreClearPass && modernOpts_.enableSmaaT2x &&
+            any3dRenderedThisFrame_ && !smaaDoneThisFrame_;
+        if (!runAoOrRefl && !runSmaa) {
+            return;
+        }
 
         // Ensure ample upload-ring and GPU-SRV-heap headroom so post-FX never flushes mid-pass.
-        if (align_up_u64(uploadCursor_, 256ull) + 4096ull > kUploadSliceBytes ||
-            gpuSrvCursor_ + 32u > kGpuSrvSliceDescriptors) {
+        const UINT64 neededUpload = (runSmaa && !smaaLutsUploaded_) ? (512ull * 1024ull) : 4096ull;
+        if (align_up_u64(uploadCursor_, 256ull) + neededUpload > kUploadSliceBytes ||
+            gpuSrvCursor_ + 64u > kGpuSrvSliceDescriptors) {
             flush_gpu();
             ensure_recording();
         }
         if (!cmdListOpen_) return;
 
-        if (modernOpts_.enableXeGTAO) {
-            run_xegtao_pass(bb);
+        if (runAoOrRefl) {
+            postFxDoneThisFrame_ = true;
+            if (modernOpts_.enableXeGTAO) {
+                run_xegtao_pass(bb);
+            }
+            if (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_) {
+                rtReflectDoneThisFrame_ = true;
+                run_rt_reflect_pass(bb);
+            }
         }
-        if (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_) {
-            rtReflectDoneThisFrame_ = true;
-            run_rt_reflect_pass(bb);
+        if (runSmaa) {
+            smaaDoneThisFrame_ = true;
+            run_smaa_pass(bb);
         }
         cmdState_.reset();
     }
@@ -5024,14 +5526,16 @@ private:
         const ShaderId psId = cachedPsId_;
         const ParsedVertexShader* pvs = cachedPvs_;
 
-        // Trigger XeGTAO + Real-Time Reflection capture once per pass at the first
+        // Trigger XeGTAO + Real-Time Reflection capture + SMAA T2x once per pass at the first
         // non-stencil, non-depth-tested 2D UI draw after 3D rendering on the main swapchain backbuffer.
-        if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections) &&
+        if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections || modernOpts_.enableSmaaT2x) &&
             currentRt_ == nullptr && vsId == ShaderId::Ui2dVS &&
             renderStates_[D3DRS_STENCILENABLE] == 0u &&
             renderStates_[D3DRS_ZENABLE] == 0u &&
-            rendered3dThisFrame_ && !postFxDoneThisFrame_) {
-            run_modern_post_fx(rt);
+            (((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections) &&
+              rendered3dThisFrame_ && !postFxDoneThisFrame_) ||
+             (modernOpts_.enableSmaaT2x && any3dRenderedThisFrame_ && !smaaDoneThisFrame_))) {
+            run_modern_post_fx(rt, false);
         }
 
         // Topology mapping (D3DPT_TRIANGLEFAN -> indexed TRIANGLELIST)
@@ -5508,8 +6012,9 @@ private:
             }
         }
 
-        // Track 3D perspective camera state on the main backbuffer for XeGTAO, RT Reflections & Volumetric Smoke.
-        if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections || modernOpts_.enableVolumetricSmoke) &&
+        // Track 3D perspective camera state on the main backbuffer for XeGTAO, RT Reflections, Volumetric Smoke & SMAA T2x.
+        if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections ||
+             modernOpts_.enableVolumetricSmoke || modernOpts_.enableSmaaT2x) &&
             currentRt_ == nullptr && vsId != ShaderId::Ui2dVS &&
             vsId != ShaderId::VolumetricSmokeVS && vsId != ShaderId::ShadowVolumeVS) {
             const UINT effVpW = viewport_.Width > 0u ? viewport_.Width : rt->width();
@@ -5517,9 +6022,12 @@ private:
             if (std::fabs(matProj_[0]) > 0.01f && std::fabs(matProj_[5]) > 0.01f && matProj_[11] > 0.5f &&
                 effVpW >= backBufferWidth_ / 2u && effVpH >= backBufferHeight_ / 2u) {
                 rendered3dThisFrame_ = true;
+                any3dRenderedThisFrame_ = true;
                 std::memcpy(last3dProj_, matProj_, 64);
-                std::memcpy(last3dViewProj_, cachedFrameCb_.gMatViewProject, 64);
-                std::memcpy(last3dEyePos_, cachedFrameCb_.gEyePosition, 16);
+                if (cachedUnjitteredViewProjValid_) {
+                    std::memcpy(last3dViewProj_, cachedUnjitteredViewProj_, 64);
+                    std::memcpy(last3dEyePos_, cachedFrameCb_.gEyePosition, 16);
+                }
                 const float lLenSq = cachedLmCb_.gLightDir[0] * cachedLmCb_.gLightDir[0] +
                                      cachedLmCb_.gLightDir[1] * cachedLmCb_.gLightDir[1] +
                                      cachedLmCb_.gLightDir[2] * cachedLmCb_.gLightDir[2];
@@ -5979,6 +6487,45 @@ private:
     ID3D12Resource* sceneColorCopyTex_ = nullptr;
     D3D12_RESOURCE_STATES sceneColorCopyState_ = D3D12_RESOURCE_STATE_COMMON;
     UINT sceneColorCopySrvSlot_ = 0xFFFFFFFFu;
+
+    // SMAA T2x + Reprojection resources & temporal history state
+    ID3D12Resource* smaaAreaTex_ = nullptr;
+    UINT smaaAreaSrvSlot_ = 0xFFFFFFFFu;
+    ID3D12Resource* smaaSearchTex_ = nullptr;
+    UINT smaaSearchSrvSlot_ = 0xFFFFFFFFu;
+    bool smaaLutsUploaded_ = false;
+
+    ID3D12Resource* smaaEdgesTex_ = nullptr;
+    D3D12_RESOURCE_STATES smaaEdgesState_ = D3D12_RESOURCE_STATE_COMMON;
+    UINT smaaEdgesRtvSlot_ = 0xFFFFFFFFu;
+    UINT smaaEdgesSrvSlot_ = 0xFFFFFFFFu;
+
+    ID3D12Resource* smaaWeightsTex_ = nullptr;
+    D3D12_RESOURCE_STATES smaaWeightsState_ = D3D12_RESOURCE_STATE_COMMON;
+    UINT smaaWeightsRtvSlot_ = 0xFFFFFFFFu;
+    UINT smaaWeightsSrvSlot_ = 0xFFFFFFFFu;
+
+    ID3D12Resource* smaaBlendTex_ = nullptr;
+    D3D12_RESOURCE_STATES smaaBlendState_ = D3D12_RESOURCE_STATE_COMMON;
+    UINT smaaBlendRtvSlot_ = 0xFFFFFFFFu;
+    UINT smaaBlendSrvSlot_ = 0xFFFFFFFFu;
+
+    ID3D12Resource* smaaHistoryTex_[2]{nullptr, nullptr};
+    D3D12_RESOURCE_STATES smaaHistoryState_[2]{D3D12_RESOURCE_STATE_COMMON, D3D12_RESOURCE_STATE_COMMON};
+    UINT smaaHistoryRtvSlot_[2]{0xFFFFFFFFu, 0xFFFFFFFFu};
+    UINT smaaHistorySrvSlot_[2]{0xFFFFFFFFu, 0xFFFFFFFFu};
+
+    UINT smaaFrameIdx_ = 0u;
+    UINT smaaHistoryWidth_ = 0u;
+    UINT smaaHistoryHeight_ = 0u;
+    bool smaaHistoryValid_ = false;
+    bool smaaDoneThisFrame_ = false;
+    bool any3dRenderedThisFrame_ = false;
+    bool cachedUnjitteredViewProjValid_ = false;
+    float cachedUnjitteredViewProj_[16]{};
+    float smaaPrevViewProj_[16]{};
+    float smaaPrevEyePos_[4]{};
+    D3DVIEWPORT9 smaaPrevViewport_{};
 
     DX12TextureWrapper* lastStaticEnvMap_ = nullptr;
     bool rtReflectReady_ = false;

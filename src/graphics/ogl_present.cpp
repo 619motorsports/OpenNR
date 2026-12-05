@@ -4,6 +4,7 @@
 #include "ogl_texture_convert.h"
 #include "ogl_crt_format.h"
 #include "ogl_immediate.h"
+#include "ogl_smaa_postfx.h"
 #include <GL/gl.h>
 #include <cstring>
 
@@ -42,6 +43,7 @@ void __fastcall present_ogl_frame_10012a30(void* object, void*,
         }
         auto* drawable = ogl_frame_field<void*>(owner, 0xAA);
         const auto dc = ogl_frame_field<HDC>(drawable, 0x0C);
+        ogl_smaa::on_present();
         SwapBuffers(dc);
         if (*reinterpret_cast<const volatile std::uint8_t*>(&mask_home) != 0) {
             const auto* input = color_home;

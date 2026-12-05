@@ -1,5 +1,6 @@
 #include "dxg_vk_backend.h"
 #include "modern_gfx_options.h"
+#include "smaa_luts.h"
 #include "video_driver_info.h"
 #include "vk_loader_minimal.h"
 #include "shaders/compiled_shaders.h"
@@ -254,6 +255,15 @@ struct alignas(16) RtReflectCB {
 static_assert(sizeof(RtReflectCB) == 176u);
 static_assert(sizeof(RtReflectCB) <= sizeof(FrameCB));
 
+struct alignas(16) SmaaCB {
+    float gRtMetrics[4];       // (1/W, 1/H, W, H)
+    float gSubsampleIndices[4];// T2x frame 0: (1,1,1,0), frame 1: (2,2,2,0)
+    float gReprojParams[4];    // x = weightScale (30), y = maxBlend (0.5 or 0), z = clampGamma (1.25), w = 0
+    float gCurrToPrevClip[16]; // row-major inv(currUnjitteredViewProj) * prevUnjitteredViewProj
+};
+static_assert(sizeof(SmaaCB) == 112u);
+static_assert(sizeof(SmaaCB) <= sizeof(FrameCB));
+
 constexpr UINT kRtReflectSize = 256u;
 
 // ---------------------------------------------------------------------------
@@ -284,6 +294,59 @@ void mat4_transpose(const float m[16], float out[16]) {
         for (int j = 0; j < 4; ++j)
             r[i * 4 + j] = m[j * 4 + i];
     std::memcpy(out, r, sizeof(r));
+}
+
+bool mat4_invert(const float m[16], float out[16]) {
+    double aug[4][8]{};
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            aug[r][c] = static_cast<double>(m[r * 4 + c]);
+            aug[r][4 + c] = (r == c) ? 1.0 : 0.0;
+        }
+    }
+    for (int col = 0; col < 4; ++col) {
+        int pivot = col;
+        double maxAbs = std::fabs(aug[col][col]);
+        for (int r = col + 1; r < 4; ++r) {
+            const double v = std::fabs(aug[r][col]);
+            if (v > maxAbs) {
+                maxAbs = v;
+                pivot = r;
+            }
+        }
+        if (maxAbs < 1e-12) return false;
+        if (pivot != col) {
+            for (int c = 0; c < 8; ++c) {
+                const double tmp = aug[col][c];
+                aug[col][c] = aug[pivot][c];
+                aug[pivot][c] = tmp;
+            }
+        }
+        const double invDiag = 1.0 / aug[col][col];
+        for (int c = 0; c < 8; ++c) aug[col][c] *= invDiag;
+        for (int r = 0; r < 4; ++r) {
+            if (r == col) continue;
+            const double factor = aug[r][col];
+            if (factor != 0.0) {
+                for (int c = 0; c < 8; ++c) aug[r][c] -= factor * aug[col][c];
+            }
+        }
+    }
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            out[r * 4 + c] = static_cast<float>(aug[r][4 + c]);
+        }
+    }
+    return true;
+}
+
+void apply_clip_jitter(float m[16], float ndcJitterX, float ndcJitterY) {
+    // Row-vector clip transform (clip = v * M): clip.x += jx * clip.w, clip.y += jy * clip.w.
+    for (int r = 0; r < 4; ++r) {
+        const float w = m[r * 4 + 3];
+        m[r * 4 + 0] += ndcJitterX * w;
+        m[r * 4 + 1] += ndcJitterY * w;
+    }
 }
 
 void unpack_d3dcolor(D3DCOLOR c, float out[4]) {
@@ -1980,10 +2043,19 @@ public:
             frameActive_ = false;
             return D3D_OK;
         }
-        if (frameActive_ && rendered3dThisFrame_ && !postFxDoneThisFrame_ &&
-            (modernOpts_.enableXeGTAO || (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_))) {
-            run_post_fx_passes();
+        if (frameActive_ &&
+            ((rendered3dThisFrame_ && !postFxDoneThisFrame_ &&
+              (modernOpts_.enableXeGTAO || (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_))) ||
+             (modernOpts_.enableSmaaT2x && rendered3dAnyThisFrame_ && !smaaDoneThisFrame_))) {
+            run_post_fx_passes(true);
             postFxDoneThisFrame_ = true;
+        }
+        if (modernOpts_.enableSmaaT2x) {
+            if (rendered3dAnyThisFrame_) {
+                smaaFrameIdx_ ^= 1u;
+            } else {
+                smaaHistoryValid_ = false;
+            }
         }
         end_active_render_pass();
 
@@ -2386,7 +2458,7 @@ public:
             (viewport_.Width == 0u || viewport_.Width >= swapchainExtent_.width / 2u) &&
             (viewport_.Height == 0u || viewport_.Height >= swapchainExtent_.height / 2u)) {
             if (modernOpts_.enableXeGTAO || (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_)) {
-                run_post_fx_passes();
+                run_post_fx_passes(false);
                 viewportDirty_ = true;
                 dynStateDirty_ = true;
                 descSetDirty_ = true;
@@ -3279,6 +3351,7 @@ private:
     bool create_descriptor_and_pipeline_layouts();
     bool load_spirv_shader_modules();
     bool create_default_white_texture();
+    bool create_smaa_lut_textures();
     bool create_default_attr_buffer();
     bool create_frame_resources();
     VkRenderPass get_or_create_offscreen_render_pass(VkFormat colorFmt, VkFormat depthFmt);
@@ -3291,9 +3364,10 @@ private:
     void ensure_active_render_pass();
     void end_active_render_pass();
     void copy_scene_depth_for_sampling();
-    void run_post_fx_passes();
+    void run_post_fx_passes(bool allowSmaa = true);
     void run_xegtao_pass();
     void run_realtime_reflections_pass();
+    void run_smaa_t2x_pass();
     bool prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSize neededDynGeoBytes = 0,
                       std::uint32_t* outUsedStreams = nullptr);
     void select_shaders(ShaderId& outVs, ShaderId& outPs) const;
@@ -3529,10 +3603,11 @@ private:
     VkSampler pointClampSampler_ = VK_NULL_U64;
     VkSampler linearClampSampler_ = VK_NULL_U64;
 
-    // Modern post-FX options & resources (XeGTAO, Real-Time Reflections, Volumetric Smoke)
+    // Modern post-FX options & resources (XeGTAO, Real-Time Reflections, Volumetric Smoke, SMAA T2x)
     ModernGfxOptions modernOpts_{};
     bool depthSampledSupported_ = false;
     bool swapchainSupportsTransferSrc_ = false;
+    bool swapchainSupportsTransferDst_ = false;
     std::uint64_t startTickMs_ = 0ULL;
 
     VkImage depthCopyImage_ = VK_NULL_U64;
@@ -3563,8 +3638,47 @@ private:
     bool rtReflectReady_ = false;
     VkTextureWrapper* lastStaticEnvMap_ = nullptr;
 
+    // SMAA T2x + Reprojection resources (created lazily only when enableSmaaT2x is true)
+    VkImage smaaAreaImage_ = VK_NULL_U64;
+    VkDeviceMemory smaaAreaMemory_ = VK_NULL_U64;
+    VkImageView smaaAreaView_ = VK_NULL_U64;
+    VkImage smaaSearchImage_ = VK_NULL_U64;
+    VkDeviceMemory smaaSearchMemory_ = VK_NULL_U64;
+    VkImageView smaaSearchView_ = VK_NULL_U64;
+
+    VkImage smaaEdgesImage_ = VK_NULL_U64;
+    VkDeviceMemory smaaEdgesMemory_ = VK_NULL_U64;
+    VkImageView smaaEdgesView_ = VK_NULL_U64;
+    VkImageLayout smaaEdgesLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+
+    VkImage smaaWeightsImage_ = VK_NULL_U64;
+    VkDeviceMemory smaaWeightsMemory_ = VK_NULL_U64;
+    VkImageView smaaWeightsView_ = VK_NULL_U64;
+    VkImageLayout smaaWeightsLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+
+    VkImage smaaBlendImage_ = VK_NULL_U64;
+    VkDeviceMemory smaaBlendMemory_ = VK_NULL_U64;
+    VkImageView smaaBlendView_ = VK_NULL_U64;
+    VkImageLayout smaaBlendLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+
+    VkImage smaaHistoryImage_[2]{VK_NULL_U64, VK_NULL_U64};
+    VkDeviceMemory smaaHistoryMemory_[2]{VK_NULL_U64, VK_NULL_U64};
+    VkImageView smaaHistoryView_[2]{VK_NULL_U64, VK_NULL_U64};
+    VkImageLayout smaaHistoryLayout_[2]{VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_UNDEFINED};
+
+    std::uint32_t smaaFrameIdx_ = 0u;
+    std::uint32_t smaaHistoryIdx_ = 0u;
+    bool smaaHistoryValid_ = false;
+    bool smaaDoneThisFrame_ = false;
+    float smaaPrevViewProj_[16]{};
+    float smaaPrevEyePos_[4]{};
+    D3DVIEWPORT9 smaaPrevViewport_{0, 0, 0, 0, 0.0f, 1.0f};
+    float lastUnjitteredViewProj_[16]{};
+    float lastUnjitteredEyePos_[4]{};
+
     // Per-frame 3D state tracking for post-FX & volumetric smoke
     bool rendered3dThisFrame_ = false;
+    bool rendered3dAnyThisFrame_ = false;
     bool postFxDoneThisFrame_ = false;
     bool rtReflectDoneThisFrame_ = false;
     bool depthCopiedForSmokeThisFrame_ = false;
@@ -4374,6 +4488,12 @@ VkDeviceWrapper::~VkDeviceWrapper() {
             if (f.imageAvailable != VK_NULL_U64) vk_.vkDestroySemaphore(device_, f.imageAvailable, nullptr);
             if (f.commandPool != VK_NULL_U64) vk_.vkDestroyCommandPool(device_, f.commandPool, nullptr);
         }
+        if (smaaAreaView_ != VK_NULL_U64) { vk_.vkDestroyImageView(device_, smaaAreaView_, nullptr); smaaAreaView_ = VK_NULL_U64; }
+        if (smaaAreaImage_ != VK_NULL_U64) { vk_.vkDestroyImage(device_, smaaAreaImage_, nullptr); smaaAreaImage_ = VK_NULL_U64; }
+        if (smaaAreaMemory_ != VK_NULL_U64) { vk_.vkFreeMemory(device_, smaaAreaMemory_, nullptr); smaaAreaMemory_ = VK_NULL_U64; }
+        if (smaaSearchView_ != VK_NULL_U64) { vk_.vkDestroyImageView(device_, smaaSearchView_, nullptr); smaaSearchView_ = VK_NULL_U64; }
+        if (smaaSearchImage_ != VK_NULL_U64) { vk_.vkDestroyImage(device_, smaaSearchImage_, nullptr); smaaSearchImage_ = VK_NULL_U64; }
+        if (smaaSearchMemory_ != VK_NULL_U64) { vk_.vkFreeMemory(device_, smaaSearchMemory_, nullptr); smaaSearchMemory_ = VK_NULL_U64; }
         if (defaultWhiteView_ != VK_NULL_U64) vk_.vkDestroyImageView(device_, defaultWhiteView_, nullptr);
         if (defaultWhiteImage_ != VK_NULL_U64) vk_.vkDestroyImage(device_, defaultWhiteImage_, nullptr);
         if (defaultWhiteMemory_ != VK_NULL_U64) vk_.vkFreeMemory(device_, defaultWhiteMemory_, nullptr);
@@ -4625,6 +4745,92 @@ bool VkDeviceWrapper::create_default_white_texture() {
     return vk_.vkCreateSampler(device_, &lsci, nullptr, &linearClampSampler_) == VK_SUCCESS;
 }
 
+bool VkDeviceWrapper::create_smaa_lut_textures() {
+    if (smaaAreaImage_ != VK_NULL_U64 && smaaAreaView_ != VK_NULL_U64 &&
+        smaaSearchImage_ != VK_NULL_U64 && smaaSearchView_ != VK_NULL_U64) {
+        return true;
+    }
+
+    auto cleanup_luts = [&]() {
+        if (smaaAreaView_ != VK_NULL_U64) { vk_.vkDestroyImageView(device_, smaaAreaView_, nullptr); smaaAreaView_ = VK_NULL_U64; }
+        if (smaaAreaImage_ != VK_NULL_U64) { vk_.vkDestroyImage(device_, smaaAreaImage_, nullptr); smaaAreaImage_ = VK_NULL_U64; }
+        if (smaaAreaMemory_ != VK_NULL_U64) { vk_.vkFreeMemory(device_, smaaAreaMemory_, nullptr); smaaAreaMemory_ = VK_NULL_U64; }
+        if (smaaSearchView_ != VK_NULL_U64) { vk_.vkDestroyImageView(device_, smaaSearchView_, nullptr); smaaSearchView_ = VK_NULL_U64; }
+        if (smaaSearchImage_ != VK_NULL_U64) { vk_.vkDestroyImage(device_, smaaSearchImage_, nullptr); smaaSearchImage_ = VK_NULL_U64; }
+        if (smaaSearchMemory_ != VK_NULL_U64) { vk_.vkFreeMemory(device_, smaaSearchMemory_, nullptr); smaaSearchMemory_ = VK_NULL_U64; }
+    };
+
+    if (!create_image_2d(smaa::kAreaTexWidth, smaa::kAreaTexHeight, 1u, VK_FORMAT_R8G8_UNORM,
+                         VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+                         VK_IMAGE_ASPECT_COLOR_BIT, smaaAreaImage_, smaaAreaMemory_, smaaAreaView_)) {
+        cleanup_luts();
+        return false;
+    }
+    if (!create_image_2d(smaa::kSearchTexWidth, smaa::kSearchTexHeight, 1u, VK_FORMAT_R8_UNORM,
+                         VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+                         VK_IMAGE_ASPECT_COLOR_BIT, smaaSearchImage_, smaaSearchMemory_, smaaSearchView_)) {
+        cleanup_luts();
+        return false;
+    }
+
+    const VkDeviceSize areaOff = 0u;
+    const VkDeviceSize searchOff = (static_cast<VkDeviceSize>(smaa::kAreaTexSize) + 15u) & ~VkDeviceSize{15u};
+    const VkDeviceSize totalBytes = searchOff + static_cast<VkDeviceSize>(smaa::kSearchTexSize);
+
+    VkBuffer stagingBuf = VK_NULL_U64;
+    VkDeviceMemory stagingMem = VK_NULL_U64;
+    void* mapped = nullptr;
+    if (!create_buffer(totalBytes, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+                       stagingBuf, stagingMem, &mapped) || !mapped) {
+        cleanup_luts();
+        return false;
+    }
+    auto* dst = static_cast<std::uint8_t*>(mapped);
+    std::memcpy(dst + areaOff, smaa::kAreaTexBytes, smaa::kAreaTexSize);
+    std::memcpy(dst + searchOff, smaa::kSearchTexBytes, smaa::kSearchTexSize);
+    vk_.vkUnmapMemory(device_, stagingMem);
+
+    VkCommandBuffer cmd = begin_one_time_commands();
+    if (!cmd) {
+        vk_.vkDestroyBuffer(device_, stagingBuf, nullptr);
+        vk_.vkFreeMemory(device_, stagingMem, nullptr);
+        cleanup_luts();
+        return false;
+    }
+
+    transition_image_layout(cmd, smaaAreaImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    transition_image_layout(cmd, smaaSearchImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+
+    VkBufferImageCopy areaRegion{};
+    areaRegion.bufferOffset = areaOff;
+    areaRegion.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0u, 0u, 1u};
+    areaRegion.imageOffset = {0, 0, 0};
+    areaRegion.imageExtent = {smaa::kAreaTexWidth, smaa::kAreaTexHeight, 1u};
+    vk_.vkCmdCopyBufferToImage(cmd, stagingBuf, smaaAreaImage_,
+                               VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1u, &areaRegion);
+
+    VkBufferImageCopy searchRegion{};
+    searchRegion.bufferOffset = searchOff;
+    searchRegion.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0u, 0u, 1u};
+    searchRegion.imageOffset = {0, 0, 0};
+    searchRegion.imageExtent = {smaa::kSearchTexWidth, smaa::kSearchTexHeight, 1u};
+    vk_.vkCmdCopyBufferToImage(cmd, stagingBuf, smaaSearchImage_,
+                               VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1u, &searchRegion);
+
+    transition_image_layout(cmd, smaaAreaImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    transition_image_layout(cmd, smaaSearchImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+
+    end_one_time_commands(cmd);
+    vk_.vkDestroyBuffer(device_, stagingBuf, nullptr);
+    vk_.vkFreeMemory(device_, stagingMem, nullptr);
+    return true;
+}
+
 bool VkDeviceWrapper::create_default_attr_buffer() {
     // 64 bytes of constant default vertex attributes bound on kDefaultAttrBinding (instance rate, stride 0):
     //   offset  0 : default normal (0, 0, 1, 0)
@@ -4724,6 +4930,7 @@ bool VkDeviceWrapper::create_swapchain_resources() {
     sci.imageExtent = swapchainExtent_;
     sci.imageArrayLayers = 1;
     swapchainSupportsTransferSrc_ = (caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0u;
+    swapchainSupportsTransferDst_ = (caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT) != 0u;
     sci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
                      (caps.supportedUsageFlags & (VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT));
     const std::uint32_t qFamilies[2] = {graphicsQueueFamily_, presentQueueFamily_};
@@ -4763,7 +4970,7 @@ bool VkDeviceWrapper::create_swapchain_resources() {
     }
 
     const bool needDepthSampling =
-        (modernOpts_.enableXeGTAO || modernOpts_.enableVolumetricSmoke) && depthSampledSupported_;
+        (modernOpts_.enableXeGTAO || modernOpts_.enableVolumetricSmoke || modernOpts_.enableSmaaT2x) && depthSampledSupported_;
     const VkFlags depthUsage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT |
         (needDepthSampling ? (VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT) : 0u);
     const VkFlags depthFullAspect = vk_format_has_stencil(depthFormat_)
@@ -4802,13 +5009,23 @@ bool VkDeviceWrapper::create_swapchain_resources() {
         xegtaoRawLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
     }
 
-    if (modernOpts_.enableRealtimeReflections && swapchainSupportsTransferSrc_) {
-        const bool okScene = create_image_2d(
-            swapchainExtent_.width, swapchainExtent_.height, 1, swapchainFormat_,
-            VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-            VK_IMAGE_ASPECT_COLOR_BIT,
-            sceneColorCopyImage_, sceneColorCopyMemory_, sceneColorCopyView_);
-        const bool okRefl = okScene && create_image_2d(
+    const bool needSceneColorCopy =
+        (modernOpts_.enableRealtimeReflections || modernOpts_.enableSmaaT2x) && swapchainSupportsTransferSrc_;
+    if (needSceneColorCopy) {
+        if (!create_image_2d(
+                swapchainExtent_.width, swapchainExtent_.height, 1, swapchainFormat_,
+                VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+                VK_IMAGE_ASPECT_COLOR_BIT,
+                sceneColorCopyImage_, sceneColorCopyMemory_, sceneColorCopyView_)) {
+            sceneColorCopyImage_ = VK_NULL_U64;
+            sceneColorCopyMemory_ = VK_NULL_U64;
+            sceneColorCopyView_ = VK_NULL_U64;
+        }
+        sceneColorCopyLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+    }
+
+    if (modernOpts_.enableRealtimeReflections && sceneColorCopyView_ != VK_NULL_U64) {
+        const bool okRefl = create_image_2d(
             kRtReflectSize, kRtReflectSize, 1, VK_FORMAT_R8G8B8A8_UNORM,
             VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
             VK_IMAGE_ASPECT_COLOR_BIT,
@@ -4825,14 +5042,57 @@ bool VkDeviceWrapper::create_swapchain_resources() {
             if (rtReflectView_ != VK_NULL_U64) { vk_.vkDestroyImageView(device_, rtReflectView_, nullptr); rtReflectView_ = VK_NULL_U64; }
             if (rtReflectImage_ != VK_NULL_U64) { vk_.vkDestroyImage(device_, rtReflectImage_, nullptr); rtReflectImage_ = VK_NULL_U64; }
             if (rtReflectMemory_ != VK_NULL_U64) { vk_.vkFreeMemory(device_, rtReflectMemory_, nullptr); rtReflectMemory_ = VK_NULL_U64; }
-            if (sceneColorCopyView_ != VK_NULL_U64) { vk_.vkDestroyImageView(device_, sceneColorCopyView_, nullptr); sceneColorCopyView_ = VK_NULL_U64; }
-            if (sceneColorCopyImage_ != VK_NULL_U64) { vk_.vkDestroyImage(device_, sceneColorCopyImage_, nullptr); sceneColorCopyImage_ = VK_NULL_U64; }
-            if (sceneColorCopyMemory_ != VK_NULL_U64) { vk_.vkFreeMemory(device_, sceneColorCopyMemory_, nullptr); sceneColorCopyMemory_ = VK_NULL_U64; }
         }
-        sceneColorCopyLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
         rtReflectLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
         rtReflectTempLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
         rtReflectReady_ = false;
+    }
+
+    smaaHistoryValid_ = false;
+    smaaHistoryIdx_ = 0u;
+    if (modernOpts_.enableSmaaT2x && swapchainSupportsTransferSrc_ && swapchainSupportsTransferDst_ &&
+        depthCopyView_ != VK_NULL_U64 && sceneColorCopyView_ != VK_NULL_U64) {
+        const VkFlags smaaUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+                                  VK_IMAGE_USAGE_SAMPLED_BIT |
+                                  VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+        const bool okLut = create_smaa_lut_textures();
+        const bool okEdges = okLut && create_image_2d(
+            swapchainExtent_.width, swapchainExtent_.height, 1u, VK_FORMAT_R8G8B8A8_UNORM,
+            smaaUsage, VK_IMAGE_ASPECT_COLOR_BIT,
+            smaaEdgesImage_, smaaEdgesMemory_, smaaEdgesView_);
+        const bool okWeights = okEdges && create_image_2d(
+            swapchainExtent_.width, swapchainExtent_.height, 1u, VK_FORMAT_R8G8B8A8_UNORM,
+            smaaUsage, VK_IMAGE_ASPECT_COLOR_BIT,
+            smaaWeightsImage_, smaaWeightsMemory_, smaaWeightsView_);
+        const bool okBlend = okWeights && create_image_2d(
+            swapchainExtent_.width, swapchainExtent_.height, 1u, VK_FORMAT_R8G8B8A8_UNORM,
+            smaaUsage, VK_IMAGE_ASPECT_COLOR_BIT,
+            smaaBlendImage_, smaaBlendMemory_, smaaBlendView_);
+        const bool okHist0 = okBlend && create_image_2d(
+            swapchainExtent_.width, swapchainExtent_.height, 1u, VK_FORMAT_R8G8B8A8_UNORM,
+            smaaUsage, VK_IMAGE_ASPECT_COLOR_BIT,
+            smaaHistoryImage_[0], smaaHistoryMemory_[0], smaaHistoryView_[0]);
+        const bool okHist1 = okHist0 && create_image_2d(
+            swapchainExtent_.width, swapchainExtent_.height, 1u, VK_FORMAT_R8G8B8A8_UNORM,
+            smaaUsage, VK_IMAGE_ASPECT_COLOR_BIT,
+            smaaHistoryImage_[1], smaaHistoryMemory_[1], smaaHistoryView_[1]);
+        if (!okHist1) {
+            auto destroy_smaa_target = [&](VkImage& img, VkDeviceMemory& mem, VkImageView& view) {
+                if (view != VK_NULL_U64) { vk_.vkDestroyImageView(device_, view, nullptr); view = VK_NULL_U64; }
+                if (img != VK_NULL_U64) { vk_.vkDestroyImage(device_, img, nullptr); img = VK_NULL_U64; }
+                if (mem != VK_NULL_U64) { vk_.vkFreeMemory(device_, mem, nullptr); mem = VK_NULL_U64; }
+            };
+            destroy_smaa_target(smaaHistoryImage_[1], smaaHistoryMemory_[1], smaaHistoryView_[1]);
+            destroy_smaa_target(smaaHistoryImage_[0], smaaHistoryMemory_[0], smaaHistoryView_[0]);
+            destroy_smaa_target(smaaBlendImage_, smaaBlendMemory_, smaaBlendView_);
+            destroy_smaa_target(smaaWeightsImage_, smaaWeightsMemory_, smaaWeightsView_);
+            destroy_smaa_target(smaaEdgesImage_, smaaEdgesMemory_, smaaEdgesView_);
+        }
+        smaaEdgesLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+        smaaWeightsLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+        smaaBlendLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+        smaaHistoryLayout_[0] = VK_IMAGE_LAYOUT_UNDEFINED;
+        smaaHistoryLayout_[1] = VK_IMAGE_LAYOUT_UNDEFINED;
     }
 
     // Main render pass: LOAD_OP_LOAD / STORE_OP_STORE so Clear() and multi-pass draws preserve contents.
@@ -4965,6 +5225,24 @@ void VkDeviceWrapper::destroy_swapchain_resources() {
     if (rtReflectTempMemory_ != VK_NULL_U64) { vk_.vkFreeMemory(device_, rtReflectTempMemory_, nullptr); rtReflectTempMemory_ = VK_NULL_U64; }
     rtReflectTempLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
     rtReflectReady_ = false;
+
+    auto destroy_smaa_res = [&](VkImage& img, VkDeviceMemory& mem, VkImageView& view, VkImageLayout& lay) {
+        if (view != VK_NULL_U64) {
+            invalidate_framebuffers_for_view(view);
+            vk_.vkDestroyImageView(device_, view, nullptr);
+            view = VK_NULL_U64;
+        }
+        if (img != VK_NULL_U64) { vk_.vkDestroyImage(device_, img, nullptr); img = VK_NULL_U64; }
+        if (mem != VK_NULL_U64) { vk_.vkFreeMemory(device_, mem, nullptr); mem = VK_NULL_U64; }
+        lay = VK_IMAGE_LAYOUT_UNDEFINED;
+    };
+    destroy_smaa_res(smaaEdgesImage_, smaaEdgesMemory_, smaaEdgesView_, smaaEdgesLayout_);
+    destroy_smaa_res(smaaWeightsImage_, smaaWeightsMemory_, smaaWeightsView_, smaaWeightsLayout_);
+    destroy_smaa_res(smaaBlendImage_, smaaBlendMemory_, smaaBlendView_, smaaBlendLayout_);
+    destroy_smaa_res(smaaHistoryImage_[0], smaaHistoryMemory_[0], smaaHistoryView_[0], smaaHistoryLayout_[0]);
+    destroy_smaa_res(smaaHistoryImage_[1], smaaHistoryMemory_[1], smaaHistoryView_[1], smaaHistoryLayout_[1]);
+    smaaHistoryValid_ = false;
+    smaaHistoryIdx_ = 0u;
 
     if (sceneColorCopyView_ != VK_NULL_U64) { vk_.vkDestroyImageView(device_, sceneColorCopyView_, nullptr); sceneColorCopyView_ = VK_NULL_U64; }
     if (sceneColorCopyImage_ != VK_NULL_U64) { vk_.vkDestroyImage(device_, sceneColorCopyImage_, nullptr); sceneColorCopyImage_ = VK_NULL_U64; }
@@ -5109,8 +5387,10 @@ bool VkDeviceWrapper::begin_frame() {
 
     frameActive_ = true;
     rendered3dThisFrame_ = false;
+    rendered3dAnyThisFrame_ = false;
     postFxDoneThisFrame_ = false;
     rtReflectDoneThisFrame_ = false;
+    smaaDoneThisFrame_ = false;
     depthCopiedForSmokeThisFrame_ = false;
     return true;
 }
@@ -5389,14 +5669,20 @@ void VkDeviceWrapper::copy_scene_depth_for_sampling() {
     depthCopyLayout_ = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 }
 
-void VkDeviceWrapper::run_post_fx_passes() {
-    if (!frameActive_ || !rendered3dThisFrame_) return;
-    if (modernOpts_.enableXeGTAO) {
-        run_xegtao_pass();
+void VkDeviceWrapper::run_post_fx_passes(bool allowSmaa) {
+    if (!frameActive_) return;
+    if (rendered3dThisFrame_) {
+        if (modernOpts_.enableXeGTAO) {
+            run_xegtao_pass();
+        }
+        if (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_) {
+            run_realtime_reflections_pass();
+            rtReflectDoneThisFrame_ = true;
+        }
     }
-    if (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_) {
-        run_realtime_reflections_pass();
-        rtReflectDoneThisFrame_ = true;
+    if (allowSmaa && modernOpts_.enableSmaaT2x && rendered3dAnyThisFrame_ && !smaaDoneThisFrame_) {
+        run_smaa_t2x_pass();
+        smaaDoneThisFrame_ = true;
     }
 }
 
@@ -5802,6 +6088,316 @@ void VkDeviceWrapper::run_realtime_reflections_pass() {
                             VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     rtReflectLayout_ = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     rtReflectReady_ = true;
+
+    cmdState_.reset_bindings();
+}
+
+void VkDeviceWrapper::run_smaa_t2x_pass() {
+    if (!frameActive_ || !vk_.vkCmdBlitImage ||
+        smaaAreaView_ == VK_NULL_U64 || smaaSearchView_ == VK_NULL_U64 ||
+        smaaEdgesImage_ == VK_NULL_U64 || smaaEdgesView_ == VK_NULL_U64 ||
+        smaaWeightsImage_ == VK_NULL_U64 || smaaWeightsView_ == VK_NULL_U64 ||
+        smaaBlendImage_ == VK_NULL_U64 || smaaBlendView_ == VK_NULL_U64 ||
+        smaaHistoryImage_[0] == VK_NULL_U64 || smaaHistoryView_[0] == VK_NULL_U64 ||
+        smaaHistoryImage_[1] == VK_NULL_U64 || smaaHistoryView_[1] == VK_NULL_U64 ||
+        sceneColorCopyImage_ == VK_NULL_U64 || sceneColorCopyView_ == VK_NULL_U64 ||
+        depthCopyImage_ == VK_NULL_U64 || depthCopyView_ == VK_NULL_U64 ||
+        swapchainImageIndex_ >= swapchainImages_.size() ||
+        swapchainExtent_.width == 0u || swapchainExtent_.height == 0u) {
+        return;
+    }
+
+    const VkDeviceSize uboAlign = (std::max)(VkDeviceSize{256}, props_.limits.minUniformBufferOffsetAlignment);
+    const VkDeviceSize uboSlotBytes = (sizeof(FrameCB) + uboAlign - 1u) & ~(uboAlign - 1u);
+    if (!ensure_draw_budget(1u * uboSlotBytes, 0u, 4u)) return;
+
+    const std::uint32_t currIdx = smaaHistoryIdx_ & 1u;
+    const std::uint32_t prevIdx = currIdx ^ 1u;
+
+    const UINT W = swapchainExtent_.width;
+    const UINT H = swapchainExtent_.height;
+    const float Wf = static_cast<float>(W);
+    const float Hf = static_cast<float>(H);
+
+    VkRenderPass smaaRp = get_or_create_offscreen_render_pass(VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_UNDEFINED);
+    if (smaaRp == VK_NULL_U64) return;
+    VkFramebuffer edgesFb = get_or_create_offscreen_framebuffer(smaaRp, smaaEdgesView_, VK_NULL_U64, W, H);
+    VkFramebuffer weightsFb = get_or_create_offscreen_framebuffer(smaaRp, smaaWeightsView_, VK_NULL_U64, W, H);
+    VkFramebuffer blendFb = get_or_create_offscreen_framebuffer(smaaRp, smaaBlendView_, VK_NULL_U64, W, H);
+    VkFramebuffer histFb = get_or_create_offscreen_framebuffer(smaaRp, smaaHistoryView_[currIdx], VK_NULL_U64, W, H);
+    if (edgesFb == VK_NULL_U64 || weightsFb == VK_NULL_U64 ||
+        blendFb == VK_NULL_U64 || histFb == VK_NULL_U64) {
+        return;
+    }
+
+    // Build SmaaCB (unjittered ViewProj reprojection with camera-cut / resize / first-frame guard).
+    SmaaCB cb{};
+    cb.gRtMetrics[0] = 1.0f / Wf;
+    cb.gRtMetrics[1] = 1.0f / Hf;
+    cb.gRtMetrics[2] = Wf;
+    cb.gRtMetrics[3] = Hf;
+    if (smaaFrameIdx_ == 0u) {
+        cb.gSubsampleIndices[0] = 1.0f;
+        cb.gSubsampleIndices[1] = 1.0f;
+        cb.gSubsampleIndices[2] = 1.0f;
+        cb.gSubsampleIndices[3] = 0.0f;
+    } else {
+        cb.gSubsampleIndices[0] = 2.0f;
+        cb.gSubsampleIndices[1] = 2.0f;
+        cb.gSubsampleIndices[2] = 2.0f;
+        cb.gSubsampleIndices[3] = 0.0f;
+    }
+
+    bool reprojOk = smaaHistoryValid_ && (smaaHistoryLayout_[prevIdx] == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    if (reprojOk) {
+        const float dx = last3dEyePos_[0] - smaaPrevEyePos_[0];
+        const float dy = last3dEyePos_[1] - smaaPrevEyePos_[1];
+        const float dz = last3dEyePos_[2] - smaaPrevEyePos_[2];
+        const float distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq > 225.0f) { // > 15m camera cut
+            reprojOk = false;
+        }
+        if (last3dViewport_.X != smaaPrevViewport_.X ||
+            last3dViewport_.Y != smaaPrevViewport_.Y ||
+            last3dViewport_.Width != smaaPrevViewport_.Width ||
+            last3dViewport_.Height != smaaPrevViewport_.Height) {
+            reprojOk = false;
+        }
+    }
+    float invCurrVp[16]{};
+    if (reprojOk && mat4_invert(last3dViewProj_, invCurrVp)) {
+        mat4_mul(invCurrVp, smaaPrevViewProj_, cb.gCurrToPrevClip);
+    } else {
+        reprojOk = false;
+        mat4_identity(cb.gCurrToPrevClip);
+    }
+
+    cb.gReprojParams[0] = 30.0f;
+    cb.gReprojParams[1] = reprojOk ? 0.5f : 0.0f;
+    cb.gReprojParams[2] = 1.25f;
+    cb.gReprojParams[3] = 0.0f;
+
+    VkDeviceSize smaaCbOff = 0u;
+    void* cbDst = alloc_uniform(sizeof(FrameCB), smaaCbOff);
+    if (!cbDst) return;
+    std::memset(cbDst, 0, sizeof(FrameCB));
+    std::memcpy(cbDst, &cb, sizeof(cb));
+
+    // Prepare all 4 SMAA pipelines and descriptor sets before recording commands.
+    VkPipelineKey baseKey{};
+    std::memset(&baseKey, 0, sizeof(baseKey));
+    baseKey.vsId = static_cast<std::uint32_t>(ShaderId::FullscreenVS);
+    baseKey.topology = static_cast<std::uint32_t>(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+    baseKey.cullMode = D3DCULL_NONE;
+    baseKey.fillMode = D3DFILL_SOLID;
+    baseKey.colorWriteMask = 0x0Fu;
+    baseKey.renderPass = smaaRp;
+
+    baseKey.psId = static_cast<std::uint32_t>(ShaderId::SmaaEdgePS);
+    VkPipeline edgePipe = get_or_create_pipeline(baseKey, nullptr, 0u, nullptr, 0u);
+    baseKey.psId = static_cast<std::uint32_t>(ShaderId::SmaaWeightPS);
+    VkPipeline weightPipe = get_or_create_pipeline(baseKey, nullptr, 0u, nullptr, 0u);
+    baseKey.psId = static_cast<std::uint32_t>(ShaderId::SmaaBlendPS);
+    VkPipeline blendPipe = get_or_create_pipeline(baseKey, nullptr, 0u, nullptr, 0u);
+    baseKey.psId = static_cast<std::uint32_t>(ShaderId::SmaaReprojectPS);
+    VkPipeline reprojPipe = get_or_create_pipeline(baseKey, nullptr, 0u, nullptr, 0u);
+    if (edgePipe == VK_NULL_U64 || weightPipe == VK_NULL_U64 ||
+        blendPipe == VK_NULL_U64 || reprojPipe == VK_NULL_U64) {
+        return;
+    }
+
+    VkDescSetCacheKey edgeDkey{};
+    edgeDkey.views[0] = sceneColorCopyView_;
+    edgeDkey.samplers[0] = linearClampSampler_;
+    for (std::uint32_t s = 1u; s < kMaxTexStages; ++s) {
+        edgeDkey.views[s] = defaultWhiteView_;
+        edgeDkey.samplers[s] = defaultSampler_;
+    }
+    VkDescriptorSet edgeDs = get_or_create_descriptor_set(edgeDkey);
+
+    VkDescSetCacheKey weightDkey{};
+    weightDkey.views[0] = smaaEdgesView_;
+    weightDkey.samplers[0] = linearClampSampler_;
+    weightDkey.views[1] = smaaAreaView_;
+    weightDkey.samplers[1] = linearClampSampler_;
+    weightDkey.views[2] = smaaSearchView_;
+    weightDkey.samplers[2] = pointClampSampler_;
+    weightDkey.views[3] = defaultWhiteView_;
+    weightDkey.samplers[3] = defaultSampler_;
+    VkDescriptorSet weightDs = get_or_create_descriptor_set(weightDkey);
+
+    VkDescSetCacheKey blendDkey{};
+    blendDkey.views[0] = sceneColorCopyView_;
+    blendDkey.samplers[0] = linearClampSampler_;
+    blendDkey.views[1] = smaaWeightsView_;
+    blendDkey.samplers[1] = linearClampSampler_;
+    blendDkey.views[2] = depthCopyView_;
+    blendDkey.samplers[2] = pointClampSampler_;
+    blendDkey.views[3] = defaultWhiteView_;
+    blendDkey.samplers[3] = defaultSampler_;
+    VkDescriptorSet blendDs = get_or_create_descriptor_set(blendDkey);
+
+    VkDescSetCacheKey reprojDkey{};
+    reprojDkey.views[0] = smaaBlendView_;
+    reprojDkey.samplers[0] = linearClampSampler_;
+    reprojDkey.views[1] = reprojOk ? smaaHistoryView_[prevIdx] : defaultWhiteView_;
+    reprojDkey.samplers[1] = linearClampSampler_;
+    reprojDkey.views[2] = depthCopyView_;
+    reprojDkey.samplers[2] = pointClampSampler_;
+    reprojDkey.views[3] = defaultWhiteView_;
+    reprojDkey.samplers[3] = defaultSampler_;
+    VkDescriptorSet reprojDs = get_or_create_descriptor_set(reprojDkey);
+
+    if (edgeDs == VK_NULL_U64 || weightDs == VK_NULL_U64 ||
+        blendDs == VK_NULL_U64 || reprojDs == VK_NULL_U64) {
+        return;
+    }
+
+    // Pass 0: Copy scene depth -> depthCopyImage_ and swapchain color -> sceneColorCopyImage_.
+    copy_scene_depth_for_sampling();
+    VkCommandBuffer cmd = frames_[frameIndex_].commandBuffer;
+    VkImage scImg = swapchainImages_[swapchainImageIndex_];
+
+    transition_image_layout(cmd, scImg, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            swapchainLayouts_[swapchainImageIndex_],
+                            VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+    swapchainLayouts_[swapchainImageIndex_] = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+    transition_image_layout(cmd, sceneColorCopyImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            sceneColorCopyLayout_,
+                            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+
+    VkImageCopy colorCopy{};
+    colorCopy.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0u, 0u, 1u};
+    colorCopy.srcOffset = {0, 0, 0};
+    colorCopy.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0u, 0u, 1u};
+    colorCopy.dstOffset = {0, 0, 0};
+    colorCopy.extent = {W, H, 1u};
+    vk_.vkCmdCopyImage(cmd, scImg, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                       sceneColorCopyImage_, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1u, &colorCopy);
+
+    transition_image_layout(cmd, sceneColorCopyImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    sceneColorCopyLayout_ = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+    // Negative viewport height matches FullscreenVS D3D clip-space Y (uv (0,0) = top-left).
+    const VkViewport vp{0.0f, Hf, Wf, -Hf, 0.0f, 1.0f};
+    const VkRect2D fullScissor{{0, 0}, {W, H}};
+    const std::uint32_t dynOffsets[4] = {static_cast<std::uint32_t>(smaaCbOff), 0u, 0u, 0u};
+    const float zeroBlend[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+
+    auto draw_smaa_pass = [&](VkFramebuffer fb, VkPipeline pipe, VkDescriptorSet ds, bool clearTarget) {
+        VkRenderPassBeginInfo rpbi{};
+        rpbi.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+        rpbi.renderPass = smaaRp;
+        rpbi.framebuffer = fb;
+        rpbi.renderArea = {{0, 0}, {W, H}};
+        vk_.vkCmdBeginRenderPass(cmd, &rpbi, VK_SUBPASS_CONTENTS_INLINE);
+        if (clearTarget) {
+            VkClearAttachment clearAtt{};
+            clearAtt.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+            clearAtt.colorAttachment = 0u;
+            VkClearRect clearRect{};
+            clearRect.rect = {{0, 0}, {W, H}};
+            clearRect.baseArrayLayer = 0u;
+            clearRect.layerCount = 1u;
+            vk_.vkCmdClearAttachments(cmd, 1u, &clearAtt, 1u, &clearRect);
+        }
+        vk_.vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipe);
+        vk_.vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout_,
+                                    0u, 1u, &ds, 4u, dynOffsets);
+        vk_.vkCmdSetViewport(cmd, 0u, 1u, &vp);
+        vk_.vkCmdSetScissor(cmd, 0u, 1u, &fullScissor);
+        vk_.vkCmdSetDepthBias(cmd, 0.0f, 0.0f, 0.0f);
+        vk_.vkCmdSetStencilReference(cmd, VK_STENCIL_FACE_FRONT_AND_BACK, 0u);
+        vk_.vkCmdSetBlendConstants(cmd, zeroBlend);
+        vk_.vkCmdDraw(cmd, 3u, 1u, 0u, 0u);
+        vk_.vkCmdEndRenderPass(cmd);
+    };
+
+    // Pass 1: Edge Detection (clear to 0, t0 = sceneColorCopy -> smaaEdgesImage_)
+    transition_image_layout(cmd, smaaEdgesImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            smaaEdgesLayout_, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    smaaEdgesLayout_ = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    draw_smaa_pass(edgesFb, edgePipe, edgeDs, true);
+    transition_image_layout(cmd, smaaEdgesImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    smaaEdgesLayout_ = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+    // Pass 2: Blending Weight Calculation (clear to 0, t0=edges, t1=area, t2=search -> smaaWeightsImage_)
+    transition_image_layout(cmd, smaaWeightsImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            smaaWeightsLayout_, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    smaaWeightsLayout_ = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    draw_smaa_pass(weightsFb, weightPipe, weightDs, true);
+    transition_image_layout(cmd, smaaWeightsImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    smaaWeightsLayout_ = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+    // Pass 3: Neighborhood Blending + Encoded Velocity (t0=color, t1=weights, t2=depth -> smaaBlendImage_)
+    transition_image_layout(cmd, smaaBlendImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            smaaBlendLayout_, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    smaaBlendLayout_ = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    draw_smaa_pass(blendFb, blendPipe, blendDs, false);
+    transition_image_layout(cmd, smaaBlendImage_, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    smaaBlendLayout_ = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+    // Pass 4: Temporal Reprojection Resolve (t0=blend, t1=prevHistory, t2=depth -> smaaHistoryImage_[currIdx])
+    transition_image_layout(cmd, smaaHistoryImage_[currIdx], VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            smaaHistoryLayout_[currIdx], VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    smaaHistoryLayout_[currIdx] = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    draw_smaa_pass(histFb, reprojPipe, reprojDs, false);
+
+    // Blit the last3dViewport_ sub-rect of smaaHistoryImage_[currIdx] back to swapchain
+    // (preserving surrounding 2D UI in Weekend / Player Info sub-viewport screens and converting RGBA->BGRA).
+    transition_image_layout(cmd, smaaHistoryImage_[currIdx], VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                            VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+    transition_image_layout(cmd, scImg, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            swapchainLayouts_[swapchainImageIndex_],
+                            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    swapchainLayouts_[swapchainImageIndex_] = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+
+    const std::int32_t rtWi = static_cast<std::int32_t>(W);
+    const std::int32_t rtHi = static_cast<std::int32_t>(H);
+    const std::int32_t scX0 = (std::max)(0, (std::min)(static_cast<std::int32_t>(last3dViewport_.X), rtWi));
+    const std::int32_t scY0 = (std::max)(0, (std::min)(static_cast<std::int32_t>(last3dViewport_.Y), rtHi));
+    const std::int32_t scW = static_cast<std::int32_t>(last3dViewport_.Width > 0u ? last3dViewport_.Width : W);
+    const std::int32_t scH = static_cast<std::int32_t>(last3dViewport_.Height > 0u ? last3dViewport_.Height : H);
+    const std::int32_t scX1 = (std::max)(scX0, (std::min)(scX0 + scW, rtWi));
+    const std::int32_t scY1 = (std::max)(scY0, (std::min)(scY0 + scH, rtHi));
+    if (scX1 > scX0 && scY1 > scY0) {
+        VkImageBlit blit{};
+        blit.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0u, 0u, 1u};
+        blit.srcOffsets[0] = {scX0, scY0, 0};
+        blit.srcOffsets[1] = {scX1, scY1, 1};
+        blit.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0u, 0u, 1u};
+        blit.dstOffsets[0] = {scX0, scY0, 0};
+        blit.dstOffsets[1] = {scX1, scY1, 1};
+        vk_.vkCmdBlitImage(cmd,
+                           smaaHistoryImage_[currIdx], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                           scImg, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                           1u, &blit, VK_FILTER_NEAREST);
+    }
+
+    transition_image_layout(cmd, smaaHistoryImage_[currIdx], VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    smaaHistoryLayout_[currIdx] = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+    transition_image_layout(cmd, scImg, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+                            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    swapchainLayouts_[swapchainImageIndex_] = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+    std::memcpy(smaaPrevViewProj_, last3dViewProj_, sizeof(smaaPrevViewProj_));
+    std::memcpy(smaaPrevEyePos_, last3dEyePos_, sizeof(smaaPrevEyePos_));
+    smaaPrevViewport_ = last3dViewport_;
+    smaaHistoryValid_ = true;
+    smaaHistoryIdx_ = currIdx ^ 1u;
 
     cmdState_.reset_bindings();
 }
@@ -6226,9 +6822,12 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
     if (isMainBackbuffer && vsId == ShaderId::Ui2dVS &&
         renderStates_[D3DRS_ZENABLE] == 0u &&
         renderStates_[D3DRS_STENCILENABLE] == 0u &&
-        rendered3dThisFrame_ && !postFxDoneThisFrame_) {
-        if (modernOpts_.enableXeGTAO || (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_)) {
-            run_post_fx_passes();
+        ((rendered3dThisFrame_ && !postFxDoneThisFrame_) ||
+         (modernOpts_.enableSmaaT2x && rendered3dAnyThisFrame_ && !smaaDoneThisFrame_))) {
+        if (modernOpts_.enableXeGTAO ||
+            (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_) ||
+            (modernOpts_.enableSmaaT2x && !smaaDoneThisFrame_)) {
+            run_post_fx_passes(true);
             viewportDirty_ = true;
             dynStateDirty_ = true;
             descSetDirty_ = true;
@@ -6585,6 +7184,39 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
             std::memcpy(fcb.gEyePosition, cachedEyePos_, sizeof(cachedEyePos_));
         }
 
+        // Capture UNJITTERED ViewProj & EyePos before applying SMAA T2x subpixel jitter.
+        if (customVs) {
+            const float vpRow0Sum =
+                std::fabs(fcb.gMatViewProject[0]) + std::fabs(fcb.gMatViewProject[1]) +
+                std::fabs(fcb.gMatViewProject[2]) + std::fabs(fcb.gMatViewProject[3]);
+            if (vpRow0Sum > 1e-5f) {
+                std::memcpy(lastUnjitteredViewProj_, fcb.gMatViewProject, sizeof(lastUnjitteredViewProj_));
+                std::memcpy(lastUnjitteredEyePos_, fcb.gEyePosition, sizeof(lastUnjitteredEyePos_));
+            } else if (std::fabs(matProj_[0]) > 0.01f && std::fabs(matProj_[5]) > 0.01f) {
+                mat4_mul(matView_, matProj_, lastUnjitteredViewProj_);
+                lastUnjitteredEyePos_[0] = -(matView_[12] * matView_[0] + matView_[13] * matView_[1] + matView_[14] * matView_[2]);
+                lastUnjitteredEyePos_[1] = -(matView_[12] * matView_[4] + matView_[13] * matView_[5] + matView_[14] * matView_[6]);
+                lastUnjitteredEyePos_[2] = -(matView_[12] * matView_[8] + matView_[13] * matView_[9] + matView_[14] * matView_[10]);
+                lastUnjitteredEyePos_[3] = 1.0f;
+            }
+        } else {
+            std::memcpy(lastUnjitteredViewProj_, cachedMatViewProj_, sizeof(lastUnjitteredViewProj_));
+            std::memcpy(lastUnjitteredEyePos_, cachedEyePos_, sizeof(lastUnjitteredEyePos_));
+        }
+
+        // Apply SMAA T2x ±0.25 px alternating subpixel clip-space jitter on main 3D draws only.
+        if (modernOpts_.enableSmaaT2x && isMainBackbuffer &&
+            vsId != ShaderId::Ui2dVS && vsId != ShaderId::VolumetricSmokeVS &&
+            vpW >= static_cast<float>(swapchainExtent_.width) * 0.5f &&
+            vpH >= static_cast<float>(swapchainExtent_.height) * 0.5f) {
+            const float jxPx = (smaaFrameIdx_ == 0u) ? -0.25f : 0.25f;
+            const float jyPx = (smaaFrameIdx_ == 0u) ?  0.25f : -0.25f;
+            const float ndcJx =  2.0f * jxPx / vpW;
+            const float ndcJy = -2.0f * jyPx / vpH;
+            apply_clip_jitter(fcb.gMatWorldViewProject, ndcJx, ndcJy);
+            apply_clip_jitter(fcb.gMatViewProject, ndcJx, ndcJy);
+        }
+
         fcb.gFogParams[0] = dword_to_float(renderStates_[D3DRS_FOGSTART]);
         fcb.gFogParams[1] = dword_to_float(renderStates_[D3DRS_FOGEND]);
         fcb.gFogParams[2] = dword_to_float(renderStates_[D3DRS_FOGDENSITY]);
@@ -6827,16 +7459,18 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
     }
 
     // Track main 3D scene camera/projection/lighting ONLY when a modern post-FX is enabled.
-    if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections || modernOpts_.enableVolumetricSmoke) &&
+    if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections ||
+         modernOpts_.enableVolumetricSmoke || modernOpts_.enableSmaaT2x) &&
         (!rendered3dThisFrame_ || needFrameCb || needLightCb) &&
         isMainBackbuffer && vsId != ShaderId::Ui2dVS && vsId != ShaderId::VolumetricSmokeVS &&
         std::fabs(matProj_[0]) > 0.01f && std::fabs(matProj_[5]) > 0.01f && matProj_[11] > 0.5f &&
         vpW >= static_cast<float>(swapchainExtent_.width) * 0.5f &&
         vpH >= static_cast<float>(swapchainExtent_.height) * 0.5f) {
         rendered3dThisFrame_ = true;
+        rendered3dAnyThisFrame_ = true;
         std::memcpy(last3dProj_, matProj_, sizeof(last3dProj_));
-        std::memcpy(last3dViewProj_, cmdState_.cb0.gMatViewProject, sizeof(last3dViewProj_));
-        std::memcpy(last3dEyePos_, cmdState_.cb0.gEyePosition, sizeof(last3dEyePos_));
+        std::memcpy(last3dViewProj_, lastUnjitteredViewProj_, sizeof(last3dViewProj_));
+        std::memcpy(last3dEyePos_, lastUnjitteredEyePos_, sizeof(last3dEyePos_));
         last3dViewport_ = viewport_;
         const float lSq = cmdState_.cb1.gLightDir[0] * cmdState_.cb1.gLightDir[0] +
                           cmdState_.cb1.gLightDir[1] * cmdState_.cb1.gLightDir[1] +

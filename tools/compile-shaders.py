@@ -73,6 +73,11 @@ SHADERS: List[ShaderSpec] = [
     ShaderSpec("RtReflectBlurPS", "rt_reflect_blur_ps.hlsl", "PSMain", "ps_6_0", "real-time reflection separable glossy blur"),
     ShaderSpec("VolumetricSmokeVS", "volumetric_smoke_vs.hlsl", "VSMain", "vs_6_0", "volumetric raymarched smoke billboard"),
     ShaderSpec("VolumetricSmokePS", "volumetric_smoke_ps.hlsl", "PSMain", "ps_6_0", "volumetric FBM/Beer-Lambert soft smoke"),
+    # SMAA T2x + Reprojection (Moving) Anti-Aliasing
+    ShaderSpec("SmaaEdgePS", "smaa_edge_ps.hlsl", "PSMain", "ps_6_0", "SMAA High color edge detection"),
+    ShaderSpec("SmaaWeightPS", "smaa_weight_ps.hlsl", "PSMain", "ps_6_0", "SMAA High T2x blending weight calculation"),
+    ShaderSpec("SmaaBlendPS", "smaa_blend_ps.hlsl", "PSMain", "ps_6_0", "SMAA neighborhood blending + velocity encode"),
+    ShaderSpec("SmaaReprojectPS", "smaa_reproject_ps.hlsl", "PSMain", "ps_6_0", "SMAA T2x temporal reprojection resolve (moving)"),
 ]
 
 

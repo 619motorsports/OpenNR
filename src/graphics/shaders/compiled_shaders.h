@@ -43,6 +43,10 @@ enum class ShaderId : std::uint32_t {
     RtReflectBlurPS, // rt_reflect_blur_ps.hlsl::PSMain (real-time reflection separable glossy blur)
     VolumetricSmokeVS, // volumetric_smoke_vs.hlsl::VSMain (volumetric raymarched smoke billboard)
     VolumetricSmokePS, // volumetric_smoke_ps.hlsl::PSMain (volumetric FBM/Beer-Lambert soft smoke)
+    SmaaEdgePS, // smaa_edge_ps.hlsl::PSMain (SMAA High color edge detection)
+    SmaaWeightPS, // smaa_weight_ps.hlsl::PSMain (SMAA High T2x blending weight calculation)
+    SmaaBlendPS, // smaa_blend_ps.hlsl::PSMain (SMAA neighborhood blending + velocity encode)
+    SmaaReprojectPS, // smaa_reproject_ps.hlsl::PSMain (SMAA T2x temporal reprojection resolve (moving))
     Count
 };
 

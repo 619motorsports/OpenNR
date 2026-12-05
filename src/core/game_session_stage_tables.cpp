@@ -1718,6 +1718,8 @@ void snapshot_auxiliary_mode(StageAuxiliaryControl *control, void *output) {
   field<Word>(output, 0x64) = field<Word>(control, 0x6d);
 }
 
+alignas(4) Byte full_model_pit_crew_rows[48][11][0x34]{};
+
 void publish_auxiliary_mode(StageAuxiliaryControl *control, Byte force,
                             bool shared) {
   // The writer reads the real stack arguments.
@@ -1749,6 +1751,15 @@ void publish_auxiliary_mode(StageAuxiliaryControl *control, Byte force,
     model_index = field<Word>(model, 0x5b2);
     (control->*writer)(stage_state(0x00bd44a8) + (i + 2 * model_index) * 0x34u,
                        selector, force);
+  }
+  model = field<void *>(control, 0x89);
+  model_index = field<Word>(model, 0x5b2);
+  if (model_index < 48u) {
+    const auto full_count = nr::physics::track_model_group_count_0040ecf0();
+    for (std::int32_t g = 0; g < full_count && g < 11; ++g) {
+      (control->*writer)(full_model_pit_crew_rows[model_index][g],
+                         static_cast<Word>(g), force);
+    }
   }
 }
 
@@ -2008,6 +2019,41 @@ void read_stage_auxiliary_status(const volatile core::X87DoubleBytes &now,
 }
 } // namespace
 
+std::uint8_t *__cdecl full_model_pit_crew_row(std::uint32_t model,
+                                              std::uint32_t group) {
+  if (model >= 48u || group >= 11u)
+    return nullptr;
+  return full_model_pit_crew_rows[model][group];
+}
+
+void __cdecl clear_full_model_pit_crew_rows(std::uint32_t model) {
+  if (model >= 48u)
+    return;
+  for (std::uint32_t g = 0; g < 11u; ++g)
+    field<Word>(full_model_pit_crew_rows[model][g], 0) = 0;
+}
+
+void __cdecl copy_full_live_model_stage_row(void *output, std::uint32_t model,
+                                            std::uint32_t group) {
+  if (!output)
+    return;
+  field<Word>(output, 0) = 0;
+  if (model >= 48u || group >= 11u)
+    return;
+#if defined(NR2003_BUILD_SERVER_INITIALIZERS)
+  const auto *const record = model_render_record_00562a80(model);
+#else
+  const auto *const record = server_model_interface_00562f70(model);
+#endif
+  if (!record || !field<Byte>(record, 0x59a))
+    return;
+  const auto *const input =
+      reinterpret_cast<const volatile Word *>(full_model_pit_crew_rows[model][group]);
+  auto *const dst = reinterpret_cast<volatile Word *>(output);
+  for (Word i = 0; i < 13u; ++i)
+    dst[i] = input[i];
+}
+
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
 void __cdecl copy_live_shared_stage_row_005244f0(void *output, Word index) {
 #else
@@ -2072,6 +2118,7 @@ void __cdecl set_model_pit_slot_00524af0(Word model, Word slot) {
   if (slot == 0xff) {
     field<Word>(rows, 0) = 0;
     field<Word>(rows, 0x34) = 0;
+    clear_full_model_pit_crew_rows(model);
     return;
   }
 
@@ -2190,6 +2237,20 @@ void __cdecl set_model_pit_slot_00524af0(Word model, Word slot) {
   field<Word>(rows, 0x5c) = 0;
   if (extra_flags)
     field<Word>(rows, 0x34) = 5;
+
+  clear_full_model_pit_crew_rows(model);
+  if (auto *const first_dst = full_model_pit_crew_row(model, selectors[0])) {
+    const auto *const src = reinterpret_cast<const volatile Word *>(rows);
+    auto *const dst = reinterpret_cast<volatile Word *>(first_dst);
+    for (Word i = 0; i < 13u; ++i)
+      dst[i] = src[i];
+  }
+  if (auto *const second_dst = full_model_pit_crew_row(model, selectors[1])) {
+    const auto *const src = reinterpret_cast<const volatile Word *>(rows + 0x34);
+    auto *const dst = reinterpret_cast<volatile Word *>(second_dst);
+    for (Word i = 0; i < 13u; ++i)
+      dst[i] = src[i];
+  }
 }
 
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)

@@ -5,6 +5,7 @@
 #include "game_server_session_step.h"
 #include "game_server_track_extended.h"
 #include "game_server_track_initialize.h"
+#include "physics/ai_blowover_aero.h"
 #include "physics/coefficient_table.h"
 #include "physics/model_initialize.h"
 #include "x87_trig.h"
@@ -80,6 +81,8 @@ constexpr auto tick_now = server_simulation_tick_00546350;
 constexpr auto write_position = write_track_position_005f53e0;
 constexpr auto set_velocity = set_track_velocity_005f55d0;
 constexpr auto extract_angles = extract_track_frame_angles_005f6fd0;
+constexpr auto reset_ai_flap = nr::physics::server_reset_ai_roof_flap;
+constexpr auto compute_ai_aero = nr::physics::server_compute_ai_blowover_aero_wrench;
 #else
 constexpr auto *auxiliary_bank = &nr::physics::model_aux_records_00b32e20[0][0];
 constexpr auto *crashing = main_zero_state_00761000 + PIT_CRASH_OFFSET;
@@ -92,6 +95,8 @@ constexpr auto tick_now = server_simulation_tick_00546840;
 constexpr auto write_position = forward_track_position_005f5a30;
 constexpr auto set_velocity = set_track_velocity_005f5ac0;
 constexpr auto extract_angles = extract_track_frame_angles_005f74c0;
+constexpr auto reset_ai_flap = nr::physics::reset_ai_roof_flap;
+constexpr auto compute_ai_aero = nr::physics::compute_ai_blowover_aero_wrench;
 #endif
 
 Byte *auxiliary(Word offset) {
@@ -128,7 +133,9 @@ void __thiscall enter_crashing(void *, Byte *car) {
 
 // Main 0051D2D0 / Server 0051CDE0.
 Word __thiscall leave_crash_state(void *, Byte *car) {
-  activate_session_model_00434780(field<Word>(car, 0x5b2), 1);
+  const auto index = field<Word>(car, 0x5b2);
+  reset_ai_flap(index);
+  activate_session_model_00434780(index, 1);
   field<Word>(car, 0x18ba) = 0;
   field<Word>(car, 0x18be) = 0;
   field<Word>(car, 0x1b0e) = 0;
@@ -176,19 +183,61 @@ Word __thiscall update_crash_frame(void *state, Byte *car) {
   impulse = binding_multiply_float(impulse, negative_gravity);
   const auto roll = field<Word>(row, 0x16c);
   const auto pitch = field<Word>(row, 0x170);
-  binding_store_float(row + 0x168, impulse);
   const auto yaw = field<Word>(row, 0x174);
-  field<Word>(row, 0x160) = 0;
-  field<Word>(row, 0x164) = 0;
-  field<Word>(row, 0x16c) = 0;
-  field<Word>(row, 0x170) = 0;
-  field<Word>(row, 0x174) = 0;
+
+  float aero_f1[3] = {0.0f, 0.0f, 0.0f};
+  float aero_t1[3] = {0.0f, 0.0f, 0.0f};
+  const float step_dt = __builtin_bit_cast(float, step_bits);
+  const bool have_aero1 = compute_ai_aero(
+      car, reinterpret_cast<const float *>(row + 0x58),
+      reinterpret_cast<const float *>(row + 0x0c),
+      reinterpret_cast<const float *>(row + 0x8c), aero_f1, aero_t1, true,
+      step_dt, false);
+  if (have_aero1) {
+    binding_store_float(row + 0x160, binding_load_float(aero_f1[0]));
+    binding_store_float(row + 0x164, binding_load_float(aero_f1[1]));
+    binding_store_float(row + 0x168, impulse + binding_load_float(aero_f1[2]));
+    binding_store_float(row + 0x16c, binding_load_float(aero_t1[0]));
+    binding_store_float(row + 0x170, binding_load_float(aero_t1[1]));
+    binding_store_float(row + 0x174, binding_load_float(aero_t1[2]));
+  } else {
+    binding_store_float(row + 0x168, impulse);
+    field<Word>(row, 0x160) = 0;
+    field<Word>(row, 0x164) = 0;
+    field<Word>(row, 0x16c) = 0;
+    field<Word>(row, 0x170) = 0;
+    field<Word>(row, 0x174) = 0;
+  }
   core::advance_car_samples_005f60c0(row, step_bits);
 
   const auto gravity_step = binding_multiply_float(
       binding_load_float(field<float>(row, 0x178)), gravity);
-  binding_store_float(row + 0x168, binding_subtract_from_float(
-                                       gravity_step, field<float>(row, 0x168)));
+  float aero_f2[3] = {0.0f, 0.0f, 0.0f};
+  float aero_t2[3] = {0.0f, 0.0f, 0.0f};
+  const bool have_aero2 = compute_ai_aero(
+      car, reinterpret_cast<const float *>(row + 0xf0),
+      reinterpret_cast<const float *>(row + 0xa4),
+      reinterpret_cast<const float *>(row + 0x124), aero_f2, aero_t2, false,
+      0.0f, false);
+  if (have_aero2) {
+    binding_store_float(row + 0x160, binding_load_float(field<float>(row, 0x160)) +
+                                         binding_load_float(aero_f2[0]));
+    binding_store_float(row + 0x164, binding_load_float(field<float>(row, 0x164)) +
+                                         binding_load_float(aero_f2[1]));
+    binding_store_float(
+        row + 0x168,
+        binding_subtract_from_float(gravity_step, field<float>(row, 0x168)) +
+            binding_load_float(aero_f2[2]));
+    binding_store_float(row + 0x16c, binding_load_float(field<float>(row, 0x16c)) +
+                                         binding_load_float(aero_t2[0]));
+    binding_store_float(row + 0x170, binding_load_float(field<float>(row, 0x170)) +
+                                         binding_load_float(aero_t2[1]));
+    binding_store_float(row + 0x174, binding_load_float(field<float>(row, 0x174)) +
+                                         binding_load_float(aero_t2[2]));
+  } else {
+    binding_store_float(row + 0x168, binding_subtract_from_float(
+                                         gravity_step, field<float>(row, 0x168)));
+  }
   core::apply_car_samples_005f6320(row, step_bits);
   field<Word>(row, 0x160) = x;
   field<Word>(row, 0x164) = y;

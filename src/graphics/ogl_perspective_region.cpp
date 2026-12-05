@@ -1,4 +1,5 @@
 #include "ogl_perspective_region.h"
+#include "ogl_smaa_postfx.h"
 #include <cstdint>
 #include <intrin.h>
 
@@ -39,6 +40,7 @@ std::uint32_t __fastcall reset_ogl_perspective_clip_100048b0(void* view_ptr) {
         -static_cast<double>(*reinterpret_cast<const float*>(view + 0xCE)),
         static_cast<double>(*reinterpret_cast<const float*>(view + 0xBE)),
         static_cast<double>(*reinterpret_cast<const float*>(view + 0xC2)));
+    ogl_smaa::apply_active_jitter_to_current_projection();
     glMatrixMode(GL_MODELVIEW);
     return 0;
 }

@@ -332,6 +332,16 @@ __attribute__((optnone)) __declspec(noinline) void __thiscall VehicleAuxiliaryCo
             (this->*group_writer)(reinterpret_cast<void*>(reinterpret_cast<Word>(auxiliary_model_groups_00bd44a8)
                 + (i + index * 2u) * 0x34u), selector, 0);
         }
+        {
+            model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
+            index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
+            const std::int32_t full_count = nr::physics::track_model_group_count_0040ecf0();
+            for (std::int32_t g = 0; g < full_count; ++g) {
+                if (auto* const full_dst = full_model_pit_crew_row(index, static_cast<Word>(g))) {
+                    (this->*group_writer)(full_dst, static_cast<Word>(g), 0);
+                }
+            }
+        }
         model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
         const Word value = *reinterpret_cast<const volatile Word*>(model + 0x1aeeu);
         *reinterpret_cast<volatile Word*>(model + 0x18eeu) = 0;

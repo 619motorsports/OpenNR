@@ -107,7 +107,11 @@ set_target_properties(rendserv PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/rendserv/$<CONFIG>"
     PDB_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/rendserv/$<CONFIG>")
 
-add_library(rend_ogl SHARED src/graphics/ogl_loading_head.cpp src/graphics/ogl_exports.def src/resources/rend_ogl.rc)
+add_library(rend_ogl SHARED
+    src/graphics/ogl_loading_head.cpp
+    src/graphics/ogl_smaa_postfx.cpp
+    src/graphics/ogl_exports.def
+    src/resources/rend_ogl.rc)
 add_dependencies(rend_ogl nr2003_recovered rts rts_named_imports)
 target_compile_features(rend_ogl PRIVATE cxx_std_17)
 target_compile_definitions(rend_ogl PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)

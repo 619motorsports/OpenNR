@@ -1,4 +1,5 @@
 #include "ogl_drawable.h"
+#include "ogl_smaa_postfx.h"
 #include <GL/gl.h>
 
 // === src/graphics/ogl_drawable_lifetime.cpp ===
@@ -161,6 +162,7 @@ void __fastcall register_ogl_drawable_100069c0(OglRendererStorage* renderer, voi
         initialize_ogl_noise_texture_10013760(renderer);
         initialize_ogl_white_texture_100138c0(renderer);
         initialize_ogl_draw_state_100133b0(renderer);
+        ogl_smaa::on_context_init();
         count = ogl_frame_field<std::int32_t>(renderer, 0xAE);
     }
     if (count > 0) {
@@ -220,6 +222,7 @@ void __fastcall remove_ogl_drawable_10006c00(OglRendererStorage* renderer, void*
         position = reinterpret_cast<std::uintptr_t>(vector) + static_cast<std::uint32_t>(count) * 4u;
     }
     if (ogl_frame_field<std::int32_t>(renderer, 0xAE) == 1) {
+        ogl_smaa::on_context_shutdown();
         release_ogl_white_texture_10013af0(renderer);
         release_ogl_noise_texture_100138a0(renderer);
         release_ogl_alpha_texture_10007030(renderer);

@@ -6,12 +6,12 @@ LANGUAGE 0x09, 0x01
 
 104 ICON "config_app.ico"
 
-107 DIALOG 0, 0, 280, 190
+107 DIALOG 0, 0, 280, 204
 STYLE 0x80C800C0
 CAPTION "NASCAR Racing 2003 Season Graphics Configuration"
 FONT 8, "MS Sans Serif"
 BEGIN
-    CONTROL "Exit...", 1015, "BUTTON", 0x50010000, 214, 164, 50, 14
+    CONTROL "Exit...", 1015, "BUTTON", 0x50010000, 214, 178, 50, 14
     CONTROL "Select a Renderer:", -1, "STATIC", 0x50020000, 14, 10, 204, 11
     CONTROL "", 1030, "COMBOBOX", 0x50210143, 14, 22, 252, 75
     CONTROL "Select a Display Adapter:", -1, "STATIC", 0x50020000, 14, 40, 204, 11
@@ -23,8 +23,9 @@ BEGIN
     CONTROL "Enable XeGTAO (DX12 / Vulkan)", 1040, "BUTTON", 0x50010003, 14, 116, 252, 10
     CONTROL "Enable real-time reflections (DX12 / Vulkan)", 1041, "BUTTON", 0x50010003, 14, 130, 252, 10
     CONTROL "Enable volumetric smoke (DX12 / Vulkan)", 1042, "BUTTON", 0x50010003, 14, 144, 252, 10
-    CONTROL "Finish >>", 1014, "BUTTON", 0x50010000, 14, 164, 50, 14
-    CONTROL "Help...", 9, "BUTTON", 0x50010000, 160, 164, 50, 14
+    CONTROL "Enable SMAA T2x (All Backends)", 1043, "BUTTON", 0x50010003, 14, 158, 252, 10
+    CONTROL "Finish >>", 1014, "BUTTON", 0x50010000, 14, 178, 50, 14
+    CONTROL "Help...", 9, "BUTTON", 0x50010000, 160, 178, 50, 14
 END
 
 1 VERSIONINFO
@@ -92,4 +93,5 @@ BEGIN
     31 "Enable XeGTAO screen-space ambient occlusion on DX12 and Vulkan renderers"
     32 "Enable real-time car and environment reflections on DX12 and Vulkan renderers"
     33 "Enable volumetric tire smoke on DX12 and Vulkan renderers"
+    34 "Enable SMAA T2x temporal anti-aliasing with reprojection on all renderers"
 END

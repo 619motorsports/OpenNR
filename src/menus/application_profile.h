@@ -27,6 +27,12 @@ std::uint8_t __fastcall load_application_profile_005fae90(void *, void *);
 std::uint32_t __fastcall prepare_application_profile_005faec0(void *, void *);
 std::uint32_t __fastcall finish_application_profile_005faf20(void *, void *);
 std::uint32_t __fastcall run_application_profile_005faf50(void *, void *);
+void __fastcall application_profile_bounds_0045b040(
+    void *, void *, std::uint32_t *, std::uint32_t *, std::uint32_t *,
+    std::uint32_t *, std::int32_t *);
+void __fastcall driving_profile_bounds_0047c650(
+    void *, void *, std::uint32_t *, std::uint32_t *, std::uint32_t *,
+    std::uint32_t *, std::int32_t *);
 void *__fastcall initialize_application_profile_005fb380(void *, void *,
                                                          std::uint32_t);
 void *__fastcall destroy_application_profile_005fb750(void *, void *,

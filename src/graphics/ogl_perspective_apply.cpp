@@ -1,4 +1,5 @@
 #include "ogl_perspective_apply.h"
+#include "ogl_smaa_postfx.h"
 #include <cstdint>
 #include <cstring>
 
@@ -44,7 +45,11 @@ std::uint32_t __fastcall apply_ogl_perspective_10004430(void* view_ptr) {
     const std::int32_t y0 = *reinterpret_cast<const std::int32_t*>(view + 0x10);
     const std::int32_t x1 = *reinterpret_cast<const std::int32_t*>(view + 0x14);
     const std::int32_t y1 = *reinterpret_cast<const std::int32_t*>(view + 0x18);
-    glViewport(x0, surface_height - y1, (x1 - x0) + 1, (y1 - y0) + 1);
+    const std::int32_t vp_x = x0;
+    const std::int32_t vp_y = surface_height - y1;
+    const std::int32_t vp_w = (x1 - x0) + 1;
+    const std::int32_t vp_h = (y1 - y0) + 1;
+    glViewport(vp_x, vp_y, vp_w, vp_h);
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
@@ -99,6 +104,8 @@ std::uint32_t __fastcall apply_ogl_perspective_10004430(void* view_ptr) {
     transfer_ogl_word_matrix_10058d50(view + 0x51, nullptr, reinterpret_cast<const std::uint32_t*>(copied));
     transpose_ogl_float_matrix_10058dc0(view + 0x51);
 
+    ogl_smaa::record_primary_camera(vp_x, vp_y, vp_w, vp_h, projection, modelview);
+
     if (view[0xF6] != 0) {
         using SetClipFn = void(__thiscall*)(void*, std::uint32_t, std::uint32_t);
         auto* view_vtbl = *reinterpret_cast<void***>(view);
@@ -106,6 +113,10 @@ std::uint32_t __fastcall apply_ogl_perspective_10004430(void* view_ptr) {
             view,
             *reinterpret_cast<const std::uint32_t*>(view + 0xF7),
             *reinterpret_cast<const std::uint32_t*>(view + 0xFB));
+    } else {
+        glMatrixMode(GL_PROJECTION);
+        ogl_smaa::apply_active_jitter_to_current_projection();
+        glMatrixMode(GL_MODELVIEW);
     }
 
     return consume_ogl_error_100143b3(ogl_perspective_apply_path_1006a360, 0xE4, 1) == 0 ? 1u : 0u;
@@ -137,6 +148,7 @@ std::uint32_t __fastcall set_ogl_perspective_clip_10004800(
         -(inv_near * static_cast<double>(*reinterpret_cast<const float*>(view + 0xCE)) * near_d),
         near_d,
         static_cast<double>(new_far));
+    ogl_smaa::apply_active_jitter_to_current_projection();
     glMatrixMode(GL_MODELVIEW);
 
     view[0xF6] = 1;

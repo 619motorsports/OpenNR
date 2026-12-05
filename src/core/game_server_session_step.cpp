@@ -18,6 +18,7 @@
 #include "network/session_protected_double.h"
 #include "menus/audio_impact_sounds.h"
 #include "menus/audio_tick.h"
+#include "physics/ai_blowover_aero.h"
 #include "physics/model_damage_input.h"
 #include "physics/model_initialize.h"
 #include "physics/multibody_solver.h"
@@ -404,28 +405,40 @@ __declspec(noinline) void* __cdecl update_contact_model_005b2430(void* record) {
         auto* model = nr::physics::get_model_record_004f5970(*model_index);
         if (*reinterpret_cast<const volatile std::uint8_t*>(model + 0x59b)) {
             // Read each full triple before writing it: model and payload can overlap.
+            float aero_f[3] = { 0.0f, 0.0f, 0.0f };
+            float aero_t[3] = { 0.0f, 0.0f, 0.0f };
+            auto* const veh_state = server_packet_field<std::uint8_t*>(model, 0x13a7);
+            const auto state_id = veh_state ? server_packet_field<std::uint32_t>(veh_state, 8) : 0u;
+            const bool is_crashing = (state_id == 1u || state_id == 2u);
+            nr::physics::compute_ai_blowover_aero_wrench(
+                model,
+                reinterpret_cast<const float*>(payload + 0xf0),
+                reinterpret_cast<const float*>(payload + 0xa4),
+                reinterpret_cast<const float*>(payload + 0x124),
+                aero_f, aero_t, true, 1.0f / 36.0f, !is_crashing);
+
             const float p0 = static_cast<float>(
                 static_cast<double>(server_packet_field<float>(model, 0x1922)) +
-                server_packet_field<float>(payload, 0x160));
+                server_packet_field<float>(payload, 0x160) + aero_f[0]);
             const float p1 = static_cast<float>(
                 static_cast<double>(server_packet_field<float>(model, 0x1926)) +
-                server_packet_field<float>(payload, 0x164));
+                server_packet_field<float>(payload, 0x164) + aero_f[1]);
             const float p2 = static_cast<float>(
                 static_cast<double>(server_packet_field<float>(model, 0x192a)) +
-                server_packet_field<float>(payload, 0x168));
+                server_packet_field<float>(payload, 0x168) + aero_f[2]);
             server_packet_field<float>(payload, 0x160) = p0;
             server_packet_field<float>(payload, 0x164) = p1;
             server_packet_field<float>(payload, 0x168) = p2;
 
             const float q0 = static_cast<float>(
                 static_cast<double>(server_packet_field<float>(model, 0x192e)) +
-                server_packet_field<float>(payload, 0x16c));
+                server_packet_field<float>(payload, 0x16c) + aero_t[0]);
             const float q1 = static_cast<float>(
                 static_cast<double>(server_packet_field<float>(model, 0x1932)) +
-                server_packet_field<float>(payload, 0x170));
+                server_packet_field<float>(payload, 0x170) + aero_t[1]);
             const float q2 = static_cast<float>(
                 static_cast<double>(server_packet_field<float>(model, 0x1936)) +
-                server_packet_field<float>(payload, 0x174));
+                server_packet_field<float>(payload, 0x174) + aero_t[2]);
             server_packet_field<float>(payload, 0x16c) = q0;
             server_packet_field<float>(payload, 0x170) = q1;
             server_packet_field<float>(payload, 0x174) = q2;

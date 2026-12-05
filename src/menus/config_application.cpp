@@ -6164,10 +6164,12 @@ namespace {
 constexpr int kControlEnableXeGTAO = 1040;
 constexpr int kControlEnableRealtimeReflections = 1041;
 constexpr int kControlEnableVolumetricSmoke = 1042;
+constexpr int kControlEnableSmaaT2x = 1043;
 
 std::int32_t enable_xegtao_option = 1;
 std::int32_t enable_realtime_reflections_option = 1;
 std::int32_t enable_volumetric_smoke_option = 1;
+std::int32_t enable_smaa_t2x_option = 1;
 
 void sync_modern_gfx_checkboxes(HWND dialog) {
     if (const HWND cb = GetDlgItem(dialog, kControlEnableXeGTAO)) {
@@ -6178,6 +6180,9 @@ void sync_modern_gfx_checkboxes(HWND dialog) {
     }
     if (const HWND cb = GetDlgItem(dialog, kControlEnableVolumetricSmoke)) {
         SendMessageA(cb, BM_SETCHECK, enable_volumetric_smoke_option != 0 ? BST_CHECKED : BST_UNCHECKED, 0);
+    }
+    if (const HWND cb = GetDlgItem(dialog, kControlEnableSmaaT2x)) {
+        SendMessageA(cb, BM_SETCHECK, enable_smaa_t2x_option != 0 ? BST_CHECKED : BST_UNCHECKED, 0);
     }
 }
 } // namespace
@@ -6206,6 +6211,8 @@ __declspec(noinline) std::uint8_t __cdecl load_options_00401c60() {
         "enableRealtimeReflections", &enable_realtime_reflections_option, enable_realtime_reflections_option);
     profile_get_integer_iat_0042f290(profile, profile_text_00432190,
         "enableVolumetricSmoke", &enable_volumetric_smoke_option, enable_volumetric_smoke_option);
+    profile_get_integer_iat_0042f290(profile, profile_text_00432190,
+        "enableSmaaT2x", &enable_smaa_t2x_option, enable_smaa_t2x_option);
     profile_get_text_iat_0042f294(profile, profile_text_00432248,
         profile_text_00432238, renderer_name_00436720, renderer_initial_00436847, 260);
     char* separator = find_separator_00424ca0(renderer_name_00436720, profile_text_00432254);
@@ -6242,6 +6249,8 @@ __declspec(noinline) std::uint8_t __cdecl save_options_00401da0() {
         "enableRealtimeReflections", enable_realtime_reflections_option != 0 ? 1 : 0, false) != 1) goto failed;
     if (profile_set_integer_iat_0042f280(profile, profile_text_00432270,
         "enableVolumetricSmoke", enable_volumetric_smoke_option != 0 ? 1 : 0, false) != 1) goto failed;
+    if (profile_set_integer_iat_0042f280(profile, profile_text_00432270,
+        "enableSmaaT2x", enable_smaa_t2x_option != 0 ? 1 : 0, false) != 1) goto failed;
     if (profile_set_text_iat_0042f284(profile, profile_text_0043235c,
         profile_text_0043234c, renderer_name_00436720, false) != 1) goto failed;
     {
@@ -6328,13 +6337,15 @@ __declspec(noinline) INT_PTR CALLBACK dialog_proc_00402970(HWND dialog, UINT mes
     }
     if (control == kControlEnableXeGTAO ||
         control == kControlEnableRealtimeReflections ||
-        control == kControlEnableVolumetricSmoke) {
+        control == kControlEnableVolumetricSmoke ||
+        control == kControlEnableSmaaT2x) {
         if (HIWORD(command) == BN_CLICKED) {
             if (const HWND cb = GetDlgItem(dialog, control)) {
                 const std::int32_t checked = SendMessageA(cb, BM_GETCHECK, 0, 0) == BST_CHECKED ? 1 : 0;
                 if (control == kControlEnableXeGTAO) enable_xegtao_option = checked;
                 else if (control == kControlEnableRealtimeReflections) enable_realtime_reflections_option = checked;
                 else if (control == kControlEnableVolumetricSmoke) enable_volumetric_smoke_option = checked;
+                else if (control == kControlEnableSmaaT2x) enable_smaa_t2x_option = checked;
             }
         }
         return TRUE;
@@ -6482,6 +6493,9 @@ __declspec(noinline) std::uint8_t __cdecl finish_dialog_00403a40(HWND dialog) {
     if (const HWND cb = GetDlgItem(dialog, kControlEnableVolumetricSmoke)) {
         enable_volumetric_smoke_option = SendMessageA(cb, BM_GETCHECK, 0, 0) == BST_CHECKED ? 1 : 0;
     }
+    if (const HWND cb = GetDlgItem(dialog, kControlEnableSmaaT2x)) {
+        enable_smaa_t2x_option = SendMessageA(cb, BM_GETCHECK, 0, 0) == BST_CHECKED ? 1 : 0;
+    }
     control = GetDlgItem(dialog, 1032);
     if (control == nullptr) return 0;
     selection = SendMessageA(control, 0x147, 0, 0);
@@ -6618,6 +6632,7 @@ __declspec(noinline) std::uint32_t __cdecl configure_dialog_controls_00403230(HW
     attach_tooltip_004032f0(dialog, kControlEnableXeGTAO, 31);
     attach_tooltip_004032f0(dialog, kControlEnableRealtimeReflections, 32);
     attach_tooltip_004032f0(dialog, kControlEnableVolumetricSmoke, 33);
+    attach_tooltip_004032f0(dialog, kControlEnableSmaaT2x, 34);
     attach_tooltip_004032f0(dialog, 1015, 27);
     attach_tooltip_004032f0(dialog, 9, 28);
     return (attach_tooltip_004032f0(dialog, 1014, 29) & 0xffffff00u) | 1u;

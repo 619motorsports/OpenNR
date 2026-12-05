@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include "../physics/ai_blowover_aero.h"
 #include "../physics/coefficient_table.h"
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "../physics/pit_lane_query.h"
@@ -29,12 +30,17 @@ namespace nr2003::core {
 using Byte = std::uint8_t;
 using Word = std::uint32_t;
 
+std::uint8_t *__cdecl full_model_pit_crew_row(std::uint32_t model,
+                                              std::uint32_t group);
+
 #if defined(NR2003_SERVER_FOREGROUND)
 extern Byte server_zero_prefix_0075fba0[0x460];
 extern Byte server_zero_state_00760000[0x84f000];
+extern Word employ_roof_flaps_0071e904;
 #else
 extern Byte main_zero_prefix_00760b30[0x4d0];
 extern Byte main_zero_state_00761000[0x84f000];
+extern Word employ_roof_flaps_0071f904;
 #endif
 
 // Bindings strictly to existing recovered symbols in nr2003_recovered.lib.
@@ -2667,6 +2673,16 @@ inline void ext_00522500(void* self, double t) {
                         static_cast<std::size_t>(slot_car_idx * 2 + i) * 0x34u,
                     k_crew_ids[i],
                     0);
+            }
+            const std::int32_t slot_car_idx =
+                field<std::int32_t>(field<void*>(self, 0x89), 0x5b2);
+            const std::int32_t full_count = sub_ext_0040ecf0();
+            for (std::int32_t g = 0; g < full_count; ++g) {
+                if (auto* const full_dst = full_model_pit_crew_row(
+                        static_cast<std::uint32_t>(slot_car_idx),
+                        static_cast<std::uint32_t>(g))) {
+                    sub_ext_00523b00(self, full_dst, g, 0);
+                }
             }
         }
     };
@@ -6363,15 +6379,47 @@ void __fastcall ai_fn_0051d3a0(void* self, void* /*edx*/, void* vehicle) {
     float saved_b1 = field<float>(body, 0x170);
     float saved_b2 = field<float>(body, 0x174);
 
-    field<float>(body, 0x168) = field<float>(body, 0x178) * -9.8f;
-    field<float>(body, 0x160) = 0.0f;
-    field<float>(body, 0x164) = 0.0f;
-    field<float>(body, 0x16c) = 0.0f;
-    field<float>(body, 0x170) = 0.0f;
-    field<float>(body, 0x174) = 0.0f;
+    float aero_f[3] = { 0.0f, 0.0f, 0.0f };
+    float aero_t[3] = { 0.0f, 0.0f, 0.0f };
+#if defined(NR2003_SERVER_FOREGROUND)
+    nr::physics::server_compute_ai_blowover_aero_wrench(
+#else
+    nr::physics::compute_ai_blowover_aero_wrench(
+#endif
+        static_cast<Byte*>(vehicle),
+        reinterpret_cast<const float*>(static_cast<Byte*>(body) + 0x58),
+        reinterpret_cast<const float*>(static_cast<Byte*>(body) + 0x0c),
+        reinterpret_cast<const float*>(static_cast<Byte*>(body) + 0x8c),
+        aero_f, aero_t, true, 1.0f / 36.0f, false);
+
+    field<float>(body, 0x160) = aero_f[0];
+    field<float>(body, 0x164) = aero_f[1];
+    field<float>(body, 0x168) = field<float>(body, 0x178) * -9.8f + aero_f[2];
+    field<float>(body, 0x16c) = aero_t[0];
+    field<float>(body, 0x170) = aero_t[1];
+    field<float>(body, 0x174) = aero_t[2];
 
     ext_005f60c0(body, 1.0f / 36.0f);
-    field<float>(body, 0x168) = field<float>(body, 0x168) - field<float>(body, 0x178) * 9.8f;
+
+    float aero_f2[3] = { 0.0f, 0.0f, 0.0f };
+    float aero_t2[3] = { 0.0f, 0.0f, 0.0f };
+#if defined(NR2003_SERVER_FOREGROUND)
+    nr::physics::server_compute_ai_blowover_aero_wrench(
+#else
+    nr::physics::compute_ai_blowover_aero_wrench(
+#endif
+        static_cast<Byte*>(vehicle),
+        reinterpret_cast<const float*>(static_cast<Byte*>(body) + 0xf0),
+        reinterpret_cast<const float*>(static_cast<Byte*>(body) + 0xa4),
+        reinterpret_cast<const float*>(static_cast<Byte*>(body) + 0x124),
+        aero_f2, aero_t2, false, 0.0f, false);
+
+    field<float>(body, 0x160) = field<float>(body, 0x160) + aero_f2[0];
+    field<float>(body, 0x164) = field<float>(body, 0x164) + aero_f2[1];
+    field<float>(body, 0x168) = field<float>(body, 0x168) - field<float>(body, 0x178) * 9.8f + aero_f2[2];
+    field<float>(body, 0x16c) = field<float>(body, 0x16c) + aero_t2[0];
+    field<float>(body, 0x170) = field<float>(body, 0x170) + aero_t2[1];
+    field<float>(body, 0x174) = field<float>(body, 0x174) + aero_t2[2];
     ext_005f6320(body, 1.0f / 36.0f);
 
     field<float>(body, 0x160) = saved_a0;
@@ -7300,5 +7348,442 @@ extern const Word VS_EDITION(vehicle_state_methods_006ea3f8, vehicle_state_metho
     reinterpret_cast<Word>(&ai_fn_00408f80),
 };
 
+namespace {
+
+struct AiLookupTable1D {
+    float x_min;
+    float inv_step;
+    std::int32_t max_index;
+    float values[1];
+};
+
+float ai_eval_table_1d(const void* table_ptr, float x) {
+    if (!table_ptr)
+        return 0.0f;
+    const auto* const tbl = static_cast<const AiLookupTable1D*>(table_ptr);
+    if (tbl->max_index < 0)
+        return 0.0f;
+    const float scaled = (x - tbl->x_min) * tbl->inv_step;
+    std::int32_t idx = static_cast<std::int32_t>(std::floor(scaled));
+    float base_idx = 0.0f;
+    if (idx < 0) {
+        idx = 0;
+        base_idx = 0.0f;
+    } else if (idx > tbl->max_index) {
+        idx = tbl->max_index;
+        base_idx = static_cast<float>(tbl->max_index);
+    } else {
+        base_idx = static_cast<float>(idx);
+    }
+    const float frac = scaled - base_idx;
+    const float y0 = tbl->values[idx];
+    const float y1 = tbl->values[idx + 1];
+    return y0 + (y1 - y0) * frac;
+}
+
+float g_ai_roof_flap_pos[48] = {};
+float g_ai_roof_flap_vel[48] = {};
+Word g_ai_roof_flap_last_tick[48] = {};
+
+inline bool ai_roof_flaps_setting_enabled() {
+#if defined(NR2003_SERVER_FOREGROUND)
+    return employ_roof_flaps_0071e904 != 0u;
+#else
+    return employ_roof_flaps_0071f904 != 0u;
+#endif
+}
+
+float ai_get_roof_flap_pos_impl(Word car_index) {
+    if (car_index >= 48u || !ai_roof_flaps_setting_enabled())
+        return 0.0f;
+    return g_ai_roof_flap_pos[car_index];
+}
+
+void ai_reset_roof_flap_impl(Word car_index) {
+    if (car_index < 48u) {
+        g_ai_roof_flap_pos[car_index] = 0.0f;
+        g_ai_roof_flap_vel[car_index] = 0.0f;
+        g_ai_roof_flap_last_tick[car_index] = 0u;
+    }
+}
+
+void ai_reset_all_roof_flaps_impl() {
+    for (Word i = 0; i < 48u; ++i) {
+        g_ai_roof_flap_pos[i] = 0.0f;
+        g_ai_roof_flap_vel[i] = 0.0f;
+        g_ai_roof_flap_last_tick[i] = 0u;
+    }
+}
+
+// Evaluates player-matching blowover aerodynamics (Main 00410280..00410BA0 & 00561B70)
+// for an AI rigid-body sample.
+bool ai_compute_blowover_aero_impl(
+    Byte* model,
+    const float* rot_mat,
+    const float* vel_world,
+    const float* omega_body,
+    float* out_force_world,
+    float* out_torque_world,
+    bool step_flaps,
+    float flap_dt,
+    bool require_blowover_yaw) {
+    out_force_world[0] = 0.0f;
+    out_force_world[1] = 0.0f;
+    out_force_world[2] = 0.0f;
+    out_torque_world[0] = 0.0f;
+    out_torque_world[1] = 0.0f;
+    out_torque_world[2] = 0.0f;
+
+    if (!model || !rot_mat || !vel_world || !omega_body)
+        return false;
+
+    const Word car_idx = field<Word>(model, 0x5b2);
+    if (car_idx >= 48u)
+        return false;
+
+    const auto* const car_params = field<const Byte*>(model, 0x58a);
+    if (!car_params)
+        return false;
+
+    // Wind projection matching eval_wind_vector_cb_00561a80.
+    const float wx = state_var<float>(0x00e0b840u);
+    const float wy = state_var<float>(0x00e0b844u);
+    const float wz = state_var<float>(0x00e0b848u);
+    float wind_x = wx * 0.5f;
+    float wind_y = wy * 0.5f;
+    float wind_z = wz * 0.5f;
+    const auto* const surface = field<const Byte*>(model, 0x5ae);
+    if (surface != nullptr) {
+        const float nx = field<float>(surface, 0x24);
+        const float ny = field<float>(surface, 0x28);
+        const float nz = field<float>(surface, 0x2c);
+        const float dot = wx * nx + wy * ny + wz * nz;
+        wind_x = (wx - dot * nx) * 0.5f;
+        wind_y = (wy - dot * ny) * 0.5f;
+        wind_z = (wz - dot * nz) * 0.5f;
+    }
+
+    // Relative air velocity transformed from world frame into chassis body frame (R^T * v_rel).
+    const float rvx = vel_world[0] - wind_x;
+    const float rvy = vel_world[1] - wind_y;
+    const float rvz = vel_world[2] - wind_z;
+    const float vx = rot_mat[0] * rvx + rot_mat[3] * rvy + rot_mat[6] * rvz;
+    const float vy = rot_mat[1] * rvx + rot_mat[4] * rvy + rot_mat[7] * rvz;
+    const float vz = rot_mat[2] * rvx + rot_mat[5] * rvy + rot_mat[8] * rvz;
+
+    const float vx2 = vx * vx;
+    const float vy2 = vy * vy;
+    const float vz2 = vz * vz;
+    const float v2 = vx2 + vy2 + vz2;
+
+    const bool flaps_allowed =
+        ((car_params[0x9c] & 2u) != 0u) && ai_roof_flaps_setting_enabled();
+    if (!flaps_allowed) {
+        g_ai_roof_flap_pos[car_idx] = 0.0f;
+        g_ai_roof_flap_vel[car_idx] = 0.0f;
+    }
+
+    if (v2 < 1.0f) {
+        if (flaps_allowed && step_flaps && flap_dt > 0.0f && g_ai_roof_flap_pos[car_idx] > 0.0f) {
+            const Word tick = ext_00546840();
+            if (tick != g_ai_roof_flap_last_tick[car_idx]) {
+                g_ai_roof_flap_last_tick[car_idx] = tick;
+                float& fvel = g_ai_roof_flap_vel[car_idx];
+                float& fpos = g_ai_roof_flap_pos[car_idx];
+                fvel += -3.0f * flap_dt * 0.13333334f;
+                fpos += fvel;
+                if (fpos <= 0.0f) {
+                    fpos = 0.0f;
+                    fvel = 0.0f;
+                }
+            }
+        }
+        return false;
+    }
+
+    const float yaw = std::atan2(vy, vx);
+    const float horiz = std::sqrt(vx2 + vy2);
+    const float pitch = std::atan2(-vz, horiz);
+
+    float rho = state_var<float>(0x00e0b84cu);
+    if (!(rho > 0.0f) || !std::isfinite(rho))
+        rho = 1.225f;
+    const float q = 0.5f * rho * v2;
+
+    // During non-crashing contact passes, only engage blowover aero when the AI car
+    // is spinning/yawed (> 45 deg) at high speed (> 35 m/s ~ 78 mph), keeping normal
+    // racing AI and bump-drafting 100% untouched.
+    if (require_blowover_yaw) {
+        if (std::fabs(yaw) <= 0.78539816f || v2 <= 1225.0f) {
+            if (flaps_allowed && step_flaps && flap_dt > 0.0f && g_ai_roof_flap_pos[car_idx] > 0.0f) {
+                const Word tick = ext_00546840();
+                if (tick != g_ai_roof_flap_last_tick[car_idx]) {
+                    g_ai_roof_flap_last_tick[car_idx] = tick;
+                    const float lift_yaw = ai_eval_table_1d(field<const void*>(car_params, 0xf8), yaw);
+                    float& fvel = g_ai_roof_flap_vel[car_idx];
+                    float& fpos = g_ai_roof_flap_pos[car_idx];
+                    fvel += (((lift_yaw - 1.5f) * q * 0.01f) - 3.0f) * flap_dt * 0.13333334f;
+                    fpos += fvel;
+                    if (fpos > 1.0f) {
+                        fpos = 1.0f;
+                        fvel = 0.0f;
+                    } else if (fpos <= 0.0f) {
+                        fpos = 0.0f;
+                        fvel = 0.0f;
+                    }
+                }
+            }
+            return false;
+        }
+    }
+
+    // Step roof flaps (exact match to Main 00410BA0) at most once per 36 Hz tick.
+    if (flaps_allowed && step_flaps && flap_dt > 0.0f) {
+        const Word tick = ext_00546840();
+        if (tick != g_ai_roof_flap_last_tick[car_idx]) {
+            g_ai_roof_flap_last_tick[car_idx] = tick;
+            const float lift_yaw = ai_eval_table_1d(field<const void*>(car_params, 0xf8), yaw);
+            float& fvel = g_ai_roof_flap_vel[car_idx];
+            float& fpos = g_ai_roof_flap_pos[car_idx];
+            fvel += (((lift_yaw - 1.5f) * q * 0.01f) - 3.0f) * flap_dt * 0.13333334f;
+            fpos += fvel;
+            if (fpos > 1.0f) {
+                fpos = 1.0f;
+                fvel = 0.0f;
+            } else if (fpos <= 0.0f) {
+                fpos = 0.0f;
+                fvel = 0.0f;
+            }
+        }
+    }
+    const float flap_pos = flaps_allowed ? g_ai_roof_flap_pos[car_idx] : 0.0f;
+
+    const float cos_yaw = std::cos(yaw);
+    const float sin_yaw = std::sin(yaw);
+    const float abs_cos_yaw = std::fabs(cos_yaw);
+    const float cos_pitch = std::cos(pitch);
+    const float cos_yaw_cos_pitch = cos_yaw * cos_pitch;
+    const float half_1p_cos_yaw = (cos_yaw + 1.0f) * 0.5f;
+
+    // 11-region aerodynamic damage penalties (matching eval_aero_damage_00410910).
+    float dmg_drag = 0.0f;
+    float dmg_lift = 0.0f;
+    float dmg_pitch = 0.0f;
+    float dmg_yaw = 0.0f;
+    {
+        const auto* const tbl_drag = field<const float*>(car_params, 0x138);
+        const auto* const tbl_lift = field<const float*>(car_params, 0x13c);
+        const auto* const tbl_pitch = field<const float*>(car_params, 0x140);
+        const auto* const tbl_yaw = field<const float*>(car_params, 0x144);
+        if (tbl_drag && tbl_lift && tbl_pitch && tbl_yaw) {
+            const auto* const regions = reinterpret_cast<const float*>(model + 0x14a3);
+            for (int i = 0; i < 11; ++i) {
+                const float dmg = regions[i];
+                const int idx = i * 2;
+                if (dmg == 2.0f) {
+                    dmg_drag += tbl_drag[idx + 1];
+                    dmg_lift += tbl_lift[idx + 1];
+                    dmg_pitch += tbl_pitch[idx + 1];
+                    dmg_yaw += tbl_yaw[idx + 1];
+                } else {
+                    dmg_drag += dmg * tbl_drag[idx];
+                    dmg_lift += dmg * tbl_lift[idx];
+                    dmg_pitch += dmg * tbl_pitch[idx];
+                    dmg_yaw += dmg * tbl_yaw[idx];
+                }
+            }
+        }
+    }
+
+    // Tape & spoiler from AI garage setup (matching update_ai_aero_loads_0051eca0).
+    float spoiler = 0.0f;
+    float tape = 0.0f;
+    if ((state_var<Byte>(0x00bebd9c) & 1u) != 0u) {
+        spoiler = *sub_ext_00557d60(state_ptr(0x00c055c0), 0x3d);
+        tape = *sub_ext_00557d60(state_ptr(0x00c055c0), 0x3b);
+    } else {
+        spoiler = *sub_ext_00557d60(state_ptr(0x00c03350), 0x3d);
+        tape = *sub_ext_00557d60(state_ptr(0x00c03350), 0x3b);
+        if (ext_005099b0() == 5)
+            tape = 1.0f;
+    }
+    if (void* const car_info = sub_ext_00567610(static_cast<std::int32_t>(car_idx))) {
+        if (field<float>(car_info, 0x14) > 1.0f)
+            tape = 0.0f;
+    }
+
+    float draft_drag = field<float>(model, 0x59e);
+    float draft_front_df = field<float>(model, 0x5a2);
+    float draft_rear_df = field<float>(model, 0x5a6);
+    if (!std::isfinite(draft_drag) || draft_drag <= 0.0f) draft_drag = 1.0f;
+    if (!std::isfinite(draft_front_df) || draft_front_df <= 0.0f) draft_front_df = 1.0f;
+    if (!std::isfinite(draft_rear_df) || draft_rear_df <= 0.0f) draft_rear_df = 1.0f;
+
+    // Ground-effect effective ride height: nominal 0.11 m when upright on track,
+    // fading to 0.0 m (no ground effect) as the chassis pitches/rolls/flips.
+    const float up_z = rot_mat[8];
+    float rh_eff = 0.0f;
+    if (up_z > 0.85f) {
+        const float upright_blend = (up_z - 0.85f) / 0.15f;
+        rh_eff = (0.1778f - 0.11f) * (upright_blend < 1.0f ? upright_blend : 1.0f);
+    }
+
+    // Exact player aerodynamic force coefficients (Main 00410280..004108F0).
+    const float drag_yaw = ai_eval_table_1d(field<const void*>(car_params, 0xec), yaw)
+        + ai_eval_table_1d(field<const void*>(car_params, 0xf0), yaw) * flap_pos;
+    const float side_yaw = ai_eval_table_1d(field<const void*>(car_params, 0xf4), yaw);
+    const float lift_yaw = ai_eval_table_1d(field<const void*>(car_params, 0xf8), yaw)
+        + ai_eval_table_1d(field<const void*>(car_params, 0xfc), yaw) * flap_pos;
+    const float roll_m_yaw = ai_eval_table_1d(field<const void*>(car_params, 0x100), yaw);
+    const float pitch_m_yaw = ai_eval_table_1d(field<const void*>(car_params, 0x104), yaw)
+        + ai_eval_table_1d(field<const void*>(car_params, 0x108), yaw) * flap_pos;
+    const float yaw_m_yaw = ai_eval_table_1d(field<const void*>(car_params, 0x10c), yaw);
+
+    const bool fine_pitch = (pitch >= -0.17453299f && pitch <= 0.17453299f);
+    const float drag_pitch = ai_eval_table_1d(
+        field<const void*>(car_params, fine_pitch ? 0x114 : 0x110), pitch);
+    float lift_pitch_yaw = 0.0f;
+    if (yaw > -1.570797f && yaw < 1.570797f) {
+        lift_pitch_yaw = ai_eval_table_1d(
+            field<const void*>(car_params, fine_pitch ? 0x120 : 0x118), pitch);
+    } else {
+        lift_pitch_yaw = ai_eval_table_1d(field<const void*>(car_params, 0x11c), pitch);
+    }
+    const float pitch_m_pitch = ai_eval_table_1d(
+        field<const void*>(car_params, fine_pitch ? 0x128 : 0x124), pitch);
+
+    const float drag_rh = ai_eval_table_1d(field<const void*>(car_params, 0x12c), rh_eff);
+    const float lift_rh = ai_eval_table_1d(field<const void*>(car_params, 0x130), rh_eff);
+    const float pitch_m_rh = ai_eval_table_1d(field<const void*>(car_params, 0x134), rh_eff);
+
+    const float drag_extra = (drag_rh
+        + tape * field<float>(car_params, 0xb8) * half_1p_cos_yaw
+        + spoiler * field<float>(car_params, 0xc4) * draft_rear_df
+        - field<float>(car_params, 0xa8)
+        + dmg_drag) * cos_yaw_cos_pitch;
+
+    float cf[3];
+    cf[0] = (drag_yaw * cos_pitch + drag_extra + cos_yaw * drag_pitch) * draft_drag;
+    cf[1] = side_yaw * cos_pitch + sin_yaw * drag_pitch;
+
+    const float lift_extra = (lift_rh
+        + (1.0f - draft_drag) * field<float>(car_params, 0xd8)
+        + tape * field<float>(car_params, 0xbc) * half_1p_cos_yaw * draft_front_df
+        + spoiler * field<float>(car_params, 0xc8) * draft_rear_df) * cos_yaw_cos_pitch;
+
+    const float lift_mid = (lift_yaw
+        + half_1p_cos_yaw * field<float>(car_params, 0xac)
+        + dmg_lift) * cos_pitch + lift_extra;
+
+    float cz = lift_pitch_yaw * abs_cos_yaw + lift_mid;
+    if (cz > 3.0f)
+        cz = 3.0f;
+    cf[2] = cz;
+
+    float cm[3];
+    cm[0] = roll_m_yaw * cos_pitch - sin_yaw * pitch_m_pitch * 0.34999999f;
+
+    const float pitch_m_extra = (pitch_m_rh
+        + (1.0f - draft_front_df) * field<float>(car_params, 0xdc)
+        + (1.0f - draft_rear_df) * field<float>(car_params, 0xe0)
+        + tape * field<float>(car_params, 0xc0) * half_1p_cos_yaw * draft_front_df
+        + spoiler * field<float>(car_params, 0xcc) * draft_rear_df) * cos_yaw_cos_pitch;
+
+    cm[1] = (pitch_m_yaw + dmg_pitch) * cos_pitch + pitch_m_extra + cos_yaw * pitch_m_pitch;
+    cm[2] = (yaw_m_yaw + dmg_yaw) * cos_pitch;
+
+    // Aerodynamic angular damping (exact match to Main 00561B70 / 006F5CF8).
+    const float w_mag = std::sqrt(
+        omega_body[0] * omega_body[0] +
+        omega_body[1] * omega_body[1] +
+        omega_body[2] * omega_body[2]);
+    const float inv_w = (w_mag > 0.1f) ? (1.0f / w_mag) : 10.0f;
+    const float damp = inv_w * -0.039999999f;
+    cm[0] += omega_body[0] * damp;
+    cm[1] += omega_body[1] * damp;
+    cm[2] += omega_body[2] * damp;
+
+    const float q_area = q * field<float>(car_params, 0xa0);
+    const float fx_b = cf[0] * q_area;
+    const float fy_b = cf[1] * q_area;
+    const float fz_b = cf[2] * q_area;
+
+    const float q_area_len = q_area * field<float>(car_params, 0xa4);
+    const float tx_b = cm[0] * q_area_len;
+    const float ty_b = cm[1] * q_area_len;
+    const float tz_b = cm[2] * q_area_len;
+
+    // Transform body-frame force and torque into world frame (R * v).
+    out_force_world[0] = rot_mat[0] * fx_b + rot_mat[1] * fy_b + rot_mat[2] * fz_b;
+    out_force_world[1] = rot_mat[3] * fx_b + rot_mat[4] * fy_b + rot_mat[5] * fz_b;
+    out_force_world[2] = rot_mat[6] * fx_b + rot_mat[7] * fy_b + rot_mat[8] * fz_b;
+
+    out_torque_world[0] = rot_mat[0] * tx_b + rot_mat[1] * ty_b + rot_mat[2] * tz_b;
+    out_torque_world[1] = rot_mat[3] * tx_b + rot_mat[4] * ty_b + rot_mat[5] * tz_b;
+    out_torque_world[2] = rot_mat[6] * tx_b + rot_mat[7] * ty_b + rot_mat[8] * tz_b;
+    return true;
+}
 
 } // namespace
+
+} // namespace
+
+namespace nr::physics {
+
+#if defined(NR2003_SERVER_FOREGROUND)
+float __cdecl server_get_ai_roof_flap_pos(std::uint32_t car_index) {
+    return nr2003::server::ai_get_roof_flap_pos_impl(car_index);
+}
+
+void __cdecl server_reset_ai_roof_flap(std::uint32_t car_index) {
+    nr2003::server::ai_reset_roof_flap_impl(car_index);
+}
+
+void __cdecl server_reset_all_ai_roof_flaps() {
+    nr2003::server::ai_reset_all_roof_flaps_impl();
+}
+
+bool __cdecl server_compute_ai_blowover_aero_wrench(
+    std::uint8_t* model,
+    const float* rot_mat,
+    const float* vel_world,
+    const float* omega_body,
+    float* out_force_world,
+    float* out_torque_world,
+    bool step_flaps,
+    float flap_dt,
+    bool require_blowover_yaw) {
+    return nr2003::server::ai_compute_blowover_aero_impl(
+        model, rot_mat, vel_world, omega_body,
+        out_force_world, out_torque_world, step_flaps, flap_dt, require_blowover_yaw);
+}
+#else
+float __cdecl get_ai_roof_flap_pos(std::uint32_t car_index) {
+    return nr2003::core::ai_get_roof_flap_pos_impl(car_index);
+}
+
+void __cdecl reset_ai_roof_flap(std::uint32_t car_index) {
+    nr2003::core::ai_reset_roof_flap_impl(car_index);
+}
+
+void __cdecl reset_all_ai_roof_flaps() {
+    nr2003::core::ai_reset_all_roof_flaps_impl();
+}
+
+bool __cdecl compute_ai_blowover_aero_wrench(
+    std::uint8_t* model,
+    const float* rot_mat,
+    const float* vel_world,
+    const float* omega_body,
+    float* out_force_world,
+    float* out_torque_world,
+    bool step_flaps,
+    float flap_dt,
+    bool require_blowover_yaw) {
+    return nr2003::core::ai_compute_blowover_aero_impl(
+        model, rot_mat, vel_world, omega_body,
+        out_force_world, out_torque_world, step_flaps, flap_dt, require_blowover_yaw);
+}
+#endif
+
+} // namespace nr::physics

@@ -5204,31 +5204,6 @@ namespace {
 std::uint32_t __fastcall application_profile_true_005fb2c0(void *, void *) { return 1u; }
 // Main 005FB2D0 / 0045AFF0..0045B030 / 005FB730..005FB740: empty virtual hooks.
 void __fastcall application_profile_noop_005fb2d0(void *, void *) {}
-// Main 0045B040: returns active view dimensions (or 800x600 default) and -1 depth.
-void __fastcall application_profile_bounds_0045b040(
-    void *self, void *, std::uint32_t *out_w1, std::uint32_t *out_h1,
-    std::uint32_t *out_w2, std::uint32_t *out_h2, std::int32_t *out_depth) {
-  auto *const view_obj = *reinterpret_cast<std::uint8_t *const *>(
-      static_cast<const std::uint8_t *>(self) + 0x20);
-  if (view_obj != nullptr) {
-    // Main 006137F0: [ecx+4] + 8 points to int32 rect {left, top, right, bottom}.
-    const auto *const rect = reinterpret_cast<const std::int32_t *>(
-        *reinterpret_cast<const std::uint8_t *const *>(view_obj + 4) + 8);
-    const auto w = static_cast<std::uint32_t>(rect[2] - rect[0] + 1);
-    const auto h = static_cast<std::uint32_t>(rect[3] - rect[1] + 1);
-    *out_w2 = w;
-    *out_h2 = h;
-    *out_w1 = w;
-    *out_h1 = h;
-    *out_depth = -1;
-    return;
-  }
-  *out_w2 = 800u;
-  *out_h2 = 600u;
-  *out_w1 = 800u;
-  *out_h1 = 600u;
-  *out_depth = -1;
-}
 // Main 0045B0C0: returns null profile cache pointer.
 void *__fastcall application_profile_null_cache_0045b0c0(void *, void *) { return nullptr; }
 // Main 0045B0D0: returns default profile descriptor at 00F727B8.
@@ -5236,6 +5211,49 @@ void *__fastcall application_profile_default_0045b0d0(void *, void *) {
   return core::main_zero_state_00761000 + (0x00f727b8u - 0x00761000u);
 }
 } // namespace
+
+// Main 0045B040..0045B081: returns active view .win dimensions (or 800x600 default) and -1 depth.
+void __fastcall application_profile_bounds_0045b040(
+    void *self, void *, std::uint32_t *out_w1, std::uint32_t *out_h1,
+    std::uint32_t *out_w2, std::uint32_t *out_h2, std::int32_t *out_depth) {
+  auto *const view_obj = *reinterpret_cast<std::uint8_t *const *>(
+      static_cast<const std::uint8_t *>(self) + 0x20);
+  if (view_obj != nullptr) {
+    if (const auto *const child =
+            *reinterpret_cast<const std::uint8_t *const *>(view_obj + 4)) {
+      // Main 006137F0: [ecx+4] + 8 points to int32 rect {left, top, right, bottom}.
+      const auto *const rect = reinterpret_cast<const std::int32_t *>(child + 8);
+      const auto w = static_cast<std::uint32_t>(rect[2] - rect[0] + 1);
+      const auto h = static_cast<std::uint32_t>(rect[3] - rect[1] + 1);
+      *out_w2 = w;
+      *out_h2 = h;
+      *out_w1 = w;
+      *out_h1 = h;
+      *out_depth = -1;
+      return;
+    }
+  }
+  *out_w2 = 800u;
+  *out_h2 = 600u;
+  *out_w1 = 800u;
+  *out_h1 = 600u;
+  *out_depth = -1;
+}
+
+// Main 0047C650..0047C6C8 (driving.win / fullrpy.win / driving_school.win):
+// logical dimensions come from the .win view rect (or 800x600 fallback), while
+// requested display mode comes from 0043E980 (game_configuration_0072c310).
+void __fastcall driving_profile_bounds_0047c650(
+    void *self, void *, std::uint32_t *out_w1, std::uint32_t *out_h1,
+    std::uint32_t *out_w2, std::uint32_t *out_h2, std::int32_t *out_depth) {
+  application_profile_bounds_0045b040(self, nullptr, out_w1, out_h1, out_w2,
+                                      out_h2, out_depth);
+  *out_w2 = static_cast<std::uint32_t>(
+      core::game_configuration_0072c310.width_0072c31c);
+  *out_h2 = static_cast<std::uint32_t>(
+      core::game_configuration_0072c310.height_0072c320);
+  *out_depth = core::game_configuration_0072c310.value_0072c324;
+}
 
 // Main 006F8DB8..006F8E33: full 31-slot ApplicationProfile vtable (0x00..0x78).
 extern void *const application_profile_table_006f8db8[31] = {

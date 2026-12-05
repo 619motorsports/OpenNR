@@ -318,6 +318,11 @@ extern std::uint32_t auxiliary_group_selectors_0074ba58[];
 void __cdecl copy_live_shared_stage_row_005249e0(void *, std::uint32_t);
 void __cdecl copy_live_model_stage_row_00524a10(void *, std::uint32_t,
                                                 std::uint32_t);
+std::uint8_t *__cdecl full_model_pit_crew_row(std::uint32_t model,
+                                              std::uint32_t group);
+void __cdecl clear_full_model_pit_crew_rows(std::uint32_t model);
+void __cdecl copy_full_live_model_stage_row(void *output, std::uint32_t model,
+                                            std::uint32_t group);
 void __cdecl copy_replay_shared_stage_row_00524a70(void *, std::uint32_t);
 void __cdecl copy_replay_model_stage_row_00524aa0(void *, std::uint32_t,
                                                   std::uint32_t);

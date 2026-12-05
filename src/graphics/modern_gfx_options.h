@@ -14,6 +14,7 @@ struct ModernGfxOptions {
     bool enableXeGTAO = true;
     bool enableRealtimeReflections = true;
     bool enableVolumetricSmoke = true;
+    bool enableSmaaT2x = true;
 };
 
 namespace modern_gfx_detail {
@@ -83,6 +84,8 @@ inline ModernGfxOptions load_modern_gfx_options() {
         GetPrivateProfileIntA("Graphics", "enableRealtimeReflections", 1, ini_path) != 0;
     opts.enableVolumetricSmoke =
         GetPrivateProfileIntA("Graphics", "enableVolumetricSmoke", 1, ini_path) != 0;
+    opts.enableSmaaT2x =
+        GetPrivateProfileIntA("Graphics", "enableSmaaT2x", 1, ini_path) != 0;
     return opts;
 }
 

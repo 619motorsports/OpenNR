@@ -1,4 +1,5 @@
 #include "vehicle_tire_setup.h"
+#include "ai_blowover_aero.h"
 #include "multibody_solver.h"
 
 #include <cmath>
@@ -1256,6 +1257,7 @@ void __cdecl bind_vehicle_setup_0055e9b0() {
     // Tail call 00410B30: zero aero/debug state words.
     mb_field<std::uint32_t>(0x007636e0u) = 0u;
     mb_field<std::uint32_t>(0x007636e4u) = 0u;
+    reset_all_ai_roof_flaps();
 }
 
 // ---------------------------------------------------------------------------

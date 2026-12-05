@@ -4,6 +4,7 @@
 #include "ogl_renderer_factories.h"
 #include "ogl_renderer_module.h"
 #include "ogl_scene_lighting.h"
+#include "ogl_smaa_postfx.h"
 #include "ogl_white_resource.h"
 
 #include <GL/gl.h>
@@ -339,6 +340,7 @@ void allocate_atlas(void* scene, void* instances, float* light) {
     if (!atlas_available()) return;
     auto* const main_view = view();
     if (!dispatch<Byte>(cell<void*>(renderer(), 0x6c1), 4)) return;
+    ogl_smaa::set_primary_scene_active(false);
     auto* const target = renderer();
     const auto height = cell<GLsizei>(target, 0x6de);
     const auto width = cell<GLsizei>(target, 0x6da);
@@ -353,6 +355,7 @@ void allocate_atlas(void* scene, void* instances, float* light) {
     allocate_ogl_tree_atlas_tiles_1004ce40(scene, nullptr, instances, cell<Byte>(scene, light_mode), light, &row, &column);
     dispatch<Byte>(cell<void*>(renderer(), 0x6c1), 8);
     cell<void*>(ogl_material_draw_view_1017a90c, 0) = main_view;
+    ogl_smaa::set_primary_scene_active(true);
     dispatch(main_view, 0xc);
     dispatch(view(), 0x38);
     cell<Byte>(scene, 0x2c07f) = 0;
@@ -839,6 +842,7 @@ void __fastcall render_ogl_scene_frame_1004d440(void* scene, void*, std::uint32_
     const auto scene_mode = cell<Byte>(scene, light_mode);
     const Word stages = 1u + static_cast<Word>(configuration(0x29)) + static_cast<Word>(extra_stage);
     const auto object_draw_mode = static_cast<Byte>((renderer_mode & scene_mode) == 0);
+    if (primary) ogl_smaa::set_primary_scene_active(true);
     dispatch(view(), 0xc);
     dispatch(view(), 0x38);
     float light[4];
@@ -891,7 +895,11 @@ void __fastcall render_ogl_scene_frame_1004d440(void* scene, void*, std::uint32_
         if (overlay_first) draw_objects_reverse(scene, objects, object_draw_mode);
     }
     draw_current_late(scene, primary, restore_fog, light);
-    if (primary) draw_shared_overlay(scene);
+    if (primary) {
+        draw_shared_overlay(scene);
+        ogl_smaa::set_primary_scene_active(false);
+        ogl_smaa::execute_postfx();
+    }
 
     clear_ogl_frame_trees(instances, objects, regions);
     reset_material_stage();

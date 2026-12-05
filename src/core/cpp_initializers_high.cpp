@@ -121,6 +121,11 @@ std::int32_t attach_active_cars_to_scene_00588450(
 void detach_active_cars_from_scene_005891d7(void *live_scene,
                                             void *const *attached,
                                             std::int32_t count);
+std::int32_t attach_active_pit_crews_to_scene_00588dc0(
+    void *live_scene, void **out_attached, std::int32_t max_attached);
+void detach_active_pit_crews_from_scene_0058914b(void *live_scene,
+                                                 void *const *attached,
+                                                 std::int32_t count);
 struct StockCameraPose {
   float x;
   float y;
@@ -4141,6 +4146,10 @@ void weekend_portal_render_004df300_impl(WeekendPortalViewer *vp,
       nr2003::core::attach_active_cars_to_scene_00588450(
           live_scene, pose.is_cockpit ? pose.resolved_car_idx : -1,
           attached_cars, 48, &cockpit_drv);
+  void *attached_pit_crews[48 * 11] = {};
+  const std::int32_t attached_pit_crew_count =
+      nr2003::core::attach_active_pit_crews_to_scene_00588dc0(
+          live_scene, attached_pit_crews, 48 * 11);
   nr2003::core::end_render_pose_frame_0055bfd0();
   nr2003::network::build_primary_particle_render_lists_00582690();
   nr2003::network::submit_primary_particle_lists_00582f80(live_scene);
@@ -4161,6 +4170,8 @@ void weekend_portal_render_004df300_impl(WeekendPortalViewer *vp,
         live_scene, nullptr, 0.0f, 0.0f, 0.0f, 0.0f);
   nr2003::network::detach_debris_from_scene(live_scene, attached_debris,
                                             attached_debris_count);
+  nr2003::core::detach_active_pit_crews_from_scene_0058914b(
+      live_scene, attached_pit_crews, attached_pit_crew_count);
   nr2003::core::detach_active_cars_from_scene_005891d7(
       live_scene, attached_cars, attached_car_count);
 }
@@ -7718,7 +7729,8 @@ ProfileCacheDescriptor cache_weekend_00747640 = {
 template <ProfileCacheDescriptor *Cache, Word SectionVA,
           auto OnOpen = &vtbl_ret0_one, auto OnClose = &vtbl_ret0,
           auto OnTick = &vtbl_ret0, auto OnBack = &ui_screen_pop_0,
-          auto OnAdvance = &vtbl_ret0>
+          auto OnAdvance = &vtbl_ret0,
+          auto GetDims = &menus::application_profile_bounds_0045b040>
 struct UpperScreenVtable {
   static void *__fastcall get_cache(void *, void *) { return Cache; }
   static void *__fastcall get_section(void *, void *) {
@@ -7758,7 +7770,7 @@ struct UpperScreenVtable {
           &menus::finish_application_profile_005faf20),                   // 23
       reinterpret_cast<const void *>(
           &menus::run_application_profile_005faf50),                      // 24
-      reinterpret_cast<const void *>(&vtbl_ret20),                        // 25
+      reinterpret_cast<const void *>(GetDims),                            // 25
       reinterpret_cast<const void *>(&get_cache),                         // 26
       reinterpret_cast<const void *>(&get_section),                       // 27
       reinterpret_cast<const void *>(&vtbl_ret0_one),                     // 28 canActivate
@@ -9561,10 +9573,17 @@ void __cdecl HIGH_IMAGE(cpp_initializer_004d8380, cpp_initializer_004d81a0)() {
   field<Word>(obj, 0x11b) = 0;
   field<Word>(obj, 0x11f) = 0;
   field<Word>(obj, 0x123) = 0;
-  field<const void *>(obj, 0x00) = UPPER_SCREEN_VTBL_EX(
-      cache_driving_school_007460bc, 0x00971f14u,
-      &driving_school_on_open_004d8400, &driving_school_on_close_004d8500,
-      &driving_school_on_tick_004d8450, &driving_school_on_back_004d8d40);
+#if defined(NR2003_SERVER_FOREGROUND)
+  field<const void *>(obj, 0x00) = server_application_profile_vtable;
+#else
+  field<const void *>(obj, 0x00) =
+      UpperScreenVtable<&cache_driving_school_007460bc, 0x00971f14u,
+                        &driving_school_on_open_004d8400,
+                        &driving_school_on_close_004d8500,
+                        &driving_school_on_tick_004d8450,
+                        &driving_school_on_back_004d8d40, &vtbl_ret0,
+                        &menus::driving_profile_bounds_0047c650>::table;
+#endif
   field<Word>(obj, 0x2c) = 7;
   register_atexit(&dtor_004d81a0);
 }

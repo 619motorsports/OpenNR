@@ -39,6 +39,10 @@ set(NR_SHADER_SOURCES
     "${NR_SHADER_DIR}/rt_reflect_blur_ps.hlsl"
     "${NR_SHADER_DIR}/volumetric_smoke_vs.hlsl"
     "${NR_SHADER_DIR}/volumetric_smoke_ps.hlsl"
+    "${NR_SHADER_DIR}/smaa_edge_ps.hlsl"
+    "${NR_SHADER_DIR}/smaa_weight_ps.hlsl"
+    "${NR_SHADER_DIR}/smaa_blend_ps.hlsl"
+    "${NR_SHADER_DIR}/smaa_reproject_ps.hlsl"
 )
 
 find_package(Python3 COMPONENTS Interpreter QUIET)

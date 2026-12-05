@@ -900,8 +900,12 @@ void __cdecl eval_chassis_bottoming_00561710() {
 
 void __cdecl update_roof_flaps_00410b50(
     const std::uint8_t* car_params, float pitch, float yaw, float dynamic_pressure, float dt) {
-    if ((car_params[0x9c] & 2u) != 0 && nr2003::core::employ_roof_flaps_0071f904 != 0)
+    if ((car_params[0x9c] & 2u) != 0 && nr2003::core::employ_roof_flaps_0071f904 != 0) {
         step_roof_flaps_00410ba0(car_params, pitch, yaw, dynamic_pressure, dt);
+    } else {
+        mb_field<float>(0x007636e0u) = 0.0f;
+        mb_field<float>(0x007636e4u) = 0.0f;
+    }
 }
 
 void __cdecl eval_aero_coeffs_00410280(
