@@ -42,6 +42,7 @@
 #include "series_selection.h"
 #include "session_model_lifetime.h"
 #include "task_scheduler.h"
+#include <cfloat>
 
 // === src/core/game_background_signals.cpp ===
 namespace nr2003::core {
@@ -79,12 +80,25 @@ std::uint32_t __cdecl game_control_word_005676f0() {
     return control;
 }
 
-// 00567704. FNINIT clears the whole x87 state.
+// 00567704. Clear FP exceptions and update both x87 CW and SSE2 MXCSR so
+// UCRT std::rint/std::lrint (which read MXCSR) match the x87 rounding mode.
 void __cdecl reset_game_control_word_00567704(std::uint32_t rounding, std::uint32_t precision) {
-    __asm fninit
-    const auto control = static_cast<std::uint16_t>(0x3f | ((rounding & 3) << 10) |
-                                                         ((precision & 3) << 8));
-    __asm fldcw control
+    unsigned int rc = _RC_NEAR;
+    switch (rounding & 3u) {
+        case 0u: rc = _RC_NEAR; break;
+        case 1u: rc = _RC_DOWN; break;
+        case 2u: rc = _RC_UP;   break;
+        case 3u: rc = _RC_CHOP; break;
+    }
+    unsigned int pc = _PC_64;
+    switch (precision & 3u) {
+        case 0u: pc = _PC_24; break;
+        case 2u: pc = _PC_53; break;
+        case 3u: pc = _PC_64; break;
+        default: pc = _PC_64; break;
+    }
+    (void)_clearfp();
+    (void)_control87(rc | pc | _MCW_EM, _MCW_RC | _MCW_PC | _MCW_EM);
 }
 
 }
