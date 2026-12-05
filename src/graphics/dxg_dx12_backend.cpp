@@ -6,6 +6,7 @@
 #endif
 
 #include "dxg_dx12_backend.h"
+#include "modern_gfx_options.h"
 #include "shaders/compiled_shaders.h"
 #include "video_driver_info.h"
 
@@ -286,6 +287,47 @@ struct alignas(16) DynLightCBData {
     float gDynScaleParams[4];
 };
 static_assert(sizeof(DynLightCBData) == 112);
+
+struct alignas(16) XeGTAOCBData {
+    float gProjParams[4];      // x = 1/P00, y = 1/P11, z = P22, w = P32
+    float gViewportParams[4];  // x = width, y = height, z = 1/width, w = 1/height
+    float gAoParams[4];        // x = worldRadius, y = power, z = falloffRange, w = projScale
+    float gQualityParams[4];   // x = sliceCount, y = stepsPerSlice, z = thinOccluderComp, w = frameIndex
+    float gDenoiseParams[4];   // x = blurBeta, y = depthSensitivity, z = aoStrength, w = maxFadeDist
+};
+static_assert(sizeof(XeGTAOCBData) == 80);
+
+struct alignas(16) RtReflectCBData {
+    float gMatViewProject[16];
+    float gEyePosition[4];
+    float gLightDir[4];
+    float gSkyZenithColor[4];
+    float gSkyHorizonColor[4];
+    float gGroundColor[4];
+    float gPrefilterParams[4];
+    float gBlurDir[4];
+};
+static_assert(sizeof(RtReflectCBData) == 176);
+
+constexpr UINT kRtReflectSize = 256u;
+
+DXGI_FORMAT depth_dsv_to_typeless(DXGI_FORMAT dsvFmt) {
+    switch (dsvFmt) {
+    case DXGI_FORMAT_D24_UNORM_S8_UINT: return DXGI_FORMAT_R24G8_TYPELESS;
+    case DXGI_FORMAT_D16_UNORM:         return DXGI_FORMAT_R16_TYPELESS;
+    case DXGI_FORMAT_D32_FLOAT:         return DXGI_FORMAT_R32_TYPELESS;
+    default:                            return dsvFmt;
+    }
+}
+
+DXGI_FORMAT depth_dsv_to_srv(DXGI_FORMAT dsvFmt) {
+    switch (dsvFmt) {
+    case DXGI_FORMAT_D24_UNORM_S8_UINT: return DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
+    case DXGI_FORMAT_D16_UNORM:         return DXGI_FORMAT_R16_UNORM;
+    case DXGI_FORMAT_D32_FLOAT:         return DXGI_FORMAT_R32_FLOAT;
+    default:                            return DXGI_FORMAT_UNKNOWN;
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Matrix & format helpers
@@ -1495,7 +1537,8 @@ public:
           focusWindow_(focusWindow),
           behaviorFlags_(behaviorFlags),
           dedicatedVram_(dedicatedVram),
-          refs_(1) {
+          refs_(1),
+          startTickMs_(GetTickCount64()) {
         init_default_state();
     }
 
@@ -1600,6 +1643,7 @@ public:
         if (!pPP8 || !swapChain_) return kD3DErrInvalidCall;
         flush_gpu();
         release_swapchain_targets();
+        modernOpts_ = nr::graphics::get_cached_modern_gfx_options(true);
 
         const UINT w = (std::max)(1u, pPP8->BackBufferWidth);
         const UINT h = (std::max)(1u, pPP8->BackBufferHeight);
@@ -1636,6 +1680,10 @@ public:
         }
         if (cmdListOpen_) {
             DX12SurfaceWrapper* bb = backBuffers_[frameIndex_];
+            if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections) &&
+                rendered3dThisFrame_ && !postFxDoneThisFrame_ && bb && bb->resource()) {
+                run_modern_post_fx(bb);
+            }
             if (bb && bb->resource()) {
                 transition_resource(bb->resource(), bb->state(), D3D12_RESOURCE_STATE_PRESENT);
                 bb->set_state(D3D12_RESOURCE_STATE_PRESENT);
@@ -1656,6 +1704,9 @@ public:
         frameFenceValues_[frameIndex_] = fenceVal;
         ++frameCounter_;
         frameIndex_ = swapChain_->GetCurrentBackBufferIndex();
+        rendered3dThisFrame_ = false;
+        postFxDoneThisFrame_ = false;
+        depthCopiedThisFrame_ = false;
         return hr;
     }
 
@@ -2943,7 +2994,293 @@ private:
         // Pre-populate persistent GPU sampler table 0 with (0, 0, 0, 0).
         const UINT defaultQuad[4]{0u, 0u, 0u, 0u};
         get_or_alloc_gpu_sampler_table(defaultQuad);
+
+        // 4) Dedicated point-clamp & linear-clamp samplers for modern FX passes.
+        pointClampSampSlot_ = cpuSampAlloc_.alloc();
+        if (pointClampSampSlot_ != 0xFFFFFFFFu) {
+            D3D12_SAMPLER_DESC pc{};
+            pc.Filter = D3D12_FILTER_MIN_MAG_MIP_POINT;
+            pc.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+            pc.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+            pc.AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+            pc.MaxAnisotropy = 1u;
+            pc.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
+            pc.MinLOD = 0.0f;
+            pc.MaxLOD = D3D12_FLOAT32_MAX;
+            device_->CreateSampler(&pc, cpu_samp_handle(pointClampSampSlot_));
+        } else {
+            pointClampSampSlot_ = 0u;
+        }
+
+        linearClampSampSlot_ = cpuSampAlloc_.alloc();
+        if (linearClampSampSlot_ != 0xFFFFFFFFu) {
+            D3D12_SAMPLER_DESC lc{};
+            lc.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
+            lc.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+            lc.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+            lc.AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+            lc.MaxAnisotropy = 1u;
+            lc.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
+            lc.MinLOD = 0.0f;
+            lc.MaxLOD = D3D12_FLOAT32_MAX;
+            device_->CreateSampler(&lc, cpu_samp_handle(linearClampSampSlot_));
+        } else {
+            linearClampSampSlot_ = 0u;
+        }
         return kD3DOk;
+    }
+
+    HRESULT create_typeless_depth_stencil(UINT width, UINT height, D3DFORMAT fmt, DX12SurfaceWrapper** outSurf) {
+        if (!outSurf || !device_ || width == 0u || height == 0u) return kD3DErrInvalidCall;
+        *outSurf = nullptr;
+        const DXGI_FORMAT dsvFmt = d3dfmt_to_dxgi(fmt);
+        const DXGI_FORMAT resFmt = depth_dsv_to_typeless(dsvFmt);
+
+        D3D12_RESOURCE_DESC desc{};
+        desc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+        desc.Width = width;
+        desc.Height = height;
+        desc.DepthOrArraySize = 1u;
+        desc.MipLevels = 1u;
+        desc.Format = resFmt;
+        desc.SampleDesc.Count = 1u;
+        desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+
+        D3D12_HEAP_PROPERTIES heapProps{};
+        heapProps.Type = D3D12_HEAP_TYPE_DEFAULT;
+        D3D12_CLEAR_VALUE clearVal{};
+        clearVal.Format = dsvFmt;
+        clearVal.DepthStencil.Depth = 1.0f;
+        clearVal.DepthStencil.Stencil = 0u;
+
+        ID3D12Resource* res = nullptr;
+        HRESULT hr = device_->CreateCommittedResource(
+            &heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_DEPTH_WRITE,
+            &clearVal, IID_PPV_ARGS(&res));
+        if (FAILED(hr) || !res) return hr;
+
+        const UINT dsvSlot = dsvAlloc_.alloc();
+        if (dsvSlot == 0xFFFFFFFFu) {
+            res->Release();
+            return kD3DErrOutOfVideoMemory;
+        }
+        D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
+        dsvDesc.Format = dsvFmt;
+        dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
+        device_->CreateDepthStencilView(res, &dsvDesc, dsv_handle(dsvSlot));
+
+        auto* surf = new DX12SurfaceWrapper(this, DX12SurfaceWrapper::Kind::DepthStencil,
+                                            width, height, fmt, D3DUSAGE_DEPTHSTENCIL, D3DPOOL_DEFAULT);
+        surf->set_resource(res, true, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+        surf->set_dsv_slot(dsvSlot);
+        *outSurf = surf;
+        return kD3DOk;
+    }
+
+    void create_modern_fx_resources() {
+        if (!device_ || backBufferWidth_ == 0u || backBufferHeight_ == 0u) return;
+
+        D3D12_HEAP_PROPERTIES hp{};
+        hp.Type = D3D12_HEAP_TYPE_DEFAULT;
+
+        // 1) Readable depth copy texture (for XeGTAO and Volumetric Smoke soft-particle depth)
+        if ((modernOpts_.enableXeGTAO || modernOpts_.enableVolumetricSmoke) &&
+            autoDepthStencil_ && autoDepthStencil_->resource()) {
+            const DXGI_FORMAT dsvFmt = autoDepthStencil_->dxgi_format();
+            const DXGI_FORMAT typelessFmt = depth_dsv_to_typeless(dsvFmt);
+            const DXGI_FORMAT srvFmt = depth_dsv_to_srv(dsvFmt);
+            if (srvFmt != DXGI_FORMAT_UNKNOWN) {
+                D3D12_RESOURCE_DESC rd{};
+                rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+                rd.Width = backBufferWidth_;
+                rd.Height = backBufferHeight_;
+                rd.DepthOrArraySize = 1u;
+                rd.MipLevels = 1u;
+                rd.Format = typelessFmt;
+                rd.SampleDesc.Count = 1u;
+                rd.Flags = D3D12_RESOURCE_FLAG_NONE;
+
+                ID3D12Resource* res = nullptr;
+                if (SUCCEEDED(device_->CreateCommittedResource(
+                        &hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COMMON,
+                        nullptr, IID_PPV_ARGS(&res))) && res) {
+                    const UINT srvSlot = cpuSrvAlloc_.alloc();
+                    if (srvSlot != 0xFFFFFFFFu) {
+                        D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+                        srvDesc.Format = srvFmt;
+                        srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+                        srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                        srvDesc.Texture2D.MipLevels = 1u;
+                        device_->CreateShaderResourceView(res, &srvDesc, cpu_srv_handle(srvSlot));
+                        depthCopyTex_ = res;
+                        depthCopyState_ = D3D12_RESOURCE_STATE_COMMON;
+                        depthCopySrvSlot_ = srvSlot;
+                    } else {
+                        res->Release();
+                    }
+                }
+            }
+        }
+
+        // 2) XeGTAO raw AO texture (full-res R8_UNORM RTV+SRV)
+        if (modernOpts_.enableXeGTAO) {
+            D3D12_RESOURCE_DESC rd{};
+            rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+            rd.Width = backBufferWidth_;
+            rd.Height = backBufferHeight_;
+            rd.DepthOrArraySize = 1u;
+            rd.MipLevels = 1u;
+            rd.Format = DXGI_FORMAT_R8_UNORM;
+            rd.SampleDesc.Count = 1u;
+            rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+
+            D3D12_CLEAR_VALUE cv{};
+            cv.Format = DXGI_FORMAT_R8_UNORM;
+            cv.Color[0] = 1.0f;
+            cv.Color[1] = 1.0f;
+            cv.Color[2] = 1.0f;
+            cv.Color[3] = 1.0f;
+
+            ID3D12Resource* res = nullptr;
+            if (SUCCEEDED(device_->CreateCommittedResource(
+                    &hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COMMON,
+                    &cv, IID_PPV_ARGS(&res))) && res) {
+                const UINT rtvSlot = rtvAlloc_.alloc();
+                const UINT srvSlot = cpuSrvAlloc_.alloc();
+                if (rtvSlot != 0xFFFFFFFFu && srvSlot != 0xFFFFFFFFu) {
+                    device_->CreateRenderTargetView(res, nullptr, rtv_handle(rtvSlot));
+                    D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+                    srvDesc.Format = DXGI_FORMAT_R8_UNORM;
+                    srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+                    srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                    srvDesc.Texture2D.MipLevels = 1u;
+                    device_->CreateShaderResourceView(res, &srvDesc, cpu_srv_handle(srvSlot));
+                    xegtaoRawTex_ = res;
+                    xegtaoRawState_ = D3D12_RESOURCE_STATE_COMMON;
+                    xegtaoRawRtvSlot_ = rtvSlot;
+                    xegtaoRawSrvSlot_ = srvSlot;
+                } else {
+                    if (rtvSlot != 0xFFFFFFFFu) rtvAlloc_.free(rtvSlot);
+                    if (srvSlot != 0xFFFFFFFFu) cpuSrvAlloc_.free(srvSlot);
+                    res->Release();
+                }
+            }
+        }
+
+        // 3) Real-Time Reflections (256x256 ping-pong RTV+SRV + backbuffer scene color copy SRV)
+        if (modernOpts_.enableRealtimeReflections) {
+            auto create_rt_srv_tex = [&](UINT w, UINT h, DXGI_FORMAT fmt,
+                                         ID3D12Resource*& outRes, D3D12_RESOURCE_STATES& outState,
+                                         UINT& outRtv, UINT& outSrv) {
+                D3D12_RESOURCE_DESC rd{};
+                rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+                rd.Width = w;
+                rd.Height = h;
+                rd.DepthOrArraySize = 1u;
+                rd.MipLevels = 1u;
+                rd.Format = fmt;
+                rd.SampleDesc.Count = 1u;
+                rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+
+                D3D12_CLEAR_VALUE cv{};
+                cv.Format = fmt;
+
+                ID3D12Resource* res = nullptr;
+                if (SUCCEEDED(device_->CreateCommittedResource(
+                        &hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COMMON,
+                        &cv, IID_PPV_ARGS(&res))) && res) {
+                    const UINT rtvSlot = rtvAlloc_.alloc();
+                    const UINT srvSlot = cpuSrvAlloc_.alloc();
+                    if (rtvSlot != 0xFFFFFFFFu && srvSlot != 0xFFFFFFFFu) {
+                        device_->CreateRenderTargetView(res, nullptr, rtv_handle(rtvSlot));
+                        D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+                        srvDesc.Format = fmt;
+                        srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+                        srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                        srvDesc.Texture2D.MipLevels = 1u;
+                        device_->CreateShaderResourceView(res, &srvDesc, cpu_srv_handle(srvSlot));
+                        outRes = res;
+                        outState = D3D12_RESOURCE_STATE_COMMON;
+                        outRtv = rtvSlot;
+                        outSrv = srvSlot;
+                    } else {
+                        if (rtvSlot != 0xFFFFFFFFu) rtvAlloc_.free(rtvSlot);
+                        if (srvSlot != 0xFFFFFFFFu) cpuSrvAlloc_.free(srvSlot);
+                        res->Release();
+                    }
+                }
+            };
+
+            create_rt_srv_tex(kRtReflectSize, kRtReflectSize, DXGI_FORMAT_R8G8B8A8_UNORM,
+                              rtReflectTex_, rtReflectState_, rtReflectRtvSlot_, rtReflectSrvSlot_);
+            create_rt_srv_tex(kRtReflectSize, kRtReflectSize, DXGI_FORMAT_R8G8B8A8_UNORM,
+                              rtReflectTempTex_, rtReflectTempState_, rtReflectTempRtvSlot_, rtReflectTempSrvSlot_);
+
+            D3D12_RESOURCE_DESC scRd{};
+            scRd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+            scRd.Width = backBufferWidth_;
+            scRd.Height = backBufferHeight_;
+            scRd.DepthOrArraySize = 1u;
+            scRd.MipLevels = 1u;
+            scRd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+            scRd.SampleDesc.Count = 1u;
+            scRd.Flags = D3D12_RESOURCE_FLAG_NONE;
+
+            ID3D12Resource* scRes = nullptr;
+            if (SUCCEEDED(device_->CreateCommittedResource(
+                    &hp, D3D12_HEAP_FLAG_NONE, &scRd, D3D12_RESOURCE_STATE_COMMON,
+                    nullptr, IID_PPV_ARGS(&scRes))) && scRes) {
+                const UINT srvSlot = cpuSrvAlloc_.alloc();
+                if (srvSlot != 0xFFFFFFFFu) {
+                    D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+                    srvDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+                    srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+                    srvDesc.Shader4ComponentMapping = D3D12_ENCODE_SHADER_4_COMPONENT_MAPPING(
+                        0, 1, 2, D3D12_SHADER_COMPONENT_MAPPING_FORCE_VALUE_1);
+                    srvDesc.Texture2D.MipLevels = 1u;
+                    device_->CreateShaderResourceView(scRes, &srvDesc, cpu_srv_handle(srvSlot));
+                    sceneColorCopyTex_ = scRes;
+                    sceneColorCopyState_ = D3D12_RESOURCE_STATE_COMMON;
+                    sceneColorCopySrvSlot_ = srvSlot;
+                } else {
+                    scRes->Release();
+                }
+            }
+        }
+    }
+
+    void release_modern_fx_resources() {
+        if (depthCopySrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(depthCopySrvSlot_); depthCopySrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(depthCopyTex_);
+        depthCopyState_ = D3D12_RESOURCE_STATE_COMMON;
+
+        if (xegtaoRawRtvSlot_ != 0xFFFFFFFFu) { free_rtv_slot(xegtaoRawRtvSlot_); xegtaoRawRtvSlot_ = 0xFFFFFFFFu; }
+        if (xegtaoRawSrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(xegtaoRawSrvSlot_); xegtaoRawSrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(xegtaoRawTex_);
+        xegtaoRawState_ = D3D12_RESOURCE_STATE_COMMON;
+
+        if (rtReflectRtvSlot_ != 0xFFFFFFFFu) { free_rtv_slot(rtReflectRtvSlot_); rtReflectRtvSlot_ = 0xFFFFFFFFu; }
+        if (rtReflectSrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(rtReflectSrvSlot_); rtReflectSrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(rtReflectTex_);
+        rtReflectState_ = D3D12_RESOURCE_STATE_COMMON;
+
+        if (rtReflectTempRtvSlot_ != 0xFFFFFFFFu) { free_rtv_slot(rtReflectTempRtvSlot_); rtReflectTempRtvSlot_ = 0xFFFFFFFFu; }
+        if (rtReflectTempSrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(rtReflectTempSrvSlot_); rtReflectTempSrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(rtReflectTempTex_);
+        rtReflectTempState_ = D3D12_RESOURCE_STATE_COMMON;
+
+        if (sceneColorCopySrvSlot_ != 0xFFFFFFFFu) { free_cpu_srv_slot(sceneColorCopySrvSlot_); sceneColorCopySrvSlot_ = 0xFFFFFFFFu; }
+        safe_release(sceneColorCopyTex_);
+        sceneColorCopyState_ = D3D12_RESOURCE_STATE_COMMON;
+
+        if (lastStaticEnvMap_) {
+            lastStaticEnvMap_->Release();
+            lastStaticEnvMap_ = nullptr;
+        }
+        rtReflectReady_ = false;
+        rendered3dThisFrame_ = false;
+        postFxDoneThisFrame_ = false;
+        depthCopiedThisFrame_ = false;
     }
 
     HRESULT create_swapchain_targets(bool createAutoDs, D3DFORMAT autoDsFmt) {
@@ -2967,18 +3304,26 @@ private:
 
         if (createAutoDs) {
             D3DFORMAT dsFmt = is_depth_d3dfmt(autoDsFmt) ? autoDsFmt : D3DFMT_D24S8;
-            void* dsObj = nullptr;
-            HRESULT hr = CreateDepthStencilSurface(backBufferWidth_, backBufferHeight_, dsFmt, D3DMULTISAMPLE_NONE, &dsObj);
-            if (FAILED(hr)) return hr;
-            autoDepthStencil_ = static_cast<DX12SurfaceWrapper*>(dsObj);
+            if (modernOpts_.enableXeGTAO || modernOpts_.enableVolumetricSmoke) {
+                HRESULT hr = create_typeless_depth_stencil(backBufferWidth_, backBufferHeight_, dsFmt, &autoDepthStencil_);
+                if (FAILED(hr)) return hr;
+            } else {
+                void* dsObj = nullptr;
+                HRESULT hr = CreateDepthStencilSurface(backBufferWidth_, backBufferHeight_, dsFmt, D3DMULTISAMPLE_NONE, &dsObj);
+                if (FAILED(hr)) return hr;
+                autoDepthStencil_ = static_cast<DX12SurfaceWrapper*>(dsObj);
+            }
             currentDs_ = autoDepthStencil_;
             currentDs_->AddRef();
             depthIs16Bit_ = (dsFmt == D3DFMT_D16 || dsFmt == D3DFMT_D16_LOCKABLE);
         }
+
+        create_modern_fx_resources();
         return kD3DOk;
     }
 
     void release_swapchain_targets() {
+        release_modern_fx_resources();
         if (currentRt_) { currentRt_->Release(); currentRt_ = nullptr; }
         if (currentDs_) { currentDs_->Release(); currentDs_ = nullptr; }
         if (autoDepthStencil_) { autoDepthStencil_->Release(); autoDepthStencil_ = nullptr; }
@@ -3292,8 +3637,14 @@ private:
                    ((fvf & D3DFVF_TEXCOUNT_MASK) == D3DFVF_TEX1) &&
                    renderStates_[D3DRS_ALPHABLENDENABLE] != 0u &&
                    renderStates_[D3DRS_ZWRITEENABLE] == 0u) {
-            outVs = ShaderId::ParticleVS;
-            outPs = ShaderId::ParticlePS;
+            if (modernOpts_.enableVolumetricSmoke &&
+                renderStates_[D3DRS_DESTBLEND] == D3DBLEND_INVSRCALPHA) {
+                outVs = ShaderId::VolumetricSmokeVS;
+                outPs = ShaderId::VolumetricSmokePS;
+            } else {
+                outVs = ShaderId::ParticleVS;
+                outPs = ShaderId::ParticlePS;
+            }
         } else {
             outVs = ShaderId::FfpWorldVS;
             outPs = ShaderId::FfpWorldPS;
@@ -3490,7 +3841,7 @@ private:
                                  : make_default_elem("COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 16u));
             push_elem(hasUv0 ? make_stream_elem("TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0u, texOff[effTc0])
                              : make_default_elem("TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 32u));
-        } else if (vsId == ShaderId::ParticleVS) {
+        } else if (vsId == ShaderId::ParticleVS || vsId == ShaderId::VolumetricSmokeVS) {
             push_elem(make_stream_elem("POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0u, posOff));
             push_elem(hasDiffuse ? make_stream_elem("COLOR", 0, DXGI_FORMAT_B8G8R8A8_UNORM, 0u, diffOff)
                                  : make_default_elem("COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 16u));
@@ -3966,6 +4317,344 @@ private:
         return base;
     }
 
+    bool snapshot_scene_depth() {
+        if (!autoDepthStencil_ || !autoDepthStencil_->resource() || !depthCopyTex_ ||
+            depthCopySrvSlot_ == 0xFFFFFFFFu || !cmdListOpen_) {
+            return false;
+        }
+        ID3D12Resource* srcDs = autoDepthStencil_->resource();
+        transition_resource(srcDs, autoDepthStencil_->state(), D3D12_RESOURCE_STATE_COPY_SOURCE);
+        transition_resource(depthCopyTex_, depthCopyState_, D3D12_RESOURCE_STATE_COPY_DEST);
+        cmdList_->CopyResource(depthCopyTex_, srcDs);
+        transition_resource(srcDs, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+        autoDepthStencil_->set_state(D3D12_RESOURCE_STATE_DEPTH_WRITE);
+        transition_resource(depthCopyTex_, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        depthCopyState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        depthCopiedThisFrame_ = true;
+        return true;
+    }
+
+    void run_xegtao_pass(DX12SurfaceWrapper* bb) {
+        if (!modernOpts_.enableXeGTAO || !xegtaoRawTex_ || xegtaoRawRtvSlot_ == 0xFFFFFFFFu ||
+            xegtaoRawSrvSlot_ == 0xFFFFFFFFu || !depthCopyTex_ || depthCopySrvSlot_ == 0xFFFFFFFFu ||
+            !bb || !bb->resource() || bb->rtv_slot() == 0xFFFFFFFFu) {
+            return;
+        }
+        const float p00 = last3dProj_[0];
+        const float p11 = last3dProj_[5];
+        const float p22 = last3dProj_[10];
+        const float p32 = last3dProj_[14];
+        if (std::fabs(p00) < 1e-5f || std::fabs(p11) < 1e-5f) {
+            return;
+        }
+        if (!snapshot_scene_depth()) {
+            return;
+        }
+
+        const float w = static_cast<float>((std::max)(1u, backBufferWidth_));
+        const float h = static_cast<float>((std::max)(1u, backBufferHeight_));
+
+        XeGTAOCBData cb{};
+        cb.gProjParams[0] = 1.0f / p00;
+        cb.gProjParams[1] = 1.0f / p11;
+        cb.gProjParams[2] = p22;
+        cb.gProjParams[3] = p32;
+        cb.gViewportParams[0] = w;
+        cb.gViewportParams[1] = h;
+        cb.gViewportParams[2] = 1.0f / w;
+        cb.gViewportParams[3] = 1.0f / h;
+        cb.gAoParams[0] = 0.75f;
+        cb.gAoParams[1] = 1.35f;
+        cb.gAoParams[2] = 0.6f;
+        cb.gAoParams[3] = 0.5f * h * std::fabs(p11);
+        cb.gQualityParams[0] = 3.0f;
+        cb.gQualityParams[1] = 3.0f;
+        cb.gQualityParams[2] = 0.2f;
+        cb.gQualityParams[3] = static_cast<float>(frameCounter_ & 63ull);
+        cb.gDenoiseParams[0] = 1.25f;
+        cb.gDenoiseParams[1] = 0.04f;
+        cb.gDenoiseParams[2] = 0.75f;
+        cb.gDenoiseParams[3] = 180.0f;
+
+        UploadAlloc cbAlloc = alloc_upload(align_up_u64(sizeof(XeGTAOCBData), 256ull), 256ull);
+        if (!cbAlloc.cpuPtr) return;
+        std::memcpy(cbAlloc.cpuPtr, &cb, sizeof(XeGTAOCBData));
+
+        PsoKey rawKey;
+        std::memset(&rawKey, 0, sizeof(rawKey));
+        rawKey.vsId = ShaderId::FullscreenVS;
+        rawKey.psId = ShaderId::XeGtaoPS;
+        rawKey.rtvFormat = DXGI_FORMAT_R8_UNORM;
+        rawKey.dsvFormat = DXGI_FORMAT_UNKNOWN;
+        rawKey.topoType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+        rawKey.colorWriteMask = 0xFu;
+        rawKey.cullMode = D3DCULL_NONE;
+        rawKey.fillMode = D3DFILL_SOLID;
+        ID3D12PipelineState* rawPso = get_or_create_pso(rawKey, nullptr, 0u);
+
+        PsoKey denoiseKey;
+        std::memset(&denoiseKey, 0, sizeof(denoiseKey));
+        denoiseKey.vsId = ShaderId::FullscreenVS;
+        denoiseKey.psId = ShaderId::XeGtaoDenoisePS;
+        denoiseKey.rtvFormat = bb->dxgi_format();
+        denoiseKey.dsvFormat = DXGI_FORMAT_UNKNOWN;
+        denoiseKey.topoType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+        denoiseKey.blendEnable = 1u;
+        denoiseKey.srcBlend = D3DBLEND_ZERO;
+        denoiseKey.dstBlend = D3DBLEND_SRCCOLOR;
+        denoiseKey.blendOp = D3DBLENDOP_ADD;
+        denoiseKey.colorWriteMask = 0x7u; // RGB only, preserve backbuffer alpha
+        denoiseKey.cullMode = D3DCULL_NONE;
+        denoiseKey.fillMode = D3DFILL_SOLID;
+        ID3D12PipelineState* denoisePso = get_or_create_pso(denoiseKey, nullptr, 0u);
+        if (!rawPso || !denoisePso) return;
+
+        const UINT sampSlots[4]{pointClampSampSlot_, linearClampSampSlot_, 0u, 0u};
+        const UINT sampBase = get_or_alloc_gpu_sampler_table(sampSlots);
+
+        const UINT rawSrvSlots[4]{depthCopySrvSlot_, 0u, 0u, 0u};
+        UINT rawSrvBase = 0u;
+        if (!find_cached_gpu_srv_table(rawSrvSlots, rawSrvBase)) {
+            rawSrvBase = alloc_gpu_srv_table(rawSrvSlots);
+        }
+
+        const UINT denoiseSrvSlots[4]{depthCopySrvSlot_, xegtaoRawSrvSlot_, 0u, 0u};
+        UINT denoiseSrvBase = 0u;
+        if (!find_cached_gpu_srv_table(denoiseSrvSlots, denoiseSrvBase)) {
+            denoiseSrvBase = alloc_gpu_srv_table(denoiseSrvSlots);
+        }
+
+        // Pass 1: Raw XeGTAO into xegtaoRawTex_
+        transition_resource(xegtaoRawTex_, xegtaoRawState_, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        xegtaoRawState_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
+
+        const D3D12_CPU_DESCRIPTOR_HANDLE rawRtv = rtv_handle(xegtaoRawRtvSlot_);
+        cmdList_->OMSetRenderTargets(1u, &rawRtv, FALSE, nullptr);
+
+        D3D12_VIEWPORT fullVp{0.0f, 0.0f, w, h, 0.0f, 1.0f};
+        D3D12_RECT fullScissor{0, 0, static_cast<LONG>(backBufferWidth_), static_cast<LONG>(backBufferHeight_)};
+        cmdList_->RSSetViewports(1u, &fullVp);
+        cmdList_->RSSetScissorRects(1u, &fullScissor);
+        cmdList_->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        cmdList_->SetPipelineState(rawPso);
+        cmdList_->SetGraphicsRootConstantBufferView(0u, cbAlloc.gpuAddr);
+        cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(rawSrvBase));
+        cmdList_->SetGraphicsRootDescriptorTable(5u, gpu_samp_gpu_handle(sampBase));
+        cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
+
+        // Pass 2: Bilateral denoise + multiplicative composite onto backbuffer
+        transition_resource(xegtaoRawTex_, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        xegtaoRawState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+
+        transition_surface_for_rtv(bb);
+        const D3D12_CPU_DESCRIPTOR_HANDLE bbRtv = rtv_handle(bb->rtv_slot());
+        cmdList_->OMSetRenderTargets(1u, &bbRtv, FALSE, nullptr);
+
+        const UINT clipW = last3dViewport_.Width > 0u ? last3dViewport_.Width : backBufferWidth_;
+        const UINT clipH = last3dViewport_.Height > 0u ? last3dViewport_.Height : backBufferHeight_;
+        D3D12_RECT aoScissor{
+            (std::max)(0L, static_cast<LONG>(last3dViewport_.X)),
+            (std::max)(0L, static_cast<LONG>(last3dViewport_.Y)),
+            (std::min)(static_cast<LONG>(backBufferWidth_), static_cast<LONG>(last3dViewport_.X + clipW)),
+            (std::min)(static_cast<LONG>(backBufferHeight_), static_cast<LONG>(last3dViewport_.Y + clipH))
+        };
+        if (aoScissor.right <= aoScissor.left || aoScissor.bottom <= aoScissor.top) {
+            aoScissor = fullScissor;
+        }
+        cmdList_->RSSetScissorRects(1u, &aoScissor);
+        cmdList_->SetPipelineState(denoisePso);
+        cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(denoiseSrvBase));
+        cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
+    }
+
+    void run_rt_reflect_pass(DX12SurfaceWrapper* bb) {
+        if (!modernOpts_.enableRealtimeReflections || !rtReflectTex_ || !rtReflectTempTex_ ||
+            !sceneColorCopyTex_ || rtReflectRtvSlot_ == 0xFFFFFFFFu || rtReflectSrvSlot_ == 0xFFFFFFFFu ||
+            rtReflectTempRtvSlot_ == 0xFFFFFFFFu || rtReflectTempSrvSlot_ == 0xFFFFFFFFu ||
+            sceneColorCopySrvSlot_ == 0xFFFFFFFFu || !bb || !bb->resource()) {
+            return;
+        }
+
+        // Ensure optional static envmap fallback is uploaded and in SRV state
+        UINT fallbackSrvSlot = 0u;
+        float fallbackWeight = 0.0f;
+        if (lastStaticEnvMap_ && lastStaticEnvMap_->resource() &&
+            lastStaticEnvMap_->srv_cpu_slot() != 0xFFFFFFFFu) {
+            upload_texture_if_dirty(lastStaticEnvMap_);
+            transition_resource(lastStaticEnvMap_->resource(), lastStaticEnvMap_->state(),
+                                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+            lastStaticEnvMap_->set_state(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+            fallbackSrvSlot = lastStaticEnvMap_->srv_cpu_slot();
+            fallbackWeight = 0.35f;
+        }
+
+        // Copy backbuffer -> sceneColorCopyTex_
+        transition_resource(bb->resource(), bb->state(), D3D12_RESOURCE_STATE_COPY_SOURCE);
+        transition_resource(sceneColorCopyTex_, sceneColorCopyState_, D3D12_RESOURCE_STATE_COPY_DEST);
+        cmdList_->CopyResource(sceneColorCopyTex_, bb->resource());
+        transition_resource(bb->resource(), D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        bb->set_state(D3D12_RESOURCE_STATE_RENDER_TARGET);
+        transition_resource(sceneColorCopyTex_, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        sceneColorCopyState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+
+        PsoKey prefilterKey;
+        std::memset(&prefilterKey, 0, sizeof(prefilterKey));
+        prefilterKey.vsId = ShaderId::FullscreenVS;
+        prefilterKey.psId = ShaderId::RtReflectPrefilterPS;
+        prefilterKey.rtvFormat = DXGI_FORMAT_R8G8B8A8_UNORM;
+        prefilterKey.dsvFormat = DXGI_FORMAT_UNKNOWN;
+        prefilterKey.topoType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+        prefilterKey.colorWriteMask = 0xFu;
+        prefilterKey.cullMode = D3DCULL_NONE;
+        prefilterKey.fillMode = D3DFILL_SOLID;
+        ID3D12PipelineState* prefilterPso = get_or_create_pso(prefilterKey, nullptr, 0u);
+
+        PsoKey blurKey = prefilterKey;
+        blurKey.psId = ShaderId::RtReflectBlurPS;
+        ID3D12PipelineState* blurPso = get_or_create_pso(blurKey, nullptr, 0u);
+        if (!prefilterPso || !blurPso) return;
+
+        const float invRefl = 1.0f / static_cast<float>(kRtReflectSize);
+        RtReflectCBData cb{};
+        std::memcpy(cb.gMatViewProject, last3dViewProj_, 64);
+        cb.gEyePosition[0] = last3dEyePos_[0];
+        cb.gEyePosition[1] = last3dEyePos_[1];
+        cb.gEyePosition[2] = last3dEyePos_[2];
+        cb.gEyePosition[3] = 120.0f;
+
+        const float lLenSq = last3dLightDir_[0] * last3dLightDir_[0] +
+                             last3dLightDir_[1] * last3dLightDir_[1] +
+                             last3dLightDir_[2] * last3dLightDir_[2];
+        if (lLenSq > 1e-4f) {
+            cb.gLightDir[0] = last3dLightDir_[0];
+            cb.gLightDir[1] = last3dLightDir_[1];
+            cb.gLightDir[2] = last3dLightDir_[2];
+        } else {
+            cb.gLightDir[0] = 0.4f;
+            cb.gLightDir[1] = 0.3f;
+            cb.gLightDir[2] = 0.866f;
+        }
+        cb.gLightDir[3] = 0.85f;
+
+        cb.gSkyZenithColor[0] = 0.24f;
+        cb.gSkyZenithColor[1] = 0.46f;
+        cb.gSkyZenithColor[2] = 0.78f;
+        cb.gSkyZenithColor[3] = 0.40f;
+        cb.gSkyHorizonColor[0] = 0.68f;
+        cb.gSkyHorizonColor[1] = 0.78f;
+        cb.gSkyHorizonColor[2] = 0.88f;
+        cb.gSkyHorizonColor[3] = fallbackWeight;
+        cb.gGroundColor[0] = 0.16f;
+        cb.gGroundColor[1] = 0.17f;
+        cb.gGroundColor[2] = 0.19f;
+        cb.gGroundColor[3] = 0.85f;
+        cb.gPrefilterParams[0] = invRefl;
+        cb.gPrefilterParams[1] = invRefl;
+        cb.gPrefilterParams[2] = 0.015f;
+        cb.gPrefilterParams[3] = 0.22f;
+        cb.gBlurDir[0] = invRefl;
+        cb.gBlurDir[1] = 0.0f;
+        cb.gBlurDir[2] = 0.15f;
+        cb.gBlurDir[3] = 0.0f;
+
+        UploadAlloc cbH = alloc_upload(align_up_u64(sizeof(RtReflectCBData), 256ull), 256ull);
+        if (!cbH.cpuPtr) return;
+        std::memcpy(cbH.cpuPtr, &cb, sizeof(RtReflectCBData));
+
+        cb.gBlurDir[0] = 0.0f;
+        cb.gBlurDir[1] = invRefl;
+        UploadAlloc cbV = alloc_upload(align_up_u64(sizeof(RtReflectCBData), 256ull), 256ull);
+        if (!cbV.cpuPtr) return;
+        std::memcpy(cbV.cpuPtr, &cb, sizeof(RtReflectCBData));
+
+        const UINT sampSlots[4]{linearClampSampSlot_, linearClampSampSlot_, 0u, 0u};
+        const UINT sampBase = get_or_alloc_gpu_sampler_table(sampSlots);
+
+        const UINT prefilterSrvSlots[4]{sceneColorCopySrvSlot_, fallbackSrvSlot, 0u, 0u};
+        UINT prefilterSrvBase = 0u;
+        if (!find_cached_gpu_srv_table(prefilterSrvSlots, prefilterSrvBase)) {
+            prefilterSrvBase = alloc_gpu_srv_table(prefilterSrvSlots);
+        }
+
+        const UINT blurHSrvSlots[4]{rtReflectSrvSlot_, 0u, 0u, 0u};
+        UINT blurHSrvBase = 0u;
+        if (!find_cached_gpu_srv_table(blurHSrvSlots, blurHSrvBase)) {
+            blurHSrvBase = alloc_gpu_srv_table(blurHSrvSlots);
+        }
+
+        const UINT blurVSrvSlots[4]{rtReflectTempSrvSlot_, 0u, 0u, 0u};
+        UINT blurVSrvBase = 0u;
+        if (!find_cached_gpu_srv_table(blurVSrvSlots, blurVSrvBase)) {
+            blurVSrvBase = alloc_gpu_srv_table(blurVSrvSlots);
+        }
+
+        D3D12_VIEWPORT reflVp{0.0f, 0.0f, static_cast<float>(kRtReflectSize), static_cast<float>(kRtReflectSize), 0.0f, 1.0f};
+        D3D12_RECT reflScissor{0, 0, static_cast<LONG>(kRtReflectSize), static_cast<LONG>(kRtReflectSize)};
+        cmdList_->RSSetViewports(1u, &reflVp);
+        cmdList_->RSSetScissorRects(1u, &reflScissor);
+        cmdList_->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        cmdList_->SetGraphicsRootDescriptorTable(5u, gpu_samp_gpu_handle(sampBase));
+
+        // Pass 1: Prefilter live scene + sky + fallback envmap into rtReflectTex_
+        transition_resource(rtReflectTex_, rtReflectState_, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        rtReflectState_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        const D3D12_CPU_DESCRIPTOR_HANDLE reflRtv = rtv_handle(rtReflectRtvSlot_);
+        cmdList_->OMSetRenderTargets(1u, &reflRtv, FALSE, nullptr);
+        cmdList_->SetPipelineState(prefilterPso);
+        cmdList_->SetGraphicsRootConstantBufferView(0u, cbH.gpuAddr);
+        cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(prefilterSrvBase));
+        cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
+
+        // Pass 2: Horizontal glossy blur rtReflectTex_ -> rtReflectTempTex_
+        transition_resource(rtReflectTex_, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        rtReflectState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        transition_resource(rtReflectTempTex_, rtReflectTempState_, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        rtReflectTempState_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        const D3D12_CPU_DESCRIPTOR_HANDLE tempRtv = rtv_handle(rtReflectTempRtvSlot_);
+        cmdList_->OMSetRenderTargets(1u, &tempRtv, FALSE, nullptr);
+        cmdList_->SetPipelineState(blurPso);
+        cmdList_->SetGraphicsRootConstantBufferView(0u, cbH.gpuAddr);
+        cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(blurHSrvBase));
+        cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
+
+        // Pass 3: Vertical glossy blur rtReflectTempTex_ -> rtReflectTex_
+        transition_resource(rtReflectTempTex_, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        rtReflectTempState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        transition_resource(rtReflectTex_, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        rtReflectState_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        cmdList_->OMSetRenderTargets(1u, &reflRtv, FALSE, nullptr);
+        cmdList_->SetGraphicsRootConstantBufferView(0u, cbV.gpuAddr);
+        cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(blurVSrvBase));
+        cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
+
+        transition_resource(rtReflectTex_, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        rtReflectState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        rtReflectReady_ = true;
+    }
+
+    void run_modern_post_fx(DX12SurfaceWrapper* bb) {
+        if (postFxDoneThisFrame_ || !rendered3dThisFrame_ || !bb || !bb->resource()) {
+            return;
+        }
+        postFxDoneThisFrame_ = true;
+
+        // Ensure ample upload-ring and GPU-SRV-heap headroom so post-FX never flushes mid-pass.
+        if (align_up_u64(uploadCursor_, 256ull) + 4096ull > kUploadSliceBytes ||
+            gpuSrvCursor_ + 32u > kGpuSrvSliceDescriptors) {
+            flush_gpu();
+            ensure_recording();
+        }
+        if (!cmdListOpen_) return;
+
+        if (modernOpts_.enableXeGTAO) {
+            run_xegtao_pass(bb);
+        }
+        if (modernOpts_.enableRealtimeReflections) {
+            run_rt_reflect_pass(bb);
+        }
+        cmdState_.reset();
+    }
+
     HRESULT draw_internal(D3DPRIMITIVETYPE primType, bool indexed, UINT startVertex,
                           UINT startIndex, INT baseVertex, UINT primCount,
                           const void* upVerts, UINT upStride,
@@ -3976,6 +4665,20 @@ private:
 
         DX12SurfaceWrapper* rt = active_rt();
         if (!rt || !rt->resource() || rt->rtv_slot() == 0xFFFFFFFFu) return kD3DOk;
+
+        ShaderId vsId = ShaderId::FfpWorldVS;
+        ShaderId psId = ShaderId::FfpWorldPS;
+        const ParsedVertexShader* pvs = nullptr;
+        resolve_active_shaders(vsId, psId, pvs);
+
+        // Trigger XeGTAO + Real-Time Reflection capture once per frame at the first
+        // non-stencil 2D UI draw after 3D rendering on the main swapchain backbuffer.
+        if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections) &&
+            currentRt_ == nullptr && vsId == ShaderId::Ui2dVS &&
+            renderStates_[D3DRS_STENCILENABLE] == 0u &&
+            rendered3dThisFrame_ && !postFxDoneThisFrame_) {
+            run_modern_post_fx(rt);
+        }
 
         // Topology mapping (D3DPT_TRIANGLEFAN -> indexed TRIANGLELIST)
         const bool isFan = (primType == D3DPT_TRIANGLEFAN);
@@ -4031,10 +4734,11 @@ private:
             }
         }
 
-        ShaderId vsId = ShaderId::FfpWorldVS;
-        ShaderId psId = ShaderId::FfpWorldPS;
-        const ParsedVertexShader* pvs = nullptr;
-        resolve_active_shaders(vsId, psId, pvs);
+        // Snapshot scene depth once per frame before the first Volumetric Smoke draw.
+        if (psId == ShaderId::VolumetricSmokePS && currentRt_ == nullptr &&
+            rendered3dThisFrame_ && !depthCopiedThisFrame_ && depthCopyTex_) {
+            snapshot_scene_depth();
+        }
 
         D3D12_INPUT_ELEMENT_DESC layout[16];
         UINT layoutCount = 0u;
@@ -4096,6 +4800,29 @@ private:
         for (UINT s = 0; s < 4u; ++s) {
             sampCpuSlots[s] = get_or_create_sampler(s);
         }
+
+        // Real-Time Reflections: capture static envmap fallback and bind live rtReflectTex_ on t0.
+        if (modernOpts_.enableRealtimeReflections &&
+            (psId == ShaderId::CarMegaPS || psId == ShaderId::Fx0EnvMapOnlyPS || psId == ShaderId::Fx0EnvMapShinyPS)) {
+            if (boundTextures_[0] && boundTextures_[0] != lastStaticEnvMap_) {
+                boundTextures_[0]->AddRef();
+                if (lastStaticEnvMap_) lastStaticEnvMap_->Release();
+                lastStaticEnvMap_ = boundTextures_[0];
+            }
+            if (rtReflectReady_ && rtReflectTex_ && rtReflectSrvSlot_ != 0xFFFFFFFFu) {
+                srvCpuSlots[0] = rtReflectSrvSlot_;
+                sampCpuSlots[0] = linearClampSampSlot_;
+            }
+        }
+
+        // Volumetric Smoke: bind scene depth copy on t1 with point-clamp sampler s1.
+        const bool smokeHasDepth = (psId == ShaderId::VolumetricSmokePS && currentRt_ == nullptr &&
+                                    depthCopiedThisFrame_ && depthCopyTex_ && depthCopySrvSlot_ != 0xFFFFFFFFu);
+        if (smokeHasDepth) {
+            srvCpuSlots[1] = depthCopySrvSlot_;
+            sampCpuSlots[1] = pointClampSampSlot_;
+        }
+
         const UINT sampBase = get_or_alloc_gpu_sampler_table(sampCpuSlots);
         UINT cachedSrvBase = 0u;
         bool srvTableCached = find_cached_gpu_srv_table(srvCpuSlots, cachedSrvBase);
@@ -4294,6 +5021,45 @@ private:
         EffectCBData fxCb{};
         DynLightCBData dynCb{};
         pack_constant_buffers(vsId, rt, frameCb, lmCb, fxCb, dynCb);
+
+        if (psId == ShaderId::VolumetricSmokePS) {
+            fxCb.gEnvParams[2] = 1.5f;
+            fxCb.gEnvParams[3] = static_cast<float>(GetTickCount64() - startTickMs_) * 0.001f;
+            if (smokeHasDepth) {
+                lmCb.gStageConfig[1] = 1u;
+                const float rtW = static_cast<float>((std::max)(1u, rt->width()));
+                const float rtH = static_cast<float>((std::max)(1u, rt->height()));
+                frameCb.gViewportParams[0] = rtW;
+                frameCb.gViewportParams[1] = rtH;
+                frameCb.gViewportParams[2] = 1.0f / rtW;
+                frameCb.gViewportParams[3] = 1.0f / rtH;
+                fxCb.gBumpLumParams[2] = last3dProj_[10];
+                fxCb.gBumpLumParams[3] = last3dProj_[14];
+            } else {
+                lmCb.gStageConfig[1] = 0u;
+            }
+        }
+
+        // Track 3D perspective camera state on the main backbuffer for XeGTAO, RT Reflections & Volumetric Smoke.
+        if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections || modernOpts_.enableVolumetricSmoke) &&
+            currentRt_ == nullptr && vsId != ShaderId::Ui2dVS && vsId != ShaderId::ShadowVolumeVS) {
+            const UINT effVpW = viewport_.Width > 0u ? viewport_.Width : rt->width();
+            const UINT effVpH = viewport_.Height > 0u ? viewport_.Height : rt->height();
+            if (std::fabs(matProj_[0]) > 0.01f && std::fabs(matProj_[5]) > 0.01f && matProj_[11] > 0.5f &&
+                effVpW >= backBufferWidth_ / 2u && effVpH >= backBufferHeight_ / 2u) {
+                rendered3dThisFrame_ = true;
+                std::memcpy(last3dProj_, matProj_, 64);
+                std::memcpy(last3dViewProj_, frameCb.gMatViewProject, 64);
+                std::memcpy(last3dEyePos_, frameCb.gEyePosition, 16);
+                const float lLenSq = lmCb.gLightDir[0] * lmCb.gLightDir[0] +
+                                     lmCb.gLightDir[1] * lmCb.gLightDir[1] +
+                                     lmCb.gLightDir[2] * lmCb.gLightDir[2];
+                if (lLenSq > 1e-4f) {
+                    std::memcpy(last3dLightDir_, lmCb.gLightDir, 16);
+                }
+                last3dViewport_ = viewport_;
+            }
+        }
 
         if (!cmdState_.hasCb[0] || std::memcmp(&cmdState_.cb0, &frameCb, sizeof(FrameCBData)) != 0) {
             UploadAlloc cb0 = alloc_upload(align_up_u64(sizeof(FrameCBData), 256ull), 256ull);
@@ -4680,6 +5446,46 @@ private:
     UINT srvTableEpoch_ = 0u;
     CmdListState cmdState_{};
     PodVec<ID3D12Resource*> deferredRelease_[kFrameCount];
+
+    // Modern graphics options & FX resources (XeGTAO, Real-Time Reflections, Volumetric Smoke)
+    ModernGfxOptions modernOpts_{};
+    UINT64 startTickMs_ = 0ull;
+    UINT pointClampSampSlot_ = 0u;
+    UINT linearClampSampSlot_ = 0u;
+
+    ID3D12Resource* depthCopyTex_ = nullptr;
+    D3D12_RESOURCE_STATES depthCopyState_ = D3D12_RESOURCE_STATE_COMMON;
+    UINT depthCopySrvSlot_ = 0xFFFFFFFFu;
+
+    ID3D12Resource* xegtaoRawTex_ = nullptr;
+    D3D12_RESOURCE_STATES xegtaoRawState_ = D3D12_RESOURCE_STATE_COMMON;
+    UINT xegtaoRawRtvSlot_ = 0xFFFFFFFFu;
+    UINT xegtaoRawSrvSlot_ = 0xFFFFFFFFu;
+
+    ID3D12Resource* rtReflectTex_ = nullptr;
+    D3D12_RESOURCE_STATES rtReflectState_ = D3D12_RESOURCE_STATE_COMMON;
+    UINT rtReflectRtvSlot_ = 0xFFFFFFFFu;
+    UINT rtReflectSrvSlot_ = 0xFFFFFFFFu;
+
+    ID3D12Resource* rtReflectTempTex_ = nullptr;
+    D3D12_RESOURCE_STATES rtReflectTempState_ = D3D12_RESOURCE_STATE_COMMON;
+    UINT rtReflectTempRtvSlot_ = 0xFFFFFFFFu;
+    UINT rtReflectTempSrvSlot_ = 0xFFFFFFFFu;
+
+    ID3D12Resource* sceneColorCopyTex_ = nullptr;
+    D3D12_RESOURCE_STATES sceneColorCopyState_ = D3D12_RESOURCE_STATE_COMMON;
+    UINT sceneColorCopySrvSlot_ = 0xFFFFFFFFu;
+
+    DX12TextureWrapper* lastStaticEnvMap_ = nullptr;
+    bool rtReflectReady_ = false;
+    bool rendered3dThisFrame_ = false;
+    bool postFxDoneThisFrame_ = false;
+    bool depthCopiedThisFrame_ = false;
+    float last3dProj_[16]{};
+    float last3dViewProj_[16]{};
+    float last3dEyePos_[4]{};
+    float last3dLightDir_[4]{};
+    D3DVIEWPORT9 last3dViewport_{};
 };
 
 // ---------------------------------------------------------------------------
@@ -5061,6 +5867,7 @@ HRESULT DX12DeviceWrapper::initialize(IDXGIFactory4* factory, IDXGIAdapter1* ada
     if (FAILED(hr) || !swapChain_) return hr;
 
     frameIndex_ = swapChain_->GetCurrentBackBufferIndex();
+    modernOpts_ = nr::graphics::get_cached_modern_gfx_options(false);
 
     if (FAILED(hr = create_swapchain_targets(pp.EnableAutoDepthStencil != FALSE, pp.AutoDepthStencilFormat))) {
         return hr;

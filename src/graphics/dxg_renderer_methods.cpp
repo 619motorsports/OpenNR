@@ -176,17 +176,18 @@ void set_mega_shader_filters() {
     const auto field = [](unsigned offset) {
         return packed_cell<Word>(&dxg_device_config_100b6138, offset).value;
     };
+    const bool aniso = field(0x46) == 2 && field(0x2c) > 1;
+    const Word maxAniso = aniso ? field(0x2c) : 0u;
+    const Word magFilter = aniso ? 3u : field(0x30);
+    const Word minFilter = aniso ? 3u : field(0x34);
+    const Word mipFilter = field(0x38);
+    const Word mipBias = field(0x28);
     for (Word stage = 0; stage != 4; ++stage) {
-        if (field(0x46) == 2 && field(0x2c) > 1) {
-            set_stage_state(stage, 0x10, 3);
-            set_stage_state(stage, 0x11, 3);
-            set_stage_state(stage, 0x15, field(0x2c));
-        } else {
-            set_stage_state(stage, 0x10, field(0x30));
-            set_stage_state(stage, 0x11, field(0x34));
-        }
-        set_stage_state(stage, 0x12, field(0x38));
-        set_stage_state(stage, 0x13, field(0x28));
+        set_stage_state(stage, 0x10, magFilter);
+        set_stage_state(stage, 0x11, minFilter);
+        if (aniso) set_stage_state(stage, 0x15, maxAniso);
+        set_stage_state(stage, 0x12, mipFilter);
+        set_stage_state(stage, 0x13, mipBias);
     }
 }
 
@@ -196,24 +197,25 @@ float inverse_mega_shader_texture_size(Byte* packet, unsigned offset) {
     return 1.0f / size;
 }
 
-// 1001DBF0. Recheck the filter mode after dispatching stage zero.
+// 1001DBF0. Hoist config fields outside the stage loop.
 void set_default_filters(volatile DeviceConfig* config) {
     const auto read = [config](unsigned offset) { return packed_cell<Word>(config, offset).value; };
-    const auto stage = [&](Word index) {
-        if (read(0x46) == 2 && read(0x2c) > 1) {
-            set_stage_state(index, 0x10, 3);
-            set_stage_state(index, 0x11, 3);
-            set_stage_state(index, 0x15, read(0x2c));
-        } else {
-            set_stage_state(index, 0x10, read(0x1c));
-            set_stage_state(index, 0x11, read(0x20));
-        }
-        set_stage_state(index, 0x12, read(0x24));
-        set_stage_state(index, 0x13, read(0x28));
-    };
+    const bool aniso = read(0x46) == 2 && read(0x2c) > 1;
+    const Word maxAniso = aniso ? read(0x2c) : 0u;
+    const Word magFilter = aniso ? 3u : read(0x1c);
+    const Word minFilter = aniso ? 3u : read(0x20);
+    const Word mipFilter = read(0x24);
+    const Word mipBias = read(0x28);
     const Int stageLimit = packed_cell<Int>(&dxg_texture_config_100b5c14, 0x0c).value;
     const Int stageCount = stageLimit > 4 ? 4 : (stageLimit > 1 ? stageLimit : 1);
-    for (Int i = 0; i < stageCount; ++i) stage(static_cast<Word>(i));
+    for (Int i = 0; i < stageCount; ++i) {
+        const auto index = static_cast<Word>(i);
+        set_stage_state(index, 0x10, magFilter);
+        set_stage_state(index, 0x11, minFilter);
+        if (aniso) set_stage_state(index, 0x15, maxAniso);
+        set_stage_state(index, 0x12, mipFilter);
+        set_stage_state(index, 0x13, mipBias);
+    }
 }
 
 Word floor_power_of_two(Word size, Word defaultSize) {
@@ -1578,9 +1580,12 @@ void __cdecl setup_dxg_mega_shader_100065e0(std::uint8_t* packet) {
     const auto upload = [device](Word first, const float* data, Word count) {
         device_method<Int>(device, 0x13c, first, data, count);
     };
-    const auto upload_scalar = [&upload](Word first, float value) {
-        const float data[4]{value, 0.0f, 0.0f, 0.0f};
-        upload(first, data, 1);
+
+    // Pack contiguous c0..c37 (38 float4s) and c60..c61 (2 float4s) into two bulk uploads
+    // instead of 22 individual SetVertexShaderConstant COM calls per car sub-mesh.
+    float c0_37[38 * 4]{};
+    auto set_scalar = [&c0_37](unsigned reg, float value) {
+        c0_37[reg * 4] = value;
     };
 
     store(renderer, 0x35, Word{0});
@@ -1592,38 +1597,29 @@ void __cdecl setup_dxg_mega_shader_100065e0(std::uint8_t* packet) {
     dxg_traversal_multiply_matrix_10062724(world_view, world, view);
     dxg_traversal_multiply_matrix_10062724(view_projection, view, projection);
     dxg_traversal_multiply_matrix_10062724(world_view_projection, world_view, projection);
-    transpose_dxg_projection_1006296d(world, world);
-    transpose_dxg_projection_1006296d(world_view, world_view);
-    transpose_dxg_projection_1006296d(view_projection, view_projection);
-    transpose_dxg_projection_1006296d(world_view_projection, world_view_projection);
-    upload(0, world, 4);
-    upload(4, world_view, 4);
-    upload(8, view_projection, 4);
-    upload(12, world_view_projection, 4);
+    transpose_dxg_projection_1006296d(&c0_37[0 * 4], world);
+    transpose_dxg_projection_1006296d(&c0_37[4 * 4], world_view);
+    transpose_dxg_projection_1006296d(&c0_37[8 * 4], view_projection);
+    transpose_dxg_projection_1006296d(&c0_37[12 * 4], world_view_projection);
 
-    float direction[4], ambient[4], diffuse[4];
-    direction[3] = ambient[3] = diffuse[3] = 1.0f;
     const auto& light = dxg_directional_light_100c56f0;
-    for (unsigned i = 0; i != 3; ++i) direction[i] = -light[16 + i];
-    for (unsigned i = 0; i != 3; ++i) ambient[i] = light[9 + i];
-    for (unsigned i = 0; i != 3; ++i) diffuse[i] = light[1 + i];
-    upload(16, direction, 1);
-    upload(17, ambient, 1);
-    upload(18, diffuse, 1);
+    for (unsigned i = 0; i != 3; ++i) c0_37[16 * 4 + i] = -light[16 + i];
+    c0_37[16 * 4 + 3] = 1.0f;
+    for (unsigned i = 0; i != 3; ++i) c0_37[17 * 4 + i] = light[9 + i];
+    c0_37[17 * 4 + 3] = 1.0f;
+    for (unsigned i = 0; i != 3; ++i) c0_37[18 * 4 + i] = light[1 + i];
+    c0_37[18 * 4 + 3] = 1.0f;
 
     const auto* const eye = method<const void*>(dxg_scene_view_100c589c, 0x20);
-    float eye_position[4];
-    std::memcpy(eye_position, eye, 3 * sizeof(float));
-    eye_position[3] = 1.0f;
-    upload(19, eye_position, 1);
+    std::memcpy(&c0_37[19 * 4], eye, 3 * sizeof(float));
+    c0_37[19 * 4 + 3] = 1.0f;
     // Native sets only c20.x; the embedded shader never reads c20.yzw.
-    upload_scalar(20, 0x1.400002p+2f);
+    set_scalar(20, 0x1.400002p+2f);
 
     float environment_rotation[16];
     const float roll = packed_cell<float>(dxg_active_renderer_100b5aa0, 0x11).value;
     dxg_traversal_roll_matrix_10063220(environment_rotation, roll);
-    transpose_dxg_projection_1006296d(environment_rotation, environment_rotation);
-    upload(21, environment_rotation, 4);
+    transpose_dxg_projection_1006296d(&c0_37[21 * 4], environment_rotation);
 
     float lightmap_origin[3], basis[9];
     transform_dxg_shape_point_10053a70(dxg_scene_scope_100c58a4, nullptr, lightmap_origin, packet + 0x28);
@@ -1631,14 +1627,11 @@ void __cdecl setup_dxg_mega_shader_100065e0(std::uint8_t* packet) {
     float lightmap_orientation[16]{};
     for (unsigned row = 0; row != 3; ++row)
         std::memcpy(lightmap_orientation + 4 * row, basis + 3 * row, 3 * sizeof(float));
-    transpose_dxg_projection_1006296d(lightmap_orientation, lightmap_orientation);
-    upload(25, lightmap_orientation, 4);
-    float lightmap_position[4];
-    for (unsigned i = 0; i != 3; ++i) lightmap_position[i] = -lightmap_origin[i];
-    lightmap_position[3] = 1.0f;
-    upload(29, lightmap_position, 1);
-    upload_scalar(30, 0.1f);
-    upload_scalar(31, 10.0f);
+    transpose_dxg_projection_1006296d(&c0_37[25 * 4], lightmap_orientation);
+    for (unsigned i = 0; i != 3; ++i) c0_37[29 * 4 + i] = -lightmap_origin[i];
+    c0_37[29 * 4 + 3] = 1.0f;
+    set_scalar(30, 0.1f);
+    set_scalar(31, 10.0f);
 
     const auto* const dimensions = dxg_active_renderer_100b5aa0;
     const auto extended_word = [](const void* object, unsigned offset) {
@@ -1646,23 +1639,19 @@ void __cdecl setup_dxg_mega_shader_100065e0(std::uint8_t* packet) {
     };
     const auto viewport_width = extended_word(dimensions, 0x9dab);
     const auto viewport_height = extended_word(dimensions, 0x9daf);
-    const auto start_u = static_cast<float>(extended_word(packet, 0x04) / viewport_width);
-    const auto start_v = static_cast<float>(extended_word(packet, 0x08) / viewport_height);
-    const auto scale_u = static_cast<float>(extended_word(packet, 0x0c) / viewport_width);
-    const auto scale_v = static_cast<float>(extended_word(packet, 0x10) / viewport_height);
-    const auto inverse_texture_u = inverse_mega_shader_texture_size(packet, 0x14);
-    const auto inverse_texture_v = inverse_mega_shader_texture_size(packet, 0x18);
-    upload_scalar(32, start_u);
-    upload_scalar(33, start_v);
-    upload_scalar(34, inverse_texture_u);
-    upload_scalar(35, inverse_texture_v);
-    upload_scalar(36, scale_u);
-    upload_scalar(37, scale_v);
+    set_scalar(32, static_cast<float>(extended_word(packet, 0x04) / viewport_width));
+    set_scalar(33, static_cast<float>(extended_word(packet, 0x08) / viewport_height));
+    set_scalar(34, inverse_mega_shader_texture_size(packet, 0x14));
+    set_scalar(35, inverse_mega_shader_texture_size(packet, 0x18));
+    set_scalar(36, static_cast<float>(extended_word(packet, 0x0c) / viewport_width));
+    set_scalar(37, static_cast<float>(extended_word(packet, 0x10) / viewport_height));
 
-    const float fade[4]{1.01f, 0.0f, 0.8f, -2.0f};
-    const float limits[4]{0.4f, 0.5f, 1.0f, -1.0f};
-    upload(60, fade, 1);
-    upload(61, limits, 1);
+    upload(0, c0_37, 38);
+    const float c60_61[2 * 4]{
+        1.01f, 0.0f, 0.8f, -2.0f,
+        0.4f, 0.5f, 1.0f, -1.0f,
+    };
+    upload(60, c60_61, 2);
     device_method<Int>(device, 0x130, static_cast<Word>(dxg_main_vertex_shader_100b5894));
     const Word pixel_shader = dxg_main_pixel_shader_100b5898;
     using SetPixelShader = Int (__stdcall*)(void*, Word);
@@ -2303,10 +2292,17 @@ void __fastcall dxg_apply_pass_1000b47b(DxgRenderer*, void*, Byte* pass) {
 // 10020BF0. The two rolling sums drop and then add one sample.
 void __fastcall update_dxg_frame_timing_10020bf0(volatile Word* timing) {
     constexpr Word sampleCount = 120;
-    LARGE_INTEGER counter, frequency;
-    const auto milliseconds = QueryPerformanceCounter(&counter) && QueryPerformanceFrequency(&frequency)
-        ? static_cast<Word>(static_cast<std::uint64_t>(counter.QuadPart) * 1000 /
-                            static_cast<std::uint64_t>(frequency.QuadPart))
+    static std::uint64_t cachedFrequency = 0;
+    static bool frequencyQueried = false;
+    if (!frequencyQueried) {
+        LARGE_INTEGER frequency{};
+        if (QueryPerformanceFrequency(&frequency) && frequency.QuadPart > 0)
+            cachedFrequency = static_cast<std::uint64_t>(frequency.QuadPart);
+        frequencyQueried = true;
+    }
+    LARGE_INTEGER counter;
+    const auto milliseconds = cachedFrequency && QueryPerformanceCounter(&counter)
+        ? static_cast<Word>(static_cast<std::uint64_t>(counter.QuadPart) * 1000 / cachedFrequency)
         : GetTickCount();
     const auto stamp = ::rdtsc();
     const auto readCycles = [timing](unsigned offset) {
@@ -2401,36 +2397,52 @@ void __fastcall draw_dxg_bitmap_text_1000e190(DxgRenderer* renderer, void*, Int 
 
     struct Vertex { DxgImmediateVertex position; float u, v; };
     static_assert(sizeof(Vertex) == 0x1c);
-    Vertex quad[4];
-    for (auto& vertex : quad) {
-        vertex.position.z = 0.5f;
-        vertex.position.reciprocalW = 1.0f;
-        vertex.position.diffuse = color;
+    if (!*text) return;
+
+    auto* active = dxg_active_renderer_100b5aa0;
+    if (load<Word>(active, 0x35) != vertexFormat) {
+        device_method<Int>(renderer_device(active), 0x130, vertexFormat);
+        store(active, 0x35, vertexFormat);
+        active = dxg_active_renderer_100b5aa0;
     }
+    auto* const device = renderer_device(active);
+
+    constexpr Word maxBatchGlyphs = 64;
+    Vertex batch[maxBatchGlyphs * 6];
+    Word batchGlyphs = 0;
+    const auto bottom = static_cast<float>(static_cast<long double>(top) + size);
+    const auto flushBatch = [&]() {
+        if (!batchGlyphs) return;
+        device_method<Int>(device, 0x120, 4u, batchGlyphs * 2u, &batch[0], Word{sizeof(Vertex)});
+        batchGlyphs = 0;
+    };
+
     for (; *text; ++text) {
         const auto glyph = *text;
         const auto v = (glyph >> 4) * static_cast<long double>(tile) + biasV;
         const auto u = static_cast<float>((glyph & 15) * static_cast<long double>(tile) + biasU);
         const auto right = static_cast<float>(static_cast<long double>(left) + size);
-        const auto bottom = static_cast<float>(static_cast<long double>(top) + size);
-        quad[0].position.x = quad[1].position.x = left;
-        quad[2].position.x = quad[3].position.x = right;
-        quad[1].position.y = quad[2].position.y = top;
-        quad[0].position.y = quad[3].position.y = bottom;
-        quad[0].u = quad[1].u = u;
-        quad[2].u = quad[3].u = static_cast<float>(static_cast<long double>(u) + tile);
-        quad[1].v = quad[2].v = static_cast<float>(v);
-        quad[0].v = quad[3].v = static_cast<float>(v + tile);
+        const auto u1 = static_cast<float>(static_cast<long double>(u) + tile);
+        const auto v0 = static_cast<float>(v);
+        const auto v1 = static_cast<float>(v + tile);
 
-        auto* active = dxg_active_renderer_100b5aa0;
-        if (load<Word>(active, 0x35) != vertexFormat) {
-            device_method<Int>(renderer_device(active), 0x130, vertexFormat);
-            store(active, 0x35, vertexFormat);
-            active = dxg_active_renderer_100b5aa0;
-        }
-        device_method<Int>(renderer_device(active), 0x120, 6u, 2u, &quad[0], Word{sizeof(Vertex)});
+        const Vertex vtx0{{left, bottom, 0.5f, 1.0f, color}, u, v1};
+        const Vertex vtx1{{left, top, 0.5f, 1.0f, color}, u, v0};
+        const Vertex vtx2{{right, top, 0.5f, 1.0f, color}, u1, v0};
+        const Vertex vtx3{{right, bottom, 0.5f, 1.0f, color}, u1, v1};
+
+        Vertex* const dst = &batch[batchGlyphs * 6];
+        dst[0] = vtx0;
+        dst[1] = vtx1;
+        dst[2] = vtx2;
+        dst[3] = vtx0;
+        dst[4] = vtx2;
+        dst[5] = vtx3;
+        ++batchGlyphs;
+        if (batchGlyphs == maxBatchGlyphs) flushBatch();
         left = static_cast<float>(static_cast<long double>(left) + size);
     }
+    flushBatch();
 }
 
 Byte __fastcall dxg_supports_gamma_1000ca9a(DxgRenderer* renderer) {

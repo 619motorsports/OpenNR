@@ -160,14 +160,17 @@ void delete_main_shaders_10006590(void* device) {
 
 // 10008C90 returns success when there is no presentation object.
 bool present_context(DxgRenderContext* context, const RECT* source = nullptr,
-                     const RECT* destination = nullptr, HWND windowOverride = nullptr) {
+                     const RECT* destination = nullptr, HWND windowOverride = nullptr,
+                     bool skipChecks = false) {
     if (!context) return false;
-    if (auto hwnd = get<HWND>(context, window); hwnd && IsIconic(hwnd)) return false;
+    if (!skipChecks) {
+        if (auto hwnd = get<HWND>(context, window); hwnd && IsIconic(hwnd)) return false;
+    }
     const bool fullscreen = get<Byte>(dxg_active_renderer_100b5aa0, 0x51) != 0;
     auto* target = fullscreen ? context_device(context) : dxg_context_swap_chain_100b5930;
     if (!target) return true;
     auto* dev = context_device(context);
-    if (!dev || com<HRESULT>(dev, 0x0c) < 0) return false;
+    if (!dev || (!skipChecks && com<HRESULT>(dev, 0x0c) < 0)) return false;
     return com<HRESULT>(target, fullscreen ? 0x3c : 0x0c,
                         source, destination, windowOverride, static_cast<const RGNDATA*>(nullptr)) == 0;
 }
@@ -1542,8 +1545,10 @@ void __fastcall present_dxg_frame_10009d50(DxgRenderer* renderer, void*, Byte cl
         method<void>(dxg_active_renderer_100b5aa0, 0x8c, 5, 15, reinterpret_cast<const Byte*>(text), red, 0u);
     }
 
-    dxg_scene_suspend_device_10008c60(get<DxgRenderContext*>(renderer, current));
-    if (present_context(get<DxgRenderContext*>(renderer, current))) {
+    auto* const curContext = get<DxgRenderContext*>(renderer, current);
+    dxg_scene_suspend_device_10008c60(curContext);
+    auto* const presentTarget = get<DxgRenderContext*>(renderer, current);
+    if (present_context(presentTarget, nullptr, nullptr, nullptr, presentTarget == context)) {
         if (clear) clear_presented_frame(renderer, color);
         dxg_scene_resume_device_10008c10(get<DxgRenderContext*>(renderer, current));
     }

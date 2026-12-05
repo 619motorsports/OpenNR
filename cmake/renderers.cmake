@@ -111,7 +111,7 @@ add_library(rend_ogl SHARED src/graphics/ogl_loading_head.cpp src/graphics/ogl_e
 add_dependencies(rend_ogl nr2003_recovered rts rts_named_imports)
 target_compile_features(rend_ogl PRIVATE cxx_std_17)
 target_compile_definitions(rend_ogl PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
-target_compile_options(rend_ogl PRIVATE /W4 /WX /GS-)
+target_compile_options(rend_ogl PRIVATE /W4 /WX /GS- $<$<CONFIG:Release>:/Oi;/Ot;/arch:SSE2>)
 target_include_directories(rend_ogl PRIVATE src)
 # Use the archive without force-linking Main's exception handlers.
 target_link_libraries(rend_ogl PRIVATE "${NR2003_RTS_IMPORTS}"
@@ -134,7 +134,7 @@ add_library(rend_dxg SHARED
 add_dependencies(rend_dxg nr2003_recovered rts rts_named_imports)
 target_compile_features(rend_dxg PRIVATE cxx_std_17)
 target_compile_definitions(rend_dxg PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
-target_compile_options(rend_dxg PRIVATE /GS-)
+target_compile_options(rend_dxg PRIVATE /GS- $<$<CONFIG:Release>:/Oi;/Ot;/arch:SSE2>)
 target_include_directories(rend_dxg PRIVATE src)
 target_link_libraries(rend_dxg PRIVATE "${NR2003_RTS_IMPORTS}" d3d9
     "$<TARGET_FILE:nr2003_recovered>" kernel32 user32 advapi32

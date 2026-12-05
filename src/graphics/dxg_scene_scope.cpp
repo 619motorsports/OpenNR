@@ -1056,24 +1056,24 @@ void update_top_scene(TraversalScene scene) {
 // 1001DD10 uses a different filter set than 1001DBF0.
 void __fastcall set_traversal_filters_1001dd10(volatile DeviceConfig* config) {
     const auto field = [config](unsigned offset) { return config_word<Word>(*config, offset); };
-    const auto stage = [&](SignedWord index) {
-        const auto set = [index](Word state, Word value) {
-            call_member<SignedWord>(dxg_scene_render_state_100aaf3c, 0x0c, index, state, value);
-        };
-        if (field(0x46) == 2 && field(0x2c) > 1) {
-            set(0x10, 3);
-            set(0x11, 3);
-            set(0x15, field(0x2c));
-        } else {
-            set(0x10, field(0x30));
-            set(0x11, field(0x34));
-        }
-        set(0x12, field(0x38));
-        set(0x13, field(0x28));
-    };
+    const bool aniso = field(0x46) == 2 && field(0x2c) > 1;
+    const Word max_aniso = aniso ? field(0x2c) : 0u;
+    const Word mag_filter = aniso ? 3u : field(0x30);
+    const Word min_filter = aniso ? 3u : field(0x34);
+    const Word mip_filter = field(0x38);
+    const Word mip_bias = field(0x28);
     const SignedWord stage_limit = config_word<SignedWord>(dxg_texture_config_100b5c14, 0x0c);
     const SignedWord stage_count = stage_limit > 4 ? 4 : (stage_limit > 1 ? stage_limit : 1);
-    for (SignedWord i = 0; i < stage_count; ++i) stage(i);
+    for (SignedWord i = 0; i < stage_count; ++i) {
+        const auto set = [i](Word state, Word value) {
+            call_member<SignedWord>(dxg_scene_render_state_100aaf3c, 0x0c, i, state, value);
+        };
+        set(0x10, mag_filter);
+        set(0x11, min_filter);
+        if (aniso) set(0x15, max_aniso);
+        set(0x12, mip_filter);
+        set(0x13, mip_bias);
+    }
 }
 
 void __fastcall clear_traversal_renderer_flag_10009ce0(DxgRenderer* renderer) {

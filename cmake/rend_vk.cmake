@@ -17,7 +17,7 @@ add_library(rend_vk SHARED
 add_dependencies(rend_vk nr2003_recovered nr_compiled_shaders rts rts_named_imports)
 target_compile_features(rend_vk PRIVATE cxx_std_17)
 target_compile_definitions(rend_vk PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
-target_compile_options(rend_vk PRIVATE /GS-)
+target_compile_options(rend_vk PRIVATE /GS- $<$<CONFIG:Release>:/Oi;/Ot;/arch:SSE2>)
 target_include_directories(rend_vk PRIVATE src)
 target_link_libraries(rend_vk PRIVATE
     "${NR2003_RTS_IMPORTS}"

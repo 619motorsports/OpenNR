@@ -20,7 +20,7 @@ add_dependencies(rend_dx12 nr2003_recovered nr_compiled_shaders rts rts_named_im
 
 target_compile_features(rend_dx12 PRIVATE cxx_std_17)
 target_compile_definitions(rend_dx12 PRIVATE WIN32=1 WIN32_LEAN_AND_MEAN NOMINMAX)
-target_compile_options(rend_dx12 PRIVATE /GS-)
+target_compile_options(rend_dx12 PRIVATE /GS- $<$<CONFIG:Release>:/Oi;/Ot;/arch:SSE2>)
 target_include_directories(rend_dx12 PRIVATE src src/graphics/shaders)
 
 target_link_libraries(rend_dx12 PRIVATE

@@ -65,6 +65,14 @@ SHADERS: List[ShaderSpec] = [
     ShaderSpec("Ui2dPS", "ui_2d_ps.hlsl", "PSMain", "ps_6_0", "2D UI/font/cursor/darkening quad"),
     ShaderSpec("ParticleVS", "particle_vs.hlsl", "VSMain", "vs_6_0", "billboard smoke/sparks/fire"),
     ShaderSpec("ParticlePS", "particle_ps.hlsl", "PSMain", "ps_6_0", "billboard smoke/sparks/fire"),
+    # Modern Graphics Extensions (XeGTAO, Real-Time Reflections, Volumetric Smoke)
+    ShaderSpec("FullscreenVS", "fullscreen_vs.hlsl", "VSMain", "vs_6_0", "fullscreen triangle post-process"),
+    ShaderSpec("XeGtaoPS", "xegtao_ps.hlsl", "PSMain", "ps_6_0", "XeGTAO horizon-angle ambient occlusion"),
+    ShaderSpec("XeGtaoDenoisePS", "xegtao_denoise_ps.hlsl", "PSMain", "ps_6_0", "XeGTAO depth-aware bilateral denoise"),
+    ShaderSpec("RtReflectPrefilterPS", "rt_reflect_prefilter_ps.hlsl", "PSMain", "ps_6_0", "real-time stereographic reflection prefilter"),
+    ShaderSpec("RtReflectBlurPS", "rt_reflect_blur_ps.hlsl", "PSMain", "ps_6_0", "real-time reflection separable glossy blur"),
+    ShaderSpec("VolumetricSmokeVS", "volumetric_smoke_vs.hlsl", "VSMain", "vs_6_0", "volumetric raymarched smoke billboard"),
+    ShaderSpec("VolumetricSmokePS", "volumetric_smoke_ps.hlsl", "PSMain", "ps_6_0", "volumetric FBM/Beer-Lambert soft smoke"),
 ]
 
 

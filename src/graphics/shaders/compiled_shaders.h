@@ -36,6 +36,13 @@ enum class ShaderId : std::uint32_t {
     Ui2dPS, // ui_2d_ps.hlsl::PSMain (2D UI/font/cursor/darkening quad)
     ParticleVS, // particle_vs.hlsl::VSMain (billboard smoke/sparks/fire)
     ParticlePS, // particle_ps.hlsl::PSMain (billboard smoke/sparks/fire)
+    FullscreenVS, // fullscreen_vs.hlsl::VSMain (fullscreen triangle post-process)
+    XeGtaoPS, // xegtao_ps.hlsl::PSMain (XeGTAO horizon-angle ambient occlusion)
+    XeGtaoDenoisePS, // xegtao_denoise_ps.hlsl::PSMain (XeGTAO depth-aware bilateral denoise)
+    RtReflectPrefilterPS, // rt_reflect_prefilter_ps.hlsl::PSMain (real-time stereographic reflection prefilter)
+    RtReflectBlurPS, // rt_reflect_blur_ps.hlsl::PSMain (real-time reflection separable glossy blur)
+    VolumetricSmokeVS, // volumetric_smoke_vs.hlsl::VSMain (volumetric raymarched smoke billboard)
+    VolumetricSmokePS, // volumetric_smoke_ps.hlsl::PSMain (volumetric FBM/Beer-Lambert soft smoke)
     Count
 };
 

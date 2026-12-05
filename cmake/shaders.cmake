@@ -32,6 +32,13 @@ set(NR_SHADER_SOURCES
     "${NR_SHADER_DIR}/ui_2d_ps.hlsl"
     "${NR_SHADER_DIR}/particle_vs.hlsl"
     "${NR_SHADER_DIR}/particle_ps.hlsl"
+    "${NR_SHADER_DIR}/fullscreen_vs.hlsl"
+    "${NR_SHADER_DIR}/xegtao_ps.hlsl"
+    "${NR_SHADER_DIR}/xegtao_denoise_ps.hlsl"
+    "${NR_SHADER_DIR}/rt_reflect_prefilter_ps.hlsl"
+    "${NR_SHADER_DIR}/rt_reflect_blur_ps.hlsl"
+    "${NR_SHADER_DIR}/volumetric_smoke_vs.hlsl"
+    "${NR_SHADER_DIR}/volumetric_smoke_ps.hlsl"
 )
 
 find_package(Python3 COMPONENTS Interpreter QUIET)

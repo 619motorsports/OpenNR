@@ -6160,6 +6160,28 @@ __declspec(noinline) void __cdecl center_window_00401be0(HWND window) {
     SetWindowPos(window, nullptr, x, y, 0, 0, 5);
 }
 
+namespace {
+constexpr int kControlEnableXeGTAO = 1040;
+constexpr int kControlEnableRealtimeReflections = 1041;
+constexpr int kControlEnableVolumetricSmoke = 1042;
+
+std::int32_t enable_xegtao_option = 1;
+std::int32_t enable_realtime_reflections_option = 1;
+std::int32_t enable_volumetric_smoke_option = 1;
+
+void sync_modern_gfx_checkboxes(HWND dialog) {
+    if (const HWND cb = GetDlgItem(dialog, kControlEnableXeGTAO)) {
+        SendMessageA(cb, BM_SETCHECK, enable_xegtao_option != 0 ? BST_CHECKED : BST_UNCHECKED, 0);
+    }
+    if (const HWND cb = GetDlgItem(dialog, kControlEnableRealtimeReflections)) {
+        SendMessageA(cb, BM_SETCHECK, enable_realtime_reflections_option != 0 ? BST_CHECKED : BST_UNCHECKED, 0);
+    }
+    if (const HWND cb = GetDlgItem(dialog, kControlEnableVolumetricSmoke)) {
+        SendMessageA(cb, BM_SETCHECK, enable_volumetric_smoke_option != 0 ? BST_CHECKED : BST_UNCHECKED, 0);
+    }
+}
+} // namespace
+
 // config.exe 00401C60..00401D96. This is the caller's envelope, not a class size.
 __declspec(noinline) std::uint8_t __cdecl load_options_00401c60() {
     alignas(4) std::uint8_t profile[0x110];
@@ -6178,6 +6200,12 @@ __declspec(noinline) std::uint8_t __cdecl load_options_00401c60() {
         profile_text_00432204, const_cast<std::int32_t*>(&window_height_00432104), window_height_00432104);
     profile_get_integer_iat_0042f290(profile, profile_text_0043222c,
         profile_text_00432220, const_cast<std::int32_t*>(&window_depth_00432108), window_depth_00432108);
+    profile_get_integer_iat_0042f290(profile, profile_text_00432190,
+        "enableXeGTAO", &enable_xegtao_option, enable_xegtao_option);
+    profile_get_integer_iat_0042f290(profile, profile_text_00432190,
+        "enableRealtimeReflections", &enable_realtime_reflections_option, enable_realtime_reflections_option);
+    profile_get_integer_iat_0042f290(profile, profile_text_00432190,
+        "enableVolumetricSmoke", &enable_volumetric_smoke_option, enable_volumetric_smoke_option);
     profile_get_text_iat_0042f294(profile, profile_text_00432248,
         profile_text_00432238, renderer_name_00436720, renderer_initial_00436847, 260);
     char* separator = find_separator_00424ca0(renderer_name_00436720, profile_text_00432254);
@@ -6208,6 +6236,12 @@ __declspec(noinline) std::uint8_t __cdecl save_options_00401da0() {
         profile_text_0043231c, fullscreen_004320fc, false) != 1) goto failed;
     if (profile_set_integer_iat_0042f280(profile, profile_text_00432340,
         profile_text_00432334, board_index_004320f4, false) != 1) goto failed;
+    if (profile_set_integer_iat_0042f280(profile, profile_text_00432270,
+        "enableXeGTAO", enable_xegtao_option != 0 ? 1 : 0, false) != 1) goto failed;
+    if (profile_set_integer_iat_0042f280(profile, profile_text_00432270,
+        "enableRealtimeReflections", enable_realtime_reflections_option != 0 ? 1 : 0, false) != 1) goto failed;
+    if (profile_set_integer_iat_0042f280(profile, profile_text_00432270,
+        "enableVolumetricSmoke", enable_volumetric_smoke_option != 0 ? 1 : 0, false) != 1) goto failed;
     if (profile_set_text_iat_0042f284(profile, profile_text_0043235c,
         profile_text_0043234c, renderer_name_00436720, false) != 1) goto failed;
     {
@@ -6290,6 +6324,19 @@ __declspec(noinline) INT_PTR CALLBACK dialog_proc_00402970(HWND dialog, UINT mes
     }
     if (control == 1032) {
         if (HIWORD(command) == 1) change_mode_00402bd0(dialog);
+        return TRUE;
+    }
+    if (control == kControlEnableXeGTAO ||
+        control == kControlEnableRealtimeReflections ||
+        control == kControlEnableVolumetricSmoke) {
+        if (HIWORD(command) == BN_CLICKED) {
+            if (const HWND cb = GetDlgItem(dialog, control)) {
+                const std::int32_t checked = SendMessageA(cb, BM_GETCHECK, 0, 0) == BST_CHECKED ? 1 : 0;
+                if (control == kControlEnableXeGTAO) enable_xegtao_option = checked;
+                else if (control == kControlEnableRealtimeReflections) enable_realtime_reflections_option = checked;
+                else if (control == kControlEnableVolumetricSmoke) enable_volumetric_smoke_option = checked;
+            }
+        }
         return TRUE;
     }
     return FALSE;
@@ -6384,6 +6431,7 @@ __declspec(noinline) void __cdecl change_mode_00402bd0(HWND volatile dialog) {
 // config.exe 00402E70..00402EBA.
 __declspec(noinline) std::uint8_t __cdecl initialize_dialog_00402e70(HWND dialog) {
     configure_dialog_controls_00403230(dialog);
+    sync_modern_gfx_checkboxes(dialog);
     renderer_count_00436c48 = 0;
     adapter_count_00436c4c = 0;
     adapter_windowed_00436c54 = 0;
@@ -6425,6 +6473,15 @@ __declspec(noinline) std::uint8_t __cdecl finish_dialog_00403a40(HWND dialog) {
     control = GetDlgItem(dialog, 1019);
     if (control == nullptr) return 0;
     software_cursor_00436834 = SendMessageA(control, 0xf0, 0, 0) == 1 ? 1 : 0;
+    if (const HWND cb = GetDlgItem(dialog, kControlEnableXeGTAO)) {
+        enable_xegtao_option = SendMessageA(cb, BM_GETCHECK, 0, 0) == BST_CHECKED ? 1 : 0;
+    }
+    if (const HWND cb = GetDlgItem(dialog, kControlEnableRealtimeReflections)) {
+        enable_realtime_reflections_option = SendMessageA(cb, BM_GETCHECK, 0, 0) == BST_CHECKED ? 1 : 0;
+    }
+    if (const HWND cb = GetDlgItem(dialog, kControlEnableVolumetricSmoke)) {
+        enable_volumetric_smoke_option = SendMessageA(cb, BM_GETCHECK, 0, 0) == BST_CHECKED ? 1 : 0;
+    }
     control = GetDlgItem(dialog, 1032);
     if (control == nullptr) return 0;
     selection = SendMessageA(control, 0x147, 0, 0);
@@ -6558,6 +6615,9 @@ __declspec(noinline) std::uint32_t __cdecl configure_dialog_controls_00403230(HW
     attach_tooltip_004032f0(dialog, 1032, 24);
     attach_tooltip_004032f0(dialog, 1033, 25);
     attach_tooltip_004032f0(dialog, 1019, 26);
+    attach_tooltip_004032f0(dialog, kControlEnableXeGTAO, 31);
+    attach_tooltip_004032f0(dialog, kControlEnableRealtimeReflections, 32);
+    attach_tooltip_004032f0(dialog, kControlEnableVolumetricSmoke, 33);
     attach_tooltip_004032f0(dialog, 1015, 27);
     attach_tooltip_004032f0(dialog, 9, 28);
     return (attach_tooltip_004032f0(dialog, 1014, 29) & 0xffffff00u) | 1u;
@@ -6639,6 +6699,7 @@ __declspec(noinline) std::uint8_t __cdecl update_modes_004035f0(void* volatile d
     if (const HWND sw_cursor = GetDlgItem(window, 1019)) {
         SendMessageA(sw_cursor, 0xf1, software_cursor_00436834 != 0 ? 1 : 0, 0);
     }
+    sync_modern_gfx_checkboxes(window);
     if (renderer_state_00432378 < 0) return 0;
     const auto depth = window_depth_00432108;
     const auto height = window_height_00432104;
