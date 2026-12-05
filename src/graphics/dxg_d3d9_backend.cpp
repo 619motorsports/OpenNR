@@ -1097,17 +1097,19 @@ public:
             run_smaa_t2x();
         }
         const HRESULT hr = device_->Present(pSourceRect, pDestRect, hDestWindowOverride, pDirtyRegion);
-        if (smaaRanThisFrame_) {
+        if (smaaRanThisFrame_ && last3dIsFullscreen_) {
             std::memcpy(prev3dViewProj_, last3dViewProj_, sizeof(prev3dViewProj_));
+            prev3dViewport_ = last3dViewport_;
             smaaHasHistory_ = true;
             smaaHistoryIdx_ ^= 1u;
+            smaaFrameIdx_ ^= 1u;
         } else {
             smaaHasHistory_ = false;
         }
         rendered3dThisFrame_ = false;
+        last3dIsFullscreen_ = false;
         smaaDoneThisFrame_ = false;
         smaaRanThisFrame_ = false;
-        smaaFrameIdx_ ^= 1u;
         if (smaaReady_ && modernOpts_.enableSmaaT2x && onMainRt_ && is_perspective_proj(matProj_)) {
             apply_projection_transform();
         }
@@ -1378,17 +1380,6 @@ public:
     }
     virtual HRESULT STDMETHODCALLTYPE Clear(DWORD Count, const D3DRECT* pRects, DWORD Flags,
                                             D3DCOLOR Color, float Z, DWORD Stencil) {
-        // Cockpit Z-clear wipes 3D world depth before cockpit rendering.
-        // Run SMAA T2x once on the 3D world while INTZ world depth is intact.
-        if (smaaReady_ && modernOpts_.enableSmaaT2x &&
-            (Flags & D3DCLEAR_ZBUFFER) != 0u &&
-            (Flags & D3DCLEAR_TARGET) == 0u &&
-            Count == 0u && onMainRt_ &&
-            rendered3dThisFrame_ && !smaaDoneThisFrame_ &&
-            (viewport_.Width == 0u || viewport_.Width >= backBufferWidth_ / 2u) &&
-            (viewport_.Height == 0u || viewport_.Height >= backBufferHeight_ / 2u)) {
-            run_smaa_t2x();
-        }
         return device_->Clear(Count, pRects, Flags, Color, Z, Stencil);
     }
     virtual HRESULT STDMETHODCALLTYPE SetTransform(D3DTRANSFORMSTATETYPE State, const D3DMATRIX* pMatrix) {
@@ -1718,6 +1709,24 @@ public:
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE SetVertexShaderConstant(DWORD Register, const void* pConstantData, DWORD ConstantCount) {
+        if (pConstantData && Register == 0u && ConstantCount == 38u && is_smaa_t2x_jitter_active()) {
+            // Apply matching SMAA T2x subpixel clip-space jitter to the car mega-shader's
+            // transposed world_view_projection matrix in c12..c15 so it stays locked to FFP
+            // multipass lighting/specular/envmap/dynlight draws (preventing Z-fighting flicker).
+            float patched[38 * 4];
+            std::memcpy(patched, pConstantData, sizeof(patched));
+            float dxNdc = 0.0f;
+            float dyNdc = 0.0f;
+            get_smaa_jitter_ndc(dxNdc, dyNdc);
+            float* const c12 = &patched[12 * 4];
+            float* const c13 = &patched[13 * 4];
+            const float* const c15 = &patched[15 * 4];
+            for (int k = 0; k < 4; ++k) {
+                c12[k] += dxNdc * c15[k];
+                c13[k] += dyNdc * c15[k];
+            }
+            return device_->SetVertexShaderConstantF(Register, patched, ConstantCount);
+        }
         return device_->SetVertexShaderConstantF(Register, static_cast<const float*>(pConstantData), ConstantCount);
     }
     virtual HRESULT STDMETHODCALLTYPE GetVertexShaderConstant(DWORD Register, void* pConstantData, DWORD ConstantCount) {
@@ -1869,11 +1878,13 @@ private:
         mat4_identity(prev3dViewProj_);
         viewport_ = {0u, 0u, backBufferWidth_, backBufferHeight_, 0.0f, 1.0f};
         last3dViewport_ = viewport_;
+        prev3dViewport_ = viewport_;
         onMainRt_ = true;
         inScene_ = false;
         rsZEnable_ = autoDepthStencil_ ? 1u : 0u;
         rsStencilEnable_ = 0u;
         rendered3dThisFrame_ = false;
+        last3dIsFullscreen_ = false;
         smaaDoneThisFrame_ = false;
         smaaRanThisFrame_ = false;
         smaaHasHistory_ = false;
@@ -1881,26 +1892,47 @@ private:
         smaaHistoryIdx_ = 0u;
     }
 
+    bool is_fullscreen_viewport(const D3DVIEWPORT9& vp) const {
+        if (backBufferWidth_ == 0u || backBufferHeight_ == 0u) return false;
+        const UINT effW = vp.Width > 0u ? vp.Width : backBufferWidth_;
+        const UINT effH = vp.Height > 0u ? vp.Height : backBufferHeight_;
+        return effW * 4u >= backBufferWidth_ * 3u && effH * 4u >= backBufferHeight_ * 3u;
+    }
+
+    bool is_smaa_t2x_jitter_active() const {
+        return smaaReady_ && modernOpts_.enableSmaaT2x && onMainRt_ &&
+               is_perspective_proj(matProj_) && is_fullscreen_viewport(viewport_);
+    }
+
+    void get_smaa_jitter_ndc(float& dxNdc, float& dyNdc) const {
+        const UINT vpW = viewport_.Width > 0u ? viewport_.Width : backBufferWidth_;
+        const UINT vpH = viewport_.Height > 0u ? viewport_.Height : backBufferHeight_;
+        if (vpW == 0u || vpH == 0u) {
+            dxNdc = 0.0f;
+            dyNdc = 0.0f;
+            return;
+        }
+        const float jx = (smaaFrameIdx_ == 0u) ? -0.25f : +0.25f;
+        const float jy = (smaaFrameIdx_ == 0u) ? +0.25f : -0.25f;
+        dxNdc = (2.0f * jx) / static_cast<float>(vpW);
+        dyNdc = (-2.0f * jy) / static_cast<float>(vpH);
+    }
+
     HRESULT apply_projection_transform() {
         D3DMATRIX proj{};
         std::memcpy(&proj, matProj_, sizeof(proj));
-        if (smaaReady_ && modernOpts_.enableSmaaT2x && onMainRt_ && is_perspective_proj(matProj_)) {
-            const UINT vpW = viewport_.Width > 0u ? viewport_.Width : backBufferWidth_;
-            const UINT vpH = viewport_.Height > 0u ? viewport_.Height : backBufferHeight_;
-            if (vpW > 0u && vpH > 0u) {
-                const float jx = (smaaFrameIdx_ == 0u) ? -0.25f : +0.25f;
-                const float jy = (smaaFrameIdx_ == 0u) ? +0.25f : -0.25f;
-                const float dxNdc = (2.0f * jx) / static_cast<float>(vpW);
-                const float dyNdc = (-2.0f * jy) / static_cast<float>(vpH);
-                proj._11 += dxNdc * proj._14;
-                proj._21 += dxNdc * proj._24;
-                proj._31 += dxNdc * proj._34;
-                proj._41 += dxNdc * proj._44;
-                proj._12 += dyNdc * proj._14;
-                proj._22 += dyNdc * proj._24;
-                proj._32 += dyNdc * proj._34;
-                proj._42 += dyNdc * proj._44;
-            }
+        if (is_smaa_t2x_jitter_active()) {
+            float dxNdc = 0.0f;
+            float dyNdc = 0.0f;
+            get_smaa_jitter_ndc(dxNdc, dyNdc);
+            proj._11 += dxNdc * proj._14;
+            proj._21 += dxNdc * proj._24;
+            proj._31 += dxNdc * proj._34;
+            proj._41 += dxNdc * proj._44;
+            proj._12 += dyNdc * proj._14;
+            proj._22 += dyNdc * proj._24;
+            proj._32 += dyNdc * proj._34;
+            proj._42 += dyNdc * proj._44;
         }
         return device_->SetTransform(D3DTS_PROJECTION, &proj);
     }
@@ -1910,21 +1942,30 @@ private:
         const bool isFvf = (currentVertexShader_ & 1u) == 0u;
         const bool isXyzRhw = isFvf && ((currentVertexShader_ & D3DFVF_POSITION_MASK) == D3DFVF_XYZRHW);
         if (isXyzRhw) {
-            if (rsStencilEnable_ == 0u && rsZEnable_ == 0u &&
-                rendered3dThisFrame_ && !smaaDoneThisFrame_) {
-                run_smaa_t2x();
+            if (rendered3dThisFrame_ && !smaaDoneThisFrame_) {
+                DWORD stencilEn = rsStencilEnable_;
+                DWORD zEn = rsZEnable_;
+                device_->GetRenderState(D3DRS_STENCILENABLE, &stencilEn);
+                device_->GetRenderState(D3DRS_ZENABLE, &zEn);
+                if (stencilEn == 0u && zEn == 0u) {
+                    run_smaa_t2x();
+                }
             }
             return;
         }
         if (rsStencilEnable_ == 0u && is_perspective_proj(matProj_)) {
             const UINT effVpW = viewport_.Width > 0u ? viewport_.Width : backBufferWidth_;
             const UINT effVpH = viewport_.Height > 0u ? viewport_.Height : backBufferHeight_;
-            if (effVpW >= backBufferWidth_ / 2u && effVpH >= backBufferHeight_ / 2u) {
-                rendered3dThisFrame_ = true;
-                mat4_mul(matView_, matProj_, last3dViewProj_);
-                last3dViewport_ = viewport_;
-                if (last3dViewport_.Width == 0u) last3dViewport_.Width = backBufferWidth_;
-                if (last3dViewport_.Height == 0u) last3dViewport_.Height = backBufferHeight_;
+            if (effVpW >= 32u && effVpH >= 32u) {
+                const bool isFull = is_fullscreen_viewport(viewport_);
+                if (!rendered3dThisFrame_ || isFull || !last3dIsFullscreen_) {
+                    rendered3dThisFrame_ = true;
+                    last3dIsFullscreen_ = isFull;
+                    mat4_mul(matView_, matProj_, last3dViewProj_);
+                    last3dViewport_ = viewport_;
+                    if (last3dViewport_.Width == 0u) last3dViewport_.Width = backBufferWidth_;
+                    if (last3dViewport_.Height == 0u) last3dViewport_.Height = backBufferHeight_;
+                }
             }
         }
     }
@@ -1966,6 +2007,7 @@ private:
     DWORD rsZEnable_ = 1u;
     DWORD rsStencilEnable_ = 0u;
     bool rendered3dThisFrame_ = false;
+    bool last3dIsFullscreen_ = false;
     bool smaaDoneThisFrame_ = false;
     bool smaaRanThisFrame_ = false;
     bool smaaHasHistory_ = false;
@@ -1973,6 +2015,7 @@ private:
     UINT smaaHistoryIdx_ = 0u;
     D3DVIEWPORT9 viewport_{};
     D3DVIEWPORT9 last3dViewport_{};
+    D3DVIEWPORT9 prev3dViewport_{};
     float matView_[16]{};
     float matProj_[16]{};
     float last3dViewProj_[16]{};
@@ -1991,7 +2034,6 @@ private:
 
     // D3DPOOL_DEFAULT & device-lost-sensitive SMAA resources
     IDirect3DSurface9* mainBackBuffer_ = nullptr;
-    IDirect3DStateBlock9* smaaStateBlock_ = nullptr;
     IDirect3DTexture9* smaaIntzTex_ = nullptr;
     IDirect3DSurface9* smaaIntzSurf_ = nullptr;
     IDirect3DTexture9* smaaColorCopyTex_ = nullptr;
@@ -2233,7 +2275,6 @@ void D3D9DeviceWrapper::release_smaa_default_resources() {
     safe_release(smaaColorCopyTex_);
     safe_release(smaaIntzSurf_);
     safe_release(smaaIntzTex_);
-    safe_release(smaaStateBlock_);
     safe_release(mainBackBuffer_);
 }
 
@@ -2458,11 +2499,7 @@ void D3D9DeviceWrapper::init_smaa_resources() {
     }
     viewport_ = {0u, 0u, backBufferWidth_, backBufferHeight_, 0.0f, 1.0f};
     last3dViewport_ = viewport_;
-
-    if (FAILED(device_->CreateStateBlock(D3DSBT_ALL, &smaaStateBlock_)) || !smaaStateBlock_) {
-        release_smaa_default_resources();
-        return;
-    }
+    prev3dViewport_ = viewport_;
 
     auto create_rt = [&](D3DFORMAT fmt, IDirect3DTexture9** outTex, IDirect3DSurface9** outSurf) -> bool {
         if (FAILED(device_->CreateTexture(backBufferWidth_, backBufferHeight_, 1u,
@@ -2531,34 +2568,88 @@ void D3D9DeviceWrapper::init_smaa_resources() {
 }
 
 void D3D9DeviceWrapper::run_smaa_t2x() {
-    if (!smaaReady_ || !modernOpts_.enableSmaaT2x || !mainBackBuffer_ || !smaaStateBlock_) return;
+    if (!smaaReady_ || !modernOpts_.enableSmaaT2x || !mainBackBuffer_) return;
     if (backBufferWidth_ == 0u || backBufferHeight_ == 0u) return;
 
     smaaDoneThisFrame_ = true;
 
+    // Surgically save ONLY the D3D9 states that SMAA modifies (never touching lights,
+    // materials, transforms, D3DRS_LIGHTING, D3DTSS_*, etc. like D3DSBT_ALL would).
     IDirect3DSurface9* savedRt = nullptr;
     IDirect3DSurface9* savedDs = nullptr;
     device_->GetRenderTarget(0u, &savedRt);
     device_->GetDepthStencilSurface(&savedDs);
 
-    if (FAILED(smaaStateBlock_->Capture())) {
-        if (savedRt) savedRt->Release();
-        if (savedDs) savedDs->Release();
-        return;
+    D3DVIEWPORT9 savedVp{};
+    const bool hasSavedVp = SUCCEEDED(device_->GetViewport(&savedVp));
+
+    static constexpr D3DRENDERSTATETYPE kSavedRs[] = {
+        D3DRS_ZENABLE,
+        D3DRS_ZWRITEENABLE,
+        D3DRS_STENCILENABLE,
+        D3DRS_ALPHABLENDENABLE,
+        D3DRS_ALPHATESTENABLE,
+        D3DRS_CULLMODE,
+        D3DRS_SCISSORTESTENABLE,
+        D3DRS_SRGBWRITEENABLE,
+        D3DRS_COLORWRITEENABLE,
+        D3DRS_CLIPPLANEENABLE,
+        D3DRS_FOGENABLE,
+        D3DRS_FILLMODE,
+    };
+    constexpr std::size_t kSavedRsCount = sizeof(kSavedRs) / sizeof(kSavedRs[0]);
+    DWORD savedRs[kSavedRsCount]{};
+    for (std::size_t i = 0; i < kSavedRsCount; ++i) {
+        device_->GetRenderState(kSavedRs[i], &savedRs[i]);
     }
 
-    const bool startedScene = !inScene_;
-    if (startedScene) {
-        if (FAILED(device_->BeginScene())) {
-            if (savedRt) savedRt->Release();
-            if (savedDs) savedDs->Release();
-            return;
+    static constexpr D3DSAMPLERSTATETYPE kSavedSamp[] = {
+        D3DSAMP_ADDRESSU,
+        D3DSAMP_ADDRESSV,
+        D3DSAMP_MIPFILTER,
+        D3DSAMP_SRGBTEXTURE,
+        D3DSAMP_MINFILTER,
+        D3DSAMP_MAGFILTER,
+    };
+    constexpr std::size_t kSavedSampCount = sizeof(kSavedSamp) / sizeof(kSavedSamp[0]);
+    DWORD savedSamp[3][kSavedSampCount]{};
+    IDirect3DBaseTexture9* savedTex[3]{};
+    for (DWORD s = 0; s < 3u; ++s) {
+        device_->GetTexture(s, &savedTex[s]);
+        for (std::size_t i = 0; i < kSavedSampCount; ++i) {
+            device_->GetSamplerState(s, kSavedSamp[i], &savedSamp[s][i]);
         }
     }
 
+    IDirect3DVertexBuffer9* savedVb0 = nullptr;
+    UINT savedVb0Offset = 0u;
+    UINT savedVb0Stride = 0u;
+    const bool hasSavedVb0 = SUCCEEDED(device_->GetStreamSource(0u, &savedVb0, &savedVb0Offset, &savedVb0Stride));
+
+    IDirect3DVertexShader9* savedVs = nullptr;
+    IDirect3DPixelShader9* savedPs = nullptr;
+    IDirect3DVertexDeclaration9* savedDecl = nullptr;
+    DWORD savedFvf = 0u;
+    device_->GetVertexShader(&savedVs);
+    device_->GetPixelShader(&savedPs);
+    device_->GetVertexDeclaration(&savedDecl);
+    const bool hasSavedFvf = SUCCEEDED(device_->GetFVF(&savedFvf));
+
+    float savedVsC0[4]{};
+    float savedPsC0_6[7 * 4]{};
+    const bool hasSavedVsC0 = SUCCEEDED(device_->GetVertexShaderConstantF(0u, savedVsC0, 1u));
+    const bool hasSavedPsC0_6 = SUCCEEDED(device_->GetPixelShaderConstantF(0u, savedPsC0_6, 7u));
+
+    const bool startedScene = !inScene_;
+    bool sceneOk = true;
+    if (startedScene) {
+        sceneOk = SUCCEEDED(device_->BeginScene());
+    }
+
     // 1. Snapshot backbuffer color into smaaColorCopySurf_
-    const HRESULT copyHr = device_->StretchRect(
-        mainBackBuffer_, nullptr, smaaColorCopySurf_, nullptr, D3DTEXF_NONE);
+    const HRESULT copyHr = sceneOk
+        ? device_->StretchRect(mainBackBuffer_, nullptr, smaaColorCopySurf_, nullptr, D3DTEXF_NONE)
+        : E_FAIL;
     if (SUCCEEDED(copyHr)) {
         SmaaCB cb{};
         const float w = static_cast<float>(backBufferWidth_);
@@ -2568,7 +2659,15 @@ void D3D9DeviceWrapper::run_smaa_t2x() {
         cb.gRtMetrics[2] = w;
         cb.gRtMetrics[3] = h;
 
-        if (smaaFrameIdx_ == 0u) {
+        const bool useT2x = last3dIsFullscreen_;
+        if (!useT2x) {
+            // Non-fullscreen 3D preview box: run unjittered SMAA 1x (zero bobbing).
+            cb.gSubsampleIndices[0] = 0.0f;
+            cb.gSubsampleIndices[1] = 0.0f;
+            cb.gSubsampleIndices[2] = 0.0f;
+            cb.gSubsampleIndices[3] = 0.0f;
+            smaaHasHistory_ = false;
+        } else if (smaaFrameIdx_ == 0u) {
             cb.gSubsampleIndices[0] = 1.0f;
             cb.gSubsampleIndices[1] = 1.0f;
             cb.gSubsampleIndices[2] = 1.0f;
@@ -2585,14 +2684,26 @@ void D3D9DeviceWrapper::run_smaa_t2x() {
         cb.gReprojParams[2] = 1.25f;
         cb.gReprojParams[3] = 0.0f;
 
+        const bool sameVp =
+            last3dViewport_.X == prev3dViewport_.X &&
+            last3dViewport_.Y == prev3dViewport_.Y &&
+            last3dViewport_.Width == prev3dViewport_.Width &&
+            last3dViewport_.Height == prev3dViewport_.Height;
+
         float invCurrVp[16]{};
-        if (smaaHasHistory_ && mat4_inverse(last3dViewProj_, invCurrVp)) {
+        if (useT2x && smaaHasHistory_ && sameVp && mat4_inverse(last3dViewProj_, invCurrVp)) {
             mat4_mul(invCurrVp, prev3dViewProj_, cb.gCurrToPrevClip);
             cb.gReprojParams[1] = 0.5f;
         } else {
             mat4_identity(cb.gCurrToPrevClip);
             cb.gReprojParams[1] = 0.0f;
         }
+
+        // Only sample INTZ if it was actually the active depth-stencil surface.
+        IDirect3DTexture9* depthTex =
+            (smaaIntzTex_ && smaaIntzSurf_ && savedDs == smaaIntzSurf_)
+                ? smaaIntzTex_
+                : smaaDummyDepthTex_;
 
         // Unbind depth-stencil while sampling INTZ depth texture.
         device_->SetDepthStencilSurface(nullptr);
@@ -2624,8 +2735,6 @@ void D3D9DeviceWrapper::run_smaa_t2x() {
         device_->SetVertexShader(smaaVs_);
         device_->SetVertexShaderConstantF(0u, cb.gRtMetrics, 1u);
         device_->SetPixelShaderConstantF(0u, cb.gRtMetrics, 7u);
-
-        IDirect3DTexture9* depthTex = smaaIntzTex_ ? smaaIntzTex_ : smaaDummyDepthTex_;
 
         // Pass 1: Edge Detection (SmaaEdgePS)
         device_->SetRenderTarget(0u, smaaEdgesSurf_);
@@ -2667,7 +2776,7 @@ void D3D9DeviceWrapper::run_smaa_t2x() {
         device_->SetSamplerState(2u, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
         device_->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 1u, kSmaaFullscreenTri, sizeof(SmaaVertex));
 
-        // Pass 4: Temporal Reprojection (SmaaReprojectPS)
+        // Pass 4: Temporal Reprojection (SmaaReprojectPS; acts as passthrough when maxBlend == 0)
         const UINT currHist = smaaHistoryIdx_;
         const UINT prevHist = currHist ^ 1u;
         device_->SetRenderTarget(0u, smaaHistorySurf_[currHist]);
@@ -2705,15 +2814,54 @@ void D3D9DeviceWrapper::run_smaa_t2x() {
         }
     }
 
-    if (startedScene) {
+    if (startedScene && sceneOk) {
         device_->EndScene();
     }
 
+    // Surgically restore all modified states.
     device_->SetRenderTarget(0u, savedRt);
     device_->SetDepthStencilSurface(savedDs);
     if (savedRt) savedRt->Release();
     if (savedDs) savedDs->Release();
-    smaaStateBlock_->Apply();
+
+    if (hasSavedVp) {
+        device_->SetViewport(&savedVp);
+    }
+
+    for (std::size_t i = 0; i < kSavedRsCount; ++i) {
+        device_->SetRenderState(kSavedRs[i], savedRs[i]);
+    }
+    for (DWORD s = 0; s < 3u; ++s) {
+        device_->SetTexture(s, savedTex[s]);
+        if (savedTex[s]) savedTex[s]->Release();
+        for (std::size_t i = 0; i < kSavedSampCount; ++i) {
+            device_->SetSamplerState(s, kSavedSamp[i], savedSamp[s][i]);
+        }
+    }
+
+    if (hasSavedVb0) {
+        device_->SetStreamSource(0u, savedVb0, savedVb0Offset, savedVb0Stride);
+    }
+    if (savedVb0) savedVb0->Release();
+
+    if (hasSavedVsC0) {
+        device_->SetVertexShaderConstantF(0u, savedVsC0, 1u);
+    }
+    if (hasSavedPsC0_6) {
+        device_->SetPixelShaderConstantF(0u, savedPsC0_6, 7u);
+    }
+
+    device_->SetVertexShader(savedVs);
+    device_->SetPixelShader(savedPs);
+    if (savedVs) savedVs->Release();
+    if (savedPs) savedPs->Release();
+
+    if (hasSavedFvf && savedFvf != 0u) {
+        device_->SetFVF(savedFvf);
+    } else {
+        device_->SetVertexDeclaration(savedDecl);
+    }
+    if (savedDecl) savedDecl->Release();
 }
 
 HRESULT STDMETHODCALLTYPE D3D9DeviceWrapper::GetDirect3D(void** ppD3D8) {

@@ -107,6 +107,7 @@ struct SmaaState {
     bool ranSceneThisFrame;
     bool cameraValidThisFrame;
     bool historyValid;
+    bool viewportIsFullscreen;
 
     HGLRC boundContext;
     GlProcs gl;
@@ -176,6 +177,22 @@ struct SmaaState {
 
 // Zero-initialized POD so rend_ogl.dll's custom CRT entry needs no dynamic initializers.
 SmaaState g_smaa{};
+
+bool is_fullscreen_viewport(std::int32_t vp_w, std::int32_t vp_h) {
+    const HDC hdc = wglGetCurrentDC();
+    const HWND hwnd = hdc ? WindowFromDC(hdc) : nullptr;
+    RECT rc{};
+    if (!hwnd || !GetClientRect(hwnd, &rc)) {
+        return true;
+    }
+    const std::int32_t rt_w = static_cast<std::int32_t>(rc.right - rc.left);
+    const std::int32_t rt_h = static_cast<std::int32_t>(rc.bottom - rc.top);
+    if (rt_w <= 0 || rt_h <= 0) {
+        return true;
+    }
+    return (static_cast<std::int64_t>(vp_w) * 4 >= static_cast<std::int64_t>(rt_w) * 3) &&
+           (static_cast<std::int64_t>(vp_h) * 4 >= static_cast<std::int64_t>(rt_h) * 3);
+}
 
 bool is_valid_proc(PROC proc) {
     const auto addr = reinterpret_cast<std::uintptr_t>(proc);
@@ -772,6 +789,7 @@ void on_context_shutdown() {
     g_smaa.primarySceneActive = false;
     g_smaa.ranSceneThisFrame = false;
     g_smaa.cameraValidThisFrame = false;
+    g_smaa.viewportIsFullscreen = false;
 }
 
 void set_primary_scene_active(bool active) {
@@ -799,6 +817,7 @@ void record_primary_camera(
     g_smaa.vpY = vp_y;
     g_smaa.vpW = vp_w;
     g_smaa.vpH = vp_h;
+    g_smaa.viewportIsFullscreen = is_fullscreen_viewport(vp_w, vp_h);
 
     double proj[16];
     double mv[16];
@@ -825,7 +844,7 @@ void apply_active_jitter_to_current_projection() {
     if (!g_smaa.primarySceneActive || !g_smaa.enabled || g_smaa.unsupported || !g_smaa.initialized) {
         return;
     }
-    if (g_smaa.vpW < 4 || g_smaa.vpH < 4) {
+    if (!g_smaa.viewportIsFullscreen || g_smaa.vpW < 4 || g_smaa.vpH < 4) {
         return;
     }
 
@@ -863,9 +882,11 @@ void execute_postfx() {
     const std::int32_t vpY = g_smaa.vpY;
     const std::int32_t vpW = g_smaa.vpW;
     const std::int32_t vpH = g_smaa.vpH;
+    const bool last3dIsFullscreen = g_smaa.viewportIsFullscreen;
 
     // Detect camera cuts (e.g. replay camera switch) to disable stale temporal history for 1 frame.
-    bool use_history = g_smaa.historyValid;
+    // Non-fullscreen viewports (e.g. Weekend / Player Info previews) run unjittered SMAA 1x (zero bobbing).
+    bool use_history = last3dIsFullscreen && g_smaa.historyValid;
     if (use_history) {
         const double dx = g_smaa.currCamPos[0] - g_smaa.prevCamPos[0];
         const double dy = g_smaa.currCamPos[1] - g_smaa.prevCamPos[1];
@@ -901,7 +922,9 @@ void execute_postfx() {
         static_cast<float>(vpW),
         static_cast<float>(vpH)
     };
-    const float subsample_val = ((g_smaa.frameIndex & 1u) == 0u) ? 1.0f : 2.0f;
+    const float subsample_val = !last3dIsFullscreen
+                                    ? 0.0f
+                                    : (((g_smaa.frameIndex & 1u) == 0u) ? 1.0f : 2.0f);
     const float subsample_indices[4] = {subsample_val, subsample_val, subsample_val, 0.0f};
     const float reproj_params[4] = {30.0f, use_history ? 0.5f : 0.0f, 1.25f, 0.0f};
 
@@ -1032,12 +1055,16 @@ void execute_postfx() {
     g_smaa.gl.activeTexture(static_cast<GLenum>(prev_active_tex));
     glPopAttrib();
 
-    // Advance temporal history & jitter phase for next frame.
-    std::memcpy(g_smaa.prevViewProj, g_smaa.currViewProj, sizeof(g_smaa.prevViewProj));
-    std::memcpy(g_smaa.prevCamPos, g_smaa.currCamPos, sizeof(g_smaa.prevCamPos));
-    g_smaa.historyIndex = prev_idx;
-    g_smaa.historyValid = true;
-    g_smaa.frameIndex ^= 1u;
+    // Advance temporal history & jitter phase for next frame (only for fullscreen T2x viewports).
+    if (last3dIsFullscreen) {
+        std::memcpy(g_smaa.prevViewProj, g_smaa.currViewProj, sizeof(g_smaa.prevViewProj));
+        std::memcpy(g_smaa.prevCamPos, g_smaa.currCamPos, sizeof(g_smaa.prevCamPos));
+        g_smaa.historyIndex = prev_idx;
+        g_smaa.historyValid = true;
+        g_smaa.frameIndex ^= 1u;
+    } else {
+        g_smaa.historyValid = false;
+    }
     g_smaa.ranSceneThisFrame = true;
     g_smaa.cameraValidThisFrame = false;
 }
@@ -1048,6 +1075,7 @@ void on_present() {
     }
     g_smaa.ranSceneThisFrame = false;
     g_smaa.cameraValidThisFrame = false;
+    g_smaa.viewportIsFullscreen = false;
 }
 
 } // namespace nr::graphics::ogl_smaa

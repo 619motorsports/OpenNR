@@ -7066,12 +7066,23 @@ Word __fastcall driving_on_tick_00474110(void *, void *) {
 
 struct FullRpyState {
   void *gfx_full_hires;
+  void *grp_hires_top;
+  void *rect_top;
+  void *grp_hires_bottom;
+  void *rect_bottom;
   void *lst_camera_name;
   void *lst_camera_focus;
   void *lbl_live;
   void *btn_ffend;
   void *btn_cut;
   void *sli_replay;
+  std::int32_t gfx_rect[4];
+  std::int32_t top_bar_height;
+  std::int32_t bot_bar_height;
+  bool bars_hidden;
+  float slide_t;
+  std::int32_t anim_start;
+  std::int32_t anim_end;
   std::int32_t last_slider_val;
   std::int32_t last_scrub_val;
   std::int32_t pending_scrub_val;
@@ -7082,6 +7093,77 @@ struct FullRpyState {
 };
 
 FullRpyState fullrpy_state = {};
+
+// Stock NR2003.exe 00478523..0047862F: position HiResTop and HiResBottom
+// relative to gfxFullHires bounds and the SPACE-toggled slide animation.
+// In UIE 2013 fullrpy.lyt (900x700), gfxFullHires is 1920x1080 (bottom=1079)
+// and rectBottom is (0, 536, 1080x430), so target_bot = 1079 - 430 + 1 = 650
+// (eliminating the 114px black bar below the buttons), and hiding slides
+// HiResTop up by -64 so bottom-anchored Back_Standings fits inside 900x700.
+void fullrpy_update_bars_00478523() {
+  if (!fullrpy_state.grp_hires_top || !fullrpy_state.rect_top ||
+      !fullrpy_state.grp_hires_bottom || !fullrpy_state.rect_bottom)
+    return;
+
+  const std::int32_t now = network::interrupt_count_005f7cd0();
+  float slide = 0.0f;
+  if (now < fullrpy_state.anim_end &&
+      fullrpy_state.anim_end > fullrpy_state.anim_start) {
+    slide = static_cast<float>(fullrpy_state.anim_end - now) /
+            static_cast<float>(fullrpy_state.anim_end -
+                               fullrpy_state.anim_start);
+  }
+  if (fullrpy_state.bars_hidden)
+    slide = 1.0f - slide;
+  fullrpy_state.slide_t = slide;
+
+  using GetRectFn = void(__fastcall *)(void *, void *, std::int32_t *);
+  using OffsetFn = void(__fastcall *)(void *, void *, std::int32_t,
+                                      std::int32_t);
+
+  std::int32_t rc[4] = {};
+  if (auto *const tvtbl = field<void *const *>(fullrpy_state.rect_top, 0);
+      tvtbl && tvtbl[0x64 / 4]) {
+    reinterpret_cast<GetRectFn>(tvtbl[0x64 / 4])(fullrpy_state.rect_top,
+                                                 nullptr, rc);
+    const std::int32_t top_off = static_cast<std::int32_t>(
+        static_cast<double>(fullrpy_state.top_bar_height) *
+            static_cast<double>(slide) +
+        1e-6);
+    const std::int32_t dy = (fullrpy_state.gfx_rect[1] - top_off) - rc[1];
+    if (dy != 0) {
+      if (auto *const gvtbl =
+              field<void *const *>(fullrpy_state.grp_hires_top, 0);
+          gvtbl && gvtbl[0x6c / 4]) {
+        reinterpret_cast<OffsetFn>(gvtbl[0x6c / 4])(
+            fullrpy_state.grp_hires_top, nullptr, 0, dy);
+      }
+    }
+  }
+
+  std::int32_t brc[4] = {};
+  if (auto *const bvtbl = field<void *const *>(fullrpy_state.rect_bottom, 0);
+      bvtbl && bvtbl[0x64 / 4]) {
+    reinterpret_cast<GetRectFn>(bvtbl[0x64 / 4])(fullrpy_state.rect_bottom,
+                                                 nullptr, brc);
+    const std::int32_t bot_off = static_cast<std::int32_t>(
+        static_cast<double>(fullrpy_state.bot_bar_height) *
+            static_cast<double>(slide) +
+        1e-6);
+    const std::int32_t dy =
+        (bot_off + fullrpy_state.gfx_rect[3] - fullrpy_state.bot_bar_height +
+         1) -
+        brc[1];
+    if (dy != 0) {
+      if (auto *const gvtbl =
+              field<void *const *>(fullrpy_state.grp_hires_bottom, 0);
+          gvtbl && gvtbl[0x6c / 4]) {
+        reinterpret_cast<OffsetFn>(gvtbl[0x6c / 4])(
+            fullrpy_state.grp_hires_bottom, nullptr, 0, dy);
+      }
+    }
+  }
+}
 
 void *find_named_widget_any_kind(void *resource, const char *name) {
   if (!resource || !name)
@@ -7429,12 +7511,25 @@ Word __fastcall fullrpy_on_done_00479b90(void *self, void *) {
 
 Word __fastcall fullrpy_on_open_00477500(void *self, void *) {
   fullrpy_state.gfx_full_hires = nullptr;
+  fullrpy_state.grp_hires_top = nullptr;
+  fullrpy_state.rect_top = nullptr;
+  fullrpy_state.grp_hires_bottom = nullptr;
+  fullrpy_state.rect_bottom = nullptr;
   fullrpy_state.lst_camera_name = nullptr;
   fullrpy_state.lst_camera_focus = nullptr;
   fullrpy_state.lbl_live = nullptr;
   fullrpy_state.btn_ffend = nullptr;
   fullrpy_state.btn_cut = nullptr;
   fullrpy_state.sli_replay = nullptr;
+  for (int i = 0; i < 4; ++i)
+    fullrpy_state.gfx_rect[i] = 0;
+  fullrpy_state.top_bar_height = 0;
+  fullrpy_state.bot_bar_height = 0;
+  fullrpy_state.bars_hidden = false;
+  fullrpy_state.slide_t = 0.0f;
+  const std::int32_t open_now = network::interrupt_count_005f7cd0();
+  fullrpy_state.anim_start = open_now - 1;
+  fullrpy_state.anim_end = open_now;
   fullrpy_state.last_slider_val = -1;
   fullrpy_state.last_scrub_val = -1;
   fullrpy_state.pending_scrub_val = -1;
@@ -7443,6 +7538,52 @@ Word __fastcall fullrpy_on_open_00477500(void *self, void *) {
   if (void *const resource = field<void *>(self, 0x20)) {
     find_widget_by_kind(resource, &fullrpy_state.gfx_full_hires, "gfxFullHires",
                         0x0bu);
+    // Stock NR2003.exe 00477AE4..00477BE7: bind HiResTop / rectTop and
+    // HiResBottom / rectBottom and record their initial heights + gfxFullHires rect.
+    if (!find_widget_by_kind(resource, &fullrpy_state.grp_hires_top, "HiResTop",
+                             0x16u))
+      fullrpy_state.grp_hires_top =
+          find_named_widget_any_kind(resource, "HiResTop");
+    if (!find_widget_by_kind(resource, &fullrpy_state.rect_top, "rectTop",
+                             0x06u))
+      fullrpy_state.rect_top = find_named_widget_any_kind(resource, "rectTop");
+    if (!find_widget_by_kind(resource, &fullrpy_state.grp_hires_bottom,
+                             "HiResBottom", 0x16u))
+      fullrpy_state.grp_hires_bottom =
+          find_named_widget_any_kind(resource, "HiResBottom");
+    if (!find_widget_by_kind(resource, &fullrpy_state.rect_bottom, "rectBottom",
+                             0x06u))
+      fullrpy_state.rect_bottom =
+          find_named_widget_any_kind(resource, "rectBottom");
+
+    using GetRectFn = void(__fastcall *)(void *, void *, std::int32_t *);
+    if (fullrpy_state.gfx_full_hires) {
+      if (auto *const gvtbl =
+              field<void *const *>(fullrpy_state.gfx_full_hires, 0);
+          gvtbl && gvtbl[0x64 / 4]) {
+        reinterpret_cast<GetRectFn>(gvtbl[0x64 / 4])(
+            fullrpy_state.gfx_full_hires, nullptr, fullrpy_state.gfx_rect);
+      }
+    }
+    if (fullrpy_state.rect_top) {
+      std::int32_t rc[4] = {};
+      if (auto *const tvtbl = field<void *const *>(fullrpy_state.rect_top, 0);
+          tvtbl && tvtbl[0x64 / 4]) {
+        reinterpret_cast<GetRectFn>(tvtbl[0x64 / 4])(fullrpy_state.rect_top,
+                                                     nullptr, rc);
+        fullrpy_state.top_bar_height = rc[3] - rc[1] + 1;
+      }
+    }
+    if (fullrpy_state.rect_bottom) {
+      std::int32_t rc[4] = {};
+      if (auto *const bvtbl =
+              field<void *const *>(fullrpy_state.rect_bottom, 0);
+          bvtbl && bvtbl[0x64 / 4]) {
+        reinterpret_cast<GetRectFn>(bvtbl[0x64 / 4])(fullrpy_state.rect_bottom,
+                                                     nullptr, rc);
+        fullrpy_state.bot_bar_height = rc[3] - rc[1] + 1;
+      }
+    }
     if (!find_widget_by_kind(resource, &fullrpy_state.lst_camera_name,
                              "lstcameraName", 0x10u))
       find_widget_by_kind(resource, &fullrpy_state.lst_camera_name,
@@ -7517,6 +7658,7 @@ Word __fastcall fullrpy_on_open_00477500(void *self, void *) {
             fullrpy_state.gfx_full_hires, nullptr);
     }
     fullrpy_hud_on_open(resource);
+    fullrpy_update_bars_00478523();
   }
   return ui_screen_on_open_004c1290(self, nullptr);
 }
@@ -7527,6 +7669,10 @@ Word __fastcall fullrpy_on_close_00477560(void *, void *) {
     car_preview_attach_portal(fullrpy_state.gfx_full_hires, nullptr);
     fullrpy_state.gfx_full_hires = nullptr;
   }
+  fullrpy_state.grp_hires_top = nullptr;
+  fullrpy_state.rect_top = nullptr;
+  fullrpy_state.grp_hires_bottom = nullptr;
+  fullrpy_state.rect_bottom = nullptr;
   fullrpy_state.lbl_live = nullptr;
   fullrpy_state.btn_ffend = nullptr;
   fullrpy_state.btn_cut = nullptr;
@@ -7585,6 +7731,7 @@ Word __fastcall fullrpy_on_tick_004775c0(void *self, void *) {
       }
     }
   }
+  fullrpy_update_bars_00478523();
   fullrpy_hud_on_tick(self ? field<void *>(self, 0x20) : nullptr,
                       &fullrpy_state.viewport);
   if (fullrpy_state.gfx_full_hires) {
@@ -7613,6 +7760,23 @@ void __fastcall fullrpy_on_event_00477620(void *self, void *,
   if (event[0] == 0x0b0bu) {
     const unsigned char ch = static_cast<unsigned char>(event[1] & 0xffu);
     if (ch == ' ') {
+      // Stock NR2003.exe 0047985E..004799DC: SPACE toggles HiResTop / HiResBottom
+      // slide visibility (0.17s smooth animation).
+      fullrpy_state.bars_hidden = !fullrpy_state.bars_hidden;
+      const std::int32_t now = network::interrupt_count_005f7cd0();
+      const std::int32_t rate = network::task_rate_005f7c50();
+      const float dur = static_cast<float>(rate > 0 ? rate : 36) * 0.17f;
+      const float progress =
+          fullrpy_state.bars_hidden ? fullrpy_state.slide_t
+                                    : (1.0f - fullrpy_state.slide_t);
+      const std::int32_t start = static_cast<std::int32_t>(
+          static_cast<float>(now) - progress * dur);
+      fullrpy_state.anim_start = start;
+      fullrpy_state.anim_end = start + static_cast<std::int32_t>(dur);
+      fullrpy_update_bars_00478523();
+      return;
+    }
+    if (ch == 'p' || ch == 'P') {
       submit_replay_play_pause_cmd(); // play/pause (0056FBF0 -> 0x00C6A39C)
       return;
     }

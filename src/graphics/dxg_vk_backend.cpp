@@ -6130,13 +6130,23 @@ void VkDeviceWrapper::run_smaa_t2x_pass() {
         return;
     }
 
-    // Build SmaaCB (unjittered ViewProj reprojection with camera-cut / resize / first-frame guard).
+    // Build SmaaCB (unjittered ViewProj reprojection with camera-cut / resize / sub-viewport guard).
+    const std::uint32_t lastVpW = last3dViewport_.Width > 0u ? last3dViewport_.Width : W;
+    const std::uint32_t lastVpH = last3dViewport_.Height > 0u ? last3dViewport_.Height : H;
+    const bool last3dIsFullscreen = (lastVpW * 4u >= W * 3u && lastVpH * 4u >= H * 3u);
+
     SmaaCB cb{};
     cb.gRtMetrics[0] = 1.0f / Wf;
     cb.gRtMetrics[1] = 1.0f / Hf;
     cb.gRtMetrics[2] = Wf;
     cb.gRtMetrics[3] = Hf;
-    if (smaaFrameIdx_ == 0u) {
+    if (!last3dIsFullscreen) {
+        // Non-fullscreen viewport: run unjittered SMAA 1x (zero bobbing).
+        cb.gSubsampleIndices[0] = 0.0f;
+        cb.gSubsampleIndices[1] = 0.0f;
+        cb.gSubsampleIndices[2] = 0.0f;
+        cb.gSubsampleIndices[3] = 0.0f;
+    } else if (smaaFrameIdx_ == 0u) {
         cb.gSubsampleIndices[0] = 1.0f;
         cb.gSubsampleIndices[1] = 1.0f;
         cb.gSubsampleIndices[2] = 1.0f;
@@ -6148,7 +6158,8 @@ void VkDeviceWrapper::run_smaa_t2x_pass() {
         cb.gSubsampleIndices[3] = 0.0f;
     }
 
-    bool reprojOk = smaaHistoryValid_ && (smaaHistoryLayout_[prevIdx] == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    bool reprojOk = last3dIsFullscreen && smaaHistoryValid_ &&
+                    (smaaHistoryLayout_[prevIdx] == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     if (reprojOk) {
         const float dx = last3dEyePos_[0] - smaaPrevEyePos_[0];
         const float dy = last3dEyePos_[1] - smaaPrevEyePos_[1];
@@ -6393,11 +6404,15 @@ void VkDeviceWrapper::run_smaa_t2x_pass() {
                             VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
     swapchainLayouts_[swapchainImageIndex_] = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
-    std::memcpy(smaaPrevViewProj_, last3dViewProj_, sizeof(smaaPrevViewProj_));
-    std::memcpy(smaaPrevEyePos_, last3dEyePos_, sizeof(smaaPrevEyePos_));
-    smaaPrevViewport_ = last3dViewport_;
-    smaaHistoryValid_ = true;
-    smaaHistoryIdx_ = currIdx ^ 1u;
+    if (last3dIsFullscreen) {
+        std::memcpy(smaaPrevViewProj_, last3dViewProj_, sizeof(smaaPrevViewProj_));
+        std::memcpy(smaaPrevEyePos_, last3dEyePos_, sizeof(smaaPrevEyePos_));
+        smaaPrevViewport_ = last3dViewport_;
+        smaaHistoryValid_ = true;
+        smaaHistoryIdx_ = currIdx ^ 1u;
+    } else {
+        smaaHistoryValid_ = false;
+    }
 
     cmdState_.reset_bindings();
 }
@@ -7204,11 +7219,14 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
             std::memcpy(lastUnjitteredEyePos_, cachedEyePos_, sizeof(lastUnjitteredEyePos_));
         }
 
-        // Apply SMAA T2x ±0.25 px alternating subpixel clip-space jitter on main 3D draws only.
-        if (modernOpts_.enableSmaaT2x && isMainBackbuffer &&
-            vsId != ShaderId::Ui2dVS && vsId != ShaderId::VolumetricSmokeVS &&
-            vpW >= static_cast<float>(swapchainExtent_.width) * 0.5f &&
-            vpH >= static_cast<float>(swapchainExtent_.height) * 0.5f) {
+        // Apply SMAA T2x +/-0.25 px alternating subpixel clip-space jitter on fullscreen main 3D draws only.
+        // Non-fullscreen viewports (e.g. Weekend / Player Info previews) run unjittered SMAA 1x to prevent bobbing.
+        const std::uint32_t effVpW = viewport_.Width > 0u ? viewport_.Width : swapchainExtent_.width;
+        const std::uint32_t effVpH = viewport_.Height > 0u ? viewport_.Height : swapchainExtent_.height;
+        const bool isFullscreen3d =
+            (effVpW * 4u >= swapchainExtent_.width * 3u && effVpH * 4u >= swapchainExtent_.height * 3u);
+        if (modernOpts_.enableSmaaT2x && isMainBackbuffer && isFullscreen3d &&
+            vsId != ShaderId::Ui2dVS && vsId != ShaderId::VolumetricSmokeVS) {
             const float jxPx = (smaaFrameIdx_ == 0u) ? -0.25f : 0.25f;
             const float jyPx = (smaaFrameIdx_ == 0u) ?  0.25f : -0.25f;
             const float ndcJx =  2.0f * jxPx / vpW;

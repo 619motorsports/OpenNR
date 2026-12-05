@@ -4379,15 +4379,18 @@ private:
             }
         }
 
-        // SMAA T2x subpixel projection jitter (+/-0.25 px alternating) on 3D main-backbuffer draws.
+        // SMAA T2x subpixel projection jitter (+/-0.25 px alternating) on fullscreen 3D main-backbuffer draws only.
+        // Non-fullscreen viewports (e.g. Weekend / Player Info previews) run unjittered SMAA 1x to prevent bobbing.
         // cachedUnjitteredViewProj_ remains unjittered so static objects have exact zero velocity.
         if (modernOpts_.enableSmaaT2x && currentRt_ == nullptr &&
             vsId != ShaderId::Ui2dVS && vsId != ShaderId::VolumetricSmokeVS) {
             const UINT effVpW = viewport_.Width > 0u ? viewport_.Width : (rt ? rt->width() : backBufferWidth_);
             const UINT effVpH = viewport_.Height > 0u ? viewport_.Height : (rt ? rt->height() : backBufferHeight_);
+            const bool isFullscreen3d =
+                (effVpW * 4u >= backBufferWidth_ * 3u && effVpH * 4u >= backBufferHeight_ * 3u);
             const bool is3dProj = customVs ||
                 (std::fabs(matProj_[0]) > 0.01f && std::fabs(matProj_[5]) > 0.01f && matProj_[11] > 0.5f);
-            if (is3dProj && effVpW >= backBufferWidth_ / 2u && effVpH >= backBufferHeight_ / 2u) {
+            if (is3dProj && isFullscreen3d) {
                 const float jitterX = (smaaFrameIdx_ & 1u) ? 0.25f : -0.25f;
                 const float jitterY = (smaaFrameIdx_ & 1u) ? -0.25f : 0.25f;
                 const float jx = jitterX * (2.0f / static_cast<float>((std::max)(1u, effVpW)));
@@ -5250,13 +5253,23 @@ private:
         const float h = static_cast<float>((std::max)(1u, backBufferHeight_));
         const UINT currIdx = smaaFrameIdx_ & 1u;
         const UINT prevIdx = currIdx ^ 1u;
+        const UINT lastVpW = last3dViewport_.Width > 0u ? last3dViewport_.Width : backBufferWidth_;
+        const UINT lastVpH = last3dViewport_.Height > 0u ? last3dViewport_.Height : backBufferHeight_;
+        const bool last3dIsFullscreen =
+            (lastVpW * 4u >= backBufferWidth_ * 3u && lastVpH * 4u >= backBufferHeight_ * 3u);
 
         SmaaCBData cb{};
         cb.gRtMetrics[0] = 1.0f / w;
         cb.gRtMetrics[1] = 1.0f / h;
         cb.gRtMetrics[2] = w;
         cb.gRtMetrics[3] = h;
-        if (currIdx == 0u) {
+        if (!last3dIsFullscreen) {
+            // Non-fullscreen viewport: run unjittered SMAA 1x (zero bobbing).
+            cb.gSubsampleIndices[0] = 0.0f;
+            cb.gSubsampleIndices[1] = 0.0f;
+            cb.gSubsampleIndices[2] = 0.0f;
+            cb.gSubsampleIndices[3] = 0.0f;
+        } else if (currIdx == 0u) {
             cb.gSubsampleIndices[0] = 1.0f;
             cb.gSubsampleIndices[1] = 1.0f;
             cb.gSubsampleIndices[2] = 1.0f;
@@ -5268,7 +5281,8 @@ private:
             cb.gSubsampleIndices[3] = 0.0f;
         }
 
-        bool canReproject = smaaHistoryValid_ &&
+        bool canReproject = last3dIsFullscreen &&
+                            smaaHistoryValid_ &&
                             smaaHistoryWidth_ == backBufferWidth_ &&
                             smaaHistoryHeight_ == backBufferHeight_ &&
                             smaaPrevViewport_.X == last3dViewport_.X &&
@@ -5436,13 +5450,17 @@ private:
         transition_resource(smaaHistoryTex_[currIdx], D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
         smaaHistoryState_[currIdx] = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 
-        // Update history tracking for next frame's reprojection.
-        std::memcpy(smaaPrevViewProj_, last3dViewProj_, 64);
-        std::memcpy(smaaPrevEyePos_, last3dEyePos_, 16);
-        smaaPrevViewport_ = last3dViewport_;
-        smaaHistoryWidth_ = backBufferWidth_;
-        smaaHistoryHeight_ = backBufferHeight_;
-        smaaHistoryValid_ = true;
+        // Update history tracking for next frame's reprojection (only for fullscreen T2x viewports).
+        if (last3dIsFullscreen) {
+            std::memcpy(smaaPrevViewProj_, last3dViewProj_, 64);
+            std::memcpy(smaaPrevEyePos_, last3dEyePos_, 16);
+            smaaPrevViewport_ = last3dViewport_;
+            smaaHistoryWidth_ = backBufferWidth_;
+            smaaHistoryHeight_ = backBufferHeight_;
+            smaaHistoryValid_ = true;
+        } else {
+            smaaHistoryValid_ = false;
+        }
     }
 
     void run_modern_post_fx(DX12SurfaceWrapper* bb, bool isPreClearPass = false) {
