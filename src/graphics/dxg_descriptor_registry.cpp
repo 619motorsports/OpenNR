@@ -53,7 +53,12 @@ T read_field(const void* record, unsigned offset) {
 
 template<class Method>
 Method read_method(const void* receiver, unsigned offset) {
-    return read_field<Method>(read_field<const void*>(receiver, 0), offset);
+    // Load the vtable pointer through a volatile glvalue so Clang/LLVM cannot
+    // constant-fold a freshly initialized vtable slot and devirtualize a
+    // __thiscall dispatch onto a local __fastcall definition (which LLVM
+    // treats as a calling-convention mismatch / unreachable UB).
+    const void* const table = *reinterpret_cast<const void* const volatile*>(receiver);
+    return read_field<Method>(table, offset);
 }
 }
 
