@@ -21,12 +21,12 @@ using Word = std::uint32_t;
 using shaders::ShaderId;
 
 constexpr std::uint32_t kSpirvMagic = 0x07230203u;
-constexpr std::uint32_t kFramesInFlight = 2u;
+constexpr std::uint32_t kFramesInFlight = 3u;
 constexpr std::uint32_t kMaxTexStages = 4u;
 constexpr std::uint32_t kMaxStreams = 8u;
 constexpr std::uint32_t kDefaultAttrBinding = kMaxStreams;
-constexpr VkDeviceSize  kUniformRingBytes = 64u * 1024u * 1024u;
-constexpr VkDeviceSize  kDynamicGeoRingBytes = 64u * 1024u * 1024u;
+constexpr VkDeviceSize  kUniformRingBytes = 32u * 1024u * 1024u;
+constexpr VkDeviceSize  kDynamicGeoRingBytes = 32u * 1024u * 1024u;
 constexpr std::uint32_t kMaxDescSetsPerFrame = 32768u;
 constexpr std::uint32_t kDescCacheSize = 4096u;
 constexpr std::uint32_t kDescCacheMask = kDescCacheSize - 1u;
@@ -990,7 +990,7 @@ public:
     virtual HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID) { return D3D_OK; }
     virtual DWORD STDMETHODCALLTYPE SetPriority(DWORD p) { const DWORD old = priority_; priority_ = p; return old; }
     virtual DWORD STDMETHODCALLTYPE GetPriority() { return priority_; }
-    virtual void STDMETHODCALLTYPE PreLoad() { upload_dirty_mips(); }
+    virtual void STDMETHODCALLTYPE PreLoad() {}
     virtual D3DRESOURCETYPE STDMETHODCALLTYPE GetType() { return D3DRTYPE_TEXTURE; }
     virtual DWORD STDMETHODCALLTYPE SetLOD(DWORD l) { const DWORD old = lod_; lod_ = l; return old; }
     virtual DWORD STDMETHODCALLTYPE GetLOD() { return lod_; }
@@ -1443,6 +1443,7 @@ public:
     bool is_frame_active() const { return frameActive_; }
     VkCommandBuffer active_command_buffer() const { return frameActive_ ? frames_[frameIndex_].commandBuffer : nullptr; }
     void flush_active_render_pass() { end_active_render_pass(); }
+    void mark_bound_tex_prep_dirty() { boundTexPrepDirty_ = true; }
     std::uint64_t frame_counter() const { return frameCounter_; }
     VkDeviceLifetime* acquire_lifetime() const {
         if (lifetime_) lifetime_->add_ref();
@@ -1883,7 +1884,7 @@ public:
             return D3D_OK;
         }
         if (frameActive_ && rendered3dThisFrame_ && !postFxDoneThisFrame_ &&
-            (modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections)) {
+            (modernOpts_.enableXeGTAO || (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_))) {
             run_post_fx_passes();
             postFxDoneThisFrame_ = true;
         }
@@ -2174,9 +2175,6 @@ public:
             }
         }
         dst->mark_dirty();
-        if (dst->parent_texture()) {
-            dst->parent_texture()->upload_dirty_mips();
-        }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE UpdateTexture(void* pSourceTexture, void* pDestinationTexture) {
@@ -2193,10 +2191,15 @@ public:
 
     // 0x7C..0xA4 Render targets, scene, clear, transforms, viewport
     virtual HRESULT STDMETHODCALLTYPE SetRenderTarget(void* pRenderTarget, void* pNewZStencil) {
-        end_active_render_pass();
-        if (pRenderTarget) {
-            auto* rt = static_cast<VkSurfaceWrapper*>(pRenderTarget);
-            if (rt != activeRenderTarget_) {
+        auto* rt = static_cast<VkSurfaceWrapper*>(pRenderTarget);
+        auto* ds = static_cast<VkSurfaceWrapper*>(pNewZStencil);
+        const bool rtChanged = (rt != nullptr && rt != activeRenderTarget_);
+        const bool dsChanged = (ds != activeDepthStencil_);
+        if (rtChanged || dsChanged) {
+            end_active_render_pass();
+        }
+        if (rt) {
+            if (rtChanged) {
                 if (activeRenderTarget_) activeRenderTarget_->Release();
                 activeRenderTarget_ = rt;
                 activeRenderTarget_->AddRef();
@@ -2207,16 +2210,28 @@ public:
             viewport_.Height = current_rt_height();
             viewport_.MinZ = 0.0f;
             viewport_.MaxZ = 1.0f;
+            viewportDirty_ = true;
+            frameCbDirty_ = true;
         }
-        auto* ds = static_cast<VkSurfaceWrapper*>(pNewZStencil);
-        if (ds != activeDepthStencil_) {
+        if (dsChanged) {
             if (activeDepthStencil_) activeDepthStencil_->Release();
             activeDepthStencil_ = ds;
             if (activeDepthStencil_) activeDepthStencil_->AddRef();
         }
         if (activeDepthStencil_) {
             const D3DFORMAT fmt = activeDepthStencil_->desc().Format;
-            depthIs16Bit_ = (fmt == D3DFMT_D16 || fmt == D3DFMT_D16_LOCKABLE || fmt == D3DFMT_D15S1);
+            const bool is16 = (fmt == D3DFMT_D16 || fmt == D3DFMT_D16_LOCKABLE || fmt == D3DFMT_D15S1);
+            if (depthIs16Bit_ != is16) {
+                depthIs16Bit_ = is16;
+                dynStateDirty_ = true;
+            }
+        }
+        if (rtChanged || dsChanged) {
+            pipelineDirty_ = true;
+            descSetDirty_ = true;
+            boundTexPrepDirty_ = true;
+            viewportDirty_ = true;
+            dynStateDirty_ = true;
         }
         return D3D_OK;
     }
@@ -2245,13 +2260,32 @@ public:
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE EndScene() {
-        end_active_render_pass();
         inScene_ = false;
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE Clear(DWORD Count, const D3DRECT* pRects, DWORD Flags,
                                             D3DCOLOR Color, float Z, DWORD Stencil) {
         if (!frameActive_ && !begin_frame()) return D3D_OK;
+        // Cockpit Z-clear hook: NR2003 clears Z between 3D world and 3D cockpit in
+        // draw_primary_final (dxg_scene_scope.cpp:1358). Run XeGTAO (and once-per-frame
+        // RT Reflections) on the world depth BEFORE it gets wiped, then reset 3D flags
+        // so the cockpit pass also receives its own XeGTAO pass before 2D HUD.
+        const bool isMainBackbuffer = (!activeRenderTarget_ || activeRenderTarget_->is_back_buffer());
+        if (isMainBackbuffer && (Flags & D3DCLEAR_ZBUFFER) != 0u &&
+            rendered3dThisFrame_ && !postFxDoneThisFrame_ &&
+            Count == 0u &&
+            (viewport_.Width == 0u || viewport_.Width >= swapchainExtent_.width / 2u) &&
+            (viewport_.Height == 0u || viewport_.Height >= swapchainExtent_.height / 2u)) {
+            if (modernOpts_.enableXeGTAO || (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_)) {
+                run_post_fx_passes();
+                viewportDirty_ = true;
+                dynStateDirty_ = true;
+                descSetDirty_ = true;
+            }
+            rendered3dThisFrame_ = false;
+            postFxDoneThisFrame_ = false;
+            depthCopiedForSmokeThisFrame_ = false;
+        }
         ensure_active_render_pass();
         if (!renderPassActive_) return D3D_OK;
 
@@ -2321,9 +2355,9 @@ public:
             else if (State == D3DTS_PROJECTION) { recordingSnapshot_.hasProj = true; std::memcpy(recordingSnapshot_.proj, pMatrix, 16 * sizeof(float)); }
             return D3D_OK;
         }
-        if (State == D3DTS_WORLD) { std::memcpy(matWorld_, pMatrix, 16 * sizeof(float)); ffpMatricesDirty_ = true; }
-        else if (State == D3DTS_VIEW) { std::memcpy(matView_, pMatrix, 16 * sizeof(float)); ffpMatricesDirty_ = true; }
-        else if (State == D3DTS_PROJECTION) { std::memcpy(matProj_, pMatrix, 16 * sizeof(float)); ffpMatricesDirty_ = true; }
+        if (State == D3DTS_WORLD) { std::memcpy(matWorld_, pMatrix, 16 * sizeof(float)); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
+        else if (State == D3DTS_VIEW) { std::memcpy(matView_, pMatrix, 16 * sizeof(float)); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
+        else if (State == D3DTS_PROJECTION) { std::memcpy(matProj_, pMatrix, 16 * sizeof(float)); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE GetTransform(D3DTRANSFORMSTATETYPE State, D3DMATRIX* pMatrix) {
@@ -2338,9 +2372,9 @@ public:
         if (!pMatrix) return D3DERR_INVALIDCALL;
         float lhs[16];
         std::memcpy(lhs, pMatrix, sizeof(lhs));
-        if (State == D3DTS_WORLD) { mat4_mul(lhs, matWorld_, matWorld_); ffpMatricesDirty_ = true; }
-        else if (State == D3DTS_VIEW) { mat4_mul(lhs, matView_, matView_); ffpMatricesDirty_ = true; }
-        else if (State == D3DTS_PROJECTION) { mat4_mul(lhs, matProj_, matProj_); ffpMatricesDirty_ = true; }
+        if (State == D3DTS_WORLD) { mat4_mul(lhs, matWorld_, matWorld_); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
+        else if (State == D3DTS_VIEW) { mat4_mul(lhs, matView_, matView_); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
+        else if (State == D3DTS_PROJECTION) { mat4_mul(lhs, matProj_, matProj_); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE SetViewport(const D3DVIEWPORT9* pViewport) {
@@ -2350,7 +2384,11 @@ public:
             recordingSnapshot_.viewport = *pViewport;
             return D3D_OK;
         }
-        viewport_ = *pViewport;
+        if (std::memcmp(&viewport_, pViewport, sizeof(viewport_)) != 0) {
+            viewport_ = *pViewport;
+            viewportDirty_ = true;
+            frameCbDirty_ = true;
+        }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE GetViewport(D3DVIEWPORT9* pViewport) {
@@ -2361,7 +2399,10 @@ public:
 
     // 0xA8..0xCC Material, lights, clip planes, render states
     virtual HRESULT STDMETHODCALLTYPE SetMaterial(const D3DMATERIAL9* pMaterial) {
-        if (pMaterial) material_ = *pMaterial;
+        if (pMaterial && std::memcmp(&material_, pMaterial, sizeof(material_)) != 0) {
+            material_ = *pMaterial;
+            lightCbDirty_ = true;
+        }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE GetMaterial(D3DMATERIAL9* pMaterial) {
@@ -2370,7 +2411,10 @@ public:
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE SetLight(DWORD Index, const D3DLIGHT9* pLight) {
-        if (Index < 8u && pLight) lights_[Index] = *pLight;
+        if (Index < 8u && pLight) {
+            lights_[Index] = *pLight;
+            lightCbDirty_ = true;
+        }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE GetLight(DWORD Index, D3DLIGHT9* pLight) {
@@ -2379,7 +2423,13 @@ public:
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE LightEnable(DWORD Index, BOOL Enable) {
-        if (Index < 8u) lightEnabled_[Index] = (Enable != FALSE);
+        if (Index < 8u) {
+            const bool en = (Enable != FALSE);
+            if (lightEnabled_[Index] != en) {
+                lightEnabled_[Index] = en;
+                lightCbDirty_ = true;
+            }
+        }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE GetLightEnable(DWORD Index, BOOL* pEnable) {
@@ -2402,7 +2452,59 @@ public:
                 recordingSnapshot_.hasRs[State] = true;
                 recordingSnapshot_.renderStates[State] = Value;
             } else {
+                if (renderStates_[State] == Value) return D3D_OK;
                 renderStates_[State] = Value;
+                switch (State) {
+                case D3DRS_ALPHABLENDENABLE:
+                case D3DRS_ZENABLE:
+                case D3DRS_ZWRITEENABLE:
+                case D3DRS_SRCBLEND:
+                case D3DRS_DESTBLEND:
+                    shaderDirty_ = true;
+                    pipelineDirty_ = true;
+                    break;
+                case D3DRS_CULLMODE:
+                case D3DRS_FILLMODE:
+                case D3DRS_BLENDOP:
+                case D3DRS_COLORWRITEENABLE:
+                case D3DRS_ZFUNC:
+                case D3DRS_STENCILENABLE:
+                case D3DRS_STENCILFAIL:
+                case D3DRS_STENCILZFAIL:
+                case D3DRS_STENCILPASS:
+                case D3DRS_STENCILFUNC:
+                case D3DRS_STENCILMASK:
+                case D3DRS_STENCILWRITEMASK:
+                    pipelineDirty_ = true;
+                    break;
+                case D3DRS_FOGENABLE:
+                case D3DRS_FOGCOLOR:
+                case D3DRS_FOGTABLEMODE:
+                case D3DRS_FOGSTART:
+                case D3DRS_FOGEND:
+                case D3DRS_FOGDENSITY:
+                case D3DRS_FOGVERTEXMODE:
+                    frameCbDirty_ = true;
+                    break;
+                case D3DRS_LIGHTING:
+                case D3DRS_AMBIENT:
+                case D3DRS_ALPHATESTENABLE:
+                case D3DRS_ALPHAFUNC:
+                case D3DRS_ALPHAREF:
+                    lightCbDirty_ = true;
+                    break;
+                case D3DRS_TEXTUREFACTOR:
+                    lightCbDirty_ = true;
+                    effectCbDirty_ = true;
+                    dynStateDirty_ = true;
+                    break;
+                case 47: // D3DRS_ZBIAS
+                case D3DRS_STENCILREF:
+                    dynStateDirty_ = true;
+                    break;
+                default:
+                    break;
+                }
             }
         }
         return D3D_OK;
@@ -2499,6 +2601,10 @@ public:
         if (boundTextures_[Stage]) boundTextures_[Stage]->Release();
         boundTextures_[Stage] = tex;
         if (boundTextures_[Stage]) boundTextures_[Stage]->AddRef();
+        descSetDirty_ = true;
+        boundTexPrepDirty_ = true;
+        if (Stage <= 1u) lightCbDirty_ = true;
+        if (Stage == 0u && modernOpts_.enableVolumetricSmoke) shaderDirty_ = true;
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE GetTextureStageState(DWORD Stage, DWORD Type, DWORD* pValue) {
@@ -2514,8 +2620,40 @@ public:
             } else {
                 if (tss_[Stage][Type] != Value) {
                     tss_[Stage][Type] = Value;
-                    if (Type == 13u || Type == 14u || Type == 16u || Type == 17u || Type == 18u || Type == 21u) {
+                    switch (Type) {
+                    case 13u: // ADDRESSU
+                    case 14u: // ADDRESSV
+                    case 16u: // MAGFILTER
+                    case 17u: // MINFILTER
+                    case 18u: // MIPFILTER
+                    case 21u: // MAXANISOTROPY
                         stageSamplerDirty_[Stage] = true;
+                        descSetDirty_ = true;
+                        break;
+                    case 11u: // TEXCOORDINDEX
+                        if (Stage <= 1u) layoutDirty_ = true;
+                        break;
+                    case D3DTSS_COLOROP:
+                        if (Stage == 0u) shaderDirty_ = true;
+                        if (Stage <= 1u) lightCbDirty_ = true;
+                        break;
+                    case D3DTSS_COLORARG1:
+                    case D3DTSS_COLORARG2:
+                    case D3DTSS_ALPHAOP:
+                    case D3DTSS_ALPHAARG1:
+                    case D3DTSS_ALPHAARG2:
+                        if (Stage <= 1u) lightCbDirty_ = true;
+                        break;
+                    case D3DTSS_BUMPENVMAT00:
+                    case D3DTSS_BUMPENVMAT01:
+                    case D3DTSS_BUMPENVMAT10:
+                    case D3DTSS_BUMPENVMAT11:
+                    case D3DTSS_BUMPENVLSCALE:
+                    case D3DTSS_BUMPENVLOFFSET:
+                        if (Stage == 0u) effectCbDirty_ = true;
+                        break;
+                    default:
+                        break;
                     }
                 }
             }
@@ -2540,7 +2678,8 @@ public:
         if (PrimitiveCount == 0 || !boundStreams_[0]) return D3D_OK;
         const std::uint32_t vtxCount = prim_to_vertex_count(PrimitiveType, PrimitiveCount);
         VkDeviceSize neededDynGeo = 0;
-        for (std::uint32_t s = 0; s < kMaxStreams; ++s) {
+        for (std::uint32_t s = 0, m = boundStreamMask_; m != 0u; ++s, m >>= 1u) {
+            if ((m & 1u) == 0u) continue;
             auto* vb = boundStreams_[s];
             if (!vb || !vb->needs_dyn_snapshot()) continue;
             const std::uint32_t stride = boundStreamStrides_[s] > 0 ? boundStreamStrides_[s] : 32u;
@@ -2552,16 +2691,16 @@ public:
         VkBuffer dynBuf = frames_[frameIndex_].dynGeoBuffer;
 
         bool anyDynamic = false;
-        for (std::uint32_t s = 0; s < kMaxStreams; ++s) {
-            if ((usedStreams & (1u << s)) != 0u && boundStreams_[s] && boundStreams_[s]->needs_dyn_snapshot()) {
+        for (std::uint32_t s = 0, m = usedStreams & boundStreamMask_; m != 0u; ++s, m >>= 1u) {
+            if ((m & 1u) != 0u && boundStreams_[s] && boundStreams_[s]->needs_dyn_snapshot()) {
                 anyDynamic = true;
                 break;
             }
         }
 
         std::uint32_t firstVertex = StartVertex;
-        for (std::uint32_t s = 0; s < kMaxStreams; ++s) {
-            if ((usedStreams & (1u << s)) == 0u) continue;
+        for (std::uint32_t s = 0, m = usedStreams; m != 0u; ++s, m >>= 1u) {
+            if ((m & 1u) == 0u) continue;
             auto* vb = boundStreams_[s];
             if (!vb) continue;
             const std::uint32_t stride = boundStreamStrides_[s] > 0 ? boundStreamStrides_[s] : 32u;
@@ -2614,8 +2753,8 @@ public:
         // Pre-compute dynamic vertex/index slice bounds so we reserve exact dynGeoBuffer
         // headroom BEFORE prepare_draw() enters the render pass or binds pipeline state.
         bool anyDynamicVb = false;
-        for (std::uint32_t s = 0; s < kMaxStreams; ++s) {
-            if (boundStreams_[s] && boundStreams_[s]->needs_dyn_snapshot()) {
+        for (std::uint32_t s = 0, m = boundStreamMask_; m != 0u; ++s, m >>= 1u) {
+            if ((m & 1u) != 0u && boundStreams_[s] && boundStreams_[s]->needs_dyn_snapshot()) {
                 anyDynamicVb = true;
                 break;
             }
@@ -2678,7 +2817,8 @@ public:
             neededDynGeo += static_cast<VkDeviceSize>(idxCount) * idxElemSize + 32u;
         }
         if (anyDynamicVb) {
-            for (std::uint32_t s = 0; s < kMaxStreams; ++s) {
+            for (std::uint32_t s = 0, m = boundStreamMask_; m != 0u; ++s, m >>= 1u) {
+                if ((m & 1u) == 0u) continue;
                 auto* vb = boundStreams_[s];
                 if (!vb || !vb->needs_dyn_snapshot()) continue;
                 const std::uint32_t stride = boundStreamStrides_[s] > 0 ? boundStreamStrides_[s] : 32u;
@@ -2719,8 +2859,8 @@ public:
 
         // Check whether any ACTUALLY used stream is dynamic; if none are, bind static buffers directly.
         bool activeDynamicVb = false;
-        for (std::uint32_t s = 0; s < kMaxStreams; ++s) {
-            if ((usedStreams & (1u << s)) != 0u && boundStreams_[s] && boundStreams_[s]->needs_dyn_snapshot()) {
+        for (std::uint32_t s = 0, m = usedStreams & boundStreamMask_; m != 0u; ++s, m >>= 1u) {
+            if ((m & 1u) != 0u && boundStreams_[s] && boundStreams_[s]->needs_dyn_snapshot()) {
                 activeDynamicVb = true;
                 break;
             }
@@ -2728,8 +2868,8 @@ public:
         const bool canSlice = activeDynamicVb && useSlice;
         const std::int32_t finalVertexOffset = canSlice ? vertexOffset : baseVertexIndex_;
 
-        for (std::uint32_t s = 0; s < kMaxStreams; ++s) {
-            if ((usedStreams & (1u << s)) == 0u) continue;
+        for (std::uint32_t s = 0, m = usedStreams; m != 0u; ++s, m >>= 1u) {
+            if ((m & 1u) == 0u) continue;
             auto* vb = boundStreams_[s];
             if (!vb) continue;
             const std::uint32_t stride = boundStreamStrides_[s] > 0 ? boundStreamStrides_[s] : 32u;
@@ -2846,8 +2986,15 @@ public:
         if (recordingStateBlock_) {
             recordingSnapshot_.hasVs = true;
             recordingSnapshot_.currentVertexShader = Handle;
-        } else {
+        } else if (currentVertexShader_ != Handle) {
             currentVertexShader_ = Handle;
+            shaderDirty_ = true;
+            layoutDirty_ = true;
+            pipelineDirty_ = true;
+            frameCbDirty_ = true;
+            lightCbDirty_ = true;
+            effectCbDirty_ = true;
+            dynLightCbDirty_ = true;
         }
         return D3D_OK;
     }
@@ -2866,9 +3013,16 @@ public:
     }
     virtual HRESULT STDMETHODCALLTYPE SetVertexShaderConstant(DWORD Register, const void* pConstantData, DWORD ConstantCount) {
         if (!pConstantData) return D3DERR_INVALIDCALL;
-        const auto* src = static_cast<const float*>(pConstantData);
-        for (DWORD i = 0; i < ConstantCount && (Register + i) < 96u; ++i) {
-            std::memcpy(vsConstants_[Register + i], src + i * 4, 4 * sizeof(float));
+        if (Register >= 96u || ConstantCount == 0u) return D3D_OK;
+        const DWORD count = (std::min)(ConstantCount, 96u - Register);
+        const std::size_t bytes = static_cast<std::size_t>(count) * 4u * sizeof(float);
+        if (std::memcmp(vsConstants_[Register], pConstantData, bytes) != 0) {
+            std::memcpy(vsConstants_[Register], pConstantData, bytes);
+            const DWORD end = Register + count;
+            if (Register < 25u) frameCbDirty_ = true;
+            if (Register < 19u && end > 4u) lightCbDirty_ = true;
+            if ((Register < 25u && end > 9u) || (Register <= 60u && end > 60u)) effectCbDirty_ = true;
+            if (Register < 38u && end > 8u) dynLightCbDirty_ = true;
         }
         return D3D_OK;
     }
@@ -2888,11 +3042,21 @@ public:
         if (StreamNumber >= kMaxStreams) return D3D_OK;
         auto* vb = static_cast<VkVertexBufferWrapper*>(pStreamData);
         if (vb != boundStreams_[StreamNumber]) {
+            const bool wasBound = (boundStreams_[StreamNumber] != nullptr);
+            const bool nowBound = (vb != nullptr);
             if (boundStreams_[StreamNumber]) boundStreams_[StreamNumber]->Release();
             boundStreams_[StreamNumber] = vb;
             if (boundStreams_[StreamNumber]) boundStreams_[StreamNumber]->AddRef();
+            if (wasBound != nowBound) {
+                if (nowBound) boundStreamMask_ |= (1u << StreamNumber);
+                else boundStreamMask_ &= ~(1u << StreamNumber);
+                if (StreamNumber > 0u) layoutDirty_ = true;
+            }
         }
-        boundStreamStrides_[StreamNumber] = Stride;
+        if (boundStreamStrides_[StreamNumber] != Stride) {
+            boundStreamStrides_[StreamNumber] = Stride;
+            layoutDirty_ = true;
+        }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE GetStreamSource(UINT StreamNumber, void** ppStreamData, UINT* pStride) {
@@ -2941,8 +3105,10 @@ public:
         if (recordingStateBlock_) {
             recordingSnapshot_.hasPs = true;
             recordingSnapshot_.currentPixelShader = Handle;
-        } else {
+        } else if (currentPixelShader_ != Handle) {
             currentPixelShader_ = Handle;
+            shaderDirty_ = true;
+            pipelineDirty_ = true;
         }
         return D3D_OK;
     }
@@ -3095,6 +3261,22 @@ private:
         }
         material_.Diffuse = {1.0f, 1.0f, 1.0f, 1.0f};
         material_.Ambient = {1.0f, 1.0f, 1.0f, 1.0f};
+        mark_all_draw_state_dirty();
+    }
+
+    void mark_all_draw_state_dirty() {
+        shaderDirty_ = true;
+        layoutDirty_ = true;
+        pipelineDirty_ = true;
+        frameCbDirty_ = true;
+        lightCbDirty_ = true;
+        effectCbDirty_ = true;
+        dynLightCbDirty_ = true;
+        descSetDirty_ = true;
+        cachedDescSet_ = VK_NULL_U64;
+        viewportDirty_ = true;
+        dynStateDirty_ = true;
+        boundTexPrepDirty_ = true;
     }
 
     void capture_snapshot(VkStateSnapshot& s) const {
@@ -3134,6 +3316,7 @@ private:
         if (s.hasView) { std::memcpy(matView_, s.view, sizeof(matView_)); ffpMatricesDirty_ = true; }
         if (s.hasProj) { std::memcpy(matProj_, s.proj, sizeof(matProj_)); ffpMatricesDirty_ = true; }
         if (s.hasViewport) viewport_ = s.viewport;
+        mark_all_draw_state_dirty();
     }
 
     DWORD alloc_state_block(const VkStateSnapshot& snap) {
@@ -3254,6 +3437,7 @@ private:
     // Per-frame 3D state tracking for post-FX & volumetric smoke
     bool rendered3dThisFrame_ = false;
     bool postFxDoneThisFrame_ = false;
+    bool rtReflectDoneThisFrame_ = false;
     bool depthCopiedForSmokeThisFrame_ = false;
     float last3dProj_[16]{};
     float last3dViewProj_[16]{};
@@ -3292,6 +3476,37 @@ private:
     float cachedMatViewProj_[16]{};
     float cachedMatWorldViewProj_[16]{};
     float cachedEyePos_[4]{};
+
+    // Granular per-draw dirty flags & cached state
+    bool shaderDirty_ = true;
+    ShaderId cachedVsId_ = ShaderId::FfpWorldVS;
+    ShaderId cachedPsId_ = ShaderId::FfpWorldPS;
+
+    bool layoutDirty_ = true;
+    UINT cachedLayoutStride0_ = 0u;
+    VkVertexInputBindingDescription cachedBindings_[kMaxStreams + 1u]{};
+    std::uint32_t cachedBindingCount_ = 0u;
+    VkVertexInputAttributeDescription cachedAttrs_[16]{};
+    std::uint32_t cachedAttrCount_ = 0u;
+    std::uint32_t cachedUsedStreams_ = 0u;
+    std::uint64_t cachedVertexLayoutHash_ = 0ULL;
+
+    bool pipelineDirty_ = true;
+    D3DPRIMITIVETYPE cachedPrimType_ = D3DPT_TRIANGLELIST;
+    VkPipeline cachedPipeline_ = VK_NULL_U64;
+
+    bool frameCbDirty_ = true;
+    bool lightCbDirty_ = true;
+    bool effectCbDirty_ = true;
+    bool dynLightCbDirty_ = true;
+    bool descSetDirty_ = true;
+    VkDescriptorSet cachedDescSet_ = VK_NULL_U64;
+    bool viewportDirty_ = true;
+    bool cachedLastWasScreenSpace_ = false;
+    bool dynStateDirty_ = true;
+    bool boundTexPrepDirty_ = true;
+    std::uint32_t boundStreamMask_ = 0u;
+    VkDeviceSize uboAlign_ = 256u;
 
     // D3D8 state mirror
     VkSurfaceWrapper* backBufferProxy_ = nullptr;
@@ -3645,6 +3860,9 @@ HRESULT STDMETHODCALLTYPE VkSurfaceWrapper::GetContainer(REFIID riid, void** ppC
 void VkSurfaceWrapper::mark_dirty() {
     dirty_ = true;
     if (parentTex_) parentTex_->mark_has_dirty_mips();
+    if (lifetime_ && lifetime_->alive && device_) {
+        device_->mark_bound_tex_prep_dirty();
+    }
 }
 
 HRESULT STDMETHODCALLTYPE VkSurfaceWrapper::LockRect(D3DLOCKED_RECT* pLockedRect, const RECT* pRect, DWORD Flags) {
@@ -3669,9 +3887,9 @@ HRESULT STDMETHODCALLTYPE VkSurfaceWrapper::LockRect(D3DLOCKED_RECT* pLockedRect
 }
 
 HRESULT STDMETHODCALLTYPE VkSurfaceWrapper::UnlockRect() {
-    if (dirty_ && parentTex_) {
-        parentTex_->upload_dirty_mips();
-    }
+    // Defer GPU upload until prepare_draw() actually samples this texture.
+    // Avoids breaking the active render pass mid-frame and eliminates startup
+    // vkQueueWaitIdle stalls across multi-mip uploads.
     return D3D_OK;
 }
 
@@ -3952,6 +4170,7 @@ VkDeviceWrapper::VkDeviceWrapper(VkApiWrapper* api, UINT adapterOrdinal, VkPhysi
       props_(props), feats_(feats), memProps_(memProps),
       focusHwnd_(focusHwnd), targetHwnd_(pp.hDeviceWindow ? pp.hDeviceWindow : focusHwnd),
       presentParams_(pp), lifetime_(new VkDeviceLifetime()), refs_(1) {
+    uboAlign_ = (std::max)(VkDeviceSize{256}, props_.limits.minUniformBufferOffsetAlignment);
     init_default_states();
 }
 
@@ -4339,8 +4558,10 @@ bool VkDeviceWrapper::create_swapchain_resources() {
     if (caps.maxImageCount > 0 && imageCount > caps.maxImageCount) imageCount = caps.maxImageCount;
 
     VkPresentModeKHR presentMode = VK_PRESENT_MODE_FIFO_KHR;
-    if (presentParams_.FullScreen_PresentationInterval == D3DPRESENT_INTERVAL_IMMEDIATE &&
-        inst.vkGetPhysicalDeviceSurfacePresentModesKHR) {
+    const bool wantVsync =
+        (presentParams_.FullScreen_PresentationInterval == D3DPRESENT_INTERVAL_ONE) ||
+        (presentParams_.SwapEffect == 4u);
+    if (!wantVsync && inst.vkGetPhysicalDeviceSurfacePresentModesKHR) {
         std::uint32_t pmCount = 0;
         if (inst.vkGetPhysicalDeviceSurfacePresentModesKHR(physDev_, surface_, &pmCount, nullptr) == VK_SUCCESS && pmCount > 0) {
             PodVec<VkPresentModeKHR> modes;
@@ -4563,6 +4784,10 @@ void VkDeviceWrapper::destroy_swapchain_resources() {
     pipelineCache_.clear();
     pipelineHashBuckets_.clear();
     lastPipeline_ = VK_NULL_U64;
+    cachedPipeline_ = VK_NULL_U64;
+    pipelineDirty_ = true;
+    viewportDirty_ = true;
+    frameCbDirty_ = true;
     if (backBufferProxy_) {
         backBufferProxy_->Release();
         backBufferProxy_ = nullptr;
@@ -4722,6 +4947,14 @@ bool VkDeviceWrapper::begin_frame() {
     ++dynGeoEpoch_;
     reset_desc_set_cache();
     cmdState_.reset_all();
+    frameCbDirty_ = true;
+    lightCbDirty_ = true;
+    effectCbDirty_ = true;
+    dynLightCbDirty_ = true;
+    descSetDirty_ = true;
+    cachedDescSet_ = VK_NULL_U64;
+    viewportDirty_ = true;
+    dynStateDirty_ = true;
 
     VkCommandBufferBeginInfo bi{};
     bi.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
@@ -4739,6 +4972,7 @@ bool VkDeviceWrapper::begin_frame() {
     frameActive_ = true;
     rendered3dThisFrame_ = false;
     postFxDoneThisFrame_ = false;
+    rtReflectDoneThisFrame_ = false;
     depthCopiedForSmokeThisFrame_ = false;
     return true;
 }
@@ -4774,6 +5008,14 @@ bool VkDeviceWrapper::flush_mid_frame() {
     ++dynGeoEpoch_;
     reset_desc_set_cache();
     cmdState_.reset_all();
+    frameCbDirty_ = true;
+    lightCbDirty_ = true;
+    effectCbDirty_ = true;
+    dynLightCbDirty_ = true;
+    descSetDirty_ = true;
+    cachedDescSet_ = VK_NULL_U64;
+    viewportDirty_ = true;
+    dynStateDirty_ = true;
 
     VkCommandBufferBeginInfo bi{};
     bi.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
@@ -4786,8 +5028,7 @@ bool VkDeviceWrapper::ensure_draw_budget(VkDeviceSize neededUniformBytes,
                                          std::uint32_t neededDescSets) {
     if (!frameActive_) return false;
     auto& f = frames_[frameIndex_];
-    const VkDeviceSize uboAlign = (std::max)(VkDeviceSize{256}, props_.limits.minUniformBufferOffsetAlignment);
-    const VkDeviceSize uboAligned = (f.uniformOffset + uboAlign - 1u) & ~(uboAlign - 1u);
+    const VkDeviceSize uboAligned = (f.uniformOffset + uboAlign_ - 1u) & ~(uboAlign_ - 1u);
     const VkDeviceSize geoAligned = (f.dynGeoOffset + 15u) & ~VkDeviceSize{15u};
     const bool needFlush =
         (uboAligned + neededUniformBytes > kUniformRingBytes) ||
@@ -4954,6 +5195,9 @@ void VkDeviceWrapper::ensure_active_render_pass() {
         }
     }
 
+    if (activeRenderPass_ != rp || activeDepthFormat_ != dsFmt) {
+        pipelineDirty_ = true;
+    }
     activeRenderPass_ = rp;
     activeDepthFormat_ = dsFmt;
 
@@ -5012,8 +5256,9 @@ void VkDeviceWrapper::run_post_fx_passes() {
     if (modernOpts_.enableXeGTAO) {
         run_xegtao_pass();
     }
-    if (modernOpts_.enableRealtimeReflections) {
+    if (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_) {
         run_realtime_reflections_pass();
+        rtReflectDoneThisFrame_ = true;
     }
 }
 
@@ -5054,12 +5299,12 @@ void VkDeviceWrapper::run_xegtao_pass() {
     cb.gViewportParams[1] = H;
     cb.gViewportParams[2] = 1.0f / W;
     cb.gViewportParams[3] = 1.0f / H;
-    cb.gAoParams[0] = 0.75f;
-    cb.gAoParams[1] = 1.35f;
-    cb.gAoParams[2] = 0.60f;
+    cb.gAoParams[0] = 1.15f;
+    cb.gAoParams[1] = 1.60f;
+    cb.gAoParams[2] = 0.85f;
     cb.gAoParams[3] = 0.5f * vpH * std::fabs(last3dProj_[5]);
-    cb.gQualityParams[0] = 3.0f;
-    cb.gQualityParams[1] = 3.0f;
+    cb.gQualityParams[0] = 4.0f;
+    cb.gQualityParams[1] = 4.0f;
     cb.gQualityParams[2] = 0.25f;
     cb.gQualityParams[3] = static_cast<float>(frameCounter_ & 63u);
     cb.gDenoiseParams[0] = 1.25f;
@@ -5405,8 +5650,7 @@ void VkDeviceWrapper::run_realtime_reflections_pass() {
 
 void* VkDeviceWrapper::alloc_uniform(VkDeviceSize bytes, VkDeviceSize& outOffset) {
     auto& f = frames_[frameIndex_];
-    const VkDeviceSize align = (std::max)(VkDeviceSize{256}, props_.limits.minUniformBufferOffsetAlignment);
-    const VkDeviceSize aligned = (f.uniformOffset + align - 1u) & ~(align - 1u);
+    const VkDeviceSize aligned = (f.uniformOffset + uboAlign_ - 1u) & ~(uboAlign_ - 1u);
     if (aligned + bytes > kUniformRingBytes) return nullptr;
     outOffset = aligned;
     f.uniformOffset = aligned + bytes;
@@ -5443,7 +5687,8 @@ void VkDeviceWrapper::select_shaders(ShaderId& outVs, ShaderId& outPs) const {
                     outPs = ShaderId::Fx0EnvMapShinyPS;
                 }
             }
-            if (currentPixelShader_ != 0 && currentPixelShader_ <= pixelShaders_.size() &&
+            if (outVs != ShaderId::ShadowVolumeVS &&
+                currentPixelShader_ != 0 && currentPixelShader_ <= pixelShaders_.size() &&
                 pixelShaders_[currentPixelShader_ - 1].active) {
                 outPs = pixelShaders_[currentPixelShader_ - 1].mappedPs;
             }
@@ -5453,20 +5698,28 @@ void VkDeviceWrapper::select_shaders(ShaderId& outVs, ShaderId& outPs) const {
 
     const DWORD fvf = currentVertexShader_;
     if ((fvf & D3DFVF_POSITION_MASK) == D3DFVF_XYZRHW) {
-        outVs = ShaderId::Ui2dVS;
-        outPs = ShaderId::Ui2dPS;
+        if (modernOpts_.enableVolumetricSmoke &&
+            (fvf & D3DFVF_DIFFUSE) != 0u &&
+            (fvf & D3DFVF_TEXCOUNT_MASK) >= D3DFVF_TEX1 &&
+            renderStates_[D3DRS_ZENABLE] != 0u &&
+            renderStates_[D3DRS_ZWRITEENABLE] == 0u &&
+            renderStates_[D3DRS_ALPHABLENDENABLE] != 0u &&
+            renderStates_[D3DRS_SRCBLEND] == D3DBLEND_SRCALPHA &&
+            renderStates_[D3DRS_DESTBLEND] == D3DBLEND_INVSRCALPHA &&
+            tss_[0][D3DTSS_COLOROP] == D3DTOP_MODULATE &&
+            boundTextures_[0] != nullptr) {
+            outVs = ShaderId::VolumetricSmokeVS;
+            outPs = ShaderId::VolumetricSmokePS;
+        } else {
+            outVs = ShaderId::Ui2dVS;
+            outPs = ShaderId::Ui2dPS;
+        }
     } else if ((fvf & D3DFVF_NORMAL) == 0u && (fvf & D3DFVF_DIFFUSE) != 0u &&
                (fvf & D3DFVF_TEXCOUNT_MASK) == D3DFVF_TEX1 &&
                renderStates_[D3DRS_ALPHABLENDENABLE] != 0u &&
                renderStates_[D3DRS_ZWRITEENABLE] == 0u) {
-        if (modernOpts_.enableVolumetricSmoke &&
-            renderStates_[D3DRS_DESTBLEND] == D3DBLEND_INVSRCALPHA) {
-            outVs = ShaderId::VolumetricSmokeVS;
-            outPs = ShaderId::VolumetricSmokePS;
-        } else {
-            outVs = ShaderId::ParticleVS;
-            outPs = ShaderId::ParticlePS;
-        }
+        outVs = ShaderId::ParticleVS;
+        outPs = ShaderId::ParticlePS;
     } else {
         outVs = ShaderId::FfpWorldVS;
         outPs = ShaderId::FfpWorldPS;
@@ -5765,36 +6018,62 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
     VkTextureWrapper* activeRtTex = (activeRenderTarget_ && !activeRenderTarget_->is_back_buffer())
                                         ? activeRenderTarget_->parent_texture()
                                         : nullptr;
-    for (std::uint32_t s = 0; s < kMaxTexStages; ++s) {
-        auto* tex = boundTextures_[s];
-        if (!tex) continue;
-        if (tex->has_dirty_mips()) tex->upload_dirty_mips();
-        if (tex != activeRtTex && tex->image() != VK_NULL_U64 &&
-            tex->layout() != VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) {
-            end_active_render_pass();
-            VkCommandBuffer cmd = frames_[frameIndex_].commandBuffer;
-            transition_image_layout(cmd, tex->image(), VK_IMAGE_ASPECT_COLOR_BIT,
-                                    0, tex->level_count(), tex->layout(),
-                                    VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-            tex->set_layout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-            for (UINT lv = 0; lv < tex->level_count(); ++lv) {
-                if (auto* surf = tex->surface(lv)) {
-                    surf->set_layout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    if (boundTexPrepDirty_) {
+        for (std::uint32_t s = 0; s < kMaxTexStages; ++s) {
+            auto* tex = boundTextures_[s];
+            if (!tex) continue;
+            if (tex->has_dirty_mips()) tex->upload_dirty_mips();
+            if (tex != activeRtTex && tex->image() != VK_NULL_U64 &&
+                tex->layout() != VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) {
+                end_active_render_pass();
+                VkCommandBuffer cmd = frames_[frameIndex_].commandBuffer;
+                transition_image_layout(cmd, tex->image(), VK_IMAGE_ASPECT_COLOR_BIT,
+                                        0, tex->level_count(), tex->layout(),
+                                        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+                tex->set_layout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+                for (UINT lv = 0; lv < tex->level_count(); ++lv) {
+                    if (auto* surf = tex->surface(lv)) {
+                        surf->set_layout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+                    }
                 }
             }
         }
+        boundTexPrepDirty_ = false;
     }
 
-    ShaderId vsId = ShaderId::FfpWorldVS;
-    ShaderId psId = ShaderId::FfpWorldPS;
-    select_shaders(vsId, psId);
+    if (shaderDirty_) {
+        ShaderId newVs = ShaderId::FfpWorldVS;
+        ShaderId newPs = ShaderId::FfpWorldPS;
+        select_shaders(newVs, newPs);
+        if (newVs != cachedVsId_ || newPs != cachedPsId_) {
+            const bool uiChanged = (newVs == ShaderId::Ui2dVS) != (cachedVsId_ == ShaderId::Ui2dVS);
+            const bool smokeChanged = (newVs == ShaderId::VolumetricSmokeVS) != (cachedVsId_ == ShaderId::VolumetricSmokeVS);
+            cachedVsId_ = newVs;
+            cachedPsId_ = newPs;
+            layoutDirty_ = true;
+            pipelineDirty_ = true;
+            descSetDirty_ = true;
+            frameCbDirty_ = true;
+            lightCbDirty_ = true;
+            effectCbDirty_ = true;
+            dynLightCbDirty_ = true;
+            if (uiChanged || smokeChanged) viewportDirty_ = true;
+        }
+        shaderDirty_ = false;
+    }
+    const ShaderId vsId = cachedVsId_;
+    const ShaderId psId = cachedPsId_;
 
     const bool isMainBackbuffer = (!activeRenderTarget_ || activeRenderTarget_->is_back_buffer());
     if (isMainBackbuffer && vsId == ShaderId::Ui2dVS &&
+        renderStates_[D3DRS_ZENABLE] == 0u &&
         renderStates_[D3DRS_STENCILENABLE] == 0u &&
         rendered3dThisFrame_ && !postFxDoneThisFrame_) {
-        if (modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections) {
+        if (modernOpts_.enableXeGTAO || (modernOpts_.enableRealtimeReflections && !rtReflectDoneThisFrame_)) {
             run_post_fx_passes();
+            viewportDirty_ = true;
+            dynStateDirty_ = true;
+            descSetDirty_ = true;
         }
         postFxDoneThisFrame_ = true;
     }
@@ -5802,517 +6081,254 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
         rendered3dThisFrame_ && !depthCopiedForSmokeThisFrame_ && depthCopyImage_ != VK_NULL_U64) {
         copy_scene_depth_for_sampling();
         depthCopiedForSmokeThisFrame_ = true;
+        lightCbDirty_ = true;
+        descSetDirty_ = true;
     }
 
     // Ensure UBO ring, dynamic geometry ring, and descriptor pool have headroom BEFORE
     // entering the render pass or recording any state for this draw.
-    const VkDeviceSize uboAlign = (std::max)(VkDeviceSize{256}, props_.limits.minUniformBufferOffsetAlignment);
-    const VkDeviceSize neededUniformBytes = 4u * ((sizeof(FrameCB) + uboAlign - 1u) & ~(uboAlign - 1u));
-    if (!ensure_draw_budget(neededUniformBytes, neededDynGeoBytes, 1u)) return false;
+    const bool anyCbDirty = frameCbDirty_ || lightCbDirty_ || effectCbDirty_ || dynLightCbDirty_ ||
+                            (psId == ShaderId::VolumetricSmokePS) ||
+                            !cmdState_.hasCb[0] || !cmdState_.hasCb[1] || !cmdState_.hasCb[2] || !cmdState_.hasCb[3];
+    const VkDeviceSize uboSlotBytes = (sizeof(FrameCB) + uboAlign_ - 1u) & ~(uboAlign_ - 1u);
+    const VkDeviceSize neededUniformBytes = anyCbDirty ? (4u * uboSlotBytes) : 0u;
+    const std::uint32_t neededDescSets = (descSetDirty_ || cachedDescSet_ == VK_NULL_U64) ? 1u : 0u;
+    if (neededUniformBytes > 0u || neededDynGeoBytes > 0u || neededDescSets > 0u) {
+        if (!ensure_draw_budget(neededUniformBytes, neededDynGeoBytes, neededDescSets)) return false;
+    }
 
     ensure_active_render_pass();
     if (!renderPassActive_ || activeRenderPass_ == VK_NULL_U64) return false;
 
-    // Build vertex input bindings & attributes matching the exact SPIR-V VSInput locations.
-    // Any missing or unbound attribute is routed to kDefaultAttrBinding (instance-rate, stride 0):
-    //   offset  0 : default normal (0, 0, 1, 0)
-    //   offset 16 : default color  (1, 1, 1, 1)
-    //   offset 32 : default zero   (0, 0, 0, 0)
-    VkVertexInputBindingDescription bindings[kMaxStreams + 1u]{};
-    std::uint32_t bindingCount = 0;
-    VkVertexInputAttributeDescription attrs[16]{};
-    std::uint32_t attrCount = 0;
-    std::uint32_t usedStreams = 0;
-    bool usedDefaultBinding = false;
+    // Build vertex input bindings & attributes only when vertex layout state changed.
+    if (layoutDirty_ || cachedLayoutStride0_ != stride) {
+        std::uint32_t bindingCount = 0;
+        std::uint32_t attrCount = 0;
+        std::uint32_t usedStreams = 0;
+        bool usedDefaultBinding = false;
 
-    auto push_default_attr = [&](std::uint32_t loc, VkFormat fmt, std::uint32_t defOff) {
-        attrs[attrCount++] = {loc, kDefaultAttrBinding, fmt, defOff};
-        usedDefaultBinding = true;
-    };
+        auto push_default_attr = [&](std::uint32_t loc, VkFormat fmt, std::uint32_t defOff) {
+            cachedAttrs_[attrCount++] = {loc, kDefaultAttrBinding, fmt, defOff};
+            usedDefaultBinding = true;
+        };
 
-    bool handledCustom = false;
-    if ((currentVertexShader_ & 1u) != 0u) {
-        const DWORD slot = currentVertexShader_ >> 1;
-        if (slot > 0 && slot <= vertexShaders_.size() && vertexShaders_[slot - 1].active) {
-            const auto& decl = vertexShaders_[slot - 1];
-            auto push_reg_or_default = [&](std::uint32_t loc, std::uint8_t reg, VkFormat defFmt, std::uint32_t defOff) {
-                for (std::uint32_t i = 0; i < decl.elementCount; ++i) {
-                    const auto& e = decl.elements[i];
-                    if (e.reg == reg && e.stream < kMaxStreams &&
-                        (e.stream == 0 || boundStreams_[e.stream] != nullptr)) {
-                        attrs[attrCount++] = {loc, e.stream, e.format, e.offset};
-                        usedStreams |= (1u << e.stream);
-                        return;
+        bool handledCustom = false;
+        if ((currentVertexShader_ & 1u) != 0u) {
+            const DWORD slot = currentVertexShader_ >> 1;
+            if (slot > 0 && slot <= vertexShaders_.size() && vertexShaders_[slot - 1].active) {
+                const auto& decl = vertexShaders_[slot - 1];
+                auto push_reg_or_default = [&](std::uint32_t loc, std::uint8_t reg, VkFormat defFmt, std::uint32_t defOff) {
+                    for (std::uint32_t i = 0; i < decl.elementCount; ++i) {
+                        const auto& e = decl.elements[i];
+                        if (e.reg == reg && e.stream < kMaxStreams &&
+                            (e.stream == 0 || boundStreams_[e.stream] != nullptr)) {
+                            cachedAttrs_[attrCount++] = {loc, e.stream, e.format, e.offset};
+                            usedStreams |= (1u << e.stream);
+                            return;
+                        }
                     }
+                    push_default_attr(loc, defFmt, defOff);
+                };
+
+                switch (vsId) {
+                case ShaderId::CarMegaVS:
+                    push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
+                    push_reg_or_default(1, 3,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
+                    push_reg_or_default(2, 5,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
+                    push_reg_or_default(3, 7,  VK_FORMAT_R32G32_SFLOAT,       32u);
+                    push_reg_or_default(4, 8,  VK_FORMAT_R32G32_SFLOAT,       32u);
+                    push_reg_or_default(5, 9,  VK_FORMAT_R32G32_SFLOAT,       32u);
+                    push_reg_or_default(6, 10, VK_FORMAT_R32G32_SFLOAT,       32u);
+                    handledCustom = true;
+                    break;
+                case ShaderId::Fx0EnvMapOnlyVS:
+                case ShaderId::Fx2DynLightVS:
+                case ShaderId::ShadowVolumeVS:
+                    push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
+                    push_reg_or_default(1, 3,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
+                    push_reg_or_default(2, 5,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
+                    handledCustom = true;
+                    break;
+                case ShaderId::Fx0EnvMapShinyVS:
+                    push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
+                    push_reg_or_default(1, 3,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
+                    push_reg_or_default(2, 6,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
+                    push_reg_or_default(3, 7,  VK_FORMAT_R32G32_SFLOAT,       32u);
+                    push_reg_or_default(4, 9,  VK_FORMAT_R32G32_SFLOAT,       32u);
+                    handledCustom = true;
+                    break;
+                case ShaderId::Fx1BumpEnvLumVS:
+                case ShaderId::Fx1BumpEnvNoLumVS:
+                    push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
+                    push_reg_or_default(1, 3,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
+                    push_reg_or_default(2, 6,  VK_FORMAT_R32_SFLOAT,          32u);
+                    push_reg_or_default(3, 7,  VK_FORMAT_R32G32_SFLOAT,       32u);
+                    push_reg_or_default(4, 9,  VK_FORMAT_R32G32_SFLOAT,       32u);
+                    handledCustom = true;
+                    break;
+                case ShaderId::Fx3WithShinyVS:
+                    push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
+                    push_reg_or_default(1, 4,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
+                    push_reg_or_default(2, 7,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
+                    push_reg_or_default(3, 8,  VK_FORMAT_R32G32_SFLOAT,       32u);
+                    push_reg_or_default(4, 10, VK_FORMAT_R32G32_SFLOAT,       32u);
+                    push_reg_or_default(5, 12, VK_FORMAT_R32G32_SFLOAT,       32u);
+                    handledCustom = true;
+                    break;
+                case ShaderId::Fx3NoShinyVS:
+                    push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
+                    push_reg_or_default(1, 4,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
+                    push_reg_or_default(2, 7,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
+                    push_reg_or_default(3, 8,  VK_FORMAT_R32G32_SFLOAT,       32u);
+                    push_reg_or_default(4, 10, VK_FORMAT_R32G32_SFLOAT,       32u);
+                    handledCustom = true;
+                    break;
+                default:
+                    break;
                 }
-                push_default_attr(loc, defFmt, defOff);
-            };
-
-            switch (vsId) {
-            case ShaderId::CarMegaVS:
-                push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
-                push_reg_or_default(1, 3,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
-                push_reg_or_default(2, 5,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
-                push_reg_or_default(3, 7,  VK_FORMAT_R32G32_SFLOAT,       32u);
-                push_reg_or_default(4, 8,  VK_FORMAT_R32G32_SFLOAT,       32u);
-                push_reg_or_default(5, 9,  VK_FORMAT_R32G32_SFLOAT,       32u);
-                push_reg_or_default(6, 10, VK_FORMAT_R32G32_SFLOAT,       32u);
-                handledCustom = true;
-                break;
-            case ShaderId::Fx0EnvMapOnlyVS:
-            case ShaderId::Fx2DynLightVS:
-            case ShaderId::ShadowVolumeVS:
-                push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
-                push_reg_or_default(1, 3,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
-                push_reg_or_default(2, 5,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
-                handledCustom = true;
-                break;
-            case ShaderId::Fx0EnvMapShinyVS:
-                push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
-                push_reg_or_default(1, 3,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
-                push_reg_or_default(2, 6,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
-                push_reg_or_default(3, 7,  VK_FORMAT_R32G32_SFLOAT,       32u);
-                push_reg_or_default(4, 9,  VK_FORMAT_R32G32_SFLOAT,       32u);
-                handledCustom = true;
-                break;
-            case ShaderId::Fx1BumpEnvLumVS:
-            case ShaderId::Fx1BumpEnvNoLumVS:
-                push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
-                push_reg_or_default(1, 3,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
-                push_reg_or_default(2, 6,  VK_FORMAT_R32_SFLOAT,          32u);
-                push_reg_or_default(3, 7,  VK_FORMAT_R32G32_SFLOAT,       32u);
-                push_reg_or_default(4, 9,  VK_FORMAT_R32G32_SFLOAT,       32u);
-                handledCustom = true;
-                break;
-            case ShaderId::Fx3WithShinyVS:
-                push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
-                push_reg_or_default(1, 4,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
-                push_reg_or_default(2, 7,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
-                push_reg_or_default(3, 8,  VK_FORMAT_R32G32_SFLOAT,       32u);
-                push_reg_or_default(4, 10, VK_FORMAT_R32G32_SFLOAT,       32u);
-                push_reg_or_default(5, 12, VK_FORMAT_R32G32_SFLOAT,       32u);
-                handledCustom = true;
-                break;
-            case ShaderId::Fx3NoShinyVS:
-                push_reg_or_default(0, 0,  VK_FORMAT_R32G32B32_SFLOAT,    32u);
-                push_reg_or_default(1, 4,  VK_FORMAT_R32G32B32_SFLOAT,    0u);
-                push_reg_or_default(2, 7,  VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
-                push_reg_or_default(3, 8,  VK_FORMAT_R32G32_SFLOAT,       32u);
-                push_reg_or_default(4, 10, VK_FORMAT_R32G32_SFLOAT,       32u);
-                handledCustom = true;
-                break;
-            default:
-                break;
             }
         }
-    }
 
-    if (!handledCustom) {
-        const DWORD fvf = (currentVertexShader_ & 1u) ? 0u : currentVertexShader_;
-        std::uint32_t off = 0;
-        const bool hasRhw = (fvf & D3DFVF_POSITION_MASK) == D3DFVF_XYZRHW;
-        const std::uint32_t posOff = off;
-        if (hasRhw) {
-            off += 16u;
-        } else {
-            off += 12u;
-            const DWORD posMask = fvf & D3DFVF_POSITION_MASK;
-            if (posMask == D3DFVF_XYZB1) off += 4u;
-            else if (posMask == D3DFVF_XYZB2) off += 8u;
-            else if (posMask == D3DFVF_XYZB3) off += 12u;
-            else if (posMask == D3DFVF_XYZB4) off += 16u;
-            else if (posMask == D3DFVF_XYZB5) off += 20u;
-        }
-        const bool hasNormal = (fvf & D3DFVF_NORMAL) != 0u;
-        const std::uint32_t normOff = off;
-        if (hasNormal) off += 12u;
-        if (fvf & D3DFVF_PSIZE) off += 4u;
-        const bool hasDiffuse = (fvf & D3DFVF_DIFFUSE) != 0u;
-        const std::uint32_t diffOff = off;
-        if (hasDiffuse) off += 4u;
-        if (fvf & D3DFVF_SPECULAR) off += 4u;
-        const std::uint32_t texCount = (fvf & D3DFVF_TEXCOUNT_MASK) >> D3DFVF_TEXCOUNT_SHIFT;
-        std::uint32_t texOff[8]{};
-        const std::uint32_t maxTc = (std::min)(texCount, 8u);
-        for (std::uint32_t ti = 0; ti < maxTc; ++ti) {
-            texOff[ti] = off;
-            const DWORD bits = (fvf >> (16u + ti * 2u)) & 0x3u;
-            switch (bits) {
-            case 1u: off += 12u; break; // 3 floats
-            case 2u: off += 16u; break; // 4 floats
-            case 3u: off += 4u;  break; // 1 float
-            default: off += 8u;  break; // 2 floats
+        if (!handledCustom) {
+            const DWORD fvf = (currentVertexShader_ & 1u) ? 0u : currentVertexShader_;
+            std::uint32_t off = 0;
+            const bool hasRhw = (fvf & D3DFVF_POSITION_MASK) == D3DFVF_XYZRHW;
+            const std::uint32_t posOff = off;
+            if (hasRhw) {
+                off += 16u;
+            } else {
+                off += 12u;
+                const DWORD posMask = fvf & D3DFVF_POSITION_MASK;
+                if (posMask == D3DFVF_XYZB1) off += 4u;
+                else if (posMask == D3DFVF_XYZB2) off += 8u;
+                else if (posMask == D3DFVF_XYZB3) off += 12u;
+                else if (posMask == D3DFVF_XYZB4) off += 16u;
+                else if (posMask == D3DFVF_XYZB5) off += 20u;
+            }
+            const bool hasNormal = (fvf & D3DFVF_NORMAL) != 0u;
+            const std::uint32_t normOff = off;
+            if (hasNormal) off += 12u;
+            if (fvf & D3DFVF_PSIZE) off += 4u;
+            const bool hasDiffuse = (fvf & D3DFVF_DIFFUSE) != 0u;
+            const std::uint32_t diffOff = off;
+            if (hasDiffuse) off += 4u;
+            if (fvf & D3DFVF_SPECULAR) off += 4u;
+            const std::uint32_t texCount = (fvf & D3DFVF_TEXCOUNT_MASK) >> D3DFVF_TEXCOUNT_SHIFT;
+            std::uint32_t texOff[8]{};
+            const std::uint32_t maxTc = (std::min)(texCount, 8u);
+            for (std::uint32_t ti = 0; ti < maxTc; ++ti) {
+                texOff[ti] = off;
+                const DWORD bits = (fvf >> (16u + ti * 2u)) & 0x3u;
+                switch (bits) {
+                case 1u: off += 12u; break; // 3 floats
+                case 2u: off += 16u; break; // 4 floats
+                case 3u: off += 4u;  break; // 1 float
+                default: off += 8u;  break; // 2 floats
+                }
+            }
+            const std::uint32_t tc0 = tss_[0][11] & 0xFFFFu; // D3DTSS_TEXCOORDINDEX
+            const std::uint32_t tc1 = tss_[1][11] & 0xFFFFu;
+            const std::uint32_t effTc0 = (tc0 < maxTc) ? tc0 : 0u;
+            const std::uint32_t effTc1 = (tc1 < maxTc) ? tc1 : 0u;
+
+            usedStreams |= 1u;
+            if (vsId == ShaderId::Ui2dVS || vsId == ShaderId::VolumetricSmokeVS) {
+                cachedAttrs_[attrCount++] = {0, 0, hasRhw ? VK_FORMAT_R32G32B32A32_SFLOAT : VK_FORMAT_R32G32B32_SFLOAT, posOff};
+                if (hasDiffuse) cachedAttrs_[attrCount++] = {1, 0, VK_FORMAT_B8G8R8A8_UNORM, diffOff};
+                else push_default_attr(1, VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
+                if (maxTc >= 1u) cachedAttrs_[attrCount++] = {2, 0, VK_FORMAT_R32G32_SFLOAT, texOff[effTc0]};
+                else push_default_attr(2, VK_FORMAT_R32G32_SFLOAT, 32u);
+            } else if (vsId == ShaderId::ParticleVS) {
+                cachedAttrs_[attrCount++] = {0, 0, VK_FORMAT_R32G32B32_SFLOAT, posOff};
+                if (hasDiffuse) cachedAttrs_[attrCount++] = {1, 0, VK_FORMAT_B8G8R8A8_UNORM, diffOff};
+                else push_default_attr(1, VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
+                if (maxTc >= 1u) cachedAttrs_[attrCount++] = {2, 0, VK_FORMAT_R32G32_SFLOAT, texOff[effTc0]};
+                else push_default_attr(2, VK_FORMAT_R32G32_SFLOAT, 32u);
+            } else {
+                cachedAttrs_[attrCount++] = {0, 0, VK_FORMAT_R32G32B32_SFLOAT, posOff};
+                if (hasNormal) cachedAttrs_[attrCount++] = {1, 0, VK_FORMAT_R32G32B32_SFLOAT, normOff};
+                else push_default_attr(1, VK_FORMAT_R32G32B32_SFLOAT, 0u);
+                if (hasDiffuse) cachedAttrs_[attrCount++] = {2, 0, VK_FORMAT_B8G8R8A8_UNORM, diffOff};
+                else push_default_attr(2, VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
+                if (maxTc >= 1u) cachedAttrs_[attrCount++] = {3, 0, VK_FORMAT_R32G32_SFLOAT, texOff[effTc0]};
+                else push_default_attr(3, VK_FORMAT_R32G32_SFLOAT, 32u);
+                if (maxTc >= 1u) cachedAttrs_[attrCount++] = {4, 0, VK_FORMAT_R32G32_SFLOAT, texOff[effTc1]};
+                else push_default_attr(4, VK_FORMAT_R32G32_SFLOAT, 32u);
             }
         }
-        const std::uint32_t tc0 = tss_[0][11] & 0xFFFFu; // D3DTSS_TEXCOORDINDEX
-        const std::uint32_t tc1 = tss_[1][11] & 0xFFFFu;
-        const std::uint32_t effTc0 = (tc0 < maxTc) ? tc0 : 0u;
-        const std::uint32_t effTc1 = (tc1 < maxTc) ? tc1 : 0u;
 
-        usedStreams |= 1u;
-        if (vsId == ShaderId::Ui2dVS) {
-            attrs[attrCount++] = {0, 0, hasRhw ? VK_FORMAT_R32G32B32A32_SFLOAT : VK_FORMAT_R32G32B32_SFLOAT, posOff};
-            if (hasDiffuse) attrs[attrCount++] = {1, 0, VK_FORMAT_B8G8R8A8_UNORM, diffOff};
-            else push_default_attr(1, VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
-            if (maxTc >= 1u) attrs[attrCount++] = {2, 0, VK_FORMAT_R32G32_SFLOAT, texOff[effTc0]};
-            else push_default_attr(2, VK_FORMAT_R32G32_SFLOAT, 32u);
-        } else if (vsId == ShaderId::ParticleVS || vsId == ShaderId::VolumetricSmokeVS) {
-            attrs[attrCount++] = {0, 0, VK_FORMAT_R32G32B32_SFLOAT, posOff};
-            if (hasDiffuse) attrs[attrCount++] = {1, 0, VK_FORMAT_B8G8R8A8_UNORM, diffOff};
-            else push_default_attr(1, VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
-            if (maxTc >= 1u) attrs[attrCount++] = {2, 0, VK_FORMAT_R32G32_SFLOAT, texOff[effTc0]};
-            else push_default_attr(2, VK_FORMAT_R32G32_SFLOAT, 32u);
-        } else {
-            attrs[attrCount++] = {0, 0, VK_FORMAT_R32G32B32_SFLOAT, posOff};
-            if (hasNormal) attrs[attrCount++] = {1, 0, VK_FORMAT_R32G32B32_SFLOAT, normOff};
-            else push_default_attr(1, VK_FORMAT_R32G32B32_SFLOAT, 0u);
-            if (hasDiffuse) attrs[attrCount++] = {2, 0, VK_FORMAT_B8G8R8A8_UNORM, diffOff};
-            else push_default_attr(2, VK_FORMAT_R32G32B32A32_SFLOAT, 16u);
-            if (maxTc >= 1u) attrs[attrCount++] = {3, 0, VK_FORMAT_R32G32_SFLOAT, texOff[effTc0]};
-            else push_default_attr(3, VK_FORMAT_R32G32_SFLOAT, 32u);
-            if (maxTc >= 1u) attrs[attrCount++] = {4, 0, VK_FORMAT_R32G32_SFLOAT, texOff[effTc1]};
-            else push_default_attr(4, VK_FORMAT_R32G32_SFLOAT, 32u);
+        for (std::uint32_t s = 0; s < kMaxStreams; ++s) {
+            if (usedStreams & (1u << s)) {
+                const std::uint32_t st = (s == 0 && stride > 0) ? stride
+                                         : (boundStreamStrides_[s] > 0 ? boundStreamStrides_[s] : 32u);
+                cachedBindings_[bindingCount++] = {s, st, VK_VERTEX_INPUT_RATE_VERTEX};
+            }
         }
-    }
-
-    for (std::uint32_t s = 0; s < kMaxStreams; ++s) {
-        if (usedStreams & (1u << s)) {
-            const std::uint32_t st = (s == 0 && stride > 0) ? stride
-                                     : (boundStreamStrides_[s] > 0 ? boundStreamStrides_[s] : 32u);
-            bindings[bindingCount++] = {s, st, VK_VERTEX_INPUT_RATE_VERTEX};
+        if (usedDefaultBinding) {
+            cachedBindings_[bindingCount++] = {kDefaultAttrBinding, 0u, VK_VERTEX_INPUT_RATE_INSTANCE};
         }
-    }
-    if (usedDefaultBinding) {
-        bindings[bindingCount++] = {kDefaultAttrBinding, 0u, VK_VERTEX_INPUT_RATE_INSTANCE};
-    }
-    if (outUsedStreams) *outUsedStreams = usedStreams;
 
-    VkPipelineKey pkey;
-    std::memset(&pkey, 0, sizeof(pkey));
-    pkey.vsId = static_cast<std::uint32_t>(vsId);
-    pkey.psId = static_cast<std::uint32_t>(psId);
-    pkey.vertexLayoutHash = fnv1a_hash(bindings, bindingCount * sizeof(bindings[0])) ^
-                            (fnv1a_hash(attrs, attrCount * sizeof(attrs[0])) << 1);
-    pkey.topology = static_cast<std::uint32_t>(map_topology(pt));
-    pkey.cullMode = renderStates_[D3DRS_CULLMODE];
-    pkey.fillMode = renderStates_[D3DRS_FILLMODE];
-    pkey.blendEnable = renderStates_[D3DRS_ALPHABLENDENABLE] ? 1u : 0u;
-    if (pkey.blendEnable) {
-        pkey.srcBlend = renderStates_[D3DRS_SRCBLEND];
-        pkey.dstBlend = renderStates_[D3DRS_DESTBLEND];
-        pkey.blendOp = renderStates_[D3DRS_BLENDOP];
+        cachedBindingCount_ = bindingCount;
+        cachedAttrCount_ = attrCount;
+        cachedUsedStreams_ = usedStreams;
+        cachedVertexLayoutHash_ = fnv1a_hash(cachedBindings_, bindingCount * sizeof(cachedBindings_[0])) ^
+                                  (fnv1a_hash(cachedAttrs_, attrCount * sizeof(cachedAttrs_[0])) << 1);
+        cachedLayoutStride0_ = stride;
+        layoutDirty_ = false;
+        pipelineDirty_ = true;
     }
-    pkey.colorWriteMask = renderStates_[D3DRS_COLORWRITEENABLE] & 0x0Fu;
-    pkey.depthTest = (activeDepthFormat_ != VK_FORMAT_UNDEFINED && renderStates_[D3DRS_ZENABLE]) ? 1u : 0u;
-    pkey.depthWrite = (activeDepthFormat_ != VK_FORMAT_UNDEFINED && renderStates_[D3DRS_ZWRITEENABLE]) ? 1u : 0u;
-    if (pkey.depthTest) {
-        pkey.depthFunc = renderStates_[D3DRS_ZFUNC];
-    }
-    pkey.stencilEnable = (vk_format_has_stencil(activeDepthFormat_) && renderStates_[D3DRS_STENCILENABLE]) ? 1u : 0u;
-    if (pkey.stencilEnable) {
-        pkey.stencilFail = renderStates_[D3DRS_STENCILFAIL];
-        pkey.stencilZFail = renderStates_[D3DRS_STENCILZFAIL];
-        pkey.stencilPass = renderStates_[D3DRS_STENCILPASS];
-        pkey.stencilFunc = renderStates_[D3DRS_STENCILFUNC];
-        pkey.stencilMask = renderStates_[D3DRS_STENCILMASK];
-        pkey.stencilWriteMask = renderStates_[D3DRS_STENCILWRITEMASK];
-    }
-    pkey.renderPass = activeRenderPass_;
+    if (outUsedStreams) *outUsedStreams = cachedUsedStreams_;
 
-    VkPipeline pipe = get_or_create_pipeline(pkey, bindings, bindingCount, attrs, attrCount);
+    // Resolve graphics pipeline only when pipeline state, layout, or topology changed.
+    if (pipelineDirty_ || cachedPrimType_ != pt || cachedPipeline_ == VK_NULL_U64) {
+        VkPipelineKey pkey;
+        std::memset(&pkey, 0, sizeof(pkey));
+        pkey.vsId = static_cast<std::uint32_t>(vsId);
+        pkey.psId = static_cast<std::uint32_t>(psId);
+        pkey.vertexLayoutHash = cachedVertexLayoutHash_;
+        pkey.topology = static_cast<std::uint32_t>(map_topology(pt));
+        pkey.cullMode = renderStates_[D3DRS_CULLMODE];
+        pkey.fillMode = renderStates_[D3DRS_FILLMODE];
+        pkey.blendEnable = renderStates_[D3DRS_ALPHABLENDENABLE] ? 1u : 0u;
+        if (pkey.blendEnable) {
+            pkey.srcBlend = renderStates_[D3DRS_SRCBLEND];
+            pkey.dstBlend = renderStates_[D3DRS_DESTBLEND];
+            pkey.blendOp = renderStates_[D3DRS_BLENDOP];
+        }
+        pkey.colorWriteMask = renderStates_[D3DRS_COLORWRITEENABLE] & 0x0Fu;
+        pkey.depthTest = (activeDepthFormat_ != VK_FORMAT_UNDEFINED && renderStates_[D3DRS_ZENABLE]) ? 1u : 0u;
+        pkey.depthWrite = (activeDepthFormat_ != VK_FORMAT_UNDEFINED && renderStates_[D3DRS_ZWRITEENABLE]) ? 1u : 0u;
+        if (pkey.depthTest) {
+            pkey.depthFunc = renderStates_[D3DRS_ZFUNC];
+        }
+        pkey.stencilEnable = (vk_format_has_stencil(activeDepthFormat_) && renderStates_[D3DRS_STENCILENABLE]) ? 1u : 0u;
+        if (pkey.stencilEnable) {
+            pkey.stencilFail = renderStates_[D3DRS_STENCILFAIL];
+            pkey.stencilZFail = renderStates_[D3DRS_STENCILZFAIL];
+            pkey.stencilPass = renderStates_[D3DRS_STENCILPASS];
+            pkey.stencilFunc = renderStates_[D3DRS_STENCILFUNC];
+            pkey.stencilMask = renderStates_[D3DRS_STENCILMASK];
+            pkey.stencilWriteMask = renderStates_[D3DRS_STENCILWRITEMASK];
+        }
+        pkey.renderPass = activeRenderPass_;
+
+        cachedPipeline_ = get_or_create_pipeline(pkey, cachedBindings_, cachedBindingCount_,
+                                                 cachedAttrs_, cachedAttrCount_);
+        cachedPrimType_ = pt;
+        pipelineDirty_ = false;
+    }
+    VkPipeline pipe = cachedPipeline_;
     if (pipe == VK_NULL_U64) return false;
 
-    // Build uniform buffers on the stack (fast L1 cache) and upload only changed CBs.
-    FrameCB fcb{};
-    LightMaterialCB lcb{};
-    EffectCB ecb{};
-    DynLightCB dcb{};
-
     const bool customVs = (currentVertexShader_ & 1u) != 0u;
-    mat4_identity(ecb.gEnvRotate);
-    ecb.gEnvParams[0] = 5.0f;
-    ecb.gEnvParams[1] = 30.0f;
-    mat4_identity(dcb.gMatLightmapOrientationT);
-
-    if (customVs) {
-        // Map exact per-shader D3D8 vs.1.0 constant register layouts recovered from
-        // rend_dxg.dll (dxg_program_sources.cpp / setup_dxg_mega_shader_100065e0).
-        switch (vsId) {
-        case ShaderId::CarMegaVS:
-            mat4_transpose(&vsConstants_[0][0], fcb.gMatWorld);
-            mat4_transpose(&vsConstants_[4][0], fcb.gMatWorldView);
-            mat4_transpose(&vsConstants_[8][0], fcb.gMatViewProject);
-            mat4_transpose(&vsConstants_[12][0], fcb.gMatWorldViewProject);
-            std::memcpy(lcb.gLightDir, vsConstants_[16], 4 * sizeof(float));
-            lcb.gLightDir[3] = 1.0f;
-            std::memcpy(lcb.gLightAmbient, vsConstants_[17], 4 * sizeof(float));
-            std::memcpy(lcb.gLightDiffuse, vsConstants_[18], 4 * sizeof(float));
-            std::memcpy(fcb.gEyePosition, vsConstants_[19], 4 * sizeof(float));
-            ecb.gEnvParams[0] = (vsConstants_[20][0] > 0.0f) ? vsConstants_[20][0] : 5.0f;
-            mat4_transpose(&vsConstants_[21][0], ecb.gEnvRotate);
-            mat4_transpose(&vsConstants_[25][0], dcb.gMatLightmapOrientationT);
-            std::memcpy(dcb.gLightmapPos, vsConstants_[29], 4 * sizeof(float));
-            dcb.gDynFadeParams[0] = vsConstants_[30][0];  // beginFadeVal
-            dcb.gDynFadeParams[1] = vsConstants_[31][0];  // beginFadeValRecip
-            dcb.gDynFadeParams[2] = vsConstants_[32][0];  // startU
-            dcb.gDynFadeParams[3] = vsConstants_[33][0];  // startV
-            dcb.gDynScaleParams[0] = vsConstants_[34][0]; // invTexSizeU
-            dcb.gDynScaleParams[1] = vsConstants_[35][0]; // invTexSizeV
-            dcb.gDynScaleParams[2] = vsConstants_[36][0]; // invViewportSizeU
-            dcb.gDynScaleParams[3] = vsConstants_[37][0]; // invViewportSizeV
-            break;
-        case ShaderId::Fx0EnvMapOnlyVS:
-        case ShaderId::Fx0EnvMapShinyVS:
-        case ShaderId::Fx1BumpEnvLumVS:
-        case ShaderId::Fx1BumpEnvNoLumVS:
-            mat4_transpose(&vsConstants_[0][0], fcb.gMatWorld);
-            mat4_transpose(&vsConstants_[4][0], fcb.gMatViewProject);
-            std::memcpy(fcb.gEyePosition, vsConstants_[8], 4 * sizeof(float));
-            if ((vsId == ShaderId::Fx0EnvMapOnlyVS || vsId == ShaderId::Fx0EnvMapShinyVS) &&
-                vsConstants_[9][0] > 0.0f) {
-                ecb.gEnvParams[0] = vsConstants_[9][0];
-            }
-            mat4_transpose(&vsConstants_[10][0], ecb.gEnvRotate);
-            mat4_transpose(&vsConstants_[14][0], fcb.gMatWorldViewProject);
-            mat4_transpose(&vsConstants_[18][0], fcb.gMatWorldView);
-            lcb.gLightDir[3] = 1.0f;
-            break;
-        case ShaderId::Fx2DynLightVS:
-            mat4_transpose(&vsConstants_[0][0], fcb.gMatWorldViewProject);
-            mat4_transpose(&vsConstants_[8][0], dcb.gMatLightmapOrientationT);
-            std::memcpy(dcb.gLightmapPos, vsConstants_[12], 4 * sizeof(float));
-            dcb.gDynFadeParams[0] = vsConstants_[13][0];  // beginFadeVal
-            dcb.gDynFadeParams[1] = vsConstants_[14][0];  // beginFadeValRecip
-            dcb.gDynFadeParams[2] = vsConstants_[15][0];  // startU
-            dcb.gDynFadeParams[3] = vsConstants_[16][0];  // startV
-            dcb.gDynScaleParams[0] = vsConstants_[17][0]; // invTexSizeU
-            dcb.gDynScaleParams[1] = vsConstants_[18][0]; // invTexSizeV
-            dcb.gDynScaleParams[2] = vsConstants_[19][0]; // invViewportSizeU
-            dcb.gDynScaleParams[3] = vsConstants_[20][0]; // invViewportSizeV
-            mat4_transpose(&vsConstants_[21][0], fcb.gMatWorldView);
-            lcb.gLightDir[3] = 1.0f;
-            break;
-        case ShaderId::Fx3WithShinyVS:
-        case ShaderId::Fx3NoShinyVS:
-            mat4_transpose(&vsConstants_[0][0], fcb.gMatWorld);
-            mat4_transpose(&vsConstants_[4][0], fcb.gMatWorldViewProject);
-            std::memcpy(lcb.gLightDir, vsConstants_[8], 4 * sizeof(float));
-            lcb.gLightDir[3] = 1.0f;
-            std::memcpy(lcb.gLightAmbient, vsConstants_[9], 4 * sizeof(float));
-            std::memcpy(lcb.gLightDiffuse, vsConstants_[10], 4 * sizeof(float));
-            mat4_transpose(&vsConstants_[12][0], fcb.gMatWorldView);
-            break;
-        case ShaderId::ShadowVolumeVS:
-            mat4_transpose(&vsConstants_[0][0], fcb.gMatWorldViewProject);
-            std::memcpy(lcb.gLightDir, vsConstants_[4], 4 * sizeof(float));
-            lcb.gLightDir[3] = 1.0f;
-            if (vsConstants_[60][0] > 0.0f) ecb.gEnvParams[1] = vsConstants_[60][0];
-            break;
-        default:
-            mat4_transpose(&vsConstants_[0][0], fcb.gMatWorld);
-            mat4_transpose(&vsConstants_[4][0], fcb.gMatWorldView);
-            mat4_transpose(&vsConstants_[8][0], fcb.gMatViewProject);
-            mat4_transpose(&vsConstants_[12][0], fcb.gMatWorldViewProject);
-            std::memcpy(fcb.gEyePosition, vsConstants_[19], 4 * sizeof(float));
-            lcb.gLightDir[3] = 1.0f;
-            break;
-        }
-    } else {
-        if (ffpMatricesDirty_) {
-            mat4_mul(matWorld_, matView_, cachedMatWorldView_);
-            mat4_mul(matView_, matProj_, cachedMatViewProj_);
-            mat4_mul(cachedMatWorldView_, matProj_, cachedMatWorldViewProj_);
-            cachedEyePos_[0] = -(matView_[12] * matView_[0] + matView_[13] * matView_[1] + matView_[14] * matView_[2]);
-            cachedEyePos_[1] = -(matView_[12] * matView_[4] + matView_[13] * matView_[5] + matView_[14] * matView_[6]);
-            cachedEyePos_[2] = -(matView_[12] * matView_[8] + matView_[13] * matView_[9] + matView_[14] * matView_[10]);
-            cachedEyePos_[3] = 1.0f;
-            ffpMatricesDirty_ = false;
-        }
-        std::memcpy(fcb.gMatWorld, matWorld_, sizeof(matWorld_));
-        std::memcpy(fcb.gMatWorldView, cachedMatWorldView_, sizeof(cachedMatWorldView_));
-        std::memcpy(fcb.gMatViewProject, cachedMatViewProj_, sizeof(cachedMatViewProj_));
-        std::memcpy(fcb.gMatWorldViewProject, cachedMatWorldViewProj_, sizeof(cachedMatWorldViewProj_));
-        std::memcpy(fcb.gEyePosition, cachedEyePos_, sizeof(cachedEyePos_));
-    }
-
-    fcb.gFogParams[0] = dword_to_float(renderStates_[D3DRS_FOGSTART]);
-    fcb.gFogParams[1] = dword_to_float(renderStates_[D3DRS_FOGEND]);
-    fcb.gFogParams[2] = dword_to_float(renderStates_[D3DRS_FOGDENSITY]);
-    const bool fogOn = renderStates_[D3DRS_FOGENABLE] != 0u;
-    const DWORD fogMode = renderStates_[D3DRS_FOGTABLEMODE] != D3DFOG_NONE
-                              ? renderStates_[D3DRS_FOGTABLEMODE]
-                              : renderStates_[D3DRS_FOGVERTEXMODE];
-    fcb.gFogParams[3] = fogOn ? static_cast<float>(fogMode) : 0.0f;
-    unpack_d3dcolor(renderStates_[D3DRS_FOGCOLOR], fcb.gFogColor);
-
-    const float rtW = static_cast<float>((std::max)(1u, current_rt_width()));
-    const float rtH = static_cast<float>((std::max)(1u, current_rt_height()));
-    const float vpW = static_cast<float>(viewport_.Width > 0 ? viewport_.Width : current_rt_width());
-    const float vpH = static_cast<float>(viewport_.Height > 0 ? viewport_.Height : current_rt_height());
-    // D3DFVF_XYZRHW (Ui2dVS) vertices are already in render-target pixel coordinates
-    // (NR2003 already adds viewport_.X/Y). Use full render-target dimensions for
-    // gViewportParams and VkViewport so XYZRHW is not double-shifted, while keeping
-    // the scissor rect set to viewport_.
-    if (vsId == ShaderId::Ui2dVS || vsId == ShaderId::VolumetricSmokeVS) {
-        fcb.gViewportParams[0] = rtW;
-        fcb.gViewportParams[1] = rtH;
-        fcb.gViewportParams[2] = 1.0f / rtW;
-        fcb.gViewportParams[3] = 1.0f / rtH;
-    } else {
-        fcb.gViewportParams[0] = vpW;
-        fcb.gViewportParams[1] = vpH;
-        fcb.gViewportParams[2] = 1.0f / vpW;
-        fcb.gViewportParams[3] = 1.0f / vpH;
-    }
-
-    // Light & Material CB (FFP path; custom VS already populated its lighting constants above).
-    const bool lightingOn = !customVs && (renderStates_[D3DRS_LIGHTING] != 0u);
-    bool anyLight = false;
-    if (!customVs) {
-        unpack_d3dcolor(renderStates_[D3DRS_AMBIENT], lcb.gLightAmbient);
-        for (std::uint32_t i = 0; i < 8u; ++i) {
-            if (lightEnabled_[i]) {
-                anyLight = true;
-                lcb.gLightDir[0] = -lights_[i].Direction.x;
-                lcb.gLightDir[1] = -lights_[i].Direction.y;
-                lcb.gLightDir[2] = -lights_[i].Direction.z;
-                lcb.gLightDiffuse[0] = lights_[i].Diffuse.r;
-                lcb.gLightDiffuse[1] = lights_[i].Diffuse.g;
-                lcb.gLightDiffuse[2] = lights_[i].Diffuse.b;
-                lcb.gLightDiffuse[3] = lights_[i].Diffuse.a;
-                lcb.gLightAmbient[0] += lights_[i].Ambient.r;
-                lcb.gLightAmbient[1] += lights_[i].Ambient.g;
-                lcb.gLightAmbient[2] += lights_[i].Ambient.b;
-                break;
-            }
-        }
-        lcb.gLightDir[3] = (lightingOn && anyLight) ? 1.0f : 0.0f;
-    }
-    if (customVs || (lightingOn && anyLight)) {
-        lcb.gMaterialDiffuse[0] = material_.Diffuse.r;
-        lcb.gMaterialDiffuse[1] = material_.Diffuse.g;
-        lcb.gMaterialDiffuse[2] = material_.Diffuse.b;
-        lcb.gMaterialDiffuse[3] = material_.Diffuse.a;
-    } else {
-        lcb.gMaterialDiffuse[0] = 1.0f;
-        lcb.gMaterialDiffuse[1] = 1.0f;
-        lcb.gMaterialDiffuse[2] = 1.0f;
-        lcb.gMaterialDiffuse[3] = 1.0f;
-    }
-    lcb.gMaterialEmissive[0] = material_.Emissive.r;
-    lcb.gMaterialEmissive[1] = material_.Emissive.g;
-    lcb.gMaterialEmissive[2] = material_.Emissive.b;
-    if (renderStates_[D3DRS_ALPHATESTENABLE] != 0u) {
-        const DWORD alphaFunc = renderStates_[D3DRS_ALPHAFUNC];
-        const float ref = static_cast<float>(renderStates_[D3DRS_ALPHAREF] & 0xFFu);
-        if (alphaFunc == D3DCMP_ALWAYS) {
-            lcb.gMaterialEmissive[3] = -1.0f;
-        } else if (alphaFunc == D3DCMP_GREATER) {
-            lcb.gMaterialEmissive[3] = (ref + 0.5f) / 255.0f;
-        } else {
-            lcb.gMaterialEmissive[3] = ref / 255.0f;
-        }
-    } else {
-        lcb.gMaterialEmissive[3] = -1.0f;
-    }
-
-    auto stage_uses_texture = [&](std::uint32_t s) -> bool {
-        if (!boundTextures_[s]) return false;
-        const DWORD cop = tss_[s][D3DTSS_COLOROP];
-        if (cop == D3DTOP_DISABLE) return false;
-        const DWORD ca1 = tss_[s][D3DTSS_COLORARG1] & D3DTA_SELECTMASK;
-        const DWORD ca2 = tss_[s][D3DTSS_COLORARG2] & D3DTA_SELECTMASK;
-        bool colorUsesTex = false;
-        if (cop == D3DTOP_SELECTARG1) colorUsesTex = (ca1 == D3DTA_TEXTURE);
-        else if (cop == D3DTOP_SELECTARG2) colorUsesTex = (ca2 == D3DTA_TEXTURE);
-        else colorUsesTex = (ca1 == D3DTA_TEXTURE || ca2 == D3DTA_TEXTURE);
-        if (colorUsesTex) return true;
-        const bool hasTexCoords = ((currentVertexShader_ & 1u) != 0u) ||
-                                  (((currentVertexShader_ & D3DFVF_TEXCOUNT_MASK) >> D3DFVF_TEXCOUNT_SHIFT) > 0u);
-        if (!hasTexCoords) return false;
-        const DWORD aop = tss_[s][D3DTSS_ALPHAOP];
-        if (aop == D3DTOP_DISABLE) return false;
-        const DWORD aa1 = tss_[s][D3DTSS_ALPHAARG1] & D3DTA_SELECTMASK;
-        const DWORD aa2 = tss_[s][D3DTSS_ALPHAARG2] & D3DTA_SELECTMASK;
-        if (aop == D3DTOP_SELECTARG1) return aa1 == D3DTA_TEXTURE;
-        if (aop == D3DTOP_SELECTARG2) return aa2 == D3DTA_TEXTURE;
-        return (aa1 == D3DTA_TEXTURE || aa2 == D3DTA_TEXTURE);
-    };
-    std::uint32_t stage0Mode = 0u;
-    if (stage_uses_texture(0u)) {
-        const DWORD cop0 = tss_[0][D3DTSS_COLOROP];
-        const DWORD ca1_0 = tss_[0][D3DTSS_COLORARG1] & D3DTA_SELECTMASK;
-        const DWORD aop0 = tss_[0][D3DTSS_ALPHAOP];
-        const DWORD aa1_0 = tss_[0][D3DTSS_ALPHAARG1] & D3DTA_SELECTMASK;
-        const DWORD aa2_0 = tss_[0][D3DTSS_ALPHAARG2] & D3DTA_SELECTMASK;
-        const bool alphaUsesTfactor =
-            (aop0 == D3DTOP_SELECTARG1 && aa1_0 == D3DTA_TFACTOR) ||
-            (aop0 == D3DTOP_SELECTARG2 && aa2_0 == D3DTA_TFACTOR) ||
-            ((aop0 == D3DTOP_MODULATE || aop0 == D3DTOP_MODULATE2X) &&
-             (aa1_0 == D3DTA_TFACTOR || aa2_0 == D3DTA_TFACTOR));
-        if (alphaUsesTfactor) {
-            if (aop0 == D3DTOP_MODULATE2X) {
-                stage0Mode = 5u; // COLOR=MODULATE, ALPHA=MODULATE2X(TEX0, TFACTOR) (windshield dirt)
-            } else if (aop0 == D3DTOP_MODULATE) {
-                stage0Mode = 4u; // COLOR=MODULATE, ALPHA=MODULATE(TEX0, TFACTOR)
-            } else {
-                stage0Mode = 6u; // COLOR=MODULATE, ALPHA=TFACTOR
-            }
-        } else if (cop0 == D3DTOP_SELECTARG1 && ca1_0 == D3DTA_TEXTURE) {
-            stage0Mode = 2u; // SELECTARG1 texture (shadow-atlas mode 2)
-        } else if (cop0 == D3DTOP_SELECTARG1 && ca1_0 == D3DTA_DIFFUSE &&
-                   aop0 == D3DTOP_SELECTARG1 && aa1_0 == D3DTA_TEXTURE) {
-            stage0Mode = 3u; // COLOR=DIFFUSE, ALPHA=TEXTURE (shadow-atlas silhouette mode 1)
-        } else {
-            stage0Mode = 1u; // MODULATE (default)
-        }
-    }
-    lcb.gStageConfig[0] = stage0Mode;
-    lcb.gStageConfig[1] = stage_uses_texture(1u) ? 1u : 0u;
-    lcb.gStageConfig[2] = map_ffp_op(tss_[1][D3DTSS_COLOROP]);
-    lcb.gStageConfig[3] = map_ffp_op(tss_[1][D3DTSS_ALPHAOP]);
-    unpack_d3dcolor(renderStates_[D3DRS_TEXTUREFACTOR], lcb.gTextureFactor);
-
-    // Effect CB (bump envmat, shadow volume tint; envRotate/envParams populated above)
-    ecb.gBumpEnvMat[0] = dword_to_float(tss_[0][D3DTSS_BUMPENVMAT00]);
-    ecb.gBumpEnvMat[1] = dword_to_float(tss_[0][D3DTSS_BUMPENVMAT01]);
-    ecb.gBumpEnvMat[2] = dword_to_float(tss_[0][D3DTSS_BUMPENVMAT10]);
-    ecb.gBumpEnvMat[3] = dword_to_float(tss_[0][D3DTSS_BUMPENVMAT11]);
-    ecb.gBumpLumParams[0] = dword_to_float(tss_[0][D3DTSS_BUMPENVLSCALE]);
-    ecb.gBumpLumParams[1] = dword_to_float(tss_[0][D3DTSS_BUMPENVLOFFSET]);
-    unpack_d3dcolor(renderStates_[D3DRS_TEXTUREFACTOR], ecb.gShadowColor);
-
-    // Track main 3D scene camera/projection/lighting for XeGTAO & Real-Time Reflections.
-    if (isMainBackbuffer && vsId != ShaderId::Ui2dVS &&
-        std::fabs(matProj_[0]) > 0.01f && std::fabs(matProj_[5]) > 0.01f && matProj_[11] > 0.5f &&
-        vpW >= static_cast<float>(swapchainExtent_.width) * 0.5f &&
-        vpH >= static_cast<float>(swapchainExtent_.height) * 0.5f) {
-        rendered3dThisFrame_ = true;
-        std::memcpy(last3dProj_, matProj_, sizeof(last3dProj_));
-        std::memcpy(last3dViewProj_, fcb.gMatViewProject, sizeof(last3dViewProj_));
-        std::memcpy(last3dEyePos_, fcb.gEyePosition, sizeof(last3dEyePos_));
-        last3dViewport_ = viewport_;
-        const float lSq = lcb.gLightDir[0] * lcb.gLightDir[0] +
-                          lcb.gLightDir[1] * lcb.gLightDir[1] +
-                          lcb.gLightDir[2] * lcb.gLightDir[2];
-        if (lSq > 1e-6f) {
-            std::memcpy(last3dLightDir_, lcb.gLightDir, sizeof(last3dLightDir_));
-        }
-    }
-
-    // Volumetric Smoke: soft-particle depth fade & animation parameters in unused EffectCB slots.
     const bool useSmokeSoftDepth =
         (psId == ShaderId::VolumetricSmokePS && isMainBackbuffer &&
          depthCopiedForSmokeThisFrame_ && depthCopyView_ != VK_NULL_U64);
-    if (psId == ShaderId::VolumetricSmokePS) {
-        ecb.gEnvParams[2] = 1.5f;
-        ecb.gEnvParams[3] = static_cast<float>(GetTickCount64() - startTickMs_) * 0.001f;
-        ecb.gBumpLumParams[2] = matProj_[10];
-        ecb.gBumpLumParams[3] = matProj_[14];
-        lcb.gStageConfig[1] = useSmokeSoftDepth ? 1u : 0u;
-    }
+    const bool needFrameCb = frameCbDirty_ || !cmdState_.hasCb[0];
+    const bool needLightCb = lightCbDirty_ || !cmdState_.hasCb[1];
+    const bool needEffectCb = effectCbDirty_ || !cmdState_.hasCb[2] || (psId == ShaderId::VolumetricSmokePS);
+    const bool needDynLightCb = dynLightCbDirty_ || !cmdState_.hasCb[3];
 
-    // Upload only changed constant buffers into the per-frame uniform ring.
     auto upload_cb_if_changed = [&](std::uint32_t idx, const void* src, void* cached, VkDeviceSize bytes) -> bool {
         if (!cmdState_.hasCb[idx] || std::memcmp(src, cached, static_cast<std::size_t>(bytes)) != 0) {
             VkDeviceSize off = 0u;
@@ -6325,36 +6341,380 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
         }
         return true;
     };
-    if (!upload_cb_if_changed(0u, &fcb, &cmdState_.cb0, sizeof(FrameCB))) return false;
-    if (!upload_cb_if_changed(1u, &lcb, &cmdState_.cb1, sizeof(LightMaterialCB))) return false;
-    if (!upload_cb_if_changed(2u, &ecb, &cmdState_.cb2, sizeof(EffectCB))) return false;
-    if (!upload_cb_if_changed(3u, &dcb, &cmdState_.cb3, sizeof(DynLightCB))) return false;
 
-    // Look up (or allocate/write once) descriptor set keyed solely by canonicalized (views[4], samplers[4]).
-    VkDescSetCacheKey dkey{};
-    for (std::uint32_t s = 0; s < kMaxTexStages; ++s) {
-        const bool isFeedbackRt = (boundTextures_[s] != nullptr && boundTextures_[s] == activeRtTex);
-        const bool hasTex = (!isFeedbackRt && boundTextures_[s] && boundTextures_[s]->view() != VK_NULL_U64);
-        dkey.views[s] = hasTex ? boundTextures_[s]->view() : defaultWhiteView_;
-        dkey.samplers[s] = hasTex ? get_or_create_sampler(s) : defaultSampler_;
-    }
-    if (psId == ShaderId::CarMegaPS || psId == ShaderId::Fx0EnvMapOnlyPS || psId == ShaderId::Fx0EnvMapShinyPS) {
-        if (boundTextures_[0] != nullptr && boundTextures_[0] != activeRtTex &&
-            boundTextures_[0]->view() != VK_NULL_U64 && boundTextures_[0] != lastStaticEnvMap_) {
-            if (lastStaticEnvMap_) lastStaticEnvMap_->Release();
-            lastStaticEnvMap_ = boundTextures_[0];
-            lastStaticEnvMap_->AddRef();
+    const float rtW = static_cast<float>((std::max)(1u, current_rt_width()));
+    const float rtH = static_cast<float>((std::max)(1u, current_rt_height()));
+    const float vpW = static_cast<float>(viewport_.Width > 0 ? viewport_.Width : current_rt_width());
+    const float vpH = static_cast<float>(viewport_.Height > 0 ? viewport_.Height : current_rt_height());
+
+    // b0: FrameCB (only pack & upload when dirty)
+    if (needFrameCb) {
+        FrameCB fcb{};
+        if (customVs) {
+            switch (vsId) {
+            case ShaderId::CarMegaVS:
+                mat4_transpose(&vsConstants_[0][0], fcb.gMatWorld);
+                mat4_transpose(&vsConstants_[4][0], fcb.gMatWorldView);
+                mat4_transpose(&vsConstants_[8][0], fcb.gMatViewProject);
+                mat4_transpose(&vsConstants_[12][0], fcb.gMatWorldViewProject);
+                std::memcpy(fcb.gEyePosition, vsConstants_[19], 4 * sizeof(float));
+                break;
+            case ShaderId::Fx0EnvMapOnlyVS:
+            case ShaderId::Fx0EnvMapShinyVS:
+            case ShaderId::Fx1BumpEnvLumVS:
+            case ShaderId::Fx1BumpEnvNoLumVS:
+                mat4_transpose(&vsConstants_[0][0], fcb.gMatWorld);
+                mat4_transpose(&vsConstants_[4][0], fcb.gMatViewProject);
+                std::memcpy(fcb.gEyePosition, vsConstants_[8], 4 * sizeof(float));
+                mat4_transpose(&vsConstants_[14][0], fcb.gMatWorldViewProject);
+                mat4_transpose(&vsConstants_[18][0], fcb.gMatWorldView);
+                break;
+            case ShaderId::Fx2DynLightVS:
+                mat4_transpose(&vsConstants_[0][0], fcb.gMatWorldViewProject);
+                mat4_transpose(&vsConstants_[21][0], fcb.gMatWorldView);
+                break;
+            case ShaderId::Fx3WithShinyVS:
+            case ShaderId::Fx3NoShinyVS:
+                mat4_transpose(&vsConstants_[0][0], fcb.gMatWorld);
+                mat4_transpose(&vsConstants_[4][0], fcb.gMatWorldViewProject);
+                mat4_transpose(&vsConstants_[12][0], fcb.gMatWorldView);
+                break;
+            case ShaderId::ShadowVolumeVS:
+                mat4_transpose(&vsConstants_[0][0], fcb.gMatWorldViewProject);
+                break;
+            default:
+                mat4_transpose(&vsConstants_[0][0], fcb.gMatWorld);
+                mat4_transpose(&vsConstants_[4][0], fcb.gMatWorldView);
+                mat4_transpose(&vsConstants_[8][0], fcb.gMatViewProject);
+                mat4_transpose(&vsConstants_[12][0], fcb.gMatWorldViewProject);
+                std::memcpy(fcb.gEyePosition, vsConstants_[19], 4 * sizeof(float));
+                break;
+            }
+        } else {
+            if (ffpMatricesDirty_) {
+                mat4_mul(matWorld_, matView_, cachedMatWorldView_);
+                mat4_mul(matView_, matProj_, cachedMatViewProj_);
+                mat4_mul(cachedMatWorldView_, matProj_, cachedMatWorldViewProj_);
+                cachedEyePos_[0] = -(matView_[12] * matView_[0] + matView_[13] * matView_[1] + matView_[14] * matView_[2]);
+                cachedEyePos_[1] = -(matView_[12] * matView_[4] + matView_[13] * matView_[5] + matView_[14] * matView_[6]);
+                cachedEyePos_[2] = -(matView_[12] * matView_[8] + matView_[13] * matView_[9] + matView_[14] * matView_[10]);
+                cachedEyePos_[3] = 1.0f;
+                ffpMatricesDirty_ = false;
+            }
+            if (vsId == ShaderId::VolumetricSmokeVS) {
+                // Inverse view matrix (3x3 transpose + eyePos in row 3) for world-anchored 3D FBM.
+                fcb.gMatWorld[0]  = matView_[0];  fcb.gMatWorld[1]  = matView_[4];  fcb.gMatWorld[2]  = matView_[8];  fcb.gMatWorld[3]  = 0.0f;
+                fcb.gMatWorld[4]  = matView_[1];  fcb.gMatWorld[5]  = matView_[5];  fcb.gMatWorld[6]  = matView_[9];  fcb.gMatWorld[7]  = 0.0f;
+                fcb.gMatWorld[8]  = matView_[2];  fcb.gMatWorld[9]  = matView_[6];  fcb.gMatWorld[10] = matView_[10]; fcb.gMatWorld[11] = 0.0f;
+                fcb.gMatWorld[12] = cachedEyePos_[0];
+                fcb.gMatWorld[13] = cachedEyePos_[1];
+                fcb.gMatWorld[14] = cachedEyePos_[2];
+                fcb.gMatWorld[15] = 1.0f;
+
+                const float* projSrc = (std::fabs(last3dProj_[0]) > 0.01f) ? last3dProj_ : matProj_;
+                fcb.gMatWorldView[0] = (std::fabs(projSrc[0]) > 1e-5f) ? (1.0f / projSrc[0]) : 0.75f;
+                fcb.gMatWorldView[5] = (std::fabs(projSrc[5]) > 1e-5f) ? (1.0f / projSrc[5]) : 0.56f;
+            } else {
+                std::memcpy(fcb.gMatWorld, matWorld_, sizeof(matWorld_));
+                std::memcpy(fcb.gMatWorldView, cachedMatWorldView_, sizeof(cachedMatWorldView_));
+            }
+            std::memcpy(fcb.gMatViewProject, cachedMatViewProj_, sizeof(cachedMatViewProj_));
+            std::memcpy(fcb.gMatWorldViewProject, cachedMatWorldViewProj_, sizeof(cachedMatWorldViewProj_));
+            std::memcpy(fcb.gEyePosition, cachedEyePos_, sizeof(cachedEyePos_));
         }
-        if (modernOpts_.enableRealtimeReflections && rtReflectReady_ && rtReflectView_ != VK_NULL_U64) {
-            dkey.views[0] = rtReflectView_;
-            dkey.samplers[0] = linearClampSampler_;
+
+        fcb.gFogParams[0] = dword_to_float(renderStates_[D3DRS_FOGSTART]);
+        fcb.gFogParams[1] = dword_to_float(renderStates_[D3DRS_FOGEND]);
+        fcb.gFogParams[2] = dword_to_float(renderStates_[D3DRS_FOGDENSITY]);
+        const bool fogOn = renderStates_[D3DRS_FOGENABLE] != 0u;
+        const DWORD fogMode = renderStates_[D3DRS_FOGTABLEMODE] != D3DFOG_NONE
+                                  ? renderStates_[D3DRS_FOGTABLEMODE]
+                                  : renderStates_[D3DRS_FOGVERTEXMODE];
+        fcb.gFogParams[3] = fogOn ? static_cast<float>(fogMode) : 0.0f;
+        unpack_d3dcolor(renderStates_[D3DRS_FOGCOLOR], fcb.gFogColor);
+
+        if (vsId == ShaderId::Ui2dVS || vsId == ShaderId::VolumetricSmokeVS) {
+            fcb.gViewportParams[0] = rtW;
+            fcb.gViewportParams[1] = rtH;
+            fcb.gViewportParams[2] = 1.0f / rtW;
+            fcb.gViewportParams[3] = 1.0f / rtH;
+        } else {
+            fcb.gViewportParams[0] = vpW;
+            fcb.gViewportParams[1] = vpH;
+            fcb.gViewportParams[2] = 1.0f / vpW;
+            fcb.gViewportParams[3] = 1.0f / vpH;
+        }
+        if (!upload_cb_if_changed(0u, &fcb, &cmdState_.cb0, sizeof(FrameCB))) return false;
+        frameCbDirty_ = false;
+    }
+
+    // b1: LightMaterialCB (only pack & upload when dirty)
+    if (needLightCb) {
+        LightMaterialCB lcb{};
+        if (customVs) {
+            switch (vsId) {
+            case ShaderId::CarMegaVS:
+                std::memcpy(lcb.gLightDir, vsConstants_[16], 4 * sizeof(float));
+                lcb.gLightDir[3] = 1.0f;
+                std::memcpy(lcb.gLightAmbient, vsConstants_[17], 4 * sizeof(float));
+                std::memcpy(lcb.gLightDiffuse, vsConstants_[18], 4 * sizeof(float));
+                break;
+            case ShaderId::Fx3WithShinyVS:
+            case ShaderId::Fx3NoShinyVS:
+                std::memcpy(lcb.gLightDir, vsConstants_[8], 4 * sizeof(float));
+                lcb.gLightDir[3] = 1.0f;
+                std::memcpy(lcb.gLightAmbient, vsConstants_[9], 4 * sizeof(float));
+                std::memcpy(lcb.gLightDiffuse, vsConstants_[10], 4 * sizeof(float));
+                break;
+            case ShaderId::ShadowVolumeVS:
+                std::memcpy(lcb.gLightDir, vsConstants_[4], 4 * sizeof(float));
+                lcb.gLightDir[3] = 1.0f;
+                break;
+            default:
+                lcb.gLightDir[3] = 1.0f;
+                break;
+            }
+        }
+
+        const bool lightingOn = !customVs && (renderStates_[D3DRS_LIGHTING] != 0u);
+        bool anyLight = false;
+        if (!customVs) {
+            unpack_d3dcolor(renderStates_[D3DRS_AMBIENT], lcb.gLightAmbient);
+            for (std::uint32_t i = 0; i < 8u; ++i) {
+                if (lightEnabled_[i]) {
+                    anyLight = true;
+                    lcb.gLightDir[0] = -lights_[i].Direction.x;
+                    lcb.gLightDir[1] = -lights_[i].Direction.y;
+                    lcb.gLightDir[2] = -lights_[i].Direction.z;
+                    lcb.gLightDiffuse[0] = lights_[i].Diffuse.r;
+                    lcb.gLightDiffuse[1] = lights_[i].Diffuse.g;
+                    lcb.gLightDiffuse[2] = lights_[i].Diffuse.b;
+                    lcb.gLightDiffuse[3] = lights_[i].Diffuse.a;
+                    lcb.gLightAmbient[0] += lights_[i].Ambient.r;
+                    lcb.gLightAmbient[1] += lights_[i].Ambient.g;
+                    lcb.gLightAmbient[2] += lights_[i].Ambient.b;
+                    break;
+                }
+            }
+            lcb.gLightDir[3] = (lightingOn && anyLight) ? 1.0f : 0.0f;
+        }
+        if (customVs || (lightingOn && anyLight)) {
+            lcb.gMaterialDiffuse[0] = material_.Diffuse.r;
+            lcb.gMaterialDiffuse[1] = material_.Diffuse.g;
+            lcb.gMaterialDiffuse[2] = material_.Diffuse.b;
+            lcb.gMaterialDiffuse[3] = material_.Diffuse.a;
+        } else {
+            lcb.gMaterialDiffuse[0] = 1.0f;
+            lcb.gMaterialDiffuse[1] = 1.0f;
+            lcb.gMaterialDiffuse[2] = 1.0f;
+            lcb.gMaterialDiffuse[3] = 1.0f;
+        }
+        lcb.gMaterialEmissive[0] = material_.Emissive.r;
+        lcb.gMaterialEmissive[1] = material_.Emissive.g;
+        lcb.gMaterialEmissive[2] = material_.Emissive.b;
+        if (renderStates_[D3DRS_ALPHATESTENABLE] != 0u) {
+            const DWORD alphaFunc = renderStates_[D3DRS_ALPHAFUNC];
+            const float ref = static_cast<float>(renderStates_[D3DRS_ALPHAREF] & 0xFFu);
+            if (alphaFunc == D3DCMP_ALWAYS) {
+                lcb.gMaterialEmissive[3] = -1.0f;
+            } else if (alphaFunc == D3DCMP_GREATER) {
+                lcb.gMaterialEmissive[3] = (ref + 0.5f) / 255.0f;
+            } else {
+                lcb.gMaterialEmissive[3] = ref / 255.0f;
+            }
+        } else {
+            lcb.gMaterialEmissive[3] = -1.0f;
+        }
+
+        auto stage_uses_texture = [&](std::uint32_t s) -> bool {
+            if (!boundTextures_[s]) return false;
+            const DWORD cop = tss_[s][D3DTSS_COLOROP];
+            if (cop == D3DTOP_DISABLE) return false;
+            const DWORD ca1 = tss_[s][D3DTSS_COLORARG1] & D3DTA_SELECTMASK;
+            const DWORD ca2 = tss_[s][D3DTSS_COLORARG2] & D3DTA_SELECTMASK;
+            bool colorUsesTex = false;
+            if (cop == D3DTOP_SELECTARG1) colorUsesTex = (ca1 == D3DTA_TEXTURE);
+            else if (cop == D3DTOP_SELECTARG2) colorUsesTex = (ca2 == D3DTA_TEXTURE);
+            else colorUsesTex = (ca1 == D3DTA_TEXTURE || ca2 == D3DTA_TEXTURE);
+            if (colorUsesTex) return true;
+            const bool hasTexCoords = ((currentVertexShader_ & 1u) != 0u) ||
+                                      (((currentVertexShader_ & D3DFVF_TEXCOUNT_MASK) >> D3DFVF_TEXCOUNT_SHIFT) > 0u);
+            if (!hasTexCoords) return false;
+            const DWORD aop = tss_[s][D3DTSS_ALPHAOP];
+            if (aop == D3DTOP_DISABLE) return false;
+            const DWORD aa1 = tss_[s][D3DTSS_ALPHAARG1] & D3DTA_SELECTMASK;
+            const DWORD aa2 = tss_[s][D3DTSS_ALPHAARG2] & D3DTA_SELECTMASK;
+            if (aop == D3DTOP_SELECTARG1) return aa1 == D3DTA_TEXTURE;
+            if (aop == D3DTOP_SELECTARG2) return aa2 == D3DTA_TEXTURE;
+            return (aa1 == D3DTA_TEXTURE || aa2 == D3DTA_TEXTURE);
+        };
+        std::uint32_t stage0Mode = 0u;
+        if (stage_uses_texture(0u)) {
+            const DWORD cop0 = tss_[0][D3DTSS_COLOROP];
+            const DWORD ca1_0 = tss_[0][D3DTSS_COLORARG1] & D3DTA_SELECTMASK;
+            const DWORD aop0 = tss_[0][D3DTSS_ALPHAOP];
+            const DWORD aa1_0 = tss_[0][D3DTSS_ALPHAARG1] & D3DTA_SELECTMASK;
+            const DWORD aa2_0 = tss_[0][D3DTSS_ALPHAARG2] & D3DTA_SELECTMASK;
+            const bool alphaUsesTfactor =
+                (aop0 == D3DTOP_SELECTARG1 && aa1_0 == D3DTA_TFACTOR) ||
+                (aop0 == D3DTOP_SELECTARG2 && aa2_0 == D3DTA_TFACTOR) ||
+                ((aop0 == D3DTOP_MODULATE || aop0 == D3DTOP_MODULATE2X) &&
+                 (aa1_0 == D3DTA_TFACTOR || aa2_0 == D3DTA_TFACTOR));
+            if (alphaUsesTfactor) {
+                if (aop0 == D3DTOP_MODULATE2X) {
+                    stage0Mode = 5u;
+                } else if (aop0 == D3DTOP_MODULATE) {
+                    stage0Mode = 4u;
+                } else {
+                    stage0Mode = 6u;
+                }
+            } else if (cop0 == D3DTOP_SELECTARG1 && ca1_0 == D3DTA_TEXTURE) {
+                stage0Mode = 2u;
+            } else if (cop0 == D3DTOP_SELECTARG1 && ca1_0 == D3DTA_DIFFUSE &&
+                       aop0 == D3DTOP_SELECTARG1 && aa1_0 == D3DTA_TEXTURE) {
+                stage0Mode = 3u;
+            } else {
+                stage0Mode = 1u;
+            }
+        }
+        lcb.gStageConfig[0] = stage0Mode;
+        lcb.gStageConfig[1] = (psId == ShaderId::VolumetricSmokePS)
+            ? (useSmokeSoftDepth ? 1u : 0u)
+            : (stage_uses_texture(1u) ? 1u : 0u);
+        lcb.gStageConfig[2] = map_ffp_op(tss_[1][D3DTSS_COLOROP]);
+        lcb.gStageConfig[3] = map_ffp_op(tss_[1][D3DTSS_ALPHAOP]);
+        unpack_d3dcolor(renderStates_[D3DRS_TEXTUREFACTOR], lcb.gTextureFactor);
+        if (psId == ShaderId::VolumetricSmokePS) {
+            std::memcpy(lcb.gLightDir, last3dLightDir_, 4 * sizeof(float));
+        }
+
+        if (!upload_cb_if_changed(1u, &lcb, &cmdState_.cb1, sizeof(LightMaterialCB))) return false;
+        lightCbDirty_ = false;
+    }
+
+    // b2: EffectCB (only pack & upload when dirty)
+    if (needEffectCb) {
+        EffectCB ecb{};
+        mat4_identity(ecb.gEnvRotate);
+        ecb.gEnvParams[0] = 5.0f;
+        ecb.gEnvParams[1] = 30.0f;
+        if (customVs) {
+            if (vsId == ShaderId::CarMegaVS) {
+                ecb.gEnvParams[0] = (vsConstants_[20][0] > 0.0f) ? vsConstants_[20][0] : 5.0f;
+                mat4_transpose(&vsConstants_[21][0], ecb.gEnvRotate);
+            } else if (vsId == ShaderId::Fx0EnvMapOnlyVS || vsId == ShaderId::Fx0EnvMapShinyVS ||
+                       vsId == ShaderId::Fx1BumpEnvLumVS || vsId == ShaderId::Fx1BumpEnvNoLumVS) {
+                if ((vsId == ShaderId::Fx0EnvMapOnlyVS || vsId == ShaderId::Fx0EnvMapShinyVS) &&
+                    vsConstants_[9][0] > 0.0f) {
+                    ecb.gEnvParams[0] = vsConstants_[9][0];
+                }
+                mat4_transpose(&vsConstants_[10][0], ecb.gEnvRotate);
+            } else if (vsId == ShaderId::ShadowVolumeVS) {
+                if (vsConstants_[60][0] > 0.0f) ecb.gEnvParams[1] = vsConstants_[60][0];
+            }
+        }
+        ecb.gBumpEnvMat[0] = dword_to_float(tss_[0][D3DTSS_BUMPENVMAT00]);
+        ecb.gBumpEnvMat[1] = dword_to_float(tss_[0][D3DTSS_BUMPENVMAT01]);
+        ecb.gBumpEnvMat[2] = dword_to_float(tss_[0][D3DTSS_BUMPENVMAT10]);
+        ecb.gBumpEnvMat[3] = dword_to_float(tss_[0][D3DTSS_BUMPENVMAT11]);
+        ecb.gBumpLumParams[0] = dword_to_float(tss_[0][D3DTSS_BUMPENVLSCALE]);
+        ecb.gBumpLumParams[1] = dword_to_float(tss_[0][D3DTSS_BUMPENVLOFFSET]);
+        unpack_d3dcolor(renderStates_[D3DRS_TEXTUREFACTOR], ecb.gShadowColor);
+        if (psId == ShaderId::VolumetricSmokePS) {
+            const float* projSrc = (std::fabs(last3dProj_[0]) > 0.01f) ? last3dProj_ : matProj_;
+            ecb.gEnvParams[2] = 1.5f;
+            ecb.gEnvParams[3] = static_cast<float>(GetTickCount64() - startTickMs_) * 0.001f;
+            ecb.gBumpLumParams[2] = projSrc[10];
+            ecb.gBumpLumParams[3] = projSrc[14];
+        }
+        if (!upload_cb_if_changed(2u, &ecb, &cmdState_.cb2, sizeof(EffectCB))) return false;
+        effectCbDirty_ = false;
+    }
+
+    // b3: DynLightCB (only pack & upload when dirty)
+    if (needDynLightCb) {
+        DynLightCB dcb{};
+        mat4_identity(dcb.gMatLightmapOrientationT);
+        if (customVs) {
+            if (vsId == ShaderId::CarMegaVS) {
+                mat4_transpose(&vsConstants_[25][0], dcb.gMatLightmapOrientationT);
+                std::memcpy(dcb.gLightmapPos, vsConstants_[29], 4 * sizeof(float));
+                dcb.gDynFadeParams[0] = vsConstants_[30][0];
+                dcb.gDynFadeParams[1] = vsConstants_[31][0];
+                dcb.gDynFadeParams[2] = vsConstants_[32][0];
+                dcb.gDynFadeParams[3] = vsConstants_[33][0];
+                dcb.gDynScaleParams[0] = vsConstants_[34][0];
+                dcb.gDynScaleParams[1] = vsConstants_[35][0];
+                dcb.gDynScaleParams[2] = vsConstants_[36][0];
+                dcb.gDynScaleParams[3] = vsConstants_[37][0];
+            } else if (vsId == ShaderId::Fx2DynLightVS) {
+                mat4_transpose(&vsConstants_[8][0], dcb.gMatLightmapOrientationT);
+                std::memcpy(dcb.gLightmapPos, vsConstants_[12], 4 * sizeof(float));
+                dcb.gDynFadeParams[0] = vsConstants_[13][0];
+                dcb.gDynFadeParams[1] = vsConstants_[14][0];
+                dcb.gDynFadeParams[2] = vsConstants_[15][0];
+                dcb.gDynFadeParams[3] = vsConstants_[16][0];
+                dcb.gDynScaleParams[0] = vsConstants_[17][0];
+                dcb.gDynScaleParams[1] = vsConstants_[18][0];
+                dcb.gDynScaleParams[2] = vsConstants_[19][0];
+                dcb.gDynScaleParams[3] = vsConstants_[20][0];
+            }
+        }
+        if (!upload_cb_if_changed(3u, &dcb, &cmdState_.cb3, sizeof(DynLightCB))) return false;
+        dynLightCbDirty_ = false;
+    }
+
+    // Track main 3D scene camera/projection/lighting ONLY when a modern post-FX is enabled.
+    if ((modernOpts_.enableXeGTAO || modernOpts_.enableRealtimeReflections || modernOpts_.enableVolumetricSmoke) &&
+        (!rendered3dThisFrame_ || needFrameCb || needLightCb) &&
+        isMainBackbuffer && vsId != ShaderId::Ui2dVS && vsId != ShaderId::VolumetricSmokeVS &&
+        std::fabs(matProj_[0]) > 0.01f && std::fabs(matProj_[5]) > 0.01f && matProj_[11] > 0.5f &&
+        vpW >= static_cast<float>(swapchainExtent_.width) * 0.5f &&
+        vpH >= static_cast<float>(swapchainExtent_.height) * 0.5f) {
+        rendered3dThisFrame_ = true;
+        std::memcpy(last3dProj_, matProj_, sizeof(last3dProj_));
+        std::memcpy(last3dViewProj_, cmdState_.cb0.gMatViewProject, sizeof(last3dViewProj_));
+        std::memcpy(last3dEyePos_, cmdState_.cb0.gEyePosition, sizeof(last3dEyePos_));
+        last3dViewport_ = viewport_;
+        const float lSq = cmdState_.cb1.gLightDir[0] * cmdState_.cb1.gLightDir[0] +
+                          cmdState_.cb1.gLightDir[1] * cmdState_.cb1.gLightDir[1] +
+                          cmdState_.cb1.gLightDir[2] * cmdState_.cb1.gLightDir[2];
+        if (lSq > 1e-6f) {
+            std::memcpy(last3dLightDir_, cmdState_.cb1.gLightDir, sizeof(last3dLightDir_));
         }
     }
-    if (useSmokeSoftDepth) {
-        dkey.views[1] = depthCopyView_;
-        dkey.samplers[1] = pointClampSampler_;
+
+    // Look up (or allocate/write once) descriptor set only when textures/samplers/RT/shader changed.
+    if (descSetDirty_ || cachedDescSet_ == VK_NULL_U64) {
+        VkDescSetCacheKey dkey{};
+        for (std::uint32_t s = 0; s < kMaxTexStages; ++s) {
+            const bool isFeedbackRt = (boundTextures_[s] != nullptr && boundTextures_[s] == activeRtTex);
+            const bool hasTex = (!isFeedbackRt && boundTextures_[s] && boundTextures_[s]->view() != VK_NULL_U64);
+            dkey.views[s] = hasTex ? boundTextures_[s]->view() : defaultWhiteView_;
+            dkey.samplers[s] = hasTex ? get_or_create_sampler(s) : defaultSampler_;
+        }
+        if (psId == ShaderId::CarMegaPS || psId == ShaderId::Fx0EnvMapOnlyPS || psId == ShaderId::Fx0EnvMapShinyPS) {
+            if (modernOpts_.enableRealtimeReflections) {
+                if (boundTextures_[0] != nullptr && boundTextures_[0] != activeRtTex &&
+                    boundTextures_[0]->view() != VK_NULL_U64 && boundTextures_[0] != lastStaticEnvMap_) {
+                    if (lastStaticEnvMap_) lastStaticEnvMap_->Release();
+                    lastStaticEnvMap_ = boundTextures_[0];
+                    lastStaticEnvMap_->AddRef();
+                }
+                if (rtReflectReady_ && rtReflectView_ != VK_NULL_U64) {
+                    dkey.views[0] = rtReflectView_;
+                    dkey.samplers[0] = linearClampSampler_;
+                }
+            }
+        }
+        if (useSmokeSoftDepth) {
+            dkey.views[1] = depthCopyView_;
+            dkey.samplers[1] = pointClampSampler_;
+        }
+        cachedDescSet_ = get_or_create_descriptor_set(dkey);
+        descSetDirty_ = false;
     }
-    VkDescriptorSet descSet = get_or_create_descriptor_set(dkey);
+    VkDescriptorSet descSet = cachedDescSet_;
     if (descSet == VK_NULL_U64) return false;
 
     VkCommandBuffer cmd = frames_[frameIndex_].commandBuffer;
@@ -6366,81 +6726,96 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
         cmdState_.cbOff[0], cmdState_.cbOff[1], cmdState_.cbOff[2], cmdState_.cbOff[3]
     };
     if (cmdState_.descSet != descSet ||
-        std::memcmp(cmdState_.dynOffsets, dynOffsets, sizeof(dynOffsets)) != 0) {
+        cmdState_.dynOffsets[0] != dynOffsets[0] || cmdState_.dynOffsets[1] != dynOffsets[1] ||
+        cmdState_.dynOffsets[2] != dynOffsets[2] || cmdState_.dynOffsets[3] != dynOffsets[3]) {
         vk_.vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout_,
                                     0, 1, &descSet, 4u, dynOffsets);
         cmdState_.descSet = descSet;
-        std::memcpy(cmdState_.dynOffsets, dynOffsets, sizeof(dynOffsets));
+        cmdState_.dynOffsets[0] = dynOffsets[0];
+        cmdState_.dynOffsets[1] = dynOffsets[1];
+        cmdState_.dynOffsets[2] = dynOffsets[2];
+        cmdState_.dynOffsets[3] = dynOffsets[3];
     }
 
-    // Negative viewport height (Vulkan 1.1+ core / VK_KHR_maintenance1) so D3D clip-space Y
-    // and triangle winding order match DX12 identically.
-    VkViewport vp{};
-    if (vsId == ShaderId::Ui2dVS) {
-        vp.x = 0.0f;
-        vp.y = rtH;
-        vp.width = rtW;
-        vp.height = -rtH;
-        vp.minDepth = 0.0f;
-        vp.maxDepth = 1.0f;
-    } else {
-        vp.x = static_cast<float>(viewport_.X);
-        vp.y = static_cast<float>(viewport_.Y) + vpH;
-        vp.width = vpW;
-        vp.height = -vpH;
-        float minZ = (std::max)(0.0f, (std::min)(1.0f, viewport_.MinZ));
-        float maxZ = (std::max)(0.0f, (std::min)(1.0f, viewport_.MaxZ));
-        if (maxZ < minZ) {
-            minZ = 0.0f;
-            maxZ = 1.0f;
+    // Viewport & scissor (only recompute when dirty, invalidated by new render pass, or 3D<->2D transition)
+    const bool isScreenSpace = (vsId == ShaderId::Ui2dVS || vsId == ShaderId::VolumetricSmokeVS);
+    if (isScreenSpace != cachedLastWasScreenSpace_) {
+        viewportDirty_ = true;
+        cachedLastWasScreenSpace_ = isScreenSpace;
+    }
+    if (viewportDirty_ || !cmdState_.hasVp || !cmdState_.hasScissor) {
+        VkViewport vp{};
+        if (isScreenSpace) {
+            vp.x = 0.0f;
+            vp.y = rtH;
+            vp.width = rtW;
+            vp.height = -rtH;
+            vp.minDepth = 0.0f;
+            vp.maxDepth = 1.0f;
+        } else {
+            vp.x = static_cast<float>(viewport_.X);
+            vp.y = static_cast<float>(viewport_.Y) + vpH;
+            vp.width = vpW;
+            vp.height = -vpH;
+            float minZ = (std::max)(0.0f, (std::min)(1.0f, viewport_.MinZ));
+            float maxZ = (std::max)(0.0f, (std::min)(1.0f, viewport_.MaxZ));
+            if (maxZ < minZ) {
+                minZ = 0.0f;
+                maxZ = 1.0f;
+            }
+            vp.minDepth = minZ;
+            vp.maxDepth = maxZ;
         }
-        vp.minDepth = minZ;
-        vp.maxDepth = maxZ;
-    }
-    if (!cmdState_.hasVp || std::memcmp(&cmdState_.vp, &vp, sizeof(vp)) != 0) {
-        vk_.vkCmdSetViewport(cmd, 0, 1, &vp);
-        cmdState_.vp = vp;
-        cmdState_.hasVp = true;
+        if (!cmdState_.hasVp || std::memcmp(&cmdState_.vp, &vp, sizeof(vp)) != 0) {
+            vk_.vkCmdSetViewport(cmd, 0, 1, &vp);
+            cmdState_.vp = vp;
+            cmdState_.hasVp = true;
+        }
+
+        const std::int32_t rtWi = static_cast<std::int32_t>(current_rt_width());
+        const std::int32_t rtHi = static_cast<std::int32_t>(current_rt_height());
+        const std::int32_t scX0 = (std::max)(0, (std::min)(static_cast<std::int32_t>(viewport_.X), rtWi));
+        const std::int32_t scY0 = (std::max)(0, (std::min)(static_cast<std::int32_t>(viewport_.Y), rtHi));
+        const std::int32_t scX1 = (std::max)(scX0, (std::min)(static_cast<std::int32_t>(viewport_.X) + static_cast<std::int32_t>(vpW), rtWi));
+        const std::int32_t scY1 = (std::max)(scY0, (std::min)(static_cast<std::int32_t>(viewport_.Y) + static_cast<std::int32_t>(vpH), rtHi));
+        VkRect2D scissor{{scX0, scY0}, {static_cast<std::uint32_t>(scX1 - scX0), static_cast<std::uint32_t>(scY1 - scY0)}};
+        if (scissor.extent.width == 0u || scissor.extent.height == 0u) {
+            scissor = {{0, 0}, {static_cast<std::uint32_t>((std::max)(1, rtWi)), static_cast<std::uint32_t>((std::max)(1, rtHi))}};
+        }
+        if (!cmdState_.hasScissor || std::memcmp(&cmdState_.scissor, &scissor, sizeof(scissor)) != 0) {
+            vk_.vkCmdSetScissor(cmd, 0, 1, &scissor);
+            cmdState_.scissor = scissor;
+            cmdState_.hasScissor = true;
+        }
+        viewportDirty_ = false;
     }
 
-    const std::int32_t rtWi = static_cast<std::int32_t>(current_rt_width());
-    const std::int32_t rtHi = static_cast<std::int32_t>(current_rt_height());
-    const std::int32_t scX0 = (std::max)(0, (std::min)(static_cast<std::int32_t>(viewport_.X), rtWi));
-    const std::int32_t scY0 = (std::max)(0, (std::min)(static_cast<std::int32_t>(viewport_.Y), rtHi));
-    const std::int32_t scX1 = (std::max)(scX0, (std::min)(static_cast<std::int32_t>(viewport_.X) + static_cast<std::int32_t>(vpW), rtWi));
-    const std::int32_t scY1 = (std::max)(scY0, (std::min)(static_cast<std::int32_t>(viewport_.Y) + static_cast<std::int32_t>(vpH), rtHi));
-    VkRect2D scissor{{scX0, scY0}, {static_cast<std::uint32_t>(scX1 - scX0), static_cast<std::uint32_t>(scY1 - scY0)}};
-    if (scissor.extent.width == 0u || scissor.extent.height == 0u) {
-        scissor = {{0, 0}, {static_cast<std::uint32_t>((std::max)(1, rtWi)), static_cast<std::uint32_t>((std::max)(1, rtHi))}};
-    }
-    if (!cmdState_.hasScissor || std::memcmp(&cmdState_.scissor, &scissor, sizeof(scissor)) != 0) {
-        vk_.vkCmdSetScissor(cmd, 0, 1, &scissor);
-        cmdState_.scissor = scissor;
-        cmdState_.hasScissor = true;
-    }
+    // Dynamic states: depth bias, stencil ref, blend constants (only check when dirty)
+    if (dynStateDirty_ || !cmdState_.hasDepthBias || !cmdState_.hasStencilRef || !cmdState_.hasBlendConst) {
+        const DWORD zbias = renderStates_[47]; // D3DRS_ZBIAS
+        const float biasConst = (zbias == 0u) ? 0.0f : -static_cast<float>(zbias) * (depthIs16Bit_ ? 1.0f : 2.0f);
+        if (!cmdState_.hasDepthBias || cmdState_.depthBias != biasConst) {
+            vk_.vkCmdSetDepthBias(cmd, biasConst, 0.0f, 0.0f);
+            cmdState_.depthBias = biasConst;
+            cmdState_.hasDepthBias = true;
+        }
 
-    const DWORD zbias = renderStates_[47]; // D3DRS_ZBIAS
-    const float biasConst = (zbias == 0u) ? 0.0f : -static_cast<float>(zbias) * (depthIs16Bit_ ? 1.0f : 2.0f);
-    if (!cmdState_.hasDepthBias || cmdState_.depthBias != biasConst) {
-        vk_.vkCmdSetDepthBias(cmd, biasConst, 0.0f, 0.0f);
-        cmdState_.depthBias = biasConst;
-        cmdState_.hasDepthBias = true;
-    }
+        const std::uint32_t stencilRef = renderStates_[D3DRS_STENCILREF];
+        if (!cmdState_.hasStencilRef || cmdState_.stencilRef != stencilRef) {
+            vk_.vkCmdSetStencilReference(cmd, VK_STENCIL_FACE_FRONT_AND_BACK, stencilRef);
+            cmdState_.stencilRef = stencilRef;
+            cmdState_.hasStencilRef = true;
+        }
 
-    const std::uint32_t stencilRef = renderStates_[D3DRS_STENCILREF];
-    if (!cmdState_.hasStencilRef || cmdState_.stencilRef != stencilRef) {
-        vk_.vkCmdSetStencilReference(cmd, VK_STENCIL_FACE_FRONT_AND_BACK, stencilRef);
-        cmdState_.stencilRef = stencilRef;
-        cmdState_.hasStencilRef = true;
-    }
-
-    const DWORD texFactor = renderStates_[D3DRS_TEXTUREFACTOR];
-    if (!cmdState_.hasBlendConst || cmdState_.blendConstRaw != texFactor) {
-        float blendConst[4]{};
-        unpack_d3dcolor(texFactor, blendConst);
-        vk_.vkCmdSetBlendConstants(cmd, blendConst);
-        cmdState_.blendConstRaw = texFactor;
-        cmdState_.hasBlendConst = true;
+        const DWORD texFactor = renderStates_[D3DRS_TEXTUREFACTOR];
+        if (!cmdState_.hasBlendConst || cmdState_.blendConstRaw != texFactor) {
+            float blendConst[4]{};
+            unpack_d3dcolor(texFactor, blendConst);
+            vk_.vkCmdSetBlendConstants(cmd, blendConst);
+            cmdState_.blendConstRaw = texFactor;
+            cmdState_.hasBlendConst = true;
+        }
+        dynStateDirty_ = false;
     }
 
     return true;

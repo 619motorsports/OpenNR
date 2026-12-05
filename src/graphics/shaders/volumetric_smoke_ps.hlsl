@@ -88,28 +88,26 @@ float ComputeSoftParticleFade(PSInput input) {
 
     float2 screenUV = clamp(input.position.xy * gViewportParams.zw, 0.0f, 1.0f);
     float sceneDepth = gTex1.SampleLevel(gSamp1, screenUV, 0.0f).r;
-    float particleDepth = input.clipPos.z / max(input.clipPos.w, 1e-5f);
 
-    if (sceneDepth >= 0.99995f) {
+    if (sceneDepth >= 0.99995f || sceneDepth <= 0.0f) {
         return 1.0f;
     }
 
     float softFadeDist = (gEnvParams.z > 0.01f) ? gEnvParams.z : 1.5f;
-    float depthDelta = 0.0f;
+    float partZ = max(input.clipPos.w, 0.05f);
+    float depthDelta = softFadeDist;
 
     if (abs(gBumpLumParams.z) > 1e-5f && abs(gBumpLumParams.w) > 1e-5f) {
         // Exact linear view-space depth comparison using proj[2][2], proj[3][2]
         float sceneDenom = sceneDepth - gBumpLumParams.z;
-        float partDenom  = particleDepth - gBumpLumParams.z;
-        if (abs(sceneDenom) > 1e-7f && abs(partDenom) > 1e-7f) {
+        if (abs(sceneDenom) > 1e-7f) {
             float sceneZ = gBumpLumParams.w / sceneDenom;
-            float partZ  = gBumpLumParams.w / partDenom;
             depthDelta = sceneZ - partZ;
         }
     } else {
         // Fallback perspective-scaled delta when proj params are not uploaded
-        float w = max(input.clipPos.w, 0.25f);
-        depthDelta = (sceneDepth - particleDepth) * (w * w * 2.0f);
+        float particleDepth = input.clipPos.z;
+        depthDelta = (sceneDepth - particleDepth) * (partZ * partZ * 2.0f);
     }
 
     return saturate(depthDelta / softFadeDist);
@@ -139,7 +137,7 @@ float4 PSMain(PSInput input) : SV_Target0 {
     float sphereMask = saturate(1.0f - r2);
     float halfChord = sqrt(sphereMask);
 
-    float3 viewVec = normalize(input.worldPos - gEyePosition.xyz);
+    float3 viewVec = normalize((input.worldPos - gEyePosition.xyz) + float3(0.0f, 0.0f, 1e-5f));
     float3 sunDir = normalize(gLightDir.xyz + float3(0.0f, 0.0f, 1e-5f));
     float cosTheta = dot(viewVec, sunDir);
 

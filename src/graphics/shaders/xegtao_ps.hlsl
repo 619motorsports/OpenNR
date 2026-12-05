@@ -113,9 +113,20 @@ float4 PSMain(PSInput input) : SV_Target0 {
     }
 
     float worldRadius = max(gAoParams.x, 0.05f);
+    // Auto-adapt radius for cockpit depth pass (near=0.15, far=5.0) vs main 3D world pass
+    float farDenom = 1.0f - gProjParams.z;
+    if (abs(farDenom) > 1e-6f) {
+        float estFar = gProjParams.w / farDenom;
+        if (estFar > 0.5f && estFar < 25.0f) {
+            worldRadius = min(worldRadius, 0.28f);
+        }
+    }
     float aoPower = max(gAoParams.y, 0.1f);
     float falloffRange = clamp(gAoParams.z, 0.05f, 1.0f);
     float projScale = max(gAoParams.w, 1.0f);
+
+    // Slight view-space normal/depth offset prevents false self-occlusion on flat asphalt
+    float3 biasedViewPos = viewPos + viewVec * (0.0015f * viewPos.z);
 
     float screenRadiusPx = (worldRadius * projScale) / max(viewPos.z, 0.1f);
     // Clamp pixel radius to prevent cache thrashing up close and skip sub-pixel radii
@@ -152,7 +163,7 @@ float4 PSMain(PSInput input) : SV_Target0 {
         float3 projectedNormal = viewNormal - axisVec * dot(viewNormal, axisVec);
         float projNormalLen = length(projectedNormal);
 
-        float signNorm = sign(dot(orthoDir, projectedNormal));
+        float signNorm = (dot(orthoDir, projectedNormal) >= 0.0f) ? 1.0f : -1.0f;
         float cosNorm = clamp(dot(projectedNormal, viewVec) / max(projNormalLen, 1e-5f), 0.0f, 1.0f);
         float n = signNorm * FastAcos(cosNorm);
 
@@ -167,7 +178,8 @@ float4 PSMain(PSInput input) : SV_Target0 {
             // Power-distributed step lengths concentrate taps near contact crevices
             float s = ((float)step + noise.y) / (float)stepsPerSlice;
             s = pow(max(s, 0.02f), 1.35f);
-            float2 sampleOffsetUV = omega * (s * screenRadiusPx) * gViewportParams.zw;
+            float stepPx = max(s * screenRadiusPx, 1.0f + (float)step);
+            float2 sampleOffsetUV = omega * stepPx * gViewportParams.zw;
 
             // Positive direction (+omega)
             float2 uv0 = input.uv + sampleOffsetUV;
@@ -175,7 +187,7 @@ float4 PSMain(PSInput input) : SV_Target0 {
                 float d0 = gDepthTex.SampleLevel(gPointClampSamp, uv0, 0.0f);
                 if (d0 < 0.99995f && d0 > 0.0f) {
                     float3 samplePos0 = ReconstructViewPos(uv0, d0);
-                    float3 delta0 = samplePos0 - viewPos;
+                    float3 delta0 = samplePos0 - biasedViewPos;
                     float dist0 = length(delta0);
                     if (dist0 > 1e-4f) {
                         float weight0 = saturate(dist0 * falloffMul + falloffAdd);
@@ -193,7 +205,7 @@ float4 PSMain(PSInput input) : SV_Target0 {
                 float d1 = gDepthTex.SampleLevel(gPointClampSamp, uv1, 0.0f);
                 if (d1 < 0.99995f && d1 > 0.0f) {
                     float3 samplePos1 = ReconstructViewPos(uv1, d1);
-                    float3 delta1 = samplePos1 - viewPos;
+                    float3 delta1 = samplePos1 - biasedViewPos;
                     float dist1 = length(delta1);
                     if (dist1 > 1e-4f) {
                         float weight1 = saturate(dist1 * falloffMul + falloffAdd);
