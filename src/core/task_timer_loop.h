@@ -55,6 +55,7 @@ DWORD run_task_timer(TaskScheduler& state, TaskSignals& signals,
             delay = interval >> 1;
         }
 
+        const auto wake_target = now + delay;
         const auto sleep_time = static_cast<DWORD>(x87_scale_cycles(static_cast<std::int64_t>(delay),
                                                                   state.cycles_to_milliseconds));
         if (signals.running != 0) {
@@ -77,7 +78,15 @@ DWORD run_task_timer(TaskScheduler& state, TaskSignals& signals,
                 } while (--remaining != 0);
             }
         }
-        Sleep(sleep_time);
+        // Hybrid coarse sleep + short spin to wake_target eliminates 1-3ms
+        // Windows Sleep() wake jitter on the 36 Hz simulation cadence.
+        if (sleep_time > 2u) {
+            Sleep(sleep_time - 2u);
+        }
+        while (state.timer_enabled != 0 &&
+               static_cast<std::int64_t>(wake_target - read_cycles()) > 0) {
+            YieldProcessor();
+        }
     }
     state.timer_running = 0;
     return 0;

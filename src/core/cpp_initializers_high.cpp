@@ -3929,6 +3929,8 @@ struct WeekendScreenState {
   bool has_progress_rect;
   std::int32_t displayed_session_count;
   std::int32_t current_session_idx;
+  std::int32_t pending_session_jump;
+  std::int32_t pending_session_adv;
   std::int32_t session_start_tick;
   std::int32_t active_tab;
   std::int32_t tab_page[4];
@@ -4420,7 +4422,7 @@ void weekend_update_session_bars_004deed0(void *self, bool force) {
                     "Testing");
   } else if (count == 2) {
     set_label_ascii(find_layout_control_kind(self, "txtSession1_2", 5u),
-                    "Practice");
+                    "Qualifying");
     set_label_ascii(find_layout_control_kind(self, "txtSession2_2", 5u),
                     "Race");
   } else if (count == 3) {
@@ -4446,7 +4448,7 @@ const char *weekend_session_label(std::int32_t count, std::int32_t idx) {
   if (count <= 1)
     return "Testing";
   if (count == 2)
-    return (idx == 0) ? "Practice" : "Race";
+    return (idx == 0) ? "Qualifying" : "Race";
   if (count == 3) {
     if (idx == 0)
       return "Practice";
@@ -5039,7 +5041,9 @@ void weekend_update_session_progress_004df080(void *self) {
 
   // Sync active session index with the real background/server session index
   // (0055A6A0) so automatic transitions (e.g. Practice -> Qualifying under
-  // accelerated time) update the header and progress bar immediately.
+  // accelerated time) and manual skips/jumps update the header, progress bar,
+  // and active tab content immediately.
+  bool session_changed = false;
   if (phase >= 4) {
     const std::uint32_t live_idx = network::selected_session_mode_index_0055a6a0();
     if (live_idx != 0xffffffffu && static_cast<std::int32_t>(live_idx) < count) {
@@ -5049,6 +5053,7 @@ void weekend_update_session_progress_004df080(void *self) {
         wst.tab_page[1] = idx;
         wst.tab_page[2] = idx;
         field<std::int32_t>(cell(0x009779f4u), 0) = idx;
+        session_changed = true;
       }
     }
   }
@@ -5056,6 +5061,12 @@ void weekend_update_session_progress_004df080(void *self) {
     wst.current_session_idx = 0;
   if (wst.current_session_idx >= count)
     wst.current_session_idx = count - 1;
+  // Stock NR2003.exe 004DF595..004DF5CA: enable btnSessionAdv only when another
+  // session follows the current one.
+  set_control_enabled(find_layout_control(self, "btnSessionAdv"),
+                      (phase >= 4) && (wst.current_session_idx + 1 < count));
+  if (session_changed)
+    weekend_populate_tab_content(self);
 
   // Read the real live simulation clock at 0x00C067E4 (double seconds, synced
   // from server model_time_00509a20 via status packet 5 / publish_background_clock
@@ -5271,6 +5282,8 @@ Word __fastcall weekend_on_open_004de380(void *self, void *) {
     set_control_visible(wst.session_progress_size, false);
   }
   wst.current_session_idx = 0;
+  wst.pending_session_jump = -1;
+  wst.pending_session_adv = -1;
   wst.session_start_tick = network::interrupt_count_005f7cd0();
   wst.time_accelerated = false;
   wst.session_paused = false;
@@ -5359,8 +5372,31 @@ Word __fastcall weekend_on_open_004de380(void *self, void *) {
   return 1u;
 }
 
+// NR2003.exe 004DF2FF..004DF33D: flush queued session jump (cmd 91 -> 00571360)
+// or session advance (cmd 90 -> 00571390) once background is in phase 4 (not paused).
+void weekend_flush_pending_session_commands() {
+  auto &wst = g_weekend_state;
+  const std::int32_t phase = core::game_background_phase_0055a5a0();
+  if (phase != 4)
+    return;
+  if (wst.pending_session_jump >= 0) {
+    if (task_update_available_005f8da0(cell(0x00c691d4u))) {
+      field<std::int32_t>(cell(0x00c6f6a0u), 0) = wst.pending_session_jump;
+      submit_task_update_005f8e20(cell(0x00c691d4u));
+      wst.pending_session_jump = -1;
+    }
+  } else if (wst.pending_session_adv >= 0) {
+    if (task_update_available_005f8da0(cell(0x00c6b5b4u))) {
+      field<std::int32_t>(cell(0x00c69030u), 0) = wst.pending_session_adv;
+      submit_task_update_005f8e20(cell(0x00c6b5b4u));
+      wst.pending_session_adv = -1;
+    }
+  }
+}
+
 Word __fastcall weekend_on_tick_004df200(void *self, void *) {
   trksel_flush_pending_session_launch();
+  weekend_flush_pending_session_commands();
   weekend_sync_accel_and_pause_controls(self);
   weekend_update_session_bars_004deed0(self, false);
   weekend_update_session_progress_004df080(self);
@@ -5436,6 +5472,8 @@ Word __fastcall weekend_on_close_004def20(void *, void *) {
   for (std::int32_t i = 0; i < 4; ++i)
     wst.grp_sessions[i] = nullptr;
   wst.displayed_session_count = 0;
+  wst.pending_session_jump = -1;
+  wst.pending_session_adv = -1;
   wst.active_driver_mask = 0u;
   wst.tech_report_visible = false;
   wst.replay_cut_open = false;
@@ -6242,24 +6280,76 @@ void __fastcall weekend_btn_decel_time_004bd8a0(void *self, void *) {
 }
 
 // NR2003.exe 004BD8B0 -> 004E20D0 -> 00571390 (btnSessionAdv): advance session.
+// If the weekend is paused (phase 5, where cmd 90 is masked out by
+// command_flags[90] = 0x01000), unpause via cmd 94 (00571420) first and flush
+// cmd 90 once phase returns to 4.
 void __fastcall weekend_btn_session_adv_004bd8b0(void *self, void *) {
   auto &wst = g_weekend_state;
+  const std::int32_t phase = core::game_background_phase_0055a5a0();
+  if (phase < 4)
+    return;
   std::int32_t count = wst.displayed_session_count;
   if (count < 1 || count > 4)
     count = trksel_compute_session_count(g_trksel_state.cfg);
-  if (wst.current_session_idx + 1 < count) {
-    ++wst.current_session_idx;
-    wst.tab_page[1] = wst.current_session_idx;
-    wst.tab_page[2] = wst.current_session_idx;
-    wst.session_start_tick = network::interrupt_count_005f7cd0();
-    field<std::int32_t>(cell(0x009779f4u), 0) = wst.current_session_idx;
-    if (task_update_available_005f8da0(cell(0x00c6b5b4u))) {
-      field<std::int32_t>(cell(0x00c69030u), 0) = wst.current_session_idx;
-      submit_task_update_005f8e20(cell(0x00c6b5b4u));
-    }
-    weekend_update_session_progress_004df080(self);
-    weekend_populate_tab_content(self);
+  std::int32_t current = wst.current_session_idx;
+  const std::uint32_t live_idx = network::selected_session_mode_index_0055a6a0();
+  if (live_idx != 0xffffffffu && static_cast<std::int32_t>(live_idx) < count)
+    current = static_cast<std::int32_t>(live_idx);
+  if (current < 0 || current + 1 >= count)
+    return;
+  const std::int32_t sub = core::game_background_request_0055a5c0();
+  if ((phase == 5 || (phase == 4 && sub == 2)) &&
+      task_update_available_005f8da0(cell(0x00c6f97cu))) {
+    submit_task_update_005f8e20(cell(0x00c6f97cu));
   }
+  wst.pending_session_jump = -1;
+  wst.pending_session_adv = current + 1;
+  weekend_flush_pending_session_commands();
+  weekend_sync_accel_and_pause_controls(self);
+  weekend_update_session_progress_004df080(self);
+}
+
+// NR2003.exe 004DB3F0 -> 004DE200 -> 00571420 + 004DF2FF -> 00571360
+// (btnSession1_1..btnSession4_4): jump directly to the clicked session via
+// cmd 91 (0x00c691d4 / payload 0x00c6f6a0 -> transfer 0xE ->
+// receive_server_mode_004fa910), unpausing first if paused.
+void __fastcall weekend_btn_session_jump_004db3f0(void *self, void *,
+                                                 Word target_idx) {
+  auto &wst = g_weekend_state;
+  const std::int32_t phase = core::game_background_phase_0055a5a0();
+  if (phase < 4)
+    return;
+  std::int32_t count = wst.displayed_session_count;
+  if (count < 1 || count > 4)
+    count = trksel_compute_session_count(g_trksel_state.cfg);
+  const std::int32_t idx = static_cast<std::int32_t>(target_idx);
+  if (idx < 0 || idx >= count)
+    return;
+  if (task_update_available_005f8da0(cell(0x00c6f97cu)))
+    submit_task_update_005f8e20(cell(0x00c6f97cu));
+  wst.pending_session_adv = -1;
+  wst.pending_session_jump = idx;
+  weekend_flush_pending_session_commands();
+  weekend_sync_accel_and_pause_controls(self);
+  weekend_update_session_progress_004df080(self);
+}
+
+// NR2003.exe 004E2170 -> 00571360(0) (btnRestartWeekend): jump to session 0.
+void __fastcall weekend_btn_restart_weekend_004e2170(void *self, void *) {
+  weekend_btn_session_jump_004db3f0(self, nullptr, 0u);
+}
+
+// NR2003.exe 004E2180 -> 00571360(current) (btnRestartSession): restart current session.
+void __fastcall weekend_btn_restart_session_004e2180(void *self, void *) {
+  const std::int32_t phase = core::game_background_phase_0055a5a0();
+  std::int32_t current = g_weekend_state.current_session_idx;
+  if (phase >= 4) {
+    const std::uint32_t live_idx = network::selected_session_mode_index_0055a6a0();
+    if (live_idx != 0xffffffffu)
+      current = static_cast<std::int32_t>(live_idx);
+  }
+  if (current >= 0)
+    weekend_btn_session_jump_004db3f0(self, nullptr, static_cast<Word>(current));
 }
 
 void __fastcall replay_edit_handler(void *, void *) {
@@ -7534,6 +7624,30 @@ const ProfileControlEntry weekend_controls[] = {
      reinterpret_cast<const void *>(&weekend_btn_tech_report_004bd900), 0u},
     {"btnSessionAdv", 0x0aaa0000u, 2u, nullptr,
      reinterpret_cast<const void *>(&weekend_btn_session_adv_004bd8b0), 0u},
+    {"btnSession1_1", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 0u},
+    {"btnSession1_2", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 0u},
+    {"btnSession2_2", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 1u},
+    {"btnSession1_3", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 0u},
+    {"btnSession2_3", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 1u},
+    {"btnSession3_3", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 2u},
+    {"btnSession1_4", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 0u},
+    {"btnSession2_4", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 1u},
+    {"btnSession3_4", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 2u},
+    {"btnSession4_4", 0x0aaa0000u, 3u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_session_jump_004db3f0), 3u},
+    {"btnRestartSession", 0x0aaa0000u, 2u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_restart_session_004e2180), 0u},
+    {"btnRestartWeekend", 0x0aaa0000u, 2u, nullptr,
+     reinterpret_cast<const void *>(&weekend_btn_restart_weekend_004e2170), 0u},
     {"btnMDSortByTime", 0x0aaa0000u, 2u, nullptr,
      reinterpret_cast<const void *>(&weekend_btn_sort_by_time_0048c840), 0u},
     {nullptr, 0u, 0u, nullptr, nullptr, 0u},

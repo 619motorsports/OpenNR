@@ -677,6 +677,7 @@ struct RenderCarPoseSnapshot {
   float prev_body_roll;
   float cur_body_roll;
   std::uint8_t valid;
+  std::uint8_t missing_ticks;
 };
 
 struct PlayerSubstepPose {
@@ -702,15 +703,21 @@ struct PlayerSubstepStaging {
 
 PlayerSubstepStaging g_player_288hz_staging{};
 
-struct RenderPoseSnapshotTable {
-  std::atomic<std::uint32_t> seq{0u};
+struct RenderPoseSnapshotBuffer {
   std::uint64_t end_rdtsc{0ull};
   std::uint64_t tick_cycles{0ull};
-  std::uint64_t prev_wake_tsc{0ull};
   std::uint32_t player_substep_car_idx{48u};
   std::uint8_t has_player_substeps{0u};
   PlayerSubstepPose player_substeps[8]{};
   RenderCarPoseSnapshot cars[48]{};
+};
+
+struct RenderPoseSnapshotTable {
+  std::atomic<std::uint32_t> seq{0u};
+  std::atomic<std::uint32_t> active_idx{0u};
+  std::uint64_t prev_wake_tsc{0ull};
+  std::uint32_t last_player_substep_seq{0u};
+  RenderPoseSnapshotBuffer buffers[2]{};
 };
 
 RenderPoseSnapshotTable g_render_pose_snapshot{};
@@ -718,8 +725,11 @@ RenderPoseSnapshotTable g_replay_render_pose_snapshot{};
 
 struct FrozenRenderPoseFrame {
   bool active{false};
+  bool has_cached_frame{false};
   bool has_player_substeps{false};
   std::uint32_t player_substep_car_idx{48u};
+  std::uint64_t end_rdtsc{0ull};
+  std::uint64_t tick_cycles{0ull};
   float alpha{1.0f};
   PlayerSubstepPose player_substeps[8]{};
   RenderCarPoseSnapshot cars[48]{};
@@ -794,8 +804,11 @@ void interpolate_render_car_pose(const RenderCarPoseSnapshot &snap, float alpha,
       out_quat[k] = snap.cur_quat[k];
   }
   if (out_s) {
+    const float s_alpha = (alpha < 0.0f) ? 0.0f : (alpha > 1.0f ? 1.0f : alpha);
     const float ds = snap.cur_s - snap.prev_s;
-    *out_s = (std::fabs(ds) > 100.0f) ? snap.cur_s : (snap.prev_s + ds * alpha);
+    *out_s = (std::fabs(ds) > 100.0f)
+                 ? ((s_alpha < 0.5f) ? snap.prev_s : snap.cur_s)
+                 : (snap.prev_s + ds * s_alpha);
   }
   if (out_d)
     *out_d = snap.prev_d + (snap.cur_d - snap.prev_d) * alpha;
@@ -927,8 +940,10 @@ void interpolate_player_288hz_pose(const RenderCarPoseSnapshot &snap,
       out_quat[k] = p1.quat[k];
   }
   if (out_s) {
+    const float s_t = (t < 0.0f) ? 0.0f : (t > 1.0f ? 1.0f : t);
     const float ds = p1.s - p0.s;
-    *out_s = (std::fabs(ds) > 100.0f) ? p1.s : (p0.s + ds * t);
+    *out_s = (std::fabs(ds) > 100.0f) ? ((s_t < 0.5f) ? p0.s : p1.s)
+                                      : (p0.s + ds * s_t);
   }
   if (out_d)
     *out_d = p0.d + (p1.d - p0.d) * t;
@@ -980,61 +995,127 @@ void publish_render_pose_snapshot_impl(RenderPoseSnapshotTable &table,
   // Use the phase-locked task timer grid (game_wake_0055a640 == expected_task_wake_005f7ff0,
   // or recorded_deadline_005aa900 in replay) exactly like stock read_current_view_00599a80
   // and refresh_current_view_rate_005b9ed0, avoiding OS Sleep() wake-up jitter.
+  // Guard against 32-bit low/high rollover tearing on expected_wake_low/high.
+  const std::uint32_t cur_buf_idx = table.active_idx.load(std::memory_order_relaxed) & 1u;
+  const std::uint32_t next_buf_idx = cur_buf_idx ^ 1u;
+  const auto &prev_buf = table.buffers[cur_buf_idx];
+  auto &dst_buf = table.buffers[next_buf_idx];
+
   const std::uint64_t wake_tsc =
       is_replay ? network::recorded_deadline_005aa900() : game_wake_0055a640();
   std::uint64_t end_rdtsc = now_tsc + expected_tick_cycles;
   std::uint64_t tick_cycles = expected_tick_cycles;
   bool same_tick = false;
   if (wake_tsc != 0ull && nominal_tick_cycles > 0ull) {
-    end_rdtsc = wake_tsc;
-    const std::uint64_t prev_wake = table.prev_wake_tsc;
-    if (is_replay && prev_wake != 0ull && wake_tsc == prev_wake) {
-      same_tick = true;
-      if (table.tick_cycles >= (nominal_tick_cycles >> 2) &&
-          table.tick_cycles <= (nominal_tick_cycles << 5)) {
-        tick_cycles = table.tick_cycles;
+    const std::int64_t wake_offset = static_cast<std::int64_t>(wake_tsc - now_tsc);
+    const std::int64_t min_offset = -static_cast<std::int64_t>(expected_tick_cycles * 2ull);
+    const std::int64_t max_offset = static_cast<std::int64_t>(expected_tick_cycles * 4ull);
+    const bool wake_sane = (wake_offset >= min_offset && wake_offset <= max_offset);
+    if (wake_sane) {
+      end_rdtsc = wake_tsc;
+      const std::uint64_t prev_wake = table.prev_wake_tsc;
+      if (is_replay && prev_wake != 0ull && wake_tsc == prev_wake) {
+        same_tick = true;
+        if (prev_buf.tick_cycles >= (nominal_tick_cycles >> 2) &&
+            prev_buf.tick_cycles <= (nominal_tick_cycles << 5)) {
+          tick_cycles = prev_buf.tick_cycles;
+        }
+      } else if (prev_wake != 0ull && wake_tsc > prev_wake) {
+        const std::uint64_t delta = wake_tsc - prev_wake;
+        if (is_replay) {
+          if (delta >= (nominal_tick_cycles >> 2) &&
+              delta <= (nominal_tick_cycles << 5)) {
+            tick_cycles = delta;
+          }
+        } else {
+          // Live 36 Hz cadence: keep tick_cycles tightly bounded around nominal
+          // so scheduler hiccups never stretch interpolation speed for a tick.
+          const std::uint64_t lo = nominal_tick_cycles - (nominal_tick_cycles >> 3);
+          const std::uint64_t hi = nominal_tick_cycles + (nominal_tick_cycles >> 3);
+          if (delta >= lo && delta <= hi) {
+            tick_cycles = delta;
+          }
+        }
       }
-    } else if (prev_wake != 0ull && wake_tsc > prev_wake) {
-      const std::uint64_t delta = wake_tsc - prev_wake;
-      if (delta >= (nominal_tick_cycles >> 2) &&
-          delta <= (nominal_tick_cycles << 5)) {
-        tick_cycles = delta;
+      table.prev_wake_tsc = wake_tsc;
+    } else if (table.prev_wake_tsc != 0ull) {
+      const std::uint64_t predicted = table.prev_wake_tsc + expected_tick_cycles;
+      const std::int64_t pred_offset = static_cast<std::int64_t>(predicted - now_tsc);
+      if (pred_offset >= min_offset && pred_offset <= max_offset) {
+        end_rdtsc = predicted;
       }
+      table.prev_wake_tsc = end_rdtsc;
     }
-    table.prev_wake_tsc = wake_tsc;
   }
 
   std::uint8_t *const aux_base =
       is_replay ? (main_zero_state_00761000 + (0x00e4d4c8u - 0x00761000u))
                 : server_selected_auxiliary_00c087a8;
+  const bool allow_grace_hold =
+      !is_replay && (game_background_phase_0055a5a0() == 4);
+  const float inv_rate =
+      (rate > 0) ? (1.0f / static_cast<float>(rate)) : (1.0f / 36.0f);
 
-  table.seq.fetch_add(1u, std::memory_order_release);
-  table.end_rdtsc = end_rdtsc;
-  table.tick_cycles = tick_cycles;
+  dst_buf.end_rdtsc = end_rdtsc;
+  dst_buf.tick_cycles = tick_cycles;
   for (std::uint32_t i = 0; i < 48u; ++i) {
-    auto &dst = table.cars[i];
+    const auto &prev_snap = prev_buf.cars[i];
+    auto &dst = dst_buf.cars[i];
     auto *const model =
         is_replay ? reinterpret_cast<std::uint8_t *>(network::recorded_model_at_005aa360(i))
                   : server_model_interface_00562f70(i);
-    if (model == nullptr || field_at<std::uint8_t>(model, 0x59a) == 0u ||
-        field_at<std::uint8_t *>(model, 0x5ae) == nullptr) {
-      dst.valid = 0u;
-      continue;
+    const bool model_active =
+        (model != nullptr && field_at<std::uint8_t>(model, 0x59a) != 0u);
+    bool have_cur_pose = false;
+    const std::uint8_t *cur = nullptr;
+    const std::uint8_t *aux_prev = nullptr;
+    float cx = 0.0f, cy = 0.0f, cz = 0.0f;
+    if (model_active && field_at<std::uint8_t *>(model, 0x5ae) != nullptr) {
+      const auto slot = field_at<std::uint32_t>(model, 0x5b2);
+      if (slot < 48u) {
+        const auto *const aux = aux_base + slot * 0x32cu;
+        cur = aux + 0x164u;
+        aux_prev = aux + 0x0ccu;
+        cx = field_at<float>(cur, 0x00u);
+        cy = field_at<float>(cur, 0x04u);
+        cz = field_at<float>(cur, 0x08u);
+        have_cur_pose = std::isfinite(cx) && std::isfinite(cy) && std::isfinite(cz) &&
+                        (cx != 0.0f || cy != 0.0f || cz != 0.0f);
+      }
     }
-    const auto slot = field_at<std::uint32_t>(model, 0x5b2);
-    if (slot >= 48u) {
-      dst.valid = 0u;
-      continue;
-    }
-    const auto *const aux = aux_base + slot * 0x32cu;
-    const auto *const cur = aux + 0x164u;
-    const auto *const aux_prev = aux + 0x0ccu;
 
-    const float cx = field_at<float>(cur, 0x00u);
-    const float cy = field_at<float>(cur, 0x04u);
-    const float cz = field_at<float>(cur, 0x08u);
-    if (cx == 0.0f && cy == 0.0f && cz == 0.0f) {
-      dst.valid = 0u;
+    if (!have_cur_pose) {
+      // Bridge transient 1-4 tick auxiliary resync dropouts in live driving so
+      // active cars never blink out of existence while aux re-establishes bit 0x10.
+      if (allow_grace_hold && model_active && prev_snap.valid != 0u &&
+          prev_snap.missing_ticks < 4u) {
+        dst = prev_snap;
+        for (unsigned k = 0; k < 3u; ++k) {
+          dst.prev_pos[k] = prev_snap.cur_pos[k];
+          const float v = std::isfinite(prev_snap.vel[k]) ? prev_snap.vel[k] : 0.0f;
+          dst.cur_pos[k] = prev_snap.cur_pos[k] + v * inv_rate;
+          dst.prev_head_pos[k] = prev_snap.cur_head_pos[k];
+        }
+        for (unsigned k = 0; k < 4u; ++k) {
+          dst.prev_quat[k] = prev_snap.cur_quat[k];
+          dst.prev_wheel_z[k] = prev_snap.cur_wheel_z[k];
+          dst.prev_wheel_spin[k] = prev_snap.cur_wheel_spin[k];
+        }
+        dst.prev_s = prev_snap.cur_s;
+        dst.prev_d = prev_snap.cur_d;
+        dst.prev_track_z = prev_snap.cur_track_z;
+        dst.prev_steer = prev_snap.cur_steer;
+        dst.prev_rpm = prev_snap.cur_rpm;
+        dst.prev_head_pitch = prev_snap.cur_head_pitch;
+        dst.prev_head_roll = prev_snap.cur_head_roll;
+        dst.prev_body_pitch = prev_snap.cur_body_pitch;
+        dst.prev_body_roll = prev_snap.cur_body_roll;
+        dst.missing_ticks = static_cast<std::uint8_t>(prev_snap.missing_ticks + 1u);
+        dst.valid = 1u;
+      } else {
+        dst.valid = 0u;
+        dst.missing_ticks = 0u;
+      }
       continue;
     }
 
@@ -1061,41 +1142,41 @@ void publish_render_pose_snapshot_impl(RenderPoseSnapshotTable &table,
     // (same_tick == true), keep prev_* anchored at the start of the tick.
     bool keep_prev_snap = false;
     bool use_prev_snap = false;
-    if (dst.valid != 0u) {
+    if (prev_snap.valid != 0u) {
       if (same_tick) {
-        const float sdx = cx - dst.prev_pos[0];
-        const float sdy = cy - dst.prev_pos[1];
-        const float sdz = cz - dst.prev_pos[2];
+        const float sdx = cx - prev_snap.prev_pos[0];
+        const float sdy = cy - prev_snap.prev_pos[1];
+        const float sdz = cz - prev_snap.prev_pos[2];
         keep_prev_snap = (sdx * sdx + sdy * sdy + sdz * sdz < 625.0f);
       } else {
-        const float sdx = cx - dst.cur_pos[0];
-        const float sdy = cy - dst.cur_pos[1];
-        const float sdz = cz - dst.cur_pos[2];
+        const float sdx = cx - prev_snap.cur_pos[0];
+        const float sdy = cy - prev_snap.cur_pos[1];
+        const float sdz = cz - prev_snap.cur_pos[2];
         use_prev_snap = (sdx * sdx + sdy * sdy + sdz * sdz < 625.0f);
       }
     }
 
     if (keep_prev_snap) {
-      // Keep prev_* from the start of this 36Hz tick; cur_* updates below.
+      dst = prev_snap;
     } else if (use_prev_snap) {
       for (unsigned k = 0; k < 3u; ++k) {
-        dst.prev_pos[k] = dst.cur_pos[k];
-        dst.prev_head_pos[k] = dst.cur_head_pos[k];
+        dst.prev_pos[k] = prev_snap.cur_pos[k];
+        dst.prev_head_pos[k] = prev_snap.cur_head_pos[k];
       }
       for (unsigned k = 0; k < 4u; ++k) {
-        dst.prev_quat[k] = dst.cur_quat[k];
-        dst.prev_wheel_z[k] = dst.cur_wheel_z[k];
-        dst.prev_wheel_spin[k] = dst.cur_wheel_spin[k];
+        dst.prev_quat[k] = prev_snap.cur_quat[k];
+        dst.prev_wheel_z[k] = prev_snap.cur_wheel_z[k];
+        dst.prev_wheel_spin[k] = prev_snap.cur_wheel_spin[k];
       }
-      dst.prev_s = dst.cur_s;
-      dst.prev_d = dst.cur_d;
-      dst.prev_track_z = dst.cur_track_z;
-      dst.prev_steer = dst.cur_steer;
-      dst.prev_rpm = dst.cur_rpm;
-      dst.prev_head_pitch = dst.cur_head_pitch;
-      dst.prev_head_roll = dst.cur_head_roll;
-      dst.prev_body_pitch = dst.cur_body_pitch;
-      dst.prev_body_roll = dst.cur_body_roll;
+      dst.prev_s = prev_snap.cur_s;
+      dst.prev_d = prev_snap.cur_d;
+      dst.prev_track_z = prev_snap.cur_track_z;
+      dst.prev_steer = prev_snap.cur_steer;
+      dst.prev_rpm = prev_snap.cur_rpm;
+      dst.prev_head_pitch = prev_snap.cur_head_pitch;
+      dst.prev_head_roll = prev_snap.cur_head_roll;
+      dst.prev_body_pitch = prev_snap.cur_body_pitch;
+      dst.prev_body_roll = prev_snap.cur_body_roll;
     } else {
       const float px = field_at<float>(aux_prev, 0x00u);
       const float py = field_at<float>(aux_prev, 0x04u);
@@ -1104,6 +1185,7 @@ void publish_render_pose_snapshot_impl(RenderPoseSnapshotTable &table,
       const float dy = cy - py;
       const float dz = cz - pz;
       const bool aux_prev_ok =
+          std::isfinite(px) && std::isfinite(py) && std::isfinite(pz) &&
           (px != 0.0f || py != 0.0f || pz != 0.0f) &&
           (dx * dx + dy * dy + dz * dz < 625.0f);
       dst.prev_pos[0] = aux_prev_ok ? px : cx;
@@ -1149,10 +1231,42 @@ void publish_render_pose_snapshot_impl(RenderPoseSnapshotTable &table,
     dst.cur_body_pitch = cur_body_pitch;
     dst.cur_body_roll = cur_body_roll;
 
-    const float pq_n2 = dst.prev_quat[0] * dst.prev_quat[0] +
-                        dst.prev_quat[1] * dst.prev_quat[1] +
-                        dst.prev_quat[2] * dst.prev_quat[2] +
-                        dst.prev_quat[3] * dst.prev_quat[3];
+    const bool cq_finite = std::isfinite(dst.cur_quat[0]) &&
+                           std::isfinite(dst.cur_quat[1]) &&
+                           std::isfinite(dst.cur_quat[2]) &&
+                           std::isfinite(dst.cur_quat[3]);
+    const float cq_n2 = cq_finite
+                            ? (dst.cur_quat[0] * dst.cur_quat[0] +
+                               dst.cur_quat[1] * dst.cur_quat[1] +
+                               dst.cur_quat[2] * dst.cur_quat[2] +
+                               dst.cur_quat[3] * dst.cur_quat[3])
+                            : 0.0f;
+    const bool pq_finite = std::isfinite(dst.prev_quat[0]) &&
+                           std::isfinite(dst.prev_quat[1]) &&
+                           std::isfinite(dst.prev_quat[2]) &&
+                           std::isfinite(dst.prev_quat[3]);
+    const float pq_n2 = pq_finite
+                            ? (dst.prev_quat[0] * dst.prev_quat[0] +
+                               dst.prev_quat[1] * dst.prev_quat[1] +
+                               dst.prev_quat[2] * dst.prev_quat[2] +
+                               dst.prev_quat[3] * dst.prev_quat[3])
+                            : 0.0f;
+    if (cq_n2 < 0.25f) {
+      if (pq_n2 >= 0.25f) {
+        const float inv_n = 1.0f / std::sqrt(pq_n2);
+        for (unsigned k = 0; k < 4u; ++k)
+          dst.cur_quat[k] = dst.prev_quat[k] * inv_n;
+      } else {
+        dst.cur_quat[0] = 0.0f;
+        dst.cur_quat[1] = 0.0f;
+        dst.cur_quat[2] = 0.0f;
+        dst.cur_quat[3] = 1.0f;
+      }
+    } else if (std::fabs(cq_n2 - 1.0f) > 1e-3f) {
+      const float inv_n = 1.0f / std::sqrt(cq_n2);
+      for (unsigned k = 0; k < 4u; ++k)
+        dst.cur_quat[k] *= inv_n;
+    }
     if (pq_n2 < 0.25f) {
       for (unsigned k = 0; k < 4u; ++k)
         dst.prev_quat[k] = dst.cur_quat[k];
@@ -1161,23 +1275,29 @@ void publish_render_pose_snapshot_impl(RenderPoseSnapshotTable &table,
     dst.cur_s = field_at<float>(cur, 0x3cu);
     dst.cur_d = field_at<float>(cur, 0x40u);
     dst.cur_track_z = field_at<float>(cur, 0x20u);
+    dst.missing_ticks = 0u;
     dst.valid = 1u;
   }
 
   // Attach the 8 exact 288 Hz RK2 player substeps recorded by the server during
-  // this 36 Hz tick (when driving locally and continuous with the client pose).
-  table.has_player_substeps = 0u;
-  table.player_substep_car_idx = 48u;
+  // this 36 Hz tick (only when newly published and tightly continuous at BOTH
+  // start and end with [prev_pos, cur_pos] so a stale/ahead server tick never
+  // splices backward into the player car trajectory).
+  dst_buf.has_player_substeps = 0u;
+  dst_buf.player_substep_car_idx = 48u;
   if (!is_replay && network::model_frame_enabled_00551880() != 0u) {
     PlayerSubstepPose staged[8]{};
     std::uint32_t staged_car = 48u;
+    std::uint32_t staged_seq = 0u;
     std::uint8_t staged_valid = 0u;
     bool copied = false;
-    for (int attempt = 0; attempt < 4; ++attempt) {
+    for (int attempt = 0; attempt < 16; ++attempt) {
       const std::uint32_t s1 =
           g_player_288hz_staging.seq.load(std::memory_order_acquire);
-      if ((s1 & 1u) != 0u)
+      if ((s1 & 1u) != 0u) {
+        YieldProcessor();
         continue;
+      }
       staged_valid = g_player_288hz_staging.valid;
       staged_car = g_player_288hz_staging.car_idx;
       if (staged_valid != 0u) {
@@ -1187,27 +1307,43 @@ void publish_render_pose_snapshot_impl(RenderPoseSnapshotTable &table,
       const std::uint32_t s2 =
           g_player_288hz_staging.seq.load(std::memory_order_acquire);
       if (s1 == s2) {
+        staged_seq = s1;
         copied = true;
         break;
       }
+      YieldProcessor();
     }
     if (copied && staged_valid != 0u && staged_car < 48u &&
-        table.cars[staged_car].valid != 0u) {
-      const auto &car = table.cars[staged_car];
+        staged_seq != table.last_player_substep_seq &&
+        dst_buf.cars[staged_car].valid != 0u &&
+        dst_buf.cars[staged_car].missing_ticks == 0u) {
+      const auto &car = dst_buf.cars[staged_car];
       const float edx = staged[7].pos[0] - car.cur_pos[0];
       const float edy = staged[7].pos[1] - car.cur_pos[1];
       const float edz = staged[7].pos[2] - car.cur_pos[2];
       const float sdx = car.cur_pos[0] - car.prev_pos[0];
       const float sdy = car.cur_pos[1] - car.prev_pos[1];
       const float sdz = car.cur_pos[2] - car.prev_pos[2];
-      if ((edx * edx + edy * edy + edz * edz < 25.0f) &&
+      const float exp0_x = car.prev_pos[0] + sdx * 0.125f;
+      const float exp0_y = car.prev_pos[1] + sdy * 0.125f;
+      const float exp0_z = car.prev_pos[2] + sdz * 0.125f;
+      const float bdx = staged[0].pos[0] - exp0_x;
+      const float bdy = staged[0].pos[1] - exp0_y;
+      const float bdz = staged[0].pos[2] - exp0_z;
+      if ((edx * edx + edy * edy + edz * edz < 0.25f) &&
+          (bdx * bdx + bdy * bdy + bdz * bdz < 0.25f) &&
           (sdx * sdx + sdy * sdy + sdz * sdz < 625.0f)) {
-        std::memcpy(table.player_substeps, staged, sizeof(staged));
-        table.player_substep_car_idx = staged_car;
-        table.has_player_substeps = 1u;
+        std::memcpy(dst_buf.player_substeps, staged, sizeof(staged));
+        dst_buf.player_substep_car_idx = staged_car;
+        dst_buf.has_player_substeps = 1u;
+        table.last_player_substep_seq = staged_seq;
       }
     }
   }
+
+  // Publish the fully-populated inactive buffer atomically (~5 ns critical section).
+  table.seq.fetch_add(1u, std::memory_order_release);
+  table.active_idx.store(next_buf_idx, std::memory_order_release);
   table.seq.fetch_add(1u, std::memory_order_release);
 }
 
@@ -1222,18 +1358,22 @@ void begin_render_pose_frame_from(RenderPoseSnapshotTable &table,
   std::uint8_t has_substeps = 0u;
   std::uint32_t substep_car = 48u;
   bool copied = false;
-  for (int attempt = 0; attempt < 6; ++attempt) {
+  for (int attempt = 0; attempt < 64; ++attempt) {
     const std::uint32_t s1 = table.seq.load(std::memory_order_acquire);
-    if ((s1 & 1u) != 0u)
+    if ((s1 & 1u) != 0u) {
+      YieldProcessor();
       continue;
-    std::memcpy(g_frozen_render_frame.cars, table.cars,
+    }
+    const std::uint32_t idx = table.active_idx.load(std::memory_order_acquire) & 1u;
+    const auto &src = table.buffers[idx];
+    std::memcpy(g_frozen_render_frame.cars, src.cars,
                 sizeof(g_frozen_render_frame.cars));
-    end_rdtsc = table.end_rdtsc;
-    tick_cycles = table.tick_cycles;
-    has_substeps = table.has_player_substeps;
-    substep_car = table.player_substep_car_idx;
+    end_rdtsc = src.end_rdtsc;
+    tick_cycles = src.tick_cycles;
+    has_substeps = src.has_player_substeps;
+    substep_car = src.player_substep_car_idx;
     if (has_substeps != 0u) {
-      std::memcpy(g_frozen_render_frame.player_substeps, table.player_substeps,
+      std::memcpy(g_frozen_render_frame.player_substeps, src.player_substeps,
                   sizeof(g_frozen_render_frame.player_substeps));
     }
     std::atomic_thread_fence(std::memory_order_acquire);
@@ -1242,12 +1382,21 @@ void begin_render_pose_frame_from(RenderPoseSnapshotTable &table,
       copied = true;
       break;
     }
+    YieldProcessor();
   }
   if (copied) {
+    g_frozen_render_frame.end_rdtsc = end_rdtsc;
+    g_frozen_render_frame.tick_cycles = tick_cycles;
     g_frozen_render_frame.has_player_substeps = (!is_replay && has_substeps != 0u);
     g_frozen_render_frame.player_substep_car_idx = substep_car;
     g_frozen_render_frame.alpha =
         compute_render_pose_alpha(end_rdtsc, tick_cycles, is_replay);
+    g_frozen_render_frame.has_cached_frame = true;
+    g_frozen_render_frame.active = true;
+  } else if (g_frozen_render_frame.has_cached_frame) {
+    g_frozen_render_frame.alpha = compute_render_pose_alpha(
+        g_frozen_render_frame.end_rdtsc, g_frozen_render_frame.tick_cycles,
+        is_replay);
     g_frozen_render_frame.active = true;
   } else {
     g_frozen_render_frame.active = false;
@@ -1278,7 +1427,16 @@ void __cdecl publish_live_288hz_render_pose_snapshot_0055bfd0(
   const float px = cell_at<float>(0x00bf6d40u);
   const float py = cell_at<float>(0x00bf6d48u);
   const float pz = cell_at<float>(0x00bf6d50u);
-  if (px == 0.0f && py == 0.0f && pz == 0.0f)
+  if (!std::isfinite(px) || !std::isfinite(py) || !std::isfinite(pz) ||
+      (px == 0.0f && py == 0.0f && pz == 0.0f))
+    return;
+  const float qx = cell_at<float>(0x00bf6d58u);
+  const float qy = cell_at<float>(0x00bf6d5cu);
+  const float qz = cell_at<float>(0x00bf6d60u);
+  const float qw = cell_at<float>(0x00bf6d64u);
+  if (!std::isfinite(qx) || !std::isfinite(qy) || !std::isfinite(qz) ||
+      !std::isfinite(qw) ||
+      (qx * qx + qy * qy + qz * qz + qw * qw < 0.25f))
     return;
 
   const auto *const srv_aux_base =
@@ -1292,10 +1450,10 @@ void __cdecl publish_live_288hz_render_pose_snapshot_0055bfd0(
   dst.vel[0] = cell_at<float>(0x00bf6d44u);
   dst.vel[1] = cell_at<float>(0x00bf6d4cu);
   dst.vel[2] = cell_at<float>(0x00bf6d54u);
-  dst.quat[0] = cell_at<float>(0x00bf6d58u);
-  dst.quat[1] = cell_at<float>(0x00bf6d5cu);
-  dst.quat[2] = cell_at<float>(0x00bf6d60u);
-  dst.quat[3] = cell_at<float>(0x00bf6d64u);
+  dst.quat[0] = qx;
+  dst.quat[1] = qy;
+  dst.quat[2] = qz;
+  dst.quat[3] = qw;
   dst.s = field_at<float>(srv_cur, 0x3cu);
   dst.d = field_at<float>(srv_cur, 0x40u);
   dst.track_z = field_at<float>(srv_cur, 0x20u);
@@ -1374,17 +1532,22 @@ bool __cdecl sample_interpolated_car_pose_0055bfd0(
   std::uint8_t has_substeps = 0u;
   std::uint32_t substep_car = 48u;
   bool copied = false;
-  for (int attempt = 0; attempt < 6; ++attempt) {
+  for (int attempt = 0; attempt < 64; ++attempt) {
     const std::uint32_t s1 = src_table.seq.load(std::memory_order_acquire);
-    if ((s1 & 1u) != 0u)
+    if ((s1 & 1u) != 0u) {
+      YieldProcessor();
       continue;
-    snap = src_table.cars[car_idx];
-    end_rdtsc = src_table.end_rdtsc;
-    tick_cycles = src_table.tick_cycles;
-    has_substeps = src_table.has_player_substeps;
-    substep_car = src_table.player_substep_car_idx;
+    }
+    const std::uint32_t idx =
+        src_table.active_idx.load(std::memory_order_acquire) & 1u;
+    const auto &src = src_table.buffers[idx];
+    snap = src.cars[car_idx];
+    end_rdtsc = src.end_rdtsc;
+    tick_cycles = src.tick_cycles;
+    has_substeps = src.has_player_substeps;
+    substep_car = src.player_substep_car_idx;
     if (!is_replay && has_substeps != 0u && car_idx == substep_car) {
-      std::memcpy(substeps, src_table.player_substeps, sizeof(substeps));
+      std::memcpy(substeps, src.player_substeps, sizeof(substeps));
     }
     std::atomic_thread_fence(std::memory_order_acquire);
     const std::uint32_t s2 = src_table.seq.load(std::memory_order_acquire);
@@ -1392,6 +1555,7 @@ bool __cdecl sample_interpolated_car_pose_0055bfd0(
       copied = true;
       break;
     }
+    YieldProcessor();
   }
   if (!copied || snap.valid == 0u)
     return false;
@@ -1449,17 +1613,22 @@ bool __cdecl sample_interpolated_car_anim_0055bfd0(
   std::uint8_t has_substeps = 0u;
   std::uint32_t substep_car = 48u;
   bool copied = false;
-  for (int attempt = 0; attempt < 6; ++attempt) {
+  for (int attempt = 0; attempt < 64; ++attempt) {
     const std::uint32_t s1 = src_table.seq.load(std::memory_order_acquire);
-    if ((s1 & 1u) != 0u)
+    if ((s1 & 1u) != 0u) {
+      YieldProcessor();
       continue;
-    snap = src_table.cars[car_idx];
-    end_rdtsc = src_table.end_rdtsc;
-    tick_cycles = src_table.tick_cycles;
-    has_substeps = src_table.has_player_substeps;
-    substep_car = src_table.player_substep_car_idx;
+    }
+    const std::uint32_t idx =
+        src_table.active_idx.load(std::memory_order_acquire) & 1u;
+    const auto &src = src_table.buffers[idx];
+    snap = src.cars[car_idx];
+    end_rdtsc = src.end_rdtsc;
+    tick_cycles = src.tick_cycles;
+    has_substeps = src.has_player_substeps;
+    substep_car = src.player_substep_car_idx;
     if (!is_replay && has_substeps != 0u && car_idx == substep_car) {
-      std::memcpy(substeps, src_table.player_substeps, sizeof(substeps));
+      std::memcpy(substeps, src.player_substeps, sizeof(substeps));
     }
     std::atomic_thread_fence(std::memory_order_acquire);
     const std::uint32_t s2 = src_table.seq.load(std::memory_order_acquire);
@@ -1467,6 +1636,7 @@ bool __cdecl sample_interpolated_car_anim_0055bfd0(
       copied = true;
       break;
     }
+    YieldProcessor();
   }
   if (!copied || snap.valid == 0u)
     return false;
