@@ -921,11 +921,8 @@ __forceinline long double frame_float(Word value) {
 // Main 006C5018..006C503E. Convert ST0 with truncation, then restore caller rounding.
 extern "C" __declspec(noinline) FtolRegisters __attribute__((regcall))
 legacy_ftol_006c5018(long double value) {
-    const int rounding = __builtin_flt_rounds();
-    __builtin_set_flt_rounds(0);
-    const auto integer = __builtin_llrintl(value);
-    __builtin_set_flt_rounds(rounding);
-    const auto bits = static_cast<unsigned long long>(integer);
+    const auto bits = static_cast<unsigned long long>(
+        nr2003::core::binding_truncate_integer(value));
     return {static_cast<Word>(bits), 0, static_cast<Word>(bits >> 32)};
 }
 
