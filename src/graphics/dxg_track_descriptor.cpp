@@ -93,7 +93,10 @@ void* __fastcall construct_dxg_track_1003f9b0(void* storage) {
     track.primary = track_tables_1009a914.primary;
     track.archive = track_tables_1009a914.archive;
     track.origin[2] = track.origin[1] = track.origin[0] = 0;
-    // The constructor does not write +0x30 through +0x3f.
+    track.associations = nullptr;
+    track.length = 0;
+    track.half_length = 0;
+    track.negative_half_length = 0;
     return &track;
 }
 
@@ -113,7 +116,8 @@ void __fastcall destroy_dxg_track_1003f9f0(void* storage) {
     track.resource_count = 0;
     track.details = nullptr;
     track.detail_count = 0;
-    _memFree(track.associations);
+    free_if_present(track.associations);
+    track.associations = nullptr;
     track.primary = dxg_compiled_root_table_10097670;
 }
 
