@@ -112,9 +112,23 @@ SESSION_MODEL_PROFILE(query_collision_normal_00577280, query_collision_normal_00
     auto wf = [](void* base, std::size_t off, float v) {
         std::memcpy(static_cast<std::uint8_t*>(base) + off, &v, sizeof(v));
     };
+    float ox = rf(obj, 0x24);
+    float oy = rf(obj, 0x28);
+    float oz = rf(obj, 0x2c);
+    float orad = rf(obj, 0x30);
+    auto reset_if_attached = [&](Plane* p) {
+        if (p->attachment != nullptr) {
+            SESSION_MODEL_PROFILE(reset_collision_plane_attachment_00579900, reset_collision_plane_attachment_00579410)(
+                p, nullptr);
+            ox = rf(obj, 0x24);
+            oy = rf(obj, 0x28);
+            oz = rf(obj, 0x2c);
+            orad = rf(obj, 0x30);
+        }
+    };
     auto dot_plane = [&](const Plane* p) {
-        return rf(p, 0x08) * rf(obj, 0x24) + rf(p, 0x0c) * rf(obj, 0x28) +
-               rf(p, 0x10) * rf(obj, 0x2c) + rf(p, 0x14) - rf(obj, 0x30);
+        return rf(p, 0x08) * ox + rf(p, 0x0c) * oy +
+               rf(p, 0x10) * oz + rf(p, 0x14) - orad;
     };
     auto dot_normals = [&](const Plane* a, const Plane* b) {
         return rf(a, 0x10) * rf(b, 0x10) + rf(a, 0x0c) * rf(b, 0x0c) +
@@ -127,8 +141,7 @@ SESSION_MODEL_PROFILE(query_collision_normal_00577280, query_collision_normal_00
 
     Plane* cached = *selected;
     if (cached != nullptr && static_cast<std::int32_t>(field<U>(cached, 4)) < 0) {
-        SESSION_MODEL_PROFILE(reset_collision_plane_attachment_00579900, reset_collision_plane_attachment_00579410)(
-            cached, nullptr);
+        reset_if_attached(cached);
         const float cached_d = dot_plane(cached);
         if (cached_d > 0.0f) return false;
 
@@ -138,8 +151,7 @@ SESSION_MODEL_PROFILE(query_collision_normal_00577280, query_collision_normal_00
         Plane* cur = cached->next;
         for (int chain = 0; chain < 2; ++chain) {
             while (cur != sentinel) {
-                SESSION_MODEL_PROFILE(reset_collision_plane_attachment_00579900, reset_collision_plane_attachment_00579410)(
-                    cur, nullptr);
+                reset_if_attached(cur);
                 const float d = dot_plane(cur);
                 if (d > 0.0f && dot_normals(*selected, cur) > opposed_f) {
                     *selected = cur;
@@ -169,8 +181,7 @@ SESSION_MODEL_PROFILE(query_collision_normal_00577280, query_collision_normal_00
         Plane* cur = cached;
         for (int chain = 0; chain < 2; ++chain) {
             while (cur != sentinel) {
-                SESSION_MODEL_PROFILE(reset_collision_plane_attachment_00579900, reset_collision_plane_attachment_00579410)(
-                    cur, nullptr);
+                reset_if_attached(cur);
                 const float d = dot_plane(cur);
                 if (d > 0.0f) {
                     *selected = cur;
@@ -193,10 +204,10 @@ SESSION_MODEL_PROFILE(query_collision_normal_00577280, query_collision_normal_00
     if (hit == nullptr) return false;
     if ((field<U>(hit, 4) & 0x40000000u) != 0u) return false;
 
-    const float proj = rf(obj, 0x30) + *out_distance;
-    wf(hit_point, 0, rf(obj, 0x24) - proj * rf(hit, 0x08));
-    wf(hit_point, 4, rf(obj, 0x28) - proj * rf(hit, 0x0c));
-    wf(hit_point, 8, rf(obj, 0x2c) - proj * rf(hit, 0x10));
+    const float proj = orad + *out_distance;
+    wf(hit_point, 0, ox - proj * rf(hit, 0x08));
+    wf(hit_point, 4, oy - proj * rf(hit, 0x0c));
+    wf(hit_point, 8, oz - proj * rf(hit, 0x10));
     return true;
 }
 
@@ -216,18 +227,23 @@ SESSION_MODEL_PROFILE(query_collision_bounds_005775b0, query_collision_bounds_00
     void* object, void*, const PlaneLists* lists, Plane** selected, float* distance) {
     auto* const selected_slot = static_cast<Plane* volatile*>(selected);
     auto* current = *selected_slot;
-    U best = 0xc9742400u;
+    const U best_init_bits = 0xc9742400u;
+    float best_f{};
+    std::memcpy(&best_f, &best_init_bits, sizeof(best_f));
     Plane* winner = nullptr;
     Plane* sentinel = nullptr;
+    const float* box = field<const float* const volatile>(object, 0x40);
     for (int chain = 0; chain != 2; ++chain) {
         for (; current != sentinel; current = static_cast<const volatile Plane*>(current)->next) {
-            SESSION_MODEL_PROFILE(reset_collision_plane_attachment_00579900, reset_collision_plane_attachment_00579410)(
-                current, nullptr);
+            if (current->attachment != nullptr) {
+                SESSION_MODEL_PROFILE(reset_collision_plane_attachment_00579900, reset_collision_plane_attachment_00579410)(
+                    current, nullptr);
+                box = field<const float* const volatile>(object, 0x40);
+            }
             const U x = field<const volatile U>(current, 8);
             const U y = field<const volatile U>(current, 12);
             const U z = field<const volatile U>(current, 16);
             const U corner = ((((y & 0xbfffffffu) | (z >> 1)) >> 1) | (x & 0x9fffffffu)) >> 29;
-            const auto* const box = field<const float* const volatile>(object, 0x40);
             const float px = (corner & 4u) ? box[0] : box[1];
             const float py = (corner & 2u) ? box[2] : box[3];
             const float pz = (corner & 1u) ? box[4] : box[5];
@@ -242,10 +258,8 @@ SESSION_MODEL_PROFILE(query_collision_bounds_005775b0, query_collision_bounds_00
                 *selected_slot = current;
                 return false;
             }
-            float best_f{};
-            std::memcpy(&best_f, &best, sizeof(best_f));
             if (d > best_f) {
-                std::memcpy(&best, &d, sizeof(best));
+                best_f = d;
                 winner = current;
             }
         }
@@ -253,7 +267,7 @@ SESSION_MODEL_PROFILE(query_collision_bounds_005775b0, query_collision_bounds_00
         sentinel = *selected_slot;
         current = static_cast<const volatile PlaneLists*>(lists)->secondary;
     }
-    std::memcpy(distance, &best, sizeof(best));
+    *distance = best_f;
     *selected_slot = winner;
     return true;
 }

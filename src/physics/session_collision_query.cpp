@@ -192,23 +192,46 @@ U __cdecl SESSION_MODEL_PROFILE(
   const float margin = bit_copy<float>(margin_bits);
 
   // Move from the packed segment hint to the segment at the query position.
+  // Segment start distances (offset 0x04) are monotonically increasing, so use
+  // an O(1) hint/neighbor check with O(log N) binary search fallback.
   std::uint8_t *seg = segment_at(seg_idx);
   if (s < read_f32(seg, 0x04)) {
-    while (seg_idx > 0) {
-      const bool still_less = s < read_f32(seg - kTrackSegmentStride, 0x04);
-      seg -= kTrackSegmentStride;
-      --seg_idx;
-      if (!still_less) {
-        break;
+    if (seg_idx > 0) {
+      if (!(s < read_f32(segment_at(seg_idx - 1), 0x04))) {
+        --seg_idx;
+      } else {
+        std::int32_t lo = 0;
+        std::int32_t hi = seg_idx - 1;
+        while (lo < hi) {
+          const std::int32_t mid = lo + ((hi - lo + 1) >> 1);
+          if (s < read_f32(segment_at(mid), 0x04)) {
+            hi = mid - 1;
+          } else {
+            lo = mid;
+          }
+        }
+        seg_idx = lo;
       }
+      seg = segment_at(seg_idx);
     }
   }
-  while (seg_idx < seg_count - 1) {
-    if (s < read_f32(seg + kTrackSegmentStride, 0x04)) {
-      break;
+  if (seg_idx < seg_count - 1 && !(s < read_f32(seg + kTrackSegmentStride, 0x04))) {
+    if (seg_idx + 1 == seg_count - 1 || s < read_f32(segment_at(seg_idx + 2), 0x04)) {
+      ++seg_idx;
+    } else {
+      std::int32_t lo = seg_idx + 1;
+      std::int32_t hi = seg_count - 1;
+      while (lo < hi) {
+        const std::int32_t mid = lo + ((hi - lo + 1) >> 1);
+        if (!(s < read_f32(segment_at(mid), 0x04))) {
+          lo = mid;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      seg_idx = lo;
     }
-    seg += kTrackSegmentStride;
-    ++seg_idx;
+    seg = segment_at(seg_idx);
   }
 
   // Project into the straight or curved segment frame.
@@ -379,13 +402,6 @@ U __cdecl SESSION_MODEL_PROFILE(
     for (std::int32_t k = 0; k < extra_count; ++k) {
       const std::uint8_t *item = cseg + 0x8d8 + static_cast<std::size_t>(k) * kTrackExtraStride;
 
-      double rx_val = 0.0, rx_p = 0.0;
-      double ry_val = 0.0, ry_p = 0.0;
-      eval_quartic(item + 0x94, eval_u, rx_val, rx_p);
-      eval_quartic(item + 0xa8, eval_u, ry_val, ry_p);
-      const float right_len_sq = static_cast<float>(ry_p * ry_p + rx_p * rx_p);
-      const double right_rsqrt = fast_rsqrt_4(right_len_sq);
-
       double lx_val = 0.0, lx_p = 0.0;
       double ly_val = 0.0, ly_p = 0.0;
       eval_quartic(item + 0x58, eval_u, lx_val, lx_p);
@@ -400,6 +416,13 @@ U __cdecl SESSION_MODEL_PROFILE(
       if (!(left_dist < static_cast<double>(half_width))) {
         continue;
       }
+
+      double rx_val = 0.0, rx_p = 0.0;
+      double ry_val = 0.0, ry_p = 0.0;
+      eval_quartic(item + 0x94, eval_u, rx_val, rx_p);
+      eval_quartic(item + 0xa8, eval_u, ry_val, ry_p);
+      const float right_len_sq = static_cast<float>(ry_p * ry_p + rx_p * rx_p);
+      const double right_rsqrt = fast_rsqrt_4(right_len_sq);
 
       const double right_dist =
           ((ry_val - static_cast<double>(world_y)) * rx_p -

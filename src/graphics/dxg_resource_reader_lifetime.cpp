@@ -56,6 +56,154 @@ volatile Byte reader_pool_guard_100e14da;
 // 100077F0 returns this identity. The cleanup path does not access its contents.
 alignas(32) Byte reader_pool_identity_100e14c0;
 
+// O(1) open-addressing side-table synchronized with cached_readers_100b58b8.
+// Tracks the earliest (leftmost) RB-tree node per key and duplicate count so
+// nested builds with equal keys preserve exact find_reader/remove semantics.
+struct ReaderHashSlot {
+    std::uintptr_t key;
+    ReaderNodeLinks* node;
+    Word dup_count;
+};
+
+constexpr std::size_t kReaderHashInitialCap = 2048;
+ReaderHashSlot reader_hash_inline_slots[kReaderHashInitialCap];
+ReaderHashSlot* reader_hash_slots = reader_hash_inline_slots;
+std::size_t reader_hash_cap = kReaderHashInitialCap;
+std::size_t reader_hash_count = 0;
+bool reader_hash_valid = true;
+
+std::uint32_t hash_reader_key(std::uintptr_t key) {
+    std::uint32_t h = static_cast<std::uint32_t>(key);
+    h ^= h >> 16;
+    h *= 0x85ebca6bu;
+    h ^= h >> 13;
+    h *= 0xc2b2ae35u;
+    h ^= h >> 16;
+    return h;
+}
+
+void reader_hash_clear() {
+    if (reader_hash_count != 0 || !reader_hash_valid) {
+        std::memset(reader_hash_slots, 0, reader_hash_cap * sizeof(ReaderHashSlot));
+        reader_hash_count = 0;
+        reader_hash_valid = true;
+    }
+}
+
+void reader_hash_grow() {
+    const std::size_t new_cap = reader_hash_cap * 2;
+    auto* const new_slots = new (std::nothrow) ReaderHashSlot[new_cap]();
+    if (!new_slots) {
+        reader_hash_valid = false;
+        return;
+    }
+    const std::size_t mask = new_cap - 1;
+    for (std::size_t i = 0; i < reader_hash_cap; ++i) {
+        if (!reader_hash_slots[i].node) continue;
+        std::size_t idx = hash_reader_key(reader_hash_slots[i].key) & mask;
+        while (new_slots[idx].node) idx = (idx + 1) & mask;
+        new_slots[idx] = reader_hash_slots[i];
+    }
+    if (reader_hash_slots != reader_hash_inline_slots) delete[] reader_hash_slots;
+    reader_hash_slots = new_slots;
+    reader_hash_cap = new_cap;
+}
+
+ReaderHashSlot* reader_hash_find_slot(std::uintptr_t key) {
+    if (!reader_hash_valid || reader_hash_count == 0) return nullptr;
+    const std::size_t mask = reader_hash_cap - 1;
+    std::size_t idx = hash_reader_key(key) & mask;
+    while (reader_hash_slots[idx].node) {
+        if (reader_hash_slots[idx].key == key) return &reader_hash_slots[idx];
+        idx = (idx + 1) & mask;
+    }
+    return nullptr;
+}
+
+void reader_hash_insert(std::uintptr_t key, ReaderNodeLinks* node) {
+    if (!reader_hash_valid) return;
+    if ((reader_hash_count + 1) * 10 >= reader_hash_cap * 7) {
+        reader_hash_grow();
+        if (!reader_hash_valid) return;
+    }
+    const std::size_t mask = reader_hash_cap - 1;
+    std::size_t idx = hash_reader_key(key) & mask;
+    while (reader_hash_slots[idx].node) {
+        if (reader_hash_slots[idx].key == key) {
+            ++reader_hash_slots[idx].dup_count;
+            return;
+        }
+        idx = (idx + 1) & mask;
+    }
+    reader_hash_slots[idx] = {key, node, 1u};
+    ++reader_hash_count;
+}
+
+void reader_hash_erase_slot(std::size_t idx) {
+    const std::size_t mask = reader_hash_cap - 1;
+    std::size_t hole = idx;
+    std::size_t cur = (hole + 1) & mask;
+    while (reader_hash_slots[cur].node) {
+        const std::size_t ideal = hash_reader_key(reader_hash_slots[cur].key) & mask;
+        const bool moves = (hole < cur) ? (ideal <= hole || ideal > cur) : (ideal <= hole && ideal > cur);
+        if (moves) {
+            reader_hash_slots[hole] = reader_hash_slots[cur];
+            hole = cur;
+        }
+        cur = (cur + 1) & mask;
+    }
+    reader_hash_slots[hole] = {0, nullptr, 0};
+    --reader_hash_count;
+}
+
+// Small O(1) name cache for the descriptor registration linked list.
+constexpr std::size_t kRegCacheCap = 128;
+struct RegCacheSlot {
+    std::uint32_t hash;
+    DxgDescriptorRegistration* row;
+};
+RegCacheSlot reg_cache_slots[kRegCacheCap];
+DxgDescriptorRegistration* reg_cache_head = nullptr;
+bool reg_cache_valid = false;
+
+std::uint32_t hash_cstr(const char* s) {
+    std::uint32_t h = 2166136261u;
+    for (; *s; ++s) {
+        h ^= static_cast<std::uint8_t>(*s);
+        h *= 16777619u;
+    }
+    return h ? h : 1u;
+}
+
+void rebuild_reg_cache(DxgDescriptorRegistration* head) {
+    std::memset(reg_cache_slots, 0, sizeof(reg_cache_slots));
+    reg_cache_head = head;
+    std::size_t inserted = 0;
+    constexpr std::size_t mask = kRegCacheCap - 1;
+    for (auto* row = head; row; row = row->next) {
+        if (inserted >= 96) {
+            reg_cache_valid = false;
+            return;
+        }
+        const char* rname = row->name;
+        const std::uint32_t h = hash_cstr(rname);
+        std::size_t idx = h & mask;
+        bool duplicate = false;
+        while (reg_cache_slots[idx].row) {
+            if (reg_cache_slots[idx].hash == h && std::strcmp(reg_cache_slots[idx].row->name, rname) == 0) {
+                duplicate = true;
+                break;
+            }
+            idx = (idx + 1) & mask;
+        }
+        if (!duplicate) {
+            reg_cache_slots[idx] = {h, row};
+            ++inserted;
+        }
+    }
+    reg_cache_valid = true;
+}
+
 void register_reader_pool_exit(Byte guard) {
     reader_pool_guard_100e14da = static_cast<Byte>(guard | 1u);
     dxg_crt_atexit_10085ca3(dxg_empty_exit_callback_10027a00);
@@ -116,10 +264,16 @@ void __cdecl destroy_reader_cache_10006f90() {
     }
     tree.sentinel.left = nullptr;
     tree.count = 0;
+    reader_hash_clear();
+    if (reader_hash_slots != reader_hash_inline_slots) {
+        delete[] reader_hash_slots;
+        reader_hash_slots = reader_hash_inline_slots;
+        reader_hash_cap = kReaderHashInitialCap;
+    }
 }
 
 // 10007470. Keep the first entry for equal keys, including nested builds.
-ReaderNodeLinks* find_reader(std::uintptr_t key) {
+ReaderNodeLinks* find_reader_tree(std::uintptr_t key) {
     auto* node = cached_readers_100b58b8.sentinel.left;
     ReaderNodeLinks* candidate = nullptr;
     while (node) {
@@ -131,6 +285,12 @@ ReaderNodeLinks* find_reader(std::uintptr_t key) {
         }
     }
     return candidate && entry_of(candidate).key == key ? candidate : nullptr;
+}
+
+ReaderNodeLinks* find_reader(std::uintptr_t key) {
+    if (!reader_hash_valid) return find_reader_tree(key);
+    if (auto* slot = reader_hash_find_slot(key)) return slot->node;
+    return nullptr;
 }
 
 void replace_parent_link(ReaderNodeLinks* old_node, ReaderNodeLinks* replacement) {
@@ -219,16 +379,32 @@ bool insert_reader(std::uintptr_t key, void* value) {
     auto* const root = tree.sentinel.left;
     tree.count = tree.count + 1u;
     root->tag = 0;
+    reader_hash_insert(key, &entry->links);
     return true;
 }
 
 bool names_match(const char* name, const char* registered) {
-    while (*name == *registered) {
-        if (!*name) return true;
-        ++name;
-        ++registered;
+    return std::strcmp(name, registered) == 0;
+}
+
+DxgDescriptorRegistration* find_descriptor_registration(const char* name) {
+    auto* const head = *get_dxg_descriptor_registry_100073c0();
+    if (head != reg_cache_head) rebuild_reg_cache(head);
+    if (reg_cache_valid) {
+        const std::uint32_t h = hash_cstr(name);
+        constexpr std::size_t mask = kRegCacheCap - 1;
+        std::size_t idx = h & mask;
+        while (reg_cache_slots[idx].row) {
+            if (reg_cache_slots[idx].hash == h && names_match(name, reg_cache_slots[idx].row->name))
+                return reg_cache_slots[idx].row;
+            idx = (idx + 1) & mask;
+        }
+        return nullptr;
     }
-    return false;
+    for (auto* row = head; row; row = row->next) {
+        if (names_match(name, row->name)) return row;
+    }
+    return nullptr;
 }
 
 template<class Create>
@@ -250,9 +426,7 @@ void* acquire_reader(void* descriptor, Create create) {
             return object;
         }
     }
-    auto* row = *get_dxg_descriptor_registry_100073c0();
-    for (; row; row = row->next) {
-        if (!names_match(name, row->name)) continue;
+    if (auto* const row = find_descriptor_registration(name)) {
         void* const object = create(*row);
         if (!object) return nullptr;
         if (insert_reader(key, object)) return object;
@@ -268,6 +442,7 @@ void __cdecl clear_dxg_world_reader_cache() {
     auto& tree = cached_readers_100b58b8;
     free_reader_branch_10007740(&tree, nullptr, tree.sentinel.left);
     tree.sentinel.left = nullptr;
+    reader_hash_clear();
 }
 
 // 10058486: free the borrowed entries without releasing their values.
@@ -284,6 +459,7 @@ void __cdecl clear_dxg_scene_reader_cache_10058486() {
         tree.count = tree.count - 1u;
     }
     tree.sentinel.left = nullptr;
+    reader_hash_clear();
 }
 
 // 100214B5 uses a distinct pool guard for the root left by a failed build.
@@ -307,6 +483,7 @@ void __cdecl clear_dxg_failed_world_reader_cache() {
         tree.count = tree.count - 1u;
     }
     tree.sentinel.left = nullptr;
+    reader_hash_clear();
 }
 
 void __cdecl dxg_cpp_init_10006f40() {
@@ -317,6 +494,7 @@ void __cdecl dxg_cpp_init_10006f40() {
     tree.sentinel.tag = 0;
     tree.sentinel.left = nullptr;
     tree.sentinel.right = nullptr;
+    reader_hash_clear();
     dxg_crt_atexit_10085ca3(destroy_reader_cache_10006f90);
 }
 
@@ -336,13 +514,24 @@ void* __cdecl acquire_dxg_alternate_reader_10007180(void* descriptor, Word conte
 void __cdecl remove_dxg_resource_reader_100072a0(const void* descriptor) {
     auto& tree = cached_readers_100b58b8;
     if (!tree.count) return;
-    auto* const node = find_reader(reinterpret_cast<std::uintptr_t>(descriptor));
+    const auto key = reinterpret_cast<std::uintptr_t>(descriptor);
+    ReaderHashSlot* const slot = reader_hash_valid ? reader_hash_find_slot(key) : nullptr;
+    auto* const node = reader_hash_valid ? (slot ? slot->node : nullptr) : find_reader_tree(key);
     if (!node || !tree.count) return;
     tree.count = tree.count - 1u;
     reinterpret_cast<RBNodeBase*>(&tree.sentinel)->Remove(reinterpret_cast<RBNodeBase*>(node));
     node->left = nullptr;
     node->right = nullptr;
     node->parent = nullptr;
+    if (slot) {
+        if (slot->dup_count > 1u) {
+            --slot->dup_count;
+            slot->node = find_reader_tree(key);
+            if (!slot->node) reader_hash_erase_slot(static_cast<std::size_t>(slot - reader_hash_slots));
+        } else {
+            reader_hash_erase_slot(static_cast<std::size_t>(slot - reader_hash_slots));
+        }
+    }
     get_reader_pool_100077f0();
     const auto guard = reader_pool_guard_100e14da;
     if (!(guard & 1u)) register_reader_pool_exit(guard);

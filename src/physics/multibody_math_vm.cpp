@@ -87,12 +87,15 @@ struct VmInstruction {
     MbVmOp op;
     float* dst;
     float* src1;
-    float* src2;
-    const void* aux_ptr; // SymCallbackFn for CallC, LookupTable1D* for TableLookup
+    union {
+        float* src2;
+        const void* aux_ptr; // SymCallbackFn for CallC, LookupTable1D* for TableLookup
+    };
 };
+static_assert(sizeof(VmInstruction) == 16);
 
 constexpr std::size_t kMaxVmKernels = 32;
-constexpr std::size_t kMaxVmInstrs = 131072; // 131072 * 20 bytes = 2.5 MB static pool (zero atexit/CRT)
+constexpr std::size_t kMaxVmInstrs = 131072; // 131072 * 16 bytes = 2.0 MB static pool (zero atexit/CRT)
 VmInstruction g_vm_pool[kMaxVmInstrs]{};
 std::size_t g_vm_pool_used = 0;
 std::size_t g_vm_kernel_begin[kMaxVmKernels]{};
@@ -101,76 +104,96 @@ std::size_t g_vm_kernel_count = 0;
 std::size_t g_vm_active_kernel = 0;
 bool g_vm_recording = false;
 
+__forceinline float eval_table_1d_inline(const void* table_ptr, float x) {
+    const auto* const tbl = static_cast<const LookupTable1D*>(table_ptr);
+    const float scaled = (x - tbl->x_min) * tbl->inv_step;
+    std::int32_t idx = static_cast<std::int32_t>(std::floor(scaled));
+    float base_idx = 0.0f;
+    if (idx < 0) {
+        idx = 0;
+        base_idx = 0.0f;
+    } else if (idx > tbl->max_index) {
+        idx = tbl->max_index;
+        base_idx = static_cast<float>(tbl->max_index);
+    } else {
+        base_idx = static_cast<float>(idx);
+    }
+    const float frac = scaled - base_idx;
+    const float y0 = tbl->values[idx];
+    const float y1 = tbl->values[idx + 1];
+    return y0 + (y1 - y0) * frac;
+}
+
 void vm_execute_kernel_slot(std::size_t slot) {
     if (slot >= g_vm_kernel_count)
         return;
 
-    auto* const arg_base = reinterpret_cast<std::uint32_t*>(mb_cell(kCallArgBufVa));
+    auto* const arg_base_bytes = mb_cell(kCallArgBufVa);
+    auto* const arg_base = reinterpret_cast<std::uint32_t*>(arg_base_bytes);
     auto* arg_cursor = arg_base;
 
-    const std::size_t start = g_vm_kernel_begin[slot];
-    const std::size_t end = start + g_vm_kernel_len[slot];
-    for (std::size_t i = start; i < end; ++i) {
-        const auto& ins = g_vm_pool[i];
-        switch (ins.op) {
+    const VmInstruction* ins = &g_vm_pool[g_vm_kernel_begin[slot]];
+    const VmInstruction* const end_ptr = ins + g_vm_kernel_len[slot];
+    for (; ins != end_ptr; ++ins) {
+        switch (ins->op) {
         case MbVmOp::Add:
-            *ins.dst = *ins.src1 + *ins.src2;
+            *ins->dst = *ins->src1 + *ins->src2;
             break;
         case MbVmOp::AddWrapPi:
-            *ins.dst = wrap_pi(*ins.src1 + *ins.src2);
+            *ins->dst = wrap_pi(*ins->src1 + *ins->src2);
             break;
         case MbVmOp::Sub:
-            *ins.dst = *ins.src1 - *ins.src2;
+            *ins->dst = *ins->src1 - *ins->src2;
             break;
         case MbVmOp::Mul:
-            *ins.dst = *ins.src1 * *ins.src2;
+            *ins->dst = *ins->src1 * *ins->src2;
             break;
         case MbVmOp::Copy:
-            *ins.dst = *ins.src1;
+            *ins->dst = *ins->src1;
             break;
         case MbVmOp::Neg:
-            *ins.dst = -(*ins.src1);
+            *ins->dst = -(*ins->src1);
             break;
         case MbVmOp::Recip:
-            *ins.dst = (*ins.src1 == 0.0f) ? 1.0f : (1.0f / *ins.src1);
+            *ins->dst = (*ins->src1 == 0.0f) ? 1.0f : (1.0f / *ins->src1);
             break;
         case MbVmOp::Sqrt:
-            *ins.dst = std::sqrt(*ins.src1);
+            *ins->dst = std::sqrt(*ins->src1);
             break;
         case MbVmOp::Sin:
-            *ins.dst = std::sin(*ins.src1);
+            *ins->dst = std::sin(*ins->src1);
             break;
         case MbVmOp::Cos:
-            *ins.dst = std::cos(*ins.src1);
+            *ins->dst = std::cos(*ins->src1);
             break;
         case MbVmOp::ClampPos:
             // Stock 0057D240/0057D4B0/0057DC10/005B9BB0: zeroes positive values
             // (keeps x <= 0.0f, i.e. min(x, 0.0f)) for negative tire/rim penetration.
-            *ins.dst = (*ins.src1 <= 0.0f) ? *ins.src1 : 0.0f;
+            *ins->dst = (*ins->src1 <= 0.0f) ? *ins->src1 : 0.0f;
             break;
         case MbVmOp::Abs:
-            *ins.dst = std::fabs(*ins.src1);
+            *ins->dst = std::fabs(*ins->src1);
             break;
         case MbVmOp::PushOutPtr:
-            *arg_cursor++ = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(ins.dst));
+            *arg_cursor++ = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(ins->dst));
             break;
         case MbVmOp::PushInVal: {
             std::uint32_t bits = 0;
-            std::memcpy(&bits, ins.dst, sizeof(bits));
+            std::memcpy(&bits, ins->dst, sizeof(bits));
             *arg_cursor++ = bits;
             break;
         }
         case MbVmOp::CallC:
-            nr2003::core::callback_dispatch_cursors.head = mb_cell(kCallArgBufVa);
+            nr2003::core::callback_dispatch_cursors.head = arg_base_bytes;
             arg_cursor = arg_base;
-            if (ins.aux_ptr != nullptr) {
-                reinterpret_cast<SymCallbackFn>(const_cast<void*>(ins.aux_ptr))(arg_base);
+            if (ins->aux_ptr != nullptr) {
+                reinterpret_cast<SymCallbackFn>(const_cast<void*>(ins->aux_ptr))(arg_base);
             }
-            nr2003::core::callback_dispatch_cursors.head = mb_cell(kCallArgBufVa);
+            nr2003::core::callback_dispatch_cursors.head = arg_base_bytes;
             arg_cursor = arg_base;
             break;
         case MbVmOp::TableLookup:
-            *ins.dst = eval_table_1d_005677d1(ins.aux_ptr, *ins.src1);
+            *ins->dst = eval_table_1d_inline(ins->aux_ptr, *ins->src1);
             break;
         case MbVmOp::BeginKernel:
         case MbVmOp::EndKernel:
@@ -831,23 +854,7 @@ void __cdecl sym_emit_call_0057cc10(SymCallbackFn fn) {
 
 // Main 005677D1: 1D uniform-grid linear interpolation table evaluator.
 float __cdecl eval_table_1d_005677d1(const void* table_ptr, float x) {
-    const auto* const tbl = static_cast<const LookupTable1D*>(table_ptr);
-    const float scaled = (x - tbl->x_min) * tbl->inv_step;
-    std::int32_t idx = static_cast<std::int32_t>(std::floor(scaled));
-    float base_idx = 0.0f;
-    if (idx < 0) {
-        idx = 0;
-        base_idx = 0.0f;
-    } else if (idx > tbl->max_index) {
-        idx = tbl->max_index;
-        base_idx = static_cast<float>(tbl->max_index);
-    } else {
-        base_idx = static_cast<float>(idx);
-    }
-    const float frac = scaled - base_idx;
-    const float y0 = tbl->values[idx];
-    const float y1 = tbl->values[idx + 1];
-    return y0 + (y1 - y0) * frac;
+    return eval_table_1d_inline(table_ptr, x);
 }
 
 // Main 0057CC40: evaluates 1D lookup table and emits TableLookup op in Mode 2.

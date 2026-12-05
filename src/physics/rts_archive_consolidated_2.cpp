@@ -228,6 +228,57 @@ void* RtsArchiveManagerOpaque::find_file_10009d80(void* file) {
 
 // rts.dll 10009DC0, 548 bytes.
 void* RtsArchiveManagerOpaque::find_name_10009dc0(std::uint32_t drive, const char* directory, const char* archive_name) {
+    auto ascii_lower = [](std::uint8_t c) -> std::uint8_t {
+        return (c >= 'A' && c <= 'Z') ? static_cast<std::uint8_t>(c + 32u) : c;
+    };
+    auto is_ascii_str = [](const char* s, std::uint32_t& out_len) -> bool {
+        out_len = 0;
+        if (!s) return true;
+        for (const auto* p = reinterpret_cast<const std::uint8_t*>(s); *p != 0; ++p, ++out_len) {
+            if (*p >= 0x80u) return false;
+        }
+        return true;
+    };
+
+    std::uint32_t dir_len = 0;
+    std::uint32_t name_len = 0;
+    const bool fast_ascii = field<std::int32_t>(&rts_profile_multibyte_width_1002c83c) <= 1 &&
+                            directory != nullptr && archive_name != nullptr &&
+                            is_ascii_str(directory, dir_len) && is_ascii_str(archive_name, name_len);
+    if (fast_ascii) {
+        for (std::uint32_t index = 0; index < 20; ++index) {
+            auto* slot = add(this, index * 61u);
+            if (field<std::uint8_t>(slot, 64) == 0) continue;
+            if (field<std::uint32_t>(slot, 4) != drive) continue;
+
+            if (field<std::uint32_t>(slot, 28) != dir_len) continue;
+            auto* slot_dir_buf = field<void*>(slot, 32);
+            if (!slot_dir_buf) continue;
+            const auto* slot_dir = reinterpret_cast<const std::uint8_t*>(add(slot_dir_buf, 8));
+            bool match = true;
+            for (std::uint32_t i = 0; i < dir_len; ++i) {
+                if (slot_dir[i] != ascii_lower(static_cast<std::uint8_t>(directory[i]))) {
+                    match = false;
+                    break;
+                }
+            }
+            if (!match) continue;
+
+            if (field<std::uint32_t>(slot, 36) != name_len) continue;
+            auto* slot_name_buf = field<void*>(slot, 40);
+            if (!slot_name_buf) continue;
+            const auto* slot_name = reinterpret_cast<const std::uint8_t*>(add(slot_name_buf, 8));
+            for (std::uint32_t i = 0; i < name_len; ++i) {
+                if (slot_name[i] != ascii_lower(static_cast<std::uint8_t>(archive_name[i]))) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) return add(slot, 4);
+        }
+        return nullptr;
+    }
+
     struct ArchiveKey { std::uint32_t len; void* buf; };
     for (std::uint32_t index = 0; index < 20; ++index) {
         auto* slot = add(this, index * 61u);

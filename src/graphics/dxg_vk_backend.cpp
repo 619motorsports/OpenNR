@@ -1687,6 +1687,103 @@ public:
         vk_.vkCmdPipelineBarrier(cmd, srcStage, dstStage, 0, 0, nullptr, 0, nullptr, 1, &b);
     }
 
+    bool upload_texture_mips_batched(VkImage img, D3DFORMAT d3dFmt,
+                                     VkSurfaceWrapper* const* surfaces, UINT totalLevels) {
+        if (!frameActive_ || img == VK_NULL_U64 || !surfaces || totalLevels == 0u || totalLevels > 16u) {
+            return false;
+        }
+        const bool expand = d3dfmt_needs_rgba8_expand(d3dFmt);
+        UINT dirtyIdx[16]{};
+        std::size_t mipBytes[16]{};
+        UINT dirtyCount = 0u;
+        VkDeviceSize totalBytes = 0u;
+        for (UINT i = 0; i < totalLevels; ++i) {
+            VkSurfaceWrapper* s = surfaces[i];
+            if (!s || !s->is_dirty() || !s->cpu_data()) continue;
+            const UINT w = s->desc().Width;
+            const UINT h = s->desc().Height;
+            if (w == 0u || h == 0u) continue;
+            const std::size_t sz = expand
+                ? (static_cast<std::size_t>(w) * h * 4u)
+                : static_cast<std::size_t>(surface_byte_size(d3dFmt, w, h));
+            dirtyIdx[dirtyCount] = i;
+            mipBytes[dirtyCount] = sz;
+            totalBytes += (static_cast<VkDeviceSize>(sz) + 15u) & ~VkDeviceSize{15u};
+            ++dirtyCount;
+        }
+        if (dirtyCount == 0u) return true;
+        if (totalBytes + 64u > kDynamicGeoRingBytes) return false;
+
+        end_active_render_pass();
+        if (!ensure_draw_budget(0u, totalBytes + 64u, 0u)) return false;
+
+        VkBufferImageCopy regions[16]{};
+        for (UINT k = 0; k < dirtyCount; ++k) {
+            VkSurfaceWrapper* s = surfaces[dirtyIdx[k]];
+            VkDeviceSize srcOff = 0u;
+            void* dst = alloc_dyn_geo(static_cast<VkDeviceSize>(mipBytes[k]), 16u, srcOff);
+            if (!dst) return false;
+            if (expand) {
+                expand_to_rgba8(d3dFmt, s->desc().Width, s->desc().Height,
+                                s->cpu_data(), static_cast<std::uint8_t*>(dst));
+            } else {
+                std::memcpy(dst, s->cpu_data(), mipBytes[k]);
+            }
+            regions[k].bufferOffset = srcOff;
+            regions[k].imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, dirtyIdx[k], 0u, 1u};
+            regions[k].imageOffset = {0, 0, 0};
+            regions[k].imageExtent = {s->desc().Width, s->desc().Height, 1u};
+        }
+
+        auto& f = frames_[frameIndex_];
+        VkCommandBuffer cmd = f.commandBuffer;
+        const VkImageLayout firstLayout = surfaces[0] ? surfaces[0]->layout() : VK_IMAGE_LAYOUT_UNDEFINED;
+        bool allSameLayout = true;
+        for (UINT i = 1u; i < totalLevels; ++i) {
+            if (!surfaces[i] || surfaces[i]->layout() != firstLayout) {
+                allSameLayout = false;
+                break;
+            }
+        }
+
+        if (allSameLayout) {
+            transition_image_layout(cmd, img, VK_IMAGE_ASPECT_COLOR_BIT, 0u, totalLevels,
+                                    firstLayout, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+            vk_.vkCmdCopyBufferToImage(cmd, f.dynGeoBuffer, img,
+                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, dirtyCount, regions);
+            transition_image_layout(cmd, img, VK_IMAGE_ASPECT_COLOR_BIT, 0u, totalLevels,
+                                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                    VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+            for (UINT i = 0u; i < totalLevels; ++i) {
+                if (surfaces[i]) {
+                    surfaces[i]->set_layout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+                    surfaces[i]->clear_dirty();
+                }
+            }
+        } else {
+            for (UINT k = 0; k < dirtyCount; ++k) {
+                VkSurfaceWrapper* s = surfaces[dirtyIdx[k]];
+                transition_image_layout(cmd, img, VK_IMAGE_ASPECT_COLOR_BIT, dirtyIdx[k], 1u,
+                                        s->layout(), VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+                s->set_layout(VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+            }
+            vk_.vkCmdCopyBufferToImage(cmd, f.dynGeoBuffer, img,
+                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, dirtyCount, regions);
+            for (UINT i = 0u; i < totalLevels; ++i) {
+                VkSurfaceWrapper* s = surfaces[i];
+                if (!s) continue;
+                if (s->layout() == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL ||
+                    s->layout() == VK_IMAGE_LAYOUT_UNDEFINED) {
+                    transition_image_layout(cmd, img, VK_IMAGE_ASPECT_COLOR_BIT, i, 1u,
+                                            s->layout(), VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+                    s->set_layout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+                }
+                s->clear_dirty();
+            }
+        }
+        return true;
+    }
+
     void upload_image_mip(VkImage img, VkImageLayout& currentLayout, UINT mipLevel,
                           UINT w, UINT h, D3DFORMAT d3dFmt, const std::uint8_t* cpuData) {
         if (img == VK_NULL_U64 || !cpuData || w == 0 || h == 0) return;
@@ -2160,17 +2257,29 @@ public:
                 const std::size_t rowBytes = static_cast<std::size_t>((std::max)(1L, (w + 3) / 4)) * bs;
                 const std::size_t sxOff = static_cast<std::size_t>(sr.left / 4) * bs;
                 const std::size_t dxOff = static_cast<std::size_t>(dp.x / 4) * bs;
-                for (LONG r = 0; r < rows; ++r) {
-                    std::memcpy(dst->cpu_data() + (dp.y / 4 + r) * dstPitch + dxOff,
-                                src->cpu_data() + (sr.top / 4 + r) * srcPitch + sxOff,
-                                rowBytes);
+                if (sxOff == 0u && dxOff == 0u && rowBytes == srcPitch && srcPitch == dstPitch) {
+                    std::memcpy(dst->cpu_data() + static_cast<std::size_t>(dp.y / 4) * dstPitch,
+                                src->cpu_data() + static_cast<std::size_t>(sr.top / 4) * srcPitch,
+                                static_cast<std::size_t>(rows) * rowBytes);
+                } else {
+                    for (LONG r = 0; r < rows; ++r) {
+                        std::memcpy(dst->cpu_data() + (dp.y / 4 + r) * dstPitch + dxOff,
+                                    src->cpu_data() + (sr.top / 4 + r) * srcPitch + sxOff,
+                                    rowBytes);
+                    }
                 }
             } else {
                 const std::size_t rowBytes = static_cast<std::size_t>(w) * bpp;
-                for (LONG y = 0; y < h; ++y) {
-                    std::memcpy(dst->cpu_data() + (dp.y + y) * dstPitch + dp.x * bpp,
-                                src->cpu_data() + (sr.top + y) * srcPitch + sr.left * bpp,
-                                rowBytes);
+                if (sr.left == 0 && dp.x == 0 && rowBytes == srcPitch && srcPitch == dstPitch) {
+                    std::memcpy(dst->cpu_data() + static_cast<std::size_t>(dp.y) * dstPitch,
+                                src->cpu_data() + static_cast<std::size_t>(sr.top) * srcPitch,
+                                static_cast<std::size_t>(h) * rowBytes);
+                } else {
+                    for (LONG y = 0; y < h; ++y) {
+                        std::memcpy(dst->cpu_data() + (dp.y + y) * dstPitch + dp.x * bpp,
+                                    src->cpu_data() + (sr.top + y) * srcPitch + sr.left * bpp,
+                                    rowBytes);
+                    }
                 }
             }
         }
@@ -2355,9 +2464,27 @@ public:
             else if (State == D3DTS_PROJECTION) { recordingSnapshot_.hasProj = true; std::memcpy(recordingSnapshot_.proj, pMatrix, 16 * sizeof(float)); }
             return D3D_OK;
         }
-        if (State == D3DTS_WORLD) { std::memcpy(matWorld_, pMatrix, 16 * sizeof(float)); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
-        else if (State == D3DTS_VIEW) { std::memcpy(matView_, pMatrix, 16 * sizeof(float)); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
-        else if (State == D3DTS_PROJECTION) { std::memcpy(matProj_, pMatrix, 16 * sizeof(float)); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
+        if (State == D3DTS_WORLD) {
+            if (std::memcmp(matWorld_, pMatrix, 16 * sizeof(float)) != 0) {
+                std::memcpy(matWorld_, pMatrix, 16 * sizeof(float));
+                ffpMatricesDirty_ = true;
+                frameCbDirty_ = true;
+            }
+        } else if (State == D3DTS_VIEW) {
+            if (std::memcmp(matView_, pMatrix, 16 * sizeof(float)) != 0) {
+                std::memcpy(matView_, pMatrix, 16 * sizeof(float));
+                ffpMatricesDirty_ = true;
+                viewProjDirty_ = true;
+                frameCbDirty_ = true;
+            }
+        } else if (State == D3DTS_PROJECTION) {
+            if (std::memcmp(matProj_, pMatrix, 16 * sizeof(float)) != 0) {
+                std::memcpy(matProj_, pMatrix, 16 * sizeof(float));
+                ffpMatricesDirty_ = true;
+                viewProjDirty_ = true;
+                frameCbDirty_ = true;
+            }
+        }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE GetTransform(D3DTRANSFORMSTATETYPE State, D3DMATRIX* pMatrix) {
@@ -2373,8 +2500,8 @@ public:
         float lhs[16];
         std::memcpy(lhs, pMatrix, sizeof(lhs));
         if (State == D3DTS_WORLD) { mat4_mul(lhs, matWorld_, matWorld_); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
-        else if (State == D3DTS_VIEW) { mat4_mul(lhs, matView_, matView_); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
-        else if (State == D3DTS_PROJECTION) { mat4_mul(lhs, matProj_, matProj_); ffpMatricesDirty_ = true; frameCbDirty_ = true; }
+        else if (State == D3DTS_VIEW) { mat4_mul(lhs, matView_, matView_); ffpMatricesDirty_ = true; viewProjDirty_ = true; frameCbDirty_ = true; }
+        else if (State == D3DTS_PROJECTION) { mat4_mul(lhs, matProj_, matProj_); ffpMatricesDirty_ = true; viewProjDirty_ = true; frameCbDirty_ = true; }
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE SetViewport(const D3DVIEWPORT9* pViewport) {
@@ -2411,7 +2538,7 @@ public:
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE SetLight(DWORD Index, const D3DLIGHT9* pLight) {
-        if (Index < 8u && pLight) {
+        if (Index < 8u && pLight && std::memcmp(&lights_[Index], pLight, sizeof(D3DLIGHT9)) != 0) {
             lights_[Index] = *pLight;
             lightCbDirty_ = true;
         }
@@ -3223,6 +3350,7 @@ private:
         mat4_identity(matView_);
         mat4_identity(matProj_);
         ffpMatricesDirty_ = true;
+        viewProjDirty_ = true;
         std::memset(renderStates_, 0, sizeof(renderStates_));
         renderStates_[D3DRS_ZENABLE] = D3DZB_TRUE;
         renderStates_[D3DRS_FILLMODE] = D3DFILL_SOLID;
@@ -3313,8 +3441,8 @@ private:
         if (s.hasVs) currentVertexShader_ = s.currentVertexShader;
         if (s.hasPs) currentPixelShader_ = s.currentPixelShader;
         if (s.hasWorld) { std::memcpy(matWorld_, s.world, sizeof(matWorld_)); ffpMatricesDirty_ = true; }
-        if (s.hasView) { std::memcpy(matView_, s.view, sizeof(matView_)); ffpMatricesDirty_ = true; }
-        if (s.hasProj) { std::memcpy(matProj_, s.proj, sizeof(matProj_)); ffpMatricesDirty_ = true; }
+        if (s.hasView) { std::memcpy(matView_, s.view, sizeof(matView_)); ffpMatricesDirty_ = true; viewProjDirty_ = true; }
+        if (s.hasProj) { std::memcpy(matProj_, s.proj, sizeof(matProj_)); ffpMatricesDirty_ = true; viewProjDirty_ = true; }
         if (s.hasViewport) viewport_ = s.viewport;
         mark_all_draw_state_dirty();
     }
@@ -3416,6 +3544,7 @@ private:
     VkDeviceMemory xegtaoRawMemory_ = VK_NULL_U64;
     VkImageView xegtaoRawView_ = VK_NULL_U64;
     VkImageLayout xegtaoRawLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+    VkExtent2D xegtaoExtent_{1u, 1u};
 
     VkImage sceneColorCopyImage_ = VK_NULL_U64;
     VkDeviceMemory sceneColorCopyMemory_ = VK_NULL_U64;
@@ -3472,6 +3601,7 @@ private:
     VkCmdState cmdState_{};
 
     bool ffpMatricesDirty_ = true;
+    bool viewProjDirty_ = true;
     float cachedMatWorldView_[16]{};
     float cachedMatViewProj_[16]{};
     float cachedMatWorldViewProj_[16]{};
@@ -3943,6 +4073,11 @@ bool VkTextureWrapper::init_gpu() {
 
 void VkTextureWrapper::upload_dirty_mips() {
     if (!hasDirtyMips_ || !lifetime_ || !lifetime_->alive || !device_) return;
+    if (device_->upload_texture_mips_batched(image_, format_, surfaces_.data(), static_cast<UINT>(surfaces_.size()))) {
+        hasDirtyMips_ = false;
+        layout_ = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        return;
+    }
     bool uploadedAny = false;
     for (UINT i = 0; i < surfaces_.size(); ++i) {
         VkSurfaceWrapper* s = surfaces_[i];
@@ -4653,7 +4788,10 @@ bool VkDeviceWrapper::create_swapchain_resources() {
     }
 
     if (modernOpts_.enableXeGTAO && depthCopyView_ != VK_NULL_U64) {
-        if (!create_image_2d(swapchainExtent_.width, swapchainExtent_.height, 1, VK_FORMAT_R8G8B8A8_UNORM,
+        const std::uint32_t aoW = (std::max)(1u, swapchainExtent_.width / 2u);
+        const std::uint32_t aoH = (std::max)(1u, swapchainExtent_.height / 2u);
+        xegtaoExtent_ = {aoW, aoH};
+        if (!create_image_2d(aoW, aoH, 1, VK_FORMAT_R8G8B8A8_UNORM,
                              VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
                              VK_IMAGE_ASPECT_COLOR_BIT,
                              xegtaoRawImage_, xegtaoRawMemory_, xegtaoRawView_)) {
@@ -5274,12 +5412,13 @@ void VkDeviceWrapper::run_xegtao_pass() {
 
     const VkDeviceSize uboAlign = (std::max)(VkDeviceSize{256}, props_.limits.minUniformBufferOffsetAlignment);
     const VkDeviceSize uboSlotBytes = (sizeof(FrameCB) + uboAlign - 1u) & ~(uboAlign - 1u);
-    if (!ensure_draw_budget(uboSlotBytes, 0u, 2u)) return;
+    if (!ensure_draw_budget(2u * uboSlotBytes, 0u, 2u)) return;
 
+    const std::uint32_t aoW = (std::max)(1u, xegtaoExtent_.width);
+    const std::uint32_t aoH = (std::max)(1u, xegtaoExtent_.height);
     VkRenderPass rawRp = get_or_create_offscreen_render_pass(VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_UNDEFINED);
     VkFramebuffer rawFb = (rawRp != VK_NULL_U64)
-        ? get_or_create_offscreen_framebuffer(rawRp, xegtaoRawView_, VK_NULL_U64,
-                                              swapchainExtent_.width, swapchainExtent_.height)
+        ? get_or_create_offscreen_framebuffer(rawRp, xegtaoRawView_, VK_NULL_U64, aoW, aoH)
         : VK_NULL_U64;
     if (rawRp == VK_NULL_U64 || rawFb == VK_NULL_U64) return;
 
@@ -5288,35 +5427,51 @@ void VkDeviceWrapper::run_xegtao_pass() {
 
     const float W = static_cast<float>((std::max)(1u, swapchainExtent_.width));
     const float H = static_cast<float>((std::max)(1u, swapchainExtent_.height));
+    const float aoWf = static_cast<float>(aoW);
+    const float aoHf = static_cast<float>(aoH);
     const float vpH = static_cast<float>(last3dViewport_.Height > 0u ? last3dViewport_.Height : swapchainExtent_.height);
+    const float aoVpH = (std::max)(1.0f, vpH * (aoHf / H));
 
-    XeGTAOCB cb{};
-    cb.gProjParams[0] = 1.0f / last3dProj_[0];
-    cb.gProjParams[1] = 1.0f / last3dProj_[5];
-    cb.gProjParams[2] = last3dProj_[10];
-    cb.gProjParams[3] = last3dProj_[14];
-    cb.gViewportParams[0] = W;
-    cb.gViewportParams[1] = H;
-    cb.gViewportParams[2] = 1.0f / W;
-    cb.gViewportParams[3] = 1.0f / H;
-    cb.gAoParams[0] = 1.15f;
-    cb.gAoParams[1] = 1.60f;
-    cb.gAoParams[2] = 0.85f;
-    cb.gAoParams[3] = 0.5f * vpH * std::fabs(last3dProj_[5]);
-    cb.gQualityParams[0] = 4.0f;
-    cb.gQualityParams[1] = 4.0f;
-    cb.gQualityParams[2] = 0.25f;
-    cb.gQualityParams[3] = static_cast<float>(frameCounter_ & 63u);
-    cb.gDenoiseParams[0] = 1.25f;
-    cb.gDenoiseParams[1] = 0.04f;
-    cb.gDenoiseParams[2] = 0.75f;
-    cb.gDenoiseParams[3] = 180.0f;
+    XeGTAOCB rawCb{};
+    rawCb.gProjParams[0] = 1.0f / last3dProj_[0];
+    rawCb.gProjParams[1] = 1.0f / last3dProj_[5];
+    rawCb.gProjParams[2] = last3dProj_[10];
+    rawCb.gProjParams[3] = last3dProj_[14];
+    rawCb.gViewportParams[0] = aoWf;
+    rawCb.gViewportParams[1] = aoHf;
+    rawCb.gViewportParams[2] = 1.0f / aoWf;
+    rawCb.gViewportParams[3] = 1.0f / aoHf;
+    rawCb.gAoParams[0] = 1.15f;
+    rawCb.gAoParams[1] = 1.60f;
+    rawCb.gAoParams[2] = 0.85f;
+    rawCb.gAoParams[3] = 0.5f * aoVpH * std::fabs(last3dProj_[5]);
+    rawCb.gQualityParams[0] = 4.0f;
+    rawCb.gQualityParams[1] = 4.0f;
+    rawCb.gQualityParams[2] = 0.25f;
+    rawCb.gQualityParams[3] = static_cast<float>(frameCounter_ & 63u);
+    rawCb.gDenoiseParams[0] = 1.25f;
+    rawCb.gDenoiseParams[1] = 0.04f;
+    rawCb.gDenoiseParams[2] = 0.75f;
+    rawCb.gDenoiseParams[3] = 180.0f;
 
-    VkDeviceSize cbOff = 0u;
-    void* cbDst = alloc_uniform(sizeof(FrameCB), cbOff);
-    if (!cbDst) return;
-    std::memset(cbDst, 0, sizeof(FrameCB));
-    std::memcpy(cbDst, &cb, sizeof(cb));
+    XeGTAOCB denoiseCb = rawCb;
+    denoiseCb.gViewportParams[0] = W;
+    denoiseCb.gViewportParams[1] = H;
+    denoiseCb.gViewportParams[2] = 1.0f / W;
+    denoiseCb.gViewportParams[3] = 1.0f / H;
+    denoiseCb.gAoParams[3] = 0.5f * vpH * std::fabs(last3dProj_[5]);
+
+    VkDeviceSize rawCbOff = 0u;
+    void* rawCbDst = alloc_uniform(sizeof(FrameCB), rawCbOff);
+    if (!rawCbDst) return;
+    std::memset(rawCbDst, 0, sizeof(FrameCB));
+    std::memcpy(rawCbDst, &rawCb, sizeof(rawCb));
+
+    VkDeviceSize denoiseCbOff = 0u;
+    void* denoiseCbDst = alloc_uniform(sizeof(FrameCB), denoiseCbOff);
+    if (!denoiseCbDst) return;
+    std::memset(denoiseCbDst, 0, sizeof(FrameCB));
+    std::memcpy(denoiseCbDst, &denoiseCb, sizeof(denoiseCb));
 
     const std::int32_t rtWi = static_cast<std::int32_t>(swapchainExtent_.width);
     const std::int32_t rtHi = static_cast<std::int32_t>(swapchainExtent_.height);
@@ -5332,8 +5487,11 @@ void VkDeviceWrapper::run_xegtao_pass() {
     }
 
     // Negative viewport height matches FullscreenVS D3D clip-space Y (uv (0,0) = top-left).
+    const VkViewport rawVp{0.0f, aoHf, aoWf, -aoHf, 0.0f, 1.0f};
+    const VkRect2D rawScissor{{0, 0}, {aoW, aoH}};
     const VkViewport vp{0.0f, H, W, -H, 0.0f, 1.0f};
-    const std::uint32_t dynOffsets[4] = {static_cast<std::uint32_t>(cbOff), 0u, 0u, 0u};
+    const std::uint32_t rawDynOffsets[4] = {static_cast<std::uint32_t>(rawCbOff), 0u, 0u, 0u};
+    const std::uint32_t denoiseDynOffsets[4] = {static_cast<std::uint32_t>(denoiseCbOff), 0u, 0u, 0u};
     const float zeroBlend[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 
     // Pass 1: XeGtaoPS -> xegtaoRawImage_
@@ -5397,13 +5555,13 @@ void VkDeviceWrapper::run_xegtao_pass() {
     rpbi.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
     rpbi.renderPass = rawRp;
     rpbi.framebuffer = rawFb;
-    rpbi.renderArea = {{0, 0}, swapchainExtent_};
+    rpbi.renderArea = {{0, 0}, {aoW, aoH}};
     vk_.vkCmdBeginRenderPass(cmd, &rpbi, VK_SUBPASS_CONTENTS_INLINE);
     vk_.vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, rawPipe);
     vk_.vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout_,
-                                0u, 1u, &rawDs, 4u, dynOffsets);
-    vk_.vkCmdSetViewport(cmd, 0u, 1u, &vp);
-    vk_.vkCmdSetScissor(cmd, 0u, 1u, &scissor);
+                                0u, 1u, &rawDs, 4u, rawDynOffsets);
+    vk_.vkCmdSetViewport(cmd, 0u, 1u, &rawVp);
+    vk_.vkCmdSetScissor(cmd, 0u, 1u, &rawScissor);
     vk_.vkCmdSetDepthBias(cmd, 0.0f, 0.0f, 0.0f);
     vk_.vkCmdSetStencilReference(cmd, VK_STENCIL_FACE_FRONT_AND_BACK, 0u);
     vk_.vkCmdSetBlendConstants(cmd, zeroBlend);
@@ -5415,14 +5573,14 @@ void VkDeviceWrapper::run_xegtao_pass() {
                             VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     xegtaoRawLayout_ = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
-    // Pass 2: XeGtaoDenoisePS -> multiplicative composite onto swapchain backbuffer
+    // Pass 2: Full-resolution XeGtaoDenoisePS -> bilateral upsample + multiplicative composite onto backbuffer
     rpbi.renderPass = mainRenderPass_;
     rpbi.framebuffer = swapchainFramebuffers_[swapchainImageIndex_];
     rpbi.renderArea = {{0, 0}, swapchainExtent_};
     vk_.vkCmdBeginRenderPass(cmd, &rpbi, VK_SUBPASS_CONTENTS_INLINE);
     vk_.vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, denoisePipe);
     vk_.vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout_,
-                                0u, 1u, &denoiseDs, 4u, dynOffsets);
+                                0u, 1u, &denoiseDs, 4u, denoiseDynOffsets);
     vk_.vkCmdSetViewport(cmd, 0u, 1u, &vp);
     vk_.vkCmdSetScissor(cmd, 0u, 1u, &scissor);
     vk_.vkCmdSetDepthBias(cmd, 0.0f, 0.0f, 0.0f);
@@ -6327,7 +6485,8 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
     const bool needFrameCb = frameCbDirty_ || !cmdState_.hasCb[0];
     const bool needLightCb = lightCbDirty_ || !cmdState_.hasCb[1];
     const bool needEffectCb = effectCbDirty_ || !cmdState_.hasCb[2] || (psId == ShaderId::VolumetricSmokePS);
-    const bool needDynLightCb = dynLightCbDirty_ || !cmdState_.hasCb[3];
+    const bool usesDynLightCb = (vsId == ShaderId::CarMegaVS || vsId == ShaderId::Fx2DynLightVS);
+    const bool needDynLightCb = (dynLightCbDirty_ && usesDynLightCb) || !cmdState_.hasCb[3];
 
     auto upload_cb_if_changed = [&](std::uint32_t idx, const void* src, void* cached, VkDeviceSize bytes) -> bool {
         if (!cmdState_.hasCb[idx] || std::memcmp(src, cached, static_cast<std::size_t>(bytes)) != 0) {
@@ -6392,13 +6551,16 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
             }
         } else {
             if (ffpMatricesDirty_) {
+                if (viewProjDirty_) {
+                    mat4_mul(matView_, matProj_, cachedMatViewProj_);
+                    cachedEyePos_[0] = -(matView_[12] * matView_[0] + matView_[13] * matView_[1] + matView_[14] * matView_[2]);
+                    cachedEyePos_[1] = -(matView_[12] * matView_[4] + matView_[13] * matView_[5] + matView_[14] * matView_[6]);
+                    cachedEyePos_[2] = -(matView_[12] * matView_[8] + matView_[13] * matView_[9] + matView_[14] * matView_[10]);
+                    cachedEyePos_[3] = 1.0f;
+                    viewProjDirty_ = false;
+                }
                 mat4_mul(matWorld_, matView_, cachedMatWorldView_);
-                mat4_mul(matView_, matProj_, cachedMatViewProj_);
-                mat4_mul(cachedMatWorldView_, matProj_, cachedMatWorldViewProj_);
-                cachedEyePos_[0] = -(matView_[12] * matView_[0] + matView_[13] * matView_[1] + matView_[14] * matView_[2]);
-                cachedEyePos_[1] = -(matView_[12] * matView_[4] + matView_[13] * matView_[5] + matView_[14] * matView_[6]);
-                cachedEyePos_[2] = -(matView_[12] * matView_[8] + matView_[13] * matView_[9] + matView_[14] * matView_[10]);
-                cachedEyePos_[3] = 1.0f;
+                mat4_mul(matWorld_, cachedMatViewProj_, cachedMatWorldViewProj_);
                 ffpMatricesDirty_ = false;
             }
             if (vsId == ShaderId::VolumetricSmokeVS) {
@@ -6661,7 +6823,7 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
             }
         }
         if (!upload_cb_if_changed(3u, &dcb, &cmdState_.cb3, sizeof(DynLightCB))) return false;
-        dynLightCbDirty_ = false;
+        if (usesDynLightCb) dynLightCbDirty_ = false;
     }
 
     // Track main 3D scene camera/projection/lighting ONLY when a modern post-FX is enabled.

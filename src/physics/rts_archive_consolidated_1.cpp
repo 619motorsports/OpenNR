@@ -9,6 +9,7 @@
 #include "rts_archive_transfer_data.h"
 #include "rts_profile.h"
 #include "rts_archive_hash_insert.h"
+#include <cstring>
 #include <intrin.h>
 #include "rts_memory_allocate_internal.h"
 
@@ -50,20 +51,7 @@ std::uint32_t shift(std::uint32_t value, std::uint32_t count) { return value >> 
 
 // rts.dll 100166A0, 55 bytes. Forward DWORD copies precede the remaining bytes.
 void __cdecl rts_explode_copy_100166a0(void* output, const void* input, std::uint32_t count) {
-    auto out = reinterpret_cast<std::uintptr_t>(output);
-    auto in = reinterpret_cast<std::uintptr_t>(input);
-    auto words = count >> 2;
-    while (words--) {
-        const auto value = *reinterpret_cast<const volatile std::uint32_t*>(in);
-        *reinterpret_cast<volatile std::uint32_t*>(out) = value;
-        in += 4;
-        out += 4;
-    }
-    auto bytes = count & 3;
-    while (bytes--) {
-        const auto value = *reinterpret_cast<const volatile std::uint8_t*>(in++);
-        *reinterpret_cast<volatile std::uint8_t*>(out++) = value;
-    }
+    if (count) std::memmove(output, input, count);
 }
 
 // rts.dll 100164D0, 144 bytes. The refill callback receives the actual cursor word.
@@ -226,14 +214,18 @@ std::uint32_t __cdecl rts_explode_expand_100161a0(void* work) {
             const auto distance = rts_explode_distance_10016450(work, scratch.token);
             if (!distance) { scratch.token = 0x306; break; }
             const auto position = field<std::uint32_t>(work, 8);
-            auto out = reinterpret_cast<std::uintptr_t>(work) + position + 0x30;
-            auto in = out - distance;
-            field<std::uint32_t>(work, 8) = position + scratch.token;
-            do {
-                const auto byte = *reinterpret_cast<const volatile std::uint8_t*>(in++);
-                *reinterpret_cast<volatile std::uint8_t*>(out++) = byte;
-                scratch.token = scratch.token - 1;
-            } while (scratch.token);
+            std::uint32_t remaining = scratch.token;
+            auto* out = reinterpret_cast<std::uint8_t*>(work) + position + 0x30;
+            const auto* in = out - distance;
+            field<std::uint32_t>(work, 8) = position + remaining;
+            if (distance >= remaining) {
+                std::memcpy(out, in, remaining);
+            } else {
+                do {
+                    *out++ = *in++;
+                } while (--remaining);
+            }
+            scratch.token = 0;
         }
         if (field<std::uint32_t>(work, 8) < 0x2000) continue;
         auto* data = field<void*>(work, 0x24);
@@ -476,6 +468,25 @@ void close_virtual(RtsArchiveFileOpaque* self) {
     reinterpret_cast<Close>(*reinterpret_cast<void* volatile*>(table + 1))(self);
 }
 
+std::uint32_t archive_name_from_directory(char* output, std::uint32_t drive, const char* directory) {
+    const bool matches_primary = drive == field<std::uint32_t>(rts_file_primary_drive_1003deec) &&
+        rts_compare_profile_names_100180e0(directory, rts_start_directory_1003c608 + 2) == 0;
+    const bool matches_alternate = !matches_primary &&
+        drive == field<std::uint32_t>(rts_file_alternate_drive_1003def4) &&
+        rts_compare_profile_names_100180e0(directory, rts_directory_alternate_root_1003bdf8 + 2) == 0;
+    if (matches_primary || matches_alternate) {
+        copy_text(output, rts_archive_main_name_1002b41c);
+        return 1;
+    }
+    const auto* slash = nr2003::network::rts_file_find_last_character_100171e0(directory, '\\');
+    if (slash == nullptr) return 0;
+    copy_text(output, slash + 1);
+    auto* tail = add(output, length(output));
+    field<std::uint32_t>(tail) = field<std::uint32_t>(rts_archive_name_suffix_1002b428);
+    field<std::uint8_t>(tail, 4) = field<std::uint8_t>(rts_archive_name_suffix_1002b428, 4);
+    return 1;
+}
+
 }
 
 // rts.dll 100092A0, 138 bytes.
@@ -483,9 +494,9 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::open_100092a0(std::uint32_t drive
     if (field<std::uint32_t>(this, 0x124) != 1) return 0;
     char archive_name[0x100];
     char directory[0x404];
-    rts_file_set_drive_10006980(drive);
+    if (rts_file_set_drive_10006980(drive) != 1) return 0;
     if (rts_file_get_directory_10006140(directory) != 1) return 0;
-    if (rts_archive_name_10009330(archive_name, drive) != 1) return 0;
+    if (archive_name_from_directory(archive_name, drive, directory) != 1) return 0;
     return open_entry_10008df0(drive, directory, archive_name, entry_name) == 1 ? 1u : 0u;
 }
 
@@ -558,37 +569,39 @@ std::uint32_t RtsArchiveFileOpaque::open_entry_10008df0(
     }
 
     field<void*>(this, 0x118) = record;
-    ArchiveKey query_key{0, nullptr};
-    if (entry_name != nullptr) {
-        const auto name_len = length(entry_name);
-        const auto capacity = (name_len + 16u) & ~15u;
-        void* temp = nullptr;
-        rts_archive_allocate_text_1000ad30(&temp, entry_name, name_len, capacity);
-        if (temp != nullptr) ++field<std::uint32_t>(temp);
-        rts_archive_release_buffer_1000acb0(query_key.buffer);
-        query_key.buffer = temp;
-        key(&temp)->clear_reference_1000ac80();
-        if (query_key.buffer != nullptr) query_key.length = name_len;
-    }
-    lower_text(add(query_key.buffer, 8), query_key.length);
-
-    auto* tree = add(record, 0x28);
     void* found_node = nullptr;
-    if (field<std::uint32_t>(tree) != 0) {
-        ArchiveEntryRecord search_record{};
-        key(&search_record)->copy_key_1000a9e0(&query_key);
-        auto* root_meta = add(field<void*>(tree, 0x0c), 0x18);
-        for (std::uint32_t offset = 0; offset < 12; offset += 4) {
-            field<std::uint32_t>(search_record.metadata, offset) = field<std::uint32_t>(root_meta, offset);
+    if (!archive_hash_lookup_entry(record, entry_name, &found_node)) {
+        ArchiveKey query_key{0, nullptr};
+        if (entry_name != nullptr) {
+            const auto name_len = length(entry_name);
+            const auto capacity = (name_len + 16u) & ~15u;
+            void* temp = nullptr;
+            rts_archive_allocate_text_1000ad30(&temp, entry_name, name_len, capacity);
+            if (temp != nullptr) ++field<std::uint32_t>(temp);
+            rts_archive_release_buffer_1000acb0(query_key.buffer);
+            query_key.buffer = temp;
+            key(&temp)->clear_reference_1000ac80();
+            if (query_key.buffer != nullptr) query_key.length = name_len;
         }
-        field<std::uint16_t>(search_record.metadata, 12) = field<std::uint16_t>(root_meta, 12);
-        key(tree)->tree_find_1000a5c0(&found_node, &search_record);
-        key(&search_record)->clear_key_1000ab30();
-    } else {
-        key(tree)->tree_end_1000a5b0(&found_node);
+        lower_text(add(query_key.buffer, 8), query_key.length);
+
+        auto* tree = add(record, 0x28);
+        if (field<std::uint32_t>(tree) != 0) {
+            ArchiveEntryRecord search_record{};
+            key(&search_record)->copy_key_1000a9e0(&query_key);
+            auto* root_meta = add(field<void*>(tree, 0x0c), 0x18);
+            for (std::uint32_t offset = 0; offset < 12; offset += 4) {
+                field<std::uint32_t>(search_record.metadata, offset) = field<std::uint32_t>(root_meta, offset);
+            }
+            field<std::uint16_t>(search_record.metadata, 12) = field<std::uint16_t>(root_meta, 12);
+            key(tree)->tree_find_1000a5c0(&found_node, &search_record);
+            key(&search_record)->clear_key_1000ab30();
+        } else {
+            key(tree)->tree_end_1000a5b0(&found_node);
+        }
+        rts_archive_release_buffer_1000acb0(query_key.buffer);
+        query_key.buffer = nullptr;
     }
-    rts_archive_release_buffer_1000acb0(query_key.buffer);
-    query_key.buffer = nullptr;
 
     if (found_node != add(record, 0x2c)) {
         const auto flags = field<std::uint8_t>(found_node, 0x19) & 0x07u;
@@ -763,6 +776,7 @@ using namespace archive_detail;
 
 // rts.dll 10009FF0, 29 bytes. The first manager word is cleared on every native iteration.
 void RtsArchiveManagerOpaque::reset_10009ff0() {
+    archive_hash_clear_all();
     for (std::uint32_t index = 0; index < 20; ++index) {
         auto* slot = add(this, index * 61u);
         field<std::uint8_t>(slot, 64) = 0;

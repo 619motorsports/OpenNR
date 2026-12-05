@@ -2039,22 +2039,34 @@ public:
                 const UINT blockBytes = (src->d3d_format() == D3DFMT_DXT1) ? 8u : 16u;
                 const LONG rows = (std::max)(1L, (h + 3) / 4);
                 const std::size_t rowBytes = static_cast<std::size_t>((std::max)(1L, (w + 3) / 4)) * blockBytes;
-                for (LONG r = 0; r < rows; ++r) {
-                    const std::size_t sOff = static_cast<std::size_t>(sr.top / 4 + r) * src->row_pitch() +
-                                             static_cast<std::size_t>(sr.left / 4) * blockBytes;
-                    const std::size_t dOff = static_cast<std::size_t>(dp.y / 4 + r) * dst->row_pitch() +
-                                             static_cast<std::size_t>(dp.x / 4) * blockBytes;
-                    std::memcpy(dstBits + dOff, srcBits + sOff, rowBytes);
+                if (sr.left == 0 && dp.x == 0 && rowBytes == src->row_pitch() && src->row_pitch() == dst->row_pitch()) {
+                    const std::size_t sOff = static_cast<std::size_t>(sr.top / 4) * src->row_pitch();
+                    const std::size_t dOff = static_cast<std::size_t>(dp.y / 4) * dst->row_pitch();
+                    std::memcpy(dstBits + dOff, srcBits + sOff, static_cast<std::size_t>(rows) * rowBytes);
+                } else {
+                    for (LONG r = 0; r < rows; ++r) {
+                        const std::size_t sOff = static_cast<std::size_t>(sr.top / 4 + r) * src->row_pitch() +
+                                                 static_cast<std::size_t>(sr.left / 4) * blockBytes;
+                        const std::size_t dOff = static_cast<std::size_t>(dp.y / 4 + r) * dst->row_pitch() +
+                                                 static_cast<std::size_t>(dp.x / 4) * blockBytes;
+                        std::memcpy(dstBits + dOff, srcBits + sOff, rowBytes);
+                    }
                 }
             } else {
                 const UINT bpp = d3dfmt_bpp(src->d3d_format());
                 const std::size_t rowBytes = static_cast<std::size_t>(w) * bpp;
-                for (LONG y = 0; y < h; ++y) {
-                    const std::size_t sOff = static_cast<std::size_t>(sr.top + y) * src->row_pitch() +
-                                             static_cast<std::size_t>(sr.left) * bpp;
-                    const std::size_t dOff = static_cast<std::size_t>(dp.y + y) * dst->row_pitch() +
-                                             static_cast<std::size_t>(dp.x) * bpp;
-                    std::memcpy(dstBits + dOff, srcBits + sOff, rowBytes);
+                if (sr.left == 0 && dp.x == 0 && rowBytes == src->row_pitch() && src->row_pitch() == dst->row_pitch()) {
+                    const std::size_t sOff = static_cast<std::size_t>(sr.top) * src->row_pitch();
+                    const std::size_t dOff = static_cast<std::size_t>(dp.y) * dst->row_pitch();
+                    std::memcpy(dstBits + dOff, srcBits + sOff, static_cast<std::size_t>(h) * rowBytes);
+                } else {
+                    for (LONG y = 0; y < h; ++y) {
+                        const std::size_t sOff = static_cast<std::size_t>(sr.top + y) * src->row_pitch() +
+                                                 static_cast<std::size_t>(sr.left) * bpp;
+                        const std::size_t dOff = static_cast<std::size_t>(dp.y + y) * dst->row_pitch() +
+                                                 static_cast<std::size_t>(dp.x) * bpp;
+                        std::memcpy(dstBits + dOff, srcBits + sOff, rowBytes);
+                    }
                 }
             }
         }
@@ -2600,6 +2612,8 @@ public:
             if (boundTextures_[Stage]) boundTextures_[Stage]->Release();
             boundTextures_[Stage] = tex;
             if (Stage < 4u) {
+                if (tex) boundTexMask_ |= (1u << Stage);
+                else boundTexMask_ &= ~(1u << Stage);
                 texDirty_ = true;
                 sampDirty_ = true;
                 stageSampDirty_[Stage] = true;
@@ -3349,12 +3363,14 @@ private:
             }
         }
 
-        // 2) XeGTAO raw AO texture (full-res R8_UNORM RTV+SRV)
+        // 2) XeGTAO raw AO texture (half-res R8_UNORM RTV+SRV; bilaterally upsampled at full-res)
         if (modernOpts_.enableXeGTAO) {
+            const UINT aoW = (std::max)(1u, backBufferWidth_ / 2u);
+            const UINT aoH = (std::max)(1u, backBufferHeight_ / 2u);
             D3D12_RESOURCE_DESC rd{};
             rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-            rd.Width = backBufferWidth_;
-            rd.Height = backBufferHeight_;
+            rd.Width = aoW;
+            rd.Height = aoH;
             rd.DepthOrArraySize = 1u;
             rd.MipLevels = 1u;
             rd.Format = DXGI_FORMAT_R8_UNORM;
@@ -3386,6 +3402,8 @@ private:
                     xegtaoRawState_ = D3D12_RESOURCE_STATE_COMMON;
                     xegtaoRawRtvSlot_ = rtvSlot;
                     xegtaoRawSrvSlot_ = srvSlot;
+                    xegtaoWidth_ = aoW;
+                    xegtaoHeight_ = aoH;
                 } else {
                     if (rtvSlot != 0xFFFFFFFFu) rtvAlloc_.free(rtvSlot);
                     if (srvSlot != 0xFFFFFFFFu) cpuSrvAlloc_.free(srvSlot);
@@ -3733,9 +3751,13 @@ private:
                 }
             } else {
                 const std::size_t copyBytes = static_cast<std::size_t>((std::min)(static_cast<UINT64>(srcPitch), rowSizeInBytes));
-                for (UINT r = 0; r < numRows; ++r) {
-                    std::memcpy(dst + static_cast<std::size_t>(r) * dstPitch,
-                                src + static_cast<std::size_t>(r) * srcPitch, copyBytes);
+                if (srcPitch == dstPitch && copyBytes == srcPitch) {
+                    std::memcpy(dst, src, static_cast<std::size_t>(numRows) * copyBytes);
+                } else {
+                    for (UINT r = 0; r < numRows; ++r) {
+                        std::memcpy(dst + static_cast<std::size_t>(r) * dstPitch,
+                                    src + static_cast<std::size_t>(r) * srcPitch, copyBytes);
+                    }
                 }
             }
 
@@ -4641,32 +4663,45 @@ private:
 
         const float w = static_cast<float>((std::max)(1u, backBufferWidth_));
         const float h = static_cast<float>((std::max)(1u, backBufferHeight_));
+        const UINT aoW = (std::max)(1u, xegtaoWidth_);
+        const UINT aoH = (std::max)(1u, xegtaoHeight_);
+        const float aoWf = static_cast<float>(aoW);
+        const float aoHf = static_cast<float>(aoH);
 
-        XeGTAOCBData cb{};
-        cb.gProjParams[0] = 1.0f / p00;
-        cb.gProjParams[1] = 1.0f / p11;
-        cb.gProjParams[2] = p22;
-        cb.gProjParams[3] = p32;
-        cb.gViewportParams[0] = w;
-        cb.gViewportParams[1] = h;
-        cb.gViewportParams[2] = 1.0f / w;
-        cb.gViewportParams[3] = 1.0f / h;
-        cb.gAoParams[0] = 1.15f;
-        cb.gAoParams[1] = 1.60f;
-        cb.gAoParams[2] = 0.6f;
-        cb.gAoParams[3] = 0.5f * h * std::fabs(p11);
-        cb.gQualityParams[0] = 4.0f;
-        cb.gQualityParams[1] = 4.0f;
-        cb.gQualityParams[2] = 0.2f;
-        cb.gQualityParams[3] = static_cast<float>(frameCounter_ & 63ull);
-        cb.gDenoiseParams[0] = 1.25f;
-        cb.gDenoiseParams[1] = 0.04f;
-        cb.gDenoiseParams[2] = 0.85f;
-        cb.gDenoiseParams[3] = 180.0f;
+        XeGTAOCBData rawCb{};
+        rawCb.gProjParams[0] = 1.0f / p00;
+        rawCb.gProjParams[1] = 1.0f / p11;
+        rawCb.gProjParams[2] = p22;
+        rawCb.gProjParams[3] = p32;
+        rawCb.gViewportParams[0] = aoWf;
+        rawCb.gViewportParams[1] = aoHf;
+        rawCb.gViewportParams[2] = 1.0f / aoWf;
+        rawCb.gViewportParams[3] = 1.0f / aoHf;
+        rawCb.gAoParams[0] = 1.15f;
+        rawCb.gAoParams[1] = 1.60f;
+        rawCb.gAoParams[2] = 0.6f;
+        rawCb.gAoParams[3] = 0.5f * aoHf * std::fabs(p11);
+        rawCb.gQualityParams[0] = 4.0f;
+        rawCb.gQualityParams[1] = 4.0f;
+        rawCb.gQualityParams[2] = 0.2f;
+        rawCb.gQualityParams[3] = static_cast<float>(frameCounter_ & 63ull);
+        rawCb.gDenoiseParams[0] = 1.25f;
+        rawCb.gDenoiseParams[1] = 0.04f;
+        rawCb.gDenoiseParams[2] = 0.85f;
+        rawCb.gDenoiseParams[3] = 180.0f;
 
-        UploadAlloc cbAlloc = alloc_upload(align_up_u64(sizeof(XeGTAOCBData), 256ull), 256ull);
+        XeGTAOCBData denoiseCb = rawCb;
+        denoiseCb.gViewportParams[0] = w;
+        denoiseCb.gViewportParams[1] = h;
+        denoiseCb.gViewportParams[2] = 1.0f / w;
+        denoiseCb.gViewportParams[3] = 1.0f / h;
+        denoiseCb.gAoParams[3] = 0.5f * h * std::fabs(p11);
+
+        const UINT64 cbStride = align_up_u64(sizeof(XeGTAOCBData), 256ull);
+        UploadAlloc cbAlloc = alloc_upload(2ull * cbStride, 256ull);
         if (!cbAlloc.cpuPtr) return;
-        std::memcpy(cbAlloc.cpuPtr, &cb, sizeof(XeGTAOCBData));
+        std::memcpy(cbAlloc.cpuPtr, &rawCb, sizeof(XeGTAOCBData));
+        std::memcpy(static_cast<std::uint8_t*>(cbAlloc.cpuPtr) + cbStride, &denoiseCb, sizeof(XeGTAOCBData));
 
         PsoKey rawKey;
         std::memset(&rawKey, 0, sizeof(rawKey));
@@ -4712,17 +4747,17 @@ private:
             denoiseSrvBase = alloc_gpu_srv_table(denoiseSrvSlots);
         }
 
-        // Pass 1: Raw XeGTAO into xegtaoRawTex_
+        // Pass 1: Half-resolution Raw XeGTAO into xegtaoRawTex_
         transition_resource(xegtaoRawTex_, xegtaoRawState_, D3D12_RESOURCE_STATE_RENDER_TARGET);
         xegtaoRawState_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
 
         const D3D12_CPU_DESCRIPTOR_HANDLE rawRtv = rtv_handle(xegtaoRawRtvSlot_);
         cmdList_->OMSetRenderTargets(1u, &rawRtv, FALSE, nullptr);
 
-        D3D12_VIEWPORT fullVp{0.0f, 0.0f, w, h, 0.0f, 1.0f};
-        D3D12_RECT fullScissor{0, 0, static_cast<LONG>(backBufferWidth_), static_cast<LONG>(backBufferHeight_)};
-        cmdList_->RSSetViewports(1u, &fullVp);
-        cmdList_->RSSetScissorRects(1u, &fullScissor);
+        D3D12_VIEWPORT halfVp{0.0f, 0.0f, aoWf, aoHf, 0.0f, 1.0f};
+        D3D12_RECT halfScissor{0, 0, static_cast<LONG>(aoW), static_cast<LONG>(aoH)};
+        cmdList_->RSSetViewports(1u, &halfVp);
+        cmdList_->RSSetScissorRects(1u, &halfScissor);
         cmdList_->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
         cmdList_->SetPipelineState(rawPso);
         cmdList_->SetGraphicsRootConstantBufferView(0u, cbAlloc.gpuAddr);
@@ -4730,7 +4765,7 @@ private:
         cmdList_->SetGraphicsRootDescriptorTable(5u, gpu_samp_gpu_handle(sampBase));
         cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
 
-        // Pass 2: Bilateral denoise + multiplicative composite onto backbuffer
+        // Pass 2: Full-resolution depth-aware bilateral upsample/denoise + multiplicative composite onto backbuffer
         transition_resource(xegtaoRawTex_, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
         xegtaoRawState_ = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 
@@ -4738,6 +4773,8 @@ private:
         const D3D12_CPU_DESCRIPTOR_HANDLE bbRtv = rtv_handle(bb->rtv_slot());
         cmdList_->OMSetRenderTargets(1u, &bbRtv, FALSE, nullptr);
 
+        D3D12_VIEWPORT fullVp{0.0f, 0.0f, w, h, 0.0f, 1.0f};
+        D3D12_RECT fullScissor{0, 0, static_cast<LONG>(backBufferWidth_), static_cast<LONG>(backBufferHeight_)};
         const UINT clipW = last3dViewport_.Width > 0u ? last3dViewport_.Width : backBufferWidth_;
         const UINT clipH = last3dViewport_.Height > 0u ? last3dViewport_.Height : backBufferHeight_;
         D3D12_RECT aoScissor{
@@ -4749,8 +4786,10 @@ private:
         if (aoScissor.right <= aoScissor.left || aoScissor.bottom <= aoScissor.top) {
             aoScissor = fullScissor;
         }
+        cmdList_->RSSetViewports(1u, &fullVp);
         cmdList_->RSSetScissorRects(1u, &aoScissor);
         cmdList_->SetPipelineState(denoisePso);
+        cmdList_->SetGraphicsRootConstantBufferView(0u, cbAlloc.gpuAddr + cbStride);
         cmdList_->SetGraphicsRootDescriptorTable(4u, gpu_srv_gpu_handle(denoiseSrvBase));
         cmdList_->DrawInstanced(3u, 1u, 0u, 0u);
     }
@@ -5038,7 +5077,8 @@ private:
         // Upload any dirty textures bound to stages 0..3 BEFORE binding pipeline state
         // (texture uploads may flush the upload ring on very large uploads).
         DX12TextureWrapper* activeRtTex = rt->parent_texture();
-        for (UINT s = 0; s < 4u; ++s) {
+        for (UINT s = 0u, m = boundTexMask_; m != 0u; ++s, m >>= 1u) {
+            if ((m & 1u) == 0u) continue;
             DX12TextureWrapper* tex = boundTextures_[s];
             if (tex) {
                 if (tex->is_dirty()) {
@@ -5280,7 +5320,8 @@ private:
                 }
             }
         }
-        if (isFan) {
+        const bool useStaticFanIb = (isFan && !indexed && staticFanIb_ && primCount <= kMaxStaticFanPrims);
+        if (isFan && !useStaticFanIb) {
             neededUpload += static_cast<UINT64>(primCount) * 3ull * sizeof(std::uint32_t) + 64ull;
         } else if (indexed && (upIndices || dynamicIb)) {
             neededUpload += static_cast<UINT64>(vertCount) * srcIdxBytes + 64ull;
@@ -5601,9 +5642,15 @@ private:
         }
 
         // Handle D3DPT_TRIANGLEFAN (BOTH non-indexed AND indexed!) by expanding to a
-        // triangle-list index buffer in the upload ring.
+        // triangle-list index buffer. Non-indexed fans <= kMaxStaticFanPrims reuse the
+        // pre-built staticFanIb_ with BaseVertexLocation = drawStartVertex (zero upload).
         if (isFan) {
             const UINT triIndexCount = primCount * 3u;
+            if (useStaticFanIb) {
+                bind_ib(staticFanIbView_);
+                cmdList_->DrawIndexedInstanced(triIndexCount, 1u, 0u, static_cast<INT>(drawStartVertex), 0u);
+                return kD3DOk;
+            }
             UploadAlloc iAlloc = alloc_upload(static_cast<UINT64>(triIndexCount) * sizeof(std::uint32_t), 4ull);
             if (!iAlloc.cpuPtr) return kD3DOk;
             auto* dstIdx = static_cast<std::uint32_t*>(iAlloc.cpuPtr);
@@ -5756,6 +5803,10 @@ private:
     UINT64 uploadCursor_ = 0ull;
     ID3D12Resource* whiteTex_ = nullptr;
     ID3D12Resource* defaultAttrVb_ = nullptr;
+    static constexpr UINT kMaxStaticFanPrims = 1024u;
+    ID3D12Resource* staticFanIb_ = nullptr;
+    D3D12_INDEX_BUFFER_VIEW staticFanIbView_{};
+    UINT boundTexMask_ = 0u;
 
     // SwapChain & active targets
     D3D8PresentParameters presentParams_{};
@@ -5912,6 +5963,8 @@ private:
     D3D12_RESOURCE_STATES xegtaoRawState_ = D3D12_RESOURCE_STATE_COMMON;
     UINT xegtaoRawRtvSlot_ = 0xFFFFFFFFu;
     UINT xegtaoRawSrvSlot_ = 0xFFFFFFFFu;
+    UINT xegtaoWidth_ = 1u;
+    UINT xegtaoHeight_ = 1u;
 
     ID3D12Resource* rtReflectTex_ = nullptr;
     D3D12_RESOURCE_STATES rtReflectState_ = D3D12_RESOURCE_STATE_COMMON;
@@ -6291,6 +6344,23 @@ HRESULT DX12DeviceWrapper::initialize(IDXGIFactory4* factory, IDXGIAdapter1* ada
     if (FAILED(hr = create_upload_buffer(kUploadRingBytes, &uploadRing_, &ringPtr))) return hr;
     uploadRingMapped_ = static_cast<std::uint8_t*>(ringPtr);
 
+    {
+        const UINT64 fanIbBytes = static_cast<UINT64>(kMaxStaticFanPrims) * 3ull * sizeof(std::uint16_t);
+        void* fanPtr = nullptr;
+        if (SUCCEEDED(create_upload_buffer(fanIbBytes, &staticFanIb_, &fanPtr)) && fanPtr) {
+            auto* dst = static_cast<std::uint16_t*>(fanPtr);
+            for (UINT t = 0u; t < kMaxStaticFanPrims; ++t) {
+                dst[t * 3u + 0u] = 0u;
+                dst[t * 3u + 1u] = static_cast<std::uint16_t>(t + 1u);
+                dst[t * 3u + 2u] = static_cast<std::uint16_t>(t + 2u);
+            }
+            staticFanIb_->Unmap(0, nullptr);
+            staticFanIbView_.BufferLocation = staticFanIb_->GetGPUVirtualAddress();
+            staticFanIbView_.SizeInBytes = static_cast<UINT>(fanIbBytes);
+            staticFanIbView_.Format = DXGI_FORMAT_R16_UINT;
+        }
+    }
+
     HWND hwnd = pp.hDeviceWindow ? pp.hDeviceWindow : focusWindow_;
     if (!pp.Windowed && hwnd) {
         dxg_configure_borderless_fullscreen_window(hwnd, nullptr);
@@ -6357,6 +6427,7 @@ DX12DeviceWrapper::~DX12DeviceWrapper() {
     for (UINT i = 0; i < kFrameCount; ++i) {
         drain_deferred_releases(i);
     }
+    safe_release(staticFanIb_);
     safe_release(defaultAttrVb_);
     safe_release(whiteTex_);
     if (uploadRing_) {

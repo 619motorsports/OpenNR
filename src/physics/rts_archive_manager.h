@@ -49,6 +49,11 @@ struct RtsArchiveManagerOpaque {
 };
 
 namespace archive_detail {
+void archive_hash_clear_all();
+void archive_hash_clear_tree(void* tree);
+void archive_hash_insert_node(void* tree, void* node);
+bool archive_hash_lookup_entry(void* record, const char* entry_name, void** out_node);
+
 template<class T> T volatile& field(void* object, std::uint32_t offset = 0) {
     return *reinterpret_cast<T volatile*>(reinterpret_cast<std::uintptr_t>(object) + offset);
 }

@@ -90,9 +90,8 @@ inline double call_drafting_coefficient(std::uint32_t distance_bits, std::uint32
 }
 
 // Compute forward wrapped distance between track positions and verify it is strictly below limit.
-bool begin_distance(std::uint32_t first, std::uint32_t second, const void* limit_ptr, double* out_raw_distance) {
+inline bool begin_distance(std::uint32_t first, std::uint32_t second, double limit, double* out_raw_distance) {
     const double wrapped = call_forward_wrap(first, second);
-    const double limit = static_cast<double>(load_float(limit_ptr));
     if (wrapped < limit) {
         *out_raw_distance = wrapped;
         return true;
@@ -101,45 +100,44 @@ bool begin_distance(std::uint32_t first, std::uint32_t second, const void* limit
 }
 
 // Scale raw longitudinal distance by (75.0 / max(speed * param_0xd4, 5.0)) and check against limit.
-bool scale_distance(void* state, void* parameters, double raw_distance,
-                    std::uint32_t* distance_out, const void* limit_ptr) {
+inline bool scale_distance(void* state, void* parameters, double raw_distance,
+                           std::uint32_t* distance_out, double limit,
+                           double min_speed, double speed_scale_val) {
     const double vx = static_cast<double>(load_float(state, 0x0cu));
     const double vy = static_cast<double>(load_float(state, 0x10u));
     const double vz = static_cast<double>(load_float(state, 0x14u));
     const double speed = std::sqrt(vx * vx + vy * vy + vz * vz);
 
     double effective_speed = speed * static_cast<double>(load_float(parameters, 0xd4u));
-    const double min_speed = static_cast<double>(load_float(&DRAFTING_MINIMUM_SPEED));
     if (effective_speed < min_speed) {
         effective_speed = min_speed;
     }
 
-    const double scaled = raw_distance * (static_cast<double>(bits_to_float(speed_scale)) / effective_speed);
+    const double scaled = raw_distance * (speed_scale_val / effective_speed);
     *distance_out = float_to_bits(static_cast<float>(scaled));
 
-    const double limit = static_cast<double>(load_float(limit_ptr));
     // Original: fcomp limit; return !greater(status) (true when scaled <= limit or unordered).
     return !(scaled > limit);
 }
 
 // |current - state[0x40]| with binary32 subtraction and sign-bit clear.
-std::uint32_t lateral_distance(std::uint32_t current, void* state) {
-    const double diff = static_cast<double>(bits_to_float(current)) -
-                        static_cast<double>(load_float(state, 0x40u));
+inline std::uint32_t lateral_distance(double current_val, void* state) {
+    const double diff = current_val - static_cast<double>(load_float(state, 0x40u));
     return float_to_bits(static_cast<float>(diff)) & 0x7fffffffu;
 }
 
 // Accumulate drafting drag/downforce influence and lateral wake decay for one neighbor.
-void influence(void* output, void* parameters, std::uint32_t distance_bits,
-               std::uint32_t lateral_bits, std::uint32_t* product,
-               std::uint32_t* decay, bool reverse) {
+inline void influence(void* output, void* parameters, std::uint32_t distance_bits,
+                      std::uint32_t lateral_bits, std::uint32_t* product,
+                      std::uint32_t* decay, bool reverse, double one,
+                      double shape, double min_radius_val,
+                      double decay_scale_val, double decay_base_val) {
     const std::uint32_t signed_distance_bits =
         reverse ? float_to_bits(-bits_to_float(distance_bits)) : distance_bits;
     const double coeff = call_drafting_coefficient(signed_distance_bits, lateral_bits);
 
-    const double one = static_cast<double>(load_float(&DRAFTING_ONE));
-    const double weighted = coeff * static_cast<double>(load_float(parameters, 0xd0u)) *
-                            static_cast<double>(bits_to_float(*decay));
+    const double decay_val = static_cast<double>(bits_to_float(*decay));
+    const double weighted = coeff * static_cast<double>(load_float(parameters, 0xd0u)) * decay_val;
 
     const double updated_product = (one + weighted) * static_cast<double>(bits_to_float(*product));
     *product = float_to_bits(static_cast<float>(updated_product));
@@ -149,17 +147,14 @@ void influence(void* output, void* parameters, std::uint32_t distance_bits,
     const double dist_sq = dist * dist;
     const double radius = std::sqrt(dist_sq + lat * lat);
 
-    if (radius > static_cast<double>(bits_to_float(minimum_radius))) {
-        const double shape = static_cast<double>(bits_to_float(reverse ? back_shape : front_shape));
+    if (radius > min_radius_val) {
         const double denom = (dist_sq * shape + one) * radius;
         const double factor = (weighted * dist) / denom + one;
         const double updated_output = factor * static_cast<double>(load_float(output));
         store_float(output, static_cast<float>(updated_output));
     }
 
-    const double next_decay = (lat * static_cast<double>(bits_to_float(decay_scale)) +
-                               static_cast<double>(bits_to_float(decay_base))) *
-                              static_cast<double>(bits_to_float(*decay));
+    const double next_decay = (lat * decay_scale_val + decay_base_val) * decay_val;
     *decay = float_to_bits(static_cast<float>(next_decay));
 }
 
@@ -211,40 +206,53 @@ void __cdecl DRAFTING_UPDATE(void* model) {
     std::uint32_t front = 0x3f800000u; // 1.0f
     std::uint32_t back = 0x3f800000u;  // 1.0f
 
+    const double lateral_val = static_cast<double>(bits_to_float(lateral));
     const double decay_floor_val = static_cast<double>(load_float(&DRAFTING_DECAY_FLOOR));
     const double lateral_limit_val = static_cast<double>(bits_to_float(lateral_limit));
+    const double min_speed_val = static_cast<double>(load_float(&DRAFTING_MINIMUM_SPEED));
+    const double speed_scale_val = static_cast<double>(bits_to_float(speed_scale));
+    const double one_val = static_cast<double>(load_float(&DRAFTING_ONE));
+    const double min_radius_val = static_cast<double>(bits_to_float(minimum_radius));
+    const double decay_scale_val = static_cast<double>(bits_to_float(decay_scale));
+    const double decay_base_val = static_cast<double>(bits_to_float(decay_base));
+    const auto self_addr = reinterpret_cast<std::uintptr_t>(model);
 
     for (std::uint32_t direction = 0; direction < 2; ++direction) {
         std::uint32_t decay = 0x3f800000u; // 1.0f
-        const auto link = direction == 0 ? previous : word(model, 8);
+        const bool reverse = direction != 0;
+        const std::uint32_t link_offset = reverse ? 8u : 4u;
+        const auto link = reverse ? word(model, 8) : previous;
         auto current = link == 0 ? 0u : link - 4u;
-        const auto* limit = direction == 0 ? &front_limit : &back_limit;
+        const double limit_val = static_cast<double>(bits_to_float(reverse ? back_limit : front_limit));
+        const double shape_val = static_cast<double>(bits_to_float(reverse ? back_shape : front_shape));
+        void* const output_ptr = pointer(self_addr + (reverse ? 0x5a6u : 0x5a2u));
+        std::uint32_t* const product_ptr = reverse ? &back : &front;
 
-        while (current != reinterpret_cast<std::uintptr_t>(model)) {
+        while (current != self_addr) {
             if (!(static_cast<double>(bits_to_float(decay)) > decay_floor_val)) break;
 
             auto* neighbor = pointer(current);
-            auto* initial_state = pointer(word(neighbor, 0x5ae));
-            const auto neighbor_position = word(initial_state, 0x3c);
-            const auto first = direction == 0 ? position : neighbor_position;
-            const auto second = direction == 0 ? neighbor_position : position;
+            auto* neighbor_state = pointer(word(neighbor, 0x5ae));
+            const auto neighbor_position = word(neighbor_state, 0x3c);
+            const auto first = reverse ? neighbor_position : position;
+            const auto second = reverse ? position : neighbor_position;
 
             double raw_distance = 0.0;
-            if (!begin_distance(first, second, limit, &raw_distance)) break;
+            if (!begin_distance(first, second, limit_val, &raw_distance)) break;
 
-            auto* fresh_state = pointer(word(neighbor, 0x5ae));
             auto* parameters = pointer(word(neighbor, 0x58a));
             std::uint32_t distance = 0;
-            if (!scale_distance(fresh_state, parameters, raw_distance, &distance, limit)) break;
+            if (!scale_distance(neighbor_state, parameters, raw_distance, &distance,
+                                limit_val, min_speed_val, speed_scale_val)) break;
 
-            const auto separation = lateral_distance(lateral, fresh_state);
+            const auto separation = lateral_distance(lateral_val, neighbor_state);
             if (static_cast<double>(bits_to_float(separation)) < lateral_limit_val) {
-                influence(pointer(reinterpret_cast<std::uintptr_t>(model) + (direction == 0 ? 0x5a2u : 0x5a6u)),
-                          parameters, distance, separation,
-                          direction == 0 ? &front : &back, &decay, direction != 0);
+                influence(output_ptr, parameters, distance, separation,
+                          product_ptr, &decay, reverse, one_val, shape_val,
+                          min_radius_val, decay_scale_val, decay_base_val);
             }
 
-            const auto next = word(neighbor, direction == 0 ? 4u : 8u);
+            const auto next = word(neighbor, link_offset);
             current = next == 0 ? 0u : next - 4u;
         }
     }

@@ -340,8 +340,9 @@ __forceinline long double normal_inverse(const float& squared_length) {
 
 __forceinline void sample_normal(TrackSurfacePoint& normal, const volatile TrackSurfaceFrame& frame,
                                  SurfaceRecord row, SurfaceRecord band, const float& progress,
-                                 const float& lateral, const float& inv_width, const float& fraction) {
-    const auto cross = opposite(binding_multiply_float(band_cubic(band, 0x30, progress), inv_width));
+                                 const float& lateral, const float& inv_width, const float& fraction,
+                                 long double delta_cubic) {
+    const auto cross = opposite(binding_multiply_float(delta_cubic, inv_width));
     const auto scale = row.number<Word>(0) == 1 ? binding_load_float(row.field(0xc)) :
         reciprocal(binding_multiply_float(binding_subtract_float(binding_load_float(row.field(0x44)), lateral), row.field(0x50)));
     const auto slope_delta = binding_multiply_float(band_quadratic(band, 0x40, 0x38, progress), fraction);
@@ -418,6 +419,8 @@ __declspec(noinline) Word __cdecl sample_track_surface_0051669a(
     binding_store_float(&longitudinal[2], binding_multiply_float(curvature, longitudinal[2]));
 
     TrackSurfacePoint* volatile normals_slot = normals_arg;
+    const auto base = reinterpret_cast<std::uintptr_t>(sampler_segments);
+    const Signed segments = sampler_count;
     for (Signed i = 0; i < count; ++i) {
         auto& world = transformed[i];
         const auto& q = offsets[i];
@@ -426,8 +429,6 @@ __declspec(noinline) Word __cdecl sample_track_surface_0051669a(
         float progress, lateral, distance;
         const auto z = product(longitudinal[2], q.z);
         const auto x = product(longitudinal[0], q.x);
-        const auto base = reinterpret_cast<std::uintptr_t>(sampler_segments);
-        const Signed segments = sampler_count;
         finish_projection(progress, z, x, longitudinal, q, origin_progress);
         const auto lateral_z = product(lateral_axis_coefficients[2], q.z);
         const auto lateral_x = product(lateral_axis_coefficients[0], q.x);
@@ -455,21 +456,25 @@ __declspec(noinline) Word __cdecl sample_track_surface_0051669a(
         const Signed band_end = row.number<Signed>(0x54);
         auto band = row + (0x68u + band_stride * static_cast<Word>(band_hint < band_end ? band_hint : band_end));
         while (binding_compare_float(band_edge(band, progress), lateral) == X87Order::less) band = band + band_stride;
-        do { band = band + -band_stride; } while (binding_compare_float(band_edge(band, progress), lateral) == X87Order::greater);
+        long double edge_y;
+        do {
+            band = band + -band_stride;
+            edge_y = band_edge(band, progress);
+        } while (binding_compare_float(edge_y, lateral) == X87Order::greater);
 
         auto& sample = samples[i];
         float inv_width, fraction;
         const auto width = binding_add_float(product(progress, band.field(0xc)), band.field(8));
         const Word sample_x = raw_float(world.x);
         binding_store_float(&inv_width, reciprocal(width));
-        const auto edge_y = band_edge(band, progress);
         raw_float(sample.x) = sample_x;
         const Word sample_y = raw_float(world.y);
         const auto from_edge = binding_subtract_from_float(edge_y, lateral);
         raw_float(sample.y) = sample_y;
         binding_store_float(&fraction, binding_multiply_float(from_edge, inv_width));
         const auto height = band_cubic(band, 0x18, progress);
-        const auto delta = binding_multiply_float(band_cubic(band, 0x30, progress), fraction);
+        const auto delta_cubic = band_cubic(band, 0x30, progress);
+        const auto delta = binding_multiply_float(delta_cubic, fraction);
         binding_store_float(&sample.z, sum_pop(height, delta));
 
         const Word material_id = material;
@@ -479,7 +484,7 @@ __declspec(noinline) Word __cdecl sample_track_surface_0051669a(
                        distance, lateral, progress, sample_height,
                        reinterpret_cast<float*>(const_cast<TrackSurfacePoint**>(&normals_slot)));
         if (auto* const normals = normals_slot)
-            sample_normal(normals[i], model, row, band, progress, lateral, inv_width, fraction);
+            sample_normal(normals[i], model, row, band, progress, lateral, inv_width, fraction, delta_cubic);
     }
     return model.token;
 }

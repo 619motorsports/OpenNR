@@ -107,18 +107,49 @@ __declspec(noinline) std::uint32_t __cdecl calculate_track_coordinates_005150fa(
 
     const int segments = segment_count;
     if (segment_index >= segments) segment_index = material_index = band_index = 0;
-    TrackRecord segment{reinterpret_cast<Word>(segment_base) + segment_index * segment_stride};
+    const Word seg_base = reinterpret_cast<Word>(segment_base);
+    auto seg_at = [seg_base](int idx) -> TrackRecord {
+        return {seg_base + static_cast<Word>(idx) * segment_stride};
+    };
+    TrackRecord segment = seg_at(segment_index);
     if (track_less(distance, segment.real(4))) {
-        while (segment_index > 0) {
-            const bool before = track_less(distance, segment.real(4 - segment_stride));
-            segment = segment + -segment_stride;
-            --segment_index;
-            if (!before) break;
+        if (segment_index > 0) {
+            if (!track_less(distance, seg_at(segment_index - 1).real(4))) {
+                --segment_index;
+            } else {
+                int lo = 0;
+                int hi = segment_index - 1;
+                while (lo < hi) {
+                    const int mid = lo + ((hi - lo + 1) >> 1);
+                    if (track_less(distance, seg_at(mid).real(4))) {
+                        hi = mid - 1;
+                    } else {
+                        lo = mid;
+                    }
+                }
+                segment_index = lo;
+            }
+            segment = seg_at(segment_index);
         }
     }
-    while (segment_index < segments - 1 && (compare_track(distance, segment.real(segment_stride + 4)) & 0x0100u) == 0) {
-        segment = segment + segment_stride;
-        ++segment_index;
+    if (segment_index < segments - 1 && (compare_track(distance, segment.real(segment_stride + 4)) & 0x0100u) == 0) {
+        if (segment_index + 1 == segments - 1 ||
+            (compare_track(distance, seg_at(segment_index + 2).real(4)) & 0x0100u) != 0) {
+            ++segment_index;
+        } else {
+            int lo = segment_index + 1;
+            int hi = segments - 1;
+            while (lo < hi) {
+                const int mid = lo + ((hi - lo + 1) >> 1);
+                if ((compare_track(distance, seg_at(mid).real(4)) & 0x0100u) == 0) {
+                    lo = mid;
+                } else {
+                    hi = mid - 1;
+                }
+            }
+            segment_index = lo;
+        }
+        segment = seg_at(segment_index);
     }
 
     const auto kind = segment.word(0);
@@ -181,24 +212,26 @@ __declspec(noinline) std::uint32_t __cdecl calculate_track_coordinates_005150fa(
         band = band + band_stride;
         ++band_index;
     }
+    long double selected_band_edge;
     do {
         band = band + -band_stride;
         --band_index;
-    } while ((compare_track(band_edge(band, along), lateral) & 0x4100u) == 0);
+        selected_band_edge = band_edge(band, along);
+    } while ((compare_track(selected_band_edge, lateral) & 0x4100u) == 0);
 
     auto* const height = output(2);
     auto* const adjusted_height = output(3);
     const long double width = static_cast<long double>(along) * band.real(0x0c) + band.real(8);
     // Keep four x87 slots free for values already on the caller's stack.
     const volatile long double inverse_width = one / width;
-    value[0] = static_cast<float>((lateral - band_edge(band, along)) * inverse_width);
+    value[0] = static_cast<float>((lateral - selected_band_edge) * inverse_width);
     const long double bottom = height_polynomial(band, 0x18, along);
     const long double delta = height_polynomial(band, 0x30, along);
     const long double height_value = bottom + delta * value[0];
     *height = static_cast<float>(height_value);
     *adjusted_height = static_cast<float>(height_value);
 
-    const volatile long double cross_slope = -(inverse_width * height_polynomial(band, 0x30, along));
+    const volatile long double cross_slope = -(inverse_width * delta);
     const volatile long double tangent_scale = segment.word(0) == 1 ? static_cast<long double>(segment.real(0x0c)) :
         one / ((static_cast<long double>(segment.real(0x44)) - lateral) * segment.real(0x50));
     auto* const normal_x = output(4);

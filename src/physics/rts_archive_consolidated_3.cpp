@@ -2,6 +2,8 @@
 #include "../menus/rts_streaming_source.h"
 #include "rts_archive_key_tree.h"
 
+#include <cstring>
+
 // === src/physics/rts_archive_compressed_read.cpp ===
 namespace nr::physics {
 using archive_detail::field;
@@ -38,21 +40,9 @@ __declspec(noinline) std::uint32_t __cdecl rts_archive_decode_input_10003b50(voi
 __declspec(noinline) void __cdecl rts_archive_decode_output_10003ba0(const void* source, std::uint32_t* count, void* data) {
     const auto bytes = *reinterpret_cast<volatile std::uint32_t*>(count);
     const auto progress = field<std::uint32_t>(data, 8);
-    auto in = reinterpret_cast<std::uintptr_t>(source);
-    auto out = reinterpret_cast<std::uintptr_t>(field<void*>(data, 4)) + progress;
-    auto words = bytes >> 2;
-    while (words--) {
-        const auto value = *reinterpret_cast<const volatile std::uint32_t*>(in);
-        *reinterpret_cast<volatile std::uint32_t*>(out) = value;
-        in += 4;
-        out += 4;
-    }
+    auto* out = reinterpret_cast<std::uint8_t*>(field<void*>(data, 4)) + progress;
+    if (bytes) std::memcpy(out, source, bytes);
     field<std::uint32_t>(data, 8) = progress + bytes;
-    auto tail = bytes & 3;
-    while (tail--) {
-        const auto value = *reinterpret_cast<const volatile std::uint8_t*>(in++);
-        *reinterpret_cast<volatile std::uint8_t*>(out++) = value;
-    }
 }
 
 // rts.dll 10003A50, 247 bytes.

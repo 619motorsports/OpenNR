@@ -100,6 +100,80 @@ volatile Word dxg_d3d_textures_100b7c28[texture_slots];
 volatile Word dxg_texture_bytes_100b9c70;
 volatile Word dxg_texture_priority_100b9c7c;
 
+namespace {
+Word next_texture_slot_hint = 0;
+
+struct TextureProbeCacheEntry {
+    Word pool;
+    Word format;
+    Result width;
+    Result height;
+    Byte occupied;
+};
+
+constexpr std::size_t kTextureProbeCacheCap = 256;
+void* texture_probe_cache_device = nullptr;
+TextureProbeCacheEntry texture_probe_cache[kTextureProbeCacheCap];
+std::size_t texture_probe_cache_count = 0;
+
+void invalidate_texture_probe_cache() {
+    if (texture_probe_cache_count != 0) {
+        std::memset(texture_probe_cache, 0, sizeof(texture_probe_cache));
+        texture_probe_cache_count = 0;
+    }
+}
+
+std::uint32_t hash_texture_probe(Word pool, Word format, Result width, Result height) {
+    std::uint32_t h = 2166136261u;
+    auto mix = [&](std::uint32_t v) {
+        h ^= v;
+        h *= 16777619u;
+    };
+    mix(pool);
+    mix(format);
+    mix(static_cast<std::uint32_t>(width));
+    mix(static_cast<std::uint32_t>(height));
+    h ^= h >> 16;
+    return h;
+}
+
+bool texture_probe_cache_lookup(void* device, Word pool, Word format, Result width, Result height) {
+    if (device != texture_probe_cache_device) {
+        invalidate_texture_probe_cache();
+        texture_probe_cache_device = device;
+        return false;
+    }
+    if (texture_probe_cache_count == 0) return false;
+    constexpr std::size_t mask = kTextureProbeCacheCap - 1;
+    std::size_t idx = hash_texture_probe(pool, format, width, height) & mask;
+    while (texture_probe_cache[idx].occupied) {
+        const auto& e = texture_probe_cache[idx];
+        if (e.pool == pool && e.format == format && e.width == width && e.height == height)
+            return true;
+        idx = (idx + 1) & mask;
+    }
+    return false;
+}
+
+void texture_probe_cache_insert(void* device, Word pool, Word format, Result width, Result height) {
+    if (device != texture_probe_cache_device) {
+        invalidate_texture_probe_cache();
+        texture_probe_cache_device = device;
+    }
+    if (texture_probe_cache_count >= 192) invalidate_texture_probe_cache();
+    constexpr std::size_t mask = kTextureProbeCacheCap - 1;
+    std::size_t idx = hash_texture_probe(pool, format, width, height) & mask;
+    while (texture_probe_cache[idx].occupied) {
+        const auto& e = texture_probe_cache[idx];
+        if (e.pool == pool && e.format == format && e.width == width && e.height == height)
+            return;
+        idx = (idx + 1) & mask;
+    }
+    texture_probe_cache[idx] = {pool, format, width, height, 1};
+    ++texture_probe_cache_count;
+}
+} // namespace
+
 void __cdecl reset_dxg_texture_binding_1003bd60(int stage);
 
 namespace {
@@ -423,6 +497,7 @@ void __fastcall dxg_release_texture_upload_1003c640(void* record) {
         const Word current_index = load<Word>(bytes + 0x8e);
         auto* texture = load<void*>(bytes + 0x92);
         write_texture_slot(current_index, 0);
+        if (current_index < next_texture_slot_hint) next_texture_slot_hint = current_index;
         if (texture) call_device<0x08>(texture);
         store(bytes + 0x92, Word{0});
     }
@@ -442,6 +517,17 @@ void* probe_dxg_texture_1003d330(Word format, Result width, Result height) {
     if (call_device<0x50>(device, width, height, 1u, usage, native_format, pool, &texture) < 0) return nullptr;
     return texture;
 }
+
+bool probe_dxg_texture_supported(Word format, Result width, Result height) {
+    auto* const device = active_device();
+    const auto pool = dxg_texture_pool_100ab098;
+    if (device && texture_probe_cache_lookup(device, pool, format, width, height)) return true;
+    auto* const texture = probe_dxg_texture_1003d330(format, width, height);
+    if (!texture) return false;
+    call_device<0x08>(texture);
+    if (device) texture_probe_cache_insert(device, pool, format, width, height);
+    return true;
+}
 }
 
 // 1003D3A0. Try the rectangle and its enclosing square before dropping a level.
@@ -455,10 +541,8 @@ Result __fastcall dxg_minimum_texture_skip_1003d3a0(void* record, void*, Word fo
     auto limit = extent;
     for (Result skip = 0;;) {
         if (width <= limit && height <= limit) {
-            auto* texture = probe_dxg_texture_1003d330(format, width, height);
-            if (!texture) texture = probe_dxg_texture_1003d330(format, square, square);
-            if (texture) {
-                call_device<0x08>(texture);
+            if (probe_dxg_texture_supported(format, width, height) ||
+                probe_dxg_texture_supported(format, square, square)) {
                 return skip;
             }
             limit = extent;
@@ -478,8 +562,7 @@ Word __fastcall dxg_texture_scale_1003d450(void*, void*, Word format, Result wid
     store(y, 1u);
     store(x, 1u);
     for (;;) {
-        if (auto* const texture = probe_dxg_texture_1003d330(format, width, height)) {
-            call_device<0x08>(texture);
+        if (probe_dxg_texture_supported(format, width, height)) {
             return 1;
         }
         if (width == height) return 0;
@@ -562,14 +645,23 @@ Word __fastcall dxg_upload_scene_texture_1003c0b0(void* record, void*, const voi
     auto* device = device_from(dxg_active_renderer_100b5aa0);
     const Word pool = dxg_texture_pool_100ab098;
     if (call_device<0x50>(device, load<Word>(bytes + 0x9e), load<Word>(bytes + 0xa2), levels,
-                          pool ? 0u : 0x200u, d3d_format, pool, bytes + 0x92) < 0)
+                          pool ? 0u : 0x200u, d3d_format, pool, bytes + 0x92) < 0) {
+        invalidate_texture_probe_cache();
         return 0;
+    }
     const Result device_levels = call_device<0x34>(load<void*>(bytes + 0x92));
     const Result max_levels = device_levels < 1 ? 1 : device_levels;
 
-    Word index = 0;
-    while (index != texture_slots && dxg_d3d_textures_100b7c28[index]) ++index;
-    if (index == texture_slots) index = unset;
+    Word index = unset;
+    const Word start = next_texture_slot_hint < texture_slots ? next_texture_slot_hint : 0u;
+    for (Word offset = 0; offset < texture_slots; ++offset) {
+        const Word candidate = (start + offset) & (texture_slots - 1u);
+        if (!dxg_d3d_textures_100b7c28[candidate]) {
+            index = candidate;
+            next_texture_slot_hint = (candidate + 1u) & (texture_slots - 1u);
+            break;
+        }
+    }
     auto* texture = load<void*>(bytes + 0x92);
     store(bytes + 0x8e, index);
     write_texture_slot(index, reinterpret_cast<Word>(texture));

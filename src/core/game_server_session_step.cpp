@@ -112,12 +112,13 @@ static void sort_session_models() {
     do {
         auto* model = reinterpret_cast<std::uint8_t*>(current);
         const auto next_outer = model_from_link(server_packet_field<std::uintptr_t>(model, 4));
+        auto* value = server_packet_field<std::uint8_t*>(model, 0x5AE);
+        const float value_distance = server_packet_field<float>(value, 0x3C);
         for (;;) {
             const auto backward = server_packet_field<std::uintptr_t>(model, 8);
             const auto previous = model_from_link(backward);
             auto* before = server_packet_field<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(previous), 0x5AE);
-            auto* value = server_packet_field<std::uint8_t*>(model, 0x5AE);
-            if (!(server_packet_field<float>(before, 0x3C) > server_packet_field<float>(value, 0x3C)))
+            if (!(server_packet_field<float>(before, 0x3C) > value_distance))
                 break;
             const auto next = model_from_link(server_packet_field<std::uintptr_t>(model, 4));
             const auto previous_previous = model_from_link(server_packet_field<std::uintptr_t>(reinterpret_cast<std::uint8_t*>(previous), 8));
@@ -373,6 +374,11 @@ __declspec(noinline) void* __cdecl prepare_contact_model_005b22b0(void*) {
     return reinterpret_cast<void*>(result);
 }
 
+// Re-enable MSVC Release optimization (under /fp:precise /Oy-) for all 288 Hz
+// contact/session functions below; only prepare_contact_model_005b22b0 uses
+// _AddressOfReturnAddress().
+#pragma optimize("gt", on)
+
 static const std::uint32_t contact_gravity_006f494c = 0x411ccccdu;
 static const std::uint32_t contact_norm_threshold_006f73bc = 0x40c0147bu;
 
@@ -395,9 +401,8 @@ __declspec(noinline) void* __cdecl update_contact_model_005b2430(void* record) {
     auto* update_flag = reinterpret_cast<volatile std::uint32_t*>(payload + 0x19c);
     if (in_server_005f8890()) {
         const auto* model_index = reinterpret_cast<const volatile std::int32_t*>(payload + 0x1a4);
-        const auto* candidate = nr::physics::get_model_record_004f5970(*model_index);
-        if (*reinterpret_cast<const volatile std::uint8_t*>(candidate + 0x59b)) {
-            auto* model = nr::physics::get_model_record_004f5970(*model_index);
+        auto* model = nr::physics::get_model_record_004f5970(*model_index);
+        if (*reinterpret_cast<const volatile std::uint8_t*>(model + 0x59b)) {
             // Read each full triple before writing it: model and payload can overlap.
             const float p0 = static_cast<float>(
                 static_cast<double>(server_packet_field<float>(model, 0x1922)) +

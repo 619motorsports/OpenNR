@@ -2,6 +2,9 @@
 #include "../menus/rts_streaming_source.h"
 #include "rts_archive_key_tree.h"
 
+#include <cstring>
+#include <new>
+
 // === src/physics/rts_archive_file_read.cpp ===
 namespace nr::physics {
 using archive_detail::field;
@@ -164,6 +167,178 @@ void* __thiscall RtsArchiveFileOpaque::delete_1000a4e0(std::uint32_t flags) {
 
 // === src/physics/rts_archive_key_tree.cpp ===
 namespace nr::physics {
+namespace archive_detail {
+namespace {
+
+struct ArchiveEntryHashSlot {
+    std::uint32_t hash;
+    void* node;
+};
+
+struct ArchiveEntryHashTable {
+    ArchiveEntryHashSlot* slots = nullptr;
+    std::uint32_t cap = 0;
+    std::uint32_t count = 0;
+    bool valid = true;
+
+    void clear() {
+        if (slots && (count != 0 || !valid)) {
+            std::memset(slots, 0, cap * sizeof(ArchiveEntryHashSlot));
+        }
+        count = 0;
+        valid = true;
+    }
+
+    bool ensure_capacity() {
+        if (!valid) return false;
+        if (cap == 0) {
+            constexpr std::uint32_t initial_cap = 256;
+            slots = new (std::nothrow) ArchiveEntryHashSlot[initial_cap]();
+            if (!slots) {
+                valid = false;
+                return false;
+            }
+            cap = initial_cap;
+            return true;
+        }
+        if ((count + 1u) * 10u < cap * 7u) return true;
+        const std::uint32_t new_cap = cap * 2u;
+        auto* const new_slots = new (std::nothrow) ArchiveEntryHashSlot[new_cap]();
+        if (!new_slots) {
+            valid = false;
+            return false;
+        }
+        const std::uint32_t mask = new_cap - 1u;
+        for (std::uint32_t i = 0; i < cap; ++i) {
+            if (!slots[i].node) continue;
+            std::uint32_t idx = slots[i].hash & mask;
+            while (new_slots[idx].node) idx = (idx + 1u) & mask;
+            new_slots[idx] = slots[i];
+        }
+        delete[] slots;
+        slots = new_slots;
+        cap = new_cap;
+        return true;
+    }
+};
+
+ArchiveEntryHashTable g_archive_hash_tables[20];
+
+inline std::uint8_t ascii_lower(std::uint8_t c) {
+    return (c >= 'A' && c <= 'Z') ? static_cast<std::uint8_t>(c + 32u) : c;
+}
+
+inline std::uint32_t fnv1a_lower_n(const char* text, std::uint32_t len) {
+    std::uint32_t h = 2166136261u;
+    for (std::uint32_t i = 0; i < len; ++i) {
+        h ^= ascii_lower(static_cast<std::uint8_t>(text[i]));
+        h *= 16777619u;
+    }
+    return h ? h : 1u;
+}
+
+inline int slot_index_from_tree(void* tree) {
+    const auto base = reinterpret_cast<std::uintptr_t>(rts_archive_manager_1003ca10) + 44u;
+    const auto addr = reinterpret_cast<std::uintptr_t>(tree);
+    if (addr < base) return -1;
+    const auto diff = addr - base;
+    if (diff >= 20u * 61u || (diff % 61u) != 0) return -1;
+    return static_cast<int>(diff / 61u);
+}
+
+inline int slot_index_from_record(void* record) {
+    const auto base = reinterpret_cast<std::uintptr_t>(rts_archive_manager_1003ca10) + 4u;
+    const auto addr = reinterpret_cast<std::uintptr_t>(record);
+    if (addr < base) return -1;
+    const auto diff = addr - base;
+    if (diff >= 20u * 61u || (diff % 61u) != 0) return -1;
+    return static_cast<int>(diff / 61u);
+}
+
+inline bool node_matches_lower_query(void* node, const char* query, std::uint32_t query_len) {
+    const auto node_len = field<std::uint32_t>(node, 16);
+    if (node_len != query_len) return false;
+    auto* const buf = field<void*>(node, 20);
+    if (!buf) return query_len == 0;
+    const auto* const node_text = reinterpret_cast<const std::uint8_t*>(add(buf, 8));
+    for (std::uint32_t i = 0; i < query_len; ++i) {
+        if (node_text[i] != ascii_lower(static_cast<std::uint8_t>(query[i]))) return false;
+    }
+    return true;
+}
+
+} // namespace
+
+void archive_hash_clear_all() {
+    for (auto& table : g_archive_hash_tables) table.clear();
+}
+
+void archive_hash_clear_tree(void* tree) {
+    const int slot = slot_index_from_tree(tree);
+    if (slot >= 0) g_archive_hash_tables[slot].clear();
+}
+
+void archive_hash_insert_node(void* tree, void* node) {
+    const int slot = slot_index_from_tree(tree);
+    if (slot < 0) return;
+    auto& table = g_archive_hash_tables[slot];
+    if (!table.ensure_capacity()) return;
+    const auto len = field<std::uint32_t>(node, 16);
+    auto* const buf = field<void*>(node, 20);
+    if (!buf) {
+        table.valid = false;
+        return;
+    }
+    const auto* const text = reinterpret_cast<const char*>(add(buf, 8));
+    const std::uint32_t h = fnv1a_lower_n(text, len);
+    const std::uint32_t mask = table.cap - 1u;
+    std::uint32_t idx = h & mask;
+    while (table.slots[idx].node) {
+        if (table.slots[idx].hash == h && node_matches_lower_query(table.slots[idx].node, text, len)) {
+            // Preserve leftmost/earliest node on duplicate keys, matching tree_find_1000a5c0.
+            return;
+        }
+        idx = (idx + 1u) & mask;
+    }
+    table.slots[idx] = {h, node};
+    ++table.count;
+}
+
+bool archive_hash_lookup_entry(void* record, const char* entry_name, void** out_node) {
+    if (!entry_name) return false;
+    if (field<std::int32_t>(&rts_profile_multibyte_width_1002c83c) > 1) return false;
+    const int slot = slot_index_from_record(record);
+    if (slot < 0) return false;
+    const auto& table = g_archive_hash_tables[slot];
+    if (!table.valid) return false;
+    auto* const tree = add(record, 0x28);
+    if (field<std::uint32_t>(tree) == 0) {
+        *out_node = add(record, 0x2c);
+        return true;
+    }
+    if (table.count == 0 || !table.slots) return false;
+    std::uint32_t len = 0;
+    std::uint32_t h = 2166136261u;
+    for (const auto* p = reinterpret_cast<const std::uint8_t*>(entry_name); *p != 0; ++p, ++len) {
+        if (*p >= 0x80u) return false;
+        h ^= ascii_lower(*p);
+        h *= 16777619u;
+    }
+    if (h == 0) h = 1u;
+    const std::uint32_t mask = table.cap - 1u;
+    std::uint32_t idx = h & mask;
+    while (table.slots[idx].node) {
+        if (table.slots[idx].hash == h && node_matches_lower_query(table.slots[idx].node, entry_name, len)) {
+            *out_node = table.slots[idx].node;
+            return true;
+        }
+        idx = (idx + 1u) & mask;
+    }
+    *out_node = add(record, 0x2c);
+    return true;
+}
+
+} // namespace archive_detail
 namespace {
 using archive_detail::field;
 using archive_detail::add;
@@ -347,6 +522,7 @@ void** __thiscall RtsArchiveKeyOpaque::tree_insert_1000a6b0(void** output, void*
     }
     field<std::uint32_t>(field<void*>(this, 12)) = 0;
     ++field<std::uint32_t>(this);
+    archive_detail::archive_hash_insert_node(this, node);
     *reinterpret_cast<void* volatile*>(output) = node;
     return output;
 }
@@ -354,6 +530,7 @@ void** __thiscall RtsArchiveKeyOpaque::tree_insert_1000a6b0(void** output, void*
 // rts.dll 1000A8F0, 166 bytes.
 void RtsArchiveKeyOpaque::clear_subtree_1000a8f0(void* node) {
     if (node == nullptr) return;
+    archive_detail::archive_hash_clear_tree(this);
     if (auto* left = field<void*>(node, 8)) clear_subtree_1000a8f0(left);
     field<void*>(node, 8) = nullptr;
     if (auto* right = field<void*>(node, 12)) clear_subtree_1000a8f0(right);
