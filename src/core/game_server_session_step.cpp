@@ -1154,8 +1154,14 @@ void __cdecl prepare_session_contacts_00551e80() {
         if ((filter_mask & 0x03u) != 0x03u)
             filter_mask |= 0x03u;
 
-        // Read NR2003's live keyboard state table (profile_input_keys_00f5cd90, 256 DWORDs, bit 0 = held)
-        // as an immediate fallback for Arrow keys / WASD when DirectInput channel == 0.
+        // Stock 005524F0..00553540 samples bound channels solely via 0057AF30 / 0057AF60.
+        // Only fall back to Arrow keys / WASD when steering has no binding in InputProfile[215]
+        // (00D37CB8, stride 0x1D, BindingType at +0x10: 0 = none), so Arrow keys (Black Box
+        // navigation) and WASD never override bound steering/throttle/brake controls.
+        auto channel_bound = [](std::uint32_t ch) -> bool {
+            return server_packet_field<std::int32_t>(step_cell(0x00d37cb8u + ch * 0x1du), 0x10) != 0;
+        };
+        const bool steering_bound = channel_bound(7) || channel_bound(8);
         const auto* const keys = reinterpret_cast<const volatile std::uint32_t*>(menus::profile_input_keys_00f5cd90);
         auto key_down = [keys](std::uint32_t vk) -> bool { return (keys[vk & 0xffu] & 1u) != 0; };
 
@@ -1163,18 +1169,26 @@ void __cdecl prepare_session_contacts_00551e80() {
         float raw_r = sampled_input_value_0057af30(8);
         float raw_l = sampled_input_value_0057af30(7);
         bool digital_steering = input_binding_is_not_axis_0057af60(7) || input_binding_is_not_axis_0057af60(8);
-        if (raw_r == 0.0f && (key_down(0x27u) || key_down('D'))) { raw_r = 1.0f; digital_steering = true; }
-        if (raw_l == 0.0f && (key_down(0x25u) || key_down('A'))) { raw_l = 1.0f; digital_steering = true; }
+        if (!steering_bound) {
+            if (raw_r == 0.0f && (key_down(0x27u) || key_down('D'))) { raw_r = 1.0f; digital_steering = true; }
+            if (raw_l == 0.0f && (key_down(0x25u) || key_down('A'))) { raw_l = 1.0f; digital_steering = true; }
+        }
 
         float raw_thr = sampled_input_value_0057af30(5);
         bool digital_thr = input_binding_is_not_axis_0057af60(5);
-        if (raw_thr == 0.0f && (key_down(0x26u) || key_down('W'))) { raw_thr = 1.0f; digital_thr = true; }
+        if (!steering_bound && !channel_bound(5) && raw_thr == 0.0f && (key_down(0x26u) || key_down('W'))) {
+            raw_thr = 1.0f;
+            digital_thr = true;
+        }
         if (raw_thr < 0.0f) raw_thr = 0.0f;
         if (raw_thr > 1.0f) raw_thr = 1.0f;
 
         float raw_brk = sampled_input_value_0057af30(6);
         bool digital_brk = input_binding_is_not_axis_0057af60(6);
-        if (raw_brk == 0.0f && (key_down(0x28u) || key_down('S'))) { raw_brk = 1.0f; digital_brk = true; }
+        if (!steering_bound && !channel_bound(6) && raw_brk == 0.0f && (key_down(0x28u) || key_down('S'))) {
+            raw_brk = 1.0f;
+            digital_brk = true;
+        }
         if (raw_brk < 0.0f) raw_brk = 0.0f;
         if (raw_brk > 1.0f) raw_brk = 1.0f;
 
