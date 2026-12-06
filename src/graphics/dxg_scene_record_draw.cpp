@@ -265,7 +265,11 @@ long double scaled_mark_distance(const Byte* mark, const volatile MarkCoordinate
 
 // 10034520. Reuse the locked spans, and update each source sample before copying it.
 void __fastcall draw_dxg_track_mark_10034520(Byte* mark, void*, Byte* scratch) {
-    const Word reserve = read_at<Word>(mark, mark_count) - read_at<Word>(mark, mark_expired);
+    const Word end_count = read_at<Word>(mark, mark_count);
+    const Word expired = read_at<Word>(mark, mark_expired);
+    if (end_count <= expired) return;
+    const Word reserve = end_count - expired;
+    if (reserve < 3u) return;
     if (!lock_dxg_batch_vertices_10052e90(mark_vertex_size, mark_fvf, 1, reserve)) return;
     if (!lock_dxg_batch_indices_10052fd0(reserve)) return;
 

@@ -17,9 +17,9 @@ using SignedWord = std::int32_t;
 
 extern void* volatile dxg_scene_view_100c589c;
 extern void* volatile dxg_scene_render_state_100aaf3c;
-extern Byte dxg_device_cache_100c3678[0x1000];
+extern Byte dxg_device_cache_100c3678[0x2000];
 extern Byte dxg_device_cache_100c4680[0x800];
-extern Byte dxg_device_cache_100c4ea8[0x800];
+extern Byte dxg_device_cache_100c4ea8[0x1000];
 extern Byte* dxg_device_cache_head_100c3268;
 extern Byte* dxg_device_cache_head_100c56ac;
 extern Byte* dxg_device_cache_head_100c4e88;
@@ -51,7 +51,14 @@ constexpr float direction_scale_10095518 = 100.0f;
 constexpr float color_scale_10095234 = 255.0f;
 constexpr unsigned glow_color_offset = 0x0c;
 constexpr Word lock_no_overwrite = 0x1000;
+constexpr Word lock_discard = 0x2000;
 constexpr Word triangle_strip = 5;
+constexpr Word dynamic_ring_half_slots = 256u;
+constexpr Word dynamic_ring_total_slots = dynamic_ring_half_slots * 2u;
+constexpr Word dynamic_vertex_capacity = 0x8000u;
+constexpr Word static_vertex_capacity = 0x2000u;
+constexpr Word dynamic_index_capacity = 0x20000u;
+constexpr SignedWord static_vertex_slots = 0x800 / 0x10;
 
 // IDirect3DDevice8 and its resource interfaces take the receiver on the stack.
 constexpr unsigned create_vertex_buffer = 0x5c;
@@ -146,10 +153,10 @@ Word primitive_count(Word type, Word indices) {
     switch (type) {
     case 1: return indices;
     case 2: return static_cast<Word>(static_cast<SignedWord>(indices) / 2);
-    case 3: return indices - 1;
+    case 3: return indices >= 2u ? indices - 1u : 0u;
     case 4: return static_cast<Word>(static_cast<SignedWord>(indices) / 3);
     case 5:
-    case 6: return indices - 2;
+    case 6: return indices >= 3u ? indices - 2u : 0u;
     default: return 0;
     }
 }
@@ -479,37 +486,62 @@ void __fastcall dxg_scene_measure_1003a390(DxgSceneEffect* effect) {
     dxg_scene_update_intensity_10039090(effect, nullptr, matches);
 }
 
-// 10053730. Recycle the unused half; leave the index cursor alone on a failed vertex lock.
+// 10053730. Recycle the unused half using D3DLOCK_DISCARD so D3D9/DX12/VK do not stall.
 void __cdecl rotate_dxg_batch_caches_10053730() {
-    dxg_dynamic_vertex_ring_start_100c467c += 128;
-    if (dxg_dynamic_vertex_ring_start_100c467c == 256) dxg_dynamic_vertex_ring_start_100c467c = 0;
+    if (dxg_batch_vertex_locked_100c326c) {
+        if (auto* const vb = read_at<void*>(dxg_device_cache_head_100c56ac, vertex_buffer))
+            com_status<buffer_unlock>(vb);
+        dxg_batch_vertex_locked_100c326c = 0;
+    }
+    if (dxg_batch_index_locked_100c4e94) {
+        if (auto* const ib = read_at<void*>(dxg_device_cache_head_100c4e88, index_buffer))
+            com_status<buffer_unlock>(ib);
+        dxg_batch_index_locked_100c4e94 = 0;
+    }
+
+    dxg_dynamic_vertex_ring_start_100c467c += dynamic_ring_half_slots;
+    if (dxg_dynamic_vertex_ring_start_100c467c >= dynamic_ring_total_slots)
+        dxg_dynamic_vertex_ring_start_100c467c = 0;
     auto* row = dxg_device_cache_100c3678 + vertex_record_size * dxg_dynamic_vertex_ring_start_100c467c;
+    auto* const vb_end = row + vertex_record_size * dynamic_ring_half_slots;
     dxg_device_cache_head_100c56ac = row;
 
-    for (auto* buffer = read_at<void*>(row, vertex_buffer); buffer;
-         row += vertex_record_size, buffer = read_at<void*>(row, vertex_buffer)) {
+    for (; row < vb_end; row += vertex_record_size) {
+        auto* const buffer = read_at<void*>(row, vertex_buffer);
+        if (!buffer) break;
         const auto count = read_at<Word>(row, vertex_count);
         if (!count) continue;
-        const auto bytes = read_at<Word>(row, vertex_stride) * count - 1u;
-        void* data;
-        if (com_status<buffer_lock>(buffer, 0u, bytes, &data, 0u) < 0) return;
-        com_status<buffer_unlock>(read_at<void*>(row, vertex_buffer));
+        void* data = nullptr;
+        if (com_status<buffer_lock>(buffer, 0u, 0u, &data, lock_discard) >= 0) {
+            com_status<buffer_unlock>(buffer);
+        }
         write_at(row, vertex_count, 0u);
     }
 
     row = dxg_device_cache_100c4ea8 + index_record_size * dxg_dynamic_vertex_ring_start_100c467c;
+    auto* const ib_end = row + index_record_size * dynamic_ring_half_slots;
     dxg_device_cache_head_100c4e88 = row;
-    for (; read_at<void*>(row, index_buffer); row += index_record_size)
-        write_at(row, index_count, 0u);
+    for (; row < ib_end; row += index_record_size) {
+        auto* const buffer = read_at<void*>(row, index_buffer);
+        if (!buffer) break;
+        if (read_at<Word>(row, index_count)) {
+            void* data = nullptr;
+            if (com_status<buffer_lock>(buffer, 0u, 0u, &data, lock_discard) >= 0) {
+                com_status<buffer_unlock>(buffer);
+            }
+            write_at(row, index_count, 0u);
+        }
+    }
 }
 
-// 100537D0. The dynamic and managed buffers share the 8192-vertex capacity.
+// 100537D0. Dynamic buffers use 32768-vertex capacity; static buffers keep 8192 for int16_t captures.
 Byte __cdecl create_dxg_batch_vertex_buffer_100537d0(Byte* row, Word stride, Word format, Byte dynamic) {
     constexpr Word write_only = 8, dynamic_usage = 0x200, software_processing = 0x10;
     Word usage = dynamic ? write_only | dynamic_usage : write_only;
     auto* const context = context_from(dxg_active_renderer_100b5aa0);
     if (read_at<Word>(context, 0x8e) != 0x40) usage |= software_processing;
-    if (com_status<create_vertex_buffer>(device_from(context), stride << 13, usage, format,
+    const Word capacity = dynamic ? dynamic_vertex_capacity : static_vertex_capacity;
+    if (com_status<create_vertex_buffer>(device_from(context), stride * capacity, usage, format,
                                          dynamic ? 0u : 1u, row + vertex_buffer) < 0) return 0;
     write_at(row, vertex_format, format);
     write_at(row, vertex_stride, stride);
@@ -517,32 +549,71 @@ Byte __cdecl create_dxg_batch_vertex_buffer_100537d0(Byte* row, Word stride, Wor
     return 1;
 }
 
-// 10053850. Allocate 32768 16-bit indices in the default pool.
+// 10053850. Allocate 131072 16-bit indices (256 KB) in the default pool.
 Byte __cdecl create_dxg_batch_index_buffer_10053850(Byte* row) {
-    if (com_status<create_index_buffer>(active_device(), 0x10000u, 0x208u, 0x65u, 0u, row) < 0) return 0;
+    if (com_status<create_index_buffer>(active_device(), dynamic_index_capacity * 2u, 0x208u, 0x65u, 0u, row) < 0)
+        return 0;
     write_at(row, index_count, 0u);
     return 1;
 }
 
 // 10052E90. Select a compatible dynamic vertex buffer, bind it, and lock the next span.
 Byte __cdecl lock_dxg_batch_vertices_10052e90(Word stride, Word format, Byte bind_format, Word reserve) {
+    if (dxg_batch_vertex_locked_100c326c) {
+        if (auto* const vb = read_at<void*>(dxg_device_cache_head_100c56ac, vertex_buffer))
+            com_status<buffer_unlock>(vb);
+        dxg_batch_vertex_locked_100c326c = 0;
+    }
+    if (!stride || reserve > dynamic_vertex_capacity) {
+        dxg_batch_vertex_count_100c3270 = 0;
+        return 0;
+    }
+    if (reserve == 0u) reserve = 1u;
+
+    auto* const half_begin = dxg_device_cache_100c3678 + vertex_record_size * dxg_dynamic_vertex_ring_start_100c467c;
+    auto* const half_end = half_begin + vertex_record_size * dynamic_ring_half_slots;
     auto* row = dxg_device_cache_head_100c56ac;
-    const auto limit = static_cast<SignedWord>(0x2000u - reserve);
+    const auto limit = static_cast<SignedWord>(dynamic_vertex_capacity - reserve);
     const auto fits = [=](const Byte* entry) {
-        return read_at<SignedWord>(entry, vertex_count) < limit &&
+        return entry >= half_begin && entry < half_end &&
+               read_at<void*>(entry, vertex_buffer) != nullptr &&
+               read_at<SignedWord>(entry, vertex_count) <= limit &&
                read_at<Word>(entry, vertex_stride) == stride && read_at<Word>(entry, vertex_format) == format;
     };
+    Word lock_flags = lock_no_overwrite;
     if (!fits(row)) {
-        row = dxg_device_cache_100c3678 + vertex_record_size * dxg_dynamic_vertex_ring_start_100c467c;
-        while (read_at<void*>(row, vertex_buffer) && !fits(row)) row += vertex_record_size;
-        if (!read_at<void*>(row, vertex_buffer)) {
-            if (!create_dxg_batch_vertex_buffer_100537d0(row, stride, format, 1)) return 0;
+        row = half_begin;
+        Byte* matching_full = nullptr;
+        while (row < half_end && read_at<void*>(row, vertex_buffer) && !fits(row)) {
+            if (!matching_full && read_at<Word>(row, vertex_stride) == stride &&
+                read_at<Word>(row, vertex_format) == format) {
+                matching_full = row;
+            }
+            row += vertex_record_size;
+        }
+        if (row >= half_end) {
+            // Active half is full: recycle a matching VB in-place via D3DLOCK_DISCARD instead of walking OOB.
+            if (!matching_full) {
+                dxg_batch_vertex_count_100c3270 = 0;
+                return 0;
+            }
+            row = matching_full;
+            write_at(row, vertex_count, 0u);
+            lock_flags = lock_discard;
+        } else if (!read_at<void*>(row, vertex_buffer)) {
+            if (!create_dxg_batch_vertex_buffer_100537d0(row, stride, format, 1)) {
+                dxg_batch_vertex_count_100c3270 = 0;
+                return 0;
+            }
             ++dxg_device_cache_count_100c3264;
         }
         dxg_device_cache_head_100c56ac = row;
     }
 
-    if (com_status<set_stream_source>(active_device(), 0u, read_at<void*>(row, vertex_buffer), stride) < 0) return 0;
+    if (com_status<set_stream_source>(active_device(), 0u, read_at<void*>(row, vertex_buffer), stride) < 0) {
+        dxg_batch_vertex_count_100c3270 = 0;
+        return 0;
+    }
     if (bind_format) {
         auto* const renderer = dxg_active_renderer_100b5aa0;
         if (read_at<Word>(renderer, 0x35) != format) {
@@ -553,29 +624,35 @@ Byte __cdecl lock_dxg_batch_vertices_10052e90(Word stride, Word format, Byte bin
     }
 
     row = dxg_device_cache_head_100c56ac;
-    const auto offset = read_at<Word>(row, vertex_count) * read_at<Word>(row, vertex_stride);
+    const auto cur_count = read_at<Word>(row, vertex_count);
+    const auto offset = cur_count * read_at<Word>(row, vertex_stride);
+    const auto lock_bytes = (lock_flags == lock_discard) ? 0u : stride * reserve;
     dxg_batch_vertex_data_100c4e84 = nullptr;
-    if (com_status<buffer_lock>(read_at<void*>(row, vertex_buffer), offset, stride * reserve,
-                                &dxg_batch_vertex_data_100c4e84, lock_no_overwrite) < 0) return 0;
+    if (com_status<buffer_lock>(read_at<void*>(row, vertex_buffer), offset, lock_bytes,
+                                &dxg_batch_vertex_data_100c4e84, lock_flags) < 0 || !dxg_batch_vertex_data_100c4e84) {
+        dxg_batch_vertex_count_100c3270 = 0;
+        return 0;
+    }
     dxg_batch_vertex_count_100c3270 = 0;
-    dxg_batch_base_vertex_100c4e98 = read_at<Word>(dxg_device_cache_head_100c56ac, vertex_count);
+    dxg_batch_base_vertex_100c4e98 = cur_count;
     dxg_batch_vertex_locked_100c326c = 1;
     return 1;
 }
 
-// 100531C0 uses a strict reserve limit and consumes a row even if creation fails.
+// 100531C0 uses a strict reserve limit and bounds-checks the static vertex table.
 Byte __cdecl select_dxg_static_vertices_100531c0(Word stride, Word format, Word reserve) {
     const auto count = static_cast<SignedWord>(dxg_device_cache_count_100c56b4);
-    const auto limit = static_cast<SignedWord>(0x2000u - reserve);
+    const auto limit = static_cast<SignedWord>(static_vertex_capacity - reserve);
     auto* row = dxg_device_cache_100c4680;
     SignedWord index = 0;
-    for (; index < count; ++index, row += vertex_record_size) {
+    for (; index < count && index < static_vertex_slots; ++index, row += vertex_record_size) {
         if (read_at<SignedWord>(row, vertex_count) < limit &&
             read_at<Word>(row, vertex_stride) == stride && read_at<Word>(row, vertex_format) == format) break;
     }
     if (index == count) {
+        if (index >= static_vertex_slots) return 0;
         ++dxg_device_cache_count_100c56b4;
-        create_dxg_batch_vertex_buffer_100537d0(row, stride, format, 0);
+        if (!create_dxg_batch_vertex_buffer_100537d0(row, stride, format, 0)) return 0;
     }
     dxg_device_cache_head_100c3268 = row;
     dxg_batch_base_vertex_100c4e98 = read_at<Word>(row, vertex_count);
@@ -627,35 +704,73 @@ Byte __cdecl bind_dxg_static_vertices_10053430(const void* capture, Byte bind_fo
 
 // 10052FD0. Use the vertex span's base index and advance the index cache only when full.
 Byte __cdecl lock_dxg_batch_indices_10052fd0(Word reserve) {
+    auto unlock_on_fail = [&]() -> Byte {
+        if (dxg_batch_vertex_locked_100c326c) {
+            if (auto* const vb = read_at<void*>(dxg_device_cache_head_100c56ac, vertex_buffer))
+                com_status<buffer_unlock>(vb);
+            dxg_batch_vertex_locked_100c326c = 0;
+        }
+        dxg_batch_index_count_100c56a8 = 0;
+        return 0;
+    };
+
+    if (dxg_batch_index_locked_100c4e94) {
+        if (auto* const ib = read_at<void*>(dxg_device_cache_head_100c4e88, index_buffer))
+            com_status<buffer_unlock>(ib);
+        dxg_batch_index_locked_100c4e94 = 0;
+    }
+    if (reserve > dynamic_index_capacity) return unlock_on_fail();
+    if (reserve == 0u) reserve = 1u;
+
+    auto* const half_begin = dxg_device_cache_100c4ea8 + index_record_size * dxg_dynamic_vertex_ring_start_100c467c;
+    auto* const half_end = half_begin + index_record_size * dynamic_ring_half_slots;
     auto* row = dxg_device_cache_head_100c4e88;
-    if (!read_at<void*>(row, index_buffer)) {
-        if (!create_dxg_batch_index_buffer_10053850(row)) return 0;
-        row = dxg_device_cache_head_100c4e88;
-    } else if (read_at<SignedWord>(row, index_count) >= static_cast<SignedWord>(0x8000u - reserve)) {
-        row += index_record_size;
+    if (row < half_begin || row >= half_end) {
+        row = half_begin;
         dxg_device_cache_head_100c4e88 = row;
-        if (!read_at<void*>(row, index_buffer)) {
-            if (!create_dxg_batch_index_buffer_10053850(row)) {
-                dxg_device_cache_head_100c4e88 -= index_record_size;
-                return 0;
+    }
+
+    Word lock_flags = lock_no_overwrite;
+    if (!read_at<void*>(row, index_buffer)) {
+        if (!create_dxg_batch_index_buffer_10053850(row)) return unlock_on_fail();
+        row = dxg_device_cache_head_100c4e88;
+    } else if (read_at<SignedWord>(row, index_count) > static_cast<SignedWord>(dynamic_index_capacity - reserve)) {
+        auto* next_row = row + index_record_size;
+        if (next_row >= half_end) {
+            // Active half is full: recycle first IB in this half via D3DLOCK_DISCARD instead of walking OOB.
+            row = half_begin;
+            dxg_device_cache_head_100c4e88 = row;
+            write_at(row, index_count, 0u);
+            lock_flags = lock_discard;
+        } else {
+            dxg_device_cache_head_100c4e88 = next_row;
+            if (!read_at<void*>(next_row, index_buffer)) {
+                if (!create_dxg_batch_index_buffer_10053850(next_row)) {
+                    dxg_device_cache_head_100c4e88 = row;
+                    return unlock_on_fail();
+                }
+                ++dxg_device_cache_count_100c4e90;
             }
-            ++dxg_device_cache_count_100c4e90;
             row = dxg_device_cache_head_100c4e88;
         }
     }
 
     if (com_status<set_indices>(active_device(), read_at<void*>(row, index_buffer), dxg_batch_base_vertex_100c4e98) < 0)
-        return 0;
+        return unlock_on_fail();
     row = dxg_device_cache_head_100c4e88;
-    if (com_status<buffer_lock>(read_at<void*>(row, index_buffer), 2 * read_at<Word>(row, index_count), 2 * reserve,
-                                &dxg_batch_index_data_100c4e8c, lock_no_overwrite) < 0) return 0;
+    const auto cur_count = read_at<Word>(row, index_count);
+    const auto lock_bytes = (lock_flags == lock_discard) ? 0u : 2u * reserve;
+    dxg_batch_index_data_100c4e8c = nullptr;
+    if (com_status<buffer_lock>(read_at<void*>(row, index_buffer), 2u * cur_count, lock_bytes,
+                                &dxg_batch_index_data_100c4e8c, lock_flags) < 0 || !dxg_batch_index_data_100c4e8c)
+        return unlock_on_fail();
     dxg_batch_index_count_100c56a8 = 0;
-    dxg_batch_start_index_100c3258 = read_at<Word>(dxg_device_cache_head_100c4e88, index_count);
+    dxg_batch_start_index_100c3258 = cur_count;
     dxg_batch_index_locked_100c4e94 = 1;
     return 1;
 }
 
-// 100530C0. Unlock in order. A failure leaves that flag and all later work untouched.
+// 100530C0. Unlock in order, then skip degenerate/empty draws safely.
 Byte __cdecl draw_dxg_batch_indexed_100530c0(Word type, Word first_index, Word indices) {
     if (indices == 0xffffffffu) indices = dxg_batch_index_count_100c56a8;
     first_index += dxg_batch_start_index_100c3258;
@@ -667,8 +782,10 @@ Byte __cdecl draw_dxg_batch_indexed_100530c0(Word type, Word first_index, Word i
         if (com_status<buffer_unlock>(read_at<void*>(dxg_device_cache_head_100c4e88, index_buffer)) < 0) return 0;
         dxg_batch_index_locked_100c4e94 = 0;
     }
+    const Word prims = primitive_count(type, indices);
+    if (!dxg_batch_vertex_count_100c3270 || !prims) return 1;
     return com_status<draw_indexed_primitive>(active_device(), type, 0u, dxg_batch_vertex_count_100c3270,
-                                              first_index, primitive_count(type, indices)) >= 0;
+                                              first_index, prims) >= 0;
 }
 
 // 1003B1C0. Set up the shared state once, then set the blend mode for each draw.

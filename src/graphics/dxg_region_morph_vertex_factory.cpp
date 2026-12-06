@@ -2,6 +2,7 @@
 #include "core/x87_trig.h"
 #include "runtime/rts_startup.h"
 
+#include <cmath>
 #include <cstring>
 #include <new>
 
@@ -477,7 +478,11 @@ void publish_batch(const RegionVertices& self) {
 }
 
 void append_batch(const RegionVertices& self, const Byte* vertices, Byte bind_format) {
-    if (!lock_dxg_batch_vertices_10052e90(self.stride, self.format, bind_format, 0x800)) return;
+    const Word reserve = self.count > 0x800u ? self.count : 0x800u;
+    if (!lock_dxg_batch_vertices_10052e90(self.stride, self.format, bind_format, reserve)) {
+        dxg_batch_vertex_count_100c3270 = 0;
+        return;
+    }
     auto* const row = dxg_device_cache_head_100c56ac;
     const Word stride = read_field<Word>(row, 0);
     const Word first = dxg_batch_vertex_count_100c3270;
@@ -492,7 +497,10 @@ bool use_base_vertices(const RegionVertices& self) {
 }
 
 long double region_weight(const Region& region) {
-    if (!region.mask) return read_field<float>(region.state, 0x38);
+    if (!region.mask) {
+        const float w = read_field<float>(region.state, 0x38);
+        return std::isfinite(w) ? static_cast<long double>(w) : 0.0L;
+    }
     const auto bits = (read_field<Word>(region.state, 0x3c) & region.mask) >> (region.first_bit & 31u);
     return static_cast<long double>(bits) * region.bit_scale;
 }
@@ -534,6 +542,7 @@ void apply_and_normalize_normal(Byte* output, const Byte* input, const float* de
     const long double y = read_field<float>(output, 4);
     float squared;
     binding_store_float(&squared, (x * x + y * y) + z * z);
+    if (!std::isfinite(squared) || !(squared > 1e-12f)) return;
     const auto seed_bits = (0xbe7ffffdu - __builtin_bit_cast(Word, squared)) >> 1;
     const long double seed = __builtin_bit_cast(float, seed_bits);
     const long double half = static_cast<long double>(squared) * 0.5f;

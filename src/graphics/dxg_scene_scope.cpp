@@ -93,13 +93,15 @@ struct DxgTraversalQueue {
 #pragma pack(pop)
 static_assert(sizeof(DxgTraversalNode) == 0x14 && sizeof(DxgTraversalQueue) == 0x14);
 
+constexpr Word kTraversalPoolStorageBytes = 0x14000u; // 4096 nodes (4x stock 0x5000 = 1024)
+
 struct DxgTraversalPool {
-    alignas(16) Byte storage[0x5000];
+    alignas(16) Byte storage[kTraversalPoolStorageBytes];
     DxgTraversalNode* volatile free;
     Byte* start;
     Word size, stride;
 };
-static_assert(offsetof(DxgTraversalPool, free) == 0x5000);
+static_assert(offsetof(DxgTraversalPool, free) == kTraversalPoolStorageBytes);
 
 // Direct native boundaries. The unused fastcall register is not a stack word.
 void __fastcall dxg_traversal_lighting_1005a2d0(Byte*, void*, float*, volatile float*, volatile float*);
@@ -774,7 +776,7 @@ namespace {
 
 template<unsigned Depth>
 void insert_depth_item(DxgTraversalQueue* queue, Byte* item, Byte* pool) {
-    auto* free = reinterpret_cast<DxgTraversalNode* volatile*>(pool + 0x5000);
+    auto* free = reinterpret_cast<DxgTraversalNode* volatile*>(pool + kTraversalPoolStorageBytes);
     static constexpr char node_name[] = "Node";
     auto* node = dxg_traversal_take_node_10014060(free, nullptr, 0x14, 1, node_name);
     if (!node) {
@@ -865,7 +867,7 @@ void remove_primary_duplicate(DxgTraversalQueue* queue, const Byte* primary) {
     match->parent = nullptr;
     dxg_traversal_pool_storage_100600b0();
     auto* pool = dxg_traversal_pool_storage_100600b0();
-    auto* free = reinterpret_cast<DxgTraversalNode* volatile*>(pool + 0x5000);
+    auto* free = reinterpret_cast<DxgTraversalNode* volatile*>(pool + kTraversalPoolStorageBytes);
     match->color = reinterpret_cast<std::uintptr_t>(*free);
     *free = reinterpret_cast<DxgTraversalNode*>(match);
 }
@@ -1571,8 +1573,12 @@ void append_batch_strip_indices(Word count) {
 Byte __fastcall dxg_traversal_draw_extra_strip_10051940(Byte* strip) {
     if (!portal_bounds_visible_10053b60(dxg_scene_scope_100c58a4, nullptr, strip + 0xc)) return 0;
     dxg_scene_apply_record_1003bd90(read<void*>(strip + 0x28), nullptr, 0, 0);
-    if (!lock_final_batch(0x24, 0x152)) return 0;
     const Word count = read<Word>(strip + 0x30);
+    if (count < 3u) return 0;
+    const Word v_reserve = count > 0x800u ? count : 0x800u;
+    const Word i_reserve = count > 0x1800u ? count : 0x1800u;
+    if (!lock_dxg_batch_vertices_10052e90(0x24, 0x152, 1, v_reserve) ||
+        !lock_dxg_batch_indices_10052fd0(i_reserve)) return 0;
     append_final_vertices(read<const void*>(strip + 0x2c), count);
     append_batch_strip_indices(count);
     draw_dxg_batch_indexed_100530c0(5, 0, 0xffffffffu);
@@ -1609,15 +1615,18 @@ void prepare_final_ribbons(Byte* region, const float* view_axis) {
     vertices[2].v = vertices[3].v = 0.75f;
     for (auto& vertex : vertices) vertex.diffuse = 0xffffffffu;
     auto* record = read<Byte*>(region + 0xa9);
-    if (!lock_final_batch(0x18, 0x142)) return;
+    if (!record) return;
     std::uint16_t base = 0;
-    for (; record; record = next_final_record(record), base += 4) {
+    for (; record; record = next_final_record(record)) {
         float first[3], last[3], delta[3], offset[3];
+        bool finite = true;
         for (unsigned i = 0; i != 3; ++i) {
             first[i] = read<float>(record + 4 + 4 * i);
             last[i] = read<float>(record + 0x14 + 4 * i);
+            if (!std::isfinite(first[i]) || !std::isfinite(last[i])) finite = false;
             delta[i] = static_cast<float>(static_cast<long double>(last[i]) - first[i]);
         }
+        if (!finite) continue;
         final_ribbon_offset(offset, delta, view_axis);
         float outer_first[3], outer_last[3];
         for (unsigned i = 0; i != 3; ++i) {
@@ -1632,34 +1641,44 @@ void prepare_final_ribbons(Byte* region, const float* view_axis) {
             vertices[i].y = points[i][1];
             vertices[i].z = points[i][2];
         }
+        if (base + 4u > 0x800u) {
+            draw_dxg_batch_indexed_100530c0(4, 0, 0xffffffffu);
+            base = 0;
+        }
+        if (!base && !lock_final_batch(0x18, 0x142)) return;
         scratch.indices[0] = scratch.indices[3] = base;
         scratch.indices[1] = scratch.indices[5] = base + 2;
         scratch.indices[2] = base + 1;
         scratch.indices[4] = base + 3;
         append_final_vertices(vertices, 4);
         append_final_indices(scratch.indices, 6);
+        base += 4;
     }
-    draw_dxg_batch_indexed_100530c0(4, 0, 0xffffffffu);
+    if (base) draw_dxg_batch_indexed_100530c0(4, 0, 0xffffffffu);
 }
 
 // 10013650. This pass changes position and color, not the retained UVs.
 void prepare_final_triangles(Byte* region, const float* up, const float* side) {
-    if (!lock_final_batch(0x18, 0x142)) return;
+    auto* record = read<Byte*>(region + 0xad);
+    if (!record) return;
     auto& scratch = dxg_final_batch_100b5b64;
     auto& vertices = scratch.vertices;
-    if (auto* record = read<Byte*>(region + 0xad)) {
-        const long double left_x = -0.5L * up[0], left_y = -0.5L * up[1];
-        const float left_z = static_cast<float>(-0.5L * up[2]);
-        float right[3], offset[3];
-        for (unsigned i = 0; i != 3; ++i) {
-            right[i] = static_cast<float>(0.5L * up[i]);
-            offset[i] = static_cast<float>(0.5L * side[i]);
-        }
-        std::uint16_t base = 0;
-        do {
-            const auto x = static_cast<long double>(read<float>(record + 4));
-            const auto y = static_cast<long double>(read<float>(record + 8));
-            const auto z = static_cast<long double>(read<float>(record + 0xc));
+    const long double left_x = -0.5L * up[0], left_y = -0.5L * up[1];
+    const float left_z = static_cast<float>(-0.5L * up[2]);
+    float right[3], offset[3];
+    for (unsigned i = 0; i != 3; ++i) {
+        right[i] = static_cast<float>(0.5L * up[i]);
+        offset[i] = static_cast<float>(0.5L * side[i]);
+    }
+    std::uint16_t base = 0;
+    do {
+        const float fx = read<float>(record + 4);
+        const float fy = read<float>(record + 8);
+        const float fz = read<float>(record + 0xc);
+        if (std::isfinite(fx) && std::isfinite(fy) && std::isfinite(fz)) {
+            const auto x = static_cast<long double>(fx);
+            const auto y = static_cast<long double>(fy);
+            const auto z = static_cast<long double>(fz);
             vertices[0].x = static_cast<float>(x + left_x);
             vertices[0].y = static_cast<float>(y + left_y);
             vertices[0].z = static_cast<float>(z + left_z);
@@ -1671,17 +1690,22 @@ void prepare_final_triangles(Byte* region, const float* up, const float* side) {
             vertices[2].z = static_cast<float>(z + right[2]);
             const Word color = 0xff000000u | (Word{record[0x28]} << 16) |
                                (Word{record[0x29]} << 8) | record[0x2a];
+            if (base + 3u > 0x800u) {
+                draw_dxg_batch_indexed_100530c0(4, 0, 0xffffffffu);
+                base = 0;
+            }
+            if (!base && !lock_final_batch(0x18, 0x142)) return;
             for (unsigned i = 0; i != 3; ++i) {
                 vertices[i].diffuse = color;
                 scratch.indices[i] = base + i;
             }
             append_final_vertices(vertices, 3);
             append_final_indices(scratch.indices, 3);
-            record = next_final_record(record);
             base += 3;
-        } while (record);
-    }
-    draw_dxg_batch_indexed_100530c0(4, 0, 0xffffffffu);
+        }
+        record = next_final_record(record);
+    } while (record);
+    if (base) draw_dxg_batch_indexed_100530c0(4, 0, 0xffffffffu);
 }
 
 void final_projection() {
@@ -2138,16 +2162,34 @@ void __cdecl dxg_traversal_draw_materials_1004e220(Byte* entry, Word pass) {
                                                      decreasing);
         const Word first_lane = decreasing ? near_lane : near_lane - 1;
         if (const auto* const polygon = read<const Byte*>(entry + 0x30)) {
+            if (front >= 128u) {
+                if (pending_vertices) {
+                    draw_dxg_batch_indexed_100530c0(4, 0, ~Word{0});
+                    pending_vertices = 0;
+                }
+                dxg_traversal_finish_materials_100509b0(front, back, 0);
+                front = back = 0;
+                dxg_traversal_material_cache_100c3218 = 0;
+            }
             dxg_traversal_front_polygons_100c2998[front] = polygon;
             dxg_traversal_front_passes_100b9ce8[front++] = pass_record;
         }
         if (const auto* const polygon = read<const Byte*>(entry + 0x34)) {
+            if (back >= 128u) {
+                if (pending_vertices) {
+                    draw_dxg_batch_indexed_100530c0(4, 0, ~Word{0});
+                    pending_vertices = 0;
+                }
+                dxg_traversal_finish_materials_100509b0(front, back, 0);
+                front = back = 0;
+                dxg_traversal_material_cache_100c3218 = 0;
+            }
             dxg_traversal_back_polygons_100ba118[back] = polygon;
             dxg_traversal_back_passes_100b9ee8[back++] = pass_record;
         }
         const Word strip_vertices = 2 * static_cast<Word>(count);
         if (static_cast<SignedWord>(strip_vertices) > 2) {
-            if (strip_vertices < 10 && pending_vertices < 0x800) {
+            if (strip_vertices < 10 && pending_vertices + strip_vertices <= 0x800u) {
                 if (!pending_vertices && !lock_final_batch(material_vertex_stride, material_vertex_format)) break;
                 append_final_vertices(material_vertex(first_lane), strip_vertices);
                 append_material_triangles(pending_vertices, strip_vertices);
@@ -2362,7 +2404,9 @@ void __fastcall dxg_final_draw_sorted_10012830(Byte*, void*, DxgTraversalQueue* 
         const auto x = final_sorted_dot(matrix, record);
         const auto y = final_sorted_dot(matrix + 0x10, record);
         const auto z = final_sorted_dot(matrix + 0x20, record);
-        const float inv_w = static_cast<float>(1.L / final_sorted_dot(matrix + 0x30, record));
+        const auto w_dot = final_sorted_dot(matrix + 0x30, record);
+        if (!(w_dot > 1e-6L) || !std::isfinite(static_cast<double>(w_dot))) continue;
+        const float inv_w = static_cast<float>(1.L / w_dot);
         const float depth = static_cast<float>(z * inv_w);
         const float center_x = static_cast<float>((x * inv_w) * dxg_final_half_width_100a7c40 +
                                                   dxg_final_half_width_100a7c40);
@@ -2373,11 +2417,18 @@ void __fastcall dxg_final_draw_sorted_10012830(Byte*, void*, DxgTraversalQueue* 
                                    static_cast<float>(scale_up * extent + center_y),
                                    static_cast<float>(span_x + center_x),
                                    static_cast<float>(extent * scale_down + center_y)};
+        if (!std::isfinite(rect.left) || !std::isfinite(rect.top) ||
+            !std::isfinite(rect.right) || !std::isfinite(rect.bottom) ||
+            !std::isfinite(depth) || !std::isfinite(inv_w)) continue;
         if (!rect.visible()) continue;
         record[0x37] = record[0x28];
         const auto color = read<Word>(record + 0x34);
         for (auto& vertex : dxg_final_screen_vertices_100b5ae0) vertex.diffuse = color;
         fill_final_screen_quad(rect, depth, inv_w);
+        if (base + 4u > 0x800u) {
+            draw_dxg_batch_indexed_100530c0(4, 0, 0xffffffffu);
+            base = 0;
+        }
         if (!base) {
             if (!lock_final_batch(0x20, 0x1c4)) return;
             matrix = dxg_final_matrix_100b5be4;
@@ -2418,6 +2469,9 @@ void __fastcall dxg_final_draw_records_10012e30(Byte*, void*, Byte* record, cons
                                    static_cast<float>(center_y - span_y),
                                    static_cast<float>(center_x + span_x),
                                    static_cast<float>(static_cast<long double>(span_y) + center_y)};
+        if (!std::isfinite(rect.left) || !std::isfinite(rect.top) ||
+            !std::isfinite(rect.right) || !std::isfinite(rect.bottom) ||
+            !std::isfinite(depth) || !std::isfinite(inv_w)) continue;
         if (!rect.visible()) continue;
         fill_final_screen_quad(rect, depth, inv_w);
         auto* texture = read<void*>(textures + 4 * record[0x29]);
@@ -2426,6 +2480,10 @@ void __fastcall dxg_final_draw_records_10012e30(Byte*, void*, Byte* record, cons
             base = 0;
             dxg_scene_apply_record_1003bd90(texture, nullptr, 0, 0);
             bound = texture;
+        }
+        if (base + 4u > 0x800u) {
+            draw_dxg_batch_indexed_100530c0(4, 0, 0xffffffffu);
+            base = 0;
         }
         if (!base && !lock_final_batch(0x20, 0x1c4)) return;
         append_final_screen_quad(base);
@@ -3998,7 +4056,7 @@ DxgTraversalNode* __fastcall dxg_traversal_take_node_10014060(
 Byte* __fastcall dxg_traversal_init_pool_100141b0(Byte* storage) {
     auto& pool = *reinterpret_cast<DxgTraversalPool*>(storage);
     pool.start = storage;
-    pool.size = 0x5000;
+    pool.size = kTraversalPoolStorageBytes;
     pool.stride = 0x14;
     write(write_pool_links(storage, pool.size, pool.stride), Word{0});
     pool.free = reinterpret_cast<DxgTraversalNode*>(pool.start);
@@ -4008,7 +4066,7 @@ Byte* __fastcall dxg_traversal_init_pool_100141b0(Byte* storage) {
 DxgTraversalNode* volatile* __fastcall dxg_traversal_init_pool_10060380(
         DxgTraversalNode* volatile* free, void*, Byte* storage, Word stride) {
     auto* fields = reinterpret_cast<Byte*>(const_cast<DxgTraversalNode**>(free));
-    const Word size = stride << 10;
+    const Word size = stride << 12;
     write(fields + 8, size);
     write(fields + 4, storage);
     write(fields + 12, stride);

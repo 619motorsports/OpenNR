@@ -170,8 +170,13 @@ void draw_split(Byte* strip, Byte& bindTexture) {
         dxg_scene_apply_record_1003bd90(read_at<void*>(strip, 0x2c), nullptr, 0, 0);
         bindTexture = 0;
     }
-    if (!reserve_batch(0x18, 0x142)) return;
-    submit_locked_batch(5, read_at<const void*>(strip, 0x24), read_at<Int>(strip, 0x20));
+    const Int count = read_at<Int>(strip, 0x20);
+    if (count < 3) return;
+    const Word v_reserve = static_cast<Word>(count) > 0x800u ? static_cast<Word>(count) : 0x800u;
+    const Word i_reserve = static_cast<Word>(count) > 0x1800u ? static_cast<Word>(count) : 0x1800u;
+    if (!lock_dxg_batch_vertices_10052e90(0x18, 0x142, 1, v_reserve) ||
+        !lock_dxg_batch_indices_10052fd0(i_reserve)) return;
+    submit_locked_batch(5, read_at<const void*>(strip, 0x24), count);
 }
 } // namespace
 

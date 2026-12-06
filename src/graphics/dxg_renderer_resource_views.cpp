@@ -2519,10 +2519,10 @@ Int __cdecl upload_triangle_indices_10032010(TriangleIndexCapture& capture, cons
 
 enum class TriangleTopology : Word { list = 4, strip = 5, fan = 6 };
 
-// 100534C0. The two unlocks clear their flags only on success.
+// 100534C0. The two unlocks clear their flags only on success; skip empty/invalid draws.
 Byte draw_triangle_indices_100534c0(TriangleTopology topology, const TriangleIndexCapture& capture) {
     const Int count = capture.count;
-    const auto primitives = topology == TriangleTopology::list ? count / 3 : count - 2;
+    const Int primitives = topology == TriangleTopology::list ? count / 3 : count - 2;
     if (dxg_batch_vertex_locked_100c326c) {
         if (triangle_buffer_call(load<void*>(dxg_device_cache_head_100c56ac, 8), 0x30) < 0) return 0;
         dxg_batch_vertex_locked_100c326c = 0;
@@ -2531,6 +2531,7 @@ Byte draw_triangle_indices_100534c0(TriangleTopology topology, const TriangleInd
         if (triangle_buffer_call(load<void*>(dxg_device_cache_head_100c4e88), 0x30) < 0) return 0;
         dxg_batch_index_locked_100c4e94 = 0;
     }
+    if (count <= 0 || primitives <= 0 || !dxg_batch_vertex_count_100c3270 || !capture.row) return 1;
     if (device_call<Int>(dxg_active_renderer_100b5aa0, 0x154, load<void*>(capture.row),
                          dxg_batch_base_vertex_100c4e98) < 0)
         return 0;

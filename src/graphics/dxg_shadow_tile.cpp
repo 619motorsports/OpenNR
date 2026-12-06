@@ -220,7 +220,7 @@ Byte draw_shadow_strips(Byte* record, Word mode) {
         if (portal_bounds_visible_10053b60(dxg_scene_scope_100c58a4, nullptr, record + 0x38) && vertices > 2) {
             drawn = 1;
             auto* const first = shadow_vertex(reverse ? near_lane : far_lane);
-            if (vertices < 10 && pending < 0x800) {
+            if (vertices < 10 && pending + static_cast<Word>(vertices) <= 0x800u) {
                 if (!pending && !lock_shadow_batch()) return 0;
                 dxg_append_item_vertices(first, vertices);
                 append_material_triangles(pending, vertices);

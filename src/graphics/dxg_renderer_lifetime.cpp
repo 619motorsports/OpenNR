@@ -24,9 +24,9 @@ CRITICAL_SECTION dxg_renderer_lock_100b5974;
 char dxg_adapter_default_name_100b5ab8[4];
 
 alignas(4) Byte dxg_device_cache_100c3278[0x400];
-alignas(4) Byte dxg_device_cache_100c3678[0x1000];
+alignas(4) Byte dxg_device_cache_100c3678[0x2000];
 alignas(4) Byte dxg_device_cache_100c4680[0x800];
-alignas(4) Byte dxg_device_cache_100c4ea8[0x800];
+alignas(4) Byte dxg_device_cache_100c4ea8[0x1000];
 Byte* dxg_device_cache_head_100c3268;
 Byte* dxg_device_cache_head_100c4e88;
 Byte* dxg_device_cache_head_100c4ea0;

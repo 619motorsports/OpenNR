@@ -5269,8 +5269,11 @@ void __fastcall draw_plain_vertex_1002eaf0(PlainVertexList* self, void*, Byte pr
             self->working_vertices, self->working_vertices, self->stride, self->coordinates[6],
             self->count, ratio < static_cast<long double>(0.1f), direction, inverse);
     }
-    if (lock_dxg_batch_vertices_10052e90(self->stride, self->format, bind_format, 0x800))
+    const Word reserve = self->count > 0x800u ? self->count : 0x800u;
+    if (lock_dxg_batch_vertices_10052e90(self->stride, self->format, bind_format, reserve))
         append_plain_vertex_batch(*self);
+    else
+        dxg_batch_vertex_count_100c3270 = 0;
 }
 
 void __fastcall draw_projected_plain_vertex_1002ec50(PlainVertexList* self, void*, const void* projection,
@@ -5279,16 +5282,20 @@ void __fastcall draw_projected_plain_vertex_1002ec50(PlainVertexList* self, void
     if (bind_format)
         project_dxg_plain_vertex_surface_1002e770(projection, self->working_vertices, self->stride,
                                                  self->coordinates[8], self->count);
-    const auto locked = lock_dxg_batch_vertices_10052e90(self->stride, self->format, bind_format, 0x800);
+    const Word reserve = self->count > 0x800u ? self->count : 0x800u;
+    const auto locked = lock_dxg_batch_vertices_10052e90(self->stride, self->format, bind_format, reserve);
     self->color = 0;
     if (locked) append_plain_vertex_batch(*self);
+    else dxg_batch_vertex_count_100c3270 = 0;
 }
 
 void __fastcall draw_uncolored_plain_vertex_1002ed00(PlainVertexList* self) {
     publish_plain_vertex_batch(*self);
-    const auto locked = lock_dxg_batch_vertices_10052e90(self->stride, self->format, 0, 0x800);
+    const Word reserve = self->count > 0x800u ? self->count : 0x800u;
+    const auto locked = lock_dxg_batch_vertices_10052e90(self->stride, self->format, 0, reserve);
     self->color = 0;
     if (locked) append_plain_vertex_batch(*self);
+    else dxg_batch_vertex_count_100c3270 = 0;
 }
 
 Byte* allocate_plain_vertex_bytes(Word bytes) {

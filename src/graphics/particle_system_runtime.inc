@@ -140,21 +140,42 @@ inline bool advance_debris_slot_005859a0(Byte* effect, float dt) {
     constexpr float kTwoPi = 6.283185307179586f;
     constexpr float kGravity = 9.80665f; // stock 006F6920
 
+    if (!std::isfinite(dt) || !(dt > 0.0f)) {
+        release_debris_slot_00585970(effect);
+        return false;
+    }
+
     for (unsigned i = 0; i < 3u; ++i) {
-        wr<float>(effect, 0x10u + 4u * i, rd<float>(effect, 0x10u + 4u * i) * kVelDamp);
-        wr<float>(effect, 0x28u + 4u * i, rd<float>(effect, 0x28u + 4u * i) * kAngDamp);
+        const float px = rd<float>(effect, 0x04u + 4u * i);
+        const float vx = rd<float>(effect, 0x10u + 4u * i);
+        const float ax = rd<float>(effect, 0x1cu + 4u * i);
+        const float av = rd<float>(effect, 0x28u + 4u * i);
+        if (!std::isfinite(px) || !std::isfinite(vx) || !std::isfinite(ax) || !std::isfinite(av)) {
+            release_debris_slot_00585970(effect);
+            return false;
+        }
+        wr<float>(effect, 0x10u + 4u * i, vx * kVelDamp);
+        wr<float>(effect, 0x28u + 4u * i, av * kAngDamp);
     }
 
     for (unsigned i = 0; i < 3u; ++i) {
         float ang = rd<float>(effect, 0x1cu + 4u * i) + dt * rd<float>(effect, 0x28u + 4u * i);
-        while (ang > kTwoPi) ang -= kTwoPi;
-        while (ang < 0.0f) ang += kTwoPi;
+        if (!std::isfinite(ang)) {
+            release_debris_slot_00585970(effect);
+            return false;
+        }
+        ang = std::fmod(ang, kTwoPi);
+        if (ang < 0.0f) ang += kTwoPi;
         wr<float>(effect, 0x1cu + 4u * i, ang);
     }
 
     for (unsigned i = 0; i < 3u; ++i) {
-        wr<float>(effect, 0x04u + 4u * i,
-                  rd<float>(effect, 0x04u + 4u * i) + dt * rd<float>(effect, 0x10u + 4u * i));
+        const float next_pos = rd<float>(effect, 0x04u + 4u * i) + dt * rd<float>(effect, 0x10u + 4u * i);
+        if (!std::isfinite(next_pos)) {
+            release_debris_slot_00585970(effect);
+            return false;
+        }
+        wr<float>(effect, 0x04u + 4u * i, next_pos);
     }
 
     core::write_track_position_005f58d0(effect + 0x34u, effect + 0x04u);
@@ -211,10 +232,15 @@ std::uint32_t __cdecl emit_sparks_particles_00583250(
     using namespace particle_runtime_detail;
     if (!pos || !vel)
         return 1u;
+    if (!std::isfinite(pos[0]) || !std::isfinite(pos[1]) || !std::isfinite(pos[2]) ||
+        !std::isfinite(vel[0]) || !std::isfinite(vel[1]) || !std::isfinite(vel[2]) ||
+        !std::isfinite(intensity) || !(intensity > 0.0f))
+        return 1u;
     if ((static_cast<const volatile std::uint32_t&>(particle_flags_00750130) & 0x20u) == 0u)
         return 1u;
 
-    const std::int32_t count = static_cast<std::int32_t>(intensity * 20.0f);
+    const float clamped_intensity = (intensity > 3.2f) ? 3.2f : intensity;
+    const std::int32_t count = static_cast<std::int32_t>(clamped_intensity * 20.0f);
     if (count <= 0)
         return 1u;
 
@@ -273,7 +299,7 @@ std::uint32_t __cdecl emit_sparks_particles_00583250(
 std::uint32_t __cdecl emit_fire_particle_00583490(
     const float* pos, const float* /*vel*/, float /*unused_param*/, float /*unused_intensity*/) {
     using namespace particle_runtime_detail;
-    if (!pos)
+    if (!pos || !std::isfinite(pos[0]) || !std::isfinite(pos[1]) || !std::isfinite(pos[2]))
         return 1u;
     if ((static_cast<const volatile std::uint32_t&>(particle_flags_00750130) & 0x08u) == 0u)
         return 1u;
@@ -308,7 +334,7 @@ std::uint32_t __cdecl emit_fire_particle_00583490(
 void* __cdecl emit_paint_chip_particle_00583a40(
     const float* pos, std::uint32_t color_rgba) {
     using namespace particle_runtime_detail;
-    if (!pos)
+    if (!pos || !std::isfinite(pos[0]) || !std::isfinite(pos[1]) || !std::isfinite(pos[2]))
         return nullptr;
     void* raw_node = nullptr;
     auto* const pool = reinterpret_cast<ModelRenderParticlePool*>(core::track_object_free_00d6a5d8);
@@ -641,17 +667,25 @@ std::uint32_t __cdecl spawn_crash_debris_005862c0(
     using namespace particle_runtime_detail;
     if (!pos || !vel)
         return 1u;
+    if (!std::isfinite(pos[0]) || !std::isfinite(pos[1]) || !std::isfinite(pos[2]) ||
+        !std::isfinite(vel[0]) || !std::isfinite(vel[1]) || !std::isfinite(vel[2]) ||
+        !std::isfinite(energy) || !std::isfinite(dt))
+        return 1u;
 
     const float vel_len = std::sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]);
+    if (!std::isfinite(vel_len))
+        return 1u;
     const float inv_len = (vel_len > 1.0e-4f) ? (1.0f / vel_len) : 1.0f;
 
-    const std::int32_t count = 2 - static_cast<std::int32_t>(energy * -6.0f);
+    const float safe_energy = (energy < 0.0f) ? 0.0f : ((energy > 5.0f) ? 5.0f : energy);
+    const std::int32_t raw_count = 2 - static_cast<std::int32_t>(safe_energy * -6.0f);
+    const std::int32_t count = (raw_count > 32) ? 32 : raw_count;
     auto* const model = static_cast<const Byte*>(core::server_model_interface_00562f70(model_index));
     if (!model || rd<Word>(model, 0x596u) == 0u || count <= 0)
         return 1u;
 
-    const float spread = energy + 0.3f;
-    const float spin_scale = energy + 0.2f;
+    const float spread = safe_energy + 0.3f;
+    const float spin_scale = safe_energy + 0.2f;
     const std::uint16_t car_bits = static_cast<std::uint16_t>(model_index & 0x7fu);
     const std::uint16_t sub_type = static_cast<std::uint16_t>(model[0x58eu] & 7u);
 
@@ -886,21 +920,27 @@ std::int32_t __cdecl attach_debris_to_scene_00585b90(
         wr<void*>(rec, 0x3au, class_view);
         wr<void*>(rec, 0x3eu, car_config);
 
+        const float dx = rd<float>(effect, 0x04u);
+        const float dy = rd<float>(effect, 0x08u);
+        const float dz = rd<float>(effect, 0x0cu);
+        const float rx = rd<float>(effect, 0x1cu);
+        const float ry = rd<float>(effect, 0x20u);
+        const float rz = rd<float>(effect, 0x24u);
+        if (!std::isfinite(dx) || !std::isfinite(dy) || !std::isfinite(dz) ||
+            !std::isfinite(rx) || !std::isfinite(ry) || !std::isfinite(rz)) {
+            release_debris_slot_00585970(effect);
+            continue;
+        }
+
         if (root_xf) {
             auto* const xvt = rd<void* const*>(root_xf, 0u);
             if (xvt && xvt[0]) {
                 reinterpret_cast<void(__fastcall*)(void*, void*, float, float, float)>(
-                    xvt[0])(root_xf, nullptr,
-                            rd<float>(effect, 0x04u),
-                            rd<float>(effect, 0x08u),
-                            rd<float>(effect, 0x0cu));
+                    xvt[0])(root_xf, nullptr, dx, dy, dz);
             }
             if (xvt && xvt[0x08 / 4]) {
                 reinterpret_cast<void(__fastcall*)(void*, void*, float, float, float)>(
-                    xvt[0x08 / 4])(root_xf, nullptr,
-                                   rd<float>(effect, 0x1cu),
-                                   rd<float>(effect, 0x20u),
-                                   rd<float>(effect, 0x24u));
+                    xvt[0x08 / 4])(root_xf, nullptr, rx, ry, rz);
             }
         }
 

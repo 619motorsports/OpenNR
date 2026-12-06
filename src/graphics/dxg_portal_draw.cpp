@@ -188,18 +188,21 @@ void draw_portal_batch(Byte* portal) {
     const Word stride = read_field<Word>(child, 0x78);
     const auto* vertices = read_field<const Byte*>(child, 0x6c);
     const Word format = read_field<Word>(child, 0x74);
-    if (!lock_dxg_batch_vertices_10052e90(stride, format, 1, 0x800) ||
-        !lock_dxg_batch_indices_10052fd0(0x1800)) return;
+    const Word range = read_field<Word>(portal, portal_index_range);
+    const auto count = read_field<SignedWord>(portal, portal_index_count);
+    if (!range || count <= 0) return;
+    const Word v_reserve = range > 0x800u ? range : 0x800u;
+    const Word i_reserve = static_cast<Word>(count) > 0x1800u ? static_cast<Word>(count) : 0x1800u;
+    if (!lock_dxg_batch_vertices_10052e90(stride, format, 1, v_reserve) ||
+        !lock_dxg_batch_indices_10052fd0(i_reserve)) return;
 
     auto* const vertex_row = dxg_device_cache_head_100c56ac;
-    const Word range = read_field<Word>(portal, portal_index_range);
     const Word row_stride = read_field<Word>(vertex_row, 0);
     std::memcpy(dxg_batch_vertex_data_100c4e84 + row_stride * dxg_batch_vertex_count_100c3270,
         vertices + read_field<Word>(portal, portal_first_index) * stride, row_stride * range);
     write_field(vertex_row, 0x0c, read_field<Word>(vertex_row, 0x0c) + range);
     dxg_batch_vertex_count_100c3270 += range;
 
-    const auto count = read_field<SignedWord>(portal, portal_index_count);
     const auto* indices = read_field<const void*>(portal, portal_indices);
     auto* const destination = dxg_batch_index_data_100c4e8c + 2u * dxg_batch_index_count_100c56a8;
     if (indices) {

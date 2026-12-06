@@ -549,7 +549,7 @@ void __cdecl dxg_traversal_draw_bump_vertices_10051e40(Byte* entry, Word pass_in
         auto* vertices = plain_vertex(near_lane);
         if (dxg_traversal_rotation_ready_100c322c) dxg_traversal_reflect_materials_1004e030(vertices, count);
         const Word pending = dxg_traversal_bump_batch_100c323c;
-        if (count < 10 && static_cast<Int>(pending) < 0x800) {
+        if (count < 10 && pending + static_cast<Word>(count) <= 0x800u) {
             if (!pending && !lock_bump_batch()) return;
             dxg_append_item_vertices(vertices, count);
             append_plain_triangles(dxg_traversal_bump_batch_100c323c, count);

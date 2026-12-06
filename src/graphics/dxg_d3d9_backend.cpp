@@ -1699,16 +1699,19 @@ public:
 
     // 0x118..0x128 Draw calls
     virtual HRESULT STDMETHODCALLTYPE DrawPrimitive(D3DPRIMITIVETYPE PrimitiveType, UINT StartVertex, UINT PrimitiveCount) {
+        if (PrimitiveCount == 0u) return D3D_OK;
         before_draw_call();
         return device_->DrawPrimitive(PrimitiveType, StartVertex, PrimitiveCount);
     }
     virtual HRESULT STDMETHODCALLTYPE DrawIndexedPrimitive(D3DPRIMITIVETYPE Type, UINT minIndex, UINT NumVertices,
                                                            UINT startIndex, UINT primCount) {
+        if (primCount == 0u || NumVertices == 0u) return D3D_OK;
         before_draw_call();
         return device_->DrawIndexedPrimitive(Type, baseVertexIndex_, minIndex, NumVertices, startIndex, primCount);
     }
     virtual HRESULT STDMETHODCALLTYPE DrawPrimitiveUP(D3DPRIMITIVETYPE PrimitiveType, UINT PrimitiveCount,
                                                       const void* pVertexStreamZeroData, UINT VertexStreamZeroStride) {
+        if (PrimitiveCount == 0u || !pVertexStreamZeroData || VertexStreamZeroStride == 0u) return D3D_OK;
         before_draw_call();
         return device_->DrawPrimitiveUP(PrimitiveType, PrimitiveCount, pVertexStreamZeroData, VertexStreamZeroStride);
     }
@@ -1716,6 +1719,8 @@ public:
                                                              UINT NumVertexIndices, UINT PrimitiveCount,
                                                              const void* pIndexData, D3DFORMAT IndexDataFormat,
                                                              const void* pVertexStreamZeroData, UINT VertexStreamZeroStride) {
+        if (PrimitiveCount == 0u || NumVertexIndices == 0u || !pIndexData || !pVertexStreamZeroData ||
+            VertexStreamZeroStride == 0u) return D3D_OK;
         before_draw_call();
         return device_->DrawIndexedPrimitiveUP(PrimitiveType, MinVertexIndex, NumVertexIndices, PrimitiveCount,
                                                pIndexData, IndexDataFormat, pVertexStreamZeroData, VertexStreamZeroStride);
