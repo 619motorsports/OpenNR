@@ -1,6 +1,6 @@
-# OpenNR2003
+# OpenNR
 
-OpenNR2003 reconstructs NASCAR Racing 2003 Season from static binary analysis.
+OpenNR reconstructs NASCAR Racing 2003 Season from static binary analysis.
 Static binary analysis examines compiled files without running them.
 All 24 in-scope Windows executables and dynamic-link libraries (DLLs) compile and link in the Win32 Release configuration.
 Full runtime compatibility remains untested.
