@@ -572,9 +572,13 @@ void append_setup_name(char *output, const char *source, unsigned limit) {
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
+// Stock 00559470 / 00559870 preset buffers:
+//   PLSD slot 0 (Qualifying) -> Main 0xC01528 / Server 0xC00598 (session kinds 5, 6)
+//   PLSD slot 1 (Race)       -> Main 0xC02430 / Server 0xC014A0 (session kind 7 & Happy Hour 4->7)
+//   PLSD slot 2 (Default)    -> Main 0xC04250 / Server 0xC032C0 (Testing/Practice)
 constexpr Word active_setup = 0xc04630, track_setup = 0xc023c0,
                default_setup = 0xc032c0;
-constexpr Word race_setup = 0xc00598, qualifying_setup = 0xc014a0;
+constexpr Word qualifying_setup = 0xc00598, race_setup = 0xc014a0;
 constexpr Word use_recorder = 0xc0720a, recorder_pending = 0xc0720b;
 constexpr auto configuration = background_configuration_0055a190;
 constexpr auto in_background = in_background_005f8380;
@@ -627,9 +631,13 @@ std::int32_t session_kind() {
   return *reinterpret_cast<const volatile std::int16_t *>(row);
 }
 #else
+// Stock 00559470 / 00559870 preset buffers:
+//   PLSD slot 0 (Qualifying) -> Main 0xC01528 / Server 0xC00598 (session kinds 5, 6)
+//   PLSD slot 1 (Race)       -> Main 0xC02430 / Server 0xC014A0 (session kind 7 & Happy Hour 4->7)
+//   PLSD slot 2 (Default)    -> Main 0xC04250 / Server 0xC032C0 (Testing/Practice)
 constexpr Word active_setup = 0xc055c0, track_setup = 0xc03350,
                default_setup = 0xc04250;
-constexpr Word race_setup = 0xc01528, qualifying_setup = 0xc02430;
+constexpr Word qualifying_setup = 0xc01528, race_setup = 0xc02430;
 constexpr Word use_recorder = 0xc0819a, recorder_pending = 0xc0819b;
 constexpr auto configuration = background_configuration_0055a680;
 constexpr auto in_background = in_background_005f8870;
@@ -1333,10 +1341,11 @@ std::uint32_t load_replay_presets(Byte *settings, const char *player,
     copy_request_text(names[i], reinterpret_cast<const char *>(
                                     replay_cell(ready_address + 2 + i)));
   read_replay_preset_names(settings, player, track, names);
-  constexpr Word destinations[]{race_setup, qualifying_setup, default_setup};
+  constexpr Word destinations[]{qualifying_setup, race_setup, default_setup};
   for (unsigned i = 0; i != 3; ++i) {
     const char *name = names[i];
-    if (i < 2 && (!*name || std::strcmp(name, "-NONE-") == 0))
+    if (i < 2 && (!*name || std::strcmp(name, "-NONE-") == 0 ||
+                  std::strcmp(name, "<-None->") == 0))
       name = names[2];
     const bool loaded = load_replay_preset(settings, player, track, name);
     std::memcpy(replay_cell(destinations[i]),
@@ -1354,7 +1363,8 @@ void load_replay_setup_presets() {
   request.setup = setup;
   copy_request_text(request.track,
                     reinterpret_cast<const char *>(configuration()));
-  copy_request_text(request.player, player_name());
+  const char *const active_player = player_name();
+  copy_request_text(request.player, active_player ? active_player : "");
   if (static_cast<Byte>(recording_ready()) && recording_active())
     stop_recording();
   Word result;
@@ -2196,17 +2206,17 @@ std::uint8_t *__cdecl reset_local_replay_parameters_00559870() {
     case 3:
       break;
     case 4:
-      if (has_preset_name(qualifying_setup) && qualifying_matches)
-        source = qualifying_setup;
+      if (has_preset_name(race_setup) && qualifying_matches)
+        source = race_setup;
       break;
     case 5:
     case 6:
-      if (has_preset_name(race_setup))
-        source = race_setup;
-      break;
-    case 7:
       if (has_preset_name(qualifying_setup))
         source = qualifying_setup;
+      break;
+    case 7:
+      if (has_preset_name(race_setup))
+        source = race_setup;
       break;
     default:
       source = 0;

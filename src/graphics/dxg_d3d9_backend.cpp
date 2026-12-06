@@ -549,6 +549,68 @@ void upgrade_vs_bytecode_to_d3d9(const DWORD* pFunction,
     outCode.push_back(0x0000FFFFu);
 }
 
+// Detects the base constant register (cN..cN+3) of the transposed WorldViewProjection
+// matrix used to write oPos in a D3D8 vs.1.0/vs.1.1 vertex shader.
+// Covers all NR2003 shaders: CarMegaVS (c12), Fx2DynLightVS (c0), ShadowVolumeVS (c0),
+// Fx0EnvMap* / Fx1BumpEnv* (c14), Fx3* (c4). Returns -1 if no WVP matrix is found.
+int detect_vs_wvp_base_reg(const DWORD* pFunction, DWORD maxConstReg) {
+    if (!pFunction) return -1;
+    int dp4Reg[4] = {-1, -1, -1, -1};
+    const DWORD* cur = pFunction + 1;
+    while (*cur != 0x0000FFFFu) {
+        const DWORD opToken = *cur++;
+        const DWORD opcode = opToken & 0xFFFFu;
+        if (opcode == D3DSIO_COMMENT) {
+            const DWORD commentWords = (opToken >> 16) & 0x7FFFu;
+            cur += commentWords;
+            continue;
+        }
+        if (opcode == D3DSIO_DEF) {
+            for (int i = 0; i < 5 && *cur != 0x0000FFFFu; ++i) {
+                ++cur;
+            }
+            continue;
+        }
+        DWORD params[8]{};
+        std::size_t paramCount = 0;
+        while ((*cur & 0x80000000u) != 0u && *cur != 0x0000FFFFu) {
+            if (paramCount < 8) {
+                params[paramCount++] = *cur;
+            }
+            ++cur;
+        }
+        if (paramCount >= 3u) {
+            const DWORD dst = params[0];
+            const DWORD dstType = (dst & D3DSP_REGTYPE_MASK) >> D3DSP_REGTYPE_SHIFT;
+            const DWORD dstNum = dst & D3DSP_REGNUM_MASK;
+            if (dstType == D3DSPR_RASTOUT && dstNum == 0u) { // oPos
+                const DWORD src1 = params[2];
+                const DWORD src1Type = (src1 & D3DSP_REGTYPE_MASK) >> D3DSP_REGTYPE_SHIFT;
+                const DWORD src1Num = src1 & D3DSP_REGNUM_MASK;
+                if (src1Type == D3DSPR_CONST) {
+                    if (opcode == D3DSIO_M4x4 && src1Num + 4u <= maxConstReg) {
+                        return static_cast<int>(src1Num);
+                    }
+                    if (opcode == D3DSIO_DP4) {
+                        const DWORD wm = (dst >> 16) & 0xFu;
+                        if (wm == 1u) dp4Reg[0] = static_cast<int>(src1Num);
+                        else if (wm == 2u) dp4Reg[1] = static_cast<int>(src1Num);
+                        else if (wm == 4u) dp4Reg[2] = static_cast<int>(src1Num);
+                        else if (wm == 8u) dp4Reg[3] = static_cast<int>(src1Num);
+                    }
+                }
+            }
+        }
+    }
+    if (dp4Reg[0] >= 0 &&
+        dp4Reg[1] == dp4Reg[0] + 1 &&
+        dp4Reg[3] == dp4Reg[0] + 3 &&
+        static_cast<DWORD>(dp4Reg[0] + 4) <= maxConstReg) {
+        return dp4Reg[0];
+    }
+    return -1;
+}
+
 // ---------------------------------------------------------------------------
 // SMAA T2x + Reprojection helpers (zero extra link dependencies)
 // ---------------------------------------------------------------------------
@@ -1343,8 +1405,13 @@ public:
                                  dsDesc.Format == D3DFMT_D15S1);
             }
         }
-        if (mainRtChanged && smaaReady_ && modernOpts_.enableSmaaT2x && is_perspective_proj(matProj_)) {
-            apply_projection_transform();
+        if (mainRtChanged) {
+            if (!onMainRt_) {
+                unjitter_vs_constants();
+            }
+            if (smaaReady_ && modernOpts_.enableSmaaT2x && is_perspective_proj(matProj_)) {
+                apply_projection_transform();
+            }
         }
         return hr;
     }
@@ -1421,7 +1488,7 @@ public:
     }
     virtual HRESULT STDMETHODCALLTYPE SetViewport(const D3DVIEWPORT9* pViewport) {
         const HRESULT hr = device_->SetViewport(pViewport);
-        if (SUCCEEDED(hr) && pViewport) {
+        if (SUCCEEDED(hr) && pViewport && !recordingStateBlock_) {
             viewport_ = *pViewport;
             if (smaaReady_ && modernOpts_.enableSmaaT2x && onMainRt_ && is_perspective_proj(matProj_)) {
                 apply_projection_transform();
@@ -1481,8 +1548,10 @@ public:
         case 153: // D3DRS_SOFTWAREVERTEXPROCESSING
             return device_->SetSoftwareVertexProcessing(Value != 0);
         default:
-            if (State == D3DRS_ZENABLE) rsZEnable_ = Value;
-            else if (State == D3DRS_STENCILENABLE) rsStencilEnable_ = Value;
+            if (!recordingStateBlock_) {
+                if (State == D3DRS_ZENABLE) rsZEnable_ = Value;
+                else if (State == D3DRS_STENCILENABLE) rsStencilEnable_ = Value;
+            }
             return device_->SetRenderState(static_cast<D3DRENDERSTATETYPE>(State), Value);
         }
     }
@@ -1505,11 +1574,16 @@ public:
 
     // 0xD0..0xE4 State blocks (D3D8 DWORD tokens <-> IDirect3DStateBlock9*)
     virtual HRESULT STDMETHODCALLTYPE BeginStateBlock() {
-        return device_->BeginStateBlock();
+        const HRESULT hr = device_->BeginStateBlock();
+        if (SUCCEEDED(hr)) {
+            recordingStateBlock_ = true;
+        }
+        return hr;
     }
     virtual HRESULT STDMETHODCALLTYPE EndStateBlock(DWORD* pToken) {
         if (!pToken) return D3DERR_INVALIDCALL;
         *pToken = 0;
+        recordingStateBlock_ = false;
         IDirect3DStateBlock9* sb = nullptr;
         const HRESULT hr = device_->EndStateBlock(&sb);
         if (SUCCEEDED(hr) && sb) {
@@ -1519,11 +1593,21 @@ public:
     }
     virtual HRESULT STDMETHODCALLTYPE ApplyStateBlock(DWORD Token) {
         IDirect3DStateBlock9* sb = get_state_block(Token);
-        return sb ? sb->Apply() : D3DERR_INVALIDCALL;
+        if (!sb) return D3DERR_INVALIDCALL;
+        unjitter_vs_constants();
+        const HRESULT hr = sb->Apply();
+        if (SUCCEEDED(hr)) {
+            sync_state_after_state_block();
+        }
+        return hr;
     }
     virtual HRESULT STDMETHODCALLTYPE CaptureStateBlock(DWORD Token) {
         IDirect3DStateBlock9* sb = get_state_block(Token);
-        return sb ? sb->Capture() : D3DERR_INVALIDCALL;
+        if (!sb) return D3DERR_INVALIDCALL;
+        // Restore raw unjittered VS constants before capturing so ID3DXEffect
+        // technique state blocks never bake a frame's T2x jitter into saved state.
+        unjitter_vs_constants();
+        return sb->Capture();
     }
     virtual HRESULT STDMETHODCALLTYPE DeleteStateBlock(DWORD Token) {
         if (Token == 0 || Token > stateBlocks_.size()) return D3D_OK;
@@ -1670,12 +1754,15 @@ public:
             }
         }
 
-        const DWORD slot = alloc_vertex_shader({decl9, vs9});
+        const int wvpBaseReg = pFunction ? detect_vs_wvp_base_reg(pFunction, kMaxTrackedVsConsts) : -1;
+        const DWORD slot = alloc_vertex_shader({decl9, vs9, wvpBaseReg});
         *pHandle = (slot << 1) | 1u; // Bit 0 set => custom shader handle (never collides with FVF).
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE SetVertexShader(DWORD Handle) {
-        currentVertexShader_ = Handle;
+        if (!recordingStateBlock_) {
+            currentVertexShader_ = Handle;
+        }
         if ((Handle & 1u) == 0u) {
             device_->SetVertexShader(nullptr);
             return device_->SetFVF(Handle);
@@ -1706,30 +1793,35 @@ public:
             entry.decl->Release();
             entry.decl = nullptr;
         }
+        entry.wvpBaseReg = -1;
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE SetVertexShaderConstant(DWORD Register, const void* pConstantData, DWORD ConstantCount) {
-        if (pConstantData && Register == 0u && ConstantCount == 38u && is_smaa_t2x_jitter_active()) {
-            // Apply matching SMAA T2x subpixel clip-space jitter to the car mega-shader's
-            // transposed world_view_projection matrix in c12..c15 so it stays locked to FFP
-            // multipass lighting/specular/envmap/dynlight draws (preventing Z-fighting flicker).
-            float patched[38 * 4];
-            std::memcpy(patched, pConstantData, sizeof(patched));
-            float dxNdc = 0.0f;
-            float dyNdc = 0.0f;
-            get_smaa_jitter_ndc(dxNdc, dyNdc);
-            float* const c12 = &patched[12 * 4];
-            float* const c13 = &patched[13 * 4];
-            const float* const c15 = &patched[15 * 4];
-            for (int k = 0; k < 4; ++k) {
-                c12[k] += dxNdc * c15[k];
-                c13[k] += dyNdc * c15[k];
+        const auto* src = static_cast<const float*>(pConstantData);
+        if (!recordingStateBlock_ && src && ConstantCount > 0u) {
+            if (Register < kMaxTrackedVsConsts) {
+                const DWORD copyCount = (std::min)(ConstantCount, kMaxTrackedVsConsts - Register);
+                std::memcpy(&vsConstRaw_[Register][0], src, static_cast<std::size_t>(copyCount) * 4u * sizeof(float));
+                for (DWORD i = 0u; i < copyCount; ++i) {
+                    vsConstValid_[Register + i] = true;
+                }
             }
-            return device_->SetVertexShaderConstantF(Register, patched, ConstantCount);
+            if (jitteredWvpBase_ >= 0) {
+                const DWORD jBase = static_cast<DWORD>(jitteredWvpBase_);
+                if (Register < jBase + 4u && Register + ConstantCount > jBase) {
+                    jitteredWvpBase_ = -1;
+                }
+            }
         }
-        return device_->SetVertexShaderConstantF(Register, static_cast<const float*>(pConstantData), ConstantCount);
+        return device_->SetVertexShaderConstantF(Register, src, ConstantCount);
     }
     virtual HRESULT STDMETHODCALLTYPE GetVertexShaderConstant(DWORD Register, void* pConstantData, DWORD ConstantCount) {
+        if (jitteredWvpBase_ >= 0 && pConstantData && ConstantCount > 0u) {
+            const DWORD jBase = static_cast<DWORD>(jitteredWvpBase_);
+            if (Register < jBase + 2u && Register + ConstantCount > jBase) {
+                unjitter_vs_constants();
+            }
+        }
         return device_->GetVertexShaderConstantF(Register, static_cast<float*>(pConstantData), ConstantCount);
     }
     virtual HRESULT STDMETHODCALLTYPE GetVertexShaderDeclaration(DWORD, void*, DWORD*) {
@@ -1828,9 +1920,12 @@ public:
     }
 
 private:
+    static constexpr DWORD kMaxTrackedVsConsts = 96u;
+
     struct VertexShaderEntry {
         IDirect3DVertexDeclaration9* decl{};
         IDirect3DVertexShader9* vs{};
+        int wvpBaseReg = -1;
     };
 
     DWORD alloc_state_block(IDirect3DStateBlock9* sb) {
@@ -1890,6 +1985,94 @@ private:
         smaaHasHistory_ = false;
         smaaFrameIdx_ = 0u;
         smaaHistoryIdx_ = 0u;
+        recordingStateBlock_ = false;
+        jitteredWvpBase_ = -1;
+        jitteredDxNdc_ = 0.0f;
+        jitteredDyNdc_ = 0.0f;
+        std::memset(vsConstValid_, 0, sizeof(vsConstValid_));
+    }
+
+    int get_active_vs_wvp_base() const {
+        if ((currentVertexShader_ & 1u) == 0u) return -1;
+        const DWORD slot = currentVertexShader_ >> 1;
+        if (slot == 0u || slot > vertexShaders_.size()) return -1;
+        return vertexShaders_[slot - 1].wvpBaseReg;
+    }
+
+    void unjitter_vs_constants() {
+        if (jitteredWvpBase_ < 0 || !device_) return;
+        const DWORD base = static_cast<DWORD>(jitteredWvpBase_);
+        if (base + 2u <= kMaxTrackedVsConsts && vsConstValid_[base] && vsConstValid_[base + 1u]) {
+            device_->SetVertexShaderConstantF(base, &vsConstRaw_[base][0], 2u);
+        }
+        jitteredWvpBase_ = -1;
+    }
+
+    void sync_vs_jitter_for_draw() {
+        const int activeBase = get_active_vs_wvp_base();
+        const bool wantJitter = (activeBase >= 0) && is_smaa_t2x_jitter_active();
+        if (jitteredWvpBase_ >= 0 && (!wantJitter || jitteredWvpBase_ != activeBase)) {
+            unjitter_vs_constants();
+        }
+        if (!wantJitter) return;
+        const DWORD base = static_cast<DWORD>(activeBase);
+        if (base + 4u > kMaxTrackedVsConsts ||
+            !vsConstValid_[base] || !vsConstValid_[base + 1u] || !vsConstValid_[base + 3u]) {
+            return;
+        }
+        float dxNdc = 0.0f;
+        float dyNdc = 0.0f;
+        get_smaa_jitter_ndc(dxNdc, dyNdc);
+        if (jitteredWvpBase_ == activeBase && jitteredDxNdc_ == dxNdc && jitteredDyNdc_ == dyNdc) {
+            return;
+        }
+        float patched[2 * 4];
+        for (int k = 0; k < 4; ++k) {
+            patched[0 * 4 + k] = vsConstRaw_[base + 0u][k] + dxNdc * vsConstRaw_[base + 3u][k];
+            patched[1 * 4 + k] = vsConstRaw_[base + 1u][k] + dyNdc * vsConstRaw_[base + 3u][k];
+        }
+        device_->SetVertexShaderConstantF(base, patched, 2u);
+        jitteredWvpBase_ = activeBase;
+        jitteredDxNdc_ = dxNdc;
+        jitteredDyNdc_ = dyNdc;
+    }
+
+    void sync_state_after_state_block() {
+        if (!device_) return;
+        jitteredWvpBase_ = -1;
+
+        D3DVIEWPORT9 vp{};
+        if (SUCCEEDED(device_->GetViewport(&vp))) {
+            viewport_ = vp;
+        }
+        device_->GetRenderState(D3DRS_ZENABLE, &rsZEnable_);
+        device_->GetRenderState(D3DRS_STENCILENABLE, &rsStencilEnable_);
+
+        IDirect3DVertexShader9* activeVs = nullptr;
+        if (SUCCEEDED(device_->GetVertexShader(&activeVs))) {
+            if (activeVs) {
+                for (std::size_t i = 0; i < vertexShaders_.size(); ++i) {
+                    if (vertexShaders_[i].vs == activeVs) {
+                        currentVertexShader_ = (static_cast<DWORD>(i + 1) << 1) | 1u;
+                        break;
+                    }
+                }
+                activeVs->Release();
+            } else {
+                DWORD fvf = 0u;
+                if (SUCCEEDED(device_->GetFVF(&fvf))) {
+                    currentVertexShader_ = fvf;
+                }
+            }
+        }
+
+        if (SUCCEEDED(device_->GetVertexShaderConstantF(0u, &vsConstRaw_[0][0], kMaxTrackedVsConsts))) {
+            std::memset(vsConstValid_, 1, sizeof(vsConstValid_));
+        }
+
+        if (smaaReady_ && modernOpts_.enableSmaaT2x && onMainRt_ && is_perspective_proj(matProj_)) {
+            apply_projection_transform();
+        }
     }
 
     bool is_fullscreen_viewport(const D3DVIEWPORT9& vp) const {
@@ -1938,6 +2121,7 @@ private:
     }
 
     void before_draw_call() {
+        sync_vs_jitter_for_draw();
         if (!smaaReady_ || !modernOpts_.enableSmaaT2x || !onMainRt_) return;
         const bool isFvf = (currentVertexShader_ & 1u) == 0u;
         const bool isXyzRhw = isFvf && ((currentVertexShader_ & D3DFVF_POSITION_MASK) == D3DFVF_XYZRHW);
@@ -1990,6 +2174,12 @@ private:
     PodVec<IDirect3DStateBlock9*> stateBlocks_;
     PodVec<VertexShaderEntry> vertexShaders_;
     PodVec<IDirect3DPixelShader9*> pixelShaders_;
+    bool recordingStateBlock_ = false;
+    int jitteredWvpBase_ = -1;
+    float jitteredDxNdc_ = 0.0f;
+    float jitteredDyNdc_ = 0.0f;
+    float vsConstRaw_[kMaxTrackedVsConsts][4]{};
+    bool vsConstValid_[kMaxTrackedVsConsts]{};
 
     // SMAA T2x + Reprojection state & resources
     ModernGfxOptions modernOpts_{};
@@ -2572,6 +2762,7 @@ void D3D9DeviceWrapper::run_smaa_t2x() {
     if (backBufferWidth_ == 0u || backBufferHeight_ == 0u) return;
 
     smaaDoneThisFrame_ = true;
+    unjitter_vs_constants();
 
     // Surgically save ONLY the D3D9 states that SMAA modifies (never touching lights,
     // materials, transforms, D3DRS_LIGHTING, D3DTSS_*, etc. like D3DSBT_ALL would).

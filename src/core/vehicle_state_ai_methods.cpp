@@ -9,6 +9,7 @@
 #include <cstring>
 #include "../physics/ai_blowover_aero.h"
 #include "../physics/coefficient_table.h"
+#include "../physics/damage_update.h"
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "../physics/pit_lane_query.h"
 #endif
@@ -7364,6 +7365,8 @@ float ai_eval_table_1d(const void* table_ptr, float x) {
     if (tbl->max_index < 0)
         return 0.0f;
     const float scaled = (x - tbl->x_min) * tbl->inv_step;
+    if (!std::isfinite(scaled))
+        return 0.0f;
     std::int32_t idx = static_cast<std::int32_t>(std::floor(scaled));
     float base_idx = 0.0f;
     if (idx < 0) {
@@ -7565,20 +7568,26 @@ bool ai_compute_blowover_aero_impl(
     const float cos_yaw_cos_pitch = cos_yaw * cos_pitch;
     const float half_1p_cos_yaw = (cos_yaw + 1.0f) * 0.5f;
 
-    // 11-region aerodynamic damage penalties (matching eval_aero_damage_00410910).
+    // 11-region aerodynamic damage penalties (matching eval_aero_damage_00410910
+    // and model_damage_totals_004101c0: AI/server damage floats live at
+    // get_model_damage(car_idx) + 0x10, NOT player offset model + 0x14a3).
     float dmg_drag = 0.0f;
     float dmg_lift = 0.0f;
     float dmg_pitch = 0.0f;
     float dmg_yaw = 0.0f;
+    void* const car_info = sub_ext_00567610(static_cast<std::int32_t>(car_idx));
     {
         const auto* const tbl_drag = field<const float*>(car_params, 0x138);
         const auto* const tbl_lift = field<const float*>(car_params, 0x13c);
         const auto* const tbl_pitch = field<const float*>(car_params, 0x140);
         const auto* const tbl_yaw = field<const float*>(car_params, 0x144);
-        if (tbl_drag && tbl_lift && tbl_pitch && tbl_yaw) {
-            const auto* const regions = reinterpret_cast<const float*>(model + 0x14a3);
+        if (car_info && tbl_drag && tbl_lift && tbl_pitch && tbl_yaw) {
+            const auto* const regions = reinterpret_cast<const float*>(
+                static_cast<const Byte*>(car_info) + 0x10u);
             for (int i = 0; i < 11; ++i) {
                 const float dmg = regions[i];
+                if (!std::isfinite(dmg))
+                    continue;
                 const int idx = i * 2;
                 if (dmg == 2.0f) {
                     dmg_drag += tbl_drag[idx + 1];
@@ -7592,6 +7601,17 @@ bool ai_compute_blowover_aero_impl(
                     dmg_yaw += dmg * tbl_yaw[idx];
                 }
             }
+#if defined(NR2003_SERVER_FOREGROUND)
+            float dmg_scale = static_cast<float>(nr2003::server::get_damage_scale_005479d0());
+#else
+            float dmg_scale = nr::physics::get_damage_scale_00547ec0();
+#endif
+            if (!(dmg_scale > 0.5f) || !std::isfinite(dmg_scale))
+                dmg_scale = 0.5f;
+            dmg_drag *= dmg_scale;
+            dmg_lift *= dmg_scale;
+            dmg_pitch *= dmg_scale;
+            dmg_yaw *= dmg_scale;
         }
     }
 
@@ -7607,7 +7627,7 @@ bool ai_compute_blowover_aero_impl(
         if (ext_005099b0() == 5)
             tape = 1.0f;
     }
-    if (void* const car_info = sub_ext_00567610(static_cast<std::int32_t>(car_idx))) {
+    if (car_info != nullptr) {
         if (field<float>(car_info, 0x14) > 1.0f)
             tape = 0.0f;
     }
@@ -7714,13 +7734,25 @@ bool ai_compute_blowover_aero_impl(
     const float tz_b = cm[2] * q_area_len;
 
     // Transform body-frame force and torque into world frame (R * v).
-    out_force_world[0] = rot_mat[0] * fx_b + rot_mat[1] * fy_b + rot_mat[2] * fz_b;
-    out_force_world[1] = rot_mat[3] * fx_b + rot_mat[4] * fy_b + rot_mat[5] * fz_b;
-    out_force_world[2] = rot_mat[6] * fx_b + rot_mat[7] * fy_b + rot_mat[8] * fz_b;
+    const float fw0 = rot_mat[0] * fx_b + rot_mat[1] * fy_b + rot_mat[2] * fz_b;
+    const float fw1 = rot_mat[3] * fx_b + rot_mat[4] * fy_b + rot_mat[5] * fz_b;
+    const float fw2 = rot_mat[6] * fx_b + rot_mat[7] * fy_b + rot_mat[8] * fz_b;
 
-    out_torque_world[0] = rot_mat[0] * tx_b + rot_mat[1] * ty_b + rot_mat[2] * tz_b;
-    out_torque_world[1] = rot_mat[3] * tx_b + rot_mat[4] * ty_b + rot_mat[5] * tz_b;
-    out_torque_world[2] = rot_mat[6] * tx_b + rot_mat[7] * ty_b + rot_mat[8] * tz_b;
+    const float tw0 = rot_mat[0] * tx_b + rot_mat[1] * ty_b + rot_mat[2] * tz_b;
+    const float tw1 = rot_mat[3] * tx_b + rot_mat[4] * ty_b + rot_mat[5] * tz_b;
+    const float tw2 = rot_mat[6] * tx_b + rot_mat[7] * ty_b + rot_mat[8] * tz_b;
+
+    if (!std::isfinite(fw0) || !std::isfinite(fw1) || !std::isfinite(fw2) ||
+        !std::isfinite(tw0) || !std::isfinite(tw1) || !std::isfinite(tw2)) {
+        return false;
+    }
+
+    out_force_world[0] = fw0;
+    out_force_world[1] = fw1;
+    out_force_world[2] = fw2;
+    out_torque_world[0] = tw0;
+    out_torque_world[1] = tw1;
+    out_torque_world[2] = tw2;
     return true;
 }
 

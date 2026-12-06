@@ -33,6 +33,8 @@ std::uint32_t __fastcall load_replay_preset_setups_00559470(std::uint8_t *,
                                                             const char *,
                                                             void *);
 void __cdecl build_player_directory_00445080(char *, std::uint32_t);
+std::uint8_t *__cdecl background_configuration_0055a680();
+std::int32_t __cdecl game_background_request_0055a5c0();
 namespace {
 
 struct CarSetupEntry {
@@ -1179,13 +1181,23 @@ void carsetup_resolve_dirs() {
   const char *const home = file_home_directory_005cfd1a();
   const char *const base_home = (home && home[0] != '\0') ? home : ".";
 
-  // 1) Active session config track folder at 0x008D3288 (+0x00, populated on
-  // Track Select / Weekend launch).
-  const char *const active_track =
-      reinterpret_cast<const char *>(arena_cell(0x008d3288u));
-  if (active_track && active_track[0] != '\0') {
-    std::snprintf(carsetup_state.track_dir, sizeof(carsetup_state.track_dir),
-                  "%s", active_track);
+  // 1) Active live session track folder from background_configuration_0055a680()
+  // (0x00C0692A, same source used by load_replay_setup_presets in
+  // game_setup_parameters.cpp), falling back to Track Select config 0x008D3288.
+  if (const auto *const bg_cfg = background_configuration_0055a680()) {
+    const char *const live_track = reinterpret_cast<const char *>(bg_cfg);
+    if (live_track[0] != '\0') {
+      std::snprintf(carsetup_state.track_dir, sizeof(carsetup_state.track_dir),
+                    "%s", live_track);
+    }
+  }
+  if (carsetup_state.track_dir[0] == '\0') {
+    const char *const active_track =
+        reinterpret_cast<const char *>(arena_cell(0x008d3288u));
+    if (active_track && active_track[0] != '\0') {
+      std::snprintf(carsetup_state.track_dir, sizeof(carsetup_state.track_dir),
+                    "%s", active_track);
+    }
   }
 
   // 2) Fallback: extract track folder from working_setup + 0x4f1 (STGH track).
@@ -1443,7 +1455,32 @@ bool carsetup_load_entry(void *self, std::int32_t idx) {
   const auto &e = carsetup_state.setups[idx];
   alignas(4) std::uint8_t temp[0xF00];
   std::memcpy(temp, carsetup_state.working_setup, 0xefdu);
-  if (!load_track_setup_00558aa0(temp, nullptr, e.full_path)) {
+
+  // Stock 00481136 -> 005596D0: navigate into tracks\<track> or
+  // players\<player>\setups\<track> and load by filename via load_track_setup,
+  // with full-path fallback if chdir fails.
+  bool loaded = false;
+  const char *const home = file_home_directory_005cfd1a();
+  if (home && home[0] != '\0' && carsetup_state.track_dir[0] != '\0' &&
+      file_change_directory_005cfd14(home)) {
+    const bool in_dir =
+        e.is_user
+            ? (carsetup_state.player_dir[0] != '\0' &&
+               file_change_directory_005cfd14("players") &&
+               file_change_directory_005cfd14(carsetup_state.player_dir) &&
+               file_change_directory_005cfd14("setups") &&
+               file_change_directory_005cfd14(carsetup_state.track_dir))
+            : (file_change_directory_005cfd14("tracks") &&
+               file_change_directory_005cfd14(carsetup_state.track_dir));
+    if (in_dir && load_track_setup_00558aa0(temp, nullptr, e.filename)) {
+      loaded = true;
+    }
+    file_change_directory_005cfd14(home);
+  }
+  if (!loaded && load_track_setup_00558aa0(temp, nullptr, e.full_path)) {
+    loaded = true;
+  }
+  if (!loaded) {
     menus::show_error_dialog_00603f70(reinterpret_cast<const std::uint8_t *>(
         "Unable to load the selected car setup file."));
     return false;
@@ -1466,27 +1503,32 @@ bool carsetup_load_entry(void *self, std::int32_t idx) {
   return true;
 }
 
-// Stock NR2003.exe 00480E60: ddnCurrentSetup loads the selected setup.
+// Stock NR2003.exe 00480E60: ddnCurrentSetup reads the selected row directly
+// from lstCurrentSetup (00606840) and loads it.
 void __fastcall carsetup_ddn_current_00480c60(void *self, void *,
                                               Word payload) {
-  std::int32_t sel = static_cast<std::int32_t>(payload);
-  if ((sel < 0 || sel >= carsetup_state.setup_count) &&
-      carsetup_state.lst_current_setup) {
+  std::int32_t sel = -1;
+  if (carsetup_state.lst_current_setup) {
     sel = menus::file_list_child_selection_00606840(
         carsetup_state.lst_current_setup, nullptr);
+  }
+  if (sel < 0 || sel >= carsetup_state.setup_count) {
+    sel = static_cast<std::int32_t>(payload);
   }
   carsetup_load_entry(self, sel);
 }
 
-// Stock NR2003.exe 00480C60: ddnQualifySetup selects the Qualifying preset
-// (index 0 = "<-None->", indices 1..N = setups[0..N-1]) without altering the
-// active working setup or lstCurrentSetup.
+// Stock NR2003.exe 00480C60: ddnQualifySetup reads the selected row directly
+// from lstQualifySetup (00606840; index 0 = "<-None->", indices 1..N =
+// setups[0..N-1]) without altering the active working setup or lstCurrentSetup.
 void __fastcall carsetup_ddn_qualify_00480c60(void *, void *, Word payload) {
-  std::int32_t sel = static_cast<std::int32_t>(payload);
-  if ((sel < 0 || sel > carsetup_state.setup_count) &&
-      carsetup_state.lst_qualify_setup) {
+  std::int32_t sel = -1;
+  if (carsetup_state.lst_qualify_setup) {
     sel = menus::file_list_child_selection_00606840(
         carsetup_state.lst_qualify_setup, nullptr);
+  }
+  if (sel < 0 || sel > carsetup_state.setup_count) {
+    sel = static_cast<std::int32_t>(payload);
   }
   if (sel <= 0 || sel > carsetup_state.setup_count) {
     carsetup_state.qualify_setup_idx = -1;
@@ -1501,15 +1543,17 @@ void __fastcall carsetup_ddn_qualify_00480c60(void *, void *, Word payload) {
   }
 }
 
-// Stock NR2003.exe 00480D60: ddnRaceSetup selects the Race preset
-// (index 0 = "<-None->", indices 1..N = setups[0..N-1]) without altering the
-// active working setup or lstCurrentSetup.
+// Stock NR2003.exe 00480D60: ddnRaceSetup reads the selected row directly from
+// lstRaceSetup (00606840; index 0 = "<-None->", indices 1..N = setups[0..N-1])
+// without altering the active working setup or lstCurrentSetup.
 void __fastcall carsetup_ddn_race_00480c60(void *, void *, Word payload) {
-  std::int32_t sel = static_cast<std::int32_t>(payload);
-  if ((sel < 0 || sel > carsetup_state.setup_count) &&
-      carsetup_state.lst_race_setup) {
+  std::int32_t sel = -1;
+  if (carsetup_state.lst_race_setup) {
     sel = menus::file_list_child_selection_00606840(
         carsetup_state.lst_race_setup, nullptr);
+  }
+  if (sel < 0 || sel > carsetup_state.setup_count) {
+    sel = static_cast<std::int32_t>(payload);
   }
   if (sel <= 0 || sel > carsetup_state.setup_count) {
     carsetup_state.race_setup_idx = -1;
@@ -1711,9 +1755,12 @@ Word __fastcall carsetup_btn_done_004812e0(void *self, void *) {
       dst[0xefdu] = 1u;
       submit_task_update_005f8e20(arena_cell(0x00c6b480u));
     }
-    // Mirror directly to 0x00C055C0 when background thread is not yet in
-    // phase 4 so edits take effect immediately.
-    if (game_background_phase_0055a5a0() < 4) {
+    // Mirror directly to 0x00C055C0 whenever not actively driving (e.g., before
+    // phase 4, in Weekend lobby, or paused in phase 5) so reopening Garage or
+    // entering Drive immediately sees the newly selected setup without racing
+    // the async background queue.
+    if (game_background_phase_0055a5a0() < 4 ||
+        game_background_request_0055a5c0() != 3) {
       std::memcpy(arena_cell(0x00c055c0u), carsetup_state.working_setup,
                   0xefdu);
     }
@@ -1745,6 +1792,10 @@ Word __fastcall carsetup_btn_done_004812e0(void *self, void *) {
       load_replay_preset_setups_00559470(
           scratch_setup, nullptr, carsetup_state.player_dir,
           carsetup_state.track_dir);
+      if (const char *const home = file_home_directory_005cfd1a();
+          home && home[0] != '\0') {
+        file_change_directory_005cfd14(home);
+      }
     }
   }
   carsetup_state.dirty = false;
@@ -1792,6 +1843,10 @@ Word __fastcall carsetup_on_open_0047ccd0(void *self, void *) {
       carsetup_state.working_setup, nullptr, carsetup_state.player_dir,
       carsetup_state.track_dir, carsetup_state.qualify_setup_name,
       carsetup_state.race_setup_name, carsetup_state.default_setup_name);
+  if (const char *const home = file_home_directory_005cfd1a();
+      home && home[0] != '\0') {
+    file_change_directory_005cfd14(home);
+  }
   const char *const active_name =
       reinterpret_cast<const char *>(carsetup_state.working_setup + 0x3ecu);
   const bool had_active_name = (active_name[0] != '\0');

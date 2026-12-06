@@ -23,7 +23,7 @@ void __cdecl reset_all_ai_roof_flaps();
 // Inputs:
 //   model              - server car model record (car_params at +0x58a,
 //                        drafting at +0x59e..+0x5a6, surface at +0x5ae,
-//                        car index at +0x5b2, damage regions at +0x14a3)
+//                        car index at +0x5b2, damage regions via get_model_damage(car_idx) + 0x10)
 //   rot_mat            - 3x3 body->world rotation matrix (9 floats)
 //   vel_world          - linear velocity in world frame (3 floats, m/s)
 //   omega_body         - angular velocity in body frame (3 floats, rad/s)
