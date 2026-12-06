@@ -434,7 +434,8 @@ void carsetup_update_common_display(void *resource) {
       carsetup_set_label(resource, name, "-");
     }
 
-    static constexpr const char *kTempKind[3] = {"Inside", "Middle", "Outside"};
+    // Stock 0047E560 & 00425CDB..00425DC6: params 0x4B+3*c+{0,1,2} are Outside, Middle, Inside.
+    static constexpr const char *kTempKind[3] = {"Outside", "Middle", "Inside"};
     for (std::uint32_t t = 0u; t < 3u; ++t) {
       std::snprintf(name, sizeof(name), "Text%s%s", kTempKind[t],
                     kCornerTag[c]);

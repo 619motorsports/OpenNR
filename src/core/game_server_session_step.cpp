@@ -1516,13 +1516,13 @@ void __cdecl update_contact_session_models_005548d0(
         if (telemetry_field_enabled_005b0900(0x40) && network::model_frame_enabled_00551880()) {
             auto* const ctrl = network::selected_double_controller_0051a000();
             const float rpm = server_packet_field<float>(ctrl, 0x484);
-            const float oil_p = server_packet_field<float>(ctrl, 0x500);
-            const float fuel_p = server_packet_field<float>(ctrl, 0x4d0);
-            const float oil_t = server_packet_field<float>(ctrl, 0x504);
+            const float fuel_p = server_packet_field<float>(ctrl, 0x500);
+            const float oil_p = server_packet_field<float>(ctrl, 0x4d0);
+            const float voltage = server_packet_field<float>(ctrl, 0x504);
             server_packet_field<float>(step_cell(0x00bf64e2u), 0) = rpm;
-            server_packet_field<float>(step_cell(0x00bf64eau), 0) = oil_p;
-            server_packet_field<float>(step_cell(0x00bf64f2u), 0) = fuel_p;
-            server_packet_field<float>(step_cell(0x00bf64f6u), 0) = oil_t;
+            server_packet_field<float>(step_cell(0x00bf64eau), 0) = fuel_p;
+            server_packet_field<float>(step_cell(0x00bf64f2u), 0) = oil_p;
+            server_packet_field<float>(step_cell(0x00bf64f6u), 0) = voltage;
 
             auto read_xor_f32 = [](std::uint8_t* slot) -> float {
                 network::lock_protected_005f5890(slot + 0x0c);
@@ -1535,9 +1535,9 @@ void __cdecl update_contact_session_models_005548d0(
                 return out;
             };
             const float water_t = read_xor_f32(ctrl + 0x4d4);
-            const float fuel_lvl = read_xor_f32(ctrl + 0x4a4);
+            const float oil_t = read_xor_f32(ctrl + 0x4a4);
             server_packet_field<float>(step_cell(0x00bf64e6u), 0) = water_t;
-            server_packet_field<float>(step_cell(0x00bf64eeu), 0) = fuel_lvl;
+            server_packet_field<float>(step_cell(0x00bf64eeu), 0) = oil_t;
 
             auto* const eng_spec = server_packet_field<std::uint8_t*>(ctrl, 0x56a);
             const float redline = eng_spec ? (server_packet_field<float>(eng_spec, 0x2c) - 500.0f) : 0.0f;
@@ -1545,8 +1545,8 @@ void __cdecl update_contact_session_models_005548d0(
             warn = static_cast<std::uint8_t>((warn & ~0x0fu) |
                 (rpm >= redline ? 1u : 0u) |
                 (water_t > 110.0f ? 2u : 0u) |
-                (fuel_p <= 2.040816307067871f ? 4u : 0u) |
-                (oil_p <= 0.30612245202064514f ? 8u : 0u));
+                (oil_p <= 2.040816307067871f ? 4u : 0u) |
+                (fuel_p <= 0.30612245202064514f ? 8u : 0u));
             server_packet_field<std::uint8_t>(step_cell(0x00bf64fau), 0) = warn;
             publish_telemetry_record_005b0980(0x40, 0x19, step_cell(0x00bf64e2u), false);
             sent_any = true;

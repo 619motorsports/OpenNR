@@ -4940,6 +4940,7 @@ void __cdecl cb_005bb280(std::uint32_t) {
   network::stop_recording_00501b30();
   const auto sel = static_cast<std::uint32_t>(selected_server_model_0055ab00());
   auto *const mdl = server_model_interface_00562f70(sel);
+  ensure_client_model_embedded_car_initialized(mdl);
   network::default_session_transition_0055a610()->set_00568e20(1, 0, 0.0f, mdl);
   const auto kind = network::selected_session_kind_00567280();
   const std::uint32_t reset_flag = (kind == 5 || kind == 7) ? 0u : 1u;

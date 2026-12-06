@@ -1647,6 +1647,14 @@ inline void hud_update_f2(HudBlackBoxState &st, std::int32_t focus_car,
   }
 }
 
+// Stock 0045F100 / 0045F9C0 / 0045FEF0: snapshot active setup (0x00C055C0) and
+// refresh live tire temps/pressures/wear + fuel/MPG via 00425C20 so F3/F4/F5
+// stay live even when external telemetry (0x00BF63D8) is disabled.
+inline void hud_snapshot_live_setup(std::uint8_t out_setup[0xF00]) {
+  std::memcpy(out_setup, arena_cell(0x00c055c0u), 0xefdu);
+  refresh_live_setup_00425c20(out_setup);
+}
+
 // F3 (0045F100..0045F9C0): Fuel Status & Pit Add-Fuel Selection.
 inline void hud_update_f3(HudBlackBoxState &st, std::int32_t session_idx,
                           bool replay_active) {
@@ -1654,7 +1662,8 @@ inline void hud_update_f3(HudBlackBoxState &st, std::int32_t session_idx,
   if (!res)
     return;
   const bool metric = (field<Word>(arena_cell(0x00895c74u), 0) != 0u);
-  const auto *const setup = arena_cell(0x00c055c0u);
+  std::uint8_t setup[0xF00] = {};
+  hud_snapshot_live_setup(setup);
   // Stock 0045F3E2..0045F5A4: param 0x5C = fuel remaining (gallons),
   // param 0x5B = estimated MPG, track_len_miles = track_len_m * 0.0006214f.
   const float fuel_gal = carsetup_read_float(setup, 0x5cu);
@@ -1774,9 +1783,11 @@ inline void hud_update_f4(HudBlackBoxState &st) {
   if (!res)
     return;
   const bool metric = (field<Word>(arena_cell(0x00895c74u), 0) != 0u);
-  const auto *const setup = arena_cell(0x00c055c0u);
+  std::uint8_t setup[0xF00] = {};
+  hud_snapshot_live_setup(setup);
   static const char *const kCorners[4] = {"LF", "RF", "LR", "RR"};
-  // Stock 0045F9D8..0045FAF7: widget & telemetry zone order is OUT, MID, IN.
+  // Stock 0045F9D8..0045FAF7 & 00425CDB..00425DC6: param 0x4B + 3*c + t is
+  // stored in OUT (+0, bank+0x23C), MID (+1, bank+0x210), IN (+2, bank+0x1E4) order.
   static const char *const kSuffix[3] = {"OUT", "MID", "IN"};
   for (std::uint32_t c = 0; c < 4u; ++c) {
     // Stock 0045FC45..0045FD14: optimal tire carcass temp (Kelvin) at 00BF3A74 + c*0xA39.
@@ -1786,13 +1797,7 @@ inline void hud_update_f4(HudBlackBoxState &st) {
             ? ((opt_k - 273.14999f) * 1.8f + 32.0f)
             : 215.0f;
     for (std::uint32_t t = 0; t < 3u; ++t) {
-      // Live 3-zone carcass temperature (Celsius) exported by export_vehicle_telemetry_00560300
-      // to 0x00BF6482 + c*0x10 + t*4.
-      float temp_c =
-          field<float>(arena_cell(0x00bf6482u + c * 0x10u + t * 4u), 0);
-      if (!(temp_c > 1.0f && temp_c < 400.0f)) {
-        temp_c = carsetup_read_float(setup, 0x4bu + 3u * c + t);
-      }
+      const float temp_c = carsetup_read_float(setup, 0x4bu + 3u * c + t);
       char wname[24] = {}, buf[16] = {};
       std::snprintf(wname, sizeof(wname), "%s_%s", kCorners[c], kSuffix[t]);
       if (temp_c > 1.0f && temp_c < 400.0f) {
@@ -1823,7 +1828,8 @@ inline void hud_update_f5(HudBlackBoxState &st) {
   if (!res)
     return;
   const bool metric = (field<Word>(arena_cell(0x00895c74u), 0) != 0u);
-  const auto *const setup = arena_cell(0x00c055c0u);
+  std::uint8_t setup[0xF00] = {};
+  hud_snapshot_live_setup(setup);
   static const char *const kCorners[4] = {"LF", "RF", "LR", "RR"};
   constexpr float kPsiToKpa = 6.8947568f;
 
@@ -1877,13 +1883,9 @@ inline void hud_update_f5(HudBlackBoxState &st) {
     hud_set_lbl(res, wname, buf);
     hud_set_lbl_style(res, wname, selected ? 1 : 0);
 
-    // Stock 00460810..004608B7: actual live hot tire pressure from 0x00BF6482 + c*0x10 + 0x0C
-    // (exported in kPa by export_vehicle_telemetry_00560300 -> divide by kPsiToKpa for psi).
-    const float live_hot_kpa =
-        field<float>(arena_cell(0x00bf6482u + c * 0x10u + 0x0cu), 0);
-    float hot_psi = (live_hot_kpa > 1.0f && live_hot_kpa < 2000.0f)
-                        ? (live_hot_kpa / kPsiToKpa)
-                        : carsetup_read_float(setup, 0x47u + c);
+    // Stock 00460810..004608B7: live hot tire pressure (psi) decoded by
+    // refresh_live_setup_00425c20 (param 0x47 + c).
+    const float hot_psi = carsetup_read_float(setup, 0x47u + c);
     std::snprintf(wname, sizeof(wname), "num%spsiHot", kCorners[c]);
     if (hot_psi > 1.0f && hot_psi < 300.0f) {
       if (metric)

@@ -146,6 +146,8 @@ enum : Index {
   kSingFile = 0x040,
   kBlewEng = 0x041,
   kBlowTire = 0x042,
+  kBreak1 = 0x043,
+  kBreak2 = 0x044,
   kDamRR = 0x045,
   kDamFnt = 0x046,
   kDamLF = 0x047,
@@ -398,11 +400,22 @@ struct SfFuelModule {
   float last_fuel = -1.0f;
 };
 
-// CAR DAMAGE module state (mirrors 0x0089BF70 / 00447170).
+// CAR DAMAGE module state (mirrors 0x0089BF70 / 00447170..004478AB).
+struct DamagePendingSlot {
+  Index clip_a = -1;
+  Index clip_b = -1;
+  double ready_time = 0.0;
+};
+
 struct DamageModule {
-  Word prev_slots[32]{};
+  Byte prev_pkt[0x68]{};           // +0x19: snapshot of player_car + 0x1493 (0x1a dwords)
   bool initialized = false;
-  double last_damage_callout_time = -10.0;
+  bool engine_blown = false;       // +0x81: latched when (pkt[0x0c] & 0x3f) == 0x3f
+  DamagePendingSlot slots[6]{};    // +0x82..+0xe1: 0=engine, 1=body, 2=wheel, 3=tire, 4=fluid, 5=smoke
+  double next_callout_time = -5.0; // +0xe2: next allowed callout sim_time
+  bool can_ask_uallrght = true;    // +0xea: eligible to ask "You all right?"
+  bool pending_uallrght = false;   // +0xeb: waiting to play kUAllRght (0x81)
+  double last_not_facing_fwd_time = -3.0; // +0xec: last time car was not facing forward
 };
 
 // POSITION & LEADER module state (mirrors 0x008989D4 / 0x0089BEE8).
@@ -1644,67 +1657,230 @@ void tick_pits_0044cae0(const Byte *player_car, float track_len) {
 }
 
 // ---------------------------------------------------------------------------
-// Sub-module 4: CAR DAMAGE (reads Player Damage Monitor 0x007A6998)
-// Stock NR2003.exe 00447170..00447560
+// Sub-module 4: CAR DAMAGE (reads live 0x68-byte CarDamage at player_car + 0x1493)
+// Stock NR2003.exe 00447170..004478AB (module 0x0089BF70)
 // ---------------------------------------------------------------------------
-void tick_damage_00447170() {
+// Stock 004471E0: compare body zone damage tier (pkt + 0x10 + zone*4).
+// Tiers: == 2.0f -> 3, >= 0.6f -> 2, >= 0.3f -> 1, else 0.
+// Returns true only when cur_tier >= 2 && cur_tier > prev_tier.
+bool damage_zone_upgraded_004471e0(const Byte *prev_pkt, const Byte *cur_pkt,
+                                   Word zone_idx) {
+  auto zone_tier = [](float v) -> Index {
+    if (v == 2.0f)
+      return 3;
+    if (v >= 0.6f)
+      return 2;
+    if (v >= 0.3f)
+      return 1;
+    return 0;
+  };
+  const Index prev_tier =
+      zone_tier(rd<float>(prev_pkt, 0x10u + zone_idx * 4u));
+  const float cur_val = rd<float>(cur_pkt, 0x10u + zone_idx * 4u);
+  Index cur_tier = 0;
+  if (cur_val == 2.0f)
+    cur_tier = 3;
+  else if (cur_val >= 0.6f)
+    cur_tier = 2;
+  else
+    return false;
+  return cur_tier > prev_tier;
+}
+
+// Stock 00447280: check fluid leak fields at pkt + {0x54, 0x4c, 0x50}.
+bool damage_fluid_leak_00447280(const Byte *prev_pkt, const Byte *cur_pkt) {
+  constexpr Word kOffsets[3] = {0x54u, 0x4cu, 0x50u};
+  for (Word off : kOffsets) {
+    const float cur = rd<float>(cur_pkt, off);
+    if (cur > 0.05f && cur > 2.0f * rd<float>(prev_pkt, off))
+      return true;
+  }
+  return false;
+}
+
+// Stock 00447310: compare 2-bit wheel/tire damage state at pkt + 0x02 (wheels 0..3).
+// Returns new state (1..3) if increased, else 0.
+Index damage_wheel_diff_00447310(const Byte *prev_pkt, const Byte *cur_pkt,
+                                 Word wheel_idx) {
+  const Word shift = wheel_idx * 2u;
+  const Word cur_bits =
+      (static_cast<Word>(rd<std::uint16_t>(cur_pkt, 0x02u)) & 0x0fffu) >>
+      shift & 3u;
+  const Word prev_bits =
+      (static_cast<Word>(rd<std::uint16_t>(prev_pkt, 0x02u)) & 0x0fffu) >>
+      shift & 3u;
+  return (prev_bits < cur_bits) ? static_cast<Index>(cur_bits) : 0;
+}
+
+// Stock 00563530 (model_render_strength_00563530): engine smoke emission strength.
+double damage_smoke_strength_00563530(const Byte *player_car, const Byte *pkt) {
+  double strength = static_cast<double>(rd<float>(pkt, 0x58u)) +
+                    static_cast<double>(rd<float>(pkt, 0x4cu));
+  bool enabled = true;
+  if (strength > 1.0) {
+    strength = 1.0;
+  } else {
+    enabled = (strength > 0.4000000059604645); // 0x3ecccccd (0.4f)
+  }
+  const double throttle = static_cast<double>(rd<float>(player_car, 0x1510u));
+  if (enabled && throttle > 0.0) {
+    return strength *
+           (throttle < 0.20000000298023224 ? 0.20000000298023224 : throttle);
+  }
+  return 0.0;
+}
+
+// Stock 004475B0: diff live CarDamage packet against prev_pkt and arm pending slots.
+void evaluate_damage_diff_004475b0(const Byte *player_car,
+                                   const Byte *cur_pkt) {
   auto &dm = g_spcc.damage;
-  const Byte *mon = main_zero(0x007a6998u);
+  if (std::memcmp(dm.prev_pkt, cur_pkt, sizeof(dm.prev_pkt)) == 0)
+    return;
+
+  // Stock 004475D7: suppress damage alerts while in pit (PITS + 0x19); just sync snapshot.
+  if (is_car_in_pit(player_car)) {
+    std::memcpy(dm.prev_pkt, cur_pkt, sizeof(dm.prev_pkt));
+    return;
+  }
+
+  const double ready_at = g_spcc.sim_time + 4.0; // 0x006ECFE0 = 4.0s settle delay
+  const float prev_eng = rd<float>(dm.prev_pkt, 0x58u);
+  const float cur_eng = rd<float>(cur_pkt, 0x58u);
+
+  // Slot 0: Engine / mechanical damage (004475EC..004476C2).
+  const Word eng_flags = rd<Word>(cur_pkt, 0x0cu) & 0x3fu;
+  if (dm.engine_blown && eng_flags != 0x3fu)
+    dm.engine_blown = false;
+
+  if (!dm.engine_blown && eng_flags == 0x3fu) {
+    dm.engine_blown = true;
+    dm.slots[0] = {clip::kBlewEng, clip::kLostMotr, ready_at};
+  } else if (prev_eng <= 0.2f && cur_eng > 0.2f) {
+    dm.slots[0] = {clip::kBreak2, -1, ready_at};
+  } else if (prev_eng <= 0.05f && cur_eng > 0.05f) {
+    dm.slots[0] = {clip::kBreak1, -1, ready_at};
+  }
+
+  // Slot 1: Body zone damage in exact stock priority order (004476C2..0044779A).
+  Index body_clip = -1;
+  if (damage_zone_upgraded_004471e0(dm.prev_pkt, cur_pkt, 6u) ||
+      damage_zone_upgraded_004471e0(dm.prev_pkt, cur_pkt, 1u)) {
+    body_clip = clip::kDamFnt;
+  } else if (damage_zone_upgraded_004471e0(dm.prev_pkt, cur_pkt, 7u) ||
+             damage_zone_upgraded_004471e0(dm.prev_pkt, cur_pkt, 0u)) {
+    body_clip = clip::kDamRear;
+  } else if (damage_zone_upgraded_004471e0(dm.prev_pkt, cur_pkt, 5u)) {
+    body_clip = clip::kDamRR;
+  } else if (damage_zone_upgraded_004471e0(dm.prev_pkt, cur_pkt, 3u)) {
+    body_clip = clip::kDamRF;
+  } else if (damage_zone_upgraded_004471e0(dm.prev_pkt, cur_pkt, 2u)) {
+    body_clip = clip::kDamLF;
+  } else if (damage_zone_upgraded_004471e0(dm.prev_pkt, cur_pkt, 4u)) {
+    body_clip = clip::kDamLR;
+  }
+  if (body_clip >= 0)
+    dm.slots[1] = {body_clip, -1, ready_at};
+
+  // Slots 2 & 3: Wheel damage / blown tire across wheels 0..3 (0044779A..00447800).
+  for (Word w = 0; w < 4u; ++w) {
+    const Index diff = damage_wheel_diff_00447310(dm.prev_pkt, cur_pkt, w);
+    if (diff == 1) {
+      dm.slots[2] = {clip::kWheelDam, -1, ready_at};
+    } else if (diff == 2 || diff == 3) {
+      dm.slots[3] = {clip::kBlowTire, clip::kExplTire, ready_at};
+    }
+  }
+
+  // Slot 4: Fluid leak (00447801..00447830).
+  if (damage_fluid_leak_00447280(dm.prev_pkt, cur_pkt))
+    dm.slots[4] = {clip::kFluid2, -1, ready_at};
+
+  // Slot 5: Engine smoking onset (00447831..00447896).
+  if (damage_smoke_strength_00563530(player_car, dm.prev_pkt) == 0.0 &&
+      damage_smoke_strength_00563530(player_car, cur_pkt) > 0.0) {
+    dm.slots[5] = {clip::kSmoking, -1, ready_at};
+  }
+
+  std::memcpy(dm.prev_pkt, cur_pkt, sizeof(dm.prev_pkt));
+}
+
+// Stock 00447170 (init) & 00447360 (tick): evaluate CarDamage and enqueue on channel 7.
+void tick_damage_00447170(const Byte *player_car) {
+  if (!player_car)
+    return;
+
+  auto &dm = g_spcc.damage;
+  const Byte *cur_pkt = player_car + 0x1493u; // 00592DB0: live 0x68-byte CarDamage
   if (!dm.initialized) {
-    for (Word i = 0; i < 32u; ++i)
-      dm.prev_slots[i] = rd<Word>(mon, 0x24u + i * 4u);
+    std::memcpy(dm.prev_pkt, cur_pkt, sizeof(dm.prev_pkt));
+    for (auto &slot : dm.slots)
+      slot = DamagePendingSlot{};
+    dm.engine_blown = ((rd<Word>(cur_pkt, 0x0cu) & 0x3fu) == 0x3fu);
+    dm.next_callout_time = g_spcc.sim_time - 5.0;
+    dm.last_not_facing_fwd_time = g_spcc.sim_time - 3.0;
+    dm.can_ask_uallrght = true;
+    dm.pending_uallrght = false;
     dm.initialized = true;
     return;
   }
 
-  if (g_spcc.sim_time - dm.last_damage_callout_time < 4.0)
+  evaluate_damage_diff_004475b0(player_car, cur_pkt);
+
+  const double now = g_spcc.sim_time;
+  if (!g_spcc.car_facing_forward)
+    dm.last_not_facing_fwd_time = now;
+
+  // Stock 004473A5: 5.0s cooldown between damage callouts.
+  if (now <= dm.next_callout_time)
     return;
 
-  for (Word i = 0; i < 32u; ++i) {
-    const Word cur = rd<Word>(mon, 0x24u + i * 4u);
-    const Word prev = dm.prev_slots[i];
-    dm.prev_slots[i] = cur;
-    if (cur == prev || cur == 0u)
-      continue;
+  const bool ch7_empty = g_spcc.channels[7].empty();
 
-    const Word kind = cur & 0x0fu;
-    const Word sev = (cur >> 4) & 0xfffu;
-    const Word prev_sev = (prev >> 4) & 0xfffu;
-    if (sev <= prev_sev)
-      continue;
-
-    // Map major damage categories to stock clips.
-    Index c = -1;
-    if (kind == 7u) {
-      // Fatal/blown component.
-      c = (i < 4u) ? clip::kBlewEng : clip::kBlowTire;
-    } else if (kind == 6u) {
-      c = clip::kSmoking;
-    } else if (kind == 5u) {
-      c = clip::kFluid2;
-    } else if (kind >= 3u) {
-      if (i == 0u)
-        c = clip::kDamFnt;
-      else if (i == 1u)
-        c = clip::kDamRear;
-      else if (i == 2u)
-        c = clip::kDamLF;
-      else if (i == 3u)
-        c = clip::kDamRF;
-      else if (i == 4u)
-        c = clip::kDamLR;
-      else if (i == 5u)
-        c = clip::kDamRR;
-      else
-        c = clip::kWheelDam;
-    }
-
-    if (c >= 0) {
-      dm.last_damage_callout_time = g_spcc.sim_time;
-      spcc_enqueue_cue_00450ec0(7, c);
-      break;
+  // Stock 004473BC..0044741B: arm "You all right?" after spin+damage or heavy engine+body damage.
+  if (dm.can_ask_uallrght && ch7_empty) {
+    const bool spun_recently = (now - dm.last_not_facing_fwd_time) < 3.0;
+    const bool has_eng = dm.slots[0].clip_a != -1;
+    const bool has_body = dm.slots[1].clip_a != -1;
+    if ((spun_recently && (has_eng || has_body)) || (has_eng && has_body)) {
+      dm.pending_uallrght = true;
+      dm.can_ask_uallrght = false;
     }
   }
+
+  // Stock 0044741B..004474B7: play "You all right?" once spin settles and damage timers expire.
+  if (dm.pending_uallrght) {
+    if ((now - dm.last_not_facing_fwd_time) <= 3.0)
+      return;
+    if (dm.slots[0].clip_a != -1 && now <= dm.slots[0].ready_time)
+      return;
+    if (dm.slots[1].clip_a != -1 && now <= dm.slots[1].ready_time)
+      return;
+    spcc_enqueue_cue_00450ec0(7, clip::kUAllRght);
+    dm.pending_uallrght = false;
+    dm.next_callout_time = now + 5.0;
+    return;
+  }
+
+  // Stock 004474B8..00447579: dispatch first ready pending damage slot on channel 7.
+  bool all_empty = true;
+  for (auto &slot : dm.slots) {
+    if (slot.clip_a == -1)
+      continue;
+    all_empty = false;
+    if (now > slot.ready_time && ch7_empty) {
+      if (slot.clip_b != -1) {
+        enqueue_weighted_00451020(7, slot.clip_a, 50, slot.clip_b, 50);
+      } else {
+        spcc_enqueue_cue_00450ec0(7, slot.clip_a);
+      }
+      slot.clip_a = -1;
+      slot.clip_b = -1;
+      dm.next_callout_time = now + 5.0;
+      return;
+    }
+  }
+  if (all_empty)
+    dm.can_ask_uallrght = true;
 }
 
 // ---------------------------------------------------------------------------
@@ -1934,10 +2110,12 @@ void __cdecl spcc_reset_on_car_reset_00450370() {
   g_spcc.pits.merge_state = 0;
   g_spcc.pits.merge_timer = -1.0;
   g_spcc.sf_fuel.prev_s = -1.0f;
+  g_spcc.damage = DamageModule{};
   g_spcc.car_facing_forward = true;
   g_spcc.spin_timer_started = false;
-  // Clear transient traffic/pit/incident queues from before reset.
+  // Clear transient traffic/damage/pit/incident queues from before reset.
   g_spcc.channels[1].clear();
+  g_spcc.channels[7].clear();
   g_spcc.channels[10].clear();
   g_spcc.channels[13].clear();
 }
@@ -2167,7 +2345,7 @@ void __cdecl spcc_logic_tick_004504d0() {
   tick_hilo_00448640(player_car, track_len);
   tick_flag_eval_0044dfb0();
   tick_pits_0044cae0(player_car, track_len);
-  tick_damage_00447170();
+  tick_damage_00447170(player_car);
   tick_incident_004494f0(player_car, track_len);
   tick_sf_fuel_00451b00(player_car);
 }
