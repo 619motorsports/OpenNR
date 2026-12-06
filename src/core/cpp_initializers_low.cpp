@@ -93,6 +93,8 @@ std::uint32_t __fastcall clear_session_object_holder_004ed0c0(void **);
 std::uint32_t __fastcall release_session_object_holder_004ed160(
     void **, std::uint32_t = 0);
 std::uint8_t __cdecl show_cockpit_in_mirror_004457a0();
+std::uint8_t __cdecl show_gear_and_speed_00445760();
+void __cdecl set_show_gear_and_speed_00445770(std::uint8_t value);
 std::int32_t __cdecl background_count_005f7cb0();
 } // namespace nr2003::network
 namespace nr2003::menus {
@@ -5396,16 +5398,27 @@ struct DrivingState {
   void *esc_lines[6];
   void *fbox_groups[9]; // f1, f2, f3, f4, f5, f6, f7, f8, f10
   void *blackbox_bot;
+  void *gear_speed_group;   // Stock [esi + 0x9B]: gearSpeedGroup
+  void *cockpit_gear_pos;   // Stock [esi + 0x9F]: CockpitGearPos
+  void *f10_gear_pos;       // Stock [esi + 0xA3]: F10GearPos
+  void *gear_bg;            // Stock [esi + 0xA7]: gearbg
   void *lbl_gear;
   void *lbl_speed;
   void *lbl_speed_unit;
   void *flg_widgets[9]; // 004739DD..00473A9B: checkered, white, green, yellow, red, blue, debris, crossed, black
   void *grp_spcc_output;
   void *lbl_spcc_output;
+  void *grp_help_dialog;    // Stock [esi + 0x121]: grpHelpDialog
+  void *help_sp_labels[2];  // Stock [esi + 0x135, 0x139]: lblPause, defPause
+  void *help_mp_labels[10]; // Stock [esi + 0x125..0x151]: MP-only help labels
   std::int32_t active_fbox;
   std::uint8_t esc_visible;
   std::uint8_t esc_paused_by_us;     // Stock [esi + 0x90]: ESC menu paused singleplayer session
   std::uint8_t reopen_esc_on_return; // Keep ESC menu open & paused on return from Options/Replay
+  std::uint8_t help_visible;         // Stock [esi + 0x155]: grpHelpDialog visible
+  std::uint8_t help_paused_by_us;    // Stock [esi + 0x91]: Help dialog paused singleplayer session
+  std::uint32_t tick_counter;
+  std::uint32_t help_closed_on_tick;
   DrivingViewport3D viewport;
 };
 
@@ -6792,6 +6805,97 @@ void __fastcall driving_btn_esc_line_00476c20(void *self, void *, Word line_id) 
   }
 }
 
+// Stock NR2003.exe 00474C77..00474D0D & 00475016..004751A4:
+// Position gearSpeedGroup so gearbg aligns with CockpitGearPos (cam 1..3, stock 0056BA70)
+// or F10GearPos (all other cameras), and show/hide gearSpeedGroup per show_gear_and_speed_0072de20.
+void driving_update_gear_speed_pos_00474c77() {
+  if (!driving_state.gear_speed_group)
+    return;
+  if (nr2003::network::show_gear_and_speed_00445760() != 0u) {
+    const bool is_cockpit = (driving_state.viewport.cam_mode >= 1 &&
+                             driving_state.viewport.cam_mode <= 3);
+    void *const target =
+        is_cockpit ? driving_state.cockpit_gear_pos : driving_state.f10_gear_pos;
+    if (driving_state.gear_bg && target) {
+      std::int32_t rect_bg[4] = {};
+      std::int32_t rect_target[4] = {};
+      auto *const bg_vtbl = field<void *const *>(driving_state.gear_bg, 0);
+      auto *const tgt_vtbl = field<void *const *>(target, 0);
+      if (bg_vtbl && bg_vtbl[0x64 / 4] && tgt_vtbl && tgt_vtbl[0x64 / 4]) {
+        reinterpret_cast<void(__fastcall *)(void *, void *, std::int32_t *)>(
+            bg_vtbl[0x64 / 4])(driving_state.gear_bg, nullptr, rect_bg);
+        reinterpret_cast<void(__fastcall *)(void *, void *, std::int32_t *)>(
+            tgt_vtbl[0x64 / 4])(target, nullptr, rect_target);
+        const std::int32_t dx = rect_target[0] - rect_bg[0];
+        const std::int32_t dy = rect_target[1] - rect_bg[1];
+        if (dx != 0 || dy != 0) {
+          auto *const grp_vtbl =
+              field<void *const *>(driving_state.gear_speed_group, 0);
+          if (grp_vtbl && grp_vtbl[0x6c / 4]) {
+            reinterpret_cast<void(__fastcall *)(void *, void *, std::uint32_t,
+                                                std::uint32_t)>(
+                grp_vtbl[0x6c / 4])(driving_state.gear_speed_group, nullptr,
+                                    static_cast<std::uint32_t>(dx),
+                                    static_cast<std::uint32_t>(dy));
+          }
+        }
+      }
+    }
+    widget_show(driving_state.gear_speed_group);
+  } else {
+    widget_hide(driving_state.gear_speed_group);
+  }
+}
+
+// Stock NR2003.exe 004757E0..004759F4: open grpHelpDialog ('H' key / action 0x4B),
+// pausing singleplayer if not already paused, and tinting SP/MP labels.
+void driving_open_help_dialog_004757e0() {
+  if (!driving_state.grp_help_dialog)
+    return;
+  const bool sp = driving_is_singleplayer();
+  if (sp) {
+    if (game_background_phase_0055a5a0() != 5) {
+      submit_simple_cmd(0x00c6b564u); // arqPauseGame (005713F0)
+      driving_state.help_paused_by_us = 1u;
+    } else {
+      driving_state.help_paused_by_us = 0u;
+    }
+  } else {
+    driving_state.help_paused_by_us = 0u;
+  }
+  widget_show(driving_state.grp_help_dialog);
+  // Stock NR2003.exe 00475860..004759EC: slot +0x44 enables normal text color (00613D00),
+  // slot +0x48 applies alternate/dimmed text color (00613D80).
+  auto set_help_lbl_active = [](void *lbl, bool active) {
+    if (!lbl)
+      return;
+    auto *const vtbl = field<void *const *>(lbl, 0);
+    const std::size_t slot = active ? (0x44u / 4u) : (0x48u / 4u);
+    if (vtbl && vtbl[slot])
+      reinterpret_cast<void(__fastcall *)(void *, void *)>(vtbl[slot])(lbl,
+                                                                       nullptr);
+  };
+  for (void *lbl : driving_state.help_sp_labels)
+    set_help_lbl_active(lbl, sp);
+  for (void *lbl : driving_state.help_mp_labels)
+    set_help_lbl_active(lbl, !sp);
+  driving_state.help_visible = 1u;
+}
+
+// Stock NR2003.exe 00475780..004757DC: close grpHelpDialog and unpause singleplayer
+// only if opening the Help dialog paused it (preserving prior pause state).
+void driving_close_help_dialog_00475780() {
+  if (driving_state.grp_help_dialog) {
+    widget_hide(driving_state.grp_help_dialog);
+    if (driving_state.help_paused_by_us != 0u) {
+      if (driving_is_singleplayer() && game_background_phase_0055a5a0() == 5)
+        submit_simple_cmd(0x00c6f97cu); // arqUnPauseGame (00571420)
+      driving_state.help_paused_by_us = 0u;
+    }
+  }
+  driving_state.help_visible = 0u;
+}
+
 // Forward declarations for HUD BlackBox (F1..F10 + Relative) & FullReplay laptimes/S-key
 // implemented in src/menus/hud_fkeys_laptimes.inc.
 void driving_hud_on_open(void *resource);
@@ -6809,6 +6913,22 @@ void __fastcall driving_on_event_00476590(void *self, void *,
                                           const Word *event) {
   if (!event)
     return;
+  // Stock NR2003.exe 00476613..00476633 & 004767BC..004767DC:
+  // When grpHelpDialog is open ([esi + 0x155] != 0), any key (0x0B0B) or action
+  // (0x0B0D) closes Help and restores the prior pause state.
+  if (driving_state.help_visible != 0u) {
+    if (event[0] == 0x0b0bu || event[0] == 0x0b0du) {
+      driving_close_help_dialog_00475780();
+      driving_state.help_closed_on_tick = driving_state.tick_counter;
+      return;
+    }
+  }
+  // Suppress the paired 0x0B0D action emitted in the same foreground transfer
+  // after a 0x0B0B keypress just closed grpHelpDialog (e.g. pressing H or ESC).
+  if (event[0] == 0x0b0du &&
+      driving_state.help_closed_on_tick == driving_state.tick_counter) {
+    return;
+  }
   if ((event[0] == 0x0b0du && event[1] == 0x6cu) ||
       (event[0] == 0x0b0bu && (event[1] & 0xffu) == 0x1bu)) {
     if (driving_state.grp_esc_box) {
@@ -6906,6 +7026,13 @@ void __fastcall driving_on_event_00476590(void *self, void *,
       }
       driving_state.viewport.cam_mode = kDriveCycle[(idx + 4) % 5];
       submit_camera_mode_cmd(driving_state.viewport.cam_mode);
+    } else if (event[1] == 0x42u && !driving_state.esc_visible) {
+      // Stock NR2003.exe 004769B3..004769CD: 'S' toggles gearSpeedGroup visibility.
+      nr2003::network::set_show_gear_and_speed_00445770(
+          nr2003::network::show_gear_and_speed_00445760() == 0u ? 1u : 0u);
+    } else if (event[1] == 0x4bu && !driving_state.esc_visible) {
+      // Stock NR2003.exe 00476A9F..00476AAD: 'H' opens grpHelpDialog (and pauses SP).
+      driving_open_help_dialog_004757e0();
     } else if (event[1] == 0x56u) { // PageUp
       cycle_focus_car(&driving_state.viewport, 1);
       submit_simple_cmd(0x00c6fb2cu);
@@ -6919,6 +7046,7 @@ void __fastcall driving_on_event_00476590(void *self, void *,
 // NR2003.exe 00474110 / 00474C43: Driving onTick (slot 13) -> poll input,
 // update live speed/gear HUD, and invalidate gfxFullHires every frame.
 Word __fastcall driving_on_tick_00474110(void *, void *) {
+  ++driving_state.tick_counter;
   poll_platform_input_005d0440();
   // Stock NR2003.exe 004749A2..004749B9: keep driving input filter mask (0x03) active
   // via command 64 (0x00C6FAC4, enabled in both phase 4 and phase 5 / paused) so
@@ -6939,6 +7067,7 @@ Word __fastcall driving_on_tick_00474110(void *, void *) {
        driving_state.viewport.focus_car_idx < 43)
           ? driving_state.viewport.focus_car_idx
           : sel;
+  driving_update_gear_speed_pos_00474c77();
   if (driving_state.lbl_speed) {
     float spd_mps = 0.0f;
     if (car_idx == sel &&
@@ -7807,6 +7936,10 @@ void __fastcall fullrpy_on_event_00477620(void *self, void *,
 
 // NR2003.exe 00474050 / 0047C790: Driving onClose (slot 9) -> detach 3D viewport & cleanup.
 Word __fastcall driving_on_close_00474050(void *, void *) {
+  if (driving_state.help_visible != 0u)
+    driving_close_help_dialog_00475780();
+  driving_state.help_visible = 0u;
+  driving_state.help_paused_by_us = 0u;
   driving_hud_on_close();
   if (driving_state.gfx_full_hires) {
     car_preview_attach_portal(driving_state.gfx_full_hires, nullptr);
@@ -7836,11 +7969,24 @@ Word __fastcall driving_on_open_0047c6d0(void *self, void *) {
   driving_state.gfx_full_hires = nullptr;
   driving_state.grp_esc_box = nullptr;
   driving_state.blackbox_bot = nullptr;
+  driving_state.gear_speed_group = nullptr;
+  driving_state.cockpit_gear_pos = nullptr;
+  driving_state.f10_gear_pos = nullptr;
+  driving_state.gear_bg = nullptr;
   driving_state.lbl_gear = nullptr;
   driving_state.lbl_speed = nullptr;
   driving_state.lbl_speed_unit = nullptr;
+  driving_state.grp_help_dialog = nullptr;
+  for (int i = 0; i < 2; ++i)
+    driving_state.help_sp_labels[i] = nullptr;
+  for (int i = 0; i < 10; ++i)
+    driving_state.help_mp_labels[i] = nullptr;
   driving_state.active_fbox = -1;
   driving_state.esc_visible = 0u;
+  driving_state.help_visible = 0u;
+  driving_state.help_paused_by_us = 0u;
+  driving_state.tick_counter = 1u;
+  driving_state.help_closed_on_tick = 0u;
   for (int i = 0; i < 6; ++i)
     driving_state.esc_lines[i] = nullptr;
   for (int i = 0; i < 9; ++i)
@@ -7945,7 +8091,15 @@ Word __fastcall driving_on_open_0047c6d0(void *self, void *) {
       driving_state.esc_visible = 1u;
     }
 
-    // NR2003.exe 0047398C..004739D5: initialize Gear / Speed HUD labels.
+    // NR2003.exe 00473919..004739D5: bind gearSpeedGroup, CockpitGearPos, F10GearPos,
+    // gearbg, and Gear / Speed HUD labels.
+    find_widget_by_kind(resource, &driving_state.gear_speed_group,
+                        "gearSpeedGroup", 0x16u);
+    find_widget_by_kind(resource, &driving_state.cockpit_gear_pos,
+                        "CockpitGearPos", 0x06u);
+    find_widget_by_kind(resource, &driving_state.f10_gear_pos, "F10GearPos",
+                        0x06u);
+    driving_state.gear_bg = find_named_widget_any_kind(resource, "gearbg");
     menus::find_dialog_title_005fbf80(resource, nullptr,
                                       &driving_state.lbl_gear, "numGear");
     menus::find_dialog_title_005fbf80(resource, nullptr,
@@ -7955,6 +8109,26 @@ Word __fastcall driving_on_open_0047c6d0(void *self, void *) {
     label_set_text(driving_state.lbl_gear, "N");
     label_set_text(driving_state.lbl_speed, "0");
     label_set_text(driving_state.lbl_speed_unit, "MPH");
+    driving_update_gear_speed_pos_00474c77();
+    // NR2003.exe 00473D97..00473EEF: bind grpHelpDialog & SP/MP labels (initially hidden).
+    find_widget_by_kind(resource, &driving_state.grp_help_dialog,
+                        "grpHelpDialog", 0x16u);
+    static const char *const kHelpSpLabels[2] = {"lblPause", "defPause"};
+    for (int i = 0; i < 2; ++i) {
+      menus::find_dialog_title_005fbf80(resource, nullptr,
+                                        &driving_state.help_sp_labels[i],
+                                        kHelpSpLabels[i]);
+    }
+    static const char *const kHelpMpLabels[10] = {
+        "lblL",     "defL",     "lblCTRL_C",  "defCTRL_C", "lblEnter",
+        "defEnter", "lbl1_0",   "def1_0",     "lblF11_F12","defF11_F12",
+    };
+    for (int i = 0; i < 10; ++i) {
+      menus::find_dialog_title_005fbf80(resource, nullptr,
+                                        &driving_state.help_mp_labels[i],
+                                        kHelpMpLabels[i]);
+    }
+    driving_close_help_dialog_00475780();
     // NR2003.exe 004739DD..00473A9B: bind the 9 HUD flag widgets (initially hidden).
     static const char *const kFlagWidgetNames[9] = {
         "flg_checkered", "flg_white",  "flg_green",
