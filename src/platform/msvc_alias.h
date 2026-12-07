@@ -35,3 +35,15 @@
 #else
 #define NR_ASSERT_X87_80() static_assert(true, "")
 #endif
+
+// NR_UNIX_DATA_ALIAS(alias_elf, target_elf):
+// Emits a same-TU ELF/Mach-O data symbol alias on non-Windows targets.
+#if defined(_WIN32)
+#define NR_UNIX_DATA_ALIAS(alias_elf, target_elf)
+#elif defined(__APPLE__)
+#define NR_UNIX_DATA_ALIAS(alias_elf, target_elf)                              \
+    __asm__(".globl _" alias_elf "\n_" alias_elf " = _" target_elf "\n")
+#else
+#define NR_UNIX_DATA_ALIAS(alias_elf, target_elf)                              \
+    __asm__(".globl " alias_elf "\n.set " alias_elf ", " target_elf "\n")
+#endif

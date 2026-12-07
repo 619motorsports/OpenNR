@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_float_backends.h"
 
 namespace nr2003::core {
@@ -11,7 +12,7 @@ __declspec(noinline) std::uint32_t __cdecl crt_round_mantissa_006d6b94(
     const auto quotient = static_cast<std::int32_t>(original) / 32;
     const auto remainder = static_cast<std::int32_t>(original) % 32;
     const auto shift = static_cast<U>(31 - remainder) & 31u;
-    const U base = reinterpret_cast<U>(value_home);
+    const U base = nr::platform::ptr_to_u32(value_home);
     U selected = base + static_cast<U>(quotient) * 4u;
     bit_home = static_cast<std::int32_t>(selected);
     U carry = 0;
@@ -26,7 +27,7 @@ __declspec(noinline) std::uint32_t __cdecl crt_round_mantissa_006d6b94(
     auto* word = reinterpret_cast<volatile U*>(selected);
     *word = *word & (0xFFFFFFFFu << shift);
     if (quotient + 1 < 3) {
-        U cursor = reinterpret_cast<U>(value_home) + static_cast<U>(quotient + 1) * 4u;
+        U cursor = nr::platform::ptr_to_u32(value_home) + static_cast<U>(quotient + 1) * 4u;
         for (auto index = quotient + 1; index < 3; ++index) {
             *reinterpret_cast<volatile U*>(cursor) = 0;
             cursor += 4u;

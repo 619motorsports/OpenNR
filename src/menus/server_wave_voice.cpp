@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "core/session_model_geometry.h"
 #include "runtime/rts_startup.h"
 #include "sound_dispatch_voice.h"
@@ -484,7 +485,7 @@ void __fastcall rebuild_compressed_state_004ed1a0(WaveVoice *voice, void *,
   if (state)
     state = initialize_compressed_state_004f0870(state);
   static_cast<volatile WaveVoice *>(voice)->unknown_20 =
-      reinterpret_cast<WaveWord>(state);
+      nr::platform::ptr_to_u32(state);
   if (!state)
     return;
 
@@ -506,7 +507,7 @@ WaveVoice *__fastcall clone_compressed_voice_004f0b30(WaveVoice *voice) {
                          const_cast<void **>(wave_voice_table_006f2938),
                          const_cast<void **>(compressed_voice_table_006f2a38));
   // The stock clone writes this word even when the pool is empty.
-  *reinterpret_cast<volatile WaveWord *>(reinterpret_cast<WaveWord>(copy) +
+  *reinterpret_cast<volatile WaveWord *>(nr::platform::ptr_to_u32(copy) +
                                          0x20) = 0;
   rebuild_compressed_state_004ed1a0(copy, nullptr, voice);
   return copy;

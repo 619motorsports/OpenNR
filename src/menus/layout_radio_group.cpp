@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_radio_group.h"
 #include "layout_control_lifetime.h"
 
@@ -12,7 +13,7 @@ __declspec(noinline) void* __fastcall initialize_layout_control_0060a520(void* g
     field<std::uint32_t>(group, 0x9B5) = 0xFFFFFFFF;
     const auto depth = static_cast<std::int32_t>(field<std::int16_t>(record, 0x45F));
     if (!field<std::uint8_t>(record, 0)) return group;
-    auto* child = reinterpret_cast<void*>(reinterpret_cast<std::uint32_t>(record) + 0x471u);
+    auto* child = reinterpret_cast<void*>(nr::platform::ptr_to_u32(record) + 0x471u);
     if (!field<std::uint8_t>(child, 0)) return group;
     while (child) {
         if (static_cast<std::int32_t>(field<std::int16_t>(child, 0x45D)) != depth) break;
@@ -23,7 +24,7 @@ __declspec(noinline) void* __fastcall initialize_layout_control_0060a520(void* g
         append_radio_group_child_0060a5d0(group, nullptr, field<void*>(child, 0x46D));
         record = field<void*>(cursor, 4);
         if (!field<std::uint8_t>(record, 0)) break;
-        child = reinterpret_cast<void*>(reinterpret_cast<std::uint32_t>(record) + 0x471u);
+        child = reinterpret_cast<void*>(nr::platform::ptr_to_u32(record) + 0x471u);
         if (!field<std::uint8_t>(child, 0)) break;
     }
     return group;
@@ -45,7 +46,7 @@ __declspec(noinline) std::uint32_t __fastcall bind_layout_group_event_0060a0f0(v
     binding.mode = 0;
     binding.function = reinterpret_cast<void*>(radio_group_event_adapter_0060a0d0);
     binding.member = nullptr;
-    binding.user = reinterpret_cast<std::uint32_t>(group);
+    binding.user = nr::platform::ptr_to_u32(group);
     return register_resource_event_0060e140(child, &binding);
 }
 __declspec(noinline) std::uint32_t __fastcall append_radio_group_child_0060a5d0(void* group, void*, void* child) {

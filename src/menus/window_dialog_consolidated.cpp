@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "window_dialogs.h"
 #include "profile_workflow.h"
 #include "application_profile.h"
@@ -476,7 +477,7 @@ __declspec(noinline) void __fastcall set_layout_child_state_0060b1d0(
     using Word = std::uint32_t;
     using Apply = void (__fastcall*)(void*, void*, Word);
     const Word state = argument;
-    const Word address = reinterpret_cast<Word>(object);
+    const Word address = nr::platform::ptr_to_u32(object);
     if (*reinterpret_cast<const volatile Word*>(address + 0x1aeu) == state) return;
     const Word table = *reinterpret_cast<const volatile Word*>(address);
     *reinterpret_cast<volatile Word*>(address + 0x1aeu) = state;

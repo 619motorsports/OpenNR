@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_file_list_observers.h"
 #include "application_profile.h"
 #include <intrin.h>
@@ -8,7 +9,7 @@ namespace nr2003::menus {
 // Main 00606530..00606601. The observer home is read only at its publication.
 __declspec(noinline) std::uint32_t __fastcall add_file_list_range_observer_00606530(void* list, void*, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word count = *reinterpret_cast<const volatile Word*>(self + 0x1DCu);
     const Word capacity = *reinterpret_cast<const volatile Word*>(self + 0x1E0u);
     Word address;
@@ -69,7 +70,7 @@ __declspec(noinline) std::uint32_t __fastcall add_file_list_range_observer_00606
 // Main 00606610..006066E1. The observer home is read only at its publication.
 __declspec(noinline) std::uint32_t __fastcall add_file_list_selection_observer_00606610(void* list, void*, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word count = *reinterpret_cast<const volatile Word*>(self + 0x1ECu);
     const Word capacity = *reinterpret_cast<const volatile Word*>(self + 0x1F0u);
     Word address;
@@ -132,7 +133,7 @@ __declspec(noinline) std::uint32_t __fastcall add_file_list_selection_observer_0
 // Main 006066F0..00606766. The compaction loop retains its captured end address.
 __declspec(noinline) std::uint32_t __fastcall remove_file_list_range_observer_006066f0(void* list, void*, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word count = *reinterpret_cast<const volatile Word*>(self + 0x1DCu);
     Word selected = 0;
     bool found = false;
@@ -180,7 +181,7 @@ __declspec(noinline) std::uint32_t __fastcall remove_file_list_range_observer_00
 // Main 00606770..006067E6. The compaction loop retains its captured end address.
 __declspec(noinline) std::uint32_t __fastcall remove_file_list_selection_observer_00606770(void* list, void*, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word count = *reinterpret_cast<const volatile Word*>(self + 0x1ECu);
     Word selected = 0;
     bool found = false;

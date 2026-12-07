@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "profile_layout.h"
 #include "../core/filter_startup.h"
 
@@ -15,7 +16,7 @@ const char layout_directory_007564c8[] = "LAYOUT";
 __declspec(noinline) std::uint8_t __cdecl instantiate_layout_0060dcf0(void* view, void* records, void* bindings) {
     struct Capture { void* view; std::uint32_t base, child, limit; std::uint8_t failed; }; volatile Capture saved;
     volatile LayoutCursor cursor;
-    saved.base = reinterpret_cast<std::uint32_t>(records);
+    saved.base = nr::platform::ptr_to_u32(records);
     saved.failed = 0;
     cursor.current = saved.base;
     cursor.base = saved.base;
@@ -110,7 +111,7 @@ __declspec(noinline) std::uint8_t __cdecl load_view_layout_0060de10(void* view, 
 
 // NR2003.exe 0060DF60..0060DFB6.
 __declspec(noinline) void __cdecl release_layout_resources_0060df60(void* view, void* records) {
-    const auto base = reinterpret_cast<std::uint32_t>(records);
+    const auto base = nr::platform::ptr_to_u32(records);
     auto cursor = base;
     if (field<std::uint8_t>(records, 0)) {
         do {

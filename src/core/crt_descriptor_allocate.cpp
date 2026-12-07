@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_descriptor_startup.h"
 
 #pragma runtime_checks("", off)
@@ -10,7 +11,7 @@ __declspec(noinline) std::int32_t __cdecl allocate_crt_descriptor_006d7a21() {
     using Word = std::uint32_t;
     Word result = 0xffffffffu;
     crt_lock_006d0236(18);
-    const Word table = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80);
+    const Word table = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80);
     for (Word bank = 0; bank < 64u; ++bank) {
         const Word slot = table + bank * 4u;
         Word record = *reinterpret_cast<const volatile Word*>(slot);
@@ -44,7 +45,7 @@ __declspec(noinline) std::int32_t __cdecl allocate_crt_descriptor_006d7a21() {
                 end = current + 0x480u;
             }
         } else {
-            const Word allocation = reinterpret_cast<Word>(crt_allocate_006c683a(0x480u));
+            const Word allocation = nr::platform::ptr_to_u32(crt_allocate_006c683a(0x480u));
             if (allocation == 0) goto finished;
             static_cast<volatile Word&>(crt_descriptor_count_00faec80) += 32u;
             Word end = allocation + 0x480u;

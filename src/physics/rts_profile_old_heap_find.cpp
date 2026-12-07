@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_profile_heap_backends.h"
 #include <intrin.h>
 
@@ -7,7 +8,7 @@ __declspec(noinline) void* __cdecl rts_profile_old_heap_find_1001e021(void*, voi
     using Word = std::uint32_t;
     auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word pointer = homes[0];
-    const Word sentinel = reinterpret_cast<Word>(rts_profile_old_region_1002cf20);
+    const Word sentinel = nr::physics::rts_ptr_to_u32(rts_profile_old_region_1002cf20);
     Word region = sentinel;
     for (;;) {
         const Word begin = *reinterpret_cast<const volatile Word*>(region + 16u);

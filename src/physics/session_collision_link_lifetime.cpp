@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "session_collision_link_lifetime.h"
 #include "session_collision_helpers.h"
 #include "session_collision_primitive_delete.h"
@@ -17,7 +18,7 @@ namespace nr2003::physics {
 using U=std::uint32_t;
 namespace {
 volatile U& word(void* p,U offset=0) {
-    return *reinterpret_cast<volatile U*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile U*>(nr::platform::ptr_to_u32(p)+offset);
 }
 using Delete=void* (__fastcall*)(void*,void*,U);
 }
@@ -27,7 +28,7 @@ __declspec(noinline) void __fastcall
 SESSION_MODEL_PROFILE(release_collision_link_00577c30, release_collision_link_00577740)(void* object,void*) {
     void* const self=object;
     void* const left=reinterpret_cast<void*>(word(self,4));
-    word(self)=reinterpret_cast<U>(SESSION_MODEL_PROFILE(&collision_link_table_006f6118, physics::server_collision_link_table_006f5118));
+    word(self)=nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(&collision_link_table_006f6118, physics::server_collision_link_table_006f5118));
     if(left) {
         if(word(self,0x40)) {
             const U table=word(left);
@@ -57,7 +58,7 @@ SESSION_MODEL_PROFILE(return_collision_link_00577ca0, return_collision_link_0057
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
-    word(pool)=reinterpret_cast<U>(node);
+    word(pool)=nr::platform::ptr_to_u32(node);
     return pool;
 }
 
@@ -83,7 +84,7 @@ void* __cdecl return_collision_query_record_00517c4a(void*) {
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
-    word(pool)=reinterpret_cast<U>(node);
+    word(pool)=nr::platform::ptr_to_u32(node);
     return pool;
 }
 
@@ -94,7 +95,7 @@ void* __cdecl return_collision_query_record_00517e2a(void*) {
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
-    word(pool)=reinterpret_cast<U>(node);
+    word(pool)=nr::platform::ptr_to_u32(node);
     return pool;
 }
 
@@ -105,7 +106,7 @@ void* __cdecl return_collision_query_record_0051717a(void*) {
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
-    word(pool)=reinterpret_cast<U>(node);
+    word(pool)=nr::platform::ptr_to_u32(node);
     return pool;
 }
 
@@ -116,7 +117,7 @@ void* __cdecl return_collision_query_record_0051721a(void*,U) {
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
-    word(pool)=reinterpret_cast<U>(node);
+    word(pool)=nr::platform::ptr_to_u32(node);
     return pool;
 }
 
@@ -127,7 +128,7 @@ void* __cdecl return_collision_query_record_005173fa(void*) {
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
-    word(pool)=reinterpret_cast<U>(node);
+    word(pool)=nr::platform::ptr_to_u32(node);
     return pool;
 }
 
@@ -138,7 +139,7 @@ void* __cdecl return_collision_query_record_005174ca(void*) {
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
-    word(pool)=reinterpret_cast<U>(node);
+    word(pool)=nr::platform::ptr_to_u32(node);
     return pool;
 }
 
@@ -149,7 +150,7 @@ void* __cdecl return_collision_query_record_0051759a(void*) {
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
-    word(pool)=reinterpret_cast<U>(node);
+    word(pool)=nr::platform::ptr_to_u32(node);
     return pool;
 }
 
@@ -160,7 +161,7 @@ void* __cdecl return_collision_query_record_0051766a(void*) {
     void* const node=reinterpret_cast<void*>(home[0]);
     const U head=word(pool);
     word(node)=head;
-    word(pool)=reinterpret_cast<U>(node);
+    word(pool)=nr::platform::ptr_to_u32(node);
     return pool;
 }
 
@@ -168,7 +169,7 @@ void* __cdecl return_collision_query_record_0051766a(void*) {
 void __fastcall release_collision_query_group_0051767a(void* object,void*) {
     void* const self=object;
     void* cursor=reinterpret_cast<void*>(word(self,12));
-    word(self)=reinterpret_cast<U>(core::contact_group_table_006f4660);
+    word(self)=nr::platform::ptr_to_u32(core::contact_group_table_006f4660);
     while(cursor) {
         void* const anchor=reinterpret_cast<void*>(word(cursor,8));
         const U table=word(cursor);
@@ -184,14 +185,14 @@ void __fastcall release_collision_query_group_0051767a(void* object,void*) {
         reinterpret_cast<Delete>(word(reinterpret_cast<void*>(table)))(current,nullptr,1);
     }
     word(self,16)=0;
-    word(self)=reinterpret_cast<U>(collision_base_table_006ee630);
+    word(self)=nr::platform::ptr_to_u32(collision_base_table_006ee630);
 }
 
 // Main 00517C5A, 80 bytes. Reload the first chain through its captured anchor after deletion.
 void __fastcall release_collision_query_group_00517c5a(void* object,void*) {
     void* const self=object;
     void* cursor=reinterpret_cast<void*>(word(self,12));
-    word(self)=reinterpret_cast<U>(core::contact_group_table_006f4678);
+    word(self)=nr::platform::ptr_to_u32(core::contact_group_table_006f4678);
     while(cursor) {
         void* const anchor=reinterpret_cast<void*>(word(cursor,8));
         const U table=word(cursor);
@@ -207,7 +208,7 @@ void __fastcall release_collision_query_group_00517c5a(void* object,void*) {
         reinterpret_cast<Delete>(word(reinterpret_cast<void*>(table)))(current,nullptr,1);
     }
     word(self,16)=0;
-    word(self)=reinterpret_cast<U>(collision_base_table_006ee630);
+    word(self)=nr::platform::ptr_to_u32(collision_base_table_006ee630);
 }
 
 // Main 00519620, 30 bytes. Read the delete byte after both child chains.
@@ -233,7 +234,7 @@ void* __fastcall delete_collision_query_part_00519700(void* object,void*,U) {
     auto* home=reinterpret_cast<volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
     const std::uint8_t flags=*home;
     void* const self=object;
-    word(self)=reinterpret_cast<U>(collision_part_base_table_006ee620);
+    word(self)=nr::platform::ptr_to_u32(collision_part_base_table_006ee620);
     if(flags&1u)return_collision_query_record_0051717a(self);
     return self;
 }
@@ -243,7 +244,7 @@ void* __fastcall delete_collision_query_part_00519720(void* object,void*,U) {
     auto* home=reinterpret_cast<volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
     const std::uint8_t flags=*home;
     void* const self=object;
-    word(self)=reinterpret_cast<U>(collision_part_base_table_006ee620);
+    word(self)=nr::platform::ptr_to_u32(collision_part_base_table_006ee620);
     if(flags&1u)return_collision_query_record_0051721a(self,0x4c);
     return self;
 }
@@ -253,7 +254,7 @@ void* __fastcall delete_collision_query_part_00519760(void* object,void*,U) {
     auto* home=reinterpret_cast<volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
     const std::uint8_t flags=*home;
     void* const self=object;
-    word(self)=reinterpret_cast<U>(collision_part_base_table_006ee620);
+    word(self)=nr::platform::ptr_to_u32(collision_part_base_table_006ee620);
     if(flags&1u)return_collision_query_record_005173fa(self);
     return self;
 }
@@ -263,7 +264,7 @@ void* __fastcall delete_collision_query_part_00519780(void* object,void*,U) {
     auto* home=reinterpret_cast<volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
     const std::uint8_t flags=*home;
     void* const self=object;
-    word(self)=reinterpret_cast<U>(collision_part_base_table_006ee620);
+    word(self)=nr::platform::ptr_to_u32(collision_part_base_table_006ee620);
     if(flags&1u)return_collision_query_record_005174ca(self);
     return self;
 }
@@ -273,7 +274,7 @@ void* __fastcall delete_collision_query_part_005197a0(void* object,void*,U) {
     auto* home=reinterpret_cast<volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
     const std::uint8_t flags=*home;
     void* const self=object;
-    word(self)=reinterpret_cast<U>(collision_part_base_table_006ee620);
+    word(self)=nr::platform::ptr_to_u32(collision_part_base_table_006ee620);
     if(flags&1u)return_collision_query_record_0051759a(self);
     return self;
 }
@@ -283,7 +284,7 @@ void* __fastcall delete_collision_query_part_005197d0(void* object,void*,U) {
     auto* home=reinterpret_cast<volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
     const std::uint8_t flags=*home;
     void* const self=object;
-    word(self)=reinterpret_cast<U>(collision_part_base_table_006ee620);
+    word(self)=nr::platform::ptr_to_u32(collision_part_base_table_006ee620);
     if(flags&1u)return_collision_query_record_0051766a(self);
     return self;
 }

@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_profile_heap_backends.h"
 #include <intrin.h>
 
@@ -6,7 +7,7 @@ namespace nr::physics {
 __declspec(noinline) void* __cdecl rts_profile_small_heap_find_1001cea4(void*) {
     using Word = std::uint32_t;
     const Word count = *reinterpret_cast<const volatile Word*>(&rts_profile_small_heap_count_1005923c);
-    Word entry = reinterpret_cast<Word>(*reinterpret_cast<void* volatile*>(&rts_profile_small_heap_entries_10059240));
+    Word entry = nr::physics::rts_ptr_to_u32(*reinterpret_cast<void* volatile*>(&rts_profile_small_heap_entries_10059240));
     const Word end = entry + count * 20u;
     auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     while (entry < end) {

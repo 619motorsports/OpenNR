@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_profile_heap_backends.h"
 #include <intrin.h>
 #include "rts_profile.h"
@@ -10,7 +11,7 @@ namespace nr::physics {
 __declspec(noinline) void __cdecl rts_profile_collect_old_pages_1001df5f(std::uint32_t) {
     using Word = std::uint32_t;
     auto* remaining = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const Word sentinel = reinterpret_cast<Word>(rts_profile_old_region_1002cf20);
+    const Word sentinel = nr::physics::rts_ptr_to_u32(rts_profile_old_region_1002cf20);
     Word node = *reinterpret_cast<const volatile Word*>(sentinel + 4u);
     for (;;) {
         if (*reinterpret_cast<const volatile Word*>(node + 0x10u) != 0xFFFFFFFFu) {
@@ -79,7 +80,7 @@ __declspec(noinline) void __thiscall SeriesProfileValue::initialize_rts_100127b0
     std::int32_t, const char*, const char*, const char*, std::int32_t, std::int32_t) {
     using U = std::uint32_t;
     auto* home = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
-    const U address = reinterpret_cast<U>(this);
+    const U address = nr::physics::rts_ptr_to_u32(this);
     rts_unregister_profile_10010a20(this);
     const U file = home[0];
     const U section = home[1];

@@ -69,8 +69,15 @@ extern "C" std::uint8_t lap_crt_data_0075d45c[];
 #pragma comment(linker, "/alternatename:_lap_crt_data_0075d45c=?multibyte_width_0075d45c@core@nr2003@@3HA")
 extern "C" std::uint8_t lap_crt_data_00fafca4[];
 #pragma comment(linker, "/alternatename:_lap_crt_data_00fafca4=?crt_environment_ready_00fafca4@core@nr2003@@3HA")
+#ifdef _WIN32
 extern "C" std::uint8_t lap_crt_data_00f9f21c[];
 #pragma comment(linker, "/alternatename:_lap_crt_data_00f9f21c=?crt_environment_vector_00f9f21c@core@nr2003@@3PAPADA")
+#else
+} // namespace nr2003::menus
+namespace nr2003::core { extern char** crt_environment_vector_00f9f21c; }
+namespace nr2003::menus {
+#define lap_crt_data_00f9f21c (&::nr2003::core::crt_environment_vector_00f9f21c)
+#endif
 extern "C" std::uint8_t lap_crt_data_00f9f224[];
 extern "C" std::uint8_t lap_crt_data_00fae910[];
 #pragma comment(linker, "/alternatename:_lap_crt_data_00fae910=?crt_multibyte_codepage_00fae910@core@nr2003@@3IA")

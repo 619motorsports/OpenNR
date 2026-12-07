@@ -1,4 +1,4 @@
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This unit requires the extended x87 compiler rule.
 #endif
 
@@ -33,7 +33,11 @@ constexpr float pit_enter_acceleration_scale_006f39d0 =
 constexpr float pit_enter_response_floor_006ec020 =
     __builtin_bit_cast(float, 0x3f666666u);
 
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] Packed {
+#else
+template <class T> struct [[gnu::may_alias]] Packed {
+#endif
   T value;
 };
 

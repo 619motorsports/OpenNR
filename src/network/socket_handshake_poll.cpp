@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "socket_handshake.h"
 #include "crc32.h"
 
@@ -20,7 +21,7 @@ bool __cdecl poll_socket_handshake_005c6f30() {
         char packet[0x308];
         Word length;
         do {
-            const Word slot = reinterpret_cast<Word>(sockets_00f48b60) + index * 4u;
+            const Word slot = nr::platform::ptr_to_u32(sockets_00f48b60) + index * 4u;
             const SOCKET socket = *reinterpret_cast<const volatile Word*>(slot);
             const int status = ioctl_native_socket_006c377c(
                 socket, 0x4004667F, &available);

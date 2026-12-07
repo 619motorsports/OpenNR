@@ -4,7 +4,7 @@
 #include "physics/model_wear.h"
 #include <cstring>
 
-#if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__))
 #error Recorded race ranking requires the Clang i386 x87 compiler rule.
 #endif
 #pragma STDC FENV_ACCESS ON

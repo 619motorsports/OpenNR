@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #pragma runtime_checks("", off)
 #include "layout_scroll_group.h"
 #include <intrin.h>
@@ -18,7 +19,7 @@ __declspec(noinline) void* __fastcall initialize_layout_control_00606d40(void* g
     saved.first_slider = nullptr;
     for (;;) {
         if (field<std::uint8_t>(saved.record, 0) == 0) break;
-        saved.record = reinterpret_cast<void*>(reinterpret_cast<std::uint32_t>(saved.record) + 0x471u);
+        saved.record = reinterpret_cast<void*>(nr::platform::ptr_to_u32(saved.record) + 0x471u);
         if (field<std::uint8_t>(saved.record, 0) == 0 || saved.record == nullptr) break;
         if (static_cast<std::int32_t>(field<std::int16_t>(saved.record, 0x45D)) != saved.depth) break;
         field<void*>(saved.cursor, 4) = saved.record;
@@ -66,6 +67,6 @@ std::uint32_t __fastcall attach_scroll_slider_006063e0(void* list, void*, void* 
     auto* const slot = field<void*>(list, 0x1b7);
     auto* const rows = field<void*>(slot, 0);
     field<void*>(rows, 0xa7) = slider;
-    return reinterpret_cast<std::uint32_t>(slot);
+    return nr::platform::ptr_to_u32(slot);
 }
 }

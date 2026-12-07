@@ -1,5 +1,6 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This unit requires the extended x87 compiler rule.
 #endif
 
@@ -73,7 +74,11 @@ namespace {
 using Byte = std::uint8_t;
 using Word = std::uint32_t;
 
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] Packed {
+#else
+template <class T> struct [[gnu::may_alias]] Packed {
+#endif
   T value;
 };
 
@@ -566,64 +571,64 @@ long double __thiscall stall_overlay_lookahead_00529770(Byte *, Word) {
 
 // Main 006F4B90: 27 callbacks followed by the shared lookahead.
 const MainPitStallEnterMethods pit_stall_enter_methods_006f4b90{
-    {reinterpret_cast<std::uint32_t>(&begin_pit_stall_enter_00527ec0),
-     reinterpret_cast<std::uint32_t>(&no_action_005296b0),
-     reinterpret_cast<std::uint32_t>(&zero_005296c0),
-     reinterpret_cast<std::uint32_t>(&forward_00526740),
-     reinterpret_cast<std::uint32_t>(&forward_00526770),
-     reinterpret_cast<std::uint32_t>(&forward_00526800),
-     reinterpret_cast<std::uint32_t>(&forward_00526830),
-     reinterpret_cast<std::uint32_t>(&forward_00526860),
-     reinterpret_cast<std::uint32_t>(&stall_segment_speed_00526880),
-     reinterpret_cast<std::uint32_t>(&step_pit_stall_enter_00527fb0),
-     reinterpret_cast<std::uint32_t>(&steer_pit_stall_enter_005280e0),
-     reinterpret_cast<std::uint32_t>(&speed_pit_stall_enter_00528450),
-     reinterpret_cast<std::uint32_t>(&path_is_spline_00529760),
-     reinterpret_cast<std::uint32_t>(&stall_speed_ratio_005268a0),
-     reinterpret_cast<std::uint32_t>(&stall_cubic_direction_00526ae0),
-     reinterpret_cast<std::uint32_t>(&forward_005268f0),
-     reinterpret_cast<std::uint32_t>(&forward_00526910),
-     reinterpret_cast<std::uint32_t>(&stall_overlay_lookahead_00529770),
-     reinterpret_cast<std::uint32_t>(&forward_00526930),
-     reinterpret_cast<std::uint32_t>(&stall_path_00526b50),
-     reinterpret_cast<std::uint32_t>(&stall_path_00526b60),
-     reinterpret_cast<std::uint32_t>(&stop_kind_005296d0),
-     reinterpret_cast<std::uint32_t>(&false_005296e0),
-     reinterpret_cast<std::uint32_t>(&identity_005296f0),
-     reinterpret_cast<std::uint32_t>(&identity_00529700),
-     reinterpret_cast<std::uint32_t>(&identity_00529710),
-     reinterpret_cast<std::uint32_t>(&identity_00529720)},
+    {nr::platform::ptr_to_u32(&begin_pit_stall_enter_00527ec0),
+     nr::platform::ptr_to_u32(&no_action_005296b0),
+     nr::platform::ptr_to_u32(&zero_005296c0),
+     nr::platform::ptr_to_u32(&forward_00526740),
+     nr::platform::ptr_to_u32(&forward_00526770),
+     nr::platform::ptr_to_u32(&forward_00526800),
+     nr::platform::ptr_to_u32(&forward_00526830),
+     nr::platform::ptr_to_u32(&forward_00526860),
+     nr::platform::ptr_to_u32(&stall_segment_speed_00526880),
+     nr::platform::ptr_to_u32(&step_pit_stall_enter_00527fb0),
+     nr::platform::ptr_to_u32(&steer_pit_stall_enter_005280e0),
+     nr::platform::ptr_to_u32(&speed_pit_stall_enter_00528450),
+     nr::platform::ptr_to_u32(&path_is_spline_00529760),
+     nr::platform::ptr_to_u32(&stall_speed_ratio_005268a0),
+     nr::platform::ptr_to_u32(&stall_cubic_direction_00526ae0),
+     nr::platform::ptr_to_u32(&forward_005268f0),
+     nr::platform::ptr_to_u32(&forward_00526910),
+     nr::platform::ptr_to_u32(&stall_overlay_lookahead_00529770),
+     nr::platform::ptr_to_u32(&forward_00526930),
+     nr::platform::ptr_to_u32(&stall_path_00526b50),
+     nr::platform::ptr_to_u32(&stall_path_00526b60),
+     nr::platform::ptr_to_u32(&stop_kind_005296d0),
+     nr::platform::ptr_to_u32(&false_005296e0),
+     nr::platform::ptr_to_u32(&identity_005296f0),
+     nr::platform::ptr_to_u32(&identity_00529700),
+     nr::platform::ptr_to_u32(&identity_00529710),
+     nr::platform::ptr_to_u32(&identity_00529720)},
     __builtin_bit_cast(float, 0x42accccdu)};
 
 // Main [006F4C00, 006F4C70): slot 17 still reads the Enter table's tail.
 extern const std::uint32_t pit_stall_exit_methods_006f4c00[28] = {
-    reinterpret_cast<std::uint32_t>(&begin_pit_stall_exit_00528470),
-    reinterpret_cast<std::uint32_t>(&no_action_005296b0),
-    reinterpret_cast<std::uint32_t>(&zero_005296c0),
-    reinterpret_cast<std::uint32_t>(&forward_00526740),
-    reinterpret_cast<std::uint32_t>(&forward_00526770),
-    reinterpret_cast<std::uint32_t>(&forward_00526800),
-    reinterpret_cast<std::uint32_t>(&forward_00526830),
-    reinterpret_cast<std::uint32_t>(&forward_00526860),
-    reinterpret_cast<std::uint32_t>(&stall_segment_speed_00526880),
-    reinterpret_cast<std::uint32_t>(&step_pit_stall_exit_00528570),
-    reinterpret_cast<std::uint32_t>(&steer_pit_stall_exit_005285f0),
-    reinterpret_cast<std::uint32_t>(&speed_pit_stall_exit_00528890),
-    reinterpret_cast<std::uint32_t>(&path_is_spline_00529760),
-    reinterpret_cast<std::uint32_t>(&stall_speed_ratio_005268a0),
-    reinterpret_cast<std::uint32_t>(&stall_cubic_direction_00526ae0),
-    reinterpret_cast<std::uint32_t>(&forward_005268f0),
-    reinterpret_cast<std::uint32_t>(&forward_00526910),
-    reinterpret_cast<std::uint32_t>(&stall_overlay_lookahead_00529770),
-    reinterpret_cast<std::uint32_t>(&forward_00526930),
-    reinterpret_cast<std::uint32_t>(&stall_path_00526b50),
-    reinterpret_cast<std::uint32_t>(&stall_path_00526b60),
-    reinterpret_cast<std::uint32_t>(&stop_kind_005296d0),
-    reinterpret_cast<std::uint32_t>(&false_005296e0),
-    reinterpret_cast<std::uint32_t>(&identity_005296f0),
-    reinterpret_cast<std::uint32_t>(&identity_00529700),
-    reinterpret_cast<std::uint32_t>(&identity_00529710),
-    reinterpret_cast<std::uint32_t>(&identity_00529720),
+    nr::platform::ptr_to_u32(&begin_pit_stall_exit_00528470),
+    nr::platform::ptr_to_u32(&no_action_005296b0),
+    nr::platform::ptr_to_u32(&zero_005296c0),
+    nr::platform::ptr_to_u32(&forward_00526740),
+    nr::platform::ptr_to_u32(&forward_00526770),
+    nr::platform::ptr_to_u32(&forward_00526800),
+    nr::platform::ptr_to_u32(&forward_00526830),
+    nr::platform::ptr_to_u32(&forward_00526860),
+    nr::platform::ptr_to_u32(&stall_segment_speed_00526880),
+    nr::platform::ptr_to_u32(&step_pit_stall_exit_00528570),
+    nr::platform::ptr_to_u32(&steer_pit_stall_exit_005285f0),
+    nr::platform::ptr_to_u32(&speed_pit_stall_exit_00528890),
+    nr::platform::ptr_to_u32(&path_is_spline_00529760),
+    nr::platform::ptr_to_u32(&stall_speed_ratio_005268a0),
+    nr::platform::ptr_to_u32(&stall_cubic_direction_00526ae0),
+    nr::platform::ptr_to_u32(&forward_005268f0),
+    nr::platform::ptr_to_u32(&forward_00526910),
+    nr::platform::ptr_to_u32(&stall_overlay_lookahead_00529770),
+    nr::platform::ptr_to_u32(&forward_00526930),
+    nr::platform::ptr_to_u32(&stall_path_00526b50),
+    nr::platform::ptr_to_u32(&stall_path_00526b60),
+    nr::platform::ptr_to_u32(&stop_kind_005296d0),
+    nr::platform::ptr_to_u32(&false_005296e0),
+    nr::platform::ptr_to_u32(&identity_005296f0),
+    nr::platform::ptr_to_u32(&identity_00529700),
+    nr::platform::ptr_to_u32(&identity_00529710),
+    nr::platform::ptr_to_u32(&identity_00529720),
     0};
 
 namespace {
@@ -675,7 +680,11 @@ void __cdecl cap_pit_exit_speed_00527d70(Byte *, float *, Byte);
 void __cdecl audit_pit_exit_speed_005281d0(Byte *, float *);
 
 namespace {
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] Packed {
+#else
+template <class T> struct [[gnu::may_alias]] Packed {
+#endif
   T value;
 };
 

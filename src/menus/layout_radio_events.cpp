@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_radio_group.h"
 #include "layout_text_methods.h"
 
@@ -26,7 +27,7 @@ __declspec(noinline) std::uint32_t __cdecl register_resource_event_0060e140(
     auto* root = field<void*>(resource, 0x1A9);
     auto* result = insert_layout_event_0060e1f0(root, node);
     field<void*>(resource, 0x1A9) = result;
-    return reinterpret_cast<std::uint32_t>(result);
+    return nr::platform::ptr_to_u32(result);
 }
 
 // Main 0060A0D0..0060A0E9 forwards the four native callback words.

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "core/game_server_phases.h"
 #include "core/game_server_receive.h"
@@ -99,7 +100,7 @@ __declspec(noinline) void __thiscall SessionResultTransport::
 // Main 005397D0..005397DE clears the two bytes in native order.
 __declspec(noinline) void __thiscall SessionResultTransport::
     clear_mode_flags_005397d0() {
-  const auto object = reinterpret_cast<std::uint32_t>(this);
+  const auto object = nr::platform::ptr_to_u32(this);
   *reinterpret_cast<volatile std::uint8_t *>(object + 0x1286u) = 0;
   *reinterpret_cast<volatile std::uint8_t *>(object + 0x10327u) = 0;
 }
@@ -111,7 +112,7 @@ __declspec(noinline) void
         std::uint32_t volatile index_home) {
   using Word = std::uint32_t;
   const Word index = index_home;
-  const Word base = reinterpret_cast<Word>(this) + index;
+  const Word base = nr::platform::ptr_to_u32(this) + index;
   Word field = base + 0x29276u;
   Word remaining = 9;
   do {
@@ -161,7 +162,7 @@ __declspec(noinline) void *__thiscall SessionResultTransport::grid_00539d90(
   const auto current = reinterpret_cast<Query>(query)(this);
   if (session != current)
     return nullptr;
-  return reinterpret_cast<void *>(reinterpret_cast<std::uint32_t>(this) +
+  return reinterpret_cast<void *>(nr::platform::ptr_to_u32(this) +
                                   0x10332u);
 }
 

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "session_collision_helpers.h"
 #include "core/game_server_session_transition.h"
 #include "core/crt_startup.h"
@@ -6,18 +7,18 @@ namespace nr2003::physics {
 namespace {
 using U=CollisionWord;
 volatile U& word(void* p,U offset=0) {
-    return *reinterpret_cast<volatile U*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile U*>(nr::platform::ptr_to_u32(p)+offset);
 }
 }
 
 // Main 00577AF0, 69 bytes. The native stride remains a fresh descriptor read.
 __declspec(noinline) void* __cdecl initialize_collision_pool_00577af0() {
-    U cursor=reinterpret_cast<U>(collision_link_pool_00d27b10)+16;
+    U cursor=nr::platform::ptr_to_u32(collision_link_pool_00d27b10)+16;
     U stride=0x5b;
     word(collision_link_pool_00d27b10,4)=cursor;
     word(collision_link_pool_00d27b10,8)=0xddd0;
     word(collision_link_pool_00d27b10,12)=stride;
-    const U end=reinterpret_cast<U>(collision_link_pool_00d27b10)+0xdde0;
+    const U end=nr::platform::ptr_to_u32(collision_link_pool_00d27b10)+0xdde0;
     do {
         const U next=cursor+stride;
         word(reinterpret_cast<void*>(cursor))=next;
@@ -47,7 +48,7 @@ __declspec(noinline) std::int32_t __cdecl initialize_collision_pool_storage_0057
 
 // Main 00577B70, eleven bytes. C7E788 is bank+9968, not a new owner.
 __declspec(noinline) void __cdecl publish_collision_pool_pointer_00577b70() {
-    word(core::server_model_bank_00c74e20,0x9968)=reinterpret_cast<U>(collision_link_pool_00d27b10);
+    word(core::server_model_bank_00c74e20,0x9968)=nr::platform::ptr_to_u32(collision_link_pool_00d27b10);
 }
 
 // Main 00577B60, five bytes.

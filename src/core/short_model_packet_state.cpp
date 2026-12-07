@@ -1,5 +1,5 @@
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This unit requires the extended x87 compiler rule.
 #endif
 #include "short_model_decode.h"

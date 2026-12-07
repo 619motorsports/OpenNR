@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "protected_integer_pool.h"
 #include "protected_integer_lifecycle_internal.h"
 #include "game_main.h"
@@ -22,12 +23,12 @@ __declspec(noinline) void __stdcall refill_integer_key_005a5bf0(void* destinatio
         remaining-=count*4;
         do {
             word(destination)=static_cast<U>(rdtsc_005cfcfc());
-            destination=reinterpret_cast<void*>(reinterpret_cast<U>(destination)+4);
+            destination=reinterpret_cast<void*>(nr::platform::ptr_to_u32(destination)+4);
         } while (--count);
     }
     while (remaining) {
         word<std::uint8_t>(destination)=static_cast<std::uint8_t>(rdtsc_005cfcfc());
-        destination=reinterpret_cast<void*>(reinterpret_cast<U>(destination)+1);
+        destination=reinterpret_cast<void*>(nr::platform::ptr_to_u32(destination)+1);
         --remaining;
     }
 }
@@ -86,7 +87,7 @@ __declspec(noinline) U* __fastcall free_integer_cell_005a5cd0(IntegerPool* pool,
     offset=chosen*12;
     auto* base=reinterpret_cast<void*>(word<U>(pool,8));
     const U head=word<U>(base,offset+8);
-    const U cell=reinterpret_cast<U>(cell_ptr);
+    const U cell=nr::platform::ptr_to_u32(cell_ptr);
     word(reinterpret_cast<void*>(cell))=head;
     base=reinterpret_cast<void*>(word<U>(pool,8));
     word(base,offset+8)=cell;
@@ -103,7 +104,7 @@ __declspec(noinline) U __fastcall initialize_integer_pool_005a5db0(IntegerPool* 
     available-=header;
     word(pool)=4;word(pool,4)=0;word(pool,8)=0;
     if (static_cast<std::int32_t>(available)<=0) return available;
-    U cursor=reinterpret_cast<U>(storage);word(pool,8)=cursor;cursor+=header;word(pool,4)=buckets;
+    U cursor=nr::platform::ptr_to_u32(storage);word(pool,8)=cursor;cursor+=header;word(pool,4)=buckets;
     U index=0,offset=0;
     if (static_cast<std::int32_t>(buckets)>0) do {
         ++index;

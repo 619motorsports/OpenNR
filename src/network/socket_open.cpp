@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "socket_service.h"
 #include "socket_handshake.h"
@@ -15,7 +16,7 @@ int __cdecl open_socket_list_005c6d40(SocketAddressList*) {
     const auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word addresses = home[0];
     const auto* count = reinterpret_cast<const volatile std::int32_t*>(addresses);
-    const Word sockets = reinterpret_cast<Word>(sockets_00f48b60);
+    const Word sockets = nr::platform::ptr_to_u32(sockets_00f48b60);
     std::int32_t index = 0;
     for (; index < *count; ++index) {
         const Word slot = sockets + 4u * static_cast<Word>(index);
@@ -88,7 +89,7 @@ std::uint32_t __cdecl close_socket_list_005c6ed0(SocketAddressList*) {
     Word captured = *count;
     if (static_cast<std::int32_t>(captured) > 0) {
         (void) home[0];
-        const Word sockets = reinterpret_cast<Word>(sockets_00f48b60);
+        const Word sockets = nr::platform::ptr_to_u32(sockets_00f48b60);
         std::int32_t index = 0;
         do {
             auto* const slot = reinterpret_cast<volatile Word*>(sockets + 4u * static_cast<Word>(index));

@@ -2,10 +2,15 @@
 #include "network/rts_message_format.h"
 #include <cstdarg>
 
+#ifdef _WIN32
 extern "C" void (WINAPI* volatile rts_public_exit_process_import)(UINT);
 #pragma comment(linker, "/alternatename:_rts_public_exit_process_import=__imp__ExitProcess@4")
 extern "C" decltype(&::OutputDebugStringA) volatile rts_public_output_debug_string_import;
 #pragma comment(linker, "/alternatename:_rts_public_output_debug_string_import=__imp__OutputDebugStringA@4")
+#else
+static constexpr void (WINAPI* rts_public_exit_process_import)(UINT) = &::ExitProcess;
+static constexpr decltype(&::OutputDebugStringA) rts_public_output_debug_string_import = &::OutputDebugStringA;
+#endif
 
 namespace nr::physics {
 

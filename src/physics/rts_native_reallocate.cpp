@@ -2,10 +2,15 @@
 #include "rts_native_heap_resize.h"
 #include <intrin.h>
 
+#ifdef _WIN32
 extern "C" decltype(&::HeapAlloc) volatile rts_resize_heap_alloc_import;
 extern "C" decltype(&::HeapReAlloc) volatile rts_resize_heap_realloc_import;
 #pragma comment(linker, "/alternatename:_rts_resize_heap_alloc_import=__imp__HeapAlloc@12")
 #pragma comment(linker, "/alternatename:_rts_resize_heap_realloc_import=__imp__HeapReAlloc@16")
+#else
+static constexpr decltype(&::HeapAlloc) rts_resize_heap_alloc_import = &::HeapAlloc;
+static constexpr decltype(&::HeapReAlloc) rts_resize_heap_realloc_import = &::HeapReAlloc;
+#endif
 
 namespace nr::physics {
 

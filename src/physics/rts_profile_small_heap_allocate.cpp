@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_profile_heap_backends.h"
 #include <intrin.h>
 
@@ -53,7 +54,7 @@ __declspec(noinline) void* __cdecl rts_profile_small_heap_allocate_1001d1f8(std:
                     entry += 20u;
                 }
                 if (entry == cursor) {
-                    entry = reinterpret_cast<Word>(rts_profile_create_small_region_1001d501());
+                    entry = nr::physics::rts_ptr_to_u32(rts_profile_create_small_region_1001d501());
                     home[0] = entry;
                     if (entry == 0) return nullptr;
                 }

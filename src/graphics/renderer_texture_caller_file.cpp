@@ -1,10 +1,11 @@
+#include "../platform/ptr32.h"
 #include "renderer_texture_callers.h"
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "core/series_profiles.h"
 #endif
 #include <intrin.h>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error This recovered function requires MSVC x86.
 #endif
 
@@ -64,7 +65,7 @@ __declspec(noinline) std::uint32_t __cdecl load_texture_file_005d3bb0(
     }
     auto* file = reinterpret_cast<PapyFile*>(homes[0]);
     const Word position = fileGetCurrentPosition(reinterpret_cast<::PapyFile*>(file));
-    const auto short_name = reinterpret_cast<Word>(fileShortName(reinterpret_cast<::PapyFile*>(file)));
+    const auto short_name = nr::platform::ptr_to_u32(fileShortName(reinterpret_cast<::PapyFile*>(file)));
     Word name = short_name;
     bool owned = false;
     if (position != 0) {
@@ -77,7 +78,7 @@ __declspec(noinline) std::uint32_t __cdecl load_texture_file_005d3bb0(
         } while (remaining != 0);
         void* volatile suffix_allocation;
         const Word status = _memAlloc(const_cast<void**>(&suffix_allocation), ~remaining + 15u);
-        const Word candidate = reinterpret_cast<Word>(suffix_allocation);
+        const Word candidate = nr::platform::ptr_to_u32(suffix_allocation);
         name = candidate & (0u - static_cast<Word>(status != 0));
         if (name == 0) {
             const Word count = *reinterpret_cast<const volatile Word*>(image + 4) - 1u;
@@ -100,7 +101,7 @@ __declspec(noinline) std::uint32_t __cdecl load_texture_file_005d3bb0(
         char formatted[16];
         format_position(formatted, texture_file_position_format, position);
         Word count = 0;
-        const Word suffix = reinterpret_cast<Word>(formatted);
+        const Word suffix = nr::platform::ptr_to_u32(formatted);
         while (*reinterpret_cast<const volatile Byte*>(suffix + count++) != 0) {}
         destination = name;
         while (*reinterpret_cast<const volatile Byte*>(destination) != 0) ++destination;

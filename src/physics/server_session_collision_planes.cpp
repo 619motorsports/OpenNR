@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include <cstring>
 #include <cstddef>
@@ -76,7 +77,7 @@ NR_ASSERT_LAYOUT_32((sizeof(Word) == sizeof(void*)), "");
 
 __forceinline void* delete_with_base(void* object, const Word& flags, const void* base) {
     const auto mode = reinterpret_cast<const volatile std::uint8_t&>(flags);
-    word(object) = reinterpret_cast<Word>(base);
+    word(object) = nr::platform::ptr_to_u32(base);
     if (mode & 1u) SESSION_MODEL_PROFILE(memory_free_005cfccc, ::_memFree)(object);
     return object;
 }
@@ -627,40 +628,40 @@ SESSION_MODEL_PROFILE(contact_part_plane_coefficients_005196f0, query_part_value
 
 #if defined(NR2003_SERVER_FOREGROUND)
 const Word plane_base_table_006ed620[4] = {
-    reinterpret_cast<Word>(&delete_plane_base_00434840),
-    reinterpret_cast<Word>(&pure_call_006c45d0),
-    reinterpret_cast<Word>(&pure_call_006c45d0),
-    reinterpret_cast<Word>(&pure_call_006c45d0),
+    nr::platform::ptr_to_u32(&delete_plane_base_00434840),
+    nr::platform::ptr_to_u32(&pure_call_006c45d0),
+    nr::platform::ptr_to_u32(&pure_call_006c45d0),
+    nr::platform::ptr_to_u32(&pure_call_006c45d0),
 };
 #endif
 
 // The last word closes the physical span; it is not a callable slot.
 const Word SESSION_MODEL_PROFILE(session_plane_table_006ee5ec, session_plane_table_006ed5ec)[5] = {
-    reinterpret_cast<Word>(&delete_plane_00434820),
-    reinterpret_cast<Word>(&SESSION_MODEL_PROFILE(update_plane_005755e0, update_plane_005750f0)),
-    reinterpret_cast<Word>(&SESSION_MODEL_PROFILE(transform_plane_00575560, transform_plane_00575070)),
-    reinterpret_cast<Word>(&SESSION_MODEL_PROFILE(cache_plane_005755f0, cache_plane_00575100)),
+    nr::platform::ptr_to_u32(&delete_plane_00434820),
+    nr::platform::ptr_to_u32(&SESSION_MODEL_PROFILE(update_plane_005755e0, update_plane_005750f0)),
+    nr::platform::ptr_to_u32(&SESSION_MODEL_PROFILE(transform_plane_00575560, transform_plane_00575070)),
+    nr::platform::ptr_to_u32(&SESSION_MODEL_PROFILE(cache_plane_005755f0, cache_plane_00575100)),
     0,
 };
 
 const Word SESSION_MODEL_PROFILE(session_plane_holder_table_006ee608, session_plane_holder_table_006ed608)[6] = {
-    reinterpret_cast<Word>(&delete_holder_004348a0),
-    reinterpret_cast<Word>(&query_holder_00434870),
-    reinterpret_cast<Word>(&SESSION_MODEL_PROFILE(holder_has_hit_005756d0, holder_has_hit_005751e0)),
-    reinterpret_cast<Word>(&SESSION_MODEL_PROFILE(set_holder_contact_00575720, set_holder_contact_00575230)),
-    reinterpret_cast<Word>(&SESSION_MODEL_PROFILE(set_holder_id_005756e0, set_holder_id_005751f0)),
-    reinterpret_cast<Word>(&SESSION_MODEL_PROFILE(
+    nr::platform::ptr_to_u32(&delete_holder_004348a0),
+    nr::platform::ptr_to_u32(&query_holder_00434870),
+    nr::platform::ptr_to_u32(&SESSION_MODEL_PROFILE(holder_has_hit_005756d0, holder_has_hit_005751e0)),
+    nr::platform::ptr_to_u32(&SESSION_MODEL_PROFILE(set_holder_contact_00575720, set_holder_contact_00575230)),
+    nr::platform::ptr_to_u32(&SESSION_MODEL_PROFILE(set_holder_id_005756e0, set_holder_id_005751f0)),
+    nr::platform::ptr_to_u32(&SESSION_MODEL_PROFILE(
         physics::main_collision_primitives::collision_no_contacts_00434860, physics::collision_no_contacts_00434860)),
 };
 
 #if defined(NR2003_SERVER_FOREGROUND)
 const std::uint32_t session_collision_base_table_006ed630[6] = {
-    reinterpret_cast<Word>(&delete_holder_base_004348e0),
-    reinterpret_cast<Word>(&pure_call_006c45d0),
-    reinterpret_cast<Word>(&pure_call_006c45d0),
-    reinterpret_cast<Word>(&physics::collision_no_update_004348d0),
-    reinterpret_cast<Word>(&physics::collision_no_remove_004348c0),
-    reinterpret_cast<Word>(&physics::collision_no_contacts_00434860),
+    nr::platform::ptr_to_u32(&delete_holder_base_004348e0),
+    nr::platform::ptr_to_u32(&pure_call_006c45d0),
+    nr::platform::ptr_to_u32(&pure_call_006c45d0),
+    nr::platform::ptr_to_u32(&physics::collision_no_update_004348d0),
+    nr::platform::ptr_to_u32(&physics::collision_no_remove_004348c0),
+    nr::platform::ptr_to_u32(&physics::collision_no_contacts_00434860),
 };
 
 const void *const collision_query_part_table_006f36b8[4] = {

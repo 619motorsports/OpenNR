@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "network/protocol_buffer_reader.h"
 #include "core/native_protocol_strings.h"
@@ -99,7 +100,7 @@ struct ReadBufferCatchableArray {
   const void *types[1];
 };
 } // namespace
-extern "C" extern const std::uint8_t protocol_native_view_00705d1c[];
+extern "C" const std::uint8_t protocol_native_view_00705d1c[];
 namespace {
 constexpr ReadBufferCatchableArray read_buffer_catchables{
     1, {protocol_native_view_00705d1c}};
@@ -150,13 +151,13 @@ void *__fastcall take_protocol_bytes_006514f0(void *object, void *,
 }
 // Main 00651630, 10 bytes. Only AL replaces the returned pointer bits.
 __declspec(noinline) std::uint32_t __fastcall read_protocol_byte_00651630(void* object, void* secondary) {
-    const auto address = reinterpret_cast<std::uint32_t>(take_protocol_bytes_006514f0(object, secondary, 1));
+    const auto address = nr::platform::ptr_to_u32(take_protocol_bytes_006514f0(object, secondary, 1));
     const auto value = *reinterpret_cast<const volatile std::uint8_t*>(address);
     return (address & 0xffffff00u) | value;
 }
 // Main 00651640, 11 bytes. Only AX replaces the returned pointer bits.
 __declspec(noinline) std::uint32_t __fastcall read_protocol_word_00651640(void* object, void* secondary) {
-    const auto address = reinterpret_cast<std::uint32_t>(take_protocol_bytes_006514f0(object, secondary, 2));
+    const auto address = nr::platform::ptr_to_u32(take_protocol_bytes_006514f0(object, secondary, 2));
     const auto value = *reinterpret_cast<const volatile std::uint16_t*>(address);
     return (address & 0xffff0000u) | value;
 }

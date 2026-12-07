@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "session_result_native_construction.h"
 #include <intrin.h>
 namespace nr2003::network {
@@ -106,7 +107,7 @@ __declspec(noinline) void* __thiscall SessionInterfaceCopy::model_005c1aa0(const
     using U=std::uint32_t;
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
     const U source=home[0];
-    const U target=reinterpret_cast<U>(this);
+    const U target=nr::platform::ptr_to_u32(this);
     const auto copy_word=[source,target](U offset) {
         *reinterpret_cast<volatile U*>(target+offset)=
             *reinterpret_cast<const volatile U*>(source+offset);

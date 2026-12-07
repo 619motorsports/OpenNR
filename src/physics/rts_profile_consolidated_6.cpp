@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_profile_heap_backends.h"
 #include "rts_profile.h"
 #include "rts_persistent_fields.h"
@@ -10,17 +11,17 @@ namespace nr::physics {
 // RTS 1001DF09..1001DF5E, 86 bytes. Reload links after the release callback.
 __declspec(noinline) std::uint32_t __cdecl rts_profile_release_old_region_1001df09(void* region) {
     using Word = std::uint32_t;
-    const Word node = reinterpret_cast<Word>(region);
+    const Word node = nr::physics::rts_ptr_to_u32(region);
     const Word memory = *reinterpret_cast<const volatile Word*>(node + 0x10u);
     Word result = static_cast<Word>(VirtualFree(reinterpret_cast<void*>(memory), 0, 0x8000u));
-    const Word current = reinterpret_cast<Word>(
+    const Word current = nr::physics::rts_ptr_to_u32(
         *reinterpret_cast<std::uint32_t* volatile*>(&rts_profile_old_current_1002ef40));
     if (current == node) {
         result = *reinterpret_cast<const volatile Word*>(node + 4u);
         *reinterpret_cast<std::uint32_t* volatile*>(&rts_profile_old_current_1002ef40) =
             reinterpret_cast<std::uint32_t*>(result);
     }
-    const Word sentinel = reinterpret_cast<Word>(rts_profile_old_region_1002cf20);
+    const Word sentinel = nr::physics::rts_ptr_to_u32(rts_profile_old_region_1002cf20);
     if (node != sentinel) {
         const Word previous = *reinterpret_cast<const volatile Word*>(node + 4u);
         const Word next = *reinterpret_cast<const volatile Word*>(node);
@@ -55,11 +56,11 @@ std::uint8_t __cdecl rts_unregister_profile_10010a20(nr2003::core::SeriesProfile
     if (initialized == 0)
         return 1;
     const U id = reinterpret_cast<Word*>(profile + 4u)->value;
-    const U file = reinterpret_cast<U>(rts_find_profile_file_100110f0(static_cast<std::int32_t>(id)));
+    const U file = nr::physics::rts_ptr_to_u32(rts_find_profile_file_100110f0(static_cast<std::int32_t>(id)));
     if (file == 0)
         return 0;
     const U section = reinterpret_cast<Word*>(profile + 8u)->value;
-    const U tree = reinterpret_cast<U>(rts_find_profile_section_10011180(
+    const U tree = nr::physics::rts_ptr_to_u32(rts_find_profile_section_10011180(
         reinterpret_cast<void*>(file), reinterpret_cast<const char*>(section)));
     if (tree == 0)
         return 0;

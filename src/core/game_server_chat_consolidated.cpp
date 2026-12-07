@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "game_server_chat_target.h"
 #include "crt_formatted_output.h"
@@ -229,7 +230,7 @@ std::uint64_t scan_prefix(DecodeScratch* scratch,volatile std::uint32_t* argumen
     auto* const output = reinterpret_cast<char*>(arguments[2]);
     const auto result = static_cast<std::uint32_t>(
         scan_006c4ac9(input, scratch->format, const_cast<std::uint32_t*>(arguments + 4), scratch->number, output));
-    return (static_cast<std::uint64_t>(reinterpret_cast<std::uint32_t>(output))<<32)|result;
+    return (static_cast<std::uint64_t>(nr::platform::ptr_to_u32(output))<<32)|result;
 }
 std::uint32_t __cdecl decode_body(DecodeScratch* scratch,volatile std::uint32_t* arguments) {
     auto* input=static_cast<char*>(pointer(arguments[4]));
@@ -323,11 +324,11 @@ void lower_pair(std::int32_t initial,const char* second,std::int32_t* first_resu
 std::uint32_t __cdecl decode_server_chat_005b6030(void* car_out, void* flags_out, char* text_out, std::int32_t cap, const char* input) {
     DecodeScratch scratch{};
     volatile std::uint32_t arguments[5] = {
-        reinterpret_cast<std::uint32_t>(car_out),
-        reinterpret_cast<std::uint32_t>(flags_out),
-        reinterpret_cast<std::uint32_t>(text_out),
+        nr::platform::ptr_to_u32(car_out),
+        nr::platform::ptr_to_u32(flags_out),
+        nr::platform::ptr_to_u32(text_out),
         static_cast<std::uint32_t>(cap),
-        reinterpret_cast<std::uint32_t>(input),
+        nr::platform::ptr_to_u32(input),
     };
     return decode_body(&scratch, arguments);
 }
@@ -351,7 +352,7 @@ std::uint32_t __cdecl accept_server_command_005a6710(char* text) {
 __declspec(noinline) std::uint32_t __thiscall ServerCommandRegistry::dispatch_005a6490(char* text) {
     auto* registry=this;
     if (field<std::uint8_t>(registry,0x14)) rebuild_server_commands_005a63e0(registry);
-    Key key{reinterpret_cast<std::uint32_t>(text),0,0};
+    Key key{nr::platform::ptr_to_u32(text),0,0};
     const auto bytes=length(text);
     auto* node=pointer(field<std::uint32_t>(registry,12));
     key.bytes=bytes;
@@ -377,7 +378,7 @@ __declspec(noinline) std::uint32_t __thiscall ServerCommandRegistry::dispatch_00
 
 // Main 005A6540..005A65DB, 156 bytes. Lowercase calls keep their actual two-word pending packet.
 std::uint32_t __thiscall ServerCommandKey::less_005a6540(const ServerCommandKey* right) {
-    auto raw=reinterpret_cast<std::uint32_t>(right);
+    auto raw=nr::platform::ptr_to_u32(right);
     const auto metadata=field<std::uint32_t>(this,4);
     auto* second=static_cast<char*>(pointer(field<std::uint32_t>(const_cast<ServerCommandKey*>(right))));
     auto* first=static_cast<char*>(pointer(field<std::uint32_t>(this)));

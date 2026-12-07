@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_scan.h"
 #include <cstdint>
 #include "crt_float_backends.h"
@@ -82,7 +83,7 @@ __declspec(noinline) std::uint32_t __cdecl crt_shift_mantissa_006d6c62(
     std::uint32_t* volatile value_home, std::int32_t volatile bit_home) {
     using U = std::uint32_t;
     const auto quotient = bit_home / 32;
-    U cursor = reinterpret_cast<U>(value_home);
+    U cursor = nr::platform::ptr_to_u32(value_home);
     const auto remainder = bit_home % 32;
     bit_home = bit_home & 0;
     const U shift = static_cast<U>(remainder) & 31u;
@@ -98,7 +99,7 @@ __declspec(noinline) std::uint32_t __cdecl crt_shift_mantissa_006d6c62(
     }
     U result;
     for (std::int32_t index = 2; index >= 0; --index) {
-        const U base = reinterpret_cast<U>(value_home);
+        const U base = nr::platform::ptr_to_u32(value_home);
         const U offset = static_cast<U>(index) * 4u;
         if (index >= quotient) {
             result = *reinterpret_cast<const volatile U*>(base + offset - static_cast<U>(quotient) * 4u);
@@ -131,7 +132,7 @@ __declspec(noinline) std::uint32_t __cdecl crt_shift_extended_left_006d85c5(std:
     const auto high = value[2];
     value[1] = shifted_middle;
     value[2] = (high << 1) | (middle >> 31);
-    return reinterpret_cast<std::uint32_t>(value);
+    return nr::platform::ptr_to_u32(value);
 }
 #pragma optimize("", on)
 
@@ -151,7 +152,7 @@ __declspec(noinline) std::uint32_t __cdecl crt_shift_extended_right_006d85f3(std
     const auto low = value[0];
     value[2] = high >> 1;
     value[0] = (low >> 1) | (middle << 31);
-    return reinterpret_cast<std::uint32_t>(value);
+    return nr::platform::ptr_to_u32(value);
 }
 #pragma optimize("", on)
 

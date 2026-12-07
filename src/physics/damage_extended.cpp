@@ -1,5 +1,6 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This damage provider requires the extended x87 compiler rule.
 #endif
 #include "damage_classification.h"
@@ -36,14 +37,14 @@ __forceinline bool below(float value, float threshold) {
 #if defined(NR2003_BUILD_SERVER_DAMAGE)
 __declspec(noinline) void __fastcall classify_damage_0052f5e0(void* car) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(car);
+    const Word self = nr::platform::ptr_to_u32(car);
     const auto* row = get_model_damage_00567120(*reinterpret_cast<const volatile int*>(self + 0x5b2u));
-    const Word damage = reinterpret_cast<Word>(row);
+    const Word damage = nr::platform::ptr_to_u32(row);
 #else
 __declspec(noinline) void __fastcall classify_damage_0052fad0(void* car) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(car);
-    const Word damage = reinterpret_cast<Word>(get_model_damage_00567610(
+    const Word self = nr::platform::ptr_to_u32(car);
+    const Word damage = nr::platform::ptr_to_u32(get_model_damage_00567610(
         *reinterpret_cast<const volatile int*>(self + 0x5b2u)));
 #endif
     *reinterpret_cast<volatile Word*>(self + 0x1b33u) = 0;
@@ -147,7 +148,11 @@ constexpr float base_surface_drag = 7.56199952e-5f;
 constexpr float surface_drag_limit = 0.7f;
 
 template<class T>
+#ifdef _WIN32
 struct [[gnu::packed, gnu::may_alias]] DamageField { T value; };
+#else
+struct [[gnu::may_alias]] DamageField { T value; };
+#endif
 
 template<class T>
 volatile T& damage_field(void* object, unsigned offset) {
@@ -333,7 +338,7 @@ __declspec(noinline) void __thiscall reevaluate_model_damage_0052e9b0(void* car)
 __declspec(noinline) void __fastcall update_damage(void* car) {
 #endif
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(car);
+    const Word self = nr::platform::ptr_to_u32(car);
     compute_tire_condition(car);
     compute_suspension_condition(car);
     compute_mechanical_drag(car);
@@ -357,9 +362,9 @@ __declspec(noinline) void __fastcall update_damage(void* car) {
     suspension = suspension * *reinterpret_cast<const volatile float*>(self + 0x1cfeu);
     suspension = suspension - 1.0L;
 #if defined(NR2003_BUILD_SERVER_DAMAGE)
-    const Word coefficients = reinterpret_cast<Word>(coefficient_records_00749ad8);
+    const Word coefficients = nr::platform::ptr_to_u32(coefficient_records_00749ad8);
 #else
-    const Word coefficients = reinterpret_cast<Word>(coefficient_records_0074aa70);
+    const Word coefficients = nr::platform::ptr_to_u32(coefficient_records_0074aa70);
 #endif
     suspension = suspension * *reinterpret_cast<const volatile float*>(coefficients + 0x370u);
     suspension = suspension + 1.0L;
@@ -371,7 +376,7 @@ __declspec(noinline) void __fastcall update_damage(void* car) {
     combined = combined * deceleration;
     *reinterpret_cast<volatile float*>(self + 0x1d3eu) = static_cast<float>(combined);
     using Totals = void (__cdecl*)(void*, float*, float*);
-    Totals const volatile totals = model_damage_totals_004101c0;
+    Totals const volatile totals = nr::physics::model_damage_totals_004101c0;
     totals(car, reinterpret_cast<float*>(self + 0x1d5au), reinterpret_cast<float*>(self + 0x1d5eu));
 }
 
@@ -393,10 +398,10 @@ __declspec(noinline) void __cdecl model_damage_totals_004101c0(void*, float*, fl
     if ((scale_status & 0x500u) == 0x100u) home[1] = 0x3f000000u;
     const Word car = home[0];
 #if defined(NR2003_BUILD_SERVER_DAMAGE)
-    Word value = reinterpret_cast<Word>(get_model_damage_00567120(
+    Word value = nr::platform::ptr_to_u32(get_model_damage_00567120(
         *reinterpret_cast<const volatile int*>(car + 0x5b2u))) + 0x10u;
 #else
-    Word value = reinterpret_cast<Word>(get_model_damage_00567610(
+    Word value = nr::platform::ptr_to_u32(get_model_damage_00567610(
         *reinterpret_cast<const volatile int*>(car + 0x5b2u))) + 0x10u;
 #endif
     const Word configuration = *reinterpret_cast<const volatile Word*>(car + 0x58au);

@@ -1,7 +1,7 @@
 #include "renderer_texture_image.h"
 #include "menus/bff_input.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 

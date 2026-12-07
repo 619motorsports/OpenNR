@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "lap_time_class.h"
 #include "../core/game_server_session_advance.h"
 #include <cstdarg>
@@ -156,8 +157,8 @@ std::uint32_t __cdecl lap_class_localized_report_date_formatter_00434ed0(
         ? lap_class_data_00725df4
         : lap_class_data_00725e08;
     return lap_class_crt_wide_time_formatter_wrapper_006c59ff(
-        out_addr, out_cap - 1u, reinterpret_cast<std::uint32_t>(fmt),
-        reinterpret_cast<std::uint32_t>(calendar));
+        out_addr, out_cap - 1u, nr::platform::ptr_to_u32(fmt),
+        nr::platform::ptr_to_u32(calendar));
 }
 
 // Main 00443100.

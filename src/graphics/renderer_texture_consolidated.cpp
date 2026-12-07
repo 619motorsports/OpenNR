@@ -30,7 +30,7 @@ NR_ASSERT_LAYOUT_32((offsetof(ResourceNodeBase, right) == 12), "");
 // === src/graphics/renderer_texture_cache_allocator.cpp ===
 using nr2003::core::register_exit_006c4f40;
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 
@@ -59,7 +59,7 @@ __declspec(noinline) void __cdecl cleanup_texture_node_allocator_005e49c0() {}
 #pragma optimize("", on)
 
 // === src/graphics/renderer_texture_image_cache_end.cpp ===
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 

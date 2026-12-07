@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "network/protocol_cipher_key.h"
 #include "core/native_protocol_key_string.h"
 #include "core/native_protocol_strings.h"
@@ -71,7 +72,7 @@ std::uint32_t __fastcall grow_protocol_key_string_00631160(
   data_slot = next_data;
   next_data[-1] = 0;
   next_data[length] = '\0';
-  return reinterpret_cast<std::uint32_t>(next_data);
+  return nr::platform::ptr_to_u32(next_data);
 }
 }
 #pragma runtime_checks("", restore)

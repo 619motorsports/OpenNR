@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "session_queues.h"
 #include <intrin.h>
 
@@ -5,7 +6,7 @@ namespace nr2003::network {
 
 // Main 005C2EA0..005C2EB1, 18 bytes. Publish the ring pointer in the original home.
 __declspec(noinline) std::int32_t __cdecl context_receive_used_005c2ea0(std::uint8_t* volatile context_home) {
-    const auto ring = reinterpret_cast<std::uint32_t>(context_home) + 0x11F9u;
+    const auto ring = nr::platform::ptr_to_u32(context_home) + 0x11F9u;
     context_home = reinterpret_cast<std::uint8_t*>(ring);
     return ring_used_005cfcde(context_home);
 }

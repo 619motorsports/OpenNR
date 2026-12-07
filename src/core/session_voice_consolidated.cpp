@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "session_voice_lifecycle.h"
 #include "game_session_lifecycle.h"
@@ -507,7 +508,7 @@ menus::WaveVoice* __fastcall initialize_session_voice_004f2720(menus::WaveVoice*
     clear_session_wave_buffer_004f1250(&buffer);
     using Initialize = menus::WaveVoice* (__fastcall*)(menus::WaveVoice*, void*, std::uint32_t, menus::WaveBuffer, std::uint32_t);
     reinterpret_cast<Initialize>(menus::initialize_pcm_voice_004edb70)(voice, nullptr, scale, buffer, captured_repeat);
-    const auto captured_source = reinterpret_cast<std::uint32_t>(source);
+    const auto captured_source = nr::platform::ptr_to_u32(source);
     static_cast<volatile menus::WaveVoice*>(voice)->table = const_cast<void**>(session_voice_table_006f3ba4);
     static_cast<volatile menus::WaveVoice*>(voice)->unknown_1c = captured_source;
     return voice;
@@ -520,7 +521,7 @@ menus::WaveVoice* __fastcall initialize_session_voice_004f2e10(menus::WaveVoice*
     clear_session_wave_buffer_004f1250(&buffer);
     using Initialize = menus::WaveVoice* (__fastcall*)(menus::WaveVoice*, void*, std::uint32_t, menus::WaveBuffer, std::uint32_t);
     reinterpret_cast<Initialize>(menus::initialize_pcm_voice_004edb70)(voice, nullptr, scale, buffer, captured_repeat);
-    const auto captured_source = reinterpret_cast<std::uint32_t>(source);
+    const auto captured_source = nr::platform::ptr_to_u32(source);
     static_cast<volatile menus::WaveVoice*>(voice)->table = const_cast<void**>(session_voice_table_006f3bd8);
     static_cast<volatile menus::WaveVoice*>(voice)->unknown_1c = captured_source;
     return voice;
@@ -533,7 +534,7 @@ menus::WaveVoice* __fastcall initialize_session_voice_004f2490(menus::WaveVoice*
     clear_session_wave_buffer_004f1250(&buffer);
     using Initialize = menus::WaveVoice* (__fastcall*)(menus::WaveVoice*, void*, std::uint32_t, menus::WaveBuffer, std::uint32_t);
     reinterpret_cast<Initialize>(menus::initialize_pcm_voice_004edb70)(voice, nullptr, scale, buffer, captured_repeat);
-    const auto captured_source = reinterpret_cast<std::uint32_t>(source);
+    const auto captured_source = nr::platform::ptr_to_u32(source);
     static_cast<volatile menus::WaveVoice*>(voice)->table = const_cast<void**>(session_voice_table_006f3b70);
     static_cast<volatile menus::WaveVoice*>(voice)->unknown_1c = captured_source;
     return voice;
@@ -610,13 +611,13 @@ void __fastcall dispose_source_nonmono_004f24c0(SessionSourceVoice* voice) {
 void* __fastcall attach_source_mono_004f2f10(SessionSourceVoice* voice, void*, void* provider) {
     void* result = nullptr;
     if (provider) result = reinterpret_cast<void*(__thiscall*)(void*)>((*reinterpret_cast<void** volatile*>(provider))[0])(provider);
-    static_cast<volatile SessionSourceVoice*>(voice)->unknown_1c = reinterpret_cast<std::uint32_t>(result);
+    static_cast<volatile SessionSourceVoice*>(voice)->unknown_1c = nr::platform::ptr_to_u32(result);
     return result;
 }
 void* __fastcall attach_source_nonmono_004f2590(SessionSourceVoice* voice, void*, void* provider) {
     void* result = nullptr;
     if (provider) result = reinterpret_cast<void*(__thiscall*)(void*)>((*reinterpret_cast<void** volatile*>(provider))[0])(provider);
-    static_cast<volatile SessionSourceVoice*>(voice)->unknown_1c = reinterpret_cast<std::uint32_t>(result);
+    static_cast<volatile SessionSourceVoice*>(voice)->unknown_1c = nr::platform::ptr_to_u32(result);
     return result;
 }
 // Main 004F2E70..004F2F09 and 004F24F0..004F2589.
@@ -674,7 +675,7 @@ void __fastcall dispose_source_5512_004f2750(SessionSourceVoice* voice) {
 void* __fastcall attach_source_5512_004f2820(SessionSourceVoice* voice, void*, void* provider) {
     void* result = nullptr;
     if (provider) result = reinterpret_cast<void*(__thiscall*)(void*)>((*reinterpret_cast<void** volatile*>(provider))[0])(provider);
-    static_cast<volatile SessionSourceVoice*>(voice)->unknown_1c = reinterpret_cast<std::uint32_t>(result);
+    static_cast<volatile SessionSourceVoice*>(voice)->unknown_1c = nr::platform::ptr_to_u32(result);
     return result;
 }
 // Main 004F2780..004F2819.

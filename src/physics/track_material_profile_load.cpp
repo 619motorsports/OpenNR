@@ -167,7 +167,7 @@ void reload_profile(const char* filename) { nr2003::core::load_profile_005cfd26(
 
 constexpr unsigned exponent = 3;
 constexpr unsigned profile_stride = sizeof(PhysicsFloatProfile);
-static_assert(profile_stride == 0x2e);
+NR_ASSERT_LAYOUT_32(profile_stride == 0x2e, "32-bit profile stride");
 
 void bind_scalar(PhysicsFloatProfile& target, volatile float& value) {
     const auto bits = word(&value).value;

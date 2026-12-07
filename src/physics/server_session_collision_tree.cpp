@@ -1,8 +1,9 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "menus/resource_manager.h"
 #include <intrin.h>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 
@@ -59,7 +60,7 @@ volatile Pool* tree_pool() {
 }
 
 Word cell_base() {
-    return reinterpret_cast<Word>(image_cell(pool_cells_address));
+    return nr::platform::ptr_to_u32(image_cell(pool_cells_address));
 }
 
 volatile Word& free_link(Word cell) {
@@ -112,7 +113,7 @@ __declspec(noinline) Word __fastcall rebuild_tree_pool_00519760(volatile Pool* p
 // The inlined loops at 005197E3 and 0057967D use the record address as the
 // bound and carry the last loaded stride into the terminating store.
 void link_fixed_pool(volatile Pool& pool, Word cursor) {
-    const Word end = reinterpret_cast<Word>(&pool);
+    const Word end = nr::platform::ptr_to_u32(&pool);
     Word stride = node_stride;
     do {
         free_link(cursor) = cursor + stride;
@@ -311,7 +312,7 @@ void* __fastcall erase_physical_tree_node_00519620(void* object, void*, void**, 
     }
     fields(node)->color = pool->head;
     void* const output = home[0];
-    pool->head = reinterpret_cast<Word>(node);
+    pool->head = nr::platform::ptr_to_u32(node);
     return publish(output, successor);
 }
 
@@ -348,7 +349,7 @@ void __fastcall destroy_physical_model_bank_tree_005795c0(void* object, void*, v
         }
     }
     fields(node)->color = pool->head;
-    pool->head = reinterpret_cast<Word>(node);
+    pool->head = nr::platform::ptr_to_u32(node);
     auto& count = static_cast<volatile Tree*>(object)->count;
     count = count - 1u;
 }

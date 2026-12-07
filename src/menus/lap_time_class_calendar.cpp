@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "lap_time_class_crt.h"
 
@@ -51,7 +52,7 @@ bool classified(Word byte, Word mask) {
     return (ctype_table_0075d250[byte] & mask) != 0;
 }
 
-void encode_zone_name(char* output, const wchar_t* input) {
+void encode_zone_name(char* output, const WCHAR* input) {
     BOOL substituted;
     if (WideCharToMultiByte(locale_codepage_00f9f3b8, 0x220, input, -1, output, 63,
                             nullptr, &substituted) && !substituted) {
@@ -134,7 +135,7 @@ void __cdecl lap_crt_refresh_timezone_006ce9ef() {
     daylight_start_0075d730.year = daylight_end_0075d740.year = -1;
     windows_zone_valid_00f9f280 = 0;
     auto* tz = reinterpret_cast<const char*>(lap_crt_find_environment_value_006d72fa(
-        reinterpret_cast<Word>("TZ")));
+        nr::platform::ptr_to_u32("TZ")));
     if (!tz) {
         crt_unlock_006d0297(environment_lock);
         auto& zone = windows_zone_00f9f288;
@@ -154,7 +155,7 @@ void __cdecl lap_crt_refresh_timezone_006ce9ef() {
     }
 
     if (!*tz || (previous_tz_00f9f334 && lap_crt_compare_environment_names_006d3990(
-            reinterpret_cast<Word>(tz), reinterpret_cast<Word>(previous_tz_00f9f334)) == 0)) {
+            nr::platform::ptr_to_u32(tz), nr::platform::ptr_to_u32(previous_tz_00f9f334)) == 0)) {
         crt_unlock_006d0297(environment_lock);
         return;
     }

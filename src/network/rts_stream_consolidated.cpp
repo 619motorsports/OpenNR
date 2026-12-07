@@ -580,7 +580,7 @@ std::int32_t __cdecl rts_formatter_wide_character_locked_1001cd21(char* output, 
         const auto width = *reinterpret_cast<volatile std::int32_t*>(&rts_profile_multibyte_width_1002c83c);
         const auto codepage = *reinterpret_cast<volatile std::uint32_t*>(&rts_locale_codepage);
         const auto result = WideCharToMultiByte(codepage, 0x220,
-            reinterpret_cast<const wchar_t*>(&character), 1, target, width, nullptr,
+            reinterpret_cast<LPCWSTR>(&character), 1, target, width, nullptr,
             reinterpret_cast<BOOL*>(&output));
         if (result != 0 && used_default == 0) return result;
     }

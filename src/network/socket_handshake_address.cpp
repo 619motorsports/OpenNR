@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "socket_handshake.h"
 #include <intrin.h>
 
@@ -9,7 +10,7 @@ bool __cdecl socket_address_exists_005c7050(const sockaddr*, std::uint32_t) {
     const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word length = homes[1];
     const Word address = homes[0];
-    const Word base = reinterpret_cast<Word>(socket_data_storage_00f48eb8);
+    const Word base = nr::platform::ptr_to_u32(socket_data_storage_00f48eb8);
     for (Word index = 0; index < 42; ++index) {
         const Word data = base + index * 0x42fu;
         if (*reinterpret_cast<const volatile std::uint8_t*>(data + 0xf4u) == 0) continue;

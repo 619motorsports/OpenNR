@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "wave_compressed.h"
 #include "wave_voice_pool.h"
 #include <intrin.h>
@@ -68,7 +69,7 @@ __declspec(noinline) std::uint32_t __cdecl read_compressed_callback_004f0ba0(
 
     if (block) ++static_cast<volatile WaveBlock*>(block)->references;
     const auto bytes = homes[1] * element_size;
-    const auto source = reinterpret_cast<Word>(block) + 8u + low;
+    const auto source = nr::platform::ptr_to_u32(block) + 8u + low;
     const auto destination = homes[0];
     __movsd(reinterpret_cast<unsigned long*>(destination),
         reinterpret_cast<const unsigned long*>(source), bytes / 4);

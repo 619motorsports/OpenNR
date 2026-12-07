@@ -53,7 +53,7 @@ std::uint32_t render_sound_bank_zero(
     const auto length = static_cast<std::int32_t>(resource->values_790[1]);
     long double total = 0;
     for (std::int32_t i = 0; i < length; ++i)
-        total += __builtin_bit_cast(float, reinterpret_cast<std::uintptr_t>(resource->pending[i].state));
+        total += __builtin_bit_cast(float, static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(resource->pending[i].state)));
     const float level = static_cast<float>((total > 1.0L ? 1.0L : total) * gain);
 
     if (reinterpret_cast<Active>(voice->table[9])(voice) == monoOutput) {

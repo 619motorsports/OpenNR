@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "lap_time_class.h"
 #include <cstring>
@@ -86,7 +87,7 @@ std::uint32_t __stdcall lap_class_write_localized_report_heading_0048cf00(
         lap_class_data_00f72794, 0x526Fu, wide_buf, 0x100u, narrow_buf);
 
     if (lap_class_write_html_heading_00413130(
-            file_addr, 0u, 3u, reinterpret_cast<std::uint32_t>(wide_buf), 0u) == 0) {
+            file_addr, 0u, 3u, nr::platform::ptr_to_u32(wide_buf), 0u) == 0) {
         return 0;
     }
     return lap_class_write_html_heading_terminator_00413280(file_addr) != 0 ? 1u : 0u;
@@ -105,11 +106,11 @@ std::uint32_t __fastcall lap_class_write_snapshot_table_0048d030(
     LapSnapshot snapshot;
     const auto sort_mode = static_cast<std::uint32_t>(lap_class_data_008c5f30[0]);
     reinterpret_cast<VCall2U32Fn>(vtable_of(receiver)[0x28 / 4])(
-        receiver, reinterpret_cast<std::uint32_t>(&snapshot), sort_mode);
+        receiver, nr::platform::ptr_to_u32(&snapshot), sort_mode);
 
     for (std::int32_t i = 0; i < snapshot.count; ++i) {
         if (lap_class_write_one_snapshot_row_0048d1b0(
-                file_addr, reinterpret_cast<std::uint32_t>(&snapshot.rows[i])) == 0) {
+                file_addr, nr::platform::ptr_to_u32(&snapshot.rows[i])) == 0) {
             return 0;
         }
     }
@@ -130,13 +131,13 @@ std::uint32_t __stdcall lap_class_write_table_header_0048d0f0(std::uint32_t file
     auto translate = reinterpret_cast<TranslateFn>(&lap_class_provider_005f9730);
     translate(lap_class_data_00f72794, nullptr, 0x5295u, wide_buf, 0x100u);
     if (lap_class_write_html_cell_004136f0(
-            file_addr, 0u, reinterpret_cast<std::uint32_t>(wide_buf), 0u) == 0) {
+            file_addr, 0u, nr::platform::ptr_to_u32(wide_buf), 0u) == 0) {
         return 0;
     }
 
     translate(lap_class_data_00f72794, nullptr, 0x5296u, wide_buf, 0x100u);
     if (lap_class_write_html_cell_004136f0(
-            file_addr, 0u, reinterpret_cast<std::uint32_t>(wide_buf), 0u) == 0) {
+            file_addr, 0u, nr::platform::ptr_to_u32(wide_buf), 0u) == 0) {
         return 0;
     }
 
@@ -159,7 +160,7 @@ std::uint32_t __stdcall lap_class_write_one_snapshot_row_0048d1b0(
     auto format_wide = reinterpret_cast<FormatWideFn>(&lap_class_provider_006c5990);
     format_wide(wide_buf, reinterpret_cast<const std::uint16_t*>(lap_class_data_0073c130), row->lap_index + 1u);
     if (lap_class_write_html_cell_004136f0(
-            file_addr, 0u, reinterpret_cast<std::uint32_t>(wide_buf), 0u) == 0) {
+            file_addr, 0u, nr::platform::ptr_to_u32(wide_buf), 0u) == 0) {
         return 0;
     }
 
@@ -173,7 +174,7 @@ std::uint32_t __stdcall lap_class_write_one_snapshot_row_0048d1b0(
     }
 
     if (lap_class_write_html_cell_004136f0(
-            file_addr, 0u, reinterpret_cast<std::uint32_t>(wide_buf), 0u) == 0) {
+            file_addr, 0u, nr::platform::ptr_to_u32(wide_buf), 0u) == 0) {
         return 0;
     }
     return 1u;
@@ -201,20 +202,20 @@ std::uint32_t __fastcall lap_class_write_flagged_session_description_0048d2a0(
         else if (weather_code == 3u) weather_id = 0x4879u;
 
         lap_class_byte_localized_formatter_005f99e0(
-            reinterpret_cast<std::uint32_t>(lap_class_data_00f72794),
-            weather_id, reinterpret_cast<std::uint32_t>(weather_buf), 0x50u);
+            nr::platform::ptr_to_u32(lap_class_data_00f72794),
+            weather_id, nr::platform::ptr_to_u32(weather_buf), 0x50u);
 
         auto format = reinterpret_cast<FormatFn>(&lap_class_provider_006c4f81);
         std::uint32_t lo = 0, hi = 0;
 
         split_double(static_cast<double>(*reinterpret_cast<const float*>(base + 0x2077)), lo, hi);
         lap_class_localized_duration_unit_formatting_004354d0(
-            reinterpret_cast<std::uint32_t>(wide_buf), 0x50u, lo, hi, 0u);
+            nr::platform::ptr_to_u32(wide_buf), 0x50u, lo, hi, 0u);
         format(temp_buf, reinterpret_cast<const char*>(lap_class_data_0073c148), wide_buf);
 
         split_double(static_cast<double>(*reinterpret_cast<const float*>(base + 0x207F)), lo, hi);
         lap_class_localized_normalized_compass_direction_004355b0(
-            reinterpret_cast<std::uint32_t>(wide_buf), 0x50u, lo, hi, 0u);
+            nr::platform::ptr_to_u32(wide_buf), 0x50u, lo, hi, 0u);
         format(dir_buf, reinterpret_cast<const char*>(lap_class_data_0073c14c), wide_buf);
 
         reinterpret_cast<FormatSpeedFn>(&lap_class_provider_00435150)(
@@ -226,7 +227,7 @@ std::uint32_t __fastcall lap_class_write_flagged_session_description_0048d2a0(
             weather_buf, temp_buf, dir_buf, speed_buf);
 
         if (lap_class_write_html_heading_00413130(
-                file_addr, 0u, 3u, reinterpret_cast<std::uint32_t>(wide_buf), 0u) == 0) {
+                file_addr, 0u, 3u, nr::platform::ptr_to_u32(wide_buf), 0u) == 0) {
             return 0;
         }
     }
@@ -245,25 +246,25 @@ std::uint32_t __fastcall lap_class_write_aggregate_report_and_dispatch_current_c
     reinterpret_cast<TranslateFn>(&lap_class_provider_005f9730)(
         lap_class_data_00f72794, nullptr, 0x5294u, wide_buf, 0x100u);
     if (lap_class_write_html_heading_00413130(
-            file_addr, 0u, 1u, reinterpret_cast<std::uint32_t>(wide_buf), 0u) == 0) {
+            file_addr, 0u, 1u, nr::platform::ptr_to_u32(wide_buf), 0u) == 0) {
         return 0;
     }
 
     auto localize = reinterpret_cast<FormatLocalizedFn>(&lap_class_provider_005f9900);
     localize(lap_class_data_00f72794, 0x526Du, wide_buf, 0x100u, lap_class_data_00bddd40);
     if (lap_class_write_html_heading_00413130(
-            file_addr, 0u, 3u, reinterpret_cast<std::uint32_t>(wide_buf), 0u) == 0) {
+            file_addr, 0u, 3u, nr::platform::ptr_to_u32(wide_buf), 0u) == 0) {
         return 0;
     }
 
     const std::uint32_t now = worker_clock_006c5825(nullptr);
     lap_class_localized_report_date_formatter_00434ed0(
-        reinterpret_cast<std::uint32_t>(wide_buf), 0x100u, now);
+        nr::platform::ptr_to_u32(wide_buf), 0x100u, now);
     reinterpret_cast<FormatFn>(&lap_class_provider_006c4f81)(
         narrow_buf, reinterpret_cast<const char*>(lap_class_data_0073c0d8), wide_buf);
     localize(lap_class_data_00f72794, 0x526Eu, wide_buf, 0x100u, narrow_buf);
     if (lap_class_write_html_heading_00413130(
-            file_addr, 0u, 3u, reinterpret_cast<std::uint32_t>(wide_buf), 0u) == 0) {
+            file_addr, 0u, 3u, nr::platform::ptr_to_u32(wide_buf), 0u) == 0) {
         return 0;
     }
 

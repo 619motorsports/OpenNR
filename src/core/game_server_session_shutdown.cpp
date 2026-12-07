@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 #include "game_server_session_shutdown.h"
@@ -9,7 +10,7 @@ namespace nr2003::core {
 namespace {
 using U = std::uint32_t;
 template <class T = U> volatile T &word(void *p, U offset = 0) {
-  return *reinterpret_cast<volatile T *>(reinterpret_cast<U>(p) + offset);
+  return *reinterpret_cast<volatile T *>(nr::platform::ptr_to_u32(p) + offset);
 }
 void *next_key_after_delete(void *record, void *next_record) {
   auto *lock_address = static_cast<std::uint8_t *>(record) + 12;

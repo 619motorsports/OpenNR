@@ -1,10 +1,16 @@
+#include "rts_ptr32_compat.h"
 #include "rts_profile_locale.h"
 #include <intrin.h>
 
+#ifdef _WIN32
 extern "C" decltype(&::InitializeCriticalSection) volatile rts_lock_initialize_import;
 #pragma comment(linker, "/alternatename:_rts_lock_initialize_import=__imp__InitializeCriticalSection@4")
 extern "C" decltype(&::EnterCriticalSection) volatile rts_lock_enter_import;
 #pragma comment(linker, "/alternatename:_rts_lock_enter_import=__imp__EnterCriticalSection@4")
+#else
+static constexpr decltype(&::InitializeCriticalSection) rts_lock_initialize_import = &::InitializeCriticalSection;
+static constexpr decltype(&::EnterCriticalSection) rts_lock_enter_import = &::EnterCriticalSection;
+#endif
 
 namespace nr::physics {
 
@@ -12,7 +18,7 @@ namespace nr::physics {
 void __cdecl rts_profile_lock_1001a7ec(std::int32_t) {
     using Word = std::uint32_t;
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
-    const Word slot = reinterpret_cast<Word>(rts_profile_lock_table_1002cae0) + index * 4u;
+    const Word slot = nr::physics::rts_ptr_to_u32(rts_profile_lock_table_1002cae0) + index * 4u;
     if (*reinterpret_cast<CRITICAL_SECTION* volatile*>(slot) == nullptr) {
         auto* allocation = static_cast<CRITICAL_SECTION*>(rts_profile_crt_malloc_100191be(24));
         if (!allocation) rts_profile_crt_fatal_10017da5(17);

@@ -503,7 +503,11 @@ void __cdecl poll_second_tick_005cc9e0() {
     std::uint8_t addresses[32];
     for (std::int32_t index = 0; index < discovery_socket_count_005cc2f0(); ++index) {
         const auto& socket = discovery_socket(index);
+#ifdef _WIN32
         int source_size = sizeof source;
+#else
+        socklen_t source_size = sizeof source;
+#endif
         u_long available;
         while (ioctlsocket(socket.handle, FIONREAD, &available) != SOCKET_ERROR && available != 0) {
             const int size = recvfrom(socket.handle, reinterpret_cast<char*>(packet), 256, 0, &source, &source_size);

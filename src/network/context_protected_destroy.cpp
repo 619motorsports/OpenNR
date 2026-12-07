@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "context_protected.h"
 #include "internet_client_fields.h"
 #include <intrin.h>
@@ -13,9 +14,9 @@ __declspec(noinline) void return_context_cell(std::uint32_t cell) {
     std::int32_t count = pool->bucket_count;
     if (count > 0) {
         do {
-            const U lock = reinterpret_cast<U>(pool->buckets) + offset;
+            const U lock = nr::platform::ptr_to_u32(pool->buckets) + offset;
             const bool acquired = _InterlockedIncrement(reinterpret_cast<volatile long*>(lock)) == 0;
-            const U base = reinterpret_cast<U>(pool->buckets);
+            const U base = nr::platform::ptr_to_u32(pool->buckets);
             if (acquired && client_field<std::int32_t>(reinterpret_cast<void*>(base), offset + 4u) < best) {
                 best = client_field<std::int32_t>(reinterpret_cast<void*>(base), offset + 4u);
                 selected = index;
@@ -27,14 +28,14 @@ __declspec(noinline) void return_context_cell(std::uint32_t cell) {
         } while (static_cast<std::int32_t>(index) < count);
     }
     for (;;) {
-        const U base = reinterpret_cast<U>(pool->buckets);
+        const U base = nr::platform::ptr_to_u32(pool->buckets);
         offset = selected * 12u;
         if (_InterlockedIncrement(reinterpret_cast<volatile long*>(base + offset)) == 0) break;
-        const U release = reinterpret_cast<U>(pool->buckets) + offset;
+        const U release = nr::platform::ptr_to_u32(pool->buckets) + offset;
         _InterlockedDecrement(reinterpret_cast<volatile long*>(release));
         selected = static_cast<U>(static_cast<std::int32_t>(selected + 1u) % pool->bucket_count);
     }
-    auto* bucket = reinterpret_cast<void*>(reinterpret_cast<U>(pool->buckets) + selected * 12u);
+    auto* bucket = reinterpret_cast<void*>(nr::platform::ptr_to_u32(pool->buckets) + selected * 12u);
     const U head = client_field<U>(bucket, 8);
     client_field<U>(bucket, 8) = cell;
     const U old_count = client_field<U>(bucket, 4);
@@ -47,7 +48,7 @@ __declspec(noinline) void return_context_cell(std::uint32_t cell) {
 // Main 005C21B0..005C245A returns each context's three cells in reverse context order.
 std::uint32_t __cdecl destroy_protected_contexts_005c21b0() {
     using U = std::uint32_t;
-    U address = reinterpret_cast<U>(socket_context_storage_00f0d698) + 0x33096u;
+    U address = nr::platform::ptr_to_u32(socket_context_storage_00f0d698) + 0x33096u;
     for (U remaining = 44; remaining != 0; --remaining) {
         const U third = *reinterpret_cast<const volatile U*>(address - 0x1285u);
         address -= 0x128Du;

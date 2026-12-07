@@ -2,8 +2,11 @@
 #include "rts_profile_locale_wrappers.h"
 #include <cstdlib>
 #include <intrin.h>
+#ifdef _WIN32
 #include <malloc.h>
+#endif
 
+#ifdef _WIN32
 extern "C" decltype(&::LCMapStringW) volatile rts_locale_map_w_import;
 #pragma comment(linker, "/alternatename:_rts_locale_map_w_import=__imp__LCMapStringW@24")
 extern "C" decltype(&::LCMapStringA) volatile rts_locale_map_a_import;
@@ -12,6 +15,11 @@ extern "C" decltype(&::MultiByteToWideChar) volatile rts_locale_bytes_to_wide_im
 #pragma comment(linker, "/alternatename:_rts_locale_bytes_to_wide_import=__imp__MultiByteToWideChar@24")
 extern "C" decltype(&::WideCharToMultiByte) volatile rts_locale_wide_to_bytes_import;
 #pragma comment(linker, "/alternatename:_rts_locale_wide_to_bytes_import=__imp__WideCharToMultiByte@32")
+#else
+static constexpr int (*rts_locale_map_w_import)(LCID, DWORD, LPCWSTR, int, LPWSTR, int) = &::LCMapStringW;
+static constexpr int (*rts_locale_map_a_import)(LCID, DWORD, LPCSTR, int, LPSTR, int) = &::LCMapStringA;
+static constexpr int (*rts_locale_wide_to_bytes_import)(UINT, DWORD, LPCWSTR, int, LPSTR, int, LPCSTR, LPBOOL) = &::WideCharToMultiByte;
+#endif
 
 namespace nr::physics {
 
@@ -58,7 +66,7 @@ std::int32_t __cdecl rts_crtLCMapStringA(std::uint32_t, std::uint32_t,
     if (wide_count == 0) return 0;
 
     const auto source_bytes = static_cast<Word>(wide_count) * 2u;
-    wchar_t* wide_source = static_cast<wchar_t*>(std::malloc((source_bytes + 3u) & 0xfffffffcu));
+    WCHAR* wide_source = static_cast<WCHAR*>(std::malloc((source_bytes + 3u) & 0xfffffffcu));
     auto _free_wide_source = ::nr::make_scope_exit([&]() { std::free(wide_source); });
     if (wide_source == nullptr) return 0;
     const auto fill_count = homes[3];
@@ -81,12 +89,12 @@ std::int32_t __cdecl rts_crtLCMapStringA(std::uint32_t, std::uint32_t,
         const auto flags = homes[1];
         const auto locale = homes[0];
         if (rts_locale_map_w_import(locale, flags, wide_source, wide_count,
-            reinterpret_cast<wchar_t*>(output), static_cast<int>(count)) == 0) return 0;
+            reinterpret_cast<WCHAR*>(output), static_cast<int>(count)) == 0) return 0;
         return mapped_count;
     }
 
     const auto output_bytes = static_cast<Word>(mapped_count) * 2u;
-    wchar_t* wide_output = static_cast<wchar_t*>(std::malloc((output_bytes + 3u) & 0xfffffffcu));
+    WCHAR* wide_output = static_cast<WCHAR*>(std::malloc((output_bytes + 3u) & 0xfffffffcu));
     auto _free_wide_output = ::nr::make_scope_exit([&]() { std::free(wide_output); });
     if (wide_output == nullptr) return 0;
     const auto output_flags = homes[1];

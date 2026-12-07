@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_environment.h"
 
 #pragma runtime_checks("", off)
@@ -12,17 +13,17 @@ __declspec(noinline) char* __cdecl crt_get_environment_006d0a6e() {
     Word wide = 0;
     Word narrow = 0;
     if (mode == 0) {
-        wide = reinterpret_cast<Word>(get_wide());
+        wide = nr::platform::ptr_to_u32(get_wide());
         if (wide != 0) *selected = 1;
         else {
-            narrow = reinterpret_cast<Word>(GetEnvironmentStringsA());
+            narrow = nr::platform::ptr_to_u32(GetEnvironmentStringsA());
             if (narrow == 0) return nullptr;
             *selected = 2;
         }
     }
     if (wide != 0 || mode == 1) {
         if (wide == 0) {
-            wide = reinterpret_cast<Word>(get_wide());
+            wide = nr::platform::ptr_to_u32(get_wide());
             if (wide == 0) return nullptr;
         }
         Word cursor = wide;
@@ -33,12 +34,12 @@ __declspec(noinline) char* __cdecl crt_get_environment_006d0a6e() {
             } while (*reinterpret_cast<const volatile std::uint16_t*>(cursor) != 0);
         }
         const Word units = static_cast<Word>((static_cast<std::int32_t>(cursor - wide) >> 1) + 1);
-        auto* const volatile convert = &WideCharToMultiByte;
+        int (WINAPI* const volatile convert)(UINT, DWORD, LPCWSTR, int, LPSTR, int, LPCSTR, LPBOOL) = &WideCharToMultiByte;
         const Word size = static_cast<Word>(convert(0, 0, reinterpret_cast<LPCWCH>(wide),
             static_cast<std::int32_t>(units), nullptr, 0, nullptr, nullptr));
         Word result = 0;
         if (size != 0) {
-            result = reinterpret_cast<Word>(crt_allocate_006c683a(size));
+            result = nr::platform::ptr_to_u32(crt_allocate_006c683a(size));
             if (result != 0 && convert(0, 0, reinterpret_cast<LPCWCH>(wide), static_cast<std::int32_t>(units),
                 reinterpret_cast<LPSTR>(result), static_cast<std::int32_t>(size), nullptr, nullptr) == 0) {
                 crt_free_006c6751(reinterpret_cast<void*>(result));
@@ -50,7 +51,7 @@ __declspec(noinline) char* __cdecl crt_get_environment_006d0a6e() {
     }
     if (narrow != 0 || mode == 2) {
         if (narrow == 0) {
-            narrow = reinterpret_cast<Word>(GetEnvironmentStringsA());
+            narrow = nr::platform::ptr_to_u32(GetEnvironmentStringsA());
             if (narrow == 0) return nullptr;
         }
         Word cursor = narrow;
@@ -61,7 +62,7 @@ __declspec(noinline) char* __cdecl crt_get_environment_006d0a6e() {
             } while (*reinterpret_cast<const volatile std::uint8_t*>(cursor) != 0);
         }
         const Word size = cursor - narrow + 1u;
-        const Word result = reinterpret_cast<Word>(crt_allocate_006c683a(size));
+        const Word result = nr::platform::ptr_to_u32(crt_allocate_006c683a(size));
         if (result != 0) crt_move_006d3fa0(reinterpret_cast<void*>(result), reinterpret_cast<const void*>(narrow), size);
         FreeEnvironmentStringsA(reinterpret_cast<LPCH>(narrow));
         return reinterpret_cast<char*>(result);

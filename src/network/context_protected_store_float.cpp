@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "context_protected_values.h"
 #include "internet_client_fields.h"
 #include "core/game_main.h"
@@ -21,7 +22,7 @@ __declspec(noinline) double __fastcall store_protected_float_0051c3f0(void* rece
     constexpr auto leave_lock = unlock_protected_005f58a0;
     using U = std::uint32_t;
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
-    const U self = reinterpret_cast<U>(receiver);
+    const U self = nr::platform::ptr_to_u32(receiver);
     auto* lock = reinterpret_cast<void*>(self + 12u);
     enter_lock(lock);
     U encoded = client_field<U>(receiver, 4);

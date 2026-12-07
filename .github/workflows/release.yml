@@ -415,14 +415,22 @@ jobs:
       - name: Verify Linux binaries
         run: |
           STAGE="build/OpenNR2003"
-          for bin in config librend_vk.so validate oggenc; do
+          for bin in NR2003 server config validate oggenc \
+                     librend_vk.so librts.so librendserv.so libPapyRes.so \
+                     libogg.so libvorbis.so libvorbisfile.so; do
             if [[ ! -f "${STAGE}/${bin}" ]]; then
               echo "Missing expected Linux binary: ${STAGE}/${bin}" >&2
               exit 1
             fi
           done
           ls -la "${STAGE}"
-          SDL_VIDEODRIVER=dummy "${STAGE}/config" --list-renderers
+          RENDERERS="$(SDL_VIDEODRIVER=dummy "${STAGE}/config" --list-renderers)"
+          echo "${RENDERERS}"
+          echo "${RENDERERS}" | grep -qi "vulkan"
+          if echo "${RENDERERS}" | grep -Eqi "direct3d|d3d|opengl|dx12"; then
+            echo "Unexpected non-Vulkan renderer listed on Linux!" >&2
+            exit 1
+          fi
 
       - name: Package Linux release archive and SHA256 checksums
         env:
@@ -521,14 +529,22 @@ jobs:
       - name: Verify macOS binaries and bundled MoltenVK
         run: |
           STAGE="build/OpenNR2003"
-          for bin in config librend_vk.dylib libMoltenVK.dylib validate oggenc; do
+          for bin in NR2003 server config validate oggenc \
+                     librend_vk.dylib libMoltenVK.dylib librts.dylib librendserv.dylib libPapyRes.dylib \
+                     libogg.dylib libvorbis.dylib libvorbisfile.dylib; do
             if [[ ! -f "${STAGE}/${bin}" ]]; then
               echo "Missing expected macOS binary: ${STAGE}/${bin}" >&2
               exit 1
             fi
           done
           ls -la "${STAGE}"
-          SDL_VIDEODRIVER=dummy "${STAGE}/config" --list-renderers
+          RENDERERS="$(SDL_VIDEODRIVER=dummy "${STAGE}/config" --list-renderers)"
+          echo "${RENDERERS}"
+          echo "${RENDERERS}" | grep -qi "vulkan"
+          if echo "${RENDERERS}" | grep -Eqi "direct3d|d3d|opengl|dx12"; then
+            echo "Unexpected non-Vulkan renderer listed on macOS!" >&2
+            exit 1
+          fi
 
       - name: Package macOS release archive and SHA256 checksums
         env:

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_descriptor_state.h"
 #include <intrin.h>
 
@@ -23,7 +24,7 @@ __declspec(noinline) DWORD __cdecl crt_seek_descriptor_locked_006d475f(std::int3
         return 0xffffffffu;
     }
     const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-    const auto slot = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
     const auto current = *reinterpret_cast<const volatile Word*>(slot);
     *reinterpret_cast<volatile std::uint8_t*>(current + (value & 31u) * 36u + 4u) &= 0xfdu;
     return position;

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "wave_voice_fields.h"
 #include <intrin.h>
 #include "wave_voice.h"
@@ -83,7 +84,7 @@ WaveBuffer* __fastcall initialize_empty_wave_buffer_004f1250(WaveBuffer* input) 
 }
 
 // === src/menus/wave_voice_lifetime.cpp ===
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 
@@ -226,7 +227,7 @@ __declspec(noinline) WaveVoice* __fastcall clone_mono_voice_004f2110(WaveVoice* 
     target[3] = first;
     first = source[4];
     target[2] = second;
-    target[0] = reinterpret_cast<Word>(wave_voice_table_006f3938);
+    target[0] = nr::platform::ptr_to_u32(wave_voice_table_006f3938);
     target[4] = first;
     if (first != 0) {
         _InterlockedIncrement(reinterpret_cast<volatile long*>(first));
@@ -240,8 +241,8 @@ __declspec(noinline) WaveVoice* __fastcall clone_mono_voice_004f2110(WaveVoice* 
     target[7] = first;
     first = source[9];
     target[8] = second;
-    const auto source_address = reinterpret_cast<Word>(voice);
-    const auto target_address = reinterpret_cast<Word>(result);
+    const auto source_address = nr::platform::ptr_to_u32(voice);
+    const auto target_address = nr::platform::ptr_to_u32(result);
     const auto flag = *reinterpret_cast<const volatile std::uint8_t*>(source_address + 0x28u);
     target[9] = first;
     const auto first_word = *reinterpret_cast<const volatile std::uint16_t*>(source_address + 0x29u);
@@ -251,7 +252,7 @@ __declspec(noinline) WaveVoice* __fastcall clone_mono_voice_004f2110(WaveVoice* 
     const auto final_byte = *reinterpret_cast<const volatile std::uint8_t*>(source_address + 0x2du);
     *reinterpret_cast<volatile std::uint16_t*>(target_address + 0x2bu) = second_word;
     *reinterpret_cast<volatile std::uint8_t*>(target_address + 0x2du) = final_byte;
-    target[0] = reinterpret_cast<Word>(mono_11025_voice_table_006f3b3c);
+    target[0] = nr::platform::ptr_to_u32(mono_11025_voice_table_006f3b3c);
     return result;
 }
 #pragma runtime_checks("", restore)

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "layout_column_cells.h"
 #include "layout_text_methods.h"
@@ -32,7 +33,7 @@ std::uint32_t __fastcall set_column_cell_default_00608e50(
     void* control, void*, std::int32_t row, std::int32_t column, const std::uint16_t* text) {
     auto* const slot = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(control) + 0x1B6u);
     auto* const child = *static_cast<void* const volatile*>(slot);
-    if (!child) return reinterpret_cast<std::uint32_t>(slot);
+    if (!child) return nr::platform::ptr_to_u32(slot);
     return update_column_cell_00607a10(child, nullptr, row, column, text, 4);
 }
 // Main 00608E80..00608E93. Forward to update_column_cell_00607a10 if child is present.
@@ -40,13 +41,13 @@ std::uint32_t __fastcall set_column_cell_00608e80(
     void* control, void*, std::int32_t row, std::int32_t column, const std::uint16_t* text, std::int32_t style) {
     auto* const slot = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(control) + 0x1B6u);
     auto* const child = *static_cast<void* const volatile*>(slot);
-    if (!child) return reinterpret_cast<std::uint32_t>(slot);
+    if (!child) return nr::platform::ptr_to_u32(slot);
     return update_column_cell_00607a10(child, nullptr, row, column, text, style);
 }
 // Main 00607A10..00607AB0, 161 bytes. The column home also receives the lookup output.
 __declspec(noinline) std::uint32_t __fastcall update_column_cell_00607a10(void* control, void*, std::int32_t, std::int32_t, const std::uint16_t*, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word size = *reinterpret_cast<const volatile Word*>(self + 0x47u);
     Word node;
@@ -64,7 +65,7 @@ __declspec(noinline) std::uint32_t __fastcall update_column_cell_00607a10(void* 
     if (node == self + 0x4Bu) return self + 0x4Bu;
     const Word row = homes[0];
     const Word payload = *reinterpret_cast<const volatile Word*>(node + 0x14u);
-    const Word cell = reinterpret_cast<Word>(find_column_cell_006074c0(
+    const Word cell = nr::platform::ptr_to_u32(find_column_cell_006074c0(
         reinterpret_cast<void*>(payload), nullptr, static_cast<std::int32_t>(row)));
     if (cell) {
         const Word old_text = *reinterpret_cast<const volatile Word*>(cell);
@@ -105,7 +106,7 @@ void* __fastcall find_column_cell_006074c0(void* column, void*, std::int32_t row
 // Main 006073E0..006074B4, 213 bytes. Both allocations publish through the original row home.
 __declspec(noinline) void __fastcall replace_column_cell_006073e0(void* column, void*, std::int32_t, const std::uint16_t*, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(column);
+    const Word self = nr::platform::ptr_to_u32(column);
     auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word selected = homes[0];
     if (static_cast<std::int32_t>(selected) < 0) {
@@ -474,7 +475,7 @@ std::uint32_t __fastcall insert_column_definition_00607e60(
     auto* const base = static_cast<std::uint8_t*>(child);
     const std::uint32_t entry[2] = {
         *reinterpret_cast<const volatile std::uint32_t*>(base + 0x47u),
-        reinterpret_cast<std::uint32_t>(def),
+        nr::platform::ptr_to_u32(def),
     };
     void* node_out = nullptr;
     insert_column_node_00609560(base + 0x47u, nullptr, &node_out, entry);
@@ -781,7 +782,7 @@ void* __fastcall destroy_layout_column_child_00609280(void* child, void*, std::u
 std::uint32_t __fastcall clear_column_control_child_00609080(void* control, void*) {
     auto* const slot = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(control) + 0x1B6u);
     auto* const child = *static_cast<void* const volatile*>(slot);
-    if (!child) return reinterpret_cast<std::uint32_t>(slot);
+    if (!child) return nr::platform::ptr_to_u32(slot);
     return clear_column_definitions_00607720(child, nullptr);
 }
 

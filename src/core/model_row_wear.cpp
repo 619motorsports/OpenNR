@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "model_row_condition.h"
 #include "game_main.h"
@@ -102,7 +103,7 @@ NR_ASSERT_LAYOUT_32((sizeof(ProtectedWear) == 12), "");
 
 template<class T = Word>
 volatile T& field(const void* base, Word offset = 0) {
-    return reinterpret_cast<volatile Packed<T>*>(reinterpret_cast<Word>(base) + offset)->value;
+    return reinterpret_cast<volatile Packed<T>*>(nr::platform::ptr_to_u32(base) + offset)->value;
 }
 
 float bits_to_float(Word bits) {
@@ -131,7 +132,7 @@ std::uint8_t* state(Word address) {
 // 00566D90 -> 0055A210 -> 0055A1B0. Do not use the replay selection.
 std::int32_t selected_session_kind() {
     const auto* selector = state(0xc05848);
-    const auto base = reinterpret_cast<Word>(state(0xc05a05));
+    const auto base = nr::platform::ptr_to_u32(state(0xc05a05));
     const Word packet = field(selector) == 0xffffffffu ? 0u : base + field(selector) * 8u;
     return static_cast<std::int32_t>(field<std::int16_t>(reinterpret_cast<const void*>(packet)));
 }

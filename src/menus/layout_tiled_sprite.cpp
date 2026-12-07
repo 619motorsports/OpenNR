@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_tiled_button.h"
 #include "layout_text_methods.h"
 #include "view_object_initialize.h"
@@ -28,7 +29,7 @@ __declspec(noinline) std::uint32_t __fastcall set_tiled_sprite_text_0060a9b0(voi
             const auto bytes = layout_text_length_005fa9d0(text) * 2u + 2u;
             auto* allocated = mem_allocate_005cfce4(&output, bytes) ? output : nullptr;
             field<void*>(sprite, 0x4f) = allocated;
-            raw = reinterpret_cast<std::uint32_t>(allocated);
+            raw = nr::platform::ptr_to_u32(allocated);
             if (allocated) {
                 invalidate(sprite);
                 copy_layout_text_005fa9f0(field<std::uint16_t*>(sprite, 0x4f), text);

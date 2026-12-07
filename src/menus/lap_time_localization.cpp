@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "lap_time_menu.h"
 #include "layout_text_methods.h"
 #include "../core/application.h"
@@ -91,7 +92,7 @@ std::uint32_t __cdecl widen_lap_bytes_005faa20(std::uint16_t* volatile output, c
         }
     }
     *reinterpret_cast<volatile std::uint16_t*>(target) = 0;
-    return reinterpret_cast<std::uint32_t>(next);
+    return nr::platform::ptr_to_u32(next);
 }
 #pragma optimize("", on)
 

@@ -3,7 +3,7 @@
 
 #include "x87_trig.h"
 
-#if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__))
 #error The car reset requires its Clang i386 strict80 compiler rule.
 #endif
 NR_ASSERT_X87_80();

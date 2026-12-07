@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include <cstddef>
 
@@ -391,7 +392,7 @@ constexpr double offset_average = 0x1.2492492492492p-3;
 
 __forceinline long double evaluate_offset(void* receiver, std::int32_t row, volatile Word& running) {
     const auto argument = round_float(multiply(binding_load_float(offset_float(running)), response_scale));
-    return path_response(reinterpret_cast<Word>(receiver), static_cast<Word>(row), argument);
+    return path_response(nr::platform::ptr_to_u32(receiver), static_cast<Word>(row), argument);
 }
 
 void derive_offsets(void* receiver, Word mode) {

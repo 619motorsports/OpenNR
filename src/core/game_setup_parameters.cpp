@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "crt_formatted_output.h"
 #include "embedded_car_interface.h"
@@ -1451,7 +1452,7 @@ prepare_setup_geometry_00424570(const Byte *setup) {
   const auto raw_setup = replay_field<Word>(live_config, 0x98);
 #if defined(NR2003_SERVER_FOREGROUND)
   return reinterpret_cast<EmbeddedCarGeometry *>(car + 0xc)
-      ->initialize_0051a240(reinterpret_cast<Word>(car), template_index,
+      ->initialize_0051a240(nr::platform::ptr_to_u32(car), template_index,
                             raw_setup);
 #else
   return configure_embedded_car_0051a730(car + 0xc, live_config, car,

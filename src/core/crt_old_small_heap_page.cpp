@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_old_small_heap.h"
 
 #pragma runtime_checks("", off)
@@ -7,7 +8,7 @@ namespace nr2003::core {
 __declspec(noinline) void* __cdecl allocate_old_small_page_006d2722(
     void* volatile input, std::uint32_t volatile remaining, std::uint32_t volatile requested) {
     using Word = std::uint32_t;
-    const Word page = reinterpret_cast<Word>(input);
+    const Word page = nr::platform::ptr_to_u32(input);
     const Word size = requested;
     auto* const cursor = reinterpret_cast<volatile Word*>(page);
     auto* const free_run = reinterpret_cast<volatile Word*>(page + 4u);
@@ -47,11 +48,11 @@ __declspec(noinline) void* __cdecl allocate_old_small_page_006d2722(
                 }
                 position = scan;
             } else position += tag;
-        } while (position + size < reinterpret_cast<Word>(input));
+        } while (position + size < nr::platform::ptr_to_u32(input));
     }
     position = page + 8u;
     for (;;) {
-        if (position >= first || position + size >= reinterpret_cast<Word>(input)) return nullptr;
+        if (position >= first || position + size >= nr::platform::ptr_to_u32(input)) return nullptr;
         const auto tag = *reinterpret_cast<const volatile std::uint8_t*>(position);
         if (tag == 0) {
             Word scan = position + 1u;
@@ -65,7 +66,7 @@ __declspec(noinline) void* __cdecl allocate_old_small_page_006d2722(
     }
 allocate_run:
     const Word next = position + size;
-    if (next < reinterpret_cast<Word>(input)) {
+    if (next < nr::platform::ptr_to_u32(input)) {
         *cursor = next;
         *free_run = length - size;
     } else {

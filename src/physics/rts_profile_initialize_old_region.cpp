@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_profile_heap_startup.h"
 
 namespace nr::physics {
@@ -5,17 +6,17 @@ namespace nr::physics {
 // RTS 1001DDC5..1001DF08, 324 bytes. Retain the cached reservation entry and live page limit.
 __declspec(noinline) void* __cdecl rts_profile_initialize_old_region_1001ddc5() {
     using Word = std::uint32_t;
-    const Word sentinel = reinterpret_cast<Word>(rts_profile_old_region_1002cf20);
+    const Word sentinel = nr::physics::rts_ptr_to_u32(rts_profile_old_region_1002cf20);
     Word node;
     if (*reinterpret_cast<const volatile Word*>(sentinel + 0x10u) == 0xFFFFFFFFu) {
         node = sentinel;
     } else {
         const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
-        node = reinterpret_cast<Word>(HeapAlloc(heap, 0, 0x2020u));
+        node = nr::physics::rts_ptr_to_u32(HeapAlloc(heap, 0, 0x2020u));
         if (node == 0) return nullptr;
     }
     auto volatile allocate = VirtualAlloc;
-    const Word memory = reinterpret_cast<Word>(allocate(nullptr, 0x400000u, 0x2000u, 4));
+    const Word memory = nr::physics::rts_ptr_to_u32(allocate(nullptr, 0x400000u, 0x2000u, 4));
     if (memory != 0) {
         if (allocate(reinterpret_cast<void*>(memory), 0x10000u, 0x1000u, 4) != nullptr) {
             if (node == sentinel) {

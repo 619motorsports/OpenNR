@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "view_registry_registration.h"
 #include <intrin.h>
 #include "view_registry_renderer.h"
@@ -9,7 +10,7 @@
 #include "core/task_clock_math.h"
 
 // === src/menus/view_registry_bind.cpp ===
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 
@@ -30,7 +31,7 @@ __declspec(noinline) bool __fastcall bind_registry_identity_00610da0(ViewRegistr
     if (!identity) return inserted;
     table = *reinterpret_cast<const volatile U* const volatile*>(identity);
     if (!reinterpret_cast<std::uint8_t(__thiscall*)(void*)>(table[0x5C / 4])(reinterpret_cast<void*>(identity))) return inserted;
-    const U self = reinterpret_cast<U>(registry);
+    const U self = nr::platform::ptr_to_u32(registry);
     const auto count = *reinterpret_cast<const volatile std::int32_t*>(self + 0x2419u);
     std::int32_t index = 0;
     while (index < count) {

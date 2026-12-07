@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "profile_workflow.h"
 
 namespace nr2003::menus {
@@ -22,7 +23,7 @@ __declspec(noinline) void __fastcall clear_view_parent_00609d20(void* child, voi
 // NR2003.exe 0060EAE0..0060EAFF.
 __declspec(noinline) void __cdecl remove_profile_allocation_0060eae0(void* parent, void* child) {
     if (!get_view_manager_0060ebc0()) return;
-    remove_view_allocation_event_0060f5a0(get_view_manager_0060ebc0(), nullptr, parent, reinterpret_cast<std::uint32_t>(child));
+    remove_view_allocation_event_0060f5a0(get_view_manager_0060ebc0(), nullptr, parent, nr::platform::ptr_to_u32(child));
 }
 
 // NR2003.exe 005FC530..005FC540.

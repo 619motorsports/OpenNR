@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "socket_address.h"
 #include "internet_client_fields.h"
 #include <intrin.h>
@@ -15,7 +16,7 @@ bool __cdecl find_socket_adapter_005c5130(std::int32_t*, const std::uint8_t*) {
     if (family == 0) {
         const auto count = static_cast<std::int32_t>(
             client_field<Word>(&ipv4_count_00f542d0, 0));
-        auto record = reinterpret_cast<Word>(ipv4_records_00f48490);
+        auto record = nr::platform::ptr_to_u32(ipv4_records_00f48490);
         const auto incoming = address + 4u;
         while (static_cast<std::int32_t>(found) < count) {
             const auto stored = client_field<Word>(reinterpret_cast<void*>(record), 0);
@@ -32,7 +33,7 @@ bool __cdecl find_socket_adapter_005c5130(std::int32_t*, const std::uint8_t*) {
             client_field<Word>(&ipx_count_00f542d8, 0));
         if (count > 0) {
             home[1] = address + 4u;
-            auto record = reinterpret_cast<Word>(ipx_records_00f48b98);
+            auto record = nr::platform::ptr_to_u32(ipx_records_00f48b98);
             do {
                 const auto incoming = home[1];
                 Word offset = 0;

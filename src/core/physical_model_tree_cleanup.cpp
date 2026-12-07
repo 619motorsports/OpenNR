@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "physical_model_tree_cleanup.h"
 #include "crt_startup.h"
 
@@ -7,7 +8,7 @@ namespace nr2003::core {
 namespace {
 using U=std::uint32_t;
 template<class T=U> volatile T& field(void* p,U offset=0) {
-    return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p)+offset);
 }
 }
 
@@ -45,7 +46,7 @@ void __fastcall destroy_physical_model_bank_tree_00579ab0(void* count,void*,void
     auto* pool=&physical_model_tree_pool_00fae560;
     const auto first=physical_model_tree_guard_00fa9d1a;
     if(!(first&1u)) {
-        field(pool,4)=reinterpret_cast<U>(physical_model_tree_cells_00fa9d60);
+        field(pool,4)=nr::platform::ptr_to_u32(physical_model_tree_cells_00fa9d60);
         physical_model_tree_guard_00fa9d1a=first|1u;
         field(pool,8)=0x4800;
         field(pool,12)=0x20;
@@ -54,11 +55,11 @@ void __fastcall destroy_physical_model_bank_tree_00579ab0(void* count,void*,void
         const auto second=physical_model_tree_guard_00fa9d1a;
         if(!(second&1u)) {
             physical_model_tree_guard_00fa9d1a=second|1u;
-            field(pool,4)=reinterpret_cast<U>(physical_model_tree_cells_00fa9d60);
+            field(pool,4)=nr::platform::ptr_to_u32(physical_model_tree_cells_00fa9d60);
             field(pool,8)=0x4800;
             field(pool,12)=0x20;
-            U cursor=reinterpret_cast<U>(physical_model_tree_cells_00fa9d60),stride=0x20;
-            const U end=reinterpret_cast<U>(pool);
+            U cursor=nr::platform::ptr_to_u32(physical_model_tree_cells_00fa9d60),stride=0x20;
+            const U end=nr::platform::ptr_to_u32(pool);
             do {
                 field(reinterpret_cast<void*>(cursor))=cursor+stride;
                 stride=field(pool,12);
@@ -72,7 +73,7 @@ void __fastcall destroy_physical_model_bank_tree_00579ab0(void* count,void*,void
     }
     const U previous=field(pool);
     field(node)=previous;
-    field(pool)=reinterpret_cast<U>(node);
+    field(pool)=nr::platform::ptr_to_u32(node);
     field(count)=field<U>(count)-1u;
 }
 }

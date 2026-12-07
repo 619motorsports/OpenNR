@@ -1,8 +1,9 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "short_model_decode.h"
 #include "game_server_session_control.h"
 
-#if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__))
 #error Packet fields require their Clang i386 compiler rule.
 #endif
 NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
@@ -49,6 +50,6 @@ __declspec(noinline) Word __cdecl decode_short_packet_flags_005a2f30(
         *third = 0;
         break;
     }
-    return reinterpret_cast<Word>(first);
+    return nr::platform::ptr_to_u32(first);
 }
 }

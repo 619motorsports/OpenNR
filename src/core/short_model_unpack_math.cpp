@@ -1,7 +1,7 @@
 #include "short_model_decode.h"
 #include <cmath>
 
-#if !defined(NR2003_SHORT_MODEL_INTRINSICS) || !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(NR2003_SHORT_MODEL_INTRINSICS) || !defined(_MSC_VER) || !defined(_M_IX86))
 #error Unpack math requires its MSVC x87 intrinsic profile.
 #endif
 #pragma intrinsic(tan)

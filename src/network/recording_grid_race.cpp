@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "recording_grid_internal.h"
 #include <intrin.h>
 
@@ -42,7 +43,7 @@ std::int32_t __thiscall RecordedGridView::cached_row_count_005443b0() { return w
 __declspec(noinline) double __thiscall RecordedGridView::cached_best_overall_00544410(std::int32_t*, std::int32_t*) {
     using Word = std::uint32_t;
     auto* incoming = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const Word object = reinterpret_cast<Word>(this);
+    const Word object = nr::platform::ptr_to_u32(this);
     const Word row = incoming[0];
     const Word row_value = *reinterpret_cast<const volatile Word*>(object + 0x2Cu);
     *reinterpret_cast<volatile Word*>(row) = row_value;

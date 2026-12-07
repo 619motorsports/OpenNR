@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "track_fields.h"
 #include "core/x87_trig.h"
 
@@ -45,7 +46,11 @@ using namespace nr2003::core;
 using Word = std::uint32_t;
 
 template<class T> volatile T& field(Word base, Word offset) {
+#ifdef _WIN32
     struct [[gnu::packed, gnu::may_alias]] Cell { T value; };
+#else
+    struct [[gnu::may_alias]] Cell { T value; };
+#endif
     return reinterpret_cast<volatile Cell*>(base + offset)->value;
 }
 
@@ -89,11 +94,11 @@ void set_endpoint(Word segment, Word output, Word homes, bool straight, bool end
 __declspec(noinline) void __cdecl build_track_field_005117ba(
     const void* input_arg, void* segment_arg, std::int32_t index_arg) {
     volatile Word scratch[3]{};
-    const auto homes = reinterpret_cast<Word>(scratch);
+    const auto homes = nr::platform::ptr_to_u32(scratch);
     auto& low_home = field<Word>(homes, 0);
     auto& high_home = field<Word>(homes, 8);
-    const Word input = reinterpret_cast<Word>(input_arg);
-    const Word segment = reinterpret_cast<Word>(segment_arg);
+    const Word input = nr::platform::ptr_to_u32(input_arg);
+    const Word segment = nr::platform::ptr_to_u32(segment_arg);
     const Word rows = field<Word>(input, 0x52);
     const Word index = static_cast<Word>(index_arg);
     const Word row = field<Word>(rows, index * 4 - 4);

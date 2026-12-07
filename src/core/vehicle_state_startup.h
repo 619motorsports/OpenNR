@@ -12,7 +12,7 @@ struct VehicleStateStartupWords {
   volatile std::uint32_t identifier;
 };
 NR_ASSERT_LAYOUT_32((sizeof(VehicleStateStartupWords) == 12), "");
-static_assert(alignof(VehicleStateStartupWords) == 4);
+NR_ASSERT_LAYOUT_32((alignof(VehicleStateStartupWords) == 4), "");
 NR_ASSERT_LAYOUT_32((offsetof(VehicleStateStartupWords, methods) == 0), "");
 NR_ASSERT_LAYOUT_32((offsetof(VehicleStateStartupWords, name) == 4), "");
 NR_ASSERT_LAYOUT_32((offsetof(VehicleStateStartupWords, identifier) == 8), "");

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include <cstring>
 #include "coefficient_loader.h"
@@ -253,14 +254,14 @@ void* volatile* live_path_rows() {
 void derive_path(unsigned target, int reference) {
     auto* const rows = live_path_rows();
     const auto source = reference < 0 ? nullptr : rows[reference];
-    derive_distance(rows[target], nullptr, reinterpret_cast<Word>(source));
+    derive_distance(rows[target], nullptr, nr::platform::ptr_to_u32(source));
 }
 
 bool build_path_spline(unsigned slot, void* volatile* rows, unsigned base,
                        unsigned left, unsigned right) {
-    const auto left_path = reinterpret_cast<Word>(rows[left]);
-    const auto right_path = reinterpret_cast<Word>(rows[right]);
-    const auto base_path = reinterpret_cast<Word>(rows[base]);
+    const auto left_path = nr::platform::ptr_to_u32(rows[left]);
+    const auto right_path = nr::platform::ptr_to_u32(rows[right]);
+    const auto base_path = nr::platform::ptr_to_u32(rows[base]);
     return static_cast<std::uint8_t>(
         build_spline(path_loader.splines[slot], nullptr, base_path, right_path, left_path)) != 0;
 }
@@ -329,7 +330,7 @@ Word load_track_paths(const char* track) {
         derive_path_triplet(0);
         const Word offset = count * 28u;
         auto* const rows = live_path_rows();
-        const auto end = reinterpret_cast<Word>(rows[0]) + offset;
+        const auto end = nr::platform::ptr_to_u32(rows[0]) + offset;
         scale_track_path_reference(*state.reference, *reinterpret_cast<const volatile float*>(end),
                                    *state.speed_scale);
         if (!build_path_spline(0, rows, 0, 1, 2)) success = false;

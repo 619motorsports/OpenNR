@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "track_model_lod_morph.h"
 #include "rts_persistent_fields.h"
 #include "rts_memory_allocate_internal.h"
@@ -53,9 +54,9 @@ void* __fastcall construct_lod_morph_005dd450(void* object) {
 
 // Main 005DD470..005DD49D, 46 bytes. Capture the allocation before publishing the descriptor table.
 __declspec(noinline) void __fastcall dispose_lod_morph_005dd470(void* object) {
-    const U self = reinterpret_cast<U>(object);
+    const U self = nr::platform::ptr_to_u32(object);
     const U allocation = *reinterpret_cast<const volatile U*>(self + 0x90u);
-    *reinterpret_cast<volatile U*>(self) = reinterpret_cast<U>(lod_morph_table_006f87b0);
+    *reinterpret_cast<volatile U*>(self) = nr::platform::ptr_to_u32(lod_morph_table_006f87b0);
     if (allocation != 0)
         nr2003::core::memory_free_005cfccc(reinterpret_cast<void*>(allocation));
     *reinterpret_cast<volatile U*>(self + 0x90u) = 0;
@@ -104,7 +105,7 @@ __declspec(noinline) void* __fastcall clone_lod_morph_005dd520(void* object, voi
 __declspec(noinline) U __fastcall archive_lod_morph_005e2170(void* object, void*, Archive*) {
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
     const U archive = home[0];
-    const U self = reinterpret_cast<U>(object);
+    const U self = nr::platform::ptr_to_u32(object);
     if (archive_model_morph_vertices_005e1730(object, nullptr, reinterpret_cast<Archive*>(archive)) != 1)
         return 0;
     home[0] = 1;

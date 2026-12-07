@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_heap_startup.h"
 
 #pragma runtime_checks("", off)
@@ -37,7 +38,7 @@ __declspec(noinline) void __cdecl crt_destroy_heap_006d0f82() {
         const auto handle = *heap;
         free_heap(handle, 0, reinterpret_cast<void*>(storage));
     } else if (selected_mode == 2) {
-        const Word head = reinterpret_cast<Word>(&crt_old_small_header_0075db18);
+        const Word head = nr::platform::ptr_to_u32(&crt_old_small_header_0075db18);
         Word cursor = head;
         do {
             const auto reservation = *reinterpret_cast<const volatile Word*>(cursor + 16u);

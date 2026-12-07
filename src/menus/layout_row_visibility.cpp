@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_row_visibility.h"
 #include "view_tables.h"
 namespace nr2003::menus {
@@ -8,7 +9,7 @@ __declspec(noinline) std::uint32_t __fastcall hide_row_list_00604fd0(void* group
     using Word = std::uint32_t;
     using Hide = Word (__fastcall*)(void*, void*);
     hide_view_resource_006151e0(group, nullptr);
-    const Word address = reinterpret_cast<Word>(group);
+    const Word address = nr::platform::ptr_to_u32(group);
     Word cursor = *reinterpret_cast<const volatile Word*>(address + 0xbbu);
     const Word count = *reinterpret_cast<const volatile Word*>(address + 0xafu);
     const Word end = cursor + 4u * count;
@@ -32,7 +33,7 @@ __declspec(noinline) std::uint32_t __fastcall show_row_list_00605000(void* group
     using Move = void (__fastcall*)(void*, void*, Word, Word);
     using Show = Word (__fastcall*)(void*, void*);
     show_view_resource_00615200(group, nullptr);
-    const Word address = reinterpret_cast<Word>(group);
+    const Word address = nr::platform::ptr_to_u32(group);
     const Word index = *reinterpret_cast<const volatile Word*>(address + 0x5bu);
     Word entry;
     if (static_cast<std::int32_t>(index) >= 0 &&

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_sort.h"
 #include "crt_wide_copy.h"
 #include "network/recording_events.h"
@@ -63,7 +64,7 @@ constexpr auto* times_begin = snapshot + 0x18;
 constexpr std::int32_t edit_width = 0x1a;
 
 Byte* pointer(Word value) { return reinterpret_cast<Byte*>(value); }
-Word address(const void* value) { return reinterpret_cast<Word>(value); }
+Word address(const void* value) { return nr::platform::ptr_to_u32(value); }
 Byte* effect_event(const Byte* effect) { return pointer(recording_word(effect + 4)); }
 Byte* first_edit() { return pointer(recording_word(edits_begin)); }
 

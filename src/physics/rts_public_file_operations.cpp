@@ -1,13 +1,22 @@
+#include "rts_ptr32_compat.h"
 #include "../platform/msvc_alias.h"
 #include "rts_directory_operation.h"
 #include "rts_profile_command_line.h"
 #include "rts_profile_locale.h"
 #include "rts_startup_providers.h"
 
+#ifdef _WIN32
 #include <intrin.h>
 
 #if !defined(__clang__) || !defined(_M_IX86)
 #error The public file operations require the Clang i686 directory frame profile.
+#endif
+#endif
+
+#ifdef __clang__
+#define NR_RTS_MUSTTAIL [[clang::musttail]]
+#else
+#define NR_RTS_MUSTTAIL
 #endif
 
 namespace nr::physics {
@@ -23,8 +32,8 @@ NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
 template<Word Command, unsigned ArgumentCount = 1>
 __forceinline Word dispatch_file_operation(const volatile Word* homes) {
     volatile Word packet[6];
-    packet[1] = ArgumentCount != 0 ? reinterpret_cast<Word>(homes) : 0;
-    packet[2] = ArgumentCount == 2 ? reinterpret_cast<Word>(homes + 1) : 0;
+    packet[1] = ArgumentCount != 0 ? nr::physics::rts_ptr_to_u32(homes) : 0;
+    packet[2] = ArgumentCount == 2 ? nr::physics::rts_ptr_to_u32(homes + 1) : 0;
     packet[3] = 0;
     packet[4] = 0;
     packet[5] = Command;
@@ -50,7 +59,7 @@ __forceinline std::int32_t filename_digit(std::int32_t character) {
     if (static_cast<const volatile std::int32_t&>(rts_profile_multibyte_width_1002c83c) > 1)
         return rts_isctype(character, 4);
     const auto* table = static_cast<std::uint16_t* volatile&>(rts_profile_character_pointer_1002c630);
-    const auto address = reinterpret_cast<Word>(table) + 2u * static_cast<Word>(character);
+    const auto address = nr::physics::rts_ptr_to_u32(table) + 2u * static_cast<Word>(character);
     return *reinterpret_cast<const volatile std::uint8_t*>(address) & 4;
 }
 
@@ -61,7 +70,7 @@ Word __cdecl rts_file_rename_10005ce0(Word, Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         const auto destination = homes[1];
-        [[clang::musttail]] return rts_directory_raw_10005670(homes[0], destination);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10005670(homes[0], destination);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<8, 2>(homes) : 0;
 }
@@ -70,7 +79,7 @@ Word __cdecl rts_file_rename_10005ce0(Word, Word) {
 Word __cdecl rts_file_delete_10005d60(Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
-        [[clang::musttail]] return rts_directory_raw_10005690(homes[0]);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10005690(homes[0]);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<9>(homes) : 0;
 }
@@ -80,7 +89,7 @@ Word __cdecl rts_file_find_first_10005ef0(Word, Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         const auto pattern = homes[1];
-        [[clang::musttail]] return rts_directory_raw_100056b0(homes[0], pattern);
+        NR_RTS_MUSTTAIL return rts_directory_raw_100056b0(homes[0], pattern);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<10, 2>(homes) : 0;
 }
@@ -88,7 +97,7 @@ Word __cdecl rts_file_find_first_10005ef0(Word, Word) {
 Word __cdecl rts_file_find_next_10005ff0(Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
-        [[clang::musttail]] return rts_directory_raw_10005830(homes[0]);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10005830(homes[0]);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<12>(homes) : 0;
 }
@@ -97,7 +106,7 @@ Word __cdecl rts_file_find_next_10005ff0(Word) {
 Word __cdecl rts_file_mkdir_100061b0(Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
-        [[clang::musttail]] return rts_directory_raw_100058a0(homes[0]);
+        NR_RTS_MUSTTAIL return rts_directory_raw_100058a0(homes[0]);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<16>(homes) : 0;
 }
@@ -107,7 +116,7 @@ Word __cdecl rts_file_rename_dir_10006220(Word, Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         const auto destination = homes[1];
-        [[clang::musttail]] return rts_directory_raw_10005670(homes[0], destination);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10005670(homes[0], destination);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<8, 2>(homes) : 0;
 }
@@ -116,7 +125,7 @@ Word __cdecl rts_file_rename_dir_10006220(Word, Word) {
 Word __cdecl rts_file_delete_dir_10006250(Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
-        [[clang::musttail]] return rts_directory_raw_100058c0(homes[0]);
+        NR_RTS_MUSTTAIL return rts_directory_raw_100058c0(homes[0]);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<17>(homes) : 0;
 }
@@ -137,7 +146,7 @@ Word __cdecl rts_file_seek_end_10006880(Word, Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         const auto distance = homes[1];
-        [[clang::musttail]] return rts_directory_raw_10005ae0(homes[0], distance);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10005ae0(homes[0], distance);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<25, 2>(homes) : 0;
 }
@@ -146,7 +155,7 @@ Word __cdecl rts_file_seek_end_10006880(Word, Word) {
 // bits from the offending byte address or final prefix address where used.
 Word __cdecl rts_file_name_is_valid_10006b10(const char* name) {
     if (const auto* forbidden = rts_profile_find_marker_100172d0(name, rts_filename_forbidden_1002b2a4))
-        return reinterpret_cast<Word>(forbidden) & 0xffffff00u;
+        return nr::physics::rts_ptr_to_u32(forbidden) & 0xffffff00u;
 
     for (unsigned offset = 0; offset != 16; offset += 4) {
         if (rts_compare_profile_names_100180e0(name, rts_reserved_filenames_1002b2b0 + offset) == 0)
@@ -165,14 +174,14 @@ Word __cdecl rts_file_name_is_valid_10006b10(const char* name) {
         } while (end != name + 3);
         return 0;
     }
-    return (reinterpret_cast<Word>(final_prefix) & 0xffffff00u) | 1u;
+    return (nr::physics::rts_ptr_to_u32(final_prefix) & 0xffffff00u) | 1u;
 }
 
 // RTS 10007EE0. The direct path forwards the original argument.
 std::int32_t __cdecl rts_memory_change_directory_10007ee0(const char*) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
-        [[clang::musttail]] return rts_change_directory_direct_10007bb0(reinterpret_cast<const char*>(homes[0]));
+        NR_RTS_MUSTTAIL return rts_change_directory_direct_10007bb0(reinterpret_cast<const char*>(homes[0]));
     }
     return dispatch_file_operation_enabled() ? static_cast<std::int32_t>(dispatch_file_operation<1>(homes)) : 0;
 }
@@ -182,7 +191,7 @@ Word __cdecl rts_archive_find_first_10008450(Word, Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         const auto pattern = homes[1];
-        [[clang::musttail]] return rts_directory_raw_10008360(homes[0], pattern);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10008360(homes[0], pattern);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<30, 2>(homes) : 0;
 }
@@ -190,14 +199,14 @@ Word __cdecl rts_archive_find_first_10008450(Word, Word) {
 Word __cdecl rts_archive_find_next_100084d0(Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
-        [[clang::musttail]] return rts_directory_raw_10008420(homes[0]);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10008420(homes[0]);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<31>(homes) : 0;
 }
 
 Word __cdecl rts_archive_find_done_10008540() {
     if (direct_file_operation()) {
-        [[clang::musttail]] return rts_directory_raw_10008430();
+        NR_RTS_MUSTTAIL return rts_directory_raw_10008430();
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<32, 0>(nullptr) : 0;
 }

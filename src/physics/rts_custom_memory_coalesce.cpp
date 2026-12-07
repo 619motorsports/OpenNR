@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_custom_memory.h"
 #include "rts_memory_raw_transport.h"
 
@@ -14,7 +15,7 @@ RtsCustomBlock* volatile* bucket(RtsCustomRegion* region, std::int32_t index) {
 
 void write_footer(RtsCustomBlock* block, std::uint32_t tag) {
     auto* words = reinterpret_cast<volatile std::uint32_t*>(block);
-    words[((tag >> 1) & 0x7fffff) + 1] = reinterpret_cast<std::uint32_t>(block);
+    words[((tag >> 1) & 0x7fffff) + 1] = nr::physics::rts_ptr_to_u32(block);
 }
 
 void unlink_free(RtsCustomRegion* region, RtsCustomBlock* block, bool reread_next) {

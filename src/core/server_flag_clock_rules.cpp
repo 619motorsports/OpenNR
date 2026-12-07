@@ -51,7 +51,11 @@ constexpr double zero = 0.0, half = 0.5;
 constexpr float zero_float = 0.0f;
 constexpr Word unset_high = 0xbff00000u;
 
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] Cell { T value; };
+#else
+template <class T> struct [[gnu::may_alias]] Cell { T value; };
+#endif
 template <class T> const volatile T &field(const void *object, Word offset) {
   return reinterpret_cast<const volatile Cell<T> *>(
              static_cast<const Rule *>(object) + offset)->value;

@@ -9,6 +9,7 @@
 namespace nr::graphics {
 using ExitCallback = void (__cdecl*)();
 
+#ifdef _WIN32
 // These are the render server's RTS imports, not calls into another renderer.
 extern "C" {
 __declspec(dllimport) void* __fastcall rendserv_rts_profile_construct(
@@ -17,7 +18,26 @@ __declspec(dllimport) void __fastcall rendserv_rts_profile_initialize(
     void*, void*, std::int32_t, const char*, const char*, const char*, std::int32_t, std::int32_t);
 __declspec(dllimport) void __fastcall rendserv_rts_profile_uninitialize(void*);
 __declspec(dllimport) void __fastcall rendserv_rts_profile_destroy(void*);
+}
 
+#pragma comment(linker, "/alternatename:__imp_@rendserv_rts_profile_construct@32=__imp_??0ProfileValue@@QAE@HQBD00W4SaveOption@0@1@Z")
+#pragma comment(linker, "/alternatename:__imp_@rendserv_rts_profile_initialize@32=__imp_?Initialize@ProfileValue@@UAEXHQBD00W4SaveOption@1@1@Z")
+#pragma comment(linker, "/alternatename:__imp_@rendserv_rts_profile_uninitialize@4=__imp_?Uninitialize@ProfileValue@@UAEXXZ")
+#pragma comment(linker, "/alternatename:__imp_@rendserv_rts_profile_destroy@4=__imp_??1ProfileValue@@UAE@XZ")
+#else
+extern "C" {
+void* __fastcall rendserv_rts_profile_construct(
+    void* self, void* unused, std::int32_t file_id, const char* section, const char* key,
+    const char* comment, std::int32_t value_option, std::int32_t default_option);
+void __fastcall rendserv_rts_profile_initialize(
+    void* self, void* unused, std::int32_t file_id, const char* section, const char* key,
+    const char* comment, std::int32_t value_option, std::int32_t default_option);
+void __fastcall rendserv_rts_profile_uninitialize(void* self);
+void __fastcall rendserv_rts_profile_destroy(void* self);
+}
+#endif
+
+extern "C" {
 // The archive and profile tables share one render-server pure-call entry.
 void __cdecl rendserv_pure_call_10029160();
 ExitCallback __cdecl rendserv_append_exit_10029169(ExitCallback);
@@ -26,11 +46,6 @@ extern const void* const rendserv_profile_base_table_10034478[11];
 extern const void* const rendserv_profile_int_table_100351ec[13];
 std::int32_t rendserv_sun_samples_per_side_1003e910 = 8;
 }
-
-#pragma comment(linker, "/alternatename:__imp_@rendserv_rts_profile_construct@32=__imp_??0ProfileValue@@QAE@HQBD00W4SaveOption@0@1@Z")
-#pragma comment(linker, "/alternatename:__imp_@rendserv_rts_profile_initialize@32=__imp_?Initialize@ProfileValue@@UAEXHQBD00W4SaveOption@1@1@Z")
-#pragma comment(linker, "/alternatename:__imp_@rendserv_rts_profile_uninitialize@4=__imp_?Uninitialize@ProfileValue@@UAEXXZ")
-#pragma comment(linker, "/alternatename:__imp_@rendserv_rts_profile_destroy@4=__imp_??1ProfileValue@@UAE@XZ")
 
 namespace {
 #pragma pack(push, 1)

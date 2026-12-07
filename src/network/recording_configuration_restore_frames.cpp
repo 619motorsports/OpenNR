@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "core/background_configuration_file.h"
 #include <intrin.h>
 #include "core/game_background.h"
@@ -33,8 +34,8 @@ __declspec(noinline) void __cdecl reset_client_model_005631c0(std::uint32_t) {
     auto* prior = nr2003::core::server_model_interface_00562f70(index);
     if (*reinterpret_cast<const volatile Word*>(prior + 4u) != 0) unlink_client_model_00563730(prior);
     const Word offset = index * 0x15b8u;
-    const Word model = reinterpret_cast<Word>(nr2003::core::server_model_interfaces_00c12030) + offset;
-    *reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<Word>(client_model_view_00c125ca) + offset) = 1;
+    const Word model = nr::platform::ptr_to_u32(nr2003::core::server_model_interfaces_00c12030) + offset;
+    *reinterpret_cast<volatile std::uint8_t*>(nr::platform::ptr_to_u32(client_model_view_00c125ca) + offset) = 1;
     reset_model_packet_00563080(reinterpret_cast<void*>(model), 1);
     for (Word field = 0; field != 4; ++field)
         *reinterpret_cast<volatile Word*>(model + 0x120bu + field * 4u) = 0;
@@ -57,7 +58,7 @@ __declspec(noinline) void* __cdecl recorded_model_at_005aa360(std::uint32_t) {
     const auto* home = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     const std::uint32_t index = home[0];
     volatile std::uint32_t scaled = index * 695u;
-    return reinterpret_cast<void*>(reinterpret_cast<std::uint32_t>(recording_models_00e0c238) + scaled * 8u);
+    return reinterpret_cast<void*>(nr::platform::ptr_to_u32(recording_models_00e0c238) + scaled * 8u);
 }
 #pragma optimize("", on)
 }
@@ -70,11 +71,11 @@ __declspec(noinline) void __cdecl reset_recorded_model_005aa3c0(std::uint32_t) {
     auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word index = home[0];
     auto* prior = recorded_model_at_005aa360(index);
-    if (*reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(prior) + 4u) != 0)
+    if (*reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(prior) + 4u) != 0)
         unlink_recorded_model_005aa570(prior);
     const Word offset = index * 0x15b8u;
-    const Word model = reinterpret_cast<Word>(recording_models_00e0c238) + offset;
-    *reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<Word>(client_remote_model_view_00e0c7d2) + offset) = 1;
+    const Word model = nr::platform::ptr_to_u32(recording_models_00e0c238) + offset;
+    *reinterpret_cast<volatile std::uint8_t*>(nr::platform::ptr_to_u32(client_remote_model_view_00e0c7d2) + offset) = 1;
     reset_model_packet_00563080(reinterpret_cast<void*>(model), 1);
     clear_recorded_references_005632f0(reinterpret_cast<void*>(model));
 }

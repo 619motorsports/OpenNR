@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "graphics/pixels.h"
 #include "graphics/server_startup_image.h"
@@ -368,12 +369,12 @@ double rec_voice_time_004ecbb0(void *voice) {
 bool rec_next_effect_slot_00507b30(std::uint32_t *cursor) {
   std::uint32_t p = *cursor;
   if (p == 0) {
-    *cursor = reinterpret_cast<std::uint32_t>(cell(0x00b84172));
+    *cursor = nr::platform::ptr_to_u32(cell(0x00b84172));
     return true;
   }
   p += 0x10u;
   *cursor = p;
-  if (p < reinterpret_cast<std::uint32_t>(cell(0x00b84372)))
+  if (p < nr::platform::ptr_to_u32(cell(0x00b84372)))
     return true;
   *cursor = 0;
   return false;
@@ -476,7 +477,7 @@ std::uint32_t rec_schedule_effect_00507410(std::uint32_t record, std::uint32_t e
       void *holder = nullptr;
       construct_replay_voice_004ecbe0(
           &holder, nullptr, sound_obj, 0u, 3u, 0u, 0x3f800000u, 0u, 0u,
-          reinterpret_cast<std::uint32_t>(&rec_voice_done_cb_005075a0),
+          nr::platform::ptr_to_u32(&rec_voice_done_cb_005075a0),
           free_slot, 0u);
       void *cur = at<void *>(slot + 0x0c);
       if (cur != holder) {
@@ -1459,7 +1460,7 @@ std::uint32_t rec_ensure_tape_space_00505910(std::int32_t needed) {
     rec_message_queue_0055c310()->write(2, "Could not increase replay tape size.");
     return 0;
   }
-  const std::uint32_t new_alloc_addr = reinterpret_cast<std::uint32_t>(new_alloc);
+  const std::uint32_t new_alloc_addr = nr::platform::ptr_to_u32(new_alloc);
   const std::int32_t align = controller_event_alignment_005ad140(new_alloc_addr);
   const std::uint32_t new_begin = new_alloc_addr + static_cast<std::uint32_t>(align);
   const std::uint32_t old_begin = image<std::uint32_t>(0x00b6fe20);
@@ -1584,7 +1585,7 @@ std::uint32_t rec_insert_staged_event_005062a0(std::uint32_t at_end, std::uint32
                                                std::uint32_t is_embedded) {
   if (!record)
     record = image<std::uint32_t>(0x00b8d60e);
-  const std::uint32_t staging_base = reinterpret_cast<std::uint32_t>(cell(0x00b70640));
+  const std::uint32_t staging_base = nr::platform::ptr_to_u32(cell(0x00b70640));
   const std::int32_t align = controller_event_alignment_005ad140(staging_base);
   const std::uint32_t ev_src = staging_base + 8u + static_cast<std::uint32_t>(align);
   const std::uint16_t raw_len = at<std::uint16_t>(reinterpret_cast<void *>(ev_src + 2u));
@@ -1676,8 +1677,8 @@ std::uint32_t rec_insert_staged_event_005062a0(std::uint32_t at_end, std::uint32
 
 // server.exe 005AA130 / 005AA160: iterate active replay models at 0x00E0B2A8 (stride 0x15B8).
 bool rec_next_model_005aa130(std::uint32_t *cursor) {
-  const std::uint32_t base = reinterpret_cast<std::uint32_t>(cell(0x00e0b2a8));
-  const std::uint32_t end = reinterpret_cast<std::uint32_t>(cell(0x00e4c528));
+  const std::uint32_t base = nr::platform::ptr_to_u32(cell(0x00e0b2a8));
+  const std::uint32_t end = nr::platform::ptr_to_u32(cell(0x00e4c528));
   if (*cursor == 0) {
     *cursor = base;
     return true;
@@ -3678,7 +3679,7 @@ void __cdecl cmd_023_005bb260(std::uint32_t p) {
     if (::_memAlloc(&clip, byte_len) && clip) {
       image<void *>(0x00b70e41) = clip;
       std::memcpy(clip, reinterpret_cast<const void *>(lo), byte_len);
-      const std::uint32_t clip_addr = reinterpret_cast<std::uint32_t>(clip);
+      const std::uint32_t clip_addr = nr::platform::ptr_to_u32(clip);
       at<std::uint16_t>(reinterpret_cast<void *>(clip_addr + 2u)) = 0;
       const std::uint16_t hi_len = at<std::uint16_t>(reinterpret_cast<void *>(hi));
       image<std::uint32_t>(0x00b70e49) = byte_len;
@@ -3768,7 +3769,7 @@ void __cdecl cmd_024_005bb270(std::uint32_t) {
   void *clip = nullptr;
   if (::_memAlloc(&clip, byte_len) && clip) {
     image<void *>(0x00b70e41) = clip;
-    const std::uint32_t clip_addr = reinterpret_cast<std::uint32_t>(clip);
+    const std::uint32_t clip_addr = nr::platform::ptr_to_u32(clip);
     rec_clone_resources_in_range_00507ea0(lo, lo + byte_len,
                                           static_cast<std::int32_t>(clip_addr - lo));
     std::memcpy(clip, reinterpret_cast<const void *>(lo), byte_len);

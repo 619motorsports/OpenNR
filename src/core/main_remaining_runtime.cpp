@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "background_configuration_file.h"
 #include "background_state_acquire.h"
 #include "embedded_car_interface.h"
@@ -475,6 +476,7 @@ extern "C" const void *const main_collision_variant_a_vtable_006f60b4[6] = {
 #pragma comment(                                                               \
     linker,                                                                    \
     "/alternatename:?collision_variant_a_table_006f60b4@physics@nr2003@@3QBEB=_main_collision_variant_a_vtable_006f60b4")
+NR_UNIX_DATA_ALIAS("_ZN6nr20037physics34collision_variant_a_table_006f60b4E", "main_collision_variant_a_vtable_006f60b4");
 } // namespace nr2003::physics
 
 namespace nr2003::core {
@@ -2407,7 +2409,7 @@ bool next_replay_resource_005086b0(std::uint32_t *cursor) {
   auto *node = reinterpret_cast<std::uint8_t *>(*cursor);
   node = (node == nullptr) ? cell_at<std::uint8_t *>(0x00b725f2)
                            : field_at<std::uint8_t *>(node, 0x10);
-  *cursor = reinterpret_cast<std::uint32_t>(node);
+  *cursor = nr::platform::ptr_to_u32(node);
   return node != nullptr;
 }
 
@@ -2682,7 +2684,7 @@ void recompute_replay_effect_chain_00506400() {
       }
       const auto sz = field_at<std::uint16_t>(ev, 2);
       const auto pad = network::controller_event_alignment_005ad630(
-          reinterpret_cast<std::uint32_t>(ev) + sz);
+          nr::platform::ptr_to_u32(ev) + sz);
       const auto step = static_cast<std::int32_t>(sz + pad);
       rem -= step;
       ev += step;
@@ -2705,7 +2707,7 @@ std::uint32_t ensure_replay_buffer_space_00505e00(std::uint32_t need) {
     network::client_local_queue_0055c800()->write(2, "Could not increase replay tape size.");
     return 0;
   }
-  const auto align = network::controller_event_alignment_005ad630(reinterpret_cast<std::uint32_t>(raw));
+  const auto align = network::controller_event_alignment_005ad630(nr::platform::ptr_to_u32(raw));
   auto *const new_base = static_cast<std::uint8_t *>(raw) + align;
   const auto old_lo = cell_at<std::uint32_t>(0x00b70db0);
   const auto old_hi = cell_at<std::uint32_t>(0x00b70db8);
@@ -2895,7 +2897,7 @@ std::uint32_t insert_text_effect_00506bb0(std::uint32_t at_end, std::uint32_t ta
   network::notify_recording_observer_00504f30();
   wait_replay_editor_idle();
   network::begin_controller_event_00501870(0x15);
-  const auto wlen = menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<std::uint32_t>(text));
+  const auto wlen = menus::lap_crt_wide_length_006c5c1a(nr::platform::ptr_to_u32(text));
   auto *const buf = static_cast<std::uint8_t *>(network::reserve_controller_event_00501a20(wlen * 2u + 0x11u));
   if (buf != nullptr) {
     std::memset(buf, 0, 0x11u);
@@ -2929,7 +2931,7 @@ std::uint32_t delete_replay_effect_005072c0(std::uint32_t ev_addr) {
   std::int32_t rem = static_cast<std::int32_t>(field_at<std::uint16_t>(fptr, 0)) - 8;
   auto *ev = fptr + 8;
   while (rem > 0) {
-    if (reinterpret_cast<std::uint32_t>(ev) == ev_addr) {
+    if (nr::platform::ptr_to_u32(ev) == ev_addr) {
       const auto kind = field_at<std::uint16_t>(ev, 0);
       network::notify_recording_observer_00504f30();
       wait_replay_editor_idle();
@@ -2982,7 +2984,7 @@ std::uint32_t delete_replay_effect_005072c0(std::uint32_t ev_addr) {
     }
     const auto sz = field_at<std::uint16_t>(ev, 2);
     const auto pad = network::controller_event_alignment_005ad630(
-        reinterpret_cast<std::uint32_t>(ev) + sz);
+        nr::platform::ptr_to_u32(ev) + sz);
     const auto step = static_cast<std::int32_t>(sz + pad);
     rem -= step;
     ev += step;
@@ -3180,6 +3182,12 @@ void __cdecl replay_load_phase1_00500fd0(void *out_ok, void *req_ptr) {
   auto *const ok = reinterpret_cast<std::uint32_t *>(out_ok);
   const auto *const req = reinterpret_cast<const ReplayLoadRequest *>(req_ptr);
   *ok = 0;
+  const char *open_name = nullptr;
+  PapyFile *file = nullptr;
+  unsigned long id = 0, ver = 0;
+  long sz = 0;
+  std::uint8_t hdr[0x840] = {};
+  std::uint8_t wknd[0xb0] = {};
   if (req->dir != nullptr) {
     if (static_cast<int>(::fileChDir(req->dir)) == 0 &&
         !(req->mode == 1u && static_cast<int>(::fileChDir(::fileGetHomeDir())) != 0 &&
@@ -3190,20 +3198,15 @@ void __cdecl replay_load_phase1_00500fd0(void *out_ok, void *req_ptr) {
         static_cast<int>(::fileChDir("replay")) == 0)
       goto fail;
   }
-  const char *open_name = req->alt_name;
+  open_name = req->alt_name;
   if ((!open_name || open_name[0] == '\0' || !::fileExists(open_name)) &&
       req->filename && req->filename[0] != '\0' && ::fileExists(req->filename)) {
     open_name = req->filename;
   }
   if (!open_name || !::fileExists(open_name))
     goto fail;
-  PapyFile *file = nullptr;
   if (static_cast<int>(::fileOpenRead(&file, open_name)) == 0)
     goto fail;
-  unsigned long id = 0, ver = 0;
-  long sz = 0;
-  std::uint8_t hdr[0x840] = {};
-  std::uint8_t wknd[0xb0] = {};
   if (static_cast<int>(::piffReadChunkHeader(&id, &ver, &sz, file)) != 0 &&
       id == 0x52504c59ul && ver == 5ul &&
       read_replay_header_005ad650(hdr, file) != 0) {
@@ -3318,7 +3321,7 @@ std::uint32_t scan_replay_lesson_events_00505fa0() {
           break;
         const auto sz = static_cast<std::uint32_t>(field_at<std::uint16_t>(ev, 2));
         const auto pad = network::controller_event_alignment_005ad630(
-            reinterpret_cast<std::uint32_t>(ev) + sz);
+            nr::platform::ptr_to_u32(ev) + sz);
         const auto step_bytes = static_cast<std::int32_t>(sz + pad);
         if (step_bytes <= 0)
           break;
@@ -3363,6 +3366,13 @@ void __cdecl replay_load_phase2_005011a0(void *out_ok, void *req_ptr) {
   auto *const ok = reinterpret_cast<std::uint32_t *>(out_ok);
   const auto *const req = reinterpret_cast<const ReplayLoadRequest *>(req_ptr);
   *ok = 0;
+  const char *open_name = nullptr;
+  PapyFile *file = nullptr;
+  unsigned long id = 0, ver = 0;
+  long sz = 0;
+  std::uint8_t hdr[0x840] = {};
+  std::uint8_t wknd[0xb0] = {};
+  bool rec_inited = false;
   if (req->dir != nullptr) {
     if (static_cast<int>(::fileChDir(req->dir)) == 0 &&
         !(req->mode == 1u && static_cast<int>(::fileChDir(::fileGetHomeDir())) != 0 &&
@@ -3373,21 +3383,15 @@ void __cdecl replay_load_phase2_005011a0(void *out_ok, void *req_ptr) {
         static_cast<int>(::fileChDir("replay")) == 0)
       goto fail;
   }
-  const char *open_name = req->alt_name;
+  open_name = req->alt_name;
   if ((!open_name || open_name[0] == '\0' || !::fileExists(open_name)) &&
       req->filename && req->filename[0] != '\0' && ::fileExists(req->filename)) {
     open_name = req->filename;
   }
   if (!open_name || !::fileExists(open_name))
     goto fail;
-  PapyFile *file = nullptr;
   if (static_cast<int>(::fileOpenRead(&file, open_name)) == 0)
     goto fail;
-  unsigned long id = 0, ver = 0;
-  long sz = 0;
-  std::uint8_t hdr[0x840] = {};
-  std::uint8_t wknd[0xb0] = {};
-  bool rec_inited = false;
   if (static_cast<int>(::piffReadChunkHeader(&id, &ver, &sz, file)) != 0 &&
       id == 0x52504c59ul && ver == 5ul &&
       read_replay_header_005ad650(hdr, file) != 0) {
@@ -3559,7 +3563,7 @@ void __cdecl replay_save_cb_00500c40(void *out_ok, void *req_ptr) {
           field_at<std::int32_t>(hdr, 0x38) =
               field_at<std::int32_t>(background_configuration_0055a680(), 0x67);
         }
-        const auto wlen = menus::lap_crt_wide_length_006c5c1a(reinterpret_cast<std::uint32_t>(hdr + 0x3c));
+        const auto wlen = menus::lap_crt_wide_length_006c5c1a(nr::platform::ptr_to_u32(hdr + 0x3c));
         const auto hdr_sz = 0x3cu + wlen * 2u + (field_at<std::uint16_t>(hdr, 0x3c) != 0 ? 2u : 0u);
         if (static_cast<int>(::piffWriteChunk(file, 0x52504844ul, 1ul, static_cast<long>(hdr_sz), hdr)) != 0) {
           auto end_ptr = last + field_at<std::uint16_t>(reinterpret_cast<const void *>(last), 0);
@@ -3806,7 +3810,7 @@ void write_aux_pose_state(std::uint8_t *aux, float x, float y, float z,
   float zero_vel[3] = {0.0f, 0.0f, 0.0f};
   forward_track_position_005f5a30(ps, pos);
   write_track_quaternion_005f5a60(ps, quat);
-  set_track_velocity_005f5ac0(reinterpret_cast<std::uint32_t>(ps), zero_vel, zero_vel);
+  set_track_velocity_005f5ac0(nr::platform::ptr_to_u32(ps), zero_vel, zero_vel);
   field_at<float>(ps, 0x3cu) = s;
   field_at<float>(ps, 0x40u) = d;
   for (std::uint32_t i = 0; i < 9u; ++i)
@@ -4236,7 +4240,7 @@ void __cdecl cb_005bb750(std::uint32_t payload) {
       cell_at<void *>(0x00b71dd1) = clip;
       std::memcpy(clip, reinterpret_cast<const void *>(lo), cut_bytes);
       field_at<std::uint16_t>(clip, 2) = 0;
-      const auto clip_addr = reinterpret_cast<std::uint32_t>(clip);
+      const auto clip_addr = nr::platform::ptr_to_u32(clip);
       cell_at<std::uint32_t>(0x00b71dd9) = cut_bytes;
       cell_at<std::uint32_t>(0x00b71dd5) =
           clip_addr + cut_bytes - field_at<std::uint16_t>(reinterpret_cast<const void *>(hi_frame), 0);
@@ -4314,7 +4318,7 @@ void __cdecl cb_005bb760(std::uint32_t) {
   void *clip = nullptr;
   if (menus::mem_allocate_005cfce4(&clip, copy_bytes) != 0) {
     cell_at<void *>(0x00b71dd1) = clip;
-    const auto clip_addr = reinterpret_cast<std::uint32_t>(clip);
+    const auto clip_addr = nr::platform::ptr_to_u32(clip);
     clone_replay_resources_00508390(lo, lo + copy_bytes, static_cast<std::int32_t>(clip_addr - lo));
     std::memcpy(clip, reinterpret_cast<const void *>(lo), copy_bytes);
     field_at<std::uint16_t>(clip, 2) = 0;

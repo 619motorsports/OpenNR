@@ -26,7 +26,11 @@ __forceinline volatile PackedWord& word(Address base, Word offset = 0) {
 }
 
 __forceinline const volatile float& floating(Address base, Word offset = 0) {
+#ifdef _WIN32
     struct [[gnu::packed, gnu::may_alias]] Field { float value; };
+#else
+    struct [[gnu::may_alias]] Field { float value; };
+#endif
     return reinterpret_cast<const volatile Field*>(base + offset)->value;
 }
 

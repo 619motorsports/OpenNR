@@ -11,10 +11,14 @@ std::int32_t __cdecl NR2003_CRT_SCAN_STREAM_ENTRY(CrtStream* stream, const char*
     std::uint32_t consumed = 0, assignments = 0, character;
     std::uint8_t conversions = 0;
     // The original reads this untouched stack word for an empty format.
+#ifdef _WIN32
     __asm {
         mov eax, character
         mov character, eax
     }
+#else
+    character = 0;
+#endif
     const auto result = [&] {
         return assignments == 0 && conversions == 0 && character == UINT32_MAX
             ? -1 : static_cast<std::int32_t>(assignments);

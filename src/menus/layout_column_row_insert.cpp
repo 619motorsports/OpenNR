@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_column_row_insert.h"
 #include "layout_column_row_selection.h"
 #include "layout_column_row_remove.h"
@@ -10,7 +11,7 @@ namespace nr2003::menus {
 std::uint32_t __fastcall append_column_control_row_00608f60(void* control, void*) {
     auto* const slot = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(control) + 0x1B6u);
     auto* const child = *static_cast<void* const volatile*>(slot);
-    if (!child) return reinterpret_cast<std::uint32_t>(slot);
+    if (!child) return nr::platform::ptr_to_u32(slot);
     append_column_row_00607b00(child, nullptr);
     return notify_column_row_scroll_00608ca0(control, nullptr);
 }
@@ -18,11 +19,11 @@ std::uint32_t __fastcall append_column_control_row_00608f60(void* control, void*
 // Main 00607B00..00607C27, 296 bytes. The native scalar result is entry ESP minus 12.
 __declspec(noinline) std::uint32_t __fastcall append_column_row_00607b00(void* column, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(column);
+    const Word self = nr::platform::ptr_to_u32(column);
     const Word root = *reinterpret_cast<const volatile Word*>(self + 0x53u);
     Word node;
     if (root) {
-        node = reinterpret_cast<Word>(bff_minimum_0045b2b0(reinterpret_cast<ResourceNodeBase*>(root)));
+        node = nr::platform::ptr_to_u32(bff_minimum_0045b2b0(reinterpret_cast<ResourceNodeBase*>(root)));
     } else {
         volatile Word output;
         column_tree_end_00609500(reinterpret_cast<void*>(self + 0x47u), nullptr,
@@ -76,7 +77,7 @@ __declspec(noinline) std::uint32_t __fastcall append_column_row_00607b00(void* c
             reinterpret_cast<Invalidate>(method)(column, reinterpret_cast<void*>(table));
             const Word right = *reinterpret_cast<const volatile Word*>(node + 0xCu);
             if (right) {
-                node = reinterpret_cast<Word>(bff_minimum_004712e0(reinterpret_cast<ResourceNodeBase*>(right)));
+                node = nr::platform::ptr_to_u32(bff_minimum_004712e0(reinterpret_cast<ResourceNodeBase*>(right)));
             } else {
                 Word parent = *reinterpret_cast<const volatile Word*>(node + 4u);
                 if (node == *reinterpret_cast<const volatile Word*>(parent + 0xCu)) {
@@ -95,13 +96,13 @@ __declspec(noinline) std::uint32_t __fastcall append_column_row_00607b00(void* c
     append_column_row_state_006093e0(reinterpret_cast<void*>(self + 0x5Bu), nullptr,
         reinterpret_cast<void**>(const_cast<Word*>(&output)), const_cast<const Word*>(state));
     // Preserve the native address-valued word, not a current output-cell address.
-    return reinterpret_cast<Word>(_AddressOfReturnAddress()) - 12u;
+    return nr::platform::ptr_to_u32(_AddressOfReturnAddress()) - 12u;
 }
 
 // Main 006093E0..006094BC, 221 bytes. Publish the output after the final count store.
 __declspec(noinline) void** __fastcall append_column_row_state_006093e0(void* vector, void*, void** output, const std::uint32_t* source_ptr) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(vector);
+    const Word self = nr::platform::ptr_to_u32(vector);
     const Word count = *reinterpret_cast<const volatile Word*>(self);
     const Word capacity = *reinterpret_cast<const volatile Word*>(self + 4u);
     if (static_cast<std::int32_t>(count) >= static_cast<std::int32_t>(capacity)) {
@@ -141,7 +142,7 @@ __declspec(noinline) void** __fastcall append_column_row_state_006093e0(void* ve
     const Word begin = *reinterpret_cast<const volatile Word*>(self + 0xCu);
     const Word destination = begin + count * 8u;
     if (destination) {
-        const Word source = reinterpret_cast<Word>(source_ptr);
+        const Word source = nr::platform::ptr_to_u32(source_ptr);
         const Word first = *reinterpret_cast<const volatile Word*>(source);
         *reinterpret_cast<volatile Word*>(destination) = first;
         const Word second = *reinterpret_cast<const volatile Word*>(source + 4u);

@@ -110,7 +110,7 @@ namespace {
 constexpr auto profile_car_first = 0x00896988u - 0x00760000u;
 constexpr auto profile_car_second =
     profile_car_first + sizeof(core::ProfileCar);
-static_assert(0x00760000u + profile_car_second == 0x00896B33u);
+NR_ASSERT_LAYOUT_32((0x00760000u + profile_car_second == 0x00896B33u), "");
 NR_ASSERT_LAYOUT_32((profile_car_second + sizeof(core::ProfileCar) <=
               sizeof(server_zero_state_00760000)), "");
 

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "game_background.h"
 #include "../graphics/main_model_draw_dependencies.h"
@@ -524,7 +525,7 @@ void __cdecl release_foreground_track_session_00573bc0(void *, void *) {
   auto &owner =
       background_field<void *>(network::recording_session_00c72160, 0);
   nr::physics::release_track_sections_00598560(
-      reinterpret_cast<std::int32_t>(owner));
+      static_cast<std::int32_t>(nr::platform::ptr_to_u32(owner)));
   auto &attachment = session_slot(foreground_session_attachment_00c72164);
   if (auto *child = attachment) {
     auto *object = owner;

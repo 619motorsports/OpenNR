@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "renderer_triangles.h"
 #include <intrin.h>
@@ -242,7 +243,7 @@ __declspec(noinline) bool __fastcall copy_triangle_fan_data_005de500(
 #pragma runtime_checks("", off)
 __declspec(noinline) void __fastcall describe_triangle_strip_005de3d0(void* object, void* inherited_edx, void*) {
     using Word = std::uint32_t;
-    const Word address = reinterpret_cast<Word>(object);
+    const Word address = nr::platform::ptr_to_u32(object);
     auto* const home = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word context = *home;
     begin_renderer_description_005d8b90(const_cast<Word*>(home), inherited_edx, reinterpret_cast<void*>(context), object);
@@ -256,7 +257,7 @@ __declspec(noinline) void __fastcall describe_triangle_strip_005de3d0(void* obje
 #pragma runtime_checks("", off)
 __declspec(noinline) void __fastcall describe_triangle_fan_005de570(void* object, void* inherited_edx, void*) {
     using Word = std::uint32_t;
-    const Word address = reinterpret_cast<Word>(object);
+    const Word address = nr::platform::ptr_to_u32(object);
     auto* const home = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word context = *home;
     begin_renderer_description_005d8b90(const_cast<Word*>(home), inherited_edx, reinterpret_cast<void*>(context), object);

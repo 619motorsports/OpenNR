@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "core/background_configuration_file.h"
 #include <intrin.h>
@@ -117,7 +118,7 @@ __declspec(noinline) void __cdecl read_background_file_action_0059c630(void*, vo
                 if (okay) {
                     const Word drivers = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9ae4);
                     const auto current_file = file;
-                    const Word players = reinterpret_cast<Word>(background_configuration_view_00da9b95) + drivers * 175u;
+                    const Word players = nr::platform::ptr_to_u32(background_configuration_view_00da9b95) + drivers * 175u;
                     okay = read_background_player_records_0059cc60(reinterpret_cast<void*>(players),
                         9, background_configuration_view_00da386c, current_file) != 0;
                 }
@@ -207,7 +208,7 @@ __declspec(noinline) void build_background_names(const volatile Word* homes,
     const Word filename = homes[1];
     *reinterpret_cast<volatile std::uint8_t*>(directory) = 0;
     *reinterpret_cast<volatile std::uint8_t*>(filename) = 0;
-    const Word profile = reinterpret_cast<Word>(player_profile_name_jump_00411960());
+    const Word profile = nr::platform::ptr_to_u32(player_profile_name_jump_00411960());
     if (profile != 0) {
         const Word required = terminated_name_bytes(profile) + 7u;
         const Word capacity = homes[2] - 1u;
@@ -226,7 +227,7 @@ __declspec(noinline) void build_background_names(const volatile Word* homes,
         const Word separator_at = filename + terminated_name_bytes(filename) - 1u;
         const auto value = *reinterpret_cast<const volatile std::uint16_t*>(separator);
         *reinterpret_cast<volatile std::uint16_t*>(separator_at) = value;
-        const Word category = reinterpret_cast<Word>(series_category_name_0056c0f0(-1));
+        const Word category = nr::platform::ptr_to_u32(series_category_name_0056c0f0(-1));
         const Word source_size = terminated_name_bytes(category);
         const Word category_at = filename + terminated_name_bytes(filename) - 1u;
         copy_counted_name(category_at, category, source_size);
@@ -246,10 +247,10 @@ namespace nr2003::core {
 #pragma optimize("", off)
 __declspec(noinline) void __cdecl build_background_file_names_0059c990(char*, char*, std::int32_t, std::int32_t, const char*) {
     const auto* homes = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    build_background_names(homes, reinterpret_cast<std::uint32_t>(background_configuration_view_0075138c),
-        reinterpret_cast<std::uint32_t>(background_configuration_view_00751396),
-        reinterpret_cast<std::uint32_t>(background_configuration_view_00751398),
-        reinterpret_cast<std::uint32_t>(background_configuration_view_0075139c));
+    build_background_names(homes, nr::platform::ptr_to_u32(background_configuration_view_0075138c),
+        nr::platform::ptr_to_u32(background_configuration_view_00751396),
+        nr::platform::ptr_to_u32(background_configuration_view_00751398),
+        nr::platform::ptr_to_u32(background_configuration_view_0075139c));
 }
 #pragma optimize("", on)
 }
@@ -259,10 +260,10 @@ namespace nr2003::core {
 #pragma optimize("", off)
 __declspec(noinline) void __cdecl build_background_replay_names_0059ca90(char*, char*, std::int32_t, std::int32_t, const char*) {
     const auto* homes = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
-    build_background_names(homes, reinterpret_cast<std::uint32_t>(background_configuration_view_007513a0),
-        reinterpret_cast<std::uint32_t>(background_configuration_view_007513aa),
-        reinterpret_cast<std::uint32_t>(background_configuration_view_007513ac),
-        reinterpret_cast<std::uint32_t>(background_configuration_view_007513b0));
+    build_background_names(homes, nr::platform::ptr_to_u32(background_configuration_view_007513a0),
+        nr::platform::ptr_to_u32(background_configuration_view_007513aa),
+        nr::platform::ptr_to_u32(background_configuration_view_007513ac),
+        nr::platform::ptr_to_u32(background_configuration_view_007513b0));
 }
 #pragma optimize("", on)
 }
@@ -344,7 +345,7 @@ __declspec(noinline) std::uint32_t __cdecl refresh_background_driver_records_005
     using Word = std::uint32_t;
     Word count = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9ae4);
     Word index = 0;
-    Word record = reinterpret_cast<Word>(background_configuration_view_00da9b95);
+    Word record = nr::platform::ptr_to_u32(background_configuration_view_00da9b95);
     if (static_cast<std::int32_t>(count) > 0) {
         do {
             refresh_background_driver_00574020(reinterpret_cast<void*>(record));
@@ -496,7 +497,7 @@ __declspec(noinline) std::uint32_t __cdecl read_opponent_names_0048d900(void*, s
     const Word file = homes[0];
     Word index = 0;
     if (static_cast<std::int32_t>(count) > 0) {
-        Word record = reinterpret_cast<Word>(background_configuration_view_008cacc0);
+        Word record = nr::platform::ptr_to_u32(background_configuration_view_008cacc0);
         do {
             if (read_player_result_record_00595190(reinterpret_cast<void*>(record), reinterpret_cast<void*>(file)) == 0) return 0;
             ++index;
@@ -522,7 +523,7 @@ __declspec(noinline) void __cdecl refresh_background_driver_00574020(void*) {
     const Word initial_index = *reinterpret_cast<const volatile Word*>(record + 168u);
     home[0] = static_cast<Word>(game_background_phase_0055a5a0());
     const Word request = static_cast<Word>(game_background_request_0055a5c0());
-    const Word client = reinterpret_cast<Word>(nr2003::network::client_model_records_00c72730) + initial_index * 206u;
+    const Word client = nr::platform::ptr_to_u32(nr2003::network::client_model_records_00c72730) + initial_index * 206u;
     bool matched = false;
     if (*reinterpret_cast<const volatile std::uint8_t*>(client) != 0) {
         const Word cached = *reinterpret_cast<const volatile Word*>(client + 171u);
@@ -560,7 +561,7 @@ __declspec(noinline) void __cdecl refresh_background_driver_00574020(void*) {
     const auto tail_byte = *reinterpret_cast<const volatile std::uint8_t*>(record + 174u);
     *reinterpret_cast<volatile std::uint8_t*>(client + 181u) = tail_byte;
     const Word lookup_index = *reinterpret_cast<const volatile Word*>(record + 168u);
-    const Word model = reinterpret_cast<Word>(server_model_interface_00562f70(lookup_index));
+    const Word model = nr::platform::ptr_to_u32(server_model_interface_00562f70(lookup_index));
     const Word phase = home[0];
     const auto enabled = *reinterpret_cast<const volatile std::uint8_t*>(record + 172u);
     *reinterpret_cast<volatile std::uint8_t*>(model + 1435u) = enabled;
@@ -570,12 +571,12 @@ __declspec(noinline) void __cdecl refresh_background_driver_00574020(void*) {
             const Word index = *reinterpret_cast<const volatile Word*>(record + 168u);
             const Word selected = static_cast<Word>(selected_server_model_0055ab00());
             if (!(index == selected && (phase == 4 || phase == 5) && request == 3)) {
-                const Word current = reinterpret_cast<Word>(server_model_interface_00562f70(index));
+                const Word current = nr::platform::ptr_to_u32(server_model_interface_00562f70(index));
                 const Word table = *reinterpret_cast<const volatile Word*>(current);
                 const Word callback = *reinterpret_cast<const volatile Word*>(table);
                 reinterpret_cast<Refresh>(callback)(reinterpret_cast<void*>(current));
                 const Word recorded_index = *reinterpret_cast<const volatile Word*>(record + 168u);
-                const Word recorded = reinterpret_cast<Word>(nr2003::network::recorded_model_at_005aa360(recorded_index));
+                const Word recorded = nr::platform::ptr_to_u32(nr2003::network::recorded_model_at_005aa360(recorded_index));
                 const Word recorded_table = *reinterpret_cast<const volatile Word*>(recorded);
                 const Word recorded_callback = *reinterpret_cast<const volatile Word*>(recorded_table);
                 reinterpret_cast<Refresh>(recorded_callback)(reinterpret_cast<void*>(recorded));
@@ -599,13 +600,13 @@ __declspec(noinline) void __cdecl refresh_background_driver_00574020(void*) {
         *reinterpret_cast<volatile std::uint8_t*>(client + 1u) = 1;
         if (static_cast<std::int32_t>(phase) > 1) {
             const Word current_index = *reinterpret_cast<const volatile Word*>(record + 168u);
-            const Word current = reinterpret_cast<Word>(server_model_interface_00562f70(current_index));
+            const Word current = nr::platform::ptr_to_u32(server_model_interface_00562f70(current_index));
             const Word table = *reinterpret_cast<const volatile Word*>(current);
             const Word callback = *reinterpret_cast<const volatile Word*>(table);
             reinterpret_cast<Refresh>(callback)(reinterpret_cast<void*>(current));
         }
         const Word recorded_index = *reinterpret_cast<const volatile Word*>(record + 168u);
-        const Word recorded = reinterpret_cast<Word>(nr2003::network::recorded_model_at_005aa360(recorded_index));
+        const Word recorded = nr::platform::ptr_to_u32(nr2003::network::recorded_model_at_005aa360(recorded_index));
         const Word recorded_table = *reinterpret_cast<const volatile Word*>(recorded);
         const Word recorded_callback = *reinterpret_cast<const volatile Word*>(recorded_table);
         reinterpret_cast<Refresh>(recorded_callback)(reinterpret_cast<void*>(recorded));
@@ -620,9 +621,9 @@ __declspec(noinline) void __cdecl refresh_background_driver_00574020(void*) {
     }
     if (copy) {
         const Word before_lookup = *reinterpret_cast<const volatile Word*>(record + 168u);
-        const Word current = reinterpret_cast<Word>(server_model_interface_00562f70(before_lookup));
+        const Word current = nr::platform::ptr_to_u32(server_model_interface_00562f70(before_lookup));
         const Word after_lookup = *reinterpret_cast<const volatile Word*>(record + 168u);
-        const Word auxiliary = reinterpret_cast<Word>(background_configuration_view_00c08874) + after_lookup * 812u;
+        const Word auxiliary = nr::platform::ptr_to_u32(background_configuration_view_00c08874) + after_lookup * 812u;
         copy_session_model_00433cb0(after_lookup, reinterpret_cast<void*>(current + 1422u), reinterpret_cast<void*>(auxiliary));
     }
     *reinterpret_cast<volatile std::uint8_t*>(client + 6u) = 0;

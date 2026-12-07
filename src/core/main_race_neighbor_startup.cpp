@@ -584,8 +584,16 @@ NR_ASSERT_LAYOUT_32((sizeof(GarageStateMethods) == 0x48), "");
 
 // Main 006E9870 and 006E98B8 store direct addresses. Keep the COFF labels
 // used by the installers' existing DWORD-array declarations.
+#if defined(_WIN32) && defined(__i386__)
 extern const GarageStateMethods garage_slow_methods NR_MSVC_ALIAS(
     "?vehicle_state_methods_006e9870@core@nr2003@@3QBIB") = {
+#elif defined(__APPLE__)
+extern const GarageStateMethods garage_slow_methods __asm__(
+    "__ZN6nr20034core30vehicle_state_methods_006e9870E") = {
+#else
+extern const GarageStateMethods garage_slow_methods __asm__(
+    "_ZN6nr20034core30vehicle_state_methods_006e9870E") = {
+#endif
     &VehicleStateCallbacks::begin_garage_slow_00403720,
     &VehicleStateCallbacks::advance_garage_slow_004037a0,
     &VehicleStateCallbacks::finish_garage_slow_004037e0,
@@ -606,8 +614,16 @@ extern const GarageStateMethods garage_slow_methods NR_MSVC_ALIAS(
     &query_second_00408f80,
 };
 
+#if defined(_WIN32) && defined(__i386__)
 extern const GarageStateMethods garage_fast_methods NR_MSVC_ALIAS(
     "?vehicle_state_methods_006e98b8@core@nr2003@@3QBIB") = {
+#elif defined(__APPLE__)
+extern const GarageStateMethods garage_fast_methods __asm__(
+    "__ZN6nr20034core30vehicle_state_methods_006e98b8E") = {
+#else
+extern const GarageStateMethods garage_fast_methods __asm__(
+    "_ZN6nr20034core30vehicle_state_methods_006e98b8E") = {
+#endif
     &VehicleStateCallbacks::begin_garage_fast_00403800,
     &VehicleStateCallbacks::advance_garage_fast_00403870,
     &VehicleStateCallbacks::finish_garage_fast_004038b0,

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_button_shared.h"
 #include "core/crt_startup.h"
 #include "button_audio_input.h"
@@ -32,7 +33,7 @@ std::uint32_t __fastcall layout_control_focus_byte_005fda10(void* control, void*
 }
 
 std::uint32_t* __fastcall default_layout_selection_005fd9b0(void*, void*, std::uint32_t* output) {
-    field<std::uint32_t>(output, 0) = reinterpret_cast<std::uint32_t>(layout_default_selection_008ce020);
+    field<std::uint32_t>(output, 0) = nr::platform::ptr_to_u32(layout_default_selection_008ce020);
     return output;
 }
 std::uint32_t __fastcall set_layout_selection_005fd9c0(void* control, void*, std::uint32_t selection) {

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "worker_packet_protocol.h"
 #include "worker_packet_protocol_dependencies.h"
 #include "protocol_buffer_reader.h"
@@ -48,13 +49,13 @@ std::uint32_t __fastcall decode_worker_packet_0066c940(
       if (state != 1u)
         return 0x186c9u;
       status = accept_worker_greeting_0066c210(
-          self, nullptr, reinterpret_cast<std::uint32_t>(reader), output_slot);
+          self, nullptr, nr::platform::ptr_to_u32(reader), output_slot);
       state = 2u;
     } else if (packet_kind == 0x34u) {
       if (state != 2u)
         return 0x186cau;
       status = accept_worker_payload_0066c7b0(
-          self, nullptr, reinterpret_cast<std::uint32_t>(reader), output_slot);
+          self, nullptr, nr::platform::ptr_to_u32(reader), output_slot);
     } else {
       return 0x186cbu;
     }

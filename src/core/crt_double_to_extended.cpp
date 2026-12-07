@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_float_backends.h"
 
 namespace nr2003::core {
@@ -7,7 +8,7 @@ namespace nr2003::core {
 __declspec(noinline) std::uint32_t __cdecl crt_double_to_extended_006d705c(
     void* volatile output_home, const double* volatile input_home) {
     using U = std::uint32_t;
-    const U input = reinterpret_cast<U>(input_home);
+    const U input = nr::platform::ptr_to_u32(input_home);
     const U top = *reinterpret_cast<const volatile std::uint16_t*>(input + 6u);
     const U source_exponent = (top >> 4u) & 0x7FFu;
     input_home = reinterpret_cast<const double*>(top & 0x8000u);
@@ -17,7 +18,7 @@ __declspec(noinline) std::uint32_t __cdecl crt_double_to_extended_006d705c(
     U implicit = 0x80000000u;
     if (source_exponent == 0) {
         if (fraction == 0 && low == 0) {
-            const U output = reinterpret_cast<U>(output_home);
+            const U output = nr::platform::ptr_to_u32(output_home);
             *reinterpret_cast<volatile U*>(output + 4u) = 0;
             *reinterpret_cast<volatile U*>(output) = 0;
             *reinterpret_cast<volatile std::uint16_t*>(output + 8u) = 0;
@@ -29,7 +30,7 @@ __declspec(noinline) std::uint32_t __cdecl crt_double_to_extended_006d705c(
         exponent = source_exponent == 0x7FFu ? 0x7FFFu : source_exponent + 0x3C00u;
     }
     U high = (low >> 21u) | (fraction << 11u) | implicit;
-    const U output = reinterpret_cast<U>(output_home);
+    const U output = nr::platform::ptr_to_u32(output_home);
     *reinterpret_cast<volatile U*>(output + 4u) = high;
     *reinterpret_cast<volatile U*>(output) = low << 11u;
     while ((high & 0x80000000u) == 0) {
@@ -40,7 +41,7 @@ __declspec(noinline) std::uint32_t __cdecl crt_double_to_extended_006d705c(
         exponent += 0xFFFFu;
         high = next_high;
     }
-    const U sign = reinterpret_cast<U>(input_home);
+    const U sign = nr::platform::ptr_to_u32(input_home);
     *reinterpret_cast<volatile std::uint16_t*>(output + 8u) = static_cast<std::uint16_t>(sign | exponent);
     return output;
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/ptr32.h"
 #include <cstdint>
 #include "core/game_main.h"
 #include "core/game_server_session_transition.h"
@@ -61,6 +62,6 @@ inline volatile std::uint32_t& startup_word(void* address) {
     return *reinterpret_cast<volatile std::uint32_t*>(address);
 }
 inline std::uint32_t startup_address(const void* address) {
-    return reinterpret_cast<std::uint32_t>(address);
+    return nr::platform::ptr_to_u32(address);
 }
 }

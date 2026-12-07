@@ -1,5 +1,6 @@
+#include "../platform/ptr32.h"
 #if defined(NR2003_GAME_VIEW_NATIVE_CLOSE)
-#if !defined(__clang__)
+#if defined(_WIN32) && (!defined(__clang__))
 #error Native free thiscall providers require the Clang producer.
 #endif
 #include "game_server_view_transfer.h"
@@ -127,7 +128,7 @@ void __thiscall clear_game_view_socket_queue_0063b630(void* receiver) {
 // Keep both allocations and each live field load; native code has no local rollback.
 void* __thiscall construct_game_view_tree_nodes_006baf40(void* receiver) {
     const auto self = reinterpret_cast<std::uintptr_t>(receiver);
-    const auto nil = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(0x18));
+    const auto nil = nr::platform::ptr_to_u32(menus::allocate_no_track_object_00401d10(0x18));
     view_field(nil, 4) = 0;
     view_field<std::uint8_t>(nil, 0x14) = 1;
     view_field<std::uint8_t>(nil, 0x15) = 0;
@@ -138,7 +139,7 @@ void* __thiscall construct_game_view_tree_nodes_006baf40(void* receiver) {
     const auto right_nil = view_field(self, 8);
     view_field(right_nil, 8) = 0;
     const auto parent_nil = view_field(self, 8);
-    const auto allocation = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(0x18));
+    const auto allocation = nr::platform::ptr_to_u32(menus::allocate_no_track_object_00401d10(0x18));
     view_field(allocation, 4) = parent_nil;
     view_field<std::uint8_t>(allocation, 0x14) = 0;
     view_field<std::uint8_t>(allocation, 0x15) = 0;
@@ -482,7 +483,7 @@ void __thiscall GameViewWideString::destroy_0062d780() {
 
 // Main 0062BF50..0062BF6E, 31 bytes. Even a null receiver reaches the decrement import.
 void __thiscall GameViewChannel::release_0062bf50() {
-    const auto object = reinterpret_cast<ViewWord>(this);
+    const auto object = nr::platform::ptr_to_u32(this);
     const auto remaining = InterlockedDecrement(reinterpret_cast<volatile LONG*>(object + 4u));
     if (remaining <= 0 && object != 0) {
         const auto table = field<ViewWord>(object, 0);
@@ -527,13 +528,13 @@ void __cdecl transition_game_server_view_0061d560() {
                 // The reset provider initializes offsets 4, 8, and C. The allocator byte stays private.
                 network::lower_protocol_0062e820(name.bytes, nullptr, 0);
                 const auto name_length = menus::lap_crt_wide_length_006c5c1a(
-                    reinterpret_cast<ViewWord>(startup_log_wide_name_00f85188));
+                    nr::platform::ptr_to_u32(startup_log_wide_name_00f85188));
                 reinterpret_cast<GameViewWideString*>(name.bytes)->assign_00631250(
                     startup_log_wide_name_00f85188, name_length);
                 name.armed = true;
                 network::lower_protocol_0062e820(suffix.bytes, nullptr, 0);
                 const auto suffix_length = menus::lap_crt_wide_length_006c5c1a(
-                    reinterpret_cast<ViewWord>(game_view_suffix_00756808));
+                    nr::platform::ptr_to_u32(game_view_suffix_00756808));
                 reinterpret_cast<GameViewWideString*>(suffix.bytes)->assign_00631250(
                     game_view_suffix_00756808, suffix_length);
                 suffix.armed = true;
@@ -564,11 +565,11 @@ void __cdecl transition_game_server_view_0061d560() {
                 alignas(4) std::uint8_t last_result[8];
                 reinterpret_cast<GameViewLookup*>(nested + 0x1cu)->find_0062eb70(
                     last_result, game_view_third_key_00f99a5c);
-                const auto callback = reinterpret_cast<ViewWord>(menus::allocate_no_track_object_00401d10(12));
+                const auto callback = nr::platform::ptr_to_u32(menus::allocate_no_track_object_00401d10(12));
                 if (callback != 0) {
                     field<ViewWord>(callback, 4) = 0;
-                    field<ViewWord>(callback, 8) = reinterpret_cast<ViewWord>(&game_view_transition_complete_0061d040);
-                    field<ViewWord>(callback, 0) = reinterpret_cast<ViewWord>(game_view_completion_table_006fc5fc);
+                    field<ViewWord>(callback, 8) = nr::platform::ptr_to_u32(&game_view_transition_complete_0061d040);
+                    field<ViewWord>(callback, 0) = nr::platform::ptr_to_u32(game_view_completion_table_006fc5fc);
                 }
                 owner = field<ViewWord>(reinterpret_cast<std::uintptr_t>(game_view_gate_00f997c8), 0);
                 const auto old = field<ViewWord>(owner, 0x20);

@@ -4,6 +4,7 @@
 #endif
 #include <windows.h>
 
+#include "../platform/ptr32.h"
 #include "crt_startup.h"
 #include "game_current_view_rate.h"
 #include "runtime/rts.h"

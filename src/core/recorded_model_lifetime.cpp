@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "recorded_model_startup.h"
 #include "protected_integer_lifecycle_internal.h"
 #include "background_double_pool_return.h"
@@ -19,7 +20,7 @@ using U=std::uint32_t;
 // Main 00401F80, 49 bytes. Capture public words before any destructor callback.
 __declspec(noinline) void __stdcall destroy_object_array_00401f80(void* storage,U stride,U count,void* destructor) {
     volatile U remaining=count,step=stride;
-    volatile U cursor=reinterpret_cast<U>(storage)+step*remaining;
+    volatile U cursor=nr::platform::ptr_to_u32(storage)+step*remaining;
     if (static_cast<std::int32_t>(remaining-1u)<0) return;
     using Destroy=void (__thiscall*)(void*);
     Destroy const callback=reinterpret_cast<Destroy>(destructor);
@@ -77,7 +78,7 @@ void __cdecl destroy_recorded_storage_005aa0d0() {
                 minimum=word<std::int32_t>(buckets,offset+4);
                 chosen=index;
             }
-            release_recorded_pool_lock_005aabf0(reinterpret_cast<void*>(reinterpret_cast<U>(buckets)+offset));
+            release_recorded_pool_lock_005aabf0(reinterpret_cast<void*>(nr::platform::ptr_to_u32(buckets)+offset));
             count=word<std::int32_t>(pool,4);
             ++index;
             offset+=12;
@@ -94,7 +95,7 @@ void __cdecl destroy_recorded_storage_005aa0d0() {
         buckets=word<U>(pool,8);
         const U next=word<U>(reinterpret_cast<void*>(buckets),offset+8);
         word(cell)=next;
-        word(reinterpret_cast<void*>(word<U>(pool,8)),offset+8)=reinterpret_cast<U>(cell);
+        word(reinterpret_cast<void*>(word<U>(pool,8)),offset+8)=nr::platform::ptr_to_u32(cell);
         buckets=word<U>(pool,8);
         const U free_count=word<U>(reinterpret_cast<void*>(buckets),offset+4)+1u;
         word(reinterpret_cast<void*>(buckets),offset+4)=free_count;

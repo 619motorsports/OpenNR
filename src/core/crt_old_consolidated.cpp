@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "crt_heap_resize.h"
 #include "crt_memory.h"
@@ -13,11 +14,11 @@ __declspec(noinline) std::int32_t __cdecl resize_old_small_block_006d2846(
     CrtOldSmallHeader* volatile input, void* volatile page_input,
     void* volatile cell_input, std::uint32_t volatile requested) {
     using Word = std::uint32_t;
-    const Word cell = reinterpret_cast<Word>(cell_input);
-    const Word page = reinterpret_cast<Word>(page_input);
+    const Word cell = nr::platform::ptr_to_u32(cell_input);
+    const Word page = nr::platform::ptr_to_u32(page_input);
     const Word old_units = *reinterpret_cast<volatile std::uint8_t*>(cell);
-    const Word header = reinterpret_cast<Word>(input);
-    const Word reservation = reinterpret_cast<Word>(
+    const Word header = nr::platform::ptr_to_u32(input);
+    const Word reservation = nr::platform::ptr_to_u32(
         reinterpret_cast<const volatile CrtOldSmallHeader*>(header)->reservation);
     const auto index = static_cast<std::int32_t>(page - reservation) >> 12;
     const Word compared = requested;

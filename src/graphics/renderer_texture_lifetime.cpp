@@ -1,6 +1,6 @@
 #include "renderer_texture_descriptor.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86 inline assembly.
 #endif
 

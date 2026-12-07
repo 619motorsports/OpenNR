@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "socket_factory.h"
 #include "context_protocol.h"
 #include "internet_client_fields.h"
@@ -38,7 +39,7 @@ int __cdecl create_socket_object_005c51f0(SocketObject**, const SocketAddressLis
     client_field<std::uint8_t>(fields, 0xf5) = 1;
     client_field<std::uint8_t>(fields, 0xf6) = 0;
     client_field<Word>(object, 0) = 2;
-    client_field<Word>(object, 4) = reinterpret_cast<Word>(&socket_dispatch_00753118);
+    client_field<Word>(object, 4) = nr::platform::ptr_to_u32(&socket_dispatch_00753118);
     client_field<Word>(fields, 0xe8) = 0xffffffffu;
     auto* const packet = reinterpret_cast<std::uint8_t*>(data + 0xa4u);
     set_packet_count_005c3670(packet, 0x11);
@@ -76,7 +77,7 @@ int __cdecl create_socket_object_005c51f0(SocketObject**, const SocketAddressLis
         client_field<Word>(destination, offset) = 0;
     const auto final_output = home[0];
     client_field<Word>(destination, 0xd8) = 0;
-    client_field<Word>(reinterpret_cast<void*>(final_output), 0) = reinterpret_cast<Word>(object);
+    client_field<Word>(reinterpret_cast<void*>(final_output), 0) = nr::platform::ptr_to_u32(object);
     client_field<Word>(destination, 0xdc) = 0;
     client_field<Word>(destination, 0xe0) = 0;
     client_field<Word>(destination, 0xe4) = 0;

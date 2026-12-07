@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86) || defined(__clang__))
 #error Server VertexList providers require Win32 MSVC.
 #endif
 

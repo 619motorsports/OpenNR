@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "layout_file_list_selection.h"
 #include "application_profile.h"
@@ -31,7 +32,7 @@ namespace nr2003::menus {
 // Main 00605A30..00605A74. The callback keeps the native EDX value and upper result bytes.
 __declspec(noinline) std::uint32_t __fastcall select_file_list_row_00605a30(void* list, void*, std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word requested = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word previous = *reinterpret_cast<const volatile Word*>(self + 0x57u);
     if (requested != previous && static_cast<std::int32_t>(requested) <
@@ -69,7 +70,7 @@ __declspec(noinline) std::uint32_t __fastcall notify_file_list_observers_00605fd
     using Word = std::uint32_t;
     using Notify = Word (__fastcall*)(void*, void*, Word, Word, Word);
     using Observe = Word (__fastcall*)(void*, void*);
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     if (*reinterpret_cast<const volatile Word*>(self + 0xau) != 0) {
         const Word selected = static_cast<Word>(file_list_child_selection_00606840(list, inherited_edx));
         const Word encoded = 0xfffffffeu - selected;
@@ -96,7 +97,7 @@ __declspec(noinline) std::uint32_t __fastcall notify_file_list_observers_00605fd
 // Main 00606020..00606060 reads the upper returned range word first.
 __declspec(noinline) std::uint32_t __fastcall refresh_file_list_range_00606020(void* list, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word parent = *reinterpret_cast<const volatile Word*>(self + 0xAu);
     if (parent == 0) return parent;
     struct RangeWords { Word first; Word last; } scratch;
@@ -104,7 +105,7 @@ __declspec(noinline) std::uint32_t __fastcall refresh_file_list_range_00606020(v
     const Word table = *reinterpret_cast<const volatile Word*>(self);
     const Word range_method = *reinterpret_cast<const volatile Word*>(table + 0x84u);
     using Range = Word* (__thiscall*)(void*, Word*);
-    const Word returned = reinterpret_cast<Word>(reinterpret_cast<Range>(range_method)(list, reinterpret_cast<Word*>(&scratch)));
+    const Word returned = nr::platform::ptr_to_u32(reinterpret_cast<Range>(range_method)(list, reinterpret_cast<Word*>(&scratch)));
     const Word last = *reinterpret_cast<const volatile Word*>(returned + 4u);
     const Word first = *reinterpret_cast<const volatile Word*>(returned);
     notify_multiline_range_005fdc20(list, nullptr, first, last);
@@ -119,7 +120,7 @@ __declspec(noinline) std::uint32_t __fastcall refresh_file_list_range_00606020(v
 // Main 00606850..00606911. Capture the encoded selection before publishing the mode word.
 __declspec(noinline) std::uint32_t __fastcall set_file_list_selection_00606850(void* control, void*, std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word requested = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     *reinterpret_cast<volatile Word*>(self + 0x1BBu) = 0;
     if (static_cast<std::int32_t>(requested) >= 0x10000) {
@@ -156,7 +157,7 @@ __declspec(noinline) std::uint32_t __fastcall set_file_list_selection_00606850(v
 #pragma optimize("", off)
 // Main 006070B0..006070BA. The child receives the captured formal value, without a private-address contract.
 __declspec(noinline) std::uint32_t __fastcall set_scroll_list_selection_006070b0(void* group, void*, std::uint32_t) {
-    const auto child = *reinterpret_cast<const volatile std::uint32_t*>(reinterpret_cast<std::uint32_t>(group) + 0x9C9u);
+    const auto child = *reinterpret_cast<const volatile std::uint32_t*>(nr::platform::ptr_to_u32(group) + 0x9C9u);
     const auto requested = *(reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1);
     return set_file_list_selection_00606850(reinterpret_cast<void*>(child), nullptr, requested);
 }

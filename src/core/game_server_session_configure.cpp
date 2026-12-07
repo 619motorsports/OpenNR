@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "game_server_session_configure.h"
@@ -22,7 +23,7 @@ alignas(4) const std::uint8_t session_configuration_heading_scale_006f6f80[4] = 
 namespace {
 using U = std::uint32_t;
 template <class T = U> volatile T &word(void *p, U offset = 0) {
-  return *reinterpret_cast<volatile T *>(reinterpret_cast<U>(p) + offset);
+  return *reinterpret_cast<volatile T *>(nr::platform::ptr_to_u32(p) + offset);
 }
 
 void write_protected_integer(std::uint8_t *record, U value) {
@@ -255,7 +256,7 @@ void initialize_inline_protected_pool(network::ProtectedPool *descriptor,
     ++index;
   } while (static_cast<std::int32_t>(index) < pool->bucket_count);
   const auto width = pool->cell_width;
-  Word cursor = reinterpret_cast<Word>(storage) + 0x3cu;
+  Word cursor = nr::platform::ptr_to_u32(storage) + 0x3cu;
   const Word end = cursor + static_cast<Word>((payload_size / width) * width);
   index = 0;
   while (cursor < end) {
@@ -329,7 +330,7 @@ namespace {
 __declspec(noinline) Word *__fastcall
 relocate_integer_cell_005a5480(void *receiver, void *edx, Word *cell) {
   (void)edx;
-  volatile Word scratch_home = reinterpret_cast<Word>(cell);
+  volatile Word scratch_home = nr::platform::ptr_to_u32(cell);
   auto *pool = integer_pool();
   if (word<Byte>(integer_ready) == 0) {
     initialize_inline_protected_pool(pool, integer_storage, 0x5c4);
@@ -661,7 +662,7 @@ ServerSessionConfiguration::apply_005a3710(const void *) {
   decode_integer_into(mode_record, scratch.second.low);
   const Word mode = scratch.second.low;
   auto *const mode_float = object + 0xdc;
-  const Word table = reinterpret_cast<Word>(engine_parameters_006f5f50 + 5);
+  const Word table = nr::platform::ptr_to_u32(engine_parameters_006f5f50 + 5);
   store_protected_float_0051bf00(
       mode_float, nullptr, reinterpret_cast<const float *>(table + 4u * mode));
 

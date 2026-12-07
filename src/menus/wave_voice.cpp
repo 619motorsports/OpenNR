@@ -10,7 +10,7 @@
 #include "../core/task_clock_math.h"
 #include "wave_voice_mono_22050_16.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered constructors require MSVC x86 argument homes.
 #endif
 

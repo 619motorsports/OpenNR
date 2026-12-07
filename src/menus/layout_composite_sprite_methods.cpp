@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_composite_sprite_methods.h"
 #include <intrin.h>
 
@@ -24,7 +25,7 @@ __declspec(noinline) std::uint32_t __fastcall draw_bitmap_text_sprite_0060a810(
     const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word first = homes[0];
     const Word second = homes[1];
-    const Word address = reinterpret_cast<Word>(sprite);
+    const Word address = nr::platform::ptr_to_u32(sprite);
     const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
     const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0x54u);
     reinterpret_cast<Bitmap>(bitmap)(reinterpret_cast<void*>(address + 0x47u), first, second);
@@ -41,7 +42,7 @@ __declspec(noinline) std::uint32_t __fastcall invalidate_bitmap_text_sprite_0060
     using Word = std::uint32_t;
     using Bitmap = void (__thiscall*)(void*);
     using Text = Word (__fastcall*)(void*, void*);
-    const Word address = reinterpret_cast<Word>(sprite);
+    const Word address = nr::platform::ptr_to_u32(sprite);
     invalidate_view_resource_006150b0(sprite, nullptr);
     const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
     const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 8u);
@@ -61,7 +62,7 @@ __declspec(noinline) std::uint32_t __fastcall set_bitmap_text_sprite_order_0060c
     using Text = Word (__fastcall*)(void*, void*, Word);
     const auto* const home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word order = home[0];
-    const Word address = reinterpret_cast<Word>(sprite);
+    const Word address = nr::platform::ptr_to_u32(sprite);
     set_view_resource_order_006151b0(sprite, nullptr, static_cast<std::int32_t>(order));
     const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
     const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0xcu);
@@ -77,7 +78,7 @@ __declspec(noinline) std::uint32_t __fastcall set_bitmap_text_sprite_order_0060c
 __declspec(noinline) std::uint32_t __fastcall bitmap_text_sprite_order_0060cfe0(void* sprite, void* incoming) {
     using Word = std::uint32_t;
     using Query = Word (__fastcall*)(void*, void*);
-    const Word address = reinterpret_cast<Word>(sprite);
+    const Word address = nr::platform::ptr_to_u32(sprite);
     const Word table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
     const Word query = *reinterpret_cast<const volatile Word*>(table + 0x10u);
     return reinterpret_cast<Query>(query)(reinterpret_cast<void*>(address + 0x47u), incoming);
@@ -90,7 +91,7 @@ __declspec(noinline) std::uint32_t __fastcall hide_bitmap_text_sprite_0060cff0(v
     using Word = std::uint32_t;
     using Bitmap = void (__thiscall*)(void*);
     using Text = Word (__fastcall*)(void*, void*);
-    const Word address = reinterpret_cast<Word>(sprite);
+    const Word address = nr::platform::ptr_to_u32(sprite);
     hide_view_resource_006151e0(sprite, nullptr);
     const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
     const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0x14u);
@@ -107,7 +108,7 @@ __declspec(noinline) std::uint32_t __fastcall show_bitmap_text_sprite_0060d020(v
     using Word = std::uint32_t;
     using Bitmap = void (__thiscall*)(void*);
     using Text = Word (__fastcall*)(void*, void*);
-    const Word address = reinterpret_cast<Word>(sprite);
+    const Word address = nr::platform::ptr_to_u32(sprite);
     show_view_resource_00615200(sprite, nullptr);
     const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
     const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0x18u);
@@ -129,7 +130,7 @@ __declspec(noinline) std::uint32_t __fastcall move_bitmap_text_sprite_0060d050(
     const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word first = homes[0];
     const Word second = homes[1];
-    const Word address = reinterpret_cast<Word>(sprite);
+    const Word address = nr::platform::ptr_to_u32(sprite);
     const Word bitmap_table = *reinterpret_cast<const volatile Word*>(address + 0x47u);
     const Word bitmap = *reinterpret_cast<const volatile Word*>(bitmap_table + 0x20u);
     reinterpret_cast<Bitmap>(bitmap)(reinterpret_cast<void*>(address + 0x47u), first, second);

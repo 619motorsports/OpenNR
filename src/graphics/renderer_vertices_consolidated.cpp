@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "renderer_vertices.h"
 #include <intrin.h>
@@ -52,10 +53,10 @@ __declspec(noinline) void* __fastcall initialize_plain_vertices_005daa20(void* o
     auto* const channels = &static_cast<RendererPlainVertices*>(object)->attributes;
     initialize_vertex_channels_005da080(channels);
     auto* const words = static_cast<volatile std::uint32_t*>(object);
-    words[0] = reinterpret_cast<std::uint32_t>(plain_vertices_table_006f8718);
+    words[0] = nr::platform::ptr_to_u32(plain_vertices_table_006f8718);
     for (std::uint32_t index = 0x70 / 4; index != 0x90 / 4; ++index)
         words[index] = 0;
-    words[0x0c / 4] = reinterpret_cast<std::uint32_t>(plain_channels_table_006f8714);
+    words[0x0c / 4] = nr::platform::ptr_to_u32(plain_channels_table_006f8714);
     return object;
 }
 #pragma optimize("", on)
@@ -65,8 +66,8 @@ __declspec(noinline) void* __fastcall initialize_plain_vertices_005daa20(void* o
 __declspec(noinline) void __fastcall dispose_plain_vertices_005daa70(void* object) {
     auto* const words = static_cast<volatile std::uint32_t*>(object);
     const auto first = words[0x74 / 4];
-    words[0] = reinterpret_cast<std::uint32_t>(plain_vertices_table_006f8718);
-    words[0x0c / 4] = reinterpret_cast<std::uint32_t>(plain_channels_table_006f8714);
+    words[0] = nr::platform::ptr_to_u32(plain_vertices_table_006f8718);
+    words[0x0c / 4] = nr::platform::ptr_to_u32(plain_channels_table_006f8714);
     if (first != 0) _memFree(reinterpret_cast<void*>(first));
     for (std::uint32_t index = 0x78 / 4; index != 0x90 / 4; ++index) {
         const auto data = words[index];
@@ -293,7 +294,7 @@ __declspec(noinline) bool __fastcall copy_plain_vertices_data_005dad60(
     *status_home = initial_status;
     if (first != 0 && initial_status != 0) {
         auto* const allocated = allocate_vertex_channel_005da010(input[0x70 / 4]);
-        output[0x74 / 4] = reinterpret_cast<std::uint32_t>(allocated);
+        output[0x74 / 4] = nr::platform::ptr_to_u32(allocated);
         if (allocated != nullptr) {
             auto remaining = (input[0x70 / 4] * 8u) / 4u;
             auto* from = reinterpret_cast<volatile std::uint32_t*>(input[0x74 / 4]);
@@ -307,7 +308,7 @@ __declspec(noinline) bool __fastcall copy_plain_vertices_data_005dad60(
         const auto data = input[index];
         if (data != 0 && *status_home != 0) {
             auto* const allocated = allocate_vertex_channel_005da010(input[0x70 / 4]);
-            output[index] = reinterpret_cast<std::uint32_t>(allocated);
+            output[index] = nr::platform::ptr_to_u32(allocated);
             if (allocated != nullptr) {
                 auto remaining = (input[0x70 / 4] * 8u) / 4u;
                 auto* from = reinterpret_cast<volatile std::uint32_t*>(input[index]);
@@ -322,7 +323,7 @@ __declspec(noinline) bool __fastcall copy_plain_vertices_data_005dad60(
     const auto last_status = *reinterpret_cast<volatile bool*>(status_home);
     if (last != 0 && last_status != 0) {
         auto* const allocated = allocate_vertex_channel_005da010(input[0x70 / 4]);
-        output[0x8c / 4] = reinterpret_cast<std::uint32_t>(allocated);
+        output[0x8c / 4] = nr::platform::ptr_to_u32(allocated);
         if (allocated == nullptr) return false;
         auto remaining = (input[0x70 / 4] * 8u) / 4u;
         auto* from = reinterpret_cast<volatile std::uint32_t*>(input[0x8c / 4]);

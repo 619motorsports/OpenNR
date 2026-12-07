@@ -1,5 +1,6 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This unit requires the extended x87 compiler rule.
 #endif
 #include "short_model_decode.h"
@@ -56,7 +57,7 @@ Word accept_grouped_frame(
     const Word height = __builtin_bit_cast(
         Word, static_cast<float>(static_cast<long double>(grouped_pose_height_006f6ea8) /
                                  static_cast<long double>(*elevation)));
-    set_track_pose_005f5a40(reinterpret_cast<Word>(frame), coordinates[0], coordinates[1], height);
+    set_track_pose_005f5a40(nr::platform::ptr_to_u32(frame), coordinates[0], coordinates[1], height);
 
     if constexpr (Three) {
         float direction[3]{};
@@ -136,7 +137,7 @@ Word __thiscall ShortModelAuxiliary::decode_packet_005a0030(const void* packet, 
     const auto state = track_reset_field<void*>(record, 0x5ae);
     frame[21] = state ? track_reset_field<Word>(state, 0x54) : 0u;
 
-    set_track_pose_005f5a40(reinterpret_cast<Word>(frame), channels[3], channels[5], channels[1]);
+    set_track_pose_005f5a40(nr::platform::ptr_to_u32(frame), channels[3], channels[5], channels[1]);
     write_track_angles_005f5a90(frame, channels[4], channels[2], channels[0]);
 
     const Word encoded = track_reset_field<Word>(packet, 8);

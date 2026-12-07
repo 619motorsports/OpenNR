@@ -51,7 +51,11 @@ using core::X87Order;
 using Action = void(__thiscall *)(void *, Byte *);
 using AngleAction = Word(__thiscall *)(void *, Byte *);
 
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] Packed {
+#else
+template <class T> struct [[gnu::may_alias]] Packed {
+#endif
   T value;
 };
 template <class T> volatile T &field(void *base, Word offset = 0) {

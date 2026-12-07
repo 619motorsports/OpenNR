@@ -10,7 +10,7 @@ struct CrashFrameAuxiliary {
                                             std::uint32_t, std::uint32_t);
 };
 
-#if defined(__clang__)
+#if defined(__clang__) || !defined(_WIN32)
 void __thiscall enter_crashing(void *, std::uint8_t *);
 std::uint32_t __thiscall leave_crash_state(void *, std::uint8_t *);
 void __thiscall finish_crashing(void *, std::uint8_t *);
@@ -36,7 +36,7 @@ struct CrashFrameAuxiliary {
   std::uint32_t __thiscall capture_0059fdc0(std::uint32_t, const void *,
                                             std::uint32_t, std::uint32_t);
 };
-#if defined(__clang__)
+#if defined(__clang__) || !defined(_WIN32)
 void __thiscall enter_crashing(void *, std::uint8_t *);
 std::uint32_t __thiscall leave_crash_state(void *, std::uint8_t *);
 void __thiscall finish_crashing(void *, std::uint8_t *);

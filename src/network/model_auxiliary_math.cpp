@@ -2,7 +2,7 @@
 #include "model_auxiliary_math.h"
 #include "menus/audio_tick.h"
 
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error Auxiliary motion requires the extended x87 rule.
 #endif
 #pragma STDC FENV_ACCESS ON

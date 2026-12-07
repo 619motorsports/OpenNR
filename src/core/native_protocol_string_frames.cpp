@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "network/protocol_buffer_reader.h"
 #include "core/native_protocol_strings.h"
 #include "menus/audio_object_allocate.h"
@@ -469,13 +470,13 @@ __declspec(noinline) WideWord __fastcall grow_native_wide_string_00633f90(void* 
     try {
         auto elements = capacity + 2u;
         if (static_cast<std::int32_t>(elements) < 0) elements = 0;
-        homes[1] = reinterpret_cast<WideWord>(allocate_no_track_object_00401d10(elements * 2u));
+        homes[1] = nr::platform::ptr_to_u32(allocate_no_track_object_00401d10(elements * 2u));
         return finish();
     } catch (...) {
         capacity = homes[1];
         auto elements = capacity + 2u;
         if (static_cast<std::int32_t>(elements) < 0) elements = 0;
-        homes[1] = reinterpret_cast<WideWord>(allocate_no_track_object_00401d10(elements * 2u));
+        homes[1] = nr::platform::ptr_to_u32(allocate_no_track_object_00401d10(elements * 2u));
         return finish();
     }
 }
@@ -681,7 +682,7 @@ __declspec(noinline) void* __thiscall GameViewWideString::substring_0062e600(
     }
     if (selected != 0 && selected == source_length) {
         auto data = wide_field(source, 4);
-        if (data == 0) data = reinterpret_cast<WideWord>(game_view_empty_wide_text_006fc614);
+        if (data == 0) data = nr::platform::ptr_to_u32(game_view_empty_wide_text_006fc614);
         (void)wide_field<std::uint8_t>(data - 1u);
         position = homes[2];
     }
@@ -706,7 +707,7 @@ __declspec(noinline) void* __thiscall GameViewWideString::substring_0062e600(
     if (grow) grow_native_wide_string_00633f90(this, nullptr, selected);
     const auto current_source = homes[1];
     auto source_data = wide_field(current_source, 4);
-    if (source_data == 0) source_data = reinterpret_cast<WideWord>(game_view_empty_wide_text_006fc614);
+    if (source_data == 0) source_data = nr::platform::ptr_to_u32(game_view_empty_wide_text_006fc614);
     source_data += position * 2u;
     const auto output = wide_field(self, 4);
     auto cursor = source_data;
@@ -745,7 +746,7 @@ __declspec(noinline) void* __cdecl concatenate_game_view_strings_00634a20(void*,
         if (reserve_native_wide_string_00631310(local, nullptr, total, 0) != 0) {
             const auto current_right = homes[3];
             auto source_data = wide_field(current_right, 4);
-            if (source_data == 0) source_data = reinterpret_cast<WideWord>(game_view_empty_wide_text_006fc614);
+            if (source_data == 0) source_data = nr::platform::ptr_to_u32(game_view_empty_wide_text_006fc614);
             const auto current_length_after_reserve = wide_field(self, 8);
             const auto data = wide_field(self, 4);
             copy_native_wide_words_0062c860(reinterpret_cast<void*>(data + current_length_after_reserve * 2u),
@@ -800,12 +801,12 @@ __declspec(noinline) void __cdecl construct_native_character_copy_00634d20(void*
     }
     if (length != 0) {
         auto data = wide_field(source, 4);
-        if (data == 0) data = reinterpret_cast<WideWord>(protocol_native_view_006fc5f8);
+        if (data == 0) data = nr::platform::ptr_to_u32(protocol_native_view_006fc5f8);
         (void)wide_field<std::uint8_t>(data - 1u);
     }
     if ((reserve_native_string_00630f30(reinterpret_cast<void*>(output), nullptr, length, 1) & 0xffu) != 0) {
         auto input = wide_field(source, 4);
-        if (input == 0) input = reinterpret_cast<WideWord>(protocol_native_view_006fc5f8);
+        if (input == 0) input = nr::platform::ptr_to_u32(protocol_native_view_006fc5f8);
         const auto data = wide_field(output, 4);
         auto destination = data;
         for (WideWord count = length >> 2u; count != 0; --count) {
@@ -870,12 +871,12 @@ __declspec(noinline) void* __fastcall construct_native_character_substring_00640
     }
     if (count != 0 && count == source_length) {
         auto data = wide_field(self, 4);
-        if (data == 0) data = reinterpret_cast<WideWord>(protocol_native_view_006fc5f8);
+        if (data == 0) data = nr::platform::ptr_to_u32(protocol_native_view_006fc5f8);
         (void)wide_field<std::uint8_t>(data - 1u);
     }
     if ((reserve_native_string_00630f30(reinterpret_cast<void*>(output), nullptr, count, 1) & 0xffu) != 0) {
         auto input = wide_field(self, 4);
-        if (input == 0) input = reinterpret_cast<WideWord>(protocol_native_view_006fc5f8);
+        if (input == 0) input = nr::platform::ptr_to_u32(protocol_native_view_006fc5f8);
         const auto current_position = homes[2];
         const auto data = wide_field(output, 4);
         input += current_position;
@@ -930,7 +931,7 @@ std::uint32_t __cdecl lower_protocol_00696800(std::uint32_t bits) {
         const std::uint32_t start = main_protocol_status_run_indices[run];
         const std::uint32_t end = main_protocol_status_run_indices[run + 1];
         if (delta < end - start) {
-            return reinterpret_cast<std::uint32_t>(
+            return nr::platform::ptr_to_u32(
                 main_protocol_status_text_00759300 + main_protocol_status_string_offsets[start + delta]);
         }
     }
@@ -938,7 +939,7 @@ std::uint32_t __cdecl lower_protocol_00696800(std::uint32_t bits) {
     auto* const scratch = reinterpret_cast<char*>(protocol_status_scratch_00f9d1a0);
     core::format_006c4f81(scratch, status >= -2999 && status <= -2900
         ? main_protocol_status_text_00759300 : graphics::bool_format_0071e860, status);
-    return reinterpret_cast<std::uint32_t>(scratch);
+    return nr::platform::ptr_to_u32(scratch);
 }
 }
 

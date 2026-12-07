@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "background_double_initialize.h"
 #include "background_double_pool_return.h"
@@ -271,7 +272,7 @@ void __fastcall bgcar_geometry_00562990(void *car) {
 
   auto *const live_config = field<void *>(car, 0x58a);
   reinterpret_cast<EmbeddedCarGeometry *>(bytes + 0x0c)
-      ->initialize_0051a240(reinterpret_cast<Word>(car), field(live_config, 0),
+      ->initialize_0051a240(nr::platform::ptr_to_u32(car), field(live_config, 0),
                             field(live_config, 0x98));
   configure_selected_recorded_banks_005506d0(car, config_key);
 

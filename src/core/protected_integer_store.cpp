@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "protected_integer_pool.h"
 #include "game_main.h"
 #include "network/context_protocol.h"
@@ -9,7 +10,7 @@ namespace nr2003::core {
 namespace {
 using U=std::uint32_t;
 template<class T=U> volatile T& word(void* p,U offset=0) {
-    return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p)+offset);
 }
 void __fastcall store_integer_body(void* object,volatile U* input) {
     auto* check=reinterpret_cast<void*>(word<U>(object,4));

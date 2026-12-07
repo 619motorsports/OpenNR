@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "main_bitmap.h"
 #include <intrin.h>
 
@@ -21,7 +22,7 @@ __declspec(noinline) void* __thiscall BitmapColorView::copy_bitmap_color_00446e7
 // Main 005D54C0, 43 bytes. The high color word stays live after the first two stores.
 __declspec(noinline) void __fastcall write_bitmap_bgra_005d54c0(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(bitmap);
+    const Word self = nr::platform::ptr_to_u32(bitmap);
     const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
     const Word x = home[2];
@@ -39,7 +40,7 @@ __declspec(noinline) void __fastcall write_bitmap_bgra_005d54c0(void* bitmap, vo
 // Main 005D54F0, 71 bytes. The red byte is a separate original-home read.
 __declspec(noinline) void __fastcall write_bitmap_rgb565_005d54f0(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(bitmap);
+    const Word self = nr::platform::ptr_to_u32(bitmap);
     const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     const Word color = home[1];
     const Word red = *reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 6u);
@@ -54,7 +55,7 @@ __declspec(noinline) void __fastcall write_bitmap_rgb565_005d54f0(void* bitmap, 
 // Main 005D5540, 85 bytes. Read the high color word before the complete color word.
 __declspec(noinline) void __fastcall write_bitmap_argb1555_005d5540(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(bitmap);
+    const Word self = nr::platform::ptr_to_u32(bitmap);
     const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     const Word high = *reinterpret_cast<const volatile std::uint16_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 6u);
     const Word color = home[1];
@@ -69,7 +70,7 @@ __declspec(noinline) void __fastcall write_bitmap_argb1555_005d5540(void* bitmap
 // Main 005D55A0, 82 bytes. Preserve the two distinct original color reads.
 __declspec(noinline) void __fastcall write_bitmap_argb4444_005d55a0(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(bitmap);
+    const Word self = nr::platform::ptr_to_u32(bitmap);
     const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     const Word high = *reinterpret_cast<const volatile std::uint16_t*>(reinterpret_cast<const volatile std::uint8_t*>(home) + 6u);
     const Word color = home[1];
@@ -84,7 +85,7 @@ __declspec(noinline) void __fastcall write_bitmap_argb4444_005d55a0(void* bitmap
 // Main 005D5600, 27 bytes. Stride and buffer precede both coordinate reads.
 __declspec(noinline) void __fastcall write_bitmap_alpha_005d5600(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(bitmap);
+    const Word self = nr::platform::ptr_to_u32(bitmap);
     const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
     const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
@@ -97,7 +98,7 @@ __declspec(noinline) void __fastcall write_bitmap_alpha_005d5600(void* bitmap, v
 // Main 005D74E0, 27 bytes. The intensity is the original color's third byte.
 __declspec(noinline) void __fastcall write_bitmap_intensity_005d74e0(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(bitmap);
+    const Word self = nr::platform::ptr_to_u32(bitmap);
     const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
     const Word buffer = *reinterpret_cast<const volatile Word*>(self + 16u);
@@ -110,7 +111,7 @@ __declspec(noinline) void __fastcall write_bitmap_intensity_005d74e0(void* bitma
 // Main 005D7500, 501 bytes. Only valid formats copy the four-byte private color.
 __declspec(noinline) void __fastcall write_bitmap_color_005d7500(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(bitmap);
+    const Word self = nr::platform::ptr_to_u32(bitmap);
     const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     const Word format = *reinterpret_cast<const volatile Word*>(self);
     if (format - 3u > 6u) return;
@@ -154,7 +155,7 @@ __declspec(noinline) void __fastcall write_bitmap_color_005d7500(void* bitmap, v
 // Main 005D7720, 41 bytes. Read the low color word again after the red-byte store.
 __declspec(noinline) void __fastcall write_bitmap_rgb_005d7720(void* bitmap, void*, std::uint32_t, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(bitmap);
+    const Word self = nr::platform::ptr_to_u32(bitmap);
     const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     const Word stride = *reinterpret_cast<const volatile Word*>(self + 12u);
     const Word x = home[2];

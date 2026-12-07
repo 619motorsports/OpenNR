@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "crt_descriptor_read.h"
 #include "crt_scan.h"
@@ -53,7 +54,7 @@ __declspec(noinline) std::int32_t __cdecl crt_close_descriptor_006d42d5(std::int
     const auto value = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     if (value < static_cast<const volatile Word&>(crt_descriptor_count_00faec80)) {
         const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-        const auto slot = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80) + block * 4u;
+        const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
         const auto record = *reinterpret_cast<const volatile Word*>(slot) + (value & 31u) * 36u;
         if ((*reinterpret_cast<const volatile std::uint8_t*>(record + 4u) & 1u) != 0) {
             const auto descriptor = static_cast<std::int32_t>(value);
@@ -90,7 +91,7 @@ __declspec(noinline) std::int32_t __cdecl crt_close_descriptor_locked_006d4332(s
     }
     crt_clear_descriptor_handle_006d7bc0(descriptor);
     const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-    const auto slot = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
     const auto record = *reinterpret_cast<const volatile Word*>(slot) + (value & 31u) * 36u;
     *reinterpret_cast<volatile std::uint8_t*>(record + 4u) &= 0u;
     if (error == 0) return 0;
@@ -146,7 +147,7 @@ HANDLE __cdecl crt_descriptor_handle_006d7c3f(std::int32_t descriptor) {
     const auto value = static_cast<std::uint32_t>(descriptor);
     if (value < static_cast<volatile std::uint32_t&>(crt_descriptor_count_00faec80)) {
         const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-        const auto slot = reinterpret_cast<std::uint32_t>(crt_descriptor_blocks_00faeb80) + block * 4u;
+        const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
         const auto record = reinterpret_cast<const HandleWord*>(slot)->value + (value & 31u) * 36u;
         if (*reinterpret_cast<volatile std::uint8_t*>(record + 4u) & 1u)
             return reinterpret_cast<HANDLE>(reinterpret_cast<const HandleWord*>(record)->value);
@@ -161,7 +162,7 @@ std::int32_t __cdecl crt_clear_descriptor_handle_006d7bc0(std::int32_t descripto
     const auto value = static_cast<std::uint32_t>(descriptor);
     if (value < static_cast<volatile std::uint32_t&>(crt_descriptor_count_00faec80)) {
         const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-        const auto slot = reinterpret_cast<std::uint32_t>(crt_descriptor_blocks_00faeb80) + block * 4u;
+        const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
         const auto offset = (value & 31u) * 36u;
         const auto record = reinterpret_cast<const HandleWord*>(slot)->value + offset;
         if ((*reinterpret_cast<volatile std::uint8_t*>(record + 4u) & 1u) != 0 &&

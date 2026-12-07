@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "short_model_decode.h"
 
 namespace nr2003::core {
@@ -41,6 +42,6 @@ std::uint32_t __cdecl track_direction_angles_005f5d60(
     track_reset_field<std::uint32_t>(first, 0) = 0;
     track_reset_field<std::uint32_t>(second, 0) = 0;
     track_reset_field<std::uint32_t>(third, 0) = 0;
-    return reinterpret_cast<std::uint32_t>(second);
+    return nr::platform::ptr_to_u32(second);
 }
 }

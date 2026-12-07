@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "embedded_car_interface.h"
 #include "game_server_session_step.h"
@@ -179,12 +180,12 @@ void *__cdecl create_session_model_00433d80(
   upper_z = bit_cast_u32<U>(bit_cast_u32<float>(upper_z) + z_offset);
 
   void *inner = reinterpret_cast<void *>(
-      reinterpret_cast<U>(SESSION_MODEL_PROFILE(
+      nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(
           session_model_inner_bounds_008835c8, model_inner)) +
       model * 0x44u);
   if (inner)
     inner = MAKE_BOUNDS(inner, nullptr, upper_x, lower_x, upper_y, lower_y,
-                        upper_z, lower_z, reinterpret_cast<U>(auxiliary));
+                        upper_z, lower_z, nr::platform::ptr_to_u32(auxiliary));
 
   U parts[9] = {};
   U tail = word<U>(inner, 12);
@@ -192,22 +193,22 @@ void *__cdecl create_session_model_00433d80(
     auto *row = rows + index * 20u;
     const U z = bit_cast_u32<U>(z_offset + word<float>(row, 8));
     void *normal = reinterpret_cast<void *>(
-        reinterpret_cast<U>(SESSION_MODEL_PROFILE(
+        nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(
             session_model_normals_008770e8, model_normals)) +
         model * 0x410u + index * 0x41u);
     if (normal)
       normal = MAKE_NORMAL(normal, nullptr, word<U>(row), word<U>(row, 4), z,
                            word<U>(row, 12), word<U>(row, 16),
-                           reinterpret_cast<U>(auxiliary), 0x11);
+                           nr::platform::ptr_to_u32(auxiliary), 0x11);
     const float row_flag = word<float>(row, 0x10);
     word(normal, 8) = tail;
-    tail = reinterpret_cast<U>(normal);
+    tail = nr::platform::ptr_to_u32(normal);
     if (row_flag > zero) {
       const auto selected =
           SESSION_MODEL_PROFILE(session_contact_parts_006ee520,
                                 session_contact_parts_006ed520)[index];
       if (selected != -1)
-        parts[selected] = reinterpret_cast<U>(normal);
+        parts[selected] = nr::platform::ptr_to_u32(normal);
     }
   }
   word(inner, 12) = tail;
@@ -219,29 +220,29 @@ void *__cdecl create_session_model_00433d80(
   const U captured_upper_y = upper_y;
   const U captured_upper_z = upper_z;
   void *outer = reinterpret_cast<void *>(
-      reinterpret_cast<U>(SESSION_MODEL_PROFILE(
+      nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(
           session_model_outer_bounds_008938b0, model_outer)) +
       model * 0x44u);
   if (outer)
     outer = MAKE_BOUNDS(outer, nullptr, upper_x, lower_x, upper_y, lower_y,
-                        upper_z, lower_z, reinterpret_cast<U>(auxiliary));
+                        upper_z, lower_z, nr::platform::ptr_to_u32(auxiliary));
   SET_MODEL_COLLISION_BOUNDS(outer, nullptr, upper_x, lower_x, captured_upper_y,
                              lower_y, captured_upper_z, original_lower_z);
 
   const U old_tail = word<U>(outer, 12);
-  word(output) = reinterpret_cast<U>(outer);
+  word(output) = nr::platform::ptr_to_u32(outer);
   void *holder = reinterpret_cast<void *>(
-      reinterpret_cast<U>(SESSION_MODEL_PROFILE(
+      nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(
           session_model_plane_holders_00876d28, model_plane_holders)) +
       model * 20u);
   word(inner, 8) = old_tail;
-  word(outer, 12) = reinterpret_cast<U>(inner);
+  word(outer, 12) = nr::platform::ptr_to_u32(inner);
   if (holder) {
     word(holder, 8) = 0;
-    word(holder, 4) = reinterpret_cast<U>(auxiliary);
+    word(holder, 4) = nr::platform::ptr_to_u32(auxiliary);
     word(holder, 12) = 0;
     word(holder, 16) = 0;
-    word(holder) = reinterpret_cast<U>(
+    word(holder) = nr::platform::ptr_to_u32(
         SESSION_MODEL_PROFILE(session_plane_holder_table_006ee608,
                               session_plane_holder_table_006ed608));
   }
@@ -294,38 +295,38 @@ void *__cdecl create_session_model_00433d80(
 
   for (U index = 0; index < 12; ++index) {
     void *end = reinterpret_cast<void *>(
-        reinterpret_cast<U>(SESSION_MODEL_PROFILE(
+        nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(
             session_model_plane_last_word_00884aac, model_plane_last_word)) +
         model * 0x3f0u - index * 0x54u);
-    void *node = reinterpret_cast<void *>(reinterpret_cast<U>(end) - 0x50u);
+    void *node = reinterpret_cast<void *>(nr::platform::ptr_to_u32(end) - 0x50u);
     if (node) {
       word(end) = 0;
       word(node, 4) = 0x80000011u;
-      word(node) = reinterpret_cast<U>(SESSION_MODEL_PROFILE(
+      word(node) = nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(
           session_plane_table_006ee5ec, session_plane_table_006ed5ec));
       const U *coefficients = plane_words + (11u - index) * 4u;
       for (U component = 0; component < 4; ++component)
         word(node, 0x40 + component * 4u) = coefficients[component];
     }
     const U previous = word<U>(holder, 16);
-    word(holder, 16) = reinterpret_cast<U>(node);
+    word(holder, 16) = nr::platform::ptr_to_u32(node);
     word(node, 24) = previous;
   }
 
-  tail = reinterpret_cast<U>(inner);
+  tail = nr::platform::ptr_to_u32(inner);
   for (U index = 0; index < 4; ++index) {
     auto *row = rows + 0x140 + index * 20u;
     void *variant = reinterpret_cast<void *>(
-        reinterpret_cast<U>(SESSION_MODEL_PROFILE(
+        nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(
             session_model_variants_008904a8, model_variants)) +
         model * 0x114u + index * 0x45u);
     if (variant)
       variant = MAKE_VARIANT(variant, nullptr, word<U>(row), word<U>(row, 4),
                              word<U>(row, 8), word<U>(row, 12),
-                             reinterpret_cast<U>(auxiliary), 0x12, index);
-    parts[5 + index] = reinterpret_cast<U>(variant);
+                             nr::platform::ptr_to_u32(auxiliary), 0x12, index);
+    parts[5 + index] = nr::platform::ptr_to_u32(variant);
     word(variant, 8) = tail;
-    tail = reinterpret_cast<U>(variant);
+    tail = nr::platform::ptr_to_u32(variant);
   }
   word(outer, 12) = tail;
   void *selected = TAKE_LINK(0x5b);

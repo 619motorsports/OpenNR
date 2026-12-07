@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "lap_time_class_crt.h"
 
 namespace nr2003::menus {
@@ -59,7 +60,7 @@ std::uint32_t __cdecl lap_crt_strftime_locale_006c9d2f(
     }
 
     if (lc_time_addr == 0) {
-        lc_time_addr = reinterpret_cast<std::uint32_t>(lap_crt_data_0075d0f8);
+        lc_time_addr = nr::platform::ptr_to_u32(lap_crt_data_0075d0f8);
     }
 
     char* out_ptr = reinterpret_cast<char*>(output_addr);
@@ -76,8 +77,8 @@ std::uint32_t __cdecl lap_crt_strftime_locale_006c9d2f(
             }
             lap_crt_format_time_field_006c9e29(
                 static_cast<std::uint8_t>(*fmt), time_addr,
-                reinterpret_cast<std::uint32_t>(&out_ptr),
-                reinterpret_cast<std::uint32_t>(&remaining), lc_time_addr);
+                nr::platform::ptr_to_u32(&out_ptr),
+                nr::platform::ptr_to_u32(&remaining), lc_time_addr);
             ++fmt;
         } else {
             if (is_lead_byte(ch) && remaining > 1) {
@@ -223,7 +224,7 @@ std::uint32_t __cdecl lap_crt_format_time_field_006c9e29(
         case 'Z':
         case 'z':
             lap_crt_initialize_timezone_006ce9ab();
-            append_str(reinterpret_cast<std::uint32_t>(timezone_names_0075d238[tm->daylight != 0 ? 1 : 0]));
+            append_str(nr::platform::ptr_to_u32(timezone_names_0075d238[tm->daylight != 0 ? 1 : 0]));
             break;
         default:
             break;

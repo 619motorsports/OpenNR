@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "../menus/sound_bank_pcm.h"
 #include "session_voice_interfaces.h"
@@ -104,13 +105,13 @@ __declspec(noinline) std::uint32_t __cdecl read_5512_body(SessionSourceVoice *vo
     auto *previous = reinterpret_cast<volatile std::uint16_t *>(reinterpret_cast<std::uint8_t *>(voice) + 0x29);
     auto *latest = reinterpret_cast<volatile std::uint16_t *>(reinterpret_cast<std::uint8_t *>(voice) + 0x2b);
     scratch.previous = previous;
-    auto destination = reinterpret_cast<std::uint32_t>(output) + remaining * 2u - 2u;
+    auto destination = nr::platform::ptr_to_u32(output) + remaining * 2u - 2u;
     std::uint32_t index = *phase;
     if (scratch.returned > 1) {
-        auto cursor = reinterpret_cast<std::uint32_t>(output) + scratch.returned - 2u;
+        auto cursor = nr::platform::ptr_to_u32(output) + scratch.returned - 2u;
         saved_previous = static_cast<std::int16_t>(sample8(cursor));
         saved_current =
-            static_cast<std::int16_t>(sample8(reinterpret_cast<std::uint32_t>(output) + scratch.returned - 1u));
+            static_cast<std::int16_t>(sample8(nr::platform::ptr_to_u32(output) + scratch.returned - 1u));
         if (*phase == 3)
             *scratch.previous = static_cast<std::uint16_t>(saved_current);
         else
@@ -179,15 +180,15 @@ __declspec(noinline) std::uint32_t __cdecl read_5512_body(SessionSourceVoice *vo
         }
     } else if (scratch.returned == 1) {
         saved_previous = old_current;
-        saved_current = static_cast<std::int16_t>(sample8(reinterpret_cast<std::uint32_t>(output)));
+        saved_current = static_cast<std::int16_t>(sample8(nr::platform::ptr_to_u32(output)));
     }
     if (scratch.returned && remaining > scratch.remainder) {
-        const auto first = sample8(reinterpret_cast<std::uint32_t>(output));
+        const auto first = sample8(nr::platform::ptr_to_u32(output));
         *latest = static_cast<std::uint16_t>(first);
         *scratch.previous = static_cast<std::uint16_t>(old_current);
         output = reinterpret_cast<void *>(first);
         do {
-            const auto difference = reinterpret_cast<std::int32_t>(output) - old_current;
+            const auto difference = static_cast<std::int32_t>(nr::platform::ptr_to_u32(output)) - old_current;
             const auto value = ((weights[index] * difference) >> 15) + old_current;
             const auto next = 3u - ((0u - *phase) & 3u);
             store_sample(destination, value);

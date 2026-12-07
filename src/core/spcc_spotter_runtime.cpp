@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 // Recovered stock NR2003.exe SPCC (Spotter / Crew Chief) system.
 //
 // Stock binary evidence (NR2003.exe):
@@ -758,7 +759,7 @@ bool play_single_clip_voice(Index clip_id, bool is_last) {
   menus::create_menu_voice_holder_004ed0d0(
       &holder, nullptr, source, 0u /*pos*/, 1u /*group*/, 0u /*flags*/,
       0x3f800000u /*gain 1.0f*/, 3u /*bus=Spotter*/, 0u /*looping*/,
-      reinterpret_cast<std::uint32_t>(&on_spcc_voice_done),
+      nr::platform::ptr_to_u32(&on_spcc_voice_done),
       static_cast<std::uint32_t>(packed), 0u /*active*/);
 
   if (holder == nullptr)

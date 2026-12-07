@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "../platform/msvc_alias.h"
 #include "rts_native_stream_operations.h"
 #include "rts_native_lowio.h"
@@ -519,7 +520,7 @@ std::int32_t __cdecl rts_sopen_1001fc3b(const char* volatile filename,
 // === src/physics/rts_native_descriptor_allocate.cpp ===
 namespace nr::physics {
 namespace {
-std::uint32_t address(const void* pointer) {return reinterpret_cast<std::uint32_t>(pointer);}
+std::uint32_t address(const void* pointer) {return nr::physics::rts_ptr_to_u32(pointer);}
 RtsLowIo* entry(std::uint32_t pointer) {return reinterpret_cast<RtsLowIo*>(pointer);}
 }
 
@@ -931,7 +932,7 @@ std::int32_t __cdecl rts_flush(RtsFile* stream) {
     const auto flags = stream->flags;
     if ((flags & 3) == 2 && (flags & 0x108) != 0) {
         const auto base = stream->base;
-        const auto pending = reinterpret_cast<std::uint32_t>(stream->cursor) - reinterpret_cast<std::uint32_t>(base);
+        const auto pending = nr::physics::rts_ptr_to_u32(stream->cursor) - nr::physics::rts_ptr_to_u32(base);
         if (static_cast<std::int32_t>(pending) > 0) {
             const auto written = rts_write_1001a567(stream->descriptor, base, pending);
             if (static_cast<std::uint32_t>(written) == pending) {
@@ -2112,8 +2113,8 @@ void copy_word(std::uint32_t destination, std::uint32_t source) {
 
 // rts.dll 0x1001b3f0, 821 physical bytes: 664 instruction bytes, 120 table bytes, and 37 padding bytes.
 void* __cdecl rts_memcpy_1001b3f0(void* destination, const void* source, std::uint32_t count) {
-    auto output = reinterpret_cast<std::uint32_t>(destination);
-    auto input = reinterpret_cast<std::uint32_t>(source);
+    auto output = nr::physics::rts_ptr_to_u32(destination);
+    auto input = nr::physics::rts_ptr_to_u32(source);
     const auto end = input + count;
     if (output > input && output < end) {
         input += count - 4;
@@ -2209,10 +2210,12 @@ const char rts_exponent_template_100255f8[6] = "e+000";
 }
 
 // === src/physics/rts_native_tolower.cpp ===
+#ifdef _WIN32
 #undef InterlockedIncrement
 #undef InterlockedDecrement
 extern "C" __declspec(dllimport) LONG WINAPI InterlockedIncrement(volatile LONG*);
 extern "C" __declspec(dllimport) LONG WINAPI InterlockedDecrement(volatile LONG*);
+#endif
 
 namespace nr::physics {
 // RTS 10017968: publish the result before cleanup, then read the public slot again.
@@ -2949,13 +2952,13 @@ std::int32_t __cdecl rts_mbtowc_lk_1001e865(wchar_t* output, const char* input, 
         auto width = *reinterpret_cast<volatile std::int32_t*>(&rts_profile_multibyte_width_1002c83c);
         if (width > 1) {
             if (static_cast<std::int32_t>(count) < width) goto failed;
-            const auto converted = MultiByteToWideChar(rts_locale_codepage, 9, input, width, output, output ? 1 : 0);
+            const auto converted = MultiByteToWideChar(rts_locale_codepage, 9, input, width, reinterpret_cast<LPWSTR>(output), output ? 1 : 0);
             width = *reinterpret_cast<volatile std::int32_t*>(&rts_profile_multibyte_width_1002c83c);
             if (converted != 0) return width;
         }
         if (static_cast<std::uint32_t>(width) <= count &&
                 *reinterpret_cast<const volatile std::uint8_t*>(input + 1) != 0) return width;
-    } else if (MultiByteToWideChar(rts_locale_codepage, 9, input, 1, output, output ? 1 : 0) != 0) {
+    } else if (MultiByteToWideChar(rts_locale_codepage, 9, input, 1, reinterpret_cast<LPWSTR>(output), output ? 1 : 0) != 0) {
         return 1;
     }
 failed:

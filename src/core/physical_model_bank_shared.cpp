@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "physical_model_bank_visit.h"
 #include "menus/audio_backend_dispatch.h"
 #include "protected_integer_lifecycle_internal.h"
@@ -52,7 +53,7 @@ void recurse_contact_endpoint(void* bank,volatile PhysicalContactIterator& curso
 
 // Main 00577FA0, 166 bytes. Reload both model pointers after matrix composition.
 U __fastcall update_contact_link_frame_00577fa0(void* object,void*) {
-    const U self=reinterpret_cast<U>(object);
+    const U self=nr::platform::ptr_to_u32(object);
     void* other=word<void*>(object,4);
     const U other_model=word<U>(other,12);
     if(other_model) {
@@ -85,7 +86,7 @@ U __fastcall update_contact_link_frame_00577fa0(void* object,void*) {
 std::uint32_t __fastcall visit_other_model_payloads_00578e20(void* object,void*,PhysicalModelVisitor) {
     auto* home=reinterpret_cast<volatile PhysicalModelVisitor*>(_AddressOfReturnAddress())+1;
     const U count=word(object,4);
-    U cursor=reinterpret_cast<U>(object)+8u;
+    U cursor=nr::platform::ptr_to_u32(object)+8u;
     const U end=cursor+count*4u;
     if(cursor==end)return count;
     const PhysicalModelVisitor callback=*home;
@@ -96,7 +97,7 @@ std::uint32_t __fastcall visit_other_model_payloads_00578e20(void* object,void*,
         const U payload=word(item,12);
         const U selected_payload=word(selected,12);
         result=payload;
-        if(payload!=selected_payload)result=reinterpret_cast<U>(callback(reinterpret_cast<void*>(payload)));
+        if(payload!=selected_payload)result=nr::platform::ptr_to_u32(callback(reinterpret_cast<void*>(payload)));
         cursor+=4u;
     } while(cursor!=end);
     return result;
@@ -109,7 +110,7 @@ __declspec(noinline) U __cdecl compose_contact_frames_005f6c90(float*,const floa
     const U second=home[2];
     const U output=home[0];
     float scratch[9];
-    const U destination=output==first||output==second?reinterpret_cast<U>(scratch):output;
+    const U destination=output==first||output==second?nr::platform::ptr_to_u32(scratch):output;
     for(U index=0;index<3;++index) {
         auto* row=reinterpret_cast<float*>(destination+index*12u);
         auto* a=reinterpret_cast<const volatile float*>(first+index*4u);
@@ -130,10 +131,10 @@ __declspec(noinline) U __fastcall link_active_contact_model_005799a0(void* objec
     const U address=*(reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1);
     void* head=reinterpret_cast<void*>(address);
     const U previous=word<U>(head);
-    if(previous)word(reinterpret_cast<void*>(previous),0x54)=reinterpret_cast<U>(object)+0x50u;
+    if(previous)word(reinterpret_cast<void*>(previous),0x54)=nr::platform::ptr_to_u32(object)+0x50u;
     const U current=word<U>(head);
     word(object,0x54)=address;word(object,0x50)=current;
-    word(head)=reinterpret_cast<U>(object);
+    word(head)=nr::platform::ptr_to_u32(object);
     return address;
 }
 
@@ -144,7 +145,7 @@ __declspec(noinline) U __fastcall contact_iterator_link_005799c0(void* object,vo
 __declspec(noinline) PhysicalContactIterator* __fastcall first_contact_links_005799d0(void* object,void*,PhysicalContactIterator* output) {
     void* owner=word<void*>(object);
     const U head=word<U>(owner,0x10);
-    word(output,4)=reinterpret_cast<U>(owner);
+    word(output,4)=nr::platform::ptr_to_u32(owner);
     word(output)=head;
     return output;
 }
@@ -159,7 +160,7 @@ __declspec(noinline) PhysicalContactIterator* __fastcall first_contact_links_end
 __declspec(noinline) PhysicalContactIterator* __fastcall second_contact_links_00579a10(void* object,void*,PhysicalContactIterator* output) {
     void* owner=word<void*>(object,4);
     const U head=word<U>(owner,0x10);
-    word(output,4)=reinterpret_cast<U>(owner);
+    word(output,4)=nr::platform::ptr_to_u32(owner);
     word(output)=head;
     return output;
 }
@@ -172,7 +173,7 @@ __declspec(noinline) PhysicalContactIterator* __fastcall second_contact_links_en
 
 // Main 00579A50, 32 bytes. Return the captured model even when it is already queued.
 __declspec(noinline) U __fastcall queue_contact_model_00579a50(void* object,void*,void* model_ptr) {
-    const U model=reinterpret_cast<U>(model_ptr);
+    const U model=nr::platform::ptr_to_u32(model_ptr);
     if(!word<std::uint8_t>(model_ptr,0x58)) {
         const U count=word<U>(object,4);
         word(object,8u+count*4u)=model;
@@ -189,7 +190,7 @@ __declspec(noinline) U __fastcall append_contact_model_00579a70(void* object,voi
     word(object,4u+count*4u)=value;
     const U next=word<U>(object)+1u;
     word(object)=next;
-    return reinterpret_cast<U>(object)+next*4u;
+    return nr::platform::ptr_to_u32(object)+next*4u;
 }
 
 // Main 00579A90, 23 bytes. Retain the separate native link-array entry.
@@ -199,7 +200,7 @@ __declspec(noinline) U __fastcall append_contact_link_00579a90(void* object,void
     word(object,4u+count*4u)=value;
     const U next=word<U>(object)+1u;
     word(object)=next;
-    return reinterpret_cast<U>(object)+next*4u;
+    return nr::platform::ptr_to_u32(object)+next*4u;
 }
 
 // Main 00578140, 580 bytes. The phase home stays live across recursive calls.
@@ -230,7 +231,7 @@ __declspec(noinline) U __fastcall traverse_physical_contacts_00578140(
                         if(!word<std::uint16_t>(node,8)) {
                             word<std::uint16_t>(node,8)=1;
                             const U count=word<U>(object,0x6c18);
-                            word(object,0x6c1cu+count*4u)=reinterpret_cast<U>(node);
+                            word(object,0x6c1cu+count*4u)=nr::platform::ptr_to_u32(node);
                             const U next=word<U>(object,0x6c18)+1u;
                             word(object,0x6c18)=next;
                             queue_contact_model_00579a50(object,nullptr,word<void*>(node));
@@ -243,10 +244,10 @@ __declspec(noinline) U __fastcall traverse_physical_contacts_00578140(
                 }
             }
             if(!special) {
-                item=reinterpret_cast<U>(node);
+                item=nr::platform::ptr_to_u32(node);
                 if(!word<std::uint16_t>(node,8)) {
                     word<std::uint16_t>(node,8)=1;
-                    append_contact_link_00579a90(reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x6c18u),
+                    append_contact_link_00579a90(reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x6c18u),
                         nullptr,const_cast<U*>(&item));
                     queue_contact_model_00579a50(object,nullptr,word<void*>(reinterpret_cast<void*>(item)));
                     void* right=word<void*>(reinterpret_cast<void*>(item),4);
@@ -257,20 +258,20 @@ __declspec(noinline) U __fastcall traverse_physical_contacts_00578140(
                     !word<std::uint8_t>(reinterpret_cast<void*>(item),0x5a)) {
                     word<std::uint8_t>(reinterpret_cast<void*>(item),0x59)=1;
                     link_active_contact_model_005799a0(reinterpret_cast<void*>(item),nullptr,
-                        reinterpret_cast<U*>(reinterpret_cast<U>(object)+0x9930u));
-                    append_contact_model_00579a70(reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x9c8u),
+                        reinterpret_cast<U*>(nr::platform::ptr_to_u32(object)+0x9930u));
+                    append_contact_model_00579a70(reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x9c8u),
                         nullptr,const_cast<U*>(&item));
                 }
                 recurse_contact_endpoint(object,cursor,false);
                 void* current=reinterpret_cast<void*>(cursor.link);
                 void* right=word<void*>(current,4);
                 if(word<U>(right,12)) {
-                    item=reinterpret_cast<U>(right);
+                    item=nr::platform::ptr_to_u32(right);
                     if(!word<std::uint8_t>(right,0x59)&&!word<std::uint8_t>(right,0x5a)) {
                         word<std::uint8_t>(right,0x59)=1;
                         link_active_contact_model_005799a0(right,nullptr,
-                            reinterpret_cast<U*>(reinterpret_cast<U>(object)+0x9930u));
-                        append_contact_model_00579a70(reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x9c8u),
+                            reinterpret_cast<U*>(nr::platform::ptr_to_u32(object)+0x9930u));
+                        append_contact_model_00579a70(reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x9c8u),
                             nullptr,const_cast<U*>(&item));
                     }
                     recurse_contact_endpoint(object,cursor,true);

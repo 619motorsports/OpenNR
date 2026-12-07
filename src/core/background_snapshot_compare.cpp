@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "background_snapshot_compare.h"
 #include <intrin.h>
 
@@ -10,7 +11,7 @@ using U = std::uint32_t;
 template<class T> struct Cell { volatile T value; };
 #pragma pack(pop)
 template<class T = U> T load(const void* p, U offset = 0) {
-    return reinterpret_cast<const Cell<T>*>(reinterpret_cast<U>(p) + offset)->value;
+    return reinterpret_cast<const Cell<T>*>(nr::platform::ptr_to_u32(p) + offset)->value;
 }
 U low(U raw, U value) { return (raw & 0xffffff00u) | value; }
 
@@ -61,7 +62,7 @@ U options(const void* left, const void* right) {
 }
 
 U string_compare(const void* first, const void* second) {
-    U a = reinterpret_cast<U>(first), b = reinterpret_cast<U>(second);
+    U a = nr::platform::ptr_to_u32(first), b = nr::platform::ptr_to_u32(second);
     for (;;) {
         auto left = load<std::uint8_t>(reinterpret_cast<void*>(a));
         auto right = load<std::uint8_t>(reinterpret_cast<void*>(b));
@@ -79,19 +80,19 @@ U string_compare(const void* first, const void* second) {
 U __cdecl matches(void* left, const void* right) {
     U raw = string_compare(left, right);
     if (raw) return low(raw, 0);
-    raw = string_compare(reinterpret_cast<void*>(reinterpret_cast<U>(left) + 0x20u),
-                         reinterpret_cast<void*>(reinterpret_cast<U>(right) + 0x20u));
+    raw = string_compare(reinterpret_cast<void*>(nr::platform::ptr_to_u32(left) + 0x20u),
+                         reinterpret_cast<void*>(nr::platform::ptr_to_u32(right) + 0x20u));
     if (raw) return low(raw, 0);
-    const auto right_options = reinterpret_cast<U>(right) + 0x44u;
-    raw = options(reinterpret_cast<void*>(reinterpret_cast<U>(left) + 0x44u),
+    const auto right_options = nr::platform::ptr_to_u32(right) + 0x44u;
+    raw = options(reinterpret_cast<void*>(nr::platform::ptr_to_u32(left) + 0x44u),
                   reinterpret_cast<void*>(right_options));
     if (!(raw & 255u)) return low(raw, 0);
     raw = load(left, 0x67);
     if (raw != load(right, 0x67)) return low(raw, 0);
     if (static_cast<std::int32_t>(raw) <= 0) return low(raw, 1);
     U index = 0;
-    U cursor = reinterpret_cast<U>(left) + 0x6bu;
-    const U delta = reinterpret_cast<U>(right) - reinterpret_cast<U>(left);
+    U cursor = nr::platform::ptr_to_u32(left) + 0x6bu;
+    const U delta = nr::platform::ptr_to_u32(right) - nr::platform::ptr_to_u32(left);
     for (;;) {
         const U right_pair = delta + cursor;
         raw = different_weekend_pair_0056ea60(reinterpret_cast<const void*>(cursor), nullptr,

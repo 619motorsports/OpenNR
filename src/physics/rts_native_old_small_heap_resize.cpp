@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_native_heap_resize.h"
 #include <intrin.h>
 
@@ -34,7 +35,7 @@ std::int32_t __cdecl rts_resize_old_small_block_1001e3e9(void*, void*, void*, st
         ++cursor;
     }
     if(cursor!=end)return 0;
-    const auto marker=*reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<U>(home+3));
+    const auto marker=*reinterpret_cast<volatile std::uint8_t*>(nr::physics::rts_ptr_to_u32(home+3));
     *reinterpret_cast<volatile std::uint8_t*>(block)=marker;
     const U cached=*reinterpret_cast<volatile U*>(page);
     if(block<=cached&&end>cached) {

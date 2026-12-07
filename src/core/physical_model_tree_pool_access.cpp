@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "physical_model_tree_pool_access.h"
 #include "physical_model_tree_cleanup.h"
 #include "crt_startup.h"
@@ -9,7 +10,7 @@ namespace nr2003::core {
 namespace {
 using U=std::uint32_t;
 volatile U& word(void* object,U offset=0) {
-    return *reinterpret_cast<volatile U*>(reinterpret_cast<U>(object)+offset);
+    return *reinterpret_cast<volatile U*>(nr::platform::ptr_to_u32(object)+offset);
 }
 }
 
@@ -55,13 +56,13 @@ void* __cdecl acquire_tree_pool_storage_00519ca0() {
     const auto guard=tree_pool_allocation_guard_00fa9d51;
     if(!(guard&1u)) {
         tree_pool_allocation_guard_00fa9d51=guard|1u;
-        const U base=reinterpret_cast<U>(physical_model_tree_cells_00fa9d60);
+        const U base=nr::platform::ptr_to_u32(physical_model_tree_cells_00fa9d60);
         auto* pool=&physical_model_tree_pool_00fae560;
         word(pool,4)=base;
         word(pool,8)=0x4800;
         word(pool,12)=0x20;
         U cursor=base,stride=0x20;
-        const U end=reinterpret_cast<U>(pool);
+        const U end=nr::platform::ptr_to_u32(pool);
         do {
             word(reinterpret_cast<void*>(cursor))=cursor+stride;
             stride=word(pool,12);

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_model_activation.h"
 #include "game_server_model_prepare.h"
 #include "../physics/model_initialize.h"
@@ -25,7 +26,7 @@ void activation_callback(void* object,std::uint32_t identity) {
 __declspec(noinline) void __cdecl activate_server_model_004f5ab0(void* model_ptr, std::uint32_t mode_arg) {
     using Word = std::uint32_t;
     const auto mode = static_cast<std::uint8_t>(mode_arg);
-    const Word model = reinterpret_cast<Word>(model_ptr);
+    const Word model = nr::platform::ptr_to_u32(model_ptr);
     auto* const serial = reinterpret_cast<volatile Word*>(server_model_serial_00b3c674);
     if (mode == 0) {
         const Word next = *serial + 1u;
@@ -61,11 +62,11 @@ __declspec(noinline) void __cdecl activate_server_model_004f5ab0(void* model_ptr
     const Word notification = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
     notify_model_activation_00538d70(notification);
     const Word index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
-    const Word auxiliary = reinterpret_cast<Word>(nr::physics::model_aux_records_00b32e20) + index * 0x32cu;
+    const Word auxiliary = nr::platform::ptr_to_u32(nr::physics::model_aux_records_00b32e20) + index * 0x32cu;
     nr::physics::initialize_model_aux_0059fa90(reinterpret_cast<void*>(auxiliary));
     *reinterpret_cast<volatile Word*>(auxiliary + 0x270u) = index;
     const Word current = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
-    const Word data = reinterpret_cast<Word>(nr::physics::model_aux_records_00b32e20) + current * 0x32cu + 0xccu;
+    const Word data = nr::platform::ptr_to_u32(nr::physics::model_aux_records_00b32e20) + current * 0x32cu + 0xccu;
     copy_session_model_00433cb0(current, reinterpret_cast<void*>(model + 0x58eu), reinterpret_cast<void*>(data));
     if ((game_server_phase_00544e60() == 2 && game_server_phase_count_00544e90() >= 1) || game_server_phase_00544e60() >= 3)
         reinterpret_cast<SessionTrackModel*>(model)->prepare_00529c70(reinterpret_cast<void*>(model));

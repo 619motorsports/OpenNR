@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "lap_time_class.h"
 #include <cstring>
@@ -151,9 +152,9 @@ std::uint32_t __fastcall lap_class_build_then_update_through_current_virtual_tab
     void* receiver, void*, std::uint32_t sort_by_time) {
     LapSnapshot snapshot;
     reinterpret_cast<VCall2U32Fn>(vtable_of(receiver)[0x28 / 4])(
-        receiver, reinterpret_cast<std::uint32_t>(&snapshot), sort_by_time);
+        receiver, nr::platform::ptr_to_u32(&snapshot), sort_by_time);
     return reinterpret_cast<VCallU32Fn>(vtable_of(receiver)[0x2C / 4])(
-        receiver, reinterpret_cast<std::uint32_t>(&snapshot));
+        receiver, nr::platform::ptr_to_u32(&snapshot));
 }
 
 // Main 0048C350, 183 bytes.
@@ -258,7 +259,7 @@ std::uint32_t __fastcall lap_class_switch_active_session_and_show_current_child_
         for (std::int32_t i = current + 1; i <= target; ++i) {
             if (child_slots[i] != nullptr) {
                 reinterpret_cast<VCallU32Fn>(vtable_of(receiver)[0x04 / 4])(
-                    receiver, reinterpret_cast<std::uint32_t>(child_slots[i]));
+                    receiver, nr::platform::ptr_to_u32(child_slots[i]));
             }
         }
         current = target;
@@ -281,7 +282,7 @@ std::uint32_t __fastcall lap_class_switch_active_session_and_show_current_child_
         cookie = session_cookie;
         if (child_slots[target] != nullptr) {
             reinterpret_cast<VCallU32Fn>(vtable_of(receiver)[0x04 / 4])(
-                receiver, reinterpret_cast<std::uint32_t>(child_slots[target]));
+                receiver, nr::platform::ptr_to_u32(child_slots[target]));
         }
         return reinterpret_cast<VCallU32Fn>(vtable_of(receiver)[0x3C / 4])(
             receiver, static_cast<std::uint32_t>(pending));

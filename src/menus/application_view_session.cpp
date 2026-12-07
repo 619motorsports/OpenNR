@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "application_view_session.h"
 
 namespace nr2003::menus {
@@ -6,7 +7,7 @@ using pump_detail::field;
 // NR2003.exe 005FB6A0..005FB6DA.
 __declspec(noinline) void __cdecl run_application_views_005fb6a0() {
     set_view_resource_hook_0060e850(0);
-    set_view_event_hook_0060e890(reinterpret_cast<std::uint32_t>(&route_application_event_005fb6e0));
+    set_view_event_hook_0060e890(nr::platform::ptr_to_u32(&route_application_event_005fb6e0));
     auto* current = *application_view_00f727b0;
     while (current) {
         auto* table = field<const volatile std::uintptr_t*>(current, 0);

@@ -1,5 +1,5 @@
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This unit requires the extended x87 compiler rule.
 #endif
 #include "recording_playback.h"
@@ -217,7 +217,13 @@ __declspec(noinline) void __cdecl set_recorded_frame_row_00523de0(
 
 namespace recording_extended_abi {
 // Regcall passes ST0 and reads only the imported helper's EAX result.
+#ifdef _WIN32
 std::uint32_t __attribute__((regcall)) ftol_low(long double) NR_MSVC_ALIAS("__ftol");
+#else
+inline std::uint32_t ftol_low(long double value) {
+    return static_cast<std::uint32_t>(static_cast<std::int64_t>(value));
+}
+#endif
 } // namespace recording_extended_abi
 
 namespace {

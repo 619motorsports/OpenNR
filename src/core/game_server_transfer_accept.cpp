@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #if defined(NR2003_SERVER_FOREGROUND)
 #include "../network/server_context_lifecycle.h"
 #else
@@ -83,8 +84,8 @@ std::uint32_t __cdecl accept_server_transfer_005a7290(std::uint8_t *context,
     break;
   default:
     result = network::reject_context_transfer_005c3ad0(context);
-    return reinterpret_cast<std::uint32_t>(result) & 0xFFFFFF00u;
+    return nr::platform::ptr_to_u32(result) & 0xFFFFFF00u;
   }
-  return (reinterpret_cast<std::uint32_t>(result) & 0xFFFFFF00u) | 1;
+  return (nr::platform::ptr_to_u32(result) & 0xFFFFFF00u) | 1;
 }
 }

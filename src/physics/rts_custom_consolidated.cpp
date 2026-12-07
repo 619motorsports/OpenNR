@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_custom_region_startup.h"
 #include "rts_native_crt_startup.h"
 #include "rts_custom_memory.h"
@@ -157,7 +158,7 @@ std::int32_t __cdecl rts_memory_allocate_1000c530(void** target, std::uint32_t b
         return rts_memory_allocate_direct_1000c050(target, bytes);
     }
     if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_dispatch_enabled_1002bb98))() == 0) return 0;
-    Word operation[7] = {4, reinterpret_cast<Word>(target), bytes, 0, 0, 0, 0};
+    Word operation[7] = {4, nr::physics::rts_ptr_to_u32(target), bytes, 0, 0, 0, 0};
     void* result_slot = target;
     (*reinterpret_cast<RtsMemoryDispatch volatile*>(&rts_memory_dispatch_1002bba0))(
         rts_memory_operation_1000c110, &result_slot, operation);
@@ -379,8 +380,8 @@ std::uint32_t __cdecl rts_custom_allocate_large_1000b480(void** output, std::uin
     block[4] = 0x0abcdef0;
     block[1] = requested;
     block[3] = 0;
-    block[2] = reinterpret_cast<std::uint32_t>(head);
-    if (head != nullptr) reinterpret_cast<volatile std::uint32_t*>(head)[3] = reinterpret_cast<std::uint32_t>(block);
+    block[2] = nr::physics::rts_ptr_to_u32(head);
+    if (head != nullptr) reinterpret_cast<volatile std::uint32_t*>(head)[3] = nr::physics::rts_ptr_to_u32(block);
     auto** target = *reinterpret_cast<void** volatile*>(&output);
     *reinterpret_cast<std::uint32_t* volatile*>(&rts_custom_large_head_1004511c) = const_cast<std::uint32_t*>(block);
     *reinterpret_cast<void* volatile*>(target) = const_cast<std::uint32_t*>(block);
@@ -498,7 +499,7 @@ void __cdecl rts_custom_free_large_1000b500(Word* block) {
     auto* next = reinterpret_cast<volatile Word*>(words[2]);
     if (next != nullptr) next[3] = words[3];
     const auto previous = words[3];
-    if (previous != 0) reinterpret_cast<volatile Word*>(previous)[2] = reinterpret_cast<Word>(next);
+    if (previous != 0) reinterpret_cast<volatile Word*>(previous)[2] = nr::physics::rts_ptr_to_u32(next);
     const auto flags = words[1];
     rts_custom_global_free_1000cb10(block, flags);
 }
@@ -515,10 +516,10 @@ void __cdecl rts_custom_release_region_1000b410(RtsCustomRegion* region) {
 
 // rts.dll 1000B860..1000B882.
 RtsCustomRegion* __cdecl rts_custom_find_region_1000b860(RtsCustomBlock* block) {
-    const auto addr = reinterpret_cast<Word>(block);
+    const auto addr = nr::physics::rts_ptr_to_u32(block);
     const auto index = reinterpret_cast<const volatile std::uint8_t*>(block)[3];
     auto* region = rts_custom_regions_1003f010 + index;
-    if (addr < reinterpret_cast<Word>(region->begin) || addr >= reinterpret_cast<Word>(region->end)) {
+    if (addr < nr::physics::rts_ptr_to_u32(region->begin) || addr >= nr::physics::rts_ptr_to_u32(region->end)) {
         return nullptr;
     }
     return region;
@@ -528,7 +529,7 @@ RtsCustomRegion* __cdecl rts_custom_find_region_1000b860(RtsCustomBlock* block) 
 void __cdecl rts_custom_free_small_1000b710(void* memory) {
     const auto enabled = *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_heap_enabled_10045111);
     if (enabled == 0) return;
-    const auto address = reinterpret_cast<Word>(memory) - 4u;
+    const auto address = nr::physics::rts_ptr_to_u32(memory) - 4u;
     if (address == 0) return;
     auto* block = reinterpret_cast<RtsCustomBlock*>(address);
     auto* region = rts_custom_find_region_1000b860(block);
@@ -540,7 +541,7 @@ void __cdecl rts_custom_free_small_1000b710(void* memory) {
     if (region->allocated_blocks != 0) return;
     if ((region->flags & 1) == 0) {
         Word empty = 0;
-        auto cursor = reinterpret_cast<Word>(rts_custom_regions_1003f010) + 9u;
+        auto cursor = nr::physics::rts_ptr_to_u32(rts_custom_regions_1003f010) + 9u;
         for (Word remaining = 256; remaining != 0; --remaining, cursor += sizeof(RtsCustomRegion)) {
             auto* fields = reinterpret_cast<volatile Word*>(cursor);
             const auto begin = *reinterpret_cast<volatile Word*>(cursor + 0x50);
@@ -588,7 +589,7 @@ void __cdecl rts_memory_free_1000c5b0(void* memory) {
         if (missing == 0) *reinterpret_cast<volatile Word*>(&rts_custom_missing_provider_1004512c) = 1;
         return;
     }
-    Word operation[7] = {5u, reinterpret_cast<Word>(memory), 0u, 0u, 0u, 0u, 0u};
+    Word operation[7] = {5u, nr::physics::rts_ptr_to_u32(memory), 0u, 0u, 0u, 0u, 0u};
     void* result_slot = memory;
     (*reinterpret_cast<RtsMemoryDispatch volatile*>(&rts_memory_dispatch_1002bba0))(
         rts_memory_operation_1000c110, &result_slot, operation);

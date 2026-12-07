@@ -6,8 +6,8 @@
 #include <cstddef>
 #include <cstdint>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86) ||                                 \
-    !defined(NR2003_SERVER_FOREGROUND)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86) ||                                 \
+    !defined(NR2003_SERVER_FOREGROUND))
 #error Server triangle descriptors require Server Win32 MSVC x86.
 #endif
 

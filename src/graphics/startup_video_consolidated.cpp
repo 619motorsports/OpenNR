@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "startup_video.h"
 #include "../core/crt_c_initializers.h"
@@ -20,7 +21,7 @@ void __cdecl startup_intro_004e7e90(const char* filename, std::int32_t x, std::i
     SetForegroundWindow(static_cast<HWND>(startup_window_00986ce4));
     startup_video_previous_proc_00986cf0 = reinterpret_cast<WNDPROC>(
         SetWindowLongA(static_cast<HWND>(startup_window_00986ce4), GWL_WNDPROC,
-            reinterpret_cast<LONG>(startup_video_window_proc_004e8270)));
+            static_cast<LONG>(nr::platform::ptr_to_u32(startup_video_window_proc_004e8270))));
     startup_video_x_00986cdc = x;
     startup_video_y_00986ce0 = y;
     BinkSetSoundSystem(reinterpret_cast<void*>(BinkOpenDirectSound), 0);
@@ -69,7 +70,7 @@ void __cdecl startup_intro_004e7e90(const char* filename, std::int32_t x, std::i
         }
     }
     SetWindowLongA(static_cast<HWND>(startup_window_00986ce4), GWL_WNDPROC,
-        reinterpret_cast<LONG>(startup_video_previous_proc_00986cf0));
+        static_cast<LONG>(nr::platform::ptr_to_u32(startup_video_previous_proc_00986cf0)));
 }
 
 }

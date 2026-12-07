@@ -2,8 +2,12 @@
 #include "rts_native_heap_resize.h"
 #include <intrin.h>
 
+#ifdef _WIN32
 extern "C" decltype(&::HeapSize) volatile rts_profile_size_heap_import;
 #pragma comment(linker, "/alternatename:_rts_profile_size_heap_import=__imp__HeapSize@12")
+#else
+static constexpr decltype(&::HeapSize) rts_profile_size_heap_import = &::HeapSize;
+#endif
 
 namespace nr::physics {
 

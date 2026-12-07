@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "physics/session_collision_helpers.h"
 #include "runtime/rts_startup.h"
@@ -67,7 +68,7 @@ template <class T = U> volatile T &field(void *base, U offset = 0) {
 }
 
 void *ptr(U value) { return reinterpret_cast<void *>(value); }
-U addr(const void *value) { return reinterpret_cast<U>(value); }
+U addr(const void *value) { return nr::platform::ptr_to_u32(value); }
 void *offset(void *object, U bytes) { return ptr(addr(object) + bytes); }
 
 // The corresponding release leaves must return records to these same Server

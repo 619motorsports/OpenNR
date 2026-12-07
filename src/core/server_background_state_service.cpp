@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "../menus/bff_tree.h"
 #include "../network/rts_ring.h"
@@ -332,13 +333,13 @@ __declspec(noinline) void build_background_names(const volatile Word *homes,
   field<std::uint8_t>(reinterpret_cast<void *>(filename), 0) = 0;
 
   const Word profile =
-      reinterpret_cast<Word>(player_profile_name_jump_00411960());
+      nr::platform::ptr_to_u32(player_profile_name_jump_00411960());
   if (profile != 0) {
     const Word required = terminated_name_bytes(profile) + 7u;
     const Word capacity = homes[2] - 1u;
     if (static_cast<std::int32_t>(required) <
         static_cast<std::int32_t>(capacity)) {
-      copy_terminated_name(directory, reinterpret_cast<Word>(literals));
+      copy_terminated_name(directory, nr::platform::ptr_to_u32(literals));
       append_counted_name(directory, profile);
     }
   }
@@ -355,7 +356,7 @@ __declspec(noinline) void build_background_names(const volatile Word *homes,
   const auto separator = read_field<std::uint16_t>(literals, 10);
   field<std::uint16_t>(reinterpret_cast<void *>(separator_at), 0) = separator;
   const Word category =
-      reinterpret_cast<Word>(series_category_name_0056bc00(-1));
+      nr::platform::ptr_to_u32(series_category_name_0056bc00(-1));
   append_counted_name(filename, category);
   const Word extension_at = filename + terminated_name_bytes(filename) - 1u;
   const auto suffix = read_field<Word>(literals, 12);
@@ -403,13 +404,13 @@ local_background_header_0059c8e0(void **, std::uint32_t *) {
   const Word output = homes[0];
   field<Word>(header, 8) = opponents;
   const Word size_output = homes[1];
-  field<Word>(header, 16) = reinterpret_cast<Word>(blob + 0x10);
-  const Word rows = reinterpret_cast<Word>(blob + 189);
+  field<Word>(header, 16) = nr::platform::ptr_to_u32(blob + 0x10);
+  const Word rows = nr::platform::ptr_to_u32(blob + 189);
   field<Word>(header, 20) = rows;
   const Word driver_end = rows + 175u * drivers;
   field<Word>(header, 24) = driver_end;
   field<Word>(reinterpret_cast<void *>(output), 0) =
-      reinterpret_cast<Word>(header);
+      nr::platform::ptr_to_u32(header);
   field<Word>(reinterpret_cast<void *>(size_output), 0) = 28;
   return driver_end;
 }
@@ -423,7 +424,7 @@ local_background_file_data_0059c950(void **, std::uint32_t *) {
   auto *const blob = server_cell(0x00DA8B48);
   const Word output = homes[0];
   field<Word>(reinterpret_cast<void *>(output), 0) =
-      reinterpret_cast<Word>(blob);
+      nr::platform::ptr_to_u32(blob);
   const Word players = read_field<Word>(blob, 4);
   const Word drivers = read_field<Word>(blob, 12);
   const Word driver_bytes = 175u * drivers;
@@ -560,7 +561,7 @@ read_opponent_names_0048d890(void *, std::int32_t, std::uint32_t) {
   auto *file = reinterpret_cast<void *>(homes[0]);
   std::int32_t index = 0;
   if (count > 0) {
-    Word record = reinterpret_cast<Word>(server_zero_state_00760000 +
+    Word record = nr::platform::ptr_to_u32(server_zero_state_00760000 +
                                          (0x008c9d30u - 0x00760000u));
     do {
       if (read_player_result_record_00594ca0(reinterpret_cast<void *>(record),
@@ -731,7 +732,7 @@ read_background_file_action_0059c140(void *, void *) {
     const Word drivers = *static_cast<volatile Word *>(driver_count);
     auto *const player_file = file;
     const Word players =
-        reinterpret_cast<Word>(driver_records) + 175u * drivers;
+        nr::platform::ptr_to_u32(driver_records) + 175u * drivers;
     if (read_background_player_records_0059c770(
             reinterpret_cast<void *>(players), 9, header, player_file) == 0)
       goto close_failed_read;

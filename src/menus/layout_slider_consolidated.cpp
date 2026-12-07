@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_slider.h"
 #include <intrin.h>
 #include "application_profile.h"
@@ -105,7 +106,7 @@ std::uint32_t __fastcall resize_slider_sprite_005fe130(void* sprite, void*, std:
     pump_detail::field<std::int32_t>(sprite, 0x4b) = span - thumb_extent;
     resize_slider_bitmap_0061aa00(
         pump_detail::field<std::uint32_t>(sprite, 0x65),
-        reinterpret_cast<std::uint32_t>(bitmap),
+        nr::platform::ptr_to_u32(bitmap),
         0, 0,
         static_cast<std::uint32_t>(tile_w),
         static_cast<std::uint32_t>(tile_h));
@@ -474,7 +475,7 @@ std::uint32_t __fastcall slider_value_005ffa60(void* slider, void*) {
 std::uint32_t __fastcall slider_range_005ffa70(void* slider, void*, std::uint32_t* out_range) {
     out_range[0] = pump_detail::field<std::uint32_t>(slider, 0x1bc);
     out_range[1] = pump_detail::field<std::uint32_t>(slider, 0x1c0);
-    return reinterpret_cast<std::uint32_t>(out_range);
+    return nr::platform::ptr_to_u32(out_range);
 }
 
 // Main 005FFA90..005FFA96.

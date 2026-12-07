@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "context_protected.h"
 #include "internet_client_fields.h"
 #include "core/game_main.h"
@@ -12,7 +13,7 @@ std::uint32_t __cdecl initialize_protected_contexts_005c2060() {
     using U = std::uint32_t;
     auto* pool = static_cast<volatile ProtectedPool*>(&protected_pool_00f6eafc);
     auto& ready = *static_cast<volatile std::uint8_t*>(&protected_pool_ready_00f7212a);
-    U address = reinterpret_cast<U>(socket_context_storage_00f0d698) + 0x5Au;
+    U address = nr::platform::ptr_to_u32(socket_context_storage_00f0d698) + 0x5Au;
     for (U remaining = 44; remaining != 0; --remaining, address += 0x128Du) {
         auto* record = reinterpret_cast<void*>(address);
         if (ready == 0) {
@@ -26,13 +27,13 @@ std::uint32_t __cdecl initialize_protected_contexts_005c2060() {
         std::int32_t count = pool->bucket_count;
         if (count > 0) {
             do {
-                const U lock = reinterpret_cast<U>(pool->buckets) + offset;
+                const U lock = nr::platform::ptr_to_u32(pool->buckets) + offset;
                 const bool acquired = _InterlockedIncrement(reinterpret_cast<volatile long*>(lock)) == 0;
-                const U base = reinterpret_cast<U>(pool->buckets);
+                const U base = nr::platform::ptr_to_u32(pool->buckets);
                 if (acquired && client_field<U>(reinterpret_cast<void*>(base), offset + 8u) != 0) {
                     auto* bucket = reinterpret_cast<volatile ProtectedPoolBucket*>(base + index * 12u);
-                    result = reinterpret_cast<U>(bucket->first);
-                    const U current = reinterpret_cast<U>(bucket->first);
+                    result = nr::platform::ptr_to_u32(bucket->first);
+                    const U current = nr::platform::ptr_to_u32(bucket->first);
                     const U next = *reinterpret_cast<const volatile U*>(current);
                     bucket->first = reinterpret_cast<U*>(next);
                     const U available = static_cast<U>(bucket->free_count) - 1u;

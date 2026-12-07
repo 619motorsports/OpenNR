@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "worker_channel_status.h"
 #include "worker_backend_frames.h"
 #include "worker_packet_protocol.h"
@@ -86,7 +87,7 @@ std::uint8_t expired_at_home(StatusWord object, const volatile StatusWord* home)
 
 // Main 00665820..00665848. All three gates run in native order.
 __declspec(noinline) std::uint32_t __fastcall worker_channel_ready_00665820(void* object, void*) {
-    const auto self = reinterpret_cast<StatusWord>(object);
+    const auto self = nr::platform::ptr_to_u32(object);
     const auto first = *reinterpret_cast<const volatile StatusWord*>(self + 0x10u);
     if (*reinterpret_cast<const volatile std::uint8_t*>(first + 0x18u) == 0)
         return 0;
@@ -102,7 +103,7 @@ __declspec(noinline) std::uint32_t __fastcall worker_channel_time_left_00665880(
     void* object, void* secondary) {
     if (worker_channel_expired_relative_006657e0(object, secondary, 0) != 0)
         return 0;
-    const auto self = reinterpret_cast<StatusWord>(object);
+    const auto self = nr::platform::ptr_to_u32(object);
     const auto source = *reinterpret_cast<const volatile StatusWord*>(self + 8u);
     const auto deadline = *reinterpret_cast<const volatile StatusWord*>(source + 0x14u);
     const auto clock = worker_clock_006c5825(nullptr);
@@ -115,7 +116,7 @@ __declspec(noinline) std::uint8_t __fastcall worker_channel_expired_relative_006
     void* object, void*, std::uint32_t) {
     auto* const home = static_cast<volatile StatusWord*>(_AddressOfReturnAddress()) + 1;
     const StatusWord delta = *home;
-    const auto self = reinterpret_cast<StatusWord>(object);
+    const auto self = nr::platform::ptr_to_u32(object);
     const StatusWord source = *reinterpret_cast<const volatile StatusWord*>(self + 8u);
     const StatusWord offset = *reinterpret_cast<const volatile StatusWord*>(self + 0x1c0u);
     *home = offset + delta;
@@ -124,14 +125,14 @@ __declspec(noinline) std::uint8_t __fastcall worker_channel_expired_relative_006
 
 // Main 006A0690..006A0696. Only AL is the result.
 __declspec(noinline) std::uint8_t __fastcall worker_channel_ready_byte_006a0690(void* object, void*) {
-    const auto self = reinterpret_cast<StatusWord>(object);
+    const auto self = nr::platform::ptr_to_u32(object);
     return *reinterpret_cast<const volatile std::uint8_t*>(self + 0x1a0u);
 }
 
 // Main 0065F430..0065F45F. The offset home is read after the clock callback.
 __declspec(noinline) std::uint8_t __fastcall lower_protocol_0065f430(void* object, void*, std::uint32_t) {
     const auto* const home = static_cast<const volatile StatusWord*>(_AddressOfReturnAddress()) + 1;
-    return expired_at_home(reinterpret_cast<StatusWord>(object), home);
+    return expired_at_home(nr::platform::ptr_to_u32(object), home);
 }
 }
 #pragma runtime_checks("", restore)

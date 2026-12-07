@@ -1,4 +1,5 @@
 #include "rts_error_console.h"
+#include "../platform/ptr32.h"
 #include "rts_error_startup.h"
 #include "rts_message_format.h"
 #include <windows.h>
@@ -95,7 +96,7 @@ static void __cdecl xy_character_attribute(volatile std::uint32_t* arguments, st
 
 // rts.dll 10014FE5, 44 bytes.
 void __cdecl rts_runtime_set_debug_memory_10014fe5(void* memory) {
-    volatile std::uint32_t arguments[1] = {reinterpret_cast<std::uint32_t>(memory)};
+    volatile std::uint32_t arguments[1] = {nr::platform::ptr_to_u32(memory)};
     set_memory(arguments, 0u);
 }
 
@@ -154,9 +155,9 @@ void low_byte(std::uint32_t& target, std::uint8_t value) {
 }
 void __cdecl format(volatile std::uint32_t* incoming, std::uint8_t* scratch, RtsErrorRegisters* saved) {
     RtsErrorRegisters r = *saved;
-    auto& arguments = at<std::uint32_t>(reinterpret_cast<std::uint32_t>(scratch) + 192u);
+    auto& arguments = *reinterpret_cast<std::uint32_t volatile*>(scratch + 192u);
     r.esi = incoming[2];
-    r.edi = reinterpret_cast<std::uint32_t>(scratch);
+    r.edi = nr::platform::ptr_to_u32(scratch);
     r.eax = r.esi + 4u;
     arguments = r.eax;
     r.esi = at<std::uint32_t>(r.esi);
@@ -214,11 +215,11 @@ void __cdecl format(volatile std::uint32_t* incoming, std::uint8_t* scratch, Rts
         at<std::uint8_t>(r.edi++) = static_cast<std::uint8_t>(r.eax);
     }
     r.ecx = r.edi;
-    r.esi = reinterpret_cast<std::uint32_t>(scratch);
+    r.esi = nr::platform::ptr_to_u32(scratch);
     r.ecx -= r.esi;
     if (r.ecx != 0) {
         r.eax = incoming[1];
-        const auto handler = reinterpret_cast<RtsErrorRoutine>(incoming[0]);
+        const auto handler = nr::platform::u32_to_fn<RtsErrorRoutine>(incoming[0]);
         rts_error_invoke(handler, &r);
         saved->flags = r.flags;
     }
@@ -229,9 +230,9 @@ void __cdecl format(volatile std::uint32_t* incoming, std::uint8_t* scratch, Rts
 void __cdecl rts_error_format_10014e90(
     RtsErrorRoutine handler, std::uint32_t context, volatile std::uint32_t* arguments) {
     volatile std::uint32_t incoming[3] = {
-        reinterpret_cast<std::uint32_t>(handler),
+        nr::platform::ptr_to_u32(handler),
         context,
-        reinterpret_cast<std::uint32_t>(arguments),
+        nr::platform::ptr_to_u32(arguments),
     };
     std::uint8_t scratch[0xC4]{};
     RtsErrorRegisters saved{};
@@ -265,7 +266,7 @@ void __cdecl rts_error_xy_attribute_print_10015080(
     std::uint32_t packed = (offset << 16) | (attribute & 0xFFu);
     rts_error_format_10014e90(
         rts_error_attribute_output_10015127,
-        reinterpret_cast<std::uint32_t>(&packed),
+        nr::platform::ptr_to_u32(&packed),
         reinterpret_cast<volatile std::uint32_t*>(&format_text));
 }
 
@@ -351,7 +352,7 @@ void __cdecl begin(volatile std::uint8_t* scratch) {
     std::uint8_t value;
     do {
         value = *reinterpret_cast<volatile std::uint8_t*>(rts_error_device_1002b234 + index);
-        *reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<std::uint32_t>(scratch) + index) = value;
+        scratch[index] = value;
         ++index;
     } while (value != 0);
     switch (*scratch) {

@@ -1,10 +1,11 @@
+#include "../platform/ptr32.h"
 #include "renderer_texture_image.h"
 #include "core/crt_strings.h"
 #include <intrin.h>
 
 using nr2003::core::find_last_character_006c5b20;
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 
@@ -39,8 +40,8 @@ __declspec(noinline) char* __cdecl read_texture_header_005e9740(
     using Byte = std::uint8_t;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     char copied_name[0x404];
-    const Word copied = reinterpret_cast<Word>(copied_name);
-    Word source = reinterpret_cast<Word>(::fileName(reinterpret_cast<::PapyFile*>(homes[0])));
+    const Word copied = nr::platform::ptr_to_u32(copied_name);
+    Word source = nr::platform::ptr_to_u32(::fileName(reinterpret_cast<::PapyFile*>(homes[0])));
     Word destination = copied;
     for (;;) {
         const Byte byte = *reinterpret_cast<const volatile Byte*>(source);
@@ -51,9 +52,9 @@ __declspec(noinline) char* __cdecl read_texture_header_005e9740(
     }
     Word length = 0;
     while (*reinterpret_cast<const volatile Byte*>(copied + length) != 0) ++length;
-    Word prefix = reinterpret_cast<Word>(path_fallback);
+    Word prefix = nr::platform::ptr_to_u32(path_fallback);
     if (static_cast<std::int32_t>(length - 1u) > 0) {
-        const Word home = reinterpret_cast<Word>(::fileGetHomeDir());
+        const Word home = nr::platform::ptr_to_u32(::fileGetHomeDir());
         Word index = 0;
         if (*reinterpret_cast<const volatile Byte*>(copied) != 0) {
             for (;;) {
@@ -67,13 +68,13 @@ __declspec(noinline) char* __cdecl read_texture_header_005e9740(
         }
         if (*reinterpret_cast<const volatile Byte*>(copied + index) == '\\') ++index;
         prefix = copied + index;
-        if (prefix == 0) prefix = reinterpret_cast<Word>(path_fallback);
+        if (prefix == 0) prefix = nr::platform::ptr_to_u32(path_fallback);
     }
     length = 0;
     while (*reinterpret_cast<const volatile Byte*>(prefix + length) != 0) ++length;
     void* volatile allocation;
     if (::_memAlloc(const_cast<void**>(&allocation), length + 12u) == 0) return nullptr;
-    const Word output = reinterpret_cast<Word>(allocation);
+    const Word output = nr::platform::ptr_to_u32(allocation);
     if (output == 0) return nullptr;
     source = prefix;
     destination = output;
@@ -84,7 +85,7 @@ __declspec(noinline) char* __cdecl read_texture_header_005e9740(
         ++destination;
         if (byte == 0) break;
     }
-    const Word suffix = reinterpret_cast<Word>(find_last_character_006c5b20(reinterpret_cast<const char*>(homes[1]), '|'));
+    const Word suffix = nr::platform::ptr_to_u32(find_last_character_006c5b20(reinterpret_cast<const char*>(homes[1]), '|'));
     if (suffix != 0) {
         Word count = 1;
         while (*reinterpret_cast<const volatile Byte*>(suffix + count - 1u) != 0) ++count;
@@ -119,12 +120,12 @@ __declspec(noinline) std::uint32_t __fastcall prepare_texture_names_005e9850(
     void* object, void*, PapyFile*, const char*) {
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(object);
+    const Word self = nr::platform::ptr_to_u32(object);
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     void* volatile output_cell = object;
     Word prefix = 0;
     char copied_name[0x404];
-    const Word copied = reinterpret_cast<Word>(copied_name);
+    const Word copied = nr::platform::ptr_to_u32(copied_name);
     const Word old_name = *reinterpret_cast<const volatile Word*>(self + 0x10u);
     if (old_name) _memFree(reinterpret_cast<void*>(old_name));
     const Word old_directory = *reinterpret_cast<const volatile Word*>(self + 0x14u);
@@ -132,7 +133,7 @@ __declspec(noinline) std::uint32_t __fastcall prepare_texture_names_005e9850(
     const Word file = homes[0];
     *reinterpret_cast<volatile Word*>(self + 0x10u) = 0;
     *reinterpret_cast<volatile Word*>(self + 0x14u) = 0;
-    Word source = reinterpret_cast<Word>(::fileName(reinterpret_cast<::PapyFile*>(file)));
+    Word source = nr::platform::ptr_to_u32(::fileName(reinterpret_cast<::PapyFile*>(file)));
     Word destination = copied;
     for (;;) {
         const Byte byte = *reinterpret_cast<const volatile Byte*>(source);
@@ -144,7 +145,7 @@ __declspec(noinline) std::uint32_t __fastcall prepare_texture_names_005e9850(
     Word length = 0;
     while (*reinterpret_cast<const volatile Byte*>(copied + length) != 0) ++length;
     if (static_cast<std::int32_t>(length - 1u) > 0) {
-        const Word home = reinterpret_cast<Word>(::fileGetHomeDir());
+        const Word home = nr::platform::ptr_to_u32(::fileGetHomeDir());
         Word index = 0;
         if (*reinterpret_cast<const volatile Byte*>(copied) != 0) {
             for (;;) {
@@ -167,7 +168,7 @@ __declspec(noinline) std::uint32_t __fastcall prepare_texture_names_005e9850(
         length = 0;
         while (*reinterpret_cast<const volatile Byte*>(path + length) != 0) ++length;
         Word path_index = length - 1u;
-        const Word separator = reinterpret_cast<Word>(
+        const Word separator = nr::platform::ptr_to_u32(
             find_last_character_006c5b20(reinterpret_cast<const char*>(path), '|'));
         if (separator) path_index = separator - path - 1u;
         while (static_cast<std::int32_t>(path_index) >= 0) {
@@ -183,11 +184,11 @@ __declspec(noinline) std::uint32_t __fastcall prepare_texture_names_005e9850(
             if (byte == '\\') *reinterpret_cast<volatile Byte*>(copied + name_index) = 0;
         }
     }
-    if (prefix == 0) prefix = reinterpret_cast<Word>(directory_fallback);
+    if (prefix == 0) prefix = nr::platform::ptr_to_u32(directory_fallback);
     length = 0;
     while (*reinterpret_cast<const volatile Byte*>(prefix + length) != 0) ++length;
     const auto directory_status = ::_memAlloc(const_cast<void**>(&output_cell), length + 1u);
-    const Word directory_cell = reinterpret_cast<Word>(output_cell);
+    const Word directory_cell = nr::platform::ptr_to_u32(output_cell);
     const Word directory = (0u - static_cast<Word>(directory_status != 0)) & directory_cell;
     *reinterpret_cast<volatile Word*>(self + 0x14u) = directory;
     source = prefix;
@@ -201,7 +202,7 @@ __declspec(noinline) std::uint32_t __fastcall prepare_texture_names_005e9850(
     length = 0;
     while (*reinterpret_cast<const volatile Byte*>(path + length) != 0) ++length;
     const auto name_status = ::_memAlloc(const_cast<void**>(&output_cell), length + 1u);
-    const Word name_cell = reinterpret_cast<Word>(output_cell);
+    const Word name_cell = nr::platform::ptr_to_u32(output_cell);
     const Word name = (0u - static_cast<Word>(name_status != 0)) & name_cell;
     *reinterpret_cast<volatile Word*>(self + 0x10u) = name;
     difference = name - path;

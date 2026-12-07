@@ -4,6 +4,7 @@
 #include "rendserv_renderer_state.h"
 #include "../runtime/rts_startup.h"
 
+#include <cmath>
 #include <cstring>
 #include <new>
 
@@ -115,7 +116,11 @@ extern "C" void __cdecl rendserv_normalize_vector_10027ec0(volatile void* compon
     const long double z = vectorComponent(vector->z);
     const long double y = vectorComponent(vector->y);
     const long double x = vectorComponent(vector->x);
+#ifdef __clang__
     const auto length = __builtin_elementwise_sqrt((x * x + y * y) + z * z);
+#else
+    const auto length = std::sqrt((x * x + y * y) + z * z);
+#endif
     if (length < epsilon) {
         vector->x = float_one;
         vector->y = 0;

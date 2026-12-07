@@ -1,4 +1,6 @@
 #pragma once
+#ifndef NR_PLATFORM_WIN32_COMPAT_H
+#define NR_PLATFORM_WIN32_COMPAT_H
 
 // Force-includable Win32 compatibility layer for non-Windows (LP64 POSIX:
 // Linux x86_64 and Apple Silicon macOS arm64).
@@ -16,6 +18,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <type_traits>
 
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -47,6 +50,12 @@
 #endif
 #ifndef WINAPI
 #define WINAPI
+#endif
+#ifndef WSAAPI
+#define WSAAPI
+#endif
+#ifndef __pragma
+#define __pragma(x)
 #endif
 #ifndef WINAPIV
 #define WINAPIV
@@ -698,6 +707,12 @@ using PROC      = std::intptr_t (*)();
 #define _MCW_IC                    0x00040000u
 #define _MCW_RC                    0x00000300u
 #define _MCW_PC                    0x00030000u
+#define _EM_INEXACT                0x00000001u
+#define _EM_UNDERFLOW              0x00000002u
+#define _EM_OVERFLOW               0x00000004u
+#define _EM_ZERODIVIDE             0x00000008u
+#define _EM_INVALID                0x00000010u
+#define _EM_DENORMAL               0x00080000u
 #define _PC_24                     0x00020000u
 #define _PC_53                     0x00010000u
 #define _PC_64                     0x00000000u
@@ -1272,22 +1287,24 @@ DWORD  WINAPI GetCurrentProcessId();
 BOOL   WINAPI GetExitCodeThread(HANDLE hThread, LPDWORD lpExitCode);
 
 // Interlocked atomics
-inline LONG InterlockedIncrement(volatile LONG* addend) {
+extern "C" {
+inline LONG WINAPI InterlockedIncrement(volatile LONG* addend) {
     return __atomic_add_fetch(addend, 1, __ATOMIC_SEQ_CST);
 }
-inline LONG InterlockedDecrement(volatile LONG* addend) {
+inline LONG WINAPI InterlockedDecrement(volatile LONG* addend) {
     return __atomic_sub_fetch(addend, 1, __ATOMIC_SEQ_CST);
 }
-inline LONG InterlockedExchange(volatile LONG* target, LONG value) {
+inline LONG WINAPI InterlockedExchange(volatile LONG* target, LONG value) {
     return __atomic_exchange_n(target, value, __ATOMIC_SEQ_CST);
 }
-inline LONG InterlockedExchangeAdd(volatile LONG* addend, LONG value) {
+inline LONG WINAPI InterlockedExchangeAdd(volatile LONG* addend, LONG value) {
     return __atomic_fetch_add(addend, value, __ATOMIC_SEQ_CST);
 }
-inline LONG InterlockedCompareExchange(volatile LONG* destination, LONG exchange, LONG comparand) {
+inline LONG WINAPI InterlockedCompareExchange(volatile LONG* destination, LONG exchange, LONG comparand) {
     LONG expected = comparand;
     __atomic_compare_exchange_n(destination, &expected, exchange, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
     return expected;
+}
 }
 
 // Memory
@@ -1446,4 +1463,1153 @@ MMRESULT WINAPI mmioDescend(HMMIO hmmio, LPMMCKINFO lpck, const MMCKINFO* lpckPa
 MMRESULT WINAPI mmioAscend(HMMIO hmmio, LPMMCKINFO lpck, UINT wFlags);
 FOURCC   WINAPI mmioStringToFOURCCA(LPCSTR sz, UINT wFlags);
 
+// -----------------------------------------------------------------------------
+// Extended Win32 constants, structs & APIs (DLL/TLS/Std/File/Process/Env/
+// Codepage/Locale/GDI/Intrinsics)
+// -----------------------------------------------------------------------------
+
+#ifndef DLL_PROCESS_ATTACH
+#define DLL_PROCESS_DETACH         0u
+#define DLL_PROCESS_ATTACH         1u
+#define DLL_THREAD_ATTACH          2u
+#define DLL_THREAD_DETACH          3u
+#endif
+
+#ifndef TLS_OUT_OF_INDEXES
+#define TLS_OUT_OF_INDEXES         (static_cast<DWORD>(0xFFFFFFFFu))
+#endif
+
+#ifndef STD_INPUT_HANDLE
+#define STD_INPUT_HANDLE           (static_cast<DWORD>(-10))
+#define STD_OUTPUT_HANDLE          (static_cast<DWORD>(-11))
+#define STD_ERROR_HANDLE           (static_cast<DWORD>(-12))
+#endif
+
+#ifndef FILE_TYPE_UNKNOWN
+#define FILE_TYPE_UNKNOWN          0x0000u
+#define FILE_TYPE_DISK             0x0001u
+#define FILE_TYPE_CHAR             0x0002u
+#define FILE_TYPE_PIPE             0x0003u
+#endif
+
+#ifndef FILE_ATTRIBUTE_TEMPORARY
+#define FILE_ATTRIBUTE_TEMPORARY   0x00000100u
+#define FILE_ATTRIBUTE_COMPRESSED  0x00000800u
+#define FILE_ATTRIBUTE_OFFLINE     0x00001000u
+#endif
+
+#ifndef DRIVE_UNKNOWN
+#define DRIVE_UNKNOWN              0u
+#define DRIVE_NO_ROOT_DIR          1u
+#define DRIVE_REMOVABLE            2u
+#define DRIVE_FIXED                3u
+#define DRIVE_REMOTE               4u
+#define DRIVE_CDROM                5u
+#define DRIVE_RAMDISK              6u
+#endif
+
+#ifndef STARTF_USESHOWWINDOW
+#define STARTF_USESHOWWINDOW       0x00000001u
+#define STARTF_USESTDHANDLES       0x00000100u
+#endif
+
+#ifndef VER_PLATFORM_WIN32_NT
+#define VER_PLATFORM_WIN32s        0u
+#define VER_PLATFORM_WIN32_WINDOWS 1u
+#define VER_PLATFORM_WIN32_NT      2u
+#endif
+
+#ifndef IMAGE_DOS_SIGNATURE
+#define IMAGE_DOS_SIGNATURE        0x5A4Du
+#define IMAGE_NT_SIGNATURE         0x00004550u
+#endif
+
+#ifndef SPI_GETSCREENSAVEACTIVE
+#define SPI_GETSCREENSAVEACTIVE    0x0010u
+#define SPI_SETSCREENSAVEACTIVE    0x0011u
+#define SPIF_UPDATEINIFILE         0x0001u
+#define SPIF_SENDWININICHANGE      0x0002u
+#define SPIF_SENDCHANGE            SPIF_SENDWININICHANGE
+#endif
+
+#ifndef CP_ACP
+#define CP_ACP                     0u
+#define CP_OEMCP                   1u
+#define CP_MACCP                   2u
+#define CP_THREAD_ACP              3u
+#define CP_SYMBOL                  42u
+#define CP_UTF7                    65000u
+#define CP_UTF8                    65001u
+#endif
+
+#ifndef MAX_DEFAULTCHAR
+#define MAX_DEFAULTCHAR            2
+#define MAX_LEADBYTES              12
+#endif
+
+#ifndef CT_CTYPE1
+#define CT_CTYPE1                  0x00000001u
+#define CT_CTYPE2                  0x00000002u
+#define CT_CTYPE3                  0x00000004u
+#define C1_UPPER                   0x0001u
+#define C1_LOWER                   0x0002u
+#define C1_DIGIT                   0x0004u
+#define C1_SPACE                   0x0008u
+#define C1_PUNCT                   0x0010u
+#define C1_CNTRL                   0x0020u
+#define C1_BLANK                   0x0040u
+#define C1_XDIGIT                  0x0080u
+#define C1_ALPHA                   0x0100u
+#endif
+
+#ifndef CSTR_LESS_THAN
+#define CSTR_LESS_THAN             1
+#define CSTR_EQUAL                 2
+#define CSTR_GREATER_THAN          3
+#define NORM_IGNORECASE            0x00000001u
+#define NORM_IGNORENONSPACE        0x00000002u
+#define NORM_IGNORESYMBOLS         0x00000004u
+#endif
+
+#ifndef SRCCOPY
+#define SRCCOPY                    0x00CC0020u
+#define BI_RGB                     0u
+#define DIB_RGB_COLORS             0u
+#define HORZRES                    8
+#define VERTRES                    10
+#define BITSPIXEL                  12
+#endif
+
+#ifndef HWND_TOP
+#define HWND_TOP                   (reinterpret_cast<HWND>(static_cast<std::intptr_t>(0)))
+#define HWND_BOTTOM                (reinterpret_cast<HWND>(static_cast<std::intptr_t>(1)))
+#define HWND_TOPMOST               (reinterpret_cast<HWND>(static_cast<std::intptr_t>(-1)))
+#define HWND_NOTOPMOST             (reinterpret_cast<HWND>(static_cast<std::intptr_t>(-2)))
+#endif
+
+#ifndef SWP_NOSIZE
+#define SWP_NOSIZE                 0x0001u
+#define SWP_NOMOVE                 0x0002u
+#define SWP_NOZORDER               0x0004u
+#define SWP_NOREDRAW               0x0008u
+#define SWP_NOACTIVATE             0x0010u
+#define SWP_FRAMECHANGED           0x0020u
+#define SWP_SHOWWINDOW             0x0040u
+#define SWP_HIDEWINDOW             0x0080u
+#define SWP_NOCOPYBITS             0x0100u
+#define SWP_NOOWNERZORDER          0x0200u
+#define SWP_NOSENDCHANGING         0x0400u
+#endif
+
+#ifndef DUPLICATE_CLOSE_SOURCE
+#define DUPLICATE_CLOSE_SOURCE     0x00000001u
+#define DUPLICATE_SAME_ACCESS      0x00000002u
+#endif
+
+#ifndef EXCEPTION_EXECUTE_HANDLER
+#define EXCEPTION_EXECUTE_HANDLER      1
+#define EXCEPTION_CONTINUE_SEARCH      0
+#define EXCEPTION_CONTINUE_EXECUTION  (-1)
+#endif
+
+struct OSVERSIONINFOA {
+    DWORD dwOSVersionInfoSize;
+    DWORD dwMajorVersion;
+    DWORD dwMinorVersion;
+    DWORD dwBuildNumber;
+    DWORD dwPlatformId;
+    CHAR  szCSDVersion[128];
+};
+using LPOSVERSIONINFOA = OSVERSIONINFOA*;
+
+struct MEMORY_BASIC_INFORMATION {
+    PVOID  BaseAddress;
+    PVOID  AllocationBase;
+    DWORD  AllocationProtect;
+    SIZE_T RegionSize;
+    DWORD  State;
+    DWORD  Protect;
+    DWORD  Type;
+};
+using PMEMORY_BASIC_INFORMATION = MEMORY_BASIC_INFORMATION*;
+
+struct CPINFO {
+    UINT MaxCharSize;
+    BYTE DefaultChar[MAX_DEFAULTCHAR];
+    BYTE LeadByte[MAX_LEADBYTES];
+};
+using LPCPINFO = CPINFO*;
+
+struct RGBQUAD {
+    BYTE rgbBlue;
+    BYTE rgbGreen;
+    BYTE rgbRed;
+    BYTE rgbReserved;
+};
+using LPRGBQUAD = RGBQUAD*;
+
+struct BITMAPINFOHEADER {
+    DWORD biSize;
+    LONG  biWidth;
+    LONG  biHeight;
+    WORD  biPlanes;
+    WORD  biBitCount;
+    DWORD biCompression;
+    DWORD biSizeImage;
+    LONG  biXPelsPerMeter;
+    LONG  biYPelsPerMeter;
+    DWORD biClrUsed;
+    DWORD biClrImportant;
+};
+using LPBITMAPINFOHEADER = BITMAPINFOHEADER*;
+
+struct BITMAPINFO {
+    BITMAPINFOHEADER bmiHeader;
+    RGBQUAD          bmiColors[1];
+};
+using LPBITMAPINFO = BITMAPINFO*;
+
+struct EXCEPTION_RECORD {
+    DWORD             ExceptionCode;
+    DWORD             ExceptionFlags;
+    EXCEPTION_RECORD* ExceptionRecord;
+    PVOID             ExceptionAddress;
+    DWORD             NumberParameters;
+    ULONG_PTR         ExceptionInformation[15];
+};
+using PEXCEPTION_RECORD = EXCEPTION_RECORD*;
+
+struct CONTEXT {
+    DWORD ContextFlags;
+    DWORD Dr0, Dr1, Dr2, Dr3, Dr6, Dr7;
+    DWORD SegGs, SegFs, SegEs, SegDs;
+    DWORD Edi, Esi, Ebx, Edx, Ecx, Eax;
+    DWORD Ebp, Eip, SegCs, EFlags, Esp, SegSs;
+};
+using PCONTEXT = CONTEXT*;
+
+struct EXCEPTION_POINTERS {
+    PEXCEPTION_RECORD ExceptionRecord;
+    PCONTEXT          ContextRecord;
+};
+using LPEXCEPTION_POINTERS = EXCEPTION_POINTERS*;
+
+// TLS
+DWORD  WINAPI TlsAlloc();
+BOOL   WINAPI TlsFree(DWORD dwTlsIndex);
+LPVOID WINAPI TlsGetValue(DWORD dwTlsIndex);
+BOOL   WINAPI TlsSetValue(DWORD dwTlsIndex, LPVOID lpTlsValue);
+
+// Std handles / File extras / Heap / Mutex / IOCTL
+HANDLE WINAPI GetStdHandle(DWORD nStdHandle);
+BOOL   WINAPI SetStdHandle(DWORD nStdHandle, HANDLE hHandle);
+DWORD  WINAPI GetFileType(HANDLE hFile);
+BOOL   WINAPI SetEndOfFile(HANDLE hFile);
+UINT   WINAPI SetHandleCount(UINT uNumber);
+HANDLE WINAPI HeapCreate(DWORD flOptions, SIZE_T dwInitialSize, SIZE_T dwMaximumSize);
+BOOL   WINAPI HeapDestroy(HANDLE hHeap);
+BOOL   WINAPI DuplicateHandle(HANDLE hSourceProcessHandle, HANDLE hSourceHandle,
+                              HANDLE hTargetProcessHandle, LPHANDLE lpTargetHandle,
+                              DWORD dwDesiredAccess, BOOL bInheritHandle, DWORD dwOptions);
+UINT   WINAPI GetDriveTypeA(LPCSTR lpRootPathName);
+HANDLE WINAPI CreateMutexA(LPSECURITY_ATTRIBUTES lpMutexAttributes, BOOL bInitialOwner, LPCSTR lpName);
+BOOL   WINAPI ReleaseMutex(HANDLE hMutex);
+BOOL   WINAPI DeviceIoControl(HANDLE hDevice, DWORD dwIoControlCode,
+                              LPVOID lpInBuffer, DWORD nInBufferSize,
+                              LPVOID lpOutBuffer, DWORD nOutBufferSize,
+                              LPDWORD lpBytesReturned, LPOVERLAPPED lpOverlapped);
+
+// Process / Env / Version / VirtualQuery
+HANDLE WINAPI GetCurrentProcess();
+BOOL   WINAPI TerminateProcess(HANDLE hProcess, UINT uExitCode);
+void   WINAPI ExitProcess(UINT uExitCode);
+void   WINAPI GetStartupInfoA(LPSTARTUPINFOA lpStartupInfo);
+DWORD  WINAPI GetVersion();
+BOOL   WINAPI GetVersionExA(LPOSVERSIONINFOA lpVersionInformation);
+DWORD  WINAPI GetEnvironmentVariableA(LPCSTR lpName, LPSTR lpBuffer, DWORD nSize);
+BOOL   WINAPI SetEnvironmentVariableA(LPCSTR lpName, LPCSTR lpValue);
+LPSTR  WINAPI GetEnvironmentStringsA();
+LPWSTR WINAPI GetEnvironmentStringsW();
+BOOL   WINAPI FreeEnvironmentStringsA(LPSTR lpszEnvironmentBlock);
+BOOL   WINAPI FreeEnvironmentStringsW(LPWSTR lpszEnvironmentBlock);
+SIZE_T WINAPI VirtualQuery(LPCVOID lpAddress, PMEMORY_BASIC_INFORMATION lpBuffer, SIZE_T dwLength);
+
+// Codepage / Locale
+#ifndef LCMAP_LOWERCASE
+#define LCMAP_LOWERCASE            0x00000100u
+#define LCMAP_UPPERCASE            0x00000200u
+#define LCMAP_SORTKEY              0x00000400u
+#define LOCALE_SYSTEM_DEFAULT      0x0800u
+#define LOCALE_USER_DEFAULT        0x0400u
+#endif
+using LCTYPE = DWORD;
+
+UINT WINAPI GetACP();
+UINT WINAPI GetOEMCP();
+BOOL WINAPI GetCPInfo(UINT CodePage, LPCPINFO lpCPInfo);
+int  WINAPI MultiByteToWideChar(UINT CodePage, DWORD dwFlags, LPCSTR lpMultiByteStr,
+                                int cbMultiByte, LPWSTR lpWideCharStr, int cchWideChar);
+int  WINAPI WideCharToMultiByte(UINT CodePage, DWORD dwFlags, LPCWSTR lpWideCharStr,
+                                int cchWideChar, LPSTR lpMultiByteStr, int cbMultiByte,
+                                LPCSTR lpDefaultChar, LPBOOL lpUsedDefaultChar);
+BOOL WINAPI GetStringTypeA(LCID Locale, DWORD dwInfoType, LPCSTR lpSrcStr, int cchSrc, LPWORD lpCharType);
+BOOL WINAPI GetStringTypeW(DWORD dwInfoType, LPCWSTR lpSrcStr, int cchSrc, LPWORD lpCharType);
+int  WINAPI CompareStringA(LCID Locale, DWORD dwCmpFlags, LPCSTR lpString1, int cchCount1,
+                           LPCSTR lpString2, int cchCount2);
+int  WINAPI CompareStringW(LCID Locale, DWORD dwCmpFlags, LPCWSTR lpString1, int cchCount1,
+                           LPCWSTR lpString2, int cchCount2);
+int  WINAPI LCMapStringA(LCID Locale, DWORD dwMapFlags, LPCSTR lpSrcStr, int cchSrc,
+                         LPSTR lpDestStr, int cchDest);
+int  WINAPI LCMapStringW(LCID Locale, DWORD dwMapFlags, LPCWSTR lpSrcStr, int cchSrc,
+                         LPWSTR lpDestStr, int cchDest);
+int  WINAPI GetLocaleInfoA(LCID Locale, LCTYPE LCType, LPSTR lpLCData, int cchData);
+int  WINAPI GetLocaleInfoW(LCID Locale, LCTYPE LCType, LPWSTR lpLCData, int cchData);
+UINT WINAPI GetSystemDirectoryA(LPSTR lpBuffer, UINT uSize);
+
+// GDI / Window stubs
+HWND     WINAPI GetDesktopWindow();
+HDC      WINAPI GetDC(HWND hWnd);
+int      WINAPI ReleaseDC(HWND hWnd, HDC hDC);
+HDC      WINAPI CreateCompatibleDC(HDC hdc);
+BOOL     WINAPI DeleteDC(HDC hdc);
+HBITMAP  WINAPI CreateDIBSection(HDC hdc, const BITMAPINFO* pbmi, UINT usage,
+                                 VOID** ppvBits, HANDLE hSection, DWORD offset);
+HGDIOBJ  WINAPI SelectObject(HDC hdc, HGDIOBJ h);
+BOOL     WINAPI DeleteObject(HGDIOBJ ho);
+BOOL     WINAPI BitBlt(HDC hdc, int x, int y, int cx, int cy, HDC hdcSrc, int x1, int y1, DWORD rop);
+BOOL     WINAPI StretchBlt(HDC hdcDest, int xDest, int yDest, int wDest, int hDest,
+                           HDC hdcSrc, int xSrc, int ySrc, int wSrc, int hSrc, DWORD rop);
+int      WINAPI GetDeviceCaps(HDC hdc, int index);
+
+// Portable MSVC intrinsics (x86_64 + arm64)
+#ifndef _AddressOfReturnAddress
+#define _AddressOfReturnAddress() (__builtin_frame_address(0))
+#endif
+#ifndef _ReturnAddress
+#define _ReturnAddress() (__builtin_return_address(0))
+#endif
+#ifndef _ReadWriteBarrier
+inline void _ReadWriteBarrier() noexcept { __asm__ __volatile__("" ::: "memory"); }
+#endif
+#ifndef _ReadBarrier
+inline void _ReadBarrier() noexcept { __asm__ __volatile__("" ::: "memory"); }
+#endif
+#ifndef _WriteBarrier
+inline void _WriteBarrier() noexcept { __asm__ __volatile__("" ::: "memory"); }
+#endif
+
+inline LONG _InterlockedIncrement(volatile LONG* addend) noexcept {
+    return __atomic_add_fetch(addend, 1, __ATOMIC_SEQ_CST);
+}
+inline LONG _InterlockedDecrement(volatile LONG* addend) noexcept {
+    return __atomic_sub_fetch(addend, 1, __ATOMIC_SEQ_CST);
+}
+inline LONG _InterlockedExchange(volatile LONG* target, LONG value) noexcept {
+    return __atomic_exchange_n(target, value, __ATOMIC_SEQ_CST);
+}
+inline LONG _InterlockedExchangeAdd(volatile LONG* addend, LONG value) noexcept {
+    return __atomic_fetch_add(addend, value, __ATOMIC_SEQ_CST);
+}
+inline LONG _InterlockedCompareExchange(volatile LONG* dest, LONG exchange, LONG comparand) noexcept {
+    LONG expected = comparand;
+    __atomic_compare_exchange_n(dest, &expected, exchange, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+    return expected;
+}
+inline long _InterlockedIncrement(volatile long* addend) noexcept {
+    return __atomic_add_fetch(addend, 1L, __ATOMIC_SEQ_CST);
+}
+inline long _InterlockedDecrement(volatile long* addend) noexcept {
+    return __atomic_sub_fetch(addend, 1L, __ATOMIC_SEQ_CST);
+}
+inline long _InterlockedExchange(volatile long* target, long value) noexcept {
+    return __atomic_exchange_n(target, value, __ATOMIC_SEQ_CST);
+}
+inline long _InterlockedExchangeAdd(volatile long* addend, long value) noexcept {
+    return __atomic_fetch_add(addend, value, __ATOMIC_SEQ_CST);
+}
+inline long _InterlockedCompareExchange(volatile long* dest, long exchange, long comparand) noexcept {
+    long expected = comparand;
+    __atomic_compare_exchange_n(dest, &expected, exchange, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+    return expected;
+}
+
+inline unsigned int _rotl(unsigned int value, int shift) noexcept {
+    const unsigned int s = static_cast<unsigned int>(shift) & 31u;
+    return s == 0u ? value : ((value << s) | (value >> (32u - s)));
+}
+inline unsigned int _rotr(unsigned int value, int shift) noexcept {
+    const unsigned int s = static_cast<unsigned int>(shift) & 31u;
+    return s == 0u ? value : ((value >> s) | (value << (32u - s)));
+}
+inline unsigned long _lrotl(unsigned long value, int shift) noexcept {
+    return static_cast<unsigned long>(_rotl(static_cast<unsigned int>(value), shift));
+}
+inline unsigned long _lrotr(unsigned long value, int shift) noexcept {
+    return static_cast<unsigned long>(_rotr(static_cast<unsigned int>(value), shift));
+}
+inline std::uint64_t _rotl64(std::uint64_t value, int shift) noexcept {
+    const unsigned int s = static_cast<unsigned int>(shift) & 63u;
+    return s == 0u ? value : ((value << s) | (value >> (64u - s)));
+}
+inline std::uint64_t _rotr64(std::uint64_t value, int shift) noexcept {
+    const unsigned int s = static_cast<unsigned int>(shift) & 63u;
+    return s == 0u ? value : ((value >> s) | (value << (64u - s)));
+}
+inline unsigned char _BitScanForward(unsigned long* index, unsigned long mask) noexcept {
+    if (mask == 0ul) return 0;
+    *index = static_cast<unsigned long>(__builtin_ctzl(mask));
+    return 1;
+}
+inline unsigned char _BitScanForward(DWORD* index, DWORD mask) noexcept {
+    if (mask == 0u) return 0;
+    *index = static_cast<DWORD>(__builtin_ctz(mask));
+    return 1;
+}
+inline unsigned char _BitScanReverse(unsigned long* index, unsigned long mask) noexcept {
+    if (mask == 0ul) return 0;
+    *index = static_cast<unsigned long>((sizeof(unsigned long) * 8u - 1u) - static_cast<unsigned int>(__builtin_clzl(mask)));
+    return 1;
+}
+inline unsigned char _BitScanReverse(DWORD* index, DWORD mask) noexcept {
+    if (mask == 0u) return 0;
+    *index = static_cast<DWORD>(31u - static_cast<unsigned int>(__builtin_clz(mask)));
+    return 1;
+}
+inline std::uint64_t __rdtsc() noexcept {
+#if defined(__x86_64__) || defined(__i386__)
+    std::uint32_t lo = 0, hi = 0;
+    __asm__ __volatile__("rdtsc" : "=a"(lo), "=d"(hi));
+    return (static_cast<std::uint64_t>(hi) << 32) | lo;
+#elif defined(__aarch64__)
+    std::uint64_t val = 0;
+    __asm__ __volatile__("mrs %0, cntvct_el0" : "=r"(val));
+    return val;
+#else
+    return static_cast<std::uint64_t>(GetTickCount64());
+#endif
+}
+inline void _mm_pause() noexcept {
+#if defined(__x86_64__) || defined(__i386__)
+    __asm__ __volatile__("pause");
+#elif defined(__aarch64__)
+    __asm__ __volatile__("yield");
+#else
+    __asm__ __volatile__("" ::: "memory");
+#endif
+}
+
+#if !defined(__clang__)
+template <typename T>
+inline T __builtin_elementwise_sqrt(T x) noexcept {
+    return std::sqrt(x);
+}
+#endif
+
+inline void __movsb(unsigned char* dst, const unsigned char* src, std::size_t count) noexcept {
+    std::memcpy(dst, src, count);
+}
+inline void __movsw(unsigned short* dst, const unsigned short* src, std::size_t count) noexcept {
+    std::memcpy(dst, src, count * sizeof(unsigned short));
+}
+inline void __movsd(DWORD* dst, const DWORD* src, std::size_t count) noexcept {
+    std::memcpy(dst, src, count * sizeof(DWORD));
+}
+inline void __movsd(unsigned long* dst, const unsigned long* src, std::size_t count) noexcept {
+    std::memcpy(dst, src, count * 4u);
+}
+inline void __stosb(unsigned char* dst, unsigned char val, std::size_t count) noexcept {
+    std::memset(dst, val, count);
+}
+inline void __stosw(unsigned short* dst, unsigned short val, std::size_t count) noexcept {
+    for (std::size_t i = 0; i < count; ++i) dst[i] = val;
+}
+inline void __stosd(DWORD* dst, DWORD val, std::size_t count) noexcept {
+    for (std::size_t i = 0; i < count; ++i) dst[i] = val;
+}
+inline void __stosd(unsigned long* dst, unsigned long val, std::size_t count) noexcept {
+    auto* p = reinterpret_cast<DWORD*>(dst);
+    const DWORD v = static_cast<DWORD>(val);
+    for (std::size_t i = 0; i < count; ++i) p[i] = v;
+}
+inline void* _InterlockedExchangePointer(void* volatile* target, void* value) noexcept {
+    return __atomic_exchange_n(target, value, __ATOMIC_SEQ_CST);
+}
+inline void __cpuid(int info[4], int leaf) noexcept {
+#if defined(__x86_64__) || defined(__i386__)
+    __asm__ __volatile__("cpuid"
+                         : "=a"(info[0]), "=b"(info[1]), "=c"(info[2]), "=d"(info[3])
+                         : "a"(leaf), "c"(0));
+#else
+    info[0] = info[1] = info[2] = info[3] = 0;
+    (void)leaf;
+#endif
+}
+inline std::uintptr_t __readeflags() noexcept { return 0; }
+inline void __writeeflags(std::uintptr_t) noexcept {}
+#ifndef __assume
+#define __assume(cond) ((void)(cond))
+#endif
+
+// Exception / Priority / File mapping / Version / Registry / Comm / TAPI / DI / GL shims
+using LPTOP_LEVEL_EXCEPTION_FILTER = LONG (WINAPI*)(EXCEPTION_POINTERS*);
+using LPCH   = CHAR*;
+using LPCWCH = const WCHAR*;
+using GLenum = unsigned int;
+using GLint  = int;
+using GLuint = unsigned int;
+using GLfloat = float;
+using GLboolean = unsigned char;
+using GLsizei = int;
+using GLubyte = unsigned char;
+using GLvoid = void;
+using GLclampf = float;
+
+#define ERROR_BROKEN_PIPE          109u
+#define ERROR_IO_PENDING           997u
+#define EXCEPTION_NONCONTINUABLE   0x1u
+#define FILE_FLAG_OVERLAPPED       0x40000000u
+#define FILE_MAP_WRITE             0x0002u
+#define FILE_MAP_READ              0x0004u
+#define FILE_MAP_ALL_ACCESS        0x000F001Fu
+#define SYNCHRONIZE                0x00100000u
+#define CREATE_SUSPENDED           0x00000004u
+#define IDLE_PRIORITY_CLASS        0x00000040u
+#define NORMAL_PRIORITY_CLASS      0x00000020u
+#define HIGH_PRIORITY_CLASS        0x00000080u
+#define REALTIME_PRIORITY_CLASS    0x00000100u
+#define THREAD_PRIORITY_NORMAL     0
+#define THREAD_PRIORITY_HIGHEST    2
+#define THREAD_PRIORITY_LOWEST     (-2)
+#define THREAD_PRIORITY_BELOW_NORMAL (-1)
+#define THREAD_PRIORITY_ABOVE_NORMAL 1
+#define CLSCTX_INPROC_SERVER       0x1u
+#define MB_PRECOMPOSED             0x00000001u
+#define MB_ERR_INVALID_CHARS       0x00000008u
+#define VK_APPS                    0x5D
+#define GCL_HCURSOR                (-12)
+#define IDC_ARROW                  MAKEINTRESOURCEA(32512)
+#define WHEEL_DELTA                120
+#define FW_NORMAL                  400
+#define FW_BOLD                    700
+#define ANSI_CHARSET               0
+#define FF_SWISS                   (2 << 4)
+#define OUT_DEFAULT_PRECIS         0
+#define CLIP_DEFAULT_PRECIS        0
+#define DEFAULT_QUALITY            0
+#define DEFAULT_PITCH              0
+#define TRANSPARENT                1
+#define _SW_INVALID                0x0010u
+#define _SW_DENORMAL               0x00080000u
+#define _SW_ZERODIVIDE             0x0008u
+#define _SW_OVERFLOW               0x0004u
+#define _SW_UNDERFLOW              0x0002u
+#define _SW_INEXACT                0x0001u
+#define _IC_AFFINE                 0x00040000u
+
+#define HKEY_CLASSES_ROOT          (reinterpret_cast<HKEY>(static_cast<std::uintptr_t>(0x80000000u)))
+#define HKEY_CURRENT_USER          (reinterpret_cast<HKEY>(static_cast<std::uintptr_t>(0x80000001u)))
+#define HKEY_LOCAL_MACHINE         (reinterpret_cast<HKEY>(static_cast<std::uintptr_t>(0x80000002u)))
+#define KEY_QUERY_VALUE            0x0001u
+#define KEY_SET_VALUE              0x0002u
+#define KEY_CREATE_SUB_KEY         0x0004u
+#define KEY_ENUMERATE_SUB_KEYS     0x0008u
+#define KEY_READ                   0x20019u
+#define KEY_WRITE                  0x20006u
+#define REG_SZ                     1u
+#define REG_BINARY                 3u
+#define REG_DWORD                  4u
+
+struct WINDOWPOS {
+    HWND hwnd;
+    HWND hwndInsertAfter;
+    int  x;
+    int  y;
+    int  cx;
+    int  cy;
+    UINT flags;
+};
+using LPWINDOWPOS = WINDOWPOS*;
+
+struct DCB {
+    DWORD DCBlength;
+    DWORD BaudRate;
+    DWORD fBinary : 1;
+    DWORD fParity : 1;
+    DWORD fOutxCtsFlow : 1;
+    DWORD fOutxDsrFlow : 1;
+    DWORD fDtrControl : 2;
+    DWORD fDsrSensitivity : 1;
+    DWORD fTXContinueOnXoff : 1;
+    DWORD fOutX : 1;
+    DWORD fInX : 1;
+    DWORD fErrorChar : 1;
+    DWORD fNull : 1;
+    DWORD fRtsControl : 2;
+    DWORD fAbortOnError : 1;
+    DWORD fDummy2 : 17;
+    WORD  wReserved;
+    WORD  XonLim;
+    WORD  XoffLim;
+    BYTE  ByteSize;
+    BYTE  Parity;
+    BYTE  StopBits;
+    char  XonChar;
+    char  XoffChar;
+    char  ErrorChar;
+    char  EofChar;
+    char  EvtChar;
+    WORD  wReserved1;
+};
+using LPDCB = DCB*;
+
+struct COMMTIMEOUTS {
+    DWORD ReadIntervalTimeout;
+    DWORD ReadTotalTimeoutMultiplier;
+    DWORD ReadTotalTimeoutConstant;
+    DWORD WriteTotalTimeoutMultiplier;
+    DWORD WriteTotalTimeoutConstant;
+};
+using LPCOMMTIMEOUTS = COMMTIMEOUTS*;
+
+struct COMMPROP {
+    WORD  wPacketLength;
+    WORD  wPacketVersion;
+    DWORD dwServiceMask;
+    DWORD dwReserved1;
+    DWORD dwMaxTxQueue;
+    DWORD dwMaxRxQueue;
+    DWORD dwMaxBaud;
+    DWORD dwProvSubType;
+    DWORD dwProvCapabilities;
+    DWORD dwSettableParams;
+    DWORD dwSettableBaud;
+    WORD  wSettableData;
+    WORD  wSettableStopParity;
+    DWORD dwCurrentTxQueue;
+    DWORD dwCurrentRxQueue;
+    DWORD dwProvSpec1;
+    DWORD dwProvSpec2;
+    WCHAR wcProvChar[1];
+};
+using LPCOMMPROP = COMMPROP*;
+
+struct COMMCONFIG {
+    DWORD dwSize;
+    WORD  wVersion;
+    WORD  wReserved;
+    DCB   dcb;
+    DWORD dwProviderSubType;
+    DWORD dwProviderOffset;
+    DWORD dwProviderSize;
+    WCHAR wcProviderData[1];
+};
+using LPCOMMCONFIG = COMMCONFIG*;
+
+struct COMSTAT {
+    DWORD fFlags;
+    DWORD cbInQue;
+    DWORD cbOutQue;
+};
+using LPCOMSTAT = COMSTAT*;
+
+// TAPI minimal types
+using HLINEAPP = DWORD;
+using HLINE    = DWORD;
+using LPHLINE  = HLINE*;
+using HCALL    = DWORD;
+using LPHCALL  = HCALL*;
+struct LINEDIALPARAMS { DWORD dwDialPause; DWORD dwDialSpeed; DWORD dwDigitDuration; DWORD dwWaitForDialtone; };
+using LPLINEDIALPARAMS = LINEDIALPARAMS*;
+struct LINECALLPARAMS { DWORD dwTotalSize; DWORD dwBearerMode; DWORD dwMinRate; DWORD dwMaxRate; DWORD dwMediaMode; DWORD dwCallParamFlags; DWORD dwAddressMode; DWORD dwAddressID; LINEDIALPARAMS DialParams; };
+using LPLINECALLPARAMS = LINECALLPARAMS*;
+struct LINECALLSTATUS { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwCallState; DWORD dwCallStateMode; DWORD dwCallPrivilege; DWORD dwCallFeatures; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; };
+using LPLINECALLSTATUS = LINECALLSTATUS*;
+struct LINECALLINFO { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; HLINE hLine; DWORD dwLineDeviceID; DWORD dwAddressID; DWORD dwBearerMode; DWORD dwRate; DWORD dwMediaMode; };
+using LPLINECALLINFO = LINECALLINFO*;
+struct LINEEXTENSIONID { DWORD dwExtensionID0; DWORD dwExtensionID1; DWORD dwExtensionID2; DWORD dwExtensionID3; };
+using LPLINEEXTENSIONID = LINEEXTENSIONID*;
+
+// DirectInput minimal types
+struct _DIOBJECTDATAFORMAT { const GUID* pguid; DWORD dwOfs; DWORD dwType; DWORD dwFlags; };
+using DIOBJECTDATAFORMAT = _DIOBJECTDATAFORMAT;
+using LPDIOBJECTDATAFORMAT = DIOBJECTDATAFORMAT*;
+struct _DIDATAFORMAT { DWORD dwSize; DWORD dwObjSize; DWORD dwFlags; DWORD dwDataSize; DWORD dwNumObjs; LPDIOBJECTDATAFORMAT rgodf; };
+using DIDATAFORMAT = _DIDATAFORMAT;
+using LPDIDATAFORMAT = DIDATAFORMAT*;
+using LPCDIDATAFORMAT = const DIDATAFORMAT*;
+struct DIJOYSTATE {
+    LONG lX, lY, lZ, lRx, lRy, lRz;
+    LONG rglSlider[2];
+    DWORD rgdwPOV[4];
+    BYTE rgbButtons[32];
+};
+#ifndef GetEnvironmentStrings
+#define GetEnvironmentStrings GetEnvironmentStringsA
+#endif
+
+// File mapping, exceptions, priorities, comm, registry, version, UI stubs
+HANDLE WINAPI CreateFileMappingA(HANDLE hFile, LPSECURITY_ATTRIBUTES lpAttr, DWORD flProtect,
+                                 DWORD dwMaxHigh, DWORD dwMaxLow, LPCSTR lpName);
+HANDLE WINAPI OpenFileMappingA(DWORD dwDesiredAccess, BOOL bInheritHandle, LPCSTR lpName);
+LPVOID WINAPI MapViewOfFile(HANDLE hFileMappingObject, DWORD dwDesiredAccess,
+                            DWORD dwFileOffsetHigh, DWORD dwFileOffsetLow, SIZE_T dwNumberOfBytesToMap);
+BOOL   WINAPI UnmapViewOfFile(LPCVOID lpBaseAddress);
+HANDLE WINAPI OpenEventA(DWORD dwDesiredAccess, BOOL bInheritHandle, LPCSTR lpName);
+
+LPTOP_LEVEL_EXCEPTION_FILTER WINAPI SetUnhandledExceptionFilter(LPTOP_LEVEL_EXCEPTION_FILTER lpFilter);
+LONG   WINAPI UnhandledExceptionFilter(EXCEPTION_POINTERS* ExceptionInfo);
+void   WINAPI RaiseException(DWORD dwExceptionCode, DWORD dwExceptionFlags,
+                             DWORD nNumberOfArguments, const ULONG_PTR* lpArguments);
+
+DWORD  WINAPI GetPriorityClass(HANDLE hProcess);
+BOOL   WINAPI SetPriorityClass(HANDLE hProcess, DWORD dwPriorityClass);
+HANDLE WINAPI GetCurrentThread();
+BOOL   WINAPI SetThreadPriority(HANDLE hThread, int nPriority);
+DWORD  WINAPI ResumeThread(HANDLE hThread);
+DWORD  WINAPI SuspendThread(HANDLE hThread);
+
+BOOL   WINAPI GetCommState(HANDLE hFile, LPDCB lpDCB);
+BOOL   WINAPI SetCommState(HANDLE hFile, LPDCB lpDCB);
+BOOL   WINAPI GetCommTimeouts(HANDLE hFile, LPCOMMTIMEOUTS lpCommTimeouts);
+BOOL   WINAPI SetCommTimeouts(HANDLE hFile, LPCOMMTIMEOUTS lpCommTimeouts);
+BOOL   WINAPI PurgeComm(HANDLE hFile, DWORD dwFlags);
+BOOL   WINAPI ClearCommError(HANDLE hFile, LPDWORD lpErrors, LPCOMSTAT lpStat);
+BOOL   WINAPI EscapeCommFunction(HANDLE hFile, DWORD dwFunc);
+BOOL   WINAPI GetOverlappedResult(HANDLE hFile, LPOVERLAPPED lpOverlapped, LPDWORD lpNumberOfBytesTransferred, BOOL bWait);
+
+LONG   WINAPI RegOpenKeyExA(HKEY hKey, LPCSTR lpSubKey, DWORD ulOptions, REGSAM samDesired, HKEY* phkResult);
+LONG   WINAPI RegCloseKey(HKEY hKey);
+LONG   WINAPI RegQueryValueExA(HKEY hKey, LPCSTR lpValueName, LPDWORD lpReserved, LPDWORD lpType, LPBYTE lpData, LPDWORD lpcbData);
+LONG   WINAPI RegSetValueExA(HKEY hKey, LPCSTR lpValueName, DWORD Reserved, DWORD dwType, const BYTE* lpData, DWORD cbData);
+LONG   WINAPI RegEnumKeyExA(HKEY hKey, DWORD dwIndex, LPSTR lpName, LPDWORD lpcchName, LPDWORD lpReserved,
+                            LPSTR lpClass, LPDWORD lpcchClass, PFILETIME lpftLastWriteTime);
+
+DWORD  WINAPI GetFileVersionInfoSizeA(LPCSTR lptstrFilename, LPDWORD lpdwHandle);
+BOOL   WINAPI GetFileVersionInfoA(LPCSTR lptstrFilename, DWORD dwHandle, DWORD dwLen, LPVOID lpData);
+BOOL   WINAPI VerQueryValueA(LPCVOID pBlock, LPCSTR lpSubBlock, LPVOID* lplpBuffer, PUINT puLen);
+
+HFONT  WINAPI CreateFontA(int cHeight, int cWidth, int cEscapement, int cOrientation, int cWeight,
+                          DWORD bItalic, DWORD bUnderline, DWORD bStrikeOut, DWORD iCharSet,
+                          DWORD iOutPrecision, DWORD iClipPrecision, DWORD iQuality, DWORD iPitchAndFamily,
+                          LPCSTR pszFaceName);
+COLORREF WINAPI SetTextColor(HDC hdc, COLORREF color);
+int    WINAPI SetBkMode(HDC hdc, int mode);
+HWND   WINAPI GetParent(HWND hWnd);
+int    WINAPI LoadStringA(HINSTANCE hInstance, UINT uID, LPSTR lpBuffer, int cchBufferMax);
+
+// Additional Win32 constants & stubs
+#ifndef VK_CLEAR
+#define VK_CLEAR                   0x0C
+#define VK_LWIN                    0x5B
+#define VK_RWIN                    0x5C
+#endif
+#ifndef WM_HOTKEY
+#define WM_HOTKEY                  0x0312u
+#endif
+#ifndef OPAQUE
+#define OPAQUE                     2
+#define BLACKNESS                  0x00000042u
+#endif
+#ifndef THREAD_PRIORITY_TIME_CRITICAL
+#define THREAD_PRIORITY_TIME_CRITICAL 15
+#endif
+#ifndef LINE_CALLSTATE
+#define LINE_CALLSTATE             2u
+#define LINE_CLOSE                 3u
+#endif
+
+struct VARSTRING {
+    DWORD dwTotalSize;
+    DWORD dwNeededSize;
+    DWORD dwUsedSize;
+    DWORD dwStringFormat;
+    DWORD dwStringSize;
+    DWORD dwStringOffset;
+};
+using LPVARSTRING = VARSTRING*;
+
+inline void YieldProcessor() noexcept { _mm_pause(); }
+int     WINAPI GetKeyNameTextA(LONG lParam, LPSTR lpString, int cchSize);
+LRESULT WINAPI CallWindowProcA(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam);
+DWORD   WINAPI SetClassLongA(HWND hWnd, int nIndex, LONG dwNewLong);
+COLORREF WINAPI SetBkColor(HDC hdc, COLORREF color);
+BOOL    WINAPI GetTextExtentPoint32A(HDC hdc, LPCSTR lpString, int c, LPSIZE psizl);
+BOOL    WINAPI PatBlt(HDC hdc, int x, int y, int w, int h, DWORD rop);
+int     WINAPI GetThreadPriority(HANDLE hThread);
+BOOL    WINAPI GetCommConfig(HANDLE hCommDev, LPCOMMCONFIG lpCC, LPDWORD lpdwSize);
+BOOL    WINAPI SetCommMask(HANDLE hFile, DWORD dwEvtMask);
+BOOL    WINAPI GetCommProperties(HANDLE hFile, LPCOMMPROP lpCommProp);
+
+// wchar_t* convenience overloads for LP64 POSIX (templated so nullptr resolves unambiguously to LPWSTR/LPCWSTR)
+template <typename W, std::enable_if_t<std::is_same_v<W, wchar_t>, int> = 0>
+inline int MultiByteToWideChar(UINT cp, DWORD flags, LPCSTR src, int cbSrc, W* dst, int cchDst) {
+    (void)cp; (void)flags;
+    if (!src) return 0;
+    const int n = (cbSrc < 0) ? static_cast<int>(std::strlen(src) + 1u) : cbSrc;
+    if (cchDst == 0 || !dst) return n;
+    const int count = n < cchDst ? n : cchDst;
+    for (int i = 0; i < count; ++i) dst[i] = static_cast<wchar_t>(static_cast<unsigned char>(src[i]));
+    return count;
+}
+template <typename W, std::enable_if_t<std::is_same_v<W, wchar_t>, int> = 0>
+inline int WideCharToMultiByte(UINT cp, DWORD flags, const W* src, int cchSrc,
+                               LPSTR dst, int cbDst, LPCSTR defCh, LPBOOL usedDef) {
+    (void)cp; (void)flags; (void)defCh;
+    if (usedDef) *usedDef = FALSE;
+    if (!src) return 0;
+    int n = cchSrc;
+    if (n < 0) { n = 0; while (src[n] != 0) ++n; ++n; }
+    if (cbDst == 0 || !dst) return n;
+    const int count = n < cbDst ? n : cbDst;
+    for (int i = 0; i < count; ++i) dst[i] = (static_cast<unsigned int>(src[i]) < 0x100u) ? static_cast<char>(src[i]) : '?';
+    return count;
+}
+template <typename W, std::enable_if_t<std::is_same_v<W, wchar_t>, int> = 0>
+inline BOOL GetStringTypeW(DWORD infoType, const W* src, int cchSrc, LPWORD out) {
+    if (!src || !out) return FALSE;
+    int n = cchSrc;
+    if (n < 0) { n = 0; while (src[n] != 0) ++n; ++n; }
+    for (int i = 0; i < n; ++i) {
+        WCHAR w = static_cast<WCHAR>(src[i]);
+        GetStringTypeW(infoType, &w, 1, &out[i]);
+    }
+    return TRUE;
+}
+template <typename W, std::enable_if_t<std::is_same_v<W, wchar_t>, int> = 0>
+inline int LCMapStringW(LCID loc, DWORD flags, const W* src, int cchSrc, W* dst, int cchDst) {
+    (void)loc;
+    if (!src) return 0;
+    int n = cchSrc;
+    if (n < 0) { n = 0; while (src[n] != 0) ++n; ++n; }
+    if (cchDst == 0 || !dst) return n;
+    const int count = n < cchDst ? n : cchDst;
+    for (int i = 0; i < count; ++i) {
+        wchar_t c = src[i];
+        if (static_cast<unsigned int>(c) < 128u) {
+            if ((flags & LCMAP_LOWERCASE) != 0) c = static_cast<wchar_t>(std::tolower(static_cast<int>(c)));
+            else if ((flags & LCMAP_UPPERCASE) != 0) c = static_cast<wchar_t>(std::toupper(static_cast<int>(c)));
+        }
+        dst[i] = c;
+    }
+    return count;
+}
+template <typename W, std::enable_if_t<std::is_same_v<W, wchar_t>, int> = 0>
+inline int CompareStringW(LCID loc, DWORD flags, const W* s1, int n1, const W* s2, int n2) {
+    (void)loc;
+    if (!s1 || !s2) return 0;
+    if (n1 < 0) { n1 = 0; while (s1[n1] != 0) ++n1; }
+    if (n2 < 0) { n2 = 0; while (s2[n2] != 0) ++n2; }
+    const int n = n1 < n2 ? n1 : n2;
+    const bool nocase = (flags & NORM_IGNORECASE) != 0;
+    for (int i = 0; i < n; ++i) {
+        unsigned int a = static_cast<unsigned int>(s1[i]);
+        unsigned int b = static_cast<unsigned int>(s2[i]);
+        if (nocase) {
+            if (a < 128u) a = static_cast<unsigned int>(std::tolower(static_cast<int>(a)));
+            if (b < 128u) b = static_cast<unsigned int>(std::tolower(static_cast<int>(b)));
+        }
+        if (a != b) return a < b ? CSTR_LESS_THAN : CSTR_GREATER_THAN;
+    }
+    if (n1 != n2) return n1 < n2 ? CSTR_LESS_THAN : CSTR_GREATER_THAN;
+    return CSTR_EQUAL;
+}
+
+#ifndef VK_F13
+#define VK_F13                     0x7C
+#define VK_F14                     0x7D
+#define VK_F15                     0x7E
+#define VK_F16                     0x7F
+#define VK_F17                     0x80
+#define VK_F18                     0x81
+#define VK_F19                     0x82
+#define VK_F20                     0x83
+#define VK_F21                     0x84
+#define VK_F22                     0x85
+#define VK_F23                     0x86
+#define VK_F24                     0x87
+#endif
+#ifndef DT_CENTER
+#define DT_CENTER                  0x00000001u
+#define DT_VCENTER                 0x00000004u
+#define DT_SINGLELINE              0x00000020u
+#endif
+#ifndef WC_COMPOSITECHECK
+#define WC_COMPOSITECHECK          0x00000200u
+#define WC_DEFAULTCHAR             0x00000040u
+#endif
+#ifndef FORMAT_MESSAGE_ALLOCATE_BUFFER
+#define FORMAT_MESSAGE_ALLOCATE_BUFFER 0x00000100u
+#define FORMAT_MESSAGE_FROM_SYSTEM     0x00001000u
+#define FORMAT_MESSAGE_IGNORE_INSERTS  0x00000200u
+#endif
+#ifndef LINEERR_OPERATIONUNAVAIL
+#define LINEERR_OPERATIONUNAVAIL   ((LONG)0x80000049L)
+#endif
+
+int    WINAPI DrawTextA(HDC hdc, LPCSTR lpchText, int cchText, LPRECT lprc, UINT format);
+BOOL   WINAPI SetCommConfig(HANDLE hCommDev, LPCOMMCONFIG lpCC, DWORD dwSize);
+DWORD  WINAPI FormatMessageA(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId,
+                             LPSTR lpBuffer, DWORD nSize, std::va_list* Arguments);
+HLOCAL WINAPI LocalFree(HLOCAL hMem);
+using LINECALLBACK = void (CALLBACK*)(DWORD, DWORD, DWORD_PTR, DWORD_PTR, DWORD_PTR, DWORD_PTR);
+LONG   WINAPI lineInitialize(HLINEAPP* lphLineApp, HINSTANCE hInstance, LINECALLBACK lpfnCallback,
+                             LPCSTR lpszAppName, LPDWORD lpdwNumDevs);
+
+// Final batch of Win32 / TAPI / MM / PE / Exception shims
+#ifndef SC_CLOSE
+#define SC_CLOSE                   0xF060u
+#define SC_SCREENSAVE              0xF140u
+#define GCL_HICON                  (-14)
+#define HEAP_NO_SERIALIZE          0x00000001u
+#define EXCEPTION_UNWINDING        0x00000002u
+#define _IC_PROJECTIVE             0x00000000u
+#define DSCAPS_EMULDRIVER          0x00000020u
+#define PURGE_TXABORT              0x0001u
+#define PURGE_RXABORT              0x0002u
+#define PURGE_TXCLEAR              0x0004u
+#define PURGE_RXCLEAR              0x0008u
+#define MAXDWORD                   0xFFFFFFFFu
+#define LINECALLSTATE_IDLE         0x00000001u
+#define STATUS_FLOAT_DENORMAL_OPERAND  ((DWORD)0xC000008Du)
+#define STATUS_FLOAT_DIVIDE_BY_ZERO    ((DWORD)0xC000008Eu)
+#define STATUS_FLOAT_INEXACT_RESULT    ((DWORD)0xC000008Fu)
+#define STATUS_FLOAT_INVALID_OPERATION ((DWORD)0xC0000090u)
+#define STATUS_FLOAT_OVERFLOW          ((DWORD)0xC0000091u)
+#define STATUS_FLOAT_STACK_CHECK       ((DWORD)0xC0000092u)
+#define STATUS_FLOAT_UNDERFLOW         ((DWORD)0xC0000093u)
+#define EXCEPTION_FLT_DENORMAL_OPERAND  STATUS_FLOAT_DENORMAL_OPERAND
+#define EXCEPTION_FLT_DIVIDE_BY_ZERO    STATUS_FLOAT_DIVIDE_BY_ZERO
+#define EXCEPTION_FLT_INEXACT_RESULT    STATUS_FLOAT_INEXACT_RESULT
+#define EXCEPTION_FLT_INVALID_OPERATION STATUS_FLOAT_INVALID_OPERATION
+#define EXCEPTION_FLT_OVERFLOW          STATUS_FLOAT_OVERFLOW
+#define EXCEPTION_FLT_STACK_CHECK       STATUS_FLOAT_STACK_CHECK
+#define EXCEPTION_FLT_UNDERFLOW         STATUS_FLOAT_UNDERFLOW
+#endif
+
+struct TIMECAPS {
+    UINT wPeriodMin;
+    UINT wPeriodMax;
+};
+using LPTIMECAPS = TIMECAPS*;
+
+struct JOYINFO {
+    UINT wXpos;
+    UINT wYpos;
+    UINT wZpos;
+    UINT wButtons;
+};
+using LPJOYINFO = JOYINFO*;
+
+struct LINEDEVCAPS {
+    DWORD dwTotalSize;
+    DWORD dwNeededSize;
+    DWORD dwUsedSize;
+    DWORD dwProviderInfoSize;
+    DWORD dwProviderInfoOffset;
+    DWORD dwSwitchInfoSize;
+    DWORD dwSwitchInfoOffset;
+    DWORD dwPermanentLineID;
+    DWORD dwLineNameSize;
+    DWORD dwLineNameOffset;
+    DWORD dwStringFormat;
+    DWORD dwAddressModes;
+    DWORD dwNumAddresses;
+    DWORD dwBearerModes;
+    DWORD dwMaxRate;
+    DWORD dwMediaModes;
+    DWORD dwLineFeatures;
+};
+using LPLINEDEVCAPS = LINEDEVCAPS*;
+
+struct LINEADDRESSSTATUS {
+    DWORD dwTotalSize;
+    DWORD dwNeededSize;
+    DWORD dwUsedSize;
+    DWORD dwNumInUse;
+    DWORD dwNumActiveCalls;
+    DWORD dwNumOnHoldCalls;
+    DWORD dwNumOnHoldPendCalls;
+    DWORD dwAddressFeatures;
+};
+using LPLINEADDRESSSTATUS = LINEADDRESSSTATUS*;
+
+struct IMAGE_DOS_HEADER {
+    WORD e_magic;
+    WORD e_cblp, e_cp, e_crlc, e_cparhdr, e_minalloc, e_maxalloc, e_ss, e_sp;
+    WORD e_csum, e_ip, e_cs, e_lfarlc, e_ovno, e_res[4], e_oemid, e_oeminfo, e_res2[10];
+    LONG e_lfanew;
+};
+struct IMAGE_FILE_HEADER {
+    WORD Machine, NumberOfSections;
+    DWORD TimeDateStamp, PointerToSymbolTable, NumberOfSymbols;
+    WORD SizeOfOptionalHeader, Characteristics;
+};
+struct IMAGE_OPTIONAL_HEADER32 {
+    WORD Magic;
+    BYTE MajorLinkerVersion, MinorLinkerVersion;
+    DWORD SizeOfCode, SizeOfInitializedData, SizeOfUninitializedData, AddressOfEntryPoint;
+    DWORD BaseOfCode, BaseOfData, ImageBase, SectionAlignment, FileAlignment;
+    WORD MajorOperatingSystemVersion, MinorOperatingSystemVersion, MajorImageVersion, MinorImageVersion;
+    WORD MajorSubsystemVersion, MinorSubsystemVersion;
+    DWORD Win32VersionValue, SizeOfImage, SizeOfHeaders, CheckSum;
+    WORD Subsystem, DllCharacteristics;
+};
+struct IMAGE_NT_HEADERS {
+    DWORD Signature;
+    IMAGE_FILE_HEADER FileHeader;
+    IMAGE_OPTIONAL_HEADER32 OptionalHeader;
+};
+using PIMAGE_NT_HEADERS = IMAGE_NT_HEADERS*;
+
+BOOL     WINAPI SetWindowTextA(HWND hWnd, LPCSTR lpString);
+HMENU    WINAPI GetSystemMenu(HWND hWnd, BOOL bRevert);
+BOOL     WINAPI EnableMenuItem(HMENU hMenu, UINT uIDEnableItem, UINT uEnable);
+HICON    WINAPI LoadIconA(HINSTANCE hInstance, LPCSTR lpIconName);
+DWORD    WINAPI GetClassLongA(HWND hWnd, int nIndex);
+BOOL     WINAPI GetProcessAffinityMask(HANDLE hProcess, DWORD_PTR* lpProcessAffinityMask, DWORD_PTR* lpSystemAffinityMask);
+void     WINAPI ExitThread(DWORD dwExitCode);
+std::uintptr_t _beginthread(void (__cdecl* start_address)(void*), unsigned stack_size, void* arglist);
+MMRESULT WINAPI timeGetDevCaps(LPTIMECAPS ptc, UINT cbtc);
+MMRESULT WINAPI timeBeginPeriod(UINT uPeriod);
+MMRESULT WINAPI timeEndPeriod(UINT uPeriod);
+UINT     WINAPI joyGetNumDevs();
+MMRESULT WINAPI joyGetPos(UINT uJoyID, LPJOYINFO pji);
+
+LONG WINAPI lineShutdown(HLINEAPP hLineApp);
+LONG WINAPI lineOpenA(HLINEAPP hLineApp, DWORD dwDeviceID, LPHLINE lphLine, DWORD dwAPIVersion,
+                      DWORD dwExtVersion, DWORD_PTR dwCallbackInstance, DWORD dwPrivileges,
+                      DWORD dwMediaModes, LPLINECALLPARAMS const lpCallParams);
+LONG WINAPI lineClose(HLINE hLine);
+LONG WINAPI lineDeallocateCall(HCALL hCall);
+LONG WINAPI lineAnswer(HCALL hCall, LPCSTR lpsUserUserInfo, DWORD dwSize);
+LONG WINAPI lineDrop(HCALL hCall, LPCSTR lpsUserUserInfo, DWORD dwSize);
+LONG WINAPI lineGetCallStatus(HCALL hCall, LPLINECALLSTATUS lpCallStatus);
+LONG WINAPI lineGetCallInfoA(HCALL hCall, LPLINECALLINFO lpCallInfo);
+LONG WINAPI lineSetCallParams(HCALL hCall, DWORD dwBearerMode, DWORD dwMinRate, DWORD dwMaxRate,
+                              LPLINEDIALPARAMS const lpDialParams);
+LONG WINAPI lineNegotiateAPIVersion(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPILowVersion,
+                                    DWORD dwAPIHighVersion, LPDWORD lpdwAPIVersion,
+                                    LPLINEEXTENSIONID lpExtensionID);
+LONG WINAPI lineGetDevCapsA(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion,
+                            DWORD dwExtVersion, LPLINEDEVCAPS lpLineDevCaps);
+LONG WINAPI lineMakeCallA(HLINE hLine, LPHCALL lphCall, LPCSTR lpszDestAddress,
+                          DWORD dwCountryCode, LPLINECALLPARAMS const lpCallParams);
+LONG WINAPI lineGetIDA(HLINE hLine, DWORD dwAddressID, HCALL hCall, DWORD dwSelect,
+                       LPVARSTRING lpDeviceID, LPCSTR lpszDeviceClass);
+LONG WINAPI lineGetAddressStatusA(HLINE hLine, DWORD dwAddressID, LPLINEADDRESSSTATUS lpAddressStatus);
+
+// Allow LCMapStringW with const wchar_t* and nullptr dest
+template <typename W, std::enable_if_t<std::is_same_v<W, wchar_t>, int> = 0>
+inline int LCMapStringW(LCID loc, DWORD flags, const W* src, int cchSrc, std::nullptr_t, int cchDst) {
+    return LCMapStringW(loc, flags, src, cchSrc, static_cast<W*>(nullptr), cchDst);
+}
+
+using HPSTR = char*;
+#ifndef MF_BYCOMMAND
+#define MF_BYCOMMAND               0x00000000u
+#define MF_ENABLED                 0x00000000u
+#define MF_GRAYED                  0x00000001u
+#define MF_DISABLED                0x00000002u
+#define SC_MONITORPOWER            0xF170u
+#define WC_DISCARDNS               0x00000010u
+#define WC_SEPCHARS                0x00000020u
+#define RTS_CONTROL_DISABLE        0x00u
+#define RTS_CONTROL_ENABLE         0x01u
+#define RTS_CONTROL_HANDSHAKE      0x02u
+#define RTS_CONTROL_TOGGLE         0x03u
+#define DTR_CONTROL_DISABLE        0x00u
+#define DTR_CONTROL_ENABLE         0x01u
+#define DTR_CONTROL_HANDSHAKE      0x02u
+#define EXCEPTION_EXIT_UNWIND      0x00000004u
+#define ExceptionContinueExecution 0
+#define ExceptionContinueSearch    1
+#define LINECALLSTATE_OFFERING     0x00000002u
+#define LINECALLSTATE_ACCEPTED     0x00000004u
+#define LINECALLSTATE_DIALTONE     0x00000008u
+#define LINECALLSTATE_DIALING      0x00000010u
+#define LINECALLSTATE_RINGBACK     0x00000020u
+#define LINECALLSTATE_BUSY         0x00000040u
+#define LINECALLSTATE_CONNECTED    0x00000100u
+#define LINECALLSTATE_PROCEEDING   0x00000200u
+#define LINECALLSTATE_DISCONNECTED 0x00004000u
+#define LINECALLSELECT_LINE        0x00000001u
+#define LINECALLSELECT_ADDRESS     0x00000002u
+#define LINECALLSELECT_CALL        0x00000004u
+#define LINEMEDIAMODE_DATAMODEM    0x00000010u
+#define LINEBEARERMODE_VOICE       0x00000001u
+#define LINEPRIVILEGE_NONE         0x00000001u
+#define LINEPRIVILEGE_MONITOR      0x00000002u
+#define LINEPRIVILEGE_OWNER        0x00000004u
+#endif
+
+inline std::uint64_t __emulu(unsigned int a, unsigned int b) noexcept {
+    return static_cast<std::uint64_t>(a) * static_cast<std::uint64_t>(b);
+}
+BOOL      WINAPI GetCommMask(HANDLE hFile, LPDWORD lpEvtMask);
+BOOL      WINAPI DestroyCursor(HCURSOR hCursor);
+DWORD_PTR WINAPI SetThreadAffinityMask(HANDLE hThread, DWORD_PTR dwThreadAffinityMask);
+void      WINAPI GetSystemTimeAsFileTime(LPFILETIME lpSystemTimeAsFileTime);
+BOOL      WINAPI IsBadCodePtr(FARPROC lpfn);
+BOOL      WINAPI IsBadReadPtr(const VOID* lp, UINT_PTR ucb);
+BOOL      WINAPI IsBadWritePtr(LPVOID lp, UINT_PTR ucb);
+
+#ifndef BLACK_BRUSH
+#define WHITE_BRUSH                0
+#define BLACK_BRUSH                4
+#define ONESTOPBIT                 0
+#define ONE5STOPBITS               1
+#define TWOSTOPBITS                2
+#define NOPARITY                   0
+#define ODDPARITY                  1
+#define EVENPARITY                 2
+#define PST_MODEM                  6u
+#define ExceptionNestedException   2
+#define ExceptionCollidedUnwind    3
+#define LINECALLSTATE_UNKNOWN      0x00008000u
+#define LINEDISCONNECTMODE_NORMAL  0x00000001u
+#define LINEDISCONNECTMODE_UNKNOWN 0x00000002u
+#define LINEDISCONNECTMODE_REJECT  0x00000004u
+#define LINEDISCONNECTMODE_BUSY    0x00000040u
+#define LINEDISCONNECTMODE_NOANSWER 0x00000080u
+#define LINEDISCONNECTMODE_BADADDRESS 0x00000100u
+#endif
+BOOL WINAPI DeleteMenu(HMENU hMenu, UINT uPosition, UINT uFlags);
+BOOL WINAPI DestroyIcon(HICON hIcon);
+int  WINAPIV wsprintfA(LPSTR lpOut, LPCSTR lpFmt, ...);
+using LPWCH = WCHAR*;
+#ifndef LINEDISCONNECTMODE_NODIALTONE
+#define LINEDISCONNECTMODE_NODIALTONE 0x00000400u
+#define STRINGFORMAT_ASCII            0x00000001u
+#define LINEFEATURE_MAKECALL          0x00000004u
+#define LINECALLPRIVILEGE_OWNER       0x00000004u
+#define MB_TASKMODAL                  0x00002000u
+#define MB_SETFOREGROUND              0x00010000u
+#endif
+HWND  WINAPI SetFocus(HWND hWnd);
+DWORD WINAPI WaitForSingleObjectEx(HANDLE hHandle, DWORD dwMilliseconds, BOOL bAlertable);
+LPSTR WINAPI lstrcpynA(LPSTR lpString1, LPCSTR lpString2, int iMaxLength);
+
+#ifndef SW_SHOWMINNOACTIVE
+#define SW_SHOWMINNOACTIVE 7
+#endif
+
+#ifndef TIME_ZONE_ID_UNKNOWN
+#define TIME_ZONE_ID_UNKNOWN  0u
+#define TIME_ZONE_ID_STANDARD 1u
+#define TIME_ZONE_ID_DAYLIGHT 2u
+#define TIME_ZONE_ID_INVALID  0xFFFFFFFFu
+#endif
+struct TIME_ZONE_INFORMATION {
+    LONG       Bias;
+    WCHAR      StandardName[32];
+    SYSTEMTIME StandardDate;
+    LONG       StandardBias;
+    WCHAR      DaylightName[32];
+    SYSTEMTIME DaylightDate;
+    LONG       DaylightBias;
+};
+using LPTIME_ZONE_INFORMATION = TIME_ZONE_INFORMATION*;
+DWORD WINAPI GetTimeZoneInformation(LPTIME_ZONE_INFORMATION lpTimeZoneInformation);
+
 #endif // !_WIN32
+#endif // NR_PLATFORM_WIN32_COMPAT_H

@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "../core/scope_exit.h"
 #include "rts_profile_locale.h"
 #include <cstdlib>
@@ -5,7 +6,9 @@
 #include "rts_loading_head.h"
 #include "rts_persistent_fields.h"
 #include <intrin.h>
+#ifdef _WIN32
 #include <malloc.h>
+#endif
 
 namespace nr::physics {
 // RTS 100180E0: locale results remain packed characters, including their high byte.
@@ -126,7 +129,7 @@ __declspec(noinline) std::int32_t __cdecl rts_crtCompareStringA_10024716(
             const Word source_index = first_positive ? 2u : 4u;
             const auto ordering = first_positive ? 3 : 1;
             if (info.MaxCharSize < 2) return ordering;
-            auto lead = reinterpret_cast<Word>(info.LeadByte);
+            auto lead = nr::physics::rts_ptr_to_u32(info.LeadByte);
             while (*reinterpret_cast<const volatile std::uint8_t*>(lead) != 0) {
                 const auto last = *reinterpret_cast<const volatile std::uint8_t*>(lead + 1u);
                 if (last == 0) break;
@@ -145,7 +148,7 @@ __declspec(noinline) std::int32_t __cdecl rts_crtCompareStringA_10024716(
     const auto first_wide_count = rts_locale_bytes_to_wide_import(first_codepage, 9,
         reinterpret_cast<const char*>(first_source), static_cast<int>(first_count), nullptr, 0);
     if (first_wide_count == 0) return 0;
-    wchar_t* first_buffer = static_cast<wchar_t*>(
+    WCHAR* first_buffer = static_cast<WCHAR*>(
         std::malloc((static_cast<Word>(first_wide_count) * 2u + 3u) & 0xfffffffcu));
     auto _free_first_buffer = ::nr::make_scope_exit([&]() { std::free(first_buffer); });
     if (first_buffer == nullptr) return 0;
@@ -161,7 +164,7 @@ __declspec(noinline) std::int32_t __cdecl rts_crtCompareStringA_10024716(
     const auto second_wide_count = converter(second_codepage, 9,
         reinterpret_cast<const char*>(second_source), static_cast<int>(second_count), nullptr, 0);
     if (second_wide_count == 0) return 0;
-    wchar_t* second_buffer = static_cast<wchar_t*>(
+    WCHAR* second_buffer = static_cast<WCHAR*>(
         std::malloc((static_cast<Word>(second_wide_count) * 2u + 3u) & 0xfffffffcu));
     auto _free_second_buffer = ::nr::make_scope_exit([&]() { std::free(second_buffer); });
     if (second_buffer == nullptr) return 0;

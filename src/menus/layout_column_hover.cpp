@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_column_hover.h"
 #include "layout_column_selection.h"
 #include "layout_column_row_remove.h"
@@ -10,7 +11,7 @@ namespace nr2003::menus {
 // Main 00608980..00608A02, 131 bytes. Reload the child between the row and column stages.
 __declspec(noinline) std::uint32_t __fastcall update_column_hover_00608980(void* control, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word mode = column_selection_enabled_00608c60(control, nullptr);
     if (mode == 0) return mode;
     const Word row_slot = *reinterpret_cast<const volatile Word*>(self + 0x1B6u);
@@ -43,7 +44,7 @@ __declspec(noinline) std::uint32_t __fastcall update_column_hover_00608980(void*
 // Main 00608A10..00608A5A, 75 bytes. Carry the captured table in EDX to the callback.
 __declspec(noinline) std::uint32_t __fastcall clear_column_hover_00608a10(void* control, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word mode = column_selection_enabled_00608c60(control, nullptr);
     if (mode == 0) return mode;
     const Word row = *reinterpret_cast<const volatile Word*>(self + 0x1BBu);
@@ -65,7 +66,7 @@ __declspec(noinline) std::uint32_t __fastcall column_row_at_y_006085f0(void* con
     using Word = std::uint32_t;
     auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word y = home[0];
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word origin = *reinterpret_cast<const volatile Word*>(self + 0xCu);
     const Word numerator = y - origin - 3u;
     const auto divisor = *reinterpret_cast<const volatile std::int32_t*>(self + 0x87u);
@@ -74,7 +75,7 @@ __declspec(noinline) std::uint32_t __fastcall column_row_at_y_006085f0(void* con
 // Main 00608610..006086DC keeps per-mode captures and the late x home.
 __declspec(noinline) std::uint32_t __fastcall column_at_x_00608610(void* control, void*, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     void* begin_cell;
     void* end_cell;
@@ -110,7 +111,7 @@ __declspec(noinline) std::uint32_t __fastcall column_at_x_00608610(void* control
         }
         const auto x = static_cast<std::int32_t>(home[0]);
         if (x >= static_cast<std::int32_t>(left) && x <= static_cast<std::int32_t>(right)) return index;
-        cursor = reinterpret_cast<Word>(bff_successor_0045b280(reinterpret_cast<ResourceNodeBase*>(cursor)));
+        cursor = nr::platform::ptr_to_u32(bff_successor_0045b280(reinterpret_cast<ResourceNodeBase*>(cursor)));
         ++index;
     }
     return 0xFFFFFFFFu;
@@ -118,7 +119,7 @@ __declspec(noinline) std::uint32_t __fastcall column_at_x_00608610(void* control
 // Main 006094D0..006094FD returns the captured output-cell address.
 __declspec(noinline) std::uint32_t __fastcall column_tree_begin_006094d0(void* tree, void*, void** output) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(tree);
+    const Word self = nr::platform::ptr_to_u32(tree);
     Word cursor = *reinterpret_cast<const volatile Word*>(self + 0xC);
     Word result = self + 4u;
     if (cursor) {
@@ -130,14 +131,14 @@ __declspec(noinline) std::uint32_t __fastcall column_tree_begin_006094d0(void* t
         }
     }
     *reinterpret_cast<volatile Word*>(output) = result;
-    return reinterpret_cast<Word>(output);
+    return nr::platform::ptr_to_u32(output);
 }
 
 // Main 00608580..006085EC keeps the column's upper result bits on every exit.
 __declspec(noinline) std::uint32_t __fastcall query_column_hit_selection_00608580(
     void* control, void*, std::int32_t, std::int32_t, std::uint32_t*, std::uint32_t*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const auto y = static_cast<std::int32_t>(homes[1]);
     const Word local_row = column_row_at_y_006085f0(control, nullptr, y);

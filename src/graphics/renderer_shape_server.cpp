@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "physics/track_model_descriptor_startup.h"
 #include "physics/track_model_grouping_node.h"
@@ -6,8 +7,8 @@
 #include <cstddef>
 #include <cstdint>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86) ||                                 \
-    !defined(NR2003_SERVER_FOREGROUND)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86) ||                                 \
+    !defined(NR2003_SERVER_FOREGROUND))
 #error Server ShapeDescriptor requires Server Win32 MSVC x86.
 #endif
 
@@ -80,7 +81,7 @@ initialize_shape_descriptor_005df090(void *object) {
   shape->table = &shape_descriptor_table_006f7900;
   shape->first = nullptr;
   shape->second = nullptr;
-  const auto self = reinterpret_cast<Word>(object);
+  const auto self = nr::platform::ptr_to_u32(object);
   return (static_cast<std::uint64_t>(self) << 32) | self;
 }
 

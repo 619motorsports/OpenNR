@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_descriptor_startup.h"
 #include "crt_formatted_output.h"
 
@@ -10,7 +11,7 @@ namespace nr2003::core {
 // Main 006D0D5C..006D0DAF. Keep the record walk separate from the live block slot.
 __declspec(noinline) void __cdecl delete_crt_descriptors_006d0d5c() {
     using Word = std::uint32_t;
-    const Word table = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80);
+    const Word table = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80);
     for (Word bank = 0; bank < 64u; ++bank) {
         auto* const slot = reinterpret_cast<volatile Word*>(table + bank * 4u);
         Word record = *slot;
@@ -51,7 +52,7 @@ std::int32_t __cdecl crt_descriptor_is_tty_006d711b(std::int32_t descriptor) {
     const auto value = static_cast<std::uint32_t>(descriptor);
     if (value >= static_cast<volatile std::uint32_t&>(crt_descriptor_count_00faec80)) return 0;
     const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-    const auto slot = reinterpret_cast<std::uint32_t>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
     const auto base = reinterpret_cast<const DescriptorBlockPointer*>(slot)->value;
     const auto flags = *reinterpret_cast<volatile std::uint8_t*>(base + (value & 31u) * 36u + 4u);
     return flags & 0x40;

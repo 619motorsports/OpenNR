@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "main_model_draw_dependencies.h"
 #include "main_model_render_update.h"
@@ -182,7 +183,7 @@ constexpr U effect_voice_flags[]{1, 0, 0, 0};
 
 static volatile U& word(U p) { return *reinterpret_cast<volatile U*>(p); }
 static volatile Byte& byte(U p) { return *reinterpret_cast<volatile Byte*>(p); }
-template<class T> static U address(T* p) { return reinterpret_cast<U>(p); }
+template<class T> static U address(T* p) { return nr::platform::ptr_to_u32(p); }
 static bool greater(std::uint16_t s) { return (s & 0x4100u) == 0; }
 static bool less(std::uint16_t s) { return (s & 0x0500u) == 0x0100u; }
 static bool equal(std::uint16_t s) {
@@ -313,7 +314,7 @@ static void apply_snapshot_audio(Byte* view, Byte* snapshot, float gain) {
     }
 }
 static U create(U scratch,U key,U position,U attribute,U kind,U gain,U mode,U a,U callback=0,U context=0,U final=0) {
-    return reinterpret_cast<U>(create_holder(reinterpret_cast<void**>(scratch), nullptr,
+    return nr::platform::ptr_to_u32(create_holder(reinterpret_cast<void**>(scratch), nullptr,
         key,position,attribute,kind,gain,mode,a,callback,context,final));
 }
 static void spatial(U voice,U first,U second,U flags=0) {
@@ -578,7 +579,7 @@ static void effect_voices(U model,U q,volatile U* homes) {
         if (greater(compare(slot + 0x10, address(&zero)))) {
             const U kind = voice_kind(reinterpret_cast<void*>(model), static_cast<std::int32_t>(index));
             if(!word(slot)) {
-                const std::uint8_t mode=byte(reinterpret_cast<U>(homes)+4);
+                const std::uint8_t mode=byte(nr::platform::ptr_to_u32(homes)+4);
                 const U current_index=word(q+4);
                 U scratch;
                 if(!mode&&(current_index==1||current_index==2)) {
@@ -630,11 +631,11 @@ static void effect_voices(U model,U q,volatile U* homes) {
 }
 
 static void __cdecl draw(volatile U* homes,volatile U* packet) {
-    const U model=homes[0],q=reinterpret_cast<U>(packet);
+    const U model=homes[0],q=nr::platform::ptr_to_u32(packet);
     byte(q+0x14)=0;
     const U index=word(model+0x5B2);
     byte(q + 13) = static_cast<Byte>(is_selected(index));
-    const Byte mode = byte(reinterpret_cast<U>(homes) + 4);
+    const Byte mode = byte(nr::platform::ptr_to_u32(homes) + 4);
     U transition = address(mode ? replay_transition() : active_transition());
     byte(q+15)=word(transition+12)==model;
     transition = address(mode ? replay_transition() : active_transition());
@@ -672,7 +673,7 @@ static void __cdecl draw(volatile U* homes,volatile U* packet) {
         const U state = address(draw_state());
         if (static_cast<Byte>(draw_feature(word(state + 12)))) byte(q + 0x14) = 1;
     }
-    if(!byte(reinterpret_cast<U>(homes)+4)) {
+    if(!byte(nr::platform::ptr_to_u32(homes)+4)) {
         U cursor=model+0x119A;
         for (U i = 1; i < 4; ++i, cursor += 4) {
             if (greater(compare(cursor, address(&zero)))) {
@@ -690,7 +691,7 @@ static void __cdecl draw(volatile U* homes,volatile U* packet) {
     const bool current_spatial=spatial_voices(model,q);
     if (current_spatial || !byte(address(&settings.backfire_focus_only))) triggered_voice(model, q);
     effect_voices(model,q,homes);
-    if(!byte(reinterpret_cast<U>(homes)+4)) {
+    if(!byte(nr::platform::ptr_to_u32(homes)+4)) {
         U cursor=word(q+0x24);
         for(U i=0;i<16;i+=4,cursor+=4) {
             word(cursor-16)=word(q+0x4C+i);
@@ -734,7 +735,7 @@ __declspec(noinline) void __cdecl draw_model_render_frame_00563bd0(void* model_p
 #endif
     if (static_cast<std::uint8_t>(draw_detail::suppressed()) || model_ptr == nullptr) return;
     volatile std::uint32_t homes[2] = {
-        reinterpret_cast<std::uint32_t>(model_ptr),
+        nr::platform::ptr_to_u32(model_ptr),
         mode_val,
     };
     std::uint32_t words[16 + 42];

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_multiline.h"
 #include "bff_metrics.h"
 
@@ -13,14 +14,14 @@ __declspec(noinline) std::uint16_t* __fastcall split_multiline_text_005fcde0(voi
         count += 1u;
         width = text_width_005fa4d0(font, nullptr, text, static_cast<std::int32_t>(count), 0);
     }
-    const auto candidate = reinterpret_cast<std::uint32_t>(text) + count * 2u - 2u;
+    const auto candidate = nr::platform::ptr_to_u32(text) + count * 2u - 2u;
     auto cursor = candidate;
-    while (cursor != reinterpret_cast<std::uint32_t>(text)) {
+    while (cursor != nr::platform::ptr_to_u32(text)) {
         const auto value = *reinterpret_cast<const volatile std::uint16_t*>(cursor);
         if (value == 0x20 || value == 9) break;
         cursor -= 2u;
     }
-    if (cursor == reinterpret_cast<std::uint32_t>(text)) cursor = candidate;
+    if (cursor == nr::platform::ptr_to_u32(text)) cursor = candidate;
     const auto value = *reinterpret_cast<const volatile std::uint16_t*>(cursor);
     *reinterpret_cast<volatile std::uint16_t*>(output) = value;
     *reinterpret_cast<volatile std::uint16_t*>(cursor) = 0;
@@ -31,7 +32,7 @@ __declspec(noinline) std::uint16_t* __fastcall split_multiline_text_005fcde0(voi
 __declspec(noinline) std::uint16_t* __fastcall restore_multiline_break_005fce60(void*, void*, std::uint16_t* cursor, std::uint32_t raw_value) {
     const auto value = static_cast<std::uint16_t>(raw_value);
     *reinterpret_cast<volatile std::uint16_t*>(cursor) = value;
-    if (value == 0x20 || value == 9) return reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint32_t>(cursor) + 2u);
+    if (value == 0x20 || value == 9) return reinterpret_cast<std::uint16_t*>(nr::platform::ptr_to_u32(cursor) + 2u);
     return cursor;
 }
 }

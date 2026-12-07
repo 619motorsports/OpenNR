@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "view_registry.h"
 #include "runtime/rts.h"
 #include <cstring>
@@ -83,7 +84,7 @@ void __fastcall clear_registry_flag_00611080(ViewRegistry* registry, void*) { re
 }
 
 // === src/menus/view_registry_insert.cpp ===
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 
@@ -93,7 +94,7 @@ namespace nr2003::menus {
 __declspec(noinline) bool __fastcall insert_registry_resource_00610e50(ViewRegistry* registry, void*, void*) {
     using U = std::uint32_t;
     auto* home = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
-    const U self = reinterpret_cast<U>(registry);
+    const U self = nr::platform::ptr_to_u32(registry);
     U resource = home[0];
     const auto count = *reinterpret_cast<const volatile std::int32_t*>(self + 0xC11u);
     for (std::int32_t index = 0; index < count; ++index) {
@@ -167,7 +168,7 @@ __declspec(noinline) void __cdecl cleanup_primary_registry_00610a40() {
 }
 
 // === src/menus/view_registry_attach.cpp ===
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 

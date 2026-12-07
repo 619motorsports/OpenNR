@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_row_list_construction.h"
 #include "application_profile.h"
 #include <intrin.h>
@@ -18,7 +19,7 @@ char row_list_down_name_00756480[22] = "widgets\\sm_arrow_dn_n";
 #pragma runtime_checks("", off)
 __declspec(noinline) void* __fastcall initialize_row_list_00604b10(void* control, void*, std::int32_t, std::int32_t, std::int32_t, std::int32_t, const std::uint32_t*, std::uint32_t, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word third = homes[2];
     const Word fourth = homes[3];
@@ -40,7 +41,7 @@ __declspec(noinline) void* __fastcall initialize_row_list_00604b10(void* control
     if (!mem_allocate_005cfce4(reinterpret_cast<void**>(second_output), 16))
         *reinterpret_cast<volatile Word*>(second_output) = 0;
     const Word style = homes[4];
-    *reinterpret_cast<volatile Word*>(self) = reinterpret_cast<Word>(layout_row_list_table_006f9768);
+    *reinterpret_cast<volatile Word*>(self) = nr::platform::ptr_to_u32(layout_row_list_table_006f9768);
     *reinterpret_cast<volatile Word*>(self + 0xa7u) = 0;
     *reinterpret_cast<volatile Word*>(self + 0xabu) = 0;
     const Word style_first = *reinterpret_cast<const volatile Word*>(style);
@@ -67,15 +68,15 @@ __declspec(noinline) void* __fastcall initialize_row_list_00604b10(void* control
     *reinterpret_cast<volatile Word*>(self + 0x4fu) = fourth;
     *reinterpret_cast<volatile Word*>(self + 0xbfu) = context;
     auto* manager = resource_manager_00611db0();
-    const Word font = reinterpret_cast<Word>(load_layout_font_00612040(manager, nullptr, reinterpret_cast<const char*>(font_name)));
+    const Word font = nr::platform::ptr_to_u32(load_layout_font_00612040(manager, nullptr, reinterpret_cast<const char*>(font_name)));
     const Word mode = homes[5];
     *reinterpret_cast<volatile Word*>(self + 0x93u) = font;
     if (mode == 1) {
         manager = resource_manager_00611db0();
-        const Word up = reinterpret_cast<Word>(load_bitmap_name_00611f50(manager, nullptr, row_list_up_name_00756468));
+        const Word up = nr::platform::ptr_to_u32(load_bitmap_name_00611f50(manager, nullptr, row_list_up_name_00756468));
         *reinterpret_cast<volatile Word*>(self + 0xc3u) = up;
         manager = resource_manager_00611db0();
-        const Word down = reinterpret_cast<Word>(load_bitmap_name_00611f50(manager, nullptr, row_list_down_name_00756480));
+        const Word down = nr::platform::ptr_to_u32(load_bitmap_name_00611f50(manager, nullptr, row_list_down_name_00756480));
         *reinterpret_cast<volatile Word*>(self + 0xc7u) = down;
     }
     if (font) {
@@ -103,9 +104,9 @@ __declspec(noinline) void* __fastcall initialize_row_list_00604b10(void* control
 #pragma runtime_checks("", off)
 __declspec(noinline) void __fastcall dispose_row_list_00604ca0(void* control, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word font = *reinterpret_cast<const volatile Word*>(self + 0x93u);
-    *reinterpret_cast<volatile Word*>(self) = reinterpret_cast<Word>(layout_row_list_table_006f9768);
+    *reinterpret_cast<volatile Word*>(self) = nr::platform::ptr_to_u32(layout_row_list_table_006f9768);
     if (font) {
         auto* manager = resource_manager_00611db0();
         manager->release_00612950(reinterpret_cast<Resource*>(font));

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "physical_model_startup.h"
 #include "crt_startup.h"
@@ -84,11 +85,11 @@ void* __fastcall construct_physical_model_bank_00578590(void* object) {
     word(sentinel,4)=0;
     word(sentinel,8)=0;
     word(sentinel,12)=0;
-    word(object,0x9864)=reinterpret_cast<U>(sentinel);
+    word(object,0x9864)=nr::platform::ptr_to_u32(sentinel);
     word(object,0x9930)=0;
     word(object,0x9934)=0;
     word<std::uint8_t>(object,0x995c)=0;
-    word(object)=reinterpret_cast<U>(&physics::collision_link_table_006f6118.physical_model_bank_table_006f611c);
+    word(object)=nr::platform::ptr_to_u32(&physics::collision_link_table_006f6118.physical_model_bank_table_006f611c);
     for(U index=0;index<48;++index)word(object,0x9870+index*4)=0;
     return object;
 }
@@ -103,7 +104,7 @@ void __cdecl destroy_physical_model_bank_00579780() {
     auto* object=server_model_bank_00c74e20;
     word(object,0x9940)=0;
     word(object,0x9944)=0;
-    word(object)=reinterpret_cast<U>(&physics::collision_link_table_006f6118.physical_model_bank_table_006f611c);
+    word(object)=nr::platform::ptr_to_u32(&physics::collision_link_table_006f6118.physical_model_bank_table_006f611c);
     word(object,0x9948)=0;
     word(object,0x993c)=0;
     word(object,0x994c)=0;

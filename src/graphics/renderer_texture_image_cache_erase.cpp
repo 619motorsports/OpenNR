@@ -3,7 +3,7 @@
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "core/crt_startup.h"
 #endif
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 

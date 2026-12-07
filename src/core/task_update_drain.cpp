@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "task_update_drain.h"
 #include "task_thread.h"
@@ -27,7 +28,7 @@ enum : std::uint32_t {
 };
 
 template<class T> T volatile& field(std::uint8_t* record, std::uint32_t offset) {
-    return *reinterpret_cast<T volatile*>(reinterpret_cast<std::uint32_t>(record) + offset);
+    return *reinterpret_cast<T volatile*>(nr::platform::ptr_to_u32(record) + offset);
 }
 void __cdecl drain(volatile std::uint32_t* scratch) {
     struct {

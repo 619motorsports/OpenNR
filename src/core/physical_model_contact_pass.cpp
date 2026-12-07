@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
@@ -79,7 +80,7 @@ U contact_neighbor(void* object,U input,U record,U index) {
         position=reinterpret_cast<void*>(word<U>(reinterpret_cast<void*>(record),0x5ae));
     }
     auto* model=reinterpret_cast<void*>(word<U>(reinterpret_cast<void*>(input),12));
-    const void* origin=reinterpret_cast<void*>(reinterpret_cast<U>(model)+0x98u);
+    const void* origin=reinterpret_cast<void*>(nr::platform::ptr_to_u32(model)+0x98u);
     return contact_positions_are_close(position,origin)?candidate:0;
 }
 
@@ -92,7 +93,7 @@ void unlink_contact_node(void* node,U next) {
 }
 
 U find_query_record(void* object,U* key,bool excluded) {
-    auto* tree=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x985cu);
+    auto* tree=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x985cu);
     U output;
     if(word<U>(tree)) {
         const U root=word<U>(tree,12);
@@ -106,12 +107,12 @@ U find_query_record(void* object,U* key,bool excluded) {
 }
 
 void insert_query_record(void* object,U* key,void* link,bool copy_key) {
-    U value[2]={reinterpret_cast<U>(link),1},payload[4];
+    U value[2]={nr::platform::ptr_to_u32(link),1},payload[4];
     if(copy_key)copy_physical_tree_key_005196d0(payload,nullptr,key);
     else {payload[0]=key[0];payload[1]=key[1];}
     copy_physical_tree_value_005196b0(payload+2,nullptr,value);
     void* output;
-    insert_physical_tree_node_00519880(reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x985cu),
+    insert_physical_tree_node_00519880(reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x985cu),
         nullptr,&output,payload);
 }
 
@@ -146,7 +147,7 @@ void* build_query_group(volatile QueryScratch& rows,U& index,U length) {
     const U group=rows.groups[index];
     word(holder,16)=0;word(holder,20)=group;word(holder,48)=0;
     word(holder,60)=100;word(holder,64)=0;
-    word(holder)=reinterpret_cast<U>(contact_group_table_006f4660);
+    word(holder)=nr::platform::ptr_to_u32(contact_group_table_006f4660);
     void* link=take_collision_link_00577c80(0x5b);
     if(!link)return nullptr;
     link=initialize_collision_link_00577b80(link,nullptr,nullptr,holder,nullptr,1);
@@ -158,14 +159,14 @@ void* build_query_group(volatile QueryScratch& rows,U& index,U length) {
             part=take_collision_query_record_0051715a(0x48);
             if(!part)break;
             const U id=rows.ids[index];
-            word(part,68)=reinterpret_cast<U>(holder);word(part,48)=id;
-            word(part)=reinterpret_cast<U>(contact_part_table_006f46f8);
+            word(part,68)=nr::platform::ptr_to_u32(holder);word(part,48)=id;
+            word(part)=nr::platform::ptr_to_u32(contact_part_table_006f46f8);
         } else {
             part=take_collision_query_record_005171fa(0x4c);
             if(!part)break;
             const U id=rows.ids[index],flags=rows.flags[index];
-            word(part,48)=id;word(part,68)=reinterpret_cast<U>(holder);word(part,72)=flags;
-            word(part)=reinterpret_cast<U>(contact_part_table_006f46e8);
+            word(part,48)=id;word(part,68)=nr::platform::ptr_to_u32(holder);word(part,72)=flags;
+            word(part)=nr::platform::ptr_to_u32(contact_part_table_006f46e8);
             word(part,4)=0x40000000u;
         }
         U lower=word<U>(holder,60);
@@ -177,7 +178,7 @@ void* build_query_group(volatile QueryScratch& rows,U& index,U length) {
         if(static_cast<std::int32_t>(id)>static_cast<std::int32_t>(upper))upper=id;
         word(holder,64)=upper;
         const U next=word<U>(holder,16);
-        word(part,24)=next;word(holder,16)=reinterpret_cast<U>(part);
+        word(part,24)=next;word(holder,16)=nr::platform::ptr_to_u32(part);
         ++built;++index;
     }
     if(built==length)return link;
@@ -192,7 +193,7 @@ void* build_query_variant(volatile QueryScratch& rows,U& index,U group_index,U g
     const U id=rows.ids[index];
     word(holder,4)=0;word(holder,8)=0;word(holder,12)=0;word(holder,16)=0;
     word(holder,20)=group&0xffffu;word(holder,24)=id;word(holder,28)=flags;
-    word(holder)=reinterpret_cast<U>(contact_group_table_006f4678);
+    word(holder)=nr::platform::ptr_to_u32(contact_group_table_006f4678);
     void* link=take_collision_link_00577c80(0x5b);
     if(!link)return nullptr;
     link=initialize_collision_link_00577b80(link,nullptr,nullptr,holder,nullptr,1);
@@ -210,9 +211,9 @@ void* build_query_variant(volatile QueryScratch& rows,U& index,U group_index,U g
         }
         if(!part)break;
         const U value=rows.values[index];
-        if(kind==2)word(part)=reinterpret_cast<U>(contact_part_table_006f46d8);
-        else if(kind==3)word(part)=reinterpret_cast<U>(contact_part_table_006f46c8);
-        else if(kind==4)word(part)=reinterpret_cast<U>(contact_part_table_006f46b8);
+        if(kind==2)word(part)=nr::platform::ptr_to_u32(contact_part_table_006f46d8);
+        else if(kind==3)word(part)=nr::platform::ptr_to_u32(contact_part_table_006f46c8);
+        else if(kind==4)word(part)=nr::platform::ptr_to_u32(contact_part_table_006f46b8);
         U first=0;
         if(kind==5)first=rows.vectors[index][0];
         word(part,4)=value;
@@ -222,12 +223,12 @@ void* build_query_variant(volatile QueryScratch& rows,U& index,U group_index,U g
             const U third=rows.vectors[index][2];
             word(part,52)=second;
             const U fourth=rows.vectors[index][3];
-            word(part)=reinterpret_cast<U>(contact_part_table_006f46a8);
+            word(part)=nr::platform::ptr_to_u32(contact_part_table_006f46a8);
             word(part,56)=third;word(part,60)=fourth;
         }
-        word(part,64)=reinterpret_cast<U>(holder);
+        word(part,64)=nr::platform::ptr_to_u32(holder);
         const U next=word<U>(holder,16);
-        word(part,24)=next;word(holder,16)=reinterpret_cast<U>(part);
+        word(part,24)=next;word(holder,16)=nr::platform::ptr_to_u32(part);
         ++built;++index;
     }
     if(built==length)return link;
@@ -237,7 +238,7 @@ void* build_query_variant(volatile QueryScratch& rows,U& index,U group_index,U g
 
 void append_contact(void* object,U link) {
     const U active=word<U>(object,0x6c14);
-    auto* count=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x138cu+active*0x2c44u);
+    auto* count=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x138cu+active*0x2c44u);
     const U index=word<U>(count);
     word(count,4u+index*4u)=link;
     word(count)=word<U>(count)+1u;
@@ -268,14 +269,14 @@ std::int32_t __fastcall query_physical_contact_candidates_00517e9a(
                 const U owner=word<U>(reinterpret_cast<void*>(home[7]),excluded*4u);
                 U key[2]={owner,mask};
                 const U found=find_query_record(object,key,true);
-                if(found==reinterpret_cast<U>(object)+0x9860u) {
+                if(found==nr::platform::ptr_to_u32(object)+0x9860u) {
                     index-=length;
                     void* link=build_query_group(rows,index,length);
                     if(link) {
                         insert_query_record(object,key,link,true);
                         const U references=word<U>(link,60),output=home[0];
                         word(link,60)=references+1u;
-                        word(reinterpret_cast<void*>(output))=reinterpret_cast<U>(link);
+                        word(reinterpret_cast<void*>(output))=nr::platform::ptr_to_u32(link);
                         home[0]=output+4u;
                         ++total;
                         word(reinterpret_cast<void*>(counts))=word<U>(reinterpret_cast<void*>(counts))+1u;
@@ -303,7 +304,7 @@ std::int32_t __fastcall query_physical_contact_candidates_00517e9a(
                 const U mask=query_mask(rows,index,length);
                 U key[2]={home[9],mask};
                 const U found=find_query_record(object,key,false);
-                if(found==reinterpret_cast<U>(object)+0x9860u) {
+                if(found==nr::platform::ptr_to_u32(object)+0x9860u) {
                     index-=length;
                     void* link=build_query_group(rows,index,length);
                     if(link) {
@@ -311,7 +312,7 @@ std::int32_t __fastcall query_physical_contact_candidates_00517e9a(
                         insert_query_record(object,key,link,true);
                         const U references=word<U>(link,60),output=home[0];
                         word(link,60)=references+1u;
-                        word(reinterpret_cast<void*>(output))=reinterpret_cast<U>(link);
+                        word(reinterpret_cast<void*>(output))=nr::platform::ptr_to_u32(link);
                         home[0]=output+4u;
                         ++total;
                         auto* count=reinterpret_cast<void*>(home[1]);
@@ -332,14 +333,14 @@ std::int32_t __fastcall query_physical_contact_candidates_00517e9a(
             const U mask=(id<<8)|flags;
             U key[2]={home[9],mask};
             const U found=find_query_record(object,key,false);
-            if(found==reinterpret_cast<U>(object)+0x9860u) {
+            if(found==nr::platform::ptr_to_u32(object)+0x9860u) {
                 void* link=build_query_variant(rows,index,group,id,flags);
                 if(link) {
                     key[0]=home[9];key[1]=mask;
                     insert_query_record(object,key,link,false);
                     const U references=word<U>(link,60),output=home[0];
                     word(link,60)=references+1u;
-                    word(reinterpret_cast<void*>(output))=reinterpret_cast<U>(link);
+                    word(reinterpret_cast<void*>(output))=nr::platform::ptr_to_u32(link);
                     home[0]=output+4u;
                     ++total;
                 }
@@ -381,18 +382,18 @@ U __fastcall collect_physical_neighbors_005792d0(void* object,void*,U*,void*) {
         const auto index=word<std::int32_t>(model,0x1a4);
         word<std::uint8_t>(seen,47)=0;
         const auto lookup=reinterpret_cast<PhysicalBankLookup>(word<U>(object,0x9954));
-        const U record=reinterpret_cast<U>(lookup(index));
+        const U record=nr::platform::ptr_to_u32(lookup(index));
         scratch.iterator=record;
         const U identity=word<U>(reinterpret_cast<void*>(record),0x5b2);
         U edge=word<U>(reinterpret_cast<void*>(record),8);
-        word<std::uint8_t>(reinterpret_cast<void*>(reinterpret_cast<U>(seen)+identity))=1;
+        word<std::uint8_t>(reinterpret_cast<void*>(nr::platform::ptr_to_u32(seen)+identity))=1;
         for(U direction=0;direction<2;++direction) {
             if(direction)edge=word<U>(reinterpret_cast<void*>(scratch.iterator),4);
             U current=edge?edge-4u:0;
             while(current) {
                 auto* node=reinterpret_cast<void*>(current);
                 U id=word<U>(node,0x5b2);
-                if(word<std::uint8_t>(reinterpret_cast<void*>(reinterpret_cast<U>(seen)+id)))break;
+                if(word<std::uint8_t>(reinterpret_cast<void*>(nr::platform::ptr_to_u32(seen)+id)))break;
                 model=reinterpret_cast<void*>(word<U>(reinterpret_cast<void*>(input),12));
                 auto* position=reinterpret_cast<void*>(word<U>(node,0x5ae));
                 const U second=word<U>(model,0xd4);
@@ -400,7 +401,7 @@ U __fastcall collect_physical_neighbors_005792d0(void* object,void*,U*,void*) {
                 if(!contact_track_is_close(first,second))break;
                 id=word<U>(node,0x5b2);
                 const U active=word<U>(node,0x596);
-                word<std::uint8_t>(reinterpret_cast<void*>(reinterpret_cast<U>(seen)+id))=1;
+                word<std::uint8_t>(reinterpret_cast<void*>(nr::platform::ptr_to_u32(seen)+id))=1;
                 if(active) {
                     const U candidate=contact_neighbor(object,input,current,id);
                     if(candidate) {
@@ -470,7 +471,7 @@ void __fastcall build_selected_physical_contacts_005790c0(void* object,void*,U) 
     const U selected=word<U>(object,0x993c);
     if(!selected)return;
     auto* model=reinterpret_cast<void*>(word<U>(reinterpret_cast<void*>(selected),12));
-    auto* excluded=reinterpret_cast<U*>(reinterpret_cast<U>(object)+0x9940u);
+    auto* excluded=reinterpret_cast<U*>(nr::platform::ptr_to_u32(object)+0x9940u);
     const U raw_ec=word<U>(model,0xec);
     const U raw_d8=word<U>(model,0xd8);
     const U raw_40=word<U>(model,0x40);
@@ -507,7 +508,7 @@ void __fastcall build_selected_physical_contacts_005790c0(void* object,void*,U) 
             ++index;
         }
     }
-    auto* cursor=reinterpret_cast<U*>(reinterpret_cast<U>(records)+static_cast<U>(total)*4u);
+    auto* cursor=reinterpret_cast<U*>(nr::platform::ptr_to_u32(records)+static_cast<U>(total)*4u);
     const U current=word<U>(object,0x993c);
     const auto count=static_cast<std::int32_t>(collect_physical_contact_candidates_005796e0(
         object,nullptr,cursor,reinterpret_cast<void*>(current)));
@@ -519,7 +520,7 @@ void __fastcall build_selected_physical_contacts_005790c0(void* object,void*,U) 
             const U first=word<U>(object,0x993c);
             const U link=create_physical_contact_link_00578450(first,second,frame);
             if(link)append_contact(object,link);
-            cursor=reinterpret_cast<U*>(reinterpret_cast<U>(cursor)+4u);
+            cursor=reinterpret_cast<U*>(nr::platform::ptr_to_u32(cursor)+4u);
         } while(--remaining);
     }
 }
@@ -527,12 +528,12 @@ void __fastcall build_selected_physical_contacts_005790c0(void* object,void*,U) 
 // Main 0051887A, 174 bytes. Deletion can change the tree before the actual erase helper.
 void __fastcall clear_unused_physical_contacts_0051887a(void* object) {
     auto* root=reinterpret_cast<void*>(word<U>(object,0x9868));
-    auto* tree=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x985cu);
+    auto* tree=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x985cu);
     U node;
-    if(root)node=reinterpret_cast<U>(menus::bff_minimum_0045b2b0(
+    if(root)node=nr::platform::ptr_to_u32(menus::bff_minimum_0045b2b0(
         reinterpret_cast<menus::ResourceNodeBase*>(root)));
     else physical_tree_end_00519800(tree,nullptr,&node);
-    const U end=reinterpret_cast<U>(object)+0x9860u;
+    const U end=nr::platform::ptr_to_u32(object)+0x9860u;
     while(node!=end) {
         if(word<U>(reinterpret_cast<void*>(node),28)==0) {
             auto* link=reinterpret_cast<void*>(word<U>(reinterpret_cast<void*>(node),24));
@@ -606,7 +607,7 @@ U __fastcall build_physical_contact_lists_00578700(void* object,void*,U) {
         node=next;
     }
     clear_unused_physical_contacts_0051887a(object);
-    U bank=reinterpret_cast<U>(object)+(word<U>(object,0x6c14)^1u)*0x2c44u;
+    U bank=nr::platform::ptr_to_u32(object)+(word<U>(object,0x6c14)^1u)*0x2c44u;
     const U count=word<U>(reinterpret_cast<void*>(bank),0x138c);
     U cursor=bank+0x1390u;
     const U previous_end=cursor+count*4u;
@@ -620,10 +621,10 @@ U __fastcall build_physical_contact_lists_00578700(void* object,void*,U) {
         }
         cursor+=4u;
     }
-    bank=reinterpret_cast<U>(object)+(word<U>(object,0x6c14)^1u)*0x2c44u;
+    bank=nr::platform::ptr_to_u32(object)+(word<U>(object,0x6c14)^1u)*0x2c44u;
     auto* previous_count=reinterpret_cast<void*>(bank+0x138cu);
     if(word<U>(previous_count))word(previous_count)=0;
-    bank=reinterpret_cast<U>(object)+word<U>(object,0x6c14)*0x2c44u;
+    bank=nr::platform::ptr_to_u32(object)+word<U>(object,0x6c14)*0x2c44u;
     const U current_count=word<U>(reinterpret_cast<void*>(bank),0x138c);
     cursor=bank+0x1390u;
     const U current_end=cursor+current_count*4u;
@@ -633,7 +634,7 @@ U __fastcall build_physical_contact_lists_00578700(void* object,void*,U) {
         word<std::uint16_t>(reinterpret_cast<void*>(link),8)=0;
     }
     const U models=word<U>(object,4);
-    cursor=reinterpret_cast<U>(object)+8u;
+    cursor=nr::platform::ptr_to_u32(object)+8u;
     const U model_end=cursor+models*4u;
     while(cursor!=model_end) {
         const U model=word<U>(reinterpret_cast<void*>(cursor));
@@ -655,7 +656,7 @@ std::uint32_t __fastcall begin_physical_contact_pass_005789c0(
     const U next=home[1];
     word(object,0x6c14)=active;
     word(object,0x9958)=next;
-    auto* count=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x138cu+active*0x2c44u);
+    auto* count=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x138cu+active*0x2c44u);
     if(word<U>(count))word(count)=0;
     const auto selected=word<std::int32_t>(object,0x9938);
     if(selected>=0) {

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 
 #include <cstdint>
@@ -66,7 +67,7 @@ LRESULT dispatch_window_input(const WindowInputState& state, WNDPROC current,
     case 0xd82: {
         HCURSOR hcursor = reinterpret_cast<HCURSOR>(lparam);
         if (!hcursor) hcursor = LoadCursorA(nullptr, IDC_ARROW);
-        SetClassLongA(hwnd, GCL_HCURSOR, reinterpret_cast<LONG>(hcursor));
+        SetClassLongA(hwnd, GCL_HCURSOR, static_cast<LONG>(nr::platform::ptr_to_u32(hcursor)));
         SetCursor(hcursor);
         POINT cursor;
         GetCursorPos(&cursor);
@@ -99,7 +100,7 @@ LRESULT dispatch_window_input(const WindowInputState& state, WNDPROC current,
         }
         return forward(hwnd);
     case WM_NCDESTROY:
-        if (GetWindowLongA(hwnd, GWL_WNDPROC) == reinterpret_cast<LONG>(current)) {
+        if (GetWindowLongA(hwnd, GWL_WNDPROC) == static_cast<LONG>(nr::platform::ptr_to_u32(current))) {
             SetWindowLongA(hwnd, GWL_WNDPROC, static_cast<LONG>(state.previous));
             const auto result = forward(hwnd);
             state.previous = 0;

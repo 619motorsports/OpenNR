@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "../graphics/main_model_render_selection.h"
 #include "../network/communication.h"
@@ -35,7 +36,7 @@
 #include "vehicle_state_startup.h"
 #endif
 
-#if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__))
 #error Track velocity requires the Clang i386 extended precision rule.
 #endif
 #pragma STDC FENV_ACCESS ON
@@ -74,7 +75,11 @@ using Byte = std::uint8_t;
 
 template <class T = ControllerWord>
 volatile T &controller_field(const void *base, unsigned offset = 0) {
+#ifdef _WIN32
   struct [[gnu::packed, gnu::may_alias]] Cell {
+#else
+  struct [[gnu::may_alias]] Cell {
+#endif
     T value;
   };
   return reinterpret_cast<volatile Cell *>(
@@ -976,7 +981,7 @@ __declspec(noinline) void __cdecl prepare_track_pose_0052c540(void *) {
   const auto offset = scratch.offset;
   const auto distance = scratch.distance;
   auto *const frame = reinterpret_cast<volatile float *>(model + 0x1bf2);
-  track_velocity_abi::calculate_track_frame_words(reinterpret_cast<Word>(frame),
+  track_velocity_abi::calculate_track_frame_words(nr::platform::ptr_to_u32(frame),
                                                   distance, offset, 0);
   const long double heading_y = frame[14];
   const long double heading_x = frame[13];
@@ -999,13 +1004,13 @@ __declspec(noinline) void __cdecl prepare_track_pose_0052c540(void *) {
   const long double y_sine = y * sine;
   auto *const vector = const_cast<float *>(scratch.vector);
   scratch.vector[2] = 0.0f;
-  scratch.input = reinterpret_cast<Word>(vector);
+  scratch.input = nr::platform::ptr_to_u32(vector);
   const long double rotated_x = x_cosine - y_sine;
-  scratch.output = reinterpret_cast<Word>(vector);
+  scratch.output = nr::platform::ptr_to_u32(vector);
   scratch.vector[0] = static_cast<float>(rotated_x);
   const long double x_sine = x * sine;
   const long double y_cosine = y * scratch.cosine;
-  scratch.frame = reinterpret_cast<Word>(frame);
+  scratch.frame = nr::platform::ptr_to_u32(frame);
   scratch.vector[1] = static_cast<float>(x_sine + y_cosine);
 
   auto *const output = reinterpret_cast<volatile float *>(scratch.output);

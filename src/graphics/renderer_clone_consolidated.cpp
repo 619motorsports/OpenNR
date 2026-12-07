@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "renderer_clone_methods.h"
 #include <intrin.h>
@@ -138,7 +139,7 @@ __declspec(noinline) void __fastcall
 dispose_renderer_node_005de620(void *object) {
   auto *const words = static_cast<volatile std::uint32_t *>(object);
   const auto coordinates = words[0x14 / 4];
-  words[0] = reinterpret_cast<std::uint32_t>(renderer_node_table_006f8878);
+  words[0] = nr::platform::ptr_to_u32(renderer_node_table_006f8878);
   if (coordinates != 0)
     _memFree(reinterpret_cast<void *>(coordinates));
   words[0x14 / 4] = 0;
@@ -152,7 +153,7 @@ __declspec(noinline) void __fastcall
 dispose_renderer_clone_005de940(void *object) {
   auto *const words = static_cast<volatile std::uint32_t *>(object);
   auto *const first = reinterpret_cast<PersistentObject *>(words[0x0c / 4]);
-  words[0] = reinterpret_cast<std::uint32_t>(renderer_clone_table_006f88b0);
+  words[0] = nr::platform::ptr_to_u32(renderer_clone_table_006f88b0);
   PersistentObject::release(first);
   PersistentObject::release(
       reinterpret_cast<PersistentObject *>(words[0x10 / 4]));

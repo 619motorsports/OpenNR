@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../core/x87_trig.h"
+#include <cmath>
 
 namespace nr::graphics {
 
@@ -70,7 +71,11 @@ __attribute__((always_inline)) inline void get_renderer_matrix_angles(
 
     const long double cosine_y = matrix[3];
     const long double cosine_x = matrix[0];
+#if defined(__clang__)
     const auto cosine = __builtin_elementwise_sqrt(cosine_x * cosine_x + cosine_y * cosine_y);
+#else
+    const auto cosine = std::sqrt(cosine_x * cosine_x + cosine_y * cosine_y);
+#endif
     *pitch = static_cast<float>(binding_atan(-static_cast<long double>(matrix[6]), cosine));
     if (cosine < static_cast<long double>(0.01)) {
         const long double roll_y = matrix[5];

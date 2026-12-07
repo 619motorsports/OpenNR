@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "audio_registration_state.h"
 #include "audio_tick.h"
@@ -1332,7 +1333,7 @@ void __cdecl register_audio_root_004ee5d0(AudioRoot* const* input, std::uint32_t
 
 std::uint32_t __fastcall clear_replay_audio_holder_006c4490(void** holder) {
     *static_cast<void* volatile*>(holder) = nullptr;
-    return reinterpret_cast<std::uint32_t>(holder);
+    return nr::platform::ptr_to_u32(holder);
 }
 
 AudioRoot** __fastcall create_audio_root_reference_006c44a0(AudioRoot** output, void*,

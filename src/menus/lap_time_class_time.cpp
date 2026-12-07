@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "lap_time_class.h"
 
 #include <windows.h>
@@ -118,12 +119,12 @@ std::uint32_t __cdecl lap_class_crt_wide_time_formatter_wrapper_006c59ff(
     void* narrow_fmt = crt_alloc(fmt_bytes);
     if (narrow_fmt) {
         if (lap_crt_wide_to_bytes_locked_006cf839(
-                reinterpret_cast<std::uint32_t>(narrow_fmt), fmt_addr, fmt_bytes) != UINT32_MAX &&
+                nr::platform::ptr_to_u32(narrow_fmt), fmt_addr, fmt_bytes) != UINT32_MAX &&
             lap_crt_strftime_006c9d14(
-                reinterpret_cast<std::uint32_t>(narrow_out), out_bytes,
-                reinterpret_cast<std::uint32_t>(narrow_fmt), calendar_addr) != 0) {
+                nr::platform::ptr_to_u32(narrow_out), out_bytes,
+                nr::platform::ptr_to_u32(narrow_fmt), calendar_addr) != 0) {
             result = lap_crt_bytes_to_wide_locked_006c638e(
-                out_addr, reinterpret_cast<std::uint32_t>(narrow_out), max_chars);
+                out_addr, nr::platform::ptr_to_u32(narrow_out), max_chars);
             if (result == UINT32_MAX) result = 0;
         }
     }

@@ -1,4 +1,20 @@
 #include "../platform/msvc_alias.h"
+#ifndef _WIN32
+#include <cmath>
+#include <cstdint>
+
+extern "C" {
+std::int32_t* __cdecl rendserv_crt_errno_10032ffb();
+volatile std::uint32_t rendserv_crt_x87_fast_mode_10042de4 = 0;
+
+long double __cdecl rendserv_crt_acos_10029470(long double input) {
+    if (input < -1.0L || input > 1.0L) {
+        *rendserv_crt_errno_10032ffb() = 0x21;
+    }
+    return std::acos(input);
+}
+}
+#else
 #include "../core/x87_trig.h"
 
 #include <cfloat>
@@ -263,3 +279,4 @@ extern "C" long double __cdecl rendserv_crt_acos_10029470(long double input) {
     const auto argument = binary64_home(input);
     return acos_body(argument, input);
 }
+#endif

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "lap_time_class_crt.h"
 
 #include "../core/crt_error_text.h"
@@ -76,11 +77,11 @@ lap_crt_find_environment_value_006d72fa(std::uint32_t name) {
       continue;
 
     // Reload the slot after strlen and again after a successful comparison.
-    const auto candidate = reinterpret_cast<std::uint32_t>(*slot);
+    const auto candidate = nr::platform::ptr_to_u32(*slot);
     if (*reinterpret_cast<const volatile char *>(candidate + length) != '=')
       continue;
     if (lap_crt_compare_multibyte_prefix_006d8e87(candidate, name, length) == 0)
-      return reinterpret_cast<std::uint32_t>(*slot) + length + 1u;
+      return nr::platform::ptr_to_u32(*slot) + length + 1u;
   }
 }
 
@@ -221,7 +222,11 @@ lap_crt_initialize_environment_006d8ec6() {
   if (entry == 0)
     return 0;
 
+#ifdef _WIN32
   using Convert = decltype(&::WideCharToMultiByte);
+#else
+  using Convert = int (*)(UINT, DWORD, const wchar_t*, int, LPSTR, int, LPCSTR, LPBOOL);
+#endif
   const auto convert =
       *reinterpret_cast<const volatile Convert *>(lap_crt_data_006e91dc);
   do {
@@ -243,7 +248,7 @@ lap_crt_initialize_environment_006d8ec6() {
       return UINT32_MAX;
 
     lap_crt_set_environment_entry_006d994e(
-        reinterpret_cast<std::uint32_t>(buffer), 0);
+        nr::platform::ptr_to_u32(buffer), 0);
     slot += 4u;
     entry = *reinterpret_cast<const volatile std::uint32_t *>(slot);
   } while (entry != 0);
@@ -283,14 +288,14 @@ lap_crt_set_environment_entry_006d994e(std::uint32_t entry_addr,
       if (remove)
         return 0;
       auto *first = static_cast<std::uint32_t *>(core::crt_allocate_006c683a(4u));
-      env_vec = reinterpret_cast<std::uint32_t>(first);
+      env_vec = nr::platform::ptr_to_u32(first);
       if (!first)
         return UINT32_MAX;
       *first = 0;
       if (wide_env == 0) {
         auto *wide_first =
             static_cast<std::uint32_t *>(core::crt_allocate_006c683a(4u));
-        wide_env = reinterpret_cast<std::uint32_t>(wide_first);
+        wide_env = nr::platform::ptr_to_u32(wide_first);
         if (!wide_first)
           return UINT32_MAX;
         *wide_first = 0;
@@ -316,7 +321,7 @@ lap_crt_set_environment_entry_006d994e(std::uint32_t entry_addr,
       }
       if (auto *shrunk = static_cast<std::uint32_t *>(
               realloc_fn(table, static_cast<std::uint32_t>(cursor) * 4u))) {
-        env_vec = reinterpret_cast<std::uint32_t>(shrunk);
+        env_vec = nr::platform::ptr_to_u32(shrunk);
       }
     } else {
       table[index] = entry_addr;
@@ -332,7 +337,7 @@ lap_crt_set_environment_entry_006d994e(std::uint32_t entry_addr,
       return UINT32_MAX;
     grown[index] = entry_addr;
     grown[index + 1] = 0;
-    env_vec = reinterpret_cast<std::uint32_t>(grown);
+    env_vec = nr::platform::ptr_to_u32(grown);
   }
 
   if (update_os != 0) {
@@ -398,7 +403,7 @@ lap_crt_copy_environment_006d9b2d(std::uint32_t source_slot) {
   }
 
   const auto base =
-      reinterpret_cast<std::uint32_t>(core::crt_allocate_006c683a(4u * count + 4u));
+      nr::platform::ptr_to_u32(core::crt_allocate_006c683a(4u * count + 4u));
   if (base == 0)
     core::crt_message_exit_006c6708(9);
 
@@ -426,7 +431,7 @@ lap_crt_copy_environment_string_006d9ce5(std::uint32_t address) {
   if (!destination)
     return 0;
 
-  return reinterpret_cast<std::uint32_t>(
+  return nr::platform::ptr_to_u32(
       core::crt_strcpy_006d3a20(destination, source));
 }
 // Main 006D9C4E, 151 bytes. Keep native public words and cleanup.
@@ -435,7 +440,7 @@ lap_crt_find_multibyte_character_006d9c4e(std::uint32_t address,
                                           std::uint32_t key) {
   if (static_cast<const volatile std::uint32_t &>(
           core::crt_multibyte_active_00fae92c) == 0) {
-    return reinterpret_cast<std::uint32_t>(
+    return nr::platform::ptr_to_u32(
         core::find_character_006c6190(reinterpret_cast<const char *>(address),
                                       static_cast<std::int32_t>(key)));
   }
@@ -471,6 +476,6 @@ lap_crt_find_multibyte_character_006d9c4e(std::uint32_t address,
     }
   }
   core::crt_unlock_006d0297(25);
-  return reinterpret_cast<std::uint32_t>(match);
+  return nr::platform::ptr_to_u32(match);
 }
 } // namespace nr2003::menus

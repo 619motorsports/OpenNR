@@ -1,5 +1,6 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This unit requires the extended x87 compiler rule.
 #endif
 
@@ -47,7 +48,11 @@ long double __cdecl garage_random_uniform(Word) NR_MSVC_ALIAS(
     "?server_random_uniform_005f51c0@core@nr2003@@YANI@Z");
 
 namespace {
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] Packed {
+#else
+template <class T> struct [[gnu::may_alias]] Packed {
+#endif
   T value;
 };
 
@@ -773,40 +778,40 @@ long double __thiscall stop_limit_00529260(Byte *, Word) {
 }
 
 #define NR2003_SERVER_STOP_METHOD_TAIL                                         \
-  reinterpret_cast<Word>(&no_action_005291c0),                                 \
-      reinterpret_cast<Word>(&zero_005291d0),                                  \
-      reinterpret_cast<Word>(&path_forward_00526250),                          \
-      reinterpret_cast<Word>(&path_forward_00526280),                          \
-      reinterpret_cast<Word>(&path_forward_00526310),                          \
-      reinterpret_cast<Word>(&stop_lateral_00527670),                          \
-      reinterpret_cast<Word>(&zero_00527680),                                  \
-      reinterpret_cast<Word>(&zero_00527690),                                  \
-      reinterpret_cast<Word>(&no_action_005276a0),                             \
-      reinterpret_cast<Word>(&stop_lateral_limits_005276b0),                   \
-      reinterpret_cast<Word>(&stop_speed_005276e0),                            \
-      reinterpret_cast<Word>(&false_00529240),                                 \
-      reinterpret_cast<Word>(&zero_00529250),                                  \
-      reinterpret_cast<Word>(&path_forward_005263d0),                          \
-      reinterpret_cast<Word>(&path_forward_00526400),                          \
-      reinterpret_cast<Word>(&path_forward_00526420),                          \
-      reinterpret_cast<Word>(&stop_limit_00529260),                            \
-      reinterpret_cast<Word>(&path_forward_00526440),                          \
-      reinterpret_cast<Word>(&stop_path_00527880),                             \
-      reinterpret_cast<Word>(&stop_path_00527890),                             \
-      reinterpret_cast<Word>(&stop_kind_005291e0),                             \
-      reinterpret_cast<Word>(&false_005291f0),                                 \
-      reinterpret_cast<Word>(&identity_00529200),                              \
-      reinterpret_cast<Word>(&identity_00529210),                              \
-      reinterpret_cast<Word>(&identity_00529220),                              \
-      reinterpret_cast<Word>(&identity_00529230), 0,
+  nr::platform::ptr_to_u32(&no_action_005291c0),                                 \
+      nr::platform::ptr_to_u32(&zero_005291d0),                                  \
+      nr::platform::ptr_to_u32(&path_forward_00526250),                          \
+      nr::platform::ptr_to_u32(&path_forward_00526280),                          \
+      nr::platform::ptr_to_u32(&path_forward_00526310),                          \
+      nr::platform::ptr_to_u32(&stop_lateral_00527670),                          \
+      nr::platform::ptr_to_u32(&zero_00527680),                                  \
+      nr::platform::ptr_to_u32(&zero_00527690),                                  \
+      nr::platform::ptr_to_u32(&no_action_005276a0),                             \
+      nr::platform::ptr_to_u32(&stop_lateral_limits_005276b0),                   \
+      nr::platform::ptr_to_u32(&stop_speed_005276e0),                            \
+      nr::platform::ptr_to_u32(&false_00529240),                                 \
+      nr::platform::ptr_to_u32(&zero_00529250),                                  \
+      nr::platform::ptr_to_u32(&path_forward_005263d0),                          \
+      nr::platform::ptr_to_u32(&path_forward_00526400),                          \
+      nr::platform::ptr_to_u32(&path_forward_00526420),                          \
+      nr::platform::ptr_to_u32(&stop_limit_00529260),                            \
+      nr::platform::ptr_to_u32(&path_forward_00526440),                          \
+      nr::platform::ptr_to_u32(&stop_path_00527880),                             \
+      nr::platform::ptr_to_u32(&stop_path_00527890),                             \
+      nr::platform::ptr_to_u32(&stop_kind_005291e0),                             \
+      nr::platform::ptr_to_u32(&false_005291f0),                                 \
+      nr::platform::ptr_to_u32(&identity_00529200),                              \
+      nr::platform::ptr_to_u32(&identity_00529210),                              \
+      nr::platform::ptr_to_u32(&identity_00529220),                              \
+      nr::platform::ptr_to_u32(&identity_00529230), 0,
 
 const Word vehicle_control_stop_methods_006f3ab0[28] = {
-    reinterpret_cast<Word>(&begin_stop_00527630),
+    nr::platform::ptr_to_u32(&begin_stop_00527630),
     NR2003_SERVER_STOP_METHOD_TAIL};
 char vehicle_control_stop_name_0074abcc[] = "Stop";
 
 const Word vehicle_control_pit_stall_methods_006f3b20[28] = {
-    reinterpret_cast<Word>(&begin_pit_stall_005278a0),
+    nr::platform::ptr_to_u32(&begin_pit_stall_005278a0),
     NR2003_SERVER_STOP_METHOD_TAIL};
 char vehicle_control_pit_stall_name_0074abd4[] = "PitStall";
 
@@ -1021,7 +1026,7 @@ Word __fastcall refresh_pace_car_garage_0052f2e0(Byte *car) {
 
   auto *const damage = snapshot_model_damage_00567140(index);
   reset_model_damage_packet_0054aed0(damage, static_cast<Word>(index));
-  const auto live = reinterpret_cast<Word>(get_model_damage_00567120(index));
+  const auto live = nr::platform::ptr_to_u32(get_model_damage_00567120(index));
   apply_damage_conditions_0052dd80(car, nullptr, live, damage);
   return restore_model_damage_00567170(index);
 }
@@ -1047,44 +1052,44 @@ void __cdecl cpp_initializer_00525c20() {
 // Server 006E8870/006E88B8: two 0x48-byte method tables, with COFF relocations
 // to the recovered bodies.
 extern const Word vehicle_state_methods_006e8870[18] = {
-    reinterpret_cast<Word>(&begin_garage_slow_00403720),
-    reinterpret_cast<Word>(&advance_garage_slow_004037a0),
-    reinterpret_cast<Word>(&finish_garage_slow_004037e0),
-    reinterpret_cast<Word>(&no_action_00408f90),
-    reinterpret_cast<Word>(&no_action_00408fa0),
-    reinterpret_cast<Word>(&neighbor_priority_0051c990),
-    reinterpret_cast<Word>(&report_neighbor_0051ca80),
-    reinterpret_cast<Word>(&classify_neighbor_0051cab0),
-    reinterpret_cast<Word>(&report_short_neighbor_0051cb90),
-    reinterpret_cast<Word>(&report_neighbor_pair_0051cbe0),
-    reinterpret_cast<Word>(&stop_status_0051cc00),
-    reinterpret_cast<Word>(&is_stopped_0051cc40),
-    reinterpret_cast<Word>(&false_00408fb0),
-    reinterpret_cast<Word>(&mark_outputs_00408f50),
-    reinterpret_cast<Word>(&accept_0051cca0),
-    reinterpret_cast<Word>(&false_0051ccb0),
-    reinterpret_cast<Word>(&false_00408f70),
-    reinterpret_cast<Word>(&false_00408f80),
+    nr::platform::ptr_to_u32(&begin_garage_slow_00403720),
+    nr::platform::ptr_to_u32(&advance_garage_slow_004037a0),
+    nr::platform::ptr_to_u32(&finish_garage_slow_004037e0),
+    nr::platform::ptr_to_u32(&no_action_00408f90),
+    nr::platform::ptr_to_u32(&no_action_00408fa0),
+    nr::platform::ptr_to_u32(&neighbor_priority_0051c990),
+    nr::platform::ptr_to_u32(&report_neighbor_0051ca80),
+    nr::platform::ptr_to_u32(&classify_neighbor_0051cab0),
+    nr::platform::ptr_to_u32(&report_short_neighbor_0051cb90),
+    nr::platform::ptr_to_u32(&report_neighbor_pair_0051cbe0),
+    nr::platform::ptr_to_u32(&stop_status_0051cc00),
+    nr::platform::ptr_to_u32(&is_stopped_0051cc40),
+    nr::platform::ptr_to_u32(&false_00408fb0),
+    nr::platform::ptr_to_u32(&mark_outputs_00408f50),
+    nr::platform::ptr_to_u32(&accept_0051cca0),
+    nr::platform::ptr_to_u32(&false_0051ccb0),
+    nr::platform::ptr_to_u32(&false_00408f70),
+    nr::platform::ptr_to_u32(&false_00408f80),
 };
 
 extern const Word vehicle_state_methods_006e88b8[18] = {
-    reinterpret_cast<Word>(&begin_garage_fast_00403800),
-    reinterpret_cast<Word>(&advance_garage_fast_00403870),
-    reinterpret_cast<Word>(&finish_garage_fast_004038b0),
-    reinterpret_cast<Word>(&no_action_00408fc0),
-    reinterpret_cast<Word>(&no_action_00408fd0),
-    reinterpret_cast<Word>(&neighbor_priority_0051c990),
-    reinterpret_cast<Word>(&report_neighbor_0051ca80),
-    reinterpret_cast<Word>(&classify_neighbor_0051cab0),
-    reinterpret_cast<Word>(&report_short_neighbor_0051cb90),
-    reinterpret_cast<Word>(&report_neighbor_pair_0051cbe0),
-    reinterpret_cast<Word>(&stop_status_0051cc00),
-    reinterpret_cast<Word>(&is_stopped_0051cc40),
-    reinterpret_cast<Word>(&false_00408fe0),
-    reinterpret_cast<Word>(&mark_outputs_00408f50),
-    reinterpret_cast<Word>(&accept_0051cca0),
-    reinterpret_cast<Word>(&false_0051ccb0),
-    reinterpret_cast<Word>(&false_00408f70),
-    reinterpret_cast<Word>(&false_00408f80),
+    nr::platform::ptr_to_u32(&begin_garage_fast_00403800),
+    nr::platform::ptr_to_u32(&advance_garage_fast_00403870),
+    nr::platform::ptr_to_u32(&finish_garage_fast_004038b0),
+    nr::platform::ptr_to_u32(&no_action_00408fc0),
+    nr::platform::ptr_to_u32(&no_action_00408fd0),
+    nr::platform::ptr_to_u32(&neighbor_priority_0051c990),
+    nr::platform::ptr_to_u32(&report_neighbor_0051ca80),
+    nr::platform::ptr_to_u32(&classify_neighbor_0051cab0),
+    nr::platform::ptr_to_u32(&report_short_neighbor_0051cb90),
+    nr::platform::ptr_to_u32(&report_neighbor_pair_0051cbe0),
+    nr::platform::ptr_to_u32(&stop_status_0051cc00),
+    nr::platform::ptr_to_u32(&is_stopped_0051cc40),
+    nr::platform::ptr_to_u32(&false_00408fe0),
+    nr::platform::ptr_to_u32(&mark_outputs_00408f50),
+    nr::platform::ptr_to_u32(&accept_0051cca0),
+    nr::platform::ptr_to_u32(&false_0051ccb0),
+    nr::platform::ptr_to_u32(&false_00408f70),
+    nr::platform::ptr_to_u32(&false_00408f80),
 };
 } // namespace nr2003::server

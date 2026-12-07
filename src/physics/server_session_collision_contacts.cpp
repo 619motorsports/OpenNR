@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "session_collision_contact_profile.h"
 #include "core/game_server_model_updates.h"
@@ -193,7 +194,7 @@ __declspec(noinline) void __cdecl COLLISION_CONTACT_PROFILE(dispatch_model_conta
         const bool selected = static_cast<Word>(selected_slot) == index;
         void* object = target_object(index, selected);
         if (!selected && field<Byte>(model, 0x59b)) {
-            const auto live = reinterpret_cast<Word>(
+            const auto live = nr::platform::ptr_to_u32(
                 COLLISION_CONTACT_PROFILE(nr::physics::get_model_damage_00567610,
                                           server::get_model_damage_00567120)(static_cast<int>(index)));
             COLLISION_CONTACT_PROFILE(nr::physics::apply_damage_conditions_0052e270,
@@ -211,7 +212,7 @@ __declspec(noinline) void __cdecl COLLISION_CONTACT_PROFILE(queue_model_contact_
     void* key, float strength, Word primary_kind, Word secondary_kind, const void* first,
     const void* primary_point, const void* secondary_point, const void* fourth,
     Word, float speed, void* other, const void* direction) {
-    const auto bucket_offset = 4 * ((reinterpret_cast<Word>(key) >> 4) & 31);
+    const auto bucket_offset = 4 * ((nr::platform::ptr_to_u32(key) >> 4) & 31);
     auto* buckets = COLLISION_CONTACT_PROFILE(core::server_damage_event_slots_00bf0940,
                                                contact_profile::cell(0x00bef9b0));
     auto& bucket = field<Contact* volatile>(buckets, bucket_offset);

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "layout_column_internal.h"
 
@@ -18,7 +19,7 @@ using Word = std::uint32_t;
 using Signed = std::int32_t;
 NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
 
-Word address(const void* p) { return reinterpret_cast<Word>(p); }
+Word address(const void* p) { return nr::platform::ptr_to_u32(p); }
 void* pointer(Word p) { return reinterpret_cast<void*>(p); }
 volatile Word& word(Word p) { return *reinterpret_cast<volatile Word*>(p); }
 volatile std::uint8_t& byte(Word p) { return *reinterpret_cast<volatile std::uint8_t*>(p); }

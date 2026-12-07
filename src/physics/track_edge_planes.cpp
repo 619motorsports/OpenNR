@@ -13,12 +13,20 @@ using namespace nr2003::core;
 
 template<class T>
 __forceinline volatile T& field(void* base, unsigned offset) {
+#ifdef _WIN32
     struct [[gnu::packed, gnu::may_alias]] Field { T value; };
+#else
+    struct [[gnu::may_alias]] Field { T value; };
+#endif
     return reinterpret_cast<volatile Field*>(static_cast<std::uint8_t*>(base) + offset)->value;
 }
 
 __forceinline const volatile float& single(const void* base, unsigned offset) {
+#ifdef _WIN32
     struct [[gnu::packed, gnu::may_alias]] Single { float value; };
+#else
+    struct [[gnu::may_alias]] Single { float value; };
+#endif
     return reinterpret_cast<const volatile Single*>(static_cast<const std::uint8_t*>(base) + offset)->value;
 }
 

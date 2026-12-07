@@ -4,7 +4,7 @@
 #include "x87_trig.h"
 #include <atomic>
 
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error The frame quaternion writer requires the extended x87 rule.
 #endif
 #pragma STDC FENV_ACCESS ON

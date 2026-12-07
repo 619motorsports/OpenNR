@@ -3286,7 +3286,7 @@ template <class Char> int environment_length(const Char *first) {
 
 // 006D057E. Keep the first successful source choice for later calls.
 char *__cdecl crt_get_environment_006d057e() {
-  wchar_t *wide = nullptr;
+  WCHAR *wide = nullptr;
   char *ansi = nullptr;
   if (!crt_environment_mode_00f9e538) {
     wide = GetEnvironmentStringsW();
@@ -3524,6 +3524,11 @@ void notify_funclet(SehFunclet funclet, const SehFrame *frame) {
 // 006C7B8A registers a guard while running finally funclets.
 void __cdecl crt_seh_local_unwind_006c7b8a(void *registration,
                                            std::int32_t stop) {
+#ifndef _WIN32
+  (void)registration;
+  (void)stop;
+  return;
+#else
   auto *frame = static_cast<SehFrame *>(registration);
   struct UnwindRegistration {
     unsigned long next;
@@ -3547,6 +3552,7 @@ void __cdecl crt_seh_local_unwind_006c7b8a(void *registration,
     }
   }
   __writefsdword(0, guard.next);
+#endif
 }
 #pragma warning(pop)
 
@@ -3594,7 +3600,7 @@ constexpr std::uint8_t descriptor_pipe = 0x08;
 constexpr std::uint8_t descriptor_device = 0x40;
 constexpr std::uint8_t descriptor_text = 0x80;
 
-static_assert(descriptor_block_bytes == 0x480);
+NR_ASSERT_LAYOUT_32((descriptor_block_bytes == 0x480), "");
 NR_ASSERT_LAYOUT_32((sizeof(STARTUPINFOA) == 0x44 &&
               offsetof(STARTUPINFOA, cbReserved2) == 0x32 &&
               offsetof(STARTUPINFOA, lpReserved2) == 0x34), "");

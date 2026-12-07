@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_column_selection.h"
 #include "layout_column_row_selection.h"
 #include <intrin.h>
@@ -12,7 +13,7 @@ __declspec(noinline) std::uint32_t __fastcall column_control_selection_00608b70(
     if (!mode) return mode;
     auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word row_output = homes[0];
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word row = *reinterpret_cast<const volatile Word*>(self + 0x1C3u);
     *reinterpret_cast<volatile Word*>(row_output) = row;
     const Word column_output = homes[1];
@@ -28,7 +29,7 @@ __declspec(noinline) std::uint32_t __fastcall set_column_control_selection_00608
     using Word = std::uint32_t;
     Word result = column_selection_enabled_00608c60(control, nullptr);
     if (!result) return result;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B6u);
     const Word child = *reinterpret_cast<const volatile Word*>(slot);
     result = static_cast<Word>(column_row_count_00607ac0(reinterpret_cast<void*>(child), nullptr));
@@ -74,7 +75,7 @@ __declspec(noinline) std::uint32_t __fastcall ensure_column_row_visible_00608520
     using Word = std::uint32_t;
     auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word requested = home[0];
-    const Word self = reinterpret_cast<Word>(column);
+    const Word self = nr::platform::ptr_to_u32(column);
     const Word first = *reinterpret_cast<const volatile Word*>(self + 0x7Bu);
     if (static_cast<std::int32_t>(requested) >= static_cast<std::int32_t>(first)) {
         const Word visible = *reinterpret_cast<const volatile Word*>(self + 0x83u);

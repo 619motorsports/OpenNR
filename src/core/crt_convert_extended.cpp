@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_float_backends.h"
 
 namespace nr2003::core {
@@ -8,7 +9,7 @@ namespace nr2003::core {
 __declspec(noinline) std::uint32_t __cdecl crt_convert_extended_006d6cef(
     const void* volatile input_home, void* volatile output_home, const std::int32_t* volatile format_home) {
     using U = std::uint32_t;
-    const U input = reinterpret_cast<U>(input_home);
+    const U input = nr::platform::ptr_to_u32(input_home);
     const U exponent_word = *reinterpret_cast<const volatile std::uint16_t*>(input + 10u);
     input_home = reinterpret_cast<const void*>(exponent_word & 0x8000u);
     volatile U mantissa[3];
@@ -69,15 +70,15 @@ __declspec(noinline) std::uint32_t __cdecl crt_convert_extended_006d6cef(
     const U shift = (31u - static_cast<U>(format[3])) & 31u;
     const auto width = format[4];
     encoded_exponent <<= shift;
-    const U sign = reinterpret_cast<U>(input_home) != 0 ? 0x80000000u : 0;
+    const U sign = nr::platform::ptr_to_u32(input_home) != 0 ? 0x80000000u : 0;
     const U high = encoded_exponent | sign | mantissa[0];
     if (width == 64) {
-        const U output = reinterpret_cast<U>(output_home);
+        const U output = nr::platform::ptr_to_u32(output_home);
         const U low_word = mantissa[1];
         *reinterpret_cast<volatile U*>(output + 4u) = high;
         *reinterpret_cast<volatile U*>(output) = low_word;
     } else if (width == 32) {
-        const U output = reinterpret_cast<U>(output_home);
+        const U output = nr::platform::ptr_to_u32(output_home);
         *reinterpret_cast<volatile U*>(output) = high;
     }
     return status;

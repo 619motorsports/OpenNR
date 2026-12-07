@@ -61,11 +61,15 @@ void format_track_path_values(TrackPathFormatter, char*, const char*, const char
                               const char* const volatile*, const volatile std::int32_t&,
                               const volatile float&, const volatile float&);
 
-#if defined(NR2003_EXTENDED_X87) && defined(__clang__) && defined(__i386__)
+#if defined(NR2003_EXTENDED_X87) && ((defined(__clang__) && defined(__i386__)) || !defined(_WIN32))
 namespace x87_abi {
 // The compiler rule binds ST0 input and the native EAX/EDX result.
 struct FtolRegisters { std::uint32_t low, scratch, high; };
+#ifdef _WIN32
 extern "C" FtolRegisters __attribute__((regcall)) legacy_ftol_006c5018(long double);
+#else
+extern "C" FtolRegisters legacy_ftol_006c5018(long double);
+#endif
 }
 #endif
 

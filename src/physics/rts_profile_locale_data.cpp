@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "../platform/msvc_alias.h"
 #include "rts_profile_locale.h"
 #include "rts_profile_locale_wrappers.h"
@@ -43,7 +44,7 @@ std::int32_t __cdecl rts_getlocaleinfo_10023769(std::int32_t, std::uint32_t, std
         }
         char* destination = static_cast<char*>(rts_profile_crt_malloc_100191be(length));
         const Word output = homes[3];
-        *reinterpret_cast<volatile Word*>(output) = reinterpret_cast<Word>(destination);
+        *reinterpret_cast<volatile Word*>(output) = nr::physics::rts_ptr_to_u32(destination);
         if (destination == nullptr) {
             if (homes[0] != 0) rts_profile_crt_free_1001a9b6(source);
             return -1;
@@ -59,7 +60,7 @@ std::int32_t __cdecl rts_getlocaleinfo_10023769(std::int32_t, std::uint32_t, std
     const Word output = homes[3];
     auto* result = reinterpret_cast<volatile std::uint8_t*>(output);
     *result = static_cast<std::uint8_t>(*result & 0u);
-    Word cursor = reinterpret_cast<Word>(rts_locale_info_numeric_scratch_10058dec);
+    Word cursor = nr::physics::rts_ptr_to_u32(rts_locale_info_numeric_scratch_10058dec);
     const Word end = cursor + 8u;
     do {
         const auto width = *static_cast<const volatile std::int32_t*>(&rts_profile_multibyte_width_1002c83c);
@@ -255,7 +256,7 @@ __declspec(noinline) static std::int32_t __cdecl initialize_characters(U32 preal
                             static_cast<std::uint16_t>(index);
                     }
                     if (rts_crtGetStringTypeW_100238a7(1,
-                        static_cast<const wchar_t*>(persistent_detail::pointer(wide_characters)), 256,
+                        static_cast<const WCHAR*>(persistent_detail::pointer(wide_characters)), 256,
                         static_cast<std::uint16_t*>(persistent_detail::pointer(wide_table + 2u)), 0, 0) != 0) {
                         *reinterpret_cast<volatile std::uint16_t*>(wide_table) = 0;
                         if (static_cast<std::int32_t>(state(0x1002c83c)) > 1 &&

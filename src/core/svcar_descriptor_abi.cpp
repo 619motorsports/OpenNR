@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #pragma runtime_checks("", off)
 #include "svcar_descriptor.h"
 #include "background_double_initialize.h"
@@ -104,7 +105,7 @@ void* __fastcall delete_svcar_descriptor_005c1330(void* object, void*, std::uint
 // Main 0059BD70..0059BDD0, 97 bytes. Pass the original key home to insertion.
 __declspec(noinline) std::uint32_t __fastcall publish_svcar_descriptor_0059bd70(void* object,void*,void*) {
     using U=std::uint32_t;
-    const U self=reinterpret_cast<U>(object);
+    const U self=nr::platform::ptr_to_u32(object);
     auto* home=static_cast<volatile U*>(_AddressOfReturnAddress())+1;
     const U tree=self+0xFu;
     const U sentinel=self+0x13u;

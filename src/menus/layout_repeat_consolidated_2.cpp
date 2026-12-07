@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_repeat_group.h"
 #include "layout_button_shared.h"
 #include "layout_control_state.h"
@@ -26,7 +27,7 @@ __declspec(noinline) void* __fastcall initialize_layout_control_005ff710(void* g
     incoming[0] = static_cast<std::uint32_t>(static_cast<std::int32_t>(field<std::int16_t>(saved.record, 0x45F)));
     for (;;) {
         if (field<std::uint8_t>(saved.record, 0) == 0) break;
-        saved.record = reinterpret_cast<void*>(reinterpret_cast<std::uint32_t>(saved.record) + 0x471u);
+        saved.record = reinterpret_cast<void*>(nr::platform::ptr_to_u32(saved.record) + 0x471u);
         if (field<std::uint8_t>(saved.record, 0) == 0 || saved.record == nullptr) break;
         if (static_cast<std::int32_t>(field<std::int16_t>(saved.record, 0x45D)) != static_cast<std::int32_t>(incoming[0])) break;
         field<void*>(saved.cursor, 4) = saved.record;

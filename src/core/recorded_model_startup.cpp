@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "recorded_model_startup.h"
 #include "protected_integer_lifecycle_internal.h"
 #include "game_main.h"
@@ -31,7 +32,7 @@ void __cdecl initialize_recorded_double_pool_005aaae0() {
     } while (true);
     const auto width=word<std::int32_t>(pool);
     const U used=static_cast<U>((0x17c4/width)*width);
-    U cursor=reinterpret_cast<U>(network::protected_double_storage_00f6f118)+0x3c;
+    U cursor=nr::platform::ptr_to_u32(network::protected_double_storage_00f6f118)+0x3c;
     const U end=cursor+used;
     index=0;
     while (cursor<end) {
@@ -57,7 +58,7 @@ void __cdecl initialize_recorded_double_pool_005aaae0() {
 void* __fastcall initialize_recorded_model_base_005aa920(void* object) {
     word(object,8)=0;
     word(object,4)=0;
-    auto* record=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x4b0);
+    auto* record=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x4b0);
     if (network::protected_pool_ready_00f7212a==0) {
         network::initialize_protected_pool_004f6a80(&network::protected_pool_00f6eafc,nullptr,network::protected_pool_storage_00f70918,0x1800,5);
         network::protected_pool_ready_00f7212a=1;
@@ -76,9 +77,9 @@ void* __fastcall initialize_recorded_model_base_005aa920(void* object) {
     const U mask=*static_cast<volatile U*>(&network::protected_mask_00f72118);
     const U value=word<U>(encoded);
     word(checked)=value^mask;
-    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(reinterpret_cast<U>(record)+12),0x20);
+    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(nr::platform::ptr_to_u32(record)+12),0x20);
 
-    record=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x4e0);
+    record=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x4e0);
     if (network::protected_pool_ready_00f7212a==0) {
         network::initialize_protected_pool_004f6a80(&network::protected_pool_00f6eafc,nullptr,network::protected_pool_storage_00f70918,0x1800,5);
         network::protected_pool_ready_00f7212a=1;
@@ -95,9 +96,9 @@ void* __fastcall initialize_recorded_model_base_005aa920(void* object) {
     encoded=word<U*>(record);
     checked=word<U*>(record,4);
     network::xor_bytes_00425e80(record,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
-    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(reinterpret_cast<U>(record)+12),0x20);
+    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(nr::platform::ptr_to_u32(record)+12),0x20);
 
-    record=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x518);
+    record=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x518);
     initialize_recorded_double_pool_005aaae0();
     word<U*>(record,8)=allocate_background_double_cell_0040c090(&network::protected_double_pool_00f6f108);
     word<U*>(record)=allocate_background_double_cell_0040c090(&network::protected_double_pool_00f6f108);
@@ -111,8 +112,8 @@ void* __fastcall initialize_recorded_model_base_005aa920(void* object) {
     encoded=word<U*>(record);
     checked=word<U*>(record,4);
     read_protected_words_0040e980(checked,encoded,network::protected_double_mask_00f72120,8);
-    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(reinterpret_cast<U>(record)+12),0x20);
-    word(object)=reinterpret_cast<U>(recorded_base_table_006f5dec);
+    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(nr::platform::ptr_to_u32(record)+12),0x20);
+    word(object)=nr::platform::ptr_to_u32(recorded_base_table_006f5dec);
     return object;
 }
 
@@ -126,10 +127,10 @@ void* __cdecl initialize_recorded_arrays_005aa010() {
         menus::construct_sound_sample_array_00401fc0(record+0x11a6,4,4,holder);
         menus::construct_sound_sample_array_00401fc0(record+0x11bb,4,4,holder);
         network::clear_session_object_holder_004ed0c0(reinterpret_cast<void**>(record+0x13af));
-        word(record)=reinterpret_cast<U>(recorded_model_table_006f70e8);
+        word(record)=nr::platform::ptr_to_u32(recorded_model_table_006f70e8);
     }
     for (U index=0;index<48;++index)
-        word(network::recording_auxiliary_00e4d4c8,index*0x32cu)=reinterpret_cast<U>(recorded_auxiliary_table_006f70e0);
+        word(network::recording_auxiliary_00e4d4c8,index*0x32cu)=nr::platform::ptr_to_u32(recorded_auxiliary_table_006f70e0);
     auto* grid=reinterpret_cast<network::RecordedGridView*>(network::recording_grid_00e56d28);
     return grid->initialize_005433c0(recorded_grid_rows_00e56d6c,recorded_grid_columns_00e6ed6c,recorded_grid_times_00e6f06c,48,0x200);
 }

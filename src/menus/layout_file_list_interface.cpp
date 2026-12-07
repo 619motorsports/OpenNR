@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "layout_file_list_interface.h"
 #include "layout_multiline_events.h"
@@ -13,7 +14,7 @@ NR_ASSERT_LAYOUT_32((sizeof(FileListRangeWords) == 8 && alignof(FileListRangeWor
 // Main 00606070..006060A2. Bind event view, register allocation, set child order to 10, and cache view.
 std::uint32_t __fastcall bind_file_list_view_00606070(void* control, void*, void* view) {
     using Word = std::uint32_t;
-    bind_layout_event_view_00609d10(control, nullptr, reinterpret_cast<Word>(view));
+    bind_layout_event_view_00609d10(control, nullptr, nr::platform::ptr_to_u32(view));
     register_layout_allocation_00609e60(control, nullptr);
     auto* const slot = *reinterpret_cast<void* const volatile*>(static_cast<std::uint8_t*>(control) + 0x1B7u);
     auto* const child = *static_cast<void* const volatile*>(slot);
@@ -26,7 +27,7 @@ std::uint32_t __fastcall bind_file_list_view_00606070(void* control, void*, void
 // Main 00606920..00606936. Publication can change the method cell in the captured table.
 __declspec(noinline) std::uint32_t __fastcall set_file_list_first_row_00606920(void* control, void*, std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B7u);
     const Word requested = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word child = *reinterpret_cast<const volatile Word*>(slot);
@@ -44,7 +45,7 @@ std::uint32_t __fastcall get_file_list_first_row_00606960(void* control, void*) 
 // Main 00606970..00606999. The final mask preserves the native signed clamp and status bits.
 __declspec(noinline) std::uint32_t* __fastcall get_file_list_row_range_00606970(void* control, void*, std::uint32_t*) {
     using Word = std::uint32_t;
-    const Word slot = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(control) + 0x1B7u);
+    const Word slot = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(control) + 0x1B7u);
     const Word child = *reinterpret_cast<const volatile Word*>(slot);
     const Word count = *reinterpret_cast<const volatile Word*>(child + 0x6Fu);
     const Word visible = *reinterpret_cast<const volatile Word*>(child + 0x63u);

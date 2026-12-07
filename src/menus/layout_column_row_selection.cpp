@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_column_row_selection.h"
 #include "layout_column_row_remove.h"
 #include "bff_tree.h"
@@ -9,7 +10,7 @@ namespace nr2003::menus {
 // Main 00608F80..00609046, 199 bytes. Retain the slot across clear and the child across removal.
 __declspec(noinline) std::uint32_t __fastcall remove_column_control_row_00608f80(void* control, void*, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word initial_slot = *reinterpret_cast<const volatile Word*>(self + 0x1B6u);
     if (*reinterpret_cast<const volatile Word*>(initial_slot) == 0) return initial_slot;
     const Word selected = *reinterpret_cast<const volatile Word*>(self + 0x1C3u);
@@ -61,7 +62,7 @@ __declspec(noinline) std::uint32_t __fastcall remove_column_control_row_00608f80
 // Main 00607D00..00607DC2, 195 bytes. Read the column home after the row callback.
 __declspec(noinline) std::uint32_t __fastcall mark_column_selection_00607d00(void* control, void*, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word mode = *reinterpret_cast<const volatile Word*>(self + 0x8Bu);
     const Word payload = mode == 2u ? 0x10000u : 0u;
@@ -120,7 +121,7 @@ __declspec(noinline) std::uint32_t __fastcall mark_column_selection_00607d00(voi
 // Main 00607DD0..00607E5D. Both native callers discard the EAX residue.
 __declspec(noinline) void __fastcall clear_column_selection_00607dd0(void* control, void*, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     auto* homes = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     using Invalidate = Word (__fastcall*)(void*, void*);
     Word row = homes[0];
@@ -170,11 +171,11 @@ __declspec(noinline) void __fastcall clear_column_selection_00607dd0(void* contr
 // Main 00607AC0..00607AFC, 61 bytes. Keep the genuine minimum and end calls.
 __declspec(noinline) std::int32_t __fastcall column_row_count_00607ac0(void* column, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(column);
+    const Word self = nr::platform::ptr_to_u32(column);
     const Word root = *reinterpret_cast<const volatile Word*>(self + 0x53u);
     Word cursor;
     if (root) {
-        cursor = reinterpret_cast<Word>(bff_minimum_0045b2b0(reinterpret_cast<ResourceNodeBase*>(root)));
+        cursor = nr::platform::ptr_to_u32(bff_minimum_0045b2b0(reinterpret_cast<ResourceNodeBase*>(root)));
     } else {
         volatile Word output = self;
         column_tree_end_00609500(reinterpret_cast<void*>(self + 0x47u), nullptr,
@@ -188,21 +189,21 @@ __declspec(noinline) std::int32_t __fastcall column_row_count_00607ac0(void* col
 // Main 006090A0..006090B3, 20 bytes. The null child returns full zero.
 __declspec(noinline) std::int32_t __fastcall column_control_row_count_006090a0(void* control, void*) {
     using Word = std::uint32_t;
-    const Word slot = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(control) + 0x1B6u);
+    const Word slot = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(control) + 0x1B6u);
     const Word child = *reinterpret_cast<const volatile Word*>(slot);
     return child ? column_row_count_00607ac0(reinterpret_cast<void*>(child), nullptr) : 0;
 }
 // Main 00608CA0..00608CE0, 65 bytes. Reload the table after range notification.
 __declspec(noinline) std::uint32_t __fastcall notify_column_row_scroll_00608ca0(void* control, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word sink = *reinterpret_cast<const volatile Word*>(self + 0xAu);
     if (!sink) return sink;
     Word scratch[2];
     const Word first_table = *reinterpret_cast<const volatile Word*>(self);
     const Word range_method = *reinterpret_cast<const volatile Word*>(first_table + 0x84u);
     using Range = Word* (__thiscall*)(void*, Word*);
-    const Word returned = reinterpret_cast<Word>(reinterpret_cast<Range>(range_method)(control, scratch));
+    const Word returned = nr::platform::ptr_to_u32(reinterpret_cast<Range>(range_method)(control, scratch));
     const Word last = *reinterpret_cast<const volatile Word*>(returned + 4u);
     const Word first = *reinterpret_cast<const volatile Word*>(returned);
     notify_multiline_range_005fdc20(control, nullptr, first, last);
@@ -222,7 +223,7 @@ std::uint32_t __fastcall set_column_control_first_row_006088e0(void* control, vo
 // Main 00607920..00607973, 84 bytes. Read the requested row after the count call.
 __declspec(noinline) std::uint32_t __fastcall set_column_first_row_00607920(void* column, void*, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(column);
+    const Word self = nr::platform::ptr_to_u32(column);
     const Word visible = *reinterpret_cast<const volatile Word*>(self + 0x83u);
     const Word count = static_cast<Word>(column_row_count_00607ac0(column, nullptr));
     auto* home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
@@ -247,7 +248,7 @@ __declspec(noinline) std::uint32_t __fastcall set_column_first_row_00607920(void
 // Main 00608940..0060896E, 47 bytes. Capture visible rows before the count call.
 __declspec(noinline) std::uint32_t* __fastcall column_control_scroll_range_00608940(void* control, void*, std::uint32_t*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B6u);
     const Word child = *reinterpret_cast<const volatile Word*>(slot);
     const Word visible = *reinterpret_cast<const volatile Word*>(child + 0x83u);

@@ -13,7 +13,7 @@
 #include <cmath>
 #include <cstdint>
 
-#if !defined(__clang__) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(__clang__) || !defined(_M_IX86))
 #error The contact reaction requires the Clang i686 strict x87 profile.
 #endif
 #pragma STDC FENV_ACCESS ON

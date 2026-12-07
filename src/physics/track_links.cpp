@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "track_initialization.h"
 #include "track_links.h"
@@ -182,9 +183,9 @@ NR_ASSERT_LAYOUT_32((offsetof(OverlapScratch, candidate_bounds) == 0x0c &&
 
 __forceinline void publish_link(void* volatile& allocation, Word segment) {
     // Re-read the allocation slot after each store through it.
-    const Word node = reinterpret_cast<Word>(allocation);
+    const Word node = nr::platform::ptr_to_u32(allocation);
     field<Word>(node, 4) = field<Word>(segment, overlap_head);
-    field<Word>(segment, overlap_head) = reinterpret_cast<Word>(allocation);
+    field<Word>(segment, overlap_head) = nr::platform::ptr_to_u32(allocation);
 }
 }
 
@@ -205,7 +206,7 @@ __declspec(noinline) void __cdecl build_track_links_0051208a(std::int32_t index_
     const Word initial_index = *home;
     const Word following_index = initial_index + 1u;
     const Word next_index = signed_word(following_index) < initial_count ? following_index : 0u;
-    const Word base = reinterpret_cast<Word>(base_cell);
+    const Word base = nr::platform::ptr_to_u32(base_cell);
     const Word current = base + initial_index * segment_stride;
     const Word next = base + next_index * segment_stride;
     link_bands(current, next);
@@ -224,19 +225,19 @@ __declspec(noinline) void __cdecl build_track_links_0051208a(std::int32_t index_
     do {
         const Word distance = signed_word(gap) <= (count >> 1) ? gap : static_cast<Word>(count) - gap;
         if (signed_word(distance) > 2) {
-            const Word candidate = reinterpret_cast<Word>(base_cell) + offset;
+            const Word candidate = nr::platform::ptr_to_u32(base_cell) + offset;
             scratch.candidate = candidate;
             build_track_bounds_005125ba(reinterpret_cast<const void*>(candidate), &scratch.candidate_bounds);
             if (track_bounds_overlap_0051236a(&scratch.current_bounds, &scratch.candidate_bounds)) {
                 auto** output = const_cast<void**>(&scratch.allocation);
                 scratch.allocation = nullptr;
                 if (allocate_link(output)) {
-                    field<Word>(reinterpret_cast<Word>(scratch.allocation), 0) = candidate_index;
+                    field<Word>(nr::platform::ptr_to_u32(scratch.allocation), 0) = candidate_index;
                     publish_link(scratch.allocation, current);
                 }
                 // The second call uses the same slot, even on first-call failure.
                 if (allocate_link(output)) {
-                    const Word node = reinterpret_cast<Word>(scratch.allocation);
+                    const Word node = nr::platform::ptr_to_u32(scratch.allocation);
                     const Word reverse_index = *home;
                     const Word reverse_segment = scratch.candidate;
                     field<Word>(node, 0) = reverse_index;

@@ -1,3 +1,4 @@
+#ifdef _WIN32
 #include "physics/rts_native_crt_startup.h"
 
 extern "C" void __cdecl __security_init_cookie();
@@ -9,3 +10,4 @@ extern "C" BOOL WINAPI rts_component_entry(HINSTANCE module, DWORD reason, void*
     return nr::physics::rts_DllMainCRTStartup_10017d08(module, reason, reserved);
 }
 #pragma runtime_checks("", restore)
+#endif

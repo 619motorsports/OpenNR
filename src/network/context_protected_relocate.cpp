@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "context_protected_values.h"
 #include "internet_client_fields.h"
 #include <intrin.h>
@@ -21,12 +22,12 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
         pool->bucket_count = 5;
         U index = 0, offset = 0;
         do {
-            U base = reinterpret_cast<U>(pool->buckets);
+            U base = nr::platform::ptr_to_u32(pool->buckets);
             ++index;
             client_field<U>(reinterpret_cast<void*>(base), offset) = 0xFFFFFFFFu;
-            base = reinterpret_cast<U>(pool->buckets);
+            base = nr::platform::ptr_to_u32(pool->buckets);
             client_field<U>(reinterpret_cast<void*>(base), offset + 8u) = 0;
-            base = reinterpret_cast<U>(pool->buckets);
+            base = nr::platform::ptr_to_u32(pool->buckets);
             client_field<U>(reinterpret_cast<void*>(base), offset + 4u) = 0;
             const auto count = pool->bucket_count;
             offset += 12u;
@@ -34,17 +35,17 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
         } while (true);
         const auto width = pool->cell_width;
         const U used = static_cast<U>(0x17C4 / width) * static_cast<U>(width);
-        U cursor = reinterpret_cast<U>(storage) + 0x3Cu;
+        U cursor = nr::platform::ptr_to_u32(storage) + 0x3Cu;
         const U end = cursor + used;
         index = 0;
         while (cursor < end) {
             const U cell_offset = index * 12u;
-            U base = reinterpret_cast<U>(pool->buckets);
+            U base = nr::platform::ptr_to_u32(pool->buckets);
             const U head = client_field<U>(reinterpret_cast<void*>(base), cell_offset + 8u);
             *reinterpret_cast<volatile U*>(cursor) = head;
-            base = reinterpret_cast<U>(pool->buckets);
+            base = nr::platform::ptr_to_u32(pool->buckets);
             client_field<U>(reinterpret_cast<void*>(base), cell_offset + 8u) = cursor;
-            base = reinterpret_cast<U>(pool->buckets);
+            base = nr::platform::ptr_to_u32(pool->buckets);
             const U count = client_field<U>(reinterpret_cast<void*>(base), cell_offset + 4u);
             client_field<U>(reinterpret_cast<void*>(base), cell_offset + 4u) = count + 1u;
             const U advance = static_cast<U>(pool->cell_width);
@@ -62,20 +63,20 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
     std::int32_t count = pool->bucket_count;
     if (count > 0) {
         do {
-            home[0] = reinterpret_cast<U>(pool->buckets) + offset;
+            home[0] = nr::platform::ptr_to_u32(pool->buckets) + offset;
             const U lock = home[0];
             const bool acquired = _InterlockedIncrement(reinterpret_cast<volatile long*>(lock)) == 0;
-            U base = reinterpret_cast<U>(pool->buckets);
+            U base = nr::platform::ptr_to_u32(pool->buckets);
             if (acquired && client_field<U>(reinterpret_cast<void*>(base), offset + 8u) != 0) {
                 const U selected_offset = index * 12u;
                 replacement = client_field<U>(reinterpret_cast<void*>(base), selected_offset + 8u);
                 const U current = client_field<U>(reinterpret_cast<void*>(base), selected_offset + 8u);
                 const U next = *reinterpret_cast<const volatile U*>(current);
                 client_field<U>(reinterpret_cast<void*>(base), selected_offset + 8u) = next;
-                base = reinterpret_cast<U>(pool->buckets);
+                base = nr::platform::ptr_to_u32(pool->buckets);
                 const U available = client_field<U>(reinterpret_cast<void*>(base), selected_offset + 4u);
                 client_field<U>(reinterpret_cast<void*>(base), selected_offset + 4u) = available - 1u;
-                home[0] = reinterpret_cast<U>(pool->buckets) + selected_offset;
+                home[0] = nr::platform::ptr_to_u32(pool->buckets) + selected_offset;
                 const U release = home[0];
                 _InterlockedDecrement(reinterpret_cast<volatile long*>(release));
                 break;
@@ -95,10 +96,10 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
     count = pool->bucket_count;
     if (count > 0) {
         do {
-            home[0] = reinterpret_cast<U>(pool->buckets) + offset;
+            home[0] = nr::platform::ptr_to_u32(pool->buckets) + offset;
             const U lock = home[0];
             const bool acquired = _InterlockedIncrement(reinterpret_cast<volatile long*>(lock)) == 0;
-            const U base = reinterpret_cast<U>(pool->buckets);
+            const U base = nr::platform::ptr_to_u32(pool->buckets);
             if (acquired && client_field<std::int32_t>(reinterpret_cast<void*>(base), offset + 4u) < best) {
                 best = client_field<std::int32_t>(reinterpret_cast<void*>(base), offset + 4u);
                 selected = index;
@@ -113,24 +114,24 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
     }
     for (;;) {
         offset = selected * 12u;
-        home[0] = reinterpret_cast<U>(pool->buckets) + offset;
+        home[0] = nr::platform::ptr_to_u32(pool->buckets) + offset;
         const U lock = home[0];
         if (_InterlockedIncrement(reinterpret_cast<volatile long*>(lock)) == 0) break;
-        home[0] = reinterpret_cast<U>(pool->buckets) + offset;
+        home[0] = nr::platform::ptr_to_u32(pool->buckets) + offset;
         const U release = home[0];
         _InterlockedDecrement(reinterpret_cast<volatile long*>(release));
         selected = static_cast<U>(static_cast<std::int32_t>(selected + 1u) % pool->bucket_count);
     }
     offset = selected * 12u;
-    U base = reinterpret_cast<U>(pool->buckets);
+    U base = nr::platform::ptr_to_u32(pool->buckets);
     const U head = client_field<U>(reinterpret_cast<void*>(base), offset + 8u);
     *reinterpret_cast<volatile U*>(old) = head;
-    base = reinterpret_cast<U>(pool->buckets);
+    base = nr::platform::ptr_to_u32(pool->buckets);
     client_field<U>(reinterpret_cast<void*>(base), offset + 8u) = old;
-    base = reinterpret_cast<U>(pool->buckets);
+    base = nr::platform::ptr_to_u32(pool->buckets);
     const U available = client_field<U>(reinterpret_cast<void*>(base), offset + 4u);
     client_field<U>(reinterpret_cast<void*>(base), offset + 4u) = available + 1u;
-    home[0] = reinterpret_cast<U>(pool->buckets) + offset;
+    home[0] = nr::platform::ptr_to_u32(pool->buckets) + offset;
     const U release = home[0];
     _InterlockedDecrement(reinterpret_cast<volatile long*>(release));
     *reinterpret_cast<volatile U*>(replacement) = value;

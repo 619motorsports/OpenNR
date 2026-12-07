@@ -13,7 +13,11 @@ struct PitStallOutputs {
 NR_ASSERT_LAYOUT_32((sizeof(PitStallOutputs) == 12), "");
 
 namespace pit_stall_detail {
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] Cell {
+#else
+template <class T> struct [[gnu::may_alias]] Cell {
+#endif
   T value;
 };
 

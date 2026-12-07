@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "context_protected.h"
 #include "internet_client_fields.h"
 #include "core/game_main.h"
@@ -15,12 +16,12 @@ __declspec(noinline) void __fastcall initialize_protected_storage_004f67d0(void*
     pool->bucket_count = 5;
     U index = 0, offset = 0;
     do {
-        U base = reinterpret_cast<U>(pool->buckets);
+        U base = nr::platform::ptr_to_u32(pool->buckets);
         ++index;
         client_field<U>(reinterpret_cast<void*>(base), offset) = 0xFFFFFFFFu;
-        base = reinterpret_cast<U>(pool->buckets);
+        base = nr::platform::ptr_to_u32(pool->buckets);
         client_field<U>(reinterpret_cast<void*>(base), offset + 8u) = 0;
-        base = reinterpret_cast<U>(pool->buckets);
+        base = nr::platform::ptr_to_u32(pool->buckets);
         client_field<U>(reinterpret_cast<void*>(base), offset + 4u) = 0;
         const auto count = pool->bucket_count;
         offset += 12u;
@@ -28,17 +29,17 @@ __declspec(noinline) void __fastcall initialize_protected_storage_004f67d0(void*
     } while (true);
     const auto width = pool->cell_width;
     const U used = static_cast<U>(0x17C4 / width) * static_cast<U>(width);
-    U cursor = reinterpret_cast<U>(protected_pool_storage_00f70918) + 0x3Cu;
+    U cursor = nr::platform::ptr_to_u32(protected_pool_storage_00f70918) + 0x3Cu;
     const U end = cursor + used;
     index = 0;
     while (cursor < end) {
         const U cell_offset = index * 12u;
-        U base = reinterpret_cast<U>(pool->buckets);
+        U base = nr::platform::ptr_to_u32(pool->buckets);
         const U head = client_field<U>(reinterpret_cast<void*>(base), cell_offset + 8u);
         *reinterpret_cast<volatile U*>(cursor) = head;
-        base = reinterpret_cast<U>(pool->buckets);
+        base = nr::platform::ptr_to_u32(pool->buckets);
         client_field<U>(reinterpret_cast<void*>(base), cell_offset + 8u) = cursor;
-        base = reinterpret_cast<U>(pool->buckets);
+        base = nr::platform::ptr_to_u32(pool->buckets);
         const U count = client_field<U>(reinterpret_cast<void*>(base), cell_offset + 4u);
         client_field<U>(reinterpret_cast<void*>(base), cell_offset + 4u) = count + 1u;
         const U advance = static_cast<U>(pool->cell_width);

@@ -43,9 +43,19 @@ template<std::size_t Width> struct ServerCString;
 #if defined(NR_CSTRING_DEFINITIONS)
 template<std::size_t Width> struct MainCStringImplementation;
 template<std::size_t Width> struct ServerCStringImplementation;
+#if defined(_WIN32) && defined(__i386__)
 #define NR_CSTRING_DEFINE(image, prefix, width, ret, name, exported, abi, bytes, args) \
     static ret __thiscall name(Profile* NR_CSTRING_ARGS args) \
         NR_MSVC_ALIAS(NR_CSTRING_LABEL(prefix, exported, width, abi));
+#elif defined(__APPLE__)
+#define NR_CSTRING_DEFINE(image, prefix, width, ret, name, exported, abi, bytes, args) \
+    static ret __thiscall name(Profile* NR_CSTRING_ARGS args) \
+        __asm__("_nr_cstring_" #image "_" #name "_" #width);
+#else
+#define NR_CSTRING_DEFINE(image, prefix, width, ret, name, exported, abi, bytes, args) \
+    static ret __thiscall name(Profile* NR_CSTRING_ARGS args) \
+        __asm__("nr_cstring_" #image "_" #name "_" #width);
+#endif
 #define NR_DECLARE_CSTRING(Table, image, prefix, width) \
     template<> struct Table<width> { \
         using Profile = BoundedStringProfile<width>; \

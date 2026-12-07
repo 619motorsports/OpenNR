@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "track_model_group.h"
 #include "track_model_grouping_node.h"
 #include "rts_persistent_fields.h"
@@ -81,7 +82,7 @@ void __fastcall dispose_model_group_005d8ea0(void* object) {
 // Main 005D8F00..005D8F3F, 64 bytes. Keep the original scope home and reload the signed child count.
 __declspec(noinline) void __fastcall describe_model_group_005d8f00(void* object, void*, void*) {
     using U = std::uint32_t;
-    const U self = reinterpret_cast<U>(object);
+    const U self = nr::platform::ptr_to_u32(object);
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
     const U context = home[0];
     nr2003::menus::begin_renderer_description_005d8b90(

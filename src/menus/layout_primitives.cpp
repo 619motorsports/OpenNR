@@ -4,10 +4,10 @@
 
 #include <cstdint>
 
-#if !defined(__clang__) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(__clang__) || !defined(_M_IX86))
 #error This native stack-home owner requires Clang i386.
 #endif
-#if !__has_builtin(__builtin_dwarf_cfa)
+#if defined(_WIN32) && (!__has_builtin(__builtin_dwarf_cfa))
 #error The compiler must provide the genuine canonical frame address.
 #endif
 

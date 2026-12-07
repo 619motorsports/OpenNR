@@ -25,7 +25,11 @@ void __cdecl service_socket_005c5cc0(SocketObject* object) {
     }
     data->poll_countdown = task_rate_005f7c50() >> 1;
     int socket_error = 0;
+#ifdef _WIN32
     int option_length = 4;
+#else
+    socklen_t option_length = 4;
+#endif
     char message[64];
     if (getsockopt(data->socket, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&socket_error), &option_length) == 0) {
         if (socket_error != 0) {
@@ -51,7 +55,11 @@ void __cdecl service_socket_005c5cc0(SocketObject* object) {
     }
     WSASetLastError(0);
     sockaddr source;
+#ifdef _WIN32
     int source_length = 0x10;
+#else
+    socklen_t source_length = 0x10;
+#endif
     std::uint8_t packet[0x200];
     const auto received = recvfrom(data->icmp_socket, reinterpret_cast<char*>(packet), 0x200, 0,
                                   &source, &source_length);

@@ -1,5 +1,6 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This callback requires the extended x87 compiler rule.
 #endif
 #include "vehicle_state_startup.h"
@@ -108,7 +109,7 @@ __declspec(noinline) std::uint32_t __thiscall VehicleStateCallbacks::begin_garag
         static_cast<const unsigned char*>(__builtin_frame_address(0)) + 8);
     const Word flags = *reinterpret_cast<const volatile Word*>(car + 0x139fu);
     *reinterpret_cast<volatile Word*>(car + 0x16bau) = 0;
-    const Word stop = reinterpret_cast<Word>(vehicle_control_stop_00bd78f8);
+    const Word stop = nr::platform::ptr_to_u32(vehicle_control_stop_00bd78f8);
     *reinterpret_cast<volatile Word*>(car + 0x1b91u) = stop;
     *reinterpret_cast<volatile Word*>(car + 0x139fu) = flags & ~0x200u;
     const Word table = *reinterpret_cast<const volatile Word*>(stop);
@@ -130,7 +131,7 @@ __declspec(noinline) std::uint32_t __thiscall VehicleStateCallbacks::begin_garag
 // Main 0052F7D0, 700 bytes. Retain the protected-value checks and every timing branch.
 __declspec(noinline) void __thiscall VehicleGarageModel::refresh_0052f7d0() {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     reinterpret_cast<ModelPreparation*>(this)->reset_children_0052b4c0();
     const Word source = *reinterpret_cast<const volatile Word*>(self + 0x58au);
     union { Word bits; float value; } baseline;
@@ -180,17 +181,17 @@ __declspec(noinline) void __thiscall VehicleGarageModel::refresh_0052f7d0() {
     if ((rdtsc_005cfcfc() & 0x3ffu) == 0) {
         const Word old = *reinterpret_cast<const volatile Word*>(self + 0x520u);
         void* replacement = network::relocate_double_cell_0051c850(reinterpret_cast<void*>(context), nullptr, reinterpret_cast<void*>(old));
-        *reinterpret_cast<volatile Word*>(self + 0x520u) = reinterpret_cast<Word>(replacement);
+        *reinterpret_cast<volatile Word*>(self + 0x520u) = nr::platform::ptr_to_u32(replacement);
     }
     if ((rdtsc_005cfcfc() & 0x1ffu) == 0) {
         const Word old = *reinterpret_cast<const volatile Word*>(self + 0x518u);
         void* replacement = network::relocate_double_cell_0051c850(reinterpret_cast<void*>(context), nullptr, reinterpret_cast<void*>(old));
-        *reinterpret_cast<volatile Word*>(self + 0x518u) = reinterpret_cast<Word>(replacement);
+        *reinterpret_cast<volatile Word*>(self + 0x518u) = nr::platform::ptr_to_u32(replacement);
     }
     if ((rdtsc_005cfcfc() & 0x7ffu) == 0) {
         const Word old = *reinterpret_cast<const volatile Word*>(self + 0x51cu);
         void* replacement = network::relocate_double_cell_0051c850(reinterpret_cast<void*>(context), nullptr, reinterpret_cast<void*>(old));
-        *reinterpret_cast<volatile Word*>(self + 0x51cu) = reinterpret_cast<Word>(replacement);
+        *reinterpret_cast<volatile Word*>(self + 0x51cu) = nr::platform::ptr_to_u32(replacement);
     }
     network::unlock_protected_005f58a0(reinterpret_cast<void*>(lock));
     *reinterpret_cast<volatile Word*>(self + 0x544u) = 0;
@@ -202,7 +203,7 @@ __declspec(noinline) void __thiscall VehicleGarageModel::refresh_0052f7d0() {
         *reinterpret_cast<volatile Word*>(cursor - 0x10u) = 0;
         *reinterpret_cast<volatile Word*>(cursor) = 0x3c23d70au;
         if (nr::physics::race_mode_005099b0() != 5) {
-            const Word configuration = reinterpret_cast<Word>(nr::physics::race_configuration_00544bf0());
+            const Word configuration = nr::platform::ptr_to_u32(nr::physics::race_configuration_00544bf0());
             const Word level = (*reinterpret_cast<const volatile Word*>(configuration + 0x50u) & 3u) + 1u;
             const long double scaled = static_cast<long double>(level) * *reinterpret_cast<const volatile float*>(cursor);
             *reinterpret_cast<volatile float*>(cursor) = static_cast<float>(scaled);
@@ -219,7 +220,7 @@ __declspec(noinline) void __thiscall VehicleGarageModel::refresh_0052f7d0() {
     *reinterpret_cast<volatile std::uint8_t*>(self + 0x1fb8u) = 0;
     *reinterpret_cast<volatile std::uint8_t*>(self + 0x1fb9u) = 0;
     *reinterpret_cast<volatile Word*>(self + 0x1fbau) = 0;
-    const Word configuration = reinterpret_cast<Word>(nr::physics::race_configuration_00544bf0());
+    const Word configuration = nr::platform::ptr_to_u32(nr::physics::race_configuration_00544bf0());
     const Word level = (*reinterpret_cast<const volatile Word*>(configuration + 0x50u) & 3u) + 1u;
     const auto& scale = static_cast<const volatile float&>(vehicle_garage_scale_006f521c);
     const auto& floor = static_cast<const volatile float&>(vehicle_garage_floor_006f5218);
@@ -236,7 +237,7 @@ __declspec(noinline) void __thiscall VehicleGarageModel::refresh_0052f7d0() {
     auto* snapshot = nr::physics::snapshot_model_damage_00567630(static_cast<int>(index));
     reinterpret_cast<ServerSessionPacket*>(snapshot)->construct_0054b3c0(index);
     auto* damage = nr::physics::get_model_damage_00567610(static_cast<int>(index));
-    nr::physics::apply_damage_conditions_0052e270(this, nullptr, reinterpret_cast<Word>(damage), snapshot);
+    nr::physics::apply_damage_conditions_0052e270(this, nullptr, nr::platform::ptr_to_u32(damage), snapshot);
     nr::physics::restore_model_damage_00567660(static_cast<int>(index));
 }
 
@@ -252,7 +253,7 @@ __attribute__((optnone)) __declspec(noinline) void __thiscall VehicleAuxiliaryCo
 
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     *reinterpret_cast<volatile Word*>(self + 0x8fu) = 0;
     *reinterpret_cast<volatile Word*>(self + 0xabu) = 0;
     *reinterpret_cast<volatile Word*>(self + 0xa7u) = 0;
@@ -309,7 +310,7 @@ __attribute__((optnone)) __declspec(noinline) void __thiscall VehicleAuxiliaryCo
     if (*reinterpret_cast<const volatile Byte*>(self + 0x8du) != 0) {
         snapshot_mode_00523ac0(auxiliary_shared_snapshot_00bd2318);
         for (std::int32_t i = 0; i < nr::physics::track_model_group_count_0040ecf0(); ++i)
-            (this->*group_writer)(reinterpret_cast<void*>(reinterpret_cast<Word>(auxiliary_shared_groups_00bd0ef0)
+            (this->*group_writer)(reinterpret_cast<void*>(nr::platform::ptr_to_u32(auxiliary_shared_groups_00bd0ef0)
                 + static_cast<Word>(i) * 0x34u), static_cast<Word>(i), 0);
         set_auxiliary_positions_005503d0(-1000000.0f, -1000000.0f);
         auto* parameters = reinterpret_cast<VehicleAuxiliaryParameters*>(network::protected_double_configuration_00c055c0);
@@ -325,12 +326,12 @@ __attribute__((optnone)) __declspec(noinline) void __thiscall VehicleAuxiliaryCo
     } else {
         model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
         Word index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
-        snapshot_mode_00523ac0(reinterpret_cast<void*>(reinterpret_cast<Word>(auxiliary_model_snapshots_00bd64e8) + index * 0x68u));
+        snapshot_mode_00523ac0(reinterpret_cast<void*>(nr::platform::ptr_to_u32(auxiliary_model_snapshots_00bd64e8) + index * 0x68u));
         for (Word i = 0; i < 2; ++i) {
             model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
             const Word selector = *static_cast<const volatile Word*>(&auxiliary_group_selectors_0074ba58[i]);
             index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
-            (this->*group_writer)(reinterpret_cast<void*>(reinterpret_cast<Word>(auxiliary_model_groups_00bd44a8)
+            (this->*group_writer)(reinterpret_cast<void*>(nr::platform::ptr_to_u32(auxiliary_model_groups_00bd44a8)
                 + (i + index * 2u) * 0x34u), selector, 0);
         }
         {
@@ -358,7 +359,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::finish_mode_005223
 
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const Byte blocked = *reinterpret_cast<const volatile Byte*>(self + 0x87u);
     *reinterpret_cast<volatile Word*>(self + 0x93u) = 2;
     *reinterpret_cast<volatile Byte*>(self + 0x86u) = 1;
@@ -440,8 +441,8 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_first_005234b0
     float (VehicleAuxiliaryParameters::* volatile parameter_reader)(std::uint32_t) = &VehicleAuxiliaryParameters::read_float_00557e40;
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(this);
-    const Word home = reinterpret_cast<Word>(__builtin_frame_address(0)) + 8u;
+    const Word self = nr::platform::ptr_to_u32(this);
+    const Word home = nr::platform::ptr_to_u32(__builtin_frame_address(0)) + 8u;
     if (*reinterpret_cast<const volatile Byte*>(self + 0xfcu) == 0
         && *reinterpret_cast<const volatile Byte*>(home + 4u) == 0) return;
     const Byte alternate = *reinterpret_cast<const volatile Byte*>(self + 0xfeu);
@@ -461,8 +462,8 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_second_0052352
     float (VehicleAuxiliaryParameters::* volatile parameter_reader)(std::uint32_t) = &VehicleAuxiliaryParameters::read_float_00557e40;
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(this);
-    const Word home = reinterpret_cast<Word>(__builtin_frame_address(0)) + 8u;
+    const Word self = nr::platform::ptr_to_u32(this);
+    const Word home = nr::platform::ptr_to_u32(__builtin_frame_address(0)) + 8u;
     if (*reinterpret_cast<const volatile Byte*>(self + 0xfcu) == 0
         && *reinterpret_cast<const volatile Byte*>(home + 4u) == 0) return;
     const Byte alternate = *reinterpret_cast<const volatile Byte*>(self + 0xfeu);
@@ -485,9 +486,9 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_slot_005235b0(
     void (VehicleAuxiliaryControl::* volatile second_setter)(std::uint8_t, std::uint8_t) = &VehicleAuxiliaryControl::set_second_00523520;
 
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0xfcu) == 0) return;
-    const Word home = reinterpret_cast<Word>(__builtin_frame_address(0)) + 8u;
+    const Word home = nr::platform::ptr_to_u32(__builtin_frame_address(0)) + 8u;
     auto* value = reinterpret_cast<volatile float*>(home + 4u);
     auto* parameters = reinterpret_cast<VehicleAuxiliaryParameters*>(network::protected_double_configuration_00c055c0);
     const long double lower = parameters->minimum_00557d80(0);
@@ -511,14 +512,14 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_slot_005235b0(
 // Main 00557E40, 151 bytes. Every return reloads the original FLOAT argument home.
 __declspec(noinline) float __thiscall VehicleAuxiliaryParameters::read_float_00557e40(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
-    const Word address = reinterpret_cast<Word>(__builtin_frame_address(0)) + 8u;
+    const Word self = nr::platform::ptr_to_u32(this);
+    const Word address = nr::platform::ptr_to_u32(__builtin_frame_address(0)) + 8u;
     auto* home = reinterpret_cast<volatile Word*>(address);
     auto* floating_home = reinterpret_cast<volatile float*>(address);
     const Word index = *home;
     volatile Word value = *reinterpret_cast<const volatile Word*>(self + 4u * index);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
-        reinterpret_cast<Word>(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
+        nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
     const Word entry = *reinterpret_cast<const volatile Word*>(descriptor + 0x16u);
     using Read = Word (__cdecl*)(Word);
     const Word bits = reinterpret_cast<Read>(entry)(value);
@@ -579,7 +580,7 @@ long double __fastcall track_frame_damage_total_0054ba90(TrackFrameDamage*, void
 // Main 0054BA90, 107 bytes. Retain the separate extended products and additions.
 __declspec(noinline) long double __fastcall track_frame_damage_total_0054ba90(TrackFrameDamage* damage, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(damage);
+    const Word self = nr::platform::ptr_to_u32(damage);
     volatile long double total = *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
     for (Word index = 0; index < 11u; ++index) {
         const long double component = *reinterpret_cast<const volatile float*>(self + 16u + 4u * index);
@@ -611,7 +612,7 @@ __declspec(noinline) long double __fastcall track_frame_damage_total_0054ba90(Tr
 // Main 0054B4F0, 89 bytes. Compare the extended sum after its FLOAT publication.
 __declspec(noinline) std::uint8_t __thiscall TrackFrameDamage::accumulate_0054b4f0(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const Word flags = *reinterpret_cast<const volatile Word*>(self + 12u);
     if ((flags & 0x02000000u) == 0) return 0;
     const auto* home = reinterpret_cast<const volatile float*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
@@ -635,7 +636,7 @@ __declspec(noinline) std::uint8_t __thiscall TrackFrameDamage::accumulate_0054b4
 // Main 005208C0, 73 bytes. Every qualifying slot contributes an extended difference.
 __declspec(noinline) long double __thiscall VehicleAuxiliarySwitches::pending_total_005208c0() {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const Word model = *reinterpret_cast<const volatile Word*>(self);
     volatile long double total = *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
     if (model == 0) return total;
@@ -659,7 +660,7 @@ __declspec(noinline) long double __thiscall VehicleAuxiliarySwitches::pending_to
 // Main 00520170, 228 bytes. Keep the queried receiver separate from the late timing source.
 __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::update_00520170() {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 9u) == 0) {
         const Word prior_bits = *reinterpret_cast<const volatile Word*>(self + 11u);
         refresh_samples_00521000();
@@ -710,7 +711,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::update_00520170()
 // Main 00520860, 96 bytes. The activity query runs for its effects; its result does not gate cleanup.
 __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliarySwitches::finish_if_idle_00520860() {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     std::uint8_t idle = 1;
     for (Word index = 0; index < 27u; ++index) {
         const Word current_address = self + 15u + 4u * index;
@@ -738,7 +739,7 @@ __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliarySwitches::finish_if
 // Main 00520260, 141 bytes. Capture the context and model only at the native read points.
 __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::start_00520260() {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     refresh_samples_00521000();
     for (Word index = 0; index < 6u; ++index) *reinterpret_cast<volatile Word*>(self + 0x153u + 4u * index) = 0;
     *reinterpret_cast<volatile std::uint16_t*>(self + 0x16bu) = 0;
@@ -772,7 +773,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::start_00520260() 
 // Main 00520440, 238 bytes. Keep captured counts and the FLOAT store before the activity query.
 __declspec(noinline) long double __thiscall VehicleAuxiliarySwitches::score_slot_00520440(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     auto* home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const Word index = home[0];
     const auto limit = *static_cast<const volatile std::uint8_t*>(auxiliary_selection_limits_0071f0d8 + index);
@@ -822,7 +823,7 @@ __declspec(noinline) long double __thiscall VehicleAuxiliarySwitches::score_slot
 // Main 005203D0, 99 bytes. A successful scan with no positive winner increments offset 0x152.
 __declspec(noinline) std::int32_t __thiscall VehicleAuxiliarySwitches::select_slot_005203d0() {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 9u) == 0) return -1;
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 10u) == 0) return -1;
     volatile float best = 0;
@@ -845,7 +846,7 @@ __declspec(noinline) std::int32_t __thiscall VehicleAuxiliarySwitches::select_sl
 // Main 0054B5A0, 111 bytes. Compare before publication, then reload the original argument slot.
 __declspec(noinline) void __thiscall TrackStepDamage::set_ratio_0054b5a0(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const long double input = *reinterpret_cast<const volatile float*>(home);
     const long double scale = static_cast<const volatile float&>(controller_damage_scale_006ee5c8);
@@ -871,7 +872,7 @@ __declspec(noinline) void __thiscall TrackStepDamage::set_ratio_0054b5a0(std::ui
 // shortcut: invalid casts require the checked x87 output, revisit when the compiler changes.
 __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b800(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const long double input = *reinterpret_cast<const volatile float*>(home);
     const long double scale = *reinterpret_cast<const volatile float*>(&nr::physics::track_field_three_006ea62c);
@@ -886,7 +887,7 @@ __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b800(std::u
 // Main 0054B840, 49 bytes. Capture flags before conversion and reload the value after the flag store.
 __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b840(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const long double input = *reinterpret_cast<const volatile float*>(home);
     const long double scale = *reinterpret_cast<const volatile float*>(&nr::physics::track_field_three_006ea62c);
@@ -900,7 +901,7 @@ __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b840(std::u
 // Main 0054B880, 49 bytes. The flag write precedes the late input read.
 __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b880(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const long double input = *reinterpret_cast<const volatile float*>(home);
     const long double scale = *reinterpret_cast<const volatile float*>(&nr::physics::track_field_three_006ea62c);
@@ -914,7 +915,7 @@ __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b880(std::u
 // Main 0054B8C0, 49 bytes. Keep the first-word flags live until after conversion.
 __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b8c0(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const long double input = *reinterpret_cast<const volatile float*>(home);
     const long double scale = *reinterpret_cast<const volatile float*>(&nr::physics::track_field_three_006ea62c);
@@ -929,7 +930,7 @@ __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b8c0(std::u
 // Main 0054B900, 51 bytes. Preserve the low flag word across conversion.
 __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b900(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const long double input = *reinterpret_cast<const volatile float*>(home);
     const long double scale = *reinterpret_cast<const volatile float*>(&nr::physics::track_field_three_006ea62c);
@@ -943,11 +944,11 @@ __declspec(noinline) void __thiscall ModelDamageState::set_value_0054b900(std::u
 // Main 0054B6C0, 268 bytes. The packed clear can change the live input and descriptor reads.
 __declspec(noinline) void __thiscall ModelDamageState::set_indexed_value_0054b6c0(std::uint32_t, std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     volatile long double initial = *reinterpret_cast<const volatile float*>(home + 1);
     const Word index = home[0];
-    const Word descriptor = reinterpret_cast<Word>(session_packet_fields_006f56b8) + 21u * index;
+    const Word descriptor = nr::platform::ptr_to_u32(session_packet_fields_006f56b8) + 21u * index;
     const Word mask = *reinterpret_cast<const volatile Word*>(descriptor + 4u);
     const Word shift = *reinterpret_cast<const volatile Word*>(descriptor);
     const Word flags = *reinterpret_cast<const volatile Word*>(self + 8u);
@@ -997,7 +998,7 @@ __declspec(noinline) void __thiscall ModelDamageState::set_indexed_value_0054b6c
 // Main 0054B9F0, 85 bytes. Capture the final FLOAT before publishing its packed flags.
 __declspec(noinline) void __thiscall ModelDamageState::set_indexed_value_0054b9f0(std::uint32_t, std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const Word index = home[0];
     const Word shift = (index * 2u) & 31u;
@@ -1015,7 +1016,7 @@ __declspec(noinline) void __thiscall ModelDamageState::set_indexed_value_0054b9f
 // Main 00520AF0, 655 code bytes. The third argument home becomes the prior FLOAT sample.
 __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::apply_slot_00520af0(std::uint32_t, float, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     auto* home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     auto* floating_home = reinterpret_cast<volatile float*>(home + 1);
     const long double lower_value = *floating_home;
@@ -1033,7 +1034,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::apply_slot_00520a
         const Word table = *reinterpret_cast<const volatile Word*>(owner);
         const Word query = *reinterpret_cast<const volatile Word*>(table + 8u);
         using Query = void* (__thiscall*)(void*);
-        damage = reinterpret_cast<Word>(reinterpret_cast<Query>(query)(reinterpret_cast<void*>(owner)));
+        damage = nr::platform::ptr_to_u32(reinterpret_cast<Query>(query)(reinterpret_cast<void*>(owner)));
     } else {
         damage = home[2];
     }
@@ -1133,9 +1134,9 @@ __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::apply_slot_00520a
 // Main 005236B0, 166 bytes. Only ordered clamping paths rewrite the public FLOAT home.
 __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_float_005236b0(float) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0xfdu) == 0) return;
-    const Word home = reinterpret_cast<Word>(__builtin_frame_address(0)) + 8u;
+    const Word home = nr::platform::ptr_to_u32(__builtin_frame_address(0)) + 8u;
     auto* value = reinterpret_cast<volatile float*>(home);
     auto* parameters = reinterpret_cast<VehicleAuxiliaryParameters*>(network::protected_double_configuration_00c055c0);
     const long double lower = parameters->minimum_00557d80(0x2e);
@@ -1165,7 +1166,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_float_005236b0
 __declspec(noinline) std::uint32_t __thiscall VehicleAuxiliaryControl::write_controls_005238d0(void*, std::uint32_t) {
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = reinterpret_cast<const volatile Word*>(static_cast<const Byte*>(__builtin_frame_address(0)) + 8u);
     const Word flags = home[1];
     if ((flags & 0x5e8u) == 0) return 1;
@@ -1199,7 +1200,7 @@ __declspec(noinline) std::uint32_t __thiscall VehicleAuxiliaryControl::write_con
 __declspec(noinline) void __thiscall VehicleAuxiliaryControl::update_contact_flags_005215c0() {
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const Word model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
     *reinterpret_cast<volatile Word*>(self + 0x104u) = 0;
     *reinterpret_cast<volatile Byte*>(self + 0x108u) = 1;
@@ -1245,12 +1246,12 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::update_contact_fla
 __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliaryControl::requires_attention_00523990() {
     using Word = std::uint32_t;
     using Byte = std::uint8_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const Word first_model = *reinterpret_cast<const volatile Word*>(self + 0x89u);
     const Word table = *reinterpret_cast<const volatile Word*>(first_model);
     const Word entry = *reinterpret_cast<const volatile Word*>(table + 4u);
     using Current = void* (__thiscall*)(void*);
-    const Word descriptor = reinterpret_cast<Word>(reinterpret_cast<Current>(entry)(reinterpret_cast<void*>(first_model)));
+    const Word descriptor = nr::platform::ptr_to_u32(reinterpret_cast<Current>(entry)(reinterpret_cast<void*>(first_model)));
     if (!descriptor) return 0;
     const Word flags = *reinterpret_cast<const volatile std::uint16_t*>(descriptor + 2u) & 0xfffu;
     Word active = 0;
@@ -1289,7 +1290,7 @@ __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliaryControl::requires_a
 // Main 00520DF0, 82 bytes. Both tests run for index15, including when the first is true.
 __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliarySwitches::active_slot_00520df0(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const Word index = *reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     std::uint8_t active = 0;
     if (index == 11u || index == 15u) {
@@ -1310,7 +1311,7 @@ __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliarySwitches::active_sl
 // Main 00520E80, 185 bytes. Index15 still runs the second section after a first-section hit.
 __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliarySwitches::active_history_slot_00520e80(std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const Word index = *reinterpret_cast<const volatile Word*>(static_cast<const std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     std::uint8_t active = 0;
     if (index == 11u || index == 15u) {
@@ -1352,7 +1353,7 @@ __declspec(noinline) long double __thiscall VehicleAuxiliarySwitches::activity_t
 
 // Main 00520F80, 48 bytes. The reference read follows the backend and division precedes the threshold read.
 __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliarySwitches::relative_activity_00520f80() {
-    const auto self = reinterpret_cast<std::uint32_t>(this);
+    const auto self = nr::platform::ptr_to_u32(this);
     const auto model = *reinterpret_cast<const volatile std::uint32_t*>(self);
     if (model == 0 || *reinterpret_cast<const volatile std::uint8_t*>(model + 0x59bu) == 0) return 0;
     const long double total = activity_total_00521150();
@@ -1371,7 +1372,7 @@ alignas(4) extern const std::uint8_t controller_step_constant_006f47ac[4] = {0x8
 // Main 005218C0..0052193E, 127 bytes. The angle and segment output reuse original argument homes.
 __declspec(noinline) void __thiscall VehicleAuxiliaryControl::bind_position_005218c0(std::uint32_t, const void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     auto* home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
     const Word index = home[0];
     *reinterpret_cast<volatile Word*>(self + 0x65u) = index;
@@ -1394,7 +1395,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::bind_position_0052
     binding_store_float(reinterpret_cast<void*>(self + 0x5cu), binding_sin(combined));
     auto* segment_output = reinterpret_cast<std::int32_t*>(const_cast<Word*>(home + 1));
     const auto segment = nr::physics::pit_lane_map_00bdbd98.select_00536180(static_cast<std::int32_t>(segment_index), segment_output);
-    const auto entry = reinterpret_cast<Word>(nr::physics::pit_lane_map_00bdbd98.segment_00536260(segment));
+    const auto entry = nr::platform::ptr_to_u32(nr::physics::pit_lane_map_00bdbd98.segment_00536260(segment));
     const auto selected = *reinterpret_cast<const volatile std::uint8_t*>(entry + 8u);
     *reinterpret_cast<volatile std::uint8_t*>(self + 0xFEu) = selected == 0;
 }
@@ -1543,7 +1544,7 @@ namespace nr2003::network {
 // Main 00539E30..00539E86. Keep the time sample extended through the double addition.
 __declspec(noinline) void __thiscall SessionResults::update_finalize_00539e30() {
     using Word = std::uint32_t;
-    const Word object = reinterpret_cast<Word>(this);
+    const Word object = nr::platform::ptr_to_u32(this);
     const long double time = core::vehicle_extended_abi::model_time_00509a20();
     const long double offset = *reinterpret_cast<const volatile double*>(object + 4u);
     *reinterpret_cast<volatile double*>(object + 12u) = static_cast<double>(time + offset);
@@ -1567,7 +1568,7 @@ namespace nr2003::core::vehicle_extended_abi {
 __declspec(noinline) long double __cdecl context_latency_005c32d0(std::uint8_t* input_context) {
     using Word = std::uint32_t;
     auto* home = reinterpret_cast<volatile Word*>(static_cast<std::uint8_t*>(__builtin_frame_address(0)) + 8u);
-    const Word context = reinterpret_cast<Word>(input_context);
+    const Word context = nr::platform::ptr_to_u32(input_context);
     if (network::context_state_005c2d40(reinterpret_cast<const std::uint8_t*>(context)) != 2)
         return *static_cast<const volatile float*>(&nr::physics::track_zero_006ea454);
     const Word scaled_rate = static_cast<Word>(network::task_rate_005f7c50()) * 3u;
@@ -1649,7 +1650,7 @@ void* __fastcall initialize_collision_normal_00575780(
     collision_cell(object, 8).value = 0;
     collision_cell(object, 0xc).value = 0;
     collision_cell<std::uint8_t>(object, 0x40).value = 0;
-    collision_cell(object, 0).value = reinterpret_cast<CollisionWord>(collision_normal_table_006f609c);
+    collision_cell(object, 0).value = nr::platform::ptr_to_u32(collision_normal_table_006f609c);
     collision_cell(object, 0x2c).value = z;
     collision_cell(object, 0x1c).value = z;
 

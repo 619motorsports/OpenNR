@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "application.h"
 #include "runtime/rts_startup.h"
 
@@ -128,7 +129,7 @@ LRESULT CALLBACK window_procedure_005f4fe0(HWND window, UINT message, WPARAM wpa
         PostQuitMessage(0);
         [[fallthrough]];
     case WM_NCDESTROY: {
-        const auto proc = reinterpret_cast<LONG>(window_procedure_005f4fe0);
+        const auto proc = static_cast<LONG>(nr::platform::ptr_to_u32(window_procedure_005f4fe0));
         if (GetWindowLongA(window, GWL_WNDPROC) != proc) SetWindowLongA(window, GWL_WNDPROC, proc);
         application_state_00f6d938.window = nullptr;
         return 0;

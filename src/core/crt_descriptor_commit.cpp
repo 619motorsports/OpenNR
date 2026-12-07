@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_descriptor_state.h"
 #include <intrin.h>
 
@@ -13,7 +14,7 @@ __declspec(noinline) std::int32_t __cdecl crt_commit_descriptor_006d7641(std::in
         return -1;
     }
     const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-    const auto slot = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
     const auto offset = (value & 31u) * 36u + 4u;
     const auto first = *reinterpret_cast<const volatile Word*>(slot);
     if ((*reinterpret_cast<const volatile std::uint8_t*>(first + offset) & 1u) == 0) {

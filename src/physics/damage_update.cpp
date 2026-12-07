@@ -4,7 +4,7 @@
 #include "suspension_condition.h"
 #include "tire_condition.h"
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error This recovered function requires MSVC x86 inline assembly.
 #endif
 

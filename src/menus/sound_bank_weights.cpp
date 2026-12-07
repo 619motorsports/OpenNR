@@ -13,11 +13,11 @@ using menus::SoundCurvePoint;
 using menus::SoundSample;
 
 float get_weight(const SoundBankPending& pending) {
-    return __builtin_bit_cast(float, reinterpret_cast<std::uintptr_t>(pending.state));
+    return __builtin_bit_cast(float, static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pending.state)));
 }
 
 void set_weight(SoundBankPending& pending, float value) {
-    pending.state = reinterpret_cast<void*>(__builtin_bit_cast(std::uint32_t, value));
+    pending.state = reinterpret_cast<void*>(static_cast<std::uintptr_t>(__builtin_bit_cast(std::uint32_t, value)));
 }
 
 std::uint32_t curve_input(const std::uint8_t* bytes) {

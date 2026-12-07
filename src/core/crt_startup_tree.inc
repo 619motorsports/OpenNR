@@ -26,22 +26,22 @@ struct StartupTree {
   volatile std::uint8_t allow_duplicates;
   volatile std::uint32_t size;
 };
-static_assert(sizeof(StartupTreeValue) == 0x1c &&
-              offsetof(StartupTreeValue, reference) == 0x10);
-static_assert(sizeof(StartupTreeNode) == 0x2c &&
+NR_ASSERT_LAYOUT_32((sizeof(StartupTreeValue) == 0x1c &&
+              offsetof(StartupTreeValue, reference) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(StartupTreeNode) == 0x2c &&
               offsetof(StartupTreeNode, left) == 0 &&
               offsetof(StartupTreeNode, parent) == 4 &&
               offsetof(StartupTreeNode, right) == 8 &&
               offsetof(StartupTreeNode, value) == 0x0c &&
               offsetof(StartupTreeNode, color) == 0x28 &&
-              offsetof(StartupTreeNode, is_nil) == 0x29);
-static_assert(sizeof(StartupTree) == 0x14 &&
+              offsetof(StartupTreeNode, is_nil) == 0x29), "");
+NR_ASSERT_LAYOUT_32((sizeof(StartupTree) == 0x14 &&
               offsetof(StartupTree, allocator) == 0 &&
               offsetof(StartupTree, compare) == 1 &&
               offsetof(StartupTree, head) == 4 &&
               offsetof(StartupTree, nil) == 8 &&
               offsetof(StartupTree, allow_duplicates) == 0x0c &&
-              offsetof(StartupTree, size) == 0x10);
+              offsetof(StartupTree, size) == 0x10), "");
 static_assert(std::is_trivially_default_constructible_v<StartupTree> &&
               std::is_trivially_default_constructible_v<StartupTreeNode>);
 
@@ -98,6 +98,7 @@ namespace {
 // state 0 covers both releases; unwinding only repeats the COW cleanup.
 __declspec(noinline) void destroy_startup_tree_value(StartupTreeValue &value) {
   auto *const reference = value.reference;
+#ifdef _WIN32
   __try {
     if (reference && InterlockedDecrement(&reference->count) <= 0)
       reference->methods[0](reference, 1);
@@ -106,6 +107,11 @@ __declspec(noinline) void destroy_startup_tree_value(StartupTreeValue &value) {
     if (AbnormalTermination())
       destroy_startup_tree_text(value);
   }
+#else
+  if (reference && InterlockedDecrement(&reference->count) <= 0)
+    reference->methods[0](reference, 1);
+  destroy_startup_tree_text(value);
+#endif
 }
 #pragma pop_macro("InterlockedDecrement")
 
@@ -332,6 +338,7 @@ construct_startup_tree_3541(std::uint32_t entry_ecx) {
 } // namespace
 
 // The table walker carries ECX across calls. Return with the exit pointer there.
+#ifdef _WIN32
 __declspec(naked) void __cdecl CRT_IMAGE(cpp_initializer_0064e080,
                                         cpp_initializer_0064db90)() {
   __asm {
@@ -350,3 +357,10 @@ __declspec(naked) void __cdecl CRT_IMAGE(cpp_initializer_0064e080,
     ret
   }
 }
+#else
+void __cdecl CRT_IMAGE(cpp_initializer_0064e080, cpp_initializer_0064db90)() {
+  construct_startup_tree_3541(0);
+  CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)(
+      &CRT_IMAGE(finish_startup_tree_0064e0c0, finish_startup_tree_0064dbd0));
+}
+#endif

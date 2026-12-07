@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_command_registry.h"
 #include "crt_startup.h"
 #include "menus/resource_manager.h"
@@ -12,7 +13,7 @@ template<class T=std::uint32_t> volatile T& field(void* base,std::uint32_t offse
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(base)+offset);
 }
 void* pointer(std::uint32_t value) {return reinterpret_cast<void*>(value);}
-std::uint32_t address(void* value) {return reinterpret_cast<std::uint32_t>(value);}
+std::uint32_t address(void* value) {return nr::platform::ptr_to_u32(value);}
 void* at(void* base,std::uint32_t offset) {return pointer(address(base)+offset);}
 volatile std::uint8_t& pool_guard() {return *reinterpret_cast<volatile std::uint8_t*>(&server_command_pool_guard_00fa8d78);}
 void* rotate(void* node,std::uint32_t side) {
@@ -76,7 +77,7 @@ void __cdecl clear_server_commands_005a6200() {
 #pragma runtime_checks("", off)
 __declspec(noinline) void __fastcall rebuild_server_commands_005a63e0(ServerCommandRegistry* registry) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(registry);
+    const Word self = nr::platform::ptr_to_u32(registry);
     // Keep these genuine native calls separate under Release optimization.
     decltype(&release_server_command_tree_005a6a10) const volatile release = release_server_command_tree_005a6a10;
     decltype(&server_command_pool_005a6b40) const volatile get_pool = server_command_pool_005a6b40;
@@ -91,7 +92,7 @@ __declspec(noinline) void __fastcall rebuild_server_commands_005a63e0(ServerComm
         if (right != 0) release(registry, nullptr, reinterpret_cast<void*>(right));
         *reinterpret_cast<volatile Word*>(node + 12u) = 0;
         get_pool();
-        const Word pool = reinterpret_cast<Word>(get_pool());
+        const Word pool = nr::platform::ptr_to_u32(get_pool());
         const Word head = *reinterpret_cast<const volatile Word*>(pool + 0xe00u);
         *reinterpret_cast<volatile Word*>(node) = head;
         *reinterpret_cast<volatile Word*>(pool + 0xe00u) = node;
@@ -99,7 +100,7 @@ __declspec(noinline) void __fastcall rebuild_server_commands_005a63e0(ServerComm
         *reinterpret_cast<volatile Word*>(self) = count - 1u;
     }
     *reinterpret_cast<volatile Word*>(self + 12u) = 0;
-    const Word current_registry = reinterpret_cast<Word>(get_registry());
+    const Word current_registry = nr::platform::ptr_to_u32(get_registry());
     Word command = *reinterpret_cast<const volatile Word*>(current_registry + 21u);
     volatile Word scratch[4];
     auto* const packet = const_cast<Word*>(scratch);

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "socket_handshake.h"
 #include "crc32.h"
@@ -8,7 +9,7 @@
 #include <intrin.h>
 
 // === src/network/socket_handshake_receive.cpp ===
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error This recovered function requires MSVC x86.
 #endif
 
@@ -34,7 +35,7 @@ __declspec(noinline) void __cdecl socket_receive_phase_005c63a0(SocketObject*) {
     auto* const home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word object = *home;
     const Word phase = static_cast<Word>(socket_phase_005c6ba0(reinterpret_cast<SocketObject*>(object)));
-    const Word config = reinterpret_cast<Word>(packet_config_0075316c);
+    const Word config = nr::platform::ptr_to_u32(packet_config_0075316c);
     if (phase == 2u) {
         const Word initial_data = client_field<Word>(reinterpret_cast<void*>(object), 8);
         const auto mode = client_field<std::uint8_t>(reinterpret_cast<void*>(initial_data), 0xF5);
@@ -139,7 +140,7 @@ __declspec(noinline) void __cdecl socket_receive_phase_005c63a0(SocketObject*) {
             return;
         }
         Word accumulator = 0;
-        Word cursor = reinterpret_cast<Word>(local.packet);
+        Word cursor = nr::platform::ptr_to_u32(local.packet);
         Word consumed = 0;
         const Word high = crc & 0xFFFF0000u;
         for (;;) {
@@ -163,7 +164,7 @@ __declspec(noinline) void __cdecl socket_receive_phase_005c63a0(SocketObject*) {
         if (family == 2u) client_field<std::uint16_t>(&local.source, 2) = native_short(accumulator);
         else if (family == 6u) client_field<std::uint16_t>(&local.source, 12) = native_short(accumulator);
         const Word bytes = reinterpret_cast<const volatile Word&>(local.address_length);
-        Word source = reinterpret_cast<Word>(&local.source);
+        Word source = nr::platform::ptr_to_u32(&local.source);
         Word output = data + 0xD8u;
         for (Word words = bytes >> 2; words != 0; --words) {
             const Word value = client_field<Word>(reinterpret_cast<void*>(source), 0);
@@ -228,11 +229,11 @@ __declspec(noinline) void __cdecl socket_receive_phase_005c63a0(SocketObject*) {
     bool high_config = true;
     if (type == 0u) {
         const Word index = reinterpret_cast<const volatile Word&>(local.length);
-        const Word address = reinterpret_cast<Word>(ipv4_records_00f48490) + index * 281u + 4u;
+        const Word address = nr::platform::ptr_to_u32(ipv4_records_00f48490) + index * 281u + 4u;
         high_config = client_field<Word>(reinterpret_cast<void*>(address), 0) != 0;
     } else if (type == 1u) {
         const Word index = reinterpret_cast<const volatile Word&>(local.length);
-        const Word address = reinterpret_cast<Word>(ipx_records_00f48b98) + index * 299u + 10u;
+        const Word address = nr::platform::ptr_to_u32(ipx_records_00f48b98) + index * 299u + 10u;
         high_config = client_field<Word>(reinterpret_cast<void*>(address), 0) != 0;
     }
     const Word config_offset = high_config ? 16u : 0u;

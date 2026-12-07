@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "wave_voice_mono_22050.h"
 #include <intrin.h>
 
@@ -8,10 +9,10 @@ namespace nr2003::menus {
 __declspec(noinline) std::uint32_t __fastcall read_mono_22050_voice_004f1ac0(WaveVoice* voice, void*, std::uint16_t*, std::uint32_t, std::uint32_t) {
     using Word = std::uint32_t;
     volatile auto* object = voice;
-    const Word first = reinterpret_cast<Word>(object->input.block);
+    const Word first = nr::platform::ptr_to_u32(object->input.block);
     const Word length = first != 0 ? *reinterpret_cast<const volatile Word*>(first + 4u) : 0;
-    const Word second = reinterpret_cast<Word>(object->input.block);
-    Word cursor = reinterpret_cast<Word>(object->data);
+    const Word second = nr::platform::ptr_to_u32(object->input.block);
+    Word cursor = nr::platform::ptr_to_u32(object->data);
     const Word second_bytes = second != 0 ? *reinterpret_cast<const volatile Word*>(second + 4u) : 0;
     auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word remaining = homes[1];
@@ -63,10 +64,10 @@ __declspec(noinline) std::uint32_t __fastcall read_mono_22050_voice_004f1ac0(Wav
 __declspec(noinline) std::uint32_t __fastcall skip_mono_22050_voice_004f1ba0(WaveVoice* voice, void*, std::uint32_t) {
     using Word = std::uint32_t;
     volatile auto* object = voice;
-    const Word first = reinterpret_cast<Word>(object->input.block);
+    const Word first = nr::platform::ptr_to_u32(object->input.block);
     const Word first_bytes = first != 0 ? *reinterpret_cast<const volatile Word*>(first + 4u) : 0;
-    const Word second = reinterpret_cast<Word>(object->input.block);
-    const Word cursor = reinterpret_cast<Word>(object->data);
+    const Word second = nr::platform::ptr_to_u32(object->input.block);
+    const Word cursor = nr::platform::ptr_to_u32(object->data);
     const Word base = second + 8u;
     const Word second_bytes = second != 0 ? *reinterpret_cast<const volatile Word*>(second + 4u) : 0;
     const auto* request = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;

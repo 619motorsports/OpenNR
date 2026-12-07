@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_concrete_file.h"
 #include <cstring>
 
@@ -6,7 +7,7 @@ namespace {
 template<class T> T volatile& field(void* object, std::uint32_t offset) {
     return *reinterpret_cast<T volatile*>(reinterpret_cast<std::uintptr_t>(object) + offset);
 }
-std::uint32_t address(const void* object) { return reinterpret_cast<std::uint32_t>(object); }
+std::uint32_t address(const void* object) { return nr::physics::rts_ptr_to_u32(object); }
 void* pointer(std::uint32_t value) { return reinterpret_cast<void*>(value); }
 
 void copy_forward(void* output, const void* input, std::uint32_t bytes) {

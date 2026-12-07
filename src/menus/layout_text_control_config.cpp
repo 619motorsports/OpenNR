@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_text_control_internal.h"
 
 #include "layout_bitmap_observer.h"
@@ -88,7 +89,7 @@ __declspec(noinline) std::uint32_t __fastcall seed_layout_text_control_key_00602
         }
     }
     if (!found) addr = storage + count;
-    if (addr != nullptr) return reinterpret_cast<std::uint32_t>(addr);
+    if (addr != nullptr) return nr::platform::ptr_to_u32(addr);
 
     auto cur_count = field<std::int32_t>(control, 0x291);
     const auto capacity = field<std::int32_t>(control, 0x295);
@@ -108,7 +109,7 @@ __declspec(noinline) std::uint32_t __fastcall seed_layout_text_control_key_00602
     auto* buf = field<std::uint8_t*>(control, 0x29D);
     if (buf + cur_count) buf[cur_count] = key;
     field<std::int32_t>(control, 0x291) = cur_count + 1;
-    return reinterpret_cast<std::uint32_t>(buf + cur_count);
+    return nr::platform::ptr_to_u32(buf + cur_count);
 }
 
 // Byte list descriptor: signed count/capacity/growth at +0/+4/+8, storage at +C.

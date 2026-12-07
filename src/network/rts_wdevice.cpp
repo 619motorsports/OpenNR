@@ -15,8 +15,10 @@ RtsDeviceHandle* RtsDeviceHandle::construct_10014c00() {
 
 // rts.dll 10014C10..10014C52. Publish the OS result in the original flags home.
 __declspec(noinline) std::uint32_t RtsDeviceHandle::open_10014c10(
-    const char*, std::uint32_t, void*, std::uint32_t) {
+    const char* filename_arg, std::uint32_t access_arg, void* security_arg, std::uint32_t flags_arg) {
     using Word = std::uint32_t;
+#ifdef _WIN32
+    (void)filename_arg; (void)access_arg; (void)security_arg; (void)flags_arg;
     auto* home = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word flags = home[3];
     const Word access = home[1];
@@ -28,6 +30,14 @@ __declspec(noinline) std::uint32_t RtsDeviceHandle::open_10014c10(
     auto* captured = reinterpret_cast<RtsFindHandle*>(this);
     captured->assign_10014d70(reinterpret_cast<void* const*>(const_cast<Word*>(home + 3)));
     return static_cast<Word>(captured->valid_10014d90());
+#else
+    HANDLE opened = ::CreateFileA(filename_arg, access_arg, 0,
+        reinterpret_cast<LPSECURITY_ATTRIBUTES>(security_arg), 3, flags_arg, nullptr);
+    auto* captured = reinterpret_cast<RtsFindHandle*>(this);
+    void* slot = opened;
+    captured->assign_10014d70(&slot);
+    return static_cast<Word>(captured->valid_10014d90());
+#endif
 }
 
 // rts.dll 10014C60..10014C91. Capture all seven words before the late handle query.

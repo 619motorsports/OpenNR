@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "physical_model_startup.h"
 #include "background_double_initialize.h"
 #include "background_double_pool_return.h"
@@ -28,9 +29,9 @@ void __cdecl construct_physical_models_004f55d0() {
         word(object,8)=0;
         word(object,4)=0;
         network::initialize_protected_storage_004f67d0(field);
-        word(field,8)=reinterpret_cast<U>(network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
-        word(field)=reinterpret_cast<U>(network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
-        word(field,4)=reinterpret_cast<U>(network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+        word(field,8)=nr::platform::ptr_to_u32(network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+        word(field)=nr::platform::ptr_to_u32(network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+        word(field,4)=nr::platform::ptr_to_u32(network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
         auto* key=reinterpret_cast<void*>(word<U>(field,8));
         network::refill_key_004f68c0(field,nullptr,key,4);
         key=reinterpret_cast<void*>(word<U>(field,8));
@@ -47,7 +48,7 @@ void __cdecl construct_physical_models_004f55d0() {
         word(object,0x131b)=0xffffffffu;
         word(object,0x131f)=0xffffffffu;
         for(U offset=0;offset<26*4;offset+=4)word(object,0x1327+offset)=0;
-        word(object)=reinterpret_cast<U>(&svcar_embedded_table_006f3dc4);
+        word(object)=nr::platform::ptr_to_u32(&svcar_embedded_table_006f3dc4);
     }
 }
 

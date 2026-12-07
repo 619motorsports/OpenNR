@@ -1,5 +1,5 @@
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error These functions require the extended x87 compiler rule.
 #endif
 NR_ASSERT_X87_80();
@@ -9,12 +9,23 @@ extern "C" const float coefficients[5] NR_MSVC_ALIAS(
     0x1.318000p9f,   0x1.b7a9fcp4f,   0x1.8c32cap1f,
     -0x1.a5119cp-6f, 0x1.d7dbf4p-11f,
 };
+#ifdef _WIN32
 extern "C" const unsigned char response_scale[] NR_MSVC_ALIAS(
     "?session_engine_response_scale_006f6f78@core@nr2003@@3QBEB");
 extern "C" const unsigned char response_drag[] NR_MSVC_ALIAS(
     "?session_engine_response_drag_006f6f74@core@nr2003@@3QBEB");
 extern "C" const unsigned char response_bias[] NR_MSVC_ALIAS(
     "?session_engine_response_bias_006ee350@core@nr2003@@3QBEB");
+#else
+namespace nr2003::core {
+extern const unsigned char session_engine_response_scale_006f6f78[];
+extern const unsigned char session_engine_response_drag_006f6f74[];
+extern const unsigned char session_engine_response_bias_006ee350[];
+}
+static const auto& response_scale = nr2003::core::session_engine_response_scale_006f6f78;
+static const auto& response_drag  = nr2003::core::session_engine_response_drag_006f6f74;
+static const auto& response_bias  = nr2003::core::session_engine_response_bias_006ee350;
+#endif
 namespace nr2003::core {
 long double __cdecl random_normal_005f56e0(unsigned) NR_MSVC_ALIAS(
     "?random_normal_005f56e0@core@nr2003@@YAXI@Z");

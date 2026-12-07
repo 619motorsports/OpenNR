@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "window_input_startup.h"
 
 namespace nr2003::core {
@@ -23,7 +24,7 @@ void __cdecl end_keyboard_input_005cffe0() {
 // Main 005D1260. Sample each toggle after the previous key updates.
 void __cdecl install_keyboard_input_005d1260() {
     window_input_word(input_keyboard_previous_00f5d4f4) = static_cast<std::uint32_t>(
-        SetWindowLongA(main_window_005f50b0(), GWL_WNDPROC, reinterpret_cast<LONG>(input_keyboard_callback_005d1320)));
+        SetWindowLongA(main_window_005f50b0(), GWL_WNDPROC, static_cast<LONG>(nr::platform::ptr_to_u32(input_keyboard_callback_005d1320))));
     if (GetKeyState(VK_CAPITAL) & 1) {
         press_input_key_005d0230(VK_CAPITAL);
         release_input_key_005d0320(VK_CAPITAL);

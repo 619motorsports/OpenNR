@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_old_small_heap.h"
 
 #pragma runtime_checks("", off)
@@ -6,9 +7,9 @@ namespace nr2003::core {
 // Main 006D24D5..006D2519. Clear the live byte before rereading the updated page count.
 __declspec(noinline) void __cdecl crt_old_small_heap_free_006d24d5(void* volatile input, void* volatile page_input, void* volatile cell_input) {
     using Word = std::uint32_t;
-    const Word header = reinterpret_cast<Word>(input);
-    const Word page = reinterpret_cast<Word>(page_input);
-    const Word reservation = reinterpret_cast<Word>(
+    const Word header = nr::platform::ptr_to_u32(input);
+    const Word page = nr::platform::ptr_to_u32(page_input);
+    const Word reservation = nr::platform::ptr_to_u32(
         reinterpret_cast<const volatile CrtOldSmallHeader*>(header)->reservation);
     const auto index = static_cast<std::int32_t>(page - reservation) >> 12;
     const Word record = header + static_cast<Word>(index) * 8u + 0x18u;

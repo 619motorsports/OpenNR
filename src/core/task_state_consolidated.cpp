@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "task_scheduler.h"
 #include "task_state_exchange.h"
 
@@ -95,7 +96,7 @@ void __cdecl timer_callback_005f7fc0() {
 namespace nr2003::core {
 namespace {
 volatile TaskStateRegistration& registration(std::uint32_t index) {
-    const auto base = reinterpret_cast<std::uint32_t>(task_state_registrations_00f72358);
+    const auto base = nr::platform::ptr_to_u32(task_state_registrations_00f72358);
     return *reinterpret_cast<volatile TaskStateRegistration*>(base + index * 13u);
 }
 }

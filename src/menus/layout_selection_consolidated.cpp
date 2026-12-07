@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_selection_group.h"
 #include <intrin.h>
 #include "core/task_state_exchange.h"
@@ -113,7 +114,7 @@ std::uint32_t __fastcall close_selection_group_0061b460(void* group, void*) {
             pump_detail::field<std::uint8_t>(list, 0x1d5) = 1;
             pump_detail::field<std::uint8_t>(list, 0x1d4) = 1;
             pump_detail::field<std::uint8_t>(list, 0x1d6) = 1;
-            return reinterpret_cast<std::uint32_t>(list);
+            return nr::platform::ptr_to_u32(list);
         }
     }
     return 0;
@@ -133,7 +134,7 @@ std::uint32_t __fastcall open_selection_group_0061b4b0(void* group, void*) {
             pump_detail::field<std::uint8_t>(list, 0x1d5) = 0;
             pump_detail::field<std::uint8_t>(list, 0x1d4) = 1;
             pump_detail::field<std::uint8_t>(list, 0x1d6) = 1;
-            return reinterpret_cast<std::uint32_t>(list);
+            return nr::platform::ptr_to_u32(list);
         }
     }
     return 0;
@@ -216,7 +217,7 @@ std::uint32_t __fastcall bind_file_list_text_control_00606400(void* list, void*,
     auto* const slot = pump_detail::field<void*>(list, 0x1b7);
     auto* const rows = pump_detail::field<void*>(slot, 0);
     pump_detail::field<void*>(rows, 0xab) = text_control;
-    return reinterpret_cast<std::uint32_t>(slot);
+    return nr::platform::ptr_to_u32(slot);
 }
 
 // Main 006070A0..006070AA.

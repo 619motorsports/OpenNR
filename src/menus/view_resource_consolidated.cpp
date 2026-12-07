@@ -170,7 +170,7 @@ __declspec(noinline) void __fastcall resize_child_view_resource_006138d0(void* r
 }
 
 // === src/menus/view_resource_invalidate.cpp ===
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86.
 #endif
 

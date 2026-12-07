@@ -215,7 +215,7 @@ inline std::uint32_t run_file_dialog_impl_00603460(void *dialog,
   void *const input = fd_field<void *>(dialog, 0x11c);
   fd_field<std::uint32_t>(dialog, 0x08) = 0xabcu; // default: Cancel
   run_window_dialog_00602f10(dialog, nullptr,
-                             reinterpret_cast<std::uint32_t>(input));
+                             nr::platform::ptr_to_u32(input));
 
   const std::uint32_t result = fd_field<std::uint32_t>(dialog, 0x08);
   if (result != 0xabeu)

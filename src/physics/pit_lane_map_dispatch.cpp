@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "pit_lane_query.h"
 #include "track_initialization.h"
@@ -43,7 +44,7 @@ float* __thiscall pit_lane_entry_00536280(void* receiver, std::int32_t index) {
 
 // Main 005362D0..005362F2, 35 bytes. Keep the native wrapped segment address and actual backend call.
 __declspec(noinline) float* __thiscall PitLaneMap::special_entry_005362d0(std::int32_t index) {
-    const auto self = reinterpret_cast<std::uint32_t>(this);
+    const auto self = nr::platform::ptr_to_u32(this);
     const auto requested = *reinterpret_cast<const volatile std::int32_t*>(&index);
     const auto segment = requested < 0 ? *reinterpret_cast<const volatile std::uint32_t*>(self + 8u)
                                       : static_cast<std::uint32_t>(requested);

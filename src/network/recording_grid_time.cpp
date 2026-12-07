@@ -1,5 +1,5 @@
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This unit requires the extended x87 compiler rule.
 #endif
 
@@ -40,7 +40,11 @@ namespace {
 
 template <class T = std::uint32_t>
 volatile T& grid_cell(std::uintptr_t base, std::uint32_t offset = 0) {
+#ifdef _WIN32
     struct [[gnu::packed, gnu::may_alias]] Cell { T value; };
+#else
+    struct [[gnu::may_alias]] Cell { T value; };
+#endif
     return reinterpret_cast<volatile Cell*>(base + offset)->value;
 }
 

@@ -6,7 +6,7 @@
 using nr2003::core::compare_n_006c4fe0;
 using nr2003::core::copy_n_006c4b00;
 
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error The texture key uses the Win32 MSVC ABI.
 #endif
 

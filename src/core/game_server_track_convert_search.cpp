@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "game_server_track_convert.h"
 #include "x87_trig.h"
@@ -372,7 +373,7 @@ __declspec(noinline) Word __cdecl search_track_position_005144fa(
     if (clamped) segment_index = home[best_or_inverse_width];
 
     for (;;) {
-        const Record row{reinterpret_cast<Word>(segment_base) + segment_index * segment_stride};
+        const Record row{nr::platform::ptr_to_u32(segment_base) + segment_index * segment_stride};
         Projection point;
         project(row, home, point);
         const unsigned start_side = compare(binding_load_float(point.along), zero);

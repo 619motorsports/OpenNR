@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "session_collision_link_lifetime.h"
 #include "session_collision_primitive_delete.h"
 #include "core/background_state_release.h"
@@ -12,7 +13,7 @@ using core::integer_lifecycle_detail::word;
 static void *__fastcall delete_collision_part_base_00434840(void *self, void *,
                                                             U flags) {
   const std::uint8_t mode = reinterpret_cast<const volatile std::uint8_t &>(flags);
-  word(self) = reinterpret_cast<U>(collision_part_base_table_006ee620);
+  word(self) = nr::platform::ptr_to_u32(collision_part_base_table_006ee620);
   if (mode & 1u)
     memory_free_005cfccc(self);
   return self;
@@ -28,7 +29,7 @@ const void* const collision_part_base_table_006ee620[4] = {
 static __forceinline void *delete_collision_primitive(void *self,
                                                       std::uint8_t mode) {
   // Both the mode read in the caller and this table store are volatile.
-  word(self) = reinterpret_cast<U>(collision_base_table_006ee630);
+  word(self) = nr::platform::ptr_to_u32(collision_base_table_006ee630);
   if (mode & 1u)
     memory_free_005cfccc(self);
   return self;

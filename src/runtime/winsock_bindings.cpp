@@ -2,6 +2,20 @@
 #include "network/socket_lifecycle.h"
 #include "winsock_legacy.h"
 
+#ifndef _WIN32
+extern "C" {
+int WSAAPI nr2003_setsockopt(SOCKET s, int level, int optname, const char* optval, int optlen) {
+    return ::setsockopt(s, level, optname, optval, static_cast<socklen_t>(optlen));
+}
+int WSAAPI nr2003_recvfrom(SOCKET s, char* buf, int len, int flags, sockaddr* from, int* fromlen) {
+    socklen_t slen = fromlen ? static_cast<socklen_t>(*fromlen) : 0;
+    int r = static_cast<int>(::recvfrom(s, buf, static_cast<size_t>(len), flags, from, fromlen ? &slen : nullptr));
+    if (fromlen) *fromlen = static_cast<int>(slen);
+    return r;
+}
+}
+#endif
+
 // Main 006C3776..006C37DB: forward the original packets without a frame.
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)

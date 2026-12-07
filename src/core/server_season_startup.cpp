@@ -461,8 +461,8 @@ constexpr auto *track_model_profile_bank =
     server_zero_state_00760000 + (0x00bd13f8 - 0x00760000);
 constexpr auto *track_model_profile_end =
     track_model_profile_bank + 51 * track_model_profile_stride;
-static_assert(track_model_profile_end ==
-              server_zero_state_00760000 + (0x00bd350a - 0x00760000));
+NR_ASSERT_LAYOUT_32((track_model_profile_end ==
+              server_zero_state_00760000 + (0x00bd350a - 0x00760000)), "32-bit track model profile end");
 
 // 00525660
 void initialize_track_model_profiles() {

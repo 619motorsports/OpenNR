@@ -13,7 +13,11 @@ namespace {
 using namespace nr2003::core;
 using Word = std::uint32_t;
 typedef Word PackedWord __attribute__((aligned(1), may_alias));
+#ifdef _WIN32
 struct [[gnu::packed, gnu::may_alias]] PackedSingle { float value; };
+#else
+struct [[gnu::may_alias]] PackedSingle { float value; };
+#endif
 
 template<class T>
 __forceinline T* at(T* base, Word offset) {

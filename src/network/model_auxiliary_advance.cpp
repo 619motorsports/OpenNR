@@ -10,7 +10,7 @@
 #include <atomic>
 #include <cstring>
 
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error The auxiliary advance path requires the extended x87 rule.
 #endif
 #pragma STDC FENV_ACCESS ON

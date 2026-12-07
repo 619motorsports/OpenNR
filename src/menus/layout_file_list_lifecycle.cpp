@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_file_list_lifecycle.h"
 #include "application_profile.h"
 #include <intrin.h>
@@ -7,7 +8,7 @@ namespace nr2003::menus {
 // Main 00604DD0..00604EEF. Sizing callbacks preserve captured geometry and late observer reads.
 __declspec(noinline) void __fastcall resize_file_list_rows_00604dd0(void* list, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word previous = *reinterpret_cast<const volatile Word*>(self + 0x63u);
     const Word right = *reinterpret_cast<const volatile Word*>(self + 0x10u);
     const Word left = *reinterpret_cast<const volatile Word*>(self + 8u);
@@ -72,7 +73,7 @@ __declspec(noinline) void __fastcall resize_file_list_rows_00604dd0(void* list, 
 // Main 00605510..006055E0 reloads each live vector after callbacks.
 __declspec(noinline) std::uint32_t __fastcall clear_file_list_rows_00605510(void* list, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     Word count = *reinterpret_cast<const volatile Word*>(self + 0x6Fu);
     while (static_cast<std::int32_t>(count) > 0) {
         const Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x7Bu);
@@ -149,10 +150,10 @@ std::uint32_t __fastcall resize_file_list_scrollbar_005fecf0(void* scrollbar, vo
 // Main 00606320..006063A0. Buffer fields remain live across deleting callbacks.
 __declspec(noinline) void __fastcall dispose_file_list_00606320(void* list, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const auto owned = *reinterpret_cast<const volatile std::uint8_t*>(self + 0x16u);
-    *reinterpret_cast<volatile Word*>(self) = reinterpret_cast<Word>(layout_file_list_table_006f97e0);
-    *reinterpret_cast<volatile Word*>(self + 0x1B2u) = reinterpret_cast<Word>(layout_file_list_link_table_006f97dc);
+    *reinterpret_cast<volatile Word*>(self) = nr::platform::ptr_to_u32(layout_file_list_table_006f97e0);
+    *reinterpret_cast<volatile Word*>(self + 0x1B2u) = nr::platform::ptr_to_u32(layout_file_list_link_table_006f97dc);
     if (owned != 0) {
         const Word child = *reinterpret_cast<const volatile Word*>(self + 0x12u);
         if (child != 0) {
@@ -182,7 +183,7 @@ __declspec(noinline) void __fastcall dispose_file_list_00606320(void* list, void
 // Main 006063B0..006063D0 reloads the table after clearing the child.
 __declspec(noinline) std::uint32_t __fastcall clear_file_list_control_006063b0(void* list, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word slot = *reinterpret_cast<const volatile Word*>(self + 0x1B7u);
     const Word child = *reinterpret_cast<const volatile Word*>(slot);
     clear_file_list_rows_00605510(reinterpret_cast<void*>(child), nullptr);
@@ -194,7 +195,7 @@ __declspec(noinline) std::uint32_t __fastcall clear_file_list_control_006063b0(v
 }
 // Main 00607040..0060704A. The linked list receiver remains a late DWORD read.
 __declspec(noinline) std::uint32_t __fastcall clear_scroll_list_control_00607040(void* group, void*) {
-    const auto list = *reinterpret_cast<const volatile std::uint32_t*>(reinterpret_cast<std::uint32_t>(group) + 0x9C9u);
+    const auto list = *reinterpret_cast<const volatile std::uint32_t*>(nr::platform::ptr_to_u32(group) + 0x9C9u);
     return clear_file_list_control_006063b0(reinterpret_cast<void*>(list), nullptr);
 }
 // Main 00607310..00607331 reads the original flag BYTE after disposal.

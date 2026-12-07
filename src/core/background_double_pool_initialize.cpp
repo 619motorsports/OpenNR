@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 #include "background_double_initialize.h"
@@ -6,7 +7,7 @@ namespace nr2003::core {
 namespace {
 using U=std::uint32_t;
 template<class T=U> volatile T& field(void* p,U offset=0) {
-    return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p)+offset);
 }
 }
 namespace double_initialize_detail {

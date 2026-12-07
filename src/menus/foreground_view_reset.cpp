@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #pragma runtime_checks("", off)
 #include "foreground_view_reset.h"
 #include "menus/view_manager_pump.h"
@@ -19,7 +20,7 @@ __declspec(noinline) std::uint32_t __cdecl restore_view_overlay_006104d0() {
         *reinterpret_cast<volatile std::uint8_t*>(registry_overlay_guard_007564d1) = 1;
     }
     get_view_registry_00610890();
-    return reinterpret_cast<std::uint32_t>(invalidate_primary_registry_00611930());
+    return nr::platform::ptr_to_u32(invalidate_primary_registry_00611930());
 }
 }
 

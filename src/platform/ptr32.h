@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
+#include <type_traits>
 #include <unordered_map>
 #include <vector>
 
@@ -140,12 +141,18 @@ private:
 
 } // namespace detail
 
-inline std::uint32_t ptr_to_u32(const void* ptr) {
+template <typename T, std::enable_if_t<std::is_pointer_v<T>, int> = 0>
+inline std::uint32_t ptr_to_u32(T ptr) {
     if constexpr (sizeof(void*) == 4) {
         return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(ptr));
     } else {
-        return detail::Ptr32Table::instance().encode(ptr);
+        return detail::Ptr32Table::instance().encode(
+            reinterpret_cast<const void*>(reinterpret_cast<std::uintptr_t>(ptr)));
     }
+}
+
+inline std::uint32_t ptr_to_u32(std::nullptr_t) noexcept {
+    return 0u;
 }
 
 template <typename T = void>
@@ -154,6 +161,15 @@ inline T* u32_to_ptr(std::uint32_t token) {
         return reinterpret_cast<T*>(static_cast<std::uintptr_t>(token));
     } else {
         return reinterpret_cast<T*>(detail::Ptr32Table::instance().decode(token));
+    }
+}
+
+template <typename Fn>
+inline Fn u32_to_fn(std::uint32_t token) {
+    if constexpr (sizeof(void*) == 4) {
+        return reinterpret_cast<Fn>(static_cast<std::uintptr_t>(token));
+    } else {
+        return reinterpret_cast<Fn>(detail::Ptr32Table::instance().decode(token));
     }
 }
 

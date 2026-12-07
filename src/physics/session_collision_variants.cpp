@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "core/session_model_geometry.h"
 #include "session_collision_helpers.h"
 #include <intrin.h>
@@ -32,7 +33,7 @@ SESSION_MODEL_PROFILE(initialize_collision_variant_a_00575810,
       self, nullptr, x, y, z, radius, 0, fifth, sixth);
   const U value = home[6];
   *reinterpret_cast<volatile U *>(self) =
-      reinterpret_cast<U>(SESSION_MODEL_PROFILE(
+      nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(
           collision_variant_a_table_006f60b4,
           physics::server_collision_variant_a_table_006f50b4));
   *reinterpret_cast<volatile U *>(static_cast<std::uint8_t *>(self) + 0x41) =
@@ -59,7 +60,7 @@ SESSION_MODEL_PROFILE(initialize_collision_variant_b_00575850,
       self, nullptr, x, y, z, radius, 0, fifth, sixth);
   const U value = home[6];
   *reinterpret_cast<volatile U *>(self) =
-      reinterpret_cast<U>(SESSION_MODEL_PROFILE(
+      nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(
           collision_variant_b_table_006f60cc,
           physics::server_collision_variant_b_table_006f50cc));
   *reinterpret_cast<volatile U *>(static_cast<std::uint8_t *>(self) + 0x41) =

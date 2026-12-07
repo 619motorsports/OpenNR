@@ -4,7 +4,7 @@
 #include "menus/audio_backend_dispatch.h"
 #include "network/model_auxiliary_math.h"
 
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error Car sample integration requires the extended x87 rule.
 #endif
 #pragma STDC FENV_ACCESS ON

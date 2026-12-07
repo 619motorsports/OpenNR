@@ -1,5 +1,51 @@
 #include "../core/scope_exit.h"
 #include "../platform/msvc_alias.h"
+#ifndef _WIN32
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+
+namespace nr::graphics {
+namespace {
+using Word = std::uint32_t;
+struct UnixThreadData {
+    std::uint32_t raw[0x74 / 4];
+};
+thread_local UnixThreadData unix_thread_data{};
+} // namespace
+
+extern "C" std::int32_t __cdecl rendserv_crt_initialize_heap_1002e344(std::int32_t) { return 1; }
+extern "C" void __cdecl rendserv_crt_destroy_heap_1002e3a1() {}
+extern "C" void* __cdecl rendserv_crt_allocate_1002a7cf(Word size) {
+    return std::malloc(size == 0 ? 1u : static_cast<std::size_t>(size));
+}
+extern "C" Word __cdecl rendserv_crt_allocation_size_1002a6e1(void*) { return 0; }
+extern "C" void __cdecl rendserv_crt_free_100307e5(void* allocation) { std::free(allocation); }
+extern "C" void* __cdecl rendserv_crt_reallocate_1002a3b2(void* allocation, Word size) {
+    if (!allocation) return rendserv_crt_allocate_1002a7cf(size);
+    if (size == 0) {
+        std::free(allocation);
+        return nullptr;
+    }
+    return std::realloc(allocation, static_cast<std::size_t>(size));
+}
+extern "C" void* __cdecl rendserv_crt_callocate_1002c914(Word count, Word bytes) {
+    const std::size_t total = static_cast<std::size_t>(count) * static_cast<std::size_t>(bytes);
+    return std::calloc(1, total == 0 ? 1u : total);
+}
+extern "C" std::int32_t __cdecl rendserv_crt_init_tls_1002dc0b() { return 1; }
+extern "C" void __cdecl rendserv_crt_delete_tls_1002dc5f() {}
+extern "C" void* __cdecl rendserv_crt_get_thread_data_1002dc90() { return &unix_thread_data; }
+extern "C" std::int32_t* __cdecl rendserv_crt_errno_10032ffb() {
+    return reinterpret_cast<std::int32_t*>(&unix_thread_data.raw[2]);
+}
+extern "C" std::uint32_t* __cdecl rendserv_crt_doserrno_10033004() {
+    return &unix_thread_data.raw[3];
+}
+extern "C" void __cdecl rendserv_crt_free_thread_data_1002dcf7(void*) {}
+} // namespace nr::graphics
+#else
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -1048,3 +1094,4 @@ extern "C" void __cdecl rendserv_crt_free_thread_data_1002dcf7(void* record) {
     TlsSetValue(tls_index_1003f2a0, nullptr);
 }
 } // namespace nr::graphics
+#endif

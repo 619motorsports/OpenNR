@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_scroll_interface.h"
 #include "layout_radio_group.h"
 #include "layout_selection_group.h"
@@ -21,7 +22,7 @@ namespace nr2003::menus {
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)
 __declspec(noinline) void* __fastcall destroy_scroll_group_00607360(void* group, void*, std::uint32_t) {
-    const auto address = reinterpret_cast<std::uint32_t>(group);
+    const auto address = nr::platform::ptr_to_u32(group);
     const auto* const flag = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
     dispose_layout_group_0060a0b0(group, nullptr);
     if ((*flag & 1u) != 0 && address != 0) mem_free_005cfccc(reinterpret_cast<void*>(address));
@@ -35,7 +36,7 @@ __declspec(noinline) void* __fastcall destroy_scroll_group_00607360(void* group,
 __declspec(noinline) std::uint32_t __fastcall configure_scroll_group_child_006072a0(void* group, void*) {
     using Word = std::uint32_t;
     using Configure = Word (__fastcall*)(void*, void*, Word, Word, Word);
-    const Word self = reinterpret_cast<Word>(group);
+    const Word self = nr::platform::ptr_to_u32(group);
     const Word table = *reinterpret_cast<const volatile Word*>(self);
     const Word child = *reinterpret_cast<const volatile Word*>(self + 0x1adu);
     const Word method = *reinterpret_cast<const volatile Word*>(table + 0x90u);
@@ -72,7 +73,7 @@ __declspec(noinline) std::uint32_t __fastcall forward_scroll_group_event_0060712
     void* group, void*, std::uint32_t, void*, std::uint32_t, std::uint32_t) {
     using Word = std::uint32_t;
     using Notify = Word (__fastcall*)(void*, Word, Word, Word, Word);
-    const Word self = reinterpret_cast<Word>(group);
+    const Word self = nr::platform::ptr_to_u32(group);
     const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word sender = homes[1];
     const Word configured = *reinterpret_cast<const volatile Word*>(self + 0x9c9u);
@@ -101,7 +102,7 @@ __declspec(noinline) std::uint32_t __fastcall propagate_scroll_group_range_00607
         std::uint64_t value;
         struct { Word eax, edx; } words;
     } output;
-    const Word self = reinterpret_cast<Word>(group);
+    const Word self = nr::platform::ptr_to_u32(group);
     const auto* const homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word context = homes[0];
     const Word first = homes[1];

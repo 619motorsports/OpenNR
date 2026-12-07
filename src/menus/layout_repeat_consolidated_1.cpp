@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_repeat_values.h"
 #include "application_profile.h"
 #include "layout_repeat_button.h"
@@ -64,7 +65,7 @@ void* __fastcall initialize_repeat_button_values_005ff0b0(
         if (mem_allocate_005cfce4(&allocated, 0x4B) && allocated) {
             sprite = initialize_repeat_button_sprite_005fed20(
                 allocated, nullptr, x, y,
-                reinterpret_cast<std::uint32_t>(res0),
+                nr::platform::ptr_to_u32(res0),
                 static_cast<std::uint32_t>(max_w),
                 static_cast<std::uint32_t>(max_h));
         }
@@ -243,7 +244,7 @@ void* __fastcall initialize_layout_control_005fed90(void* control, void*, Layout
                 allocated, nullptr,
                 field<std::uint32_t>(record, 0x104),
                 field<std::uint32_t>(record, 0x108),
-                reinterpret_cast<std::uint32_t>(res0),
+                nr::platform::ptr_to_u32(res0),
                 static_cast<std::uint32_t>(max_w),
                 static_cast<std::uint32_t>(max_h));
         }
@@ -366,7 +367,7 @@ std::uint32_t __fastcall repeat_button_value_005ffb30(void* control, void*) {
 std::uint32_t __fastcall repeat_button_range_005ffb40(void* control, void*, std::uint32_t* out) {
     out[0] = pump_detail::field<std::uint32_t>(control, 0x1BE);
     out[1] = pump_detail::field<std::uint32_t>(control, 0x1C2);
-    return reinterpret_cast<std::uint32_t>(out);
+    return nr::platform::ptr_to_u32(out);
 }
 
 // Main 005FFB60 returns 1 if value is within [min, max].

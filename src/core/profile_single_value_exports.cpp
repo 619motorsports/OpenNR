@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "core/season_profile_fields.h"
 #define NR2003_SINGLE_DEFINING_ROOTS
@@ -6,7 +7,7 @@
 #include <intrin.h>
 #include <type_traits>
 
-#if !defined(__clang__) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(__clang__) || !defined(_M_IX86))
 #error Use Clang i386 for the native thiscall entries and COFF symbol names.
 #endif
 
@@ -171,6 +172,13 @@ const void* float_table() {
 }
 
 #define SINGLE_LABEL NR2003_SINGLE_METHOD
+#if defined(_WIN32) && defined(__i386__)
+#define NR_SINGLE_ASM(cname, msvc_label) NR_MSVC_ALIAS(msvc_label)
+#elif defined(__APPLE__)
+#define NR_SINGLE_ASM(cname, msvc_label) __asm__("_" cname)
+#else
+#define NR_SINGLE_ASM(cname, msvc_label) __asm__(cname)
+#endif
 #define SINGLE_CONFIGURATION NR2003_SINGLE_CONFIG
 #define SINGLE_METHODS(suffix, type, tag, type_code, format) \
     using Profile_##suffix = SingleValue<type>; \
@@ -178,45 +186,45 @@ const void* float_table() {
     NR_ASSERT_LAYOUT_32((offsetof(Profile_##suffix, destination) == 0x22), ""); \
     NR_ASSERT_LAYOUT_32((offsetof(Profile_##suffix, parsed_value) == 0x26 + sizeof(type)), ""); \
     const char* __thiscall live_##suffix(Profile_##suffix*, char*, Word) \
-        NR_MSVC_ALIAS(SINGLE_LABEL("ValueStringRep", tag, "UAEQBDPADI@Z")); \
+        NR_SINGLE_ASM("single_live_" #suffix, SINGLE_LABEL("ValueStringRep", tag, "UAEQBDPADI@Z")); \
     const char* __thiscall live_##suffix(Profile_##suffix* profile, char* output, Word size) { \
         return size < 20 ? nullptr : string_rep(output, format, *profile->destination); \
     } \
     const char* __thiscall saved_##suffix(Profile_##suffix*, char*, Word) \
-        NR_MSVC_ALIAS(SINGLE_LABEL("DefaultStringRep", tag, "UAEQBDPADI@Z")); \
+        NR_SINGLE_ASM("single_saved_" #suffix, SINGLE_LABEL("DefaultStringRep", tag, "UAEQBDPADI@Z")); \
     const char* __thiscall saved_##suffix(Profile_##suffix* profile, char* output, Word size) { \
         return size < 20 ? nullptr : string_rep(output, format, profile->default_value); \
     } \
     const char* __thiscall parsed_##suffix(Profile_##suffix*, char*, Word) \
-        NR_MSVC_ALIAS(SINGLE_LABEL("ParsedStringRep", tag, "UAEQBDPADI@Z")); \
+        NR_SINGLE_ASM("single_parsed_" #suffix, SINGLE_LABEL("ParsedStringRep", tag, "UAEQBDPADI@Z")); \
     const char* __thiscall parsed_##suffix(Profile_##suffix* profile, char* output, Word size) { \
         return size < 20 ? nullptr : string_rep(output, format, profile->parsed_value); \
     } \
     Word __thiscall equal_##suffix(Profile_##suffix*) \
-        NR_MSVC_ALIAS(SINGLE_LABEL("ValueEqualsDefault", tag, "UAE_NXZ")); \
+        NR_SINGLE_ASM("single_equal_" #suffix, SINGLE_LABEL("ValueEqualsDefault", tag, "UAE_NXZ")); \
     Word __thiscall equal_##suffix(Profile_##suffix* profile) { return equals_default(profile); } \
     void __thiscall reset_##suffix(Profile_##suffix*) \
-        NR_MSVC_ALIAS(SINGLE_LABEL("ResetDefaultValue", tag, "UAEXXZ")); \
+        NR_SINGLE_ASM("single_reset_" #suffix, SINGLE_LABEL("ResetDefaultValue", tag, "UAEXXZ")); \
     void __thiscall reset_##suffix(Profile_##suffix* profile) { copy_value(profile->default_value, *profile->destination); } \
     void __thiscall restore_##suffix(Profile_##suffix*) \
-        NR_MSVC_ALIAS(SINGLE_LABEL("RestoreDefault", tag, "UAEXXZ")); \
+        NR_SINGLE_ASM("single_restore_" #suffix, SINGLE_LABEL("RestoreDefault", tag, "UAEXXZ")); \
     void __thiscall restore_##suffix(Profile_##suffix* profile) { copy_value(*profile->destination, profile->default_value); } \
     Word __thiscall set_##suffix(Profile_##suffix*, char*, Word) \
-        NR_MSVC_ALIAS(SINGLE_LABEL("SetValue", tag, "UAEXPAD_N@Z")); \
+        NR_SINGLE_ASM("single_set_" #suffix, SINGLE_LABEL("SetValue", tag, "UAEXPAD_N@Z")); \
     __declspec(noinline) Word __thiscall set_##suffix(Profile_##suffix* profile, char*, Word) { \
         auto* homes = static_cast<int*>(_AddressOfReturnAddress()) + 1; \
         auto* input = *reinterpret_cast<char* const volatile*>(homes); \
         return set_value(profile, input, format, homes, reinterpret_cast<const volatile std::uint8_t*>(homes + 1)); \
     } \
     Word __thiscall initialize_##suffix(Profile_##suffix*, int, const char*, const char*, const char*, type*, int, int) \
-        NR_MSVC_ALIAS(SINGLE_LABEL("Initialize", tag, "UAEX" SINGLE_CONFIGURATION(type_code))); \
+        NR_SINGLE_ASM("single_initialize_" #suffix, SINGLE_LABEL("Initialize", tag, "UAEX" SINGLE_CONFIGURATION(type_code))); \
     __declspec(noinline) Word __thiscall initialize_##suffix(Profile_##suffix* profile, int file, const char* section, \
         const char* key, const char* description, type*, int save, int save_default) { \
         auto* homes = static_cast<type* const volatile*>(_AddressOfReturnAddress()) + 1; \
         single_base_initialize(&profile->value, file, section, key, description, save, save_default); \
         auto* output = homes[4]; \
         initialize_payload(profile, output); \
-        return reinterpret_cast<Word>(output); \
+        return nr::platform::ptr_to_u32(output); \
     }
 
 SINGLE_METHODS(integer, int, "HUINT", "H", int_format)
@@ -285,7 +293,7 @@ SINGLE_TABLE(DOUBLE_TABLE, double, double);
 
 #define SINGLE_DEFAULT_CTOR(suffix, tag, table) \
     Profile_##suffix* __thiscall default_construct_##suffix(Profile_##suffix*) \
-        NR_MSVC_ALIAS(NR2003_SINGLE_DEFAULT_CTOR(tag)); \
+        NR_SINGLE_ASM("single_construct_default_" #suffix, NR2003_SINGLE_DEFAULT_CTOR(tag)); \
     Profile_##suffix* __thiscall default_construct_##suffix(Profile_##suffix* profile) { \
         clear_profile_startup_fields(*reinterpret_cast<ProfileStartupWords*>(&profile->value)); \
         install_table(profile->value, table); \

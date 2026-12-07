@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "physical_model_tree_operations.h"
 #include "physical_model_tree_pool_access.h"
 #include "physical_model_tree_cleanup.h"
@@ -44,13 +45,13 @@ void rotate_right(U node) {
 
 // Main 005196B0 and 005196D0, 19 bytes each. Copies remain sequential under overlap.
 void* __fastcall copy_physical_tree_value_005196b0(void* object,void*,const void* source) {
-    const U input=reinterpret_cast<U>(source),output=reinterpret_cast<U>(object);
+    const U input=nr::platform::ptr_to_u32(source),output=nr::platform::ptr_to_u32(object);
     word(output)=word(input);
     word(output,4)=word(input,4);
     return object;
 }
 void* __fastcall copy_physical_tree_key_005196d0(void* object,void*,const void* source) {
-    const U input=reinterpret_cast<U>(source),output=reinterpret_cast<U>(object);
+    const U input=nr::platform::ptr_to_u32(source),output=nr::platform::ptr_to_u32(object);
     word(output)=word(input);
     word(output,4)=word(input,4);
     return object;
@@ -58,18 +59,18 @@ void* __fastcall copy_physical_tree_key_005196d0(void* object,void*,const void* 
 
 // Main 005197F0 and 00519800, 12 bytes each. Return the actual output pointer.
 void* __fastcall physical_tree_end_005197f0(void* object,void*,void* output) {
-    word(reinterpret_cast<U>(output))=reinterpret_cast<U>(object)+4u;
+    word(nr::platform::ptr_to_u32(output))=nr::platform::ptr_to_u32(object)+4u;
     return output;
 }
 void* __fastcall physical_tree_end_00519800(void* object,void*,void* output) {
-    word(reinterpret_cast<U>(output))=reinterpret_cast<U>(object)+4u;
+    word(nr::platform::ptr_to_u32(output))=nr::platform::ptr_to_u32(object)+4u;
     return output;
 }
 
 // Main 00519810, 103 bytes. The second key word uses a signed comparison.
 void* __fastcall find_physical_tree_node_00519810(void* object,void*,void*,const void*) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    const U tree=reinterpret_cast<U>(object);
+    const U tree=nr::platform::ptr_to_u32(object);
     U cursor=word(tree,12),found=0;
     if(cursor) {
         const U key=home[1];
@@ -108,12 +109,12 @@ void* __fastcall find_physical_tree_node_00519810(void* object,void*,void*,const
 // Main 00519AC0, 42 bytes. AL changes without clearing the upper result bytes.
 U __fastcall compare_physical_tree_payload_00519ac0(const void* left,void*,const void*) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    U result=word(reinterpret_cast<U>(left));
+    U result=word(nr::platform::ptr_to_u32(left));
     const U right=home[0];
     const U other=word(right);
     if(result<other)return (result&0xffffff00u)|1u;
     if(result>other)return result&0xffffff00u;
-    result=word(reinterpret_cast<U>(left),4);
+    result=word(nr::platform::ptr_to_u32(left),4);
     const U second=word(right,4);
     const U less=static_cast<std::int32_t>(result)<static_cast<std::int32_t>(second);
     return (result&0xffffff00u)|less;
@@ -122,11 +123,11 @@ U __fastcall compare_physical_tree_payload_00519ac0(const void* left,void*,const
 // Main 00519880, 574 bytes. Public words remain live across the actual helpers.
 void* __fastcall insert_physical_tree_node_00519880(void* object,void*,void**,const void*) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    const U tree=reinterpret_cast<U>(object);
-    const U cells=reinterpret_cast<U>(acquire_tree_pool_storage_00519ca0());
-    const U node=reinterpret_cast<U>(pop_tree_pool_cell_00519af0(
+    const U tree=nr::platform::ptr_to_u32(object);
+    const U cells=nr::platform::ptr_to_u32(acquire_tree_pool_storage_00519ca0());
+    const U node=nr::platform::ptr_to_u32(pop_tree_pool_cell_00519af0(
         reinterpret_cast<void*>(cells+0x4800),nullptr,0x20,1,
-        reinterpret_cast<U>(menus::node_allocation_name_0073473c)));
+        nr::platform::ptr_to_u32(menus::node_allocation_name_0073473c)));
     if(!node) {
         const U output=home[0];
         word(output)=tree+4;
@@ -207,7 +208,7 @@ void* __fastcall insert_physical_tree_node_00519880(void* object,void*,void**,co
 // Main 00519B10, 237 bytes. The node home is not read for an empty tree.
 void* __fastcall erase_physical_tree_node_00519b10(void* object,void*,void**,void*) {
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
-    const U tree=reinterpret_cast<U>(object);
+    const U tree=nr::platform::ptr_to_u32(object);
     if(!word(tree)) {
         const U output=home[0];
         word(output)=tree+4;
@@ -216,7 +217,7 @@ void* __fastcall erase_physical_tree_node_00519b10(void* object,void*,void**,voi
     const U node=home[1];
     U successor=word(node,12);
     if(successor) {
-        successor=reinterpret_cast<U>(menus::bff_minimum_004712e0(
+        successor=nr::platform::ptr_to_u32(menus::bff_minimum_004712e0(
             reinterpret_cast<menus::ResourceNodeBase*>(successor)));
     }else {
         successor=word(node,4);
@@ -241,19 +242,19 @@ void* __fastcall erase_physical_tree_node_00519b10(void* object,void*,void**,voi
         register_exit_006c4f40(finish_physical_model_tree_pool_00519d10);
         const auto second=tree_pool_allocation_guard_00fa9d51;
         if(!(second&1u)) {
-            word(reinterpret_cast<U>(pool),4)=reinterpret_cast<U>(physical_model_tree_cells_00fa9d60);
+            word(nr::platform::ptr_to_u32(pool),4)=nr::platform::ptr_to_u32(physical_model_tree_cells_00fa9d60);
             tree_pool_allocation_guard_00fa9d51=second|1u;
-            word(reinterpret_cast<U>(pool),8)=0x4800;
-            word(reinterpret_cast<U>(pool),12)=0x20;
+            word(nr::platform::ptr_to_u32(pool),8)=0x4800;
+            word(nr::platform::ptr_to_u32(pool),12)=0x20;
             initialize_physical_model_tree_pool_00519c50(pool);
             register_exit_006c4f40(finish_physical_model_tree_pool_00519d10);
         }
     }
     auto* pool=&physical_model_tree_pool_00fae560;
-    const U previous=word(reinterpret_cast<U>(pool));
+    const U previous=word(nr::platform::ptr_to_u32(pool));
     word(node)=previous;
     const U output=home[0];
-    word(reinterpret_cast<U>(pool))=node;
+    word(nr::platform::ptr_to_u32(pool))=node;
     word(output)=successor;
     return reinterpret_cast<void*>(output);
 }

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "audio_backend_dispatch.h"
 #include <intrin.h>
 
@@ -32,7 +33,7 @@ __declspec(noinline) std::uint32_t __cdecl transform_listener_vector_005f6dc0(fl
     const U output=home[0];
     const U matrix=home[1];
     float scratch[3];
-    const U destination=output==input?reinterpret_cast<U>(scratch):output;
+    const U destination=output==input?nr::platform::ptr_to_u32(scratch):output;
     auto* target=reinterpret_cast<float*>(destination);
     auto* m=reinterpret_cast<const volatile float*>(matrix);
     auto* v=reinterpret_cast<const volatile float*>(input);

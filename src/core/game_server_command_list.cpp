@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "game_server_command_list.h"
 #include "crt_startup.h"
@@ -34,7 +35,7 @@ template<class T=std::uint32_t> volatile T& field(void* base,std::uint32_t offse
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(base)+offset);
 }
 void* pointer(std::uint32_t value) {return reinterpret_cast<void*>(value);}
-std::uint32_t address(const void* value) {return reinterpret_cast<std::uint32_t>(value);}
+std::uint32_t address(const void* value) {return nr::platform::ptr_to_u32(value);}
 std::uint32_t length(const char* text) {
     std::uint32_t remaining=UINT32_MAX;
     while (remaining) {--remaining;if (!*reinterpret_cast<const volatile std::uint8_t*>(text++)) break;}

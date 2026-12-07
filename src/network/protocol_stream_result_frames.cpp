@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "protocol_stream.h"
 #include "core/game_server_view_selection.h"
@@ -19,9 +20,9 @@ __declspec(noinline) std::uint32_t __fastcall delete_ref_count_0062bf70(
     void* object, void*, std::uint32_t) {
     const auto* flag = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
     const bool release = (*flag & 1u) != 0;
-    *static_cast<volatile std::uint32_t*>(object) = reinterpret_cast<std::uint32_t>(protocol_stream_view_006fc674);
+    *static_cast<volatile std::uint32_t*>(object) = nr::platform::ptr_to_u32(protocol_stream_view_006fc674);
     if (release) delete_no_track_object_00401cf0(object);
-    return reinterpret_cast<std::uint32_t>(object);
+    return nr::platform::ptr_to_u32(object);
 }
 }
 
@@ -117,7 +118,7 @@ const BufferTables buffer_tables_006fcb54{
 // Main 0064DEF0, 144 bytes. Keep native publication order and unwind table reset.
 __declspec(noinline) std::uint32_t __fastcall construct_protocol_result_0064def0(void* object,void*,std::uint32_t,std::uint32_t,std::uint32_t) {
  using U=std::uint32_t;
- const U self=reinterpret_cast<U>(object);
+ const U self=nr::platform::ptr_to_u32(object);
  auto* home=static_cast<const volatile U*>(_AddressOfReturnAddress())+1;
  *reinterpret_cast<volatile U*>(self+4u)=0;
  const auto borrowed=*reinterpret_cast<const volatile std::uint8_t*>(home+2);
@@ -125,10 +126,10 @@ __declspec(noinline) std::uint32_t __fastcall construct_protocol_result_0064def0
   U receiver;
   bool active;
   ~TableReset() noexcept {
-   if(active) *reinterpret_cast<volatile U*>(receiver)=reinterpret_cast<U>(protocol_stream_view_006fc674);
+   if(active) *reinterpret_cast<volatile U*>(receiver)=nr::platform::ptr_to_u32(protocol_stream_view_006fc674);
   }
  } reset{self,true};
- *reinterpret_cast<volatile U*>(self)=reinterpret_cast<U>(protocol_stream_view_006fcb58);
+ *reinterpret_cast<volatile U*>(self)=nr::platform::ptr_to_u32(protocol_stream_view_006fcb58);
  if(borrowed!=0) {
   const U data=home[0];
   const U count=home[1];
@@ -137,7 +138,7 @@ __declspec(noinline) std::uint32_t __fastcall construct_protocol_result_0064def0
  } else {
   const U count=home[1];
   {
-   U destination=reinterpret_cast<U>(allocate_no_track_object_00401d10(count));
+   U destination=nr::platform::ptr_to_u32(allocate_no_track_object_00401d10(count));
    *reinterpret_cast<volatile U*>(self+8u)=destination;
    *reinterpret_cast<volatile U*>(self+12u)=count;
    if(count!=0) {
@@ -167,13 +168,13 @@ __declspec(noinline) std::uint32_t __fastcall construct_protocol_result_0064def0
 // Main 0064DF80, 29 bytes. Preserve the genuine helper's full EAX result.
 __declspec(noinline) std::uint32_t __fastcall destroy_protocol_result_0064df80(void* object,void*) {
  using U=std::uint32_t;
- const U self=reinterpret_cast<U>(object);
+ const U self=nr::platform::ptr_to_u32(object);
  const U allocation=*reinterpret_cast<const volatile U*>(self+8u);
- *reinterpret_cast<volatile U*>(self)=reinterpret_cast<U>(protocol_stream_view_006fcb58);
+ *reinterpret_cast<volatile U*>(self)=nr::platform::ptr_to_u32(protocol_stream_view_006fcb58);
  // The pinned x86 helper exposes EAX despite its shared void declaration.
  using RawFree=U (__cdecl*)(void*);
  const U result=reinterpret_cast<RawFree>(&delete_no_track_object_00401cf0)(reinterpret_cast<void*>(allocation));
- *reinterpret_cast<volatile U*>(self)=reinterpret_cast<U>(protocol_stream_view_006fc674);
+ *reinterpret_cast<volatile U*>(self)=nr::platform::ptr_to_u32(protocol_stream_view_006fc674);
  return result;
 }
 // Main 0064DFA0, 46 bytes. Capture all public inputs before base construction.
@@ -185,17 +186,17 @@ __declspec(noinline) std::uint32_t __fastcall construct_owned_protocol_result_00
  const U offset=home[1];
  const U data=allocation+offset;
  construct_protocol_result_0064def0(object,reinterpret_cast<void*>(data),data,count,1);
- const U self=reinterpret_cast<U>(object);
+ const U self=nr::platform::ptr_to_u32(object);
  *reinterpret_cast<volatile U*>(self+16u)=allocation;
- *reinterpret_cast<volatile U*>(self)=reinterpret_cast<U>(protocol_stream_view_006fcb60);
+ *reinterpret_cast<volatile U*>(self)=nr::platform::ptr_to_u32(protocol_stream_view_006fcb60);
  return self;
 }
 // Main 0064DFF0, 36 bytes. Clear data only after releasing the captured allocation.
 __declspec(noinline) std::uint32_t __fastcall destroy_owned_protocol_result_0064dff0(void* object,void* secondary) {
  using U=std::uint32_t;
- const U self=reinterpret_cast<U>(object);
+ const U self=nr::platform::ptr_to_u32(object);
  const U allocation=*reinterpret_cast<const volatile U*>(self+16u);
- *reinterpret_cast<volatile U*>(self)=reinterpret_cast<U>(protocol_stream_view_006fcb60);
+ *reinterpret_cast<volatile U*>(self)=nr::platform::ptr_to_u32(protocol_stream_view_006fcb60);
  delete_no_track_object_00401cf0(reinterpret_cast<void*>(allocation));
  *reinterpret_cast<volatile U*>(self+8u)=0;
  return destroy_protocol_result_0064df80(object,secondary);
@@ -206,7 +207,7 @@ __declspec(noinline) std::uint32_t __fastcall delete_owned_protocol_result_0064d
  auto* flag=static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
  destroy_owned_protocol_result_0064dff0(object,secondary);
  if((*flag&1u)!=0) delete_no_track_object_00401cf0(object);
- return reinterpret_cast<U>(object);
+ return nr::platform::ptr_to_u32(object);
 }
 // Main 0064DE40, 30 bytes. Keep callback changes to the public flag home live.
 __declspec(noinline) std::uint32_t __fastcall delete_protocol_result_0064de40(void* object,void* secondary,std::uint32_t) {
@@ -214,7 +215,7 @@ __declspec(noinline) std::uint32_t __fastcall delete_protocol_result_0064de40(vo
  auto* flag=static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
  destroy_protocol_result_0064df80(object,secondary);
  if((*flag&1u)!=0) delete_no_track_object_00401cf0(object);
- return reinterpret_cast<U>(object);
+ return nr::platform::ptr_to_u32(object);
 }
 }
 #pragma runtime_checks("", restore)

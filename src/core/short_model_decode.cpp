@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "short_model_reset.h"
 #include "short_model_decode.h"
 
@@ -19,7 +20,7 @@ void __thiscall ServerModelDecoder::decode_short_005a0590(std::uint8_t* packet, 
     const auto state = track_reset_field<void*>(record, 0x5AE);
     frame[21] = state ? track_reset_field<std::uint32_t>(state, 0x54) : 0u;
 
-    set_track_pose_005f5a40(reinterpret_cast<std::uint32_t>(frame), angles[3], angles[5], angles[1]);
+    set_track_pose_005f5a40(nr::platform::ptr_to_u32(frame), angles[3], angles[5], angles[1]);
     write_track_angles_005f5a90(frame, angles[4], angles[2], angles[0]);
 
     const auto encoded = track_reset_field<std::uint32_t>(packet, 8);

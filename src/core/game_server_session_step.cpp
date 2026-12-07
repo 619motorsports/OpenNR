@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_session_step.h"
 #include "game_background_assist_callbacks.h"
 #include "game_server_frame_decode.h"
@@ -554,7 +555,7 @@ static void publish_selected_contact_pose_005543f0() {
     };
     forward_track_position_005f5a30(pose_slot, pos);
     write_track_quaternion_005f5a60(pose_slot, base + (0x00bf6d58u - 0x00761000u));
-    set_track_velocity_005f5ac0(reinterpret_cast<std::uint32_t>(pose_slot), vel,
+    set_track_velocity_005f5ac0(nr::platform::ptr_to_u32(pose_slot), vel,
                                 base + (0x00bf6d68u - 0x00761000u));
 }
 
@@ -621,7 +622,7 @@ void capture_selected_contact_state_005547a0() {
     };
     forward_track_position_005f5a30(frame + 0x18, pos);
     write_track_quaternion_005f5a60(frame + 0x18, step_cell(0x00bf6d58u));
-    set_track_velocity_005f5ac0(reinterpret_cast<std::uint32_t>(frame + 0x18), vel,
+    set_track_velocity_005f5ac0(nr::platform::ptr_to_u32(frame + 0x18), vel,
                                 step_cell(0x00bf6d68u));
 
     const auto flag = server_packet_field<std::uint32_t>(step_cell(0x00c0819cu), 0);

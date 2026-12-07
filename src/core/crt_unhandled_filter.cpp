@@ -30,7 +30,7 @@ LONG WINAPI crt_unhandled_filter_006d3b10(EXCEPTION_POINTERS *pointers) {
     }
   }
   if (crt_previous_exception_filter_00f9f4e4 != nullptr &&
-      crt_validate_filter_006d770c(crt_previous_exception_filter_00f9f4e4) !=
+      crt_validate_filter_006d770c(reinterpret_cast<void*>(crt_previous_exception_filter_00f9f4e4)) !=
           0) {
     return crt_previous_exception_filter_00f9f4e4(pointers);
   }

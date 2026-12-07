@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "background_double_pool_return.h"
 #include <intrin.h>
 
@@ -8,7 +9,7 @@ namespace nr2003::core {
 namespace {
 using U = std::uint32_t;
 template<class T = U> volatile T& field(void* p, U offset = 0) {
-    return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p) + offset);
+    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p) + offset);
 }
 bool acquire(U address) {
     return _InterlockedIncrement(reinterpret_cast<volatile LONG*>(address)) == 0;

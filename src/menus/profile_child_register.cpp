@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "profile_workflow.h"
 
 namespace nr2003::menus {
@@ -47,7 +48,7 @@ __declspec(noinline) std::uint8_t __fastcall add_cached_view_child_005fbad0(void
         void* allocation = nullptr;
         if (!mem_allocate_005cfce4(&allocation, new_capacity * 4u)) return 1;
         field<std::uint32_t>(list, 4) = new_capacity;
-        const auto alloc_addr = reinterpret_cast<std::uint32_t>(allocation);
+        const auto alloc_addr = nr::platform::ptr_to_u32(allocation);
         for (std::int32_t i = 0; i < count; ++i) {
             const auto destination = alloc_addr + static_cast<std::uint32_t>(i) * 4u;
             if (destination) {

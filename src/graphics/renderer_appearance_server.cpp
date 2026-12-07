@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "physics/track_model_descriptor_startup.h"
 #include "renderer_clone_methods.h"
@@ -8,8 +9,8 @@
 #include <cstring>
 #include <intrin.h>
 
-#if !defined(_MSC_VER) || !defined(_M_IX86) ||                                 \
-    !defined(NR2003_SERVER_FOREGROUND)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86) ||                                 \
+    !defined(NR2003_SERVER_FOREGROUND))
 #error Server AppearanceDescriptor requires the Server Win32 MSVC ABI.
 #endif
 
@@ -103,7 +104,7 @@ Word edx_word(AppearanceRegisters regs) {
 AppearanceRegisters make_pair(Word low, Word high) {
   return (static_cast<AppearanceRegisters>(high) << 32) | low;
 }
-Word address(const void *pointer) { return reinterpret_cast<Word>(pointer); }
+Word address(const void *pointer) { return nr::platform::ptr_to_u32(pointer); }
 
 template <unsigned Slot>
 AppearanceRegisters __fastcall call_graph_slot(void *object, void *edx,

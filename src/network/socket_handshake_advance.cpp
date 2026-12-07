@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "socket_handshake.h"
 #include <intrin.h>
 
@@ -8,7 +9,7 @@ int __cdecl advance_socket_handshake_005c70b0(SocketObject*) {
     using Word = std::uint32_t;
     auto* const home = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word index = reinterpret_cast<const volatile Word&>(current_socket_index_00f48b94);
-    const Word pool = reinterpret_cast<Word>(socket_data_storage_00f48eb8);
+    const Word pool = nr::platform::ptr_to_u32(socket_data_storage_00f48eb8);
     Word cursor = pool + 0xE8u;
     Word active = 0;
     do {
@@ -95,7 +96,7 @@ int __cdecl advance_socket_handshake_005c70b0(SocketObject*) {
             if (ioctl_native_socket_006c377c(second, static_cast<long>(0x8004667E), &nonblocking) != 0) goto close_sockets;
         }
         const Word size = reinterpret_cast<const volatile Word&>(socket_received_address_size_00f48b90);
-        Word input = reinterpret_cast<Word>(&socket_received_address_00f48b80);
+        Word input = nr::platform::ptr_to_u32(&socket_received_address_00f48b80);
         Word output = data + 0xC8u;
         for (Word count = size >> 2; count != 0; --count) {
             *reinterpret_cast<volatile Word*>(output) = *reinterpret_cast<const volatile Word*>(input);

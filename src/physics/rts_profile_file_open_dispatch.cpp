@@ -1,11 +1,20 @@
+#include "rts_ptr32_compat.h"
 #include "../platform/msvc_alias.h"
 #include "rts_profile_file_open.h"
 #include "rts_directory_operation.h"
 
+#ifdef _WIN32
 #include <intrin.h>
 
 #if !defined(__clang__) || !defined(_M_IX86)
 #error The file open and callback entries require the Clang i686 directory frame profile.
+#endif
+#endif
+
+#ifdef __clang__
+#define NR_RTS_MUSTTAIL [[clang::musttail]]
+#else
+#define NR_RTS_MUSTTAIL
 #endif
 
 namespace nr::physics {
@@ -30,12 +39,12 @@ __forceinline bool dispatch_file_operation_enabled() {
 template<Word Command, bool TwoArguments = false>
 __forceinline Word dispatch_file_operation(const volatile Word* homes) {
     volatile Word packet[6];
-    packet[1] = reinterpret_cast<Word>(homes);
+    packet[1] = nr::physics::rts_ptr_to_u32(homes);
     if constexpr (TwoArguments) {
         packet[3] = 0;
         packet[4] = 0;
         packet[5] = Command;
-        packet[2] = reinterpret_cast<Word>(homes + 1);
+        packet[2] = nr::physics::rts_ptr_to_u32(homes + 1);
     } else {
         packet[5] = Command;
         packet[2] = 0;
@@ -54,7 +63,7 @@ __forceinline Word dispatch_file_operation(const volatile Word* homes) {
 Word __cdecl rts_file_set_failed_callback_10006360(Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
-        [[clang::musttail]] return rts_directory_raw_10006330(homes[0]);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10006330(homes[0]);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<4>(homes) : 0;
 }
@@ -63,7 +72,7 @@ Word __cdecl rts_file_set_failed_callback_10006360(Word) {
 Word __cdecl rts_file_get_failed_callback_100063d0(RtsFailedLoadCallback*) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
-        [[clang::musttail]] return rts_file_get_failed_callback_direct_10006340(
+        NR_RTS_MUSTTAIL return rts_file_get_failed_callback_direct_10006340(
             reinterpret_cast<RtsFailedLoadCallback*>(homes[0]));
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<5>(homes) : 0;
@@ -74,7 +83,7 @@ Word __cdecl rts_file_open_modify_10006440(Word, Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         const auto name = homes[1];
-        [[clang::musttail]] return rts_directory_raw_10005a60(homes[0], name);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10005a60(homes[0], name);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<19, true>(homes) : 0;
 }
@@ -84,7 +93,7 @@ Word __cdecl rts_file_open_raw_100064c0(void**, const char*) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         const auto* name = reinterpret_cast<const char*>(homes[1]);
-        [[clang::musttail]] return rts_file_open_direct_10005a70(reinterpret_cast<void**>(homes[0]), name);
+        NR_RTS_MUSTTAIL return rts_file_open_direct_10005a70(reinterpret_cast<void**>(homes[0]), name);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<20, true>(homes) : 0;
 }
@@ -94,22 +103,22 @@ Word __cdecl rts_file_open_append_10006540(Word, Word) {
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         const auto name = homes[1];
-        [[clang::musttail]] return rts_directory_raw_10005a80(homes[0], name);
+        NR_RTS_MUSTTAIL return rts_directory_raw_10005a80(homes[0], name);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<21, true>(homes) : 0;
 }
 
 // Each stock bridge is a five-byte jump to the next provider.
 Word __cdecl rts_profile_open_read_10008340(void** output, const char* name) {
-    [[clang::musttail]] return rts_profile_open_bridge_10008720(output, name);
+    NR_RTS_MUSTTAIL return rts_profile_open_bridge_10008720(output, name);
 }
 
 __declspec(noinline) Word __cdecl rts_profile_open_bridge_10008720(void** output, const char* name) {
-    [[clang::musttail]] return rts_profile_open_shared_10009430(output, name);
+    NR_RTS_MUSTTAIL return rts_profile_open_shared_10009430(output, name);
 }
 
 __declspec(noinline) Word __cdecl rts_file_open_direct_10005a70(void** output, const char* name) {
-    [[clang::musttail]] return rts_file_open_native_100073e0(output, name);
+    NR_RTS_MUSTTAIL return rts_file_open_native_100073e0(output, name);
 }
 
 // rts.dll 10006340, 18 bytes. Read the supplied slot before the shared callback value.

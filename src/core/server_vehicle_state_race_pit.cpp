@@ -1,5 +1,6 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
-#if !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87))
 #error This unit requires the extended x87 compiler rule.
 #endif
 
@@ -41,7 +42,11 @@ extern const float stall_entry_progress_006efac8 =
     __builtin_bit_cast(float, 0x3f7ae148u);
 
 namespace {
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] MainPacked {
+#else
+template <class T> struct [[gnu::may_alias]] MainPacked {
+#endif
   T value;
 };
 
@@ -241,7 +246,11 @@ extern const float pit_speed_step_006e962c = 3.0f;
 #endif
 
 namespace {
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] Packed {
+#else
+template <class T> struct [[gnu::may_alias]] Packed {
+#endif
   T value;
 };
 
@@ -734,36 +743,36 @@ constexpr auto path_no_action = no_action_005296b0;
 
 // Race/Pit and Panic/Limp share 24 of their 27 native entries.
 #define PATH_SPLINE_METHODS(begin, speed, lookahead)                           \
-  reinterpret_cast<Word>(&begin), reinterpret_cast<Word>(path_no_action),      \
-      reinterpret_cast<Word>(&path_center_rows_00529290),                      \
-      reinterpret_cast<Word>(&path_lateral_limits_00526e00),                   \
-      reinterpret_cast<Word>(&path_lateral_weights_00526e40),                  \
-      reinterpret_cast<Word>(&path_forward_distances_00526eb0),                \
-      reinterpret_cast<Word>(&path_lateral_00526fb0),                          \
-      reinterpret_cast<Word>(&path_yaw_rate_00527020),                         \
-      reinterpret_cast<Word>(&path_segment_speed_00527070),                    \
-      reinterpret_cast<Word>(&path_step_005292a0),                             \
-      reinterpret_cast<Word>(&PATH_SPLINE_ENTRY(race_path_steering_00527680,   \
+  nr::platform::ptr_to_u32(&begin), nr::platform::ptr_to_u32(path_no_action),      \
+      nr::platform::ptr_to_u32(&path_center_rows_00529290),                      \
+      nr::platform::ptr_to_u32(&path_lateral_limits_00526e00),                   \
+      nr::platform::ptr_to_u32(&path_lateral_weights_00526e40),                  \
+      nr::platform::ptr_to_u32(&path_forward_distances_00526eb0),                \
+      nr::platform::ptr_to_u32(&path_lateral_00526fb0),                          \
+      nr::platform::ptr_to_u32(&path_yaw_rate_00527020),                         \
+      nr::platform::ptr_to_u32(&path_segment_speed_00527070),                    \
+      nr::platform::ptr_to_u32(&path_step_005292a0),                             \
+      nr::platform::ptr_to_u32(&PATH_SPLINE_ENTRY(race_path_steering_00527680,   \
                                                 path_steering_00527190)),      \
-      reinterpret_cast<Word>(&speed),                                          \
-      reinterpret_cast<Word>(&PATH_SPLINE_ENTRY(path_is_spline_00529760,       \
+      nr::platform::ptr_to_u32(&speed),                                          \
+      nr::platform::ptr_to_u32(&PATH_SPLINE_ENTRY(path_is_spline_00529760,       \
                                                 path_is_spline_00529270)),     \
-      reinterpret_cast<Word>(&path_speed_ratio_00527480),                      \
-      reinterpret_cast<Word>(&path_heading_axes_005274b0),                     \
-      reinterpret_cast<Word>(&path_signed_distance_00527500),                  \
-      reinterpret_cast<Word>(&path_geometry_value_005292b0),                   \
-      reinterpret_cast<Word>(&lookahead),                                      \
-      reinterpret_cast<Word>(&path_geometry_axes_005275f0),                    \
-      reinterpret_cast<Word>(&PATH_SPLINE_ENTRY(pit_spline_reference_00527b10, \
+      nr::platform::ptr_to_u32(&path_speed_ratio_00527480),                      \
+      nr::platform::ptr_to_u32(&path_heading_axes_005274b0),                     \
+      nr::platform::ptr_to_u32(&path_signed_distance_00527500),                  \
+      nr::platform::ptr_to_u32(&path_geometry_value_005292b0),                   \
+      nr::platform::ptr_to_u32(&lookahead),                                      \
+      nr::platform::ptr_to_u32(&path_geometry_axes_005275f0),                    \
+      nr::platform::ptr_to_u32(&PATH_SPLINE_ENTRY(pit_spline_reference_00527b10, \
                                                 path_identity_00527620)),      \
-      reinterpret_cast<Word>(&PATH_SPLINE_ENTRY(                               \
+      nr::platform::ptr_to_u32(&PATH_SPLINE_ENTRY(                               \
           panic_spline_reference_00526960, path_reference_00526470)),          \
-      reinterpret_cast<Word>(&path_geometry_kind_005292c0),                    \
-      reinterpret_cast<Word>(&path_geometry_flag_005292e0),                    \
-      reinterpret_cast<Word>(&path_geometry_index<0x34>), /* 00529300 */       \
-      reinterpret_cast<Word>(&path_geometry_index<0x36>), /* 00529320 */       \
-      reinterpret_cast<Word>(&path_geometry_index<0x38>), /* 00529340 */       \
-      reinterpret_cast<Word>(&path_geometry_index<0x3a>)  /* 00529360 */
+      nr::platform::ptr_to_u32(&path_geometry_kind_005292c0),                    \
+      nr::platform::ptr_to_u32(&path_geometry_flag_005292e0),                    \
+      nr::platform::ptr_to_u32(&path_geometry_index<0x34>), /* 00529300 */       \
+      nr::platform::ptr_to_u32(&path_geometry_index<0x36>), /* 00529320 */       \
+      nr::platform::ptr_to_u32(&path_geometry_index<0x38>), /* 00529340 */       \
+      nr::platform::ptr_to_u32(&path_geometry_index<0x3a>)  /* 00529360 */
 
 // Main 006F4DC0 / Server 006F3DC0: only slot 0 differs from Pit.
 const Word race_path_methods_006f3dc0[28] = {
@@ -857,7 +866,7 @@ void __cdecl cpp_initializer_005263c0() {
 #else
 __declspec(noinline)
 Byte *__thiscall pit_lane_record_00535d70(Byte *directory, Word index) {
-  return reinterpret_cast<Byte *>(reinterpret_cast<Word>(directory) + 0xcu +
+  return reinterpret_cast<Byte *>(nr::platform::ptr_to_u32(directory) + 0xcu +
                                   0x394u * index);
 }
 

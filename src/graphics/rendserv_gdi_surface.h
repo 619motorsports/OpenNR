@@ -1,7 +1,9 @@
 #pragma once
 #include "../platform/msvc_alias.h"
 
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 #include <cstddef>
 #include <cstdint>

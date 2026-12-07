@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "socket_ticks.h"
 #include <intrin.h>
 
@@ -15,8 +16,8 @@ std::uint32_t __cdecl socket_port_token_005c6b30(SocketObject*) {
 
 // Main 005C6B50..005C6B6C divides the wrapped signed byte offset by twelve.
 __declspec(noinline) std::int32_t __cdecl socket_object_index_005c6b50(SocketObject* object) {
-    const auto bytes = reinterpret_cast<std::uint32_t>(object) -
-        reinterpret_cast<std::uint32_t>(socket_object_storage_00f540c8);
+    const auto bytes = nr::platform::ptr_to_u32(object) -
+        nr::platform::ptr_to_u32(socket_object_storage_00f540c8);
     return static_cast<std::int32_t>(bytes) / 12;
 }
 

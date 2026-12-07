@@ -2,8 +2,12 @@
 #include "rts_profile_heap.h"
 #include <intrin.h>
 
+#ifdef _WIN32
 extern "C" decltype(&::HeapFree) volatile rts_profile_free_heap_import;
 #pragma comment(linker, "/alternatename:_rts_profile_free_heap_import=__imp__HeapFree@12")
+#else
+static constexpr decltype(&::HeapFree) rts_profile_free_heap_import = &::HeapFree;
+#endif
 
 namespace nr::physics {
 

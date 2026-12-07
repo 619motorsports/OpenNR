@@ -1,8 +1,10 @@
 #include "physics/rts_file_dispatch_closure.h"
 
 #if defined(NR2003_RTS_FILE_TAIL_LEAVES)
+#ifdef _WIN32
 #if !defined(__clang__) || !defined(_M_IX86)
 #error The native tail leaves require the selected Clang i686 profile.
+#endif
 #endif
 
 namespace nr::physics {

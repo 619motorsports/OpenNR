@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_model_context.h"
 #include "network/session_transfer_match.h"
 #include "network/session_transfer_submit.h"
@@ -35,7 +36,7 @@ __declspec(noinline) void __cdecl update_server_model_context_004fa490(std::uint
     volatile std::uint32_t cursor_slot = 0;
     auto* cursor = &cursor_slot;
     const auto index=static_cast<std::uint32_t>(network::context_index_005c2e10(context));
-    auto* record=pointer(reinterpret_cast<std::uint32_t>(game_server_records_00be11a7)+index*0x3ecu);
+    auto* record=pointer(nr::platform::ptr_to_u32(game_server_records_00be11a7)+index*0x3ecu);
     auto* bits=static_cast<std::uint8_t*>(record)+12;
     if (static_cast<std::uint8_t>(query_model_context_bit_004fdb70(bits,nullptr,48))==0) {
         *cursor=0;
@@ -70,12 +71,12 @@ __declspec(noinline) void __cdecl update_server_model_context_004fa490(std::uint
 __declspec(noinline) std::uint32_t __cdecl send_server_model_snapshot_004fa630(std::uint8_t* context, void* model_ptr) {
     using Word = std::uint32_t;
     if (static_cast<std::uint8_t>(network::matching_context_transfer_005c37f0(context, 0x82, nullptr))) return 0;
-    const Word model = reinterpret_cast<Word>(model_ptr);
+    const Word model = nr::platform::ptr_to_u32(model_ptr);
     volatile Word local[44];
     auto* const packet = const_cast<Word*>(local);
     __movsd(reinterpret_cast<unsigned long*>(packet), reinterpret_cast<const unsigned long*>(model + 0x1186u), 43);
     auto* const bytes = reinterpret_cast<volatile std::uint8_t*>(packet);
-    *reinterpret_cast<volatile std::uint16_t*>(reinterpret_cast<Word>(packet) + 172u) =
+    *reinterpret_cast<volatile std::uint16_t*>(nr::platform::ptr_to_u32(packet) + 172u) =
         *reinterpret_cast<const volatile std::uint16_t*>(model + 0x1232u);
     bytes[174] = *reinterpret_cast<const volatile std::uint8_t*>(model + 0x1234u);
     if (network::context_mode_005c2d20(context) != 1) {
@@ -102,7 +103,7 @@ __declspec(noinline) std::uint32_t __cdecl send_server_model_snapshot_004fa630(s
 __declspec(noinline) std::uint32_t __cdecl send_server_model_status_004fa710(std::uint8_t* context, void* model_ptr) {
     using Word = std::uint32_t;
     if (static_cast<std::uint8_t>(network::matching_context_transfer_005c37f0(context, 0x43, nullptr))) return 0;
-    const Word model = reinterpret_cast<Word>(model_ptr);
+    const Word model = nr::platform::ptr_to_u32(model_ptr);
     const Word index = *reinterpret_cast<const volatile Word*>(model + 0x5b2u);
     const Word status = *reinterpret_cast<const volatile Word*>(model + 0x1393u);
     volatile Word packet[2];
@@ -115,7 +116,7 @@ __declspec(noinline) std::uint32_t __cdecl send_server_model_status_004fa710(std
 __declspec(noinline) std::uint32_t __fastcall query_model_context_bit_004fdb70(const void* bits, void*, std::uint32_t index) {
     using Word = std::uint32_t;
     const Word shifted = index >> 5u;
-    const Word value = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(bits) + shifted * 4u);
+    const Word value = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(bits) + shifted * 4u);
     return (shifted & 0xffffff00u) | ((value & (1u << (index & 31u))) != 0);
 }
 #pragma runtime_checks("", restore)

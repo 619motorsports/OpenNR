@@ -8,7 +8,7 @@
 #include "runtime/rts_startup.h"
 #include <intrin.h>
 
-#if !defined(__clang__) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(__clang__) || !defined(_M_IX86))
 #error Use Clang i386 for the native thiscall entries and COFF symbol names.
 #endif
 

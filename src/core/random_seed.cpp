@@ -1,6 +1,6 @@
 #include "random.h"
 
-#if !defined(__clang__) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(__clang__) || !defined(_M_IX86))
 #error This function requires the pinned Clang x86 rule.
 #endif
 

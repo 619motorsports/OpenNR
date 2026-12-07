@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "server_native_view_strings.h"
 
 #include "crt_memory.h"
@@ -159,12 +160,12 @@ __declspec(noinline) std::uint32_t __fastcall grow_wide_00633aa0(
     };
 
     try {
-        *home = reinterpret_cast<std::uint32_t>(
+        *home = nr::platform::ptr_to_u32(
             allocate_no_track_object_00401d10(wide_allocation_bytes(capacity)));
         return publish();
     } catch (...) {
         capacity = *home;
-        *home = reinterpret_cast<std::uint32_t>(
+        *home = nr::platform::ptr_to_u32(
             allocate_no_track_object_00401d10(wide_allocation_bytes(capacity)));
         return publish();
     }

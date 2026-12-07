@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_descriptor_startup.h"
 #include <intrin.h>
 
@@ -11,7 +12,7 @@ __declspec(noinline) std::int32_t __cdecl assign_crt_descriptor_handle_006d7b44(
     const auto value = homes[0];
     if (value < static_cast<const volatile Word&>(crt_descriptor_count_00faec80)) {
         const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-        const auto slot = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80) + block * 4u;
+        const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
         const auto offset = (value & 31u) * 36u;
         const auto record = *reinterpret_cast<const volatile Word*>(slot) + offset;
         if (*reinterpret_cast<const volatile Word*>(record) == 0xffffffffu) {

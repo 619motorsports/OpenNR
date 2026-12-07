@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "core/background_configuration_file.h"
 #include <intrin.h>
 #include "core/game_background.h"
@@ -44,10 +45,10 @@ __declspec(noinline) void __cdecl publish_local_background_header_0059cdd0(void*
     const Word output = homes[0];
     header[2] = opponents;
     const Word size_output = homes[1];
-    header[4] = reinterpret_cast<Word>(background_configuration_view_00da9ae8);
-    header[5] = reinterpret_cast<Word>(background_configuration_view_00da9b95);
-    header[6] = reinterpret_cast<Word>(background_configuration_view_00da9b95) + drivers * 175u;
-    *reinterpret_cast<volatile Word*>(output) = reinterpret_cast<Word>(local_background_header_00da3850);
+    header[4] = nr::platform::ptr_to_u32(background_configuration_view_00da9ae8);
+    header[5] = nr::platform::ptr_to_u32(background_configuration_view_00da9b95);
+    header[6] = nr::platform::ptr_to_u32(background_configuration_view_00da9b95) + drivers * 175u;
+    *reinterpret_cast<volatile Word*>(output) = nr::platform::ptr_to_u32(local_background_header_00da3850);
     *reinterpret_cast<volatile Word*>(size_output) = 28;
 }
 #pragma optimize("", on)
@@ -60,7 +61,7 @@ __declspec(noinline) void __cdecl publish_remote_background_payload_0059ce40(voi
     using Word = std::uint32_t;
     const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word output = homes[0];
-    *reinterpret_cast<volatile Word*>(output) = reinterpret_cast<Word>(background_configuration_view_00da9ad8);
+    *reinterpret_cast<volatile Word*>(output) = nr::platform::ptr_to_u32(background_configuration_view_00da9ad8);
     const Word players = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9adc);
     const Word drivers = *reinterpret_cast<const volatile Word*>(background_configuration_view_00da9ae4);
     const Word size = drivers * 175u + players * 520u + 189u;
@@ -78,7 +79,7 @@ __declspec(noinline) void __cdecl receive_server_status_004fa350(std::uint8_t*, 
     auto* const homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     auto* const context = reinterpret_cast<std::uint8_t*>(homes[0]);
     const Word index = static_cast<Word>(network::context_index_005c2e10(context));
-    const Word slot = reinterpret_cast<Word>(game_server_records_00be11a7) + index * 0x3ecu;
+    const Word slot = nr::platform::ptr_to_u32(game_server_records_00be11a7) + index * 0x3ecu;
     const Word model = *reinterpret_cast<const volatile Word*>(slot);
     if ((*reinterpret_cast<const volatile std::uint8_t*>(model + 0x1234u) & 1u) == 0) return;
     const Word payload = homes[1];

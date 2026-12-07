@@ -13,7 +13,7 @@
 
 namespace main_track_rules_external {
 struct TrackRuleSessionGate {
-  std::uint32_t __thiscall pit_ready_0053a660(std::int32_t) __asm__(
+  std::uint32_t __thiscall pit_ready_0053a660(std::int32_t) NR_MSVC_ALIAS(
       "?pit_ready_0053a660@SessionResultGate@core@nr2003@@QAEIH@Z");
 };
 } // namespace main_track_rules_external
@@ -35,11 +35,11 @@ unsigned char *__cdecl get_model_damage_00567610(int);
 } // namespace nr::physics
 
 namespace nr2003::core {
-long double __cdecl main_track_rules_model_time_00509a20() __asm__(
+long double __cdecl main_track_rules_model_time_00509a20() NR_MSVC_ALIAS(
     "?model_time_00509a20@physics@nr@@YAXXZ");
-double __cdecl main_track_rules_session_seconds_005099e0() __asm__(
+double __cdecl main_track_rules_session_seconds_005099e0() NR_MSVC_ALIAS(
     "?session_seconds_005099e0@core@nr2003@@YAXXZ");
-double __cdecl main_track_rules_random_uniform_005f56b0(std::uint32_t) __asm__(
+double __cdecl main_track_rules_random_uniform_005f56b0(std::uint32_t) NR_MSVC_ALIAS(
     "?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
 std::int32_t __cdecl server_session_laps_00509a00();
 std::int32_t __cdecl game_server_model_mode_00509b60(std::int32_t);
@@ -90,7 +90,7 @@ struct [[gnu::packed]] StartupFlagTimer {
   const StartupFlagClock *methods;
   std::uint32_t time_words[2];
 };
-static_assert(sizeof(StartupFlagTimer) == 0xc);
+NR_ASSERT_LAYOUT_32(sizeof(StartupFlagTimer) == 0xc, "");
 
 inline double timer_deadline(const StartupFlagTimer &timer) {
   double value = 0.0;
@@ -1483,7 +1483,7 @@ template <class T> struct PackedField {
   T value;
 };
 #pragma pack(pop)
-static_assert(sizeof(ModelRule) == 13 && offsetof(ModelRule, pinned) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(ModelRule) == 13 && offsetof(ModelRule, pinned) == 12), "");
 
 template <class T>
 volatile PackedField<T> &live_field(const void *obj, Word offset) {

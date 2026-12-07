@@ -1,18 +1,19 @@
 #pragma once
+#include "../platform/ptr32.h"
 #include "protected_integer_lifecycle.h"
 #include <intrin.h>
 
 namespace nr2003::core::integer_lifecycle_detail {
 using U=std::uint32_t;
 template<class T=U> volatile T& word(void* p,U offset=0) {
-    return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p)+offset);
 }
 inline bool acquire(void* address,volatile U* home) {
-    if (home) {*home=reinterpret_cast<U>(address);address=reinterpret_cast<void*>(*home);}
+    if (home) {*home=nr::platform::ptr_to_u32(address);address=reinterpret_cast<void*>(*home);}
     return _InterlockedIncrement(static_cast<volatile long*>(address))==0;
 }
 inline void release(void* address,volatile U* home) {
-    if (home) {*home=reinterpret_cast<U>(address);address=reinterpret_cast<void*>(*home);}
+    if (home) {*home=nr::platform::ptr_to_u32(address);address=reinterpret_cast<void*>(*home);}
     _InterlockedDecrement(static_cast<volatile long*>(address));
 }
 // The native inline copies keep the post-increment base through the empty-bucket path.
@@ -33,7 +34,7 @@ inline U* allocate_cell(IntegerPool* pool,std::int32_t count,volatile U* home=nu
             release(reinterpret_cast<void*>(word<U>(pool,8)+offset),home);
             return result;
         }
-        release(reinterpret_cast<void*>(reinterpret_cast<U>(base)+offset),home);
+        release(reinterpret_cast<void*>(nr::platform::ptr_to_u32(base)+offset),home);
         count=word<std::int32_t>(pool,4);++index;offset+=12;
     }
     return nullptr;
@@ -47,7 +48,7 @@ inline void free_cell(IntegerPool* pool,U* cell,std::int32_t minimum,
         if (locked&&word<std::int32_t>(base,offset+4)<minimum) {
             minimum=word<std::int32_t>(base,offset+4);chosen=index;
         }
-        release(reinterpret_cast<void*>(reinterpret_cast<U>(base)+offset),home);
+        release(reinterpret_cast<void*>(nr::platform::ptr_to_u32(base)+offset),home);
         count=word<std::int32_t>(pool,4);++index;offset+=12;
     }
     for (;;) {
@@ -60,7 +61,7 @@ inline void free_cell(IntegerPool* pool,U* cell,std::int32_t minimum,
     auto* base=reinterpret_cast<void*>(word<U>(pool,8));
     const U next=word<U>(base,offset+8);
     word(cell)=next;
-    word(reinterpret_cast<void*>(word<U>(pool,8)),offset+8)=reinterpret_cast<U>(cell);
+    word(reinterpret_cast<void*>(word<U>(pool,8)),offset+8)=nr::platform::ptr_to_u32(cell);
     base=reinterpret_cast<void*>(word<U>(pool,8));
     const U increased=word<U>(base,offset+4)+1;
     word(base,offset+4)=increased;
@@ -69,9 +70,9 @@ inline void free_cell(IntegerPool* pool,U* cell,std::int32_t minimum,
 inline void initialize_inline_pool() {
     auto* pool=&integer_pool_00f6eaf0;
     word(pool)=4;
-    word(pool,8)=reinterpret_cast<U>(integer_pool_storage_00f6eb08);
+    word(pool,8)=nr::platform::ptr_to_u32(integer_pool_storage_00f6eb08);
     word(pool,4)=5;
-    U cursor=reinterpret_cast<U>(integer_pool_storage_00f6eb08)+0x3c;
+    U cursor=nr::platform::ptr_to_u32(integer_pool_storage_00f6eb08)+0x3c;
     U index=0,offset=0;
     do {
         ++index;

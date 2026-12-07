@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "worker_channel_status.h"
 #include "worker_backend_frames.h"
@@ -32,7 +33,7 @@ constexpr std::int32_t kReceivedPayloadOffset = 0x008;
 constexpr std::int32_t kReplyPayloadOffset = 0x110;
 
 __forceinline PumpWord pump_record_address(PumpWord offset, std::int32_t field_offset) {
-    return reinterpret_cast<PumpWord>(core::game_server_view_records_00f78b84)
+    return nr::platform::ptr_to_u32(core::game_server_view_records_00f78b84)
         + static_cast<PumpWord>(field_offset) + offset;
 }
 
@@ -139,7 +140,7 @@ __declspec(noinline) void __cdecl process_worker_channels_00626030() {
             PumpReference reply{&scratch.reply, true};
             const PumpWord status = decode_worker_packet_0066c940(reinterpret_cast<void*>(connection), nullptr,
                 pump_record_address(offset, kReceivedPayloadOffset), bytes,
-                reinterpret_cast<PumpWord>(const_cast<PumpWord*>(&scratch.reply)));
+                nr::platform::ptr_to_u32(const_cast<PumpWord*>(&scratch.reply)));
             const PumpWord reference = scratch.reply;
             PumpWord size = 0;
             bool accepted = status == 0;

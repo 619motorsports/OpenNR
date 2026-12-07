@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "core/crt_heap_startup.h"
 #include "core/game_server_view_selection.h"
@@ -46,31 +47,31 @@ accept_worker_greeting_0066c210(void *receiver, void *, std::uint32_t reader_arg
   if (self[0x217c] != 0u) {
     cert = static_cast<std::uint8_t *>(allocate_no_track_object_00401d10(0x228u));
     if (cert != nullptr) {
-      const auto bytes = reinterpret_cast<std::uint32_t>(
+      const auto bytes = nr::platform::ptr_to_u32(
           take_protocol_bytes_006514f0(reader, nullptr, cert_len));
       lower_protocol_006652b0(cert, nullptr, bytes, cert_len);
       cert[0x1c8] = 0u;
       lower_protocol_0062e820(cert + 0x1c8, nullptr, 0u);
       std::uint8_t dummy[8]{};
       lower_protocol_0066f490(cert + 0x1d8, nullptr,
-                              reinterpret_cast<std::uint32_t>(&dummy[1]),
-                              reinterpret_cast<std::uint32_t>(&dummy[0]));
+                              nr::platform::ptr_to_u32(&dummy[1]),
+                              nr::platform::ptr_to_u32(&dummy[0]));
       lower_protocol_0066f500(cert + 0x1ec, nullptr,
-                              reinterpret_cast<std::uint32_t>(&dummy[3]),
-                              reinterpret_cast<std::uint32_t>(&dummy[2]));
+                              nr::platform::ptr_to_u32(&dummy[3]),
+                              nr::platform::ptr_to_u32(&dummy[2]));
       lower_protocol_0066f630(cert + 0x200, nullptr,
-                              reinterpret_cast<std::uint32_t>(&dummy[5]),
-                              reinterpret_cast<std::uint32_t>(&dummy[4]));
+                              nr::platform::ptr_to_u32(&dummy[5]),
+                              nr::platform::ptr_to_u32(&dummy[4]));
       lower_protocol_0066f6a0(cert + 0x214, nullptr,
-                              reinterpret_cast<std::uint32_t>(&dummy[7]),
-                              reinterpret_cast<std::uint32_t>(&dummy[6]));
+                              nr::platform::ptr_to_u32(&dummy[7]),
+                              nr::platform::ptr_to_u32(&dummy[6]));
       *reinterpret_cast<void **>(cert) = worker_protocol_view_006fcc4c;
       lower_protocol_0065f320(cert, nullptr);
     }
   } else {
     cert = static_cast<std::uint8_t *>(allocate_no_track_object_00401d10(0x1d0u));
     if (cert != nullptr) {
-      const auto bytes = reinterpret_cast<std::uint32_t>(
+      const auto bytes = nr::platform::ptr_to_u32(
           take_protocol_bytes_006514f0(reader, nullptr, cert_len));
       lower_protocol_006652b0(cert, nullptr, bytes, cert_len);
       *reinterpret_cast<std::uint32_t *>(cert + 0x1c8) = 0u;
@@ -81,7 +82,7 @@ accept_worker_greeting_0066c210(void *receiver, void *, std::uint32_t reader_arg
   }
 
   auto *const cert_slot = self + 0x2174;
-  lower_protocol_006724d0(cert_slot, nullptr, reinterpret_cast<std::uint32_t>(cert));
+  lower_protocol_006724d0(cert_slot, nullptr, nr::platform::ptr_to_u32(cert));
   auto *const stored_cert = *reinterpret_cast<std::uint8_t **>(cert_slot);
   if (stored_cert[0x18] == 0u) {
     return 0x186cfu;
@@ -92,7 +93,7 @@ accept_worker_greeting_0066c210(void *receiver, void *, std::uint32_t reader_arg
     return 0x186d0u;
   }
   if ((lower_protocol_006657d0(context, nullptr,
-                               reinterpret_cast<std::uint32_t>(stored_cert)) &
+                               nr::platform::ptr_to_u32(stored_cert)) &
        0xffu) == 0u) {
     return 0x186d1u;
   }
@@ -149,17 +150,17 @@ __declspec(noinline) std::uint32_t __fastcall
 accept_worker_payload_0066c7b0(void *object, void *, std::uint32_t,
                                std::uint32_t) {
   using U = PayloadWord;
-  const U self = reinterpret_cast<U>(object);
+  const U self = nr::platform::ptr_to_u32(object);
   auto *home = static_cast<volatile U *>(_AddressOfReturnAddress()) + 1;
   const U reader = home[0];
   const U first_word =
       read_protocol_word_00651640(reinterpret_cast<void *>(reader), nullptr);
   const U model = client_field<U>(object, 0);
   const U length = first_word & 0xffffu;
-  const U input = reinterpret_cast<U>(take_protocol_bytes_006514f0(
+  const U input = nr::platform::ptr_to_u32(take_protocol_bytes_006514f0(
       reinterpret_cast<void *>(reader), nullptr, length));
   lower_protocol_006a1040(reinterpret_cast<void *>(model + 0x18u), nullptr,
-                          reinterpret_cast<U>(home), input, length);
+                          nr::platform::ptr_to_u32(home), input, length);
   const U reference = home[0];
   PayloadReference held{home, true};
   if (reference == 0) {
@@ -178,11 +179,11 @@ accept_worker_payload_0066c7b0(void *object, void *, std::uint32_t,
   const U compare_length = second_word & 0xffffu;
   U result = 0x186d5u;
   if (compare_length == expected_length) {
-    U expected = reinterpret_cast<U>(worker_protocol_view_006fc618);
+    U expected = nr::platform::ptr_to_u32(worker_protocol_view_006fc618);
     const U configured = client_field<U>(object, 0x2118);
     if (configured != 0)
       expected = configured;
-    const U actual = reinterpret_cast<U>(take_protocol_bytes_006514f0(
+    const U actual = nr::platform::ptr_to_u32(take_protocol_bytes_006514f0(
         const_cast<U *>(decoded), nullptr, compare_length));
     bool equal = true;
     for (U index = 0; index != compare_length; ++index) {
@@ -230,7 +231,7 @@ std::uint32_t construct_worker_tree(std::uint32_t self, std::uint32_t first,
   client_field<std::uint8_t>(reinterpret_cast<void *>(self), 1) = first_byte;
   client_field<std::uint8_t>(reinterpret_cast<void *>(self), 12) = 0;
   const U sentinel =
-      reinterpret_cast<U>(allocate_no_track_object_00401d10(node_bytes));
+      nr::platform::ptr_to_u32(allocate_no_track_object_00401d10(node_bytes));
   client_field<U>(reinterpret_cast<void *>(sentinel), 4) = 0;
   client_field<std::uint8_t>(reinterpret_cast<void *>(sentinel),
                              node_bytes - 4u) = 1;
@@ -245,7 +246,7 @@ std::uint32_t construct_worker_tree(std::uint32_t self, std::uint32_t first,
   client_field<U>(reinterpret_cast<void *>(second_link), 8) = 0;
   const U parent = client_field<U>(reinterpret_cast<void *>(self), 8);
   const U head =
-      reinterpret_cast<U>(allocate_no_track_object_00401d10(node_bytes));
+      nr::platform::ptr_to_u32(allocate_no_track_object_00401d10(node_bytes));
   client_field<U>(reinterpret_cast<void *>(head), 4) = parent;
   client_field<std::uint8_t>(reinterpret_cast<void *>(head), node_bytes - 4u) =
       0;
@@ -268,7 +269,7 @@ lower_protocol_0066f490(void *object, void *, std::uint32_t, std::uint32_t) {
       1;
   const auto second = home[1];
   const auto first = home[0];
-  return construct_worker_tree(reinterpret_cast<std::uint32_t>(object), first,
+  return construct_worker_tree(nr::platform::ptr_to_u32(object), first,
                                second, 0x18u);
 }
 
@@ -280,7 +281,7 @@ lower_protocol_0066f500(void *object, void *, std::uint32_t, std::uint32_t) {
       1;
   const auto second = home[1];
   const auto first = home[0];
-  return construct_worker_tree(reinterpret_cast<std::uint32_t>(object), first,
+  return construct_worker_tree(nr::platform::ptr_to_u32(object), first,
                                second, 0x30u);
 }
 
@@ -292,7 +293,7 @@ lower_protocol_0066f630(void *object, void *, std::uint32_t, std::uint32_t) {
       1;
   const auto second = home[1];
   const auto first = home[0];
-  return construct_worker_tree(reinterpret_cast<std::uint32_t>(object), first,
+  return construct_worker_tree(nr::platform::ptr_to_u32(object), first,
                                second, 0x18u);
 }
 
@@ -304,7 +305,7 @@ lower_protocol_0066f6a0(void *object, void *, std::uint32_t, std::uint32_t) {
       1;
   const auto second = home[1];
   const auto first = home[0];
-  return construct_worker_tree(reinterpret_cast<std::uint32_t>(object), first,
+  return construct_worker_tree(nr::platform::ptr_to_u32(object), first,
                                second, 0x18u);
 }
 
@@ -481,7 +482,7 @@ lower_protocol_0066a5e0(void *object, void *, std::uint32_t) {
   using U = std::uint32_t;
   auto *const home = static_cast<volatile U *>(_AddressOfReturnAddress()) + 1;
   const U source = home[0];
-  const U self = reinterpret_cast<U>(object);
+  const U self = nr::platform::ptr_to_u32(object);
   for (U block = 0; block != 4; ++block) {
     for (U word = 0; word != 0x100u; ++word) {
       const U offset = block * 0x400u + word * 4u;
@@ -515,7 +516,7 @@ lower_protocol_0066a5e0(void *object, void *, std::uint32_t) {
     if (count != 0) {
       U bytes = client_field<U>(reinterpret_cast<void *>(source + 0x104cu), 0);
       if (bytes == 0)
-        bytes = reinterpret_cast<U>(worker_protocol_view_006fc618);
+        bytes = nr::platform::ptr_to_u32(worker_protocol_view_006fc618);
       const U references =
           client_field<std::uint8_t>(reinterpret_cast<void *>(bytes - 1u), 0);
       // Native zero extension makes this sharing branch unreachable.
@@ -523,7 +524,7 @@ lower_protocol_0066a5e0(void *object, void *, std::uint32_t) {
         reset_protocol_key_string_0062e5b0(first_text, nullptr, 1);
         bytes = client_field<U>(reinterpret_cast<void *>(source + 0x104cu), 0);
         if (bytes == 0)
-          bytes = reinterpret_cast<U>(worker_protocol_view_006fc618);
+          bytes = nr::platform::ptr_to_u32(worker_protocol_view_006fc618);
         client_field<U>(reinterpret_cast<void *>(self + 0x104cu), 0) = bytes;
         const U length =
             client_field<U>(reinterpret_cast<void *>(source + 0x1050u), 0);
@@ -542,7 +543,7 @@ lower_protocol_0066a5e0(void *object, void *, std::uint32_t) {
         prepare_worker_text_buffer_0062e490(first_text, nullptr, count, 1)) {
       U bytes = client_field<U>(reinterpret_cast<void *>(source + 0x104cu), 0);
       if (bytes == 0)
-        bytes = reinterpret_cast<U>(worker_protocol_view_006fc618);
+        bytes = nr::platform::ptr_to_u32(worker_protocol_view_006fc618);
       const U copied = home[0];
       const U output =
           client_field<U>(reinterpret_cast<void *>(self + 0x104cu), 0);
@@ -601,7 +602,7 @@ struct PacketConsumerGuard {
     if (current == 1) {
       stage = 0;
       client_field<U>(reinterpret_cast<void *>(receiver), 0) =
-          reinterpret_cast<U>(protocol_stream_view_006fc674);
+          nr::platform::ptr_to_u32(protocol_stream_view_006fc674);
       current = 0;
     }
     if (current == 0) {
@@ -619,15 +620,15 @@ __declspec(noinline) std::uint32_t __fastcall
 lower_protocol_00665cb0(void *object, void *, std::uint32_t, std::uint32_t,
                         ProtocolNativePacket10b4, std::uint32_t) {
   using U = std::uint32_t;
-  const U self = reinterpret_cast<U>(object);
+  const U self = nr::platform::ptr_to_u32(object);
   auto *const homes = static_cast<volatile U *>(_AddressOfReturnAddress()) + 1;
-  const U argument = reinterpret_cast<U>(homes) + 8u;
+  const U argument = nr::platform::ptr_to_u32(homes) + 8u;
   auto *const final_home =
-      reinterpret_cast<volatile U *>(reinterpret_cast<U>(homes) + 0x10bcu);
+      reinterpret_cast<volatile U *>(nr::platform::ptr_to_u32(homes) + 0x10bcu);
   const U payload = self + 0x14u;
   PacketConsumerGuard cleanup{self, final_home, argument, 0xffffffffu};
   client_field<U>(object, 0) =
-      reinterpret_cast<U>(protocol_stream_view_006fc674);
+      nr::platform::ptr_to_u32(protocol_stream_view_006fc674);
   cleanup.stage = 0;
   client_field<U>(object, 4) = 0;
   const U input = homes[0];
@@ -721,7 +722,7 @@ lower_protocol_00665cb0(void *object, void *, std::uint32_t, std::uint32_t,
   client_field<std::uint8_t>(reinterpret_cast<void *>(payload + 0x10b0u), 0) =
       final_flag;
   client_field<U>(object, 0) =
-      reinterpret_cast<U>(worker_protocol_view_006fcc9c);
+      nr::platform::ptr_to_u32(worker_protocol_view_006fcc9c);
   const U clock = worker_clock_006c5825(nullptr);
   client_field<U>(object, 0x10c8u) = clock;
   cleanup.stage = 3;
@@ -789,7 +790,7 @@ __declspec(noinline) std::uint32_t __fastcall
 finish_worker_protocol_reply_0066c490(void *object, void *, std::uint32_t,
                                       std::uint32_t) {
   using U = std::uint32_t;
-  const U self = reinterpret_cast<U>(object);
+  const U self = nr::platform::ptr_to_u32(object);
   auto *const homes = static_cast<volatile U *>(_AddressOfReturnAddress()) + 1;
   alignas(4) std::uint8_t outer[28];
   alignas(4) std::uint8_t secondary[28];
@@ -823,7 +824,7 @@ finish_worker_protocol_reply_0066c490(void *object, void *, std::uint32_t,
     assign_native_text_00630d80(secondary, nullptr,
                                 reinterpret_cast<const char *>(text), length);
     cleanup.stage = 1;
-    lower_protocol_00658ee0(outer, nullptr, reinterpret_cast<U>(secondary), 2);
+    lower_protocol_00658ee0(outer, nullptr, nr::platform::ptr_to_u32(secondary), 2);
     cleanup.stage = 0;
     reset_native_string_0062e250(secondary, nullptr, 1);
   } else {
@@ -835,14 +836,14 @@ finish_worker_protocol_reply_0066c490(void *object, void *, std::uint32_t,
     U data = client_field<U>(object, 0x1064);
     const U length = client_field<U>(object, 0x1068);
     if (data == 0)
-      data = reinterpret_cast<U>(worker_protocol_view_006fc618);
+      data = nr::platform::ptr_to_u32(worker_protocol_view_006fc618);
     lower_protocol_00658db0(secondary, nullptr, data, length);
     const U packet_length = client_field<U>(secondary, 0xc);
     const U packet_data = client_field<U>(secondary, 0x10);
     const U provider = client_field<U>(object, 0x2174);
     lower_protocol_006a0bf0(reinterpret_cast<void *>(provider + 0x20u),
                             reinterpret_cast<void *>(packet_data),
-                            reinterpret_cast<U>(homes), packet_data,
+                            nr::platform::ptr_to_u32(homes), packet_data,
                             packet_length);
     const U reference = homes[0];
     cleanup.stage = 3;
@@ -865,7 +866,7 @@ finish_worker_protocol_reply_0066c490(void *object, void *, std::uint32_t,
     }
     lower_protocol_00658db0(outer, nullptr, held_data, held_length);
     const U allocation =
-        reinterpret_cast<U>(allocate_no_track_object_00401d10(0x10ccu));
+        nr::platform::ptr_to_u32(allocate_no_track_object_00401d10(0x10ccu));
     slot = allocation;
     cleanup.stage = 4;
     U constructed = 0;
@@ -895,7 +896,7 @@ finish_worker_protocol_reply_0066c490(void *object, void *, std::uint32_t,
     lower_protocol_00658c60(secondary, nullptr);
   }
   const U returned =
-      lower_protocol_00659070(outer, nullptr, reinterpret_cast<U>(&slot), 1);
+      lower_protocol_00659070(outer, nullptr, nr::platform::ptr_to_u32(&slot), 1);
   const U output = homes[1];
   const U result = client_field<U>(reinterpret_cast<void *>(returned), 0);
   cleanup.stage = 5;
@@ -1756,7 +1757,7 @@ bool create_blowfish_key_006a0370(void *blowfish, std::int32_t key_len) {
   std::uint8_t key_bytes[0x38];
   fill_random_bytes(key_bytes, static_cast<std::uint32_t>(key_len));
   return (lower_protocol_0069ee00(blowfish, nullptr,
-                                  reinterpret_cast<std::uint32_t>(key_bytes),
+                                  nr::platform::ptr_to_u32(key_bytes),
                                   static_cast<std::uint32_t>(key_len)) &
           0xffu) != 0u;
 }
@@ -1773,7 +1774,7 @@ void auth_base_construct_0065f1c0(std::uint8_t *self, const void *data, std::uin
     std::uint32_t constructed = 0;
     if (buf != nullptr) {
       constructed = construct_protocol_result_0064def0(
-          buf, nullptr, reinterpret_cast<std::uint32_t>(data), len, 0u);
+          buf, nullptr, nr::platform::ptr_to_u32(data), len, 0u);
     }
     if (constructed != 0u) {
       InterlockedIncrement(reinterpret_cast<volatile LONG *>(constructed + 4u));
@@ -1986,7 +1987,7 @@ std::uint8_t __fastcall auth2_certificate_unpack_0065fcf0(void *object, void *, 
       std::uint32_t buf_ref = 0;
       if (auto *raw = allocate_no_track_object_00401d10(0x10u)) {
         buf_ref = construct_protocol_result_0064def0(
-            raw, nullptr, reinterpret_cast<std::uint32_t>(data_bytes), data_len, 0u);
+            raw, nullptr, nr::platform::ptr_to_u32(data_bytes), data_len, 0u);
       }
       auto *node = rb_find_or_insert_u32(self + 0x200, 0x18u, data_id);
       lower_protocol_006724d0(node + 0x10, nullptr, buf_ref);
@@ -2061,7 +2062,7 @@ std::uint32_t __fastcall lower_protocol_006652b0(void *object, void *,
   auth_base_construct_0065f1c0(self, reinterpret_cast<const void *>(data), length);
   *reinterpret_cast<std::uint32_t *>(self + 0x1c) = 0;
   elgamal_construct_006a04f0(self + 0x20);
-  return reinterpret_cast<std::uint32_t>(self);
+  return nr::platform::ptr_to_u32(self);
 }
 
 // Main 006657D0 -> 00665C00: AuthContext::VerifyCertificate(AuthCertificate*).
@@ -2110,7 +2111,7 @@ std::uint32_t __fastcall lower_protocol_0066bf70(void *object, void *,
   lower_protocol_00658e70(inner, nullptr, key_len);
   auto key_ptr = *reinterpret_cast<const std::uint32_t *>(self + 0x2118);
   if (key_ptr == 0u) {
-    key_ptr = reinterpret_cast<std::uint32_t>(worker_protocol_view_006fc618);
+    key_ptr = nr::platform::ptr_to_u32(worker_protocol_view_006fc618);
   }
   lower_protocol_00658db0(inner, nullptr, key_ptr, key_len);
 
@@ -2119,7 +2120,7 @@ std::uint32_t __fastcall lower_protocol_0066bf70(void *object, void *,
   const auto inner_data = *reinterpret_cast<const std::uint32_t *>(inner + 0x10);
   std::uint32_t encrypted_buf = 0;
   lower_protocol_006a0bf0(peer_cert + 0x20, nullptr,
-                          reinterpret_cast<std::uint32_t>(&encrypted_buf),
+                          nr::platform::ptr_to_u32(&encrypted_buf),
                           inner_data, inner_len);
   if (encrypted_buf == 0u) {
     lower_protocol_00658c60(inner, nullptr);
@@ -2150,7 +2151,7 @@ std::uint32_t __fastcall lower_protocol_0066bf70(void *object, void *,
   release_payload_reference(cert_raw);
 
   std::uint32_t result_buf = 0;
-  lower_protocol_00659070(outer, nullptr, reinterpret_cast<std::uint32_t>(&result_buf), 1u);
+  lower_protocol_00659070(outer, nullptr, nr::platform::ptr_to_u32(&result_buf), 1u);
   lower_protocol_006724d0(reinterpret_cast<void *>(out_slot_arg), nullptr, result_buf);
   release_payload_reference(result_buf);
   release_payload_reference(encrypted_buf);
@@ -2195,21 +2196,21 @@ std::uint32_t __fastcall lower_protocol_0066f350(void *object, void *,
         s->ptr = nullptr;
         s->len = 0;
         s->cap = 0;
-        return reinterpret_cast<std::uint32_t>(s);
+        return nr::platform::ptr_to_u32(s);
       }
       grow_protocol_key_string_00631160(s, nullptr, new_len);
     } else if (new_len == 0u) {
       if (s->ptr != nullptr) {
         write_protocol_text_length_0062e470(s, nullptr, 0u);
       }
-      return reinterpret_cast<std::uint32_t>(s);
+      return nr::platform::ptr_to_u32(s);
     } else if (s->cap < new_len) {
       grow_protocol_key_string_00631160(s, nullptr, new_len);
     }
     s->len = new_len;
     s->ptr[new_len] = 0u;
   }
-  return reinterpret_cast<std::uint32_t>(s);
+  return nr::platform::ptr_to_u32(s);
 }
 
 // Main 00670590..00670791: basic_string<uint8_t>::assign(other, pos, count).
@@ -2229,7 +2230,7 @@ std::uint32_t __fastcall lower_protocol_00670590(void *object, void *,
   if (s == other) {
     lower_protocol_0066f350(s, nullptr, pos + n, 0xffffffffu);
     lower_protocol_0066f350(s, nullptr, 0u, pos);
-    return reinterpret_cast<std::uint32_t>(s);
+    return nr::platform::ptr_to_u32(s);
   }
   if (n > 0u && n == other->len) {
     const auto *src_ptr =
@@ -2240,7 +2241,7 @@ std::uint32_t __fastcall lower_protocol_00670590(void *object, void *,
       s->len = other->len;
       s->cap = other->cap;
       ++s->ptr[-1];
-      return reinterpret_cast<std::uint32_t>(s);
+      return nr::platform::ptr_to_u32(s);
     }
   }
   if (n > 0xfffffffdu) {
@@ -2249,7 +2250,7 @@ std::uint32_t __fastcall lower_protocol_00670590(void *object, void *,
   s->len = 0;
   if (n == 0u) {
     reset_protocol_key_string_0062e5b0(s, nullptr, 1u);
-    return reinterpret_cast<std::uint32_t>(s);
+    return nr::platform::ptr_to_u32(s);
   }
   if (s->ptr != nullptr && s->ptr[-1] != 0u) {
     grow_protocol_key_string_00631160(s, nullptr, n);
@@ -2262,7 +2263,7 @@ std::uint32_t __fastcall lower_protocol_00670590(void *object, void *,
   std::memcpy(s->ptr, src_ptr + pos, n);
   s->len = n;
   s->ptr[n] = 0u;
-  return reinterpret_cast<std::uint32_t>(s);
+  return nr::platform::ptr_to_u32(s);
 }
 
 // Main 006A0BF0..006A1035: ElGamal::Encrypt(ByteBufferPtr& out, const void* data, uint32_t len).
@@ -2326,7 +2327,7 @@ std::uint32_t __fastcall lower_protocol_006a0bf0(void *object, void *,
     }
     for (int part = 0; part < 2; ++part) {
       bigint_to_bytes_be(&pair[part], enc_buf, static_cast<std::uint32_t>(key_bytes));
-      lower_protocol_00658db0(writer, nullptr, reinterpret_cast<std::uint32_t>(enc_buf),
+      lower_protocol_00658db0(writer, nullptr, nr::platform::ptr_to_u32(enc_buf),
                               static_cast<std::uint32_t>(key_bytes));
     }
     bigint_destroy(&pair[1]);
@@ -2391,7 +2392,7 @@ std::uint32_t __fastcall lower_protocol_006a1040(void *object, void *,
     }
     lower_protocol_00658db0(
         writer, nullptr,
-        reinterpret_cast<std::uint32_t>(plain_buf + (key_bytes - 2 - chunk)),
+        nr::platform::ptr_to_u32(plain_buf + (key_bytes - 2 - chunk)),
         chunk);
   }
   lower_protocol_00659070(writer, nullptr, out_slot_arg, 1u);
@@ -2425,4 +2426,7 @@ extern void *const nr2003_auth_session_vtable_006fcc9c[1] = {
 #pragma comment(linker, "/alternatename:_worker_protocol_view_006fcc3c=_nr2003_auth_certificate_vtable_006fcc3c")
 #pragma comment(linker, "/alternatename:_worker_protocol_view_006fcc4c=_nr2003_auth2_certificate_vtable_006fcc4c")
 #pragma comment(linker, "/alternatename:_worker_protocol_view_006fcc9c=_nr2003_auth_session_vtable_006fcc9c")
+NR_UNIX_DATA_ALIAS("worker_protocol_view_006fcc3c", "nr2003_auth_certificate_vtable_006fcc3c");
+NR_UNIX_DATA_ALIAS("worker_protocol_view_006fcc4c", "nr2003_auth2_certificate_vtable_006fcc4c");
+NR_UNIX_DATA_ALIAS("worker_protocol_view_006fcc9c", "nr2003_auth_session_vtable_006fcc9c");
 #pragma runtime_checks("", restore)

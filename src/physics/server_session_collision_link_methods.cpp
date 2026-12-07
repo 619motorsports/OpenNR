@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "session_collision_helpers.h"
 #include "session_collision_link_lifetime.h"
@@ -39,7 +40,7 @@ Byte* cell(U address) {
 }
 
 U* home_word(volatile U& value) { return const_cast<U*>(&value); }
-U address(void* p) { return reinterpret_cast<U>(p); }
+U address(void* p) { return nr::platform::ptr_to_u32(p); }
 void* pointer(U p) { return reinterpret_cast<void*>(p); }
 
 // The shared provider is separate from Main's contact pass. These begin/end
@@ -406,7 +407,7 @@ __declspec(noinline) void __fastcall build_selected_physical_contacts_00578bd0(v
         }
     }
     const U current = field(bank, 0x993c);
-    auto* cursor = reinterpret_cast<U*>(reinterpret_cast<U>(scratch.records) + static_cast<U>(total) * 4u);
+    auto* cursor = reinterpret_cast<U*>(nr::platform::ptr_to_u32(scratch.records) + static_cast<U>(total) * 4u);
     auto count = static_cast<std::int32_t>(collect_contact_candidates(bank, nullptr, cursor, pointer(current)));
     if (count > 0) {
         const U frame = home[0];

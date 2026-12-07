@@ -21,7 +21,11 @@ __forceinline std::uint16_t compare_ordered(long double left, long double right)
 }
 
 template<class T> const volatile T& field(const void* data, unsigned offset) {
+#ifdef _WIN32
     struct [[gnu::packed, gnu::may_alias]] Field { T value; };
+#else
+    struct [[gnu::may_alias]] Field { T value; };
+#endif
     return reinterpret_cast<const volatile Field*>(static_cast<const std::uint8_t*>(data) + offset)->value;
 }
 }

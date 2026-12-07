@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_file_list_input.h"
 #include "application_profile.h"
 #include <intrin.h>
@@ -7,7 +8,7 @@ namespace nr2003::menus {
 // Main 006060B0..00606312 keeps the event pointer captured across all callbacks.
 __declspec(noinline) std::uint32_t __fastcall dispatch_file_list_input_006060b0(void* control, void*, const std::uint32_t*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     const Word event = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word kind = *reinterpret_cast<const volatile Word*>(event);
     using Point = Word (__fastcall*)(void*, Word, Word, Word);
@@ -136,7 +137,7 @@ __declspec(noinline) std::uint32_t __fastcall dispatch_file_list_input_006060b0(
 // Main 00604EF0..00604FC5 keeps the original captured end across recursive calls.
 __declspec(noinline) std::uint8_t __fastcall tick_file_list_rows_00604ef0(void* list, void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     bool changed = false;
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0x18u) == 0) return 0;
     const Word count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
@@ -178,7 +179,7 @@ __declspec(noinline) std::uint8_t __fastcall tick_file_list_rows_00604ef0(void* 
 // Main 00605080..006050C1. A byte store retains the callback's upper result bits and flags.
 __declspec(noinline) std::uint32_t __fastcall offset_file_list_rows_00605080(void* list, void*, std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word previous = *reinterpret_cast<const volatile Word*>(self + 0x5Fu);
     const Word delta = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word requested = previous + delta;
@@ -209,7 +210,7 @@ __declspec(noinline) std::uint32_t __fastcall offset_file_list_rows_00605080(voi
 // Main 00605B80..00605C2C preserves the requested row across all child callbacks.
 __declspec(noinline) void __fastcall select_file_list_popup_00605b80(void* list, void*, std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word selected = *(reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     if (selected == *reinterpret_cast<const volatile Word*>(self + 0x5Bu)) return;
     const Word count = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
@@ -269,7 +270,7 @@ __declspec(noinline) std::uint32_t __fastcall notify_file_list_range_observers_0
     using Word = std::uint32_t;
     using Notify = Word (__fastcall*)(void*, void*, Word, Word, Word);
     using Observe = Word (__fastcall*)(void*, void*);
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     const Word selected = static_cast<Word>(file_list_child_selection_00606840(list, inherited_edx));
     const Word parent = *reinterpret_cast<const volatile Word*>(self + 0xAu);
     if (parent != 0) {
@@ -293,7 +294,7 @@ __declspec(noinline) std::uint32_t __fastcall notify_file_list_range_observers_0
 // Main 00606940..0060694C. The child receives the original delta and inherited EDX.
 __declspec(noinline) std::uint32_t __fastcall offset_file_list_child_rows_00606940(void* control, void* inherited_edx, std::uint32_t delta) {
     using Word = std::uint32_t;
-    const Word slot = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(control) + 0x1B7u);
+    const Word slot = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(control) + 0x1B7u);
     const Word child = *reinterpret_cast<const volatile Word*>(slot);
     return offset_file_list_rows_00605080(reinterpret_cast<void*>(child), inherited_edx, delta);
 }

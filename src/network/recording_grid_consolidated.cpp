@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "recording_grid_internal.h"
 #include "menus/audio_backend_dispatch.h"
 #include <intrin.h>
@@ -305,7 +306,7 @@ namespace nr2003::network {
 // Main 005443F0..0054440F. The output store can redirect the final double load.
 __declspec(noinline) double __thiscall RecordedGridView::cached_best_interval_005443f0(std::uint32_t row, std::int32_t* output) {
     using Word = std::uint32_t;
-    const Word object = reinterpret_cast<Word>(this);
+    const Word object = nr::platform::ptr_to_u32(this);
     const Word selected_row = row;
     const Word initial = *reinterpret_cast<const volatile Word*>(object + 0x10u);
     const Word offset = selected_row << 4u;

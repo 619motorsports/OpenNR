@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "main_model_render_update.h"
 #include "physics/track_surface_population.h"
@@ -37,7 +38,7 @@ unsigned compare(long double left, const float& right) {
 
 // Server 004284F0 indexes its own 0xE00-byte model configuration bank.
 void* __cdecl model_render_configuration_004284f0(void* state) {
-    const auto base = reinterpret_cast<Word>(server_zero_state_00760000 + (0x00871768 - 0x00760000));
+    const auto base = nr::platform::ptr_to_u32(server_zero_state_00760000 + (0x00871768 - 0x00760000));
     return reinterpret_cast<void*>(base + render_field(state, 8) * 0xe00u);
 }
 
@@ -145,7 +146,7 @@ __attribute__((always_inline)) inline std::uint16_t compare_ordered(long double 
 __declspec(noinline) void __cdecl update_model_render_blend_00565770(void* model) {
     using Word = std::uint32_t;
     using model_state_extended_detail::compare_ordered;
-    const Word self = reinterpret_cast<Word>(model);
+    const Word self = nr::platform::ptr_to_u32(model);
     const Word flags = *reinterpret_cast<const volatile Word*>(self + 0x14fcu);
     volatile long double value = *reinterpret_cast<const volatile float*>(self + 0x1590u);
     if ((flags & 0x18u) == 8u) {
@@ -169,8 +170,8 @@ __declspec(noinline) void __cdecl update_model_render_blend_00565770(void* model
 // Main 00565C30..00565CBB. Preserve the repeated negative-branch store.
 __declspec(noinline) void __cdecl update_model_render_offsets_00565c30(void* model) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(model);
-    const Word configuration = reinterpret_cast<Word>(model_render_configuration_004284f0(
+    const Word self = nr::platform::ptr_to_u32(model);
+    const Word configuration = nr::platform::ptr_to_u32(model_render_configuration_004284f0(
         reinterpret_cast<void*>(self + 0x58eu)));
     *reinterpret_cast<volatile Word*>(self + 0x1594u) = 0x3eeb851fu;
     *reinterpret_cast<volatile Word*>(self + 0x159cu) = 0x3ee147aeu;

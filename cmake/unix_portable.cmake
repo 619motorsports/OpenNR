@@ -207,3 +207,12 @@ typedef int64_t  ogg_int64_t;
         RUNTIME_OUTPUT_DIRECTORY "${NR2003_UNIX_STAGE_DIR}"
     )
 endif()
+
+# ---------------------------------------------------------------------------
+# 5. Portable ELF/Mach-O data views, audio codecs, RTS, RenderServer, and
+#    native LP64 game executables (server, NR2003)
+# ---------------------------------------------------------------------------
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/unix_data_views.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/unix_codecs.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/unix_rts_rendserv.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/unix_game_targets.cmake")

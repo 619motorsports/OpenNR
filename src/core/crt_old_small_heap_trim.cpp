@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_old_small_heap.h"
 
 #pragma runtime_checks("", off)
@@ -12,20 +13,20 @@ __declspec(noinline) void __cdecl trim_old_small_heap_006d23bc(volatile std::int
     auto* cursor = head->previous;
     for (;;) {
         auto* const header = static_cast<volatile CrtOldSmallHeader*>(cursor);
-        if (reinterpret_cast<Word>(header->reservation) != 0xffffffffu) {
+        if (nr::platform::ptr_to_u32(header->reservation) != 0xffffffffu) {
             Word released = 0;
-            Word record = reinterpret_cast<Word>(cursor) + 0x2010u;
+            Word record = nr::platform::ptr_to_u32(cursor) + 0x2010u;
             Word offset = 0x3ff000u;
             for (;;) {
                 if (*reinterpret_cast<const volatile Word*>(record) == 240) {
-                    const Word address = offset + reinterpret_cast<Word>(header->reservation);
+                    const Word address = offset + nr::platform::ptr_to_u32(header->reservation);
                     if (VirtualFree(reinterpret_cast<void*>(address), 0x1000, 0x4000) != 0) {
                         const auto previous = *reinterpret_cast<const volatile Word*>(record);
                         (void)previous;
                         *reinterpret_cast<volatile Word*>(record) = 0xffffffffu;
                         auto* const empty = static_cast<volatile Word*>(&crt_old_small_empty_pages_00f9f4d0);
                         *empty = *empty - 1u;
-                        const auto first = reinterpret_cast<Word>(header->commit_page);
+                        const auto first = nr::platform::ptr_to_u32(header->commit_page);
                         if (first == 0 || first > record)
                             header->commit_page = reinterpret_cast<CrtOldSmallPage*>(record);
                         ++released;
@@ -40,9 +41,9 @@ __declspec(noinline) void __cdecl trim_old_small_heap_006d23bc(volatile std::int
             }
             auto* const current = cursor;
             cursor = header->previous;
-            if (released != 0 && *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(current) + 0x18u) == 0xffffffffu) {
+            if (released != 0 && *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(current) + 0x18u) == 0xffffffffu) {
                 Word count = 1;
-                Word scan = reinterpret_cast<Word>(current) + 0x20u;
+                Word scan = nr::platform::ptr_to_u32(current) + 0x20u;
                 while (*reinterpret_cast<const volatile Word*>(scan) == 0xffffffffu) {
                     ++count;
                     scan += 8u;

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "track_surface_population.h"
 #include "core/x87_trig.h"
@@ -62,7 +63,11 @@ constexpr auto& default_profile = nr::physics::surface_default_record_006f45e0;
 
 template<class T>
 __forceinline volatile T& cell(const void* record, Word offset = 0) {
+#ifdef _WIN32
     struct [[gnu::packed, gnu::may_alias]] Field { T value; };
+#else
+    struct [[gnu::may_alias]] Field { T value; };
+#endif
     return reinterpret_cast<volatile Field*>(reinterpret_cast<std::uintptr_t>(record) + offset)->value;
 }
 
@@ -90,7 +95,7 @@ namespace nr::physics {
 void __cdecl populate_track_surface_samples_005105c0(const void* request) {
 #endif
     // The request slot is also reused as the lane ordinal in pass two.
-    volatile Word request_slot = reinterpret_cast<Word>(request);
+    volatile Word request_slot = nr::platform::ptr_to_u32(request);
     auto* const request_home = reinterpret_cast<Byte*>(const_cast<Word*>(&request_slot));
     const Index saved_seed = random_integer(0);
     Index count = segment_count;

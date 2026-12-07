@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "../platform/msvc_alias.h"
 #include "rts_tree_lifecycle.h"
 #include "rts_archive_file.h"
@@ -365,7 +366,7 @@ std::int32_t __cdecl rts_isctype(std::int32_t, std::int32_t) {
         bytes[0] = static_cast<std::uint8_t>(input);
         count = 1;
     }
-    const U output_address = reinterpret_cast<U>(home) + 2u;
+    const U output_address = nr::physics::rts_ptr_to_u32(home) + 2u;
     const auto status = rts_crtGetStringTypeA(1, input_bytes, count,
         reinterpret_cast<std::uint16_t*>(output_address), 0, 0, 1);
     if (status == 0)
@@ -400,10 +401,10 @@ __declspec(noinline) void* __cdecl rts_profile_create_small_region_1001d501() {
     const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
     const Word region = entries + count * 20u;
     void* const metadata = HeapAlloc(heap, 8, 0x41c4u);
-    *reinterpret_cast<volatile Word*>(region + 16u) = reinterpret_cast<Word>(metadata);
+    *reinterpret_cast<volatile Word*>(region + 16u) = nr::physics::rts_ptr_to_u32(metadata);
     if (metadata == nullptr) return nullptr;
     void* const reserved = VirtualAlloc(nullptr, 0x100000u, 0x2000u, 4);
-    *reinterpret_cast<volatile Word*>(region + 12u) = reinterpret_cast<Word>(reserved);
+    *reinterpret_cast<volatile Word*>(region + 12u) = nr::physics::rts_ptr_to_u32(reserved);
     if (reserved == nullptr) {
         void* const released = *reinterpret_cast<void* volatile*>(region + 16u);
         const HANDLE release_heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);

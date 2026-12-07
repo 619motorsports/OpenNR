@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_command_registry.h"
 #include "crt_startup.h"
 
@@ -8,7 +9,7 @@ volatile std::uint32_t& word(void* base,std::uint32_t offset=0) {
 }
 volatile std::uint8_t& guard() {return *reinterpret_cast<volatile std::uint8_t*>(&server_command_pool_guard_00fa8d78);}
 void* pointer(std::uint32_t value) {return reinterpret_cast<void*>(value);}
-std::uint32_t address(void* value) {return reinterpret_cast<std::uint32_t>(value);}
+std::uint32_t address(void* value) {return nr::platform::ptr_to_u32(value);}
 }
 
 // Main 005A6B20..005A6B31, 18 bytes. All three public allocation words are unused.

@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_profile_heap_backends.h"
 
 namespace nr::physics {
@@ -17,8 +18,8 @@ void copy_word(std::uint32_t destination, std::uint32_t source) {
 
 // rts.dll 0x1001f3a0: 664 instruction bytes, 120 table bytes, and 37 padding bytes.
 void* __cdecl rts_profile_move_bytes_1001f3a0(void* destination, const void* source, std::uint32_t count) {
-    auto output = reinterpret_cast<std::uint32_t>(destination);
-    auto input = reinterpret_cast<std::uint32_t>(source);
+    auto output = nr::physics::rts_ptr_to_u32(destination);
+    auto input = nr::physics::rts_ptr_to_u32(source);
     const auto end = input + count;
     if (output > input && output < end) {
         input += count - 4;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/ptr32.h"
 
 #include "wave_voice.h"
 
@@ -42,7 +43,7 @@ WaveVoice* initialize_pcm_fields(WaveVoice* voice, void** base_table, void** pcm
     fields.input.block = block;
     retain_wave_block(block);
     const auto flag = *reinterpret_cast<const volatile std::uint8_t*>(homes + 2);
-    auto* const data = reinterpret_cast<std::uint8_t*>(reinterpret_cast<WaveWord>(block) + 8);
+    auto* const data = reinterpret_cast<std::uint8_t*>(nr::platform::ptr_to_u32(block) + 8);
     fields.data = data;
     fields.unknown_1c = 0;
     fields.unknown_20 = 0;
@@ -93,7 +94,7 @@ void dispose_pcm_fields(WaveVoice* voice, void** base_table, void** pcm_table) {
 inline void initialize_callback_fields(WaveVoice* voice, void** table, void* source) {
     auto& fields = *static_cast<volatile WaveVoice*>(voice);
     fields.table = table;
-    fields.unknown_1c = reinterpret_cast<WaveWord>(source);
+    fields.unknown_1c = nr::platform::ptr_to_u32(source);
     if (source) invoke_voice_source(source, 1);
 }
 
@@ -147,7 +148,7 @@ __declspec(noinline) inline void* copy_callback_source_field(WaveVoice* voice, v
         auto* const table = *static_cast<void** volatile*>(source);
         clone = reinterpret_cast<Clone>(table[0])(source);
     }
-    static_cast<volatile WaveVoice*>(voice)->unknown_1c = reinterpret_cast<WaveWord>(clone);
+    static_cast<volatile WaveVoice*>(voice)->unknown_1c = nr::platform::ptr_to_u32(clone);
     return clone;
 }
 

@@ -12,7 +12,7 @@
 #include "physics/track_path_startup_state.h"
 #include "physics/track_surface_population.h"
 
-#if !defined(__clang__) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(__clang__) || !defined(_M_IX86))
 #error The material initializer requires the selected Clang i686 x87 profile.
 #endif
 #pragma STDC FENV_ACCESS ON

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_descriptor_startup.h"
 #include "crt_descriptor_state.h"
 
@@ -10,9 +11,9 @@ namespace nr2003::core {
 // Main 006D0BA0..006D0D5B. Retain live table reads after external calls.
 __declspec(noinline) void __cdecl initialize_crt_descriptors_006d0ba0() {
     using Word = std::uint32_t;
-    const Word table = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80);
+    const Word table = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80);
     auto* const count = reinterpret_cast<volatile Word*>(&crt_descriptor_count_00faec80);
-    Word record = reinterpret_cast<Word>(crt_allocate_006c683a(0x480u));
+    Word record = nr::platform::ptr_to_u32(crt_allocate_006c683a(0x480u));
     if (record == 0) crt_message_exit_006c6708(27);
     *reinterpret_cast<volatile Word*>(table) = record;
     *count = 32;
@@ -29,7 +30,7 @@ __declspec(noinline) void __cdecl initialize_crt_descriptors_006d0ba0() {
     STARTUPINFOA startup;
     GetStartupInfoA(&startup);
     if (startup.cbReserved2 != 0) {
-        const Word reserved = reinterpret_cast<Word>(startup.lpReserved2);
+        const Word reserved = nr::platform::ptr_to_u32(startup.lpReserved2);
         if (reserved != 0) {
             Word inherited = *reinterpret_cast<const volatile Word*>(reserved);
             Word flags = reserved + 4u;
@@ -38,7 +39,7 @@ __declspec(noinline) void __cdecl initialize_crt_descriptors_006d0ba0() {
             if (static_cast<std::int32_t>(*count) < static_cast<std::int32_t>(inherited)) {
                 Word slot = table + 4u;
                 do {
-                    record = reinterpret_cast<Word>(crt_allocate_006c683a(0x480u));
+                    record = nr::platform::ptr_to_u32(crt_allocate_006c683a(0x480u));
                     if (record == 0) {
                         inherited = *count;
                         break;
@@ -86,7 +87,7 @@ __declspec(noinline) void __cdecl initialize_crt_descriptors_006d0ba0() {
             if (handle != INVALID_HANDLE_VALUE) type = GetFileType(handle);
             if (handle == INVALID_HANDLE_VALUE || type == 0) *state |= 0x40;
             else {
-                *reinterpret_cast<volatile Word*>(destination) = reinterpret_cast<Word>(handle);
+                *reinterpret_cast<volatile Word*>(destination) = nr::platform::ptr_to_u32(handle);
                 type &= 0xff;
                 if (type == 2) *state |= 0x40;
                 else if (type == 3) *state |= 8;
@@ -114,7 +115,7 @@ struct LockWord { volatile std::uint32_t value; };
 void __cdecl crt_lock_descriptor_006d7d28(std::int32_t descriptor) {
     const auto value = static_cast<std::uint32_t>(descriptor);
     const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-    const auto slot = reinterpret_cast<std::uint32_t>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
     const auto offset = (value & 31u) * 36u;
     const auto record = reinterpret_cast<const LockWord*>(slot)->value + offset;
     auto* const initialized = reinterpret_cast<LockWord*>(record + 8u);
@@ -134,7 +135,7 @@ void __cdecl crt_lock_descriptor_006d7d28(std::int32_t descriptor) {
 void __cdecl crt_unlock_descriptor_006d7d87(std::int32_t descriptor) {
     const auto value = static_cast<std::uint32_t>(descriptor);
     const auto block = (value >> 5) | ((value & 0x80000000u) ? 0xf8000000u : 0u);
-    const auto slot = reinterpret_cast<std::uint32_t>(crt_descriptor_blocks_00faeb80) + block * 4u;
+    const auto slot = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80) + block * 4u;
     const auto current = reinterpret_cast<const LockWord*>(slot)->value;
     LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(current + (value & 31u) * 36u + 12u));
 }

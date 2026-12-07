@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "../physics/pit_lane_query.h"
 #include "game_server_track_initialize.h"
@@ -37,7 +38,11 @@ using Byte = std::uint8_t;
 using Word = std::uint32_t;
 NR_ASSERT_LAYOUT_32((sizeof(void *) == sizeof(Word)), "");
 
+#ifdef _WIN32
 template <class T> struct [[gnu::packed, gnu::may_alias]] Cell {
+#else
+template <class T> struct [[gnu::may_alias]] Cell {
+#endif
   T value;
 };
 
@@ -271,37 +276,37 @@ NR2003_PIT_STALL_ENTRY(begin_pit_stall_00527d90,
                        nr2003_main_finish_pit_stall)
 
 #define STOP_METHODS_AFTER_ENTRY                                               \
-  reinterpret_cast<Word>(&no_action_005296b0),                                 \
-      reinterpret_cast<Word>(&zero_005296c0),                                  \
-      reinterpret_cast<Word>(&forward_00526740),                               \
-      reinterpret_cast<Word>(&forward_00526770),                               \
-      reinterpret_cast<Word>(&forward_00526800),                               \
-      reinterpret_cast<Word>(&stop_lateral_00527b60),                          \
-      reinterpret_cast<Word>(&zero_00527b70),                                  \
-      reinterpret_cast<Word>(&zero_00527b80),                                  \
-      reinterpret_cast<Word>(&no_action_00527b90),                             \
-      reinterpret_cast<Word>(&stop_lateral_limits_00527ba0),                   \
-      reinterpret_cast<Word>(&stop_speed_00527bd0),                            \
-      reinterpret_cast<Word>(&false_00529730),                                 \
-      reinterpret_cast<Word>(&zero_00529740),                                  \
-      reinterpret_cast<Word>(&forward_005268c0),                               \
-      reinterpret_cast<Word>(&forward_005268f0),                               \
-      reinterpret_cast<Word>(&forward_00526910),                               \
-      reinterpret_cast<Word>(&stop_limit_00529750),                            \
-      reinterpret_cast<Word>(&forward_00526930),                               \
-      reinterpret_cast<Word>(&stop_path_00527d70),                             \
-      reinterpret_cast<Word>(&stop_path_00527d80),                             \
-      reinterpret_cast<Word>(&stop_kind_005296d0),                             \
-      reinterpret_cast<Word>(&false_005296e0),                                 \
-      reinterpret_cast<Word>(&identity_005296f0),                              \
-      reinterpret_cast<Word>(&identity_00529700),                              \
-      reinterpret_cast<Word>(&identity_00529710),                              \
-      reinterpret_cast<Word>(&identity_00529720), 0,
+  nr::platform::ptr_to_u32(&no_action_005296b0),                                 \
+      nr::platform::ptr_to_u32(&zero_005296c0),                                  \
+      nr::platform::ptr_to_u32(&forward_00526740),                               \
+      nr::platform::ptr_to_u32(&forward_00526770),                               \
+      nr::platform::ptr_to_u32(&forward_00526800),                               \
+      nr::platform::ptr_to_u32(&stop_lateral_00527b60),                          \
+      nr::platform::ptr_to_u32(&zero_00527b70),                                  \
+      nr::platform::ptr_to_u32(&zero_00527b80),                                  \
+      nr::platform::ptr_to_u32(&no_action_00527b90),                             \
+      nr::platform::ptr_to_u32(&stop_lateral_limits_00527ba0),                   \
+      nr::platform::ptr_to_u32(&stop_speed_00527bd0),                            \
+      nr::platform::ptr_to_u32(&false_00529730),                                 \
+      nr::platform::ptr_to_u32(&zero_00529740),                                  \
+      nr::platform::ptr_to_u32(&forward_005268c0),                               \
+      nr::platform::ptr_to_u32(&forward_005268f0),                               \
+      nr::platform::ptr_to_u32(&forward_00526910),                               \
+      nr::platform::ptr_to_u32(&stop_limit_00529750),                            \
+      nr::platform::ptr_to_u32(&forward_00526930),                               \
+      nr::platform::ptr_to_u32(&stop_path_00527d70),                             \
+      nr::platform::ptr_to_u32(&stop_path_00527d80),                             \
+      nr::platform::ptr_to_u32(&stop_kind_005296d0),                             \
+      nr::platform::ptr_to_u32(&false_005296e0),                                 \
+      nr::platform::ptr_to_u32(&identity_005296f0),                              \
+      nr::platform::ptr_to_u32(&identity_00529700),                              \
+      nr::platform::ptr_to_u32(&identity_00529710),                              \
+      nr::platform::ptr_to_u32(&identity_00529720), 0,
 
 const Word vehicle_control_stop_methods_006f4ab0[28] = {
-    reinterpret_cast<Word>(&begin_stop_00527b20), STOP_METHODS_AFTER_ENTRY};
+    nr::platform::ptr_to_u32(&begin_stop_00527b20), STOP_METHODS_AFTER_ENTRY};
 const Word vehicle_control_pit_stall_methods_006f4b20[28] = {
-    reinterpret_cast<Word>(&begin_pit_stall_00527d90),
+    nr::platform::ptr_to_u32(&begin_pit_stall_00527d90),
     STOP_METHODS_AFTER_ENTRY};
 #undef STOP_METHODS_AFTER_ENTRY
 

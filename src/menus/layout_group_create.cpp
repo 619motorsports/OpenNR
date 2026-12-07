@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_group_create.h"
 
 namespace nr2003::menus {
@@ -55,7 +56,7 @@ void* __fastcall initialize_layout_control_0060a480(void* group, void*, LayoutCu
     field<void* const*>(group, 0) = layout_record_group_table_006f9b28;
     const std::int32_t depth = static_cast<std::int32_t>(field<std::int16_t>(record, 0x45F));
     if (!field<std::uint8_t>(record, 0)) return group;
-    auto* child = reinterpret_cast<void*>(reinterpret_cast<std::uint32_t>(record) + 0x471u);
+    auto* child = reinterpret_cast<void*>(nr::platform::ptr_to_u32(record) + 0x471u);
     if (!field<std::uint8_t>(child, 0)) return group;
     while (child) {
         if (static_cast<std::int32_t>(field<std::int16_t>(child, 0x45D)) != depth) break;
@@ -64,7 +65,7 @@ void* __fastcall initialize_layout_control_0060a480(void* group, void*, LayoutCu
         append_layout_group_child_0060a3c0(group, nullptr, field<void*>(child, 0x46D));
         record = field<void*>(cursor, 4);
         if (!field<std::uint8_t>(record, 0)) break;
-        child = reinterpret_cast<void*>(reinterpret_cast<std::uint32_t>(record) + 0x471u);
+        child = reinterpret_cast<void*>(nr::platform::ptr_to_u32(record) + 0x471u);
         if (!field<std::uint8_t>(child, 0)) break;
     }
     return group;

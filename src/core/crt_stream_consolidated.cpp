@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_termination.h"
 #include "crt_stream_state.h"
 #include "crt_descriptor_state.h"
@@ -97,7 +98,7 @@ namespace nr2003::core {
 
 // Main 006C8C99..006C8CC9. Retain the original byte test and full-word clear.
 __declspec(noinline) std::int32_t __cdecl crt_close_stream_006c8c99(CrtStream* stream) {
-    const auto address = reinterpret_cast<std::uint32_t>(stream);
+    const auto address = nr::platform::ptr_to_u32(stream);
     if ((*reinterpret_cast<const volatile std::uint8_t*>(address + 12u) & 0x40u) != 0) {
         *reinterpret_cast<volatile std::uint32_t*>(address + 12u) &= 0u;
         return -1;
@@ -111,7 +112,7 @@ __declspec(noinline) std::int32_t __cdecl crt_close_stream_006c8c99(CrtStream* s
 
 // Main 006C8CCA..006C8D15. Descriptor failure retains the auxiliary allocation.
 __declspec(noinline) std::int32_t __cdecl crt_close_stream_locked_006c8cca(CrtStream* stream) {
-    const auto address = reinterpret_cast<std::uint32_t>(stream);
+    const auto address = nr::platform::ptr_to_u32(stream);
     std::int32_t result = -1;
     if ((*reinterpret_cast<const volatile std::uint8_t*>(address + 12u) & 0x83u) != 0) {
         auto* const captured = reinterpret_cast<CrtStream*>(address);
@@ -143,8 +144,8 @@ namespace nr2003::core {
 
 // Main 006C7C8C..006C7CBA. The upper static-stream address is inclusive.
 __declspec(noinline) void __cdecl crt_lock_stream_006c7c8c(CrtStream* stream) {
-    const auto address = reinterpret_cast<std::uint32_t>(stream);
-    const auto base = reinterpret_cast<std::uint32_t>(crt_static_streams_0075cc90);
+    const auto address = nr::platform::ptr_to_u32(stream);
+    const auto base = nr::platform::ptr_to_u32(crt_static_streams_0075cc90);
     if (address >= base && address <= base + 0x260u)
         crt_lock_006d0236(static_cast<std::int32_t>(((address - base) >> 5) + 28u));
     else EnterCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(address + 32u));
@@ -152,8 +153,8 @@ __declspec(noinline) void __cdecl crt_lock_stream_006c7c8c(CrtStream* stream) {
 
 // Main 006C7CDE..006C7D0C. Retain the same unaligned-address selection as entry.
 __declspec(noinline) void __cdecl crt_unlock_stream_006c7cde(CrtStream* stream) {
-    const auto address = reinterpret_cast<std::uint32_t>(stream);
-    const auto base = reinterpret_cast<std::uint32_t>(crt_static_streams_0075cc90);
+    const auto address = nr::platform::ptr_to_u32(stream);
+    const auto base = nr::platform::ptr_to_u32(crt_static_streams_0075cc90);
     if (address >= base && address <= base + 0x260u)
         crt_unlock_006d0297(static_cast<std::int32_t>(((address - base) >> 5) + 28u));
     else LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(address + 32u));
@@ -172,7 +173,7 @@ namespace nr2003::core {
 // Main 006D43B5..006D43DF. Capture full flags; clear only the low word after free.
 __declspec(noinline) void __cdecl crt_free_stream_buffer_006d43b5(CrtStream* stream) {
     using Word = std::uint32_t;
-    const Word address = reinterpret_cast<Word>(stream);
+    const Word address = nr::platform::ptr_to_u32(stream);
     const Word flags = *reinterpret_cast<const volatile Word*>(address + 12u);
     if ((flags & 0x83u) != 0 && (flags & 8u) != 0) {
         const Word buffer = *reinterpret_cast<const volatile Word*>(address + 8u);

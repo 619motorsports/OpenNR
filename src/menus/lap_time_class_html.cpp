@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "lap_time_class.h"
 #include <cstdarg>
 #include <cstring>
@@ -12,7 +13,7 @@ using FileWriteFn = std::int32_t(__cdecl*)(void*, const void*, std::uint32_t);
 
 inline std::uint32_t write_cstr(std::uint32_t file_addr, const char* text) {
     return lap_class_update_two_rolling_hashes_then_write_papyfile_00412ea0(
-        file_addr, reinterpret_cast<std::uint32_t>(text),
+        file_addr, nr::platform::ptr_to_u32(text),
         static_cast<std::uint32_t>(std::strlen(text)));
 }
 

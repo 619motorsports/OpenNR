@@ -16,7 +16,11 @@ int __cdecl enumerate_ipx_005c7b90() {
             std::memset(&address, 0, 14);
             address.sa_family = 6;
             if (::bind(socket_handle, &address, 14) == 0) {
+#ifdef _WIN32
                 int length = 14;
+#else
+                socklen_t length = 14;
+#endif
                 if (::getsockname(socket_handle, &address, &length) != SOCKET_ERROR) {
                     auto& record = ipx_records_00f48b98[0];
                     record.ras = 0;

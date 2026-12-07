@@ -4,6 +4,7 @@
 #include "renderer_euler.h"
 #include "../runtime/rts_startup.h"
 
+#include <cmath>
 #include <cstring>
 #include <new>
 
@@ -712,7 +713,11 @@ extern "C" volatile float* __cdecl rendserv_quaternion_matrix_10028290(
 
 extern "C" volatile float* __cdecl rendserv_normalize_quaternion_10028440(volatile float* quaternion) {
     const long double w = quaternion[3], z = quaternion[2], y = quaternion[1], x = quaternion[0];
+#ifdef __clang__
     const auto norm = __builtin_elementwise_sqrt(((x * x + y * y) + z * z) + w * w);
+#else
+    const auto norm = std::sqrt(((x * x + y * y) + z * z) + w * w);
+#endif
     const auto inverse = 1.0L / norm;
     for (unsigned i = 0; i < 4; ++i) quaternion[i] = static_cast<float>(inverse * quaternion[i]);
     return quaternion;

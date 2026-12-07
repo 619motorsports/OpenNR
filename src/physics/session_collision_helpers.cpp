@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "session_collision_helpers.h"
 #include "session_collision_primitive_delete.h"
 #include "core/game_server_session_transition.h"
@@ -17,7 +18,7 @@ namespace nr2003::physics {
 using U=CollisionWord;
 namespace {
 template<class T=U> __forceinline volatile T& word(void* p,U offset=0) {
-    return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p)+offset);
 }
 }
 
@@ -32,8 +33,8 @@ SESSION_MODEL_PROFILE(initialize_collision_bounds_00577520, initialize_collision
     word(object,12)=0;
     auto* values=reinterpret_cast<std::uint8_t*>(object)+0x10;
     word(object,0x28)=x;
-    word(object)=reinterpret_cast<U>(SESSION_MODEL_PROFILE(collision_bounds_table_006f6100, physics::server_collision_bounds_table_006f5100));
-    word(object,0x40)=reinterpret_cast<U>(values);
+    word(object)=nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(collision_bounds_table_006f6100, physics::server_collision_bounds_table_006f5100));
+    word(object,0x40)=nr::platform::ptr_to_u32(values);
     word(values)=x;
     U value=home[1];word(object,0x2c)=value;word(object,0x14)=value;
     value=home[2];word(object,0x30)=value;word(object,0x18)=value;
@@ -69,7 +70,7 @@ SESSION_MODEL_PROFILE(initialize_collision_link_00577b80, initialize_collision_l
     word(object,4)=left;
     word(object,0x40)=tag;
     word(object,0x3c)=0;
-    word(object)=reinterpret_cast<U>(SESSION_MODEL_PROFILE(&collision_link_table_006f6118, physics::server_collision_link_table_006f5118));
+    word(object)=nr::platform::ptr_to_u32(SESSION_MODEL_PROFILE(&collision_link_table_006f6118, physics::server_collision_link_table_006f5118));
     word<std::uint8_t>(object,0x58)=0;
     word<std::uint8_t>(object,0x59)=0;
     word<std::uint8_t>(object,0x5a)=0;
@@ -88,7 +89,7 @@ SESSION_MODEL_PROFILE(initialize_collision_link_00577b80, initialize_collision_l
     U copied=0;
     if (vector) {
         const U first=word(reinterpret_cast<void*>(vector));
-        copied=reinterpret_cast<U>(object)+0x44;
+        copied=nr::platform::ptr_to_u32(object)+0x44;
         word(reinterpret_cast<void*>(copied))=first;
         const U second=word(reinterpret_cast<void*>(vector),4);
         word(reinterpret_cast<void*>(copied),4)=second;
@@ -243,7 +244,7 @@ void* __fastcall initialize_collision_record_00519690(void* object,void*,U) {
     word(object,4)=home[0];
     word(object,8)=0;
     word(object,12)=0;
-    word(object)=reinterpret_cast<U>(collision_base_table_006ee630);
+    word(object)=nr::platform::ptr_to_u32(collision_base_table_006ee630);
     return object;
 }
 #endif

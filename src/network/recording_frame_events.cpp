@@ -7,7 +7,7 @@
 #include "physics/track_initialization.h"
 #include "physics/track_model_resources.h"
 
-#if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__))
 #error Recording frame events require their Clang i386 compiler rule.
 #endif
 NR_ASSERT_X87_80();

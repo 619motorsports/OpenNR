@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "main_renderer.h"
 #include "renderer_clone_methods.h"
 #include <cstring>
@@ -82,7 +83,7 @@ std::uint32_t __fastcall query_renderer_object_005d8ce0(void *object, void *,
 __declspec(noinline) void __fastcall
 describe_renderer_node_005de790(void *object, void *inherited_edx, void *) {
   using Word = std::uint32_t;
-  const Word address = reinterpret_cast<Word>(object);
+  const Word address = nr::platform::ptr_to_u32(object);
   auto *const home =
       static_cast<volatile Word *>(_AddressOfReturnAddress()) + 1;
   const Word context = *home;
@@ -147,7 +148,7 @@ copy_renderer_node_graph_005de7d0(void *object, void *inherited_edx,
 __declspec(noinline) void __fastcall
 visit_renderer_node_005de650(void *object, void *, void *) {
   using Word = std::uint32_t;
-  const Word address = reinterpret_cast<Word>(object);
+  const Word address = nr::platform::ptr_to_u32(object);
   auto remaining =
       *reinterpret_cast<const volatile std::int32_t *>(address + 0x10u) / 3;
   Word coordinates = *reinterpret_cast<const volatile Word *>(address + 0x14u);

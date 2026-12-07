@@ -9,7 +9,11 @@ namespace {
 using Word = std::uint32_t;
 using nr2003::core::rdtsc_005cfcfc;
 
+#ifdef _WIN32
 template<class T> struct [[gnu::packed, gnu::may_alias]] PackedField { T value; };
+#else
+template<class T> struct [[gnu::may_alias]] PackedField { T value; };
+#endif
 
 template<class T>
 __forceinline volatile T& field(std::uint8_t* bytes, unsigned offset) {

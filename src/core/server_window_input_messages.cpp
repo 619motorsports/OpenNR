@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "window_input_messages.h"
 #include "graphics/main_renderer.h"
 #include "menus/view_list.h"
@@ -114,7 +115,7 @@ __declspec(noinline) void __fastcall refresh_registry_geometry_00610620(menus::V
     if (registry == primary) {
         auto* array = static_cast<menus::ViewRegistryArray* volatile&>(view_registry_array_00f71940);
         if (array) {
-            auto cursor = reinterpret_cast<std::uint32_t>(field<void**>(array, 0x0c));
+            auto cursor = nr::platform::ptr_to_u32(field<void**>(array, 0x0c));
             const auto count = field<std::uint32_t>(array, 0);
             const auto end = cursor + count * 4u;
             while (cursor != end) {

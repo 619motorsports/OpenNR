@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "track_coordinates.h"
 #include "core/x87_trig.h"
@@ -108,7 +109,7 @@ __declspec(noinline) std::uint32_t __cdecl calculate_track_coordinates_005150fa(
 
     const int segments = segment_count;
     if (segment_index >= segments) segment_index = material_index = band_index = 0;
-    const Word seg_base = reinterpret_cast<Word>(segment_base);
+    const Word seg_base = nr::platform::ptr_to_u32(segment_base);
     auto seg_at = [seg_base](int idx) -> TrackRecord {
         return {seg_base + static_cast<Word>(idx) * segment_stride};
     };

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "server_recorded_model_startup.h"
 #include "recorded_model_startup.h"
 #include "background_double_initialize.h"
@@ -61,13 +62,13 @@ void __cdecl initialize_server_recorded_array_00562530() {
         network::initialize_protected_lock_005f5870(record+12,0x20);
 
         construct_protected_double_record_004f6560(object+0x518);
-        word(object)=reinterpret_cast<U>(recorded_base_table_006f5dec);
+        word(object)=nr::platform::ptr_to_u32(recorded_base_table_006f5dec);
         auto* holder=reinterpret_cast<void*>(&network::clear_session_object_holder_004ed0c0);
         menus::construct_sound_sample_array_00401fc0(object+0x1186,4,4,holder);
         menus::construct_sound_sample_array_00401fc0(object+0x11a6,4,4,holder);
         menus::construct_sound_sample_array_00401fc0(object+0x11bb,4,4,holder);
         network::clear_session_object_holder_004ed0c0(reinterpret_cast<void**>(object+0x13af));
-        word(object)=reinterpret_cast<U>(server_recorded_table_006f5dc8);
+        word(object)=nr::platform::ptr_to_u32(server_recorded_table_006f5dc8);
     }
 }
 
@@ -97,7 +98,7 @@ void __cdecl destroy_server_recorded_array_00562710() {
                 minimum=word<std::int32_t>(base,offset+4);
                 chosen=index;
             }
-            integer_lifecycle_detail::release(reinterpret_cast<void*>(reinterpret_cast<U>(base)+offset),nullptr);
+            integer_lifecycle_detail::release(reinterpret_cast<void*>(nr::platform::ptr_to_u32(base)+offset),nullptr);
             count=word<std::int32_t>(pool,4);
             ++index;
             offset+=12;
@@ -111,7 +112,7 @@ void __cdecl destroy_server_recorded_array_00562710() {
         auto* base=reinterpret_cast<void*>(word<U>(pool,8));
         const U next=word<U>(base,offset+8);
         word(cell)=next;
-        word(reinterpret_cast<void*>(word<U>(pool,8)),offset+8)=reinterpret_cast<U>(cell);
+        word(reinterpret_cast<void*>(word<U>(pool,8)),offset+8)=nr::platform::ptr_to_u32(cell);
         base=reinterpret_cast<void*>(word<U>(pool,8));
         const U free_count=word<U>(base,offset+4)+1u;
         word(base,offset+4)=free_count;

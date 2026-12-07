@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "startup_video.h"
 
@@ -136,7 +137,7 @@ void __cdecl startup_intro_004e79a0(const char* filename, std::int32_t x, std::i
 
     SetForegroundWindow(window);
     previous_window_proc = reinterpret_cast<WNDPROC>(SetWindowLongA(startup_window_00985d54,
-        GWL_WNDPROC, reinterpret_cast<LONG>(startup_video_window_proc)));
+        GWL_WNDPROC, static_cast<LONG>(nr::platform::ptr_to_u32(startup_video_window_proc))));
     video_x = x;
     video_y = y;
     BinkSetSoundSystem(reinterpret_cast<void*>(BinkOpenDirectSound), 0);
@@ -184,7 +185,7 @@ void __cdecl startup_intro_004e79a0(const char* filename, std::int32_t x, std::i
             }
         }
     }
-    SetWindowLongA(startup_window_00985d54, GWL_WNDPROC, reinterpret_cast<LONG>(previous_window_proc));
+    SetWindowLongA(startup_window_00985d54, GWL_WNDPROC, static_cast<LONG>(nr::platform::ptr_to_u32(previous_window_proc)));
 }
 
 } // namespace nr2003::server

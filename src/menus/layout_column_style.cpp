@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_column_style.h"
 #include "layout_column_selection.h"
 #include <intrin.h>
@@ -8,8 +9,8 @@ namespace nr2003::menus {
 __declspec(noinline) __declspec(safebuffers) std::uint32_t __fastcall set_column_style_00608840(
     void* control, void*, std::int32_t, std::int32_t, std::int32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
-    const Word entry = reinterpret_cast<Word>(_AddressOfReturnAddress());
+    const Word self = nr::platform::ptr_to_u32(control);
+    const Word entry = nr::platform::ptr_to_u32(_AddressOfReturnAddress());
     auto* homes = reinterpret_cast<const volatile Word*>(entry + 4u);
     volatile Word record[4];
     record[0] = 0xFFFFFFFFu;
@@ -49,7 +50,7 @@ __declspec(noinline) __declspec(safebuffers) std::uint32_t __fastcall set_column
 // Main 00607F90, 184 bytes. Capture the first source word and reload the index after stores.
 __declspec(noinline) std::uint32_t __fastcall set_column_row_style_00607f90(void* control, void*, std::int32_t, const void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word remaining = homes[0];
     Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x67u);
@@ -93,7 +94,7 @@ __declspec(noinline) std::uint32_t __fastcall set_column_row_style_00607f90(void
 // Main 00608050, 184 bytes. Capture the first source word and reload the index after stores.
 __declspec(noinline) std::uint32_t __fastcall set_column_column_style_00608050(void* control, void*, std::int32_t, const void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(control);
+    const Word self = nr::platform::ptr_to_u32(control);
     auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word remaining = homes[0];
     Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x77u);

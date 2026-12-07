@@ -1,8 +1,17 @@
+#include "rts_ptr32_compat.h"
 #include "rts_custom_memory.h"
+#ifdef _WIN32
 #include <intrin.h>
 
 #if !defined(__clang__) || !defined(_M_IX86)
 #error These entries require the Clang i686 caller-frame profile.
+#endif
+#endif
+
+#ifdef __clang__
+#define NR_RTS_MUSTTAIL [[clang::musttail]]
+#else
+#define NR_RTS_MUSTTAIL
 #endif
 
 namespace nr::physics {
@@ -21,7 +30,7 @@ void dispatch_conventional(volatile Word* packet, volatile Word* homes) {
 void __cdecl rts_free_conventional_1000c730(void*) {
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (static_cast<RtsMemoryPredicate volatile&>(rts_memory_direct_enabled_1002bb9c)() != 0) {
-        [[clang::musttail]] return rts_memory_release_direct_1000c2f0(reinterpret_cast<void*>(homes[0]));
+        NR_RTS_MUSTTAIL return rts_memory_release_direct_1000c2f0(reinterpret_cast<void*>(homes[0]));
     }
     if (static_cast<RtsMemoryPredicate volatile&>(rts_memory_dispatch_enabled_1002bb98)() == 0) return;
     volatile Word packet[7];
@@ -43,7 +52,7 @@ std::int32_t __cdecl rts_alloc_conventional_1000c7a0(void**, Word, Word, Word) {
         const auto bytes = homes[1];
         const auto third = homes[2];
         const auto fourth = homes[3];
-        [[clang::musttail]] return rts_memory_allocate_extended_direct_1000c310(
+        NR_RTS_MUSTTAIL return rts_memory_allocate_extended_direct_1000c310(
             reinterpret_cast<void**>(output), bytes, third, fourth);
     }
     if (static_cast<RtsMemoryPredicate volatile&>(rts_memory_dispatch_enabled_1002bb98)() == 0) return 0;
@@ -67,7 +76,7 @@ std::int32_t __cdecl rts_alloc_conventional_1000c7a0(void**, Word, Word, Word) {
 extern "C" void __cdecl rts_test_stack_usage_begin_10005160(const char*, Word) {
     const auto* entry = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     auto count = static_cast<Word>(static_cast<std::int32_t>(entry[2]) >> 2);
-    auto cursor = (reinterpret_cast<Word>(entry) - 0x47u) & ~3u;
+    auto cursor = (nr::physics::rts_ptr_to_u32(entry) - 0x47u) & ~3u;
     while (count != 0) {
         *reinterpret_cast<volatile Word*>(cursor) = stack_marker;
         cursor -= 4;
@@ -79,7 +88,7 @@ extern "C" void __cdecl rts_test_stack_usage_begin_10005160(const char*, Word) {
 extern "C" void __cdecl rts_test_stack_usage_end_10005190(const char*, Word) {
     auto* size = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 2;
     auto count = static_cast<Word>(static_cast<std::int32_t>(*size) >> 2);
-    auto cursor = ((reinterpret_cast<Word>(size) - 0x43u) & ~3u) - count * 4u + 4u;
+    auto cursor = ((nr::physics::rts_ptr_to_u32(size) - 0x43u) & ~3u) - count * 4u + 4u;
     *size = cursor;
     while (count != 0 && *reinterpret_cast<const volatile Word*>(cursor) == stack_marker) {
         cursor += 4;

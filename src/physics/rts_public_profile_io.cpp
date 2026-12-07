@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_cache_profile.h"
 #include "rts_profile_file_open.h"
 #include "rts_profile_construction.h"
@@ -8,10 +9,12 @@
 #include "network/rts_product_startup.h"
 #include "network/rts_profile_collection.h"
 
+#ifdef _WIN32
 #include <intrin.h>
 
 #if !defined(__clang__) || !defined(_M_IX86)
 #error The profile I/O entries require the Clang i686 directory frame profile.
+#endif
 #endif
 
 struct RtsImagePrefix;
@@ -226,7 +229,7 @@ Word __cdecl rts_profile_load_with_verification_10010bf0(std::int32_t identifier
     volatile Word key[3];
     key[1] = static_cast<Word>(identifier);
     key[2] = 0;
-    key[0] = reinterpret_cast<Word>(rts_profile_file_table_10025420);
+    key[0] = nr::physics::rts_ptr_to_u32(rts_profile_file_table_10025420);
     auto* file = find_file_node(identifier, rts_profile_file_tree_10010350());
     Word result = 0;
     if (file != end_node(rts_profile_file_tree_10010350())) {
@@ -251,7 +254,7 @@ Word __cdecl rts_profile_save_to_file_10010e70(std::int32_t identifier, void* fi
 // 10010E80. Modify-open uses the incoming name slot for the resulting file pointer.
 __declspec(noinline) Word __cdecl rts_profile_append_10010e80(std::int32_t, const char*) {
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
-    if (rts_file_open_modify_10006440(reinterpret_cast<Word>(homes + 1), homes[1]) == 0) return 0;
+    if (rts_file_open_modify_10006440(nr::physics::rts_ptr_to_u32(homes + 1), homes[1]) == 0) return 0;
     Word result = 0;
     if (rts_file_seek_end_10006880(homes[1], 0) != 0 &&
         rts_serialize_profiles_10011af0(static_cast<std::int32_t>(homes[0]), reinterpret_cast<void*>(homes[1])) != 0)

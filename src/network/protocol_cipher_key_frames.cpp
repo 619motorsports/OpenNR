@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "network/protocol_cipher_key.h"
 #include <intrin.h>
 #include "core/native_protocol_key_string.h"
@@ -13,7 +14,7 @@ namespace nr2003::network {
 // Main 0069EE00, 763 bytes. Keep per-byte key-home reads and raw success bits.
 __declspec(noinline) std::uint32_t __fastcall lower_protocol_0069ee00(void* object,void*,std::uint32_t,std::uint32_t) {
  using U=std::uint32_t;
- const U self=reinterpret_cast<U>(object);
+ const U self=nr::platform::ptr_to_u32(object);
  auto* home=static_cast<const volatile U*>(_AddressOfReturnAddress())+1;
  U pair[2]={0,0};
  const U initial_length=home[1];
@@ -21,7 +22,7 @@ __declspec(noinline) std::uint32_t __fastcall lower_protocol_0069ee00(void* obje
   *reinterpret_cast<volatile std::uint8_t*>(self+0x10b0u)=0;
   return 0;
  }
- U source=reinterpret_cast<U>(protocol_blowfish_seed_006fd050.round_keys);
+ U source=nr::platform::ptr_to_u32(protocol_blowfish_seed_006fd050.round_keys);
  U destination=self+0x1000u;
  for(U i=0;i<18u;++i) {
   const U word=*reinterpret_cast<const volatile DWORD*>(source);
@@ -29,7 +30,7 @@ __declspec(noinline) std::uint32_t __fastcall lower_protocol_0069ee00(void* obje
   source+=4u;
   destination+=4u;
  }
- source=reinterpret_cast<U>(protocol_blowfish_seed_006fd050.boxes[0]);
+ source=nr::platform::ptr_to_u32(protocol_blowfish_seed_006fd050.boxes[0]);
  for(U box=0;box<4u;++box) {
   destination=self+box*0x400u;
   for(U i=0;i<256u;++i) {
@@ -57,7 +58,7 @@ __declspec(noinline) std::uint32_t __fastcall lower_protocol_0069ee00(void* obje
   key+=4u;
  }
  const U keys=self+0x1000u;
- encrypt_protocol_key_block_0069f100(object,nullptr,reinterpret_cast<U>(pair),0,keys,0);
+ encrypt_protocol_key_block_0069f100(object,nullptr,nr::platform::ptr_to_u32(pair),0,keys,0);
  for(U i=0;i<16u;i+=2u) encrypt_protocol_key_block_0069f100(object,nullptr,keys,i,keys,i+2u);
  U first=*reinterpret_cast<const volatile U*>(keys);
  U second=*reinterpret_cast<const volatile U*>(keys+4u);
@@ -144,7 +145,7 @@ __declspec(noinline) std::uint32_t __fastcall lower_protocol_0069ee00(void* obje
 __declspec(noinline) std::uint32_t __fastcall encrypt_protocol_key_block_0069f100(
  void* object,void*,std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t) {
  using U=std::uint32_t;
- const U self=reinterpret_cast<U>(object);
+ const U self=nr::platform::ptr_to_u32(object);
  auto* home=static_cast<volatile U*>(_AddressOfReturnAddress())+1;
  const U input=home[0];
  const U first_key=*reinterpret_cast<const volatile U*>(self+0x1000u);
@@ -156,8 +157,8 @@ __declspec(noinline) std::uint32_t __fastcall encrypt_protocol_key_block_0069f10
  home[1]=left;
  U key=self+0x1000u;
  for(U round=0;round<16u;round+=2u) {
-  const auto high=*reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<U>(home)+7u);
-  const auto next=*reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<U>(home)+6u);
+  const auto high=*reinterpret_cast<const volatile std::uint8_t*>(nr::platform::ptr_to_u32(home)+7u);
+  const auto next=*reinterpret_cast<const volatile std::uint8_t*>(nr::platform::ptr_to_u32(home)+6u);
   const U first=*reinterpret_cast<const volatile U*>(self+4u*high);
   const U second=*reinterpret_cast<const volatile U*>(self+0x400u+4u*next);
   const U third=*reinterpret_cast<const volatile U*>(self+0x800u+4u*((left>>8u)&255u));
@@ -166,8 +167,8 @@ __declspec(noinline) std::uint32_t __fastcall encrypt_protocol_key_block_0069f10
   const U previous_right=home[0];
   right=(((second+first)^third)+fourth)^previous_right^round_key;
   home[0]=right;
-  const auto next_right=*reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<U>(home)+2u);
-  const auto high_right=*reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<U>(home)+3u);
+  const auto next_right=*reinterpret_cast<const volatile std::uint8_t*>(nr::platform::ptr_to_u32(home)+2u);
+  const auto high_right=*reinterpret_cast<const volatile std::uint8_t*>(nr::platform::ptr_to_u32(home)+3u);
   const U second_right=*reinterpret_cast<const volatile U*>(self+0x400u+4u*next_right);
   const U first_right=*reinterpret_cast<const volatile U*>(self+4u*high_right);
   right=home[0];

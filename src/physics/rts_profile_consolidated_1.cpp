@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "../core/scope_exit.h"
 #include "../platform/msvc_alias.h"
 #include "rts_profile_default_set.h"
@@ -90,7 +91,7 @@ namespace nr::physics {
 
 // rts.dll 0x10025670/0x10025674, actual one-character API probe inputs.
 const char rts_locale_probe_a[1] = {'\0'};
-const wchar_t rts_locale_probe_w[1] = {L'\0'};
+const WCHAR rts_locale_probe_w[1] = {0};
 NR_ASSERT_LAYOUT_32((sizeof(rts_locale_probe_a) == 1 && sizeof(rts_locale_probe_w) == 2), "Original native probe input extents");
 
 }
@@ -107,7 +108,7 @@ __declspec(noinline) nr2003::core::SeriesProfileValue* __fastcall rts_ProfileVal
     const char*, std::int32_t, std::int32_t) {
     using U = std::uint32_t;
     auto* home = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
-    const U address = reinterpret_cast<U>(self);
+    const U address = nr::physics::rts_ptr_to_u32(self);
     const U file = home[0];
     const U key = home[2];
     const U section = home[1];
@@ -123,7 +124,7 @@ __declspec(noinline) nr2003::core::SeriesProfileValue* __fastcall rts_ProfileVal
     *reinterpret_cast<volatile std::uint8_t*>(address + 28u) = 0;
     *reinterpret_cast<volatile std::uint8_t*>(address + 29u) = 0;
     *reinterpret_cast<volatile U*>(address + 30u) = 0;
-    *reinterpret_cast<volatile U*>(address) = reinterpret_cast<U>(rts_profile_value_table_100251e8);
+    *reinterpret_cast<volatile U*>(address) = nr::physics::rts_ptr_to_u32(rts_profile_value_table_100251e8);
     rts_register_profile_10010500(self);
     return self;
 }
@@ -859,10 +860,12 @@ std::int32_t __cdecl rts_strtoxl(const char* text, char** end, std::int32_t base
 }
 
 // === src/physics/rts_profile_toupper.cpp ===
+#ifdef _WIN32
 #undef InterlockedIncrement
 #undef InterlockedDecrement
 extern "C" __declspec(dllimport) LONG WINAPI InterlockedIncrement(volatile LONG*);
 extern "C" __declspec(dllimport) LONG WINAPI InterlockedDecrement(volatile LONG*);
+#endif
 
 namespace nr::physics {
 
@@ -1077,7 +1080,7 @@ __declspec(noinline) std::int32_t __cdecl rts_profile_initialize_heap_1001c732(s
     *reinterpret_cast<volatile std::int32_t*>(&rts_profile_heap_mode_1005924c) = mode;
     std::uint32_t result;
     if (mode == 3) result = static_cast<std::uint32_t>(rts_profile_initialize_small_heap_1001ce5c(0x3F8u));
-    else if (mode == 2) result = reinterpret_cast<std::uint32_t>(rts_profile_initialize_old_region_1001ddc5());
+    else if (mode == 2) result = nr::physics::rts_ptr_to_u32(rts_profile_initialize_old_region_1001ddc5());
     else return 1;
     if (result) return 1;
     const HANDLE current = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "session_transfer_queries.h"
 #include "session_transfer_match.h"
 #include "rts_ring.h"
@@ -101,7 +102,7 @@ std::uint32_t __cdecl matching_context_transfer_005c37f0(std::uint8_t* context,
             const auto internal = *reinterpret_cast<volatile std::uint8_t*>(record + 0x23);
             if (internal != 0 || current_filter == nullptr ||
                 *reinterpret_cast<void* volatile*>(record + 0x14) == current_filter) {
-                return (reinterpret_cast<std::uint32_t>(record) & 0xFFFFFF00u) | 1;
+                return (nr::platform::ptr_to_u32(record) & 0xFFFFFF00u) | 1;
             }
         }
         ++index;

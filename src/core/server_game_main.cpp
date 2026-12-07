@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "../graphics/main_model_draw_dependencies.h"
 #include "../graphics/main_model_render_selection.h"
@@ -2269,7 +2270,7 @@ void __cdecl release_track_foreground_005736d0(void *, void *) {
   release_scene_effect_tree_005add20();
 
   auto &scene = background_field<void *>(game_zero_cell(0x00c711d0), 0);
-  release_track_sections_00598070(reinterpret_cast<std::int32_t>(scene));
+  release_track_sections_00598070(static_cast<std::int32_t>(nr::platform::ptr_to_u32(scene)));
   auto &attachment = background_field<void *>(game_zero_cell(0x00c711d4), 0);
   if (auto *const attached = attachment) {
     auto *const owner = scene;

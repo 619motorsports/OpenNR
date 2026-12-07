@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_environment.h"
 
 #pragma runtime_checks("", off)
@@ -17,14 +18,14 @@ __declspec(noinline) void __cdecl crt_initialize_environment_006d0768() {
         if (first != '=') ++count;
         cursor += crt_strlen_006cbb00(reinterpret_cast<const char*>(cursor)) + 1u;
     }
-    Word output = reinterpret_cast<Word>(crt_allocate_006c683a(count * 4u + 4u));
+    Word output = nr::platform::ptr_to_u32(crt_allocate_006c683a(count * 4u + 4u));
     *reinterpret_cast<volatile Word*>(&crt_environment_vector_00f9f21c) = output;
     if (output == 0) crt_message_exit_006c6708(9);
     cursor = *block;
     while (*reinterpret_cast<const volatile std::uint8_t*>(cursor) != 0) {
         const Word length = crt_strlen_006cbb00(reinterpret_cast<const char*>(cursor)) + 1u;
         if (*reinterpret_cast<const volatile std::uint8_t*>(cursor) != '=') {
-            const Word allocation = reinterpret_cast<Word>(crt_allocate_006c683a(length));
+            const Word allocation = nr::platform::ptr_to_u32(crt_allocate_006c683a(length));
             *reinterpret_cast<volatile Word*>(output) = allocation;
             if (allocation == 0) crt_message_exit_006c6708(9);
             const Word destination = *reinterpret_cast<const volatile Word*>(output);

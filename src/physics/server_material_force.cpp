@@ -7,7 +7,7 @@
 #include <cmath>
 #include <cstring>
 
-#if !defined(__clang__) || !defined(_M_IX86) || !defined(NR2003_EXTENDED_X87)
+#if defined(_WIN32) && (!defined(__clang__) || !defined(_M_IX86) || !defined(NR2003_EXTENDED_X87))
 #error Server material force requires the Clang i686 x87 profile.
 #endif
 NR_ASSERT_X87_80();

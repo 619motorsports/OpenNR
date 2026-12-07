@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "lap_time_class.h"
 #include <cstring>
 
@@ -93,7 +94,7 @@ std::uint32_t __fastcall lap_class_base_constructor_004e2310(void* receiver, voi
     field_at<std::uint32_t>(receiver, 0x08) = heading_id;
     field_at<std::uint8_t>(receiver, 0x0C) = 0;
     field_at<void*>(receiver, 0x00) = lap_class_data_006f34cc;
-    return reinterpret_cast<std::uint32_t>(receiver);
+    return nr::platform::ptr_to_u32(receiver);
 }
 
 // Main 004E2D40, 502 bytes.
@@ -131,7 +132,7 @@ std::uint32_t __fastcall lap_class_aggregate_constructor_with_five_embedded_lap_
     std::memset(base + 0xA331, 0, 8u * sizeof(std::uint32_t));
     field_at<std::int32_t>(receiver, 0xA351) = -1;
     field_at<std::int32_t>(receiver, 0xA355) = -1;
-    return reinterpret_cast<std::uint32_t>(receiver);
+    return nr::platform::ptr_to_u32(receiver);
 }
 
 // Main 004E3010, 31 bytes.
@@ -148,7 +149,7 @@ std::uint32_t __fastcall lap_class_embedded_recorded_grid_constructor_adapter_00
     auto* grid = static_cast<std::uint8_t*>(receiver);
     reinterpret_cast<InitGridFn>(&lap_class_provider_005433c0)(
         grid, grid + 0x44, grid + 0x844, grid + 0x854, 1, 512);
-    return reinterpret_cast<std::uint32_t>(receiver);
+    return nr::platform::ptr_to_u32(receiver);
 }
 
 // Main 004E2480.

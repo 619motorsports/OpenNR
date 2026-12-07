@@ -6,8 +6,13 @@ namespace nr2003::menus {
 using nr2003::network::worker_clock_006c5825;
 extern "C" std::uint8_t lap_class_data_008c5f30[];
 extern "C" const std::uint8_t lap_class_data_006f0ee0[];
+#ifdef _WIN32
 extern "C" std::uint8_t lap_class_data_006ea4b8[];
 #pragma comment(linker, "/alternatename:_lap_class_data_006ea4b8=?lap_time_view_006ea4b8@menus@nr2003@@3QBEB")
+#else
+extern const std::uint8_t lap_time_view_006ea4b8[];
+#define lap_class_data_006ea4b8 (::nr2003::menus::lap_time_view_006ea4b8)
+#endif
 extern "C" std::uint8_t lap_class_data_006f34cc[];
 extern "C" std::uint8_t lap_class_data_006f34f0[];
 extern "C" std::uint8_t lap_class_data_006f364c[];
@@ -83,8 +88,15 @@ extern "C" std::uint8_t lap_class_data_008c5f32[];
 extern "C" std::uint8_t lap_class_data_008c5f34[];
 extern "C" std::uint8_t lap_class_data_00bddd40[];
 extern "C" std::uint8_t lap_class_data_0073c0d8[];
+#ifdef _WIN32
 extern "C" std::uint8_t lap_class_data_006ed098[];
 #pragma comment(linker, "/alternatename:_lap_class_data_006ed098=?track_link_constant_006ed098@physics@nr@@3QBIB")
+#else
+} // namespace nr2003::menus
+namespace nr::physics { extern const std::uint32_t track_link_constant_006ed098[]; }
+namespace nr2003::menus {
+#define lap_class_data_006ed098 (::nr::physics::track_link_constant_006ed098)
+#endif
 extern "C" std::uint8_t lap_class_data_00725df4[];
 extern "C" std::uint8_t lap_class_data_00725e08[];
 extern "C" std::uint8_t lap_class_data_00895c78[];

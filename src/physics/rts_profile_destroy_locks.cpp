@@ -1,7 +1,12 @@
+#include "rts_ptr32_compat.h"
 #include "rts_profile_locale.h"
 
+#ifdef _WIN32
 extern "C" decltype(&::DeleteCriticalSection) volatile rts_lock_delete_import;
 #pragma comment(linker, "/alternatename:_rts_lock_delete_import=__imp__DeleteCriticalSection@4")
+#else
+static constexpr decltype(&::DeleteCriticalSection) rts_lock_delete_import = &::DeleteCriticalSection;
+#endif
 
 namespace nr::physics {
 
@@ -9,7 +14,7 @@ namespace nr::physics {
 void __cdecl rts_profile_destroy_locks_1001a780() {
     using Word = std::uint32_t;
     const auto destroy = rts_lock_delete_import;
-    const Word table = reinterpret_cast<Word>(rts_profile_lock_table_1002cae0);
+    const Word table = nr::physics::rts_ptr_to_u32(rts_profile_lock_table_1002cae0);
     Word cursor = table;
     do {
         auto* entry = *reinterpret_cast<CRITICAL_SECTION* volatile*>(cursor);

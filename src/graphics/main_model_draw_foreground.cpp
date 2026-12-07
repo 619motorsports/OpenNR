@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "main_model_draw_dependencies.h"
 
@@ -196,8 +197,8 @@ Word __cdecl query_banks(volatile Word* homes, volatile BankLoadRequest* request
 }
 void preload_banks(Word bank, menus::SoundBankResource** resources, std::int32_t& count) {
     BankLoadRequest request;
-    const auto out = reinterpret_cast<Word>(resources);
-    const auto length = reinterpret_cast<Word>(&count);
+    const auto out = nr::platform::ptr_to_u32(resources);
+    const auto length = nr::platform::ptr_to_u32(&count);
     Word selected_homes[]{bank, out, length, 4, 1};
     query_banks(selected_homes, &request);
     Word other_homes[]{bank, out, length, 4, 0};

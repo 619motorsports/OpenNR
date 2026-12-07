@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "window_input_startup.h"
 #include <intrin.h>
 
@@ -14,7 +15,7 @@ __declspec(noinline) void __cdecl begin_0060e2b0(std::uint8_t, std::uint32_t, st
     window_input_word(pending_view_overlay_007564d4) = UINT32_MAX;
     configure_window_input_0060e300(idle_cursor, active_cursor, icon);
     window_input_word(input_outer_previous_00f72818) = static_cast<std::uint32_t>(
-        SetWindowLongA(main_window_005f50b0(), GWL_WNDPROC, reinterpret_cast<LONG>(input_outer_callback_0060fe10)));
+        SetWindowLongA(main_window_005f50b0(), GWL_WNDPROC, static_cast<LONG>(nr::platform::ptr_to_u32(input_outer_callback_0060fe10))));
     begin_keyboard_input_005cff90();
 }
 

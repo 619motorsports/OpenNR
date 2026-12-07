@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/ptr32.h"
 
 #include "input_key_transitions.h"
 #include "network/rts_ring.h"
@@ -97,7 +98,7 @@ LRESULT keyboard_callback(HWND window, UINT message, WPARAM wparam, LPARAM lpara
         if ((GetWindowLongA(window, GWL_STYLE) & WS_CHILD) == 0) break;
         [[fallthrough]];
     case WM_NCDESTROY:
-        if (GetWindowLongA(window, GWL_WNDPROC) == reinterpret_cast<LONG>(self)) {
+        if (GetWindowLongA(window, GWL_WNDPROC) == static_cast<LONG>(nr::platform::ptr_to_u32(self))) {
             SetWindowLongA(window, GWL_WNDPROC, static_cast<LONG>(previous));
             const auto result = CallWindowProcA(reinterpret_cast<WNDPROC>(previous), window, message, wparam, lparam);
             previous = 0;

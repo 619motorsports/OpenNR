@@ -1,6 +1,7 @@
 // Generated private Server startup data.
 #include <cstdint>
-static_assert(sizeof(void*) == 4);
+#include "../platform/msvc_alias.h"
+NR_ASSERT_LAYOUT_32(sizeof(void*) == 4, "32-bit layout");
 #pragma section(".srec$p", read, write)
 extern "C" __declspec(allocate(".srec$p")) __declspec(align(4))
 std::uint8_t server_recording_prime_0071e908[7484] = {
@@ -989,7 +990,12 @@ std::uint32_t server_car_records_00722550[2394] = {
     0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u,
     0x00000000u, 0x00000006u,
 };
+#ifdef _WIN32
 extern "C" std::uint8_t active_car_configuration[] __asm__("?server_zero_state_00760000@server@nr2003@@3PAEA");
+#else
+namespace nr2003::server { extern std::uint8_t server_zero_state_00760000[]; }
+static std::uint8_t* const active_car_configuration = nr2003::server::server_zero_state_00760000;
+#endif
 #pragma section(".scar$m", read, write)
 extern "C" __declspec(allocate(".scar$m"))
 void* server_car_configuration_map[30] = {
@@ -1108,3 +1114,7 @@ struct CarTemplateDirectory { const std::uint32_t* const* records; std::uint32_t
 #pragma section(".scar$t", read, write)
 extern "C" __declspec(allocate(".scar$t"))
 CarTemplateDirectory server_car_template_directory = {server_car_template_map, 16, 0xffffu};
+
+#if !defined(_WIN32) && defined(NR2003_UNIX_STATIC_VIEWS_INC)
+#include NR2003_UNIX_STATIC_VIEWS_INC
+#endif

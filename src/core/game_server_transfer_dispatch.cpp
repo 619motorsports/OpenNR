@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "game_server_transfer_dispatch.h"
 #include "background_configuration_file.h"
@@ -183,7 +184,7 @@ void __cdecl dispatch_body(Scratch* scratch,volatile std::uint32_t* arguments) {
 void __cdecl dispatch_server_transfer_005a74f0(std::uint8_t* current, std::uint32_t identifier, std::uint32_t size, std::uint32_t payload) {
     Scratch scratch{};
     volatile std::uint32_t arguments[4] = {
-        reinterpret_cast<std::uint32_t>(current),
+        nr::platform::ptr_to_u32(current),
         identifier,
         size,
         payload,

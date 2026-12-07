@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_c_initializers.h"
 
 #pragma runtime_checks("", off)
@@ -22,12 +23,12 @@ __declspec(noinline) void __cdecl crt_initialize_stream_table_006c7bd0() {
         crt_stream_table_00faec94 = table;
         if (table == nullptr) crt_message_exit_006c6708(26);
     }
-    const Word streams = reinterpret_cast<Word>(crt_static_streams_0075cc90);
+    const Word streams = nr::platform::ptr_to_u32(crt_static_streams_0075cc90);
     for (Word index = 0; index < 20u; ++index) {
-        const Word current = reinterpret_cast<Word>(crt_stream_table_00faec94);
+        const Word current = nr::platform::ptr_to_u32(crt_stream_table_00faec94);
         *reinterpret_cast<volatile Word*>(current + index * 4u) = streams + index * 32u;
     }
-    const Word blocks = reinterpret_cast<Word>(crt_descriptor_blocks_00faeb80);
+    const Word blocks = nr::platform::ptr_to_u32(crt_descriptor_blocks_00faeb80);
     for (Word index = 0; index < 3u; ++index) {
         const Word block = *reinterpret_cast<const volatile Word*>(blocks + (index >> 5) * 4u);
         const Word handle = *reinterpret_cast<const volatile Word*>(block + (index & 31u) * 36u);

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #pragma runtime_checks("", off)
 #include "embedded_car_interface.h"
@@ -19,12 +20,12 @@ extern std::uint8_t main_zero_state_00761000[0x84f000];
 namespace {
 using U=std::uint32_t;
 volatile U& word(const void* p,U offset=0) {
-    return *reinterpret_cast<volatile U*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile U*>(nr::platform::ptr_to_u32(p)+offset);
 }
 
 void* embedded_car_aux_record(const void* car) {
     const auto index = word(car, 0x5b2);
-    const auto base = reinterpret_cast<U>(nr::physics::model_aux_records_00b32e20);
+    const auto base = nr::platform::ptr_to_u32(nr::physics::model_aux_records_00b32e20);
     return reinterpret_cast<void*>(base + index * sizeof(nr::physics::model_aux_records_00b32e20[0]));
 }
 }
@@ -54,7 +55,7 @@ std::uint32_t __fastcall prepare_embedded_car_004f6190(void* car) {
     word(car, 0x596) = kind;
 
     const auto config = map_car_configuration_00432cf0(bytes + 0x58e);
-    word(car, 0x58a) = reinterpret_cast<U>(config);
+    word(car, 0x58a) = nr::platform::ptr_to_u32(config);
     word(car, 0x582) = word(config, 0x1bc);
     word(car, 0x586) = word(config, 0x1c0);
 
@@ -94,7 +95,7 @@ std::uint32_t __fastcall select_embedded_car_lane_0052e820(void* car) {
                (nr::physics::race_mode_005099b0() == 7 && static_cast<std::int32_t>(word(car, 0x139b)) < 0)) {
         lane = 0;
     }
-    const auto record = reinterpret_cast<U>(nr::physics::pit_lane_record_004fff50(lane));
+    const auto record = nr::platform::ptr_to_u32(nr::physics::pit_lane_record_004fff50(lane));
     word(car, 0x21e8) = record;
     return record;
 }
@@ -145,16 +146,16 @@ void* __cdecl restore_car_samples_005f6020(void* record) {
     for (U i=0;i<38;++i) word(captured,i*4)=word(captured,0x98+i*4);
     for (U i=0;i<3;++i) word(captured,0x130+i*4)=word(captured,0x13c+i*4);
     for (U i=0;i<3;++i) word(captured,0x148+i*4)=word(captured,0x154+i*4);
-    return reinterpret_cast<void*>(reinterpret_cast<U>(captured)+0x148u);
+    return reinterpret_cast<void*>(nr::platform::ptr_to_u32(captured)+0x148u);
 }
 // Main 005A1430,16 bytes.
 void* __fastcall car_aux_position_005a1430(void* record) {
-    const auto flag=*reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<U>(record)+0x324u);
-    return flag&2?reinterpret_cast<void*>(reinterpret_cast<U>(record)+4u):nullptr;
+    const auto flag=*reinterpret_cast<volatile std::uint8_t*>(nr::platform::ptr_to_u32(record)+0x324u);
+    return flag&2?reinterpret_cast<void*>(nr::platform::ptr_to_u32(record)+4u):nullptr;
 }
 // Main 005A1440,19 bytes.
 void* __fastcall car_aux_motion_005a1440(void* record) {
-    const auto flag=*reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<U>(record)+0x324u);
-    return flag&4?reinterpret_cast<void*>(reinterpret_cast<U>(record)+0xb4u):nullptr;
+    const auto flag=*reinterpret_cast<volatile std::uint8_t*>(nr::platform::ptr_to_u32(record)+0x324u);
+    return flag&4?reinterpret_cast<void*>(nr::platform::ptr_to_u32(record)+0xb4u):nullptr;
 }
 }

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "model_initialize.h"
 #include "network/socket_service.h"
 
@@ -19,14 +20,14 @@ void store_model_word(unsigned char* address, std::uint32_t value) {
 
 // Main 005F5F80, 15 bytes. Retain the complete receiver word in EAX.
 __declspec(noinline) std::uint32_t __cdecl set_model_aux_value_005f5f80(void* object) {
-    const auto address=reinterpret_cast<std::uint32_t>(object);
+    const auto address=nr::platform::ptr_to_u32(object);
     *reinterpret_cast<volatile std::uint32_t*>(address+0x1a0u)=1;
     return address;
 }
 
 // Main 0059FA90, 56 bytes. All six stores precede the actual setter call.
 __declspec(noinline) std::uint32_t __fastcall initialize_model_aux_0059fa90(void* record) {
-    const auto address=reinterpret_cast<std::uint32_t>(record);
+    const auto address=nr::platform::ptr_to_u32(record);
     *reinterpret_cast<volatile std::uint32_t*>(address+0x278u)=0x3f800000u;
     *reinterpret_cast<volatile std::uint32_t*>(address+0xc8u)=0;
     *reinterpret_cast<volatile std::uint32_t*>(address+0x320u)=0;

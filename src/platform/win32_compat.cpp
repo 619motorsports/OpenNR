@@ -1486,9 +1486,22 @@ int WINAPI MessageBoxA(HWND /*hWnd*/, LPCSTR lpText, LPCSTR lpCaption, UINT /*uT
     return IDOK;
 }
 
+static std::string g_unix_command_line;
+
+extern "C" void nr_win32_set_command_line(int argc, char** argv) {
+    g_unix_command_line.clear();
+    for (int i = 0; i < argc; ++i) {
+        if (i > 0) g_unix_command_line.push_back(' ');
+        if (argv[i]) g_unix_command_line.append(argv[i]);
+    }
+}
+
 LPSTR WINAPI GetCommandLineA() {
-    static char empty_cmd[] = "";
-    return empty_cmd;
+    if (g_unix_command_line.empty()) {
+        static char empty_cmd[] = "";
+        return empty_cmd;
+    }
+    return &g_unix_command_line[0];
 }
 
 BOOL WINAPI CreateProcessA(LPCSTR /*lpApplicationName*/,
@@ -1549,6 +1562,897 @@ HRESULT WINAPI CoCreateInstance(REFCLSID /*rclsid*/,
         *ppv = nullptr;
     }
     return CLASS_E_CLASSNOTAVAILABLE;
+}
+
+// -----------------------------------------------------------------------------
+// Extended Win32 APIs (TLS / Std / File / Process / Env / Codepage / GDI)
+// -----------------------------------------------------------------------------
+
+extern "C" char** environ;
+
+namespace {
+
+std::mutex g_tls_mutex;
+struct TlsSlot {
+    bool          in_use = false;
+    pthread_key_t key{};
+};
+std::vector<TlsSlot> g_tls_slots;
+
+FileHandle g_std_in_handle  = {{kHandleMagic, HandleKind::File}, STDIN_FILENO};
+FileHandle g_std_out_handle = {{kHandleMagic, HandleKind::File}, STDOUT_FILENO};
+FileHandle g_std_err_handle = {{kHandleMagic, HandleKind::File}, STDERR_FILENO};
+HANDLE g_cur_std_in  = &g_std_in_handle;
+HANDLE g_cur_std_out = &g_std_out_handle;
+HANDLE g_cur_std_err = &g_std_err_handle;
+
+int g_current_process_sentinel = 0;
+
+} // namespace
+
+DWORD WINAPI TlsAlloc() {
+    std::lock_guard<std::mutex> lock(g_tls_mutex);
+    for (std::size_t i = 0; i < g_tls_slots.size(); ++i) {
+        if (!g_tls_slots[i].in_use) {
+            if (::pthread_key_create(&g_tls_slots[i].key, nullptr) != 0) {
+                g_last_error = ERROR_NOT_ENOUGH_MEMORY;
+                return TLS_OUT_OF_INDEXES;
+            }
+            g_tls_slots[i].in_use = true;
+            return static_cast<DWORD>(i);
+        }
+    }
+    TlsSlot slot{};
+    if (::pthread_key_create(&slot.key, nullptr) != 0) {
+        g_last_error = ERROR_NOT_ENOUGH_MEMORY;
+        return TLS_OUT_OF_INDEXES;
+    }
+    slot.in_use = true;
+    g_tls_slots.push_back(slot);
+    return static_cast<DWORD>(g_tls_slots.size() - 1u);
+}
+
+BOOL WINAPI TlsFree(DWORD dwTlsIndex) {
+    std::lock_guard<std::mutex> lock(g_tls_mutex);
+    if (dwTlsIndex >= g_tls_slots.size() || !g_tls_slots[dwTlsIndex].in_use) {
+        g_last_error = ERROR_INVALID_PARAMETER;
+        return FALSE;
+    }
+    ::pthread_key_delete(g_tls_slots[dwTlsIndex].key);
+    g_tls_slots[dwTlsIndex].in_use = false;
+    return TRUE;
+}
+
+LPVOID WINAPI TlsGetValue(DWORD dwTlsIndex) {
+    pthread_key_t key{};
+    {
+        std::lock_guard<std::mutex> lock(g_tls_mutex);
+        if (dwTlsIndex >= g_tls_slots.size() || !g_tls_slots[dwTlsIndex].in_use) {
+            g_last_error = ERROR_INVALID_PARAMETER;
+            return nullptr;
+        }
+        key = g_tls_slots[dwTlsIndex].key;
+    }
+    g_last_error = ERROR_SUCCESS;
+    return ::pthread_getspecific(key);
+}
+
+BOOL WINAPI TlsSetValue(DWORD dwTlsIndex, LPVOID lpTlsValue) {
+    pthread_key_t key{};
+    {
+        std::lock_guard<std::mutex> lock(g_tls_mutex);
+        if (dwTlsIndex >= g_tls_slots.size() || !g_tls_slots[dwTlsIndex].in_use) {
+            g_last_error = ERROR_INVALID_PARAMETER;
+            return FALSE;
+        }
+        key = g_tls_slots[dwTlsIndex].key;
+    }
+    return ::pthread_setspecific(key, lpTlsValue) == 0 ? TRUE : FALSE;
+}
+
+HANDLE WINAPI GetStdHandle(DWORD nStdHandle) {
+    switch (nStdHandle) {
+    case STD_INPUT_HANDLE:  return g_cur_std_in;
+    case STD_OUTPUT_HANDLE: return g_cur_std_out;
+    case STD_ERROR_HANDLE:  return g_cur_std_err;
+    default:                return INVALID_HANDLE_VALUE;
+    }
+}
+
+BOOL WINAPI SetStdHandle(DWORD nStdHandle, HANDLE hHandle) {
+    switch (nStdHandle) {
+    case STD_INPUT_HANDLE:  g_cur_std_in = hHandle; return TRUE;
+    case STD_OUTPUT_HANDLE: g_cur_std_out = hHandle; return TRUE;
+    case STD_ERROR_HANDLE:  g_cur_std_err = hHandle; return TRUE;
+    default:                return FALSE;
+    }
+}
+
+DWORD WINAPI GetFileType(HANDLE hFile) {
+    auto* base = static_cast<Win32Handle*>(hFile);
+    if (!base || base->magic != kHandleMagic || base->kind != HandleKind::File) {
+        return FILE_TYPE_UNKNOWN;
+    }
+    auto* fh = static_cast<FileHandle*>(base);
+    struct stat st {};
+    if (::fstat(fh->fd, &st) != 0) {
+        return FILE_TYPE_UNKNOWN;
+    }
+    if (S_ISREG(st.st_mode))  return FILE_TYPE_DISK;
+    if (S_ISCHR(st.st_mode))  return FILE_TYPE_CHAR;
+    if (S_ISFIFO(st.st_mode) || S_ISSOCK(st.st_mode)) return FILE_TYPE_PIPE;
+    return FILE_TYPE_UNKNOWN;
+}
+
+BOOL WINAPI SetEndOfFile(HANDLE hFile) {
+    auto* base = static_cast<Win32Handle*>(hFile);
+    if (!base || base->magic != kHandleMagic || base->kind != HandleKind::File) {
+        g_last_error = ERROR_INVALID_HANDLE;
+        return FALSE;
+    }
+    auto* fh = static_cast<FileHandle*>(base);
+    const off_t pos = ::lseek(fh->fd, 0, SEEK_CUR);
+    if (pos == static_cast<off_t>(-1)) {
+        g_last_error = errno_to_win32(errno);
+        return FALSE;
+    }
+    if (::ftruncate(fh->fd, pos) != 0) {
+        g_last_error = errno_to_win32(errno);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+UINT WINAPI SetHandleCount(UINT uNumber) {
+    return uNumber;
+}
+
+HANDLE WINAPI HeapCreate(DWORD /*flOptions*/, SIZE_T /*dwInitialSize*/, SIZE_T /*dwMaximumSize*/) {
+    return GetProcessHeap();
+}
+
+BOOL WINAPI HeapDestroy(HANDLE /*hHeap*/) {
+    return TRUE;
+}
+
+BOOL WINAPI DuplicateHandle(HANDLE /*hSourceProcessHandle*/,
+                            HANDLE hSourceHandle,
+                            HANDLE /*hTargetProcessHandle*/,
+                            LPHANDLE lpTargetHandle,
+                            DWORD /*dwDesiredAccess*/,
+                            BOOL /*bInheritHandle*/,
+                            DWORD /*dwOptions*/) {
+    if (!lpTargetHandle) {
+        g_last_error = ERROR_INVALID_PARAMETER;
+        return FALSE;
+    }
+    auto* base = static_cast<Win32Handle*>(hSourceHandle);
+    if (base && base->magic == kHandleMagic && base->kind == HandleKind::File) {
+        auto* src = static_cast<FileHandle*>(base);
+        const int dup_fd = ::dup(src->fd);
+        if (dup_fd < 0) {
+            g_last_error = errno_to_win32(errno);
+            return FALSE;
+        }
+        auto* fh = new FileHandle();
+        fh->magic = kHandleMagic;
+        fh->kind = HandleKind::File;
+        fh->fd = dup_fd;
+        *lpTargetHandle = static_cast<HANDLE>(fh);
+        return TRUE;
+    }
+    *lpTargetHandle = hSourceHandle;
+    return TRUE;
+}
+
+UINT WINAPI GetDriveTypeA(LPCSTR /*lpRootPathName*/) {
+    return DRIVE_FIXED;
+}
+
+HANDLE WINAPI CreateMutexA(LPSECURITY_ATTRIBUTES /*lpMutexAttributes*/, BOOL bInitialOwner, LPCSTR /*lpName*/) {
+    return CreateEventA(nullptr, FALSE, bInitialOwner ? FALSE : TRUE, nullptr);
+}
+
+BOOL WINAPI ReleaseMutex(HANDLE hMutex) {
+    return SetEvent(hMutex);
+}
+
+BOOL WINAPI DeviceIoControl(HANDLE /*hDevice*/, DWORD /*dwIoControlCode*/,
+                            LPVOID /*lpInBuffer*/, DWORD /*nInBufferSize*/,
+                            LPVOID /*lpOutBuffer*/, DWORD /*nOutBufferSize*/,
+                            LPDWORD lpBytesReturned, LPOVERLAPPED /*lpOverlapped*/) {
+    if (lpBytesReturned) {
+        *lpBytesReturned = 0;
+    }
+    return FALSE;
+}
+
+HANDLE WINAPI GetCurrentProcess() {
+    return static_cast<HANDLE>(&g_current_process_sentinel);
+}
+
+BOOL WINAPI TerminateProcess(HANDLE /*hProcess*/, UINT uExitCode) {
+    std::_Exit(static_cast<int>(uExitCode));
+}
+
+void WINAPI ExitProcess(UINT uExitCode) {
+    std::exit(static_cast<int>(uExitCode));
+}
+
+void WINAPI GetStartupInfoA(LPSTARTUPINFOA lpStartupInfo) {
+    if (!lpStartupInfo) {
+        return;
+    }
+    std::memset(lpStartupInfo, 0, sizeof(*lpStartupInfo));
+    lpStartupInfo->cb = sizeof(*lpStartupInfo);
+    lpStartupInfo->wShowWindow = SW_SHOWNORMAL;
+    lpStartupInfo->hStdInput = g_cur_std_in;
+    lpStartupInfo->hStdOutput = g_cur_std_out;
+    lpStartupInfo->hStdError = g_cur_std_err;
+}
+
+DWORD WINAPI GetVersion() {
+    // Windows XP SP3 style version word: major=5, minor=1, build=2600
+    return (2600u << 16) | (1u << 8) | 5u;
+}
+
+BOOL WINAPI GetVersionExA(LPOSVERSIONINFOA lpVersionInformation) {
+    if (!lpVersionInformation) {
+        return FALSE;
+    }
+    lpVersionInformation->dwMajorVersion = 5;
+    lpVersionInformation->dwMinorVersion = 1;
+    lpVersionInformation->dwBuildNumber = 2600;
+    lpVersionInformation->dwPlatformId = VER_PLATFORM_WIN32_NT;
+    lpVersionInformation->szCSDVersion[0] = '\0';
+    return TRUE;
+}
+
+DWORD WINAPI GetEnvironmentVariableA(LPCSTR lpName, LPSTR lpBuffer, DWORD nSize) {
+    if (!lpName) {
+        g_last_error = ERROR_INVALID_PARAMETER;
+        return 0;
+    }
+    const char* val = std::getenv(lpName);
+    if (!val) {
+        g_last_error = ERROR_FILE_NOT_FOUND;
+        return 0;
+    }
+    const std::size_t len = std::strlen(val);
+    if (!lpBuffer || nSize <= len) {
+        return static_cast<DWORD>(len + 1u);
+    }
+    std::memcpy(lpBuffer, val, len + 1u);
+    return static_cast<DWORD>(len);
+}
+
+BOOL WINAPI SetEnvironmentVariableA(LPCSTR lpName, LPCSTR lpValue) {
+    if (!lpName) {
+        return FALSE;
+    }
+    if (!lpValue) {
+        return ::unsetenv(lpName) == 0 ? TRUE : FALSE;
+    }
+    return ::setenv(lpName, lpValue, 1) == 0 ? TRUE : FALSE;
+}
+
+LPSTR WINAPI GetEnvironmentStringsA() {
+    std::size_t total = 1u;
+    if (environ) {
+        for (char** p = environ; *p; ++p) {
+            total += std::strlen(*p) + 1u;
+        }
+    }
+    char* block = static_cast<char*>(std::malloc(total + 1u));
+    if (!block) {
+        return nullptr;
+    }
+    char* dst = block;
+    if (environ) {
+        for (char** p = environ; *p; ++p) {
+            const std::size_t len = std::strlen(*p) + 1u;
+            std::memcpy(dst, *p, len);
+            dst += len;
+        }
+    }
+    *dst = '\0';
+    return block;
+}
+
+LPWSTR WINAPI GetEnvironmentStringsW() {
+    LPSTR narrow = GetEnvironmentStringsA();
+    if (!narrow) {
+        return nullptr;
+    }
+    std::size_t count = 0;
+    const char* p = narrow;
+    while (*p != '\0') {
+        const std::size_t len = std::strlen(p) + 1u;
+        count += len;
+        p += len;
+    }
+    count += 1u;
+    WCHAR* wide = static_cast<WCHAR*>(std::malloc(count * sizeof(WCHAR)));
+    if (wide) {
+        for (std::size_t i = 0; i < count; ++i) {
+            wide[i] = static_cast<WCHAR>(static_cast<unsigned char>(narrow[i]));
+        }
+    }
+    std::free(narrow);
+    return wide;
+}
+
+BOOL WINAPI FreeEnvironmentStringsA(LPSTR lpszEnvironmentBlock) {
+    std::free(lpszEnvironmentBlock);
+    return TRUE;
+}
+
+BOOL WINAPI FreeEnvironmentStringsW(LPWSTR lpszEnvironmentBlock) {
+    std::free(lpszEnvironmentBlock);
+    return TRUE;
+}
+
+SIZE_T WINAPI VirtualQuery(LPCVOID lpAddress, PMEMORY_BASIC_INFORMATION lpBuffer, SIZE_T dwLength) {
+    if (!lpBuffer || dwLength < sizeof(MEMORY_BASIC_INFORMATION)) {
+        return 0;
+    }
+    std::memset(lpBuffer, 0, sizeof(*lpBuffer));
+    const long pg = ::sysconf(_SC_PAGESIZE);
+    const std::uintptr_t page = pg > 0 ? static_cast<std::uintptr_t>(pg) : 4096u;
+    const std::uintptr_t base = reinterpret_cast<std::uintptr_t>(lpAddress) & ~(page - 1u);
+    lpBuffer->BaseAddress = reinterpret_cast<PVOID>(base);
+    lpBuffer->AllocationBase = lpBuffer->BaseAddress;
+    lpBuffer->AllocationProtect = PAGE_READWRITE;
+    lpBuffer->RegionSize = page;
+    lpBuffer->State = MEM_COMMIT;
+    lpBuffer->Protect = PAGE_READWRITE;
+    return sizeof(MEMORY_BASIC_INFORMATION);
+}
+
+UINT WINAPI GetACP() {
+    return 1252u;
+}
+
+UINT WINAPI GetOEMCP() {
+    return 437u;
+}
+
+BOOL WINAPI GetCPInfo(UINT /*CodePage*/, LPCPINFO lpCPInfo) {
+    if (!lpCPInfo) {
+        return FALSE;
+    }
+    std::memset(lpCPInfo, 0, sizeof(*lpCPInfo));
+    lpCPInfo->MaxCharSize = 1;
+    lpCPInfo->DefaultChar[0] = '?';
+    return TRUE;
+}
+
+int WINAPI MultiByteToWideChar(UINT /*CodePage*/, DWORD /*dwFlags*/, LPCSTR lpMultiByteStr,
+                               int cbMultiByte, LPWSTR lpWideCharStr, int cchWideChar) {
+    if (!lpMultiByteStr) {
+        return 0;
+    }
+    const int src_len = (cbMultiByte < 0) ? static_cast<int>(std::strlen(lpMultiByteStr) + 1u) : cbMultiByte;
+    if (cchWideChar == 0 || !lpWideCharStr) {
+        return src_len;
+    }
+    const int n = std::min(src_len, cchWideChar);
+    for (int i = 0; i < n; ++i) {
+        lpWideCharStr[i] = static_cast<WCHAR>(static_cast<unsigned char>(lpMultiByteStr[i]));
+    }
+    return n;
+}
+
+int WINAPI WideCharToMultiByte(UINT /*CodePage*/, DWORD /*dwFlags*/, LPCWSTR lpWideCharStr,
+                               int cchWideChar, LPSTR lpMultiByteStr, int cbMultiByte,
+                               LPCSTR /*lpDefaultChar*/, LPBOOL lpUsedDefaultChar) {
+    if (lpUsedDefaultChar) {
+        *lpUsedDefaultChar = FALSE;
+    }
+    if (!lpWideCharStr) {
+        return 0;
+    }
+    int src_len = cchWideChar;
+    if (src_len < 0) {
+        src_len = 0;
+        while (lpWideCharStr[src_len] != 0) {
+            ++src_len;
+        }
+        ++src_len;
+    }
+    if (cbMultiByte == 0 || !lpMultiByteStr) {
+        return src_len;
+    }
+    const int n = std::min(src_len, cbMultiByte);
+    for (int i = 0; i < n; ++i) {
+        const WCHAR ch = lpWideCharStr[i];
+        lpMultiByteStr[i] = (ch < 0x100u) ? static_cast<char>(ch) : '?';
+    }
+    return n;
+}
+
+static WORD classify_ctype1(unsigned int ch) {
+    WORD bits = 0;
+    if (ch < 128u) {
+        const int c = static_cast<int>(ch);
+        if (std::isupper(c))  bits |= C1_UPPER | C1_ALPHA;
+        if (std::islower(c))  bits |= C1_LOWER | C1_ALPHA;
+        if (std::isdigit(c))  bits |= C1_DIGIT;
+        if (std::isspace(c))  bits |= C1_SPACE;
+        if (std::ispunct(c))  bits |= C1_PUNCT;
+        if (std::iscntrl(c))  bits |= C1_CNTRL;
+        if (ch == ' ' || ch == '\t') bits |= C1_BLANK;
+        if (std::isxdigit(c)) bits |= C1_XDIGIT;
+    }
+    return bits;
+}
+
+BOOL WINAPI GetStringTypeA(LCID /*Locale*/, DWORD dwInfoType, LPCSTR lpSrcStr, int cchSrc, LPWORD lpCharType) {
+    if (!lpSrcStr || !lpCharType) {
+        return FALSE;
+    }
+    const int n = (cchSrc < 0) ? static_cast<int>(std::strlen(lpSrcStr) + 1u) : cchSrc;
+    for (int i = 0; i < n; ++i) {
+        lpCharType[i] = (dwInfoType == CT_CTYPE1) ? classify_ctype1(static_cast<unsigned char>(lpSrcStr[i])) : 0u;
+    }
+    return TRUE;
+}
+
+BOOL WINAPI GetStringTypeW(DWORD dwInfoType, LPCWSTR lpSrcStr, int cchSrc, LPWORD lpCharType) {
+    if (!lpSrcStr || !lpCharType) {
+        return FALSE;
+    }
+    int n = cchSrc;
+    if (n < 0) {
+        n = 0;
+        while (lpSrcStr[n] != 0) ++n;
+        ++n;
+    }
+    for (int i = 0; i < n; ++i) {
+        lpCharType[i] = (dwInfoType == CT_CTYPE1) ? classify_ctype1(lpSrcStr[i]) : 0u;
+    }
+    return TRUE;
+}
+
+int WINAPI CompareStringA(LCID /*Locale*/, DWORD dwCmpFlags, LPCSTR lpString1, int cchCount1,
+                          LPCSTR lpString2, int cchCount2) {
+    if (!lpString1 || !lpString2) return 0;
+    const int n1 = (cchCount1 < 0) ? static_cast<int>(std::strlen(lpString1)) : cchCount1;
+    const int n2 = (cchCount2 < 0) ? static_cast<int>(std::strlen(lpString2)) : cchCount2;
+    const int n = std::min(n1, n2);
+    const bool nocase = (dwCmpFlags & NORM_IGNORECASE) != 0;
+    for (int i = 0; i < n; ++i) {
+        unsigned char a = static_cast<unsigned char>(lpString1[i]);
+        unsigned char b = static_cast<unsigned char>(lpString2[i]);
+        if (nocase) {
+            a = static_cast<unsigned char>(std::tolower(a));
+            b = static_cast<unsigned char>(std::tolower(b));
+        }
+        if (a != b) return a < b ? CSTR_LESS_THAN : CSTR_GREATER_THAN;
+    }
+    if (n1 != n2) return n1 < n2 ? CSTR_LESS_THAN : CSTR_GREATER_THAN;
+    return CSTR_EQUAL;
+}
+
+int WINAPI CompareStringW(LCID /*Locale*/, DWORD dwCmpFlags, LPCWSTR lpString1, int cchCount1,
+                          LPCWSTR lpString2, int cchCount2) {
+    if (!lpString1 || !lpString2) return 0;
+    int n1 = cchCount1;
+    if (n1 < 0) { n1 = 0; while (lpString1[n1] != 0) ++n1; }
+    int n2 = cchCount2;
+    if (n2 < 0) { n2 = 0; while (lpString2[n2] != 0) ++n2; }
+    const int n = std::min(n1, n2);
+    const bool nocase = (dwCmpFlags & NORM_IGNORECASE) != 0;
+    for (int i = 0; i < n; ++i) {
+        WCHAR a = lpString1[i];
+        WCHAR b = lpString2[i];
+        if (nocase) {
+            if (a < 128u) a = static_cast<WCHAR>(std::tolower(static_cast<int>(a)));
+            if (b < 128u) b = static_cast<WCHAR>(std::tolower(static_cast<int>(b)));
+        }
+        if (a != b) return a < b ? CSTR_LESS_THAN : CSTR_GREATER_THAN;
+    }
+    if (n1 != n2) return n1 < n2 ? CSTR_LESS_THAN : CSTR_GREATER_THAN;
+    return CSTR_EQUAL;
+}
+
+HWND WINAPI GetDesktopWindow() {
+    return nullptr;
+}
+
+HDC WINAPI GetDC(HWND /*hWnd*/) {
+    return reinterpret_cast<HDC>(static_cast<std::uintptr_t>(1));
+}
+
+int WINAPI ReleaseDC(HWND /*hWnd*/, HDC /*hDC*/) {
+    return 1;
+}
+
+HDC WINAPI CreateCompatibleDC(HDC /*hdc*/) {
+    return reinterpret_cast<HDC>(static_cast<std::uintptr_t>(1));
+}
+
+BOOL WINAPI DeleteDC(HDC /*hdc*/) {
+    return TRUE;
+}
+
+HGDIOBJ WINAPI SelectObject(HDC /*hdc*/, HGDIOBJ h) {
+    return h;
+}
+
+BOOL WINAPI DeleteObject(HGDIOBJ /*ho*/) {
+    return TRUE;
+}
+
+BOOL WINAPI BitBlt(HDC /*hdc*/, int /*x*/, int /*y*/, int /*cx*/, int /*cy*/,
+                   HDC /*hdcSrc*/, int /*x1*/, int /*y1*/, DWORD /*rop*/) {
+    return TRUE;
+}
+
+BOOL WINAPI StretchBlt(HDC /*hdcDest*/, int /*xDest*/, int /*yDest*/, int /*wDest*/, int /*hDest*/,
+                       HDC /*hdcSrc*/, int /*xSrc*/, int /*ySrc*/, int /*wSrc*/, int /*hSrc*/, DWORD /*rop*/) {
+    return TRUE;
+}
+
+int WINAPI GetDeviceCaps(HDC /*hdc*/, int index) {
+    if (index == BITSPIXEL) return 32;
+    if (index == HORZRES)   return 1920;
+    if (index == VERTRES)   return 1080;
+    return 0;
+}
+
+HBITMAP WINAPI CreateDIBSection(HDC /*hdc*/, const BITMAPINFO* pbmi, UINT /*usage*/,
+                                VOID** ppvBits, HANDLE /*hSection*/, DWORD /*offset*/) {
+    if (ppvBits) {
+        *ppvBits = nullptr;
+    }
+    if (!pbmi) {
+        return nullptr;
+    }
+    const std::size_t w = pbmi->bmiHeader.biWidth > 0 ? static_cast<std::size_t>(pbmi->bmiHeader.biWidth) : 1u;
+    const std::size_t h = pbmi->bmiHeader.biHeight != 0
+        ? static_cast<std::size_t>(pbmi->bmiHeader.biHeight < 0 ? -pbmi->bmiHeader.biHeight : pbmi->bmiHeader.biHeight)
+        : 1u;
+    const std::size_t bpp = pbmi->bmiHeader.biBitCount > 0 ? static_cast<std::size_t>(pbmi->bmiHeader.biBitCount) : 32u;
+    const std::size_t stride = ((w * bpp + 31u) / 32u) * 4u;
+    void* bits = std::calloc(1u, stride * h);
+    if (ppvBits) {
+        *ppvBits = bits;
+    }
+    return static_cast<HBITMAP>(bits);
+}
+
+int WINAPI LCMapStringA(LCID /*Locale*/, DWORD dwMapFlags, LPCSTR lpSrcStr, int cchSrc,
+                        LPSTR lpDestStr, int cchDest) {
+    if (!lpSrcStr) return 0;
+    const int n = (cchSrc < 0) ? static_cast<int>(std::strlen(lpSrcStr) + 1u) : cchSrc;
+    if (cchDest == 0 || !lpDestStr) return n;
+    const int count = std::min(n, cchDest);
+    for (int i = 0; i < count; ++i) {
+        unsigned char c = static_cast<unsigned char>(lpSrcStr[i]);
+        if ((dwMapFlags & LCMAP_LOWERCASE) != 0) c = static_cast<unsigned char>(std::tolower(c));
+        else if ((dwMapFlags & LCMAP_UPPERCASE) != 0) c = static_cast<unsigned char>(std::toupper(c));
+        lpDestStr[i] = static_cast<char>(c);
+    }
+    return count;
+}
+
+int WINAPI LCMapStringW(LCID /*Locale*/, DWORD dwMapFlags, LPCWSTR lpSrcStr, int cchSrc,
+                        LPWSTR lpDestStr, int cchDest) {
+    if (!lpSrcStr) return 0;
+    int n = cchSrc;
+    if (n < 0) { n = 0; while (lpSrcStr[n] != 0) ++n; ++n; }
+    if (cchDest == 0 || !lpDestStr) return n;
+    const int count = std::min(n, cchDest);
+    for (int i = 0; i < count; ++i) {
+        WCHAR c = lpSrcStr[i];
+        if (c < 128u) {
+            if ((dwMapFlags & LCMAP_LOWERCASE) != 0) c = static_cast<WCHAR>(std::tolower(static_cast<int>(c)));
+            else if ((dwMapFlags & LCMAP_UPPERCASE) != 0) c = static_cast<WCHAR>(std::toupper(static_cast<int>(c)));
+        }
+        lpDestStr[i] = c;
+    }
+    return count;
+}
+
+int WINAPI GetLocaleInfoA(LCID /*Locale*/, LCTYPE /*LCType*/, LPSTR lpLCData, int cchData) {
+    static constexpr char kDefault[] = "C";
+    if (cchData == 0 || !lpLCData) return static_cast<int>(sizeof(kDefault));
+    const int n = std::min(static_cast<int>(sizeof(kDefault)), cchData);
+    std::memcpy(lpLCData, kDefault, static_cast<std::size_t>(n));
+    return n;
+}
+
+int WINAPI GetLocaleInfoW(LCID /*Locale*/, LCTYPE /*LCType*/, LPWSTR lpLCData, int cchData) {
+    if (cchData == 0 || !lpLCData) return 2;
+    if (cchData >= 2) {
+        lpLCData[0] = static_cast<WCHAR>('C');
+        lpLCData[1] = 0;
+        return 2;
+    }
+    lpLCData[0] = 0;
+    return 1;
+}
+
+UINT WINAPI GetSystemDirectoryA(LPSTR lpBuffer, UINT uSize) {
+    static constexpr char kSysDir[] = "/usr/lib";
+    const UINT len = static_cast<UINT>(sizeof(kSysDir) - 1u);
+    if (!lpBuffer || uSize <= len) return len + 1u;
+    std::memcpy(lpBuffer, kSysDir, len + 1u);
+    return len;
+}
+
+namespace {
+LPTOP_LEVEL_EXCEPTION_FILTER g_unhandled_filter = nullptr;
+int g_current_thread_sentinel = 0;
+} // namespace
+
+HANDLE WINAPI CreateFileMappingA(HANDLE /*hFile*/, LPSECURITY_ATTRIBUTES /*lpAttr*/, DWORD /*flProtect*/,
+                                 DWORD /*dwMaxHigh*/, DWORD /*dwMaxLow*/, LPCSTR /*lpName*/) {
+    return nullptr;
+}
+HANDLE WINAPI OpenFileMappingA(DWORD /*dwDesiredAccess*/, BOOL /*bInheritHandle*/, LPCSTR /*lpName*/) {
+    return nullptr;
+}
+LPVOID WINAPI MapViewOfFile(HANDLE /*hFileMappingObject*/, DWORD /*dwDesiredAccess*/,
+                            DWORD /*dwFileOffsetHigh*/, DWORD /*dwFileOffsetLow*/, SIZE_T /*dwNumberOfBytesToMap*/) {
+    return nullptr;
+}
+BOOL WINAPI UnmapViewOfFile(LPCVOID /*lpBaseAddress*/) {
+    return TRUE;
+}
+HANDLE WINAPI OpenEventA(DWORD /*dwDesiredAccess*/, BOOL /*bInheritHandle*/, LPCSTR /*lpName*/) {
+    return nullptr;
+}
+
+LPTOP_LEVEL_EXCEPTION_FILTER WINAPI SetUnhandledExceptionFilter(LPTOP_LEVEL_EXCEPTION_FILTER lpFilter) {
+    LPTOP_LEVEL_EXCEPTION_FILTER prev = g_unhandled_filter;
+    g_unhandled_filter = lpFilter;
+    return prev;
+}
+LONG WINAPI UnhandledExceptionFilter(EXCEPTION_POINTERS* /*ExceptionInfo*/) {
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+void WINAPI RaiseException(DWORD /*dwExceptionCode*/, DWORD /*dwExceptionFlags*/,
+                           DWORD /*nNumberOfArguments*/, const ULONG_PTR* /*lpArguments*/) {
+}
+
+DWORD WINAPI GetPriorityClass(HANDLE /*hProcess*/) { return NORMAL_PRIORITY_CLASS; }
+BOOL WINAPI SetPriorityClass(HANDLE /*hProcess*/, DWORD /*dwPriorityClass*/) { return TRUE; }
+HANDLE WINAPI GetCurrentThread() { return static_cast<HANDLE>(&g_current_thread_sentinel); }
+BOOL WINAPI SetThreadPriority(HANDLE /*hThread*/, int /*nPriority*/) { return TRUE; }
+DWORD WINAPI ResumeThread(HANDLE /*hThread*/) { return 0; }
+DWORD WINAPI SuspendThread(HANDLE /*hThread*/) { return 0; }
+
+BOOL WINAPI GetCommState(HANDLE /*hFile*/, LPDCB /*lpDCB*/) { return FALSE; }
+BOOL WINAPI SetCommState(HANDLE /*hFile*/, LPDCB /*lpDCB*/) { return FALSE; }
+BOOL WINAPI GetCommTimeouts(HANDLE /*hFile*/, LPCOMMTIMEOUTS /*lpCommTimeouts*/) { return FALSE; }
+BOOL WINAPI SetCommTimeouts(HANDLE /*hFile*/, LPCOMMTIMEOUTS /*lpCommTimeouts*/) { return FALSE; }
+BOOL WINAPI PurgeComm(HANDLE /*hFile*/, DWORD /*dwFlags*/) { return FALSE; }
+BOOL WINAPI ClearCommError(HANDLE /*hFile*/, LPDWORD /*lpErrors*/, LPCOMSTAT /*lpStat*/) { return FALSE; }
+BOOL WINAPI EscapeCommFunction(HANDLE /*hFile*/, DWORD /*dwFunc*/) { return FALSE; }
+BOOL WINAPI GetOverlappedResult(HANDLE /*hFile*/, LPOVERLAPPED /*lpOverlapped*/,
+                                LPDWORD lpNumberOfBytesTransferred, BOOL /*bWait*/) {
+    if (lpNumberOfBytesTransferred) *lpNumberOfBytesTransferred = 0;
+    return FALSE;
+}
+
+LONG WINAPI RegOpenKeyExA(HKEY /*hKey*/, LPCSTR /*lpSubKey*/, DWORD /*ulOptions*/,
+                          REGSAM /*samDesired*/, HKEY* phkResult) {
+    if (phkResult) *phkResult = nullptr;
+    return static_cast<LONG>(ERROR_FILE_NOT_FOUND);
+}
+LONG WINAPI RegCloseKey(HKEY /*hKey*/) { return ERROR_SUCCESS; }
+LONG WINAPI RegQueryValueExA(HKEY /*hKey*/, LPCSTR /*lpValueName*/, LPDWORD /*lpReserved*/,
+                             LPDWORD /*lpType*/, LPBYTE /*lpData*/, LPDWORD /*lpcbData*/) {
+    return static_cast<LONG>(ERROR_FILE_NOT_FOUND);
+}
+LONG WINAPI RegSetValueExA(HKEY /*hKey*/, LPCSTR /*lpValueName*/, DWORD /*Reserved*/,
+                           DWORD /*dwType*/, const BYTE* /*lpData*/, DWORD /*cbData*/) {
+    return static_cast<LONG>(ERROR_ACCESS_DENIED);
+}
+LONG WINAPI RegEnumKeyExA(HKEY /*hKey*/, DWORD /*dwIndex*/, LPSTR /*lpName*/, LPDWORD /*lpcchName*/,
+                          LPDWORD /*lpReserved*/, LPSTR /*lpClass*/, LPDWORD /*lpcchClass*/,
+                          PFILETIME /*lpftLastWriteTime*/) {
+    return static_cast<LONG>(ERROR_NO_MORE_FILES);
+}
+
+DWORD WINAPI GetFileVersionInfoSizeA(LPCSTR /*lptstrFilename*/, LPDWORD lpdwHandle) {
+    if (lpdwHandle) *lpdwHandle = 0;
+    return 0;
+}
+BOOL WINAPI GetFileVersionInfoA(LPCSTR /*lptstrFilename*/, DWORD /*dwHandle*/, DWORD /*dwLen*/, LPVOID /*lpData*/) {
+    return FALSE;
+}
+BOOL WINAPI VerQueryValueA(LPCVOID /*pBlock*/, LPCSTR /*lpSubBlock*/, LPVOID* lplpBuffer, PUINT puLen) {
+    if (lplpBuffer) *lplpBuffer = nullptr;
+    if (puLen) *puLen = 0;
+    return FALSE;
+}
+
+HFONT WINAPI CreateFontA(int, int, int, int, int, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, LPCSTR) {
+    return reinterpret_cast<HFONT>(static_cast<std::uintptr_t>(1));
+}
+COLORREF WINAPI SetTextColor(HDC, COLORREF color) { return color; }
+int WINAPI SetBkMode(HDC, int mode) { return mode; }
+HWND WINAPI GetParent(HWND) { return nullptr; }
+int WINAPI LoadStringA(HINSTANCE, UINT, LPSTR lpBuffer, int cchBufferMax) {
+    if (lpBuffer && cchBufferMax > 0) lpBuffer[0] = '\0';
+    return 0;
+}
+
+int WINAPI GetKeyNameTextA(LONG, LPSTR lpString, int cchSize) {
+    if (lpString && cchSize > 0) lpString[0] = '\0';
+    return 0;
+}
+LRESULT WINAPI CallWindowProcA(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam) {
+    if (lpPrevWndFunc) return lpPrevWndFunc(hWnd, Msg, wParam, lParam);
+    return DefWindowProcA(hWnd, Msg, wParam, lParam);
+}
+DWORD WINAPI SetClassLongA(HWND, int, LONG) { return 0; }
+COLORREF WINAPI SetBkColor(HDC, COLORREF color) { return color; }
+BOOL WINAPI GetTextExtentPoint32A(HDC, LPCSTR lpString, int c, LPSIZE psizl) {
+    if (psizl) {
+        psizl->cx = (lpString && c > 0) ? (c * 8) : 0;
+        psizl->cy = 16;
+    }
+    return TRUE;
+}
+BOOL WINAPI PatBlt(HDC, int, int, int, int, DWORD) { return TRUE; }
+int WINAPI GetThreadPriority(HANDLE) { return THREAD_PRIORITY_NORMAL; }
+BOOL WINAPI GetCommConfig(HANDLE, LPCOMMCONFIG, LPDWORD) { return FALSE; }
+BOOL WINAPI SetCommMask(HANDLE, DWORD) { return FALSE; }
+BOOL WINAPI GetCommProperties(HANDLE, LPCOMMPROP) { return FALSE; }
+int WINAPI DrawTextA(HDC, LPCSTR, int, LPRECT, UINT) { return 0; }
+BOOL WINAPI SetCommConfig(HANDLE, LPCOMMCONFIG, DWORD) { return FALSE; }
+DWORD WINAPI FormatMessageA(DWORD, LPCVOID, DWORD, DWORD, LPSTR lpBuffer, DWORD nSize, std::va_list*) {
+    if (lpBuffer && nSize > 0) lpBuffer[0] = '\0';
+    return 0;
+}
+HLOCAL WINAPI LocalFree(HLOCAL hMem) {
+    std::free(hMem);
+    return nullptr;
+}
+LONG WINAPI lineInitialize(HLINEAPP* lphLineApp, HINSTANCE, LINECALLBACK, LPCSTR, LPDWORD lpdwNumDevs) {
+    if (lphLineApp) *lphLineApp = 0;
+    if (lpdwNumDevs) *lpdwNumDevs = 0;
+    return LINEERR_OPERATIONUNAVAIL;
+}
+
+BOOL WINAPI SetWindowTextA(HWND, LPCSTR) { return TRUE; }
+HMENU WINAPI GetSystemMenu(HWND, BOOL) { return nullptr; }
+BOOL WINAPI EnableMenuItem(HMENU, UINT, UINT) { return FALSE; }
+HICON WINAPI LoadIconA(HINSTANCE, LPCSTR) { return reinterpret_cast<HICON>(static_cast<std::uintptr_t>(1)); }
+DWORD WINAPI GetClassLongA(HWND, int) { return 0; }
+BOOL WINAPI GetProcessAffinityMask(HANDLE, DWORD_PTR* pProc, DWORD_PTR* pSys) {
+    if (pProc) *pProc = 1u;
+    if (pSys) *pSys = 1u;
+    return TRUE;
+}
+void WINAPI ExitThread(DWORD) { ::pthread_exit(nullptr); }
+std::uintptr_t _beginthread(void (__cdecl* start_address)(void*), unsigned stack_size, void* arglist) {
+    if (!start_address) return static_cast<std::uintptr_t>(-1);
+    struct Trampoline { void (*fn)(void*); void* arg; };
+    auto* t = new Trampoline{start_address, arglist};
+    pthread_t thr{};
+    pthread_attr_t attr;
+    ::pthread_attr_init(&attr);
+    if (stack_size >= 65536u) ::pthread_attr_setstacksize(&attr, stack_size);
+    const int rc = ::pthread_create(&thr, &attr, [](void* p) -> void* {
+        auto* tr = static_cast<Trampoline*>(p);
+        auto fn = tr->fn;
+        auto* a = tr->arg;
+        delete tr;
+        fn(a);
+        return nullptr;
+    }, t);
+    ::pthread_attr_destroy(&attr);
+    if (rc != 0) { delete t; return static_cast<std::uintptr_t>(-1); }
+    ::pthread_detach(thr);
+    return reinterpret_cast<std::uintptr_t>(thr);
+}
+MMRESULT WINAPI timeGetDevCaps(LPTIMECAPS ptc, UINT cbtc) {
+    if (ptc && cbtc >= sizeof(TIMECAPS)) { ptc->wPeriodMin = 1; ptc->wPeriodMax = 1000000; }
+    return MMSYSERR_NOERROR;
+}
+MMRESULT WINAPI timeBeginPeriod(UINT) { return MMSYSERR_NOERROR; }
+MMRESULT WINAPI timeEndPeriod(UINT) { return MMSYSERR_NOERROR; }
+UINT WINAPI joyGetNumDevs() { return 0; }
+MMRESULT WINAPI joyGetPos(UINT, LPJOYINFO) { return MMSYSERR_ERROR; }
+
+LONG WINAPI lineShutdown(HLINEAPP) { return 0; }
+LONG WINAPI lineOpenA(HLINEAPP, DWORD, LPHLINE, DWORD, DWORD, DWORD_PTR, DWORD, DWORD, LPLINECALLPARAMS const) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineClose(HLINE) { return 0; }
+LONG WINAPI lineDeallocateCall(HCALL) { return 0; }
+LONG WINAPI lineAnswer(HCALL, LPCSTR, DWORD) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineDrop(HCALL, LPCSTR, DWORD) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineGetCallStatus(HCALL, LPLINECALLSTATUS) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineGetCallInfoA(HCALL, LPLINECALLINFO) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineSetCallParams(HCALL, DWORD, DWORD, DWORD, LPLINEDIALPARAMS const) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineNegotiateAPIVersion(HLINEAPP, DWORD, DWORD, DWORD, LPDWORD, LPLINEEXTENSIONID) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineGetDevCapsA(HLINEAPP, DWORD, DWORD, DWORD, LPLINEDEVCAPS) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineMakeCallA(HLINE, LPHCALL, LPCSTR, DWORD, LPLINECALLPARAMS const) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineGetIDA(HLINE, DWORD, HCALL, DWORD, LPVARSTRING, LPCSTR) { return LINEERR_OPERATIONUNAVAIL; }
+LONG WINAPI lineGetAddressStatusA(HLINE, DWORD, LPLINEADDRESSSTATUS) { return LINEERR_OPERATIONUNAVAIL; }
+
+BOOL WINAPI GetCommMask(HANDLE, LPDWORD lpEvtMask) {
+    if (lpEvtMask) *lpEvtMask = 0;
+    return FALSE;
+}
+BOOL WINAPI DestroyCursor(HCURSOR) { return TRUE; }
+DWORD_PTR WINAPI SetThreadAffinityMask(HANDLE, DWORD_PTR mask) { return mask ? mask : 1u; }
+void WINAPI GetSystemTimeAsFileTime(LPFILETIME lpSystemTimeAsFileTime) {
+    SYSTEMTIME st{};
+    GetSystemTime(&st);
+    SystemTimeToFileTime(&st, lpSystemTimeAsFileTime);
+}
+BOOL WINAPI IsBadCodePtr(FARPROC lpfn) { return lpfn == nullptr ? TRUE : FALSE; }
+BOOL WINAPI IsBadReadPtr(const VOID* lp, UINT_PTR ucb) { return (ucb > 0 && lp == nullptr) ? TRUE : FALSE; }
+BOOL WINAPI IsBadWritePtr(LPVOID lp, UINT_PTR ucb) { return (ucb > 0 && lp == nullptr) ? TRUE : FALSE; }
+BOOL WINAPI DeleteMenu(HMENU, UINT, UINT) { return TRUE; }
+BOOL WINAPI DestroyIcon(HICON) { return TRUE; }
+int WINAPIV wsprintfA(LPSTR lpOut, LPCSTR lpFmt, ...) {
+    if (!lpOut || !lpFmt) return 0;
+    std::va_list args;
+    va_start(args, lpFmt);
+    const int n = std::vsprintf(lpOut, lpFmt, args);
+    va_end(args);
+    return n;
+}
+HWND WINAPI SetFocus(HWND hWnd) { return hWnd; }
+DWORD WINAPI WaitForSingleObjectEx(HANDLE hHandle, DWORD dwMilliseconds, BOOL) {
+    return WaitForSingleObject(hHandle, dwMilliseconds);
+}
+LPSTR WINAPI lstrcpynA(LPSTR lpString1, LPCSTR lpString2, int iMaxLength) {
+    if (!lpString1 || iMaxLength <= 0) return lpString1;
+    if (!lpString2) { lpString1[0] = '\0'; return lpString1; }
+    std::strncpy(lpString1, lpString2, static_cast<std::size_t>(iMaxLength - 1));
+    lpString1[iMaxLength - 1] = '\0';
+    return lpString1;
+}
+DWORD WINAPI GetTimeZoneInformation(LPTIME_ZONE_INFORMATION lpTimeZoneInformation) {
+    if (!lpTimeZoneInformation) return TIME_ZONE_ID_INVALID;
+    std::memset(lpTimeZoneInformation, 0, sizeof(*lpTimeZoneInformation));
+    std::time_t now = std::time(nullptr);
+    std::tm lt{};
+    ::localtime_r(&now, &lt);
+#if defined(__APPLE__) || defined(__linux__) || defined(__unix__)
+    lpTimeZoneInformation->Bias = static_cast<LONG>(-lt.tm_gmtoff / 60);
+#endif
+    return lt.tm_isdst > 0 ? TIME_ZONE_ID_DAYLIGHT : TIME_ZONE_ID_STANDARD;
+}
+
+// ---------------------------------------------------------------------------
+// Portable no-op stubs for proprietary Bink Video (binkw32.dll) & MSVC RTTI
+// ---------------------------------------------------------------------------
+extern "C" {
+void*        BinkOpen(const char*, std::uint32_t) { return nullptr; }
+void         BinkClose(void*) {}
+std::int32_t BinkWait(void*) { return 0; }
+std::int32_t BinkDoFrame(void*) { return 0; }
+void         BinkNextFrame(void*) {}
+std::int32_t BinkPause(void*, std::int32_t) { return 0; }
+std::int32_t BinkCopyToBuffer(void*, void*, std::int32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) { return 0; }
+std::uint32_t BinkGetRects(void*, std::uint32_t) { return 0; }
+void*        BinkOpenDirectSound(std::uintptr_t) { return nullptr; }
+std::int32_t BinkSetSoundSystem(void*, std::uintptr_t) { return 0; }
+void*        BinkBufferOpen(HWND, std::uint32_t, std::uint32_t, std::uint32_t) { return nullptr; }
+void         BinkBufferClose(void*) {}
+std::int32_t BinkBufferLock(void*) { return 0; }
+std::int32_t BinkBufferUnlock(void*) { return 0; }
+void         BinkBufferBlit(void*, const void*, std::uint32_t) {}
+std::int32_t BinkBufferSetOffset(void*, std::int32_t, std::int32_t) { return 0; }
+void         BinkBufferCheckWinPos(void*, std::int32_t*, std::int32_t*) {}
+void*        __RTDynamicCast(void* inptr, long, void*, void*, int) { return inptr; }
+void         XYdprintf(const char*, ...) {}
+void         clrDebugWin() {}
+void*        mgetDebugMemory() { return nullptr; }
+#undef GetEnvironmentStrings
+LPSTR WINAPI GetEnvironmentStrings() { return GetEnvironmentStringsA(); }
+HRESULT WINAPI DirectInputCreateA(HINSTANCE, DWORD, void** ppDI, void*) {
+    if (ppDI) *ppDI = nullptr;
+    return E_FAIL;
+}
 }
 
 #endif // !_WIN32

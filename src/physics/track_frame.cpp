@@ -11,7 +11,7 @@
 #include <cmath>
 #include <cstring>
 
-#if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__))
 #error The track frame requires its Clang i386 strict80 compiler rule.
 #endif
 NR_ASSERT_X87_80();
@@ -920,8 +920,13 @@ __forceinline long double frame_float(Word value) {
 }
 
 // Main 006C5018..006C503E. Convert ST0 with truncation, then restore caller rounding.
+#ifdef _WIN32
 extern "C" __declspec(noinline) FtolRegisters __attribute__((regcall))
 legacy_ftol_006c5018(long double value) {
+#else
+extern "C" __declspec(noinline) FtolRegisters
+legacy_ftol_006c5018(long double value) {
+#endif
     const auto bits = static_cast<unsigned long long>(
         nr2003::core::binding_truncate_integer(value));
     return {static_cast<Word>(bits), 0, static_cast<Word>(bits >> 32)};

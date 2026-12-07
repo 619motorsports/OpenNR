@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "track_path_file.h"
 #include <intrin.h>
 
@@ -33,7 +34,7 @@ RowTable path_rows() {
 #endif
 
 volatile Word& word(const void* p, Word offset = 0) {
-    return *reinterpret_cast<volatile Word*>(reinterpret_cast<Word>(p) + offset);
+    return *reinterpret_cast<volatile Word*>(nr::platform::ptr_to_u32(p) + offset);
 }
 } // namespace
 

@@ -18,7 +18,7 @@
 #include <atomic>
 #include <cstring>
 
-#if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__))
 #error Recording packets require their Clang i386 compiler rule.
 #endif
 NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");

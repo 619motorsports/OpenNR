@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_old_small_heap.h"
 
 #pragma runtime_checks("", off)
@@ -7,14 +8,14 @@ namespace nr2003::core {
 __declspec(noinline) void* __cdecl crt_old_small_heap_find_006d247e(
     void* allocation, void** volatile region_output, void** volatile page_output) {
     using Word = std::uint32_t;
-    const Word value = reinterpret_cast<Word>(allocation);
-    const Word head = reinterpret_cast<Word>(&crt_old_small_header_0075db18);
+    const Word value = nr::platform::ptr_to_u32(allocation);
+    const Word head = nr::platform::ptr_to_u32(&crt_old_small_header_0075db18);
     Word cursor = head;
     for (;;) {
         auto* const header = reinterpret_cast<const volatile CrtOldSmallHeader*>(cursor);
-        const Word reservation = reinterpret_cast<Word>(header->reservation);
-        if (value > reservation && value < reinterpret_cast<Word>(header->end)) break;
-        cursor = reinterpret_cast<Word>(header->next);
+        const Word reservation = nr::platform::ptr_to_u32(header->reservation);
+        if (value > reservation && value < nr::platform::ptr_to_u32(header->end)) break;
+        cursor = nr::platform::ptr_to_u32(header->next);
         if (cursor == head) return nullptr;
     }
     if ((value & 15u) != 0 || (value & 0xfffu) < 0x100u) return nullptr;

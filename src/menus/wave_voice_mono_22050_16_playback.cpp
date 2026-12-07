@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "wave_voice_mono_22050_16.h"
 #include <intrin.h>
 
@@ -30,11 +31,11 @@ __declspec(noinline) void __cdecl copy_mono16_forward(std::uint32_t output, std:
 __declspec(noinline) std::uint32_t __fastcall read_mono_22050_16_voice_004f1750(WaveVoice* voice, void*, std::uint16_t*, std::uint32_t, std::uint32_t) {
     using Word = std::uint32_t;
     volatile auto* object = voice;
-    const Word first = reinterpret_cast<Word>(object->input.block);
+    const Word first = nr::platform::ptr_to_u32(object->input.block);
     const Word size = first != 0 ? *reinterpret_cast<const volatile Word*>(first + 4u) : 0;
     const Word length = static_cast<Word>(static_cast<std::int32_t>(size) / 2);
-    const Word second = reinterpret_cast<Word>(object->input.block);
-    Word cursor = reinterpret_cast<Word>(object->data);
+    const Word second = nr::platform::ptr_to_u32(object->input.block);
+    Word cursor = nr::platform::ptr_to_u32(object->data);
     Word bytes = length + length;
     auto* homes = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word requested = homes[1];
@@ -74,11 +75,11 @@ __declspec(noinline) std::uint32_t __fastcall read_mono_22050_16_voice_004f1750(
 __declspec(noinline) std::uint32_t __fastcall skip_mono_22050_16_voice_004f1850(WaveVoice* voice, void*, std::uint32_t) {
     using Word = std::uint32_t;
     volatile auto* object = voice;
-    const Word first = reinterpret_cast<Word>(object->input.block);
+    const Word first = nr::platform::ptr_to_u32(object->input.block);
     const Word first_bytes = first != 0 ? *reinterpret_cast<const volatile Word*>(first + 4u) : 0;
     const Word first_samples = static_cast<Word>(static_cast<std::int32_t>(first_bytes) / 2);
-    const Word second = reinterpret_cast<Word>(object->input.block);
-    const Word cursor = reinterpret_cast<Word>(object->data);
+    const Word second = nr::platform::ptr_to_u32(object->input.block);
+    const Word cursor = nr::platform::ptr_to_u32(object->data);
     const Word base = second + 8u;
     const Word second_bytes = second != 0 ? *reinterpret_cast<const volatile Word*>(second + 4u) : 0;
     const auto* request = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;

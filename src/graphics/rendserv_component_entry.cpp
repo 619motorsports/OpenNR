@@ -1,3 +1,4 @@
+#ifdef _WIN32
 #include <windows.h>
 
 namespace nr::graphics {
@@ -15,3 +16,12 @@ extern "C" BOOL WINAPI rendserv_component_entry(HINSTANCE module, DWORD reason, 
         module, reason, reserved, nr::graphics::rendserv_initialize_full_module);
 }
 #pragma runtime_checks("", restore)
+#else
+namespace nr::graphics {
+extern "C" void __cdecl rendserv_initialize_full_module();
+}
+
+__attribute__((constructor)) static void rendserv_unix_module_init() {
+    nr::graphics::rendserv_initialize_full_module();
+}
+#endif

@@ -2,6 +2,9 @@
 #include "physics/rts_native_float_startup.h"
 #include <intrin.h>
 #include <cstddef>
+#ifndef _WIN32
+#include <cfenv>
+#endif
 
 #pragma intrinsic(_ReadWriteBarrier)
 #pragma STDC FENV_ACCESS ON
@@ -65,12 +68,16 @@ __declspec(noinline) void __cdecl rts_initialize_floating_point_10016bff() {
     rts_install_float_dispatch();
     static_cast<volatile std::int32_t&>(rts_fdiv_bug) = rts_adjust_fdiv();
     rts_set_default_precision();
+#ifdef _WIN32
     XSAVE_FORMAT state;
     _ReadWriteBarrier();
     __builtin_ia32_fxsave(&state);
     state.StatusWord &= 0x7f00;
     __builtin_ia32_fxrstor(&state);
     _ReadWriteBarrier();
+#else
+    std::feclearexcept(FE_ALL_EXCEPT);
+#endif
 }
 
 }

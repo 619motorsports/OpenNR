@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "context_protected.h"
 #include "context_protocol_internal.h"
 #include "core/game_main.h"
@@ -102,7 +103,7 @@ void __cdecl unlock_protected_005f58a0(void* lock) {
 }
 
 // === src/network/context_protected_pool_initialize.cpp ===
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error This recovered initializer requires MSVC x86.
 #endif
 
@@ -121,7 +122,7 @@ __declspec(noinline) std::uint32_t __fastcall initialize_protected_pool_004f6a80
     state->bucket_count=0;
     state->buckets=nullptr;
     if(static_cast<std::int32_t>(remaining)<=0)return remaining;
-    const U backing=reinterpret_cast<U>(backing_ptr);
+    const U backing=nr::platform::ptr_to_u32(backing_ptr);
     state->buckets=reinterpret_cast<ProtectedPoolBucket*>(backing);
     U cursor=backing+header_bytes;
     state->bucket_count=static_cast<std::int32_t>(buckets);
@@ -130,12 +131,12 @@ __declspec(noinline) std::uint32_t __fastcall initialize_protected_pool_004f6a80
         U offset=0;
         std::int32_t count;
         do {
-            U base=reinterpret_cast<U>(state->buckets);
+            U base=nr::platform::ptr_to_u32(state->buckets);
             ++index;
             *reinterpret_cast<volatile U*>(base+offset)=0xffffffffu;
-            base=reinterpret_cast<U>(state->buckets);
+            base=nr::platform::ptr_to_u32(state->buckets);
             *reinterpret_cast<volatile U*>(base+offset+8u)=0;
-            base=reinterpret_cast<U>(state->buckets);
+            base=nr::platform::ptr_to_u32(state->buckets);
             *reinterpret_cast<volatile U*>(base+offset+4u)=0;
             count=state->bucket_count;
             offset+=12u;
@@ -146,13 +147,13 @@ __declspec(noinline) std::uint32_t __fastcall initialize_protected_pool_004f6a80
     const U end=cursor+quotient*static_cast<U>(width);
     index=0;
     while(cursor<end) {
-        U base=reinterpret_cast<U>(state->buckets);
+        U base=nr::platform::ptr_to_u32(state->buckets);
         const U offset=index*12u;
         const U next=*reinterpret_cast<const volatile U*>(base+offset+8u);
         *reinterpret_cast<volatile U*>(cursor)=next;
-        base=reinterpret_cast<U>(state->buckets);
+        base=nr::platform::ptr_to_u32(state->buckets);
         *reinterpret_cast<volatile U*>(base+offset+8u)=cursor;
-        base=reinterpret_cast<U>(state->buckets);
+        base=nr::platform::ptr_to_u32(state->buckets);
         const U count=*reinterpret_cast<const volatile U*>(base+offset+4u)+1u;
         *reinterpret_cast<volatile U*>(base+offset+4u)=count;
         const U step=static_cast<U>(state->cell_width);

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "background_state_acquire.h"
 #include "menus/view_object_initialize.h"
@@ -27,14 +28,14 @@ BackgroundStateServicePrefix* __thiscall BackgroundStateAcquireView::initialize_
     write32(first_tree + 0x04, 0);
     write32(first_tree + 0x08, 0);
     write32(first_tree + 0x0C, 0);
-    write32(base + 0x17, reinterpret_cast<std::uint32_t>(first_tree));
+    write32(base + 0x17, nr::platform::ptr_to_u32(first_tree));
     auto* second_tree = base + 0x27;
     write32(base + 0x23, 0);
     write32(second_tree + 0x00, 0);
     write32(second_tree + 0x04, 0);
     write32(second_tree + 0x08, 0);
     write32(second_tree + 0x0C, 0);
-    write32(base + 0x2B, reinterpret_cast<std::uint32_t>(second_tree));
+    write32(base + 0x2B, nr::platform::ptr_to_u32(second_tree));
     return reinterpret_cast<BackgroundStateServicePrefix*>(this);
 }
 
@@ -185,7 +186,7 @@ NR_ASSERT_LAYOUT_32((offsetof(BackgroundArchivePacket, archive) == 4
 #pragma optimize("", off)
 __declspec(noinline) void __thiscall BackgroundStateUpdateView::update_archive_0059b830() {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const bool writing = *reinterpret_cast<const volatile std::uint8_t*>(self) != 0;
     if (!writing) {
         if (*reinterpret_cast<const volatile std::uint8_t*>(self + 1u) == 0) return;
@@ -257,8 +258,8 @@ __declspec(noinline) void __thiscall BackgroundStateUpdateView::update_phase_005
 __declspec(noinline) void __thiscall BackgroundStateUpdateView::write_objects_0059bc50(void*) {
     using Word = std::uint32_t;
     auto* home = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const Word self = reinterpret_cast<Word>(this);
-    const Word track = reinterpret_cast<Word>(create_background_track_005bf320());
+    const Word self = nr::platform::ptr_to_u32(this);
+    const Word track = nr::platform::ptr_to_u32(create_background_track_005bf320());
     auto* archive = reinterpret_cast<void*>(home[0]);
     *reinterpret_cast<volatile Word*>(self + 7u) = track;
     if (track != 0) {
@@ -271,7 +272,7 @@ __declspec(noinline) void __thiscall BackgroundStateUpdateView::write_objects_00
             return;
         }
     }
-    const Word session = reinterpret_cast<Word>(create_background_session_005bf440());
+    const Word session = nr::platform::ptr_to_u32(create_background_session_005bf440());
     *reinterpret_cast<volatile Word*>(self + 11u) = session;
     if (session != 0) {
         home[0] = session;
@@ -283,14 +284,14 @@ __declspec(noinline) void __thiscall BackgroundStateUpdateView::write_objects_00
             return;
         }
     }
-    Word flags = reinterpret_cast<Word>(background_persistent_flags_00accfcb);
+    Word flags = nr::platform::ptr_to_u32(background_persistent_flags_00accfcb);
     for (Word index = 0; index != 48; ++index, flags += 0x2214u) {
         if (*reinterpret_cast<const volatile std::uint8_t*>(flags - 1u) == 0) continue;
         if (*reinterpret_cast<const volatile std::uint8_t*>(flags) == 0) continue;
         auto* car = static_cast<BackgroundCarSnapshotView*>(create_background_car_005bef60());
         if (car == nullptr) return;
         car->copy_car_005bf0c0(index);
-        home[0] = reinterpret_cast<Word>(car);
+        home[0] = nr::platform::ptr_to_u32(car);
         if (nr::physics::rts_archive_transfer_persistent_10002000(
                 archive, nullptr, reinterpret_cast<void**>(const_cast<Word*>(home))) == 0) {
             network::snapshot_release_jump_005cff12(reinterpret_cast<PersistentObject*>(car));

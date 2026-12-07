@@ -198,7 +198,7 @@ void __fastcall release_game_view_routing_slot_006b8440(void*, void*);
 void* __fastcall delete_game_view_routing_slot_006bdbb0(void*, void*, std::uint32_t);
 void* __fastcall erase_game_view_routing_node_006b8400(void*, void*, void*, void*);
 void* __fastcall insert_game_view_routing_node_006b94e0(void*, void*, void*, void*, const void*);
-#if defined(__clang__)
+#if defined(__clang__) || !defined(_WIN32)
 void __thiscall release_game_view_queue_node_reference_00637030(void*);
 void __thiscall set_game_view_send_completion_0063a200(void*, void*);
 void __thiscall clear_game_view_socket_queue_0063b630(void*);

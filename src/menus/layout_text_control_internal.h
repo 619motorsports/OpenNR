@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#if !defined(_MSC_VER) || defined(__clang__) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || defined(__clang__) || !defined(_M_IX86))
 #error These controls require the MSVC x86 inline assembler.
 #endif
 

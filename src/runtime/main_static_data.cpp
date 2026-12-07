@@ -1,11 +1,17 @@
 // Generated private encoded windows, not original class or table extents.
 #include <cstddef>
 #include <cstdint>
-#if !defined(__clang__) || !defined(_M_IX86)
+#include "../platform/msvc_alias.h"
+#if defined(_WIN32) && (!defined(__clang__) || !defined(_M_IX86))
 #error Use Clang i386 for the observed code-symbol address label.
 #endif
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32(sizeof(void*) == 4, "32-bit layout");
+#ifdef _WIN32
 extern "C" const std::uint8_t type_info_delete_code[] __asm__("?delete_game_view_type_info_006c8243@core@nr2003@@YIPAXPAX0I@Z");
+#else
+namespace nr2003::core { void* __fastcall delete_game_view_type_info_006c8243(void*, void*, std::uint32_t); }
+static const std::uint8_t* const type_info_delete_code = reinterpret_cast<const std::uint8_t*>(&nr2003::core::delete_game_view_type_info_006c8243);
+#endif
 using NativeSlot = const std::uint8_t*;
 #pragma pack(push, 1)
 template <unsigned N> struct EncodedDescriptor {
@@ -17,24 +23,25 @@ template <unsigned N> struct EncodedDescriptor {
 #pragma section(".mrtv", read)
 extern "C" __declspec(allocate(".mrtv")) __declspec(align(4))
 const NativeSlot main_type_info_table_006ffaf0[1] = {type_info_delete_code};
-static_assert(sizeof(EncodedDescriptor<69>) == 77);
-static_assert(offsetof(EncodedDescriptor<69>, cached_name) == 4);
-static_assert(offsetof(EncodedDescriptor<69>, encoded_name) == 8);
+NR_ASSERT_LAYOUT_32(sizeof(EncodedDescriptor<69>) == 77, "");
+NR_ASSERT_LAYOUT_32(offsetof(EncodedDescriptor<69>, cached_name) == 4, "");
+NR_ASSERT_LAYOUT_32(offsetof(EncodedDescriptor<69>, encoded_name) == 8, "");
 #pragma section(".mrti$0", read, write)
 extern "C" __declspec(allocate(".mrti$0")) __declspec(align(4))
 EncodedDescriptor<69> main_type_descriptor_007570d0 = {
     main_type_info_table_006ffaf0, nullptr,
     {0x2e, 0x3f, 0x41, 0x56, 0x3f, 0x24, 0x43, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x69, 0x6f, 0x6e, 0x42, 0x61, 0x73, 0x65, 0x40, 0x56, 0x3f, 0x24, 0x53, 0x6d, 0x61, 0x72, 0x74, 0x50, 0x74, 0x72, 0x40, 0x56, 0x41, 0x73, 0x79, 0x6e, 0x63, 0x4f, 0x70, 0x40, 0x57, 0x4f, 0x4e, 0x41, 0x50, 0x49, 0x40, 0x40, 0x40, 0x57, 0x4f, 0x4e, 0x41, 0x50, 0x49, 0x40, 0x40, 0x40, 0x57, 0x4f, 0x4e, 0x41, 0x50, 0x49, 0x40, 0x40, 0x00}
 };
-static_assert(sizeof(EncodedDescriptor<87>) == 95);
-static_assert(offsetof(EncodedDescriptor<87>, cached_name) == 4);
-static_assert(offsetof(EncodedDescriptor<87>, encoded_name) == 8);
+NR_ASSERT_LAYOUT_32(sizeof(EncodedDescriptor<87>) == 95, "");
+NR_ASSERT_LAYOUT_32(offsetof(EncodedDescriptor<87>, cached_name) == 4, "");
+NR_ASSERT_LAYOUT_32(offsetof(EncodedDescriptor<87>, encoded_name) == 8, "");
 #pragma section(".mrti$1", read, write)
 extern "C" __declspec(allocate(".mrti$1")) __declspec(align(4))
 EncodedDescriptor<87> main_type_descriptor_007571b0 = {
     main_type_info_table_006ffaf0, nullptr,
     {0x2e, 0x3f, 0x41, 0x56, 0x51, 0x75, 0x65, 0x75, 0x65, 0x4f, 0x70, 0x46, 0x61, 0x73, 0x74, 0x43, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x69, 0x6f, 0x6e, 0x40, 0x3f, 0x25, 0x57, 0x3a, 0x5c, 0x70, 0x73, 0x79, 0x73, 0x5c, 0x77, 0x6f, 0x6e, 0x61, 0x70, 0x69, 0x5f, 0x31, 0x30, 0x33, 0x30, 0x30, 0x32, 0x5c, 0x57, 0x4f, 0x4e, 0x53, 0x6f, 0x63, 0x6b, 0x65, 0x74, 0x5c, 0x51, 0x75, 0x65, 0x75, 0x65, 0x53, 0x6f, 0x63, 0x6b, 0x65, 0x74, 0x2e, 0x63, 0x70, 0x70, 0x31, 0x37, 0x35, 0x32, 0x33, 0x33, 0x30, 0x36, 0x39, 0x40, 0x40, 0x00}
 };
+#ifdef _WIN32
 extern "C" const std::uint8_t pit_code_00535d80[] __asm__("?entry_00535d80@PitLaneSegment@physics@nr@@QAEPAMH@Z");
 extern "C" const std::uint8_t pit_code_00535da0[] __asm__("?distance_00535da0@PitLaneSegment@physics@nr@@QAEMH@Z");
 extern "C" const std::uint8_t pit_code_00535db0[] __asm__("?refresh_pit_lane_segment_00535db0@physics@nr@@YIXPAUPitLaneSegment@12@@Z");
@@ -96,6 +103,53 @@ extern "C" __declspec(allocate(".mflv$3")) __declspec(align(4))
 const NativeSlot main_flagger_table_006f6d78[5] = {
     flagger3_code_005994e0, flagger3_code_005994f0, flagger3_code_00598480, flagger3_code_00599500, flagger3_code_00599510
 };
+#else
+namespace nr2003::menus { void __cdecl pure_call_006c4ac0(); }
+namespace nr::physics {
+void __fastcall retain_start_finish_flagger_00599460(void*, void*);
+std::uint8_t __fastcall release_start_finish_flagger_00599470(void*, void*);
+void __fastcall update_start_finish_flagger_00598270(void*, void*, std::uint32_t);
+std::uint8_t __fastcall query_start_finish_flagger_00599480(void*, void*, std::uint32_t);
+std::uint8_t __fastcall query_aux_start_finish_flagger_00599490(void*, void*, std::uint32_t);
+void __fastcall retain_stop_go_flagger_005994a0(void*, void*);
+std::uint8_t __fastcall release_stop_go_flagger_005994b0(void*, void*);
+void __fastcall update_stop_go_flagger_00598440(void*, void*, std::uint32_t);
+std::uint8_t __fastcall query_stop_go_flagger_005994c0(void*, void*, std::uint32_t);
+std::uint8_t __fastcall query_aux_stop_go_flagger_005994d0(void*, void*, std::uint32_t);
+void __fastcall retain_pit_flagger_005994e0(void*, void*);
+std::uint8_t __fastcall release_pit_flagger_005994f0(void*, void*);
+void __fastcall update_pit_flagger_00598480(void*, void*, std::uint32_t);
+std::uint8_t __fastcall query_pit_flagger_00599500(void*, void*, std::uint32_t);
+std::uint8_t __fastcall query_aux_pit_flagger_00599510(void*, void*, std::uint32_t);
+}
+extern "C" const NativeSlot main_pit_segment_table_006f5388[5] = {};
+extern "C" const NativeSlot main_category_table_006f6d8c[9] = {};
+extern "C" const NativeSlot main_flagger_table_006f6d5c[2] = {
+    reinterpret_cast<NativeSlot>(&nr2003::menus::pure_call_006c4ac0),
+    reinterpret_cast<NativeSlot>(&nr2003::menus::pure_call_006c4ac0),
+};
+extern "C" const NativeSlot main_flagger_table_006f6d48[5] = {
+    reinterpret_cast<NativeSlot>(&nr::physics::retain_start_finish_flagger_00599460),
+    reinterpret_cast<NativeSlot>(&nr::physics::release_start_finish_flagger_00599470),
+    reinterpret_cast<NativeSlot>(&nr::physics::update_start_finish_flagger_00598270),
+    reinterpret_cast<NativeSlot>(&nr::physics::query_start_finish_flagger_00599480),
+    reinterpret_cast<NativeSlot>(&nr::physics::query_aux_start_finish_flagger_00599490),
+};
+extern "C" const NativeSlot main_flagger_table_006f6d64[5] = {
+    reinterpret_cast<NativeSlot>(&nr::physics::retain_stop_go_flagger_005994a0),
+    reinterpret_cast<NativeSlot>(&nr::physics::release_stop_go_flagger_005994b0),
+    reinterpret_cast<NativeSlot>(&nr::physics::update_stop_go_flagger_00598440),
+    reinterpret_cast<NativeSlot>(&nr::physics::query_stop_go_flagger_005994c0),
+    reinterpret_cast<NativeSlot>(&nr::physics::query_aux_stop_go_flagger_005994d0),
+};
+extern "C" const NativeSlot main_flagger_table_006f6d78[5] = {
+    reinterpret_cast<NativeSlot>(&nr::physics::retain_pit_flagger_005994e0),
+    reinterpret_cast<NativeSlot>(&nr::physics::release_pit_flagger_005994f0),
+    reinterpret_cast<NativeSlot>(&nr::physics::update_pit_flagger_00598480),
+    reinterpret_cast<NativeSlot>(&nr::physics::query_pit_flagger_00599500),
+    reinterpret_cast<NativeSlot>(&nr::physics::query_aux_pit_flagger_00599510),
+};
+#endif
 #pragma section(".mrec$b", read, write)
 extern "C" __declspec(allocate(".mrec$b"))
 std::uint8_t main_recording_copy_direction_0075012f[1] = {0x01};
@@ -588,7 +642,12 @@ std::uint8_t main_recording_history_tick_007522b0[4] = {0xff, 0xff, 0xff, 0xff};
 #pragma section(".mhst$1", read, write)
 extern "C" __declspec(allocate(".mhst$1")) __declspec(align(4))
 std::uint8_t main_recording_history_tick_007522bc[4] = {0xff, 0xff, 0xff, 0xff};
+#ifdef _WIN32
 extern "C" std::uint8_t model_bank_default_descriptor[] __asm__("?model_bank_default_descriptor_00763780@graphics@nr2003@@3PAEA");
+#else
+namespace nr2003::graphics { extern std::uint8_t model_bank_default_descriptor_00763780[]; }
+static std::uint8_t* const model_bank_default_descriptor = nr2003::graphics::model_bank_default_descriptor_00763780;
+#endif
 #pragma section(".mbnk$p", read, write)
 extern "C" __declspec(allocate(".mbnk$p")) __declspec(align(4))
 std::uint8_t* main_model_bank_descriptors_007216d8[16] = {
@@ -702,8 +761,14 @@ std::uint8_t main_player_control_0072d593[2] = {1, 1};
 #pragma section(".mtrk$w", read, write)
 extern "C" __declspec(allocate(".mtrk$w")) __declspec(align(4))
 std::uint32_t main_track_model_outputs[9] = {0x3fab851fu, 0x3f800000u, 0xbe570a3du, 0xbe570a3du, 0xb90f493du, 0xb94899bbu, 0x3f000000u, 0x3e27904au, 0x3f800000u};
+#ifdef _WIN32
 extern "C" std::uint8_t path_00bd78bc[] __asm__("?track_path_field_00bd78bc@physics@nr@@3PAEA");
 extern "C" std::uint8_t path_00bd78a0[] __asm__("?track_path_field_00bd78a0@physics@nr@@3PAEA");
+#else
+namespace nr::physics { extern std::uint8_t track_path_field_00bd78bc[]; extern std::uint8_t track_path_field_00bd78a0[]; }
+static std::uint8_t* const path_00bd78bc = nr::physics::track_path_field_00bd78bc;
+static std::uint8_t* const path_00bd78a0 = nr::physics::track_path_field_00bd78a0;
+#endif
 #pragma section(".mtci$p", read, write)
 extern "C" __declspec(allocate(".mtci$p")) __declspec(align(4))
 std::uint8_t* main_track_initial_rows[2] = {path_00bd78bc, path_00bd78a0};
@@ -1303,7 +1368,12 @@ extern "C" __declspec(allocate(".mpt$c")) __declspec(align(4))
 std::uint32_t main_crt_floor_control[1] = {
     0x0000173f,
 };
+#ifdef _WIN32
 extern "C" std::uint8_t track_zero_owner[] __asm__("?main_zero_state_00761000@core@nr2003@@3PAEA");
+#else
+namespace nr2003::core { extern std::uint8_t main_zero_state_00761000[]; }
+static std::uint8_t* const track_zero_owner = nr2003::core::main_zero_state_00761000;
+#endif
 #pragma section(".mpt$r", read, write)
 extern "C" __declspec(allocate(".mpt$r"))
 std::uint8_t* main_track_notification_rows = track_zero_owner + 4383264;
@@ -2095,11 +2165,11 @@ const char* main_time_locale_default_0075d100[43] = {
     main_time_locale_text_006ffc68 + 8,
     main_time_locale_text_006ffc68 + 0,
 };
-static_assert(sizeof(main_time_locale_default_0075d100) == 0xac);
+NR_ASSERT_LAYOUT_32(sizeof(main_time_locale_default_0075d100) == 0xac, "");
 #pragma section(".mtlc$p", read, write)
 extern "C" __declspec(allocate(".mtlc$p")) __declspec(align(4))
 const char* const* volatile lap_crt_data_0075d0f8 = main_time_locale_default_0075d100;
-static_assert(sizeof(lap_crt_data_0075d0f8) == 4);
+NR_ASSERT_LAYOUT_32(sizeof(lap_crt_data_0075d0f8) == 4, "");
 #pragma section(".mcar$d", read, write)
 extern "C" __declspec(allocate(".mcar$d")) __declspec(align(4))
 std::uint32_t main_car_records_00723550[2394] = {
@@ -2404,7 +2474,12 @@ std::uint32_t main_car_records_00723550[2394] = {
     0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u,
     0x00000000u, 0x00000006u,
 };
+#ifdef _WIN32
 extern "C" std::uint32_t active_car_configuration[] __asm__("?active_car_configuration_008945b8@core@nr2003@@3PAEA");
+#else
+namespace nr2003::core { extern std::uint8_t active_car_configuration_008945b8[]; }
+static std::uint32_t* const active_car_configuration = reinterpret_cast<std::uint32_t*>(nr2003::core::active_car_configuration_008945b8);
+#endif
 #pragma section(".mcar$m", read, write)
 extern "C" __declspec(allocate(".mcar$m"))
 std::uint32_t* main_car_configuration_map[30] = {
@@ -2523,3 +2598,7 @@ struct CarTemplateDirectory { const std::uint32_t* const* records; std::uint32_t
 #pragma section(".mcar$t", read, write)
 extern "C" __declspec(allocate(".mcar$t"))
 CarTemplateDirectory main_car_template_directory = {main_car_template_map, 16, 0xffffu};
+
+#if !defined(_WIN32) && defined(NR2003_UNIX_STATIC_VIEWS_INC)
+#include NR2003_UNIX_STATIC_VIEWS_INC
+#endif

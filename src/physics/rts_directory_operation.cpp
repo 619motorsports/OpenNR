@@ -6,8 +6,15 @@
 #include "../menus/rts_streaming_source.h"
 
 #if defined(NR2003_RTS_DIRECTORY_FRAMES)
+#ifdef _WIN32
 #if !defined(__clang__) || !defined(_M_IX86)
 #error The directory public frames require the selected Clang i686 profile.
+#endif
+#endif
+#ifdef __clang__
+#define NR_RTS_MUSTTAIL [[clang::musttail]]
+#else
+#define NR_RTS_MUSTTAIL
 #endif
 #include <intrin.h>
 
@@ -21,7 +28,7 @@ __declspec(noinline) std::uint32_t __cdecl seek_stream_file_10006900(void*, std:
     using Word = std::uint32_t;
     if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_direct_enabled_1002bb9c))() == 1) {
         const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-        [[clang::musttail]] return seek_stream_file_direct_10005af0(reinterpret_cast<void*>(home[0]), home[1]);
+        NR_RTS_MUSTTAIL return seek_stream_file_direct_10005af0(reinterpret_cast<void*>(home[0]), home[1]);
     }
     if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_dispatch_enabled_1002bb98))() != 1) {
         (*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_unavailable_1002bb94))();
@@ -56,7 +63,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_archive_file_position_100060d0(vo
         // The raw provider declares its one cdecl machine word as a DWORD.
         // This ABI-only view permits musttail without changing that declaration.
         using Direct = std::uint32_t (__cdecl*)(void*);
-        [[clang::musttail]] return reinterpret_cast<Direct>(rts_directory_raw_10005870)(
+        NR_RTS_MUSTTAIL return reinterpret_cast<Direct>(rts_directory_raw_10005870)(
             reinterpret_cast<void*>(home[0]));
     }
     if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_dispatch_enabled_1002bb98))() != 1) {

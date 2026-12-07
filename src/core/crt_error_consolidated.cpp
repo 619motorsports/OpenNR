@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_error.h"
 #include "crt_error_text.h"
 #include "crt_old_small_heap.h"
@@ -74,8 +75,8 @@ __declspec(noinline) __declspec(safebuffers) void __cdecl crt_error_write_006d10
     using Word = std::uint32_t;
     auto* const arguments = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word code = *arguments;
-    const Word table = reinterpret_cast<Word>(crt_error_table_0075da88);
-    const Word end = reinterpret_cast<Word>(&crt_old_small_header_0075db18);
+    const Word table = nr::platform::ptr_to_u32(crt_error_table_0075da88);
+    const Word end = nr::platform::ptr_to_u32(&crt_old_small_header_0075db18);
     Word record = table;
     for (;;) {
         if (*reinterpret_cast<const volatile Word*>(record) == code) break;
@@ -102,7 +103,7 @@ __declspec(noinline) __declspec(safebuffers) void __cdecl crt_error_write_006d10
     auto* const message = scratch + 0x104;
     if (GetModuleFileNameA(nullptr, module, 0x104) == 0)
         crt_strcpy_006d3a20(module, crt_error_text_007002f4);
-    Word display = reinterpret_cast<Word>(module);
+    Word display = nr::platform::ptr_to_u32(module);
     if (crt_strlen_006cbb00(module) + 1u > 60u) {
         display += crt_strlen_006cbb00(module) - 59u;
         copy_n_006c4b00(reinterpret_cast<char*>(display), crt_error_text_007002f0, 3);

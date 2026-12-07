@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "background_snapshot_objects.h"
 
 // === src/core/background_snapshot_objects.cpp ===
@@ -15,20 +16,20 @@ namespace nr2003::core {
 namespace {
 using U=std::uint32_t;
 template<class T=U> volatile T& field(void* p,U offset=0) {
-    return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p)+offset);
 }
 }
 // Main 005BF3A0, 38 bytes.
 void* __fastcall construct_weekend_descriptor_005bf3a0(void* object) {
     field(object,4)=0;
-    field(object)=reinterpret_cast<U>(weekend_descriptor_table_006f7678);
+    field(object)=nr::platform::ptr_to_u32(weekend_descriptor_table_006f7678);
     copy_weekend_configuration_0056e6b0(static_cast<std::uint8_t*>(object)+8,background_configuration_0055a680());
     return object;
 }
 // Main 005BF4B0, 25 bytes.
 void* __fastcall construct_session_descriptor_005bf4b0(void* object) {
     field(object,4)=0;
-    field(object)=reinterpret_cast<U>(session_descriptor_table_006f7684);
+    field(object)=nr::platform::ptr_to_u32(session_descriptor_table_006f7684);
     capture_session_descriptor_005bf4d0(object);
     return object;
 }
@@ -40,8 +41,8 @@ void __fastcall capture_session_descriptor_005bf4d0(void* object) {
 }
 // Main 005BF0C0, 91 bytes. The native forward DWORD copy allows overlap.
 void __thiscall BackgroundCarSnapshotView::copy_car_005bf0c0(U index) {
-    const U source=reinterpret_cast<U>(nr::physics::model_records_00acca30)+index*0x2214u;
-    U from=source,to=reinterpret_cast<U>(this)+8;
+    const U source=nr::platform::ptr_to_u32(nr::physics::model_records_00acca30)+index*0x2214u;
+    U from=source,to=nr::platform::ptr_to_u32(this)+8;
     for (U count=0x885;count;--count,from+=4,to+=4)
         field(reinterpret_cast<void*>(to))=field(reinterpret_cast<void*>(from));
     const U flag_source=source?source+4:0;
@@ -60,11 +61,11 @@ void __fastcall publish_session_descriptor_0059bd40(void* service,void*,void* ob
 #pragma optimize("gty", on)
 // Main 005BF370..005BF397. Link the node before publishing the new head.
 __declspec(noinline) void** __cdecl initialize_weekend_loading_005bf370() {
-    static_cast<volatile U*>(weekend_loading_info_00ee1070)[1] = reinterpret_cast<U>(weekend_loading_name_00752f44);
-    static_cast<volatile U*>(weekend_loading_info_00ee1070)[2] = reinterpret_cast<U>(create_background_track_005bf320);
+    static_cast<volatile U*>(weekend_loading_info_00ee1070)[1] = nr::platform::ptr_to_u32(weekend_loading_name_00752f44);
+    static_cast<volatile U*>(weekend_loading_info_00ee1070)[2] = nr::platform::ptr_to_u32(create_background_track_005bf320);
     auto* const head = loading_info_head_005cfcea();
     const auto previous = *static_cast<void* volatile*>(head);
-    static_cast<volatile U*>(weekend_loading_info_00ee1070)[0] = reinterpret_cast<U>(previous);
+    static_cast<volatile U*>(weekend_loading_info_00ee1070)[0] = nr::platform::ptr_to_u32(previous);
     *static_cast<void* volatile*>(head) = weekend_loading_info_00ee1070;
     return head;
 }
@@ -76,11 +77,11 @@ void** __cdecl begin_weekend_loading_005bf360() {
 
 // Main 005BF480..005BF4A7.
 __declspec(noinline) void** __cdecl initialize_session_loading_005bf480() {
-    static_cast<volatile U*>(session_loading_info_00ee1044)[1] = reinterpret_cast<U>(session_loading_name_00752f5c);
-    static_cast<volatile U*>(session_loading_info_00ee1044)[2] = reinterpret_cast<U>(create_background_session_005bf440);
+    static_cast<volatile U*>(session_loading_info_00ee1044)[1] = nr::platform::ptr_to_u32(session_loading_name_00752f5c);
+    static_cast<volatile U*>(session_loading_info_00ee1044)[2] = nr::platform::ptr_to_u32(create_background_session_005bf440);
     auto* const head = loading_info_head_005cfcea();
     const auto previous = *static_cast<void* volatile*>(head);
-    static_cast<volatile U*>(session_loading_info_00ee1044)[0] = reinterpret_cast<U>(previous);
+    static_cast<volatile U*>(session_loading_info_00ee1044)[0] = nr::platform::ptr_to_u32(previous);
     *static_cast<void* volatile*>(head) = session_loading_info_00ee1044;
     return head;
 }
@@ -114,7 +115,7 @@ __declspec(noinline) void* __cdecl create_background_track_005bf320() {
     if (!object) return nullptr;
     auto* const initialized = construct_weekend_descriptor_005bf3a0(object);
     if (initialized) {
-        auto* const count = reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uint32_t>(initialized) + 4u);
+        auto* const count = reinterpret_cast<volatile std::uint32_t*>(nr::platform::ptr_to_u32(initialized) + 4u);
         *count = *count + 1u;
     }
     return initialized;
@@ -128,7 +129,7 @@ __declspec(noinline) void* __cdecl create_background_session_005bf440() {
     if (!object) return nullptr;
     auto* const initialized = construct_session_descriptor_005bf4b0(object);
     if (initialized) {
-        auto* const count = reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uint32_t>(initialized) + 4u);
+        auto* const count = reinterpret_cast<volatile std::uint32_t*>(nr::platform::ptr_to_u32(initialized) + 4u);
         *count = *count + 1u;
     }
     return initialized;
@@ -138,7 +139,7 @@ __declspec(noinline) void* __cdecl create_background_session_005bf440() {
 __declspec(noinline) std::uint32_t __fastcall archive_weekend_descriptor_005bf3f0(void* object, void*, void*) {
     const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     auto* const archive = reinterpret_cast<network::SnapshotArchiveView*>(home[0]);
-    const auto bytes = reinterpret_cast<std::uint32_t>(object) + 8u;
+    const auto bytes = nr::platform::ptr_to_u32(object) + 8u;
     if (archive->transfer_bytes_005cff5a(reinterpret_cast<void*>(bytes), 0xad) != 0) {
         auto* const service = acquire_background_state_service_0059b7a0();
         publish_weekend_descriptor_0059bd30(service, nullptr, object);
@@ -154,7 +155,7 @@ __declspec(noinline) std::uint32_t __fastcall archive_weekend_descriptor_005bf3f
 __declspec(noinline) std::uint32_t __fastcall archive_session_descriptor_005bf570(void* object, void*, void*) {
     const auto* home = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     auto* const archive = reinterpret_cast<network::SnapshotArchiveView*>(home[0]);
-    const auto bytes = reinterpret_cast<std::uint32_t>(object);
+    const auto bytes = nr::platform::ptr_to_u32(object);
     std::uint32_t complete = 1;
     if (archive->transfer_bytes_005cff5a(reinterpret_cast<void*>(bytes + 8u), 4) == 0 ||
         archive->transfer_bytes_005cff5a(reinterpret_cast<void*>(bytes + 12u), 4) == 0 ||
@@ -173,7 +174,7 @@ __declspec(noinline) std::uint32_t __fastcall archive_session_descriptor_005bf57
 __declspec(noinline) void* __fastcall delete_weekend_descriptor_005c13c0(void* object, void*, std::uint32_t) {
     const auto* flag = reinterpret_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
     const auto deleting = *flag & 1u;
-    *static_cast<volatile std::uint32_t*>(object) = reinterpret_cast<std::uint32_t>(menus::persistent_object_table_006e97e4);
+    *static_cast<volatile std::uint32_t*>(object) = nr::platform::ptr_to_u32(menus::persistent_object_table_006e97e4);
     if (deleting) memory_free_005cfccc(object);
     return object;
 }
@@ -182,7 +183,7 @@ __declspec(noinline) void* __fastcall delete_weekend_descriptor_005c13c0(void* o
 __declspec(noinline) void* __fastcall delete_session_descriptor_005c13f0(void* object, void*, std::uint32_t) {
     const auto* flag = reinterpret_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress()) + 4;
     const auto deleting = *flag & 1u;
-    *static_cast<volatile std::uint32_t*>(object) = reinterpret_cast<std::uint32_t>(menus::persistent_object_table_006e97e4);
+    *static_cast<volatile std::uint32_t*>(object) = nr::platform::ptr_to_u32(menus::persistent_object_table_006e97e4);
     if (deleting) memory_free_005cfccc(object);
     return object;
 }

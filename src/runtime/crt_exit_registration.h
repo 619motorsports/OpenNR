@@ -1,13 +1,14 @@
 #pragma once
 
 #include <cstdint>
+#include "../platform/msvc_alias.h"
 
 namespace nr::runtime {
 
 // Each DLL supplies its own heap, lock, and vector pointers.
 template<auto Lock, auto Unlock, auto Size, auto Resize, class Callback>
 __forceinline Callback append_exit(volatile Callback& callback, Callback*& beginValue, Callback*& endValue) {
-    static_assert(sizeof(Callback) == 4);
+    NR_ASSERT_LAYOUT_32(sizeof(Callback) == 4, "32-bit callback pointer");
     auto* volatile& begin = beginValue;
     auto* volatile& end = endValue;
     Lock();
@@ -17,7 +18,7 @@ __forceinline Callback append_exit(volatile Callback& callback, Callback*& begin
     const auto first = reinterpret_cast<std::uintptr_t>(oldBegin);
     const auto next = reinterpret_cast<std::uintptr_t>(position);
     if (capacity < next - first + sizeof(Callback)) {
-        const auto requested = Size(oldBegin) + 16u;
+        const auto requested = Size(oldBegin) + 4u * sizeof(Callback);
         auto* const replacement = static_cast<Callback*>(Resize(begin, requested));
         if (!replacement) {
             Unlock();
@@ -25,11 +26,11 @@ __forceinline Callback append_exit(volatile Callback& callback, Callback*& begin
         }
         const auto endAddress = reinterpret_cast<std::uintptr_t>(end);
         const auto beginAddress = reinterpret_cast<std::uintptr_t>(begin);
-        const auto offset = static_cast<std::int32_t>(endAddress - beginAddress) >> 2;
+        const auto count = (endAddress - beginAddress) / sizeof(Callback);
         begin = replacement;
         auto* const newEnd = reinterpret_cast<Callback*>(
             reinterpret_cast<std::uintptr_t>(replacement) +
-            static_cast<std::uint32_t>(offset) * sizeof(Callback));
+            count * sizeof(Callback));
         end = newEnd;
         position = newEnd;
     }

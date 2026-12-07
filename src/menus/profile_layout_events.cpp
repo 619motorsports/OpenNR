@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "profile_layout.h"
 #include "../core/series_selection.h"
 
@@ -7,7 +8,7 @@ using pump_detail::field;
 // NR2003.exe 0060E070..0060E0AC.
 __declspec(noinline) void* __cdecl find_layout_record_0060e070(void* records, const char* name) {
     struct Capture { std::uint32_t cursor; const char* name; }; volatile Capture saved;
-    saved.cursor = reinterpret_cast<std::uint32_t>(records);
+    saved.cursor = nr::platform::ptr_to_u32(records);
     if (!field<std::uint8_t>(records, 0)) return nullptr;
     auto initial = field<std::uint8_t>(records, 0);
     saved.name = name;
@@ -85,7 +86,7 @@ __declspec(noinline) void __cdecl bind_layout_event_0060e0b0(void* records, void
 
 // NR2003.exe 0060E1C0..0060E1E9.
 __declspec(noinline) void __cdecl bind_layout_events_0060e1c0(void* records, void* bindings) {
-    auto cursor = reinterpret_cast<std::uint32_t>(bindings);
+    auto cursor = nr::platform::ptr_to_u32(bindings);
     if (!cursor || !field<std::uint32_t>(bindings, 0)) return;
     do {
         bind_layout_event_0060e0b0(records, reinterpret_cast<void*>(cursor));

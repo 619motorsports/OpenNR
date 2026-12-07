@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "damage_classification.h"
 #include "../core/game_server_session_transition.h"
 
@@ -51,7 +52,7 @@ std::uint32_t __fastcall set_damage_component_enabled_0054b7d0(void* damage, voi
 // Main 00548760..0054878E, 47 bytes. Preserve the interleaved source reads and output stores.
 std::uint32_t __cdecl read_damage_descriptor_vector_00548760(void* output, std::uint32_t index) {
     const auto slot = *reinterpret_cast<const volatile std::uint32_t*>(&index);
-    const auto source = reinterpret_cast<std::uint32_t>(nr2003::core::session_packet_fields_006f56b8) + slot * 21u + 9u;
+    const auto source = nr::platform::ptr_to_u32(nr2003::core::session_packet_fields_006f56b8) + slot * 21u + 9u;
     auto* destination = *reinterpret_cast<void* const volatile*>(&output);
     auto* words = static_cast<volatile std::uint32_t*>(destination);
     words[0] = *reinterpret_cast<const volatile std::uint32_t*>(source);
@@ -64,7 +65,7 @@ std::uint32_t __cdecl read_damage_descriptor_vector_00548760(void* output, std::
 // Main 00548740..00548754, 21 bytes. Keep the native index residue above AL.
 std::uint32_t __cdecl damage_descriptor_special_00548740(std::uint32_t index) {
     const auto slot = *reinterpret_cast<const volatile std::uint32_t*>(&index);
-    const auto descriptor = reinterpret_cast<std::uint32_t>(nr2003::core::session_packet_fields_006f56b8) + slot * 21u;
+    const auto descriptor = nr::platform::ptr_to_u32(nr2003::core::session_packet_fields_006f56b8) + slot * 21u;
     const auto special = *reinterpret_cast<const volatile std::uint8_t*>(descriptor + 8u);
     return ((slot * 7u) & 0xFFFFFF00u) | special;
 }

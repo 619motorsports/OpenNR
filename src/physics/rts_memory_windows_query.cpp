@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "../platform/msvc_alias.h"
 #include "rts_custom_memory.h"
 #include "rts_loading_head.h"
@@ -5,6 +6,7 @@
 #include "../network/rts_message_format.h"
 #include <intrin.h>
 
+#ifdef _WIN32
 extern "C" decltype(&::GetLastError) volatile rts_driver_get_last_error_import;
 #pragma comment(linker, "/alternatename:_rts_driver_get_last_error_import=__imp__GetLastError@0")
 extern "C" decltype(&::CloseHandle) volatile rts_driver_close_handle_import;
@@ -25,6 +27,18 @@ extern "C" decltype(&::CreateMutexA) volatile rts_driver_create_mutex_import;
 #pragma comment(linker, "/alternatename:_rts_driver_create_mutex_import=__imp__CreateMutexA@12")
 extern "C" decltype(&::CreateFileA) volatile rts_driver_create_file_import;
 #pragma comment(linker, "/alternatename:_rts_driver_create_file_import=__imp__CreateFileA@28")
+#else
+static constexpr decltype(&::GetLastError) rts_driver_get_last_error_import = &::GetLastError;
+static constexpr decltype(&::CloseHandle) rts_driver_close_handle_import = &::CloseHandle;
+static constexpr decltype(&::GetTickCount) rts_driver_get_tick_count_import = &::GetTickCount;
+static constexpr decltype(&::SetLastError) rts_driver_set_last_error_import = &::SetLastError;
+static constexpr decltype(&::ReleaseMutex) rts_driver_release_mutex_import = &::ReleaseMutex;
+static constexpr decltype(&::DeviceIoControl) rts_driver_device_io_import = &::DeviceIoControl;
+static constexpr decltype(&::GetVersion) rts_driver_get_version_import = &::GetVersion;
+static constexpr decltype(&::WaitForSingleObject) rts_driver_wait_import = &::WaitForSingleObject;
+static constexpr decltype(&::CreateMutexA) rts_driver_create_mutex_import = &::CreateMutexA;
+static constexpr decltype(&::CreateFileA) rts_driver_create_file_import = &::CreateFileA;
+#endif
 
 namespace nr::physics {
 
@@ -48,8 +62,8 @@ void __cdecl rts_memory_query_regions_1000c830(std::uint32_t* output, void* reco
     MEMORY_BASIC_INFORMATION information{};
     NR_ASSERT_LAYOUT_32((sizeof(information) == 0x1c), "");
     if (counter != nullptr) *reinterpret_cast<volatile std::int32_t*>(counter) = 0;
-    auto position = reinterpret_cast<std::uint32_t>(*reinterpret_cast<const void* volatile*>(&begin));
-    const auto initial_end = reinterpret_cast<std::uint32_t>(*reinterpret_cast<const void* volatile*>(&end));
+    auto position = nr::physics::rts_ptr_to_u32(*reinterpret_cast<const void* volatile*>(&begin));
+    const auto initial_end = nr::physics::rts_ptr_to_u32(*reinterpret_cast<const void* volatile*>(&end));
     std::uint32_t total = 0;
     if (position < initial_end) {
         auto* entries = *reinterpret_cast<void* volatile*>(&records);
@@ -68,7 +82,7 @@ void __cdecl rts_memory_query_regions_1000c830(std::uint32_t* output, void* reco
                         const auto maximum = *reinterpret_cast<volatile std::int32_t*>(&capacity);
                         if (index < maximum) {
                             auto* record = reinterpret_cast<volatile std::uint32_t*>(
-                                reinterpret_cast<std::uint32_t>(entries) + static_cast<std::uint32_t>(index) * 8u);
+                                nr::physics::rts_ptr_to_u32(entries) + static_cast<std::uint32_t>(index) * 8u);
                             record[0] = position;
                             record[1] = span;
                             *reinterpret_cast<volatile std::uint32_t*>(counter) = static_cast<std::uint32_t>(index) + 1;
@@ -77,7 +91,7 @@ void __cdecl rts_memory_query_regions_1000c830(std::uint32_t* output, void* reco
                     total += span;
                 }
             }
-        } while (position < reinterpret_cast<std::uint32_t>(*reinterpret_cast<const void* volatile*>(&end)));
+        } while (position < nr::physics::rts_ptr_to_u32(*reinterpret_cast<const void* volatile*>(&end)));
     }
     auto* target = *reinterpret_cast<std::uint32_t* volatile*>(&output);
     if (target != nullptr) *reinterpret_cast<volatile std::uint32_t*>(target) = total;
@@ -137,7 +151,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_driver_open_100014e0(
     const auto filename = homes[0];
     const auto opened = rts_driver_create_file_import(reinterpret_cast<const char*>(filename),
         0xc0000000u, 3, nullptr, 3, attributes, nullptr);
-    state(device) = reinterpret_cast<std::uint32_t>(opened);
+    state(device) = nr::physics::rts_ptr_to_u32(opened);
     if (opened == INVALID_HANDLE_VALUE) {
         const auto output = homes[2];
         const auto last_error = rts_driver_get_last_error_import();
@@ -198,9 +212,9 @@ __declspec(noinline) std::uint32_t __cdecl rts_driver_request_10001030(
         state(security + 4) = 0;
         const auto attributes = static_cast<SECURITY_ATTRIBUTES*>(at(security));
         const auto first = create_mutex(attributes, FALSE, nullptr);
-        state(mutex) = reinterpret_cast<std::uint32_t>(first);
+        state(mutex) = nr::physics::rts_ptr_to_u32(first);
         const auto second = create_mutex(attributes, FALSE, nullptr);
-        state(second_mutex) = reinterpret_cast<std::uint32_t>(second);
+        state(second_mutex) = nr::physics::rts_ptr_to_u32(second);
         state(initialized) = 1;
     }
     const auto waiting = handle(mutex);
@@ -257,13 +271,13 @@ __declspec(noinline) std::uint32_t __cdecl rts_driver_request_10001030(
                     nr2003::network::rts_format_buffer_100166e0(filename,
                         static_cast<const char*>(at(0x1002b150)), static_cast<const char*>(at(source)));
                     state(family) = kind == 1 ? 0x22u : 0x16u;
-                    auto cursor = reinterpret_cast<std::uint32_t>(filename);
+                    auto cursor = nr::physics::rts_ptr_to_u32(filename);
                     std::uint32_t remaining = 0xffffffffu;
                     do {
                         if (remaining == 0) break;
                         --remaining;
                     } while (*reinterpret_cast<const volatile std::uint8_t*>(cursor++) != 0);
-                    const auto last_character = reinterpret_cast<std::uint32_t>(filename) + ~remaining - 2u;
+                    const auto last_character = nr::physics::rts_ptr_to_u32(filename) + ~remaining - 2u;
                     for (std::uint32_t number = 1; number <= 3; ++number) {
                         *reinterpret_cast<volatile std::uint8_t*>(last_character) =
                             static_cast<std::uint8_t>(number + (kind == 1 ? 0xffffffffu : 0u) + 0x30u);

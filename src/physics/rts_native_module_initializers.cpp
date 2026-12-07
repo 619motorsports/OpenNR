@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "../platform/msvc_alias.h"
 #if defined(NR2003_RTS_STRING_PROFILES_ONLY)
 #include "rts_profile_construction.h"
@@ -68,10 +69,12 @@ const char* __attribute__((thiscall)) rts_module_string64_parsed_10010120(
 #include "rts_profile_construction.h"
 #include "rts_profile_native_error.h"
 #include "network/rts_product_startup.h"
+#ifdef _WIN32
 #include <intrin.h>
 
 #if !defined(__clang__) || !defined(_M_IX86)
 #error Use Clang i386 for the exact existing code-symbol address annotations.
+#endif
 #endif
 
 // These are the actual image-owner tags. No native class extent is inferred.
@@ -109,7 +112,7 @@ template<class T> volatile T& field(void* owner, Word offset = 0) {
     return reinterpret_cast<volatile Unaligned<T>*>(static_cast<unsigned char*>(owner) + offset)->value;
 }
 Profile* base_profile(void* owner) { return static_cast<Profile*>(owner); }
-Word address(const void* owner) { return reinterpret_cast<Word>(owner); }
+Word address(const void* owner) { return nr::physics::rts_ptr_to_u32(owner); }
 char* text_at(unsigned char* owner) { return reinterpret_cast<char*>(owner); }
 }
 

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 #include "background_double_initialize.h"
@@ -10,7 +11,7 @@ namespace nr2003::core {
 namespace {
 using U=std::uint32_t;
 template<class T=U> volatile T& field(void* p,U offset=0) {
-    return *reinterpret_cast<volatile T*>(reinterpret_cast<U>(p)+offset);
+    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p)+offset);
 }
 bool acquire(U address) {
     return _InterlockedIncrement(reinterpret_cast<volatile long*>(address)) == 0;
@@ -55,7 +56,7 @@ void* __cdecl construct_double_body(void* record,volatile U* frame) {
     if (!*static_cast<volatile std::uint8_t*>(&network::protected_double_ready_00f7212b)) {
         frame[-1]=5;
         frame[-2]=0x1800;
-        frame[-3]=reinterpret_cast<U>(network::protected_double_storage_00f6f118);
+        frame[-3]=nr::platform::ptr_to_u32(network::protected_double_storage_00f6f118);
         const U bytes=frame[-2];
         const U buckets=frame[-1];
         double_initialize_detail::initialize_from_home(&network::protected_double_pool_00f6f108,frame-3,bytes,buckets);

@@ -1,7 +1,8 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "short_model_decode.h"
 
-#if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
+#if defined(_WIN32) && (!defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__))
 #error Frame unpacking requires its Clang i386 strict80 profile.
 #endif
 #pragma STDC FENV_ACCESS ON
@@ -51,6 +52,6 @@ __declspec(noinline) std::uint32_t __cdecl unpack_short_frame_005a2cc0(
     value = unpack_track_descriptor_005beaf0(track_reset_descriptor_00e0b6a4, signed_code);
     output = reinterpret_cast<volatile Word*>(homes[5]);
     *output = __builtin_bit_cast(Word, static_cast<float>(value));
-    return reinterpret_cast<Word>(output);
+    return nr::platform::ptr_to_u32(output);
 }
 }

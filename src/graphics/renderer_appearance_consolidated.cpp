@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "renderer_appearance.h"
 
@@ -20,7 +21,7 @@ void* __fastcall initialize_appearance_005ded30(void* object) {
     words[0x88 / 4] = 0;
     words[0x8c / 4] = 0xffffffffu;
     static_cast<volatile std::uint8_t*>(object)[0x9c] = 0;
-    words[0] = reinterpret_cast<std::uint32_t>(appearance_table_006f88e8);
+    words[0] = nr::platform::ptr_to_u32(appearance_table_006f88e8);
     for (std::uint32_t index = 0x40 / 4; index != 0x58 / 4; index += 2) {
         words[index - 6] = 0;
         words[index - 5] = 0;
@@ -38,7 +39,7 @@ void* __fastcall initialize_appearance_005ded30(void* object) {
 void __fastcall dispose_appearance_005df040(void* object) {
     auto* const words = static_cast<volatile std::uint32_t*>(object);
     auto* const first = reinterpret_cast<PersistentObject*>(words[0x0c / 4]);
-    words[0] = reinterpret_cast<std::uint32_t>(appearance_table_006f88e8);
+    words[0] = nr::platform::ptr_to_u32(appearance_table_006f88e8);
     PersistentObject::release(first);
     for (std::uint32_t index = 0x10 / 4; index != 0x28 / 4; ++index)
         PersistentObject::release(reinterpret_cast<PersistentObject*>(words[index]));

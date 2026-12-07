@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_model_receive.h"
 #include "game_server_view_transfer.h"
 #include "task_feedback.h"
@@ -122,14 +123,14 @@ namespace nr2003::core {
 __declspec(noinline) void __cdecl install_server_model_004f5e70(
     void* volatile profile_input, std::uint8_t* volatile owner) {
     using Word = std::uint32_t;
-    const Word profile = reinterpret_cast<Word>(profile_input);
+    const Word profile = nr::platform::ptr_to_u32(profile_input);
     const Word index = *reinterpret_cast<const volatile Word*>(profile + 0xa8u);
-    const Word record = reinterpret_cast<Word>(nr::physics::model_records_00acca30) + index * 0x2214u;
+    const Word record = nr::platform::ptr_to_u32(nr::physics::model_records_00acca30) + index * 0x2214u;
     unsigned long scratch[58];
     build_server_model_profile_00411a50(scratch, reinterpret_cast<void*>(profile));
     __movsd(reinterpret_cast<unsigned long*>(record + 0x1235u), scratch, 57);
     *reinterpret_cast<volatile std::uint16_t*>(record + 0x1319u) =
-        *reinterpret_cast<const volatile std::uint16_t*>(reinterpret_cast<Word>(scratch) + 228u);
+        *reinterpret_cast<const volatile std::uint16_t*>(nr::platform::ptr_to_u32(scratch) + 228u);
     __movsd(reinterpret_cast<unsigned long*>(record + 0x1186u),
         reinterpret_cast<const unsigned long*>(profile), 43);
     *reinterpret_cast<volatile std::uint16_t*>(record + 0x1232u) =
@@ -137,7 +138,7 @@ __declspec(noinline) void __cdecl install_server_model_004f5e70(
     *reinterpret_cast<volatile std::uint8_t*>(record + 0x1234u) =
         *reinterpret_cast<const volatile std::uint8_t*>(profile + 174u);
     activate_server_model_004f5ab0(reinterpret_cast<void*>(record), 1);
-    *reinterpret_cast<volatile Word*>(record + 0x138fu) = reinterpret_cast<Word>(owner);
+    *reinterpret_cast<volatile Word*>(record + 0x138fu) = nr::platform::ptr_to_u32(owner);
 }
 
 }

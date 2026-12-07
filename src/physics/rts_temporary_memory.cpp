@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_temporary_memory.h"
 #include "rts_custom_memory.h"
 
@@ -12,7 +13,7 @@ void __cdecl rts_memory_free_temp_1000c640(void* memory) {
     if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_dispatch_enabled_1002bb98))() == 0) {
         return;
     }
-    std::uint32_t operation[7] = {7u, reinterpret_cast<std::uint32_t>(memory), 0u, 0u, 0u, 0u, 0u};
+    std::uint32_t operation[7] = {7u, nr::physics::rts_ptr_to_u32(memory), 0u, 0u, 0u, 0u, 0u};
     void* result_slot = memory;
     (*reinterpret_cast<RtsMemoryDispatch volatile*>(&rts_memory_dispatch_1002bba0))(
         rts_memory_operation_1000c110, &result_slot, operation);
@@ -26,7 +27,7 @@ std::int32_t __cdecl rts_memory_allocate_temp_1000c6b0(void** target, std::uint3
     if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_dispatch_enabled_1002bb98))() == 0) {
         return 0;
     }
-    std::uint32_t operation[7] = {6u, reinterpret_cast<std::uint32_t>(target), bytes, 0u, 0u, 0u, 0u};
+    std::uint32_t operation[7] = {6u, nr::physics::rts_ptr_to_u32(target), bytes, 0u, 0u, 0u, 0u};
     void* result_slot = target;
     (*reinterpret_cast<RtsMemoryDispatch volatile*>(&rts_memory_dispatch_1002bba0))(
         rts_memory_operation_1000c110, &result_slot, operation);

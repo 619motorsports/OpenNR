@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_model_prepare.h"
 #include "../physics/model_damage_input.h"
 #include <intrin.h>
@@ -29,7 +30,7 @@ __declspec(noinline) void __thiscall ServerStepInterface::clear_model_flag_0053b
 #pragma runtime_checks("", off)
 __declspec(noinline) void __thiscall ModelDamageReceiver::receive_0053eed0(const void*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     const auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word sequence = game_server_sequence_00544be0();
     const Word input = home[0];
@@ -40,7 +41,7 @@ __declspec(noinline) void __thiscall ModelDamageReceiver::receive_0053eed0(const
     const auto phase = game_server_session_mode_005099a0();
     if ((*reinterpret_cast<const volatile Word*>(input + 4u) >> 28u) != phase) return;
     const Word index = *reinterpret_cast<const volatile Word*>(input + 12u) & 127u;
-    const Word model = reinterpret_cast<Word>(nr::physics::model_records_00acca30) + index * 0x2214u;
+    const Word model = nr::platform::ptr_to_u32(nr::physics::model_records_00acca30) + index * 0x2214u;
     const Word payload = input + 8u;
     bool equal = true;
     for (Word offset = 0; offset < 16u; offset += 4u) {

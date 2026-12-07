@@ -65,7 +65,7 @@ std::uint32_t mix_one_phase(SoundBankResource* resource, unsigned char* scratch,
     const auto length = static_cast<std::int32_t>(resource->values_790[1]);
     long double total = 0.0L;
     for (std::int32_t i = 0; i < length; ++i)
-        total += __builtin_bit_cast(float, reinterpret_cast<std::uintptr_t>(resource->pending[i].state));
+        total += __builtin_bit_cast(float, static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(resource->pending[i].state)));
     float level = static_cast<float>(total);
     if (total > 1.0L) level = 1.0f;
 

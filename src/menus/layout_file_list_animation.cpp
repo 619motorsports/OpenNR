@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_file_list_animation.h"
 #include "core/task_clock_math.h"
 #include "physics/track_coordinates.h"
@@ -123,7 +124,7 @@ std::uint32_t __fastcall advance_file_list_visibility_00606a30(void* control, vo
 // Main 00605D60..00605DBD. Each rectangle word is read after the preceding child store.
 __declspec(noinline) std::uint32_t __fastcall clip_row_list_children_00605d60(void* list, void*, const std::uint32_t*) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     Word result = *reinterpret_cast<const volatile Word*>(self + 0xAFu);
     Word cursor = *reinterpret_cast<const volatile Word*>(self + 0xBBu);
     const Word end = cursor + result * 4u;

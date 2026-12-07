@@ -25,7 +25,11 @@ using Byte = std::uint8_t;
 using Word = std::uint32_t;
 
 template<class T> volatile T& cell(const void* object, unsigned offset = 0) {
+#ifdef _WIN32
     struct [[gnu::packed, gnu::may_alias]] Field { T value; };
+#else
+    struct [[gnu::may_alias]] Field { T value; };
+#endif
     return reinterpret_cast<volatile Field*>(reinterpret_cast<std::uintptr_t>(object) + offset)->value;
 }
 

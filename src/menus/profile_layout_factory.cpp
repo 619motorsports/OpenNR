@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_multiline.h"
 
 namespace nr2003::menus {
@@ -55,7 +56,7 @@ __declspec(noinline) std::uint8_t __cdecl create_layout_resource_0060d680(Layout
         parse_layout_color_005fa970(&c0, reinterpret_cast<const char*>(rec + 0x1CCu));
         saved.result = initialize_layout_control_00600170(
             allocation, nullptr,
-            reinterpret_cast<std::uint32_t>(rec),
+            nr::platform::ptr_to_u32(rec),
             field<std::uint32_t>(rec, 0x104),
             field<std::uint32_t>(rec, 0x108),
             field<std::uint32_t>(rec, 0x435),
@@ -63,7 +64,7 @@ __declspec(noinline) std::uint8_t __cdecl create_layout_resource_0060d680(Layout
             field<std::uint32_t>(rec, 0x43D),
             field<std::uint32_t>(rec, 0x10C),
             field<std::uint32_t>(rec, 0x431),
-            reinterpret_cast<std::uint32_t>(rec + 0x305u),
+            nr::platform::ptr_to_u32(rec + 0x305u),
             c0, c1, c2, c3,
             field<std::uint32_t>(rec, 0x114),
             field<std::uint32_t>(rec, 0x32B));
@@ -89,9 +90,9 @@ __declspec(noinline) std::uint8_t __cdecl create_layout_resource_0060d680(Layout
         auto* rect_words = reinterpret_cast<const std::uint32_t*>(rect);
         saved.result = initialize_layout_control_005fcac0(
             allocation, nullptr,
-            reinterpret_cast<std::uint32_t>(rec),
+            nr::platform::ptr_to_u32(rec),
             rect_words[0], rect_words[1], rect_words[2], rect_words[3],
-            reinterpret_cast<std::uint32_t>(rec + 0x305u),
+            nr::platform::ptr_to_u32(rec + 0x305u),
             color,
             field<std::uint32_t>(rec, 0x431),
             field<std::uint32_t>(rec, 0x439),

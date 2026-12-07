@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "track_model_spanning.h"
 #include "rts_persistent_fields.h"
 #include "core/crt_diagnostic_output.h"
@@ -72,7 +73,7 @@ __declspec(noinline) void __fastcall describe_spanning_005de0e0(void* object, vo
 __declspec(noinline) void* __fastcall query_spanning_005de130(void* object, void*, void*) {
     auto* home = static_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
     const U context = home[0];
-    const U self = reinterpret_cast<U>(object);
+    const U self = nr::platform::ptr_to_u32(object);
     using Query = void* (__thiscall*)(void*, void*);
     const U context_table = *reinterpret_cast<const volatile U*>(context);
     const U query = *reinterpret_cast<const volatile U*>(context_table + 8u);

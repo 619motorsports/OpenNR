@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "session_model_lifetime.h"
 #include "game_server_session_step.h"
 #include "protected_integer_lifecycle_internal.h"
@@ -49,11 +50,11 @@ void __cdecl release_selected_session_model_00432d30() {
 // Main 00578E80, 59 bytes. Copy each part before its active byte changes.
 void __fastcall attach_selected_session_model_00578e80(void* receiver,void*,U model,void* selected,const void* parts) {
     word(receiver,0x9938)=model;
-    word(receiver,0x993c)=reinterpret_cast<U>(selected);
+    word(receiver,0x993c)=nr::platform::ptr_to_u32(selected);
     word<std::uint8_t>(selected,0x5a)=1;
     for(U index=0;index<5;++index) {
         void* part=word<void*>(const_cast<void*>(parts),index*4u);
-        word(receiver,0x9940+index*4u)=reinterpret_cast<U>(part);
+        word(receiver,0x9940+index*4u)=nr::platform::ptr_to_u32(part);
         word<std::uint8_t>(part,0x5a)=1;
     }
 }

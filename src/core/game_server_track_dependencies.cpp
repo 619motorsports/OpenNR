@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "game_server_track_dependencies.h"
 #include "game_server_session_transition.h"
@@ -44,7 +45,11 @@ namespace {
 using Word = std::uint32_t;
 
 template <class T> volatile T &word_at(const void *base, unsigned offset = 0) {
+#ifdef _WIN32
   struct [[gnu::packed, gnu::may_alias]] Cell {
+#else
+  struct [[gnu::may_alias]] Cell {
+#endif
     T value;
   };
   return reinterpret_cast<volatile Cell *>(
@@ -733,7 +738,7 @@ void receive_track_damage_update(StartupSimulation *receiver, Word revision,
       ++i;
     if (i != 16)
       apply_damage_conditions_0052dd80(live_model, nullptr,
-                                       reinterpret_cast<Word>(live), expanded);
+                                       nr::platform::ptr_to_u32(live), expanded);
   }
   for (unsigned i = 0; i != 26; ++i)
     word_at<Word>(stored, i * 4) = expanded[i];

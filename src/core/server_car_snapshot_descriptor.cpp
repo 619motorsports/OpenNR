@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "background_double_initialize.h"
 #include "background_double_pool_return.h"
@@ -132,7 +133,7 @@ __declspec(noinline) void __thiscall ProtectedRecord::
   } while (true);
 
   const auto width = pool->cell_width;
-  Word cursor = reinterpret_cast<Word>(storage) + 0x3c;
+  Word cursor = nr::platform::ptr_to_u32(storage) + 0x3c;
   const Word end =
       cursor + static_cast<Word>(0x17c4 / width) * static_cast<Word>(width);
   index = 0;

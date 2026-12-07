@@ -1,4 +1,5 @@
 #include "../platform/msvc_alias.h"
+#include "../platform/ptr32.h"
 #include "menus/resource_manager.h"
 #include "runtime/rts.h"
 

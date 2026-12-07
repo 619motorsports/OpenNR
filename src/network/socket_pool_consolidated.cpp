@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "socket_pool.h"
 #include <intrin.h>
 
@@ -23,7 +24,7 @@ namespace nr2003::network {
 
 // Main 005C6CF0..005C6D1E retains the signed address bound and short-circuit reads.
 __declspec(noinline) bool __cdecl active_state1_socket_005c6cf0() {
-    const auto base = reinterpret_cast<std::uint32_t>(socket_data_storage_00f48eb8);
+    const auto base = nr::platform::ptr_to_u32(socket_data_storage_00f48eb8);
     auto cursor = base + 0xF5u;
     const auto end = base + 0xB0ABu;
     do {
@@ -38,7 +39,7 @@ __declspec(noinline) bool __cdecl active_state1_socket_005c6cf0() {
 
 // Main 005C6D20..005C6D3B visits the first slot before its signed bound comparison.
 __declspec(noinline) bool __cdecl active_socket_object_005c6d20() {
-    const auto base = reinterpret_cast<std::uint32_t>(socket_data_storage_00f48eb8);
+    const auto base = nr::platform::ptr_to_u32(socket_data_storage_00f48eb8);
     auto cursor = base + 0xF4u;
     const auto end = base + 0xB0AAu;
     do {
@@ -65,7 +66,7 @@ void __cdecl release_socket_object_005c53b0(SocketObject*) {
     if (active_socket_object_005c6d20()) return;
     if (!socket_list_open_005c6ec0()) return;
     close_socket_list_005c6ed0(reinterpret_cast<SocketAddressList*>(
-        reinterpret_cast<std::uint32_t>(data) + 0x10u));
+        nr::platform::ptr_to_u32(data) + 0x10u));
 }
 
 #pragma optimize("", on)

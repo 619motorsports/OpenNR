@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "main_model_draw_dependencies.h"
 #include "core/crt_startup.h"
 
@@ -102,7 +103,7 @@ Word __cdecl is_selected_model_0055a620(Word index) {
 
 // 00562A80 uses a 0x15B8-byte stride with 32-bit address wrap.
 void* __cdecl model_render_record_00562a80(Word index) {
-    return reinterpret_cast<void*>(reinterpret_cast<Word>(cell(0xc110a0)) + index * 0x15b8u);
+    return reinterpret_cast<void*>(nr::platform::ptr_to_u32(cell(0xc110a0)) + index * 0x15b8u);
 }
 
 void* __cdecl active_model_transition_0055a120() { return cell(0xc05a47); }
@@ -214,16 +215,16 @@ U __cdecl model_draw_feature_00548a00(U volatile index) {
 void* __cdecl model_listener_source_005568b0(U volatile index) {
     const std::int32_t mode=model_listener_mode_00557260();
     const auto& routes = mode == 2 ? model_listener_sources_0074cff0 : model_listener_sources_0074cd58;
-    const U table = reinterpret_cast<U>(routes.data());
+    const U table = nr::platform::ptr_to_u32(routes.data());
     return reinterpret_cast<void*>(word(table+index*4));
 }
 // Main 00556E20, 12 bytes.
 void* __cdecl model_sample_resource_00556e20(U index) {
-    return reinterpret_cast<void*>(word(reinterpret_cast<U>(nr2003::menus::sound_bank_resources_00c0150c)+index*4));
+    return reinterpret_cast<void*>(word(nr::platform::ptr_to_u32(nr2003::menus::sound_bank_resources_00c0150c)+index*4));
 }
 // Main 005632C0, 22 bytes. Negative selectors use kind six.
 U __cdecl model_voice_kind_005632c0(void*,std::int32_t index) {
-    return index<0?6:word(reinterpret_cast<U>(model_voice_kinds_006f5da4)+static_cast<U>(index)*4);
+    return index<0?6:word(nr::platform::ptr_to_u32(model_voice_kinds_006f5da4)+static_cast<U>(index)*4);
 }
 // Main 0056BA70, 23 bytes.
 U __cdecl model_camera_kind_0056ba70(std::int32_t value) {return value>=1&&value<=3;}

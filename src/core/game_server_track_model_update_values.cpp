@@ -977,6 +977,7 @@ extern "C" void* const main_track_child_dispatch_table_0074bdec[77] = {
     reinterpret_cast<void*>(&tc_r6c9_00531f70),
 };
 #pragma comment(linker, "/alternatename:?track_child_dispatch_0074bdec@core@nr2003@@3PAEA=_main_track_child_dispatch_table_0074bdec")
+NR_UNIX_DATA_ALIAS("_ZN6nr20034core29track_child_dispatch_0074bdecE", "main_track_child_dispatch_table_0074bdec");
 
 // NR2003.exe 00533540, 28 bytes.
 void __thiscall SessionTrackFinishChild::dispatch_00533540(void* model) {

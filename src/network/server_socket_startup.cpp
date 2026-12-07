@@ -328,7 +328,11 @@ std::int32_t __cdecl enumerate_ipx_005c76a0() {
             std::memset(&address, 0, 14);
             address.sa_family = AF_IPX;
             if (::bind(handle, &address, 14) == 0) {
+#ifdef _WIN32
                 int length = 14;
+#else
+                socklen_t length = 14;
+#endif
                 if (::getsockname(handle, &address, &length) != SOCKET_ERROR) {
                     auto& record = ipx_record(0);
                     std::memcpy(record.address, address.sa_data, sizeof record.address);

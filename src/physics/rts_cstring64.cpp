@@ -2,12 +2,14 @@
 #include "rts_profile_construction.h"
 #include "rts_profile_native_error.h"
 #include <cstdint>
+#ifdef _WIN32
 #include <intrin.h>
 
 #if !defined(__clang__) || !defined(_M_IX86)
 #error Use Clang i386 for the native thiscall entries and COFF symbol bindings.
 #endif
 #pragma intrinsic(_ReadWriteBarrier)
+#endif
 
 namespace nr::physics {
 

@@ -57,7 +57,9 @@ struct RtsProfileOpaque {
     void __thiscall section_tree_end_10012250(void**);
 };
 
+#ifdef _WIN32
 #pragma comment(linker, "/alternatename:?remove_node_10012af0@RtsProfileOpaque@physics@nr@@QAEXPAX@Z=?remove_10012af0@ResourceNodeBase@menus@nr2003@@QAEXPAU123@@Z")
+#endif
 
 // Genuine original callees. None is a host CRT or native DLL adapter.
 std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue*);
@@ -71,7 +73,9 @@ void* __cdecl rts_profile_file_tree_10010350();
 void* __cdecl rts_profile_node_pool_10012700();
 std::int32_t __cdecl rts_compare_profile_names_100180e0(const char*, const char*);
 void* __fastcall rts_profile_next_node_100024c0(void*);
+#ifdef _WIN32
 #pragma comment(linker, "/alternatename:?rts_profile_next_node_100024c0@physics@nr@@YIPAXPAX@Z=?successor_100024c0@menus@nr2003@@YIPAUResourceNodeBase@12@PAU312@@Z")
+#endif
 std::int32_t __cdecl rts_register_exit_100167b9(void (__cdecl*)());
 void __cdecl rts_profile_teardown_10012750();
 

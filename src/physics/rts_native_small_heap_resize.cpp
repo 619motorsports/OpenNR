@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_native_heap_resize.h"
 #include <intrin.h>
 
@@ -62,10 +63,10 @@ std::int32_t __cdecl rts_resize_small_block_1001d6ad(void*, void*, std::uint32_t
             first_again=*reinterpret_cast<volatile U*>(fragment+4u);
             if(first_again==*reinterpret_cast<volatile U*>(fragment+8u)) {
             const auto before=*reinterpret_cast<volatile std::uint8_t*>(heap+bin+4u);
-            *reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<U>(home)+11u)=before;
+            *reinterpret_cast<volatile std::uint8_t*>(nr::physics::rts_ptr_to_u32(home)+11u)=before;
             *reinterpret_cast<volatile std::uint8_t*>(heap+bin+4u)=static_cast<std::uint8_t>(before+1u);
             const U bit=0x80000000u>>(bin&31u);
-            if(*reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<U>(home)+11u)==0) {
+            if(*reinterpret_cast<volatile std::uint8_t*>(nr::physics::rts_ptr_to_u32(home)+11u)==0) {
                 const U header=home[0];
                 *reinterpret_cast<volatile U*>(header+(bin<32u?0u:4u))|=bit;
             }
@@ -129,10 +130,10 @@ std::int32_t __cdecl rts_resize_small_block_1001d6ad(void*, void*, std::uint32_t
     first_again=*reinterpret_cast<volatile U*>(fragment+4u);
     if(first_again==*reinterpret_cast<volatile U*>(fragment+8u)) {
             const auto before=*reinterpret_cast<volatile std::uint8_t*>(heap+bin+4u);
-            *reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<U>(home)+7u)=before;
+            *reinterpret_cast<volatile std::uint8_t*>(nr::physics::rts_ptr_to_u32(home)+7u)=before;
             *reinterpret_cast<volatile std::uint8_t*>(heap+bin+4u)=static_cast<std::uint8_t>(before+1u);
             const U bit=0x80000000u>>(bin&31u);
-            if(*reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<U>(home)+7u)==0) {
+            if(*reinterpret_cast<volatile std::uint8_t*>(nr::physics::rts_ptr_to_u32(home)+7u)==0) {
                 const U header=home[0];
                 *reinterpret_cast<volatile U*>(header+(bin<32u?0u:4u))|=bit;
             }

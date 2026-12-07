@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_text_methods.h"
 #include "layout_text_control_internal.h"
 #include "bff_draw.h"
@@ -25,10 +26,10 @@ __declspec(noinline) std::uint16_t* __cdecl copy_layout_text_005fa9f0(std::uint1
     saved.output = output;
     saved.value = *reinterpret_cast<const volatile std::uint16_t*>(input);
     if (saved.value) {
-        saved.delta = reinterpret_cast<std::uint32_t>(input) - reinterpret_cast<std::uint32_t>(saved.output);
+        saved.delta = nr::platform::ptr_to_u32(input) - nr::platform::ptr_to_u32(saved.output);
         do {
             *reinterpret_cast<volatile std::uint16_t*>(saved.output) = saved.value;
-            saved.value = *reinterpret_cast<const volatile std::uint16_t*>(saved.delta + reinterpret_cast<std::uint32_t>(saved.output) + 2u);
+            saved.value = *reinterpret_cast<const volatile std::uint16_t*>(saved.delta + nr::platform::ptr_to_u32(saved.output) + 2u);
             saved.output += 1;
         } while (saved.value);
     }

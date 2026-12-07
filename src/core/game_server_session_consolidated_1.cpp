@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_phases.h"
 #include "../network/session_contexts.h"
 #include <intrin.h>
@@ -659,7 +660,7 @@ void __thiscall ServerStepEngine::advance_005a4cc0(U session, double time_val, v
     const auto time_high = static_cast<U>(time_bits >> 32);
     update_session_direction_005a4690(object, nullptr, session, time_low, time_high);
     update_session_level_005a4b10(object, nullptr, session, time_low, time_high,
-                                  reinterpret_cast<U>(track));
+                                  nr::platform::ptr_to_u32(track));
 
     mode = read_advance_protected_u32(object, 0xb0);
     bool biased = false;
@@ -998,10 +999,10 @@ std::uint32_t __cdecl create_physical_contact_link_00578450(
     if(payload) {
         auto* result=allocate_session_link_00578530(0x52);
         if(result) {
-            result=result->construct_00577e40(reinterpret_cast<U>(first),reinterpret_cast<U>(second),reinterpret_cast<U>(payload));
+            result=result->construct_00577e40(nr::platform::ptr_to_u32(first),nr::platform::ptr_to_u32(second),nr::platform::ptr_to_u32(payload));
             if(result) {
                 server_packet_field<U>(reinterpret_cast<std::uint8_t*>(result),0x3e)=home[2];
-                return reinterpret_cast<U>(result);
+                return nr::platform::ptr_to_u32(result);
             }
         }
         payload->release_00577860();

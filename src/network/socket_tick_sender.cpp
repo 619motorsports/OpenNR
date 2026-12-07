@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "socket_ticks.h"
 #include "crc32.h"
 #include "core/series_profiles.h"
@@ -36,7 +37,7 @@ void __cdecl socket_send_phase_005c61a0(SocketObject*) {
             if (byte == 0) break;
         }
     } else {
-        Word input = reinterpret_cast<Word>(client_identity_007530f8);
+        Word input = nr::platform::ptr_to_u32(client_identity_007530f8);
         Word destination = output;
         std::uint8_t byte;
         do {

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include <cstring>
 #if defined(NR2003_SERVER_FOREGROUND)
 
@@ -293,7 +294,7 @@ template <class T> struct FinishField {
 template <class T = Word>
 volatile T &finish_field(void *base, Word offset = 0) {
   return reinterpret_cast<volatile FinishField<T> *>(
-             reinterpret_cast<Word>(base) + offset)
+             nr::platform::ptr_to_u32(base) + offset)
       ->value;
 }
 

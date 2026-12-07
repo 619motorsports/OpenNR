@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_row_append.h"
 #include <intrin.h>
 namespace nr2003::menus {
@@ -7,7 +8,7 @@ namespace nr2003::menus {
 __declspec(noinline) std::int32_t __fastcall append_row_list_text_00605640(void* list, void*, const std::uint16_t*) {
     using Word = std::uint32_t;
     using pump_detail::field;
-    const Word self = reinterpret_cast<Word>(list);
+    const Word self = nr::platform::ptr_to_u32(list);
     auto* const home = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word text = home[0];
     if (text == 0) return static_cast<std::int32_t>(field<Word>(list, 0x6F) - 1u);
@@ -65,7 +66,7 @@ allocate_child:
             const Word view = field<Word>(list, 0xBF);
             const Word bottom = field<Word>(list, 0x4F);
             const Word right = field<Word>(list, 0x4B);
-            const Word child = reinterpret_cast<Word>(initialize_row_list_00604b10(
+            const Word child = nr::platform::ptr_to_u32(initialize_row_list_00604b10(
                 reinterpret_cast<void*>(allocated), reinterpret_cast<void*>(right), 0, 0,
                 static_cast<std::int32_t>(right), static_cast<std::int32_t>(bottom),
                 reinterpret_cast<const Word*>(self + 0x7Fu), 1, reinterpret_cast<void*>(view)));

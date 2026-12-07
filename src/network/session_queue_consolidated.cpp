@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "session_queues.h"
 #include <intrin.h>
 
@@ -6,14 +7,14 @@ namespace nr2003::network {
 
 // Main 005C2E30..005C2E37 reads the unaligned socket word.
 __declspec(noinline) SocketObject* __cdecl context_socket_005c2e30(const std::uint8_t* context) {
-    const auto address = reinterpret_cast<std::uint32_t>(context) + 9u;
+    const auto address = nr::platform::ptr_to_u32(context) + 9u;
     return *reinterpret_cast<SocketObject* const volatile*>(address);
 }
 
 }
 
 // === src/network/session_queue_send.cpp ===
-#if !defined(_MSC_VER) || !defined(_M_IX86)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(_M_IX86))
 #error These recovered functions require MSVC x86 inline assembly.
 #endif
 
@@ -22,7 +23,7 @@ namespace nr2003::network {
 // Main 005C2E40..005C2E94, 85 bytes. Compare captured DWORDs after wrapping addition.
 __declspec(noinline) std::int32_t __cdecl context_send_available_005c2e40(std::uint8_t* context) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(context);
+    const Word self = nr::platform::ptr_to_u32(context);
     if (context_state_005c2d40(reinterpret_cast<const std::uint8_t*>(self)) != 2) return 0;
     const Word pending = *reinterpret_cast<const volatile Word*>(self + 0x2Eu);
     if (static_cast<std::int32_t>(pending) > 0) return 0;

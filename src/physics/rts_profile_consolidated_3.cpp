@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "rts_startup_providers.h"
 #include "rts_tree_lifecycle.h"
 #include "rts_profile_heap_backends.h"
@@ -252,14 +253,14 @@ void* __cdecl rts_profile_old_heap_allocate_1001e0bd(std::uint32_t) {
         region=*reinterpret_cast<volatile U*>(region);
         if(region==*current)break;
     }
-    const U sentinel=reinterpret_cast<U>(rts_profile_old_region_1002cf20);
+    const U sentinel=nr::physics::rts_ptr_to_u32(rts_profile_old_region_1002cf20);
     region=sentinel;
     for (;;) {
         if(*reinterpret_cast<volatile U*>(region+0x10u)!=0xffffffffu&&
             *reinterpret_cast<volatile U*>(region+0xcu)!=0)break;
         region=*reinterpret_cast<volatile U*>(region);
         if(region==sentinel) {
-            const U added=reinterpret_cast<U>(rts_profile_initialize_old_region_1001ddc5());
+            const U added=nr::physics::rts_ptr_to_u32(rts_profile_initialize_old_region_1001ddc5());
             if(!added)return nullptr;
             const U memory=*reinterpret_cast<volatile U*>(added+0x10u);
             *reinterpret_cast<volatile std::uint8_t*>(memory+8u)=static_cast<std::uint8_t>(requested);
@@ -282,7 +283,7 @@ void* __cdecl rts_profile_old_heap_allocate_1001e0bd(std::uint32_t) {
         ++pages;
     }
     const U bytes=pages<<12;
-    if(reinterpret_cast<U>(VirtualAlloc(reinterpret_cast<void*>(memory),bytes,0x1000u,4u))!=memory)return nullptr;
+    if(nr::physics::rts_ptr_to_u32(VirtualAlloc(reinterpret_cast<void*>(memory),bytes,0x1000u,4u))!=memory)return nullptr;
     rts_profile_fill_bytes_1001e930(reinterpret_cast<void*>(memory),static_cast<std::int32_t>(bytes),0);
     U slot=first;
     if(static_cast<std::int32_t>(pages)>0) {

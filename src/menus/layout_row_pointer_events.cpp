@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_row_pointer_events.h"
 #include <intrin.h>
 namespace nr2003::menus {
@@ -6,7 +7,7 @@ namespace nr2003::menus {
 // Main 00605A80..00605B71. Capture Y before X, then retain both through the child query.
 __declspec(noinline) std::int32_t __fastcall hit_row_list_00605a80(void* rows, void*, std::uint32_t, std::uint32_t) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(rows);
+    const Word self = nr::platform::ptr_to_u32(rows);
     Word selected = *reinterpret_cast<const volatile Word*>(self + 0x5Bu);
     Word candidate;
     if (static_cast<std::int32_t>(selected) >= 0 &&

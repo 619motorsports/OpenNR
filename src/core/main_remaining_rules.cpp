@@ -164,7 +164,11 @@ struct RuleMethods {
 NR_ASSERT_LAYOUT_32((sizeof(RuleMethods) == 0x40), "");
 NR_ASSERT_LAYOUT_32((offsetof(RuleMethods, clear_lane) == 0x38), "");
 
+#ifdef _WIN32
 template <class T> struct __attribute__((packed)) Field {
+#else
+template <class T> struct  Field {
+#endif
   T value;
 };
 template <class T> volatile Field<T> &cell(void *receiver, Word offset) {

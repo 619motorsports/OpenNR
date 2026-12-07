@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "profile_workflow.h"
 
 namespace nr2003::menus {
@@ -41,7 +42,7 @@ __declspec(noinline) std::uint32_t __fastcall dispatch_profile_session_00619f20(
         return 0xF00D + (field<std::uint8_t>(saved.view, 0x60) != 0);
     }
     if (code == 0xB0C) {
-        if (view_object_code_006136a0(saved.view, nullptr, reinterpret_cast<std::uint32_t>(saved.event)) != 0xF00E) return 0xF00D;
+        if (view_object_code_006136a0(saved.view, nullptr, nr::platform::ptr_to_u32(saved.event)) != 0xF00E) return 0xF00D;
         saved.y = field<std::uint32_t>(saved.event, 8);
         saved.x = field<std::uint32_t>(saved.event, 4);
         saved.hit = hit_profile_child_0061a4d0(saved.view, nullptr, saved.x, saved.y);

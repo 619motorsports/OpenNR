@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "network/recording_playback_reset.h"
 #include <intrin.h>
@@ -107,12 +108,12 @@ GRID_ARCHIVE_ENTRY(void *object, void *, void *) {
 #endif
     const Word input = home[0];
 #if defined(NR2003_SERVER_FOREGROUND)
-    static_cast<volatile Word *>(packet)[2] = reinterpret_cast<Word>(object);
+    static_cast<volatile Word *>(packet)[2] = nr::platform::ptr_to_u32(object);
     static_cast<volatile Word *>(packet)[1] = input;
     server::request_foreground_action_005f74b0(GRID_ARCHIVE_ACTION, packet,
                                                packet + 1);
 #else
-    packet[2] = reinterpret_cast<Word>(object);
+    packet[2] = nr::platform::ptr_to_u32(object);
     packet[1] = input;
     core::request_foreground_action_005f79a0(GRID_ARCHIVE_ACTION, packet,
                                              packet + 1);
@@ -237,7 +238,7 @@ GRID_ARCHIVE_CHUNK_BODY(void *object, void *, std::uint32_t, std::uint32_t,
   auto *const homes =
       reinterpret_cast<volatile Word *>(_AddressOfReturnAddress()) + 1;
   auto *const file = reinterpret_cast<GridArchiveFile *>(homes[3]);
-  const Word self = reinterpret_cast<Word>(object);
+  const Word self = nr::platform::ptr_to_u32(object);
   const Word row_bytes = *reinterpret_cast<const volatile Word *>(self + 4u)
                          << 2;
 #if defined(NR2003_SERVER_FOREGROUND)

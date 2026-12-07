@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 
 #include "crt_heap.h"
@@ -45,18 +46,18 @@ void* allocate_old_small_pages(const volatile std::uint32_t& requested, Region& 
     using Word = std::uint32_t;
     using Page = std::remove_pointer_t<decltype(heap_head.current_page)>;
     const auto address = [](auto value) -> Word {
-        if constexpr (std::is_pointer_v<decltype(value)>) return reinterpret_cast<Word>(value);
+        if constexpr (std::is_pointer_v<decltype(value)>) return nr::platform::ptr_to_u32(value);
         else return static_cast<Word>(value);
     };
     auto* const cursor = &cursor_cell;
-    Word region = reinterpret_cast<Word>(*cursor);
+    Word region = nr::platform::ptr_to_u32(*cursor);
     Word record = 0;
     Word size = 0;
     for (;;) {
         auto* const header = reinterpret_cast<volatile Region*>(region);
         const Word reservation = address(header->reservation);
         if (reservation != 0xffffffffu) {
-            record = reinterpret_cast<Word>(header->current_page);
+            record = nr::platform::ptr_to_u32(header->current_page);
             const auto index = static_cast<std::int32_t>(record - region - 0x18u) >> 3;
             Word page = (static_cast<Word>(index) << 12u) + reservation;
             if (record < region + 0x2018u) {
@@ -80,7 +81,7 @@ void* allocate_old_small_pages(const volatile std::uint32_t& requested, Region& 
                     page += 0x1000u;
                 } while (record < region + 0x2018u);
             } else size = requested;
-            const Word end = reinterpret_cast<Word>(header->current_page);
+            const Word end = nr::platform::ptr_to_u32(header->current_page);
             page = address(header->reservation);
             record = region + 0x18u;
             while (record < end) {
@@ -102,15 +103,15 @@ void* allocate_old_small_pages(const volatile std::uint32_t& requested, Region& 
                 record += 8u;
             }
         } else size = requested;
-        region = reinterpret_cast<Word>(header->next);
-        if (region == reinterpret_cast<Word>(*cursor)) break;
+        region = nr::platform::ptr_to_u32(header->next);
+        if (region == nr::platform::ptr_to_u32(*cursor)) break;
     }
-    region = reinterpret_cast<Word>(&heap_head);
+    region = nr::platform::ptr_to_u32(&heap_head);
     for (;;) {
         auto* const header = reinterpret_cast<volatile Region*>(region);
         if (address(header->reservation) != 0xffffffffu && header->commit_page != nullptr) break;
-        region = reinterpret_cast<Word>(header->next);
-        if (region == reinterpret_cast<Word>(&heap_head)) {
+        region = nr::platform::ptr_to_u32(header->next);
+        if (region == nr::platform::ptr_to_u32(&heap_head)) {
             auto* const created = create_region();
             if (created == nullptr) return nullptr;
             auto* const current = static_cast<volatile Region*>(created);
@@ -119,20 +120,20 @@ void* allocate_old_small_pages(const volatile std::uint32_t& requested, Region& 
             *cursor = created;
             *reinterpret_cast<volatile Word*>(page) = page + size + 8u;
             *reinterpret_cast<volatile Word*>(page + 4u) = 240u - size;
-            auto* const metadata = reinterpret_cast<volatile Word*>(reinterpret_cast<Word>(created) + 0x18u);
+            auto* const metadata = reinterpret_cast<volatile Word*>(nr::platform::ptr_to_u32(created) + 0x18u);
             *metadata = *metadata - static_cast<std::uint8_t>(size);
             return reinterpret_cast<void*>(page + 0x100u);
         }
     }
     auto* const header = reinterpret_cast<volatile Region*>(region);
-    const Word first = reinterpret_cast<Word>(header->commit_page);
+    const Word first = nr::platform::ptr_to_u32(header->commit_page);
     const auto index = static_cast<std::int32_t>(first - region - 0x18u) >> 3;
     const Word page = (static_cast<Word>(index) << 12u) + address(header->reservation);
     Word scan = first;
     Word count = 0;
     while (*reinterpret_cast<const volatile Word*>(scan) == 0xffffffffu && count < 16u) { scan += 8u; ++count; }
     const Word bytes = count << 12u;
-    if (reinterpret_cast<Word>(VirtualAlloc(reinterpret_cast<void*>(page), bytes, 0x1000, 4)) != page) return nullptr;
+    if (nr::platform::ptr_to_u32(VirtualAlloc(reinterpret_cast<void*>(page), bytes, 0x1000, 4)) != page) return nullptr;
     clear(reinterpret_cast<void*>(page), bytes);
     scan = first;
     Word initialized = page;

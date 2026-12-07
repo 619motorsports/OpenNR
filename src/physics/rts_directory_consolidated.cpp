@@ -1,3 +1,4 @@
+#include "rts_ptr32_compat.h"
 #include "../platform/msvc_alias.h"
 #include "rts_directory_enumeration.h"
 #include "rts_directory_find.h"
@@ -593,17 +594,17 @@ std::uint32_t __cdecl rts_directory_raw_100058c0(std::uint32_t path) {
     const auto captured = *reinterpret_cast<volatile std::uint32_t*>(&path);
     const auto* input = reinterpret_cast<const char*>(captured);
     if (rts_change_directory_direct_10007bb0(input) == 0) return 0;
-    auto result = rts_directory_raw_100056b0(reinterpret_cast<std::uint32_t>(entry), reinterpret_cast<std::uint32_t>(rts_remove_files_1002b280));
+    auto result = rts_directory_raw_100056b0(nr::physics::rts_ptr_to_u32(entry), nr::physics::rts_ptr_to_u32(rts_remove_files_1002b280));
     while (result == 1) {
         rts_directory_find_done_10005e30();
-        if (rts_directory_raw_10005690(reinterpret_cast<std::uint32_t>(entry)) == 0) {
+        if (rts_directory_raw_10005690(nr::physics::rts_ptr_to_u32(entry)) == 0) {
             rts_change_directory_direct_10007bb0(directory);
             return 0;
         }
-        result = rts_directory_raw_100056b0(reinterpret_cast<std::uint32_t>(entry), reinterpret_cast<std::uint32_t>(rts_remove_files_1002b280));
+        result = rts_directory_raw_100056b0(nr::physics::rts_ptr_to_u32(entry), nr::physics::rts_ptr_to_u32(rts_remove_files_1002b280));
     }
     for (;;) {
-        if (rts_directory_raw_10005800(reinterpret_cast<std::uint32_t>(entry), reinterpret_cast<std::uint32_t>(rts_remove_directories_1002b284)) != 1) break;
+        if (rts_directory_raw_10005800(nr::physics::rts_ptr_to_u32(entry), nr::physics::rts_ptr_to_u32(rts_remove_directories_1002b284)) != 1) break;
         bool found = false;
         do {
             if (!rts_find_equal_bytes(entry, rts_remove_dot_1002b286, 2) &&
@@ -611,10 +612,10 @@ std::uint32_t __cdecl rts_directory_raw_100058c0(std::uint32_t path) {
                 found = true;
                 break;
             }
-        } while (rts_directory_raw_10005850(reinterpret_cast<std::uint32_t>(entry)) == 1);
+        } while (rts_directory_raw_10005850(nr::physics::rts_ptr_to_u32(entry)) == 1);
         rts_directory_find_done_10005e30();
         if (!found) break;
-        if (rts_directory_raw_100058c0(reinterpret_cast<std::uint32_t>(entry)) == 0) {
+        if (rts_directory_raw_100058c0(nr::physics::rts_ptr_to_u32(entry)) == 0) {
             rts_change_directory_direct_10007bb0(directory);
             return 0;
         }

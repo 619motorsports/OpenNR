@@ -18,13 +18,13 @@
 
 namespace main_game_rules_ext {
 struct ModelPrepareAccess {
-  std::int32_t __thiscall rank_0053a580(std::uint32_t) __asm__(
+  std::int32_t __thiscall rank_0053a580(std::uint32_t) NR_MSVC_ALIAS(
       "?rank_0053a580@ModelPrepareInterface@core@nr2003@@QAEHI@Z");
-  std::int32_t __thiscall find_row_0053a590(std::uint32_t) __asm__(
+  std::int32_t __thiscall find_row_0053a590(std::uint32_t) NR_MSVC_ALIAS(
       "?find_row_0053a590@ModelPrepareInterface@core@nr2003@@QAEHI@Z");
 };
 struct SessionResetTimerRow {
-  void __thiscall reset_timing_0053c5c0() __asm__(
+  void __thiscall reset_timing_0053c5c0() NR_MSVC_ALIAS(
       "?reset_timing_0053c5c0@MainNamedResultRow@network@nr2003@@QAEXXZ");
 };
 } // namespace main_game_rules_ext

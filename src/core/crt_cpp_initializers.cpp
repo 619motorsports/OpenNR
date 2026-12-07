@@ -535,8 +535,8 @@ NR_ASSERT_LAYOUT_32((sizeof(PoolMetadata) == 12 && sizeof(FreeLink) == 4), "");
 
 template <std::uint32_t Address, std::uint32_t Alignment = 4>
 unsigned char *startup_zero_storage() {
-  static_assert(Address % Alignment == 0 && Address >= zero_address &&
-                Address < zero_address + 0x84f000);
+  NR_ASSERT_LAYOUT_32((Address % Alignment == 0 && Address >= zero_address &&
+                Address < zero_address + 0x84f000), "");
   return CRT_IMAGE(main_zero_state_00761000, server_zero_state_00760000) +
          (Address - zero_address);
 }
@@ -824,7 +824,7 @@ template <unsigned Slot, std::uint32_t Address, auto &Name, auto &Methods>
 void __cdecl initialize_server_vehicle_state() {
   using State = nr2003::core::VehicleStateStartupWords;
   static_assert(Slot >= 30 && Slot <= 71);
-  static_assert(Address >= early_address && Address % alignof(State) == 0);
+  NR_ASSERT_LAYOUT_32((Address >= early_address && Address % alignof(State) == 0), "");
   unsigned char *storage;
   if constexpr (Address < zero_address) {
     NR_ASSERT_LAYOUT_32((Address + sizeof(State) <= zero_address), "");
@@ -5272,8 +5272,8 @@ NR_ASSERT_LAYOUT_32((sizeof(SessionStageHeader) == 8), "");
 template <std::uint32_t Address>
 void initialize_session_stage(const session_stage::StageMethods *methods,
                               char *name) {
-  static_assert(Address % alignof(SessionStageHeader) == 0 &&
-                Address >= early_address);
+  NR_ASSERT_LAYOUT_32((Address % alignof(SessionStageHeader) == 0 &&
+                Address >= early_address), "");
   unsigned char *storage;
   if constexpr (Address < zero_address) {
     NR_ASSERT_LAYOUT_32((Address + sizeof(SessionStageHeader) <= zero_address), "");

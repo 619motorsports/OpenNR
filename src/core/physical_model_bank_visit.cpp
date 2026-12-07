@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "physical_model_bank_visit.h"
 #include "physical_model_contact_pass.h"
@@ -32,7 +33,7 @@ __declspec(noinline) void add_contact_position(float* output,const float* left,c
 __declspec(noinline) void snapshot_expansion_speed(void* model,void* bank,volatile U* frame,volatile U* speed) {
     const auto* p=static_cast<const volatile float*>(model);
     const float subtotal=p[75]*p[75]+p[74]*p[74];
-    *frame=*reinterpret_cast<volatile U*>(reinterpret_cast<U>(bank)+0x9934u);
+    *frame=*reinterpret_cast<volatile U*>(nr::platform::ptr_to_u32(bank)+0x9934u);
     *reinterpret_cast<volatile float*>(speed)=subtotal+p[73]*p[73];
 }
 
@@ -59,7 +60,7 @@ U traverse_contact_slot(void* bank,U slot,bool second,U phase) {
 // Main 00578050, 192 bytes. The vector and model fields reload after the transform.
 U __fastcall solve_contact_link_00578050(void* object,void*) {
     using Solve=void (__fastcall*)(void*,void*,void*,const float*,U);
-    const U self=reinterpret_cast<U>(object);
+    const U self=nr::platform::ptr_to_u32(object);
     const U frame=self+0xau;
     void* first=word<void*>(object);
     const U point=word<U>(first,0x14);
@@ -91,7 +92,7 @@ U __fastcall solve_contact_link_00578050(void* object,void*) {
 U __fastcall update_session_contact_payload_005778a0(void* object,void*) {
     using Query=U (__fastcall*)(void*,void*,U,void*,float*,void*);
     using Apply=U (__fastcall*)(void*,void*,U,U,float*,U,void*);
-    const U self=reinterpret_cast<U>(object);
+    const U self=nr::platform::ptr_to_u32(object);
     void* const flag=reinterpret_cast<void*>(self+0x28u);
     float position[3];
     auto* first=word<void*>(object);
@@ -105,7 +106,7 @@ U __fastcall update_session_contact_payload_005778a0(void* object,void*) {
             auto* current=static_cast<ServerSessionPayload*>(child);
             child=word<void*>(child,12);
             current->release_00577860();
-            result=reinterpret_cast<U>(recycle_session_payload_00577ad0(current));
+            result=nr::platform::ptr_to_u32(recycle_session_payload_00577ad0(current));
         }
         word(object,8)=0;word(flag)=0;
         return result;
@@ -116,10 +117,10 @@ U __fastcall update_session_contact_payload_005778a0(void* object,void*) {
         if(candidate) {
             do {
                 const U owner=word<U>(object);
-                auto* child=create_session_payload_00577a80(owner,reinterpret_cast<U>(candidate));
+                auto* child=create_session_payload_00577a80(owner,nr::platform::ptr_to_u32(candidate));
                 if(child) {
                     const U head=word<U>(object,8);
-                    word(child,12)=head;word(object,8)=reinterpret_cast<U>(child);
+                    word(child,12)=head;word(object,8)=nr::platform::ptr_to_u32(child);
                 }
                 candidate=word<void*>(candidate,8);
             } while(candidate);
@@ -128,10 +129,10 @@ U __fastcall update_session_contact_payload_005778a0(void* object,void*) {
             candidate=word<void*>(owner,12);
             while(candidate) {
                 const U right=word<U>(object,4);
-                auto* child=create_session_payload_00577a80(reinterpret_cast<U>(candidate),right);
+                auto* child=create_session_payload_00577a80(nr::platform::ptr_to_u32(candidate),right);
                 if(child) {
                     const U head=word<U>(object,8);
-                    word(child,12)=head;word(object,8)=reinterpret_cast<U>(child);
+                    word(child,12)=head;word(object,8)=nr::platform::ptr_to_u32(child);
                 }
                 candidate=word<void*>(candidate,8);
             }
@@ -165,7 +166,7 @@ U __fastcall update_session_contact_payload_005778a0(void* object,void*) {
 // Main 00578110, 35 bytes. Read the payload after the virtual callback and publication.
 U __fastcall apply_contact_link_00578110(void* object,void*) {
     using Apply=void (__fastcall*)(void*,void*,void*);
-    const U frame=reinterpret_cast<U>(object)+0xau;
+    const U frame=nr::platform::ptr_to_u32(object)+0xau;
     void* other=word<void*>(object,4);
     void* receiver=word<void*>(other,8);
     void* table=word<void*>(receiver);
@@ -177,7 +178,7 @@ U __fastcall apply_contact_link_00578110(void* object,void*) {
 // Main 00578DA0, 49 bytes. Reload each link after its frame callback.
 U __fastcall solve_physical_contact_links_00578da0(void* object,void*) {
     const U count=word(object,0x6c18);
-    U cursor=reinterpret_cast<U>(object)+0x6c1cu;
+    U cursor=nr::platform::ptr_to_u32(object)+0x6c1cu;
     const U end=cursor+count*4u;
     U result=count;
     while(cursor!=end) {
@@ -191,7 +192,7 @@ U __fastcall solve_physical_contact_links_00578da0(void* object,void*) {
 // Main 00578DE0, 49 bytes. The captured range survives both callbacks.
 U __fastcall apply_physical_contact_links_00578de0(void* object,void*) {
     const U count=word(object,0x6c18);
-    U cursor=reinterpret_cast<U>(object)+0x6c1cu;
+    U cursor=nr::platform::ptr_to_u32(object)+0x6c1cu;
     const U end=cursor+count*4u;
     U result=count;
     while(cursor!=end) {
@@ -205,7 +206,7 @@ U __fastcall apply_physical_contact_links_00578de0(void* object,void*) {
 // Main 00577A20, 87 bytes. Only AL changes on either return path.
 __declspec(noinline) U __fastcall validate_session_contact_payload_00577a20(void* object,void*) {
     using Query=U (__fastcall*)(void*,void*,U,void*,void*);
-    const U self=reinterpret_cast<U>(object);
+    const U self=nr::platform::ptr_to_u32(object);
     void* const flag=reinterpret_cast<void*>(self+0x28u);
     void* first=word<void*>(object);
     void* table=word<void*>(first);
@@ -218,7 +219,7 @@ __declspec(noinline) U __fastcall validate_session_contact_payload_00577a20(void
         auto* current=static_cast<ServerSessionPayload*>(child);
         child=word<void*>(child,12);
         current->release_00577860();
-        result=reinterpret_cast<U>(recycle_session_payload_00577ad0(current));
+        result=nr::platform::ptr_to_u32(recycle_session_payload_00577ad0(current));
     }
     word(flag)=0;word(object,8)=0;
     return result&0xffffff00u;
@@ -227,7 +228,7 @@ __declspec(noinline) U __fastcall validate_session_contact_payload_00577a20(void
 // Main 00578390, 182 bytes. Reload owners after the transformed position stores.
 __declspec(noinline) U __fastcall query_contact_link_00578390(void* object,void*) {
     using Query=void (__fastcall*)(void*,void*,void*,const float*,U);
-    const U self=reinterpret_cast<U>(object);
+    const U self=nr::platform::ptr_to_u32(object);
     void* first=word<void*>(object);
     const U point=word<U>(first,0x14);
     U model=word<U>(first,12);
@@ -261,7 +262,7 @@ __declspec(noinline) U __fastcall query_contact_link_00578390(void* object,void*
 
 // Main 00578A60, 826 bytes. Keep the queue cursor across expansion rounds.
 __declspec(noinline) U __fastcall prepare_physical_contacts_00578a60(void* object,void*) {
-    const U self=reinterpret_cast<U>(object);
+    const U self=nr::platform::ptr_to_u32(object);
     if(word<U>(object,0x6c18))word(object,0x6c18)=0;
     if(word<U>(object,4))word(object,4)=0;
     volatile U item,model_item;
@@ -304,7 +305,7 @@ __declspec(noinline) U __fastcall prepare_physical_contacts_00578a60(void* objec
             if(!word<std::uint16_t>(node,8)) {
                 word<std::uint16_t>(node,8)=1;
                 const U used=word<U>(object,0x6c18);
-                word(object,0x6c1cu+used*4u)=reinterpret_cast<U>(node);
+                word(object,0x6c1cu+used*4u)=nr::platform::ptr_to_u32(node);
                 const U next=word<U>(object,0x6c18)+1u;
                 word(object,0x6c18)=next;
                 queue_contact_model_00579a50(object,nullptr,word<void*>(node));
@@ -316,7 +317,7 @@ __declspec(noinline) U __fastcall prepare_physical_contacts_00578a60(void* objec
                 word<std::uint8_t>(left,0x59)=1;
                 link_active_contact_model_005799a0(left,nullptr,reinterpret_cast<U*>(self+0x9930u));
                 const U used=word<U>(object,0x9c8);
-                word(object,0x9ccu+used*4u)=reinterpret_cast<U>(left);
+                word(object,0x9ccu+used*4u)=nr::platform::ptr_to_u32(left);
                 const U next=word<U>(object,0x9c8)+1u;
                 word(object,0x9c8)=next;
             }
@@ -324,15 +325,15 @@ __declspec(noinline) U __fastcall prepare_physical_contacts_00578a60(void* objec
             traverse_contact_slot(object,cursor,false,selected_phase);
             void* right=word<void*>(word<void*>(reinterpret_cast<void*>(cursor)),4);
             if(word<U>(right,12)) {
-                model_item=reinterpret_cast<U>(right);
+                model_item=nr::platform::ptr_to_u32(right);
                 if(!word<std::uint8_t>(right,0x59)&&!word<std::uint8_t>(right,0x5a)) {
                     word<std::uint8_t>(right,0x59)=1;
                     void* previous=word<void*>(object,0x9930);
                     void* current=reinterpret_cast<void*>(model_item);
-                    if(previous)word(previous,0x54)=reinterpret_cast<U>(current)+0x50u;
+                    if(previous)word(previous,0x54)=nr::platform::ptr_to_u32(current)+0x50u;
                     const U head=word<U>(object,0x9930);
                     word(current,0x50)=head;word(current,0x54)=self+0x9930u;
-                    word(object,0x9930)=reinterpret_cast<U>(current);
+                    word(object,0x9930)=nr::platform::ptr_to_u32(current);
                     append_contact_model_00579a70(reinterpret_cast<void*>(self+0x9c8u),nullptr,const_cast<U*>(&model_item));
                 }
                 traverse_contact_slot(object,cursor,true,selected_phase);
@@ -394,7 +395,7 @@ __declspec(noinline) U __fastcall expand_physical_contacts_00578f80(void* object
                         create_physical_contact_link_00578450(current,candidate,frame);
                     if(link) {
                         const U active=word<U>(object,0x6c14);
-                        void* queue=reinterpret_cast<void*>(reinterpret_cast<U>(object)+0x138cu+active*0x2c44u);
+                        void* queue=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x138cu+active*0x2c44u);
                         const U count=word<U>(queue);
                         word(queue,4u+count*4u)=link;
                         const U next=word<U>(queue)+1u;

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../core/application.h"
 #include "../core/series_profiles.h"
 #include "layout_controls.h"
@@ -36,7 +37,7 @@ load_layout_font_00612040(ResourceManager *manager, void *, const char *name) {
     return nullptr;
   char buffer[256];
   buffer[0] = 0;
-  auto address = reinterpret_cast<std::uint32_t>(saved.name);
+  auto address = nr::platform::ptr_to_u32(saved.name);
   std::uint32_t remaining = 0xFFFFFFFFu;
   while (remaining) {
     auto value = *reinterpret_cast<const volatile char *>(address);
@@ -47,7 +48,7 @@ load_layout_font_00612040(ResourceManager *manager, void *, const char *name) {
   }
   saved.length = ~remaining;
   address -= saved.length;
-  auto destination = reinterpret_cast<std::uint32_t>(buffer);
+  auto destination = nr::platform::ptr_to_u32(buffer);
   remaining = 0xFFFFFFFFu;
   while (remaining) {
     auto value = *reinterpret_cast<volatile char *>(destination);
@@ -69,7 +70,7 @@ load_layout_font_00612040(ResourceManager *manager, void *, const char *name) {
     ++address;
     ++destination;
   }
-  destination = reinterpret_cast<std::uint32_t>(buffer);
+  destination = nr::platform::ptr_to_u32(buffer);
   remaining = 0xFFFFFFFFu;
   while (remaining) {
     auto value = *reinterpret_cast<volatile char *>(destination);

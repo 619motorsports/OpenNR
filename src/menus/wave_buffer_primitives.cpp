@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "wave_input.h"
 #include <intrin.h>
 
@@ -61,7 +62,7 @@ __declspec(noinline) WaveBlock* __fastcall initialize_wave_block_004ee1d0(WaveBl
     header->references = 0;
     header->size = size;
     if (size > 0) {
-        const auto begin = reinterpret_cast<std::uint32_t>(block) + 8u;
+        const auto begin = nr::platform::ptr_to_u32(block) + 8u;
         auto cursor = begin;
         do {
             if (cursor != 0)

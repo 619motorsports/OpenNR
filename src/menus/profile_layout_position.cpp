@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "profile_layout.h"
 
 namespace nr2003::menus {
@@ -18,13 +19,13 @@ __declspec(noinline) std::uint32_t __fastcall move_layout_resource_00609fb0(void
         auto* vtbl = static_cast<void* const*>(saved.table);
         return reinterpret_cast<MoveFn>(vtbl[0x20 / 4])(saved.identity, saved.x, saved.y);
     }
-    return reinterpret_cast<std::uint32_t>(point);
+    return nr::platform::ptr_to_u32(point);
 }
 
 // NR2003.exe 0060D4D0..0060D66D.
 __declspec(noinline) void __cdecl position_layout_0060d4d0(void* records, void* view) {
     struct Capture { std::uint32_t cursor, base, current; }; volatile Capture saved;
-    saved.base = reinterpret_cast<std::uint32_t>(records);
+    saved.base = nr::platform::ptr_to_u32(records);
     auto scan = saved.base;
     do {
         if (!field<std::uint8_t>(reinterpret_cast<void*>(scan), 0x471)) break;
@@ -40,7 +41,7 @@ __declspec(noinline) void __cdecl position_layout_0060d4d0(void* records, void* 
             auto index = field<std::int16_t>(record, 0x461);
             std::uint32_t left = 0, top = 0, right = 0;
             if (index >= 0) {
-                const auto base = reinterpret_cast<std::uint32_t>(records);
+                const auto base = nr::platform::ptr_to_u32(records);
                 auto* resource = field<void*>(reinterpret_cast<void*>(base + static_cast<std::uint32_t>(index) * 0x471u), 0x46D);
                 if (resource) {
                     invoke<void>(resource, 0x64, rectangle);

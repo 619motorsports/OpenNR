@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "socket_ticks.h"
 #include "crc32.h"
 #include "core/series_profiles.h"
@@ -17,7 +18,7 @@ void __cdecl socket_first_tick_005c60d0(SocketObject*) {
         Word remaining = count;
         Word index = 0;
         if (static_cast<std::int32_t>(remaining) > 0) {
-            Word entry = reinterpret_cast<Word>(pending_socket_addresses_00f48418);
+            Word entry = nr::platform::ptr_to_u32(pending_socket_addresses_00f48418);
             char reply[32];
             Word length;
             do {
@@ -25,14 +26,14 @@ void __cdecl socket_first_tick_005c60d0(SocketObject*) {
                 nr2003::core::format_006c4f81(reply, full_reply_format_00753794, port);
                 length = 0;
                 while (length != 0xffffffffu) {
-                    const auto value = *reinterpret_cast<const volatile std::uint8_t*>(reinterpret_cast<Word>(reply) + length);
+                    const auto value = *reinterpret_cast<const volatile std::uint8_t*>(nr::platform::ptr_to_u32(reply) + length);
                     ++length;
                     if (!value) break;
                 }
                 append_packet_crc_005c5890(reinterpret_cast<std::uint8_t*>(reply), &length);
                 const Word bytes = reinterpret_cast<const volatile Word&>(length);
                 const Word slot = *reinterpret_cast<const volatile Word*>(entry);
-                const Word socket = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(sockets_00f48b60) + slot * 4u);
+                const Word socket = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(sockets_00f48b60) + slot * 4u);
                 send_native_datagram_006c37a0(socket, reply, static_cast<int>(bytes), 0,
                     reinterpret_cast<const sockaddr*>(entry + 4u), 16);
                 remaining = count;

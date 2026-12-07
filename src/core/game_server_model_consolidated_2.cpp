@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_model_activation.h"
 #include "task_thread.h"
 #include "series_flag.h"
@@ -15,8 +16,8 @@ namespace nr2003::core {
 __declspec(noinline) void __cdecl build_server_model_profile_00411a50(
     void* volatile output_input, void* volatile profile_input) {
     using Word = std::uint32_t;
-    const Word output = reinterpret_cast<Word>(output_input);
-    const Word source = reinterpret_cast<Word>(profile_input);
+    const Word output = nr::platform::ptr_to_u32(output_input);
+    const Word source = nr::platform::ptr_to_u32(profile_input);
     __stosd(reinterpret_cast<unsigned long*>(output), 0, 57);
     *reinterpret_cast<volatile std::uint16_t*>(output + 228u) = 0;
     __movsd(reinterpret_cast<unsigned long*>(output), reinterpret_cast<const unsigned long*>(source), 9);

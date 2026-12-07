@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "keyboard_input_messages.h"
 
@@ -79,7 +80,7 @@ LRESULT CALLBACK input_keyboard_callback_005d0e30(HWND window, UINT message, WPA
 // 005D0D70. Each toggle is sampled after the preceding key transitions.
 __declspec(noinline) void __cdecl install_keyboard_input_005d0d70() {
     input_keyboard_previous_00f5c564 = SetWindowLongA(
-        main_window_005f4bc0(), GWL_WNDPROC, reinterpret_cast<LONG>(input_keyboard_callback_005d0e30));
+        main_window_005f4bc0(), GWL_WNDPROC, static_cast<LONG>(nr::platform::ptr_to_u32(input_keyboard_callback_005d0e30)));
     if (GetKeyState(VK_CAPITAL) & 1) {
         press_input_key_005cfd40(VK_CAPITAL);
         release_input_key_005cfe30(VK_CAPITAL);
@@ -153,7 +154,7 @@ __declspec(noinline) void __cdecl configure_window_input_0060de10(
     input_previous_class_cursor_00f71900 = GetClassLongA(main_window_005f4bc0(), GCL_HCURSOR);
     input_previous_class_icon_00f71904 = GetClassLongA(main_window_005f4bc0(), GCL_HICON);
     if (const HICON icon = input_icon_00f71908) {
-        SetClassLongA(main_window_005f4bc0(), GCL_HICON, reinterpret_cast<LONG>(icon));
+        SetClassLongA(main_window_005f4bc0(), GCL_HICON, static_cast<LONG>(nr::platform::ptr_to_u32(icon)));
     }
     ShowCursor(window_input_mode_00755538 == 0);
     window_input_ready_00755539 = 1;
@@ -167,7 +168,7 @@ void __cdecl begin_0060ddc0(std::uint8_t mode, std::uint32_t idle_cursor_id,
     pending_view_overlay_0075553c = -1;
     configure_window_input_0060de10(idle_cursor_id, active_cursor_id, icon_id);
     input_outer_previous_00f71888 = SetWindowLongA(
-        main_window_005f4bc0(), GWL_WNDPROC, reinterpret_cast<LONG>(input_outer_callback_0060f920));
+        main_window_005f4bc0(), GWL_WNDPROC, static_cast<LONG>(nr::platform::ptr_to_u32(input_outer_callback_0060f920)));
     begin_keyboard_input_005cfaa0();
 }
 

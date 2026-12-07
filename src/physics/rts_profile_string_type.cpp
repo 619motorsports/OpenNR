@@ -2,17 +2,25 @@
 #include "rts_profile_locale_wrappers.h"
 #include <cstdlib>
 #include <intrin.h>
+#ifdef _WIN32
 #include <malloc.h>
+#endif
 #include "rts_loading_head.h"
 #include "rts_persistent_fields.h"
 #include "rts_profile_heap_backends.h"
 
+#ifdef _WIN32
 extern "C" decltype(&::GetLocaleInfoW) volatile rts_locale_info_w_import;
 #pragma comment(linker, "/alternatename:_rts_locale_info_w_import=__imp__GetLocaleInfoW@16")
 extern "C" decltype(&::GetLocaleInfoA) volatile rts_locale_info_a_import;
 #pragma comment(linker, "/alternatename:_rts_locale_info_a_import=__imp__GetLocaleInfoA@16")
 extern "C" decltype(&::WideCharToMultiByte) volatile rts_locale_wide_to_bytes_import;
 #pragma comment(linker, "/alternatename:_rts_locale_wide_to_bytes_import=__imp__WideCharToMultiByte@32")
+#else
+static constexpr int (*rts_locale_info_w_import)(LCID, DWORD, LPWSTR, int) = &::GetLocaleInfoW;
+static constexpr int (*rts_locale_info_a_import)(LCID, DWORD, LPSTR, int) = &::GetLocaleInfoA;
+static constexpr int (*rts_locale_wide_to_bytes_import)(UINT, DWORD, LPCWSTR, int, LPSTR, int, LPCSTR, LPBOOL) = &::WideCharToMultiByte;
+#endif
 
 namespace nr::physics {
 
@@ -53,11 +61,11 @@ std::int32_t __cdecl rts_crtGetStringTypeA(std::uint32_t, const char*,
     const auto conversion_flags = 1u | (reject != 0 ? 8u : 0u);
     const auto codepage = homes[4];
     const auto wide_count = MultiByteToWideChar(codepage, conversion_flags,
-        reinterpret_cast<const char*>(source), static_cast<int>(count), nullptr, 0);
+        reinterpret_cast<const char*>(source), static_cast<int>(count), static_cast<LPWSTR>(nullptr), 0);
     if (wide_count == 0) return 0;
 
     const auto bytes = static_cast<Word>(wide_count) * 2u;
-    wchar_t* wide_source = static_cast<wchar_t*>(std::malloc((bytes + 3u) & 0xfffffffcu));
+    WCHAR* wide_source = static_cast<WCHAR*>(std::malloc((bytes + 3u) & 0xfffffffcu));
     auto _free_wide_source = ::nr::make_scope_exit([&]() { std::free(wide_source); });
     if (wide_source != nullptr) {
         rts_profile_fill_bytes_1001e930(wide_source, 0, bytes);
@@ -77,7 +85,7 @@ std::int32_t __cdecl rts_crtGetStringTypeA(std::uint32_t, const char*,
 
 // RTS 1002439A..100244AC, including the allocation filter and handler.
 std::int32_t __cdecl rts_crtGetLocaleInfoW_1002439a(std::uint32_t, std::uint32_t,
-                                                 wchar_t*, std::int32_t,
+                                                 WCHAR*, std::int32_t,
                                                  std::uint32_t) {
     using Word = std::uint32_t;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
@@ -97,7 +105,7 @@ std::int32_t __cdecl rts_crtGetLocaleInfoW_1002439a(std::uint32_t, std::uint32_t
         const auto output = homes[2];
         const auto type = homes[1];
         const auto locale = homes[0];
-        return rts_locale_info_w_import(locale, type, reinterpret_cast<wchar_t*>(output),
+        return rts_locale_info_w_import(locale, type, reinterpret_cast<WCHAR*>(output),
                               static_cast<int>(count));
     }
     if (api != 2) return 0;
@@ -121,7 +129,7 @@ std::int32_t __cdecl rts_crtGetLocaleInfoW_1002439a(std::uint32_t, std::uint32_t
     }
     const auto codepage = homes[4];
     return rts_locale_bytes_to_wide_import(codepage, 1, buffer, -1,
-        reinterpret_cast<wchar_t*>(output), static_cast<int>(count));
+        reinterpret_cast<WCHAR*>(output), static_cast<int>(count));
 }
 
 // RTS 100244AD..100245CA, including the allocation filter and handler.
@@ -157,7 +165,7 @@ std::int32_t __cdecl rts_crtGetLocaleInfoA_100244ad(std::uint32_t, std::uint32_t
     if (length == 0) return 0;
 
     const auto bytes = static_cast<Word>(length) * 2u;
-    wchar_t* buffer = static_cast<wchar_t*>(std::malloc((bytes + 3u) & 0xfffffffcu));
+    WCHAR* buffer = static_cast<WCHAR*>(std::malloc((bytes + 3u) & 0xfffffffcu));
     auto _free_buffer = ::nr::make_scope_exit([&]() { std::free(buffer); });
     if (buffer == nullptr) return 0;
     const auto fill_type = homes[1];
@@ -176,7 +184,7 @@ std::int32_t __cdecl rts_crtGetLocaleInfoA_100244ad(std::uint32_t, std::uint32_t
 
 // RTS 100238A7..10023A6B. Keep both allocation handlers and the output guards.
 __declspec(noinline) std::int32_t __cdecl rts_crtGetStringTypeW_100238a7(
-    std::uint32_t, const wchar_t*, std::int32_t, std::uint16_t*,
+    std::uint32_t, const WCHAR*, std::int32_t, std::uint16_t*,
     std::uint32_t, std::uint32_t) {
     using U32 = std::uint32_t;
     auto* homes = static_cast<volatile U32*>(_AddressOfReturnAddress()) + 1;
@@ -198,7 +206,7 @@ __declspec(noinline) std::int32_t __cdecl rts_crtGetStringTypeW_100238a7(
         const auto count = homes[2];
         const auto source = homes[1];
         const auto type = homes[0];
-        return GetStringTypeW(type, reinterpret_cast<const wchar_t*>(source),
+        return GetStringTypeW(type, reinterpret_cast<const WCHAR*>(source),
             static_cast<int>(count), reinterpret_cast<WORD*>(output));
     }
     if (mode != 2) return 0;
@@ -207,7 +215,7 @@ __declspec(noinline) std::int32_t __cdecl rts_crtGetStringTypeW_100238a7(
     const auto first_source = homes[1];
     const auto first_codepage = homes[4];
     const U32 byte_count = rts_locale_wide_to_bytes_import(first_codepage, 0x220,
-        reinterpret_cast<const wchar_t*>(first_source), static_cast<int>(first_count),
+        reinterpret_cast<const WCHAR*>(first_source), static_cast<int>(first_count),
         nullptr, 0, nullptr, nullptr);
     if (byte_count == 0) return 0;
 
@@ -221,7 +229,7 @@ __declspec(noinline) std::int32_t __cdecl rts_crtGetStringTypeW_100238a7(
     const auto second_source = homes[1];
     const auto second_codepage = homes[4];
     if (rts_locale_wide_to_bytes_import(second_codepage, 0x220,
-        reinterpret_cast<const wchar_t*>(second_source), static_cast<int>(second_count),
+        reinterpret_cast<const WCHAR*>(second_source), static_cast<int>(second_count),
         narrow, static_cast<int>(byte_count), nullptr, nullptr) == 0) return 0;
 
     const U32 native_bytes = (byte_count * 2u + 5u) & 0xfffffffcu;

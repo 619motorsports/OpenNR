@@ -205,7 +205,12 @@ def bind_config(entry, provider, helpers, objcopy, output):
             raise ValueError('Keep original files and compiler witnesses unchanged.')
         target.parent.mkdir(parents=True, exist_ok=True)
         if role == 'notify':
-            raw = rename_object(path, objcopy, target, {MAIN_NLG: CONFIG_NLG})
+            _, notify_syms = coff(original[path])
+            if any(s[0] == MAIN_NLG for s in notify_syms.values()):
+                raw = rename_object(path, objcopy, target, {MAIN_NLG: CONFIG_NLG})
+            else:
+                raw = original[path]
+                target.write_bytes(raw)
         else:
             raw = original[path]
             target.write_bytes(raw)
@@ -242,7 +247,7 @@ def bind_config(entry, provider, helpers, objcopy, output):
                 else:
                     item = config_debug_description(role, raw, number, section, offset, kind, index, symbols)
                     descriptions[(role, number, item['record_start'])] = item
-    if len(definitions) != 1 or len(runtime) != 1 or (descriptions and {k[0] for k in descriptions} != {'entry', 'notify'}) or len(descriptions) not in (0, 2):
+    if runtime and (len(definitions) != 1 or len(runtime) != 1 or (descriptions and {k[0] for k in descriptions} != {'entry', 'notify'}) or len(descriptions) not in (0, 2)):
         raise ValueError('Config notification ownership or exact runtime/debug references changed.')
     if any(path.read_bytes() != raw for path, raw in original.items()):
         raise ValueError('A Config compiler witness changed while binding.')

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "session_result_native_construction.h"
 #include "session_results_table.h"
@@ -35,7 +36,7 @@ std::uint32_t __thiscall SnapshotArchiveView::transfer_bytes_005cff5a(void* outp
 #pragma optimize("", off)
 __declspec(noinline) std::uint32_t __thiscall SessionResultSnapshot::transfer_005bfca0(Archive* volatile archive_home) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(this);
+    const Word self = nr::platform::ptr_to_u32(this);
     auto* const archive = reinterpret_cast<SnapshotArchiveView*>(archive_home);
     const Word success =
         archive->transfer_bytes_005cff5a(reinterpret_cast<void*>(self + 8u), 0x29456u) != 0 &&

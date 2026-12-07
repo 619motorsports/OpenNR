@@ -17,7 +17,11 @@ void* __cdecl interpolate_auxiliary_orientation_005f6e00(void*, float, const voi
 #if defined(NR2003_EXTENDED_X87)
 namespace auxiliary_fp {
 template<class T>
+#ifdef _WIN32
 struct [[gnu::packed, gnu::may_alias]] Field { T value; };
+#else
+struct [[gnu::may_alias]] Field { T value; };
+#endif
 
 template<class T>
 volatile Field<T>* field(const volatile void* base, unsigned offset = 0) {

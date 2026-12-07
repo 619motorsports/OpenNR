@@ -188,11 +188,16 @@ __declspec(noinline) std::uint32_t __fastcall rts_program_profile_get_integer_10
 #pragma optimize("", on)
 
 // === src/graphics/rts_program_profile_native_data.cpp ===
+#include "../platform/ptr32.h"
 namespace nr2003::network {
 
 // rts.dll 100253B0..100253B3; the next table belongs to ProfileValue.
 const std::uint32_t rts_program_profile_table_100253b0[1] = {
+#ifdef _WIN32
     reinterpret_cast<std::uint32_t>(&rts_program_profile_delete_1000fd30)
+#else
+    nr::platform::ptr_to_u32(&rts_program_profile_delete_1000fd30)
+#endif
 };
 
 }

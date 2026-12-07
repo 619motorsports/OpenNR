@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../platform/msvc_alias.h"
 #include "../network/rts_ring.h"
 #include "rts_startup.h"
 
@@ -127,7 +128,7 @@ public:
     bool __thiscall read(unsigned long*, char*, int);
 };
 #pragma pack(pop)
-static_assert(sizeof(messageQueue) == 28);
+NR_ASSERT_LAYOUT_32(sizeof(messageQueue) == 28, "messageQueue size");
 
 __declspec(dllimport) const char* __cdecl fileShortName(PapyFile*);
 __declspec(dllimport) success __cdecl fileSetFailedLoadCallback(eFailedLoadReturnFlags (__cdecl*)(int));

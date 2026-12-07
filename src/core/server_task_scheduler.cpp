@@ -756,7 +756,7 @@ std::uint64_t sample_cpu_rate_005f8e60() {
 // 005F9090.
 std::uint64_t query_cpu_driver_005f9090(PDevice& device) {
     BYTE buffer[0x6c];
-    DWORD bytes;
+    unsigned long bytes;
     DWORD result = 0;
     if (cpu_driver_00f717d0) {
         device.DeviceIoControl(0x80002004u, buffer, sizeof(buffer), &result, sizeof(result), &bytes);

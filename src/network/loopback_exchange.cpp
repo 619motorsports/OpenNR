@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "loopback_fields.h"
 #include <intrin.h>
 
@@ -31,11 +32,11 @@ __declspec(noinline) bool __cdecl send_loopback_005cf540(SocketObject* object, s
 __declspec(noinline) bool __cdecl receive_loopback_005cf560(SocketObject*, std::uint32_t*) {
     using Word = std::uint32_t;
     const auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
-    const Word client = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(&loopback_client_00f5c240) + 8u);
+    const Word client = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(&loopback_client_00f5c240) + 8u);
     const Word object = homes[0];
-    const Word server = *reinterpret_cast<const volatile Word*>(reinterpret_cast<Word>(&loopback_server_00f5c234) + 8u);
-    const bool receiving_server = object == reinterpret_cast<Word>(&loopback_server_00f5c234);
-    const Word peer = reinterpret_cast<Word>(receiving_server ? &loopback_client_00f5c240 : &loopback_server_00f5c234);
+    const Word server = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(&loopback_server_00f5c234) + 8u);
+    const bool receiving_server = object == nr::platform::ptr_to_u32(&loopback_server_00f5c234);
+    const Word peer = nr::platform::ptr_to_u32(receiving_server ? &loopback_client_00f5c240 : &loopback_server_00f5c234);
     Word source = receiving_server ? client + 4u : server + 0x218u;
     Word destination = receiving_server ? server + 4u : client + 0x218u;
     const Word table = *reinterpret_cast<const volatile Word*>(peer + 4u);

@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "../platform/msvc_alias.h"
 #include "sound_bank_pcm.h"
 #include <intrin.h>
@@ -98,7 +99,7 @@ Word prepare_fade(SoundBankResource* resource, const MixerConstants& constants, 
 }
 
 void scale_pending_gain(SoundBankPending& pending, long double fadeGain) {
-    const auto raw = reinterpret_cast<Word>(pending.state);
+    const auto raw = nr::platform::ptr_to_u32(pending.state);
     const auto scaled = static_cast<float>(fadeGain * static_cast<long double>(float_from_word(raw)));
     pending.state = reinterpret_cast<void*>(__builtin_bit_cast(Word, scaled));
 }
@@ -110,7 +111,12 @@ std::int32_t primary_count(const SoundBankResource* resource) {
 template<class Gain, class Threshold>
 bool above_threshold(const volatile Gain& gain, const Threshold& threshold) {
     NR_ASSERT_LAYOUT_32((sizeof(Gain) == 4 && sizeof(Threshold) == 8), "");
-    const Word rawGain = __builtin_bit_cast(Word, static_cast<Gain>(gain));
+    Word rawGain = 0;
+    if constexpr (std::is_pointer_v<Gain>) {
+        rawGain = static_cast<Word>(reinterpret_cast<std::uintptr_t>(static_cast<Gain>(gain)));
+    } else {
+        rawGain = __builtin_bit_cast(Word, static_cast<Gain>(gain));
+    }
     const std::uint64_t rawThreshold = __builtin_bit_cast(std::uint64_t, threshold);
     return static_cast<double>(float_from_word(rawGain)) > double_from_qword(rawThreshold);
 }
@@ -137,7 +143,7 @@ void mix_voice(SoundBankResource* resource, SampleList sample, SoundBankPending&
     void* scratch, void* output, Word frames, std::uint8_t monoOutput, Word samplesPerFrame, Word index) {
     read_voice<First>(resource, sample, index, scratch, frames);
     const auto format = source_format(resource->voices[(*sample)->index]);
-    const auto gain = reinterpret_cast<Word>(pending.state);
+    const auto gain = nr::platform::ptr_to_u32(pending.state);
     if (format != monoOutput)
         apply_pcm(Same, output, scratch, frames * samplesPerFrame, gain);
     else if (monoOutput)

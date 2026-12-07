@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "game_server_lobby.h"
 #include "../network/communication.h"
 #include "../physics/model_damage_totals.h"
@@ -113,12 +114,12 @@ __declspec(noinline) void __cdecl mark_server_model_removed_004f7fe0(std::uint8_
     volatile Word cursor = 0;
     auto** published = reinterpret_cast<std::uint8_t**>(const_cast<Word*>(&cursor));
     if (!network::next_state_context_005c2db0(published)) return;
-    const Word sender = reinterpret_cast<Word>(sender_ptr);
+    const Word sender = nr::platform::ptr_to_u32(sender_ptr);
     do {
         const Word current = cursor;
         if (sender != current && network::context_state_005c2d40(reinterpret_cast<std::uint8_t*>(current)) == 2) {
             const Word index = static_cast<Word>(network::context_index_005c2e10(reinterpret_cast<std::uint8_t*>(cursor)));
-            const Word row = reinterpret_cast<Word>(game_server_records_00be11a7) + index * 1004u;
+            const Word row = nr::platform::ptr_to_u32(game_server_records_00be11a7) + index * 1004u;
             const Word bit = 1u << (identity & 31u);
             const Word offset = (identity >> 5) * 4u;
             auto* known = reinterpret_cast<volatile Word*>(row + 12u + offset);
@@ -131,10 +132,10 @@ __declspec(noinline) void __cdecl mark_server_model_removed_004f7fe0(std::uint8_
 
             const Word first_index = static_cast<Word>(network::context_index_005c2e10(reinterpret_cast<std::uint8_t*>(cursor)));
             const Word second_context = cursor;
-            const Word first_time = reinterpret_cast<Word>(game_server_records_00be11a7) + first_index * 1004u + identity * 4u - 0x186u;
+            const Word first_time = nr::platform::ptr_to_u32(game_server_records_00be11a7) + first_index * 1004u + identity * 4u - 0x186u;
             *reinterpret_cast<volatile Word*>(first_time) = 0xffffffffu;
             const Word second_index = static_cast<Word>(network::context_index_005c2e10(reinterpret_cast<std::uint8_t*>(second_context)));
-            const Word second_time = reinterpret_cast<Word>(game_server_records_00be11a7) + second_index * 1004u + identity * 4u - 0xc6u;
+            const Word second_time = nr::platform::ptr_to_u32(game_server_records_00be11a7) + second_index * 1004u + identity * 4u - 0xc6u;
             *reinterpret_cast<volatile Word*>(second_time) = 0xffffffffu;
         }
     } while (network::next_state_context_005c2db0(published));

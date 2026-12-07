@@ -217,14 +217,22 @@ void __thiscall MainNamedResultRow::reset_model_0053c620(std::uint32_t model) {
 // Both entries tail-call the indexed reset slot.
 void __thiscall MainNamedResultRow::reset_model_slot_0053c640(std::uint32_t model) {
     const auto target = static_cast<volatile MainNamedResultRow*>(this)->table[4];
+#ifdef _WIN32
     const auto method = __builtin_bit_cast(IndexedResultSlot, target);
     [[clang::musttail]] return (this->*method)(model);
+#else
+    reinterpret_cast<void (*)(MainNamedResultRow*, std::uint32_t)>(target)(this, model);
+#endif
 }
 
 void __thiscall MainNamedResultRow::reset_model_slot_0053c650(std::uint32_t model) {
     const auto target = static_cast<volatile MainNamedResultRow*>(this)->table[4];
+#ifdef _WIN32
     const auto method = __builtin_bit_cast(IndexedResultSlot, target);
     [[clang::musttail]] return (this->*method)(model);
+#else
+    reinterpret_cast<void (*)(MainNamedResultRow*, std::uint32_t)>(target)(this, model);
+#endif
 }
 
 // Main 0053C660.
@@ -233,7 +241,11 @@ void __thiscall MainNamedResultRow::reset_0053c660() {
     auto& row = *static_cast<volatile MainNamedResultRow*>(this);
     for (std::uint32_t model = 0; model != 48; ++model) {
         const auto target = row.table[4];
+#ifdef _WIN32
         (this->*__builtin_bit_cast(IndexedResultSlot, target))(model);
+#else
+        reinterpret_cast<void (*)(MainNamedResultRow*, std::uint32_t)>(target)(this, model);
+#endif
     }
 
     store_words(row.tick_interval, 0x3fd00000);
@@ -261,8 +273,14 @@ void __thiscall MainNamedResultRow::tick_0053c710() {
     auto& row = *static_cast<volatile MainNamedResultRow*>(this);
     if (row.stage == 2) {
         const auto target = row.table[11];
+#ifdef _WIN32
         const auto method = __builtin_bit_cast(ResultSlot, target);
         [[clang::musttail]] return (this->*method)();
+#else
+        using RawFn = void (*)(MainNamedResultRow*);
+        reinterpret_cast<RawFn>(target)(this);
+        return;
+#endif
     }
 }
 
@@ -406,7 +424,13 @@ struct NamedResultMethods {
 NR_ASSERT_LAYOUT_32((sizeof(NamedResultMethods) == 12 * sizeof(void*)), "");
 
 // Main 006ECD38 stores direct method addresses.
+#if defined(_WIN32) && defined(__i386__)
 extern const NamedResultMethods named_result_methods NR_MSVC_ALIAS("?named_table_006ecd38@network@nr2003@@3QBIB") = {
+#elif defined(__APPLE__)
+extern const NamedResultMethods named_result_methods __asm__("__ZN6nr20037network20named_table_006ecd38E") = {
+#else
+extern const NamedResultMethods named_result_methods __asm__("_ZN6nr20037network20named_table_006ecd38E") = {
+#endif
     &MainNamedResultRow::empty_0041b3e0, &MainNamedResultRow::empty_0041b3f0,
     &MainNamedResultRow::reset_0053c660, &MainNamedResultRow::empty_0053c6c0,
     &MainNamedResultRow::reset_model_0053c620, &MainNamedResultRow::reset_model_slot_0053c640,

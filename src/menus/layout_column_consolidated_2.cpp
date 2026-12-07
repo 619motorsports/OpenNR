@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "layout_column_row_remove.h"
 #include "bff_tree.h"
 #include "view_tables.h"
@@ -17,7 +18,7 @@ namespace nr2003::menus {
 // Main 006074F0..00607577, 136 bytes. Keep the captured cell across both frees.
 __declspec(noinline) std::uint32_t __fastcall remove_column_cell_006074f0(void* column, void*, std::int32_t row_index) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(column);
+    const Word self = nr::platform::ptr_to_u32(column);
     const Word requested = static_cast<Word>(row_index);
     Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x18u);
     if (static_cast<std::int32_t>(requested) > 0) {
@@ -58,11 +59,11 @@ __declspec(noinline) std::uint32_t __fastcall remove_column_cell_006074f0(void* 
 // Main 00607C30..00607CFC, 205 bytes. Capture the row after the initial tree lookup.
 __declspec(noinline) std::uint32_t __fastcall remove_column_row_00607c30(void* column, void*, std::int32_t row_index) {
     using Word = std::uint32_t;
-    const Word self = reinterpret_cast<Word>(column);
+    const Word self = nr::platform::ptr_to_u32(column);
     const Word root = *reinterpret_cast<const volatile Word*>(self + 0x53u);
     Word node;
     if (root) {
-        node = reinterpret_cast<Word>(bff_minimum_0045b2b0(reinterpret_cast<ResourceNodeBase*>(root)));
+        node = nr::platform::ptr_to_u32(bff_minimum_0045b2b0(reinterpret_cast<ResourceNodeBase*>(root)));
     } else {
         volatile Word output;
         column_tree_end_00609500(reinterpret_cast<void*>(self + 0x47u), nullptr,
@@ -75,7 +76,7 @@ __declspec(noinline) std::uint32_t __fastcall remove_column_row_00607c30(void* c
         do {
             const Word payload = *reinterpret_cast<const volatile Word*>(node + 0x14u);
             remove_column_cell_006074f0(reinterpret_cast<void*>(payload), nullptr, static_cast<std::int32_t>(remaining));
-            node = reinterpret_cast<Word>(bff_successor_0045b280(reinterpret_cast<ResourceNodeBase*>(node)));
+            node = nr::platform::ptr_to_u32(bff_successor_0045b280(reinterpret_cast<ResourceNodeBase*>(node)));
         } while (node != sentinel);
     }
     Word cursor = *reinterpret_cast<const volatile Word*>(self + 0x67u);

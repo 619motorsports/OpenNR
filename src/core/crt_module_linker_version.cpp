@@ -1,3 +1,4 @@
+#include "../platform/ptr32.h"
 #include "crt_heap.h"
 
 #pragma runtime_checks("", off)
@@ -10,7 +11,7 @@ __declspec(noinline) void __cdecl crt_module_linker_version_006d0db0(std::uint32
     const auto previous = *result;
     (void)previous;
     *result = 0;
-    const Word module = reinterpret_cast<Word>(GetModuleHandleA(nullptr));
+    const Word module = nr::platform::ptr_to_u32(GetModuleHandleA(nullptr));
     if (*reinterpret_cast<const volatile std::uint16_t*>(module) != 0x5a4d) return;
     const Word offset = *reinterpret_cast<const volatile Word*>(module + 0x3cu);
     if (offset == 0) return;
