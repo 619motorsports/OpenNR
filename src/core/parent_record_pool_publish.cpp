@@ -1,6 +1,7 @@
+#include "../platform/msvc_alias.h"
 #include "parent_record_pool_publish.h"
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)
 namespace nr2003::core {

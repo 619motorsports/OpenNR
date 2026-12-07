@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_frame_decode.h"
 #include "short_model_decode.h"
 #include "x87_trig.h"
@@ -7,7 +8,7 @@
 #error The frame quaternion writer requires the extended x87 rule.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 namespace {

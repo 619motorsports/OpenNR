@@ -1,8 +1,9 @@
+#include "../platform/msvc_alias.h"
 #include "tapi_teardown.h"
 
 namespace nr2003::network {
 
-static_assert(offsetof(LINECALLSTATUS, dwCallState) == 0xC);
+NR_ASSERT_LAYOUT_32((offsetof(LINECALLSTATUS, dwCallState) == 0xC), "");
 
 std::int32_t __cdecl read_tapi_idle_state_005ca0b0(SocketObject* socket, std::uint8_t* idle) {
     alignas(DWORD) std::uint8_t status[0x1000]{};

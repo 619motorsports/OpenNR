@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_result_named_startup.h"
 #include "interface_startup.h"
 #include "network/session_result_native_construction.h"
@@ -22,29 +23,29 @@
 #pragma STDC FENV_ACCESS ON
 
 namespace nr2003::network {
-static_assert(sizeof(MainNamedResultRow) == 0x247);
-static_assert(offsetof(MainNamedResultRow, tick_interval) == 0x04);
-static_assert(offsetof(MainNamedResultRow, next_tick) == 0x0c);
-static_assert(offsetof(MainNamedResultRow, send_interval) == 0x14);
-static_assert(offsetof(MainNamedResultRow, next_send) == 0x1c);
-static_assert(offsetof(MainNamedResultRow, result_id) == 0x24);
-static_assert(offsetof(MainNamedResultRow, stage) == 0x28);
-static_assert(offsetof(MainNamedResultRow, revision) == 0x2c);
-static_assert(sizeof(MainNamedResultRow::Clock) == 0xc);
-static_assert(offsetof(MainNamedResultRow::Clock, value) == 4);
-static_assert(offsetof(MainNamedResultRow, clocks) + 3 * sizeof(MainNamedResultRow::Clock) == 0x5a);
-static_assert(offsetof(MainNamedResultRow, model_deadline) == 0x66);
-static_assert(offsetof(MainNamedResultRow, sent_revision) == 0x1e7);
+NR_ASSERT_LAYOUT_32((sizeof(MainNamedResultRow) == 0x247), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, tick_interval) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, next_tick) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, send_interval) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, next_send) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, result_id) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, stage) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, revision) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((sizeof(MainNamedResultRow::Clock) == 0xc), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow::Clock, value) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, clocks) + 3 * sizeof(MainNamedResultRow::Clock) == 0x5a), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, model_deadline) == 0x66), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainNamedResultRow, sent_revision) == 0x1e7), "");
 
 long double __cdecl result_model_time()
-    __asm__("?model_time_00509a20@physics@nr@@YAXXZ");
+    NR_MSVC_ALIAS("?model_time_00509a20@physics@nr@@YAXXZ");
 long double __cdecl named_forward_distance(std::uint32_t, std::uint32_t)
-    __asm__("?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z");
+    NR_MSVC_ALIAS("?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z");
 
 namespace {
 using IndexedResultSlot = void (MainNamedResultRow::*)(std::uint32_t);
 using ResultSlot = void (MainNamedResultRow::*)();
-static_assert(sizeof(IndexedResultSlot) == 4 && sizeof(ResultSlot) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(IndexedResultSlot) == 4 && sizeof(ResultSlot) == 4), "");
 constexpr std::uint32_t minus_one_high = 0xbff00000;
 const double count_interval = 30.0;
 const double fourth_clock_delay = 15.0;
@@ -104,7 +105,7 @@ struct NamedResultPacket {
     std::uint16_t revision;
 };
 #pragma pack(pop)
-static_assert(sizeof(NamedResultPacket) == 3);
+NR_ASSERT_LAYOUT_32((sizeof(NamedResultPacket) == 3), "");
 
 struct LocalResultModel {
     void __thiscall dispatch_0052d310(std::uint32_t, std::uint32_t, const void*, std::uint32_t);
@@ -402,10 +403,10 @@ struct NamedResultMethods {
     IndexedResultSlot second_indexed_empty;
     ResultSlot update;
 };
-static_assert(sizeof(NamedResultMethods) == 12 * sizeof(void*));
+NR_ASSERT_LAYOUT_32((sizeof(NamedResultMethods) == 12 * sizeof(void*)), "");
 
 // Main 006ECD38 stores direct method addresses.
-extern const NamedResultMethods named_result_methods __asm__("?named_table_006ecd38@network@nr2003@@3QBIB") = {
+extern const NamedResultMethods named_result_methods NR_MSVC_ALIAS("?named_table_006ecd38@network@nr2003@@3QBIB") = {
     &MainNamedResultRow::empty_0041b3e0, &MainNamedResultRow::empty_0041b3f0,
     &MainNamedResultRow::reset_0053c660, &MainNamedResultRow::empty_0053c6c0,
     &MainNamedResultRow::reset_model_0053c620, &MainNamedResultRow::reset_model_slot_0053c640,

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "socket_pool.h"
 #include "address_enumeration.h"
@@ -9,7 +10,7 @@ int __cdecl create_socket_object_005c51f0(SocketObject**, const SocketAddressLis
 int __cdecl ipv4_available_005c7d30();
 int __cdecl ipx_available_005c7e70();
 extern SocketDispatch socket_dispatch_00753118;
-static_assert(sizeof(SocketDispatch) == 0x50);
+NR_ASSERT_LAYOUT_32((sizeof(SocketDispatch) == 0x50), "");
 void check_socket_availability();
 void check_socket_dispatch_leaves();
 

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "recording_results.h"
 #include "recording_grid_internal.h"
 #include "physics/model_wear.h"
@@ -7,7 +8,7 @@
 #error Recorded race ranking requires the Clang i386 x87 compiler rule.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_RECORDING_RANK)
 namespace nr2003::server {
@@ -32,11 +33,11 @@ alignas(8) extern const std::uint8_t recorded_rank_missing_006e94b8[8] =
 
 namespace {
 struct TimeWords { std::uint32_t low, high; };
-static_assert(sizeof(TimeWords) == sizeof(double));
+NR_ASSERT_LAYOUT_32((sizeof(TimeWords) == sizeof(double)), "");
 
 template<class T>
 double read_double(const T& value) {
-    static_assert(sizeof(T) == 8);
+    NR_ASSERT_LAYOUT_32((sizeof(T) == 8), "");
     double result;
     std::memcpy(&result, &value, sizeof(result));
     return result;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_stream_formatter.h"
 #include "physics/rts_native_float_startup.h"
 #include "physics/rts_profile_locale.h"
@@ -46,12 +47,12 @@ struct FormatterFrame {
     char* text;
     std::uint32_t flags;
 };
-static_assert(sizeof(FormatterFrame) == 0x248);
-static_assert(offsetof(FormatterFrame, double_low) == 0x200);
-static_assert(offsetof(FormatterFrame, narrow) == 0x210);
-static_assert(offsetof(FormatterFrame, prefix) == 0x232);
-static_assert(offsetof(FormatterFrame, total) == 0x234);
-static_assert(offsetof(FormatterFrame, flags) == 0x244);
+NR_ASSERT_LAYOUT_32((sizeof(FormatterFrame) == 0x248), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatterFrame, double_low) == 0x200), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatterFrame, narrow) == 0x210), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatterFrame, prefix) == 0x232), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatterFrame, total) == 0x234), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatterFrame, flags) == 0x244), "");
 
 template<class T> T volatile& at(std::uintptr_t address) {
     return *reinterpret_cast<T volatile*>(address);

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "player_target_reset.h"
 #include "core/game_server_track_providers.h"
 #include "core/background_state_release.h"
@@ -138,8 +139,8 @@ template<class Bits> struct TargetProfile {
     Bits parsed_bits;
 };
 #pragma pack(pop)
-static_assert(sizeof(TargetProfile<Word>) == 0x2e);
-static_assert(sizeof(TargetProfile<std::uint64_t>) == 0x36);
+NR_ASSERT_LAYOUT_32((sizeof(TargetProfile<Word>) == 0x2e), "");
+NR_ASSERT_LAYOUT_32((sizeof(TargetProfile<std::uint64_t>) == 0x36), "");
 
 template<class Bits>
 void* make_target_profile(Byte* destination, const char* section, const char* key,

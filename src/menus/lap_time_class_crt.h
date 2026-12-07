@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 namespace nr2003::menus {
 std::uint32_t __cdecl lap_crt_bytes_to_wide_locked_006c638e(std::uint32_t, std::uint32_t, std::uint32_t);
@@ -31,7 +32,7 @@ std::uint32_t __cdecl lap_crt_bounded_wide_length_006cfa45(std::uint32_t, std::u
 struct CrtCalendar {
     std::int32_t second, minute, hour, day, month, year, weekday, year_day, daylight;
 };
-static_assert(sizeof(CrtCalendar) == 36);
+NR_ASSERT_LAYOUT_32((sizeof(CrtCalendar) == 36), "");
 std::uint32_t __cdecl lap_crt_is_daylight_time_locked_006cec76(const CrtCalendar*);
 CrtCalendar* __cdecl lap_crt_utc_calendar_006cae46(const std::int32_t*);
 std::uint32_t __cdecl lap_crt_calendar_to_epoch_006cef83(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);

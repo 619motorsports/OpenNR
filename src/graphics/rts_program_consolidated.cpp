@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_program_profile_native.h"
 #include "network/rts_options_profile.h"
 #include "network/rts_message_format.h"
@@ -17,7 +18,7 @@ struct Link {
     std::uint8_t* volatile entry;
     Link* volatile next;
 };
-static_assert(sizeof(Link) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(Link) == 8), "");
 
 std::uint32_t length(const char* text) {
     const volatile char* cursor = text;

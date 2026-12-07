@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_curve_math.h"
 #include "game_server_model_prepare.h"
 #include "game_server_track_model_update.h"
@@ -8,7 +9,7 @@
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
@@ -17,12 +18,12 @@ extern std::uint8_t main_zero_state_00761000[0x84f000];
 // source declarations are void because their callers recover ST0 separately.
 long double __cdecl race_neighbor_pair_wrap(
     std::uint32_t,
-    std::uint32_t) __asm__("?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
+    std::uint32_t) NR_MSVC_ALIAS("?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
 long double __thiscall
-race_neighbor_default_path_limit(void *, void *, std::uint32_t) __asm__(
-    "?limit_00527560@TrackPairDefault@core@nr2003@@QAEXPAXI@Z");
-long double __thiscall race_neighbor_default_path_scale(void *, void *) __asm__(
-    "?scale_00527970@TrackPairDefault@core@nr2003@@QAEXPAX@Z");
+race_neighbor_default_path_limit(void *, void *, std::uint32_t) NR_MSVC_ALIAS(
+    "?limit_00527560@TrackPairDefault@core@nr2003@@QAENPAXI@Z");
+long double __thiscall race_neighbor_default_path_scale(void *, void *) NR_MSVC_ALIAS(
+    "?scale_00527970@TrackPairDefault@core@nr2003@@QAENPAX@Z");
 
 namespace {
 using Byte = std::uint8_t;
@@ -401,7 +402,7 @@ struct NonAICarMethods {
   decltype(&secondary_accept_0051d1a0) secondary_accept;
   decltype(&query_first_00408f70) query_first, query_second;
 };
-static_assert(sizeof(NonAICarMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(NonAICarMethods) == 0x48), "");
 
 constexpr NonAICarMethods non_ai_car_methods_006f48f8{
     non_ai_enter_0051d6b0,
@@ -467,7 +468,7 @@ struct DoneForSessionMethods {
   decltype(&secondary_accept_0051d1a0) secondary_accept;
   decltype(&query_first_00408f70) query_first, query_second;
 };
-static_assert(sizeof(DoneForSessionMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(DoneForSessionMethods) == 0x48), "");
 
 constexpr DoneForSessionMethods done_for_session_methods_006f4820{
     done_enter_0051d1b0,
@@ -507,7 +508,7 @@ struct CrashStateMethods {
   decltype(&secondary_accept_0051d1a0) secondary_accept;
   decltype(&query_first_00408f70) query_first, query_second;
 };
-static_assert(sizeof(CrashStateMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(CrashStateMethods) == 0x48), "");
 
 constexpr CrashStateMethods crashing_methods_006f4868{
     enter_crashing,
@@ -565,7 +566,7 @@ Byte __thiscall garage_fast_active_00408fe0(void *, Byte *) { return 0; }
 
 using GarageStateCallback =
     decltype(&VehicleStateCallbacks::begin_garage_slow_00403720);
-static_assert(sizeof(GarageStateCallback) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(GarageStateCallback) == sizeof(Word)), "");
 
 struct GarageStateMethods {
   GarageStateCallback begin, advance, finish;
@@ -579,11 +580,11 @@ struct GarageStateMethods {
   decltype(&secondary_accept_0051d1a0) secondary_accept;
   decltype(&query_first_00408f70) query_first, query_second;
 };
-static_assert(sizeof(GarageStateMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(GarageStateMethods) == 0x48), "");
 
 // Main 006E9870 and 006E98B8 store direct addresses. Keep the COFF labels
 // used by the installers' existing DWORD-array declarations.
-extern const GarageStateMethods garage_slow_methods __asm__(
+extern const GarageStateMethods garage_slow_methods NR_MSVC_ALIAS(
     "?vehicle_state_methods_006e9870@core@nr2003@@3QBIB") = {
     &VehicleStateCallbacks::begin_garage_slow_00403720,
     &VehicleStateCallbacks::advance_garage_slow_004037a0,
@@ -605,7 +606,7 @@ extern const GarageStateMethods garage_slow_methods __asm__(
     &query_second_00408f80,
 };
 
-extern const GarageStateMethods garage_fast_methods __asm__(
+extern const GarageStateMethods garage_fast_methods NR_MSVC_ALIAS(
     "?vehicle_state_methods_006e98b8@core@nr2003@@3QBIB") = {
     &VehicleStateCallbacks::begin_garage_fast_00403800,
     &VehicleStateCallbacks::advance_garage_fast_00403870,

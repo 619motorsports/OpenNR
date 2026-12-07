@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_model_type_tree.h"
 
 #if !defined(NR2003_SESSION_TYPE_PREDICATE_X87)
@@ -71,7 +72,7 @@ void __cdecl release_session_model_type_nodes_00433970(SessionModelTypeNode** no
 // Negation keeps unordered values on the second-child route in both modes.
 #pragma STDC FENV_ACCESS ON
 std::uint32_t __thiscall SessionModelTypeNode::evaluate_00547e20(const float* values) {
-    static_assert(__LDBL_MANT_DIG__==64 && __LDBL_MAX_EXP__==16384);
+    NR_ASSERT_X87_80();
     auto* current=this;
     auto* first=current->first;
     while (first) {

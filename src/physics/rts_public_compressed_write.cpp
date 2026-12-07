@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_public_write.h"
 
 namespace nr::physics {
@@ -12,9 +13,9 @@ struct WriteCompressedScratch {
     std::uint32_t remaining;
     std::uint32_t produced;
 };
-static_assert(sizeof(WriteCompressedScratch) == 28);
-static_assert(offsetof(WriteCompressedScratch, file) == 8);
-static_assert(offsetof(WriteCompressedScratch, produced) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(WriteCompressedScratch) == 28), "");
+NR_ASSERT_LAYOUT_32((offsetof(WriteCompressedScratch, file) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(WriteCompressedScratch, produced) == 24), "");
 
 // rts.dll 100031A0, 117 bytes.
 std::uint32_t __cdecl rts_file_write_compressed_100031a0(

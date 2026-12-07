@@ -1,12 +1,13 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "context_protocol.h"
 #include "tapi_identity.h"
 #include "socket_factory.h"
 
 namespace nr2003::network {
 struct SerialDispatch { SocketDispatch prefix; const char* (__cdecl* name)(SocketObject*); };
-static_assert(sizeof(SerialDispatch) == 84);
-static_assert(offsetof(SerialDispatch, name) == 0x50);
+NR_ASSERT_LAYOUT_32((sizeof(SerialDispatch) == 84), "");
+NR_ASSERT_LAYOUT_32((offsetof(SerialDispatch, name) == 0x50), "");
 extern SocketObject serial_objects_00f575b4[4];
 extern std::uint8_t serial_storage_00f575e8[4 * 0xACD];
 extern std::uint8_t serial_devices_00f5a120[4][0x31];

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "task_scheduler.h"
 
@@ -15,7 +16,7 @@ struct TaskClockDevice {
                                  void* output, std::uint32_t output_size, std::uint32_t* bytes);
 };
 
-static_assert(sizeof(TaskClockDevice) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(TaskClockDevice) == 4), "");
 
 extern std::uint8_t cpu_calibrated_00f72750;
 extern std::uint8_t cpu_driver_00f72760;

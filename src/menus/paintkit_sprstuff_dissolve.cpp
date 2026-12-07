@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_sprstuff_modes.h"
 
 #include "paintkit_play50_dispatch.h"
@@ -18,7 +19,7 @@ struct DamagePacket {
     Word id, selector;
     Int left, top, right, bottom;
 };
-static_assert(sizeof(DamagePacket) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(DamagePacket) == 0x24), "");
 
 void notifyDamage(const ModeRasterWork& work, Int left, Int top, Int right, Int bottom) {
     if ((work.channels & suppressDamage) || !work.host) return;

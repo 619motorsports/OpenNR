@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "renderer_triangles.h"
 #include <intrin.h>
 
@@ -338,7 +339,7 @@ void* triangle_fan_table_006f885c[7] = {
     reinterpret_cast<void*>(visit_triangle_fan_005de4b0)
 };
 
-static_assert(sizeof(triangle_strip_table_006f8840) == 28);
-static_assert(sizeof(triangle_fan_table_006f885c) == 28);
+NR_ASSERT_LAYOUT_32((sizeof(triangle_strip_table_006f8840) == 28), "");
+NR_ASSERT_LAYOUT_32((sizeof(triangle_fan_table_006f885c) == 28), "");
 
 }

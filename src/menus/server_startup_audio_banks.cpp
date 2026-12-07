@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "startup_audio_bank_lifecycle.h"
 #include "wave_factory.h"
 #include "sound_curves.h"
@@ -83,14 +84,14 @@ struct SoundResourceDescriptor {
     std::uint32_t scale_bits;
 };
 #pragma pack(pop)
-static_assert(sizeof(SoundResourceDescriptor) == 9);
+NR_ASSERT_LAYOUT_32((sizeof(SoundResourceDescriptor) == 9), "");
 
 constexpr char sound_variant_section_0074fbf0[] = "Sound";
 constexpr char sound_variant_key_0074fbdc[] = "interpolationValue";
 constexpr auto sound_variant_profile_offset = 0x00d8b398 - 0x00760000;
 constexpr auto sound_variant_description_offset = 0x00d8b471 - 0x00760000;
-static_assert(sound_variant_profile_offset + sizeof(core::SeriesIntegerProfile) <= sizeof server_zero_state_00760000);
-static_assert(sound_variant_description_offset + sizeof(char) <= sizeof server_zero_state_00760000);
+NR_ASSERT_LAYOUT_32((sound_variant_profile_offset + sizeof(core::SeriesIntegerProfile) <= sizeof server_zero_state_00760000), "");
+NR_ASSERT_LAYOUT_32((sound_variant_description_offset + sizeof(char) <= sizeof server_zero_state_00760000), "");
 
 core::SeriesIntegerProfile& sound_variant_profile_00d8b398() {
     return *reinterpret_cast<core::SeriesIntegerProfile*>(server_zero_state_00760000 + sound_variant_profile_offset);
@@ -116,8 +117,8 @@ constexpr SoundResourceDescriptor sound_resource_descriptors_006f5b28[] = {
     {"backfire_ext", 0, 0x3f800000u}, {"backfire2_ext", 0, 0x3f800000u},
     {"backfire3_ext", 0, 0x3f800000u}, {"backfire4_ext", 0, 0x3f800000u}, {"blimp_cam", 1, 0x3f800000u}
 };
-static_assert(sizeof sound_resource_descriptors_006f5b28 / sizeof(SoundResourceDescriptor) ==
-    menus::sound_bank_startup::resource_count);
+NR_ASSERT_LAYOUT_32((sizeof sound_resource_descriptors_006f5b28 / sizeof(SoundResourceDescriptor) ==
+    menus::sound_bank_startup::resource_count), "");
 }
 
 void __fastcall select_sound_decoder_004e9820(menus::SoundBuffer*, void*, std::uint32_t);
@@ -135,7 +136,7 @@ using menus::SoundBuffer;
 using menus::SoundCurvePoint;
 
 struct NeutralSoundCurve { const void* const* table; };
-static_assert(sizeof(NeutralSoundCurve) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(NeutralSoundCurve) == 4), "");
 
 const float curve_zero_006e9454 = 0.0f;
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "profile_workflow.h"
 
@@ -8,7 +9,7 @@ extern std::uint8_t layout_text_catalog_00f72794[];
 
 // Three native stack words shared with the record constructors.
 struct LayoutCursor { std::uint32_t base, current, count; };
-static_assert(sizeof(LayoutCursor) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(LayoutCursor) == 12), "");
 
 std::uint8_t __fastcall activate_cached_view_005fb8e0(void*, void*);
 void __fastcall deactivate_cached_view_005fba20(void*, void*);

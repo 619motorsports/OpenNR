@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -44,12 +45,12 @@ struct DxgSceneEffect {
     DxgSceneVector saved_position;
 };
 #pragma pack(pop)
-static_assert(sizeof(DxgScenePoint) == 16 && sizeof(DxgScenePoints) == 16);
-static_assert(sizeof(DxgSceneEffectRecord) == 0x6f && offsetof(DxgSceneEffectRecord, name) == 0x25 &&
-              offsetof(DxgSceneEffectRecord, next) == 0x6b);
-static_assert(sizeof(DxgSceneEffect) == 0x7b && offsetof(DxgSceneEffect, users) == 0x25 &&
+NR_ASSERT_LAYOUT_32((sizeof(DxgScenePoint) == 16 && sizeof(DxgScenePoints) == 16), "");
+NR_ASSERT_LAYOUT_32((sizeof(DxgSceneEffectRecord) == 0x6f && offsetof(DxgSceneEffectRecord, name) == 0x25 &&
+              offsetof(DxgSceneEffectRecord, next) == 0x6b), "");
+NR_ASSERT_LAYOUT_32((sizeof(DxgSceneEffect) == 0x7b && offsetof(DxgSceneEffect, users) == 0x25 &&
               offsetof(DxgSceneEffect, flare_strength) == 0x3d && offsetof(DxgSceneEffect, points) == 0x5d &&
-              offsetof(DxgSceneEffect, saved_view) == 0x6e);
+              offsetof(DxgSceneEffect, saved_view) == 0x6e), "");
 
 struct DxgSurfacePixel { std::uint8_t blue, green, red, alpha; };
 struct DxgSurfacePosition { std::uint32_t column, row; };
@@ -65,7 +66,7 @@ struct DxgSurfaceFormat {
     void (__stdcall* write_many)(std::uint8_t*, std::uint32_t, const DxgSurfaceBatch*);
     void (__stdcall* write_one)(std::uint8_t*, std::uint32_t, std::uint32_t, std::uint32_t, const DxgSurfacePixel*);
 };
-static_assert(sizeof(DxgSurfacePixel) == 4 && sizeof(DxgSurfaceBatch) == 12 && sizeof(DxgSurfaceFormat) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(DxgSurfacePixel) == 4 && sizeof(DxgSurfaceBatch) == 12 && sizeof(DxgSurfaceFormat) == 20), "");
 
 const volatile void* __stdcall find_dxg_surface_format_1003a0b0(std::uint32_t);
 

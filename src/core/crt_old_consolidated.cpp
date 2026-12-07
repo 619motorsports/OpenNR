@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_heap_resize.h"
 #include "crt_memory.h"
 #include "crt_error_text.h"
@@ -86,7 +87,7 @@ extern "C" __declspec(allocate(".data$00")) CrtErrorRecord crt_error_table_0075d
     {252, crt_error_text_00758d60},
     {255, crt_error_text_00700020},
 };
-static_assert(sizeof(crt_error_table_0075da88) == 0x90);
+NR_ASSERT_LAYOUT_32((sizeof(crt_error_table_0075da88) == 0x90), "");
 
 __declspec(allocate(".data$01")) CrtOldSmallHeader crt_old_small_header_0075db18{
     &crt_old_small_header_0075db18,

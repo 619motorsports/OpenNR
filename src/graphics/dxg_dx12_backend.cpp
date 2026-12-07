@@ -1,5 +1,6 @@
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#include "../platform/msvc_alias.h"
 #endif
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -158,7 +159,7 @@ struct D3D8AdapterIdentifier {
     DWORD WHQLLevel;
 };
 #pragma pack(pop)
-static_assert(sizeof(D3D8AdapterIdentifier) == 0x42c);
+NR_ASSERT_LAYOUT_32((sizeof(D3D8AdapterIdentifier) == 0x42c), "");
 
 struct D3D8PresentParameters {
     UINT BackBufferWidth;
@@ -175,7 +176,7 @@ struct D3D8PresentParameters {
     UINT FullScreen_RefreshRateInHz;
     UINT FullScreen_PresentationInterval;
 };
-static_assert(sizeof(D3D8PresentParameters) == 0x34);
+NR_ASSERT_LAYOUT_32((sizeof(D3D8PresentParameters) == 0x34), "");
 
 struct D3D8SurfaceDesc {
     D3DFORMAT Format;
@@ -187,7 +188,7 @@ struct D3D8SurfaceDesc {
     UINT Width;
     UINT Height;
 };
-static_assert(sizeof(D3D8SurfaceDesc) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(D3D8SurfaceDesc) == 0x20), "");
 
 struct D3D8Caps {
     D3DDEVTYPE DeviceType;
@@ -244,7 +245,7 @@ struct D3D8Caps {
     DWORD PixelShaderVersion;
     float MaxPixelShaderValue;
 };
-static_assert(sizeof(D3D8Caps) == 0xd4);
+NR_ASSERT_LAYOUT_32((sizeof(D3D8Caps) == 0xd4), "");
 
 // ---------------------------------------------------------------------------
 // Constant buffer layouts matching src/graphics/shaders/common.hlsli (b0..b3)
@@ -259,7 +260,7 @@ struct alignas(16) FrameCBData {
     float gFogColor[4];
     float gViewportParams[4];
 };
-static_assert(sizeof(FrameCBData) == 320);
+NR_ASSERT_LAYOUT_32((sizeof(FrameCBData) == 320), "");
 
 struct alignas(16) LightMaterialCBData {
     float gLightDir[4];
@@ -270,7 +271,7 @@ struct alignas(16) LightMaterialCBData {
     std::uint32_t gStageConfig[4];
     float gTextureFactor[4];
 };
-static_assert(sizeof(LightMaterialCBData) == 112);
+NR_ASSERT_LAYOUT_32((sizeof(LightMaterialCBData) == 112), "");
 
 struct alignas(16) EffectCBData {
     float gEnvRotate[16];
@@ -279,7 +280,7 @@ struct alignas(16) EffectCBData {
     float gBumpLumParams[4];
     float gShadowColor[4];
 };
-static_assert(sizeof(EffectCBData) == 128);
+NR_ASSERT_LAYOUT_32((sizeof(EffectCBData) == 128), "");
 
 struct alignas(16) DynLightCBData {
     float gMatLightmapOrientationT[16];
@@ -287,7 +288,7 @@ struct alignas(16) DynLightCBData {
     float gDynFadeParams[4];
     float gDynScaleParams[4];
 };
-static_assert(sizeof(DynLightCBData) == 112);
+NR_ASSERT_LAYOUT_32((sizeof(DynLightCBData) == 112), "");
 
 struct alignas(16) XeGTAOCBData {
     float gProjParams[4];      // x = 1/P00, y = 1/P11, z = P22, w = P32
@@ -296,7 +297,7 @@ struct alignas(16) XeGTAOCBData {
     float gQualityParams[4];   // x = sliceCount, y = stepsPerSlice, z = thinOccluderComp, w = frameIndex
     float gDenoiseParams[4];   // x = blurBeta, y = depthSensitivity, z = aoStrength, w = maxFadeDist
 };
-static_assert(sizeof(XeGTAOCBData) == 80);
+NR_ASSERT_LAYOUT_32((sizeof(XeGTAOCBData) == 80), "");
 
 struct alignas(16) RtReflectCBData {
     float gMatViewProject[16];
@@ -308,7 +309,7 @@ struct alignas(16) RtReflectCBData {
     float gPrefilterParams[4];
     float gBlurDir[4];
 };
-static_assert(sizeof(RtReflectCBData) == 176);
+NR_ASSERT_LAYOUT_32((sizeof(RtReflectCBData) == 176), "");
 
 struct alignas(16) SmaaCBData {
     float gRtMetrics[4];       // (1/W, 1/H, W, H)
@@ -316,7 +317,7 @@ struct alignas(16) SmaaCBData {
     float gReprojParams[4];    // x = weightScale (30), y = maxBlend (0.5 or 0.0), z = clampGamma (1.25), w = 0
     float gCurrToPrevClip[16]; // row_major inv(currViewProj) * prevViewProj
 };
-static_assert(sizeof(SmaaCBData) == 112);
+NR_ASSERT_LAYOUT_32((sizeof(SmaaCBData) == 112), "");
 
 constexpr UINT kRtReflectSize = 256u;
 

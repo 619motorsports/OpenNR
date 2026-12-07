@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_wrap.h"
 #include "server_flag_rule_common.h"
 #include "x87_trig.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 extern std::uint8_t track_response_first_00bdaa4c[];
@@ -138,7 +139,7 @@ struct ClockMethods {
   Rule(__thiscall *session_gate)(Rule *);
   RuleLane issue;
 };
-static_assert(sizeof(ClockMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(ClockMethods) == 0x48), "");
 const ClockMethods *clock_methods(const Rule *self) {
   return field<const ClockMethods *>(self, 0);
 }

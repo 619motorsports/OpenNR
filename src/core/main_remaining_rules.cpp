@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../menus/layout_controls.h"
 #include "../network/session_result_native_construction.h"
 #include "../physics/model_damage_totals.h"
@@ -19,14 +20,14 @@ namespace nr::physics {
 
 // Clang requires free functions for naked bodies. Bind them to the member
 // symbols.
-std::int32_t __thiscall pit_lane_count_00536160(PitLaneMap *) __asm__(
+std::int32_t __thiscall pit_lane_count_00536160(PitLaneMap *) NR_MSVC_ALIAS(
     "?count_00536160@PitLaneMap@physics@nr@@QAEHXZ");
 std::uint8_t __thiscall
-contains_range_00536510(PitLaneMap *, float, std::int32_t) __asm__(
+contains_range_00536510(PitLaneMap *, float, std::int32_t) NR_MSVC_ALIAS(
     "?contains_range_00536510@PitLaneMap@physics@nr@@QAEEMH@Z");
 std::uint8_t __thiscall find_directional_segment_005365c0(
     PitLaneMap *, const void *,
-    std::int32_t *) __asm__("?find_directional_segment_005365c0@PitLaneMap@"
+    std::int32_t *) NR_MSVC_ALIAS("?find_directional_segment_005365c0@PitLaneMap@"
                             "physics@nr@@QAEEPBXPAH@Z");
 
 // Main [00536510, 00536579): raw wrapped index, and a separate argument-home
@@ -121,15 +122,15 @@ extern unsigned char main_zero_state_00761000[0x84f000];
 
 long double __cdecl remaining_rules_track_wrap(
     std::uint32_t,
-    std::uint32_t) __asm__("?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
+    std::uint32_t) NR_MSVC_ALIAS("?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
 long double __cdecl
-remaining_rules_model_time() __asm__("?model_time_00509a20@physics@nr@@YAXXZ");
+remaining_rules_model_time() NR_MSVC_ALIAS("?model_time_00509a20@physics@nr@@YAXXZ");
 long double __cdecl
-remaining_track_length() __asm__("?track_length_00516e1a@physics@nr@@YAMXZ");
+remaining_track_length() NR_MSVC_ALIAS("?track_length_00516e1a@physics@nr@@YAMXZ");
 long double __cdecl
-remaining_track_forward_wrap(std::uint32_t, std::uint32_t) __asm__(
+remaining_track_forward_wrap(std::uint32_t, std::uint32_t) NR_MSVC_ALIAS(
     "?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z");
-long double __cdecl remaining_track_position_wrap(std::uint32_t) __asm__(
+long double __cdecl remaining_track_position_wrap(std::uint32_t) NR_MSVC_ALIAS(
     "?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 struct StageTrackRules {
   std::uint32_t __thiscall restrict_lap_count_00415a30(std::uint32_t);
@@ -160,8 +161,8 @@ struct RuleMethods {
   Lane clear_lane;
   Test supports_lane;
 };
-static_assert(sizeof(RuleMethods) == 0x40);
-static_assert(offsetof(RuleMethods, clear_lane) == 0x38);
+NR_ASSERT_LAYOUT_32((sizeof(RuleMethods) == 0x40), "");
+NR_ASSERT_LAYOUT_32((offsetof(RuleMethods, clear_lane) == 0x38), "");
 
 template <class T> struct __attribute__((packed)) Field {
   T value;
@@ -1221,7 +1222,7 @@ struct CutMethods {
   Byte(__thiscall *session_gate)(Byte *);
   Lane issue;
 };
-static_assert(sizeof(CutMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(CutMethods) == 0x48), "");
 const CutMethods *track_cut_methods(Byte *self) {
   return cell<const CutMethods *>(self, 0).value;
 }

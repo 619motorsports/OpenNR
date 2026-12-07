@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "recording_handler_startup.h"
 #include "recording_playback_reset.h"
 #include "recording_lifecycle.h"
@@ -20,7 +21,7 @@
 #if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
 #error Recording packets require their Clang i386 compiler rule.
 #endif
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr2003::network {
 // Main 00557750..005577C1. The first three words form an optional position.
@@ -72,7 +73,7 @@ void __cdecl recording_callback_005abfa0(
 }
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
@@ -92,7 +93,7 @@ namespace {
 #pragma pack(push, 1)
 struct ModelPacketFloat { float value; };
 #pragma pack(pop)
-static_assert(sizeof(ModelPacketFloat) == 4 && alignof(ModelPacketFloat) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ModelPacketFloat) == 4 && alignof(ModelPacketFloat) == 1), "");
 
 __forceinline const volatile float& model_packet_float(const void* address) {
     return reinterpret_cast<const volatile ModelPacketFloat*>(address)->value;

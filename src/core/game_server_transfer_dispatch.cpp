@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_transfer_dispatch.h"
 #include "background_configuration_file.h"
 #include "background_state_acquire.h"
@@ -60,8 +61,8 @@ struct Scratch {
     std::uint32_t cursor,error,model,text,number,number_high,flags,output;
     char decoded[256],formatted[256];
 };
-static_assert(sizeof(Scratch)==0x220);
-static_assert(offsetof(Scratch,decoded)==32 && offsetof(Scratch,formatted)==288);
+NR_ASSERT_LAYOUT_32((sizeof(Scratch)==0x220), "");
+NR_ASSERT_LAYOUT_32((offsetof(Scratch,decoded)==32 && offsetof(Scratch,formatted)==288), "");
 using Event=void (__fastcall*)(void*,void*,std::uint32_t);
 using network::context_index_005c2e10;
 using network::submit_context_transfer_005c38b0;

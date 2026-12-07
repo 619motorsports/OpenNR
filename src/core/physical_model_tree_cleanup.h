@@ -1,11 +1,12 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "physical_model_startup.h"
 
 namespace nr2003::core {
 struct PhysicalModelTreePool {
     std::uint32_t head,base,bytes,stride;
 };
-static_assert(sizeof(PhysicalModelTreePool)==16);
+NR_ASSERT_LAYOUT_32((sizeof(PhysicalModelTreePool)==16), "");
 void* __fastcall initialize_physical_model_tree_pool_00519c50(void*);
 void __cdecl finish_physical_model_tree_pool_00519d10();
 

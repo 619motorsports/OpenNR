@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 
@@ -57,7 +58,7 @@ struct ClassModelRequest {
   std::int32_t slot;
   std::int32_t car_class;
 };
-static_assert(sizeof(ClassModelRequest) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(ClassModelRequest) == 12), "");
 
 std::uint32_t __cdecl build_class_model_filename_00428680(ClassModelRequest *,
                                                           char *, std::int32_t);
@@ -81,7 +82,7 @@ struct ClassModelRequest {
   std::int32_t slot;
   std::int32_t car_class;
 };
-static_assert(sizeof(ClassModelRequest) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(ClassModelRequest) == 12), "");
 
 std::uint32_t __cdecl build_class_model_filename_00428680(ClassModelRequest *,
                                                           char *, std::int32_t);

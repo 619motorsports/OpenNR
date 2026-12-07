@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_play50_dispatch.h"
 
 #include <algorithm>
@@ -196,7 +197,7 @@ private:
     Dispatch* parent_ = nullptr;
 };
 
-static_assert(sizeof(DataTableSubscriber) == 0x08);
+NR_ASSERT_LAYOUT_32((sizeof(DataTableSubscriber) == 0x08), "");
 
 } // namespace
 

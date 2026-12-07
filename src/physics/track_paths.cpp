@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstring>
 #include "coefficient_loader.h"
 #include "runtime/rts.h"
@@ -21,7 +22,7 @@ std::uint8_t* volatile track_notify_rows_007483e0 =
     server_zero_state_00760000 + (0x00b8e290 - 0x00760000);
 
 namespace {
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 constexpr std::uint8_t* path_state(std::uint32_t address) {
     return server_zero_state_00760000 + (address - 0x00760000);
@@ -492,8 +493,8 @@ struct TrackGrooveDescriptor {
     double* columns[5];
 };
 #pragma pack(pop)
-static_assert(sizeof(TrackRaceLineDescriptor) == 0x34);
-static_assert(sizeof(TrackGrooveDescriptor) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(TrackRaceLineDescriptor) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(TrackGrooveDescriptor) == 0x30), "");
 
 using TextureTable = void* const volatile*;
 TextureTable texture_table(void* object) {

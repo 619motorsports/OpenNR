@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "model_row_condition.h"
 #include "game_main.h"
 #include "crt_curve_math.h"
@@ -97,7 +98,7 @@ struct ProtectedWear {
     Word* volatile key;
 };
 #pragma pack(pop)
-static_assert(sizeof(ProtectedWear) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(ProtectedWear) == 12), "");
 
 template<class T = Word>
 volatile T& field(const void* base, Word offset = 0) {

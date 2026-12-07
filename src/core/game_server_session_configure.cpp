@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "game_server_session_configure.h"
 #include "game_main.h"
@@ -478,7 +479,7 @@ struct ConfigurationScratch {
   Word first;
   IntegerPair second;
 };
-static_assert(sizeof(ConfigurationScratch) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(ConfigurationScratch) == 12), "");
 
 __attribute__((always_inline)) inline long double
 load_signed_word(const volatile Word &source) {

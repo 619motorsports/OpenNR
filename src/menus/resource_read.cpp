@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "resource_objects.h"
 #include "bff_tree.h"
 #include "runtime/rts.h"
@@ -68,7 +69,7 @@ struct BffParseEntry {
     std::int32_t (__cdecl* parse)(void*, unsigned long, unsigned long, long, ::PapyFile*);
 };
 
-static_assert(sizeof(BffParseEntry) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(BffParseEntry) == 8), "");
 BffParseEntry bff_parse_table_00755e2c[3] = {
     {0x50464844, parse_bff_header_005f9ad0},
     {0x50464744, parse_bff_glyphs_005f9b30},

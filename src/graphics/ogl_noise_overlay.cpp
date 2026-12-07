@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_noise_overlay.h"
 #include "ogl_noise_overlay_internal.h"
 #include <Windows.h>
@@ -8,7 +9,7 @@
 #error The noise coordinate helper requires Clang i386 strict80.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 // Win32 stack words bind directly to the real GL import in COFF.
 extern "C" __declspec(dllimport) void __stdcall ogl_noise_texcoord_words(

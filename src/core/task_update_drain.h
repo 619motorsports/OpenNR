@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "task_state_exchange.h"
 #include "../network/rts_ring.h"
@@ -12,8 +13,8 @@ extern char task_update_source_00755ce4[49];
 extern char task_update_overflow_00755d18[26];
 extern char task_update_source_00755d34[49];
 extern char task_update_cookie_00755d68[15];
-static_assert(sizeof(task_update_storage_00f726b0) == 132);
-static_assert(sizeof(TaskUpdateCallback) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(task_update_storage_00f726b0) == 132), "");
+NR_ASSERT_LAYOUT_32((sizeof(TaskUpdateCallback) == 4), "");
 
 void __cdecl initialize_game_task_updates_0056f380();
 void __cdecl set_task_state_wait_limit_005f8d10(std::int32_t);

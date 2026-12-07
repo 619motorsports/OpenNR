@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "renderer_clone_methods.h"
 #include <intrin.h>
 #include "renderer_clone.h"
@@ -22,7 +23,7 @@ void __fastcall collect_renderer_clone_coordinates_005e38c0(void* visitor, void*
         PacketEntry entries[3];
         std::uint32_t output[3];
     };
-    static_assert(sizeof(Packet) == 0x3c);
+    NR_ASSERT_LAYOUT_32((sizeof(Packet) == 0x3c), "");
 
     Packet packet{};
     const auto* const words = static_cast<const std::uint32_t*>(input);
@@ -353,9 +354,9 @@ void* renderer_clone_table_006f88b0[6] = {
     reinterpret_cast<void*>(copy_renderer_clone_graph_005dea70)
 };
 
-static_assert(sizeof(renderer_object_table_006f85f4) == 24);
-static_assert(sizeof(renderer_node_base_table_006f8824) == 28);
-static_assert(sizeof(renderer_node_table_006f8878) == 28);
-static_assert(sizeof(renderer_clone_table_006f88b0) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(renderer_object_table_006f85f4) == 24), "");
+NR_ASSERT_LAYOUT_32((sizeof(renderer_node_base_table_006f8824) == 28), "");
+NR_ASSERT_LAYOUT_32((sizeof(renderer_node_table_006f8878) == 28), "");
+NR_ASSERT_LAYOUT_32((sizeof(renderer_clone_table_006f88b0) == 24), "");
 
 }

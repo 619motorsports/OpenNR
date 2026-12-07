@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "socket_startup.h"
 
@@ -21,14 +22,14 @@ struct NetworkIpxRecord {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(NetworkIpv4Record) == 0x119);
-static_assert(offsetof(NetworkIpv4Record, address_text) == 8);
-static_assert(offsetof(NetworkIpv4Record, name) == 0x18);
-static_assert(sizeof(NetworkIpxRecord) == 0x12B);
-static_assert(offsetof(NetworkIpxRecord, ras) == 0xA);
-static_assert(offsetof(NetworkIpxRecord, network_text) == 0xE);
-static_assert(offsetof(NetworkIpxRecord, node_text) == 0x1A);
-static_assert(offsetof(NetworkIpxRecord, name) == 0x2A);
+NR_ASSERT_LAYOUT_32((sizeof(NetworkIpv4Record) == 0x119), "");
+NR_ASSERT_LAYOUT_32((offsetof(NetworkIpv4Record, address_text) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(NetworkIpv4Record, name) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(NetworkIpxRecord) == 0x12B), "");
+NR_ASSERT_LAYOUT_32((offsetof(NetworkIpxRecord, ras) == 0xA), "");
+NR_ASSERT_LAYOUT_32((offsetof(NetworkIpxRecord, network_text) == 0xE), "");
+NR_ASSERT_LAYOUT_32((offsetof(NetworkIpxRecord, node_text) == 0x1A), "");
+NR_ASSERT_LAYOUT_32((offsetof(NetworkIpxRecord, name) == 0x2A), "");
 
 extern NetworkIpv4Record ipv4_records_00f48490[6];
 extern NetworkIpxRecord ipx_records_00f48b98[2];

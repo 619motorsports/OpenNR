@@ -1,11 +1,9 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_shape.h"
 #include "physics/track_model_descriptor_startup.h"
 #include "physics/track_model_grouping_node.h"
 #include "runtime/main_loading_head.h"
-
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error Progressive descriptors require the MSVC x86 ABI.
-#endif
+#include <cstring>
 
 #pragma runtime_checks("", off)
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -99,15 +97,15 @@ struct Mesh {
   std::int32_t change_count;
   PersistentObject **changes;
 };
-static_assert(sizeof(Word) == sizeof(void *) && sizeof(Methods) == 0x18);
-static_assert(sizeof(Header) == 0x0c && offsetof(Header, refs) == 4);
-static_assert(sizeof(Modification) == 0x2c &&
+NR_ASSERT_LAYOUT_32((sizeof(Word) == sizeof(void *) && sizeof(Methods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(Header) == 0x0c && offsetof(Header, refs) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(Modification) == 0x2c &&
               offsetof(Modification, vertex_changes) == 0x14 &&
               offsetof(Modification, triangle_changes) == 0x24 &&
-              offsetof(Modification, triangles) == 0x28);
-static_assert(sizeof(Mesh) == 0x28 && offsetof(Mesh, triangles) == 0x14 &&
+              offsetof(Modification, triangles) == 0x28), "");
+NR_ASSERT_LAYOUT_32((sizeof(Mesh) == 0x28 && offsetof(Mesh, triangles) == 0x14 &&
               offsetof(Mesh, change_count) == 0x20 &&
-              offsetof(Mesh, changes) == 0x24);
+              offsetof(Mesh, changes) == 0x24), "");
 
 #define PROG_MOD_REG_NAME                                                      \
   PROG_IMAGE(modification_registration_name_007548d8,                          \
@@ -147,67 +145,49 @@ char PROG_ACTIVE_VERTICES_FORMAT[28] = "%snum_active_vertices = %d\n";
 char PROG_ACTIVE_TRIANGLES_FORMAT[29] = "%snum_active_triangles = %d\n";
 char PROG_CHANGES_FORMAT[20] = "%snum_changes = %d\n";
 
-// Modification keeps self in EDX across the RendererObject constructor.
-__declspec(naked) void *__fastcall PROG_MOD_CTOR(void *) {
-  __asm {
-        mov edx, ecx
-        call PROG_IMAGE(initialize_renderer_object_005d8c00, initialize_renderer_object_005d8710)
-#if defined(NR2003_SERVER_FOREGROUND)
-    // Unlike Main's naked provider, the current Server base is C++.
-    // Restore its stock EDX carrier from its guaranteed EAX return.
-        mov edx, eax
-#endif
-        xor eax, eax
-        mov dword ptr [edx], offset PROG_MOD_TABLE
-        mov [edx+0Ch], eax
-        mov [edx+10h], eax
-        mov [edx+14h], eax
-        mov [edx+18h], eax
-        mov [edx+1Ch], eax
-        mov [edx+20h], eax
-        mov [edx+24h], eax
-        mov [edx+28h], eax
-        mov eax, edx
-        ret
-  }
-}
-// Retain ChildNode's EDX through to the factory's copy caller.
-__declspec(naked) void *__fastcall PROG_MESH_CTOR(void *) {
-  __asm {
-        push esi
-        mov esi, ecx
-        call PROG_IMAGE(initialize_child_node_005d8d80, initialize_child_node_005d8890)
-        xor eax, eax
-        mov dword ptr [esi], offset PROG_MESH_TABLE
-        mov [esi+0Ch], eax
-        mov [esi+10h], eax
-        mov [esi+14h], eax
-        mov [esi+18h], eax
-        mov [esi+1Ch], eax
-        mov [esi+20h], eax
-        mov [esi+24h], eax
-        mov eax, esi
-        pop esi
-        ret
-  }
+void *__fastcall PROG_MOD_CTOR(void *object) {
+  PROG_IMAGE(initialize_renderer_object_005d8c00,
+             initialize_renderer_object_005d8710)(object);
+  auto *const self = static_cast<Modification *>(object);
+  self->header.methods = &PROG_MOD_TABLE;
+  self->vertex_delta = 0;
+  self->vertex_count = 0;
+  self->vertex_changes = nullptr;
+  self->vertices = nullptr;
+  self->triangle_delta = 0;
+  self->triangle_count = 0;
+  self->triangle_changes = nullptr;
+  self->triangles = nullptr;
+  return object;
 }
 
-// The factory's first push is both the allocator output and the incoming ECX
-// spill. Do not clear it, add a substitute allocation, or reload EDX.
+void *__fastcall PROG_MESH_CTOR(void *object) {
+  PROG_IMAGE(initialize_child_node_005d8d80,
+             initialize_child_node_005d8890)(object);
+  auto *const self = static_cast<Mesh *>(object);
+  self->header.methods = &PROG_MESH_TABLE;
+  self->vertices = nullptr;
+  self->indices = nullptr;
+  self->triangles = nullptr;
+  self->active_vertices = 0;
+  self->active_triangles = 0;
+  self->change_count = 0;
+  self->changes = nullptr;
+  return object;
+}
+
 #define PROG_FACTORY(name, construct, bytes)                                   \
-  __declspec(naked) void *__cdecl name() {                                     \
-    __asm push ecx __asm lea eax,                                              \
-        [esp] __asm push bytes __asm push eax __asm call _memAlloc __asm add   \
-            esp,                                                               \
-        8 __asm test eax,                                                      \
-        eax __asm jz failed __asm mov ecx, [esp] __asm test ecx,               \
-        ecx __asm jz failed __asm call construct __asm test eax,               \
-        eax __asm jz done __asm inc dword ptr[eax + 4] __asm done              \
-        : __asm pop ecx __asm ret __asm failed                                 \
-        : __asm xor eax, eax __asm pop ecx __asm ret                           \
+  void *__cdecl name() {                                                       \
+    void *raw = nullptr;                                                       \
+    if (!_memAlloc(&raw, bytes) || raw == nullptr)                             \
+      return nullptr;                                                          \
+    void *const obj = construct(raw);                                          \
+    if (obj != nullptr)                                                        \
+      ++static_cast<Header *>(obj)->refs;                                      \
+    return obj;                                                                \
   }
-PROG_FACTORY(PROG_MOD_FACTORY, PROG_MOD_CTOR, 2Ch)
-PROG_FACTORY(PROG_MESH_FACTORY, PROG_MESH_CTOR, 28h)
+PROG_FACTORY(PROG_MOD_FACTORY, PROG_MOD_CTOR, sizeof(Modification))
+PROG_FACTORY(PROG_MESH_FACTORY, PROG_MESH_CTOR, sizeof(Mesh))
 #undef PROG_FACTORY
 
 __declspec(noinline) void __fastcall PROG_MOD_DTOR(void *object) {
@@ -279,7 +259,7 @@ struct ArchiveMode {
   volatile Word mode;
 };
 #pragma pack(pop)
-static_assert(offsetof(ArchiveMode, mode) == 5);
+NR_ASSERT_LAYOUT_32((offsetof(ArchiveMode, mode) == 5), "");
 
 __declspec(noinline) Word __fastcall
 PROG_IMAGE(archive_modification_005e33a0,
@@ -406,143 +386,74 @@ PROG_IMAGE(describe_modification_005dfe90,
   PROG_END(state);
 }
 
-__declspec(naked) void __fastcall
-PROG_IMAGE(describe_mesh_005e0160, describe_mesh_005dfc70)(void *, void *,
-                                                           void *) {
-  __asm {
-        push esi
-        push edi
-        mov edi, [esp+0Ch]
-        mov esi, ecx
-        push esi
-        push edi
-        lea ecx, [esp+14h]
-        call PROG_BEGIN
-        mov ecx, [esi+0Ch]
-        test ecx, ecx
-        jz mesh_second
-        mov eax, [ecx]
-        push edi
-        call dword ptr [eax+0Ch]
-    mesh_second:
-        mov ecx, [esi+10h]
-        test ecx, ecx
-        jz mesh_third
-        mov edx, [ecx]
-        push edi
-        call dword ptr [edx+0Ch]
-    mesh_third:
-        mov ecx, [esi+14h]
-        test ecx, ecx
-        jz mesh_diagnostics
-        mov eax, [ecx]
-        push edi
-        call dword ptr [eax+0Ch]
-    mesh_diagnostics:
-        mov ecx, [esi+18h]
-        add edi, 4
-        push ecx
-        push edi
-        push offset PROG_ACTIVE_VERTICES_FORMAT
-        call PROG_DIAGNOSTIC
-        mov edx, [esi+1Ch]
-        push edx
-        push edi
-        push offset PROG_ACTIVE_TRIANGLES_FORMAT
-        call PROG_DIAGNOSTIC
-        mov eax, [esi+20h]
-        push eax
-        push edi
-        push offset PROG_CHANGES_FORMAT
-        call PROG_DIAGNOSTIC
-        add esp, 24h
-        lea ecx, [esp+0Ch]
-        call PROG_END
-        pop edi
-        pop esi
-        ret 4
-  }
+void __fastcall PROG_IMAGE(describe_mesh_005e0160, describe_mesh_005dfc70)(
+    void *object, void *edx, void *volatile description_home) {
+  auto *const context = description_home;
+  auto *const state = const_cast<void **>(&description_home);
+  auto *const self = static_cast<volatile Mesh *>(object);
+  PROG_BEGIN(state, edx, context, object);
+  describe_with_table(self->vertices, context);
+  describe_with_table(self->indices, context);
+  describe_with_table(self->triangles, context);
+  auto *const indent = static_cast<const char *>(description_indent(context));
+  PROG_DIAGNOSTIC(PROG_ACTIVE_VERTICES_FORMAT, indent,
+                  static_cast<std::int32_t>(self->active_vertices));
+  PROG_DIAGNOSTIC(PROG_ACTIVE_TRIANGLES_FORMAT, indent,
+                  static_cast<std::int32_t>(self->active_triangles));
+  PROG_DIAGNOSTIC(PROG_CHANGES_FORMAT, indent,
+                  static_cast<std::int32_t>(self->change_count));
+  PROG_END(state);
 }
 
-// Full EAX is returned even on a short-circuit; alternating call targets
-// either replace EDX with the fresh table or carry the previous callback EDX.
-__declspec(naked) Word __fastcall
-PROG_IMAGE(visit_modification_005dff20,
-           visit_modification_005dfa30)(void *, void *, void *) {
-  __asm {
-        push esi
-        push edi
-        mov edi, [esp+0Ch]
-        mov esi, ecx
-        push esi
-        mov ecx, edi
-        mov eax, [edi]
-        call dword ptr [eax+8]
-        test eax, eax
-        jnz done
-        mov ecx, [esi+18h]
-        test ecx, ecx
-        jz second
-        mov edx, [ecx]
-        push edi
-        call dword ptr [edx+10h]
-        test eax, eax
-        jnz done
-    second:
-        mov ecx, [esi+28h]
-        test ecx, ecx
-        jz done
-        mov eax, [ecx]
-        push edi
-        call dword ptr [eax+10h]
-    done:
-        pop edi
-        pop esi
-        ret 4
+Word __fastcall PROG_IMAGE(visit_modification_005dff20,
+                           visit_modification_005dfa30)(void *object, void *,
+                                                        void *visitor) {
+  using VisitSelf = Word(__fastcall *)(void *, void *, void *);
+  using VisitChild = Word(__fastcall *)(void *, void *, void *);
+  auto *const self = static_cast<Modification *>(object);
+  auto *const vtable = *reinterpret_cast<void *const *const *>(visitor);
+  if (Word r = reinterpret_cast<VisitSelf>(vtable[2])(visitor, nullptr, object))
+    return r;
+  if (self->vertices != nullptr) {
+    auto *const ct = *reinterpret_cast<void *const *const *>(self->vertices);
+    if (Word r = reinterpret_cast<VisitChild>(ct[4])(self->vertices, nullptr,
+                                                     visitor))
+      return r;
   }
+  if (self->triangles != nullptr) {
+    auto *const ct = *reinterpret_cast<void *const *const *>(self->triangles);
+    return reinterpret_cast<VisitChild>(ct[4])(self->triangles, nullptr,
+                                               visitor);
+  }
+  return 0;
 }
-__declspec(naked) Word __fastcall
-PROG_IMAGE(visit_mesh_005e01e0, visit_mesh_005dfcf0)(void *, void *, void *) {
-  __asm {
-        push esi
-        mov esi, [esp+8]
-        push edi
-        mov edi, ecx
-        mov eax, [esi]
-        push edi
-        mov ecx, esi
-        call dword ptr [eax+8]
-        test eax, eax
-        jnz done
-        mov ecx, [edi+0Ch]
-        test ecx, ecx
-        jz second
-        mov edx, [ecx]
-        push esi
-        call dword ptr [edx+10h]
-        test eax, eax
-        jnz done
-    second:
-        mov ecx, [edi+10h]
-        test ecx, ecx
-        jz third
-        mov eax, [ecx]
-        push esi
-        call dword ptr [eax+10h]
-        test eax, eax
-        jnz done
-    third:
-        mov ecx, [edi+14h]
-        test ecx, ecx
-        jz done
-        mov edx, [ecx]
-        push esi
-        call dword ptr [edx+10h]
-    done:
-        pop edi
-        pop esi
-        ret 4
+
+Word __fastcall PROG_IMAGE(visit_mesh_005e01e0, visit_mesh_005dfcf0)(
+    void *object, void *, void *visitor) {
+  using VisitSelf = Word(__fastcall *)(void *, void *, void *);
+  using VisitChild = Word(__fastcall *)(void *, void *, void *);
+  auto *const self = static_cast<Mesh *>(object);
+  auto *const vtable = *reinterpret_cast<void *const *const *>(visitor);
+  if (Word r = reinterpret_cast<VisitSelf>(vtable[2])(visitor, nullptr, object))
+    return r;
+  if (self->vertices != nullptr) {
+    auto *const ct = *reinterpret_cast<void *const *const *>(self->vertices);
+    if (Word r = reinterpret_cast<VisitChild>(ct[4])(self->vertices, nullptr,
+                                                     visitor))
+      return r;
   }
+  if (self->indices != nullptr) {
+    auto *const ct = *reinterpret_cast<void *const *const *>(self->indices);
+    if (Word r = reinterpret_cast<VisitChild>(ct[4])(self->indices, nullptr,
+                                                     visitor))
+      return r;
+  }
+  if (self->triangles != nullptr) {
+    auto *const ct = *reinterpret_cast<void *const *const *>(self->triangles);
+    return reinterpret_cast<VisitChild>(ct[4])(self->triangles, nullptr,
+                                               visitor);
+  }
+  return 0;
 }
 
 #define PROG_ALLOC_ARRAY(name)                                                 \
@@ -558,249 +469,119 @@ PROG_ALLOC_ARRAY(PROG_ALLOC_TRI)
 PROG_ALLOC_ARRAY(PROG_ALLOC_CHANGES)
 #undef PROG_ALLOC_ARRAY
 
-// Copy routines modify only the low return byte where the stock does. They
-// pass the native EDX value to virtual child copies (which are not all alike).
-__declspec(naked) bool __fastcall PROG_MOD_COPY(void *, void *, void *,
-                                                void *) {
-  __asm {
-        mov eax, [esp+8]
-        push ebx
-        mov ebx, [esp+8]
-        push ebp
-        push eax
-        push ebx
-        mov ebp, ecx
-        call PROG_COPY_BASE
-        test al, al
-        mov byte ptr [esp+0Ch], al
-        jz done
-        mov ecx, [ebp+0Ch]
-        push esi
-        mov [ebx+0Ch], ecx
-        mov edx, [ebp+10h]
-        mov [ebx+10h], edx
-        mov ecx, [ebp+1Ch]
-        mov [ebx+1Ch], ecx
-        mov edx, [ebp+20h]
-        mov [ebx+20h], edx
-        mov ecx, [ebp+14h]
-        test ecx, ecx
-        push edi
-        jz first_object
-        push dword ptr [ebp+10h]
-        call PROG_ALLOC_VERTEX
-        add esp, 4
-        mov [ebx+14h], eax
-        test eax, eax
-        jz no_vertices
-        mov edx, [ebp+10h]
-        mov esi, [ebp+14h]
-        shl edx, 2
-        mov ecx, edx
-        mov edi, eax
-        shr ecx, 2
-        rep movsd
-        jmp restore_first
-    no_vertices:
-        mov byte ptr [esp+14h], 0
-    restore_first:
-        mov al, [esp+14h]
-    first_object:
-        mov ecx, [ebp+18h]
-        test ecx, ecx
-        jz second_buffer
-        test al, al
-        jz second_buffer
-        mov edx, [esp+18h]
-        mov eax, [ecx]
-        push edx
-        call dword ptr [eax+14h]
-        test eax, eax
-        mov [ebx+18h], eax
-        jnz restore_object
-        mov byte ptr [esp+14h], al
-    restore_object:
-        mov al, [esp+14h]
-    second_buffer:
-        mov ecx, [ebp+24h]
-        test ecx, ecx
-        jz second_object
-        test al, al
-        jz second_object
-        push dword ptr [ebp+20h]
-        call PROG_ALLOC_TRI
-        add esp, 4
-        mov [ebx+24h], eax
-        test eax, eax
-        jz no_triangles
-        mov edx, [ebp+20h]
-        mov esi, [ebp+24h]
-        shl edx, 2
-        mov ecx, edx
-        mov edi, eax
-        shr ecx, 2
-        rep movsd
-        jmp restore_second
-    no_triangles:
-        mov byte ptr [esp+14h], 0
-    restore_second:
-        mov al, [esp+14h]
-    second_object:
-        mov ebp, [ebp+28h]
-        pop edi
-        test ebp, ebp
-        pop esi
-        jz done
-        test al, al
-        jz done
-        mov ecx, [esp+10h]
-        mov eax, [ebp]
-        push ecx
-        mov ecx, ebp
-        call dword ptr [eax+14h]
-        test eax, eax
-        mov [ebx+28h], eax
-        jnz copied
-        xor al, al
-        jmp done
-    copied:
-        mov al, [esp+0Ch]
-    done:
-        pop ebp
-        pop ebx
-        ret 8
+bool __fastcall PROG_MOD_COPY(void *source_obj, void *, void *dest_obj,
+                              void *context) {
+  if (!PROG_COPY_BASE(source_obj, nullptr, dest_obj, context))
+    return false;
+  auto *const src = static_cast<Modification *>(source_obj);
+  auto *const dst = static_cast<Modification *>(dest_obj);
+  dst->vertex_delta = src->vertex_delta;
+  dst->vertex_count = src->vertex_count;
+  dst->triangle_delta = src->triangle_delta;
+  dst->triangle_count = src->triangle_count;
+  bool ok = true;
+  if (src->vertex_changes != nullptr) {
+    dst->vertex_changes = PROG_ALLOC_VERTEX(src->vertex_count);
+    if (dst->vertex_changes != nullptr) {
+      std::memcpy(dst->vertex_changes, src->vertex_changes,
+                  static_cast<std::size_t>(src->vertex_count) * 4u);
+    } else {
+      ok = false;
+    }
   }
+  using CloneFn = PersistentObject *(__fastcall *)(void *, void *, void *);
+  if (ok && src->vertices != nullptr) {
+    auto *const vt = *reinterpret_cast<void *const *const *>(src->vertices);
+    dst->vertices =
+        reinterpret_cast<CloneFn>(vt[5])(src->vertices, nullptr, context);
+    if (dst->vertices == nullptr)
+      ok = false;
+  }
+  if (ok && src->triangle_changes != nullptr) {
+    dst->triangle_changes = PROG_ALLOC_TRI(src->triangle_count);
+    if (dst->triangle_changes != nullptr) {
+      std::memcpy(dst->triangle_changes, src->triangle_changes,
+                  static_cast<std::size_t>(src->triangle_count) * 4u);
+    } else {
+      ok = false;
+    }
+  }
+  if (ok && src->triangles != nullptr) {
+    auto *const vt = *reinterpret_cast<void *const *const *>(src->triangles);
+    dst->triangles =
+        reinterpret_cast<CloneFn>(vt[5])(src->triangles, nullptr, context);
+    if (dst->triangles == nullptr)
+      ok = false;
+  }
+  return ok;
 }
 
-__declspec(naked) bool __fastcall PROG_MESH_COPY(void *, void *, void *,
-                                                 void *) {
-  __asm {
-        push ebx
-        mov ebx, [esp+0Ch]
-        push ebp
-        push esi
-        push edi
-        mov edi, [esp+14h]
-        push ebx
-        push edi
-        mov ebp, ecx
-        call PROG_COPY_BASE
-        test al, al
-        mov byte ptr [esp+18h], al
-        jz done
-        mov ecx, [ebp+18h]
-        mov [edi+18h], ecx
-        mov edx, [ebp+1Ch]
-        mov [edi+1Ch], edx
-        mov ecx, [ebp+20h]
-        mov [edi+20h], ecx
-        mov ecx, [ebp+0Ch]
-        test ecx, ecx
-        jz second
-        mov edx, [ecx]
-        push ebx
-        call dword ptr [edx+14h]
-        test eax, eax
-        mov [edi+0Ch], eax
-        jnz restore_first
-        mov byte ptr [esp+18h], al
-    restore_first:
-        mov al, [esp+18h]
-    second:
-        mov ecx, [ebp+10h]
-        test ecx, ecx
-        jz third
-        test al, al
-        jz third
-        mov eax, [ecx]
-        push ebx
-        call dword ptr [eax+14h]
-        test eax, eax
-        mov [edi+10h], eax
-        jnz restore_second
-        mov byte ptr [esp+18h], al
-    restore_second:
-        mov al, [esp+18h]
-    third:
-        mov ecx, [ebp+14h]
-        test ecx, ecx
-        jz changes
-        test al, al
-        jz changes
-        mov edx, [ecx]
-        push ebx
-        call dword ptr [edx+14h]
-        test eax, eax
-        mov [edi+14h], eax
-        jnz restore_third
-        mov byte ptr [esp+18h], al
-    restore_third:
-        mov al, [esp+18h]
-    changes:
-        mov ecx, [ebp+24h]
-        test ecx, ecx
-        jz done
-        test al, al
-        jz done
-        push dword ptr [ebp+20h]
-        call PROG_ALLOC_CHANGES
-        add esp, 4
-        mov [edi+24h], eax
-        test eax, eax
-        jz failed
-        mov eax, [ebp+20h]
-        xor esi, esi
-        test eax, eax
-        jle copied
-    copy_change:
-        mov ecx, [ebp+24h]
-        push ebx
-        mov ecx, [ecx+esi*4]
-        mov edx, [ecx]
-        call dword ptr [edx+14h]
-        mov ecx, [edi+24h]
-        mov [ecx+esi*4], eax
-        mov edx, [edi+24h]
-        cmp dword ptr [edx+esi*4], 0
-        jz failed
-        mov eax, [ebp+20h]
-        inc esi
-        cmp esi, eax
-        jl copy_change
-    copied:
-        mov al, [esp+18h]
-    done:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret 8
-    failed:
-        xor al, al
-        jmp done
+bool __fastcall PROG_MESH_COPY(void *source_obj, void *, void *dest_obj,
+                               void *context) {
+  if (!PROG_COPY_BASE(source_obj, nullptr, dest_obj, context))
+    return false;
+  auto *const src = static_cast<Mesh *>(source_obj);
+  auto *const dst = static_cast<Mesh *>(dest_obj);
+  dst->active_vertices = src->active_vertices;
+  dst->active_triangles = src->active_triangles;
+  dst->change_count = src->change_count;
+  bool ok = true;
+  using CloneFn = PersistentObject *(__fastcall *)(void *, void *, void *);
+  if (src->vertices != nullptr) {
+    auto *const vt = *reinterpret_cast<void *const *const *>(src->vertices);
+    dst->vertices =
+        reinterpret_cast<CloneFn>(vt[5])(src->vertices, nullptr, context);
+    if (dst->vertices == nullptr)
+      ok = false;
   }
+  if (ok && src->indices != nullptr) {
+    auto *const vt = *reinterpret_cast<void *const *const *>(src->indices);
+    dst->indices =
+        reinterpret_cast<CloneFn>(vt[5])(src->indices, nullptr, context);
+    if (dst->indices == nullptr)
+      ok = false;
+  }
+  if (ok && src->triangles != nullptr) {
+    auto *const vt = *reinterpret_cast<void *const *const *>(src->triangles);
+    dst->triangles =
+        reinterpret_cast<CloneFn>(vt[5])(src->triangles, nullptr, context);
+    if (dst->triangles == nullptr)
+      ok = false;
+  }
+  if (ok && src->changes != nullptr) {
+    dst->changes = static_cast<PersistentObject **>(
+        PROG_ALLOC_CHANGES(static_cast<Word>(src->change_count)));
+    if (dst->changes == nullptr)
+      return false;
+    for (std::int32_t i = 0; i < src->change_count; ++i) {
+      auto *const ch = src->changes[i];
+      auto *const vt = *reinterpret_cast<void *const *const *>(ch);
+      dst->changes[i] = reinterpret_cast<CloneFn>(vt[5])(ch, nullptr, context);
+      if (dst->changes[i] == nullptr)
+        return false;
+    }
+  }
+  return ok;
 }
 
-// On a hit preserve lookup EAX directly; on a miss pass the factory's EDX to
-// the copy provider and test its AL, not all of EAX. Reload the insert table.
 #define PROG_CLONE(name, factory, copy)                                        \
-  __declspec(naked) void *__fastcall name(void *, void *, void *){             \
-    __asm push ebx __asm push esi __asm mov esi,                               \
-    [esp + 0Ch] __asm mov ebx,                                                 \
-    ecx __asm push ebx __asm mov ecx,                                          \
-    esi __asm mov eax,                                                         \
-    [esi] __asm call dword ptr[eax + 0Ch] __asm test eax,                      \
-    eax __asm jnz done __asm push edi __asm call factory __asm mov edi,        \
-    eax __asm test edi,                                                        \
-    edi __asm jz created __asm push esi __asm push edi __asm mov ecx,          \
-    ebx __asm call copy __asm test al,                                         \
-    al __asm push edi __asm jnz insert_copy __asm call                         \
-        PersistentObject::release __asm add esp,                               \
-    4 __asm xor edi,                                                           \
-    edi __asm jmp created __asm insert_copy : __asm mov edx,                   \
-    [esi] __asm push ebx __asm mov ecx,                                        \
-    esi __asm call dword ptr[edx + 8] __asm created : __asm mov eax,           \
-    edi __asm pop edi __asm done : __asm pop esi __asm pop ebx __asm ret 4     \
+  void *__fastcall name(void *object, void *, void *context) {                 \
+    using LookupFn = void *(__fastcall *)(void *, void *, void *);             \
+    using InsertFn = void(__fastcall *)(void *, void *, void *, void *);       \
+    auto *const vt = *reinterpret_cast<void *const *const *>(context);         \
+    if (void *existing =                                                       \
+            reinterpret_cast<LookupFn>(vt[3])(context, nullptr, object))       \
+      return existing;                                                         \
+    void *created = factory();                                                 \
+    if (created == nullptr)                                                    \
+      return nullptr;                                                          \
+    if (!copy(object, nullptr, created, context)) {                            \
+      PersistentObject::release(static_cast<PersistentObject *>(created));     \
+      return nullptr;                                                          \
+    }                                                                          \
+    auto *const vt2 = *reinterpret_cast<void *const *const *>(context);        \
+    reinterpret_cast<InsertFn>(vt2[2])(context, nullptr, object, created);     \
+    return created;                                                            \
   }
 PROG_CLONE(PROG_IMAGE(clone_modification_005dff60, clone_modification_005dfa70),
            PROG_MOD_FACTORY, PROG_MOD_COPY)
@@ -869,13 +650,13 @@ __declspec(noinline) void **__cdecl PROG_REGISTER_MESH() {
 }
 } // namespace
 
-__declspec(naked) void __cdecl PROG_IMAGE(cpp_initializer_005d89e0,
-                                          cpp_initializer_005d84f0)() {
-  __asm { jmp PROG_REGISTER_MOD }
+void __cdecl PROG_IMAGE(cpp_initializer_005d89e0,
+                        cpp_initializer_005d84f0)() {
+  (void)PROG_REGISTER_MOD();
 }
-__declspec(naked) void __cdecl PROG_IMAGE(cpp_initializer_005d8a50,
-                                          cpp_initializer_005d8560)() {
-  __asm { jmp PROG_REGISTER_MESH }
+void __cdecl PROG_IMAGE(cpp_initializer_005d8a50,
+                        cpp_initializer_005d8560)() {
+  (void)PROG_REGISTER_MESH();
 }
 } // namespace nr2003::<image>
 #pragma runtime_checks("", restore)

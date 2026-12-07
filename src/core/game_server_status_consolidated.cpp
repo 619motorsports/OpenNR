@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_status_packets.h"
 #include "../menus/audio_root.h"
 #include "../network/context_status_ratio.h"
@@ -275,7 +276,7 @@ struct PackedCarNode {
     std::uint32_t pad18;
     std::int32_t heading;
 };
-static_assert(sizeof(PackedCarNode) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(PackedCarNode) == 0x20), "");
 
 struct PackedSubgroup {
     std::int32_t mode;
@@ -286,14 +287,14 @@ struct PackedSubgroup {
     PackedCarNode* tail;
     PackedCarNode nodes[16];
 };
-static_assert(sizeof(PackedSubgroup) == 0x218);
+NR_ASSERT_LAYOUT_32((sizeof(PackedSubgroup) == 0x218), "");
 
 struct PackedPacketGroup {
     std::int32_t subgroup_count;
     PackedSubgroup subgroups[16];
     std::int32_t byte_size;
 };
-static_assert(sizeof(PackedPacketGroup) == 0x2188);
+NR_ASSERT_LAYOUT_32((sizeof(PackedPacketGroup) == 0x2188), "");
 
 void reset_race_packet_groups_005b1e90() {
     server_packet_field<std::int32_t>(race_cell(0x00e7d7bcu), 0) = 0;

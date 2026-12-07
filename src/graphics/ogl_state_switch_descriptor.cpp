@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_resource_reader_cache.h"
@@ -44,10 +45,10 @@ struct StateSwitch {
     Child volatile* volatile children;
 };
 #pragma pack(pop)
-static_assert(sizeof(StateSwitch) == 0x41 && offsetof(StateSwitch, bounds) == 0x10 &&
+NR_ASSERT_LAYOUT_32((sizeof(StateSwitch) == 0x41 && offsetof(StateSwitch, bounds) == 0x10 &&
     offsetof(StateSwitch, dispatch_selected_only) == 0x2c && offsetof(StateSwitch, state) == 0x2d &&
     offsetof(StateSwitch, period) == 0x31 && offsetof(StateSwitch, count) == 0x35 &&
-    offsetof(StateSwitch, edges) == 0x39 && offsetof(StateSwitch, children) == 0x3d);
+    offsetof(StateSwitch, edges) == 0x39 && offsetof(StateSwitch, children) == 0x3d), "");
 
 extern const void* const state_switch_methods_100663e8[17];
 const void* const state_switch_archive_100663e0[2]{

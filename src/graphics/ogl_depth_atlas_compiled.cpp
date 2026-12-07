@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_compiled_state.h"
 #include "ogl_scene_lighting.h"
@@ -120,7 +121,7 @@ __declspec(noinline) std::uint32_t __fastcall read_ogl_scalar_interface_100215a0
     void* registry, void*, void* volatile name_word, void** volatile output) {
     char name[32];
     struct Key { char name[32]; void* value; } key;
-    static_assert(sizeof(Key) == 36);
+    NR_ASSERT_LAYOUT_32((sizeof(Key) == 36), "");
     ogl_strncpy_10059c00(name, static_cast<const char*>(name_word), 32);
     auto* tree = ogl_frame_field<void*>(ogl_shader_registry_1007a660, 0);
     if (!tree) tree = static_cast<std::uint8_t*>(registry) + 0xC;
@@ -408,7 +409,7 @@ const void* const shape_primary_10066690[]{
     reinterpret_cast<const void*>(ogl_shared_exit_callback_10057a30),
     reinterpret_cast<const void*>(ogl_shared_exit_callback_10057a30),
 };
-static_assert(sizeof(shape_secondary_10066688) == 8 && sizeof(shape_primary_10066690) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(shape_secondary_10066688) == 8 && sizeof(shape_primary_10066690) == 0x48), "");
 
 void __fastcall destroy_ogl_shape_10028190(void* object) {
     auto* material = ogl_frame_field<void*>(object, 0x2C);

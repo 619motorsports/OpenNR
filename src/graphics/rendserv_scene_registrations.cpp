@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_descriptor_registry.h"
 #include "rendserv_renderer_state.h"
 #include "../core/x87_trig.h"
@@ -6,7 +7,7 @@
 #include <cstring>
 #include <new>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 class RBNodeBase {
 public:
@@ -71,16 +72,16 @@ struct VertexListStorage {
     Word data[N];
 };
 
-static_assert(sizeof(CompiledRoot) == 0x2c && offsetof(CompiledRoot, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledRoot) == 0x2c && offsetof(CompiledRoot, archive) == 8 &&
               offsetof(CompiledRoot, flags) == 0xc && offsetof(CompiledRoot, bounds) == 0x10 &&
-              offsetof(CompiledRoot, bounds_valid) == 0x28);
-static_assert(sizeof(CompiledShape) == 0x34 && offsetof(CompiledShape, child) == 0x2c &&
-              offsetof(CompiledShape, source) == 0x30);
-static_assert(sizeof(CompiledTriangles) == 0x40 && offsetof(CompiledTriangles, state) == 0x2c);
-static_assert(sizeof(CompiledVertexList) == 0x60 && offsetof(CompiledVertexList, byte_count) == 0x30 &&
-              offsetof(CompiledVertexList, link) == 0x54 && sizeof(VertexListLink) == 0x0c);
-static_assert(sizeof(VertexListStorage<5>) == 0x74 && sizeof(VertexListStorage<8>) == 0x80 &&
-              sizeof(VertexListStorage<9>) == 0x84);
+              offsetof(CompiledRoot, bounds_valid) == 0x28), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledShape) == 0x34 && offsetof(CompiledShape, child) == 0x2c &&
+              offsetof(CompiledShape, source) == 0x30), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTriangles) == 0x40 && offsetof(CompiledTriangles, state) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledVertexList) == 0x60 && offsetof(CompiledVertexList, byte_count) == 0x30 &&
+              offsetof(CompiledVertexList, link) == 0x54 && sizeof(VertexListLink) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(VertexListStorage<5>) == 0x74 && sizeof(VertexListStorage<8>) == 0x80 &&
+              sizeof(VertexListStorage<9>) == 0x84), "");
 
 template<class T>
 T* allocate_compiled() {
@@ -373,21 +374,21 @@ struct CompiledAppearance {
     AppearanceMaterial* volatile material;
 };
 
-static_assert(offsetof(AppearanceDescriptor, textures) == 0xc &&
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceDescriptor, textures) == 0xc &&
               offsetof(AppearanceDescriptor, colors) == 0x28 &&
               offsetof(AppearanceDescriptor, gloss) == 0x70 &&
               offsetof(AppearanceDescriptor, opacity) == 0x80 &&
-              offsetof(AppearanceDescriptor, flags) == 0x88);
-static_assert(sizeof(AppearancePass) == 0x88 && sizeof(AppearanceDualPass) == 0xa0 &&
-              offsetof(AppearancePass, words_0a) == 0xa && offsetof(AppearancePass, state_46) == 0x46);
-static_assert(sizeof(AppearancePassState) == 0x14 && offsetof(AppearancePassState, first) == 0xc);
-static_assert(sizeof(AppearanceMaterial) == 0xcb && offsetof(AppearanceMaterial, passes) == 8 &&
+              offsetof(AppearanceDescriptor, flags) == 0x88), "");
+NR_ASSERT_LAYOUT_32((sizeof(AppearancePass) == 0x88 && sizeof(AppearanceDualPass) == 0xa0 &&
+              offsetof(AppearancePass, words_0a) == 0xa && offsetof(AppearancePass, state_46) == 0x46), "");
+NR_ASSERT_LAYOUT_32((sizeof(AppearancePassState) == 0x14 && offsetof(AppearancePassState, first) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(AppearanceMaterial) == 0xcb && offsetof(AppearanceMaterial, passes) == 8 &&
               offsetof(AppearanceMaterial, pass_count) == 0x1c &&
               offsetof(AppearanceMaterial, states) == 0x24 && offsetof(AppearanceMaterial, colors) == 0x88 &&
-              offsetof(AppearanceMaterial, opacity) == 0xb8 && offsetof(AppearanceMaterial, blend) == 0xc4);
-static_assert(sizeof(CompiledAppearance) == 0x5c && offsetof(CompiledAppearance, named) == 0x2c &&
+              offsetof(AppearanceMaterial, opacity) == 0xb8 && offsetof(AppearanceMaterial, blend) == 0xc4), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledAppearance) == 0x5c && offsetof(CompiledAppearance, named) == 0x2c &&
               offsetof(CompiledAppearance, texture_view) == 0x34 &&
-              offsetof(CompiledAppearance, textures) == 0x38 && offsetof(CompiledAppearance, material) == 0x58);
+              offsetof(CompiledAppearance, textures) == 0x38 && offsetof(CompiledAppearance, material) == 0x58), "");
 
 struct AppearanceLinks {
     Word color;
@@ -407,9 +408,9 @@ struct AppearanceCache {
     AppearanceLinks end;
 };
 
-static_assert(sizeof(AppearanceLinks) == 0x10 && offsetof(AppearanceLinks, left) == 8 &&
-              sizeof(AppearanceCache) == 0x14 && offsetof(AppearanceCache, end) == 4);
-static_assert(sizeof(AppearanceNode) == 0x18 && offsetof(AppearanceNode, key) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(AppearanceLinks) == 0x10 && offsetof(AppearanceLinks, left) == 8 &&
+              sizeof(AppearanceCache) == 0x14 && offsetof(AppearanceCache, end) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(AppearanceNode) == 0x18 && offsetof(AppearanceNode, key) == 0x10), "");
 
 AppearanceCache appearance_cache_10042b3c;
 volatile std::uint8_t appearance_exit_guard_10042ae8;
@@ -890,10 +891,10 @@ struct CompiledPortal {
     void* volatile linked_second;
 };
 
-static_assert(offsetof(PortalDescriptor, point_count) == 0xc && offsetof(PortalDescriptor, points) == 0x14);
-static_assert(sizeof(CompiledPortal) == 0x84 && offsetof(CompiledPortal, delete_view) == 0x2c &&
+NR_ASSERT_LAYOUT_32((offsetof(PortalDescriptor, point_count) == 0xc && offsetof(PortalDescriptor, points) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledPortal) == 0x84 && offsetof(CompiledPortal, delete_view) == 0x2c &&
               offsetof(CompiledPortal, view) == 0x34 && offsetof(CompiledPortal, fields) == 0x4c &&
-              offsetof(CompiledPortal, linked_first) == 0x7c);
+              offsetof(CompiledPortal, linked_first) == 0x7c), "");
 
 extern const void* const portal_tables_10034b10[14];
 RendservDescriptorRegistration portal_descriptor_1004234c;

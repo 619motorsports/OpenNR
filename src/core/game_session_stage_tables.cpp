@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../network/session_protected_double.h"
 #include "../physics/coefficient_table.h"
 #include "../physics/damage_classification.h"
@@ -31,7 +32,7 @@
 #include <cstring>
 #include <initializer_list>
 
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr2003::session_stage {
 using Byte = std::uint8_t;
@@ -58,17 +59,17 @@ struct StageMethods {
   Flag flag;
   CarAction auxiliary;
 };
-static_assert(sizeof(StageMethods) == 40 && alignof(StageMethods) == 4);
-static_assert(offsetof(StageMethods, enter) == 0x00);
-static_assert(offsetof(StageMethods, update) == 0x04);
-static_assert(offsetof(StageMethods, dispatch) == 0x08);
-static_assert(offsetof(StageMethods, event) == 0x0c);
-static_assert(offsetof(StageMethods, pit_position) == 0x10);
-static_assert(offsetof(StageMethods, dispatch_pit_position) == 0x14);
-static_assert(offsetof(StageMethods, grid_position) == 0x18);
-static_assert(offsetof(StageMethods, lap) == 0x1c);
-static_assert(offsetof(StageMethods, flag) == 0x20);
-static_assert(offsetof(StageMethods, auxiliary) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(StageMethods) == 40 && alignof(StageMethods) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, enter) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, update) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, dispatch) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, event) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, pit_position) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, dispatch_pit_position) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, grid_position) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, lap) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, flag) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(StageMethods, auxiliary) == 0x24), "");
 
 void __fastcall dispatch_practice_00409ef0(void *, void *, Byte *);
 void __fastcall dispatch_lone_qualify_0040a3b0(void *, void *, Byte *);
@@ -236,10 +237,10 @@ void __fastcall set_lone_qualify_auxiliary_0040a410(void *, void *, Byte *);
 void __fastcall set_race_auxiliary_0040b740(void *, void *, Byte *);
 extern Byte main_zero_prefix_00760b30[0x4d0];
 extern Byte main_zero_state_00761000[0x84f000];
-long double __cdecl stage_track_wrap(Word) __asm__(
+long double __cdecl stage_track_wrap(Word) NR_MSVC_ALIAS(
     "?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 void __cdecl calculate_stage_track_frame_words(void *, Word, Word, Word)
-    __asm__("?calculate_track_frame_005f5960@physics@nr@@YAXPAXMMM@Z");
+    NR_MSVC_ALIAS("?calculate_track_frame_005f5960@physics@nr@@YAXPAXMMM@Z");
 struct StageLapRecorder {
   void __thiscall record_car_00541a30(Byte *);
 };
@@ -248,10 +249,10 @@ Byte __fastcall check_remaining_practice_time_0052e5e0(Byte *);
 Byte __cdecl compare_damage_packets_0054b280(const void *, const void *);
 long double __cdecl
 stage_pair_wrap(Word,
-                Word) __asm__("?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
+                Word) NR_MSVC_ALIAS("?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
 // Main 0040BDE0 leaves a double in ST0. The pace update discards it.
 double __thiscall
-update_stage_protected_double_0040bde0(void *, const double *) __asm__(
+update_stage_protected_double_0040bde0(void *, const double *) NR_MSVC_ALIAS(
     "?replace_0040bde0@TrackStepProtected@core@nr2003@@QAENPBX@Z");
 #endif
 

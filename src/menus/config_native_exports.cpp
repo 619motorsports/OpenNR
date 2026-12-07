@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../physics/persistent_archive.h"
 #include "../runtime/rts.h"
 #include "config_crt_data.h"
@@ -37,9 +38,9 @@ struct LoadingRecord {
     ::PersistentObject* (__cdecl* construct)();
 };
 struct ArchiveHashEntry { void* object; long key; ArchiveHashEntry* next; };
-static_assert(sizeof(PersistentBase) == 8);
-static_assert(sizeof(LoadingRecord) == 12);
-static_assert(sizeof(ArchiveHashEntry) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(PersistentBase) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(LoadingRecord) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveHashEntry) == 12), "");
 
 PersistentBase* __fastcall delete_persistent_base_004010a0(PersistentBase*, void*, std::uint32_t);
 PersistentTable const persistent_base_table_0042f2d0{pure_call_004249fe, pure_call_004249fe, delete_persistent_base_004010a0};

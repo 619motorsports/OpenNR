@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../graphics/main_model_draw_dependencies.h"
 #include "../graphics/main_model_render_selection.h"
 #include "../menus/audio_tick.h"
@@ -565,14 +566,14 @@ struct PlatformInputContext {
   void __thiscall refresh_005d2180(std::uint32_t);
 };
 #pragma pack(pop)
-static_assert(sizeof(PlatformInputDevice) == 0x262);
-static_assert(offsetof(PlatformInputDevice, axis_count) == 0xae);
-static_assert(offsetof(PlatformInputContext, count) == 0x1314);
-static_assert(offsetof(PlatformInputContext, last_poll_tick) == 0x1318);
-static_assert(offsetof(PlatformInputContext, legacy_joysticks) == 0x131c);
-static_assert(sizeof(PlatformInputContext) == 0x133c);
+NR_ASSERT_LAYOUT_32((sizeof(PlatformInputDevice) == 0x262), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlatformInputDevice, axis_count) == 0xae), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlatformInputContext, count) == 0x1314), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlatformInputContext, last_poll_tick) == 0x1318), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlatformInputContext, legacy_joysticks) == 0x131c), "");
+NR_ASSERT_LAYOUT_32((sizeof(PlatformInputContext) == 0x133c), "");
 
-static_assert(sizeof(PDevice) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(PDevice) == 4), "");
 alignas(PDevice) std::byte input_driver_00f5c570[sizeof(PDevice)]{};
 alignas(4) PlatformInputContext input_context_00f5c578{};
 
@@ -593,8 +594,8 @@ constexpr DeleteInputContext input_context_table_006f75c8[] = {
     delete_input_context_005d2c50};
 constexpr DeleteInputDevice input_device_table_006f75cc[] = {
     delete_input_device_005d2c30};
-static_assert(sizeof(input_context_table_006f75c8) == 4);
-static_assert(sizeof(input_device_table_006f75cc) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(input_context_table_006f75c8) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(input_device_table_006f75cc) == 4), "");
 
 // EDX is unused: fastcall supplies the native ECX receiver and one stack slot.
 PlatformInputContext *__fastcall
@@ -900,8 +901,8 @@ std::uint32_t __thiscall PlatformInputContext::query_buttons_005d2110(
 void __thiscall PlatformInputContext::prepare_005d1fb0() {
   std::uint32_t axes = 0;
   std::uint32_t buttons = 0;
-  static_assert(sizeof(PlatformInputDevice) ==
-                sizeof(core::PlatformInputDevice));
+  NR_ASSERT_LAYOUT_32((sizeof(PlatformInputDevice) ==
+                sizeof(core::PlatformInputDevice)), "");
   // These routines only use the supplied device record and masks.
   for (std::uint32_t i = 0; i < count; ++i)
     reinterpret_cast<core::PlatformInputDevice &>(devices[i])
@@ -1394,12 +1395,12 @@ struct BackgroundRecordSummary {
   float time, environment_time;
   std::int32_t lap_limit;
 };
-static_assert(sizeof(BackgroundRecordSummary) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(BackgroundRecordSummary) == 0x20), "");
 
 struct PublishedResultRow {
   std::uint32_t driver, time_bits, value_10, next_10, value_6, next_6;
 };
-static_assert(sizeof(PublishedResultRow) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(PublishedResultRow) == 0x18), "");
 
 struct BackgroundRecordResults {
   std::uint32_t flags;
@@ -1408,9 +1409,9 @@ struct BackgroundRecordResults {
   PublishedResultRow overall;
   PublishedResultRow drivers[48];
 };
-static_assert(sizeof(BackgroundRecordResults) == 0x4b4 &&
+NR_ASSERT_LAYOUT_32((sizeof(BackgroundRecordResults) == 0x4b4 &&
               offsetof(BackgroundRecordResults, overall) == 0x1c &&
-              offsetof(BackgroundRecordResults, drivers) == 0x34);
+              offsetof(BackgroundRecordResults, drivers) == 0x34), "");
 
 // 0053AAF0: widen the driver byte and four packed counters, keeping raw time
 // bits.
@@ -2800,7 +2801,7 @@ struct ServerWaveResource {
   std::uint32_t type;
   void *sample;
 };
-static_assert(sizeof(ServerWaveResource) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(ServerWaveResource) == 0x10), "");
 
 bool __fastcall server_wave_resource_valid_00612770(ServerWaveResource *self, void *) {
   return self->sample != nullptr;

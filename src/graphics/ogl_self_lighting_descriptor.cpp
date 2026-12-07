@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_material_light.h"
@@ -59,10 +60,10 @@ struct SelfLighting {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18);
-static_assert(sizeof(SelfLighting) == 0x57 && offsetof(SelfLighting, bounds) == 0x10 &&
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(SelfLighting) == 0x57 && offsetof(SelfLighting, bounds) == 0x10 &&
               offsetof(SelfLighting, enabled) == 0x2c && offsetof(SelfLighting, colors) == 0x2f &&
-              offsetof(SelfLighting, child) == 0x53);
+              offsetof(SelfLighting, child) == 0x53), "");
 
 extern const void* const self_lighting_methods_10066508[17];
 const void* const self_lighting_archive_10066500[2]{

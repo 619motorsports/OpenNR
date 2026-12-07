@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_model_lifetime.h"
 #include "protected_integer_lifecycle_internal.h"
 #include <cstring>
@@ -5,7 +6,7 @@
 namespace {
 template <class To, class From>
 inline To bit_cast_u32(From src) {
-    static_assert(sizeof(To) == sizeof(From));
+    NR_ASSERT_LAYOUT_32((sizeof(To) == sizeof(From)), "");
     To dst;
     std::memcpy(&dst, &src, sizeof(To));
     return dst;

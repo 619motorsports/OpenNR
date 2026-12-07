@@ -57,7 +57,7 @@ inline double call_forward_wrap(std::uint32_t first_pos, std::uint32_t second_po
 }
 
 // NR2003.exe 00401A00, 73 bytes. The model remains captured across both mode queries.
-__declspec(noinline) void __thiscall TrackNotifyModel::limit_00401a00() {
+__declspec(noinline) double __thiscall TrackNotifyModel::limit_00401a00() {
     auto* model = reinterpret_cast<std::uint8_t*>(this);
     double result;
     if (nr::physics::race_mode_005099b0() == 7 && track_session_rules_00415210()->mode_00417fc0() != 7) {
@@ -70,8 +70,7 @@ __declspec(noinline) void __thiscall TrackNotifyModel::limit_00401a00() {
         auto* rows = server_packet_field<std::uint8_t*>(rows_holder, 0);
         result = server_packet_field<float>(rows, row_index * 28u + 0x18u);
     }
-    // ABI: void-declared helper returns live floating-point value in x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 
 // NR2003.exe 0052AB30, 87 bytes. The actual incoming word becomes the raw lateral value.

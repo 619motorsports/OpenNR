@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "socket_service.h"
 #include "socket_handshake.h"
 #include <intrin.h>
@@ -41,7 +42,7 @@ int __cdecl open_socket_list_005c6d40(SocketAddressList*) {
 // NR2003.exe 005C6DD0, 226 bytes.
 __declspec(noinline) int __cdecl open_socket_005c6dd0(SOCKET* output, SocketAddressEntry* address) {
     struct Frame { u_long nonblocking; sockaddr address; } frame;
-    static_assert(sizeof(Frame) == 20 && offsetof(Frame, address) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(Frame) == 20 && offsetof(Frame, address) == 4), "");
     struct Capture {
         SocketAddressEntry* address;
         SOCKET* output;

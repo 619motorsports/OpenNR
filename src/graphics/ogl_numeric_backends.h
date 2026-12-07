@@ -1,9 +1,10 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "ogl_float_conversion.h"
 
 namespace nr::graphics {
 struct OglWord96 { std::uint32_t words[3]; };
-static_assert(sizeof(OglWord96) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(OglWord96) == 12), "");
 std::int32_t __cdecl addcarry_ogl_word_10063483(std::uint32_t, std::uint32_t, std::uint32_t*);
 std::int32_t __cdecl tailzero_ogl_words_1005f954(const OglWord96*, std::int32_t);
 std::int32_t __cdecl increment_ogl_words_1005f99d(OglWord96*, std::int32_t);

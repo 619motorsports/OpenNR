@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "track_path_geometry_dependencies.h"
 
 #include "core/x87_trig.h"
 #include "track_frame.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && sizeof(void*) == 4);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
@@ -20,7 +21,7 @@ bool __cdecl compare_track_path_range_0052edd0(float, float, float);
 #else
 namespace nr2003::core {
 long double __cdecl controls_wrap_0051700a(std::uint32_t)
-    __asm__("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
+    NR_MSVC_ALIAS("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 }
 #endif
 
@@ -43,8 +44,8 @@ struct Frame {
     float position[3];
     Word remainder[19];
 };
-static_assert(sizeof(Row) == 0x1c && offsetof(Row, controls) == 8 &&
-              offsetof(Row, lateral_offset) == 0x14 && sizeof(Frame) == 0x58);
+NR_ASSERT_LAYOUT_32((sizeof(Row) == 0x1c && offsetof(Row, controls) == 8 &&
+              offsetof(Row, lateral_offset) == 0x14 && sizeof(Frame) == 0x58), "");
 
 template<class T>
 const volatile T& live(const void* address) {

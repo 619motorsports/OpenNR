@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_resource_reader_cache.h"
@@ -32,8 +33,8 @@ struct EmptyNode {
     volatile std::uint8_t flag;
     std::byte padding[3];
 };
-static_assert(offsetof(EmptyNode, fields) == 0xc && offsetof(EmptyNode, flag) == 0x28);
-static_assert(sizeof(EmptyNode) == 0x2c);
+NR_ASSERT_LAYOUT_32((offsetof(EmptyNode, fields) == 0xc && offsetof(EmptyNode, flag) == 0x28), "");
+NR_ASSERT_LAYOUT_32((sizeof(EmptyNode) == 0x2c), "");
 
 const char* __fastcall name_empty_1002e420(void*) { return ogl_value_name_10071f6c; }
 void* __fastcall identity_empty_1002e410(void* object) { return object; }
@@ -84,7 +85,7 @@ struct AppNode {
     volatile Word payload_size;
     void* volatile child;
 };
-static_assert(offsetof(AppNode, child) == 0x38 && sizeof(AppNode) == 0x3c);
+NR_ASSERT_LAYOUT_32((offsetof(AppNode, child) == 0x38 && sizeof(AppNode) == 0x3c), "");
 
 extern const void* const app_primary_100665c0[17];
 const void* const app_reference_100665b4[2]{
@@ -199,7 +200,7 @@ struct TriangleNode {
     volatile Word count;
     volatile Word* volatile indices;
 };
-static_assert(offsetof(TriangleNode, child) == 0x2c && sizeof(TriangleNode) == 0x38);
+NR_ASSERT_LAYOUT_32((offsetof(TriangleNode, child) == 0x2c && sizeof(TriangleNode) == 0x38), "");
 
 extern const void* const strip_primary_10066b88[18];
 extern const void* const fan_primary_10066bd8[18];
@@ -270,7 +271,7 @@ struct ProgressiveMesh {
     void* volatile triangles;
     void* volatile* volatile modifications;
 };
-static_assert(offsetof(ProgressiveMesh, modifications) == 0x48 && sizeof(ProgressiveMesh) == 0x4c);
+NR_ASSERT_LAYOUT_32((offsetof(ProgressiveMesh, modifications) == 0x48 && sizeof(ProgressiveMesh) == 0x4c), "");
 
 extern const void* const progressive_mesh_primary_10066c88[18];
 const void* const progressive_mesh_secondary_10066c7c[2]{
@@ -399,7 +400,7 @@ struct ProgressiveModification {
     void* volatile second;
     void* volatile triples;
 };
-static_assert(offsetof(ProgressiveModification, triples) == 0x48 && sizeof(ProgressiveModification) == 0x4c);
+NR_ASSERT_LAYOUT_32((offsetof(ProgressiveModification, triples) == 0x48 && sizeof(ProgressiveModification) == 0x4c), "");
 
 extern const void* const progressive_mod_primary_10066cd8[17];
 const void* const progressive_mod_secondary_10066cd0[2]{
@@ -438,7 +439,7 @@ struct CompiledGeometry {
     void* volatile primitive;
     void* volatile vertices;
 };
-static_assert(offsetof(CompiledGeometry, vertices) == 0x30 && sizeof(CompiledGeometry) == 0x34);
+NR_ASSERT_LAYOUT_32((offsetof(CompiledGeometry, vertices) == 0x30 && sizeof(CompiledGeometry) == 0x34), "");
 
 extern const void* const geometry_primary_100666e0[17];
 const void* const geometry_secondary_100666d8[2]{

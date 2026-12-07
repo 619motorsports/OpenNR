@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_material_draw.h"
 #include "ogl_perspective_view.h"
@@ -95,7 +96,7 @@ namespace {
 template <std::size_t Bytes>
 void initialize_four_float_rows(std::uint8_t (&bank)[Bytes]) {
     constexpr std::uint32_t row[]{0, 0, 0, 0x3f800000};
-    static_assert(Bytes % sizeof(row) == 0);
+    NR_ASSERT_LAYOUT_32((Bytes % sizeof(row) == 0), "");
     for (std::size_t offset = 0; offset < Bytes; offset += sizeof(row)) {
         std::memcpy(bank + offset, row, sizeof(row));
     }

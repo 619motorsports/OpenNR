@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts.h"
 
 #include <cstddef>
@@ -56,11 +57,11 @@ struct SceneSlots {
 struct SceneTable { SceneSlots slots; Clone clone; };
 struct SceneBaseTable { SceneSlots slots; Pure clone; };
 struct TransformTable { SceneTable common; DirectCopy copy; };
-static_assert(sizeof(void*) == 4);
-static_assert(sizeof(SceneSlots) == 0x14);
-static_assert(sizeof(SceneTable) == 0x18);
-static_assert(sizeof(SceneBaseTable) == 0x18);
-static_assert(sizeof(TransformTable) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneSlots) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneTable) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneBaseTable) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(TransformTable) == 0x1c), "");
 
 #pragma pack(push, 1)
 template<class T> struct PackedField {
@@ -660,7 +661,7 @@ bool __fastcall copy_lod_switch_descriptor_0040c040(void* object, void* edx, voi
 }
 
 struct StateSwitchRecord { std::uint32_t words[2]; };
-static_assert(sizeof(StateSwitchRecord) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(StateSwitchRecord) == 8), "");
 
 bool __fastcall copy_state_switch_descriptor_0040c270(void* object, void* edx, void* destination, void* context) {
     if (!copy_transform_base_0040bd60(object, edx, destination, context)) return false;

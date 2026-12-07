@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_shape.h"
 #include "rts_persistent_fields.h"
 #include "track_model_descriptor_startup.h"
@@ -75,13 +76,13 @@ struct PortalMethods {
   Word(__fastcall *visit)(void *, void *, void *);
   void *(__fastcall *clone)(void *, void *, void *);
 };
-static_assert(sizeof(PortalMethods) == 0x18);
-static_assert(offsetof(PortalMethods, archive) == 0x00);
-static_assert(offsetof(PortalMethods, name) == 0x04);
-static_assert(offsetof(PortalMethods, destroy) == 0x08);
-static_assert(offsetof(PortalMethods, describe) == 0x0c);
-static_assert(offsetof(PortalMethods, visit) == 0x10);
-static_assert(offsetof(PortalMethods, clone) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(PortalMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalMethods, archive) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalMethods, name) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalMethods, destroy) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalMethods, visit) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalMethods, clone) == 0x14), "");
 extern const PortalMethods PORTAL_METHODS;
 
 namespace {
@@ -93,12 +94,12 @@ struct PortalFields {
   Word *vertex_data;
   PersistentObject *child;
 };
-static_assert(sizeof(PortalFields) == 0x18);
-static_assert(offsetof(PortalFields, ref_count) == 0x04);
-static_assert(offsetof(PortalFields, base_name) == 0x08);
-static_assert(offsetof(PortalFields, vertex_count) == 0x0c);
-static_assert(offsetof(PortalFields, vertex_data) == 0x10);
-static_assert(offsetof(PortalFields, child) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(PortalFields) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalFields, ref_count) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalFields, base_name) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalFields, vertex_count) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalFields, vertex_data) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(PortalFields, child) == 0x14), "");
 } // namespace
 
 char PORTAL_REG_TEXT[17] = "PortalDescriptor";

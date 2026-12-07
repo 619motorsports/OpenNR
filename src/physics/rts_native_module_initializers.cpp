@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if defined(NR2003_RTS_STRING_PROFILES_ONLY)
 #include "rts_profile_construction.h"
 #include "rts_profile_native_error.h"
@@ -5,7 +6,7 @@
 #include <cstdint>
 #pragma intrinsic(_ReadWriteBarrier)
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr::physics {
 #pragma pack(push, 1)
@@ -81,13 +82,13 @@ extern "C" RtsImageZero rts_image_zero;
 
 // Address declarations only, bound to actual retained strong member symbols.
 extern "C" const unsigned char rts_module_base_initialize_entry[]
-    __asm__("?initialize_rts_100127b0@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z");
+    NR_MSVC_ALIAS("?initialize_rts_100127b0@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z");
 extern "C" const unsigned char rts_module_base_uninitialize_entry[]
-    __asm__("?uninitialize_rts_10012800@SeriesProfileValue@core@nr2003@@QAEXXZ");
+    NR_MSVC_ALIAS("?uninitialize_rts_10012800@SeriesProfileValue@core@nr2003@@QAEXXZ");
 extern "C" const unsigned char rts_module_base_found_file_entry[]
-    __asm__("?set_found_in_file_rts_10002ea0@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
+    NR_MSVC_ALIAS("?set_found_in_file_rts_10002ea0@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
 extern "C" const unsigned char rts_module_base_found_command_entry[]
-    __asm__("?set_found_on_command_line_rts_10002eb0@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
+    NR_MSVC_ALIAS("?set_found_on_command_line_rts_10002eb0@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
 
 namespace nr::physics {
 namespace {
@@ -140,7 +141,7 @@ extern "C" const void* const rts_module_string192_table_100253b4[13] = {
     reinterpret_cast<const void*>(&rts_module_string192_initialize_1000fdd0),
     reinterpret_cast<const void*>(&rts_module_string192_reset_1000fe30)
 };
-static_assert(sizeof(rts_module_string192_table_100253b4) == 52);
+NR_ASSERT_LAYOUT_32((sizeof(rts_module_string192_table_100253b4) == 52), "");
 
 // RTS 10010130..10010151. Read the public flag after the destructor call.
 __declspec(noinline) void* __fastcall rts_module_string192_delete_10010130(

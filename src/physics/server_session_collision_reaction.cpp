@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_collision_contact_profile.h"
 #include "core/model_frame_lookups.h"
 #include "core/game_server_model_updates.h"
@@ -16,7 +17,7 @@
 #error The contact reaction requires the Clang i686 strict x87 profile.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 #if !defined(NR2003_MAIN_COLLISION_CONTACTS)
 namespace nr2003::server {
@@ -31,7 +32,7 @@ extern std::uint8_t contact_reaction_effects_00bef3b8[];
 #endif
 
 // Both RNG entries return the full x87 value; their linker labels differ.
-long double __cdecl contact_random_uniform(std::uint32_t) __asm__(
+long double __cdecl contact_random_uniform(std::uint32_t) NR_MSVC_ALIAS(
     COLLISION_CONTACT_PROFILE("?random_uniform_005f56b0@core@nr2003@@YAXI@Z",
                               "?server_random_uniform_005f51c0@core@nr2003@@YANI@Z"));
 

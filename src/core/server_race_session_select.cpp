@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_session_configure.h"
 #include "race_crash_providers.h"
 #include "x87_integer.h"
@@ -103,7 +104,7 @@ struct TrackControllerMethods {
     StageFlag flag;
     StageAction auxiliary;
 };
-static_assert(sizeof(TrackControllerMethods) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(TrackControllerMethods) == 0x28), "");
 
 void __fastcall enter_default_track_controller_00508d70(void*, void*, Byte* model) {
     auto* const control = reinterpret_cast<StageAuxiliaryControl*>(model + 0x61f);
@@ -156,7 +157,7 @@ struct DoneForSessionMethods {
     decltype(&false_0051ccb0) secondary_accept;
     decltype(&false_00408f70) query_first, query_second;
 };
-static_assert(sizeof(DoneForSessionMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(DoneForSessionMethods) == 0x48), "");
 
 // Server 0051CCC0: retire the current controller and publish completion damage.
 void __thiscall enter_done_for_session_0051ccc0(void*, Byte* car) {
@@ -247,7 +248,7 @@ struct NonAICarMethods {
     decltype(&false_0051ccb0) secondary_accept;
     decltype(&false_00408f70) query_first, query_second;
 };
-static_assert(sizeof(NonAICarMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(NonAICarMethods) == 0x48), "");
 
 constexpr NonAICarMethods non_ai_car_methods_006f38f8{
     non_ai_enter_0051d1c0,
@@ -294,7 +295,7 @@ struct CrashStateMethods {
     decltype(&false_0051ccb0) secondary_accept;
     decltype(&false_00408f70) query_first, query_second;
 };
-static_assert(sizeof(CrashStateMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(CrashStateMethods) == 0x48), "");
 
 constexpr CrashStateMethods crashing_methods_006f3868{
     enter_crashing,

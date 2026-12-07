@@ -474,15 +474,14 @@ std::int32_t __cdecl classify_game_view_wide_span_006d64b3(std::uint32_t kind, c
     constexpr auto options = WC_COMPOSITECHECK | WC_SEPCHARS;
     const int size = WideCharToMultiByte(codepage, options, words, count, nullptr, 0, nullptr, nullptr);
     if (!size) return 0;
-    char* bytes;
-    __try {
-        bytes = static_cast<char*>(_alloca(size));
-        std::memset(bytes, 0, size);
-    } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    char* bytes = static_cast<char*>(std::malloc(static_cast<std::size_t>(size)));
+    if (!bytes) return 0;
+    auto _free_bytes = ::nr::make_scope_exit([&]() { std::free(bytes); });
+    std::memset(bytes, 0, size);
     if (!WideCharToMultiByte(codepage, options, words, count, bytes, size, nullptr, nullptr)) return 0;
-    WORD* types;
-    __try { types = static_cast<WORD*>(_alloca((size + 1u) * sizeof(WORD))); }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    WORD* types = static_cast<WORD*>(std::malloc((size + 1u) * sizeof(WORD)));
+    if (!types) return 0;
+    auto _free_types = ::nr::make_scope_exit([&]() { std::free(types); });
     if (!locale) locale = locale_identifier_00f9f3a8;
     types[count - 1] = types[count] = 0xffff;
     const auto mapped = GetStringTypeA(locale, kind, bytes, size, types);

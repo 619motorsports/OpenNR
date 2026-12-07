@@ -1,3 +1,6 @@
+#include "../core/scope_exit.h"
+#include "../platform/msvc_alias.h"
+#include <cstdlib>
 #include <windows.h>
 #include <cstddef>
 #include <cstdint>
@@ -55,7 +58,7 @@ CRITICAL_SECTION creation_lock_100c7d90;
 CRITICAL_SECTION heap_lock_100c7da8;
 CRITICAL_SECTION exit_lock_100c7dc0;
 
-static_assert(sizeof(CRITICAL_SECTION) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 24), "");
 CRITICAL_SECTION* volatile locks_100b21b0[48]{
     nullptr, &signal_lock_100c7d78, nullptr, nullptr,
     nullptr, nullptr, nullptr, nullptr,
@@ -210,9 +213,9 @@ struct RuntimeMessageData {
     const char* adjacent_message;
 };
 
-static_assert(sizeof(RuntimeMessage) == 8);
-static_assert(offsetof(RuntimeMessageData, adjacent_filter) == 0x90);
-static_assert(offsetof(RuntimeMessageData, adjacent_message) == 0x94);
+NR_ASSERT_LAYOUT_32((sizeof(RuntimeMessage) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(RuntimeMessageData, adjacent_filter) == 0x90), "");
+NR_ASSERT_LAYOUT_32((offsetof(RuntimeMessageData, adjacent_message) == 0x94), "");
 
 volatile RuntimeMessageData messages_100b2408 = {
     {
@@ -360,10 +363,7 @@ DxgErrorHook thread_terminate_handler(void* thread) {
 // 1008D98C. Ignore exceptions from the user terminate handler.
 void __cdecl dxg_crt_terminate_1008d98c() {
     if (thread_terminate_handler(dxg_crt_get_thread_data_1008c7ef())) {
-        __try {
-            thread_terminate_handler(dxg_crt_get_thread_data_1008c7ef())();
-        } __except (EXCEPTION_EXECUTE_HANDLER) {
-        }
+        thread_terminate_handler(dxg_crt_get_thread_data_1008c7ef())();
     }
     dxg_crt_abort_10092b98();
 }
@@ -405,7 +405,7 @@ struct SignalAction {
     std::int32_t signal;
     std::uintptr_t volatile handler;
 };
-static_assert(sizeof(SignalAction) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(SignalAction) == 12), "");
 
 struct ThreadState {
     DWORD volatile thread_id;
@@ -420,8 +420,8 @@ struct ThreadState {
     std::int32_t volatile floating_code;
     std::byte reserved_5c[0x18];
 };
-static_assert(sizeof(ThreadState) == 0x74);
-static_assert(offsetof(ThreadState, actions) == 0x50);
+NR_ASSERT_LAYOUT_32((sizeof(ThreadState) == 0x74), "");
+NR_ASSERT_LAYOUT_32((offsetof(ThreadState, actions) == 0x50), "");
 
 SignalAction signals_100b4df0[10]{
     {0xc0000005, 11, 0},
@@ -598,11 +598,11 @@ struct LockedStream {
     CRITICAL_SECTION lock;
 };
 
-static_assert(sizeof(DxgCrtStream) == 0x20);
-static_assert(offsetof(DxgCrtStream, flags) == 0x0c);
-static_assert(offsetof(DxgCrtStream, descriptor) == 0x10);
-static_assert(offsetof(DxgCrtStream, temporary_name) == 0x1c);
-static_assert(offsetof(LockedStream, lock) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(DxgCrtStream) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(DxgCrtStream, flags) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(DxgCrtStream, descriptor) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(DxgCrtStream, temporary_name) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(LockedStream, lock) == 0x20), "");
 
 constexpr std::int32_t static_stream_count = 20;
 constexpr std::int32_t first_static_stream_lock = 28;
@@ -910,7 +910,7 @@ extern FloatHook volatile dxg_crt_float_decimal_100b1dc0;
 
 namespace {
 
-static_assert(sizeof(int) == 4 && sizeof(void*) == 4 && sizeof(wchar_t) == 2);
+NR_ASSERT_LAYOUT_32((sizeof(int) == 4 && sizeof(void*) == 4 && sizeof(wchar_t) == 2), "");
 
 constexpr int subtract32(int left, int right) {
     return static_cast<int>(static_cast<unsigned>(left) - static_cast<unsigned>(right));
@@ -1055,7 +1055,7 @@ T load_unaligned(const void* address) {
 
 template<class T>
 T take_argument(std::va_list& arguments) {
-    static_assert(sizeof(T) == 4 || sizeof(T) == 8);
+    NR_ASSERT_LAYOUT_32((sizeof(T) == 4 || sizeof(T) == 8), "");
     const auto value = load_unaligned<T>(arguments);
     arguments += sizeof(T);
     return value;
@@ -1396,8 +1396,8 @@ struct DxgLocaleId {
 struct DxgLocaleParts {
     char language[64], country[64], page[8];
 };
-static_assert(sizeof(DxgLocaleId) == 6);
-static_assert(sizeof(DxgLocaleParts) == 0x88);
+NR_ASSERT_LAYOUT_32((sizeof(DxgLocaleId) == 6), "");
+NR_ASSERT_LAYOUT_32((sizeof(DxgLocaleParts) == 0x88), "");
 
 int __cdecl dxg_crt_qualify_locale_1008fe75(const DxgLocaleParts*, DxgLocaleId*, DxgLocaleParts*);
 
@@ -1419,7 +1419,7 @@ struct LocaleAlias {
     const char* search;
     char abbreviation[4];
 };
-static_assert(sizeof(LocaleAlias) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(LocaleAlias) == 8), "");
 
 constexpr LocaleAlias country_aliases_100b4988[]{
     {"america", "USA"}, {"britain", "GBR"}, {"china", "CHN"}, {"czech", "CZE"},
@@ -1480,7 +1480,7 @@ struct LegacyLocaleInfo {
     char oem_page[8] = "850";
     char ansi_page[8] = "1252";
 };
-static_assert(sizeof(LegacyLocaleInfo) == 0x2c);
+NR_ASSERT_LAYOUT_32((sizeof(LegacyLocaleInfo) == 0x2c), "");
 
 constexpr LegacyLocaleInfo legacy_locale_info_100b44d0[]{
     {0x040a, "040a", "Spanish - Traditional Sort", "ESP", "Spain", "ESP"},
@@ -1809,9 +1809,9 @@ int narrow_locale_info(LCID id, LCTYPE type, char* destination, int capacity) {
     const auto page = dxg_crt_locale_page_100c7f24;
     const int length = GetLocaleInfoW(id, type, nullptr, 0);
     if (!length) return 0;
-    wchar_t* text;
-    __try { text = static_cast<wchar_t*>(_alloca(length * sizeof(*text))); }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    wchar_t* text = static_cast<wchar_t*>(std::malloc(length * sizeof(*text)));
+    if (!text) return 0;
+    auto _free_text = ::nr::make_scope_exit([&]() { std::free(text); });
     if (!GetLocaleInfoW(id, type, text, length)) return 0;
     return WideCharToMultiByte(page, WC_COMPOSITECHECK | WC_SEPCHARS, text, -1,
         capacity ? destination : nullptr, capacity, nullptr, nullptr);
@@ -1825,9 +1825,9 @@ int wide_locale_info(LCID id, LCTYPE type, wchar_t* destination, int capacity) {
     const auto page = dxg_crt_locale_page_100c7f24;
     const int length = GetLocaleInfoA(id, type, nullptr, 0);
     if (!length) return 0;
-    char* text;
-    __try { text = static_cast<char*>(_alloca(length)); }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    char* text = static_cast<char*>(std::malloc(static_cast<std::size_t>(length)));
+    if (!text) return 0;
+    auto _free_text = ::nr::make_scope_exit([&]() { std::free(text); });
     if (!GetLocaleInfoA(id, type, text, length)) return 0;
     return MultiByteToWideChar(page, MB_PRECOMPOSED, text, -1,
         capacity ? destination : nullptr, capacity);
@@ -1881,15 +1881,14 @@ BOOL wide_character_classes(const wchar_t* text, int count, WORD* classes) {
     constexpr DWORD flags = WC_COMPOSITECHECK | WC_SEPCHARS;
     const int length = WideCharToMultiByte(page, flags, text, count, nullptr, 0, nullptr, nullptr);
     if (!length) return FALSE;
-    char* encoded;
-    __try {
-        encoded = static_cast<char*>(_alloca(length));
-        std::memset(encoded, 0, length);
-    } __except (EXCEPTION_EXECUTE_HANDLER) { return FALSE; }
+    char* encoded = static_cast<char*>(std::malloc(static_cast<std::size_t>(length)));
+    if (!encoded) return FALSE;
+    auto _free_encoded = ::nr::make_scope_exit([&]() { std::free(encoded); });
+    std::memset(encoded, 0, length);
     if (!WideCharToMultiByte(page, flags, text, count, encoded, length, nullptr, nullptr)) return FALSE;
-    WORD* converted;
-    __try { converted = static_cast<WORD*>(_alloca((length + 1) * sizeof(*converted))); }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return FALSE; }
+    WORD* converted = static_cast<WORD*>(std::malloc((length + 1) * sizeof(*converted)));
+    if (!converted) return FALSE;
+    auto _free_converted = ::nr::make_scope_exit([&]() { std::free(converted); });
     if (count > length) return FALSE;
     converted[count - 1] = converted[count] = 0xffff;
     const auto result = GetStringTypeA(dxg_crt_ctype_locale_100c7f14, CT_CTYPE1, encoded, length, converted);
@@ -1963,8 +1962,8 @@ struct LocaleConversion {
     char* monetary[7];
     std::uint8_t monetary_flags[8];
 };
-static_assert(sizeof(LocaleConversion) == 0x30);
-static_assert(offsetof(LocaleConversion, monetary_flags) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(LocaleConversion) == 0x30), "");
+NR_ASSERT_LAYOUT_32((offsetof(LocaleConversion, monetary_flags) == 0x28), "");
 
 char empty_locale_field_100c7fb4[] = "";
 char c_decimal_100b5028[] = ".";
@@ -2075,7 +2074,7 @@ int __cdecl initialize_monetary() {
 struct TimeLocale {
     const char* fields[43];
 };
-static_assert(sizeof(TimeLocale) == 0xac);
+NR_ASSERT_LAYOUT_32((sizeof(TimeLocale) == 0xac), "");
 constexpr TimeLocale c_time_100b4f78{{
     "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
     "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
@@ -2136,7 +2135,7 @@ struct Category {
     char* current;
     int (__cdecl* initialize)();
 };
-static_assert(sizeof(Category) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(Category) == 0x0c), "");
 Category categories_100b1d60[category_count]{
     {"LC_ALL", nullptr, initialize_collate}, {"LC_COLLATE", c_locale, initialize_collate},
     {"LC_CTYPE", c_locale, initialize_ctype}, {"LC_MONETARY", c_locale, initialize_monetary},
@@ -2401,7 +2400,7 @@ struct Page {
     WORD fullwidth[6];
     BYTE ranges[4][8];
 };
-static_assert(sizeof(Page) == 48);
+NR_ASSERT_LAYOUT_32((sizeof(Page) == 48), "");
 
 // 100B4E80. Range groups mark kana, punctuation, lead bytes, and trail bytes.
 constexpr Page pages[]{
@@ -2450,11 +2449,10 @@ BOOL __cdecl dxg_crt_string_type_10091829(DWORD kind, const char* text, int coun
     const auto probe_flags = multibyte_flags | (strict ? MB_ERR_INVALID_CHARS : 0);
     const int length = MultiByteToWideChar(page, probe_flags, text, count, nullptr, 0);
     if (!length) return FALSE;
-    wchar_t* wide;
-    __try {
-        wide = static_cast<wchar_t*>(_alloca(static_cast<std::size_t>(length) * sizeof(*wide)));
-        for (int i = 0; i < length; ++i) wide[i] = 0;
-    } __except (EXCEPTION_EXECUTE_HANDLER) { return FALSE; }
+    wchar_t* wide = static_cast<wchar_t*>(std::malloc(static_cast<std::size_t>(length) * sizeof(*wide)));
+    if (!wide) return FALSE;
+    auto _free_wide = ::nr::make_scope_exit([&]() { std::free(wide); });
+    for (int i = 0; i < length; ++i) wide[i] = 0;
     const int written = MultiByteToWideChar(page, multibyte_flags, text, count, wide, length);
     return written ? GetStringTypeW(kind, wide, written, types) : FALSE;
 }
@@ -2478,9 +2476,9 @@ int __cdecl dxg_crt_map_string_10090778(LCID locale, DWORD flags, const char* te
     const auto probe_flags = multibyte_flags | (strict ? MB_ERR_INVALID_CHARS : 0);
     const int length = MultiByteToWideChar(page, probe_flags, text, count, nullptr, 0);
     if (!length) return 0;
-    wchar_t* wide;
-    __try { wide = static_cast<wchar_t*>(_alloca(static_cast<std::size_t>(length) * sizeof(*wide))); }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    wchar_t* wide = static_cast<wchar_t*>(std::malloc(static_cast<std::size_t>(length) * sizeof(*wide)));
+    if (!wide) return 0;
+    auto _free_wide = ::nr::make_scope_exit([&]() { std::free(wide); });
     if (!MultiByteToWideChar(page, multibyte_flags, text, count, wide, length)) return 0;
     const int mapped = LCMapStringW(locale, flags, wide, length, nullptr, 0);
     if (!mapped) return 0;
@@ -2489,9 +2487,9 @@ int __cdecl dxg_crt_map_string_10090778(LCID locale, DWORD flags, const char* te
         return mapped <= capacity && LCMapStringW(locale, flags, wide, length,
             reinterpret_cast<wchar_t*>(output), capacity) ? mapped : 0;
     }
-    wchar_t* mapped_text;
-    __try { mapped_text = static_cast<wchar_t*>(_alloca(static_cast<std::size_t>(mapped) * sizeof(*mapped_text))); }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    wchar_t* mapped_text = static_cast<wchar_t*>(std::malloc(static_cast<std::size_t>(mapped) * sizeof(*mapped_text)));
+    if (!mapped_text) return 0;
+    auto _free_mapped_text = ::nr::make_scope_exit([&]() { std::free(mapped_text); });
     if (!LCMapStringW(locale, flags, wide, length, mapped_text, mapped)) return 0;
     return WideCharToMultiByte(page, WC_COMPOSITECHECK | WC_SEPCHARS, mapped_text, mapped,
         capacity ? output : nullptr, capacity, nullptr, nullptr);

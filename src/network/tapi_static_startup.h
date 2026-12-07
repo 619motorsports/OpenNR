@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "tapi_pool.h"
 #include "core/series_profiles.h"
@@ -20,7 +21,7 @@ struct TapiRecordWord {
     volatile std::uint32_t value;
 };
 #pragma pack(pop)
-static_assert(sizeof(TapiRecordWord) == 4 && alignof(TapiRecordWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(TapiRecordWord) == 4 && alignof(TapiRecordWord) == 1), "");
 
 __forceinline void initialize_tapi_record_bank(std::uint8_t* data) {
     for (unsigned rows = tapi_record_count; rows != 0; --rows, data += tapi_record_stride) {

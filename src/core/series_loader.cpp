@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "series_profiles.h"
 
 #include "../menus/bff_tree.h"
@@ -198,28 +199,28 @@ using NumericCarSortKey = float(__fastcall *)(const core::ProfileCar *);
 
 namespace {
 constexpr std::uint32_t series_state_address = 0x00c5b350;
-static_assert(series_state_address + offsetof(SeriesState, selected) ==
-              0x00c5b350);
-static_assert(series_state_address + offsetof(SeriesState, records) +
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(SeriesState, selected) ==
+              0x00c5b350), "");
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(SeriesState, records) +
                   offsetof(core::SeriesRecord, directory) ==
-              0x00c5b3f4);
-static_assert(series_state_address + offsetof(SeriesState, count) ==
-              0x00c5ba90);
-static_assert(series_state_address + offsetof(SeriesState, missing_directory) ==
-              0x00c5bb66);
-static_assert(series_state_address + offsetof(SeriesState, car_capacity) ==
-              0x00c5b354);
-static_assert(series_state_address +
+              0x00c5b3f4), "");
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(SeriesState, count) ==
+              0x00c5ba90), "");
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(SeriesState, missing_directory) ==
+              0x00c5bb66), "");
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(SeriesState, car_capacity) ==
+              0x00c5b354), "");
+NR_ASSERT_LAYOUT_32((series_state_address +
                   offsetof(SeriesState, car_entries_address) ==
-              0x00c5b358);
-static_assert(series_state_address + offsetof(SeriesState, car_count_address) ==
-              0x00c5ba94);
-static_assert(series_state_address + offsetof(SeriesState, car_counts) ==
-              0x00c5ba98);
-static_assert(series_state_address + offsetof(SeriesState, class_counts) ==
-              0x00c5baa8);
-static_assert(series_state_address + offsetof(SeriesState, extra_cars) ==
-              0x00c5bb64);
+              0x00c5b358), "");
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(SeriesState, car_count_address) ==
+              0x00c5ba94), "");
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(SeriesState, car_counts) ==
+              0x00c5ba98), "");
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(SeriesState, class_counts) ==
+              0x00c5baa8), "");
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(SeriesState, extra_cars) ==
+              0x00c5bb64), "");
 
 template <class T> T &server_series_cell(std::uint32_t address) {
   return *reinterpret_cast<T *>(server_zero_state_00760000 +
@@ -266,7 +267,7 @@ __declspec(noinline) char *__cdecl series_directory_0056bbd0(
     return &state.missing_directory;
 
   // A bad live index still forms the native x86 address without reading it.
-  static_assert(sizeof(std::uintptr_t) == 4);
+  NR_ASSERT_LAYOUT_32((sizeof(std::uintptr_t) == 4), "");
   const auto base = reinterpret_cast<std::uintptr_t>(state.records[0].directory);
   return reinterpret_cast<char *>(
       base + static_cast<std::uint32_t>(index) * sizeof(core::SeriesRecord));
@@ -445,8 +446,8 @@ struct RosterSortNode {
   core::CarEntry entry;
 };
 #pragma pack(pop)
-static_assert(sizeof(RosterSortNode) == 0x15 &&
-              offsetof(RosterSortNode, entry) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(RosterSortNode) == 0x15 &&
+              offsetof(RosterSortNode, entry) == 0x10), "");
 
 // 0056D070 publishes the shared allocator guard even though 0045BAA0
 // only uses the size argument. The exit target at 0056D0A0 is a single RET.
@@ -650,8 +651,8 @@ std::int32_t __cdecl file_read_exact_005cfdb6(PapyFile *, void *,
 
 namespace {
 // The canonical series_state view is backed by main_zero_state_00761000.
-static_assert(offsetof(SeriesState, extra_cars) == 0x814);
-static_assert(offsetof(CrtThreadData, unknown_18) == 0x18);
+NR_ASSERT_LAYOUT_32((offsetof(SeriesState, extra_cars) == 0x814), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, unknown_18) == 0x18), "");
 
 // The first .lst is scanned for length; the second supplies the writes.
 alignas(4) const char series_list_suffixes[] = ".lst\0\0\0\0.lst";
@@ -985,7 +986,7 @@ enum : std::uint32_t {
   main_roster_allocator_offset = 0x00fa9d35 - main_roster_image,
   main_roster_guard_offset = 0x00fa9d36 - main_roster_image,
 };
-static_assert(main_roster_state_address +
+NR_ASSERT_LAYOUT_32((main_roster_state_address +
                       offsetof(SeriesState, car_entries_address) ==
                   main_roster_image + main_roster_entries_offset &&
               main_roster_state_address +
@@ -993,10 +994,10 @@ static_assert(main_roster_state_address +
                   0x00c5ca24 &&
               main_roster_state_address + offsetof(SeriesState, car_counts) ==
                   0x00c5ca28 &&
-              main_roster_guard_offset < sizeof(main_zero_state_00761000));
+              main_roster_guard_offset < sizeof(main_zero_state_00761000)), "");
 
 template <class T, std::uint32_t Offset> T &main_roster_cell() {
-  static_assert(Offset + sizeof(T) <= sizeof(main_zero_state_00761000));
+  NR_ASSERT_LAYOUT_32((Offset + sizeof(T) <= sizeof(main_zero_state_00761000)), "");
   return *reinterpret_cast<T *>(main_zero_state_00761000 + Offset);
 }
 
@@ -1034,14 +1035,14 @@ struct MainRosterSortFrame {
   std::uintptr_t volatile cursor_home;
 };
 #pragma pack(pop)
-static_assert(sizeof(MainRosterPayload) == 5 &&
+NR_ASSERT_LAYOUT_32((sizeof(MainRosterPayload) == 5 &&
               sizeof(MainRosterSortNode) == 0x15 &&
               offsetof(MainRosterSortNode, payload) == 0x10 &&
               offsetof(MainRosterSortFrame, candidate) == 0x04 &&
               offsetof(MainRosterSortFrame, tree) == 0x09 &&
               offsetof(MainRosterSortFrame, return_address) == 0x1d &&
               offsetof(MainRosterSortFrame, key_home) == 0x21 &&
-              offsetof(MainRosterSortFrame, cursor_home) == 0x25);
+              offsetof(MainRosterSortFrame, cursor_home) == 0x25), "");
 
 // Preserve the source/destination dword before loading/writing the last byte.
 void copy_main_roster_payload(volatile void *destination,

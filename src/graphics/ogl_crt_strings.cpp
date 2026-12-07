@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if defined(NR2003_OGL_CHARACTER_ONLY)
 #include "ogl_heap_selector.h"
 #if !defined(__clang__) || !defined(_M_IX86)
@@ -9,7 +10,7 @@ namespace nr::graphics {
 // rend_ogl.dll 1005C640..1005C6FB and shared return 1005C630..1005C634.
 // The eleven bytes at 1005C635..1005C63F are unreachable alignment, not a body.
 const char* __cdecl find_ogl_character_1005c640(const char* source, int character) {
-    static_assert(sizeof(void*) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
     auto cursor = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(source));
     const auto target = static_cast<std::uint8_t>(character);
     while ((cursor & 3u) != 0) {

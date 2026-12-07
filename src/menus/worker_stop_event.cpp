@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "worker_stop_event.h"
 
 #include <cstddef>
 
-static_assert(sizeof(void*) == 4 && sizeof(BOOL) == 4);
-static_assert(offsetof(nr2003::menus::EventHandleView, event) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(BOOL) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(nr2003::menus::EventHandleView, event) == 0x0c), "");
 
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)

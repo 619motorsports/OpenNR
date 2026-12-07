@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -6,8 +7,8 @@ namespace nr::graphics {
 #pragma pack(push, 1)
 struct OglImmediateVertex { double x, y, z; };
 #pragma pack(pop)
-static_assert(sizeof(OglImmediateVertex) == 24 && alignof(OglImmediateVertex) == 1);
-static_assert(offsetof(OglImmediateVertex, y) == 8 && offsetof(OglImmediateVertex, z) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(OglImmediateVertex) == 24 && alignof(OglImmediateVertex) == 1), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglImmediateVertex, y) == 8 && offsetof(OglImmediateVertex, z) == 16), "");
 extern const float ogl_color_scale_100659a0;
 
 void __fastcall clear_ogl_buffers_10012bc0(void*, void*, std::uint8_t, const std::uint8_t*, float);

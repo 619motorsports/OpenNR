@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if defined(NR2003_SERVER_FOREGROUND)
 #include "x87_integer.h"
 #else
@@ -19,7 +20,7 @@
 #include <cstdint>
 #include <cstring>
 
-static_assert(sizeof(void*) == 4 && __LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_FOREGROUND)
 #define RACE_PROFILE(main, server) server
@@ -104,11 +105,11 @@ struct SettingsRecord {
     float value_110, value_40, value_48, value_92;
 };
 
-static_assert(sizeof(SessionRecord) == 0xa5 && offsetof(SessionRecord, track_length) == 0x41 &&
-              offsetof(SessionRecord, sessions) == 0x45 && offsetof(SessionRecord, options) == 0x85);
-static_assert(sizeof(PerCornerSettings) == 0x1c && sizeof(SettingsRecord) == 0xc4 &&
+NR_ASSERT_LAYOUT_32((sizeof(SessionRecord) == 0xa5 && offsetof(SessionRecord, track_length) == 0x41 &&
+              offsetof(SessionRecord, sessions) == 0x45 && offsetof(SessionRecord, options) == 0x85), "");
+NR_ASSERT_LAYOUT_32((sizeof(PerCornerSettings) == 0x1c && sizeof(SettingsRecord) == 0xc4 &&
               offsetof(SettingsRecord, value_64) == 0x70 &&
-              offsetof(SettingsRecord, optional_104_to_109) == 0x9c);
+              offsetof(SettingsRecord, optional_104_to_109) == 0x9c), "");
 
 template<class T>
 T read_at(const void* bytes, std::uint32_t offset) {
@@ -316,7 +317,7 @@ struct LapRecord {
     double time;
 };
 #pragma pack(pop)
-static_assert(sizeof(LapRecord) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(LapRecord) == 0x14), "");
 
 std::uint32_t lap_value(const void* receiver, std::uint32_t row, std::uint32_t lap) {
     const auto* grid = read_at<const void*>(receiver, 0x24);
@@ -378,14 +379,14 @@ struct StandingsPacket {
     StandingsRow drivers[standings_driver_slots];
 };
 
-static_assert(sizeof(SessionInfoPacket) == 0x20 &&
+NR_ASSERT_LAYOUT_32((sizeof(SessionInfoPacket) == 0x20 &&
               offsetof(SessionInfoPacket, time) == 0x14 &&
-              offsetof(SessionInfoPacket, lap_limit) == 0x1c);
-static_assert(sizeof(StandingsRow) == 0x18 && offsetof(StandingsRow, next_6) == 0x14);
-static_assert(sizeof(StandingsPacket) == 0x4b4 &&
+              offsetof(SessionInfoPacket, lap_limit) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((sizeof(StandingsRow) == 0x18 && offsetof(StandingsRow, next_6) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(StandingsPacket) == 0x4b4 &&
               offsetof(StandingsPacket, race_totals) == 0x08 &&
               offsetof(StandingsPacket, overall) == 0x1c &&
-              offsetof(StandingsPacket, drivers) == 0x34);
+              offsetof(StandingsPacket, drivers) == 0x34), "");
 
 template<std::uint32_t offset, class Result, class Object>
 Result background_virtual(Object* object) {

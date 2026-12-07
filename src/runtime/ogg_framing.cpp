@@ -8,7 +8,9 @@ using u8 = std::uint8_t;
 inline i32 add(i32 a, i32 b) { return static_cast<i32>(static_cast<u32>(a) + static_cast<u32>(b)); }
 inline i32 sub(i32 a, i32 b) { return static_cast<i32>(static_cast<u32>(a) - static_cast<u32>(b)); }
 inline u8* offset(void* p, i32 n) {
-    return reinterpret_cast<u8*>(reinterpret_cast<std::uintptr_t>(p) + static_cast<u32>(n));
+    return reinterpret_cast<u8*>(
+        reinterpret_cast<std::uintptr_t>(p) +
+        static_cast<std::uintptr_t>(static_cast<std::ptrdiff_t>(n)));
 }
 inline volatile u32* words(void* p) { return reinterpret_cast<volatile u32*>(p); }
 inline const volatile u32* words(const void* p) { return reinterpret_cast<const volatile u32*>(p); }
@@ -102,11 +104,11 @@ i32 packet_extract_10002310(OggStreamState* s, OggPacket* p, i32 advance) {
 
 extern "C" {
 // Native 10001520..100016C7. Packet count deliberately counts zero laces only.
-i32 __cdecl ogg_page_version(OggPage* p) { return p->header[4]; }
-i32 __cdecl ogg_page_continued(OggPage* p) { return p->header[5] & 1; }
-i32 __cdecl ogg_page_bos(OggPage* p) { return p->header[5] & 2; }
-i32 __cdecl ogg_page_eos(OggPage* p) { return p->header[5] & 4; }
-std::int64_t __cdecl ogg_page_granulepos(OggPage* p) {
+i32 NR_OGG_CDECL ogg_page_version(OggPage* p) { return p->header[4]; }
+i32 NR_OGG_CDECL ogg_page_continued(OggPage* p) { return p->header[5] & 1; }
+i32 NR_OGG_CDECL ogg_page_bos(OggPage* p) { return p->header[5] & 2; }
+i32 NR_OGG_CDECL ogg_page_eos(OggPage* p) { return p->header[5] & 4; }
+std::int64_t NR_OGG_CDECL ogg_page_granulepos(OggPage* p) {
     const volatile u8* h = p->header;
     u32 low = h[13], high = 0;
     for (i32 i = 12; i >= 6; --i) {
@@ -115,7 +117,7 @@ std::int64_t __cdecl ogg_page_granulepos(OggPage* p) {
     }
     return static_cast<std::int64_t>((static_cast<std::uint64_t>(high) << 32) | low);
 }
-i32 __cdecl ogg_page_serialno(OggPage* p) {
+i32 NR_OGG_CDECL ogg_page_serialno(OggPage* p) {
     const volatile u8* h = p->header;
     u32 value = static_cast<u32>(h[17]) << 8;
     const u32 middle = h[15];
@@ -123,7 +125,7 @@ i32 __cdecl ogg_page_serialno(OggPage* p) {
     value = (value << 8) | middle;
     return static_cast<i32>((value << 8) | h[14]);
 }
-i32 __cdecl ogg_page_pageno(OggPage* p) {
+i32 NR_OGG_CDECL ogg_page_pageno(OggPage* p) {
     const volatile u8* h = p->header;
     u32 value = static_cast<u32>(h[21]) << 8;
     const u32 middle = h[19];
@@ -131,7 +133,7 @@ i32 __cdecl ogg_page_pageno(OggPage* p) {
     value = (value << 8) | middle;
     return static_cast<i32>((value << 8) | h[18]);
 }
-i32 __cdecl ogg_page_packets(OggPage* p) {
+i32 NR_OGG_CDECL ogg_page_packets(OggPage* p) {
     i32 count = 0;
     const i32 segments = p->header[26];
     for (i32 i = 0; i < segments; ++i) if (p->header[27 + i] == 0) ++count;
@@ -139,9 +141,13 @@ i32 __cdecl ogg_page_packets(OggPage* p) {
 }
 
 // Native 100016D0..1000181C.
-i32 __cdecl ogg_stream_init(OggStreamState* s, i32 serial) {
+i32 NR_OGG_CDECL ogg_stream_init(OggStreamState* s, i32 serial) {
     if (!s) return -1;
+#if defined(_WIN32) && !defined(_WIN64)
     clear_words(s, 90);
+#else
+    std::memset(s, 0, sizeof(*s));
+#endif
     s->body_storage = 16384;
     s->body_data = static_cast<u8*>(ogg_native::malloc(16384));
     s->lacing_storage = 1024;
@@ -151,22 +157,26 @@ i32 __cdecl ogg_stream_init(OggStreamState* s, i32 serial) {
     s->serial_number = serial;
     return 0;
 }
-i32 __cdecl ogg_stream_clear(OggStreamState* s) {
+i32 NR_OGG_CDECL ogg_stream_clear(OggStreamState* s) {
     if (s) {
         if (s->body_data) ogg_native::free(s->body_data);
         if (s->lacing_values) ogg_native::free(s->lacing_values);
         if (s->granule_values) ogg_native::free(s->granule_values);
+#if defined(_WIN32) && !defined(_WIN64)
         clear_words(s, 90);
+#else
+        std::memset(s, 0, sizeof(*s));
+#endif
     }
     return 0;
 }
-i32 __cdecl ogg_stream_destroy(OggStreamState* s) {
+i32 NR_OGG_CDECL ogg_stream_destroy(OggStreamState* s) {
     if (s) { ogg_stream_clear(s); ogg_native::free(s); }
     return 0;
 }
 
 // Native 10001820: signed division, forward copies and word-ordered counters.
-i32 __cdecl ogg_stream_packetin(OggStreamState* s, OggPacket* p) {
+i32 NR_OGG_CDECL ogg_stream_packetin(OggStreamState* s, OggPacket* p) {
     const i32 quotient = p->bytes / 255;
     const i32 laces = add(quotient, 1);
     const i32 returned = s->body_returned;
@@ -195,7 +205,7 @@ i32 __cdecl ogg_stream_packetin(OggStreamState* s, OggPacket* p) {
 }
 
 // Native 10001A00: output page is mandatory once a page is emitted.
-i32 __cdecl ogg_stream_flush(OggStreamState* s, OggPage* p) {
+i32 NR_OGG_CDECL ogg_stream_flush(OggStreamState* s, OggPage* p) {
     i32 limit = s->lacing_fill;
     if (limit > 255) limit = 255;
     u32 low = words(s->granule_values)[0];
@@ -258,27 +268,34 @@ i32 __cdecl ogg_stream_flush(OggStreamState* s, OggPage* p) {
     ogg_native::checksum_page_10001c00(p);
     return 1;
 }
-i32 __cdecl ogg_stream_pageout(OggStreamState* s, OggPage* p) {
+i32 NR_OGG_CDECL ogg_stream_pageout(OggStreamState* s, OggPage* p) {
     if ((s->end_stream && s->lacing_fill) || sub(s->body_fill, s->body_returned) > 4096 ||
         s->lacing_fill >= 255 || (s->lacing_fill && !s->begin_stream)) return ogg_stream_flush(s, p);
     return 0;
 }
-i32 __cdecl ogg_stream_eos(OggStreamState* s) { return s->end_stream; }
+i32 NR_OGG_CDECL ogg_stream_eos(OggStreamState* s) { return s->end_stream; }
 
 // Native 10001CF0..10001DFD.
-i32 __cdecl ogg_sync_init(OggSyncState* s) {
-    if (s) { clear_words(s, 7); ogg_native::initialize_crc_10001740(); }
+i32 NR_OGG_CDECL ogg_sync_init(OggSyncState* s) {
+    if (s) {
+#if defined(_WIN32) && !defined(_WIN64)
+        clear_words(s, 7);
+#else
+        std::memset(s, 0, sizeof(*s));
+#endif
+        ogg_native::initialize_crc_10001740();
+    }
     return 0;
 }
-i32 __cdecl ogg_sync_clear(OggSyncState* s) {
+i32 NR_OGG_CDECL ogg_sync_clear(OggSyncState* s) {
     if (s) { if (s->data) ogg_native::free(s->data); ogg_sync_init(s); }
     return 0;
 }
-i32 __cdecl ogg_sync_destroy(OggSyncState* s) {
+i32 NR_OGG_CDECL ogg_sync_destroy(OggSyncState* s) {
     if (s) { ogg_sync_clear(s); ogg_native::free(s); }
     return 0;
 }
-u8* __cdecl ogg_sync_buffer(OggSyncState* s, i32 amount) {
+u8* NR_OGG_CDECL ogg_sync_buffer(OggSyncState* s, i32 amount) {
     const i32 returned = s->returned;
     if (returned) {
         s->fill = sub(s->fill, returned);
@@ -295,7 +312,7 @@ u8* __cdecl ogg_sync_buffer(OggSyncState* s, i32 amount) {
     }
     return offset(s->data, s->fill);
 }
-i32 __cdecl ogg_sync_wrote(OggSyncState* s, i32 amount) {
+i32 NR_OGG_CDECL ogg_sync_wrote(OggSyncState* s, i32 amount) {
     const i32 fill = add(s->fill, amount);
     if (s->storage < fill) return -1;
     s->fill = fill;
@@ -303,7 +320,7 @@ i32 __cdecl ogg_sync_wrote(OggSyncState* s, i32 amount) {
 }
 
 // Native 10001E00: save/zero/check/restore only on checksum mismatch.
-i32 __cdecl ogg_sync_pageseek(OggSyncState* s, OggPage* p) {
+i32 NR_OGG_CDECL ogg_sync_pageseek(OggSyncState* s, OggPage* p) {
     u8* page = offset(s->data, s->returned);
     const i32 bytes = sub(s->fill, s->returned);
     bool bad = false;
@@ -350,7 +367,7 @@ i32 __cdecl ogg_sync_pageseek(OggSyncState* s, OggPage* p) {
     s->returned = static_cast<i32>(reinterpret_cast<std::uintptr_t>(next) - reinterpret_cast<std::uintptr_t>(s->data));
     return static_cast<i32>(reinterpret_cast<std::uintptr_t>(page) - reinterpret_cast<std::uintptr_t>(next));
 }
-i32 __cdecl ogg_sync_pageout(OggSyncState* s, OggPage* p) {
+i32 NR_OGG_CDECL ogg_sync_pageout(OggSyncState* s, OggPage* p) {
     for (;;) {
         const i32 result = ogg_sync_pageseek(s, p);
         if (result > 0) return 1;
@@ -360,7 +377,7 @@ i32 __cdecl ogg_sync_pageout(OggSyncState* s, OggPage* p) {
 }
 
 // Native 10001F90: compact consumed input before serial/version rejection.
-i32 __cdecl ogg_stream_pagein(OggStreamState* s, OggPage* p) {
+i32 NR_OGG_CDECL ogg_stream_pagein(OggStreamState* s, OggPage* p) {
     i32 segment = 0;
     u8* header = p->header;
     u8* body = p->body;
@@ -438,15 +455,24 @@ i32 __cdecl ogg_stream_pagein(OggStreamState* s, OggPage* p) {
     s->page_number = add(page_number, 1);
     return 0;
 }
-i32 __cdecl ogg_sync_reset(OggSyncState* s) {
+i32 NR_OGG_CDECL ogg_sync_reset(OggSyncState* s) {
+#if defined(_WIN32) && !defined(_WIN64)
     words(s)[2] = 0;
     words(s)[3] = 0;
     words(s)[4] = 0;
     words(s)[5] = 0;
     words(s)[6] = 0;
+#else
+    s->fill = 0;
+    s->returned = 0;
+    s->unsynced = 0;
+    s->header_bytes = 0;
+    s->body_bytes = 0;
+#endif
     return 0;
 }
-i32 __cdecl ogg_stream_reset(OggStreamState* s) {
+i32 NR_OGG_CDECL ogg_stream_reset(OggStreamState* s) {
+#if defined(_WIN32) && !defined(_WIN64)
     words(&s->packet_number)[0] = 0;
     words(&s->granule_position)[0] = 0;
     words(s)[2] = 0;
@@ -460,8 +486,21 @@ i32 __cdecl ogg_stream_reset(OggStreamState* s) {
     words(s)[85] = 0xffffffffu;
     words(&s->packet_number)[1] = 0;
     words(&s->granule_position)[1] = 0;
+#else
+    s->body_fill = 0;
+    s->body_returned = 0;
+    s->lacing_fill = 0;
+    s->lacing_packet = 0;
+    s->lacing_returned = 0;
+    s->header_fill = 0;
+    s->end_stream = 0;
+    s->begin_stream = 0;
+    s->page_number = -1;
+    s->packet_number = 0;
+    s->granule_position = 0;
+#endif
     return 0;
 }
-i32 __cdecl ogg_stream_packetout(OggStreamState* s, OggPacket* p) { return packet_extract_10002310(s, p, 1); }
-i32 __cdecl ogg_stream_packetpeek(OggStreamState* s, OggPacket* p) { return packet_extract_10002310(s, p, 0); }
+i32 NR_OGG_CDECL ogg_stream_packetout(OggStreamState* s, OggPacket* p) { return packet_extract_10002310(s, p, 1); }
+i32 NR_OGG_CDECL ogg_stream_packetpeek(OggStreamState* s, OggPacket* p) { return packet_extract_10002310(s, p, 0); }
 }

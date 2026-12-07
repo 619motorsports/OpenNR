@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts.h"
 
 #include <cstddef>
 #include <cstdint>
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr2003::menus::config {
 extern const std::uintptr_t clone_base_table_0042f488[];
@@ -33,7 +34,7 @@ struct ArchiveModeView {
     std::uint32_t mode;
 };
 #pragma pack(pop)
-static_assert(offsetof(ArchiveModeView, mode) == 5);
+NR_ASSERT_LAYOUT_32((offsetof(ArchiveModeView, mode) == 5), "");
 
 char clone_base_name_004325b0[] = "NodeDescriptor";
 char empty_descriptor_name_00432e74[] = "EmptyDescriptor";

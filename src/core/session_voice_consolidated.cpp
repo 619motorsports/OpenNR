@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_voice_lifecycle.h"
 #include "game_session_lifecycle.h"
 #include "game_main.h"
@@ -119,7 +120,7 @@ alignas(4) char extra_name_bytes[] =
     "RADON4.WAV\0\0" "NOISE1.WAV\0\0" "NOISE2.WAV\0\0"
     "RADOFF1.WAV\0" "RADOFF2.WAV\0" "RADOFF3.WAV\0"
     "RADOFF4.WAV";
-static_assert(sizeof(extra_name_bytes) == 120);
+NR_ASSERT_LAYOUT_32((sizeof(extra_name_bytes) == 120), "");
 
 alignas(4) char secondary_name_bytes[] =
     "THE.WAV\0" "THEOHCAR.WAV\0\0\0\0" "THEDBLOHCAR.WAV\0"
@@ -166,7 +167,7 @@ alignas(4) char secondary_name_bytes[] =
     "THE100CAR.WAV\0\0\0" "THE200CAR.WAV\0\0\0" "THE300CAR.WAV\0\0\0"
     "THE400CAR.WAV\0\0\0" "THE500CAR.WAV\0\0\0" "THE600CAR.WAV\0\0\0"
     "THE700CAR.WAV\0\0\0" "THE800CAR.WAV\0\0\0" "THE900CAR.WAV\0\0\0\0\0\0";
-static_assert(sizeof(secondary_name_bytes) == 1640);
+NR_ASSERT_LAYOUT_32((sizeof(secondary_name_bytes) == 1640), "");
 }
 
 const char* volatile session_voice_extra_names_00732ab8[] = {
@@ -175,7 +176,7 @@ const char* volatile session_voice_extra_names_00732ab8[] = {
     extra_name_bytes + 0x048, extra_name_bytes + 0x054, extra_name_bytes + 0x060,
     extra_name_bytes + 0x06c,
 };
-static_assert(sizeof(session_voice_extra_names_00732ab8) == 40);
+NR_ASSERT_LAYOUT_32((sizeof(session_voice_extra_names_00732ab8) == 40), "");
 
 const char* volatile session_voice_secondary_names_00733148[] = {
     secondary_name_bytes + 0x000, secondary_name_bytes + 0x008, secondary_name_bytes + 0x018,
@@ -223,7 +224,7 @@ const char* volatile session_voice_secondary_names_00733148[] = {
     secondary_name_bytes + 0x604, secondary_name_bytes + 0x614, secondary_name_bytes + 0x624,
     secondary_name_bytes + 0x634, secondary_name_bytes + 0x644, secondary_name_bytes + 0x654,
 };
-static_assert(sizeof(session_voice_secondary_names_00733148) == 528);
+NR_ASSERT_LAYOUT_32((sizeof(session_voice_secondary_names_00733148) == 528), "");
 
 alignas(4) char session_voice_primary_directory_00733580[12] = "sound/spcc";
 alignas(4) char session_voice_primary_fallback_0073358c[12] = "NOISE1.WAV";
@@ -751,7 +752,7 @@ std::uint32_t __fastcall read_source_nonmono_004f2610(SessionSourceVoice* voice,
 }
 namespace {
 struct SkipResult { std::uint32_t count; void* output; };
-static_assert(sizeof(SkipResult) == 8 && offsetof(SkipResult, output) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(SkipResult) == 8 && offsetof(SkipResult, output) == 4), "");
 }
 // Main 004F2FD0..004F300F and 004F2660..004F26A1.
 std::uint32_t __fastcall skip_source_mono_004f2fd0(SessionSourceVoice* voice, void*, std::uint32_t volatile samples) {
@@ -800,7 +801,7 @@ std::uint32_t __fastcall source_5512_length_004f2840(SessionSourceVoice* voice) 
 // Main 004F2D20..004F2DAC. The provider writes the public samples word.
 std::uint32_t __fastcall skip_source_5512_004f2d20(SessionSourceVoice* voice, void*, std::uint32_t volatile samples) {
     struct Scratch { void* output; SessionSourceVoice* voice; } volatile scratch;
-    static_assert(sizeof(Scratch) == 8 && offsetof(Scratch, voice) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 8 && offsetof(Scratch, voice) == 4), "");
     scratch.voice = voice;
     auto* provider = reinterpret_cast<void*>(static_cast<volatile SessionSourceVoice*>(voice)->unknown_1c);
     if (!provider) return 0;
@@ -863,6 +864,6 @@ void* const session_voice_table_006f3ba4[13] = {
     reinterpret_cast<void*>(&menus::voice_true_004ecf00), reinterpret_cast<void*>(&source_5512_width_004f2dd0),
     reinterpret_cast<void*>(&source_5512_format_004f2de0)
 };
-static_assert(sizeof(session_voice_table_006f3ba4) == 52);
-static_assert(sizeof(session_voice_table_006f3b70) == 52 && sizeof(session_voice_table_006f3bd8) == 52);
+NR_ASSERT_LAYOUT_32((sizeof(session_voice_table_006f3ba4) == 52), "");
+NR_ASSERT_LAYOUT_32((sizeof(session_voice_table_006f3b70) == 52 && sizeof(session_voice_table_006f3bd8) == 52), "");
 }

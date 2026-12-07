@@ -1,11 +1,12 @@
+#include "../platform/msvc_alias.h"
 #include "tapi_connection_begin.h"
 #include "core/task_clock.h"
 
 namespace nr2003::network {
 
-static_assert(sizeof(DCB) == 28 && offsetof(COMMCONFIG, dcb) == 8);
-static_assert(offsetof(COMMCONFIG, dwProviderSubType) == 0x24 && offsetof(COMMCONFIG, dwProviderOffset) == 0x28);
-static_assert(offsetof(DCB, Parity) == 0x13 && offsetof(DCB, StopBits) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(DCB) == 28 && offsetof(COMMCONFIG, dcb) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(COMMCONFIG, dwProviderSubType) == 0x24 && offsetof(COMMCONFIG, dwProviderOffset) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(DCB, Parity) == 0x13 && offsetof(DCB, StopBits) == 0x14), "");
 
 const char tapi_comm_class_007539f8[15] = "comm/datamodem";
 

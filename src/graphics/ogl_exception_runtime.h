@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "ogl_text_wrappers.h"
 #include <Windows.h>
@@ -11,11 +12,11 @@ struct OglJumpRecord {
     std::uint32_t code;
     void* frame;
 };
-static_assert(sizeof(OglJumpRecord) == 16);
-static_assert(offsetof(OglJumpRecord, target) == 4);
-static_assert(offsetof(OglJumpRecord, code) == 8);
-static_assert(offsetof(OglJumpRecord, frame) == 12);
-static_assert(offsetof(EXCEPTION_RECORD, ExceptionFlags) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(OglJumpRecord) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglJumpRecord, target) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglJumpRecord, code) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglJumpRecord, frame) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(EXCEPTION_RECORD, ExceptionFlags) == 4), "");
 
 extern OglJumpRecord ogl_jump_record_10074f30;
 void __cdecl local_ogl_unwind_100619f2(void*, std::int32_t);

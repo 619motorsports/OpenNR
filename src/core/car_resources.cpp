@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "car_resources.h"
 
 #include <cstring>
@@ -44,9 +45,9 @@ bool release_resource(core::ReferenceResource *resource) {
 }
 
 template <std::uint32_t Address, class T> T &zero_cell() {
-  static_assert(Address >= 0x00760000 &&
+  NR_ASSERT_LAYOUT_32((Address >= 0x00760000 &&
                 Address - 0x00760000 + sizeof(T) <=
-                    sizeof(server_zero_state_00760000));
+                    sizeof(server_zero_state_00760000)), "");
   return *reinterpret_cast<T *>(server_zero_state_00760000 +
                                 (Address - 0x00760000));
 }
@@ -162,8 +163,8 @@ namespace {
 // Main CRT rows 2016–2027 construct the descriptors in this image region.
 template <class T, std::uint32_t Address> T &main_car_state() {
   constexpr auto base = 0x00761000u;
-  static_assert(Address >= base &&
-                Address - base + sizeof(T) <= sizeof(main_zero_state_00761000));
+  NR_ASSERT_LAYOUT_32((Address >= base &&
+                Address - base + sizeof(T) <= sizeof(main_zero_state_00761000)), "");
   return *reinterpret_cast<T *>(main_zero_state_00761000 + (Address - base));
 }
 
@@ -202,17 +203,17 @@ using AiBank = FloatProfile[15];
 constexpr std::uint32_t stats_records = 0x00b6f160;
 constexpr std::uint32_t mean_records = 0x00b6ee78;
 constexpr std::uint32_t deviation_records = 0x00b6eb20;
-static_assert(stats_records + sizeof(StatsBank) == 0x00b6f3e4);
-static_assert(mean_records + sizeof(AiBank) == 0x00b6f12a);
-static_assert(deviation_records + sizeof(AiBank) == 0x00b6edd2);
-static_assert(sizeof(BoundedStringProfile<8>) == 0x36 &&
+NR_ASSERT_LAYOUT_32((stats_records + sizeof(StatsBank) == 0x00b6f3e4), "");
+NR_ASSERT_LAYOUT_32((mean_records + sizeof(AiBank) == 0x00b6f12a), "");
+NR_ASSERT_LAYOUT_32((deviation_records + sizeof(AiBank) == 0x00b6edd2), "");
+NR_ASSERT_LAYOUT_32((sizeof(BoundedStringProfile<8>) == 0x36 &&
               sizeof(BoundedStringProfile<16>) == 0x46 &&
               sizeof(BoundedStringProfile<20>) == 0x4e &&
               sizeof(BoundedStringProfile<32>) == 0x66 &&
-              sizeof(BoundedStringProfile<36>) == 0x6e);
-static_assert(offsetof(BoundedStringProfile<8>, destination) == 0x22 &&
+              sizeof(BoundedStringProfile<36>) == 0x6e), "");
+NR_ASSERT_LAYOUT_32((offsetof(BoundedStringProfile<8>, destination) == 0x22 &&
               offsetof(BoundedStringProfile<8>, default_value) == 0x26 &&
-              offsetof(BoundedStringProfile<8>, current_value) == 0x2e);
+              offsetof(BoundedStringProfile<8>, current_value) == 0x2e), "");
 
 // Main 006F3ED0 / 006F3ED8 and 006F3E94.
 constexpr const char *stats_sections[] = {"CurrentYearStats", "CareerStats"};

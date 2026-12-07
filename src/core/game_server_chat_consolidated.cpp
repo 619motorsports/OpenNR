@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_chat_target.h"
 #include "crt_formatted_output.h"
 #include "game_server_track_input.h"
@@ -222,7 +223,7 @@ std::uint32_t length(const char* text) {
     return ~remaining-1u;
 }
 struct DecodeScratch {char* formats[4];char number[32],format[32];};
-static_assert(sizeof(DecodeScratch)==80 && offsetof(DecodeScratch,number)==16 && offsetof(DecodeScratch,format)==48);
+NR_ASSERT_LAYOUT_32((sizeof(DecodeScratch)==80 && offsetof(DecodeScratch,number)==16 && offsetof(DecodeScratch,format)==48), "");
 std::uint64_t scan_prefix(DecodeScratch* scratch,volatile std::uint32_t* arguments,const char* input) {
     format_006c4f81(scratch->format, server_chat_scan_pattern_00752310);
     auto* const output = reinterpret_cast<char*>(arguments[2]);
@@ -274,7 +275,7 @@ std::uint32_t __cdecl decode_body(DecodeScratch* scratch,volatile std::uint32_t*
 using network::format_network_message_00619640;
 using network::submit_context_transfer_005c38b0;
 struct Reply {std::uint32_t type;char text[80];};
-static_assert(sizeof(Reply)==84);
+NR_ASSERT_LAYOUT_32((sizeof(Reply)==84), "");
 std::uint64_t __cdecl prepare_reply(Reply* reply) {
     field<std::uint32_t>(reply)=1;
     const auto bytes=length(reply->text)+5u;
@@ -311,7 +312,7 @@ std::uint32_t __cdecl accept_body(std::uint32_t raw,char* text) {
     return low(raw,1);
 }
 struct Key {std::uint32_t text,metadata,bytes;};
-static_assert(sizeof(Key)==12);
+NR_ASSERT_LAYOUT_32((sizeof(Key)==12), "");
 void lower_pair(std::int32_t initial,const char* second,std::int32_t* first_result,std::int32_t* second_result) {
     *first_result = lower_char_006c6254(initial);
     *second_result = lower_char_006c6254(static_cast<std::int8_t>(*second));

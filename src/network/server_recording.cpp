@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #ifndef NR2003_EXTENDED_X87
 #error This unit requires the extended x87 compiler rule.
 #endif
@@ -33,7 +34,7 @@
 #include <type_traits>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 extern "C" {
 void __fastcall
@@ -638,7 +639,7 @@ void __thiscall AuxiliarySetupWeights::apply_profile_004f7330(
 // Bind the Clang body directly to the Win32 member's __thiscall symbol.
 void __thiscall set_weight_body_004f7530(
     AuxiliarySetupWeights *, std::uint32_t, std::uint32_t,
-    std::uint32_t) __asm__("?set_weight_004f7530@AuxiliarySetupWeights@server@"
+    std::uint32_t) NR_MSVC_ALIAS("?set_weight_004f7530@AuxiliarySetupWeights@server@"
                            "nr2003@@QAEXIII@Z");
 
 void __thiscall set_weight_body_004f7530(AuxiliarySetupWeights *self,
@@ -1666,7 +1667,7 @@ struct ReplayFloatCell {
   volatile float value;
 };
 #pragma pack(pop)
-static_assert(sizeof(ReplayFloatCell) == 4 && alignof(ReplayFloatCell) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ReplayFloatCell) == 4 && alignof(ReplayFloatCell) == 1), "");
 
 __forceinline volatile float &replay_float(std::uintptr_t address) {
   return reinterpret_cast<ReplayFloatCell *>(address)->value;
@@ -4398,10 +4399,10 @@ struct LiveGroupedThreeScratch {
   std::uint32_t frame[38];
 };
 
-static_assert(__builtin_offsetof(LiveGroupedTwoScratch, frame) == 0x8 &&
-              sizeof(LiveGroupedTwoScratch) == 0xa0);
-static_assert(__builtin_offsetof(LiveGroupedThreeScratch, frame) == 0x2c &&
-              sizeof(LiveGroupedThreeScratch) == 0xc4);
+NR_ASSERT_LAYOUT_32((__builtin_offsetof(LiveGroupedTwoScratch, frame) == 0x8 &&
+              sizeof(LiveGroupedTwoScratch) == 0xa0), "");
+NR_ASSERT_LAYOUT_32((__builtin_offsetof(LiveGroupedThreeScratch, frame) == 0x2c &&
+              sizeof(LiveGroupedThreeScratch) == 0xc4), "");
 
 // 005A2760/005A2790, including the signed position scale at 0051691A.
 template <std::uint32_t Address>
@@ -4781,8 +4782,8 @@ decode_short_005a00a0(void *receiver, std::uint8_t *packet_bytes,
     float roll, height, pitch, distance, heading, lateral;
     std::uint32_t frame[38];
   } scratch{};
-  static_assert(__builtin_offsetof(Scratch, frame) == 0x18 &&
-                sizeof(Scratch) == 0xb0);
+  NR_ASSERT_LAYOUT_32((__builtin_offsetof(Scratch, frame) == 0x18 &&
+                sizeof(Scratch) == 0xb0), "");
   // Keep TU-local calls at their stock stack ABI rather than Clang's local
   // register ABI.
   decltype(&unpack_recorded_short_model_005a27d0) volatile unpack =
@@ -6163,9 +6164,9 @@ using AmbientProfile = core::BoundedStringProfile<64>;
 using AmbientKeyBank = char[ambient_capacity][24];
 using AmbientTextBank = char[ambient_capacity][64];
 using AmbientProfileBank = AmbientProfile[ambient_capacity];
-static_assert(sizeof(AmbientProfile) == 0xa6 &&
-              offsetof(AmbientProfile, default_value) == 0x26);
-static_assert(0x00d875f8 + sizeof(AmbientProfileBank) == 0x00d89ce0);
+NR_ASSERT_LAYOUT_32((sizeof(AmbientProfile) == 0xa6 &&
+              offsetof(AmbientProfile, default_value) == 0x26), "");
+NR_ASSERT_LAYOUT_32((0x00d875f8 + sizeof(AmbientProfileBank) == 0x00d89ce0), "");
 
 auto &ambient_keys() {
   return *reinterpret_cast<AmbientKeyBank *>(cell(0x00d86130));

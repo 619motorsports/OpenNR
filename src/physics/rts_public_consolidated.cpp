@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_public_compressed.h"
 #include "rts_public_write.h"
 
@@ -9,7 +10,7 @@ using archive_detail::add;
 // rts.dll 10003250, 96 bytes.
 __declspec(noinline) std::uint32_t __cdecl rts_file_read_compressed_10003250(void* file, void* output, std::uint32_t input_size, std::uint32_t expected_size) {
     struct Scratch { void* file; void* output; std::uint32_t cursor, remaining, produced; } scratch;
-    static_assert(sizeof(Scratch) == 20);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 20), "");
     scratch.file = file;
     scratch.output = output;
     scratch.cursor = 0;

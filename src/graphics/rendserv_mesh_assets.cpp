@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_renderer_state.h"
 #include "surface_allocation.h"
 #include "runtime/rts.h"
@@ -60,14 +61,14 @@ struct AssetNode {
     PixelAsset* asset;
 };
 
-static_assert(sizeof(ImageFrame) == 12 && sizeof(ImagePacket) == 0x18);
-static_assert(offsetof(ImagePacket, references) == 4 && offsetof(ImagePacket, surface) == 0xc &&
-              offsetof(ImagePacket, name) == 0x10 && offsetof(ImagePacket, frame_count) == 0x14);
-static_assert(sizeof(PixelAsset) == 0x95 && offsetof(PixelAsset, refs) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(ImageFrame) == 12 && sizeof(ImagePacket) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(ImagePacket, references) == 4 && offsetof(ImagePacket, surface) == 0xc &&
+              offsetof(ImagePacket, name) == 0x10 && offsetof(ImagePacket, frame_count) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(PixelAsset) == 0x95 && offsetof(PixelAsset, refs) == 4 &&
               offsetof(PixelAsset, name) == 0xc && offsetof(PixelAsset, state) == 0x8c &&
-              offsetof(PixelAsset, packet) == 0x90 && offsetof(PixelAsset, flag) == 0x94);
-static_assert(sizeof(TreeLinks) == 0x10 && sizeof(AssetNode) == 0x94 &&
-              offsetof(AssetNode, name) == 0x10 && offsetof(AssetNode, asset) == 0x90);
+              offsetof(PixelAsset, packet) == 0x90 && offsetof(PixelAsset, flag) == 0x94), "");
+NR_ASSERT_LAYOUT_32((sizeof(TreeLinks) == 0x10 && sizeof(AssetNode) == 0x94 &&
+              offsetof(AssetNode, name) == 0x10 && offsetof(AssetNode, asset) == 0x90), "");
 
 struct AssetCache {
     Word count;

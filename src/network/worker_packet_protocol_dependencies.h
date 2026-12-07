@@ -1,9 +1,10 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 namespace nr2003::network {
 // The by-value packet size follows native stack allocation and RET 10C0.
 struct ProtocolNativePacket10b4 { std::uint8_t bytes[0x10b4]; };
-static_assert(sizeof(ProtocolNativePacket10b4) == 0x10b4);
+NR_ASSERT_LAYOUT_32((sizeof(ProtocolNativePacket10b4) == 0x10b4), "");
 extern "C" std::uint32_t __cdecl worker_protocol_handler_006e1420(void*,void*,void*,void*);
 extern "C" std::uint32_t __cdecl worker_protocol_handler_006e13ac(void*,void*,void*,void*);
 std::uint32_t __fastcall lower_protocol_006652b0(void*, void*, std::uint32_t, std::uint32_t);

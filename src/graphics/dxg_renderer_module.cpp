@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts_startup.h"
 
 #include <windows.h>
@@ -14,8 +15,8 @@ struct DxgRenderer {
     std::uint8_t suffix[0x9dd6 - 0x9d9a];
 };
 #pragma pack(pop)
-static_assert(offsetof(DxgRenderer, childUsers) == 0x9d96);
-static_assert(sizeof(DxgRenderer) == 0x9dd6);
+NR_ASSERT_LAYOUT_32((offsetof(DxgRenderer, childUsers) == 0x9d96), "");
+NR_ASSERT_LAYOUT_32((sizeof(DxgRenderer) == 0x9dd6), "");
 
 DxgRenderer* volatile dxg_active_renderer_100b5aa0;
 DxgRenderer* volatile dxg_bound_renderer_100b5aac;

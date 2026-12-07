@@ -1,11 +1,12 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 
 namespace nr::graphics {
 
 struct OglTrackOverlayBuilder { alignas(4) std::uint8_t bytes[0xac]; };
-static_assert(sizeof(OglTrackOverlayBuilder) == 0xac);
+NR_ASSERT_LAYOUT_32((sizeof(OglTrackOverlayBuilder) == 0xac), "");
 
 OglTrackOverlayBuilder* __fastcall construct_ogl_track_overlay_1003f0c0(
     OglTrackOverlayBuilder*, void*, void* context, void* archive,

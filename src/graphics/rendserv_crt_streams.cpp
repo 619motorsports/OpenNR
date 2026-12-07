@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <windows.h>
 
 #include <algorithm>
@@ -36,7 +37,7 @@ struct CrtStream {
     Int bufferBytes;
     char* temporaryName;
 };
-static_assert(sizeof(CrtStream) == 0x20 && offsetof(CrtStream, descriptor) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(CrtStream) == 0x20 && offsetof(CrtStream, descriptor) == 0x10), "");
 
 namespace {
 constexpr Word openStream = 0x83;
@@ -62,7 +63,7 @@ struct Descriptor {
     std::atomic<Word> initialized;
     CRITICAL_SECTION lock;
 };
-static_assert(sizeof(Descriptor) == 0x24 && offsetof(Descriptor, lock) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(Descriptor) == 0x24 && offsetof(Descriptor, lock) == 0x0c), "");
 
 Descriptor* descriptors_10057800[64];
 Int descriptorCount_10057900;

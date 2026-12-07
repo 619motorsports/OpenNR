@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "startup_audio.h"
 
@@ -10,16 +11,16 @@ struct ModelSoundSettings {
     float backfire_min_volume{0.05f}, backfire_max_volume{0.08f};
     std::uint8_t reverb_enabled{1}, reserved_19[3]{};
 };
-static_assert(sizeof(ModelSoundSettings) == 0x1c &&
+NR_ASSERT_LAYOUT_32((sizeof(ModelSoundSettings) == 0x1c &&
               offsetof(ModelSoundSettings, backfire_focus_only) == 0x0c &&
-              offsetof(ModelSoundSettings, reverb_enabled) == 0x18);
+              offsetof(ModelSoundSettings, reverb_enabled) == 0x18), "");
 extern ModelSoundSettings model_sound_settings_0074e90c;
 
 #pragma pack(push, 1)
 struct SoundResourceDescriptor { char* name; std::uint8_t option; std::uint32_t scale_bits; };
 #pragma pack(pop)
-static_assert(sizeof(SoundResourceDescriptor) == 9);
-static_assert(offsetof(SoundResourceDescriptor, scale_bits) == 5);
+NR_ASSERT_LAYOUT_32((sizeof(SoundResourceDescriptor) == 9), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundResourceDescriptor, scale_bits) == 5), "");
 extern const SoundResourceDescriptor sound_resource_descriptors_006f6b28[41];
 extern void* sound_resources_00d8c358[41];
 extern std::int32_t sound_resource_variant_00d8c3fc;

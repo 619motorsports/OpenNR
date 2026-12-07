@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_descriptor_registry.h"
 #include "runtime/rts_startup.h"
 
@@ -35,16 +36,16 @@ struct ReaderTree {
     ReaderNodeLinks sentinel;
 };
 
-static_assert(sizeof(ReaderNodeLinks) == 0x10 && offsetof(ReaderNodeLinks, parent) == 4 &&
-              offsetof(ReaderNodeLinks, left) == 8 && offsetof(ReaderNodeLinks, right) == 0xc);
-static_assert(sizeof(ReaderTree) == 0x14 && offsetof(ReaderTree, sentinel) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ReaderNodeLinks) == 0x10 && offsetof(ReaderNodeLinks, parent) == 4 &&
+              offsetof(ReaderNodeLinks, left) == 8 && offsetof(ReaderNodeLinks, right) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(ReaderTree) == 0x14 && offsetof(ReaderTree, sentinel) == 4), "");
 
 struct ReaderEntry {
     ReaderNodeLinks links;
     std::uintptr_t key;
     void* value;
 };
-static_assert(sizeof(ReaderEntry) == 0x18 && offsetof(ReaderEntry, value) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(ReaderEntry) == 0x18 && offsetof(ReaderEntry, value) == 0x14), "");
 
 ReaderEntry& entry_of(ReaderNodeLinks* links) {
     return *reinterpret_cast<ReaderEntry*>(links);

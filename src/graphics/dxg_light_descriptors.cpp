@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts_startup.h"
 
 #include <cstddef>
@@ -5,7 +6,7 @@
 #include <cstring>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 using Byte = std::uint8_t;
@@ -50,10 +51,10 @@ struct PointLightList {
     Word growth;
     PointLight** entries;
 };
-static_assert(sizeof(InfiniteLight) == 0x30 && offsetof(InfiniteLight, direction) == 0x24);
-static_assert(sizeof(PointLight) == 0x5c && offsetof(PointLight, archive) == 0x0c &&
-              offsetof(PointLight, bounds_valid) == 0x2c && offsetof(PointLight, range) == 0x58);
-static_assert(sizeof(PointLightList) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(InfiniteLight) == 0x30 && offsetof(InfiniteLight, direction) == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof(PointLight) == 0x5c && offsetof(PointLight, archive) == 0x0c &&
+              offsetof(PointLight, bounds_valid) == 0x2c && offsetof(PointLight, range) == 0x58), "");
+NR_ASSERT_LAYOUT_32((sizeof(PointLightList) == 16), "");
 
 extern const void* const infinite_node_10097654[2];
 extern const void* const infinite_methods_1009765c[5];

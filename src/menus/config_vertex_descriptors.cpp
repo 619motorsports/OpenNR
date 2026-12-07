@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts.h"
 
 #include <cstddef>
@@ -80,13 +81,13 @@ struct RemapVisitor {
 };
 using ApplyRemap = void (__fastcall*)(void*, const void*, RemapVisitor*);
 
-static_assert(sizeof(void*) == 4);
-static_assert(sizeof(TextureTable) == 0x18);
-static_assert(sizeof(VertexBaseTable) == 0x24);
-static_assert(sizeof(VertexTable) == 0x24);
-static_assert(sizeof(EmbeddedTextureTable) == 4);
-static_assert(sizeof(RemapTable) == 4);
-static_assert(sizeof(RemapVisitor) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(TextureTable) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(VertexBaseTable) == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof(VertexTable) == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof(EmbeddedTextureTable) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(RemapTable) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(RemapVisitor) == 0xc), "");
 
 extern const VertexBaseTable vertex_list_base_table_0042f580;
 extern const EmbeddedTextureTable texture_channels_table_0042f5a4;

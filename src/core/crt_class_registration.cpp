@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "physics/track_model_descriptor_startup.h"
 
@@ -82,8 +83,8 @@ struct EmptyDescriptor {
     volatile std::uint32_t references;
     char* name;
 };
-static_assert(sizeof(EmptyMethods) == 0x18 && sizeof(EmptyDescriptor) == 0x0c);
-static_assert(offsetof(EmptyDescriptor, references) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(EmptyMethods) == 0x18 && sizeof(EmptyDescriptor) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(EmptyDescriptor, references) == 4), "");
 extern const EmptyMethods empty_methods;
 
 #if defined(NR2003_SERVER_FOREGROUND)

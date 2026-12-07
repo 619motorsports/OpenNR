@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_model_descriptor_startup.h"
 #include "../core/task_thread.h"
 #include "../graphics/renderer_clone_methods.h"
@@ -636,7 +637,7 @@ struct DescriptorMethods {
   decltype(query_renderer_base) query;
   GraphLookup clone;
 };
-static_assert(sizeof(DescriptorMethods) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(DescriptorMethods) == 24), "");
 
 extern const DescriptorMethods detail_methods;
 
@@ -1463,8 +1464,8 @@ struct XSectionNodeMethods {
   decltype(query_renderer_base) query;
   PureCall pure[4];
 };
-static_assert(sizeof(XSectionMethods) == 0x24);
-static_assert(sizeof(XSectionNodeMethods) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(XSectionMethods) == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof(XSectionNodeMethods) == 0x24), "");
 
 extern const XSectionMethods x_section_methods;
 extern const XSectionNodeMethods x_section_node_methods;
@@ -1478,7 +1479,7 @@ struct SectionHalfword {
   volatile std::uint16_t value;
 };
 #pragma pack(pop)
-static_assert(sizeof(SectionHalfword) == 2 && alignof(SectionHalfword) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(SectionHalfword) == 2 && alignof(SectionHalfword) == 1), "");
 
 volatile std::uint16_t &section_halfword(const void *object, Word offset) {
   return static_cast<SectionHalfword *>(add(object, offset))->value;
@@ -1872,7 +1873,7 @@ struct FixedSectionMethods {
   void *(__fastcall *identity)(void *);
   Word(__fastcall *zero_second)(void *);
 };
-static_assert(sizeof(FixedSectionMethods) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(FixedSectionMethods) == 0x24), "");
 extern const FixedSectionMethods fixed_section_methods;
 
 // Main 005E6870 / Server 005E6380. Do not clear the uninitialized tail.
@@ -2187,7 +2188,7 @@ struct WalledSectionMethods {
   Word(__fastcall *zero_second)(void *);
   void *(__fastcall *identity)(void *);
 };
-static_assert(sizeof(WalledSectionMethods) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(WalledSectionMethods) == 0x24), "");
 extern const WalledSectionMethods walled_section_methods;
 
 constexpr Word walled_record_bytes = 0x61;

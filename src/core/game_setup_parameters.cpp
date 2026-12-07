@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_formatted_output.h"
 #include "embedded_car_interface.h"
 #include "game_main.h"
@@ -145,10 +146,10 @@ template <class T> struct ReplayField {
   T value;
 };
 #pragma pack(pop)
-static_assert(sizeof(ParameterDescriptor) == 28 &&
-              offsetof(ParameterDescriptor, decode) == 0x16);
-static_assert(sizeof(ParameterEntry) == 6 &&
-              offsetof(ParameterEntry, descriptor) == 2);
+NR_ASSERT_LAYOUT_32((sizeof(ParameterDescriptor) == 28 &&
+              offsetof(ParameterDescriptor, decode) == 0x16), "");
+NR_ASSERT_LAYOUT_32((sizeof(ParameterEntry) == 6 &&
+              offsetof(ParameterEntry, descriptor) == 2), "");
 
 Word float_bits(long double value) {
   return __builtin_bit_cast(Word, static_cast<float>(value));
@@ -367,7 +368,7 @@ constexpr ParameterDescriptor descriptors[]{
     float_range(0, 0, 0, 0, nullptr, convert_00424160),
     float_range(0, 0, 0, 0, nullptr, convert_004241a0),
 };
-static_assert(sizeof descriptors / sizeof *descriptors == 51);
+NR_ASSERT_LAYOUT_32((sizeof descriptors / sizeof *descriptors == 51), "");
 
 // Main 00721FBC / Server 00720FBC: 0042550D updates the live maximum at +6.
 // Like the native initialized descriptor, this is shared by all setup objects.
@@ -416,7 +417,7 @@ constexpr std::uint8_t row_descriptors[]{
     integer(48), integer(48), integer(48), integer(48),
 };
 constexpr unsigned entry_count = 184;
-static_assert(sizeof row_descriptors == 129);
+NR_ASSERT_LAYOUT_32((sizeof row_descriptors == 129), "");
 
 ParameterEntry *parameter_entries() {
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -770,8 +771,8 @@ constexpr SetupRatioTables setup_ratios{
         {11, 61}, {11, 62}, {11, 63}, {10, 58}, {10, 60}, {9, 55},  {10, 62},
         {9, 57},  {9, 59},
     }};
-static_assert(offsetof(SetupRatioTables, gears) == 0xa0 &&
-              sizeof(SetupRatioTables) == 169 * 8);
+NR_ASSERT_LAYOUT_32((offsetof(SetupRatioTables, gears) == 0xa0 &&
+              sizeof(SetupRatioTables) == 169 * 8), "");
 
 std::int32_t setup_angle_word(std::uint32_t offset) {
   if (offset < sizeof(setup_ratios))
@@ -1008,8 +1009,8 @@ struct ReplaySetupRequest {
   char player[0x103];
 };
 #pragma pack(pop)
-static_assert(sizeof(ReplaySetupRequest) == 0x128 &&
-              offsetof(ReplaySetupRequest, player) == 0x25);
+NR_ASSERT_LAYOUT_32((sizeof(ReplaySetupRequest) == 0x128 &&
+              offsetof(ReplaySetupRequest, player) == 0x25), "");
 
 // Main 00559400 / Server 00558F10.
 void __cdecl load_replay_presets_on_foreground(void *result, void *data) {

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../core/x87_trig.h"
 
 #include <cfloat>
@@ -7,7 +8,7 @@
 #include <fpieee.h>
 #include <windows.h>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 extern "C" {
 std::int32_t* __cdecl rendserv_crt_errno_10032ffb();
@@ -136,11 +137,11 @@ struct ExceptionRecord {
     ExceptionValue result;
 };
 
-static_assert(sizeof(ExceptionValue) == 0x18);
-static_assert(sizeof(ExceptionRecord) == 0x58);
-static_assert(offsetof(ExceptionRecord, operand1) == 0x10);
-static_assert(offsetof(ExceptionRecord, operand2) == 0x28);
-static_assert(offsetof(ExceptionRecord, result) == 0x40);
+NR_ASSERT_LAYOUT_32((sizeof(ExceptionValue) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(ExceptionRecord) == 0x58), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExceptionRecord, operand1) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExceptionRecord, operand2) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExceptionRecord, result) == 0x40), "");
 static_assert(_FpCodeAcos == 0x0d && _FpFormatFp64 == 1);
 static_assert(_FpPrecisionFull == 0 && _FpPrecision53 == 1 && _FpPrecision24 == 2);
 

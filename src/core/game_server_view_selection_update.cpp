@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -35,7 +36,7 @@ std::int32_t __cdecl set_record_controller_stage_0055a720(std::int32_t);
 #endif
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 #if !defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::menus {
@@ -53,7 +54,7 @@ namespace nr2003::core {
 #if defined(NR2003_SERVER_FOREGROUND)
 double __cdecl server_random_uniform_005f51c0(std::uint32_t);
 #else
-long double __cdecl random_uniform_x87_005f56b0(unsigned) __asm__(
+long double __cdecl random_uniform_x87_005f56b0(unsigned) NR_MSVC_ALIAS(
     "?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
 std::uint32_t __cdecl server_configuration_limits_enabled_0056e130();
 std::int32_t __cdecl game_server_phase_00544e60();
@@ -101,11 +102,11 @@ std::int32_t __cdecl selected_server_model_0055ab00();
 std::uint8_t *__cdecl server_model_interface_00562f70(std::uint32_t);
 std::uint32_t __cdecl copy_session_model_00433cb0(std::uint32_t, void *,
                                                   void *);
-void __thiscall stage_begin_bank_00578610(void *) __asm__(
+void __thiscall stage_begin_bank_00578610(void *) NR_MSVC_ALIAS(
     "?begin_session_00578610@ServerModelBank@core@nr2003@@QAEXXZ");
 void __thiscall stage_begin_engine_005a4100(
     void *, std::uint32_t, std::uint32_t,
-    void *) __asm__("?begin_session_005a4100@ServerSessionEngine@core@nr2003@@"
+    void *) NR_MSVC_ALIAS("?begin_session_005a4100@ServerSessionEngine@core@nr2003@@"
                     "QAEXIIPAX@Z");
 void __cdecl phase_four_provider_00572a10(void *, void *);
 void __cdecl stage_provider_00583200();

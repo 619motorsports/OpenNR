@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "audio_backend_dispatch.h"
 
 namespace nr2003::menus {
@@ -16,7 +17,7 @@ HRESULT __stdcall create_direct_sound_0061bb40(const GUID* device, IDirectSound*
         HRESULT result = 2;
         if ((*output)->QueryInterface(vendor_audio_iid_006fc550, reinterpret_cast<void**>(&vendor)) >= 0) {
             struct VendorCaps { DWORD size; DWORD value_04; DWORD reserved[3]; };
-            static_assert(sizeof(VendorCaps) == 20);
+            NR_ASSERT_LAYOUT_32((sizeof(VendorCaps) == 20), "");
             VendorCaps caps{20, 0, {0, 0, 0}};
             using GetCaps = HRESULT (__stdcall*)(IUnknown*, VendorCaps*);
             using SetValue = HRESULT (__stdcall*)(IUnknown*, DWORD);

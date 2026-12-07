@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "lap_time_class.h"
 #include <cstring>
 
@@ -32,8 +33,8 @@ struct LapSnapshot {
     SnapshotRow rows[512];
 };
 #pragma pack(pop)
-static_assert(sizeof(SnapshotRow) == 12);
-static_assert(sizeof(LapSnapshot) == 0x180C);
+NR_ASSERT_LAYOUT_32((sizeof(SnapshotRow) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(LapSnapshot) == 0x180C), "");
 
 constexpr double kInvalidLapSentinel = -1.0;
 

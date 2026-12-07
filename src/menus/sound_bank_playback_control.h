@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "sound_bank_resource.h"
 #include "sound_curves.h"
@@ -15,8 +16,8 @@ struct SoundBankParent {
     std::uint32_t secondFrames;
     volatile double lastTransition;
 };
-static_assert(sizeof(SoundBankParent) == 0x30 && offsetof(SoundBankParent, mode) == 0x1c &&
-              offsetof(SoundBankParent, lastTransition) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(SoundBankParent) == 0x30 && offsetof(SoundBankParent, mode) == 0x1c &&
+              offsetof(SoundBankParent, lastTransition) == 0x28), "");
 
 extern const std::uint32_t sound_bank_weight_epsilon_006ea480;
 extern std::uint8_t sound_bank_clock_00a6c238[];

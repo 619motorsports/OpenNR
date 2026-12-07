@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_startup_profile.h"
 #include "ogl_first_context.h"
 #include "ogl_rts_program_profile.h"
@@ -18,7 +19,7 @@ struct ReadScratch {
     OglRtsProgramProfile profile;
     char text[256];
 };
-static_assert(sizeof(ReadScratch) == 0x220 && offsetof(ReadScratch, profile) == 16 && offsetof(ReadScratch, text) == 288);
+NR_ASSERT_LAYOUT_32((sizeof(ReadScratch) == 0x220 && offsetof(ReadScratch, profile) == 16 && offsetof(ReadScratch, text) == 288), "");
 
 void copy_default(char* output, const char* input) {
     char value;
@@ -152,7 +153,7 @@ OglProfileNumber* __cdecl convert_ogl_profile_number_1005ec6b(OglProfileNumber* 
 #pragma pack(push, 1)
     struct { OglExtended12 extended; double value; const char* end; } scratch;
 #pragma pack(pop)
-    static_assert(sizeof(scratch) == 24 && offsetof(decltype(scratch), value) == 12 && offsetof(decltype(scratch), end) == 20);
+    NR_ASSERT_LAYOUT_32((sizeof(scratch) == 24 && offsetof(decltype(scratch), value) == 12 && offsetof(decltype(scratch), end) == 20), "");
     std::uint32_t status = 0;
     auto parsed = parse_ogl_extended_100626ca(&scratch.extended, &scratch.end, text, 0, 0, 0, 0);
     if (parsed & 4) { status = 0x200; scratch.value = 0; }

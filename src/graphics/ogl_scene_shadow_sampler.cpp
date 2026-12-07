@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_frustum_planes.h"
 #include "ogl_renderer_module.h"
 #include "../core/x87_trig.h"
@@ -9,7 +10,7 @@
 #pragma clang fp reassociate(off)
 #pragma clang fp exceptions(strict)
 
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 namespace {

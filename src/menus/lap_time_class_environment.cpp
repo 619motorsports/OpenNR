@@ -4,8 +4,9 @@
 #include "../core/crt_multibyte.h"
 #include "../core/crt_startup.h"
 #include "../core/crt_strings.h"
+#include "../core/scope_exit.h"
 #include "../core/locale_native.h"
-#include <malloc.h>
+#include <cstdlib>
 
 namespace nr2003::menus {
 // Main 006D3990: align the left address with byte/word prefix loads before
@@ -173,13 +174,12 @@ std::uint32_t __cdecl lap_crt_compare_locale_strings_006d96a6(
       MultiByteToWideChar(codepage, 9, left_bytes, left_count, nullptr, 0);
   if (left_size == 0)
     return 0;
-  wchar_t *left_wide;
-  __try {
-    left_wide = static_cast<wchar_t *>(
-        _alloca((left_size * sizeof(wchar_t) + 3u) & ~3u));
-  } __except (EXCEPTION_EXECUTE_HANDLER) {
+  wchar_t *left_wide = static_cast<wchar_t *>(
+      std::malloc((left_size * sizeof(wchar_t) + 3u) & ~3u));
+  if (!left_wide) {
     return 0;
   }
+  auto _free_left_wide = ::nr::make_scope_exit([&]() { std::free(left_wide); });
   if (!MultiByteToWideChar(codepage, 1, left_bytes, left_count, left_wide,
                            left_size))
     return 0;
@@ -188,13 +188,12 @@ std::uint32_t __cdecl lap_crt_compare_locale_strings_006d96a6(
       MultiByteToWideChar(codepage, 9, right_bytes, right_count, nullptr, 0);
   if (right_size == 0)
     return 0;
-  wchar_t *right_wide;
-  __try {
-    right_wide = static_cast<wchar_t *>(
-        _alloca((right_size * sizeof(wchar_t) + 3u) & ~3u));
-  } __except (EXCEPTION_EXECUTE_HANDLER) {
+  wchar_t *right_wide = static_cast<wchar_t *>(
+      std::malloc((right_size * sizeof(wchar_t) + 3u) & ~3u));
+  if (!right_wide) {
     return 0;
   }
+  auto _free_right_wide = ::nr::make_scope_exit([&]() { std::free(right_wide); });
   if (!MultiByteToWideChar(codepage, 1, right_bytes, right_count, right_wide,
                            right_size))
     return 0;

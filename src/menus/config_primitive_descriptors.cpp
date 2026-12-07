@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts.h"
 
 #include <cstddef>
@@ -39,8 +40,8 @@ struct PrimitiveTable {
     Clone clone;
     VisitTriangles triangles;
 };
-static_assert(sizeof(PrimitiveTable) == 0x1c);
-static_assert(offsetof(PrimitiveTable, triangles) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(PrimitiveTable) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(PrimitiveTable, triangles) == 0x18), "");
 
 namespace {
 
@@ -60,7 +61,7 @@ struct ArchiveModeView {
     std::uint32_t mode;
 };
 #pragma pack(pop)
-static_assert(offsetof(ArchiveModeView, mode) == 5);
+NR_ASSERT_LAYOUT_32((offsetof(ArchiveModeView, mode) == 5), "");
 
 bool transfer_version_one(Archive* archive) {
     std::uint32_t version = 1;
@@ -350,7 +351,7 @@ extern const std::uintptr_t clone_node_table_0042f70c[] = {
     reinterpret_cast<std::uintptr_t>(&clone_tri_list_00411760),
     reinterpret_cast<std::uintptr_t>(&visit_tri_list_004115e0),
 };
-static_assert(sizeof(clone_node_table_0042f70c) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(clone_node_table_0042f70c) == 0x1c), "");
 
 // Config 004118D0. Read the second child after releasing the first.
 void __fastcall destroy_geometry_004118d0(void* object) {
@@ -433,7 +434,7 @@ extern const std::uintptr_t clone_object_table_0042f744[] = {
     reinterpret_cast<std::uintptr_t>(&visit_geometry_004119b0),
     reinterpret_cast<std::uintptr_t>(&clone_geometry_00411a00),
 };
-static_assert(sizeof(clone_object_table_0042f744) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(clone_object_table_0042f744) == 0x18), "");
 
 const char* __fastcall name_primitive_base_00417020(void*) { return primitive_base_name_00433084; }
 const char* __fastcall name_tri_strip_00417060(void*) { return tri_strip_name_004330a0; }
@@ -467,7 +468,7 @@ extern const std::uintptr_t clone_node_base_table_0042f6b8[] = {
     reinterpret_cast<std::uintptr_t>(&pure_call_004249fe),
     reinterpret_cast<std::uintptr_t>(&visit_empty_primitive_00417010),
 };
-static_assert(sizeof(clone_node_base_table_0042f6b8) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(clone_node_base_table_0042f6b8) == 0x1c), "");
 
 const PrimitiveTable tri_strip_descriptor_vtable_0042f6d4 = {
     transfer_tri_strip_004155f0, name_tri_strip_00417060, delete_tri_strip_00417070,

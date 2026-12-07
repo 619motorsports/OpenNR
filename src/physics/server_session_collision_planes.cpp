@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstring>
 #include <cstddef>
 
@@ -70,7 +71,7 @@ using nr::physics::track_segments_00bcf734;
 
 namespace {
 using Word = std::uint32_t;
-static_assert(sizeof(Word) == sizeof(void*));
+NR_ASSERT_LAYOUT_32((sizeof(Word) == sizeof(void*)), "");
 
 
 __forceinline void* delete_with_base(void* object, const Word& flags, const void* base) {

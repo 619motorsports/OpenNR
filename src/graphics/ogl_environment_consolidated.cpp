@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_environment.h"
 
 // === src/graphics/ogl_environment_native.cpp ===
@@ -114,5 +115,5 @@ char* volatile ogl_environment_block_1017a9cc = nullptr;
 char** volatile ogl_environment_vector_1017a9a0 = nullptr;
 volatile std::uint32_t ogl_environment_initialized_10195524 = 0;
 volatile std::uint32_t ogl_multibyte_initialized_10195528 = 0;
-static_assert(sizeof(char*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(char*) == 4), "");
 }

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_archive_lifecycle.h"
 #include <windows.h>
 #include <intrin.h>
@@ -31,7 +32,7 @@ void __cdecl rts_archive_cache_unlock() {
 void __cdecl rts_archive_cache_begin_10003890() {
     RtsArchiveCacheGuard cache_guard;
     struct Scratch { void* cache; void* sentinel; } scratch;
-    static_assert(sizeof(Scratch) == 8);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 8), "");
     const auto allocated = rts_memory_allocate_1000c530(&scratch.cache, 0x34);
     auto* cache = allocated ? *reinterpret_cast<void* volatile*>(&scratch.cache) : nullptr;
     if (allocated && cache) {

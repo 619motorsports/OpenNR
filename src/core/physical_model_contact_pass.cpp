@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 #include "physical_model_contact_pass.h"
@@ -18,18 +19,18 @@ using integer_lifecycle_detail::word;
 
 namespace {
 struct ContactScratch { U counts[6]; U records[624]; };
-static_assert(offsetof(ContactScratch,records)==24&&sizeof(ContactScratch)==2520);
+NR_ASSERT_LAYOUT_32((offsetof(ContactScratch,records)==24&&sizeof(ContactScratch)==2520), "");
 struct ListScratch { U speed; U records[624]; };
-static_assert(offsetof(ListScratch,records)==4&&sizeof(ListScratch)==2500);
+NR_ASSERT_LAYOUT_32((offsetof(ListScratch,records)==4&&sizeof(ListScratch)==2500), "");
 struct NeighborScratch { U iterator,count; std::uint8_t seen[48]; };
-static_assert(offsetof(NeighborScratch,seen)==8&&sizeof(NeighborScratch)==56);
+NR_ASSERT_LAYOUT_32((offsetof(NeighborScratch,seen)==8&&sizeof(NeighborScratch)==56), "");
 struct QueryScratch {
     U lengths[576],kinds[576],ids[576],groups[576],values[576],flags[576],vectors[576][4];
 };
-static_assert(offsetof(QueryScratch,vectors)==0x3600&&sizeof(QueryScratch)==0x5a00);
-static_assert(offsetof(QueryScratch,kinds)==0x900&&offsetof(QueryScratch,ids)==0x1200);
-static_assert(offsetof(QueryScratch,groups)==0x1b00&&offsetof(QueryScratch,values)==0x2400);
-static_assert(offsetof(QueryScratch,flags)==0x2d00);
+NR_ASSERT_LAYOUT_32((offsetof(QueryScratch,vectors)==0x3600&&sizeof(QueryScratch)==0x5a00), "");
+NR_ASSERT_LAYOUT_32((offsetof(QueryScratch,kinds)==0x900&&offsetof(QueryScratch,ids)==0x1200), "");
+NR_ASSERT_LAYOUT_32((offsetof(QueryScratch,groups)==0x1b00&&offsetof(QueryScratch,values)==0x2400), "");
+NR_ASSERT_LAYOUT_32((offsetof(QueryScratch,flags)==0x2d00), "");
 
 #pragma float_control(except,off,push)
 #pragma float_control(precise,off)

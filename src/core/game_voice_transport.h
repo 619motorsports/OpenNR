@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "game_background.h"
 #include "../network/rts_ring.h"
@@ -27,9 +28,9 @@ struct VoiceChannel {
 };
 #pragma pack(pop)
 
-static_assert(offsetof(VoiceChannel, begun) == 0x380 && offsetof(VoiceChannel, mapped) == 0x398 &&
+NR_ASSERT_LAYOUT_32((offsetof(VoiceChannel, begun) == 0x380 && offsetof(VoiceChannel, mapped) == 0x398 &&
               offsetof(VoiceChannel, incoming) == 0x39c && offsetof(VoiceChannel, outgoing) == 0x3c0 &&
-              sizeof(VoiceChannel) == 0x3e4 && offsetof(VoiceHeader, receiver_active) == 5);
+              sizeof(VoiceChannel) == 0x3e4 && offsetof(VoiceHeader, receiver_active) == 5), "");
 
 // Main 005B6CE0 / Server 005B67F0.
 inline bool make_voice_names(VoiceChannel& channel, const char* product, const char* instance) {

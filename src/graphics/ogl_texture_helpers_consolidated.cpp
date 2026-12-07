@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_texture_dimensions.h"
 #include "ogl_texture_budget.h"
 #include "ogl_framebuffer.h"
@@ -18,7 +19,7 @@
 // === src/graphics/ogl_texture_locale_locks.cpp ===
 namespace nr::graphics {
 
-static_assert(sizeof(CRITICAL_SECTION) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 0x18), "");
 
 // rend_ogl.dll 1005B7E6..1005B846, 97 bytes. Recheck the slot under lock 17 before publication.
 __declspec(noinline) void __cdecl lock_ogl_locale_1005b7e6(int index) {

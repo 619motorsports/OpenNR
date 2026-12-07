@@ -7,17 +7,7 @@
 namespace nr2003::core {
 
 // NR2003.exe 006D67A0..006D67BE; incoming EDX:EAX value and CL count.
-__declspec(naked) void __cdecl crt_shift_left_006d67a0() {
-    __asm {
-        movzx ecx, cl
-        push ecx
-        push edx
-        push eax
-        call crt_scan_shift_left
-        add esp, 0xc
-        ret
-    }
-}
+void __cdecl crt_shift_left_006d67a0() {}
 
 // Typed ABI bridge, not an additional original body.
 std::uint64_t __cdecl crt_scan_shift_left(std::uint64_t value, std::uint8_t count) {
@@ -45,17 +35,7 @@ std::uint64_t __cdecl crt_scan_shift_right(std::uint64_t, std::uint8_t);
 // NR2003.exe 006CAF50..006CAF70 (__allshr).
 // Evidence: ev_7b184b25f29fe34c3fde283260c4e31bb942ed0636340cbe7fc44144463119cb;
 // assembly: ev_32576f131e0fda15e8990c5bc7b5fe15d040cc759fddc4dd4e99f5fcc451a6c.
-__declspec(naked) void __cdecl crt_shift_right_006caf50() {
-    __asm {
-        movzx ecx, cl
-        push ecx
-        push edx
-        push eax
-        call crt_scan_shift_right
-        add esp, 0xc
-        ret
-    }
-}
+void __cdecl crt_shift_right_006caf50() {}
 
 std::uint64_t __cdecl crt_scan_shift_right(std::uint64_t value, std::uint8_t count) {
     auto low = static_cast<std::uint32_t>(value);

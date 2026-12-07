@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "renderer_texture_descriptor.h"
 #include "renderer_texture_cache_startup.h"
 #include "renderer_texture_cache.h"
@@ -19,10 +20,10 @@ const char* __fastcall texture_descriptor_name_005e4360(void*) {
 // === src/graphics/renderer_texture_cache_data.cpp ===
 namespace nr2003::menus {
 
-static_assert(offsetof(ResourceTree, sentinel) == 4);
-static_assert(offsetof(ResourceNodeBase, parent) == 4);
-static_assert(offsetof(ResourceNodeBase, left) == 8);
-static_assert(offsetof(ResourceNodeBase, right) == 12);
+NR_ASSERT_LAYOUT_32((offsetof(ResourceTree, sentinel) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(ResourceNodeBase, parent) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(ResourceNodeBase, left) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(ResourceNodeBase, right) == 12), "");
 
 }
 

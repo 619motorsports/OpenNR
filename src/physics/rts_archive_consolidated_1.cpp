@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_archive_manager_startup.h"
 #include "rts_archive_manager.h"
 #include "rts_native_crt_startup.h"
@@ -199,8 +200,8 @@ void __cdecl rts_explode_literals_100165a0(void* work) {
 // rts.dll 100161A0, 250 bytes. The callback count aliases the live token scratch word.
 std::uint32_t __cdecl rts_explode_expand_100161a0(void* work) {
     struct Scratch { volatile std::uint32_t token; volatile std::uint32_t count; } scratch;
-    static_assert(sizeof(Scratch) == 8);
-    static_assert(offsetof(Scratch, count) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 8), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, count) == 4), "");
     field<std::uint32_t>(work, 8) = 0x1000;
     for (;;) {
         scratch.token = rts_explode_token_100162a0(work);
@@ -459,8 +460,8 @@ struct ArchiveEntryRecord {
     std::uint8_t metadata[14];
 };
 #pragma pack(pop)
-static_assert(sizeof(ArchiveKey) == 8);
-static_assert(sizeof(ArchiveEntryRecord) == 22);
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveKey) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveEntryRecord) == 22), "");
 
 void close_virtual(RtsArchiveFileOpaque* self) {
     using Close = std::uint32_t (__thiscall*)(void*);
@@ -632,8 +633,8 @@ std::uint32_t RtsArchiveFileOpaque::open_entry_10008df0(
 namespace nr::physics {
 namespace {
 struct ReadScratch { std::uint32_t result; std::uint32_t arguments[5]; };
-static_assert(sizeof(ReadScratch) == 24);
-static_assert(offsetof(ReadScratch, arguments) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ReadScratch) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(ReadScratch, arguments) == 4), "");
 }
 // rts.dll 10005C60, 105 bytes.
 std::uint32_t __cdecl rts_archive_create_report_10005c60(void** output, const char* name) {
@@ -742,8 +743,8 @@ struct FileScratch {
     std::uint32_t result;
     std::uint32_t arguments[5];
 };
-static_assert(sizeof(FileScratch) == 24);
-static_assert(offsetof(FileScratch, arguments) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(FileScratch) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(FileScratch, arguments) == 4), "");
 }
 
 // rts.dll 10006A80, 111 bytes.
@@ -957,9 +958,9 @@ struct FindScratch {
     char archive[256];
     char directory[1028];
 };
-static_assert(sizeof(FindScratch) == 1296);
-static_assert(offsetof(FindScratch, archive) == 12);
-static_assert(offsetof(FindScratch, directory) == 268);
+NR_ASSERT_LAYOUT_32((sizeof(FindScratch) == 1296), "");
+NR_ASSERT_LAYOUT_32((offsetof(FindScratch, archive) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(FindScratch, directory) == 268), "");
 }
 
 // rts.dll 10008360, 38 bytes. The native success byte does not replace the full returned EAX.
@@ -1237,7 +1238,7 @@ namespace nr::physics {
 #pragma pack(push, 1)
 struct ArchiveInsertWord { volatile std::uint32_t value; };
 #pragma pack(pop)
-static_assert(sizeof(ArchiveInsertWord) == 4 && alignof(ArchiveInsertWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveInsertWord) == 4 && alignof(ArchiveInsertWord) == 1), "");
 
 // RTS 10002390: allocation replaces the original public pointer word.
 std::uint32_t __thiscall RtsArchiveHashView::add_by_pointer_10002390(void* pointer, std::int32_t identifier) {
@@ -1282,7 +1283,7 @@ namespace nr::physics {
 #pragma pack(push, 1)
 struct ArchiveFindWord { volatile std::uint32_t value; };
 #pragma pack(pop)
-static_assert(sizeof(ArchiveFindWord) == 4 && alignof(ArchiveFindWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveFindWord) == 4 && alignof(ArchiveFindWord) == 1), "");
 
 void* __thiscall RtsArchiveHashView::find_by_pointer_10002330(void* pointer) {
     const auto key = reinterpret_cast<std::uintptr_t>(pointer);
@@ -1325,7 +1326,7 @@ namespace nr::physics {
 #pragma pack(push, 1)
 struct ArchiveTransferWord { volatile std::uint32_t value; };
 #pragma pack(pop)
-static_assert(sizeof(ArchiveTransferWord) == 4 && alignof(ArchiveTransferWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveTransferWord) == 4 && alignof(ArchiveTransferWord) == 1), "");
 static volatile std::uint32_t& archive_word(const void* p) {
     return reinterpret_cast<ArchiveTransferWord*>(const_cast<void*>(p))->value;
 }

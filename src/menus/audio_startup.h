@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "audio_root.h"
 
@@ -17,12 +18,12 @@ struct AudioChannelRecord {
     std::uint8_t flag;
 };
 #pragma pack(pop)
-static_assert(sizeof(AudioChannelList) == 16);
-static_assert(offsetof(AudioChannelRecord, active) == 0x10);
-static_assert(offsetof(AudioChannelRecord, pending) == 0x20);
-static_assert(offsetof(AudioChannelRecord, field_30) == 0x30);
-static_assert(offsetof(AudioChannelRecord, flag) == 0x34);
-static_assert(sizeof(AudioChannelRecord) == 53);
+NR_ASSERT_LAYOUT_32((sizeof(AudioChannelList) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioChannelRecord, active) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioChannelRecord, pending) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioChannelRecord, field_30) == 0x30), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioChannelRecord, flag) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(AudioChannelRecord) == 53), "");
 extern AudioChannelRecord audio_channels_00a68880[256];
 extern std::int32_t audio_option_device_0072d82c;
 extern std::int32_t audio_option_mode_0072d830;

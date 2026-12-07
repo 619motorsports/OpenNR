@@ -1,7 +1,8 @@
+#include "../platform/msvc_alias.h"
 #include "wave_compressed_playback.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr2003::menus {
 
@@ -13,7 +14,7 @@ std::int32_t __fastcall compressed_voice_length_004f10c0(WaveVoice* voice) {
 
 // 004F11E0 returns the extended quotient in ST0 under the native float symbol.
 long double __fastcall compressed_voice_position_x87(WaveVoice*)
-    __asm__("?compressed_voice_position_004f11e0@menus@nr2003@@YIMPAUWaveVoice@12@@Z");
+    NR_MSVC_ALIAS("?compressed_voice_position_004f11e0@menus@nr2003@@YIMPAUWaveVoice@12@@Z");
 
 long double __fastcall compressed_voice_position_x87(WaveVoice* voice) {
     const auto* const state = reinterpret_cast<const volatile CompressedWaveState*>(voice->unknown_20);

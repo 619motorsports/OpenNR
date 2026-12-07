@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_filetool_directory.h"
 
 #include <cfenv>
@@ -130,7 +131,7 @@ public:
         scratch.reset();
 
         // 100047A6..100047D4. The float store must not round the integer input.
-        static_assert(sizeof(long double) >= 10);
+        NR_ASSERT_LAYOUT_32((sizeof(long double) >= 10), "");
         const long double available = static_cast<long double>(freeClusters) * bytes * sectors;
         if (output) *output = static_cast<float>(available);
         if (available >= 0x1p63L) {

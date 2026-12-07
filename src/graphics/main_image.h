@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -19,12 +20,12 @@ struct MainImage {
     std::int32_t adopt_surface_005d7da0(void* pixels, std::int32_t count, void* descriptors);
 };
 
-static_assert(sizeof(MainImage) == 24);
-static_assert(offsetof(MainImage, references) == 4);
-static_assert(offsetof(MainImage, frames) == 8);
-static_assert(offsetof(MainImage, surface) == 12);
-static_assert(offsetof(MainImage, name) == 16);
-static_assert(offsetof(MainImage, frame_count) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(MainImage) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainImage, references) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainImage, frames) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainImage, surface) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainImage, name) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainImage, frame_count) == 20), "");
 
 extern std::uint32_t main_surface_bytes_00f6e884;
 extern std::uint32_t image_id_counter_00f5e878;

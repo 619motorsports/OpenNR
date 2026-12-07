@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "ogl_crt_lowio.h"
 
@@ -10,7 +11,7 @@ struct OglExceptionAction {
     std::uint32_t signal;
     std::uintptr_t handler;
 };
-static_assert(sizeof(OglExceptionAction) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(OglExceptionAction) == 12), "");
 extern OglExceptionAction ogl_thread_actions_100750b0[10];
 extern const OglTextScope ogl_calloc_scopes_10067568[2];
 std::int32_t __cdecl initialize_ogl_thread_runtime_1005ecea();

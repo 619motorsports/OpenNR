@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "context_protected.h"
 #include "context_packets.h"
@@ -8,8 +9,8 @@ namespace nr2003::network {
 
 extern std::uint8_t context_send_storage_00f023c8[44][0x410];
 extern std::uint8_t context_receive_storage_00ee10b8[44][0xC10];
-static_assert(sizeof(context_send_storage_00f023c8) == 0xB2C0);
-static_assert(sizeof(context_receive_storage_00ee10b8) == 0x212C0);
+NR_ASSERT_LAYOUT_32((sizeof(context_send_storage_00f023c8) == 0xB2C0), "");
+NR_ASSERT_LAYOUT_32((sizeof(context_receive_storage_00ee10b8) == 0x212C0), "");
 
 void __cdecl start_context_session_005c2a50(std::uint8_t*, float, float, SocketObject*);
 void __cdecl start_primary_session_005c28d0(std::uint8_t*, float, float, SocketObject*);

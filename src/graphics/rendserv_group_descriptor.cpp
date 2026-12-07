@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_descriptor_registry.h"
 #include "../runtime/rts_startup.h"
 
@@ -36,12 +37,12 @@ struct CompiledGroup {
     Child* detail;
 };
 
-static_assert(sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18);
-static_assert(sizeof(CompiledGroup) == 0x3c && offsetof(CompiledGroup, ref) == 0 &&
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledGroup) == 0x3c && offsetof(CompiledGroup, ref) == 0 &&
               offsetof(CompiledGroup, archive) == 0x08 && offsetof(CompiledGroup, flags) == 0x0c &&
               offsetof(CompiledGroup, bounds) == 0x10 && offsetof(CompiledGroup, draw_count) == 0x2c &&
               offsetof(CompiledGroup, detail_count) == 0x30 && offsetof(CompiledGroup, draw) == 0x34 &&
-              offsetof(CompiledGroup, detail) == 0x38);
+              offsetof(CompiledGroup, detail) == 0x38), "");
 
 constexpr Word draw_pass = 0x08;
 constexpr Word detail_pass = 0x10;

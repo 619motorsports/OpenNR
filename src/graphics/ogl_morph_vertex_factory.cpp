@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 
@@ -50,9 +51,9 @@ struct MorphVertices {
     float** volatile coordinate_frames[9];
 };
 #pragma pack(pop)
-static_assert(sizeof(MorphVertices) == 0xc1 && offsetof(MorphVertices, vertices) == 0x2c &&
+NR_ASSERT_LAYOUT_32((sizeof(MorphVertices) == 0xc1 && offsetof(MorphVertices, vertices) == 0x2c &&
     offsetof(MorphVertices, coordinates) == 0x45 && offsetof(MorphVertices, frames) == 0x8d &&
-    offsetof(MorphVertices, coordinate_frames) == 0x9d && sizeof(long double) > sizeof(double));
+    offsetof(MorphVertices, coordinate_frames) == 0x9d && sizeof(long double) > sizeof(double)), "");
 
 extern const void* const lod_archive_10066a60[2], *const lod_methods_10066a68[21];
 extern const void* const state_archive_10066abc[3], *const state_methods_10066ac8[21];

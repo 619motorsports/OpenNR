@@ -17,14 +17,25 @@
  ********************************************************************/
 
 #include <math.h>
+#ifdef _WIN32
 #include <malloc.h>
+#else
+#include <stdlib.h>
+#include <alloca.h>
+#include <string.h>
+#ifndef _strdup
+#define _strdup strdup
+#endif
+#endif
 #include <ogg/os_types.h>
 
 #define STIN static __inline
 #ifndef M_PI
 #define M_PI (3.1415926536f)
 #endif
+#ifdef _WIN32
 #define rint(x) (floor(static_cast<double>((x)+0.5f)))
+#endif
 #define NO_FLOAT_MATH_LIB
 #define FAST_HYPOT(a,b) sqrt(static_cast<double>((a)*(a)+(b)*(b)))
 #ifndef min

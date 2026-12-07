@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_named_resource_destroy.h"
 #include "ogl_texture_interface.h"
@@ -23,8 +24,8 @@ struct alignas(16) NodePool {
     Byte records[0x5000];
     PoolHeader header;
 };
-static_assert(offsetof(NodePool, header) == 0x5000 && sizeof(PoolHeader) == 16);
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_LAYOUT_32((offsetof(NodePool, header) == 0x5000 && sizeof(PoolHeader) == 16), "");
+NR_ASSERT_X87_80();
 
 NodePool light_pool_1017fd80;
 NodePool object_pool_10184da0;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include <cmath>
 #include <cstdint>
@@ -11,7 +12,7 @@
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 

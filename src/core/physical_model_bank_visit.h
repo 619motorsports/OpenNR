@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 
 namespace nr2003::core {
@@ -14,7 +15,7 @@ std::uint32_t __cdecl compose_contact_frames_005f6c90(float*,const float*,const 
 std::uint32_t __fastcall validate_session_contact_payload_00577a20(void*,void*);
 std::uint32_t __fastcall query_contact_link_00578390(void*,void*);
 struct PhysicalContactIterator { std::uint32_t link,owner; };
-static_assert(sizeof(PhysicalContactIterator)==8);
+NR_ASSERT_LAYOUT_32((sizeof(PhysicalContactIterator)==8), "");
 std::uint32_t __fastcall link_active_contact_model_005799a0(void*,void*,std::uint32_t*);
 std::uint32_t __fastcall contact_iterator_link_005799c0(void*,void*);
 PhysicalContactIterator* __fastcall first_contact_links_005799d0(void*,void*,PhysicalContactIterator*);

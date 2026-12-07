@@ -1,15 +1,15 @@
+#include "../platform/msvc_alias.h"
 #include "track_surface_population.h"
 #include "core/x87_trig.h"
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384,
-              "The legacy return symbol requires binary80 in ST0");
+NR_ASSERT_X87_80();
 
 #if !defined(NR2003_SERVER_SURFACE_POPULATION)
 namespace nr2003::core {
 long double __cdecl raw_main_normal(std::uint32_t)
-    __asm__("?random_normal_005f56e0@core@nr2003@@YAXI@Z");
+    NR_MSVC_ALIAS("?random_normal_005f56e0@core@nr2003@@YAXI@Z");
 }
 #endif
 
@@ -18,11 +18,11 @@ namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 
 long double __cdecl raw_surface_random_offset(float)
-    __asm__("?surface_random_offset_0050feb0@server@nr2003@@YAXM@Z");
+    NR_MSVC_ALIAS("?surface_random_offset_0050feb0@server@nr2003@@YAXM@Z");
 #else
 namespace nr::physics {
 long double __cdecl raw_surface_random_offset(float)
-    __asm__("?surface_random_offset_005103a0@physics@nr@@YAXM@Z");
+    NR_MSVC_ALIAS("?surface_random_offset_005103a0@physics@nr@@YAXM@Z");
 #endif
 
 namespace {

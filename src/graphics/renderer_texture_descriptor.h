@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "renderer_clone_methods.h"
 
@@ -14,11 +15,11 @@ struct RendererTextureDescriptor {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(RendererTextureDescriptor) == 0x16);
-static_assert(offsetof(RendererTextureDescriptor, image) == 0x0c);
-static_assert(offsetof(RendererTextureDescriptor, filename) == 0x10);
-static_assert(offsetof(RendererTextureDescriptor, flag_14) == 0x14);
-static_assert(offsetof(RendererTextureDescriptor, flag_15) == 0x15);
+NR_ASSERT_LAYOUT_32((sizeof(RendererTextureDescriptor) == 0x16), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererTextureDescriptor, image) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererTextureDescriptor, filename) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererTextureDescriptor, flag_14) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererTextureDescriptor, flag_15) == 0x15), "");
 
 extern void* texture_descriptor_table_006f88c8[8];
 extern const char texture_descriptor_name_text[];

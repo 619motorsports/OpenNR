@@ -1,3 +1,4 @@
+#ifdef _WIN32
 #include "ogg_native.h"
 #include <intrin.h>
 
@@ -94,3 +95,4 @@ extern "C" i32 __stdcall vorbis_dll_entry_10011e4d(void*, u32, void*) {
     return static_cast<i32>(homes[1]);
 }
 } // namespace vorbis_native
+#endif

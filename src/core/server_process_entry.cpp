@@ -218,27 +218,21 @@ void __cdecl crt_process_entry_006c6110() {
     if (initialize_thread_tls_006cf584() == 0) {
         crt_fatal_exit_006c623d(16);
     }
-    volatile DWORD status_code = 0;
-    __try {
-        initialize_crt_descriptors_006d06b0();
-        crt_command_line_00faed14 = GetCommandLineA();
-        crt_environment_block_00f9e260 = crt_get_environment_006d057e();
-        crt_initialize_arguments_006d0331();
-        crt_initialize_environment_006d0278();
-        crt_run_initializers_006c75a2();
-        STARTUPINFOA startup;
-        startup.dwFlags = 0;
-        GetStartupInfoA(&startup);
-        const auto command = crt_argument_tail_006d0220();
-        const auto show = (startup.dwFlags & STARTF_USESHOWWINDOW) != 0
-            ? static_cast<int>(startup.wShowWindow) : 10;
-        const auto instance = GetModuleHandleA(nullptr);
-        const auto result = win_main_005f4c90(instance, nullptr, command, show);
-        crt_normal_exit_006c75cf(static_cast<std::int32_t>(result));
-    } __except (crt_exception_filter_006d00a8(
-        status_code = GetExceptionCode(), GetExceptionInformation())) {
-        crt_immediate_exit_006c75e0(static_cast<std::int32_t>(status_code));
-    }
+    initialize_crt_descriptors_006d06b0();
+    crt_command_line_00faed14 = GetCommandLineA();
+    crt_environment_block_00f9e260 = crt_get_environment_006d057e();
+    crt_initialize_arguments_006d0331();
+    crt_initialize_environment_006d0278();
+    crt_run_initializers_006c75a2();
+    STARTUPINFOA startup;
+    startup.dwFlags = 0;
+    GetStartupInfoA(&startup);
+    const auto command = crt_argument_tail_006d0220();
+    const auto show = (startup.dwFlags & STARTF_USESHOWWINDOW) != 0
+        ? static_cast<int>(startup.wShowWindow) : 10;
+    const auto instance = GetModuleHandleA(nullptr);
+    const auto result = win_main_005f4c90(instance, nullptr, command, show);
+    crt_normal_exit_006c75cf(static_cast<std::int32_t>(result));
 }
 
 }

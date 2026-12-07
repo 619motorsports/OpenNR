@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_descriptor_registry.h"
 #include "rendserv_renderer_state.h"
 #include "renderer_euler.h"
@@ -6,7 +7,7 @@
 #include <cstring>
 #include <new>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 
@@ -78,8 +79,8 @@ struct TransformDescriptor {
     void* child;
 };
 
-static_assert(offsetof(TransformDescriptor, bounds) == 0xc && offsetof(TransformDescriptor, translation) == 0x3c &&
-              offsetof(TransformDescriptor, angles) == 0x54 && offsetof(TransformDescriptor, child) == 0x6c);
+NR_ASSERT_LAYOUT_32((offsetof(TransformDescriptor, bounds) == 0xc && offsetof(TransformDescriptor, translation) == 0x3c &&
+              offsetof(TransformDescriptor, angles) == 0x54 && offsetof(TransformDescriptor, child) == 0x6c), "");
 
 struct BoundedObject {
     std::byte prefix[0x10];
@@ -93,8 +94,8 @@ struct CompiledEmpty {
     volatile Bounds bounds;
 };
 
-static_assert(sizeof(CompiledEmpty) == 0x2c && offsetof(CompiledEmpty, archive) == 8 &&
-              offsetof(CompiledEmpty, type) == 0xc && offsetof(CompiledEmpty, bounds) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(CompiledEmpty) == 0x2c && offsetof(CompiledEmpty, archive) == 8 &&
+              offsetof(CompiledEmpty, type) == 0xc && offsetof(CompiledEmpty, bounds) == 0x10), "");
 
 // CompiledTransform, tables 10034D14, 10034D0C, 10034CEC and 10034CE8.
 struct CompiledTransform {
@@ -130,8 +131,8 @@ struct TsoReferenceDescriptor {
     std::byte unused[0x14];
     void* source;
 };
-static_assert(offsetof(TsoReferenceDescriptor, angles) == 0x24 &&
-              offsetof(TsoReferenceDescriptor, source) == 0x50);
+NR_ASSERT_LAYOUT_32((offsetof(TsoReferenceDescriptor, angles) == 0x24 &&
+              offsetof(TsoReferenceDescriptor, source) == 0x50), "");
 
 struct SceneNameLinks {
     volatile Word color;
@@ -194,33 +195,33 @@ struct SceneNameNode {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(SceneLink) == 8 && offsetof(SceneLink, next) == 4);
-static_assert(sizeof(SceneListNode) == 0x0c && offsetof(SceneListNode, object) == 8);
-static_assert(sizeof(SceneList) == 0x0c && offsetof(SceneList, count) == 8);
-static_assert(sizeof(Scene) == 0x24042 && offsetof(Scene, tsos) == 0x23f76 &&
-              offsetof(Scene, details) == 0x23f96);
-static_assert(sizeof(SceneNameTree) == 0x14 && offsetof(SceneNameTree, end) == 4);
-static_assert(sizeof(SceneNameLinks) == 0x10 && sizeof(SceneLightList) == 0x10);
-static_assert(sizeof(SceneLoadBundle) == 0x30 && offsetof(SceneLoadBundle, names) == 0x0c &&
-              offsetof(SceneLoadBundle, lights) == 0x20);
-static_assert(sizeof(CompiledStaticObject) == 0x30 && offsetof(CompiledStaticObject, interface_table) == 8 &&
-              offsetof(CompiledStaticObject, bounds) == 0x10 && offsetof(CompiledStaticObject, bundle) == 0x2c);
-static_assert(sizeof(CompiledGfxObject) == 0x444 &&
+NR_ASSERT_LAYOUT_32((sizeof(SceneLink) == 8 && offsetof(SceneLink, next) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneListNode) == 0x0c && offsetof(SceneListNode, object) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneList) == 0x0c && offsetof(SceneList, count) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(Scene) == 0x24042 && offsetof(Scene, tsos) == 0x23f76 &&
+              offsetof(Scene, details) == 0x23f96), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneNameTree) == 0x14 && offsetof(SceneNameTree, end) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneNameLinks) == 0x10 && sizeof(SceneLightList) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneLoadBundle) == 0x30 && offsetof(SceneLoadBundle, names) == 0x0c &&
+              offsetof(SceneLoadBundle, lights) == 0x20), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledStaticObject) == 0x30 && offsetof(CompiledStaticObject, interface_table) == 8 &&
+              offsetof(CompiledStaticObject, bounds) == 0x10 && offsetof(CompiledStaticObject, bundle) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledGfxObject) == 0x444 &&
               offsetof(CompiledGfxObject, refs) == 4 && offsetof(CompiledGfxObject, callback_0c) == 0xc &&
               offsetof(CompiledGfxObject, callback_10) == 0x10 && offsetof(CompiledGfxObject, state_434) == 0x434 &&
               offsetof(CompiledGfxObject, bundle) == 0x438 && offsetof(CompiledGfxObject, provider) == 0x43c &&
-              offsetof(CompiledGfxObject, transform) == 0x440);
-static_assert(sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18 &&
-              offsetof(BoundedObject, bounds) == 0x10);
-static_assert(sizeof(CompiledTransform) == 0x74 && offsetof(CompiledTransform, transform_view) == 0x2c &&
+              offsetof(CompiledGfxObject, transform) == 0x440), "");
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18 &&
+              offsetof(BoundedObject, bounds) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTransform) == 0x74 && offsetof(CompiledTransform, transform_view) == 0x2c &&
               offsetof(CompiledTransform, delete_view) == 0x30 && offsetof(CompiledTransform, word_38) == 0x38 &&
               offsetof(CompiledTransform, child) == 0x40 && offsetof(CompiledTransform, translation) == 0x44 &&
-              offsetof(CompiledTransform, matrix) == 0x50);
-static_assert(sizeof(CompiledTso) == 0x38 && offsetof(CompiledTso, archive) == 8 &&
-              offsetof(CompiledTso, transform) == 0x2c && offsetof(CompiledTso, source) == 0x30);
-static_assert(sizeof(NamedSceneEntry) == 8 && offsetof(NamedSceneEntry, type) == 4);
-static_assert(sizeof(SceneNameNode) == 0x34 && offsetof(SceneNameNode, key) == 0x10 &&
-              offsetof(SceneNameNode, item) == 0x30);
+              offsetof(CompiledTransform, matrix) == 0x50), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTso) == 0x38 && offsetof(CompiledTso, archive) == 8 &&
+              offsetof(CompiledTso, transform) == 0x2c && offsetof(CompiledTso, source) == 0x30), "");
+NR_ASSERT_LAYOUT_32((sizeof(NamedSceneEntry) == 8 && offsetof(NamedSceneEntry, type) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneNameNode) == 0x34 && offsetof(SceneNameNode, key) == 0x10 &&
+              offsetof(SceneNameNode, item) == 0x30), "");
 
 std::uintptr_t address(const void* pointer) { return reinterpret_cast<std::uintptr_t>(pointer); }
 

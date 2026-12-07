@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "communication.h"
 #include "socket_address.h"
@@ -7,7 +8,7 @@
 namespace nr2003::network {
 
 struct DiscoverySocket { SOCKET handle; sockaddr address; };
-static_assert(sizeof(DiscoverySocket) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(DiscoverySocket) == 20), "");
 alignas(4) extern std::uint8_t discovery_replies_00f5a260[8][27];
 extern DiscoverySocket discovery_sockets_00f5a548[8];
 extern volatile std::int32_t discovery_reply_count_00f5a9f8;

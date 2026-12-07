@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_product_version.h"
 #include "rts_message_format.h"
 #include "rts_product_version_queries.h"
@@ -7,7 +8,7 @@
 #include <intrin.h>
 #include "rts_product_startup.h"
 
-static_assert(sizeof(void*) == 4 && sizeof(int) == 4 && sizeof(std::int32_t) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(int) == 4 && sizeof(std::int32_t) == 4), "");
 
 extern "C" {
 extern char rts_trim_set_1002bb90[3];
@@ -56,7 +57,7 @@ __declspec(safebuffers) success __cdecl rts_version_info_get_string_10014880(
         UINT length;
         char query[128];
     } frame;
-    static_assert(sizeof(Frame) == 0x8c);
+    NR_ASSERT_LAYOUT_32((sizeof(Frame) == 0x8c), "");
 
     const auto size = ::GetFileVersionInfoSizeA(file, &frame.handle);
     if (size == 0) return static_cast<success>(0);

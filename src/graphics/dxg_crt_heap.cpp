@@ -1,3 +1,4 @@
+#include "../core/scope_exit.h"
 #include "../core/crt_old_small_heap.h"
 #include "../core/crt_small_heap.h"
 
@@ -207,16 +208,16 @@ void copy_heap_bytes(void* destination, void* source, Word old_size, Word new_si
 void* try_new_small(Word bytes) {
     void* memory;
     dxg_crt_lock_1008b1f1(9);
-    __try { memory = dxg_crt_allocate_small_1008dec0(bytes); }
-    __finally { dxg_crt_unlock_1008b252(9); }
+    {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() { dxg_crt_unlock_1008b252(9); }); memory = dxg_crt_allocate_small_1008dec0(bytes); }
     return memory;
 }
 
 void* try_old_small(Word rounded) {
     void* memory;
     dxg_crt_lock_1008b1f1(9);
-    __try { memory = dxg_crt_allocate_old_small_1008e963(rounded >> 4); }
-    __finally { dxg_crt_unlock_1008b252(9); }
+    {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() { dxg_crt_unlock_1008b252(9); }); memory = dxg_crt_allocate_old_small_1008e963(rounded >> 4); }
     return memory;
 }
 
@@ -275,7 +276,8 @@ void __cdecl dxg_crt_free_10087447(void* pointer) {
     if (mode == 2 || mode == 3) {
         bool found;
         dxg_crt_lock_1008b1f1(9);
-        __try {
+        {
+    auto _nr_finally_2 = ::nr::make_scope_exit([&]() { dxg_crt_unlock_1008b252(9); });
             if (mode == 3) {
                 auto* region = find_small_region(pointer);
                 found = region != nullptr;
@@ -287,7 +289,7 @@ void __cdecl dxg_crt_free_10087447(void* pointer) {
                 found = entry != nullptr;
                 if (found) release_old_allocation(region, page, entry);
             }
-        } __finally { dxg_crt_unlock_1008b252(9); }
+        }
         if (found) return;
     }
     HeapFree(dxg_crt_heap_100e17a4, 0, pointer);
@@ -305,7 +307,8 @@ void* __cdecl dxg_crt_reallocate_1008878b(void* pointer, Word bytes) {
             if (mode == 3) {
                 CrtSmallHeader* region;
                 dxg_crt_lock_1008b1f1(9);
-                __try {
+                {
+    auto _nr_finally_3 = ::nr::make_scope_exit([&]() { dxg_crt_unlock_1008b252(9); });
                     region = find_small_region(pointer);
                     if (region) {
                         if (bytes <= dxg_crt_small_limit_100e17a0) {
@@ -324,14 +327,15 @@ void* __cdecl dxg_crt_reallocate_1008878b(void* pointer, Word bytes) {
                             }
                         }
                     }
-                } __finally { dxg_crt_unlock_1008b252(9); }
+                }
                 if (!region) {
                     bytes = rounded_size(bytes);
                     memory = HeapReAlloc(dxg_crt_heap_100e17a4, 0, pointer, bytes);
                 }
             } else if (mode == 2) {
                 dxg_crt_lock_1008b1f1(9);
-                __try {
+                {
+    auto _nr_finally_4 = ::nr::make_scope_exit([&]() { dxg_crt_unlock_1008b252(9); });
                     CrtOldSmallHeader* region;
                     Word page;
                     if (auto* entry = find_old_allocation(pointer, &region, &page)) {
@@ -345,7 +349,7 @@ void* __cdecl dxg_crt_reallocate_1008878b(void* pointer, Word bytes) {
                             release_old_allocation(region, page, entry);
                         }
                     } else memory = HeapReAlloc(dxg_crt_heap_100e17a4, 0, pointer, bytes);
-                } __finally { dxg_crt_unlock_1008b252(9); }
+                }
             } else {
                 bytes = rounded_size(bytes);
                 memory = HeapReAlloc(dxg_crt_heap_100e17a4, 0, pointer, bytes);
@@ -363,7 +367,8 @@ Word __cdecl dxg_crt_allocation_size_10088aba(void* pointer) {
         bool found = false;
         Word size;
         dxg_crt_lock_1008b1f1(9);
-        __try {
+        {
+    auto _nr_finally_5 = ::nr::make_scope_exit([&]() { dxg_crt_unlock_1008b252(9); });
             if (mode == 3) {
                 found = find_small_region(pointer) != nullptr;
                 if (found) size = reinterpret_cast<const Word*>(pointer)[-1] - 9;
@@ -375,7 +380,7 @@ Word __cdecl dxg_crt_allocation_size_10088aba(void* pointer) {
                     found = true;
                 }
             }
-        } __finally { dxg_crt_unlock_1008b252(9); }
+        }
         if (found) return size;
     }
     return static_cast<Word>(HeapSize(dxg_crt_heap_100e17a4, 0, pointer));

@@ -1,13 +1,14 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "ogl_first_context.h"
 #include "menus/resource_manager.h"
 
 namespace nr::graphics {
-static_assert(sizeof(nr2003::menus::ResourceNodeBase) == 16);
-static_assert(offsetof(nr2003::menus::ResourceNodeBase, color) == offsetof(OglTextureNode, color));
-static_assert(offsetof(nr2003::menus::ResourceNodeBase, parent) == offsetof(OglTextureNode, parent));
-static_assert(offsetof(nr2003::menus::ResourceNodeBase, left) == offsetof(OglTextureNode, left));
-static_assert(offsetof(nr2003::menus::ResourceNodeBase, right) == offsetof(OglTextureNode, right));
+NR_ASSERT_LAYOUT_32((sizeof(nr2003::menus::ResourceNodeBase) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(nr2003::menus::ResourceNodeBase, color) == offsetof(OglTextureNode, color)), "");
+NR_ASSERT_LAYOUT_32((offsetof(nr2003::menus::ResourceNodeBase, parent) == offsetof(OglTextureNode, parent)), "");
+NR_ASSERT_LAYOUT_32((offsetof(nr2003::menus::ResourceNodeBase, left) == offsetof(OglTextureNode, left)), "");
+NR_ASSERT_LAYOUT_32((offsetof(nr2003::menus::ResourceNodeBase, right) == offsetof(OglTextureNode, right)), "");
 
 extern char ogl_white_name_10070f54[16];
 extern void* ogl_white_table_10065e50[10];

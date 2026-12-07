@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/crt_curve_math.h"
 #include "core/game_main.h"
 #include "layout_button_shared.h"
@@ -62,9 +63,9 @@ struct EmptySpriteDrawFrame {
   Word position[2];
   Word bounds[4];
 };
-static_assert(offsetof(EmptySpriteDrawFrame, flags) == 0x08 &&
+NR_ASSERT_LAYOUT_32((offsetof(EmptySpriteDrawFrame, flags) == 0x08 &&
               offsetof(EmptySpriteDrawFrame, position) == 0x0c &&
-              offsetof(EmptySpriteDrawFrame, bounds) == 0x14);
+              offsetof(EmptySpriteDrawFrame, bounds) == 0x14), "");
 
 // Main [006139E0, 00613BA8). ECX is the sprite; RET 8 removes the two position
 // words.

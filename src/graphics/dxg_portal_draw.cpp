@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "renderer_euler.h"
 
 #include <cstring>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(sizeof(void*) == 4 && __LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 using Byte = std::uint8_t;
@@ -51,7 +52,7 @@ constexpr unsigned renderer_viewport = 0x9d76;
 struct PortalRect { Word left, top, right, bottom; };
 struct PortalViewport { Word x, y, width, height; };
 struct DeviceViewport { PortalViewport area; float min_depth, max_depth; };
-static_assert(sizeof(PortalRect) == 0x10 && sizeof(DeviceViewport) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(PortalRect) == 0x10 && sizeof(DeviceViewport) == 0x18), "");
 
 template<class T> T read_field(const void* object, unsigned offset) {
     T value;

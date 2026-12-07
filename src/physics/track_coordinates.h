@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "track_frame.h"
 
@@ -22,12 +23,12 @@ struct TrackSurfaceFrame {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(TrackSurfacePoint) == 0xc);
-static_assert(sizeof(TrackSurfaceFrame) == 0x98 && alignof(TrackSurfaceFrame) == 1);
-static_assert(offsetof(TrackSurfaceFrame, tangent_x) == 0x34 && offsetof(TrackSurfaceFrame, token) == 0x54);
-static_assert(offsetof(TrackSurfaceFrame, basis) == 0x58);
+NR_ASSERT_LAYOUT_32((sizeof(TrackSurfacePoint) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(TrackSurfaceFrame) == 0x98 && alignof(TrackSurfaceFrame) == 1), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackSurfaceFrame, tangent_x) == 0x34 && offsetof(TrackSurfaceFrame, token) == 0x54), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackSurfaceFrame, basis) == 0x58), "");
 
-static_assert(sizeof(TrackBoundary) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(TrackBoundary) == 0x24), "");
 extern std::int32_t track_segment_count_00bad920;
 extern std::uint8_t* track_segments_00bcf734;
 extern float track_surface_resolution_00bba5a0;

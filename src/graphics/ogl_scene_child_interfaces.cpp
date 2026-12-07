@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_renderer_factories.h"
 
 #include "ogl_compiled_state.h"
@@ -141,7 +142,7 @@ Word find_named_scene_view(void* owner, const char* input, void** name_home, voi
     void* iterator;
     if (ogl_module_field<Word>(tree, 0)) {
         struct Key { char name[32]; void* value; } key;
-        static_assert(sizeof(Key) == 36);
+        NR_ASSERT_LAYOUT_32((sizeof(Key) == 36), "");
         auto* const root = ogl_module_field<void*>(tree, 0x0c);
         ogl_strncpy_10059c00(key.name, name, 32);
         key.value = ogl_module_field<void*>(root, 0x30);

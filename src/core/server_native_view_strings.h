@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -20,8 +21,8 @@ struct Text {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(Text) == 0x10 && offsetof(Text, data) == 4 &&
-              offsetof(Text, length) == 8 && offsetof(Text, capacity) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(Text) == 0x10 && offsetof(Text, data) == 4 &&
+              offsetof(Text, length) == 8 && offsetof(Text, capacity) == 0xc), "");
 
 constexpr std::uint32_t unbounded = 0xffffffffu;
 

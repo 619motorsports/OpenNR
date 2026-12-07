@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_public_compressed.h"
 
 namespace nr::physics {
@@ -31,9 +32,9 @@ __declspec(noinline) void __cdecl rts_implode_encode_100156e0(void* work) {
         void* volatile limit;
         volatile std::uint32_t end, count, phase;
     } scratch;
-    static_assert(sizeof(Scratch) == 20);
-    static_assert(offsetof(Scratch, count) == 12);
-    static_assert(offsetof(Scratch, phase) == 16);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 20), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, count) == 12), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, phase) == 16), "");
     scratch.phase = 0;
     scratch.end = 0;
     const auto dictionary = field<std::uint32_t>(work, 0x18);

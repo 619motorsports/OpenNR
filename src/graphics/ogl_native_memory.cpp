@@ -1,7 +1,8 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_texture_interface.h"
 
 namespace nr::graphics {
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 // Bind the callable import thunks, not the local compatibility IAT cells.
 extern "C" success __cdecl ogl_rts_mem_alloc(void**, unsigned long);

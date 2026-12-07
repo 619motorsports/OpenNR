@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_receive.h"
 #if defined(NR2003_SERVER_FOREGROUND)
 #include "../graphics/main_model_render_selection.h"
@@ -318,7 +319,7 @@ void __cdecl update_server_phase_two_context_005458a0(std::uint8_t *context) {
     std::uint8_t packet[16];
     std::uint8_t extended[256];
   } local;
-  static_assert(sizeof(local) == 272);
+  NR_ASSERT_LAYOUT_32((sizeof(local) == 272), "");
   auto *packet = local.packet;
   if (state == 2) {
     if (network::context_receive_used_005c2ea0(context) <= 0)

@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "worker_join.h"
 
 #include <cstddef>
 
-static_assert(sizeof(void*) == 4 && sizeof(DWORD) == 4);
-static_assert(offsetof(nr2003::menus::WorkerHandleView, thread) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(DWORD) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(nr2003::menus::WorkerHandleView, thread) == 0x14), "");
 
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)

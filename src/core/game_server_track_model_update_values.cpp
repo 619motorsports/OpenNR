@@ -16,16 +16,18 @@ void __cdecl clear_track_response_00533820(void* model) {
     server_packet_field<std::uint32_t>(static_cast<std::uint8_t*>(model), 0x1B8D) = 0;
 }
 
-// NR2003.exe 00534640, 7 bytes. Declared void in header; binary ABI returns float in x87 ST(0).
-void __cdecl track_response_limit_00534640() {
-    // ABI: callers read the floating-point return value from x87 ST(0).
-    __asm fld dword ptr [track_response_limit_00bdaf5c]
+// NR2003.exe 00534640, 7 bytes.
+double __cdecl track_response_limit_00534640() {
+    float value;
+    std::memcpy(&value, track_response_limit_00bdaf5c, sizeof(value));
+    return static_cast<double>(value);
 }
 
-// NR2003.exe 00534650, 7 bytes. Declared void in header; binary ABI returns float in x87 ST(0).
-void __cdecl track_response_value_00534650() {
-    // ABI: callers read the floating-point return value from x87 ST(0).
-    __asm fld dword ptr [track_response_value_00bdaf58]
+// NR2003.exe 00534650, 7 bytes.
+double __cdecl track_response_value_00534650() {
+    float value;
+    std::memcpy(&value, track_response_value_00bdaf58, sizeof(value));
+    return static_cast<double>(value);
 }
 
 // NR2003.exe 00534660, 25 bytes.

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "game_main.h"
 
@@ -117,22 +118,22 @@ struct TaskSignals {
     volatile LONG running;
 };
 
-static_assert(sizeof(TaskThread) == 0x8C);
-static_assert(offsetof(TaskThread, first_lock) == 8);
-static_assert(offsetof(TaskThread, first_count) == 0x50);
-static_assert(offsetof(TaskThread, fourth_lock) == 0x60);
-static_assert(offsetof(TaskThread, initialized) == 0x80);
-static_assert(sizeof(TaskScheduler) == 0x1FC);
-static_assert(offsetof(TaskScheduler, server) == 0x44);
-static_assert(offsetof(TaskScheduler, main_thread) == 0xDC);
-static_assert(offsetof(TaskScheduler, background) == 0x11C);
-static_assert(offsetof(TaskScheduler, pending_interrupts) == 0x1A8);
-static_assert(offsetof(TaskScheduler, cycles_to_milliseconds) == 0x1BC);
-static_assert(offsetof(TaskScheduler, active) == 0x1F0);
-static_assert(sizeof(TaskSignals) == 0x60);
-static_assert(offsetof(TaskSignals, pending_action) == 0x20);
-static_assert(offsetof(TaskSignals, communication) == 0x30);
-static_assert(offsetof(TaskSignals, third_signal) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(TaskThread) == 0x8C), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskThread, first_lock) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskThread, first_count) == 0x50), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskThread, fourth_lock) == 0x60), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskThread, initialized) == 0x80), "");
+NR_ASSERT_LAYOUT_32((sizeof(TaskScheduler) == 0x1FC), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskScheduler, server) == 0x44), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskScheduler, main_thread) == 0xDC), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskScheduler, background) == 0x11C), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskScheduler, pending_interrupts) == 0x1A8), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskScheduler, cycles_to_milliseconds) == 0x1BC), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskScheduler, active) == 0x1F0), "");
+NR_ASSERT_LAYOUT_32((sizeof(TaskSignals) == 0x60), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskSignals, pending_action) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskSignals, communication) == 0x30), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskSignals, third_signal) == 0x48), "");
 
 extern TaskScheduler task_scheduler_00f72154;
 extern TaskSignals task_signals_007559b8;

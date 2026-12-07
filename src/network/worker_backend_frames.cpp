@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "worker_channel_status.h"
 #include "worker_backend_frames.h"
 #include "worker_packet_protocol.h"
@@ -76,7 +77,7 @@ void copy_pump_bytes(PumpWord destination, PumpWord source, PumpWord bytes) {
 // Main 00626030..0062627E. Only the two output references have unwind cleanups.
 __declspec(noinline) void __cdecl process_worker_channels_00626030() {
     struct Scratch { PumpWord reply, index, acquired; };
-    static_assert(sizeof(Scratch) == 12 && offsetof(Scratch, index) == 4 && offsetof(Scratch, acquired) == 8);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 12 && offsetof(Scratch, index) == 4 && offsetof(Scratch, acquired) == 8), "");
     volatile Scratch scratch;
     PumpWord index = 0;
     for (;;) {

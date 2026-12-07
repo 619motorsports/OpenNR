@@ -1,7 +1,8 @@
+#include "../platform/msvc_alias.h"
 #include "config_section_data.h"
 #include <cstdint>
 
-static_assert(sizeof(void*) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(double) == 8 && sizeof(float) == 4), "");
 
 namespace nr2003::menus::config {
 // Each section owns one observed scalar, not the gaps between native points.

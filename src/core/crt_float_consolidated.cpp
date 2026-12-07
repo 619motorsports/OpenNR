@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_math_startup.h"
 #include "crt_error_text.h"
 #include "crt_float_entries.h"
@@ -172,8 +173,8 @@ void* __cdecl crt_float_digits_006d7000(double value, void* record, char* digits
         std::uint32_t status;
         char* digits;
     };
-    static_assert(offsetof(Extended, exponent) == 8 && offsetof(Formatted, digits) == 4 &&
-                  offsetof(DigitRecord, digits) == 12);
+    NR_ASSERT_LAYOUT_32((offsetof(Extended, exponent) == 8 && offsetof(Formatted, digits) == 4 &&
+                  offsetof(DigitRecord, digits) == 12), "");
 
     Extended extended;
     crt_double_to_extended_006d705c(&extended, &value);

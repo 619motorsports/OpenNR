@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "../graphics/main_renderer.h"
 
@@ -26,11 +27,11 @@ struct GameConfiguration {
     std::int32_t value_0072c324;
 };
 
-static_assert(offsetof(GameMainState, argument_count) == 4);
-static_assert(offsetof(GameMainState, value_00894d20) == 0x3C);
-static_assert(offsetof(GameMainState, initial_byte_00894d2c) == 0x48);
-static_assert(sizeof(GameMainState) == 0x4C);
-static_assert(sizeof(GameConfiguration) == 0x18);
+NR_ASSERT_LAYOUT_32((offsetof(GameMainState, argument_count) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(GameMainState, value_00894d20) == 0x3C), "");
+NR_ASSERT_LAYOUT_32((offsetof(GameMainState, initial_byte_00894d2c) == 0x48), "");
+NR_ASSERT_LAYOUT_32((sizeof(GameMainState) == 0x4C), "");
+NR_ASSERT_LAYOUT_32((sizeof(GameConfiguration) == 0x18), "");
 
 extern GameMainState game_main_state_00894ce4;
 extern GameConfiguration game_configuration_0072c310;
@@ -99,7 +100,7 @@ namespace nr2003::server {
 struct GameConfiguration {
     std::int32_t adapter, desktop_depth, window_option, width, height, depth;
 };
-static_assert(sizeof(GameConfiguration) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(GameConfiguration) == 0x18), "");
 
 extern GameConfiguration game_configuration_0072b310;
 extern std::int32_t window_input_option_00893d90, window_x_00893d94, window_y_00893d98;

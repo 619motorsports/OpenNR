@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <windows.h>
 #include <mmsystem.h>
 
@@ -46,9 +47,9 @@ struct SettingMessage {
     Int defaultValue;
 };
 
-static_assert(sizeof(Message) == 0x0c && offsetof(Message, id) == 0x04);
-static_assert(sizeof(SoundMessage) == 0x14 && offsetof(SoundMessage, first) == 0x0c);
-static_assert(sizeof(SettingMessage) == 0x18 && offsetof(SettingMessage, defaultValue) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(Message) == 0x0c && offsetof(Message, id) == 0x04), "");
+NR_ASSERT_LAYOUT_32((sizeof(SoundMessage) == 0x14 && offsetof(SoundMessage, first) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(SettingMessage) == 0x18 && offsetof(SettingMessage, defaultValue) == 0x14), "");
 
 struct WaveReader;
 struct Host;
@@ -82,9 +83,9 @@ struct Host {
     const HostVtable* vtable;
 };
 
-static_assert(offsetof(WaveReaderVtable, destroy) == 0x10);
-static_assert(offsetof(HostVtable, openResource) == 0x04 && offsetof(HostVtable, send) == 0x10);
-static_assert(offsetof(HostVtable, subscribe) == 0x14 && offsetof(HostVtable, unsubscribe) == 0x18);
+NR_ASSERT_LAYOUT_32((offsetof(WaveReaderVtable, destroy) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(HostVtable, openResource) == 0x04 && offsetof(HostVtable, send) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(HostVtable, subscribe) == 0x14 && offsetof(HostVtable, unsubscribe) == 0x18), "");
 
 struct BufferClock {
     Word samples[2];
@@ -115,7 +116,7 @@ struct BufferClock {
     }
 };
 
-static_assert(sizeof(BufferClock) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(BufferClock) == 0x20), "");
 
 template <typename T>
 T load(const std::byte* data, std::size_t offset) {
@@ -232,7 +233,7 @@ struct Channel {
     }
 };
 
-static_assert(sizeof(Channel) == 0x34 && offsetof(Channel, clock) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(Channel) == 0x34 && offsetof(Channel, clock) == 0x30), "");
 
 char soundName[] = "Sound subsystem: SoundNone"; // 100071E0
 char failedName[] = "SoundExt failed";           // 100071FC
@@ -314,7 +315,7 @@ private:
     Host* host_;
 };
 
-static_assert(sizeof(SoundSubscriber) == 0x140);
+NR_ASSERT_LAYOUT_32((sizeof(SoundSubscriber) == 0x140), "");
 SoundSubscriber* subscriber; // 100076C0
 
 } // namespace

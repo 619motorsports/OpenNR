@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "wave_factory.h"
 
@@ -22,14 +23,14 @@ struct WaveVoice {
     std::uint8_t argument_2d;
 };
 #pragma pack(pop)
-static_assert(sizeof(WaveVoice) == 0x2E);
-static_assert(offsetof(WaveVoice, scale) == 8);
-static_assert(offsetof(WaveVoice, root_scale) == 0x0C);
-static_assert(offsetof(WaveVoice, input) == 0x10);
-static_assert(offsetof(WaveVoice, argument_2d) == 0x2D);
+NR_ASSERT_LAYOUT_32((sizeof(WaveVoice) == 0x2E), "");
+NR_ASSERT_LAYOUT_32((offsetof(WaveVoice, scale) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(WaveVoice, root_scale) == 0x0C), "");
+NR_ASSERT_LAYOUT_32((offsetof(WaveVoice, input) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(WaveVoice, argument_2d) == 0x2D), "");
 
 struct WaveVoicePool { void* first; void* last; };
-static_assert(sizeof(WaveVoicePool) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(WaveVoicePool) == 8), "");
 extern WaveVoicePool* wave_voice_pool_00a57430;
 extern void* wave_voice_table_006f3938[11];
 extern void* pcm_voice_table_006f39f4[13];

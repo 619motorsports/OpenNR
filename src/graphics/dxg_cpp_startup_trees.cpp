@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "runtime/rts_startup.h"
 
@@ -7,7 +8,7 @@
 #include <initializer_list>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 class RBNodeBase {
 public:
@@ -79,13 +80,13 @@ struct StringKeyNode {
     void* volatile value;
 };
 
-static_assert(sizeof(TreeLinks) == 0x10 && offsetof(TreeLinks, parent) == 4 &&
-              offsetof(TreeLinks, left) == 8 && offsetof(TreeLinks, right) == 0xc);
-static_assert(sizeof(StartupTree) == 0x14 && offsetof(StartupTree, sentinel) == 4);
-static_assert(sizeof(StringKeyTable) == 4 && sizeof(StringKey) == 8 &&
-              offsetof(StringKey, text) == 4);
-static_assert(sizeof(StringKeyNode) == 0x1c && offsetof(StringKeyNode, key) == 0x10 &&
-              offsetof(StringKeyNode, value) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(TreeLinks) == 0x10 && offsetof(TreeLinks, parent) == 4 &&
+              offsetof(TreeLinks, left) == 8 && offsetof(TreeLinks, right) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(StartupTree) == 0x14 && offsetof(StartupTree, sentinel) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(StringKeyTable) == 4 && sizeof(StringKey) == 8 &&
+              offsetof(StringKey, text) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(StringKeyNode) == 0x1c && offsetof(StringKeyNode, key) == 0x10 &&
+              offsetof(StringKeyNode, value) == 0x18), "");
 
 StartupTree tree_100b5cb4;
 StartupTree tree_100b6b5c;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <windows.h>
 #include <cstddef>
@@ -17,11 +18,11 @@ struct ApplicationState {
     std::int32_t shell_launch;
 };
 
-static_assert(sizeof(ApplicationState) == 0x21C);
-static_assert(offsetof(ApplicationState, launch_path) == 8);
-static_assert(offsetof(ApplicationState, launch_arguments) == 0x110);
-static_assert(offsetof(ApplicationState, screensaver_was_active) == 0x215);
-static_assert(offsetof(ApplicationState, shell_launch) == 0x218);
+NR_ASSERT_LAYOUT_32((sizeof(ApplicationState) == 0x21C), "");
+NR_ASSERT_LAYOUT_32((offsetof(ApplicationState, launch_path) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(ApplicationState, launch_arguments) == 0x110), "");
+NR_ASSERT_LAYOUT_32((offsetof(ApplicationState, screensaver_was_active) == 0x215), "");
+NR_ASSERT_LAYOUT_32((offsetof(ApplicationState, shell_launch) == 0x218), "");
 
 extern ApplicationState application_state_00f6e8c8;
 extern std::int32_t show_mode_00755504;
@@ -54,11 +55,11 @@ struct ApplicationState {
     std::uint8_t screensaver_was_active;
     std::int32_t shell_launch;
 };
-static_assert(offsetof(ApplicationState, launch_path) == 8);
-static_assert(offsetof(ApplicationState, launch_arguments) == 0x110);
-static_assert(offsetof(ApplicationState, screensaver_was_active) == 0x215);
-static_assert(offsetof(ApplicationState, shell_launch) == 0x218);
-static_assert(sizeof(ApplicationState) == 0x21c);
+NR_ASSERT_LAYOUT_32((offsetof(ApplicationState, launch_path) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(ApplicationState, launch_arguments) == 0x110), "");
+NR_ASSERT_LAYOUT_32((offsetof(ApplicationState, screensaver_was_active) == 0x215), "");
+NR_ASSERT_LAYOUT_32((offsetof(ApplicationState, shell_launch) == 0x218), "");
+NR_ASSERT_LAYOUT_32((sizeof(ApplicationState) == 0x21c), "");
 
 extern ApplicationState application_state_00f6d938;
 extern std::int32_t show_mode_0075456c;

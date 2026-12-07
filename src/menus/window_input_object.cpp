@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "window_services.h"
 #include "view_manager_pump.h"
 #include "audio_backend_two.h"
@@ -237,8 +238,8 @@ void* const INPUT_IMAGE(foreground_input_table_006fa884, foreground_input_table_
     reinterpret_cast<void*>(INPUT_IMAGE(begin_foreground_input_006197d0, begin_foreground_input_006192e0)),
     reinterpret_cast<void*>(INPUT_IMAGE(set_foreground_rectangle_00619a30, set_foreground_rectangle_00619540))
 };
-static_assert(sizeof(INPUT_IMAGE(input_object_table_006f85a8, input_object_table_006f75a8)) == 0x20);
-static_assert(sizeof(INPUT_IMAGE(foreground_input_table_006fa884, foreground_input_table_006f9884)) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(INPUT_IMAGE(input_object_table_006f85a8, input_object_table_006f75a8)) == 0x20), "");
+NR_ASSERT_LAYOUT_32((sizeof(INPUT_IMAGE(foreground_input_table_006fa884, foreground_input_table_006f9884)) == 0x28), "");
 
 __declspec(noinline) void* __fastcall INPUT_IMAGE(initialize_input_object_005d0ee0, initialize_input_object_005d09f0)(void* input, void*) {
     field<void* const*>(input, 0) = INPUT_IMAGE(input_object_table_006f85a8, input_object_table_006f75a8);

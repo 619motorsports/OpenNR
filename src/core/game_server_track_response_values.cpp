@@ -35,10 +35,9 @@ std::int32_t __cdecl track_response_index_005337e0(std::uint32_t value) {
 }
 
 // NR2003.exe 00533810, 11 bytes. The numerical result remains in ST0.
-void __cdecl track_response_position_00533810(std::int32_t index) {
+double __cdecl track_response_position_00533810(std::int32_t index) {
     const double result = static_cast<double>(index) / read_f32(track_response_index_scale_006f5258);
-    // ABI: void-declared helper returns live floating-point value in x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 
 // NR2003.exe 00535410, 33 bytes. Only AL has a defined result on every path.

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_piff_read.h"
 #include "rts_archive_manager.h"
 #include "../menus/rts_streaming_source.h"
@@ -138,7 +139,7 @@ std::uint32_t __cdecl rts_file_seek_current_10006800(void* file, std::int32_t of
         std::uint32_t result;
         std::uint32_t arguments[5];
     } packet;
-    static_assert(sizeof(packet) == 24 && offsetof(decltype(packet), arguments) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(packet) == 24 && offsetof(decltype(packet), arguments) == 4), "");
     packet.arguments[0] = reinterpret_cast<std::uintptr_t>(&input[0]);
     packet.arguments[1] = reinterpret_cast<std::uintptr_t>(&input[1]);
     packet.arguments[2] = 0;

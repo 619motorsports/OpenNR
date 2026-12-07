@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "runtime/rts.h"
 #include <cstddef>
@@ -18,10 +19,10 @@ struct OglTextureRecord {
     void* texture;
 };
 
-static_assert(sizeof(OglTextureKey) == 8);
-static_assert(offsetof(OglTextureKey, text) == 4);
-static_assert(sizeof(OglTextureRecord) == 12);
-static_assert(offsetof(OglTextureRecord, texture) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(OglTextureKey) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextureKey, text) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglTextureRecord) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextureRecord, texture) == 8), "");
 
 struct OglTextureNode {
     std::uint32_t color;
@@ -41,22 +42,22 @@ struct OglTextureCache {
     } end;
 };
 
-static_assert(sizeof(OglTextureCache) == 0x14);
-static_assert(offsetof(OglTextureCache, end) == 4 && offsetof(OglTextureCache, end.left) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(OglTextureCache) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextureCache, end) == 4 && offsetof(OglTextureCache, end.left) == 0xc), "");
 
 struct OglTextureCacheAllocator {
     std::uint8_t bytes[0x1d];
     volatile std::uint8_t exit_registered;
 };
 
-static_assert(sizeof(OglTextureCacheAllocator) == 0x1e);
-static_assert(offsetof(OglTextureCacheAllocator, exit_registered) == 0x1d);
+NR_ASSERT_LAYOUT_32((sizeof(OglTextureCacheAllocator) == 0x1e), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextureCacheAllocator, exit_registered) == 0x1d), "");
 
-static_assert(sizeof(OglTextureNode) == 0x1c);
-static_assert(offsetof(OglTextureNode, parent) == 4);
-static_assert(offsetof(OglTextureNode, left) == 8);
-static_assert(offsetof(OglTextureNode, right) == 12);
-static_assert(offsetof(OglTextureNode, record) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(OglTextureNode) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextureNode, parent) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextureNode, left) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextureNode, right) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextureNode, record) == 16), "");
 
 extern void* ogl_texture_key_table_10066ee4[1];
 extern char ogl_node_label_1006a434[5];

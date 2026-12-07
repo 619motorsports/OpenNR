@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_heap_producers.h"
 #include "ogl_heap_realloc.h"
 #include "ogl_heap_size.h"
@@ -8,7 +9,7 @@
 
 namespace nr::graphics {
 
-static_assert(sizeof(OSVERSIONINFOA) == 0x94);
+NR_ASSERT_LAYOUT_32((sizeof(OSVERSIONINFOA) == 0x94), "");
 
 const char ogl_global_heap_prefix_10067670[23] = "__GLOBAL_HEAP_SELECTED";
 const char ogl_heap_environment_10067688[21] = "__MSVCRT_HEAP_SELECT";
@@ -21,10 +22,10 @@ int __cdecl select_ogl_heap_mode_1005f2db() {
         OSVERSIONINFOA version;
         std::uint32_t linker;
     } scratch;
-    static_assert(offsetof(Scratch, module) == 0x1090);
-    static_assert(offsetof(Scratch, version) == 0x1194);
-    static_assert(offsetof(Scratch, linker) == 0x1228);
-    static_assert(sizeof(Scratch) == 0x122C);
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, module) == 0x1090), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, version) == 0x1194), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, linker) == 0x1228), "");
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 0x122C), "");
     auto* version = static_cast<volatile OSVERSIONINFOA*>(&scratch.version);
     version->dwOSVersionInfoSize = 0x94;
 #pragma warning(suppress: 4996)

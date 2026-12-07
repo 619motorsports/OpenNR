@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_startup.h"
 #include "season_profile_fields.h"
 
@@ -24,10 +25,10 @@ constexpr auto descriptions_home = AUTOCHAT_IMAGE(0x00872614u, 0x00871684u);
 constexpr std::size_t message_stride = 81;
 constexpr std::size_t message_count = 10;
 static_assert(changed_home == messages_home + message_count * message_stride);
-static_assert(descriptions_home - zero_base + message_count <=
-              sizeof(zero_state));
-static_assert(sizeof(Profile) == 0xc6 &&
-              offsetof(Profile, current_value) == 0x76);
+NR_ASSERT_LAYOUT_32((descriptions_home - zero_base + message_count <=
+              sizeof(zero_state)), "");
+NR_ASSERT_LAYOUT_32((sizeof(Profile) == 0xc6 &&
+              offsetof(Profile, current_value) == 0x76), "");
 } // namespace
 
 // The wrappers inline the configured ProfileCString<80> constructor at
@@ -35,12 +36,12 @@ static_assert(sizeof(Profile) == 0xc6 &&
 // 006ED3CC.
 Profile *__thiscall construct_autochat_profile(
     Profile *, int, const char *, const char *, const char *, char *, int,
-    int) __asm__(AUTOCHAT_IMAGE("?nr2003_main_",
+    int) NR_MSVC_ALIAS(AUTOCHAT_IMAGE("?nr2003_main_",
                                 "?nr2003_server_") "??0?$ProfileCString@$0FA@@@"
                                                    "QAE@HQBD00QADW4SaveOption@"
                                                    "ProfileValue@@2@Z");
 void __thiscall
-destroy_profile_base(ProfileValue *) __asm__("??1ProfileValue@@UAE@XZ");
+destroy_profile_base(ProfileValue *) NR_MSVC_ALIAS("??1ProfileValue@@UAE@XZ");
 
 struct AutochatProfileName {
   char key[12];
@@ -50,8 +51,8 @@ struct AutochatProfileData {
   unsigned char *volatile messages;
   const AutochatProfileName names[message_count];
 };
-static_assert(sizeof(AutochatProfileName) == 0x20);
-static_assert(offsetof(AutochatProfileData, names) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(AutochatProfileName) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(AutochatProfileData, names) == 4), "");
 
 // The file-backed pointer is a static relocation into the image's zero tail.
 AutochatProfileData AUTOCHAT_IMAGE(autochat_profile_data_007220ec,
@@ -78,8 +79,8 @@ constexpr auto register_exit = AUTOCHAT_IMAGE(
     nr2003::core::register_exit_006c4f40, register_exit_006c4a50);
 
 template <std::uintptr_t Address> Profile *profile_at() {
-  static_assert(Address >= zero_base &&
-                Address - zero_base + sizeof(Profile) <= sizeof(zero_state));
+  NR_ASSERT_LAYOUT_32((Address >= zero_base &&
+                Address - zero_base + sizeof(Profile) <= sizeof(zero_state)), "");
   return reinterpret_cast<Profile *>(zero_state + (Address - zero_base));
 }
 

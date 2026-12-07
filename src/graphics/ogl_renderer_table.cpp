@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_basic_adapter.h"
 #include "ogl_bitmap_font.h"
 #include "ogl_byte_10015790.h"
@@ -42,9 +43,9 @@ struct OglRendererTable {
     OglNoiseMethod noise;
     void* after_noise[100];
 };
-static_assert(offsetof(OglRendererTable, noise) == 34 * 4);
-static_assert(offsetof(OglRendererTable, after_noise) == 35 * 4);
-static_assert(sizeof(OglRendererTable) == 135 * 4);
+NR_ASSERT_LAYOUT_32((offsetof(OglRendererTable, noise) == 34 * 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglRendererTable, after_noise) == 35 * 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglRendererTable) == 135 * 4), "");
 
 // rend_ogl.dll 100659F8..10065C13, before the zero word at 10065C14.
 #define OGL_METHOD(fn) reinterpret_cast<void*>(&fn)

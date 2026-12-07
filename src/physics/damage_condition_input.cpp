@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "damage_condition_input.h"
 #include "damage_update.h"
 
 #include <cstddef>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_BUILD_SERVER_DAMAGE)
 namespace nr2003::server {

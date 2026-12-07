@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "paintkit_script_strings.h"
 
@@ -38,6 +39,6 @@ struct VmContext {
     void runString(Byte opcode, Word operandCount);
 };
 
-static_assert(offsetof(VmContext, scratch) == 0x1c && sizeof(VmContext) == 0xac);
+NR_ASSERT_LAYOUT_32((offsetof(VmContext, scratch) == 0x1c && sizeof(VmContext) == 0xac), "");
 
 } // namespace nr2003::paintkit::script

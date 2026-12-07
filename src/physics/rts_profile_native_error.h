@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_profile_locale.h"
 #include "rts_profile_heap_startup.h"
@@ -11,7 +12,7 @@ struct RtsRuntimeMessage {
     std::int32_t number;
     const char* text;
 };
-static_assert(sizeof(RtsRuntimeMessage) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(RtsRuntimeMessage) == 8), "");
 
 extern std::int32_t rts_error_mode_10058b54;
 extern std::int32_t rts_application_type_10058b58;

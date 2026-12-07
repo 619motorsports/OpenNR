@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "pixels.h"
 #include "core/x87_trig.h"
 #include "runtime/rts_startup.h"
@@ -6,7 +7,7 @@
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 
@@ -14,7 +15,7 @@ struct DxgMipKernel {
     float* weights;
     std::int32_t count;
 };
-static_assert(sizeof(DxgMipKernel) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(DxgMipKernel) == 8), "");
 
 void __cdecl fill_dxg_mip_windowed_sinc_10016c90(DxgMipKernel*, double beta, double scale);
 long double __cdecl dxg_crt_power_10085d10(long double base, long double exponent);
@@ -38,7 +39,7 @@ struct MipImage {
     Int plane_count;
     MipPlane* planes[4]; // R, G, B, A
 };
-static_assert(sizeof(MipPlane) == 0x10 && sizeof(MipImage) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(MipPlane) == 0x10 && sizeof(MipImage) == 0x1c), "");
 
 constexpr double gamma = 2.0;                     // 10097628
 constexpr float from_byte = 0x1.010102p-8f;       // 1009523C
@@ -57,7 +58,9 @@ Byte import_gamma_lut_valid = 0;
 
 std::uint16_t read_x87_cw() {
     std::uint16_t cw = 0;
+#if defined(__i386__) || defined(__x86_64__)
     __asm__ volatile("fnstcw %0" : "=m"(cw));
+#endif
     return cw;
 }
 

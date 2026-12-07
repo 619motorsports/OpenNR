@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "x87_trig.h"
 #include <cstdint>
@@ -9,7 +10,7 @@ struct PitStallOutputs {
   volatile float lateral;
   volatile float heading;
 };
-static_assert(sizeof(PitStallOutputs) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(PitStallOutputs) == 12), "");
 
 namespace pit_stall_detail {
 template <class T> struct [[gnu::packed, gnu::may_alias]] Cell {
@@ -82,31 +83,20 @@ finish_pit_stall(std::uint8_t *car, const PitStallOutputs *outputs,
 }
 } // namespace nr2003::core
 
-// Keep the three virtual output slots and the reused car argument in their
-// native stack positions.
-#define NR2003_PIT_STALL_ENTRY(ENTRY, FINISH_ASM)                              \
-  __declspec(naked) void __thiscall ENTRY(std::uint8_t *, std::uint8_t *) {    \
-    __asm__ volatile("subl $12, %esp\n\t"                                      \
-                     "leal 8(%esp), %edx\n\t"                                  \
-                     "pushl %esi\n\t"                                          \
-                     "movl 20(%esp), %esi\n\t"                                 \
-                     "pushl %edx\n\t"                                          \
-                     "leal 12(%esp), %edx\n\t"                                 \
-                     "movl 0x13a3(%esi), %ecx\n\t"                             \
-                     "pushl %edx\n\t"                                          \
-                     "leal 12(%esp), %edx\n\t"                                 \
-                     "movl (%ecx), %eax\n\t"                                   \
-                     "pushl %edx\n\t"                                          \
-                     "pushl %esi\n\t"                                          \
-                     "calll *0x14(%eax)\n\t"                                   \
-                     "leal 20(%esp), %eax\n\t"                                 \
-                     "leal 4(%esp), %edx\n\t"                                  \
-                     "pushl %eax\n\t"                                          \
-                     "pushl %edx\n\t"                                          \
-                     "pushl %esi\n\t"                                          \
-                     "calll " FINISH_ASM "\n\t"                                \
-                     "addl $12, %esp\n\t"                                      \
-                     "popl %esi\n\t"                                           \
-                     "addl $12, %esp\n\t"                                      \
-                     "retl $4");                                               \
+// Portable C++ entry wrapper for pit stall initialization.
+#define NR2003_PIT_STALL_ENTRY(ENTRY, FINISH_FN)                               \
+  void __thiscall ENTRY(std::uint8_t *, std::uint8_t *car) {                   \
+    ::nr2003::core::PitStallOutputs outputs{};                                 \
+    float argument_home = 0.0f;                                                \
+    auto *const target =                                                       \
+        ::nr2003::core::pit_stall_detail::field<std::uint8_t *>(car, 0x13a3);  \
+    auto *const vtable =                                                       \
+        ::nr2003::core::pit_stall_detail::field<std::uint8_t *>(target, 0);    \
+    using SlotFn = void(__thiscall *)(std::uint8_t *, std::uint8_t *,          \
+                                      volatile std::uint32_t *,                \
+                                      volatile float *, volatile float *);     \
+    auto *const slot =                                                         \
+        ::nr2003::core::pit_stall_detail::field<SlotFn>(vtable, 0x14);         \
+    slot(target, car, &outputs.position, &outputs.lateral, &outputs.heading);  \
+    FINISH_FN(car, &outputs, &argument_home);                                  \
   }

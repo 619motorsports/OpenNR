@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -24,14 +25,14 @@ struct ModelTransformMethods {
   void *(__fastcall *clone)(void *, void *, void *);
   void *(__fastcall *share)(void *);
 };
-static_assert(sizeof(ModelTransformMethods) == 0x1c);
-static_assert(offsetof(ModelTransformMethods, archive) == 0x00);
-static_assert(offsetof(ModelTransformMethods, name) == 0x04);
-static_assert(offsetof(ModelTransformMethods, destroy) == 0x08);
-static_assert(offsetof(ModelTransformMethods, describe) == 0x0c);
-static_assert(offsetof(ModelTransformMethods, query) == 0x10);
-static_assert(offsetof(ModelTransformMethods, clone) == 0x14);
-static_assert(offsetof(ModelTransformMethods, share) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(ModelTransformMethods) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformMethods, archive) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformMethods, name) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformMethods, destroy) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformMethods, query) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformMethods, clone) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformMethods, share) == 0x18), "");
 
 struct ModelTransformFields {
   const ModelTransformMethods *table;
@@ -42,13 +43,13 @@ struct ModelTransformFields {
   std::uint32_t yaw_pitch_roll[3][2];
   PersistentObject *child;
 };
-static_assert(sizeof(ModelTransformFields) == 0x70);
-static_assert(offsetof(ModelTransformFields, references) == 0x04);
-static_assert(offsetof(ModelTransformFields, name) == 0x08);
-static_assert(offsetof(ModelTransformFields, grouping_fields) == 0x0c);
-static_assert(offsetof(ModelTransformFields, translation) == 0x3c);
-static_assert(offsetof(ModelTransformFields, yaw_pitch_roll) == 0x54);
-static_assert(offsetof(ModelTransformFields, child) == 0x6c);
+NR_ASSERT_LAYOUT_32((sizeof(ModelTransformFields) == 0x70), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformFields, references) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformFields, name) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformFields, grouping_fields) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformFields, translation) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformFields, yaw_pitch_roll) == 0x54), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelTransformFields, child) == 0x6c), "");
 
 extern const ModelTransformMethods transform_descriptor_table_006f7684;
 

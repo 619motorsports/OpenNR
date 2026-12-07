@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_descriptor_registry.h"
 #include "../core/x87_trig.h"
 #include "../runtime/rts_startup.h"
@@ -5,7 +6,7 @@
 #include <cstring>
 #include <new>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 
@@ -112,25 +113,25 @@ struct CompiledSelfLighting {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18);
-static_assert(sizeof(CompiledBounds) == 0x2c && offsetof(CompiledBounds, bounds) == 0x10);
-static_assert(sizeof(MotionDescriptor) == 0x70 && offsetof(MotionDescriptor, bounds) == 0xc &&
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledBounds) == 0x2c && offsetof(CompiledBounds, bounds) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(MotionDescriptor) == 0x70 && offsetof(MotionDescriptor, bounds) == 0xc &&
               offsetof(MotionDescriptor, translation) == 0x3c && offsetof(MotionDescriptor, rotation_or_axis) == 0x54 &&
-              offsetof(MotionDescriptor, child) == 0x6c);
-static_assert(sizeof(AnimatedTransformDescriptor) == 0x7c && offsetof(AnimatedTransformDescriptor, control_name) == 0x70 &&
-              offsetof(AnimatedTransformDescriptor, key_count) == 0x74 && offsetof(AnimatedTransformDescriptor, keys) == 0x78);
-static_assert(sizeof(MotionKey) == 0x20 && sizeof(ArchiveMotionKey) == 0x20 &&
-              offsetof(MotionKey, quaternion) == 4 && offsetof(MotionKey, translation) == 0x14);
-static_assert(sizeof(CompiledAnimatedTransform) == 0x80 && offsetof(CompiledAnimatedTransform, control) == 0x74 &&
-              offsetof(CompiledAnimatedTransform, key_count) == 0x78 && offsetof(CompiledAnimatedTransform, keys) == 0x7c);
-static_assert(sizeof(CompiledBillboard) == 0x4c && offsetof(CompiledBillboard, translation) == 0x2c &&
+              offsetof(MotionDescriptor, child) == 0x6c), "");
+NR_ASSERT_LAYOUT_32((sizeof(AnimatedTransformDescriptor) == 0x7c && offsetof(AnimatedTransformDescriptor, control_name) == 0x70 &&
+              offsetof(AnimatedTransformDescriptor, key_count) == 0x74 && offsetof(AnimatedTransformDescriptor, keys) == 0x78), "");
+NR_ASSERT_LAYOUT_32((sizeof(MotionKey) == 0x20 && sizeof(ArchiveMotionKey) == 0x20 &&
+              offsetof(MotionKey, quaternion) == 4 && offsetof(MotionKey, translation) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledAnimatedTransform) == 0x80 && offsetof(CompiledAnimatedTransform, control) == 0x74 &&
+              offsetof(CompiledAnimatedTransform, key_count) == 0x78 && offsetof(CompiledAnimatedTransform, keys) == 0x7c), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledBillboard) == 0x4c && offsetof(CompiledBillboard, translation) == 0x2c &&
               offsetof(CompiledBillboard, axis) == 0x38 && offsetof(CompiledBillboard, has_axis) == 0x44 &&
-              offsetof(CompiledBillboard, child) == 0x48);
-static_assert(sizeof(SelfLightingDescriptor) == 0x8b && offsetof(SelfLightingDescriptor, bounds) == 0xc &&
+              offsetof(CompiledBillboard, child) == 0x48), "");
+NR_ASSERT_LAYOUT_32((sizeof(SelfLightingDescriptor) == 0x8b && offsetof(SelfLightingDescriptor, bounds) == 0xc &&
               offsetof(SelfLightingDescriptor, flags) == 0x3c && offsetof(SelfLightingDescriptor, lighting) == 0x3f &&
-              offsetof(SelfLightingDescriptor, child) == 0x87);
-static_assert(sizeof(CompiledSelfLighting) == 0x57 && offsetof(CompiledSelfLighting, flags) == 0x2c &&
-              offsetof(CompiledSelfLighting, lighting) == 0x2f && offsetof(CompiledSelfLighting, child) == 0x53);
+              offsetof(SelfLightingDescriptor, child) == 0x87), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledSelfLighting) == 0x57 && offsetof(CompiledSelfLighting, flags) == 0x2c &&
+              offsetof(CompiledSelfLighting, lighting) == 0x2f && offsetof(CompiledSelfLighting, child) == 0x53), "");
 
 constexpr std::size_t transform_view_offset = 0x2c;
 constexpr std::size_t transform_delete_offset = 0x30;

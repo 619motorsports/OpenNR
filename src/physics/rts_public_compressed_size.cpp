@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_public_compressed.h"
 
 namespace nr::physics {
@@ -11,9 +12,9 @@ std::uint32_t __cdecl rts_file_compressed_size_100030d0(const void* input, std::
         const void* input;
         std::uint32_t cursor, remaining, produced;
     } scratch;
-    static_assert(sizeof(Scratch) == 28);
-    static_assert(offsetof(Scratch, unused) == 8);
-    static_assert(offsetof(Scratch, input) == 12);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 28), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, unused) == 8), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, input) == 12), "");
     scratch.input = input;
     scratch.mode = 0;
     scratch.unused = 0;

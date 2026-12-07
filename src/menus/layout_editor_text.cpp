@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_editor_internal.h"
 
 #include "bff_metrics.h"
@@ -32,7 +33,7 @@ struct Line {
     void* text;
     Line *next, *prev;
 };
-static_assert(sizeof(Line) == 0x14 && offsetof(Line, prev) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(Line) == 0x14 && offsetof(Line, prev) == 0x10), "");
 
 void* gap(void* text) { return field<void*>(text, 0x47); }
 volatile I& cursor(void* buffer) { return field<I>(buffer, 0x08); }
@@ -217,7 +218,7 @@ void* __fastcall destroy_layout_editor_buffer_00619530(void* buffer, void*, std:
 void* const layout_editor_buffer_table_006fa778[1] = {
     reinterpret_cast<void*>(destroy_layout_editor_buffer_00619530),
 };
-static_assert(sizeof(layout_editor_buffer_table_006fa778) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(layout_editor_buffer_table_006fa778) == 4), "");
 
 // NR2003.exe [00617A60, 00617AB6).
 std::uint8_t __fastcall initialize_layout_editor_line_head_00617a60(void* text, void*) {
@@ -847,5 +848,5 @@ void* const layout_editor_text_table_006fa780[26] = {
     reinterpret_cast<void*>(view_resource_entry_24_005fc8f0),
     reinterpret_cast<void*>(view_resource_entry_25_005fc900),
 };
-static_assert(sizeof(layout_editor_text_table_006fa780) == 0x68);
+NR_ASSERT_LAYOUT_32((sizeof(layout_editor_text_table_006fa780) == 0x68), "");
 }

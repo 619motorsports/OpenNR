@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "rts_loading_registry.h"
 #include <cstddef>
 
@@ -8,9 +9,9 @@ struct ModelDescriptorRegistration {
     const char* volatile name;
     RtsPersistentFactory volatile factory;
 };
-static_assert(sizeof(ModelDescriptorRegistration) == 12);
-static_assert(offsetof(ModelDescriptorRegistration, name) == 4);
-static_assert(offsetof(ModelDescriptorRegistration, factory) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(ModelDescriptorRegistration) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorRegistration, name) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorRegistration, factory) == 8), "");
 extern ModelDescriptorRegistration group_registration_00f6e320;
 extern ModelDescriptorRegistration lod_registration_00f5e8d4;
 extern char group_registration_name_00754688[16];

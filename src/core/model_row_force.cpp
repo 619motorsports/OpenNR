@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "model_row_condition.h"
 #include "game_main.h"
 #include "graphics/main_model_render_selection.h"
@@ -42,7 +43,7 @@ struct ProtectedCondition {
     volatile Word* volatile check;
     volatile Word* volatile key;
 };
-static_assert(sizeof(ProtectedCondition) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(ProtectedCondition) == 0x0c), "");
 }
 
 // Main 0054F260 and Server 0054ED70. Only the image bindings differ.

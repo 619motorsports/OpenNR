@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "sound_bank_layout.h"
 #include "runtime/rts_startup.h"
@@ -19,11 +20,11 @@ struct ModelBankDescriptor {
     const char* filename;
 };
 #pragma pack(pop)
-static_assert(sizeof(ModelBankDescriptor) == 0x1899);
-static_assert(offsetof(ModelBankDescriptor, resources) == 0x1880 &&
+NR_ASSERT_LAYOUT_32((sizeof(ModelBankDescriptor) == 0x1899), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelBankDescriptor, resources) == 0x1880 &&
     offsetof(ModelBankDescriptor, resource_count) == 0x1890 &&
     offsetof(ModelBankDescriptor, load_failed) == 0x1894 &&
-    offsetof(ModelBankDescriptor, filename) == 0x1895);
+    offsetof(ModelBankDescriptor, filename) == 0x1895), "");
 
 template<auto LoadResource, auto ReleaseResource, auto ReadBank, auto LoadSample, auto CreateBank>
 std::int32_t load_sound_banks(SoundBank* banks, SoundBank& engine, void* volatile* instances,

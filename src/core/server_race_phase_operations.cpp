@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "network/server_context_lifecycle.h"
 #include "network/server_context_protocol.h"
 #include "runtime/rts.h"
@@ -390,7 +391,7 @@ struct PreparedMessage {
   std::uint32_t category;
   char text[0x50];
 };
-static_assert(offsetof(PreparedMessage, text) == 4);
+NR_ASSERT_LAYOUT_32((offsetof(PreparedMessage, text) == 4), "");
 
 bool submit_context_message(std::uint8_t *context,
                             const PreparedMessage &message) {
@@ -633,7 +634,7 @@ void broadcast_race_transfer_text_005a81e0(const char *text) {
     std::uint32_t type;
     char text[80];
   } packet{};
-  static_assert(sizeof(TransferTextPacket) == 84);
+  NR_ASSERT_LAYOUT_32((sizeof(TransferTextPacket) == 84), "");
   packet.type = 1;
   std::strncpy(packet.text, text, sizeof(packet.text));
   packet.text[sizeof(packet.text) - 1] = '\0';

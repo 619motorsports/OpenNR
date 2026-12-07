@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "config_section_data.h"
 #include "../runtime/rts.h"
 
@@ -7,7 +8,7 @@
 #include <initializer_list>
 #include <intrin.h>
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 class RBNodeBase {
 public:
@@ -46,10 +47,10 @@ struct TextureDescriptorTable {
     std::uint32_t (__fastcall* load)(void*, void*, std::uint8_t, std::uint8_t);
     std::uint32_t (__fastcall* set_filename)(void*, void*, const char*);
 };
-static_assert(sizeof(MaterialDescriptorTable) == 0x18);
-static_assert(offsetof(TextureDescriptorTable, load) == 0x18);
-static_assert(offsetof(TextureDescriptorTable, set_filename) == 0x1c);
-static_assert(sizeof(TextureDescriptorTable) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(MaterialDescriptorTable) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextureDescriptorTable, load) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextureDescriptorTable, set_filename) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((sizeof(TextureDescriptorTable) == 0x20), "");
 
 extern const TextureDescriptorTable texture_descriptor_vtable_0042f75c;
 extern const MaterialDescriptorTable appearance_descriptor_vtable_0042f77c;
@@ -88,7 +89,7 @@ struct TextureSurface {
     char* pixels;
     std::uint32_t bytes;
 };
-static_assert(sizeof(TextureSurface) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(TextureSurface) == 0x18), "");
 
 namespace {
 
@@ -165,9 +166,9 @@ struct TextureSurfaceReader {
     TextureSurface* surface;
 };
 #pragma pack(pop)
-static_assert(sizeof(TextureImage) == 0x42 && offsetof(TextureImage, skipped_mips) == 0x3d);
-static_assert(sizeof(TextureFileHeader) == 0x20 && offsetof(TextureFileHeader, mip_bias) == 0x18);
-static_assert(sizeof(TextureSurfaceReader) == 0x14 && offsetof(TextureSurfaceReader, surface) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(TextureImage) == 0x42 && offsetof(TextureImage, skipped_mips) == 0x3d), "");
+NR_ASSERT_LAYOUT_32((sizeof(TextureFileHeader) == 0x20 && offsetof(TextureFileHeader, mip_bias) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(TextureSurfaceReader) == 0x14 && offsetof(TextureSurfaceReader, surface) == 0x10), "");
 
 struct TextureCacheLinks {
     std::uint32_t red;
@@ -184,8 +185,8 @@ struct TextureCache {
     std::uint32_t count;
     TextureCacheLinks end;
 };
-static_assert(sizeof(TextureCacheNode) == 0x114 && offsetof(TextureCacheNode, image) == 0x110);
-static_assert(offsetof(TextureCache, end) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(TextureCacheNode) == 0x114 && offsetof(TextureCacheNode, image) == 0x110), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextureCache, end) == 4), "");
 
 TextureCache& texture_cache() {
     return *reinterpret_cast<TextureCache*>(config_exit_tree_0044687c);
@@ -520,7 +521,7 @@ struct TextureSurfaceChunk {
     unsigned long tag;
     std::uint32_t (__cdecl* read)(void*, unsigned long, unsigned long, long, ::PapyFile*);
 };
-static_assert(sizeof(TextureSurfaceChunk) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(TextureSurfaceChunk) == 8), "");
 
 TextureSurfaceChunk texture_surface_read_chunks_0043320c[] = {
     {0x424d4844, read_texture_surface_header},
@@ -729,7 +730,7 @@ struct ArchiveModeView {
     std::uint32_t mode;
 };
 #pragma pack(pop)
-static_assert(offsetof(ArchiveModeView, mode) == 5);
+NR_ASSERT_LAYOUT_32((offsetof(ArchiveModeView, mode) == 5), "");
 
 std::uint32_t archive_mode(::Archive* archive) {
     return reinterpret_cast<const volatile ArchiveModeView*>(archive)->mode;

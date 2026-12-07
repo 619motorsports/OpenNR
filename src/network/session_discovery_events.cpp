@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "server_activation.h"
 #include <intrin.h>
 #include "session_transfer_submit.h"
@@ -8,7 +9,7 @@ namespace nr2003::network {
 // NR2003.exe 005BAEA0..005BAF10 reloads each adapter count after its add call.
 __declspec(noinline) __declspec(safebuffers) void __cdecl activate_discovery_adapters_005baea0() {
     struct Scratch { std::uint32_t ipv4; std::uint8_t ipx[10]; std::uint8_t unused[2]; } scratch;
-    static_assert(sizeof(Scratch) == 16 && offsetof(Scratch, ipx) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 16 && offsetof(Scratch, ipx) == 4), "");
     if (discovery_enabled_005cc7b0() == 0) return;
     close_discovery_sockets_005cc900();
     for (std::int32_t index = 0; index < ipv4_adapter_count_005c7d80();

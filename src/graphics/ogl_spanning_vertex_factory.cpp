@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_point_light.h"
@@ -46,9 +47,9 @@ struct SpanningVertices {
     void* span_normals;
 };
 #pragma pack(pop)
-static_assert(sizeof(SpanningVertices) == 0xa1);
-static_assert(offsetof(SpanningVertices, compiled) == 0x8d);
-static_assert(offsetof(SpanningVertices, weights) == 0x95);
+NR_ASSERT_LAYOUT_32((sizeof(SpanningVertices) == 0xa1), "");
+NR_ASSERT_LAYOUT_32((offsetof(SpanningVertices, compiled) == 0x8d), "");
+NR_ASSERT_LAYOUT_32((offsetof(SpanningVertices, weights) == 0x95), "");
 
 using Receiver = SpanningVertices*;
 using Initialize = Word (__fastcall*)(Receiver, void*, void*, Word, Word);
@@ -89,9 +90,9 @@ Slot const normal_tables_10066990[] = {SPANNING_TABLE(normal_name_1002e0b0,
     delete_normal_spanning_1002e0c0, identity_10016c90, bind_normal_spanning_10027680, initialize_normal_spanning_1002c180)};
 Slot const optimized_tables_100669f0[] = {SPANNING_TABLE(optimized_name_1002e0f0,
     delete_optimized_spanning_1002e100, identity_10016c70, bind_optimized_spanning_10027a50, initialize_optimized_spanning_1002c470)};
-static_assert(sizeof(base_tables_10066930) == 0x60);
-static_assert(sizeof(normal_tables_10066990) == 0x60);
-static_assert(sizeof(optimized_tables_100669f0) == 0x60);
+NR_ASSERT_LAYOUT_32((sizeof(base_tables_10066930) == 0x60), "");
+NR_ASSERT_LAYOUT_32((sizeof(normal_tables_10066990) == 0x60), "");
+NR_ASSERT_LAYOUT_32((sizeof(optimized_tables_100669f0) == 0x60), "");
 #undef SPANNING_TABLE
 #undef SLOT
 

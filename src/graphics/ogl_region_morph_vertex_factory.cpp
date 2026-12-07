@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_first_context.h"
@@ -96,18 +97,18 @@ struct RegionMorphVertices {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(RegionSource) == 0x34 && offsetof(RegionSource, alpha) == 0x30);
-static_assert(sizeof(VertexSource) == 0x9c && offsetof(VertexSource, count) == 0x70 &&
-              offsetof(VertexSource, regions) == 0x98);
-static_assert(sizeof(Region) == 0x28 && offsetof(Region, position_width) == 0x18);
-static_assert(sizeof(RegionMorphVertices) == 0xa9 && offsetof(RegionMorphVertices, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(RegionSource) == 0x34 && offsetof(RegionSource, alpha) == 0x30), "");
+NR_ASSERT_LAYOUT_32((sizeof(VertexSource) == 0x9c && offsetof(VertexSource, count) == 0x70 &&
+              offsetof(VertexSource, regions) == 0x98), "");
+NR_ASSERT_LAYOUT_32((sizeof(Region) == 0x28 && offsetof(Region, position_width) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(RegionMorphVertices) == 0xa9 && offsetof(RegionMorphVertices, archive) == 8 &&
               offsetof(RegionMorphVertices, count) == 0x2c && offsetof(RegionMorphVertices, stage) == 0x40 &&
               offsetof(RegionMorphVertices, coordinates) == 0x45 && offsetof(RegionMorphVertices, shared_mask) == 0x8d &&
-              offsetof(RegionMorphVertices, regions) == 0x95 && offsetof(RegionMorphVertices, colors) == 0xa5);
-static_assert(sizeof(Color) == 4 && sizeof(long double) > sizeof(double));
+              offsetof(RegionMorphVertices, regions) == 0x95 && offsetof(RegionMorphVertices, colors) == 0xa5), "");
+NR_ASSERT_LAYOUT_32((sizeof(Color) == 4 && sizeof(long double) > sizeof(double)), "");
 
 struct MethodTables { Slot archive[3]; Slot primary[21]; };
-static_assert(sizeof(MethodTables) == 0x60 && offsetof(MethodTables, primary) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(MethodTables) == 0x60 && offsetof(MethodTables, primary) == 0x0c), "");
 
 void* __fastcall delete_region_morph_1002df50(RegionMorphVertices*, void*, Word);
 void __fastcall bind_region_morph_10027390(RegionMorphVertices*);
@@ -222,7 +223,7 @@ struct ScalarKey {
     char name[32];
     void* value;
 };
-static_assert(sizeof(ScalarKey) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(ScalarKey) == 0x24), "");
 
 // Return the type view from the registry, not its containing reference object.
 void* lookup_scalar_10021450(void* registry, const char* name) {

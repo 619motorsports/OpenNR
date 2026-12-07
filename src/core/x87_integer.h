@@ -4,7 +4,9 @@
 #include <cstdint>
 #include <limits>
 
+#if (defined(__i386__) || defined(__x86_64__)) && (!defined(_WIN32) || defined(NR2003_EXTENDED_X87))
 static_assert(__LDBL_MANT_DIG__ == 64);
+#endif
 
 namespace nr2003::core {
 

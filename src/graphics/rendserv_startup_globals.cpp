@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts_startup.h"
 
 #include <cstddef>
@@ -24,7 +25,7 @@ struct RendservStartupNameTree {
     RendservStartupNameLink end;
 };
 
-static_assert(sizeof(RendservStartupNameTree) == 0x14 && offsetof(RendservStartupNameTree, end) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(RendservStartupNameTree) == 0x14 && offsetof(RendservStartupNameTree, end) == 4), "");
 extern "C" {
 RendservStartupNameTree rendserv_startup_name_tree_10042320;
 }
@@ -46,7 +47,7 @@ struct SceneAuxiliary {
     void* volatile source;
 };
 
-static_assert(sizeof(SceneAuxiliary) == 8 && offsetof(SceneAuxiliary, source) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(SceneAuxiliary) == 8 && offsetof(SceneAuxiliary, source) == 4), "");
 
 SceneAuxiliary scene_auxiliary_10042db8;
 SceneAuxiliary* __fastcall delete_scene_auxiliary_10026cd0(SceneAuxiliary*, void*, std::uint32_t);

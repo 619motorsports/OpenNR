@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crc32.h"
 #include "core/game_main.h"
 
@@ -9,9 +10,9 @@
 namespace nr2003 {
 namespace network {
 
-static_assert(sizeof(PacketCrcStats) == 0x38, "Packet CRC counter block size");
-static_assert(offsetof(PacketCrcStats, reader_calls) == 0x18, "Reader counter offset");
-static_assert(offsetof(PacketCrcStats, rejected_packets) == 0x30, "Rejection counter offset");
+NR_ASSERT_LAYOUT_32((sizeof(PacketCrcStats) == 0x38), "Packet CRC counter block size");
+NR_ASSERT_LAYOUT_32((offsetof(PacketCrcStats, reader_calls) == 0x18), "Reader counter offset");
+NR_ASSERT_LAYOUT_32((offsetof(PacketCrcStats, rejected_packets) == 0x30), "Rejection counter offset");
 
 namespace {
 

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_collision_contact_profile.h"
 #include "core/game_server_model_updates.h"
 
@@ -42,9 +43,9 @@ struct Contact {
     Contact* hash_next;
     Contact* active_next;
 };
-static_assert(sizeof(Contact) == 0x60 && offsetof(Contact, direction) == 0x40 &&
+NR_ASSERT_LAYOUT_32((sizeof(Contact) == 0x60 && offsetof(Contact, direction) == 0x40 &&
               offsetof(Contact, signed_speed) == 0x4c && offsetof(Contact, speed) == 0x50 &&
-              offsetof(Contact, hash_next) == 0x58 && offsetof(Contact, active_next) == 0x5c);
+              offsetof(Contact, hash_next) == 0x58 && offsetof(Contact, active_next) == 0x5c), "");
 
 struct Response {
     int reaction;
@@ -56,7 +57,7 @@ struct Response {
     float normal;
     float tangent;
 };
-static_assert(sizeof(Response) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(Response) == 0x20), "");
 
 // Main 006F5500 / Server 006F4500: eleven identical rows, then a separate pair table.
 constexpr Response response[] = {

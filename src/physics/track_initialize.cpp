@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_initialization.h"
 #include "core/x87_integer.h"
 #include "core/x87_trig.h"
@@ -9,7 +10,7 @@
 #endif
 
 #pragma STDC FENV_ACCESS ON
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 #if defined(NR2003_SERVER_TRACK_INITIALIZE)
 namespace nr2003::server {
@@ -24,15 +25,15 @@ float __cdecl track_length_0051692a();
 
 // The float argument is pushed as a word; both providers leave the result in ST0.
 long double __cdecl initialize_segment_words(const void*, std::uint32_t, std::int32_t)
-    __asm__("?initialize_track_segment_00510a10@server@nr2003@@YANPBXMH@Z");
+    NR_MSVC_ALIAS("?initialize_track_segment_00510a10@server@nr2003@@YANPBXMH@Z");
 long double __cdecl read_track_length_st0()
-    __asm__("?track_length_0051692a@server@nr2003@@YAMXZ");
+    NR_MSVC_ALIAS("?track_length_0051692a@server@nr2003@@YAMXZ");
 #else
 namespace nr::physics {
 long double __cdecl initialize_segment_words(const void*, std::uint32_t, std::int32_t)
-    __asm__("?initialize_track_segment_00510f00@physics@nr@@YANPBXMH@Z");
+    NR_MSVC_ALIAS("?initialize_track_segment_00510f00@physics@nr@@YANPBXMH@Z");
 long double __cdecl read_track_length_st0()
-    __asm__("?track_length_00516e1a@physics@nr@@YAMXZ");
+    NR_MSVC_ALIAS("?track_length_00516e1a@physics@nr@@YAMXZ");
 #endif
 
 namespace {
@@ -58,8 +59,8 @@ constexpr float extrema_limit = __builtin_bit_cast(float, 0x501502f9u);
 #if defined(NR2003_SERVER_TRACK_INITIALIZE)
 template<class T, Word Address>
 __forceinline volatile T& server_state() {
-    static_assert(Address >= 0x00760000 &&
-                  Address + sizeof(T) <= 0x00760000 + sizeof(server_zero_state_00760000));
+    NR_ASSERT_LAYOUT_32((Address >= 0x00760000 &&
+                  Address + sizeof(T) <= 0x00760000 + sizeof(server_zero_state_00760000)), "");
     return *reinterpret_cast<volatile T*>(server_zero_state_00760000 + (Address - 0x00760000));
 }
 bool allocate(void** slot, Word bytes) { return ::_memAlloc(slot, bytes) != 0; }

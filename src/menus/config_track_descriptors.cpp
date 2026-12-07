@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cmath>
 #include <cstdint>
@@ -34,8 +35,8 @@ struct SectionDescriptorTable {
     TrackDescriptorTable common;
     SectionQuery section[3];
 };
-static_assert(sizeof(TrackDescriptorTable) == 0x18);
-static_assert(sizeof(SectionDescriptorTable) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(TrackDescriptorTable) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(SectionDescriptorTable) == 0x24), "");
 
 extern const TrackDescriptorTable track_descriptor_vtable_0042f300;
 extern const TrackDescriptorTable segment_descriptor_vtable_0042f318;
@@ -222,7 +223,7 @@ struct NodeDescriptorTable {
     decltype(TrackDescriptorTable::visit) visit;
     void (__cdecl* abstract_methods[4])();
 };
-static_assert(sizeof(NodeDescriptorTable) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(NodeDescriptorTable) == 0x24), "");
 extern const NodeDescriptorTable node_descriptor_vtable_0042f36c;
 
 __forceinline void destroy_node_base(void* object) {

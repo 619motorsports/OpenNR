@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "resource_manager.h"
 
@@ -22,12 +23,12 @@ struct BffResource {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(BitmapResource) == 0x10, "Bitmap resource size");
-static_assert(offsetof(BitmapResource, bitmap) == 0x0C, "Bitmap object offset");
-static_assert(sizeof(BffResource) == 0x35, "Bff resource size");
-static_assert(offsetof(BffResource, tree) == 0x1C, "Bff tree offset");
-static_assert(offsetof(BffResource, bitmap) == 0x30, "Bff bitmap offset");
-static_assert(offsetof(BffResource, valid) == 0x34, "Bff flag offset");
+NR_ASSERT_LAYOUT_32((sizeof(BitmapResource) == 0x10), "Bitmap resource size");
+NR_ASSERT_LAYOUT_32((offsetof(BitmapResource, bitmap) == 0x0C), "Bitmap object offset");
+NR_ASSERT_LAYOUT_32((sizeof(BffResource) == 0x35), "Bff resource size");
+NR_ASSERT_LAYOUT_32((offsetof(BffResource, tree) == 0x1C), "Bff tree offset");
+NR_ASSERT_LAYOUT_32((offsetof(BffResource, bitmap) == 0x30), "Bff bitmap offset");
+NR_ASSERT_LAYOUT_32((offsetof(BffResource, valid) == 0x34), "Bff flag offset");
 
 extern void* base_resource_table_006f8da4[3];
 extern void* bitmap_resource_table_006faa70[3];

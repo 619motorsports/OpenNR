@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "task_clock_math.h"
 #include "task_feedback.h"
 #include "task_thread.h"
@@ -43,11 +44,11 @@ constexpr char task_source[] = "C:\\Views\\prgbuild2_nr2003_beta\\psys\\task\\ta
 
 // The common scheduler layout matches through 00F713BF, but this is a separate instance.
 core::TaskScheduler task_scheduler_00f711c4{};
-static_assert(offsetof(core::TaskScheduler, begin_count) == 0x1B4);
-static_assert(offsetof(core::TaskScheduler, last_wake) == 0x1F4);
-static_assert(offsetof(core::TaskScheduler, expected_wake_low) == 0x1D4);
-static_assert(offsetof(core::TaskScheduler, server) + offsetof(core::TaskThread, thread_id) == 0x48);
-static_assert(offsetof(core::TaskScheduler, background) + offsetof(core::TaskThread, thread_id) == 0x120);
+NR_ASSERT_LAYOUT_32((offsetof(core::TaskScheduler, begin_count) == 0x1B4), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::TaskScheduler, last_wake) == 0x1F4), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::TaskScheduler, expected_wake_low) == 0x1D4), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::TaskScheduler, server) + offsetof(core::TaskThread, thread_id) == 0x48), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::TaskScheduler, background) + offsetof(core::TaskThread, thread_id) == 0x120), "");
 std::uint8_t cpu_calibrated_00f717c0;
 std::uint64_t cpu_rate_00f717c8;
 std::uint8_t cpu_driver_00f717d0;
@@ -64,11 +65,11 @@ struct ServerTaskSignals {
     volatile std::uint8_t adjust_priority_00754a89;
     volatile DWORD previous_priority_00754a8c;
 };
-static_assert(offsetof(ServerTaskSignals, rate_override) == 0x60);
-static_assert(offsetof(ServerTaskSignals, foreground_service_mode) == 0x64);
-static_assert(offsetof(ServerTaskSignals, interrupt_watchdog) == 0x68);
-static_assert(offsetof(ServerTaskSignals, adjust_priority_00754a89) == 0x69);
-static_assert(offsetof(ServerTaskSignals, previous_priority_00754a8c) == 0x6c);
+NR_ASSERT_LAYOUT_32((offsetof(ServerTaskSignals, rate_override) == 0x60), "");
+NR_ASSERT_LAYOUT_32((offsetof(ServerTaskSignals, foreground_service_mode) == 0x64), "");
+NR_ASSERT_LAYOUT_32((offsetof(ServerTaskSignals, interrupt_watchdog) == 0x68), "");
+NR_ASSERT_LAYOUT_32((offsetof(ServerTaskSignals, adjust_priority_00754a89) == 0x69), "");
+NR_ASSERT_LAYOUT_32((offsetof(ServerTaskSignals, previous_priority_00754a8c) == 0x6c), "");
 ServerTaskSignals task_signals_00754a20{
     {1.0f, 0, 0, 0, 0, -1, -1, 0, nullptr, nullptr, nullptr, 0,
      {{reinterpret_cast<void*>(default_task_communication_005f7780), nullptr, nullptr, nullptr, nullptr}},
@@ -104,13 +105,13 @@ void __cdecl set_server_count_005f7830(std::int32_t count) {
 // 005F7810 publishes the count before taking the third signal.
 void __cdecl set_background_count_005f7810(std::int32_t count) {
     auto& signals = task_signals_00754a20.common;
-    static_assert(offsetof(core::TaskSignals, third_signal) == 0x48);
+    NR_ASSERT_LAYOUT_32((offsetof(core::TaskSignals, third_signal) == 0x48), "");
     signals.counter_bc = count;
     core::acquire_task_signal_005f8f3e(&signals.third_signal);
 }
 
 std::uint32_t __cdecl interrupt_count_005f77e0() {
-    static_assert(offsetof(ServerTaskSignals, common) + offsetof(core::TaskSignals, interrupt_count) == 0xc);
+    NR_ASSERT_LAYOUT_32((offsetof(ServerTaskSignals, common) + offsetof(core::TaskSignals, interrupt_count) == 0xc), "");
     return static_cast<std::uint32_t>(task_signals_00754a20.common.interrupt_count);
 }
 
@@ -385,7 +386,7 @@ struct TaskUpdateRequest {
     std::uint32_t second, last_cookie;
 };
 #pragma pack(pop)
-static_assert(sizeof(TaskUpdateRequest) == 17 && offsetof(TaskUpdateRequest, pending) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(TaskUpdateRequest) == 17 && offsetof(TaskUpdateRequest, pending) == 8), "");
 
 volatile TaskUpdateRequest& task_update_fields(std::uint8_t* bytes) {
     return *reinterpret_cast<volatile TaskUpdateRequest*>(bytes);
@@ -552,7 +553,7 @@ void __cdecl initialize_game_task_updates_0056ee90() {
         {0xc6fe08, 0}, {0xc6fd98, 0}, {0xc68074, 0},
         {0xc6fad4, 0xc68260}, {0xc681a4, 0},
     };
-    static_assert(sizeof(first) / sizeof(*first) == 86 && sizeof(last) / sizeof(*last) == 23);
+    NR_ASSERT_LAYOUT_32((sizeof(first) / sizeof(*first) == 86 && sizeof(last) / sizeof(*last) == 23), "");
     const auto initialize = [](std::uint32_t command, RequestHome home) {
         auto* const record = server_zero_state_00760000 + (home.record - 0x760000);
         auto* const payload = home.payload ? server_zero_state_00760000 + (home.payload - 0x760000) : nullptr;

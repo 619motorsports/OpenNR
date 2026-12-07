@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_renderer_module.h"
 
 namespace nr::graphics {
 namespace {
 using Word = std::uint32_t;
 using Byte = std::uint8_t;
-static_assert(sizeof(void*) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
 
 constexpr Word ring_size = 0x1000;
 constexpr Word ring_mask = ring_size - 1;

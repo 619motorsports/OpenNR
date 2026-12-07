@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_effect_textures.h"
 
 namespace nr::graphics {
@@ -12,10 +13,10 @@ __declspec(noinline) std::uint32_t __fastcall load_ogl_effect_sequence_1000ca50(
         volatile std::uint32_t next;
         char filename[32];
     } scratch;
-    static_assert(sizeof(Scratch) == 52 && offsetof(Scratch, output) == 0);
-    static_assert(offsetof(Scratch, file) == 4 && offsetof(Scratch, allocation) == 8);
-    static_assert(offsetof(Scratch, length) == 12 && offsetof(Scratch, next) == 16);
-    static_assert(offsetof(Scratch, filename) == 20);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 52 && offsetof(Scratch, output) == 0), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, file) == 4 && offsetof(Scratch, allocation) == 8), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, length) == 12 && offsetof(Scratch, next) == 16), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, filename) == 20), "");
     void** volatile* output_word = &output_arg;
     copy_ogl_image_text(scratch.filename, base);
     scratch.length = scan_ogl_image_text(scratch.filename) - 1u;

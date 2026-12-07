@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #define NR_CSTRING_DEFINITIONS
 #include "core/profile_cstring_exports.h"
 #undef NR_CSTRING_DEFINITIONS
@@ -183,9 +184,9 @@ const void *table_257() {
 #endif
 #define STRING_METHODS(width)                                                  \
   using String##width = BoundedStringProfile<width>;                           \
-  static_assert(sizeof(String##width) == 0x26 + 2 * width);                    \
-  static_assert(offsetof(String##width, destination) == 0x22);                 \
-  static_assert(offsetof(String##width, current_value) == 0x26 + width);       \
+  NR_ASSERT_LAYOUT_32((sizeof(String##width) == 0x26 + 2 * width), "");                    \
+  NR_ASSERT_LAYOUT_32((offsetof(String##width, destination) == 0x22), "");                 \
+  NR_ASSERT_LAYOUT_32((offsetof(String##width, current_value) == 0x26 + width), "");       \
   const char *__thiscall CSTRING_METHOD<width>::live(String##width *profile,   \
                                                      char *, Word) {           \
     return profile->destination;                                               \
@@ -302,7 +303,7 @@ template <class Profile> struct StringTable {
 // No other source owns these tables. Keep the image-specific stock table and
 // slot-zero addresses here, in Main/Server order.
 #define STRING_TABLE(width)                                                    \
-  static_assert(sizeof(StringTable<String##width>) == 0x34);                   \
+  NR_ASSERT_LAYOUT_32((sizeof(StringTable<String##width>) == 0x34), "");                   \
   constexpr StringTable<String##width> native_table_##width = {                \
       deleting_destructor<width>,                                              \
       base_initialize,                                                         \
@@ -331,7 +332,7 @@ STRING_TABLE(1029) // 006F0D3C/006EFD3C, 00489840/00489820
 // In both forms the published table owns the scalar deleting destructor slot.
 #define STRING_DEFAULT_CTOR(width, table)                                      \
   String##width *__thiscall default_construct_##width(                         \
-      String##width *) __asm__(CSTRING_PREFIX                                  \
+      String##width *) NR_MSVC_ALIAS(CSTRING_PREFIX                                  \
                                "??0" NR_CSTRING_CLASS(width) "QAE@XZ");        \
   String##width *__thiscall default_construct_##width(                         \
       String##width *profile) {                                                \
@@ -344,7 +345,7 @@ STRING_TABLE(1029) // 006F0D3C/006EFD3C, 00489840/00489820
   String##width *__thiscall construct_##width(                                 \
       String##width *, int, const char *, const char *, const char *, char *,  \
       int,                                                                     \
-      int) __asm__(CSTRING_PREFIX                                              \
+      int) NR_MSVC_ALIAS(CSTRING_PREFIX                                              \
                    "??0" NR_CSTRING_CLASS(                                     \
                        width) "QAE@HQBD00QADW4SaveOption@ProfileValue@@2@Z");  \
   __declspec(noinline) String##width *__thiscall construct_##width(            \
@@ -445,11 +446,11 @@ constexpr auto register_car_ini_exit =
 
 template <std::uintptr_t Record, std::uintptr_t Guard, std::uint8_t Bit>
 struct CarIniProfileStartup {
-  static_assert(Record >= car_ini_base &&
+  NR_ASSERT_LAYOUT_32((Record >= car_ini_base &&
                 Record - car_ini_base + sizeof(core::ProfileStartupWords) <=
-                    sizeof(car_ini_state));
-  static_assert(Guard >= car_ini_base &&
-                Guard - car_ini_base < sizeof(car_ini_state));
+                    sizeof(car_ini_state)), "");
+  NR_ASSERT_LAYOUT_32((Guard >= car_ini_base &&
+                Guard - car_ini_base < sizeof(car_ini_state)), "");
 
   static std::int32_t start(const void *table) {
     auto &fields = *reinterpret_cast<core::ProfileStartupWords *>(record());

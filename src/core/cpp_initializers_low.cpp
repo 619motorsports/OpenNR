@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "menus/resource_manager.h"
 #include "runtime/rts.h"
 
@@ -508,7 +509,7 @@ struct ProfileCacheDescriptor {
   std::uint32_t(__cdecl *on_activate)();
   void(__cdecl *on_deactivate)();
 };
-static_assert(sizeof(ProfileCacheDescriptor) == 28);
+NR_ASSERT_LAYOUT_32((sizeof(ProfileCacheDescriptor) == 28), "");
 
 void __fastcall ctrl_noop_ret0(void *, void *) {}
 void __fastcall ctrl_noop_ret4(void *, void *, Word) {}
@@ -2932,7 +2933,7 @@ struct ControlsCfgCalibration {
       high_limit[16];
   std::uint32_t curve_mask, quadratic[16], linear[16], constant[16];
 };
-static_assert(sizeof(ControlsCfgCalibration) == 0x214);
+NR_ASSERT_LAYOUT_32((sizeof(ControlsCfgCalibration) == 0x214), "");
 
 std::uint8_t g_controls_extra_flag_0072c5f4 = 1u;
 
@@ -4314,8 +4315,8 @@ struct CarPreview3D {
   void *light;               // +0x66
 };
 #pragma pack(pop)
-static_assert(offsetof(CarPreview3D, scene) == 0x52);
-static_assert(offsetof(CarPreview3D, light) == 0x66);
+NR_ASSERT_LAYOUT_32((offsetof(CarPreview3D, scene) == 0x52), "");
+NR_ASSERT_LAYOUT_32((offsetof(CarPreview3D, light) == 0x66), "");
 
 void car_preview_set_wheel_angle(void *car_3do, const char *wheel_name) {
   if (!car_3do)

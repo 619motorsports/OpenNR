@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -30,10 +31,10 @@ struct ViewRow {
     std::uint8_t descriptor[0xaf];
     std::uint8_t foreground[0x18];
 };
-static_assert(offsetof(ViewRow, sent) == 6);
-static_assert(offsetof(ViewRow, descriptor) == 7);
-static_assert(sizeof(ViewRow) == 0xce);
-static_assert(row_count * sizeof(ViewRow) == 0x26a0);
+NR_ASSERT_LAYOUT_32((offsetof(ViewRow, sent) == 6), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewRow, descriptor) == 7), "");
+NR_ASSERT_LAYOUT_32((sizeof(ViewRow) == 0xce), "");
+NR_ASSERT_LAYOUT_32((row_count * sizeof(ViewRow) == 0x26a0), "");
 
 std::uint32_t read_word(const void* address) {
     std::uint32_t value;

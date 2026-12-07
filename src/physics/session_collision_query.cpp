@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/session_model_geometry.h"
 #include "physics/track_coordinates.h"
 #include "physics/track_edges.h"
@@ -73,7 +74,7 @@ constexpr std::size_t kTrackExtraStride = 0x108;
 // Main 006EA4CC and Server 006E94CC store the same curved-segment margin.
 template <class To, class From>
 __forceinline To bit_copy(From src) {
-  static_assert(sizeof(To) == sizeof(From));
+  NR_ASSERT_LAYOUT_32((sizeof(To) == sizeof(From)), "");
   To dst{};
   std::memcpy(&dst, &src, sizeof(dst));
   return dst;

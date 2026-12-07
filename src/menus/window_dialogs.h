@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "window_services.h"
 #include "view_manager.h"
@@ -21,9 +22,9 @@ struct WindowDialogCache {
     void* load_callback;
     void* unload_callback;
 };
-static_assert(sizeof(WindowDialogCache) == 0x1C);
-static_assert(offsetof(WindowDialogCache, header) == 4);
-static_assert(offsetof(WindowDialogCache, unload_callback) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(WindowDialogCache) == 0x1C), "");
+NR_ASSERT_LAYOUT_32((offsetof(WindowDialogCache, header) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(WindowDialogCache, unload_callback) == 0x18), "");
 extern WindowDialogCache file_dialog_cache_00755f88[1], error_dialog_cache_00756060[1];
 extern WindowDialogCache ok_cancel_dialog_cache_00756140[1], yes_no_cancel_dialog_cache_00756220[1];
 extern WindowDialogCache yes_no_delete_dialog_cache_007562e0[1], cancel_dialog_cache_00756354[1];

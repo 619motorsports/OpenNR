@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_column_cells.h"
 #include "layout_text_methods.h"
 #include "view_tables.h"
@@ -238,7 +239,7 @@ void* const layout_column_child_table_006f9920[26] = {
     /*60*/ reinterpret_cast<void*>(view_resource_entry_24_005fc8f0),
     /*64*/ reinterpret_cast<void*>(view_resource_entry_25_005fc900),
 };
-static_assert(sizeof(layout_column_child_table_006f9920) == 0x68);
+NR_ASSERT_LAYOUT_32((sizeof(layout_column_child_table_006f9920) == 0x68), "");
 
 // Main [006F9988, 006F9A30), 42 words. Installed by 006086E0 and 006087C0.
 void* const layout_column_control_table_006f9988[42] = {
@@ -285,7 +286,7 @@ void* const layout_column_control_table_006f9988[42] = {
     /*A0*/ reinterpret_cast<void*>(append_column_control_observer_006090e0),
     /*A4*/ reinterpret_cast<void*>(remove_column_control_observer_006091c0),
 };
-static_assert(sizeof(layout_column_control_table_006f9988) == 0xA8);
+NR_ASSERT_LAYOUT_32((sizeof(layout_column_control_table_006f9988) == 0xA8), "");
 } // namespace nr2003::menus
 
 // === src/menus/layout_column_lifetime.cpp ===

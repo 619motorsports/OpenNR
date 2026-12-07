@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "network/rts_ring.h"
 #include "network/server_context_lifecycle.h"
 
@@ -103,7 +104,7 @@ struct CompletionUpdate {
     Byte identity;
 };
 #pragma pack(pop)
-static_assert(sizeof(RuleTimeUpdate) == 10 && sizeof(CompletionUpdate) == 5);
+NR_ASSERT_LAYOUT_32((sizeof(RuleTimeUpdate) == 10 && sizeof(CompletionUpdate) == 5), "");
 
 // 00415B20: the x87 comparison skips equal values, but not unordered values.
 void update_lane_times(StartupTrackRules* self, Index lane) {
@@ -185,7 +186,7 @@ struct LanePacket {
     Byte reference;
     Byte flags;
 };
-static_assert(sizeof(LanePacket) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(LanePacket) == 4), "");
 
 Byte replace_bits(Byte value, Byte mask, Word replacement) {
     return static_cast<Byte>((value & ~mask) | (replacement & mask));

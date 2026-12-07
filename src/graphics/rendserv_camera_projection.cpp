@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../core/x87_trig.h"
 #include "rendserv_renderer_state.h"
 #include "../runtime/rts_startup.h"
@@ -75,8 +76,8 @@ struct OrthographicCamera {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(Viewport) == 0x10 && sizeof(Window) == 0x18);
-static_assert(sizeof(PerspectiveCamera) == 0x103 && offsetof(PerspectiveCamera, viewport) == 0x10 &&
+NR_ASSERT_LAYOUT_32((sizeof(Viewport) == 0x10 && sizeof(Window) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(PerspectiveCamera) == 0x103 && offsetof(PerspectiveCamera, viewport) == 0x10 &&
               offsetof(PerspectiveCamera, mirrored) == 0x20 && offsetof(PerspectiveCamera, word_21) == 0x21 &&
               offsetof(PerspectiveCamera, position) == 0x25 && offsetof(PerspectiveCamera, rotation) == 0x35 &&
               offsetof(PerspectiveCamera, axis_angle_degrees) == 0x65 &&
@@ -85,15 +86,15 @@ static_assert(sizeof(PerspectiveCamera) == 0x103 && offsetof(PerspectiveCamera, 
               offsetof(PerspectiveCamera, window_valid) == 0x85 && offsetof(PerspectiveCamera, window) == 0x86 &&
               offsetof(PerspectiveCamera, shift_x) == 0x9e && offsetof(PerspectiveCamera, scalar_a6) == 0xa6 &&
               offsetof(PerspectiveCamera, matrix) == 0xae && offsetof(PerspectiveCamera, field_of_view) == 0xee &&
-              offsetof(PerspectiveCamera, flag_102) == 0x102);
-static_assert(sizeof(OrthographicCamera) == 0xc2 && offsetof(OrthographicCamera, use_window_override) == 0x19 &&
+              offsetof(PerspectiveCamera, flag_102) == 0x102), "");
+NR_ASSERT_LAYOUT_32((sizeof(OrthographicCamera) == 0xc2 && offsetof(OrthographicCamera, use_window_override) == 0x19 &&
               offsetof(OrthographicCamera, viewport) == 0x1a && offsetof(OrthographicCamera, window_override) == 0x2a &&
               offsetof(OrthographicCamera, position) == 0x4a && offsetof(OrthographicCamera, use_euler_angles) == 0x56 &&
               offsetof(OrthographicCamera, rotation) == 0x5a && offsetof(OrthographicCamera, euler_degrees) == 0x7e &&
               offsetof(OrthographicCamera, axis_angle_degrees) == 0x8a &&
               offsetof(OrthographicCamera, normalized_axis) == 0x8e &&
               offsetof(OrthographicCamera, quaternion_scalar) == 0xa6 &&
-              offsetof(OrthographicCamera, window) == 0xaa);
+              offsetof(OrthographicCamera, window) == 0xaa), "");
 
 template<class Camera>
 Camera* primary_from_secondary(void* view) {
@@ -550,8 +551,8 @@ const void* const perspective_secondary_table_10034220[]{
     reinterpret_cast<const void*>(rendserv_perspective_secondary_set_flag_10004f00),
     reinterpret_cast<const void*>(rendserv_perspective_secondary_get_flag_10004f10),
 };
-static_assert(sizeof perspective_primary_table_10034288 / sizeof(void*) == 16);
-static_assert(sizeof perspective_secondary_table_10034220 / sizeof(void*) == 25);
+NR_ASSERT_LAYOUT_32((sizeof perspective_primary_table_10034288 / sizeof(void*) == 16), "");
+NR_ASSERT_LAYOUT_32((sizeof perspective_secondary_table_10034220 / sizeof(void*) == 25), "");
 
 #define CAMERA_PURE reinterpret_cast<const void*>(rendserv_pure_call_10029160)
 const void* const perspective_base_10034330[]{
@@ -612,8 +613,8 @@ const void* const orthographic_primary_table_100343f4[]{
     reinterpret_cast<const void*>(rendserv_orthographic_window_10004bd0),
     reinterpret_cast<const void*>(rendserv_orthographic_window_override_10004c20),
 };
-static_assert(sizeof orthographic_primary_table_100343f4 / sizeof(void*) == 9);
-static_assert(sizeof orthographic_secondary_table_10034390 / sizeof(void*) == 25);
+NR_ASSERT_LAYOUT_32((sizeof orthographic_primary_table_100343f4 / sizeof(void*) == 9), "");
+NR_ASSERT_LAYOUT_32((sizeof orthographic_secondary_table_10034390 / sizeof(void*) == 25), "");
 
 } // namespace
 

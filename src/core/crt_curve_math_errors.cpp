@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_curve_math.h"
 #include "network/crt_thread.h"
 
@@ -36,8 +37,8 @@ double __cdecl crt_matherr_record_006cd489(std::int32_t type,
     const char *name;
     double first, second, result;
   };
-  static_assert(sizeof(MathError) == 32);
-  static_assert(offsetof(MathError, result) == 24);
+  NR_ASSERT_LAYOUT_32((sizeof(MathError) == 32), "");
+  NR_ASSERT_LAYOUT_32((offsetof(MathError, result) == 24), "");
   const auto *name = crt_math_name_006cd539(operation);
   if (name) {
     MathError error{type, name, first, second, result};

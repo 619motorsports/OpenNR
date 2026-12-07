@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/x87_integer.h"
 #include "dxg_descriptor_registry.h"
 #include "runtime/rts_startup.h"
@@ -126,21 +127,21 @@ struct SegmentSource {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(Segment) == 0x1d1 && offsetof(Segment, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(Segment) == 0x1d1 && offsetof(Segment, archive) == 8 &&
     offsetof(Segment, secondary) == 0xc && offsetof(Segment, raw_rows) == 0x14 &&
     offsetof(Segment, components) == 0x1c && offsetof(Segment, resource_rows) == 0x34 &&
     offsetof(Segment, bounds_valid) == 0x5c && offsetof(Segment, buffer) == 0x6c &&
-    offsetof(Segment, field_80) == 0x80 && offsetof(Segment, view_cache) == 0x191);
-static_assert(sizeof(ViewCache) == 0x18 && offsetof(ViewCache, generation) == 0x14 &&
-    offsetof(ViewCache, used) == 0x16);
-static_assert(offsetof(ComponentRow, buffers) == 0x30 && offsetof(ComponentBuffers, layers) == 0x14 &&
-    sizeof(ResourceRow) == 0x18);
-static_assert(offsetof(OffsetSection, first) == 0x10 && offsetof(OffsetSection, third) == 0x40 &&
-    offsetof(OffsetSection, second) == 0x50 && offsetof(Piece, section) == 0x21);
-static_assert(sizeof(StripRow) == 0x53a && offsetof(StripRow, sections) == 0x14 &&
-    offsetof(Strip, count) == 0x59 && offsetof(Strip, rows) == 0x5d);
-static_assert(offsetof(SegmentSource, piece_count) == 0x46 && offsetof(SegmentSource, strip_count) == 0x4a &&
-    offsetof(SegmentSource, pieces) == 0x52 && offsetof(SegmentSource, strips) == 0x56);
+    offsetof(Segment, field_80) == 0x80 && offsetof(Segment, view_cache) == 0x191), "");
+NR_ASSERT_LAYOUT_32((sizeof(ViewCache) == 0x18 && offsetof(ViewCache, generation) == 0x14 &&
+    offsetof(ViewCache, used) == 0x16), "");
+NR_ASSERT_LAYOUT_32((offsetof(ComponentRow, buffers) == 0x30 && offsetof(ComponentBuffers, layers) == 0x14 &&
+    sizeof(ResourceRow) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(OffsetSection, first) == 0x10 && offsetof(OffsetSection, third) == 0x40 &&
+    offsetof(OffsetSection, second) == 0x50 && offsetof(Piece, section) == 0x21), "");
+NR_ASSERT_LAYOUT_32((sizeof(StripRow) == 0x53a && offsetof(StripRow, sections) == 0x14 &&
+    offsetof(Strip, count) == 0x59 && offsetof(Strip, rows) == 0x5d), "");
+NR_ASSERT_LAYOUT_32((offsetof(SegmentSource, piece_count) == 0x46 && offsetof(SegmentSource, strip_count) == 0x4a &&
+    offsetof(SegmentSource, pieces) == 0x52 && offsetof(SegmentSource, strips) == 0x56), "");
 
 char compiled_segment_name_100ab118[] = "CompiledSegment";
 const char* __cdecl segment_name_1004a4d0() { return compiled_segment_name_100ab118; }
@@ -174,7 +175,7 @@ const SegmentTables segment_tables_1009a934{
     {DXG_SLOT(pure_call_10085c1c), DXG_SLOT(delete_compiled_base_100335f0)},
 };
 #undef DXG_SLOT
-static_assert(sizeof(SegmentTables) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(SegmentTables) == 0x30), "");
 
 void publish_tables(volatile Segment& segment) {
     segment.primary = segment_tables_1009a934.primary;

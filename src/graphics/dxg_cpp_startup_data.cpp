@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts_startup.h"
 #include "dxg_scene_effect.h"
 
@@ -80,7 +81,7 @@ struct DeviceConfig {
     Word memory_limits[2];
 };
 #pragma pack(pop)
-static_assert(sizeof(TextureConfig) == 0x38 && sizeof(DeviceConfig) == 0x6c);
+NR_ASSERT_LAYOUT_32((sizeof(TextureConfig) == 0x38 && sizeof(DeviceConfig) == 0x6c), "");
 
 alignas(4) volatile TextureConfig dxg_texture_config_100b5c14;
 alignas(4) volatile DeviceConfig dxg_device_config_100b6138;

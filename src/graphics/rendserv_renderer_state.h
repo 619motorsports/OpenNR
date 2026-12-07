@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rendserv_gdi_surface.h"
 
@@ -141,29 +142,29 @@ extern "C" long double __fastcall rendserv_get_lod_limit_1000fbc0(RendservRender
 extern "C" void __fastcall rendserv_set_detail_scale_1000fc40(RendservRenderer*, void*, double);
 extern "C" float __fastcall rendserv_get_detail_scale_1000fc80(RendservRenderer*, void*);
 
-static_assert(sizeof(void*) == 4 && sizeof(CRITICAL_SECTION) == 0x18);
-static_assert(sizeof(ServiceRef) == 8 && sizeof(GdiMode) == 0x14);
-static_assert(sizeof(RendererService) == 0x95 && offsetof(RendererService, refs) == 4 &&
-              offsetof(RendererService, modes) == 0x10 && offsetof(RendererService, name) == 0x14);
-static_assert(sizeof(RendservRenderer::Slot) == 0x684 && offsetof(RendservRenderer::Slot, word_80) == 0x80);
-static_assert(sizeof(RendservRenderer) == 0x68bc && offsetof(RendservRenderer, slots) == 0x5e);
-static_assert(offsetof(RendservRenderer, word_0c) == 0x0c);
-static_assert(offsetof(RendservRenderer, word_22) == 0x22 && offsetof(RendservRenderer, word_45) == 0x45);
-static_assert(offsetof(RendservRenderer, word_4d) == 0x4d && offsetof(RendservRenderer, word_51) == 0x51 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(CRITICAL_SECTION) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(ServiceRef) == 8 && sizeof(GdiMode) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendererService) == 0x95 && offsetof(RendererService, refs) == 4 &&
+              offsetof(RendererService, modes) == 0x10 && offsetof(RendererService, name) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendservRenderer::Slot) == 0x684 && offsetof(RendservRenderer::Slot, word_80) == 0x80), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendservRenderer) == 0x68bc && offsetof(RendservRenderer, slots) == 0x5e), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservRenderer, word_0c) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservRenderer, word_22) == 0x22 && offsetof(RendservRenderer, word_45) == 0x45), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservRenderer, word_4d) == 0x4d && offsetof(RendservRenderer, word_51) == 0x51 &&
               offsetof(RendservRenderer, word_55) == 0x55 && offsetof(RendservRenderer, word_59) == 0x59 &&
-              offsetof(RendservRenderer, flag_5d) == 0x5d);
-static_assert(offsetof(RendservRenderer, word_689e) == 0x689e && offsetof(RendservRenderer, service) == 0x68a2);
-static_assert(offsetof(RendservRenderer, selection) == 0x68b6 && offsetof(RendservRenderer, flag_68ba) == 0x68ba);
-static_assert(sizeof(GdiSelection) == 0x38 && offsetof(GdiSelection, mode) == 0x20 &&
-              offsetof(GdiSelection, surface) == 0x34);
-static_assert(offsetof(RendservFrameHistory, seconds) == 0x1e4 &&
+              offsetof(RendservRenderer, flag_5d) == 0x5d), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservRenderer, word_689e) == 0x689e && offsetof(RendservRenderer, service) == 0x68a2), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservRenderer, selection) == 0x68b6 && offsetof(RendservRenderer, flag_68ba) == 0x68ba), "");
+NR_ASSERT_LAYOUT_32((sizeof(GdiSelection) == 0x38 && offsetof(GdiSelection, mode) == 0x20 &&
+              offsetof(GdiSelection, surface) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservFrameHistory, seconds) == 0x1e4 &&
               offsetof(RendservFrameHistory, cycle_sum) == 0x5b0 &&
               offsetof(RendservFrameHistory, index) == 0x5b8 &&
-              offsetof(RendservFrameHistory, full) == 0x5c8);
-static_assert(offsetof(RendservOptionsBlock, show_frame_counters) == 0x1d &&
+              offsetof(RendservFrameHistory, full) == 0x5c8), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservOptionsBlock, show_frame_counters) == 0x1d &&
               offsetof(RendservOptionsBlock, lod) == 0x20 &&
               offsetof(RendservOptionsBlock, automatic_lod) == 0x24 &&
-              offsetof(RendservOptionsBlock, manual_lod) == 0x28);
-static_assert(offsetof(RendservDevice, options) == 0x28 && sizeof(RendservDevice) == 0x54);
+              offsetof(RendservOptionsBlock, manual_lod) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservDevice, options) == 0x28 && sizeof(RendservDevice) == 0x54), "");
 
 } // namespace nr::graphics

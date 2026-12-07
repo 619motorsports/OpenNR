@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_profile_construction.h"
 #include "rts_custom_memory.h"
@@ -12,10 +13,10 @@ struct RtsUnsignedProfile {
     std::uint32_t current_value;
 };
 #pragma pack(pop)
-static_assert(sizeof(RtsUnsignedProfile) == 46);
-static_assert(offsetof(RtsUnsignedProfile, destination) == 0x22);
-static_assert(offsetof(RtsUnsignedProfile, default_value) == 0x26);
-static_assert(offsetof(RtsUnsignedProfile, current_value) == 0x2a);
+NR_ASSERT_LAYOUT_32((sizeof(RtsUnsignedProfile) == 46), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsUnsignedProfile, destination) == 0x22), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsUnsignedProfile, default_value) == 0x26), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsUnsignedProfile, current_value) == 0x2a), "");
 using RtsUnsignedProfileTable = RtsScalarProfileTable<RtsUnsignedProfile, std::uint32_t>;
 extern "C" const RtsUnsignedProfileTable rts_unsigned_profile_table_10025320;
 extern char rts_unsigned_format_1002b60c[4];

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "track_model_resources.h"
 #include <cstddef>
 
@@ -24,14 +25,14 @@ struct PersistentArchiveFrame {
     PersistentArchiveNodeView second_tree;
 };
 #pragma pack(pop)
-static_assert(sizeof(PersistentArchiveNodeView) == 0x10);
-static_assert(offsetof(PersistentArchiveNodeView, left) == 8);
-static_assert(offsetof(PersistentArchiveNodeView, right) == 0xc);
-static_assert(offsetof(PersistentArchiveFrame, close_required) == 9);
-static_assert(offsetof(PersistentArchiveFrame, buckets) == 0xf);
-static_assert(offsetof(PersistentArchiveFrame, first_tree) == 0x4013);
-static_assert(offsetof(PersistentArchiveFrame, second_tree) == 0x4027);
-static_assert(sizeof(PersistentArchiveFrame) == 0x4037);
+NR_ASSERT_LAYOUT_32((sizeof(PersistentArchiveNodeView) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(PersistentArchiveNodeView, left) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(PersistentArchiveNodeView, right) == 0xc), "");
+NR_ASSERT_LAYOUT_32((offsetof(PersistentArchiveFrame, close_required) == 9), "");
+NR_ASSERT_LAYOUT_32((offsetof(PersistentArchiveFrame, buckets) == 0xf), "");
+NR_ASSERT_LAYOUT_32((offsetof(PersistentArchiveFrame, first_tree) == 0x4013), "");
+NR_ASSERT_LAYOUT_32((offsetof(PersistentArchiveFrame, second_tree) == 0x4027), "");
+NR_ASSERT_LAYOUT_32((sizeof(PersistentArchiveFrame) == 0x4037), "");
 
 extern volatile std::uint8_t persistent_tree_guard_00fa2956;
 extern volatile std::uint8_t persistent_tree_guard_00fa2955;

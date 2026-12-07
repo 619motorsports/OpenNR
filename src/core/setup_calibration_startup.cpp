@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -18,7 +19,7 @@ extern std::uint8_t main_zero_state_00761000[0x84f000];
 namespace {
 using Word = std::uint32_t;
 typedef Word RecordWord __attribute__((__may_alias__));
-static_assert(sizeof(void*) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
 constexpr std::size_t stride = 0x1c8;
 
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
@@ -34,8 +35,8 @@ constexpr auto& zero_storage = main_zero_state_00761000;
 constexpr std::size_t active_offset = 0x8945b8 - 0x761000;
 constexpr std::size_t scale_offset = 0x8835c0 - 0x761000;
 #endif
-static_assert(active_offset % sizeof(Word) == 0 && active_offset + stride <= sizeof(zero_storage));
-static_assert(scale_offset % sizeof(Word) == 0 && scale_offset + sizeof(Word) <= sizeof(zero_storage));
+NR_ASSERT_LAYOUT_32((active_offset % sizeof(Word) == 0 && active_offset + stride <= sizeof(zero_storage)), "");
+NR_ASSERT_LAYOUT_32((scale_offset % sizeof(Word) == 0 && scale_offset + sizeof(Word) <= sizeof(zero_storage)), "");
 
 template<unsigned Row>
 volatile RecordWord* calibration_record() {
@@ -44,14 +45,14 @@ volatile RecordWord* calibration_record() {
         return reinterpret_cast<volatile RecordWord*>(zero_storage + active_offset);
     } else {
         constexpr auto offset = (Row - 349 - (Row > 354)) * stride;
-        static_assert(offset + stride <= sizeof(records));
+        NR_ASSERT_LAYOUT_32((offset + stride <= sizeof(records)), "");
         return records + offset / sizeof(Word);
     }
 }
 
 template<std::size_t Offset>
 constexpr std::size_t slot() {
-    static_assert(Offset % sizeof(Word) == 0 && Offset >= 0x08 && Offset <= 0x1c0);
+    NR_ASSERT_LAYOUT_32((Offset % sizeof(Word) == 0 && Offset >= 0x08 && Offset <= 0x1c0), "");
     return Offset / sizeof(Word);
 }
 
@@ -115,7 +116,7 @@ constexpr RecordTuning tuning[] = {
     {{16, 16, 17, 17}, 0x3eef4f0e, 0x3eb33333, 0x45fa0000, 0x3f4f5c29, 0xbe75c28f,
      0x3b83126f, 0x3dbf258c, 0xbd343958, 0x3d6147ae}, // 370
 };
-static_assert(sizeof(tuning) / sizeof(*tuning) == 22);
+NR_ASSERT_LAYOUT_32((sizeof(tuning) / sizeof(*tuning) == 22), "");
 
 constexpr std::uint16_t prime_full[] = {
     0x160, 0x200, 0x2a0, 0x340, 0x620, 0x6c0, 0x760, 0xa40, 0xae0, 0xb80,
@@ -134,7 +135,7 @@ constexpr std::size_t prime_slots = (0x148 - 0x0ec) / sizeof(Word);
 
 template<const std::uint16_t (&Targets)[prime_slots], std::size_t... I>
 __forceinline void install_prime_pointers(volatile RecordWord* record, std::index_sequence<I...>) {
-    static_assert(((Targets[I] < sizeof(recording_prime)) && ...));
+    NR_ASSERT_LAYOUT_32((((Targets[I] < sizeof(recording_prime)) && ...)), "");
     ((record[slot<0x0ec + sizeof(Word) * I>()] =
           reinterpret_cast<std::uintptr_t>(recording_prime + Targets[I])), ...);
 }
@@ -149,7 +150,7 @@ constexpr Word intervals[] = {
     0, 0x41d80000, 0xc2200000, 0x435c0000, // 0, 27; -40, 220
 };
 constexpr std::size_t interval_slots = (0x1b8 - 0x148) / sizeof(Word);
-static_assert(interval_slots == sizeof(intervals) / sizeof(*intervals));
+NR_ASSERT_LAYOUT_32((interval_slots == sizeof(intervals) / sizeof(*intervals)), "");
 
 template<std::size_t... I>
 __forceinline void install_intervals(volatile RecordWord* record, std::index_sequence<I...>) {

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/background_configuration_file.h"
 #include <intrin.h>
 #include <cstddef>
@@ -67,8 +68,8 @@ struct NamedBackgroundRead {
     char filename[64];
     void* configuration;
 };
-static_assert(sizeof(NamedBackgroundRead) == 136 && offsetof(NamedBackgroundRead, directory) == 4
-    && offsetof(NamedBackgroundRead, filename) == 68 && offsetof(NamedBackgroundRead, configuration) == 132);
+NR_ASSERT_LAYOUT_32((sizeof(NamedBackgroundRead) == 136 && offsetof(NamedBackgroundRead, directory) == 4
+    && offsetof(NamedBackgroundRead, filename) == 68 && offsetof(NamedBackgroundRead, configuration) == 132), "");
 
 // Main 0059C7D0..0059C81A, 75 bytes. Keep the status and request fields adjacent.
 #pragma optimize("", off)

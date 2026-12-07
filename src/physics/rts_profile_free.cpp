@@ -1,3 +1,4 @@
+#include "../core/scope_exit.h"
 #include "rts_profile_heap.h"
 #include <intrin.h>
 
@@ -17,11 +18,12 @@ __declspec(noinline) void __cdecl rts_profile_crt_free_1001a9b6(void*) {
     if (mode == 3u) {
         rts_profile_lock_1001a7ec(9);
         void* found = nullptr;
-        __try {
+        {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() {
+            rts_profile_unlock_1001a84d(9);
+        });
             found = rts_profile_small_heap_find_1001cea4(captured);
             if (found != nullptr) rts_profile_small_heap_free_1001cecf(found, captured);
-        } __finally {
-            rts_profile_unlock_1001a84d(9);
         }
         if (found != nullptr) return;
         fallback = reinterpret_cast<void*>(*home);
@@ -30,11 +32,12 @@ __declspec(noinline) void __cdecl rts_profile_crt_free_1001a9b6(void*) {
         void* region;
         void* page;
         void* found = nullptr;
-        __try {
+        {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() {
+            rts_profile_unlock_1001a84d(9);
+        });
             found = rts_profile_old_heap_find_1001e021(captured, &region, &page);
             if (found != nullptr) rts_profile_old_heap_free_1001e078(region, page, found);
-        } __finally {
-            rts_profile_unlock_1001a84d(9);
         }
         if (found != nullptr) return;
         fallback = reinterpret_cast<void*>(*home);

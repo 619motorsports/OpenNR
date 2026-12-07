@@ -26,7 +26,7 @@ inline double call_track_length() {
 }
 
 // NR2003.exe 00401B10, 120 bytes. The two trailing caller words remain unused.
-void __cdecl track_pair_braking_00401b10(void* model, void*, std::uint32_t) {
+double __cdecl track_pair_braking_00401b10(void* model, void*, std::uint32_t) {
     double result;
     if (track_session_rules_00415210()->mode_00417fc0() == 1) {
         auto* selected = *reinterpret_cast<std::uint8_t* volatile*>(&nr::physics::selected_model_00760b38);
@@ -46,13 +46,10 @@ void __cdecl track_pair_braking_00401b10(void* model, void*, std::uint32_t) {
             const double length = call_track_length();
             result = (static_cast<double>(braking) - (static_cast<double>(numerator) / length)) *
                 read_f32(model_prepare_numerator_006e9818);
-            // ABI: void-declared helper returns live floating-point value in x87 ST(0).
-            __asm fld qword ptr [result]
-            return;
+            return result;
         }
     }
     result = read_f32(track_pair_small_006e9814);
-    // ABI: void-declared helper returns live floating-point value in x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 }

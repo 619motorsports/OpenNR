@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "config_float_startup.h"
 
 #include <cfloat>
 #include <windows.h>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::menus::config {
 

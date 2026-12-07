@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "platform_lifecycle.h"
 #include "platform_input_format.h"
@@ -57,9 +58,9 @@ struct PlatformInputDevice {
     void __thiscall stop_effects_005d2e10();
     void __thiscall play_effects_005d2e70();
 };
-static_assert(sizeof(PlatformInputDevice) == 0x262);
-static_assert(sizeof(PlatformInputContext) == 4 + 8 * sizeof(PlatformInputDevice) + 8 + 2 * 16);
-static_assert(sizeof(PlatformInputContext) == 0x133c);
+NR_ASSERT_LAYOUT_32((sizeof(PlatformInputDevice) == 0x262), "");
+NR_ASSERT_LAYOUT_32((sizeof(PlatformInputContext) == 4 + 8 * sizeof(PlatformInputDevice) + 8 + 2 * 16), "");
+NR_ASSERT_LAYOUT_32((sizeof(PlatformInputContext) == 0x133c), "");
 extern void* const input_context_table_006f85c8[];
 extern void* const input_device_table_006f85cc[];
 PlatformInputContext* __fastcall delete_input_context_005d3140(PlatformInputContext*, void*, std::uint8_t);

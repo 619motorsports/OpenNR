@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "paintkit_play50_dispatch.h"
 
@@ -18,9 +19,9 @@ struct ResourceReader {
     const ResourceReaderVtable* vtable;
 };
 
-static_assert(sizeof(ResourceReaderVtable) == 0x14 &&
+NR_ASSERT_LAYOUT_32((sizeof(ResourceReaderVtable) == 0x14 &&
               offsetof(ResourceReaderVtable, destroy) == 0x10 &&
-              sizeof(ResourceReader) == 4);
+              sizeof(ResourceReader) == 4), "");
 
 // The application owns the catalog separately from PlayView and its window.
 class DispatchOwner {

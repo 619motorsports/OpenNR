@@ -7,7 +7,7 @@
 #include "../physics/track_edges.h"
 
 namespace nr2003::core {
-void __cdecl track_segment_radius_00516f1a(std::uint32_t);
+double __cdecl track_segment_radius_00516f1a(std::uint32_t);
 std::uint8_t __cdecl track_model_special_00535490(void*);
 struct TrackSessionRules { std::int32_t __thiscall mode_00417fc0(); };
 TrackSessionRules* __cdecl track_session_rules_00415210();

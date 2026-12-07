@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_play50_buttons.h"
 
 #include <cstdint>
@@ -252,7 +253,7 @@ private:
             Packet header;
             Word arguments[sizeof...(Args)];
         } message{{sizeof(Message), id, sizeof...(Args)}, {args...}};
-        static_assert(sizeof(Message) == 0xc + 4 * sizeof...(Args));
+        NR_ASSERT_LAYOUT_32((sizeof(Message) == 0xc + 4 * sizeof...(Args)), "");
         return dispatch_->vtable->send(dispatch_, &message.header);
     }
 

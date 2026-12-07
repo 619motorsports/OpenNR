@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_file_list_interface.h"
 #include "layout_multiline_events.h"
 #include "layout_bitmap_observer.h"
@@ -7,7 +8,7 @@ namespace {
 #pragma pack(push, 1)
 struct FileListRangeWords { volatile std::uint32_t first; volatile std::uint32_t last; };
 #pragma pack(pop)
-static_assert(sizeof(FileListRangeWords) == 8 && alignof(FileListRangeWords) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(FileListRangeWords) == 8 && alignof(FileListRangeWords) == 1), "");
 }
 // Main 00606070..006060A2. Bind event view, register allocation, set child order to 10, and cache view.
 std::uint32_t __fastcall bind_file_list_view_00606070(void* control, void*, void* view) {

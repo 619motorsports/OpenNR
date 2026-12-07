@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "renderer_clone_methods.h"
 
@@ -29,15 +30,15 @@ struct RendererAppearance {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(RendererAppearance) == 0x9d);
-static_assert(offsetof(RendererAppearance, base_texture) == 0x0c);
-static_assert(offsetof(RendererAppearance, morph_texture) == 0x24);
-static_assert(offsetof(RendererAppearance, ambient) == 0x28);
-static_assert(offsetof(RendererAppearance, diffuse) == 0x40);
-static_assert(offsetof(RendererAppearance, specular) == 0x58);
-static_assert(offsetof(RendererAppearance, opacity) == 0x80);
-static_assert(offsetof(RendererAppearance, unknown_88) == 0x88);
-static_assert(offsetof(RendererAppearance, forced_bumpmap) == 0x9c);
+NR_ASSERT_LAYOUT_32((sizeof(RendererAppearance) == 0x9d), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererAppearance, base_texture) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererAppearance, morph_texture) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererAppearance, ambient) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererAppearance, diffuse) == 0x40), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererAppearance, specular) == 0x58), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererAppearance, opacity) == 0x80), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererAppearance, unknown_88) == 0x88), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererAppearance, forced_bumpmap) == 0x9c), "");
 
 extern void* appearance_table_006f88e8[6];
 extern void* appearance_archive_callback_00f6e3e0;

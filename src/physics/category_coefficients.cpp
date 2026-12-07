@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "profile_dependencies.h"
 #include "core/season_profile_fields.h"
 
@@ -15,7 +16,7 @@ struct StackProfile {
     volatile float current_value;
 };
 #pragma pack(pop)
-static_assert(sizeof(StackProfile) == sizeof(PhysicsFloatProfile));
+NR_ASSERT_LAYOUT_32((sizeof(StackProfile) == sizeof(PhysicsFloatProfile)), "");
 
 __forceinline long double read_coefficient(const volatile float& cell) {
     return static_cast<long double>(cell);

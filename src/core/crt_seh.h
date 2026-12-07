@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "crt_locks.h"
 
@@ -9,7 +10,7 @@ struct CrtSehScope {
     void* filter;
     void* handler;
 };
-static_assert(sizeof(CrtSehScope) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(CrtSehScope) == 12), "");
 
 std::int32_t __cdecl crt_seh_handler_006ca5d0(EXCEPTION_RECORD*, void*, CONTEXT*, void*);
 extern "C" void __cdecl _global_unwind2(void* frame);

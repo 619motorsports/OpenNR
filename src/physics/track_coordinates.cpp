@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_coordinates.h"
 #include "core/x87_trig.h"
 
@@ -14,13 +15,13 @@ extern std::uint8_t* track_segments_00bce7a4;
 void __cdecl adjust_track_surface_005139ba(void*, std::uint32_t, float, float, float, float*, float*);
 std::uint32_t __fastcall boundary_words(nr::physics::TrackBoundary*, std::uint32_t,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t)
-    __asm__("?track_boundary_nonnegative_005190e0@server@nr2003@@YIIPAUTrackBoundary@physics@nr@@MMMM@Z");
+    NR_MSVC_ALIAS("?track_boundary_nonnegative_005190e0@server@nr2003@@YIIPAUTrackBoundary@physics@nr@@MMMM@Z");
 using nr::physics::TrackBoundary;
 #else
 namespace nr::physics {
 std::uint32_t __fastcall boundary_words(TrackBoundary*, std::uint32_t,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t)
-    __asm__("?track_boundary_nonnegative_005195d0@physics@nr@@YIIPAUTrackBoundary@12@MMMM@Z");
+    NR_MSVC_ALIAS("?track_boundary_nonnegative_005195d0@physics@nr@@YIIPAUTrackBoundary@12@MMMM@Z");
 #endif
 
 namespace {

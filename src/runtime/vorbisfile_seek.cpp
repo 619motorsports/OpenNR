@@ -51,7 +51,7 @@ int seek_failure(VorbisFile* file, int error) {
 }
 
 // 100021a0..10002577; native offsets and search bounds are signed 32-bit.
-extern "C" i32 __cdecl ov_pcm_seek_page(VorbisFile* file, i64 position) {
+extern "C" i32 NR_VF_CDECL ov_pcm_seek_page(VorbisFile* file, i64 position) {
     i64 pcm_base = ov_pcm_total(file, -1);
     if (file->ready_state < 2) return -131;
     if (!file->seekable) return -138;
@@ -155,10 +155,14 @@ extern "C" i32 __cdecl ov_pcm_seek_page(VorbisFile* file, i64 position) {
 }
 
 // 10002580..100027d8; codec setup is captured even when page seeking fails.
-extern "C" i32 __cdecl ov_pcm_seek(VorbisFile* file, i64 position) {
+extern "C" i32 NR_VF_CDECL ov_pcm_seek(VorbisFile* file, i64 position) {
     const i32 result = ov_pcm_seek_page(file, position);
+#if defined(_WIN32) && !defined(_WIN64)
     auto* setup = reinterpret_cast<const volatile i32*>(
         static_cast<std::uintptr_t>(words(offset(file->info, 28))[0]));
+#else
+    auto* setup = reinterpret_cast<const volatile long*>(file->info->codec_setup);
+#endif
     if (result < 0) return result;
     i32 last_block = 0;
     OggPacket packet;
@@ -166,10 +170,15 @@ extern "C" i32 __cdecl ov_pcm_seek(VorbisFile* file, i64 position) {
     for (;;) {
         const i32 peek = ogg_stream_packetpeek(&file->stream, &packet);
         if (peek > 0) {
+#if defined(_WIN32) && !defined(_WIN64)
             auto* info = reinterpret_cast<VorbisInfo*>(offset(file->info, multiply(file->current_link, 32)));
             const i32 block = vorbis_packet_blocksize(info, &packet);
+#else
+            auto* info = &file->info[file->current_link];
+            const i32 block = static_cast<i32>(vorbis_packet_blocksize(info, &packet));
+#endif
             if (last_block != 0) advance_pcm(file, static_cast<i64>(add(last_block, block) >> 2));
-            const i32 half_window = add(setup[1], block) >> 2;
+            const i32 half_window = add(static_cast<i32>(setup[1]), block) >> 2;
             if (add64(read_pair(&file->pcm_offset), static_cast<i64>(half_window)) >= position) break;
             ogg_stream_packetout(&file->stream, nullptr);
             const i64 granule = read_pair(&packet.granule_position);
@@ -227,7 +236,7 @@ extern "C" i32 __cdecl ov_pcm_seek(VorbisFile* file, i64 position) {
 }
 
 // 10002ab0..10002b9f; FSTP qword snapshots separate recursive time totals.
-extern "C" i32 __cdecl ov_time_seek(VorbisFile* file, double seconds) {
+extern "C" i32 NR_VF_CDECL ov_time_seek(VorbisFile* file, double seconds) {
     i64 pcm_base = ov_pcm_total(file, -1);
     volatile double time_base = static_cast<double>(ov_time_total(file, -1));
     if (file->ready_state < 2) return -131;
@@ -241,7 +250,11 @@ extern "C" i32 __cdecl ov_time_seek(VorbisFile* file, double seconds) {
         // Native C0 also continues on unordered comparisons.
         if (seconds >= time_base) break;
     }
+#if defined(_WIN32) && !defined(_WIN64)
     const i32 rate = *reinterpret_cast<const volatile i32*>(offset(file->info, add(multiply(link, 32), 8)));
+#else
+    const i32 rate = static_cast<i32>(file->info[link].rate);
+#endif
     const Extended delta = static_cast<Extended>(seconds) - static_cast<Extended>(time_base);
     const Extended samples = delta * static_cast<Extended>(rate);
     const i64 position = truncate_extended_10003300(samples + static_cast<Extended>(pcm_base));
@@ -249,7 +262,7 @@ extern "C" i32 __cdecl ov_time_seek(VorbisFile* file, double seconds) {
 }
 
 // 10002ba0..10002c8f; identical arithmetic, but dispatches to the page seek.
-extern "C" i32 __cdecl ov_time_seek_page(VorbisFile* file, double seconds) {
+extern "C" i32 NR_VF_CDECL ov_time_seek_page(VorbisFile* file, double seconds) {
     i64 pcm_base = ov_pcm_total(file, -1);
     volatile double time_base = static_cast<double>(ov_time_total(file, -1));
     if (file->ready_state < 2) return -131;
@@ -262,7 +275,11 @@ extern "C" i32 __cdecl ov_time_seek_page(VorbisFile* file, double seconds) {
         time_base = static_cast<double>(static_cast<Extended>(time_base) - duration);
         if (seconds >= time_base) break;
     }
+#if defined(_WIN32) && !defined(_WIN64)
     const i32 rate = *reinterpret_cast<const volatile i32*>(offset(file->info, add(multiply(link, 32), 8)));
+#else
+    const i32 rate = static_cast<i32>(file->info[link].rate);
+#endif
     const Extended delta = static_cast<Extended>(seconds) - static_cast<Extended>(time_base);
     const Extended samples = delta * static_cast<Extended>(rate);
     const i64 position = truncate_extended_10003300(samples + static_cast<Extended>(pcm_base));

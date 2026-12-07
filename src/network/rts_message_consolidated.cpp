@@ -1,12 +1,13 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts.h"
 #include "rts_message_format.h"
 #include <cstdarg>
 
 // === src/network/rts_message_queue.cpp ===
 void __thiscall messageQueue::init(int capacity, unsigned char* storage) {
-    static_assert(offsetof(messageQueue, capacity_) == 0);
-    static_assert(offsetof(messageQueue, storage_) == 4);
-    static_assert(offsetof(messageQueue, ring_) == 8);
+    NR_ASSERT_LAYOUT_32((offsetof(messageQueue, capacity_) == 0), "");
+    NR_ASSERT_LAYOUT_32((offsetof(messageQueue, storage_) == 4), "");
+    NR_ASSERT_LAYOUT_32((offsetof(messageQueue, ring_) == 8), "");
     const auto count = *reinterpret_cast<volatile int*>(&capacity);
     auto* bytes = *reinterpret_cast<unsigned char* volatile*>(&storage);
     capacity_ = count;

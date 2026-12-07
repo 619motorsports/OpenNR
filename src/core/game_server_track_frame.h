@@ -28,7 +28,7 @@ struct TrackFrameDamage {
     void __thiscall total_0054ba90();
 };
 void __cdecl initialize_track_frame_0052c120();
-void __cdecl track_frame_spacing_0051eff0(void*, void*);
+double __cdecl track_frame_spacing_0051eff0(void*, void*);
 void __cdecl finish_track_frame_0051f9b0();
 extern std::uint8_t track_frame_count_00bdaa24[];
 extern std::uint8_t track_frame_row_00b8faa0[];

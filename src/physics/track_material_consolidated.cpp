@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_material_profile.h"
 #include "core/series_flag.h"
 #include "track_material_profile_lifetime.h"
@@ -345,8 +346,8 @@ __declspec(noinline) void __cdecl destroy_track_material_overrides_profile_0050f
 // === src/physics/track_material_arrays_initialize.cpp ===
 namespace nr::physics {
 
-static_assert(sizeof(track_material_profiles_00b9cbc0) == 20 * sizeof(PhysicsFloatProfile));
-static_assert(sizeof(track_material_override_profiles_00bc0bf8) == sizeof(track_material_profiles_00b9cbc0));
+NR_ASSERT_LAYOUT_32((sizeof(track_material_profiles_00b9cbc0) == 20 * sizeof(PhysicsFloatProfile)), "");
+NR_ASSERT_LAYOUT_32((sizeof(track_material_override_profiles_00bc0bf8) == sizeof(track_material_profiles_00b9cbc0)), "");
 
 // Main 0050F980, 43 bytes. Leave the other packed fields untouched.
 void __cdecl initialize_track_material_profiles_0050f980() {

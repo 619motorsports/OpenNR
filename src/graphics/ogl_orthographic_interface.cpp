@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_renderer_factories.h"
 
 #include "ogl_basic_adapter.h"
@@ -302,9 +303,9 @@ __declspec(allocate(".rdata")) void* ogl_orthographic_base_table_10065600[] = {
     reinterpret_cast<void*>(&ogl_purecall_1005954c),
 };
 
-static_assert(sizeof(ogl_orthographic_reference_table_10065578) == 0x64);
-static_assert(sizeof(ogl_orthographic_table_100655dc) == 0x24);
-static_assert(sizeof(ogl_orthographic_base_table_10065600) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(ogl_orthographic_reference_table_10065578) == 0x64), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_orthographic_table_100655dc) == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_orthographic_base_table_10065600) == 0x24), "");
 
 namespace {
 

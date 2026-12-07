@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_EXTENDED_X87)
 #error This unit requires the extended recording compiler rule.
 #endif
@@ -27,7 +28,7 @@
 #include <cstring>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
@@ -51,7 +52,7 @@ constexpr auto* recording_resource_count_00b850fe =
 #pragma pack(push, 1)
 struct RecordingFloat { volatile float value; };
 #pragma pack(pop)
-static_assert(sizeof(RecordingFloat) == 4 && alignof(RecordingFloat) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(RecordingFloat) == 4 && alignof(RecordingFloat) == 1), "");
 volatile float& recording_float(const volatile void* address) {
     return reinterpret_cast<volatile RecordingFloat*>(const_cast<volatile void*>(address))->value;
 }

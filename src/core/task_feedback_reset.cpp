@@ -1,7 +1,8 @@
+#include "../platform/msvc_alias.h"
 #include "task_feedback.h"
 #include "../network/socket_service.h"
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 

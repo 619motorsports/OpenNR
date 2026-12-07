@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "menus/resource_manager.h"
 #include <intrin.h>
 
@@ -42,11 +43,11 @@ constexpr Word pool_capacity = 576;
 constexpr Word node_stride = 0x20;
 constexpr Word pool_bytes = pool_capacity * node_stride;
 
-static_assert(sizeof(Tree) == 0x14 && offsetof(Tree, sentinel) == 4);
-static_assert(offsetof(Links, parent) == 4 && offsetof(Links, left) == 8 && offsetof(Links, right) == 12);
-static_assert(sizeof(Node) == node_stride && offsetof(Node, payload) == 0x10);
-static_assert(sizeof(Pool) == 0x10 && offsetof(Pool, base) == 4 &&
-              offsetof(Pool, bytes) == 8 && offsetof(Pool, stride) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(Tree) == 0x14 && offsetof(Tree, sentinel) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(Links, parent) == 4 && offsetof(Links, left) == 8 && offsetof(Links, right) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(Node) == node_stride && offsetof(Node, payload) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(Pool) == 0x10 && offsetof(Pool, base) == 4 &&
+              offsetof(Pool, bytes) == 8 && offsetof(Pool, stride) == 12), "");
 static_assert(pool_cells_address + pool_bytes == pool_record_address);
 
 std::uint8_t* image_cell(Word address) {

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_unused_resource_create.h"
 
 namespace nr::graphics {
@@ -14,9 +15,9 @@ struct Scratch {
     std::uint32_t width;
     char name[256];
 };
-static_assert(sizeof(Scratch) == 0x114);
-static_assert(offsetof(Scratch, allocation) == 12);
-static_assert(offsetof(Scratch, name) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 0x114), "");
+NR_ASSERT_LAYOUT_32((offsetof(Scratch, allocation) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(Scratch, name) == 20), "");
 
 std::uint32_t __cdecl map_format(std::uint32_t a, std::uint32_t b, std::uint32_t* c, std::uint32_t* d) {
     return map_ogl_named_resource_format_1002efe0(a, static_cast<std::uint8_t>(b), c, d);

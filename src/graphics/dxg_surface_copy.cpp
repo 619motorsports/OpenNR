@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <windows.h>
 
 #include "dxg_surface_filter_math.h"
@@ -70,7 +71,7 @@ struct DxgPixelBuffer {
     Word first_slice, last_slice, dither, color_key;
     const void* palette;
 };
-static_assert(sizeof(DxgPixelBuffer) == 0x4c && offsetof(DxgPixelBuffer, region) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(DxgPixelBuffer) == 0x4c && offsetof(DxgPixelBuffer, region) == 0x28), "");
 
 struct DxgPixelCodec;
 
@@ -81,7 +82,7 @@ struct PixelCodecMethods {
     void (__fastcall* write_row)(DxgPixelCodec*, void*, Word row, Word slice, FloatPixel*);
     void (__fastcall* prepare_key)(DxgPixelCodec*, void*);
 };
-static_assert(sizeof(PixelCodecMethods) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(PixelCodecMethods) == 0x10), "");
 
 // Common prefix built by 1006F9B2. Block and paired-YUV codecs extend it.
 struct DxgPixelCodec {
@@ -141,12 +142,12 @@ struct DxgPixelCodec {
     DxgPixelCodec* __thiscall construct_10073d95(DxgPixelBuffer*);
     DxgPixelCodec* __thiscall construct_10073dad(DxgPixelBuffer*);
 };
-static_assert(sizeof(DxgPixelCodec) == 0x106c &&
+NR_ASSERT_LAYOUT_32((sizeof(DxgPixelCodec) == 0x106c &&
               offsetof(DxgPixelCodec, palette) == 0x30 &&
               offsetof(DxgPixelCodec, left) == 0x1030 &&
               offsetof(DxgPixelCodec, adapted_row) == 0x104c &&
               offsetof(DxgPixelCodec, pitch) == 0x1050 &&
-              offsetof(DxgPixelCodec, width) == 0x1058);
+              offsetof(DxgPixelCodec, width) == 0x1058), "");
 
 using PixelCodecConstructor = DxgPixelCodec* (__thiscall DxgPixelCodec::*)(DxgPixelBuffer*);
 
@@ -165,7 +166,7 @@ struct DxgPixelConversion {
     Result __thiscall area_2d_1006e89b();
     Result __thiscall area_3d_1006b7c9();
 };
-static_assert(sizeof(DxgPixelConversion) == 0xc && offsetof(DxgPixelConversion, filter) == 0x8);
+NR_ASSERT_LAYOUT_32((sizeof(DxgPixelConversion) == 0xc && offsetof(DxgPixelConversion, filter) == 0x8), "");
 
 namespace {
 struct YuvPixelCodec : DxgPixelCodec {
@@ -173,13 +174,13 @@ struct YuvPixelCodec : DxgPixelCodec {
     Word pair_left, cached_y, pair_right, cached_y_end, cached_z, cached_z_end;
     Word pair_width, dirty, available, y_shift, uv_shift;
 };
-static_assert(sizeof(YuvPixelCodec) == 0x109c);
+NR_ASSERT_LAYOUT_32((sizeof(YuvPixelCodec) == 0x109c), "");
 
 struct DxtWriteBand {
     Word rows;
     FloatPixel* pixels;
 };
-static_assert(sizeof(DxtWriteBand) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(DxtWriteBand) == 8), "");
 
 struct DxtPixelCodec : DxgPixelCodec {
     float alpha_scale, alpha_step;
@@ -193,12 +194,12 @@ struct DxtPixelCodec : DxgPixelCodec {
     Word live_write_bands;
     DxtWriteBand* write_bands;
 };
-static_assert(sizeof(DxtPixelCodec) == 0x10c4 &&
+NR_ASSERT_LAYOUT_32((sizeof(DxtPixelCodec) == 0x10c4 &&
               offsetof(DxtPixelCodec, alpha_scale) == 0x106c &&
               offsetof(DxtPixelCodec, block_bytes) == 0x1080 &&
               offsetof(DxtPixelCodec, block_left) == 0x108c &&
               offsetof(DxtPixelCodec, read_y) == 0x10b0 &&
-              offsetof(DxtPixelCodec, write_bands) == 0x10c0);
+              offsetof(DxtPixelCodec, write_bands) == 0x10c0), "");
 
 void destroy_codec(DxgPixelCodec* codec) {
     if (codec) codec->methods->destroy(codec, nullptr, 1);
@@ -673,7 +674,7 @@ struct AreaStorage {
         free_copy_storage(input);
     }
 };
-static_assert(sizeof(AreaTarget) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(AreaTarget) == 12), "");
 
 template<bool Volume>
 Result filter_area_rows(DxgPixelCodec& to, DxgPixelCodec& from, Word filter) {

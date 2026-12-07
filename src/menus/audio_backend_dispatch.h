@@ -1,12 +1,13 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "audio_backend_two.h"
 
 namespace nr2003::menus {
 
 struct ListenerSnapshot { float matrix[9]; float position[3]; };
-static_assert(sizeof(ListenerSnapshot) == 48);
-static_assert(offsetof(ListenerSnapshot, position) == 36);
+NR_ASSERT_LAYOUT_32((sizeof(ListenerSnapshot) == 48), "");
+NR_ASSERT_LAYOUT_32((offsetof(ListenerSnapshot, position) == 36), "");
 extern ListenerSnapshot listener_snapshot_00f9ddbc;
 extern std::int32_t listener_mode_00748430;
 extern float audio_volume_00748504;

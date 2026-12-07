@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 #include <cstring>
@@ -14,7 +15,7 @@ struct PointerEvent {
     std::int32_t x, y;
     std::uint32_t button, edge;
 };
-static_assert(sizeof(PointerEvent) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(PointerEvent) == 0x14), "");
 
 inline std::int32_t pointer_position(const void* input, std::size_t offset) {
     std::int32_t position;

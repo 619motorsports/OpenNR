@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../graphics/renderer_texture_callers.h"
 #include "../graphics/server_startup_image.h"
 #include "../network/comm_frame.h"
@@ -45,8 +46,8 @@ constexpr std::int32_t no_save = 2;
 // These are the original CRT profile objects; their startup slots own their
 // vtables.
 template <class T, std::uint32_t Address> T &car_state() {
-  static_assert(Address >= 0x760000 && Address - 0x760000 + sizeof(T) <=
-                                           sizeof(server_zero_state_00760000));
+  NR_ASSERT_LAYOUT_32((Address >= 0x760000 && Address - 0x760000 + sizeof(T) <=
+                                           sizeof(server_zero_state_00760000)), "");
   return *reinterpret_cast<T *>(server_zero_state_00760000 +
                                 (Address - 0x760000));
 }
@@ -66,8 +67,8 @@ struct ScalarProfile {
   std::uint32_t current;
 };
 #pragma pack(pop)
-static_assert(sizeof(ScalarProfile) == 0x2e &&
-              offsetof(ScalarProfile, saved) == 0x26);
+NR_ASSERT_LAYOUT_32((sizeof(ScalarProfile) == 0x2e &&
+              offsetof(ScalarProfile, saved) == 0x26), "");
 
 constexpr const char *stats_sections[] = {"CurrentYearStats", "CareerStats"};
 constexpr const char *stats_keys[] = {
@@ -419,10 +420,10 @@ load_profile_car_004fdd90(core::ProfileCar *car, void *, const char *name,
 
 namespace nr2003::core {
 namespace {
-static_assert(offsetof(ProfileCar, scale_11d) == 0x11d &&
-              sizeof(ProfileCar::scale_11d) == 15 * 4);
-static_assert(offsetof(ProfileCar, data_159) == 0x159 &&
-              sizeof(ProfileCar::data_159) == 15 * 4);
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, scale_11d) == 0x11d &&
+              sizeof(ProfileCar::scale_11d) == 15 * 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, data_159) == 0x159 &&
+              sizeof(ProfileCar::data_159) == 15 * 4), "");
 
 const float ai_mean_default = 1.0f;      // Server 006E87D8
 const float ai_deviation_default = 0.0f; // Server 006E9454

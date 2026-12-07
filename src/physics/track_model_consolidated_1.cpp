@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_model_spanning.h"
 #include "rts_persistent_fields.h"
 #include "rts_memory_free_internal.h"
@@ -330,7 +331,7 @@ void* const grouping_node_table_006f8624[6] = {
     reinterpret_cast<void*>(nr2003::menus::query_renderer_object_005d8ce0),
     reinterpret_cast<void*>(nr2003::menus::pure_call_006c4ac0)
 };
-static_assert(sizeof(grouping_node_table_006f8624) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(grouping_node_table_006f8624) == 24), "");
 }
 
 // === src/physics/track_model_group_data.cpp ===
@@ -344,7 +345,7 @@ void* const group_descriptor_table_006f863c[6] = {
     reinterpret_cast<void*>(query_model_group_005d8f40),
     reinterpret_cast<void*>(clone_model_group_005d8f80)
 };
-static_assert(sizeof(group_descriptor_table_006f863c) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(group_descriptor_table_006f863c) == 24), "");
 }
 
 // === src/physics/track_model_lod.cpp ===
@@ -524,7 +525,7 @@ void* const lod_descriptor_table_006f8654[6] = {
     reinterpret_cast<void*>(query_model_lod_005d9220),
     reinterpret_cast<void*>(clone_model_lod_005d9260)
 };
-static_assert(sizeof(lod_descriptor_table_006f8654) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(lod_descriptor_table_006f8654) == 24), "");
 }
 
 // === src/physics/track_model_state_switch_archive.cpp ===
@@ -1668,7 +1669,7 @@ struct TrackProfileInitializationWord {
     volatile std::uint32_t value;
 };
 #pragma pack(pop)
-static_assert(sizeof(TrackProfileInitializationWord) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(TrackProfileInitializationWord) == 4), "");
 static_assert(alignof(TrackProfileInitializationWord) == 1);
 
 void __cdecl initialize_track_model_profiles_00525b50() {

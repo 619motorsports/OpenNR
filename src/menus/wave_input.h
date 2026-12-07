@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -12,11 +13,11 @@ namespace nr2003::menus {
 struct PapyFile;
 struct WaveBlock { std::uint32_t references; std::int32_t size; };
 struct WaveBuffer { WaveBlock* block; };
-static_assert(sizeof(WaveBlock) == 8);
-static_assert(sizeof(WaveBuffer) == 4);
-static_assert(sizeof(WAVEFORMATEX) == 18);
-static_assert(sizeof(MMIOINFO) == 0x48);
-static_assert(sizeof(MMCKINFO) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(WaveBlock) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(WaveBuffer) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(WAVEFORMATEX) == 18), "");
+NR_ASSERT_LAYOUT_32((sizeof(MMIOINFO) == 0x48), "");
+NR_ASSERT_LAYOUT_32((sizeof(MMCKINFO) == 0x14), "");
 
 WaveBuffer* __fastcall copy_wave_buffer_004ee120(WaveBuffer*, void*, const WaveBuffer*);
 WaveBuffer* __fastcall copy_wave_buffer_004ee190(WaveBuffer*, void*, const WaveBuffer*);

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "renderer_texture_image_lifetime.h"
 #include "menus/bff_input.h"
 #include "core/task_thread.h"
@@ -99,7 +100,7 @@ __declspec(noinline) std::uint32_t __fastcall load_texture_descriptor_005e2b30(
     }
     char copied_name[0x100];
     RendererTextureCacheKey record;
-    static_assert(offsetof(RendererTextureCacheKey, image) == 0x100);
+    NR_ASSERT_LAYOUT_32((offsetof(RendererTextureCacheKey, image) == 0x100), "");
     copy_n_006c4b00(copied_name, header, 0x100);
     const Word read_flags = homes[1];
     const auto read_name = *reinterpret_cast<const char* volatile*>(base + 0x10);

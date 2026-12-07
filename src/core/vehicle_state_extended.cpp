@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_EXTENDED_X87)
 #error This callback requires the extended x87 compiler rule.
 #endif
@@ -38,7 +39,7 @@
 #include "../physics/pit_lane_query.h"
 #include "../physics/session_collision_helpers.h"
 #include <cstring>
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 // Main 0074BA58, 006EE484 and 006F4A4C: the replay and vehicle paths share these values.
@@ -75,11 +76,11 @@ const float controller_damage_scale_006ee5c8 = 63.0f;
 
 namespace vehicle_extended_abi {
 long double __cdecl context_latency_005c32d0(std::uint8_t*)
-    __asm__("?context_latency_005c32d0@network@nr2003@@YANPAE@Z");
+    NR_MSVC_ALIAS("?context_latency_005c32d0@network@nr2003@@YANPAE@Z");
 long double __cdecl random_uniform_005f56b0(unsigned)
-    __asm__("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
+    NR_MSVC_ALIAS("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
 long double __cdecl model_time_00509a20()
-    __asm__("?model_time_00509a20@physics@nr@@YAXXZ");
+    NR_MSVC_ALIAS("?model_time_00509a20@physics@nr@@YAXXZ");
 
 // Main 00509A20 snapshots the tick count before asking for the task rate.
 __declspec(noinline) long double __cdecl model_time_00509a20() {
@@ -92,12 +93,12 @@ __declspec(noinline) long double __cdecl model_time_00509a20() {
 }
 
 void __cdecl calculate_track_frame_words_005f5960(void*, std::uint32_t, std::uint32_t, std::uint32_t)
-    __asm__("?calculate_track_frame_005f5960@physics@nr@@YAXPAXMMM@Z");
+    NR_MSVC_ALIAS("?calculate_track_frame_005f5960@physics@nr@@YAXPAXMMM@Z");
 long double __thiscall pit_lane_distance_00536210(nr::physics::PitLaneMap*, std::int32_t)
-    __asm__("?distance_00536210@PitLaneMap@physics@nr@@QAEXH@Z");
+    NR_MSVC_ALIAS("?distance_00536210@PitLaneMap@physics@nr@@QAEXH@Z");
 std::uint8_t __thiscall pit_lane_rectangle_words_005368c0(nr::physics::PitLaneMap*, void*, const void*,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint8_t*)
-    __asm__("?rectangle_005368c0@PitLaneMap@physics@nr@@QAEEPAXPBXMMMMMPAE@Z");
+    NR_MSVC_ALIAS("?rectangle_005368c0@PitLaneMap@physics@nr@@QAEEPAXPBXMMMMMPAE@Z");
 }
 
 // Main 00403720, 117 bytes. Keep the random sample extended until integer conversion.
@@ -573,7 +574,7 @@ inline std::uint16_t compare_ordered(long double left, long double right) {
 
 // Keep the legacy void symbol: its frame caller consumes the genuine extended ST0 result.
 long double __fastcall track_frame_damage_total_0054ba90(TrackFrameDamage*, void*)
-    __asm__("?total_0054ba90@TrackFrameDamage@core@nr2003@@QAEXXZ");
+    NR_MSVC_ALIAS("?total_0054ba90@TrackFrameDamage@core@nr2003@@QAEXXZ");
 
 // Main 0054BA90, 107 bytes. Retain the separate extended products and additions.
 __declspec(noinline) long double __fastcall track_frame_damage_total_0054ba90(TrackFrameDamage* damage, void*) {
@@ -1510,7 +1511,7 @@ __declspec(noinline) std::uint8_t __thiscall PitLaneMap::contains_entry_00536760
     }
     // The actual rectangle packet carries raw FLOAT words.
     using Rectangle = std::uint8_t (__thiscall*)(PitLaneMap*, void*, const void*, Word, Word, Word, Word, Word, std::uint8_t*);
-    static_assert(sizeof(Rectangle) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(Rectangle) == 4), "");
     Rectangle volatile query = &nr2003::core::vehicle_extended_abi::pit_lane_rectangle_words_005368c0;
     return query(this, reinterpret_cast<void*>(state), const_cast<Word*>(frame),
         cosine, sine, 0x40600000u, lower, width, reinterpret_cast<std::uint8_t*>(output));

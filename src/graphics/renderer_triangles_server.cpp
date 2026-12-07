@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "renderer_clone_methods.h"
 #include "renderer_triangle_base_server.h"
 #include "server_renderer_vertex_list.h"
@@ -46,17 +47,17 @@ struct Registration {
   const char *name;
   void *(__cdecl *factory)();
 };
-static_assert(sizeof(Methods) == 0x1c && offsetof(Methods, clone) == 0x14 &&
-              offsetof(Methods, visit) == 0x18);
-static_assert(sizeof(Primitive) == 0x10 &&
+NR_ASSERT_LAYOUT_32((sizeof(Methods) == 0x1c && offsetof(Methods, clone) == 0x14 &&
+              offsetof(Methods, visit) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(Primitive) == 0x10 &&
               offsetof(Primitive, references) == 4 &&
               offsetof(Primitive, name) == 8 &&
-              offsetof(Primitive, vertices) == 0xc);
-static_assert(sizeof(Triangle) == 0x18 && offsetof(Triangle, count) == 0x10 &&
-              offsetof(Triangle, indices) == 0x14);
-static_assert(sizeof(Registration) == 0xc &&
+              offsetof(Primitive, vertices) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(Triangle) == 0x18 && offsetof(Triangle, count) == 0x10 &&
+              offsetof(Triangle, indices) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(Registration) == 0xc &&
               offsetof(Registration, name) == 4 &&
-              offsetof(Registration, factory) == 8);
+              offsetof(Registration, factory) == 8), "");
 
 extern const Methods primitive_table_006f7824;
 extern const Methods triangle_strip_table_006f7840;
@@ -80,12 +81,12 @@ enum : Word {
   fan_registration = 0x00f5d950u - 0x00760000u,
   list_registration = 0x00f6d420u - 0x00760000u,
 };
-static_assert(strip_registration + sizeof(Registration) <=
-              sizeof(server_zero_state_00760000));
-static_assert(fan_registration + sizeof(Registration) <=
-              sizeof(server_zero_state_00760000));
-static_assert(list_registration + sizeof(Registration) <=
-              sizeof(server_zero_state_00760000));
+NR_ASSERT_LAYOUT_32((strip_registration + sizeof(Registration) <=
+              sizeof(server_zero_state_00760000)), "");
+NR_ASSERT_LAYOUT_32((fan_registration + sizeof(Registration) <=
+              sizeof(server_zero_state_00760000)), "");
+NR_ASSERT_LAYOUT_32((list_registration + sizeof(Registration) <=
+              sizeof(server_zero_state_00760000)), "");
 
 } // namespace
 

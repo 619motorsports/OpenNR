@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "coefficient_table.h"
 #include "core/series_profiles.h"
@@ -17,10 +18,10 @@ struct PhysicsFloatProfile {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(PhysicsFloatProfile) == 0x2E);
-static_assert(offsetof(PhysicsFloatProfile, destination) == 0x22);
-static_assert(offsetof(PhysicsFloatProfile, default_value) == 0x26);
-static_assert(offsetof(PhysicsFloatProfile, current_value) == 0x2A);
+NR_ASSERT_LAYOUT_32((sizeof(PhysicsFloatProfile) == 0x2E), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicsFloatProfile, destination) == 0x22), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicsFloatProfile, default_value) == 0x26), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicsFloatProfile, current_value) == 0x2A), "");
 
 extern void* float_profile_table_006ed6e8[13];
 extern PhysicsFloatProfile general_profiles_00b91618[144];

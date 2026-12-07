@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_collision_helpers.h"
 #include "core/session_model_geometry.h"
 #include <cstring>
@@ -17,7 +18,7 @@ extern const std::uint32_t session_collision_base_table_006ed630[6];
 
 namespace nr2003::physics {
 using U = CollisionWord;
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 // Both profile objects enter the same archive; keep their bare-tail exports distinct.
 #if !defined(NR2003_SERVER_FOREGROUND)
@@ -55,7 +56,7 @@ struct PlaneLists {
     U unused[4];
     Plane* secondary;
 };
-static_assert(sizeof(Plane) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(Plane) == 0x30), "");
 
 template<class T> T& field(void* object, U offset) {
     return *reinterpret_cast<T*>(static_cast<std::uint8_t*>(object) + offset);

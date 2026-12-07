@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "locale_native.h"
 
 namespace nr2003::core {
 
 const char locale_empty_006fffd0[4]{};
 const wchar_t locale_empty_wide_006fffd4[2]{};
-static_assert(sizeof(locale_empty_wide_006fffd4) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(locale_empty_wide_006fffd4) == 4), "");
 
 // Original scope records point into the complete contiguous locale bodies.
 const CrtSehScope locale_map_scopes_006fffd8[2] = {

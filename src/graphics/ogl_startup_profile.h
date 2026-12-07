@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "ogl_framebuffer.h"
 
 namespace nr::graphics {
@@ -48,7 +49,7 @@ extern char ogl_startup_profile_defaults_1007a520[0x10];
 std::uint32_t __fastcall read_ogl_startup_profile_1001a700(void*);
 std::uint32_t __fastcall write_ogl_startup_profile_1001acc0(void*);
 struct OglProfileNumber { std::uint32_t status, consumed, untouched[2]; double value; };
-static_assert(sizeof(OglProfileNumber)==24 && offsetof(OglProfileNumber, value)==16);
+NR_ASSERT_LAYOUT_32((sizeof(OglProfileNumber)==24 && offsetof(OglProfileNumber, value)==16), "");
 OglProfileNumber* __cdecl convert_ogl_profile_number_1005ec6b(OglProfileNumber*, const char*, std::uint32_t, std::uint32_t, std::uint32_t);
 double __cdecl parse_ogl_profile_number_1005a33b(const char*);
 }

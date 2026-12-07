@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "packet_text.h"
 #include "core/crt_locale.h"
 
@@ -6,7 +7,7 @@
 namespace nr2003 {
 namespace network {
 
-static_assert(sizeof(long) == 4, "Locale counter width");
+NR_ASSERT_LAYOUT_32((sizeof(long) == 4), "Locale counter width");
 using core::locale_identifier_00f9f3a8;
 using core::locale_writers_00faec8c;
 using core::locale_readers_00faec90;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 
 #pragma STDC FENV_ACCESS ON
@@ -7,7 +8,7 @@
 
 namespace nr::graphics {
 namespace {
-static_assert(__LDBL_MANT_DIG__ == 64, "Curve endpoints require x87 extended precision");
+NR_ASSERT_X87_80();
 using Word = std::uint32_t;
 
 // The phase fields are unaligned; the raw word and float views can alias.

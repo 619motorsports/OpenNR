@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "wave_compressed_playback.h"
 #include "wave_voice_methods.h"
@@ -21,8 +22,8 @@ struct CompressedWavePoolStorage {
     std::uint32_t stride;
     CompressedWaveState entries[32];
 };
-static_assert(offsetof(CompressedWavePoolStorage, entries) == 0x14);
-static_assert(sizeof(CompressedWavePoolStorage) == 0x5DB4);
+NR_ASSERT_LAYOUT_32((offsetof(CompressedWavePoolStorage, entries) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompressedWavePoolStorage) == 0x5DB4), "");
 extern CompressedWavePoolStorage compressed_wave_storage_00ac6af8;
 
 void __cdecl initialize_compressed_pool_004f0b10();

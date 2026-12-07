@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -26,9 +27,9 @@ struct DxgImmediateVertex {
     float x, y, z, reciprocalW;
     std::uint32_t diffuse;
 };
-static_assert(sizeof(DxgImmediateVertex) == 0x14 &&
+NR_ASSERT_LAYOUT_32((sizeof(DxgImmediateVertex) == 0x14 &&
               offsetof(DxgImmediateVertex, z) == 0x08 &&
-              offsetof(DxgImmediateVertex, diffuse) == 0x10);
+              offsetof(DxgImmediateVertex, diffuse) == 0x10), "");
 extern DxgImmediateVertex dxg_line_vertices_100b5948[2];
 void __fastcall set_dxg_immediate_filters_10009cf0(DxgRenderer*, void*, std::uint32_t mag, std::uint32_t min);
 

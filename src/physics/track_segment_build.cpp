@@ -1,16 +1,17 @@
+#include "../platform/msvc_alias.h"
 #include "track_initialization.h"
 #include "core/x87_trig.h"
 #include <cmath>
 #include <cstring>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_X87_80();
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr::physics {
 // The legacy symbol advertises a third argument that the native caller never pushes.
 void __cdecl build_polynomial(const void*, void*)
-    __asm__("?build_track_field_005113ba@physics@nr@@YAXPBXPAXM@Z");
+    NR_MSVC_ALIAS("?build_track_field_005113ba@physics@nr@@YAXPBXPAXM@Z");
 }
 
 #if defined(NR2003_SERVER_TRACK_INITIALIZE)
@@ -22,13 +23,13 @@ long double __cdecl crt_cosine_006c6900(long double);
 long double __cdecl crt_sine_006c6850(long double);
 
 long double __cdecl initialize_segment_st0(const void*, std::uint32_t, std::int32_t)
-    __asm__("?initialize_track_segment_00510a10@server@nr2003@@YANPBXMH@Z");
+    NR_MSVC_ALIAS("?initialize_track_segment_00510a10@server@nr2003@@YANPBXMH@Z");
 #else
 namespace nr::physics {
 
 // Both public symbols advertise double but leave the unrounded result in ST0.
 long double __cdecl initialize_segment_st0(const void*, std::uint32_t, std::int32_t)
-    __asm__("?initialize_track_segment_00510f00@physics@nr@@YANPBXMH@Z");
+    NR_MSVC_ALIAS("?initialize_track_segment_00510f00@physics@nr@@YANPBXMH@Z");
 #endif
 
 namespace {
@@ -69,11 +70,11 @@ struct Segment {
     Word second_sample_count;
     void* second_samples;
 };
-static_assert(sizeof(Segment) == 0x1550 && __builtin_offsetof(Segment, length) == 0x08 &&
+NR_ASSERT_LAYOUT_32((sizeof(Segment) == 0x1550 && __builtin_offsetof(Segment, length) == 0x08 &&
               __builtin_offsetof(Segment, axis_x) == 0x20 && __builtin_offsetof(Segment, origin_x) == 0x30 &&
               __builtin_offsetof(Segment, sweep) == 0x50 && __builtin_offsetof(Segment, band_count) == 0x54 &&
               __builtin_offsetof(Segment, last_edge) == 0x64 && __builtin_offsetof(Segment, first_samples) == 0x1544 &&
-              __builtin_offsetof(Segment, second_samples) == 0x154c);
+              __builtin_offsetof(Segment, second_samples) == 0x154c), "");
 
 struct DoubleWords { Word low, high; };
 

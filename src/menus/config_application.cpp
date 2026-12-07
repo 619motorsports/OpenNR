@@ -1,3 +1,6 @@
+#include "../core/scope_exit.h"
+#include "../platform/msvc_alias.h"
+#include <cstdlib>
 #if !defined(NR2003_CONFIG_FLOAT_INITIALIZER_ONLY)
 #include <cstddef>
 #include <cstdint>
@@ -16,7 +19,7 @@ template<class T> __forceinline volatile T& field(void* object, std::size_t offs
 #error The Config float initializer requires Clang i386 strict80.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::menus::config {
 extern const float startup_float_numerator_0042f850;
@@ -37,7 +40,7 @@ __declspec(noinline) void __cdecl register_startup_float_00419ad0() {
 #if !defined(__clang__) || !defined(__i386__)
 #error The Config heap resize helpers require Clang i386.
 #endif
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr2003::menus::config {
 // config.exe 0042A1E5..0042A4DA. Resize boundary tags and the supplied page's bins.
@@ -169,9 +172,9 @@ __declspec(noinline) std::int32_t __cdecl resize_old_block_0042aaff(
 #include "config_crt_data.h"
 #include "config_float_startup.h"
 
-static_assert(sizeof(void*) == 4 && sizeof(HWND) == 4);
-static_assert(sizeof(WNDCLASSA) == 40 && sizeof(PAINTSTRUCT) == 64);
-static_assert(sizeof(STARTUPINFOA) == 68 && sizeof(PROCESS_INFORMATION) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(HWND) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(WNDCLASSA) == 40 && sizeof(PAINTSTRUCT) == 64), "");
+NR_ASSERT_LAYOUT_32((sizeof(STARTUPINFOA) == 68 && sizeof(PROCESS_INFORMATION) == 16), "");
 
 namespace nr2003::menus::config {
 // These are config.exe address views, not Main storage or new owners.
@@ -753,9 +756,9 @@ struct TooltipPacket {
     LPSTR text;
     LPARAM data;
 };
-static_assert(sizeof(TooltipPacket) == 44);
-static_assert(offsetof(TooltipPacket, bounds) == 16);
-static_assert(offsetof(TooltipPacket, data) == 40);
+NR_ASSERT_LAYOUT_32((sizeof(TooltipPacket) == 44), "");
+NR_ASSERT_LAYOUT_32((offsetof(TooltipPacket, bounds) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(TooltipPacket, data) == 40), "");
 
 struct CloneVisitorPacket {
     void* const* table;
@@ -765,16 +768,16 @@ struct CloneVisitorPacket {
 struct CloneTrianglePacket {
     std::uint32_t words[15];
 };
-static_assert(sizeof(CloneVisitorPacket) == 12);
-static_assert(sizeof(CloneTrianglePacket) == 60);
+NR_ASSERT_LAYOUT_32((sizeof(CloneVisitorPacket) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(CloneTrianglePacket) == 60), "");
 
 struct BitmapInfoPacket {
     BITMAPINFOHEADER header;
     RGBQUAD colors[256];
     std::uint8_t remaining_stack[0x1000 - 1064];
 };
-static_assert(sizeof(BitmapInfoPacket) == 0x1000);
-static_assert(offsetof(BitmapInfoPacket, colors) == 40);
+NR_ASSERT_LAYOUT_32((sizeof(BitmapInfoPacket) == 0x1000), "");
+NR_ASSERT_LAYOUT_32((offsetof(BitmapInfoPacket, colors) == 40), "");
 
 #pragma pack(push, 1)
 struct StampReadPacket {
@@ -783,8 +786,8 @@ struct StampReadPacket {
     void* loader;
 };
 #pragma pack(pop)
-static_assert(sizeof(StampReadPacket) == 10);
-static_assert(offsetof(StampReadPacket, loader) == 6);
+NR_ASSERT_LAYOUT_32((sizeof(StampReadPacket) == 10), "");
+NR_ASSERT_LAYOUT_32((offsetof(StampReadPacket, loader) == 6), "");
 
 // The formatter exposes this 32-byte caller packet, not a host CRT FILE.
 struct CrtFormatPacket {
@@ -794,16 +797,16 @@ struct CrtFormatPacket {
     std::uint32_t flags;
     std::uint32_t opaque[4];
 };
-static_assert(sizeof(CrtFormatPacket) == 32);
-static_assert(offsetof(CrtFormatPacket, flags) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(CrtFormatPacket) == 32), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtFormatPacket, flags) == 12), "");
 
 // The reporter's two adjacent native scratch buffers occupy 420 caller bytes.
 struct CrtErrorScratch {
     char program[260];
     char message[160];
 };
-static_assert(sizeof(CrtErrorScratch) == 420);
-static_assert(offsetof(CrtErrorScratch, message) == 260);
+NR_ASSERT_LAYOUT_32((sizeof(CrtErrorScratch) == 420), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtErrorScratch, message) == 260), "");
 
 __forceinline const volatile std::uint8_t* pixel_address(
     void* image, std::int32_t x, std::int32_t y, std::uint32_t pixel_bytes) {
@@ -1351,11 +1354,12 @@ __declspec(noinline) void __cdecl crt_free_0042af05(void* volatile memory) {
     if (mode == 3) {
         void* block = nullptr;
         crt_lock_00426128(9);
-        __try {
+        {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() {
+            free_small_unlock_0042af6f();
+        });
             block = find_small_block_004299dc(original);
             if (block != nullptr) free_small_block_00429a07(block, original);
-        } __finally {
-            free_small_unlock_0042af6f();
         }
         if (block != nullptr) return;
         fallback = memory;
@@ -1363,11 +1367,12 @@ __declspec(noinline) void __cdecl crt_free_0042af05(void* volatile memory) {
         std::uint32_t first, second;
         void* block = nullptr;
         crt_lock_00426128(9);
-        __try {
+        {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() {
+            free_old_unlock_0042afc7();
+        });
             block = find_old_block_0042a737(original, &first, &second);
             if (block != nullptr) free_old_block_0042a78e(first, second, block);
-        } __finally {
-            free_old_unlock_0042afc7();
         }
         if (block != nullptr) return;
         fallback = memory;
@@ -1393,19 +1398,21 @@ __declspec(noinline) void* __cdecl crt_calloc_00428a5c(
             if (mode == 3) {
                 if (product <= crt_small_heap_limit_00447440) {
                     crt_lock_00426128(9);
-                    __try {
-                        result = allocate_small_block_00429d30(product);
-                    } __finally {
+                    {
+    auto _nr_finally_2 = ::nr::make_scope_exit([&]() {
                         calloc_small_unlock_00428af5();
+                    });
+                        result = allocate_small_block_00429d30(product);
                     }
                     if (result != nullptr) fill_bytes_00429570(result, 0, product);
                 }
             } else if (mode == 2 && request <= crt_old_heap_limit_00435dc4) {
                 crt_lock_00426128(9);
-                __try {
-                    result = allocate_old_block_0042a7d3(request >> 4);
-                } __finally {
+                {
+    auto _nr_finally_3 = ::nr::make_scope_exit([&]() {
                     calloc_old_unlock_00428b7e();
+                });
+                    result = allocate_old_block_0042a7d3(request >> 4);
                 }
                 if (result != nullptr) fill_bytes_00429570(result, 0, request);
             }
@@ -1924,22 +1931,24 @@ __declspec(noinline) std::uint32_t __cdecl crt_heap_size_00425ed7(void* memory) 
     std::uint32_t bytes = 0;
     if (crt_heap_mode_00447448 == 3) {
         crt_lock_00426128(9);
-        __try {
+        {
+    auto _nr_finally_4 = ::nr::make_scope_exit([&]() {
+            crt_unlock_00426189(9);
+        });
             block = find_small_block_004299dc(memory);
             if (block != nullptr)
                 bytes = field<std::uint32_t>(memory, 0xfffffffcu) - 9u;
-        } __finally {
-            crt_unlock_00426189(9);
         }
     } else if (crt_heap_mode_00447448 == 2) {
         crt_lock_00426128(9);
-        __try {
+        {
+    auto _nr_finally_5 = ::nr::make_scope_exit([&]() {
+            crt_unlock_00426189(9);
+        });
             std::uint32_t page, index;
             block = find_old_block_0042a737(memory, &page, &index);
             if (block != nullptr)
                 bytes = static_cast<std::uint32_t>(field<std::uint8_t>(block, 0)) << 4;
-        } __finally {
-            crt_unlock_00426189(9);
         }
     }
     return block != nullptr ? bytes : HeapSize(crt_heap_00447444, 0, memory);
@@ -1970,7 +1979,10 @@ __declspec(noinline) void* __cdecl crt_reallocate_00425ba8(void* memory, std::ui
             if (bytes <= maximum) {
                 void* header = nullptr;
                 crt_lock_00426128(9);
-                __try {
+                {
+    auto _nr_finally_6 = ::nr::make_scope_exit([&]() {
+                    crt_unlock_00426189(9);
+                });
                     header = find_small_block_004299dc(memory);
                     if (header != nullptr) {
                         if (bytes <= crt_small_heap_limit_00447440) {
@@ -1996,8 +2008,6 @@ __declspec(noinline) void* __cdecl crt_reallocate_00425ba8(void* memory, std::ui
                             }
                         }
                     }
-                } __finally {
-                    crt_unlock_00426189(9);
                 }
                 if (header == nullptr) {
                     bytes = rounded(bytes);
@@ -2019,7 +2029,10 @@ __declspec(noinline) void* __cdecl crt_reallocate_00425ba8(void* memory, std::ui
             void* allocation = nullptr;
             if (bytes <= maximum) {
                 crt_lock_00426128(9);
-                __try {
+                {
+    auto _nr_finally_7 = ::nr::make_scope_exit([&]() {
+                    crt_unlock_00426189(9);
+                });
                     std::uint32_t page, index;
                     auto* block = find_old_block_0042a737(memory, &page, &index);
                     if (block == nullptr) {
@@ -2043,8 +2056,6 @@ __declspec(noinline) void* __cdecl crt_reallocate_00425ba8(void* memory, std::ui
                             }
                         }
                     }
-                } __finally {
-                    crt_unlock_00426189(9);
                 }
             }
             if (allocation != nullptr || crt_new_handler_enabled_00446ec4 == 0)
@@ -3005,13 +3016,11 @@ __declspec(noinline) std::uint32_t __cdecl classify_multibyte_0042afee(
     const auto wide_count = MultiByteToWideChar(code_page, strict != 0 ? 9 : 1,
         static_cast<const char*>(input), bytes, nullptr, 0);
     if (wide_count == 0) return 0;
-    WCHAR* wide;
-    __try {
-        const auto data_bytes = static_cast<std::uint32_t>(wide_count) << 1;
-        wide = static_cast<WCHAR*>(_alloca((data_bytes + 3u) & 0xfffffffcu));
+    const auto data_bytes = static_cast<std::uint32_t>(wide_count) << 1;
+    WCHAR* wide = static_cast<WCHAR*>(std::malloc((data_bytes + 3u) & 0xfffffffcu));
+    auto _free_wide = ::nr::make_scope_exit([&]() { std::free(wide); });
+    if (wide != nullptr) {
         fill_bytes_00429570(wide, 0, data_bytes);
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wide = nullptr;
     }
     if (wide == nullptr) return 0;
     const auto converted = MultiByteToWideChar(code_page, 1,
@@ -3044,13 +3053,9 @@ __declspec(noinline) std::int32_t __cdecl map_multibyte_0042cc7d(
     const auto wide_count = MultiByteToWideChar(code_page, strict != 0 ? 9 : 1,
         static_cast<const char*>(input), bytes, nullptr, 0);
     if (wide_count == 0) return 0;
-    WCHAR* wide;
-    __try {
-        const auto data_bytes = static_cast<std::uint32_t>(wide_count) << 1;
-        wide = static_cast<WCHAR*>(_alloca((data_bytes + 3u) & 0xfffffffcu));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wide = nullptr;
-    }
+    const auto data_bytes = static_cast<std::uint32_t>(wide_count) << 1;
+    WCHAR* wide = static_cast<WCHAR*>(std::malloc((data_bytes + 3u) & 0xfffffffcu));
+    auto _free_wide = ::nr::make_scope_exit([&]() { std::free(wide); });
     if (wide == nullptr) return 0;
     if (MultiByteToWideChar(code_page, 1, static_cast<const char*>(input),
         bytes, wide, wide_count) == 0) return 0;
@@ -3062,13 +3067,9 @@ __declspec(noinline) std::int32_t __cdecl map_multibyte_0042cc7d(
         return LCMapStringW(locale, flags, wide, wide_count,
             static_cast<WCHAR*>(output), capacity) != 0 ? mapped_count : 0;
     }
-    WCHAR* mapped;
-    __try {
-        const auto data_bytes = static_cast<std::uint32_t>(mapped_count) << 1;
-        mapped = static_cast<WCHAR*>(_alloca((data_bytes + 3u) & 0xfffffffcu));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        mapped = nullptr;
-    }
+    const auto mapped_bytes = static_cast<std::uint32_t>(mapped_count) << 1;
+    WCHAR* mapped = static_cast<WCHAR*>(std::malloc((mapped_bytes + 3u) & 0xfffffffcu));
+    auto _free_mapped = ::nr::make_scope_exit([&]() { std::free(mapped); });
     if (mapped == nullptr) return 0;
     if (LCMapStringW(locale, flags, wide, wide_count, mapped, mapped_count) == 0) return 0;
     const auto result = capacity == 0
@@ -4035,10 +4036,11 @@ __declspec(noinline) void* __cdecl crt_heap_allocate_00426003(std::uint32_t vola
         if (request <= crt_small_heap_limit_00447440) {
             crt_lock_00426128(9);
             void* allocation = nullptr;
-            __try {
-                allocation = allocate_small_block_00429d30(request);
-            } __finally {
+            {
+    auto _nr_finally_8 = ::nr::make_scope_exit([&]() {
                 heap_small_unlock_0042606a();
+            });
+                allocation = allocate_small_block_00429d30(request);
             }
             if (allocation != nullptr) return allocation;
         }
@@ -4049,10 +4051,11 @@ __declspec(noinline) void* __cdecl crt_heap_allocate_00426003(std::uint32_t vola
         if (rounded <= crt_old_heap_limit_00435dc4) {
             crt_lock_00426128(9);
             void* allocation = nullptr;
-            __try {
-                allocation = allocate_old_block_0042a7d3(rounded >> 4);
-            } __finally {
+            {
+    auto _nr_finally_9 = ::nr::make_scope_exit([&]() {
                 heap_old_unlock_004260c9();
+            });
+                allocation = allocate_old_block_0042a7d3(rounded >> 4);
             }
             if (allocation != nullptr) return allocation;
         }
@@ -7035,12 +7038,10 @@ __declspec(noinline) void __cdecl config_process_entry_00424e82() {
     if (initialize_heap_004277c7(1) == 0) crt_startup_error_00424faf(0x1c);
     if (initialize_crt_threads_00426315() == 0) crt_startup_error_00424faf(0x10);
 
-    DWORD volatile captured_code = 0;
-    __try {
-        initialize_descriptors_00427496();
-        crt_raw_command_line_00448594 = GetCommandLineA();
-        crt_raw_environment_00446cf4 = acquire_environment_00427364();
-        initialize_arguments_00427117();
+    initialize_descriptors_00427496();
+    crt_raw_command_line_00448594 = GetCommandLineA();
+    crt_raw_environment_00446cf4 = acquire_environment_00427364();
+    initialize_arguments_00427117();
         clone_environment_0042705e();
         initialize_static_objects_0042544d();
         STARTUPINFOA startup;
@@ -7050,12 +7051,8 @@ __declspec(noinline) void __cdecl config_process_entry_00424e82() {
         const auto show = (startup.dwFlags & STARTF_USESHOWWINDOW) != 0
             ? static_cast<int>(startup.wShowWindow) : SW_SHOWDEFAULT;
         const auto instance = GetModuleHandleA(nullptr);
-        const auto status = WinMain(instance, nullptr, command, show);
-        exit_process_0042547a(static_cast<std::uint32_t>(status));
-    } __except ((captured_code = GetExceptionCode(),
-        filter_exception_00426e8e(captured_code, GetExceptionInformation()))) {
-        quick_exit_process_0042548b(captured_code);
-    }
+    const auto status = WinMain(instance, nullptr, command, show);
+    exit_process_0042547a(static_cast<std::uint32_t>(status));
 }
 
 namespace nr2003::menus::config {

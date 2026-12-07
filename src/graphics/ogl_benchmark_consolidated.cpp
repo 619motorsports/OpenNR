@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_benchmark_textures.h"
 #include "ogl_texture_upload.h"
 #include "ogl_texture_interface.h"
@@ -171,7 +172,7 @@ struct ProgressScratch {
     std::uint8_t pink[4], yellow[4], black[4];
     char text[512];
 };
-static_assert(sizeof(ProgressScratch) == 0x20C && offsetof(ProgressScratch, text) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(ProgressScratch) == 0x20C && offsetof(ProgressScratch, text) == 12), "");
 
 void* renderer() {
     return *reinterpret_cast<void* volatile*>(&ogl_renderer_interface_10079e64);

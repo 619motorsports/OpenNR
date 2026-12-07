@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "bff_tree.h"
 #include "runtime/rts.h"
@@ -29,12 +30,12 @@ struct BffInputNode {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(BffGlyph) == 0x1A);
-static_assert(offsetof(BffGlyph, pairs) == 0x12);
-static_assert(sizeof(BffKeyGlyph) == 0x1C);
-static_assert(sizeof(BffInputNode) == 0x2C);
-static_assert(offsetof(BffInputNode, value) == 0x10);
-static_assert(offsetof(BffInputNode, value) + offsetof(BffKeyGlyph, glyph) + offsetof(BffGlyph, pairs) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(BffGlyph) == 0x1A), "");
+NR_ASSERT_LAYOUT_32((offsetof(BffGlyph, pairs) == 0x12), "");
+NR_ASSERT_LAYOUT_32((sizeof(BffKeyGlyph) == 0x1C), "");
+NR_ASSERT_LAYOUT_32((sizeof(BffInputNode) == 0x2C), "");
+NR_ASSERT_LAYOUT_32((offsetof(BffInputNode, value) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(BffInputNode, value) + offsetof(BffKeyGlyph, glyph) + offsetof(BffGlyph, pairs) == 0x24), "");
 
 extern void* renderer_00f5e874;
 void* __cdecl bff_allocator_005facb0();

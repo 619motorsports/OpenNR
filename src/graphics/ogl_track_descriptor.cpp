@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_first_context.h"
 #include "ogl_point_light.h"
@@ -40,8 +41,8 @@ struct CompiledTrack {
     float negative_half_length;
     Word descriptor_word;
 };
-static_assert(sizeof(CompiledTrack) == 0x44 && offsetof(CompiledTrack, associations) == 0x30);
-static_assert(offsetof(CompiledTrack, details) == 0x28 && offsetof(CompiledTrack, detail_count) == 0x2c);
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTrack) == 0x44 && offsetof(CompiledTrack, associations) == 0x30), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTrack, details) == 0x28 && offsetof(CompiledTrack, detail_count) == 0x2c), "");
 
 const char* __fastcall compiled_track_name_10042790(void*) { return "CompiledTrack"; }
 void* __fastcall delete_ogl_track_100427a0(void*, void*, Word);
@@ -50,7 +51,7 @@ struct TrackTables {
     const void* archive[2];
     const void* primary[2];
 };
-static_assert(sizeof(TrackTables) == 0x10 && offsetof(TrackTables, primary) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(TrackTables) == 0x10 && offsetof(TrackTables, primary) == 8), "");
 const TrackTables track_tables_10066f18 = {
     {reinterpret_cast<const void*>(&add_reference_ogl_archive_10023040),
      reinterpret_cast<const void*>(&release_ogl_archive_10023050)},
@@ -163,9 +164,9 @@ struct Strip {
     Strip* next;
     void* reader;
 };
-static_assert(sizeof(Point) == 0x0c && sizeof(StripColor) == 4 && sizeof(StripUv) == 8);
-static_assert(sizeof(StripBounds) == 0x1c && offsetof(StripBounds, present) == 0x18);
-static_assert(sizeof(Strip) == 0x38 && offsetof(Strip, count) == 0x20 && offsetof(Strip, reader) == 0x34);
+NR_ASSERT_LAYOUT_32((sizeof(Point) == 0x0c && sizeof(StripColor) == 4 && sizeof(StripUv) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(StripBounds) == 0x1c && offsetof(StripBounds, present) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(Strip) == 0x38 && offsetof(Strip, count) == 0x20 && offsetof(Strip, reader) == 0x34), "");
 
 using StripDelete = Strip* (__fastcall*)(Strip*, void*, Word);
 Strip* __fastcall delete_ogl_track_first_strip_100427d0(Strip*, void*, Word);

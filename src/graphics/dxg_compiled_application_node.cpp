@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts_startup.h"
 
 #include <cstddef>
@@ -46,20 +47,20 @@ struct CompiledAppNode {
     void* volatile child;
 };
 
-static_assert(sizeof(AppNodeDescriptor) == 0x4c && offsetof(AppNodeDescriptor, callback) == 0x3c &&
+NR_ASSERT_LAYOUT_32((sizeof(AppNodeDescriptor) == 0x4c && offsetof(AppNodeDescriptor, callback) == 0x3c &&
               offsetof(AppNodeDescriptor, payload) == 0x40 && offsetof(AppNodeDescriptor, payload_size) == 0x44 &&
-              offsetof(AppNodeDescriptor, child) == 0x48);
-static_assert(sizeof(CompiledAppNode) == 0x3c && offsetof(CompiledAppNode, references) == 4 &&
+              offsetof(AppNodeDescriptor, child) == 0x48), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledAppNode) == 0x3c && offsetof(CompiledAppNode, references) == 4 &&
               offsetof(CompiledAppNode, archive) == 8 && offsetof(CompiledAppNode, flags) == 0x0c &&
               offsetof(CompiledAppNode, bounds) == 0x10 && offsetof(CompiledAppNode, bounds_valid) == 0x28 &&
               offsetof(CompiledAppNode, callback) == 0x2c && offsetof(CompiledAppNode, payload) == 0x30 &&
-              offsetof(CompiledAppNode, payload_size) == 0x34 && offsetof(CompiledAppNode, child) == 0x38);
+              offsetof(CompiledAppNode, payload_size) == 0x34 && offsetof(CompiledAppNode, child) == 0x38), "");
 
 struct AppNodeTables {
     const void* archive[2];
     const void* methods[18];
 };
-static_assert(offsetof(AppNodeTables, methods) == 8 && sizeof(AppNodeTables) == 0x50);
+NR_ASSERT_LAYOUT_32((offsetof(AppNodeTables, methods) == 8 && sizeof(AppNodeTables) == 0x50), "");
 extern const AppNodeTables app_node_tables;
 
 AppCallback volatile app_callbacks[16];

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "platform_input_format.h"
 
 #define DIRECTINPUT_VERSION 0x0700
@@ -6,9 +7,9 @@
 
 namespace nr2003::core {
 
-static_assert(sizeof(DIOBJECTDATAFORMAT) == 16);
-static_assert(sizeof(DIDATAFORMAT) == 24);
-static_assert(sizeof(DIJOYSTATE) == 80);
+NR_ASSERT_LAYOUT_32((sizeof(DIOBJECTDATAFORMAT) == 16), "");
+NR_ASSERT_LAYOUT_32((sizeof(DIDATAFORMAT) == 24), "");
+NR_ASSERT_LAYOUT_32((sizeof(DIJOYSTATE) == 80), "");
 
 const GUID input_axis_x_006fb6b0 = {0xa36d02e0, 0xc9f3, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0, 0}};
 const GUID input_axis_y_006fb6a0 = {0xa36d02e1, 0xc9f3, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0, 0}};
@@ -54,6 +55,6 @@ const DIOBJECTDATAFORMAT input_joystick_objects_0061b840[44] = {
 const DIDATAFORMAT input_joystick_format_0061bb00 = {
     24, 16, 1, 80, 44, const_cast<DIOBJECTDATAFORMAT*>(input_joystick_objects_0061b840)
 };
-static_assert(sizeof(input_joystick_objects_0061b840) == 704);
+NR_ASSERT_LAYOUT_32((sizeof(input_joystick_objects_0061b840) == 704), "");
 
 }

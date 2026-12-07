@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "x87_trig.h"
 
 #include <cstddef>
@@ -55,7 +56,7 @@ template <class T> struct PackedField {
   T value;
 };
 #pragma pack(pop)
-static_assert(sizeof(ModelRule) == 13 && offsetof(ModelRule, pinned) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(ModelRule) == 13 && offsetof(ModelRule, pinned) == 12), "");
 
 template <class T>
 volatile PackedField<T> &live_field(const void *obj, Word offset) {

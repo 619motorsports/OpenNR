@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "renderer_appearance.h"
 
 #include <cstring>
@@ -280,6 +281,6 @@ void* appearance_table_006f88e8[6] = {
     reinterpret_cast<void*>(copy_appearance_graph_005df530)
 };
 
-static_assert(sizeof(appearance_table_006f88e8) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(appearance_table_006f88e8) == 24), "");
 
 }

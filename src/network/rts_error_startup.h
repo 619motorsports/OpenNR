@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_error_console.h"
 
@@ -10,9 +11,9 @@ using RtsErrorRoutine = void (__cdecl*)();
 struct RtsErrorRegisters {
     std::uint32_t edi, esi, ebp, esp, ebx, edx, ecx, eax, flags;
 };
-static_assert(sizeof(RtsErrorRegisters) == 36);
-static_assert(offsetof(RtsErrorRegisters, eax) == 28);
-static_assert(offsetof(RtsErrorRegisters, flags) == 32);
+NR_ASSERT_LAYOUT_32((sizeof(RtsErrorRegisters) == 36), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsErrorRegisters, eax) == 28), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsErrorRegisters, flags) == 32), "");
 
 extern volatile std::uint32_t rts_error_kind_1002b238;
 extern char rts_error_newline_1002b240[2];
@@ -36,6 +37,7 @@ extern RtsErrorRoutine volatile rts_error_callback_1003bd68;
 extern RtsErrorRoutine volatile rts_error_callback_1003bd6c;
 extern RtsErrorRoutine volatile rts_error_callback_1003bd70;
 
+extern thread_local RtsErrorRegisters* rts_error_active_registers;
 void __cdecl rts_error_invoke(RtsErrorRoutine, RtsErrorRegisters*);
 void __cdecl rts_error_format_10014e90(RtsErrorRoutine, std::uint32_t, volatile std::uint32_t*);
 void __cdecl rts_error_print_10015018(const char*, ...);

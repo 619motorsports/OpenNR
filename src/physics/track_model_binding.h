@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 
 namespace nr::physics {
@@ -9,7 +10,7 @@ namespace track_model_detail {
 #pragma pack(push, 1)
 struct BindingWord { volatile std::uint32_t value; };
 #pragma pack(pop)
-static_assert(sizeof(BindingWord) == 4 && alignof(BindingWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(BindingWord) == 4 && alignof(BindingWord) == 1), "");
 
 inline volatile std::uint32_t& binding_word(std::uint8_t* row, unsigned offset) {
     return reinterpret_cast<BindingWord*>(row + offset)->value;

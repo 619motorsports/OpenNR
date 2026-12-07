@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../graphics/main_model_render_selection.h"
 #include "../network/communication.h"
 #include "../network/context_protected_values.h"
@@ -38,7 +39,7 @@
 #error Track velocity requires the Clang i386 extended precision rule.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003 {
 #if defined(NR2003_SERVER_FRAME_POSITION)
@@ -193,11 +194,11 @@ constexpr auto &stage_history_one = nr::physics::track_constant_006e9808;
 
 #if defined(NR2003_SERVER_FRAME_POSITION)
 extern "C" void *__thiscall stage_history_writer(void *, std::uint32_t, std::uint64_t,
-                                                 std::uint64_t, std::uint64_t) __asm__(
+                                                 std::uint64_t, std::uint64_t) NR_MSVC_ALIAS(
     "?write_00541150@TrackInitialHistory@server@nr2003@@QAEPAXI_K00@Z");
 #else
 extern "C" void *__thiscall stage_history_writer(void *, std::uint32_t, std::uint64_t,
-                                                 std::uint64_t, std::uint64_t) __asm__(
+                                                 std::uint64_t, std::uint64_t) NR_MSVC_ALIAS(
     "?write_00541640@TrackInitialHistory@core@nr2003@@QAEPAXI_K00@Z");
 #endif
 
@@ -634,7 +635,7 @@ const std::uint32_t pit_distance_bias_006e8814 = 0xbbf7caa7;
 extern "C" std::uint32_t __thiscall pit_motion_capture_abi(void *, std::uint32_t,
                                                            const void *, std::uint32_t,
                                                            std::uint32_t)
-    __asm__(PIT_TAIL_EDITION(
+    NR_MSVC_ALIAS(PIT_TAIL_EDITION(
         "?capture_005a02b0@CrashFrameAuxiliary@core@nr2003@@QAEIIPBXII@Z",
         "?capture_0059fdc0@CrashFrameAuxiliary@server@nr2003@@QAEIIPBXII@Z"));
 } // namespace
@@ -928,7 +929,7 @@ void __thiscall TrackInitialController::initialize_0051a020(
 namespace track_velocity_abi {
 void __cdecl calculate_track_frame_words(
     std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t) __asm__("?calculate_track_frame_005f5960@physics@nr@@"
+    std::uint32_t) NR_MSVC_ALIAS("?calculate_track_frame_005f5960@physics@nr@@"
                            "YAXPAXMMM@Z");
 }
 
@@ -960,7 +961,7 @@ __declspec(noinline) void __cdecl prepare_track_pose_0052c540(void *) {
     Word input, output;
     float vector[3];
   };
-  static_assert(sizeof(Scratch) == 32);
+  NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 32), "");
   volatile Scratch scratch;
   auto *const model_home = reinterpret_cast<volatile Word *>(
       static_cast<unsigned char *>(__builtin_frame_address(0)) + 8);

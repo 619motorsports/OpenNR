@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_control_services.h"
 #include "../core/x87_trig.h"
 #include "../runtime/rts_startup.h"
@@ -7,7 +8,7 @@
 #include <cstring>
 #include <new>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 using nr::graphics::RendservRefCounted;
 using nr::graphics::rendserv_ref_release_10005260;
@@ -91,16 +92,16 @@ struct Tree {
     TreeLinks end;
 };
 
-static_assert(sizeof(SegmentPairHead) == 0x18 && offsetof(SegmentPairHead, words) == 8);
-static_assert(offsetof(Boundary, edge) == 0x2c);
-static_assert(sizeof(SegmentWall) == 0x24 && offsetof(SegmentWall, meshes) == 0x1c &&
-              offsetof(SegmentWall, untouched_14) == 0x14 && offsetof(WallMesh, strips) == 0x10);
-static_assert(offsetof(ExtentCurves, coefficients) == 4 && sizeof(ExtentCurves) == 0x54);
-static_assert(sizeof(List) == 0x10 && offsetof(List, allocator) == 0x0c &&
-              sizeof(ListNode) == 0x0c && offsetof(ListNode, value) == 8);
-static_assert(sizeof(Tree) == 0x14 && offsetof(Tree, end) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(SegmentPairHead) == 0x18 && offsetof(SegmentPairHead, words) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(Boundary, edge) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((sizeof(SegmentWall) == 0x24 && offsetof(SegmentWall, meshes) == 0x1c &&
+              offsetof(SegmentWall, untouched_14) == 0x14 && offsetof(WallMesh, strips) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExtentCurves, coefficients) == 4 && sizeof(ExtentCurves) == 0x54), "");
+NR_ASSERT_LAYOUT_32((sizeof(List) == 0x10 && offsetof(List, allocator) == 0x0c &&
+              sizeof(ListNode) == 0x0c && offsetof(ListNode, value) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(Tree) == 0x14 && offsetof(Tree, end) == 4 &&
               sizeof(TreeNode) == 0x1c && offsetof(TreeNode, value) == 0x10 &&
-              sizeof(TreeValue) == 0xc && offsetof(TreeValue, payload) == 8);
+              sizeof(TreeValue) == 0xc && offsetof(TreeValue, payload) == 8), "");
 
 std::byte node_allocator_token_10057280[0x1c];
 volatile std::uint8_t node_allocator_guard_1005726d;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "background_state_release.h"
 #include "../runtime/rts.h"
 #include "../menus/wave_voice.h"
@@ -35,8 +36,8 @@ struct TrackSceneSound {
     char filename[32];
     menus::WaveVoice* sample;
 };
-static_assert(sizeof(TrackSceneSound) == 0x28 && offsetof(TrackSceneSound, filename) == 4 &&
-              offsetof(TrackSceneSound, sample) == 0x24 && offsetof(menus::WaveVoice, argument_04) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(TrackSceneSound) == 0x28 && offsetof(TrackSceneSound, filename) == 4 &&
+              offsetof(TrackSceneSound, sample) == 0x24 && offsetof(menus::WaveVoice, argument_04) == 4), "");
 
 struct SceneEffectNode {
     menus::ResourceNodeBase links;
@@ -49,11 +50,11 @@ struct SceneEffectTree {
     menus::ResourceNodeBase** __thiscall insert_track_scene_sound_005ae800(menus::ResourceNodeBase**, TrackSceneSound* const*);
     menus::ResourceNodeBase** __thiscall insert_track_scene_sound_005ae310(menus::ResourceNodeBase**, TrackSceneSound* const*);
 };
-static_assert(sizeof(SceneEffectTree) == 0x18 && offsetof(SceneEffectNode, effect) == 0x10);
-static_assert(offsetof(SceneEffectTree, nodes) == 0 && offsetof(SceneEffectTree, head_effect) == 0x14 &&
+NR_ASSERT_LAYOUT_32((sizeof(SceneEffectTree) == 0x18 && offsetof(SceneEffectNode, effect) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(SceneEffectTree, nodes) == 0 && offsetof(SceneEffectTree, head_effect) == 0x14 &&
               offsetof(menus::ResourceTree, count) == 0 && offsetof(menus::ResourceTree, sentinel) == 4 &&
               offsetof(menus::ResourceNodeBase, color) == 0 && offsetof(menus::ResourceNodeBase, parent) == 4 &&
-              offsetof(menus::ResourceNodeBase, left) == 8 && offsetof(menus::ResourceNodeBase, right) == 0xc);
+              offsetof(menus::ResourceNodeBase, left) == 8 && offsetof(menus::ResourceNodeBase, right) == 0xc), "");
 
 inline void initialize_scene_effect_tree(SceneEffectTree& tree) {
     // Preserve the native order and width of the five stores.

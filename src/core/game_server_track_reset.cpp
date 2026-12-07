@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_reset.h"
 
 #include "x87_trig.h"
@@ -5,7 +6,7 @@
 #if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
 #error The car reset requires its Clang i386 strict80 compiler rule.
 #endif
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384 && sizeof(void*) == 4);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_TRACK_RESET)
 namespace nr2003::server {

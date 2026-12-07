@@ -1,8 +1,9 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_convert.h"
 #include "x87_trig.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_TRACK_SEARCH)
 namespace nr2003::server {
@@ -23,15 +24,15 @@ using Word = std::uint32_t;
 // The extra fastcall argument occupies EDX, leaving the four float words on the stack.
 #if defined(NR2003_SERVER_TRACK_SEARCH)
 Word __fastcall boundary_nonnegative(nr::physics::TrackBoundary*, Word, Word, Word, Word, Word)
-    __asm__("?track_boundary_nonnegative_005190e0@server@nr2003@@YIIPAUTrackBoundary@physics@nr@@MMMM@Z");
+    NR_MSVC_ALIAS("?track_boundary_nonnegative_005190e0@server@nr2003@@YIIPAUTrackBoundary@physics@nr@@MMMM@Z");
 void __cdecl adjust_surface(void*, Word, Word, Word, Word, float*, float*)
-    __asm__("?adjust_track_surface_005139ba@server@nr2003@@YAXPAXIMMMPAM1@Z");
+    NR_MSVC_ALIAS("?adjust_track_surface_005139ba@server@nr2003@@YAXPAXIMMMPAM1@Z");
 #else
 Word __fastcall boundary_nonnegative(nr::physics::TrackBoundary*, Word, Word, Word, Word, Word)
-    __asm__("?track_boundary_nonnegative_005195d0@physics@nr@@YIIPAUTrackBoundary@12@MMMM@Z");
+    NR_MSVC_ALIAS("?track_boundary_nonnegative_005195d0@physics@nr@@YIIPAUTrackBoundary@12@MMMM@Z");
 void __cdecl adjust_surface(void*, Word, Word, Word, Word, float*, float*)
-    __asm__("?adjust_track_surface_00513eaa@physics@nr@@YAXPAXIMMMPAM1@Z");
-long double __cdecl wrap_position(Word) __asm__("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
+    NR_MSVC_ALIAS("?adjust_track_surface_00513eaa@physics@nr@@YAXPAXIMMMPAM1@Z");
+long double __cdecl wrap_position(Word) NR_MSVC_ALIAS("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 #endif
 }
 
@@ -41,7 +42,7 @@ using Signed = std::int32_t;
 using nr2003::core::binding_atan;
 using nr2003::core::binding_load_float;
 using nr2003::core::binding_store_float;
-static_assert(sizeof(void*) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
 
 #if defined(NR2003_SERVER_TRACK_SEARCH)
 const volatile Signed& segment_count = track_segment_count_00bac990;

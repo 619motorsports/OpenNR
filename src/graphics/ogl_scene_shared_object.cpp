@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_crt_input.h"
 #include "ogl_first_context.h"
 #include "ogl_frame_timing.h"
@@ -48,7 +49,7 @@ void clear_samples(Byte* samples) {
 }
 
 struct Sample { float x, y, z, w; };
-static_assert(sizeof(Sample) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(Sample) == 0x10), "");
 
 Sample* allocate_samples(int count) {
     void* allocation;
@@ -471,7 +472,7 @@ void restore_overlay_10033e20(void* object) {
 
 struct PixelPosition { float x, y, z; };
 using PixelColor = Byte[3];
-static_assert(sizeof(PixelPosition) == 0xc && sizeof(PixelColor) == 3);
+NR_ASSERT_LAYOUT_32((sizeof(PixelPosition) == 0xc && sizeof(PixelColor) == 3), "");
 constexpr int sample_limit = 32 * 32;
 
 // 10032B60 and 10032BC0: write a black pixel or read its back-buffer RGB value.

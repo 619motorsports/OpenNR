@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_current_view_rate.h"
 
 #include "crt_integer_math.h"
@@ -304,13 +305,13 @@ namespace {
 enum : unsigned {
     camera_singleton = VIEW_EDITION(0x00d956b0 - 0x00761000, 0x00d94720 - 0x00760000),
 };
-static_assert(camera_singleton + sizeof(CurrentViewCamera) <=
-              sizeof(VIEW_EDITION(main_zero_state_00761000, server_zero_state_00760000)));
+NR_ASSERT_LAYOUT_32((camera_singleton + sizeof(CurrentViewCamera) <=
+              sizeof(VIEW_EDITION(main_zero_state_00761000, server_zero_state_00760000))), "");
 
 // The one-slot table takes the singleton itself in ECX and a stack float.
 const decltype(&CurrentViewCamera::VIEW_EDITION(interpolate_0056b750, interpolate_0056b260))
     VIEW_CAMERA_TABLE[1]{&CurrentViewCamera::VIEW_EDITION(interpolate_0056b750, interpolate_0056b260)};
-static_assert(sizeof(VIEW_CAMERA_TABLE) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(VIEW_CAMERA_TABLE) == 4), "");
 
 // CRT row 2992: publish the base table during epoch clear, then replace
 // only the dispatch word. The adjacent 48-row bank belongs to row 2993.
@@ -613,7 +614,7 @@ enum : unsigned {
     model_view_second_sample = model_view_first_sample + model_view_sample_stride,
     model_view_output_sample = model_view_second_sample + model_view_sample_stride,
 };
-static_assert(model_view_free + sizeof(std::uint32_t) <= sizeof(MODEL_VIEW_ARENA));
+NR_ASSERT_LAYOUT_32((model_view_free + sizeof(std::uint32_t) <= sizeof(MODEL_VIEW_ARENA)), "");
 
 void invoke_model_view_float_slot(void* target, float value) {
     using Method = void (__thiscall*)(void*, float);
@@ -724,7 +725,7 @@ struct ModelViewMethods {
     std::uint8_t* (__fastcall* presented)(void*);
     std::uint8_t* (__fastcall* selected)(void*);
 };
-static_assert(sizeof(ModelViewMethods) == 0x1c && offsetof(ModelViewMethods, selected) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(ModelViewMethods) == 0x1c && offsetof(ModelViewMethods, selected) == 0x18), "");
 
 constexpr ModelViewMethods MODEL_VIEW_PRIMARY{
     MODEL_VIEW_INCREMENT, MODEL_VIEW_DECREMENT,

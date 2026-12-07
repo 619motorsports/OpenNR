@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_texture_interface.h"
 #include "ogl_white_resource.h"
@@ -31,7 +32,7 @@ struct alignas(16) RecordPool {
     Byte records[pool_size];
     PoolHeader header;
 };
-static_assert(offsetof(RecordPool, header) == pool_size && sizeof(PoolHeader) == 16);
+NR_ASSERT_LAYOUT_32((offsetof(RecordPool, header) == pool_size && sizeof(PoolHeader) == 16), "");
 
 RecordPool record_pool_1017ad40;
 volatile Byte record_pool_guard_1017ad2e;

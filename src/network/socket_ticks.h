@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "socket_factory.h"
 
@@ -8,10 +9,10 @@ struct PendingSocketAddress {
     std::int32_t socket_index;
     sockaddr address;
 };
-static_assert(sizeof(PendingSocketAddress) == 20);
-static_assert(offsetof(PendingSocketAddress, address) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(PendingSocketAddress) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(PendingSocketAddress, address) == 4), "");
 extern PendingSocketAddress pending_socket_addresses_00f48418[4];
-static_assert(sizeof(pending_socket_addresses_00f48418) == 80);
+NR_ASSERT_LAYOUT_32((sizeof(pending_socket_addresses_00f48418) == 80), "");
 extern std::int32_t socket_last_interrupt_00753198;
 extern char server_identity_007530dc[25];
 extern char client_identity_007530f8[25];

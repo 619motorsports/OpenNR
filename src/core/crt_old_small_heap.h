@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "crt_heap.h"
 #include <type_traits>
@@ -19,11 +20,11 @@ struct CrtOldSmallHeader {
     CrtOldSmallPage pages[1024];
     std::uint8_t trailing[8];
 };
-static_assert(sizeof(CrtOldSmallPage) == 8);
-static_assert(sizeof(CrtOldSmallHeader) == 0x2020);
-static_assert(offsetof(CrtOldSmallHeader, reservation) == 0x10);
-static_assert(offsetof(CrtOldSmallHeader, pages) == 0x18);
-static_assert(offsetof(CrtOldSmallHeader, trailing) == 0x2018);
+NR_ASSERT_LAYOUT_32((sizeof(CrtOldSmallPage) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(CrtOldSmallHeader) == 0x2020), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtOldSmallHeader, reservation) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtOldSmallHeader, pages) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtOldSmallHeader, trailing) == 0x2018), "");
 
 extern CrtOldSmallHeader crt_old_small_header_0075db18;
 extern CrtOldSmallHeader* crt_old_small_cursor_0075fb38;

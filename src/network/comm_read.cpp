@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "tapi_identity.h"
 
 namespace nr2003::network {
 
 const char comm_server_identity_00753a08[21] = "Papyrus MP Server...";
 const char comm_client_identity_00753a20[25] = "I am a Papyrus MP Client";
-static_assert(offsetof(SocketDispatch, state) == 0xC);
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, state) == 0xC), "");
 
 bool __cdecl read_comm_bytes_005cb7f0(std::uint8_t* record, SocketObject* socket,
                                      std::uint32_t capacity, void* buffer) {

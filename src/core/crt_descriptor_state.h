@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "crt_stream_state.h"
 #include "network/crt_thread.h"
@@ -12,10 +13,10 @@ struct CrtDescriptor {
     std::int32_t lock_initialized;
     CRITICAL_SECTION lock;
 };
-static_assert(sizeof(CrtDescriptor) == 0x24);
-static_assert(offsetof(CrtDescriptor, flags) == 4);
-static_assert(offsetof(CrtDescriptor, lock_initialized) == 8);
-static_assert(offsetof(CrtDescriptor, lock) == 0x0C);
+NR_ASSERT_LAYOUT_32((sizeof(CrtDescriptor) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtDescriptor, flags) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtDescriptor, lock_initialized) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtDescriptor, lock) == 0x0C), "");
 
 extern CrtDescriptor* crt_descriptor_blocks_00faeb80[64];
 extern std::uint32_t crt_descriptor_count_00faec80;

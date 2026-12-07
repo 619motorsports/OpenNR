@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "audio_root.h"
 #include <Windows.h>
@@ -8,7 +9,7 @@
 namespace nr2003::menus {
 
 struct AudioBackend { void** table; };
-static_assert(sizeof(AudioBackend) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(AudioBackend) == 4), "");
 struct BackendTwoPoolStorage {
     void* first;
     void* last;
@@ -17,13 +18,13 @@ struct BackendTwoPoolStorage {
     std::uint32_t stride;
     AudioBackend entries[2];
 };
-static_assert(offsetof(BackendTwoPoolStorage, entries) == 20);
-static_assert(sizeof(BackendTwoPoolStorage) == 28);
-static_assert(sizeof(DSCAPS) == 96);
-static_assert(offsetof(DSCAPS, dwMinSecondarySampleRate) == 8);
-static_assert(sizeof(DSBUFFERDESC) == 36);
-static_assert(sizeof(WAVEFORMATEX) == 18);
-static_assert(sizeof(GUID) == 16);
+NR_ASSERT_LAYOUT_32((offsetof(BackendTwoPoolStorage, entries) == 20), "");
+NR_ASSERT_LAYOUT_32((sizeof(BackendTwoPoolStorage) == 28), "");
+NR_ASSERT_LAYOUT_32((sizeof(DSCAPS) == 96), "");
+NR_ASSERT_LAYOUT_32((offsetof(DSCAPS, dwMinSecondarySampleRate) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(DSBUFFERDESC) == 36), "");
+NR_ASSERT_LAYOUT_32((sizeof(WAVEFORMATEX) == 18), "");
+NR_ASSERT_LAYOUT_32((sizeof(GUID) == 16), "");
 
 extern BackendTwoPoolStorage backend_two_storage_00acc98c;
 extern IDirectSound* backend_two_sound_00acc9a8;

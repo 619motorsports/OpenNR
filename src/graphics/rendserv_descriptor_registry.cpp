@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_descriptor_registry.h"
 #include "../runtime/rts_startup.h"
 
@@ -30,14 +31,14 @@ struct RendservDescriptorCache {
     RendservDescriptorCacheLinks end;
 };
 
-static_assert(sizeof(RendservDescriptorCacheLinks) == 0x10 &&
+NR_ASSERT_LAYOUT_32((sizeof(RendservDescriptorCacheLinks) == 0x10 &&
               offsetof(RendservDescriptorCacheLinks, parent) == 4 &&
               offsetof(RendservDescriptorCacheLinks, left) == 8 &&
-              offsetof(RendservDescriptorCacheLinks, right) == 0x0c);
-static_assert(sizeof(RendservDescriptorCacheNode) == 0x18 &&
+              offsetof(RendservDescriptorCacheLinks, right) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendservDescriptorCacheNode) == 0x18 &&
               offsetof(RendservDescriptorCacheNode, entry) == 0x10 &&
-              offsetof(RendservDescriptorCacheEntry, result) == 4);
-static_assert(sizeof(RendservDescriptorCache) == 0x14 && offsetof(RendservDescriptorCache, end) == 4);
+              offsetof(RendservDescriptorCacheEntry, result) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendservDescriptorCache) == 0x14 && offsetof(RendservDescriptorCache, end) == 4), "");
 
 extern "C" {
 DescriptorExitCallback __cdecl rendserv_append_exit_10029169(DescriptorExitCallback);

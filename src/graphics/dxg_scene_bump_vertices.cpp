@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "core/x87_trig.h"
 
@@ -246,20 +247,20 @@ struct WeightedPacket {
     Int weighted_spans;
     Byte resample_far;
 };
-static_assert(offsetof(WeightedPacket, diagonal_positions) == 0x3200);
-static_assert(offsetof(WeightedPacket, diagonal_normals) == 0x3b00);
-static_assert(offsetof(WeightedPacket, diagonal_parameters) == 0x4000);
-static_assert(offsetof(WeightedPacket, indices) == 0x4100);
-static_assert(offsetof(WeightedPacket, index_count) == 0x4500);
-static_assert(offsetof(WeightedPacket, near_positions) == 0x4504);
-static_assert(offsetof(WeightedPacket, subdivisions) == 0x451c);
-static_assert(offsetof(WeightedPacket, vertex_count) == 0x4520);
-static_assert(offsetof(WeightedPacket, row) == 0x452c);
-static_assert(offsetof(WeightedPacket, near_uv) == 0x4530);
-static_assert(offsetof(WeightedPacket, far_uv) == 0x4540);
-static_assert(offsetof(WeightedPacket, weights) == 0x4550);
-static_assert(offsetof(WeightedPacket, extras) == 0x4558);
-static_assert(offsetof(WeightedPacket, resample_far) == 0x4560);
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, diagonal_positions) == 0x3200), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, diagonal_normals) == 0x3b00), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, diagonal_parameters) == 0x4000), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, indices) == 0x4100), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, index_count) == 0x4500), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, near_positions) == 0x4504), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, subdivisions) == 0x451c), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, vertex_count) == 0x4520), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, row) == 0x452c), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, near_uv) == 0x4530), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, far_uv) == 0x4540), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, weights) == 0x4550), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, extras) == 0x4558), "");
+NR_ASSERT_LAYOUT_32((offsetof(WeightedPacket, resample_far) == 0x4560), "");
 
 WeightedPacket weighted_packet_100be430;
 Word sample_parameters_100c2230[64];

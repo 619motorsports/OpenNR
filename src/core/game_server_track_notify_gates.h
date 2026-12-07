@@ -3,7 +3,7 @@
 #include "../physics/track_surface_population.h"
 
 namespace nr2003::core {
-struct TrackNotifyModel { void __thiscall limit_00401a00(); };
+struct TrackNotifyModel { double __thiscall limit_00401a00(); };
 std::uint32_t __cdecl track_model_notify_default_0052ab30(void*);
 extern std::uint8_t track_notify_rows_00749378[];
 extern const std::uint8_t track_notify_time_006f5174[];

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_crt_stream.h"
 
 #include <windows.h>
@@ -27,7 +28,7 @@ namespace {
 using Byte = std::uint8_t;
 using Word = std::uint32_t;
 
-static_assert(sizeof(wchar_t) == 2 && sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(wchar_t) == 2 && sizeof(void*) == 4), "");
 static_assert(std::is_same_v<std::va_list, char*>);
 
 constexpr int end_of_input = -1;

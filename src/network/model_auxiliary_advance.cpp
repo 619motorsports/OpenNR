@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "communication.h"
 #include "core/game_background.h"
 #include "core/game_server_frame_decode.h"
@@ -13,7 +14,7 @@
 #error The auxiliary advance path requires the extended x87 rule.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_AUXILIARY)
 namespace nr2003::server {

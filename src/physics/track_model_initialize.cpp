@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/game_main.h"
 #include "core/profile_series.h"
 #include "pit_lane_query.h"
@@ -115,7 +116,7 @@ struct ReferenceSlot {
   void *volatile value;
 };
 #pragma pack(pop)
-static_assert(sizeof(ReferenceSlot) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ReferenceSlot) == 4), "");
 
 ReferenceSlot &slot(std::uint8_t *address) {
   return *reinterpret_cast<ReferenceSlot *>(address);
@@ -349,7 +350,7 @@ struct ClassModelStems {
   char pta_names[4][12];
   StemSlot pta[4];
 };
-static_assert(sizeof(ClassModelStems) == 0xfc);
+NR_ASSERT_LAYOUT_32((sizeof(ClassModelStems) == 0xfc), "");
 ClassModelStems class_model_stems{
     "pacecar",
     {class_model_stems.pace_name},
@@ -443,11 +444,11 @@ struct RaceModelNames {
   char pieces_format[16];
   RaceAlternateModelNames alternate;
 };
-static_assert(offsetof(RaceModelNames, damage) == 0x208);
-static_assert(offsetof(RaceModelNames, light_cockpit_format) == 0x400);
-static_assert(offsetof(RaceModelNames, pieces_format) == 0x418);
-static_assert(offsetof(RaceModelNames, alternate) == 0x428);
-static_assert(sizeof(RaceModelNames) == 0x650);
+NR_ASSERT_LAYOUT_32((offsetof(RaceModelNames, damage) == 0x208), "");
+NR_ASSERT_LAYOUT_32((offsetof(RaceModelNames, light_cockpit_format) == 0x400), "");
+NR_ASSERT_LAYOUT_32((offsetof(RaceModelNames, pieces_format) == 0x418), "");
+NR_ASSERT_LAYOUT_32((offsetof(RaceModelNames, alternate) == 0x428), "");
+NR_ASSERT_LAYOUT_32((sizeof(RaceModelNames) == 0x650), "");
 
 // Row table and filename operands at Main 00722CD8 / Server 00721CD8.
 struct ClassModelFilenameData {
@@ -470,14 +471,14 @@ struct ClassModelFilenameData {
   char class_head[8];
   RaceModelNames race;
 };
-static_assert(offsetof(ClassModelFilenameData, suffix) == 0x78);
-static_assert(offsetof(ClassModelFilenameData, format) == 0x80);
-static_assert(offsetof(ClassModelFilenameData, ui_suffix) == 0x88);
-static_assert(offsetof(ClassModelFilenameData, ui_format) == 0x90);
-static_assert(offsetof(ClassModelFilenameData, caution_light) == 0x98);
-static_assert(offsetof(ClassModelFilenameData, class_wheel_speeds) == 0x158);
-static_assert(offsetof(ClassModelFilenameData, race) == 0x1c0);
-static_assert(sizeof(ClassModelFilenameData) == 0x810);
+NR_ASSERT_LAYOUT_32((offsetof(ClassModelFilenameData, suffix) == 0x78), "");
+NR_ASSERT_LAYOUT_32((offsetof(ClassModelFilenameData, format) == 0x80), "");
+NR_ASSERT_LAYOUT_32((offsetof(ClassModelFilenameData, ui_suffix) == 0x88), "");
+NR_ASSERT_LAYOUT_32((offsetof(ClassModelFilenameData, ui_format) == 0x90), "");
+NR_ASSERT_LAYOUT_32((offsetof(ClassModelFilenameData, caution_light) == 0x98), "");
+NR_ASSERT_LAYOUT_32((offsetof(ClassModelFilenameData, class_wheel_speeds) == 0x158), "");
+NR_ASSERT_LAYOUT_32((offsetof(ClassModelFilenameData, race) == 0x1c0), "");
+NR_ASSERT_LAYOUT_32((sizeof(ClassModelFilenameData) == 0x810), "");
 ClassModelFilenameData class_model_filename_data{
     {
         class_model_stems.pace, class_model_stems.cup,  class_model_stems.gns,

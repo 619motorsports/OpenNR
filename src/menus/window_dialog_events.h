@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "window_dialogs.h"
 
@@ -10,8 +11,8 @@ struct WindowDialogBinding {
     void* member;
     std::uint32_t user;
 };
-static_assert(sizeof(WindowDialogBinding) == 24);
-static_assert(offsetof(WindowDialogBinding, member) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(WindowDialogBinding) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(WindowDialogBinding, member) == 16), "");
 
 void __fastcall copy_file_dialog_selection_006030c0(void*, void*, std::int32_t);
 void __fastcall enable_file_dialog_action_00603160(void*, void*, void*, std::uint32_t);

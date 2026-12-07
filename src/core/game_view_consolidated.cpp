@@ -1,3 +1,5 @@
+#include "../core/scope_exit.h"
+#include "../platform/msvc_alias.h"
 #include "game_server_view_selection.h"
 #include "menus/audio_backend_two.h"
 #include <cstddef>
@@ -24,14 +26,14 @@ struct RemoteAddressChild {
     const Delete* methods;
     volatile LONG count;
 };
-static_assert(offsetof(RemoteAddressChild, count) == 4);
+NR_ASSERT_LAYOUT_32((offsetof(RemoteAddressChild, count) == 4), "");
 
 #pragma pack(push, 1)
 struct RemoteAddressChildHome {
     RemoteAddressChild* volatile value;
 };
 #pragma pack(pop)
-static_assert(sizeof(RemoteAddressChildHome) == 4 && alignof(RemoteAddressChildHome) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(RemoteAddressChildHome) == 4 && alignof(RemoteAddressChildHome) == 1), "");
 
 RemoteAddressChildHome& remote_address_child_home(void* receiver) {
     return *reinterpret_cast<RemoteAddressChildHome*>(static_cast<std::uint8_t*>(receiver) + 0xe9u);
@@ -77,15 +79,11 @@ void* __fastcall construct_game_view_remote_address_0062b810(void* receiver, voi
 // Main 0062B780, Server 0062B290. State 0 covers both releases without clearing the child home.
 void __fastcall destroy_game_view_remote_address_0062b780(void* receiver, void*) {
     auto* const child = remote_address_child_home(receiver).value;
-    __try {
-        if (child && InterlockedDecrement(&child->count) <= 0)
-            child->methods[0](child, 1);
+    auto _nr_finally = ::nr::make_scope_exit([&]() {
         clear_game_view_record_text_0062b4c0(receiver, nullptr);
-    } __finally {
-        // Main 006DB2C0, Server 006DADD0: the only unwind action.
-        if (AbnormalTermination())
-            clear_game_view_record_text_0062b4c0(receiver, nullptr);
-    }
+    });
+    if (child && InterlockedDecrement(&child->count) <= 0)
+        child->methods[0](child, 1);
 }
 }
 #pragma runtime_checks("", restore)

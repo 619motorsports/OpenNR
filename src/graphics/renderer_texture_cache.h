@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "renderer_texture_descriptor.h"
 #include "menus/resource_manager.h"
@@ -15,10 +16,10 @@ struct RendererTextureCacheNode {
     RendererTextureCacheKey key;
 };
 
-static_assert(sizeof(RendererTextureCacheKey) == 0x104);
-static_assert(offsetof(RendererTextureCacheKey, image) == 0x100);
-static_assert(sizeof(RendererTextureCacheNode) == 0x114);
-static_assert(offsetof(RendererTextureCacheNode, key) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(RendererTextureCacheKey) == 0x104), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererTextureCacheKey, image) == 0x100), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendererTextureCacheNode) == 0x114), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererTextureCacheNode, key) == 0x10), "");
 
 // These original allocator anchors have no recovered storage extent.
 extern std::uint8_t texture_node_allocator_guard_00fae605;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_wrap.h"
 #include "crt_binary_dispatch.h"
 #include "physics/track_initialization.h"
@@ -11,7 +12,7 @@
 #endif
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace {
 using Word = std::uint32_t;
@@ -328,11 +329,11 @@ void __fastcall build_pit_rule_gate_0041de80(void *, void *, float *points) {
 }
 
 // The Main assembly callers read ST0 through the existing void symbols.
-long double __cdecl track_pair_wrap_00516d3a(Word, Word) __asm__(
+long double __cdecl track_pair_wrap_00516d3a(Word, Word) NR_MSVC_ALIAS(
     "?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
-long double __cdecl track_pair_forward_wrap_00516daa(Word, Word) __asm__(
+long double __cdecl track_pair_forward_wrap_00516daa(Word, Word) NR_MSVC_ALIAS(
     "?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z");
-long double __cdecl track_position_wrap_0051700a(Word) __asm__(
+long double __cdecl track_position_wrap_0051700a(Word) NR_MSVC_ALIAS(
     "?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 
 // Main [00516D3A, 00516D6C): keep the distance in ST0 and apply one correction.

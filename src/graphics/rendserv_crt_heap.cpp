@@ -1,3 +1,5 @@
+#include "../core/scope_exit.h"
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -16,7 +18,7 @@ using Word = std::uint32_t;
 using Byte = std::uint8_t;
 using NewHandler = std::int32_t (__cdecl*)(Word);
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 constexpr Word maximum_request = 0xffffffe0;
 constexpr std::int32_t heap_lock = 9;
 HANDLE volatile heap_100577e4;
@@ -49,12 +51,12 @@ struct SmallHeader {
     Word reservation;
     SmallRegion* region;
 };
-static_assert(sizeof(SmallHeader) == 0x14 && offsetof(SmallHeader, reservation) == 0x0c &&
-              offsetof(SmallHeader, region) == 0x10);
-static_assert(sizeof(SmallGroup) == 0x204 && offsetof(SmallGroup, links) == 4);
-static_assert(sizeof(SmallRegion) == 0x41c4 && offsetof(SmallRegion, bin_group_counts) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(SmallHeader) == 0x14 && offsetof(SmallHeader, reservation) == 0x0c &&
+              offsetof(SmallHeader, region) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(SmallGroup) == 0x204 && offsetof(SmallGroup, links) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(SmallRegion) == 0x41c4 && offsetof(SmallRegion, bin_group_counts) == 4 &&
               offsetof(SmallRegion, first_masks) == 0x44 && offsetof(SmallRegion, second_masks) == 0xc4 &&
-              offsetof(SmallRegion, groups) == 0x144);
+              offsetof(SmallRegion, groups) == 0x144), "");
 
 constexpr Word small_reservation = 0x100000;
 constexpr Word small_group_size = 0x8000;
@@ -358,9 +360,9 @@ struct OldHeader {
     OldPage pages[1024];
     Byte trailing[8];
 };
-static_assert(sizeof(OldPage) == 8 && sizeof(OldHeader) == 0x2020 &&
+NR_ASSERT_LAYOUT_32((sizeof(OldPage) == 8 && sizeof(OldHeader) == 0x2020 &&
               offsetof(OldHeader, reservation) == 0x10 && offsetof(OldHeader, end) == 0x14 &&
-              offsetof(OldHeader, pages) == 0x18 && offsetof(OldHeader, trailing) == 0x2018);
+              offsetof(OldHeader, pages) == 0x18 && offsetof(OldHeader, trailing) == 0x2018), "");
 
 constexpr Word old_reservation = 0x400000;
 constexpr Word old_start_commit = 0x10000;
@@ -665,14 +667,14 @@ void* allocate_once(Word size) {
     void* result = nullptr;
     if (mode == 3 && size <= threshold_100577e0) {
         rendserv_crt_lock_1002c5d7(heap_lock);
-        __try { result = allocate_small(size); }
-        __finally { rendserv_crt_unlock_1002c638(heap_lock); }
+        {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() { rendserv_crt_unlock_1002c638(heap_lock); }); result = allocate_small(size); }
     } else if (mode == 2) {
         size = round_request(size);
         if (size <= old_threshold_10041394) {
             rendserv_crt_lock_1002c5d7(heap_lock);
-            __try { result = allocate_old(size >> 4); }
-            __finally { rendserv_crt_unlock_1002c638(heap_lock); }
+            {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() { rendserv_crt_unlock_1002c638(heap_lock); }); result = allocate_old(size >> 4); }
         }
         if (result) return result;
         return HeapAlloc(heap_100577e4, 0, size);
@@ -697,7 +699,10 @@ void* resize_small_once(void* allocation, Word& size) {
     void* result = nullptr;
     SmallHeader* owner;
     rendserv_crt_lock_1002c5d7(heap_lock);
-    __try {
+    {
+    auto _nr_finally_2 = ::nr::make_scope_exit([&]() {
+        rendserv_crt_unlock_1002c638(heap_lock);
+    });
         owner = find_small(allocation);
         if (owner) {
             if (size <= threshold_100577e0) {
@@ -717,8 +722,6 @@ void* resize_small_once(void* allocation, Word& size) {
                 }
             }
         }
-    } __finally {
-        rendserv_crt_unlock_1002c638(heap_lock);
     }
     if (!owner) {
         size = round_request(size);
@@ -730,7 +733,10 @@ void* resize_small_once(void* allocation, Word& size) {
 void* resize_old_once(void* allocation, Word size) {
     void* result = nullptr;
     rendserv_crt_lock_1002c5d7(heap_lock);
-    __try {
+    {
+    auto _nr_finally_3 = ::nr::make_scope_exit([&]() {
+        rendserv_crt_unlock_1002c638(heap_lock);
+    });
         OldHeader* owner;
         Word page;
         if (auto* const tag = find_old(allocation, &owner, &page)) {
@@ -748,8 +754,6 @@ void* resize_old_once(void* allocation, Word size) {
         } else {
             result = HeapReAlloc(heap_100577e4, 0, allocation, size);
         }
-    } __finally {
-        rendserv_crt_unlock_1002c638(heap_lock);
     }
     return result;
 }
@@ -790,7 +794,7 @@ Word host_linker_version() {
 // 1002E1FC
 std::int32_t select_heap() {
     OSVERSIONINFOA os;
-    static_assert(sizeof(os) == 0x94 && offsetof(OSVERSIONINFOA, dwPlatformId) == 0x10);
+    NR_ASSERT_LAYOUT_32((sizeof(os) == 0x94 && offsetof(OSVERSIONINFOA, dwPlatformId) == 0x10), "");
     os.dwOSVersionInfoSize = sizeof(os);
 #pragma warning(suppress: 4996)
     if (GetVersionExA(&os) && os.dwPlatformId == VER_PLATFORM_WIN32_NT && os.dwMajorVersion >= 5)
@@ -888,21 +892,23 @@ extern "C" Word __cdecl rendserv_crt_allocation_size_1002a6e1(void* allocation) 
         bool owned;
         Word size;
         rendserv_crt_lock_1002c5d7(heap_lock);
-        __try {
+        {
+    auto _nr_finally_4 = ::nr::make_scope_exit([&]() { rendserv_crt_unlock_1002c638(heap_lock); });
             owned = find_small(allocation) != nullptr;
             if (owned) size = word(addr(allocation) - 4) - 9;
-        } __finally { rendserv_crt_unlock_1002c638(heap_lock); }
+        }
         if (owned) return size;
     } else if (mode == 2) {
         Byte* tag;
         Word size;
         rendserv_crt_lock_1002c5d7(heap_lock);
-        __try {
+        {
+    auto _nr_finally_5 = ::nr::make_scope_exit([&]() { rendserv_crt_unlock_1002c638(heap_lock); });
             OldHeader* owner;
             Word page;
             tag = find_old(allocation, &owner, &page);
             if (tag) size = static_cast<Word>(*tag) << 4;
-        } __finally { rendserv_crt_unlock_1002c638(heap_lock); }
+        }
         if (tag) return size;
     }
     return static_cast<Word>(HeapSize(heap_100577e4, 0, allocation));
@@ -914,22 +920,24 @@ extern "C" void __cdecl rendserv_crt_free_100307e5(void* allocation) {
     bool owned = false;
     if (mode == 3) {
         rendserv_crt_lock_1002c5d7(heap_lock);
-        __try {
+        {
+    auto _nr_finally_6 = ::nr::make_scope_exit([&]() { rendserv_crt_unlock_1002c638(heap_lock); });
             if (auto* const owner = find_small(allocation)) {
                 owned = true;
                 free_small(owner, allocation);
             }
-        } __finally { rendserv_crt_unlock_1002c638(heap_lock); }
+        }
     } else if (mode == 2) {
         rendserv_crt_lock_1002c5d7(heap_lock);
-        __try {
+        {
+    auto _nr_finally_7 = ::nr::make_scope_exit([&]() { rendserv_crt_unlock_1002c638(heap_lock); });
             OldHeader* owner;
             Word page;
             if (auto* const tag = find_old(allocation, &owner, &page)) {
                 owned = true;
                 free_old(owner, page, tag);
             }
-        } __finally { rendserv_crt_unlock_1002c638(heap_lock); }
+        }
     }
     if (!owned) HeapFree(heap_100577e4, 0, allocation);
 }
@@ -966,13 +974,13 @@ extern "C" void* __cdecl rendserv_crt_callocate_1002c914(Word count, Word bytes)
             const auto mode = mode_100577e8;
             if (mode == 3 && requested <= threshold_100577e0) {
                 rendserv_crt_lock_1002c5d7(heap_lock);
-                __try { result = allocate_small(requested); }
-                __finally { rendserv_crt_unlock_1002c638(heap_lock); }
+                {
+    auto _nr_finally_8 = ::nr::make_scope_exit([&]() { rendserv_crt_unlock_1002c638(heap_lock); }); result = allocate_small(requested); }
                 if (result) return std::memset(result, 0, requested);
             } else if (mode == 2 && size <= old_threshold_10041394) {
                 rendserv_crt_lock_1002c5d7(heap_lock);
-                __try { result = allocate_old(size >> 4); }
-                __finally { rendserv_crt_unlock_1002c638(heap_lock); }
+                {
+    auto _nr_finally_9 = ::nr::make_scope_exit([&]() { rendserv_crt_unlock_1002c638(heap_lock); }); result = allocate_old(size >> 4); }
                 if (result) return std::memset(result, 0, size);
             }
             result = HeapAlloc(heap_100577e4, HEAP_ZERO_MEMORY, size);

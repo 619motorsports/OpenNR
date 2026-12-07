@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "main_model_draw_banks.h"
 #include "menus/sound_bank_playback_control.h"
 #include "menus/sound_bank_pcm.h"
@@ -11,7 +12,7 @@
 #endif
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
 using menus::SoundBankParent;

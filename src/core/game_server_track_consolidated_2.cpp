@@ -7,7 +7,7 @@
 namespace nr2003::core {
 
 // Main 0051EFF0, 59 bytes. Declared void in header; binary ABI returns spacing in x87 ST(0).
-void __cdecl track_frame_spacing_0051eff0(void* first, void* second) {
+double __cdecl track_frame_spacing_0051eff0(void* first, void* second) {
     using nr::physics::track_half_006ea44c;
     auto* a = static_cast<std::uint8_t*>(first);
     auto* b = static_cast<std::uint8_t*>(second);
@@ -16,8 +16,7 @@ void __cdecl track_frame_spacing_0051eff0(void* first, void* second) {
     using WrapFn = double (__cdecl*)(float);
     const double wrapped = reinterpret_cast<WrapFn>(&track_position_wrap_0051700a)(delta);
     const double result = wrapped * static_cast<double>(scale);
-    // ABI: callers read the floating-point return value from x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 
 }

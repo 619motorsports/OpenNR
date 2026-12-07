@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts.h"
 
 #include <windows.h>
@@ -64,9 +65,9 @@ struct TapiBuffer {
     Header header;
     std::uint8_t payload[0x1000 - sizeof(Header)];
 };
-static_assert(sizeof(TapiBuffer<VARSTRING>) == 0x1000 && offsetof(VARSTRING, dwStringOffset) == 0x14);
-static_assert(sizeof(TapiBuffer<LINECALLINFO>) == 0x1000 && offsetof(LINECALLINFO, dwRate) == 0x1c);
-static_assert(sizeof(COMMTIMEOUTS) == 0x14 && sizeof(HANDLE) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(TapiBuffer<VARSTRING>) == 0x1000 && offsetof(VARSTRING, dwStringOffset) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(TapiBuffer<LINECALLINFO>) == 0x1000 && offsetof(LINECALLINFO, dwRate) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((sizeof(COMMTIMEOUTS) == 0x14 && sizeof(HANDLE) == 4), "");
 
 } // namespace
 

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "serial_fields.h"
 
 #include <cstring>
@@ -9,7 +10,7 @@ struct SerialRecordWord {
 };
 #pragma pack(pop)
 static_assert(alignof(SerialRecordWord) == 1);
-static_assert(sizeof(SerialRecordWord) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(SerialRecordWord) == 4), "");
 
 __forceinline void initialize_serial_records(std::uint8_t* record) {
     for (unsigned row = 0; row < 4; ++row, record += 0xACD) {

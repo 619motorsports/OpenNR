@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_point_light.h"
 #include "ogl_compiled_state.h"
 #include "ogl_named_resource.h"
@@ -99,7 +100,7 @@ __declspec(noinline) void* __cdecl create_ogl_infinite_light_descriptor_1000fc20
 // rend_ogl.dll 1000FDE0..1001004E,623 bytes. Growth failure retains and returns the constructed object.
 __declspec(noinline) void* __cdecl create_ogl_point_light_descriptor_1000fde0(void* descriptor,std::uint32_t,std::uint32_t){
  struct {void* allocation;void* end;} scratch;
- static_assert(offsetof(decltype(scratch),end)==4);
+ NR_ASSERT_LAYOUT_32((offsetof(decltype(scratch),end)==4), "");
  if(!ogl_mem_allocate_10057d0e(&scratch.allocation,92)||!scratch.allocation)return nullptr;
  auto* object=construct_ogl_point_light_10010350(scratch.allocation);
  if(!object)return nullptr;

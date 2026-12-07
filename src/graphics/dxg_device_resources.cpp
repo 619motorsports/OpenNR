@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts.h"
 #include "dxg_crt_stream.h"
 
@@ -70,9 +71,9 @@ struct EffectNode {
     EffectNode** children;
     EffectNode* next;
 };
-static_assert(sizeof(EffectNode) == 0x18);
-static_assert(offsetof(EffectNode, values) == 8 && offsetof(EffectNode, children) == 0x10 &&
-              offsetof(EffectNode, next) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(EffectNode) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(EffectNode, values) == 8 && offsetof(EffectNode, children) == 0x10 &&
+              offsetof(EffectNode, next) == 0x14), "");
 
 struct EffectCompiler {
     EffectNode* roots[5]{};
@@ -88,10 +89,10 @@ struct EffectCompiler {
     Word scratch_size{};
     char* scratch{};
 };
-static_assert(sizeof(EffectCompiler) == 0x340 && offsetof(EffectCompiler, has_error) == 0x14 &&
+NR_ASSERT_LAYOUT_32((sizeof(EffectCompiler) == 0x340 && offsetof(EffectCompiler, has_error) == 0x14 &&
               offsetof(EffectCompiler, input) == 0x11c && offsetof(EffectCompiler, token) == 0x12c &&
               offsetof(EffectCompiler, asm_source) == 0x22c && offsetof(EffectCompiler, asm_line) == 0x334 &&
-              offsetof(EffectCompiler, scratch_size) == 0x338 && offsetof(EffectCompiler, scratch) == 0x33c);
+              offsetof(EffectCompiler, scratch_size) == 0x338 && offsetof(EffectCompiler, scratch) == 0x33c), "");
 
 // 100687A2 and 10068802. The node owns its children and the next node.
 void free_effect_node(EffectNode* node) {
@@ -487,7 +488,7 @@ struct ShaderBuffer {
     Word bytes;
     void* storage;
 };
-static_assert(sizeof(ShaderBuffer) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(ShaderBuffer) == 0x10), "");
 
 HRESULT WINAPI query_shader_buffer_10075235(ShaderBuffer* buffer, const GUID& id, void** output) {
     constexpr GUID unknown{0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}};
@@ -557,11 +558,11 @@ struct ShaderAssemblerState {
     char mapped_name[0x100];
     Word validation_state[4];
 };
-static_assert(sizeof(ShaderAssemblerState) == 0x3e8 &&
+NR_ASSERT_LAYOUT_32((sizeof(ShaderAssemblerState) == 0x3e8 &&
     offsetof(ShaderAssemblerState, blocks) == 0x14 && offsetof(ShaderAssemblerState, diagnostics) == 0x84 &&
     offsetof(ShaderAssemblerState, failed) == 0x98 && offsetof(ShaderAssemblerState, input) == 0xb8 &&
     offsetof(ShaderAssemblerState, token) == 0xc8 && offsetof(ShaderAssemblerState, opcode) == 0x1c8 &&
-    offsetof(ShaderAssemblerState, source_name) == 0x1d4 && offsetof(ShaderAssemblerState, validation_state) == 0x3d8);
+    offsetof(ShaderAssemblerState, source_name) == 0x1d4 && offsetof(ShaderAssemblerState, validation_state) == 0x3d8), "");
 
 void free_shader_strings(ShaderAssemblerState::Diagnostics& diagnostics) {
     if (!diagnostics.lines) return;
@@ -1818,7 +1819,7 @@ HRESULT __fastcall assemble_dxg_shader_body_100682c9(void* self, void*, const ch
     }
     if (!state.failed && code) {
         static constexpr char signature[] = "D3DX8 Shader Assembler Version 0.91";
-        static_assert(sizeof signature == 36);
+        NR_ASSERT_LAYOUT_32((sizeof signature == 36), "");
         const auto bytes = state.code_bytes + 0x30 + (state.pixel ? state.constant_bytes : 0);
         if (create_dxg_shader_buffer_100773ae(bytes, code) < 0) return E_OUTOFMEMORY;
         auto* const storage = com<Word*>(*code, 0x0c);
@@ -1892,9 +1893,9 @@ struct EffectDeclarationCompiler {
     const char* input[4]{};
     char token[0x100];
 };
-static_assert(sizeof(EffectDeclarationCompiler) == 0x220 &&
+NR_ASSERT_LAYOUT_32((sizeof(EffectDeclarationCompiler) == 0x220 &&
               offsetof(EffectDeclarationCompiler, input) == 0x110 &&
-              offsetof(EffectDeclarationCompiler, token) == 0x120);
+              offsetof(EffectDeclarationCompiler, token) == 0x120), "");
 
 } // namespace
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "ogl_texture_runtime.h"
 #include <cstddef>
@@ -13,9 +14,9 @@ struct OglTextScope {
     const unsigned char* filter;
     const unsigned char* handler;
 };
-static_assert(sizeof(OglTextScope) == 12);
-static_assert(offsetof(OglTextScope, filter) == 4);
-static_assert(offsetof(OglTextScope, handler) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(OglTextScope) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextScope, filter) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTextScope, handler) == 8), "");
 
 extern const OglTextScope ogl_classify_scopes_100679b0[1];
 extern const OglTextScope ogl_mapping_scopes_100679f8[2];

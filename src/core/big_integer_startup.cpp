@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_startup.h"
 #include "menus/audio_object_allocate.h"
 
@@ -31,12 +32,12 @@ struct BigIntegerStorage {
     volatile std::uint16_t used;
     volatile std::uint8_t negative;
 };
-static_assert(sizeof(BigIntegerLimb) == 4 && sizeof(BigIntegerStorage) == 0x20);
-static_assert(offsetof(BigIntegerStorage, inline_limbs) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(BigIntegerLimb) == 4 && sizeof(BigIntegerStorage) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(BigIntegerStorage, inline_limbs) == 4 &&
               offsetof(BigIntegerStorage, limbs) == 0x14 &&
               offsetof(BigIntegerStorage, capacity) == 0x18 &&
               offsetof(BigIntegerStorage, used) == 0x1a &&
-              offsetof(BigIntegerStorage, negative) == 0x1c);
+              offsetof(BigIntegerStorage, negative) == 0x1c), "");
 
 // These linker views refer to the edition's loader-zero owner.
 extern "C" {
@@ -112,10 +113,10 @@ struct BigIntegerTable {
     const ObjectLocator* locator;
     BigIntegerSlots slots;
 };
-static_assert(sizeof(TypeDescriptor) == 0x20 && offsetof(TypeDescriptor, encoded_name) == 8);
-static_assert(sizeof(BaseDescriptor) == 0x18 && sizeof(Hierarchy) == 0x10 &&
-              sizeof(ObjectLocator) == 0x14);
-static_assert(sizeof(BigIntegerTable) == 0x10 && offsetof(BigIntegerTable, slots) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(TypeDescriptor) == 0x20 && offsetof(TypeDescriptor, encoded_name) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(BaseDescriptor) == 0x18 && sizeof(Hierarchy) == 0x10 &&
+              sizeof(ObjectLocator) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(BigIntegerTable) == 0x10 && offsetof(BigIntegerTable, slots) == 4), "");
 
 TypeDescriptor big_integer_type{
     BIGINT_IMAGE(game_view_type_info_table_006ffaf0, type_info_table_006feaf0),

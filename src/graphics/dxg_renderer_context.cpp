@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_d3d9_backend.h"
 #include "dxg_renderer_dispatch.h"
 #include "gpu_vram_query.h"
@@ -106,7 +107,7 @@ constexpr Byte debugFontPixels[0x4000]{
 #include "clean_debug_font_atlas.inc"
 };
 constexpr unsigned mode = 0x62;
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 template<class T>
 T get(const void* object, unsigned offset = 0) {
@@ -178,7 +179,7 @@ bool present_context(DxgRenderContext* context, const RECT* source = nullptr,
 // 1000A030 resets the full viewport through the active renderer, then clears the receiver's device.
 void clear_presented_frame(DxgRenderer* renderer, const Byte* color) {
     struct Viewport { Word x, y, width, height; float minDepth, maxDepth; };
-    static_assert(sizeof(Viewport) == 0x18);
+    NR_ASSERT_LAYOUT_32((sizeof(Viewport) == 0x18), "");
     const Viewport viewport{0, 0, get<Word>(renderer, 0x39), get<Word>(renderer, 0x3d), 0.0f, 1.0f};
     auto* owner = dxg_active_renderer_100b5aa0;
     auto* context = owner ? get<DxgRenderContext*>(owner, current) : nullptr;
@@ -508,7 +509,7 @@ struct SessionResource {
     Word reserved[2];
     Word id;
 };
-static_assert(sizeof(SessionResource) == 0x40 && offsetof(SessionResource, reference) == 0x2c);
+NR_ASSERT_LAYOUT_32((sizeof(SessionResource) == 0x40 && offsetof(SessionResource, reference) == 0x2c), "");
 
 void __fastcall retain_session_resource_10013c50(SessionResource* resource) {
     retain_adapter(&resource->reference);

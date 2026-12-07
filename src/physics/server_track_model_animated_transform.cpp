@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "rts_persistent_fields.h"
 #include "server_track_model_transform.h"
@@ -13,7 +14,7 @@
 namespace nr2003::server {
 extern std::uint8_t server_zero_state_00760000[0x84f000];
 extern const ModelTransformMethods animated_transform_table_006f76a0;
-static_assert(sizeof(ModelTransformMethods) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(ModelTransformMethods) == 0x1c), "");
 
 char animated_transform_registration_name_0075372c[28] =
     "AnimatedTransformDescriptor";

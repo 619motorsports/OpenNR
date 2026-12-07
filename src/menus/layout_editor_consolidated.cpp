@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_editor_internal.h"
 #include "application_profile.h"
 #include "layout_bitmap_observer.h"
@@ -410,7 +411,7 @@ void* const layout_editor_control_table_006fa7e8[39] = {
     reinterpret_cast<void*>(disable_layout_editor_editing_006195a0),
     reinterpret_cast<void*>(notify_layout_editor_range_and_top_line_00619160),
 };
-static_assert(sizeof(layout_editor_control_table_006fa7e8) == 0x9C);
+NR_ASSERT_LAYOUT_32((sizeof(layout_editor_control_table_006fa7e8) == 0x9C), "");
 }
 
 // === src/menus/layout_editor_text_draw.cpp ===

@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "game_background_assist_callbacks.h"
 
 #include "game_server_track_updates.h"
 #include "physics/model_wear.h"
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 #pragma runtime_checks("", off)
 namespace nr2003::core {

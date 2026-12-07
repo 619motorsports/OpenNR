@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_archive_file.h"
 #include "rts_archive_key_tree.h"
 #include "rts_archive_manager.h"
@@ -65,8 +66,8 @@ void __thiscall RtsArchiveCacheOpaque::remove_10003540(void* key) {
 // RTS 10003760. Reuse the key word for the selected cache entry.
 __declspec(noinline) std::uint32_t __thiscall RtsArchiveCacheOpaque::activate_10003760(void* volatile key_word) {
     struct Scratch { void* allocated; std::uint32_t temporary[6]; } scratch;
-    static_assert(sizeof(Scratch) == 28);
-    static_assert(offsetof(Scratch, temporary) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 28), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, temporary) == 4), "");
     auto* key = key_word;
     auto* temp = reinterpret_cast<RtsArchiveCacheEntryOpaque*>(scratch.temporary);
     temp->construct_10003340(nullptr, key, 0);
@@ -414,8 +415,8 @@ struct ArchiveEntryRecord {
     ArchiveEntryMetadata metadata;
 };
 #pragma pack(pop)
-static_assert(sizeof(ArchiveEntryMetadata) == 14);
-static_assert(sizeof(ArchiveEntryRecord) == 22);
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveEntryMetadata) == 14), "");
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveEntryRecord) == 22), "");
 
 bool insert_archive_entry(void* record, const char* name, const ArchiveEntryMetadata& metadata) {
     ArchiveEntryKey entry_key{0, nullptr};

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -19,13 +20,13 @@ struct PixelSurface {
     void write_rgb565(std::uint32_t color, std::int32_t x, std::int32_t y);
 };
 
-static_assert(sizeof(void*) == 4);
-static_assert(sizeof(PixelSurface) == 24);
-static_assert(offsetof(PixelSurface, format) == 0);
-static_assert(offsetof(PixelSurface, width) == 4);
-static_assert(offsetof(PixelSurface, height) == 8);
-static_assert(offsetof(PixelSurface, stride) == 0x0c);
-static_assert(offsetof(PixelSurface, pixels) == 0x10);
-static_assert(offsetof(PixelSurface, allocation_size) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(PixelSurface) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(PixelSurface, format) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(PixelSurface, width) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(PixelSurface, height) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(PixelSurface, stride) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(PixelSurface, pixels) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(PixelSurface, allocation_size) == 0x14), "");
 
 }

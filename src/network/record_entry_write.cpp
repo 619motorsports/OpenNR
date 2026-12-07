@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "record_entry_operations.h"
 #include "core/game_main.h"
 #include "crc32.h"
@@ -12,7 +13,7 @@ struct RecordCopyWord {
 };
 #pragma pack(pop)
 static_assert(alignof(RecordCopyWord) == 1);
-static_assert(sizeof(RecordCopyWord) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(RecordCopyWord) == 4), "");
 
 std::uint32_t __fastcall write_record_00540e70(
     RecordEntryView* record, void*, std::int32_t priority,

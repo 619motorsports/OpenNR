@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "dxg_scene_effect.h"
 #include "core/x87_trig.h"
@@ -15,7 +16,7 @@
 
 #pragma STDC FENV_ACCESS ON
 #pragma clang fp contract(off)
-static_assert(sizeof(void*) == 4 && __LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 __declspec(dllimport) success __cdecl fileCreate(PapyFile**, const char*);
 __declspec(dllimport) success __cdecl fileWriteUint8(PapyFile*, unsigned char);
@@ -149,7 +150,7 @@ struct Viewport {
     Word x, y, width, height;
     float minDepth, maxDepth;
 };
-static_assert(sizeof(Viewport) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(Viewport) == 0x18), "");
 
 // 1000C20B saves the viewport only when the device returns exactly zero.
 Int set_viewport(DxgRenderer* renderer, const Viewport& viewport) {
@@ -359,7 +360,7 @@ struct TimedTsoInput {
     Int ticks;
     Word rate_bits;
 };
-static_assert(sizeof(TimedTsoInput) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(TimedTsoInput) == 0x0c), "");
 
 struct CompiledTsoInstance {
     InstanceTable methods;
@@ -377,22 +378,22 @@ struct CompiledTsoInstance {
     const double* scene_time;
     Word untouched_48;
 };
-static_assert(sizeof(CompiledTsoInstance) == 0x4c &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTsoInstance) == 0x4c &&
               offsetof(CompiledTsoInstance, archive) == 0x08 &&
               offsetof(CompiledTsoInstance, position_methods) == 0x2c &&
               offsetof(CompiledTsoInstance, attachment) == 0x30 &&
               offsetof(CompiledTsoInstance, resource) == 0x34 &&
               offsetof(CompiledTsoInstance, position_source) == 0x38 &&
               offsetof(CompiledTsoInstance, timed_inputs) == 0x3c &&
-              offsetof(CompiledTsoInstance, scene_time) == 0x44);
+              offsetof(CompiledTsoInstance, scene_time) == 0x44), "");
 
 struct InstanceTables {
     const void* position[1];
     const void* archive[3];
     const void* methods[20];
 };
-static_assert(offsetof(InstanceTables, archive) == 0x04 &&
-              offsetof(InstanceTables, methods) == 0x10 && sizeof(InstanceTables) == 0x60);
+NR_ASSERT_LAYOUT_32((offsetof(InstanceTables, archive) == 0x04 &&
+              offsetof(InstanceTables, methods) == 0x10 && sizeof(InstanceTables) == 0x60), "");
 extern const InstanceTables instance_tables_10097aa8;
 
 void publish_instance_tables(volatile CompiledTsoInstance& instance) {
@@ -499,7 +500,7 @@ struct TsoPositionCacheEntry {
     TsoPositionPath* path;
     TsoPositionCacheEntry* next;
 };
-static_assert(sizeof(TsoPositionPath) == 8 && sizeof(TsoPositionCacheEntry) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(TsoPositionPath) == 8 && sizeof(TsoPositionCacheEntry) == 0x28), "");
 
 template<class T>
 T* allocate_tso_storage(Word size = sizeof(T)) {
@@ -822,7 +823,7 @@ struct PositionVector {
     float operator[](unsigned axis) const { return axes[axis].value; }
     void set(unsigned axis, PositionWide value) { binding_store_float(&axes[axis], value); }
 };
-static_assert(sizeof(PositionVector) == 12 && alignof(PositionVector) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(PositionVector) == 12 && alignof(PositionVector) == 1), "");
 constexpr PositionVector default_position_heading{{{1.0f}, {0.0f}, {0.0f}}};
 
 struct PositionKey {
@@ -830,7 +831,7 @@ struct PositionKey {
     float pause;
     float radius;
 };
-static_assert(sizeof(PositionKey) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(PositionKey) == 0x14), "");
 
 struct PositionLeg {
     PositionKey key;
@@ -860,9 +861,9 @@ struct BankingPositionRow {
     Byte pauses;
 };
 #pragma pack(pop)
-static_assert(sizeof(PlanarPositionRow) == 0x65 && offsetof(PlanarPositionRow, start) == 0x60);
-static_assert(sizeof(BankingPositionRow) == 0x6d && offsetof(BankingPositionRow, start) == 0x68);
-static_assert(offsetof(PositionLeg, straight_end) == 0x50);
+NR_ASSERT_LAYOUT_32((sizeof(PlanarPositionRow) == 0x65 && offsetof(PlanarPositionRow, start) == 0x60), "");
+NR_ASSERT_LAYOUT_32((sizeof(BankingPositionRow) == 0x6d && offsetof(BankingPositionRow, start) == 0x68), "");
+NR_ASSERT_LAYOUT_32((offsetof(PositionLeg, straight_end) == 0x50), "");
 
 template<class T>
 volatile T& position_field(void* object, unsigned offset) {
@@ -1400,7 +1401,7 @@ struct TsoNamedLink {
     char name[32];
     TsoNamedLink* next;
 };
-static_assert(sizeof(TsoSceneLink) == 0x08 && sizeof(TsoWindLink) == 0x0c && sizeof(TsoNamedLink) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(TsoSceneLink) == 0x08 && sizeof(TsoWindLink) == 0x0c && sizeof(TsoNamedLink) == 0x28), "");
 
 template<class Link, class Initialize>
 void prepend_tso_scene_link(Byte* scene, unsigned offset, CompiledTsoInstance* instance, Initialize initialize) {
@@ -2154,7 +2155,7 @@ struct ScreenshotDescription {
     Int width;
     Int height;
 };
-static_assert(sizeof(LockedScreenshot) == 8 && sizeof(ScreenshotDescription) == 32);
+NR_ASSERT_LAYOUT_32((sizeof(LockedScreenshot) == 8 && sizeof(ScreenshotDescription) == 32), "");
 
 void write_screenshot_header(PapyFile* file, Int width, Int height) {
     fileWriteUint8(file, 0);
@@ -2396,7 +2397,7 @@ void __fastcall draw_dxg_bitmap_text_1000e190(DxgRenderer* renderer, void*, Int 
     if (!text) return;
 
     struct Vertex { DxgImmediateVertex position; float u, v; };
-    static_assert(sizeof(Vertex) == 0x1c);
+    NR_ASSERT_LAYOUT_32((sizeof(Vertex) == 0x1c), "");
     if (!*text) return;
 
     auto* active = dxg_active_renderer_100b5aa0;

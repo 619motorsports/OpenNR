@@ -11,7 +11,7 @@
 namespace nr2003::core {
 struct TrackControllerState {
     void __thiscall advance_flags_0051a9c0();
-    void __thiscall scale_0051be00(std::uint32_t);
+    double __thiscall scale_0051be00(std::uint32_t);
     void __thiscall snapshot_time_0051be20(std::uint32_t);
     void __thiscall update_background_lap_0051bf10();
 };

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 
@@ -13,8 +14,8 @@ struct EnvironmentVolumeHolderView {
     EnvironmentVolumeView* volatile target;
 };
 
-static_assert(offsetof(EnvironmentVolumeView, volume) == 0x20);
-static_assert(offsetof(EnvironmentVolumeHolderView, target) == 0);
+NR_ASSERT_LAYOUT_32((offsetof(EnvironmentVolumeView, volume) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(EnvironmentVolumeHolderView, target) == 0), "");
 
 double __fastcall environment_volume_004ed1b0(EnvironmentVolumeHolderView*, void*);
 

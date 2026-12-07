@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "socket_handshake.h"
 #include "crc32.h"
 #include "context_protocol.h"
@@ -27,9 +28,9 @@ __declspec(noinline) void __cdecl socket_receive_phase_005c63a0(SocketObject*) {
         u_long available;
         char packet[0x308];
     } local;
-    static_assert(sizeof(Workspace) == 0x344);
-    static_assert(offsetof(Workspace, source) == 0x28);
-    static_assert(offsetof(Workspace, packet) == 0x3C);
+    NR_ASSERT_LAYOUT_32((sizeof(Workspace) == 0x344), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Workspace, source) == 0x28), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Workspace, packet) == 0x3C), "");
     auto* const home = reinterpret_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word object = *home;
     const Word phase = static_cast<Word>(socket_phase_005c6ba0(reinterpret_cast<SocketObject*>(object)));

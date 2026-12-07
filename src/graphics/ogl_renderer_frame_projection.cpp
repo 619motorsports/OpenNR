@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_renderer_frame_slots.h"
 #include "ogl_framebuffer.h"
 #include "ogl_pow.h"
@@ -7,7 +8,7 @@
 #include <cfloat>
 #include <cmath>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 #pragma STDC FENV_ACCESS ON
 #pragma clang fp contract(off)
 #pragma clang fp reassociate(off)
@@ -37,7 +38,7 @@ struct MathError {
     double second_argument;
     double result;
 };
-static_assert(offsetof(MathError, result) == 0x18 && sizeof(MathError) == 0x20);
+NR_ASSERT_LAYOUT_32((offsetof(MathError, result) == 0x18 && sizeof(MathError) == 0x20), "");
 
 std::uint16_t read_control() {
     const unsigned cw = _control87(0u, 0u);

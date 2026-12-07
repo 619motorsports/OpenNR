@@ -1,3 +1,5 @@
+#include "../core/scope_exit.h"
+#include "../platform/msvc_alias.h"
 #include "ogl_crt_error.h"
 #include "ogl_crt_stream.h"
 #include "ogl_crt_lowio.h"
@@ -137,7 +139,7 @@ const char ogl_popup_name_100679bc[19] = "GetLastActivePopup";
 const char ogl_window_name_100679d0[16] = "GetActiveWindow";
 const char ogl_message_box_name_100679e0[12] = "MessageBoxA";
 const char ogl_user32_name_100679ec[11] = "user32.dll";
-static_assert(sizeof(OglRuntimeError) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(OglRuntimeError) == 8), "");
 
 }
 
@@ -1434,7 +1436,7 @@ constexpr auto format_states_100674f0 = [] {
 
 constexpr char null_text_1006755c[] = "(null)";
 constexpr wchar_t null_wide_1006754c[] = L"(null)";
-static_assert(sizeof(wchar_t) == 2);
+NR_ASSERT_LAYOUT_32((sizeof(wchar_t) == 2), "");
 
 struct FormatScratch {
     char buffer[512];
@@ -1445,16 +1447,16 @@ struct FormatScratch {
     volatile std::uint32_t width, prefix_length, prefix;
     volatile std::uint32_t count, precision, length, text, flags;
 };
-static_assert(sizeof(FormatScratch) == 584);
-static_assert(offsetof(FormatScratch, float_low) == 0x200 && offsetof(FormatScratch, float_high) == 0x204);
-static_assert(offsetof(FormatScratch, divisor_low) == 0x208 && offsetof(FormatScratch, divisor_high) == 0x20c);
-static_assert(offsetof(FormatScratch, wide_buffer) == 0x210 && offsetof(FormatScratch, capitals) == 0x214);
-static_assert(offsetof(FormatScratch, state) == 0x218 && offsetof(FormatScratch, hex_offset) == 0x21c);
-static_assert(offsetof(FormatScratch, skip) == 0x220 && offsetof(FormatScratch, wide) == 0x224);
-static_assert(offsetof(FormatScratch, width) == 0x228 && offsetof(FormatScratch, prefix_length) == 0x22c);
-static_assert(offsetof(FormatScratch, prefix) == 0x230 && offsetof(FormatScratch, count) == 0x234);
-static_assert(offsetof(FormatScratch, precision) == 0x238 && offsetof(FormatScratch, length) == 0x23c);
-static_assert(offsetof(FormatScratch, text) == 0x240 && offsetof(FormatScratch, flags) == 0x244);
+NR_ASSERT_LAYOUT_32((sizeof(FormatScratch) == 584), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatScratch, float_low) == 0x200 && offsetof(FormatScratch, float_high) == 0x204), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatScratch, divisor_low) == 0x208 && offsetof(FormatScratch, divisor_high) == 0x20c), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatScratch, wide_buffer) == 0x210 && offsetof(FormatScratch, capitals) == 0x214), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatScratch, state) == 0x218 && offsetof(FormatScratch, hex_offset) == 0x21c), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatScratch, skip) == 0x220 && offsetof(FormatScratch, wide) == 0x224), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatScratch, width) == 0x228 && offsetof(FormatScratch, prefix_length) == 0x22c), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatScratch, prefix) == 0x230 && offsetof(FormatScratch, count) == 0x234), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatScratch, precision) == 0x238 && offsetof(FormatScratch, length) == 0x23c), "");
+NR_ASSERT_LAYOUT_32((offsetof(FormatScratch, text) == 0x240 && offsetof(FormatScratch, flags) == 0x244), "");
 }
 
 const char* volatile ogl_null_text_pointer_10072960 = null_text_1006755c;
@@ -2015,10 +2017,11 @@ void* __cdecl allocate_zero_ogl_blocks_1005c32d(std::uint32_t count, std::uint32
             if (mode == 3) {
                 if (raw_size <= ogl_small_heap_limit_101943e0) {
                     lock_ogl_locale_1005b7e6(9);
-                    __try {
-                        result = allocate_ogl_small_block_100606fa(raw_size);
-                    } __finally {
+                    {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() {
                         unlock_ogl_locale_1005b847(9);
+                    });
+                        result = allocate_ogl_small_block_100606fa(raw_size);
                     }
                     if (result != nullptr) {
                         zero_ogl_memory_1005ffc0(result, 0, raw_size);
@@ -2027,10 +2030,11 @@ void* __cdecl allocate_zero_ogl_blocks_1005c32d(std::uint32_t count, std::uint32
             } else if (mode == 2) {
                 if (aligned_size <= ogl_legacy_small_limit_10074f24) {
                     lock_ogl_locale_1005b7e6(9);
-                    __try {
-                        result = allocate_ogl_legacy_block_1006119d(aligned_size >> 4);
-                    } __finally {
+                    {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() {
                         unlock_ogl_locale_1005b847(9);
+                    });
+                        result = allocate_ogl_legacy_block_1006119d(aligned_size >> 4);
                     }
                     if (result != nullptr) {
                         zero_ogl_memory_1005ffc0(result, 0, aligned_size);

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 namespace nr2003::network {
 struct RtsDeviceHandle {
@@ -17,5 +18,5 @@ struct RtsPDevice {
     std::uint32_t __thiscall open_1000cfd0(const char*);
     std::uint32_t __thiscall control_1000d030(std::uint32_t, void*, std::uint32_t, void*, std::uint32_t, std::uint32_t*);
 };
-static_assert(sizeof(RtsPDevice) == 4 && sizeof(RtsDeviceHandle) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(RtsPDevice) == 4 && sizeof(RtsDeviceHandle) == 8), "");
 }

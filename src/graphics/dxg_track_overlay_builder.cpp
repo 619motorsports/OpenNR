@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts_startup.h"
 
 #include <cstddef>
@@ -75,21 +76,21 @@ struct Builder {
     void* association;
 };
 
-static_assert(sizeof(List) == 0x10 && sizeof(ListNode) == 0xc);
-static_assert(offsetof(List, count) == 8 && offsetof(ListNode, value) == 8);
-static_assert(sizeof(Tree) == 0x14 && sizeof(ProfilePoint) == 0xc);
-static_assert(offsetof(Builder, samples) == 0x04 && offsetof(Builder, low_components) == 0x14);
-static_assert(offsetof(Builder, high_components) == 0x24 && offsetof(Builder, low_edges) == 0x34);
-static_assert(offsetof(Builder, high_edges) == 0x44 && offsetof(Builder, piece_index) == 0x54);
-static_assert(offsetof(Builder, events) == 0x5c && offsetof(Builder, current) == 0x70);
-static_assert(offsetof(Builder, lane) == 0x7c && offsetof(Builder, points) == 0x80);
-static_assert(offsetof(Builder, profile_index) == 0x8c && offsetof(Builder, mix) == 0x98);
-static_assert(offsetof(Builder, association) == 0xa0 && sizeof(Builder) == 0xa4);
+NR_ASSERT_LAYOUT_32((sizeof(List) == 0x10 && sizeof(ListNode) == 0xc), "");
+NR_ASSERT_LAYOUT_32((offsetof(List, count) == 8 && offsetof(ListNode, value) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(Tree) == 0x14 && sizeof(ProfilePoint) == 0xc), "");
+NR_ASSERT_LAYOUT_32((offsetof(Builder, samples) == 0x04 && offsetof(Builder, low_components) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(Builder, high_components) == 0x24 && offsetof(Builder, low_edges) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(Builder, high_edges) == 0x44 && offsetof(Builder, piece_index) == 0x54), "");
+NR_ASSERT_LAYOUT_32((offsetof(Builder, events) == 0x5c && offsetof(Builder, current) == 0x70), "");
+NR_ASSERT_LAYOUT_32((offsetof(Builder, lane) == 0x7c && offsetof(Builder, points) == 0x80), "");
+NR_ASSERT_LAYOUT_32((offsetof(Builder, profile_index) == 0x8c && offsetof(Builder, mix) == 0x98), "");
+NR_ASSERT_LAYOUT_32((offsetof(Builder, association) == 0xa0 && sizeof(Builder) == 0xa4), "");
 
 #pragma pack(push, 4)
 struct EventPayload { double station; void* descriptor; };
 #pragma pack(pop)
-static_assert(sizeof(EventPayload) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(EventPayload) == 0xc), "");
 
 Byte* bytes(void* p) { return static_cast<Byte*>(p); }
 template<class T> T get(const void* p, int offset) {

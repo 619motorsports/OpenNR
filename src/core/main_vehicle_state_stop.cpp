@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../physics/pit_lane_query.h"
 #include "game_server_track_initialize.h"
 #include "game_server_track_reactions.h"
@@ -7,15 +8,15 @@
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
 
 // The binding declares void, but 00516D3A returns an extended result in ST0.
-long double __cdecl stop_pair_wrap(std::uint32_t, std::uint32_t) __asm__(
+long double __cdecl stop_pair_wrap(std::uint32_t, std::uint32_t) NR_MSVC_ALIAS(
     "?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
-long double __cdecl pit_stall_random(std::uint32_t) __asm__(
+long double __cdecl pit_stall_random(std::uint32_t) NR_MSVC_ALIAS(
     "?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
 
 extern "C" __declspec(noinline) void __cdecl
@@ -34,7 +35,7 @@ nr2003_main_finish_pit_stall(std::uint8_t *car, const PitStallOutputs *outputs,
 namespace {
 using Byte = std::uint8_t;
 using Word = std::uint32_t;
-static_assert(sizeof(void *) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(void *) == sizeof(Word)), "");
 
 template <class T> struct [[gnu::packed, gnu::may_alias]] Cell {
   T value;
@@ -267,7 +268,7 @@ Word __thiscall identity_00529720(Byte *, Word value) { return value; }
 namespace {
 
 NR2003_PIT_STALL_ENTRY(begin_pit_stall_00527d90,
-                       "_nr2003_main_finish_pit_stall")
+                       nr2003_main_finish_pit_stall)
 
 #define STOP_METHODS_AFTER_ENTRY                                               \
   reinterpret_cast<Word>(&no_action_005296b0),                                 \

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "ogl_texture_runtime.h"
 #include <cstddef>
@@ -9,7 +10,7 @@ namespace nr::graphics {
 struct OglRuntimeError { std::uint32_t code; const char* message; };
 extern volatile OglRuntimeError ogl_error_messages_10072e38[18];
 struct OglFloatDescriptor { volatile std::int32_t fields[6]; };
-static_assert(sizeof(OglFloatDescriptor) == 24 && offsetof(OglFloatDescriptor, fields) == 0);
+NR_ASSERT_LAYOUT_32((sizeof(OglFloatDescriptor) == 24 && offsetof(OglFloatDescriptor, fields) == 0), "");
 extern OglFloatDescriptor ogl_double_descriptor_10072ec8;
 extern std::int32_t ogl_error_mode_1017a9d4;
 extern std::int32_t ogl_application_type_1017a9d8;

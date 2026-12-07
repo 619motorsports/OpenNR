@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "wave_voice_stereo_22050_16.h"
 #include "core/x87_integer.h"
 
@@ -79,7 +80,7 @@ void __fastcall seek_stereo_22050_16_voice_004f1550(WaveVoice* voice, void*, flo
 
 // Main 004F1590 / Server 004F10A0 return an extended quotient in ST0.
 long double __fastcall stereo_voice_position_x87(WaveVoice*)
-    __asm__("?stereo_22050_16_voice_position_004f1590@menus@nr2003@@YIMPAUWaveVoice@12@@Z");
+    NR_MSVC_ALIAS("?stereo_22050_16_voice_position_004f1590@menus@nr2003@@YIMPAUWaveVoice@12@@Z");
 
 long double __fastcall stereo_voice_position_x87(WaveVoice* voice) {
     const auto& fields = *static_cast<const volatile WaveVoice*>(voice);

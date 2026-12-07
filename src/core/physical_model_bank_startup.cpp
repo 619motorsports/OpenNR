@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "physical_model_startup.h"
 #include "crt_startup.h"
 #include "game_server_session_transition.h"
@@ -25,24 +26,24 @@ struct PhysicalModelBankDispatchStorage {
     decltype(&collect_physical_neighbors_005792d0) neighbors;
     std::uint32_t trailing_word;
 };
-static_assert(sizeof(PhysicalModelBankDispatchStorage)==36);
-static_assert(offsetof(PhysicalModelBankDispatchStorage,begin)==0);
-static_assert(offsetof(PhysicalModelBankDispatchStorage,end)==4);
-static_assert(offsetof(PhysicalModelBankDispatchStorage,start_pass)==8);
-static_assert(offsetof(PhysicalModelBankDispatchStorage,prepare)==12);
-static_assert(offsetof(PhysicalModelBankDispatchStorage,solve)==16);
-static_assert(offsetof(PhysicalModelBankDispatchStorage,apply)==20);
-static_assert(offsetof(PhysicalModelBankDispatchStorage,visit)==24);
-static_assert(offsetof(PhysicalModelBankDispatchStorage,neighbors)==28);
-static_assert(offsetof(PhysicalModelBankDispatchStorage,trailing_word)==32);
+NR_ASSERT_LAYOUT_32((sizeof(PhysicalModelBankDispatchStorage)==36), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicalModelBankDispatchStorage,begin)==0), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicalModelBankDispatchStorage,end)==4), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicalModelBankDispatchStorage,start_pass)==8), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicalModelBankDispatchStorage,prepare)==12), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicalModelBankDispatchStorage,solve)==16), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicalModelBankDispatchStorage,apply)==20), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicalModelBankDispatchStorage,visit)==24), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicalModelBankDispatchStorage,neighbors)==28), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhysicalModelBankDispatchStorage,trailing_word)==32), "");
 
 struct CollisionLinkDispatchStorage {
     decltype(&physics::delete_collision_link_00579980) delete_link;
     PhysicalModelBankDispatchStorage physical_model_bank_table_006f611c;
 };
-static_assert(offsetof(CollisionLinkDispatchStorage,delete_link)==0);
-static_assert(offsetof(CollisionLinkDispatchStorage,physical_model_bank_table_006f611c)==4);
-static_assert(sizeof(CollisionLinkDispatchStorage)==40);
+NR_ASSERT_LAYOUT_32((offsetof(CollisionLinkDispatchStorage,delete_link)==0), "");
+NR_ASSERT_LAYOUT_32((offsetof(CollisionLinkDispatchStorage,physical_model_bank_table_006f611c)==4), "");
+NR_ASSERT_LAYOUT_32((sizeof(CollisionLinkDispatchStorage)==40), "");
 }
 
 namespace nr2003::physics {

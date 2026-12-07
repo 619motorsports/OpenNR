@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_native_crt_startup.h"
 #include "rts_profile_locale_wrappers.h"
@@ -11,8 +12,8 @@ struct RtsCodePageRecord {
     std::uint32_t case_info[3];
     std::uint8_t ranges[4][8];
 };
-static_assert(sizeof(RtsCodePageRecord) == 48 && offsetof(RtsCodePageRecord, ranges) == 16);
-static_assert(sizeof(CPINFO) == 20 && offsetof(CPINFO, LeadByte) == 6);
+NR_ASSERT_LAYOUT_32((sizeof(RtsCodePageRecord) == 48 && offsetof(RtsCodePageRecord, ranges) == 16), "");
+NR_ASSERT_LAYOUT_32((sizeof(CPINFO) == 20 && offsetof(CPINFO, LeadByte) == 6), "");
 
 extern std::uint32_t rts_mbcodepage;
 extern std::uint32_t rts_mbulinfo[3];

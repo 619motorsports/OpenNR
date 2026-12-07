@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 
 namespace nr2003::core {
@@ -10,7 +11,7 @@ struct SessionModelTypeNode {
     SessionModelTypeNode* __thiscall destroy_004347e0(std::uint32_t);
     std::uint32_t __thiscall evaluate_00547e20(const float*);
 };
-static_assert(sizeof(SessionModelTypeNode)==24);
+NR_ASSERT_LAYOUT_32((sizeof(SessionModelTypeNode)==24), "");
 
 namespace model_type_pool {
 

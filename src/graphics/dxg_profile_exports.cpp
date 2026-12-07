@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts_startup.h"
 
 #include <cstddef>
@@ -70,16 +71,16 @@ struct UnalignedWord {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(void*) == 4 && sizeof(int) == 4);
-static_assert(sizeof(ProfileTable) == 0x2c && offsetof(ProfileTable, abstract) == 0xc &&
-              offsetof(ProfileTable, set_found_in_file) == 0x24);
-static_assert(sizeof(ProfileRecord) == 0x22 && offsetof(ProfileRecord, file_id) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(int) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ProfileTable) == 0x2c && offsetof(ProfileTable, abstract) == 0xc &&
+              offsetof(ProfileTable, set_found_in_file) == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof(ProfileRecord) == 0x22 && offsetof(ProfileRecord, file_id) == 4 &&
               offsetof(ProfileRecord, section) == 8 && offsetof(ProfileRecord, key) == 0xc &&
               offsetof(ProfileRecord, comment) == 0x10 && offsetof(ProfileRecord, value_option) == 0x14 &&
               offsetof(ProfileRecord, default_option) == 0x18 && offsetof(ProfileRecord, found_in_file) == 0x1c &&
-              offsetof(ProfileRecord, found_on_command_line) == 0x1d && offsetof(ProfileRecord, next) == 0x1e);
-static_assert(sizeof(BoolProfileRecord) == 0x28 && offsetof(BoolProfileRecord, destination) == 0x22 &&
-              offsetof(BoolProfileRecord, default_value) == 0x26 && offsetof(BoolProfileRecord, parsed_value) == 0x27);
+              offsetof(ProfileRecord, found_on_command_line) == 0x1d && offsetof(ProfileRecord, next) == 0x1e), "");
+NR_ASSERT_LAYOUT_32((sizeof(BoolProfileRecord) == 0x28 && offsetof(BoolProfileRecord, destination) == 0x22 &&
+              offsetof(BoolProfileRecord, default_value) == 0x26 && offsetof(BoolProfileRecord, parsed_value) == 0x27), "");
 
 // 1000D870.
 void* __fastcall delete_profile_1000d870(void* self, void*, Word flags) {

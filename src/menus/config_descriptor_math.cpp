@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../core/x87_trig.h"
 
 #include <cfloat>
@@ -7,7 +8,7 @@
 #include <fpieee.h>
 #include <windows.h>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::menus::config {
 std::uint32_t* __cdecl crt_errno_00426303();
@@ -111,10 +112,10 @@ struct X87ExceptionRecord {
     X87ExceptionValue result;
 };
 
-static_assert(sizeof(X87ExceptionRecord) == 0x58);
-static_assert(offsetof(X87ExceptionRecord, cause) == 4);
-static_assert(offsetof(X87ExceptionRecord, operand1) == 0x10);
-static_assert(offsetof(X87ExceptionRecord, result) == 0x40);
+NR_ASSERT_LAYOUT_32((sizeof(X87ExceptionRecord) == 0x58), "");
+NR_ASSERT_LAYOUT_32((offsetof(X87ExceptionRecord, cause) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(X87ExceptionRecord, operand1) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(X87ExceptionRecord, result) == 0x40), "");
 
 _FPIEEE_EXCEPTION_FLAGS exception_flags(unsigned bits) {
     return {(bits & 0x20) != 0, (bits & 0x10) != 0, (bits & 8) != 0,

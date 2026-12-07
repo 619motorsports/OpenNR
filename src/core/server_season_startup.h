@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "series_profiles.h"
 
@@ -18,16 +19,16 @@ struct SeasonStringProfile {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(SeasonStringProfile<32>) == 0x66);
-static_assert(sizeof(SeasonStringProfile<48>) == 0x86);
-static_assert(sizeof(SeasonStringProfile<256>) == 0x226);
-static_assert(offsetof(SeasonStringProfile<256>, destination) == 0x22);
-static_assert(offsetof(SeasonStringProfile<256>, default_value) == 0x26);
-static_assert(offsetof(SeasonStringProfile<32>, current_value) == 0x46);
-static_assert(offsetof(SeasonStringProfile<48>, current_value) == 0x56);
-static_assert(offsetof(SeasonStringProfile<256>, current_value) == 0x126);
-static_assert(offsetof(core::SeriesIntegerProfile, destination) == 0x22);
-static_assert(offsetof(core::SeriesIntegerProfile, default_value) == 0x26);
+NR_ASSERT_LAYOUT_32((sizeof(SeasonStringProfile<32>) == 0x66), "");
+NR_ASSERT_LAYOUT_32((sizeof(SeasonStringProfile<48>) == 0x86), "");
+NR_ASSERT_LAYOUT_32((sizeof(SeasonStringProfile<256>) == 0x226), "");
+NR_ASSERT_LAYOUT_32((offsetof(SeasonStringProfile<256>, destination) == 0x22), "");
+NR_ASSERT_LAYOUT_32((offsetof(SeasonStringProfile<256>, default_value) == 0x26), "");
+NR_ASSERT_LAYOUT_32((offsetof(SeasonStringProfile<32>, current_value) == 0x46), "");
+NR_ASSERT_LAYOUT_32((offsetof(SeasonStringProfile<48>, current_value) == 0x56), "");
+NR_ASSERT_LAYOUT_32((offsetof(SeasonStringProfile<256>, current_value) == 0x126), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::SeriesIntegerProfile, destination) == 0x22), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::SeriesIntegerProfile, default_value) == 0x26), "");
 
 extern char season_event_labels_00d67b20[season_event_capacity][season_label_size];
 extern char season_day_labels_00d67a00[season_session_capacity][season_label_size];

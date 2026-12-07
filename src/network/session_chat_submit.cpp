@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_chat.h"
 #include "session_transfer_submit.h"
 #include "socket_startup.h"
@@ -37,8 +38,8 @@ __declspec(noinline) std::uint32_t __cdecl submit_client_timed_text_005bb420(con
         char* formats[4];
         char output[256];
     } scratch;
-    static_assert(sizeof(Scratch) == 280);
-    static_assert(offsetof(Scratch, output) == 24);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 280), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, output) == 24), "");
     scratch.timestamp = 0xFFFFFFFFu;
     scratch.prefix = 0;
     const auto model = core::selected_server_model_0055ab00();

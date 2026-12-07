@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "season_lifetime.h"
 
 #include "season_profile_fields.h"
@@ -39,7 +40,7 @@ void start_bool_profiles() {
     start_profile_bank<BoolProfile, graphics::bool_profile_table_006ed680, Records, Guard, Count, Bit>();
 }
 
-static_assert(sizeof(BoundedStringProfile<64>) == 0xa6);
+NR_ASSERT_LAYOUT_32((sizeof(BoundedStringProfile<64>) == 0xa6), "");
 
 template<std::size_t Records, std::size_t Guard, std::size_t Count, std::uint8_t Bit>
 void start_client_string_profiles() {
@@ -73,7 +74,7 @@ BoundedStringProfile<Length>* __fastcall destroy_string(
         reinterpret_cast<const void*>(&nr_cstring_main_initialize_##width), \
         reinterpret_cast<const void*>(&nr_cstring_main_reset_##width) \
     }; \
-    static_assert(sizeof(table) == 0x34);
+    NR_ASSERT_LAYOUT_32((sizeof(table) == 0x34), "");
 MAIN_STRING_TABLE(short_string_slots_006ee430, 24)
 MAIN_STRING_TABLE(race_name_slots_006f2418, 257)
 #undef MAIN_STRING_TABLE

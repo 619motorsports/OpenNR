@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_descriptor_registry.h"
 #include "dxg_scene_effect.h"
 #include "core/x87_trig.h"
@@ -99,24 +100,24 @@ struct SpanningVertex {
     Word color;
 };
 
-static_assert(sizeof(SpanningDescriptor) == 0x9c && offsetof(SpanningDescriptor, vertex_count) == 0x70 &&
-              offsetof(SpanningDescriptor, weights) == 0x7c && offsetof(SpanningDescriptor, normals) == 0x90);
-static_assert(sizeof(SpanningList) == 0x6c && offsetof(SpanningList, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(SpanningDescriptor) == 0x9c && offsetof(SpanningDescriptor, vertex_count) == 0x70 &&
+              offsetof(SpanningDescriptor, weights) == 0x7c && offsetof(SpanningDescriptor, normals) == 0x90), "");
+NR_ASSERT_LAYOUT_32((sizeof(SpanningList) == 0x6c && offsetof(SpanningList, archive) == 8 &&
               offsetof(SpanningList, bounds_valid) == 0x28 && offsetof(SpanningList, vertex_count) == 0x2c &&
               offsetof(SpanningList, coordinates) == 0x34 && offsetof(SpanningList, observer) == 0x58 &&
-              offsetof(SpanningList, loaded_spans) == 0x64 && offsetof(SpanningList, children) == 0x68);
-static_assert(sizeof(VertexCapture) == 8 && offsetof(VertexCapture, row) == 4);
-static_assert(sizeof(OptimizedSpanningList) == 0x8c && offsetof(OptimizedSpanningList, selected_spans) == 0x6c &&
+              offsetof(SpanningList, loaded_spans) == 0x64 && offsetof(SpanningList, children) == 0x68), "");
+NR_ASSERT_LAYOUT_32((sizeof(VertexCapture) == 8 && offsetof(VertexCapture, row) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(OptimizedSpanningList) == 0x8c && offsetof(OptimizedSpanningList, selected_spans) == 0x6c &&
               offsetof(OptimizedSpanningList, vertices) == 0x70 && offsetof(OptimizedSpanningList, capture) == 0x74 &&
-              offsetof(OptimizedSpanningList, format) == 0x7c && offsetof(OptimizedSpanningList, color) == 0x88);
-static_assert(sizeof(SpanningVertex) == 0x1c && offsetof(SpanningVertex, color) == 0x18);
+              offsetof(OptimizedSpanningList, format) == 0x7c && offsetof(OptimizedSpanningList, color) == 0x88), "");
+NR_ASSERT_LAYOUT_32((sizeof(SpanningVertex) == 0x1c && offsetof(SpanningVertex, color) == 0x18), "");
 
 struct NormalTables { Slot archive[2], root[24], observer[2]; };
 struct SpanningTables { Slot observer[2], archive[2], root[24]; };
-static_assert(sizeof(NormalTables) == 0x70 && offsetof(NormalTables, root) == 8 &&
-              offsetof(NormalTables, observer) == 0x68);
-static_assert(sizeof(SpanningTables) == 0x70 && offsetof(SpanningTables, archive) == 8 &&
-              offsetof(SpanningTables, root) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(NormalTables) == 0x70 && offsetof(NormalTables, root) == 8 &&
+              offsetof(NormalTables, observer) == 0x68), "");
+NR_ASSERT_LAYOUT_32((sizeof(SpanningTables) == 0x70 && offsetof(SpanningTables, archive) == 8 &&
+              offsetof(SpanningTables, root) == 0x10), "");
 extern const NormalTables normal_tables_1009a120;
 extern const SpanningTables optimized_tables_1009a190;
 extern const SpanningTables base_tables_1009a208;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/pixels.h"
 #include "graphics/server_startup_image.h"
 #include "network/server_context_lifecycle.h"
@@ -5500,8 +5501,8 @@ extern TaskHandler const game_task_update_callbacks_007513dc[111] = {
     &cmd_109_005bae60,                       // 109 (005BAE60)
     &cmd_110_005bae80,                       // 110 (005BAE80)
 };
-static_assert(sizeof(game_task_update_callbacks_007513dc) /
+NR_ASSERT_LAYOUT_32((sizeof(game_task_update_callbacks_007513dc) /
                   sizeof(*game_task_update_callbacks_007513dc) ==
-              111);
+              111), "");
 
 } // namespace nr2003::server

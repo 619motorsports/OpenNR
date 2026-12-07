@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "model_material_force.h"
 
 #include "core/model_frame_lookups.h"
@@ -9,7 +10,7 @@
 #if !defined(__clang__) || !defined(_M_IX86) || !defined(NR2003_EXTENDED_X87)
 #error Server material force requires the Clang i686 x87 profile.
 #endif
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::server {
 

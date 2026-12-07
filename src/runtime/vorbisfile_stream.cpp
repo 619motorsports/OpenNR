@@ -4,10 +4,18 @@ namespace {
 using namespace vorbisfile_native;
 
 VorbisInfo* info_at(VorbisFile* file, i32 index) {
+#if defined(_WIN32) && !defined(_WIN64)
     return reinterpret_cast<VorbisInfo*>(offset(file->info, multiply(index, 32)));
+#else
+    return &file->info[index];
+#endif
 }
 VorbisComment* comment_at(VorbisFile* file, i32 index) {
+#if defined(_WIN32) && !defined(_WIN64)
     return reinterpret_cast<VorbisComment*>(offset(file->comments, multiply(index, 16)));
+#else
+    return &file->comments[index];
+#endif
 }
 void store_signed_pair(void* target, i32 value) {
     words(target)[0] = static_cast<u32>(value);
@@ -28,7 +36,7 @@ void add_tracking(double& target, Extended value) {
     target = static_cast<double>(value + static_cast<Extended>(target));
 }
 // Native 10001A40..10001A60 ignores the high offset word.
-i32 __cdecl stdio_seek_10001a40(void* source, i64 position, i32 whence) {
+i32 NR_VF_CDECL stdio_seek_10001a40(void* source, i64 position, i32 whence) {
     if (!source) return -1;
     return fseek(source, static_cast<i32>(position), whence);
 }
@@ -42,7 +50,7 @@ i32 quantize(float sample, Extended scale, i32 lower, i32 upper) {
 }
 
 // Native 10001000..100010F1.
-extern "C" std::int32_t __cdecl ov_clear(VorbisFile* file) {
+extern "C" std::int32_t NR_VF_CDECL ov_clear(VorbisFile* file) {
     using namespace vorbisfile_native;
     if (file) {
         vorbis_block_clear(&file->block);
@@ -62,13 +70,17 @@ extern "C" std::int32_t __cdecl ov_clear(VorbisFile* file) {
         if (file->offsets) free(file->offsets);
         ogg_sync_clear(&file->sync);
         if (file->datasource) file->callbacks.close(file->datasource);
+#if defined(_WIN32) && !defined(_WIN64)
         clear_words(file, 180);
+#else
+        std::memset(file, 0, sizeof(*file));
+#endif
     }
     return 0;
 }
 
 // Native 10001100..1000114B.
-extern "C" std::int32_t __cdecl ov_open_callbacks(void* source, VorbisFile* file,
+extern "C" std::int32_t NR_VF_CDECL ov_open_callbacks(void* source, VorbisFile* file,
     const void* initial, std::uint32_t bytes, VorbisCallbacks callbacks) {
     const auto result = vorbisfile_native::open1_10001150(source, file, initial, bytes, callbacks);
     return result == 0 ? vorbisfile_native::open2_100014b0(file) : result;
@@ -76,10 +88,14 @@ extern "C" std::int32_t __cdecl ov_open_callbacks(void* source, VorbisFile* file
 
 namespace vorbisfile_native {
 // Native 10001150..1000125B.
-i32 __cdecl open1_10001150(void* source, VorbisFile* file, const void* initial,
+i32 NR_VF_CDECL open1_10001150(void* source, VorbisFile* file, const void* initial,
     u32 bytes, VorbisCallbacks callbacks) {
     const i32 seek_result = source ? callbacks.seek(source, 0, 1) : -1;
+#if defined(_WIN32) && !defined(_WIN64)
     clear_words(file, 180);
+#else
+    std::memset(file, 0, sizeof(*file));
+#endif
     file->datasource = source;
     file->callbacks.read = callbacks.read;
     file->callbacks.seek = callbacks.seek;
@@ -93,8 +109,13 @@ i32 __cdecl open1_10001150(void* source, VorbisFile* file, const void* initial,
     }
     if (seek_result != -1) file->seekable = 1;
     file->links = 1;
+#if defined(_WIN32) && !defined(_WIN64)
     file->info = static_cast<VorbisInfo*>(calloc(1, 32));
     file->comments = static_cast<VorbisComment*>(calloc(static_cast<u32>(file->links), 32));
+#else
+    file->info = static_cast<VorbisInfo*>(calloc(1, sizeof(VorbisInfo)));
+    file->comments = static_cast<VorbisComment*>(calloc(static_cast<std::size_t>(file->links), sizeof(VorbisComment)));
+#endif
     const i32 result = fetch_headers_10001260(file, file->info, file->comments, &file->current_serial, nullptr);
     if (result < 0) {
         file->datasource = nullptr;
@@ -106,7 +127,7 @@ i32 __cdecl open1_10001150(void* source, VorbisFile* file, const void* initial,
 }
 
 // Native 10001260..10001390.
-i32 __cdecl fetch_headers_10001260(VorbisFile* file, VorbisInfo* info,
+i32 NR_VF_CDECL fetch_headers_10001260(VorbisFile* file, VorbisInfo* info,
     VorbisComment* comments, i32* serial, OggPage* supplied) {
     OggPage local_page;
     if (!supplied) {
@@ -153,7 +174,7 @@ i32 __cdecl fetch_headers_10001260(VorbisFile* file, VorbisInfo* info,
 }
 
 // Native 100013A0..10001439; the boundary and returned offset are 32-bit.
-i32 __cdecl get_next_page_100013a0(VorbisFile* file, OggPage* page, i32 boundary) {
+i32 NR_VF_CDECL get_next_page_100013a0(VorbisFile* file, OggPage* page, i32 boundary) {
     if (boundary > 0) boundary = add(boundary, static_cast<i32>(words(&file->offset)[0]));
     for (;;) {
         if (boundary > 0 && static_cast<i64>(boundary) <= file->offset) return -1;
@@ -175,7 +196,7 @@ i32 __cdecl get_next_page_100013a0(VorbisFile* file, OggPage* page, i32 boundary
 }
 
 // Native 10001440..100014A7.
-i32 __cdecl get_data_10001440(VorbisFile* file) {
+i32 NR_VF_CDECL get_data_10001440(VorbisFile* file) {
     *_errno() = 0;
     if (!file->datasource) return 0;
     void* const buffer = ogg_sync_buffer(&file->sync, 8500);
@@ -186,7 +207,7 @@ i32 __cdecl get_data_10001440(VorbisFile* file) {
 }
 
 // Native 100014B0..100014F0.
-i32 __cdecl open2_100014b0(VorbisFile* file) {
+i32 NR_VF_CDECL open2_100014b0(VorbisFile* file) {
     if (file->ready_state < 2) file->ready_state = 2;
     if (!file->seekable) return 0;
     const i32 result = open_seekable2_10001500(file);
@@ -198,7 +219,7 @@ i32 __cdecl open2_100014b0(VorbisFile* file) {
 }
 
 // Native 10001500..100015E3.
-i32 __cdecl open_seekable2_10001500(VorbisFile* file) {
+i32 NR_VF_CDECL open_seekable2_10001500(VorbisFile* file) {
     const i32 serial = file->current_serial;
     const i32 first_data = static_cast<i32>(words(&file->offset)[0]);
     file->callbacks.seek(file->datasource, 0, 2);
@@ -230,7 +251,7 @@ i32 __cdecl open_seekable2_10001500(VorbisFile* file) {
 }
 
 // Native 100015F0..100016C1.
-i32 __cdecl get_prev_page_100015f0(VorbisFile* file, OggPage* page) {
+i32 NR_VF_CDECL get_prev_page_100015f0(VorbisFile* file, OggPage* page) {
     i32 previous = -1;
     i32 begin = static_cast<i32>(words(&file->offset)[0]);
     i32 end = add(begin, 8500);
@@ -253,7 +274,7 @@ i32 __cdecl get_prev_page_100015f0(VorbisFile* file, OggPage* page) {
 }
 
 // Native 100016D0..10001706.
-void __cdecl seek_helper_100016d0(VorbisFile* file, i32 position) {
+void NR_VF_CDECL seek_helper_100016d0(VorbisFile* file, i32 position) {
     if (file->datasource) {
         file->callbacks.seek(file->datasource, static_cast<i64>(position), 0);
         store_signed_pair(&file->offset, position);
@@ -262,7 +283,7 @@ void __cdecl seek_helper_100016d0(VorbisFile* file, i32 position) {
 }
 
 // Native 10001710..1000185B.
-i32 __cdecl bisect_serials_10001710(VorbisFile* file, i32 begin, i32 searched,
+i32 NR_VF_CDECL bisect_serials_10001710(VorbisFile* file, i32 begin, i32 searched,
     i32 end, i32 serial, i32 link) {
     i32 upper = end;
     i32 next = end;
@@ -301,9 +322,14 @@ i32 __cdecl bisect_serials_10001710(VorbisFile* file, i32 begin, i32 searched,
 }
 
 // Native 10001860..100019E3.
-void __cdecl prefetch_headers_10001860(VorbisFile* file, i32 first_data) {
+void NR_VF_CDECL prefetch_headers_10001860(VorbisFile* file, i32 first_data) {
+#if defined(_WIN32) && !defined(_WIN64)
     file->info = static_cast<VorbisInfo*>(realloc(file->info, static_cast<u32>(file->links) << 5));
     file->comments = static_cast<VorbisComment*>(realloc(file->comments, static_cast<u32>(file->links) << 5));
+#else
+    file->info = static_cast<VorbisInfo*>(realloc(file->info, static_cast<std::size_t>(file->links) * sizeof(VorbisInfo)));
+    file->comments = static_cast<VorbisComment*>(realloc(file->comments, static_cast<std::size_t>(file->links) * sizeof(VorbisComment)));
+#endif
     file->data_offsets = static_cast<i64*>(malloc(static_cast<u32>(file->links) << 3));
     file->pcm_lengths = static_cast<i64*>(malloc(static_cast<u32>(file->links) << 3));
     file->serial_numbers = static_cast<i32*>(malloc(static_cast<u32>(file->links) << 2));
@@ -342,7 +368,7 @@ void __cdecl prefetch_headers_10001860(VorbisFile* file, i32 first_data) {
 }
 
 // Native 10002160..1000219F.
-void __cdecl decode_clear_10002160(VorbisFile* file) {
+void NR_VF_CDECL decode_clear_10002160(VorbisFile* file) {
     ogg_stream_clear(&file->stream);
     vorbis_dsp_clear(&file->dsp);
     vorbis_block_clear(&file->block);
@@ -354,7 +380,7 @@ void __cdecl decode_clear_10002160(VorbisFile* file) {
 }
 
 // Native 100027E0..1000282D.
-void __cdecl make_decode_ready_100027e0(VorbisFile* file) {
+void NR_VF_CDECL make_decode_ready_100027e0(VorbisFile* file) {
     if (file->ready_state == 3) {
         VorbisInfo* const info = file->seekable ? info_at(file, file->current_link) : file->info;
         vorbis_synthesis_init(&file->dsp, info);
@@ -364,7 +390,7 @@ void __cdecl make_decode_ready_100027e0(VorbisFile* file) {
 }
 
 // Native 10002830..10002AA0.
-i32 __cdecl process_packet_10002830(VorbisFile* file, i32 read_more) {
+i32 NR_VF_CDECL process_packet_10002830(VorbisFile* file, i32 read_more) {
     OggPage page;
     for (;;) {
         if (file->ready_state == 4) {
@@ -441,31 +467,31 @@ i32 __cdecl process_packet_10002830(VorbisFile* file, i32 read_more) {
 }
 
 // Native 10002E20..10002E22.
-i32 __cdecl host_is_big_endian_10002e20() { return 0; }
+i32 NR_VF_CDECL host_is_big_endian_10002e20() { return 0; }
 }
 
 // Native 100019F0..10001A36.
-extern "C" std::int32_t __cdecl ov_open(void* source, VorbisFile* file, const void* initial, std::uint32_t bytes) {
+extern "C" std::int32_t NR_VF_CDECL ov_open(void* source, VorbisFile* file, const void* initial, std::uint32_t bytes) {
     return ov_open_callbacks(source, file, initial, bytes,
         {vorbisfile_native::fread, stdio_seek_10001a40, vorbisfile_native::fclose, vorbisfile_native::ftell});
 }
 // Native 10001A70..10001AAC.
-extern "C" std::int32_t __cdecl ov_test_callbacks(void* source, VorbisFile* file,
+extern "C" std::int32_t NR_VF_CDECL ov_test_callbacks(void* source, VorbisFile* file,
     const void* initial, std::uint32_t bytes, VorbisCallbacks callbacks) {
     return vorbisfile_native::open1_10001150(source, file, initial, bytes, callbacks);
 }
 // Native 10001AB0..10001AF6.
-extern "C" std::int32_t __cdecl ov_test(void* source, VorbisFile* file, const void* initial, std::uint32_t bytes) {
+extern "C" std::int32_t NR_VF_CDECL ov_test(void* source, VorbisFile* file, const void* initial, std::uint32_t bytes) {
     return ov_test_callbacks(source, file, initial, bytes,
         {vorbisfile_native::fread, stdio_seek_10001a40, vorbisfile_native::fclose, vorbisfile_native::ftell});
 }
 // Native 10001B00..10001B19.
-extern "C" std::int32_t __cdecl ov_test_open(VorbisFile* file) {
+extern "C" std::int32_t NR_VF_CDECL ov_test_open(VorbisFile* file) {
     return file->ready_state == 1 ? vorbisfile_native::open2_100014b0(file) : -131;
 }
 
 // Native 10001EB0..1000215A.
-extern "C" std::int32_t __cdecl ov_raw_seek(VorbisFile* file, std::int32_t position) {
+extern "C" std::int32_t NR_VF_CDECL ov_raw_seek(VorbisFile* file, std::int32_t position) {
     using namespace vorbisfile_native;
     if (file->ready_state < 2) return -131;
     if (!file->seekable) return -138;
@@ -479,7 +505,11 @@ extern "C" std::int32_t __cdecl ov_raw_seek(VorbisFile* file, std::int32_t posit
     // Native keeps this private slot until a codec supplies a block size.
     volatile i32 current_block;
     OggStreamState scratch;
+#if defined(_WIN32) && !defined(_WIN64)
     clear_words(&scratch, 90);
+#else
+    std::memset(&scratch, 0, sizeof(scratch));
+#endif
     OggPage page;
     OggPacket packet;
     i32 eos = 0;
@@ -532,7 +562,7 @@ extern "C" std::int32_t __cdecl ov_raw_seek(VorbisFile* file, std::int32_t posit
             eos = ogg_page_eos(&page);
         }
         VorbisInfo* const info = info_at(file, file->current_link);
-        if (info->codec_setup) current_block = vorbis_packet_blocksize(info, &packet);
+        if (info->codec_setup) current_block = static_cast<i32>(vorbis_packet_blocksize(info, &packet));
         if (eos == 0) {
             if (previous_block != 0) accumulated += static_cast<u32>(add(current_block, previous_block) >> 2);
         } else {
@@ -559,7 +589,7 @@ extern "C" std::int32_t __cdecl ov_raw_seek(VorbisFile* file, std::int32_t posit
 }
 
 // Native 10002E30..100031A0; its compressed dispatch data is 100031A4..1000323D.
-extern "C" std::int32_t __cdecl ov_read(VorbisFile* file, void* output, std::int32_t length,
+extern "C" std::int32_t NR_VF_CDECL ov_read(VorbisFile* file, void* output, std::int32_t length,
     std::int32_t big_endian, std::int32_t word, std::int32_t signed_samples, std::int32_t* bitstream) {
     using namespace vorbisfile_native;
     const i32 host = host_is_big_endian_10002e20();

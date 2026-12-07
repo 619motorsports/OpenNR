@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "core/x87_trig.h"
 #include "physics/track_coordinates.h"
 #include "physics/track_frame.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_MODEL_TRACK_ATTENUATION)
 #define ATTENUATION_NAMESPACE nr2003::server
@@ -75,8 +76,8 @@ Word float_word(float value) {
 }
 }
 
-long double __cdecl ATTENUATION_CALLBACK(Word, Word, Word, Word) __asm__(CALLBACK_SYMBOL);
-long double __cdecl ATTENUATION_SAMPLE(void*, Callback) __asm__(SAMPLE_SYMBOL);
+long double __cdecl ATTENUATION_CALLBACK(Word, Word, Word, Word) NR_MSVC_ALIAS(CALLBACK_SYMBOL);
+long double __cdecl ATTENUATION_SAMPLE(void*, Callback) NR_MSVC_ALIAS(SAMPLE_SYMBOL);
 
 // Main 00564AD0 / Server 005645E0 write the third argument before testing the distance.
 __declspec(noinline) long double __cdecl ATTENUATION_CALLBACK(Word, Word, Word, Word) {

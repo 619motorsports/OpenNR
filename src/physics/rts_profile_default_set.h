@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "menus/rts_profile_defaults.h"
 
@@ -7,7 +8,7 @@ struct RtsProfileDefaultSet {
     void* const* table;
     RtsProfileDefaultSet* next;
 };
-static_assert(sizeof(RtsProfileDefaultSet) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(RtsProfileDefaultSet) == 8), "");
 extern void* const rts_default_set_table_10025424[2];
 RtsProfileDefaultSet* __fastcall rts_construct_default_set_10012820(RtsProfileDefaultSet*, void*);
 void __fastcall rts_destroy_default_set_10012840(RtsProfileDefaultSet*, void*);

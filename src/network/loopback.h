@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "context_protocol.h"
 
 namespace nr2003::network {
@@ -7,8 +8,8 @@ struct LoopbackDispatch {
     SocketDispatch prefix;
     const char* (__cdecl* name)(SocketObject*);
 };
-static_assert(sizeof(LoopbackDispatch) == 84);
-static_assert(offsetof(LoopbackDispatch, name) == 0x50);
+NR_ASSERT_LAYOUT_32((sizeof(LoopbackDispatch) == 84), "");
+NR_ASSERT_LAYOUT_32((offsetof(LoopbackDispatch, name) == 0x50), "");
 extern LoopbackDispatch loopback_dispatch_00753e38;
 extern SocketObject loopback_server_00f5c234;
 extern SocketObject loopback_client_00f5c240;

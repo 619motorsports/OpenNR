@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "renderer_clone_methods.h"
 
@@ -10,10 +11,10 @@ struct RendererShapeDescriptor {
     void* second_object;
 };
 
-static_assert(sizeof(RendererCloneHeader) == 12);
-static_assert(sizeof(RendererShapeDescriptor) == 20);
-static_assert(offsetof(RendererShapeDescriptor, first_object) == 12);
-static_assert(offsetof(RendererShapeDescriptor, second_object) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(RendererCloneHeader) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendererShapeDescriptor) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererShapeDescriptor, first_object) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererShapeDescriptor, second_object) == 16), "");
 
 extern void* child_node_table_006f860c[6];
 extern void* shape_descriptor_table_006f8900[6];

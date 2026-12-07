@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "recording_playback_reset.h"
 #include "physics/track_initialization.h"
 #include "physics/track_links.h"
@@ -9,32 +10,32 @@
 namespace nr2003::network::grid_abi {
 // The original grid methods return extended results in ST0. Cutoffs use two raw words.
 long double __thiscall cell_time_00543880(RecordedGridView*, std::uint32_t, std::uint32_t)
-    __asm__("?cell_time_00543880@RecordedGridView@network@nr2003@@QAENII@Z");
+    NR_MSVC_ALIAS("?cell_time_00543880@RecordedGridView@network@nr2003@@QAENII@Z");
 long double __thiscall gap_to_earliest_00543be0(RecordedGridView*, std::uint32_t, std::uint32_t)
-    __asm__("?gap_to_earliest_00543be0@RecordedGridView@network@nr2003@@QAENII@Z");
+    NR_MSVC_ALIAS("?gap_to_earliest_00543be0@RecordedGridView@network@nr2003@@QAENII@Z");
 long double __thiscall best_interval_00543db0(RecordedGridView*, std::uint32_t, std::int32_t*, std::uint32_t)
-    __asm__("?best_interval_00543db0@RecordedGridView@network@nr2003@@QAENIPAHI@Z");
+    NR_MSVC_ALIAS("?best_interval_00543db0@RecordedGridView@network@nr2003@@QAENIPAHI@Z");
 long double __thiscall best_overall_00543de0(RecordedGridView*, std::int32_t*, std::int32_t*)
-    __asm__("?best_overall_00543de0@RecordedGridView@network@nr2003@@QAENPAH0@Z");
+    NR_MSVC_ALIAS("?best_overall_00543de0@RecordedGridView@network@nr2003@@QAENPAH0@Z");
 std::int32_t __thiscall last_row_words_00543e80(RecordedGridView*, std::uint32_t, std::uint32_t)
-    __asm__("?last_row_before_00543e80@RecordedGridView@network@nr2003@@QAEHN@Z");
+    NR_MSVC_ALIAS("?last_row_before_00543e80@RecordedGridView@network@nr2003@@QAEHN@Z");
 std::int32_t __thiscall row_count_words_00543ec0(RecordedGridView*, std::uint32_t, std::uint32_t)
-    __asm__("?row_count_before_00543ec0@RecordedGridView@network@nr2003@@QAEHN@Z");
+    NR_MSVC_ALIAS("?row_count_before_00543ec0@RecordedGridView@network@nr2003@@QAEHN@Z");
 std::int32_t __thiscall last_column_words_00543f10(RecordedGridView*, std::uint32_t, std::uint32_t, std::uint32_t)
-    __asm__("?last_column_before_00543f10@RecordedGridView@network@nr2003@@QAEHNI@Z");
+    NR_MSVC_ALIAS("?last_column_before_00543f10@RecordedGridView@network@nr2003@@QAEHNI@Z");
 long double __thiscall best_interval_words_00544030(RecordedGridView*, std::uint32_t, std::uint32_t,
     std::uint32_t, std::int32_t*, std::uint32_t)
-    __asm__("?best_interval_before_00544030@RecordedGridView@network@nr2003@@QAENNIPAHI@Z");
+    NR_MSVC_ALIAS("?best_interval_before_00544030@RecordedGridView@network@nr2003@@QAENNIPAHI@Z");
 long double __thiscall best_overall_words_00544150(RecordedGridView*, std::uint32_t, std::uint32_t, std::int32_t*, std::int32_t*)
-    __asm__("?best_overall_before_00544150@RecordedGridView@network@nr2003@@QAENNPAH0@Z");
+    NR_MSVC_ALIAS("?best_overall_before_00544150@RecordedGridView@network@nr2003@@QAENNPAH0@Z");
 long double __thiscall cached_best_interval_005443f0(RecordedGridView*, std::uint32_t, std::int32_t*)
-    __asm__("?cached_best_interval_005443f0@RecordedGridView@network@nr2003@@QAENIPAH@Z");
+    NR_MSVC_ALIAS("?cached_best_interval_005443f0@RecordedGridView@network@nr2003@@QAENIPAH@Z");
 long double __thiscall cached_best_overall_00544410(RecordedGridView*, std::int32_t*, std::int32_t*)
-    __asm__("?cached_best_overall_00544410@RecordedGridView@network@nr2003@@QAENPAH0@Z");
+    NR_MSVC_ALIAS("?cached_best_overall_00544410@RecordedGridView@network@nr2003@@QAENPAH0@Z");
 
 template<class T>
 inline std::uint16_t compare_time(const T& left, const T& right) {
-    static_assert(sizeof(T) == 8);
+    NR_ASSERT_LAYOUT_32((sizeof(T) == 8), "");
     double lhs, rhs;
     std::memcpy(&lhs, &left, sizeof(lhs));
     std::memcpy(&rhs, &right, sizeof(rhs));

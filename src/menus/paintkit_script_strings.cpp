@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_script_strings.h"
 
 #include <algorithm>
@@ -84,8 +85,8 @@ struct ConvertPacket {
     WideUnit* destination;
 };
 
-static_assert(sizeof(ConvertPacket) == 0x18 && offsetof(ConvertPacket, source) == 0x0c &&
-              offsetof(ConvertPacket, bytes) == 0x10 && offsetof(ConvertPacket, destination) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(ConvertPacket) == 0x18 && offsetof(ConvertPacket, source) == 0x0c &&
+              offsetof(ConvertPacket, bytes) == 0x10 && offsetof(ConvertPacket, destination) == 0x14), "");
 
 } // namespace
 

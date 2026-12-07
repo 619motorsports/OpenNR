@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "physical_model_bank_visit.h"
 #include "physical_model_contact_pass.h"
 #include "game_server_session_transition.h"
@@ -14,7 +15,7 @@ using integer_lifecycle_detail::word;
 
 namespace {
 struct ContactExpansionScratch { U count,speed,records[624]; };
-static_assert(offsetof(ContactExpansionScratch,records)==8&&sizeof(ContactExpansionScratch)==2504);
+NR_ASSERT_LAYOUT_32((offsetof(ContactExpansionScratch,records)==8&&sizeof(ContactExpansionScratch)==2504), "");
 #pragma float_control(except,off,push)
 #pragma float_control(precise,off)
 #pragma optimize("gt",on)

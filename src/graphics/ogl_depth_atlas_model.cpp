@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_compiled_state.h"
 #include "ogl_renderer_module.h"
@@ -437,7 +438,7 @@ const void* const material_ref_primary_10065fc0[]{
     reinterpret_cast<const void*>(ogl_shared_exit_callback_10057a30),
     reinterpret_cast<const void*>(draw_material_ref_back_10026a20),
 };
-static_assert(sizeof(material_ref_secondary_10065fb4) == 0xC && sizeof(material_ref_primary_10065fc0) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(material_ref_secondary_10065fb4) == 0xC && sizeof(material_ref_primary_10065fc0) == 0x48), "");
 
 // rend_ogl.dll 10016EB0 releases the transferred original first, then the material.
 void* __fastcall delete_material_ref_10016eb0(void* self, void*, Word flags) {

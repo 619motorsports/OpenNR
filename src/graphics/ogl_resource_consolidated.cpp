@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_resource_factory_lists.h"
 #include "ogl_resource_hierarchy.h"
 #include "ogl_resource_reader_cache.h"
@@ -126,14 +127,14 @@ struct HierarchyScratch {
     void* payload_output;
     void* bounds_output;
 };
-static_assert(sizeof(HierarchyScratch) == 28);
-static_assert(offsetof(HierarchyScratch, payload) == 0);
-static_assert(offsetof(HierarchyScratch, count) == 4);
-static_assert(offsetof(HierarchyScratch, bounds) == 8);
-static_assert(offsetof(HierarchyScratch, resource) == 12);
-static_assert(offsetof(HierarchyScratch, root_output) == 16);
-static_assert(offsetof(HierarchyScratch, payload_output) == 20);
-static_assert(offsetof(HierarchyScratch, bounds_output) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(HierarchyScratch) == 28), "");
+NR_ASSERT_LAYOUT_32((offsetof(HierarchyScratch, payload) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(HierarchyScratch, count) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(HierarchyScratch, bounds) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(HierarchyScratch, resource) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(HierarchyScratch, root_output) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(HierarchyScratch, payload_output) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(HierarchyScratch, bounds_output) == 24), "");
 }
 
 // rend_ogl.dll 10053680..10053987, including native partial-failure cleanup.
@@ -430,7 +431,7 @@ __declspec(noinline) void* __cdecl acquire_ogl_resource_reader_10005f70(void* re
     const auto name_method = ogl_frame_field<Name>(table, 4);
     const auto name = name_method(reader);
     struct Pair { void* key; void* value; } pair;
-    static_assert(sizeof(Pair) == 8);
+    NR_ASSERT_LAYOUT_32((sizeof(Pair) == 8), "");
     void* output = nullptr;
     void* found;
     if (ogl_frame_field<std::uint32_t>(ogl_resource_reader_cache_10075c44, 0) != 0) {

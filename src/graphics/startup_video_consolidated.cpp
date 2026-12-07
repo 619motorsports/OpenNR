@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "startup_video.h"
 #include "../core/crt_c_initializers.h"
 #include "../core/crt_formatted_output.h"
@@ -132,8 +133,8 @@ std::int32_t __cdecl pace_startup_video_004e8190(std::int32_t microseconds) {
 // === src/graphics/startup_video_window.cpp ===
 namespace nr2003::graphics {
 
-static_assert(offsetof(WINDOWPOS, x) == 8 && offsetof(WINDOWPOS, y) == 12);
-static_assert(offsetof(WINDOWPOS, flags) == 24);
+NR_ASSERT_LAYOUT_32((offsetof(WINDOWPOS, x) == 8 && offsetof(WINDOWPOS, y) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(WINDOWPOS, flags) == 24), "");
 
 // NR2003.exe 004E8270..004E83AC.
 LRESULT __stdcall startup_video_window_proc_004e8270(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {

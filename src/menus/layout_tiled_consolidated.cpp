@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_tiled_button.h"
 #include "layout_control_lifetime.h"
 #include "layout_text_methods.h"
@@ -109,7 +110,7 @@ __declspec(noinline) std::uint32_t __fastcall load_tiled_button_surfaces_0060c93
     auto* record = static_cast<char*>(input);
     // Native path bytes overlap the translated text after sixteen characters.
     struct Scratch { volatile std::uint32_t width; void* volatile button; char path[16]; std::uint16_t text[4096]; } scratch;
-    static_assert(offsetof(Scratch, text) - offsetof(Scratch, path) == 16);
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, text) - offsetof(Scratch, path) == 16), "");
     scratch.button = button; scratch.width = 0;
     if (translate_layout_text_005f9730(layout_text_catalog_00f72794, nullptr,
             field<std::uint32_t>(record, 0x327), scratch.text, 0xfff))

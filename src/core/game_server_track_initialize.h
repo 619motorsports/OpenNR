@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "../physics/model_wear.h"
 #include "crt_curve_math.h"
 #include "game_server.h"
@@ -64,7 +65,7 @@ struct TrackInitialBankDirectory {
   std::uint32_t count;
   std::uint32_t selection;
 };
-static_assert(sizeof(TrackInitialBankDirectory) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(TrackInitialBankDirectory) == 12), "");
 extern TrackInitialBankDirectory track_initial_banks_00734368;
 
 namespace track_initial_detail {

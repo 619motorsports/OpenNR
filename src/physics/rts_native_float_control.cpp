@@ -1,4 +1,5 @@
 #include "rts_native_float_startup.h"
+#include <cfloat>
 
 namespace nr::physics {
 
@@ -41,15 +42,9 @@ std::uint32_t __cdecl rts_hardware_cw(std::uint32_t control) {
     return result;
 }
 
-// rts.dll 0x1001ebb6, 53 bytes (_control87). The waiting control-word read and hardware write need x87 instructions.
+// rts.dll 0x1001ebb6, 53 bytes (_control87). Portable floating-point control wrapper.
 std::uint32_t __cdecl rts_control87(std::uint32_t value, std::uint32_t mask) {
-    std::uint16_t hardware;
-    __asm fstcw hardware
-    const auto current = rts_abstract_cw(hardware);
-    const auto selected = (current & ~mask) | (value & mask);
-    const auto updated = rts_hardware_cw(selected);
-    __asm fldcw word ptr updated
-    return selected;
+    return static_cast<std::uint32_t>(_control87(value, mask));
 }
 
 // rts.dll 0x1001ebeb, 22 bytes (_controlfp). The original strips the denormal-mask update bit.

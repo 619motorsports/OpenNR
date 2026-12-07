@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rendserv_control_services.h"
 
@@ -12,9 +13,9 @@ struct RendservDescriptorRegistration {
     DescriptorFactory factory;
 };
 
-static_assert(sizeof(RendservDescriptorRegistration) == 0xc &&
+NR_ASSERT_LAYOUT_32((sizeof(RendservDescriptorRegistration) == 0xc &&
               offsetof(RendservDescriptorRegistration, name) == 4 &&
-              offsetof(RendservDescriptorRegistration, factory) == 8);
+              offsetof(RendservDescriptorRegistration, factory) == 8), "");
 
 extern "C" {
 extern volatile std::int32_t rendserv_descriptor_depth_1003e4fc;

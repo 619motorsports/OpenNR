@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "renderer_shape.h"
 
 // === src/graphics/renderer_shape_lifetime.cpp ===
@@ -259,7 +260,7 @@ void* shape_descriptor_table_006f8900[6] = {
     reinterpret_cast<void*>(copy_shape_descriptor_graph_005df6b0)
 };
 
-static_assert(sizeof(child_node_table_006f860c) == 24);
-static_assert(sizeof(shape_descriptor_table_006f8900) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(child_node_table_006f860c) == 24), "");
+NR_ASSERT_LAYOUT_32((sizeof(shape_descriptor_table_006f8900) == 24), "");
 
 }

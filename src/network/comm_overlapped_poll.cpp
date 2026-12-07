@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "tapi_service.h"
 
 namespace nr2003::network {
 
-static_assert(offsetof(OVERLAPPED, Internal) == 0);
-static_assert(sizeof(OVERLAPPED) == 20);
+NR_ASSERT_LAYOUT_32((offsetof(OVERLAPPED, Internal) == 0), "");
+NR_ASSERT_LAYOUT_32((sizeof(OVERLAPPED) == 20), "");
 
 void __cdecl poll_comm_completion_005cb510(std::uint8_t* record) {
     if (record[7] == 1) {

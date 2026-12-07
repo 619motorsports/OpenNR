@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "server_track_model_morph_vertices.h"
 #include "graphics/renderer_clone_methods.h"
 #include "graphics/server_renderer_vertex_list.h"
@@ -497,9 +498,9 @@ const void *const lod_morph_table_006f77b0[9] = {
 };
 const void *const morph_visitor_table_006f7780[1] = {
     reinterpret_cast<const void *>(visit_morph_vertices_005db460)};
-static_assert(sizeof morph_vertices_table_006f775c == 0x24);
-static_assert(sizeof lod_morph_table_006f77b0 == 0x24);
-static_assert(sizeof morph_visitor_table_006f7780 == 4);
+NR_ASSERT_LAYOUT_32((sizeof morph_vertices_table_006f775c == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof lod_morph_table_006f77b0 == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof morph_visitor_table_006f7780 == 4), "");
 
 template <U StockAddress>
 PersistentLoadingInfo **

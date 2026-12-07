@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../physics/coefficient_table.h"
 #include "../physics/track_coordinates.h"
 #include "game_server_track_initialize.h"
@@ -5,8 +6,7 @@
 #include "x87_trig.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384 &&
-              sizeof(void *) == 4);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_TRACK_RESET)
 namespace nr2003::server {
@@ -25,7 +25,7 @@ extern std::uint8_t model_prepare_scalar_00b8e2c8[];
 #else
 namespace nr2003::core {
 // Other Main callers still use the original void symbol and read ST0 directly.
-long double __cdecl wrap_reset_position(std::uint32_t) __asm__(
+long double __cdecl wrap_reset_position(std::uint32_t) NR_MSVC_ALIAS(
     "?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 long double __cdecl crt_asin_006c6f60(long double);
 std::uint32_t __cdecl write_track_angles_005f5a90(void *, std::uint32_t,

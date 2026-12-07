@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_updates.h"
 #include "x87_trig.h"
 #include "physics/coefficient_table.h"
@@ -11,7 +12,7 @@ namespace {
 struct TrackTargetRow {
     float first, first_rate, target, second, second_rate, baseline;
 };
-static_assert(sizeof(TrackTargetRow) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(TrackTargetRow) == 24), "");
 
 const volatile float& float_view(const volatile void* storage) {
     return *static_cast<const volatile float*>(storage);

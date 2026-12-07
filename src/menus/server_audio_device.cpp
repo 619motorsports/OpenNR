@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "audio_registration_state.h"
 #include "audio_tick.h"
 #include "audio_backend_dispatch.h"
@@ -191,7 +192,7 @@ struct VendorCaps {
     DWORD version;
     DWORD reserved[3];
 };
-static_assert(sizeof(VendorCaps) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(VendorCaps) == 20), "");
 
 struct LegacyBufferDescription {
     DWORD dwSize;
@@ -200,7 +201,7 @@ struct LegacyBufferDescription {
     DWORD dwReserved;
     WAVEFORMATEX* lpwfxFormat;
 };
-static_assert(sizeof(LegacyBufferDescription) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(LegacyBufferDescription) == 20), "");
 
 template<std::uint32_t Address>
 AudioBackend* allocate_backend() {

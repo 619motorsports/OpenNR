@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "track_model_descriptor_startup.h"
 
@@ -140,13 +141,13 @@ struct LightMethods {
   Word(__fastcall *query)(void *, void *, void *);
   void *(__fastcall *clone)(void *, void *, void *);
 };
-static_assert(sizeof(LightMethods) == 0x18);
-static_assert(offsetof(LightMethods, archive) == 0x00);
-static_assert(offsetof(LightMethods, class_name) == 0x04);
-static_assert(offsetof(LightMethods, destroy) == 0x08);
-static_assert(offsetof(LightMethods, describe) == 0x0c);
-static_assert(offsetof(LightMethods, query) == 0x10);
-static_assert(offsetof(LightMethods, clone) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(LightMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(LightMethods, archive) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(LightMethods, class_name) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(LightMethods, destroy) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(LightMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(LightMethods, query) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(LightMethods, clone) == 0x14), "");
 extern const LightMethods INFINITE_METHODS;
 extern const LightMethods POINT_METHODS;
 
@@ -186,20 +187,20 @@ struct alignas(8) DescriptionScope {
   void *context;
 };
 
-static_assert(sizeof(DescriptionScope) == 8);
-static_assert(sizeof(LightColors) == 0x18);
-static_assert(offsetof(LightColors, diffuse) == 0);
-static_assert(offsetof(LightColors, ambient) == 0x0c);
-static_assert(sizeof(DoubleWords) == 8 && offsetof(DoubleWords, high) == 4);
-static_assert(sizeof(PointLightFields) == 0x44);
-static_assert(offsetof(PointLightFields, colors) == 0x0c);
-static_assert(offsetof(PointLightFields, attenuation) == 0x24);
-static_assert(offsetof(PointLightFields, position) == 0x2c);
-static_assert(sizeof(InfiniteLightFields) == 0x3c);
-static_assert(offsetof(InfiniteLightFields, colors) == 0x0c);
-static_assert(offsetof(InfiniteLightFields, direction) == 0x24);
-static_assert(offsetof(ArchiveMode, mode) == 5);
-static_assert(offsetof(ModelDescriptorRegistration, next) == 0);
+NR_ASSERT_LAYOUT_32((sizeof(DescriptionScope) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(LightColors) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(LightColors, diffuse) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(LightColors, ambient) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(DoubleWords) == 8 && offsetof(DoubleWords, high) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(PointLightFields) == 0x44), "");
+NR_ASSERT_LAYOUT_32((offsetof(PointLightFields, colors) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(PointLightFields, attenuation) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(PointLightFields, position) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((sizeof(InfiniteLightFields) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(InfiniteLightFields, colors) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(InfiniteLightFields, direction) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(ArchiveMode, mode) == 5), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorRegistration, next) == 0), "");
 
 // Store each product straight to float (unit built with /arch:IA32 /fp:strict).
 void store_legacy_colors(LightColors *colors, const double *legacy,

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 #include <cstring>
 
@@ -63,7 +64,7 @@ void __fastcall collect_renderer_clone_coordinates_005e33d0(void *visitor,
     PacketEntry entries[3];
     std::uint32_t output[3];
   };
-  static_assert(sizeof(Packet) == 0x3c);
+  NR_ASSERT_LAYOUT_32((sizeof(Packet) == 0x3c), "");
 
   Packet packet{};
   const auto *const words = static_cast<const std::uint32_t *>(input);

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -11,8 +12,8 @@ struct PitStallEnterMethods {
   Word callbacks[27];
   float lookahead;
 };
-static_assert(offsetof(PitStallEnterMethods, lookahead) == 0x6c);
-static_assert(sizeof(PitStallEnterMethods) == 0x70);
+NR_ASSERT_LAYOUT_32((offsetof(PitStallEnterMethods, lookahead) == 0x6c), "");
+NR_ASSERT_LAYOUT_32((sizeof(PitStallEnterMethods) == 0x70), "");
 
 extern const PitStallEnterMethods pit_stall_enter_methods_006f3b90;
 extern Byte *volatile stop_paths_0074abc4[2];

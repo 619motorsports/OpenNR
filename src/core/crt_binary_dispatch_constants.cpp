@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_binary_dispatch.h"
 #include "crt_x87.h"
 #include "crt_x87_error.h"
@@ -16,7 +17,7 @@ struct CrtX87ErrorFrame {
     double arg2;
     double retval;
 };
-static_assert(sizeof(CrtX87ErrorFrame) == 32);
+NR_ASSERT_LAYOUT_32((sizeof(CrtX87ErrorFrame) == 32), "");
 
 enum class OperandClass : std::uint8_t {
     Normal = 0,

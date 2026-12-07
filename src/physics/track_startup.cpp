@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_startup.h"
 #include "core/crt_formatted_output.h"
 #include "core/crt_startup.h"
@@ -310,7 +311,7 @@ using AmbientProfile = nr2003::core::BoundedStringProfile<64>;
 using AmbientKeys = char[ambient_capacity][24];
 using AmbientTexts = char[ambient_capacity][64];
 using AmbientProfiles = AmbientProfile[ambient_capacity];
-static_assert(0x00d88588 + sizeof(AmbientProfiles) == 0x00d8ac70);
+NR_ASSERT_LAYOUT_32((0x00d88588 + sizeof(AmbientProfiles) == 0x00d8ac70), "");
 
 template <class T> T &ambient_cell(std::uint32_t address) {
   return *reinterpret_cast<T *>(nr2003::core::main_zero_state_00761000 +
@@ -1203,7 +1204,7 @@ struct CameraPreset {
 struct CameraGridEntry {
   CameraTriple first, second, lens;
 };
-static_assert(sizeof(CameraPreset) == 0x28 && sizeof(CameraGridEntry) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(CameraPreset) == 0x28 && sizeof(CameraGridEntry) == 0x24), "");
 
 constexpr std::uint32_t camera_grid_bytes = 120 * sizeof(CameraGridEntry);
 constexpr std::uint32_t camera_bank_bytes = 3 * sizeof(CameraMarkerBank);

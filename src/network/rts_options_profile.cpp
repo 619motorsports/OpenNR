@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_options_profile.h"
 #include "../physics/rts_profile.h"
 #include "../physics/rts_startup_providers.h"
@@ -13,7 +14,7 @@ struct Link {
     std::uint8_t* volatile entry;
     Link* volatile next;
 };
-static_assert(sizeof(Link) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(Link) == 8), "");
 
 struct ParseScratch {
     void* entry;
@@ -21,10 +22,10 @@ struct ParseScratch {
     volatile std::uint32_t success;
     char line[100];
 };
-static_assert(sizeof(ParseScratch) == 0x70);
-static_assert(offsetof(ParseScratch, link) == 4);
-static_assert(offsetof(ParseScratch, success) == 8);
-static_assert(offsetof(ParseScratch, line) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(ParseScratch) == 0x70), "");
+NR_ASSERT_LAYOUT_32((offsetof(ParseScratch, link) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(ParseScratch, success) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(ParseScratch, line) == 12), "");
 }
 
 // Keep real call boundaries: these bodies read or change actual incoming stack words.

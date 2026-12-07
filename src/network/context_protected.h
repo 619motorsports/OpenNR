@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "session_contexts.h"
 
@@ -14,12 +15,12 @@ struct ProtectedPool {
     std::int32_t bucket_count;
     ProtectedPoolBucket* buckets;
 };
-static_assert(sizeof(ProtectedPoolBucket) == 12);
-static_assert(sizeof(ProtectedPool) == 12);
-static_assert(offsetof(ProtectedPool, buckets) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(ProtectedPoolBucket) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(ProtectedPool) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(ProtectedPool, buckets) == 8), "");
 extern ProtectedPool protected_pool_00f6eafc;
 alignas(4) extern std::uint8_t protected_pool_storage_00f70918[0x1800];
-static_assert(sizeof(protected_pool_storage_00f70918) == 0x1800);
+NR_ASSERT_LAYOUT_32((sizeof(protected_pool_storage_00f70918) == 0x1800), "");
 extern std::uint8_t protected_pool_ready_00f7212a;
 
 std::int32_t __cdecl acquire_primary_context_005c2860(std::uint8_t**);

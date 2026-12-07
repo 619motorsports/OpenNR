@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 
 #include "track_path_geometry.h"
@@ -16,7 +17,7 @@ struct TrackPathSpline { void __thiscall release_00526680(); };
 #else
 namespace nr2003::core {
 long double __cdecl spline_wrap_0051700a(std::uint32_t)
-    __asm__("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
+    NR_MSVC_ALIAS("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 }
 namespace nr::physics {
 extern std::uint8_t track_path_field_00bd7914[];
@@ -59,9 +60,9 @@ struct SplineState {
     void* volatile rows;
 };
 
-static_assert(sizeof(PathSample) == 0x1c && offsetof(PathSample, lateral) == 0x14);
-static_assert(sizeof(SplineRow) == 0x40 && offsetof(SplineRow, flags) == 0x3c);
-static_assert(offsetof(SplineState, base) == 0xc && offsetof(SplineState, rows) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(PathSample) == 0x1c && offsetof(PathSample, lateral) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(SplineRow) == 0x40 && offsetof(SplineRow, flags) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(SplineState, base) == 0xc && offsetof(SplineState, rows) == 0x18), "");
 
 constexpr float one = 1.0f;
 constexpr float zero = 0.0f;
@@ -363,8 +364,8 @@ struct OffsetRow {
     Word offset;
 };
 
-static_assert(sizeof(OffsetRow) == 0x1c && offsetof(OffsetRow, input) == 0x08 &&
-    offsetof(OffsetRow, offset) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(OffsetRow) == 0x1c && offsetof(OffsetRow, input) == 0x08 &&
+    offsetof(OffsetRow, offset) == 0x18), "");
 
 using OffsetFloat = float __attribute__((may_alias));
 

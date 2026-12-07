@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_directory_enumeration.h"
 #include "rts_directory_find.h"
 #include "rts_directory_state.h"
@@ -68,8 +69,8 @@ struct DirectoryArguments {
     void* volatile fourth;
     volatile std::uint32_t operation;
 };
-static_assert(sizeof(DirectoryArguments) == 20);
-static_assert(offsetof(DirectoryArguments, operation) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(DirectoryArguments) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(DirectoryArguments, operation) == 16), "");
 
 std::uint32_t dispatch_directory_op(void* first, std::uint32_t operation) {
     if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_dispatch_enabled_1002bb98))() != 1) {
@@ -441,7 +442,7 @@ public:
     int DuplicateHandle(WProcess*, WHandle*, WProcess*, unsigned long, int, unsigned long);
 };
 
-static_assert(sizeof(WHandleAccess) == 8 && sizeof(WHandle) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(WHandleAccess) == 8 && sizeof(WHandle) == 8), "");
 
 // RTS 10014D50. The copy starts invalid, even when the source holds a live handle.
 WHandleAccess::WHandleAccess(const WHandleAccess& source) {

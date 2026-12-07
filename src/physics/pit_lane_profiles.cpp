@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "profile_dependencies.h"
 #include "pit_lane_strings.h"
 #include "core/crt_startup.h"
@@ -15,8 +16,8 @@ namespace {
 struct PitProfileWord { volatile std::uint32_t value; };
 struct PitProfileFloat { volatile float value; };
 #pragma pack(pop)
-static_assert(sizeof(PitProfileWord) == 4 && alignof(PitProfileWord) == 1);
-static_assert(sizeof(PitProfileFloat) == 4 && alignof(PitProfileFloat) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(PitProfileWord) == 4 && alignof(PitProfileWord) == 1), "");
+NR_ASSERT_LAYOUT_32((sizeof(PitProfileFloat) == 4 && alignof(PitProfileFloat) == 1), "");
 }
 
 // Main 004FFE10, 255 bytes. Publish the guard before construction; reload after real calls.

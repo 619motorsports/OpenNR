@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -10,7 +11,7 @@ struct SessionModelRecord {
     void* volatile resource;
 };
 #pragma pack(pop)
-static_assert(offsetof(SessionModelRecord, resource) == 0x18);
+NR_ASSERT_LAYOUT_32((offsetof(SessionModelRecord, resource) == 0x18), "");
 
 extern volatile std::uint8_t session_model_primary_used_00d77588[32];
 extern volatile std::uint32_t session_model_primary_marks_00d775a8[8];

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "physics/session_collision_helpers.h"
 #include "runtime/rts_startup.h"
 
@@ -57,8 +58,8 @@ struct QueryRows {
   U lengths[576], kinds[576], ids[576], groups[576], values[576], flags[576],
       vectors[576][4];
 };
-static_assert(sizeof(QueryRows) == 0x5a00 &&
-              offsetof(QueryRows, vectors) == 0x3600);
+NR_ASSERT_LAYOUT_32((sizeof(QueryRows) == 0x5a00 &&
+              offsetof(QueryRows, vectors) == 0x3600), "");
 
 template <class T = U> volatile T &field(void *base, U offset = 0) {
   return *reinterpret_cast<volatile T *>(static_cast<std::uint8_t *>(base) +

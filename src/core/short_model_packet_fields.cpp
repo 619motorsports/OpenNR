@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "short_model_decode.h"
 #include "game_server_session_control.h"
 
 #if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
 #error Packet fields require their Clang i386 compiler rule.
 #endif
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr2003::core {
 namespace {

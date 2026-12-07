@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_first_context.h"
@@ -43,12 +44,12 @@ struct CompiledLod {
     Byte scale_mode;
 };
 #pragma pack(pop)
-static_assert(sizeof(CompiledLod) == 0x45 && offsetof(CompiledLod, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledLod) == 0x45 && offsetof(CompiledLod, archive) == 8 &&
               offsetof(CompiledLod, flags) == 0xc && offsetof(CompiledLod, bounds) == 0x10 &&
               offsetof(CompiledLod, origin) == 0x2c && offsetof(CompiledLod, count) == 0x38 &&
               offsetof(CompiledLod, thresholds) == 0x3c && offsetof(CompiledLod, children) == 0x40 &&
-              offsetof(CompiledLod, scale_mode) == 0x44);
-static_assert(sizeof(long double) > sizeof(double));
+              offsetof(CompiledLod, scale_mode) == 0x44), "");
+NR_ASSERT_LAYOUT_32((sizeof(long double) > sizeof(double)), "");
 
 extern const void* const lod_methods_10066398[17];
 const void* const lod_archive_10066390[2]{

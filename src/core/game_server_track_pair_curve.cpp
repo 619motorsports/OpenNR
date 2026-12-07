@@ -60,7 +60,7 @@ inline double call_pair_wrap(std::uint32_t first_pos, std::uint32_t second_pos) 
 }
 
 // NR2003.exe 0052ACD0, 924 bytes. Incoming words retain their native scratch aliases.
-void __cdecl track_pair_curve_0052acd0(void* input_model, void* input_other,
+double __cdecl track_pair_curve_0052acd0(void* input_model, void* input_other,
     std::uint32_t value, std::uint32_t grip, std::uint32_t ceiling, std::uint32_t range,
     std::uint32_t near_gain, std::uint32_t near_brake, std::uint32_t overlap_gain,
     std::uint32_t overlap_brake, std::uint32_t overlap_speed, std::uint32_t scaled) {
@@ -215,7 +215,6 @@ void __cdecl track_pair_curve_0052acd0(void* input_model, void* input_other,
         result = -static_cast<double>(model_speed);
     }
 
-    // ABI: void-declared helper returns live floating-point value in x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 }

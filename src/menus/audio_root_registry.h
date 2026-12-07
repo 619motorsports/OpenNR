@@ -1,11 +1,12 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "audio_root.h"
 
 namespace nr2003::menus {
 
 struct AudioRootNode { AudioRootNode* next; AudioRootNode* previous; AudioRoot* root; };
-static_assert(sizeof(AudioRootNode) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(AudioRootNode) == 12), "");
 struct AudioRootNodePool {
     AudioRootNode nodes[8];
     AudioRootNode* head;
@@ -13,18 +14,18 @@ struct AudioRootNodePool {
     std::uint32_t bytes;
     std::uint32_t stride;
 };
-static_assert(offsetof(AudioRootNodePool, head) == 0x60);
-static_assert(offsetof(AudioRootNodePool, begin) == 0x64);
-static_assert(offsetof(AudioRootNodePool, bytes) == 0x68);
-static_assert(offsetof(AudioRootNodePool, stride) == 0x6c);
-static_assert(sizeof(AudioRootNodePool) == 112);
+NR_ASSERT_LAYOUT_32((offsetof(AudioRootNodePool, head) == 0x60), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRootNodePool, begin) == 0x64), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRootNodePool, bytes) == 0x68), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRootNodePool, stride) == 0x6c), "");
+NR_ASSERT_LAYOUT_32((sizeof(AudioRootNodePool) == 112), "");
 struct AudioRootList {
     AudioRootNode* next;
     AudioRootNode* previous;
     std::uint32_t count;
     AudioRootNodePool* pool;
 };
-static_assert(sizeof(AudioRootList) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(AudioRootList) == 16), "");
 extern AudioRootList audio_root_lists_00a6bf88[3];
 extern AudioRootNodePool audio_root_node_pool_00fa5cc0;
 extern std::uint8_t audio_root_nodes_once_00fa5cac;

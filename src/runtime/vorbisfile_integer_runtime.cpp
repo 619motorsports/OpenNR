@@ -1,3 +1,4 @@
+#ifdef _WIN32
 #include <cstdint>
 #include <immintrin.h>
 #include <intrin.h>
@@ -69,3 +70,4 @@ extern "C" i64 __stdcall native_alldiv_10003350(i64 left, i64 right) {
     }
     return pair(quotient, high);
 }
+#endif

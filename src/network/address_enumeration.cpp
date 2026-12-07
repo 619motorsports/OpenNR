@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "address_enumeration.h"
 #include "packet_text.h"
 
@@ -31,12 +32,12 @@ struct RasIpxProjection {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(RasConnection) == 0x19C);
-static_assert(offsetof(RasConnection, entry_name) == 8);
-static_assert(sizeof(RasIpv4Projection) == 0x28);
-static_assert(offsetof(RasIpv4Projection, address) == 8);
-static_assert(sizeof(RasIpxProjection) == 0x20);
-static_assert(offsetof(RasIpxProjection, node) == 0x11);
+NR_ASSERT_LAYOUT_32((sizeof(RasConnection) == 0x19C), "");
+NR_ASSERT_LAYOUT_32((offsetof(RasConnection, entry_name) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(RasIpv4Projection) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(RasIpv4Projection, address) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(RasIpxProjection) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(RasIpxProjection, node) == 0x11), "");
 
 using EnumerateRas = DWORD (WINAPI*)(RasConnection*, DWORD*, DWORD*);
 using ProjectRas = DWORD (WINAPI*)(HANDLE, DWORD, void*, DWORD*);

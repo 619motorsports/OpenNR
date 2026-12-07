@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_controls.h"
 #include "bff_metrics.h"
 #include "layout_text_methods.h"
@@ -112,7 +113,7 @@ void* const layout_text_sprite_table_006fa528[37] = {
 
 // === src/menus/layout_text_control_tables.cpp ===
 namespace nr2003::menus {
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 // Main .rdata [006F93C8, 006F945C); installed at 00600501.
 void* const layout_text_control_sprite_table_006f93c8[37] = {
@@ -154,7 +155,7 @@ void* const layout_text_control_sprite_table_006f93c8[37] = {
     /*8C*/ reinterpret_cast<void*>(layout_integer_fits_00615600),
     /*90*/ reinterpret_cast<void*>(reflow_layout_text_control_sprite_005ffc00),
 };
-static_assert(sizeof(layout_text_control_sprite_table_006f93c8) == 0x94);
+NR_ASSERT_LAYOUT_32((sizeof(layout_text_control_sprite_table_006f93c8) == 0x94), "");
 
 // Main .rdata [006F9460, 006F94F8); installed at 00600390 and 0060068D.
 void* const layout_text_control_table_006f9460[38] = {
@@ -197,7 +198,7 @@ void* const layout_text_control_table_006f9460[38] = {
     /*90*/ reinterpret_cast<void*>(insert_layout_text_control_byte_00601830),
     /*94*/ reinterpret_cast<void*>(erase_layout_text_control_byte_006018f0),
 };
-static_assert(sizeof(layout_text_control_table_006f9460) == 0x98);
+NR_ASSERT_LAYOUT_32((sizeof(layout_text_control_table_006f9460) == 0x98), "");
 
 // Main .rdata [006F9570, 006F9608). The decimal control overrides three slots.
 void* const layout_decimal_control_table_006f9570[38] = {
@@ -240,5 +241,5 @@ void* const layout_decimal_control_table_006f9570[38] = {
     /*90*/ reinterpret_cast<void*>(insert_layout_text_control_byte_00601830),
     /*94*/ reinterpret_cast<void*>(erase_layout_text_control_byte_006018f0),
 };
-static_assert(sizeof(layout_decimal_control_table_006f9570) == 0x98);
+NR_ASSERT_LAYOUT_32((sizeof(layout_decimal_control_table_006f9570) == 0x98), "");
 } // namespace nr2003::menus

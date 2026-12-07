@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "serial_fields.h"
 #include <cstring>
 
 namespace nr2003::network {
-static_assert(sizeof(DCB) == 28);
-static_assert(sizeof(COMMTIMEOUTS) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(DCB) == 28), "");
+NR_ASSERT_LAYOUT_32((sizeof(COMMTIMEOUTS) == 20), "");
 
 // NR2003.exe 005CAE00, 191 bytes. Retain each partial DCB update before a rejected setting.
 __declspec(noinline) int __cdecl configure_serial_dcb_005cae00(const std::uint8_t* input, DCB* output) {
@@ -43,8 +44,8 @@ __declspec(noinline) int __cdecl configure_serial_dcb_005cae00(const std::uint8_
 __declspec(noinline) int __cdecl open_serial_object_005cabf0(
     SocketObject* object, const std::uint8_t* configuration) {
     struct Frame { char name[16]; COMMTIMEOUTS timeouts; DCB dcb; } frame;
-    static_assert(sizeof(Frame) == 64);
-    static_assert(offsetof(Frame, timeouts) == 16 && offsetof(Frame, dcb) == 36);
+    NR_ASSERT_LAYOUT_32((sizeof(Frame) == 64), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Frame, timeouts) == 16 && offsetof(Frame, dcb) == 36), "");
     struct Capture {
         const std::uint8_t* configuration;
         const std::uint8_t* source;

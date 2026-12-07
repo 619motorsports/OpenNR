@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "crt_locks.h"
 #include "crt_termination.h"
@@ -16,9 +17,9 @@ struct CrtStream {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(CrtStream) == 0x20);
-static_assert(offsetof(CrtStream, flags) == 0x0C);
-static_assert(offsetof(CrtStream, descriptor) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(CrtStream) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtStream, flags) == 0x0C), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtStream, descriptor) == 0x10), "");
 
 extern CrtStream** volatile crt_stream_table_00faec94;
 extern volatile std::int32_t crt_stream_count_00fafca0;

@@ -1,3 +1,5 @@
+#include "../core/scope_exit.h"
+#include "../platform/msvc_alias.h"
 #include "ogl_heap_producers.h"
 #include "ogl_heap_realloc.h"
 #include "ogl_heap_size.h"
@@ -196,7 +198,10 @@ void* __cdecl resize_ogl_crt_heap_1005aa8c(void* block, std::uint32_t new_size) 
             if (new_size <= 0xFFFFFFE0u) {
                 void* sbh_header = nullptr;
                 lock_ogl_locale_1005b7e6(9);
-                __try {
+                {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() {
+                    unlock_ogl_locale_1005b847(9);
+                });
                     sbh_header = find_ogl_small_block_100603a6(block);
                     if (sbh_header != nullptr) {
                         if (new_size <= ogl_small_heap_limit_101943e0) {
@@ -227,8 +232,6 @@ void* __cdecl resize_ogl_crt_heap_1005aa8c(void* block, std::uint32_t new_size) 
                             }
                         }
                     }
-                } __finally {
-                    unlock_ogl_locale_1005b847(9);
                 }
 
                 if (sbh_header == nullptr) {
@@ -257,7 +260,10 @@ void* __cdecl resize_ogl_crt_heap_1005aa8c(void* block, std::uint32_t new_size) 
             void* result = nullptr;
             if (new_size <= 0xFFFFFFE0u) {
                 lock_ogl_locale_1005b7e6(9);
-                __try {
+                {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() {
+                    unlock_ogl_locale_1005b847(9);
+                });
                     void* page = nullptr;
                     std::uint32_t region = 0;
                     void* map_entry = find_ogl_legacy_block_10061101(block, &page, &region);
@@ -290,8 +296,6 @@ void* __cdecl resize_ogl_crt_heap_1005aa8c(void* block, std::uint32_t new_size) 
                     } else {
                         result = HeapReAlloc(ogl_heap_handle_101943e4, 0, block, new_size);
                     }
-                } __finally {
-                    unlock_ogl_locale_1005b847(9);
                 }
             }
 
@@ -339,29 +343,31 @@ __declspec(noinline) std::uint32_t __cdecl size_ogl_crt_heap_1005adbb(const void
     std::uint32_t size;
     if (mode == 3) {
         lock_ogl_locale_1005b7e6(9);
-        __try {
+        {
+    auto _nr_finally_2 = ::nr::make_scope_exit([&]() {
+            unlock_ogl_locale_1005b847(9);
+        });
             const auto allocation = arguments[0];
             found = find_ogl_small_block_100603a6(reinterpret_cast<const void*>(allocation));
             if (found != nullptr) {
                 size = *reinterpret_cast<const volatile std::uint32_t*>(allocation - 4u) - 9u;
             }
-        } __finally {
-            unlock_ogl_locale_1005b847(9);
         }
         if (found != nullptr) return size;
     } else if (mode == 2) {
         void* region;
         std::uint32_t page;
         lock_ogl_locale_1005b7e6(9);
-        __try {
+        {
+    auto _nr_finally_3 = ::nr::make_scope_exit([&]() {
+            unlock_ogl_locale_1005b847(9);
+        });
             found = find_ogl_legacy_block_10061101(
                 reinterpret_cast<const void*>(arguments[0]), &region, &page);
             if (found != nullptr) {
                 size = static_cast<std::uint32_t>(
                     *static_cast<const volatile std::uint8_t*>(found)) << 4;
             }
-        } __finally {
-            unlock_ogl_locale_1005b847(9);
         }
         if (found != nullptr) return size;
     }
@@ -414,10 +420,11 @@ void* __cdecl allocate_ogl_heap_block_1005aee7(std::uint32_t size) {
         if (size <= ogl_small_heap_limit_101943e0) {
             void* result = nullptr;
             lock_ogl_locale_1005b7e6(9);
-            __try {
-                result = allocate_ogl_small_block_100606fa(size);
-            } __finally {
+            {
+    auto _nr_finally_4 = ::nr::make_scope_exit([&]() {
                 unlock_ogl_locale_1005b847(9);
+            });
+                result = allocate_ogl_small_block_100606fa(size);
             }
             if (result != nullptr) {
                 return result;
@@ -428,10 +435,11 @@ void* __cdecl allocate_ogl_heap_block_1005aee7(std::uint32_t size) {
         if (size <= ogl_legacy_small_limit_10074f24) {
             void* result = nullptr;
             lock_ogl_locale_1005b7e6(9);
-            __try {
-                result = allocate_ogl_legacy_block_1006119d(size >> 4);
-            } __finally {
+            {
+    auto _nr_finally_5 = ::nr::make_scope_exit([&]() {
                 unlock_ogl_locale_1005b847(9);
+            });
+                result = allocate_ogl_legacy_block_1006119d(size >> 4);
             }
             if (result != nullptr) {
                 return result;
@@ -471,13 +479,14 @@ void __cdecl free_ogl_crt_heap_100618c5(void* block) {
     if (mode == 3) {
         void* sbh_header = nullptr;
         lock_ogl_locale_1005b7e6(9);
-        __try {
+        {
+    auto _nr_finally_6 = ::nr::make_scope_exit([&]() {
+            unlock_ogl_locale_1005b847(9);
+        });
             sbh_header = find_ogl_small_block_100603a6(block);
             if (sbh_header != nullptr) {
                 free_ogl_small_block_100603d1(sbh_header, block);
             }
-        } __finally {
-            unlock_ogl_locale_1005b847(9);
         }
         if (sbh_header != nullptr) {
             return;
@@ -485,15 +494,16 @@ void __cdecl free_ogl_crt_heap_100618c5(void* block) {
     } else if (mode == 2) {
         void* map_entry = nullptr;
         lock_ogl_locale_1005b7e6(9);
-        __try {
+        {
+    auto _nr_finally_7 = ::nr::make_scope_exit([&]() {
+            unlock_ogl_locale_1005b847(9);
+        });
             void* page = nullptr;
             std::uint32_t region = 0;
             map_entry = find_ogl_legacy_block_10061101(block, &page, &region);
             if (map_entry != nullptr) {
                 free_ogl_legacy_block_10061158(page, region, map_entry);
             }
-        } __finally {
-            unlock_ogl_locale_1005b847(9);
         }
         if (map_entry != nullptr) {
             return;
@@ -541,21 +551,21 @@ int ogl_heap_mode_101943e8 = 0;
 // rend_ogl.dll 0x10074f24, an original writable DWORD value.
 std::uint32_t ogl_legacy_small_limit_10074f24 = 0x1e0;
 
-static_assert(sizeof(ogl_small_heap_limit_101943e0) == 4);
-static_assert(sizeof(ogl_heap_handle_101943e4) == 4);
-static_assert(sizeof(ogl_heap_mode_101943e8) == 4);
-static_assert(sizeof(ogl_legacy_small_limit_10074f24) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ogl_small_heap_limit_101943e0) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_heap_handle_101943e4) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_heap_mode_101943e8) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_legacy_small_limit_10074f24) == 4), "");
 
 }
 
 // === src/graphics/ogl_heap_linker_version.cpp ===
 namespace nr::graphics {
 
-static_assert(offsetof(IMAGE_DOS_HEADER, e_lfanew) == 0x3c);
-static_assert(offsetof(IMAGE_NT_HEADERS32, OptionalHeader) +
-    offsetof(IMAGE_OPTIONAL_HEADER32, MajorLinkerVersion) == 0x1a);
-static_assert(offsetof(IMAGE_NT_HEADERS32, OptionalHeader) +
-    offsetof(IMAGE_OPTIONAL_HEADER32, MinorLinkerVersion) == 0x1b);
+NR_ASSERT_LAYOUT_32((offsetof(IMAGE_DOS_HEADER, e_lfanew) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(IMAGE_NT_HEADERS32, OptionalHeader) +
+    offsetof(IMAGE_OPTIONAL_HEADER32, MajorLinkerVersion) == 0x1a), "");
+NR_ASSERT_LAYOUT_32((offsetof(IMAGE_NT_HEADERS32, OptionalHeader) +
+    offsetof(IMAGE_OPTIONAL_HEADER32, MinorLinkerVersion) == 0x1b), "");
 
 // rend_ogl.dll 1005F2AE..1005F2DA, 45 bytes. Store major before loading minor, including aliases.
 void __cdecl read_ogl_linker_version_1005f2ae(std::uint32_t* volatile output_home) {

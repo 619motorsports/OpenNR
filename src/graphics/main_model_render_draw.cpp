@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "main_model_draw_dependencies.h"
 #include "main_model_render_update.h"
 #include "main_model_render_attenuation.h"
@@ -58,7 +59,7 @@ void __fastcall set_replay_audio_holder_offset_006c4a60(AudioRoot** holder, void
 #endif
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
@@ -106,11 +107,11 @@ constexpr auto* listener_table = model_listener_sources_0074bdc0.data();
 constexpr auto& pitch_scale = model_draw_pitch_scale_006f4e30;
 constexpr auto& trigger_scale = model_draw_trigger_scale_006f4e34;
 long double __cdecl sample_attenuation(void*, Attenuation)
-    __asm__("?sample_model_track_attenuation_0051609a@server@nr2003@@YANPAXP6ANIIII@Z@Z");
+    NR_MSVC_ALIAS("?sample_model_track_attenuation_0051609a@server@nr2003@@YANPAXP6ANIIII@Z@Z");
 long double __cdecl attenuation(U, U, U, U)
-    __asm__("?model_track_attenuation_callback_005645e0@server@nr2003@@YANIIII@Z");
+    NR_MSVC_ALIAS("?model_track_attenuation_callback_005645e0@server@nr2003@@YANIIII@Z");
 long double __cdecl mix_curves(volatile U*, volatile U*)
-    __asm__("?mix_model_sound_curves_in_frame@server@nr2003@@YAXPCI0@Z");
+    NR_MSVC_ALIAS("?mix_model_sound_curves_in_frame@server@nr2003@@YAXPCI0@Z");
 constexpr auto replay_audio_mode = mode_0056ddc0;
 constexpr auto replay_audio_camera_kind = model_camera_kind_0056b580;
 constexpr auto create_root = create_audio_root_reference_006c44a0;
@@ -118,7 +119,7 @@ constexpr auto clear_root = clear_replay_audio_holder_006c4490;
 constexpr auto release_root = release_replay_audio_holder_006c4510;
 constexpr auto root_gain = set_replay_audio_holder_gain_006c4530;
 constexpr auto root_offset = set_replay_audio_holder_offset_006c4570;
-long double __cdecl random_sample(U) __asm__("?server_random_uniform_005f51c0@core@nr2003@@YANI@Z");
+long double __cdecl random_sample(U) NR_MSVC_ALIAS("?server_random_uniform_005f51c0@core@nr2003@@YANI@Z");
 #else
 using namespace nr2003::graphics;
 constexpr auto suppressed = model_draw_suppressed_00502480;
@@ -151,12 +152,12 @@ constexpr auto* listener_vector = model_draw_listener_vector_0074cb58;
 constexpr auto* listener_table = model_listener_sources_0074cd58.data();
 constexpr float pitch_scale = 0x1.fdb974p-8f, trigger_scale = 0x1.069068p-2f;
 long double __cdecl sample_attenuation(void*, Attenuation)
-    __asm__("?sample_model_track_attenuation_0051658a@graphics@nr2003@@YANPAXP6ANIIII@Z@Z");
+    NR_MSVC_ALIAS("?sample_model_track_attenuation_0051658a@graphics@nr2003@@YANPAXP6ANIIII@Z@Z");
 long double __cdecl attenuation(U, U, U, U)
-    __asm__("?model_track_attenuation_callback_00564ad0@graphics@nr2003@@YANIIII@Z");
+    NR_MSVC_ALIAS("?model_track_attenuation_callback_00564ad0@graphics@nr2003@@YANIIII@Z");
 long double __cdecl mix_curves(volatile U*, volatile U*)
-    __asm__("?mix_model_sound_curves_in_frame@graphics@nr2003@@YAXPCI0@Z");
-long double __cdecl random_sample(U) __asm__("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
+    NR_MSVC_ALIAS("?mix_model_sound_curves_in_frame@graphics@nr2003@@YAXPCI0@Z");
+long double __cdecl random_sample(U) NR_MSVC_ALIAS("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
 constexpr auto replay_audio_mode = core::mode_0056e2b0;
 constexpr auto replay_audio_camera_kind = model_camera_kind_0056ba70;
 constexpr auto create_root = create_audio_root_reference_006c4990;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_control_services.h"
 #include "rendserv_renderer_state.h"
 #include "../runtime/rts_startup.h"
@@ -169,29 +170,29 @@ struct SceneSendGroup {
 
 #pragma pack(pop)
 
-static_assert(sizeof(ScratchSample) == 0x18 && offsetof(ScratchSample, alternating) == 0x10);
-static_assert(sizeof(ScratchRecord) == 0xd4 && offsetof(ScratchRecord, flag_20) == 0x20 &&
-              offsetof(ScratchRecord, word_2c) == 0x2c);
-static_assert(sizeof(SceneScratch) == 0x23e14 && offsetof(SceneScratch, samples) == 0x4000 &&
+NR_ASSERT_LAYOUT_32((sizeof(ScratchSample) == 0x18 && offsetof(ScratchSample, alternating) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(ScratchRecord) == 0xd4 && offsetof(ScratchRecord, flag_20) == 0x20 &&
+              offsetof(ScratchRecord, word_2c) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneScratch) == 0x23e14 && offsetof(SceneScratch, samples) == 0x4000 &&
               offsetof(SceneScratch, word_1d000) == 0x1d000 && offsetof(SceneScratch, records) == 0x1d004 &&
               offsetof(SceneScratch, buckets) == 0x23a04 && offsetof(SceneScratch, active) == 0x23e04 &&
-              offsetof(SceneScratch, free_head) == 0x23e0c && offsetof(SceneScratch, word_23e10) == 0x23e10);
-static_assert(sizeof(SceneTree) == 0x14 && offsetof(SceneTree, end) == 4 &&
-              offsetof(SceneTreeLink, parent) == 4);
-static_assert(sizeof(SceneLink) == 8 && offsetof(SceneLink, next) == 4 &&
+              offsetof(SceneScratch, free_head) == 0x23e0c && offsetof(SceneScratch, word_23e10) == 0x23e10), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneTree) == 0x14 && offsetof(SceneTree, end) == 4 &&
+              offsetof(SceneTreeLink, parent) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneLink) == 8 && offsetof(SceneLink, next) == 4 &&
               sizeof(SceneReferenceNode) == 0x0c && offsetof(SceneReferenceNode, root) == 8 &&
-              sizeof(SceneList) == 0x10 && offsetof(SceneList, count) == 8 && offsetof(SceneList, allocator) == 0x0c);
-static_assert(sizeof(SceneArray) == 0x10 && offsetof(SceneArray, storage) == 0x0c &&
-              offsetof(SceneArrays, other) == 0x10 && offsetof(SceneArrays, flag_20) == 0x20);
-static_assert(sizeof(PreviewPlane) == 0x14 && sizeof(PreviewRecord) == 0x100 &&
-              offsetof(PreviewRecord, primary) == 0x60 && offsetof(PreviewRecord, alternate) == 0xd8);
-static_assert(sizeof(PreviewScratch) == 0x20b1 && offsetof(PreviewScratch, records) == 0x32 &&
+              sizeof(SceneList) == 0x10 && offsetof(SceneList, count) == 8 && offsetof(SceneList, allocator) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneArray) == 0x10 && offsetof(SceneArray, storage) == 0x0c &&
+              offsetof(SceneArrays, other) == 0x10 && offsetof(SceneArrays, flag_20) == 0x20), "");
+NR_ASSERT_LAYOUT_32((sizeof(PreviewPlane) == 0x14 && sizeof(PreviewRecord) == 0x100 &&
+              offsetof(PreviewRecord, primary) == 0x60 && offsetof(PreviewRecord, alternate) == 0xd8), "");
+NR_ASSERT_LAYOUT_32((sizeof(PreviewScratch) == 0x20b1 && offsetof(PreviewScratch, records) == 0x32 &&
               offsetof(PreviewScratch, word_2032) == 0x2032 && offsetof(PreviewScratch, boundaries) == 0x2036 &&
-              offsetof(PreviewScratch, index) == 0x20ae);
-static_assert(sizeof(SceneHeader) == 0x24 && sizeof(SceneObject) == 0x24042 &&
-              offsetof(SceneHeader, refs) == 4 && offsetof(SceneHeader, view_words) == 0x10);
-static_assert(offsetof(SceneNameNode, item) == 0x30 && offsetof(SceneSendNode, object) == 0x10 &&
-              sizeof(SceneSendGroup) == 8);
+              offsetof(PreviewScratch, index) == 0x20ae), "");
+NR_ASSERT_LAYOUT_32((sizeof(SceneHeader) == 0x24 && sizeof(SceneObject) == 0x24042 &&
+              offsetof(SceneHeader, refs) == 4 && offsetof(SceneHeader, view_words) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(SceneNameNode, item) == 0x30 && offsetof(SceneSendNode, object) == 0x10 &&
+              sizeof(SceneSendGroup) == 8), "");
 
 
 void reset_scratch(SceneScratch& scratch) {
@@ -823,9 +824,9 @@ const void* const scene_base_table_100355b8[]{
 #undef PURE
 #undef METHOD
 
-static_assert(sizeof scene_base_table_100355b8 / sizeof(void*) == 57);
-static_assert(sizeof scene_table_100354c8 / sizeof(void*) == 59);
-static_assert(sizeof scene_lifetime_table_100354b8 / sizeof(void*) == 3);
+NR_ASSERT_LAYOUT_32((sizeof scene_base_table_100355b8 / sizeof(void*) == 57), "");
+NR_ASSERT_LAYOUT_32((sizeof scene_table_100354c8 / sizeof(void*) == 59), "");
+NR_ASSERT_LAYOUT_32((sizeof scene_lifetime_table_100354b8 / sizeof(void*) == 3), "");
 
 void* initialize_scene_100254a0(void* allocation) {
     auto& header = (::new (allocation) SceneObject)->header;

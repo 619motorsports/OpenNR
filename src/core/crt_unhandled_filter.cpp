@@ -1,3 +1,4 @@
+#include "../core/scope_exit.h"
 #include "crt_c_initializers.h"
 #include "crt_error.h"
 #include "../network/crt_thread.h"
@@ -9,19 +10,13 @@ extern "C" __declspec(noreturn) void __cdecl crt_abort_006d7724();
 // NR2003.exe 0x006D38BC: MSVC CRT terminate() handler with nested SEH guard.
 void __cdecl crt_cpp_unhandled_006d38bc() {
   using TerminateHandler = void(__cdecl *)();
-  __try {
-    auto *const thread_data =
+  auto _nr_abort = ::nr::make_scope_exit([]() { crt_abort_006d7724(); });
+  auto *const thread_data =
+      reinterpret_cast<std::uint8_t *>(get_thread_data_006cfaf9());
+  if (*reinterpret_cast<TerminateHandler *>(thread_data + 0x60) != nullptr) {
+    auto *const current_data =
         reinterpret_cast<std::uint8_t *>(get_thread_data_006cfaf9());
-    if (*reinterpret_cast<TerminateHandler *>(thread_data + 0x60) != nullptr) {
-      __try {
-        auto *const current_data =
-            reinterpret_cast<std::uint8_t *>(get_thread_data_006cfaf9());
-        (*reinterpret_cast<TerminateHandler *>(current_data + 0x60))();
-      } __except (EXCEPTION_EXECUTE_HANDLER) {
-      }
-    }
-  } __finally {
-    crt_abort_006d7724();
+    (*reinterpret_cast<TerminateHandler *>(current_data + 0x60))();
   }
 }
 

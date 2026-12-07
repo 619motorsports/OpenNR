@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "rts_persistent_fields.h"
 #include "track_model_descriptor_startup.h"
@@ -30,13 +31,13 @@ struct LodMethods {
   Word(__fastcall *query)(void *, void *, void *);
   void *(__fastcall *clone)(void *, void *, void *);
 };
-static_assert(sizeof(LodMethods) == 0x18);
-static_assert(offsetof(LodMethods, archive) == 0x00);
-static_assert(offsetof(LodMethods, name) == 0x04);
-static_assert(offsetof(LodMethods, destroy) == 0x08);
-static_assert(offsetof(LodMethods, describe) == 0x0c);
-static_assert(offsetof(LodMethods, query) == 0x10);
-static_assert(offsetof(LodMethods, clone) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(LodMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodMethods, archive) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodMethods, name) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodMethods, destroy) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodMethods, query) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodMethods, clone) == 0x14), "");
 extern const LodMethods lod_descriptor_table_006f7654;
 
 #pragma pack(push, 1)
@@ -52,14 +53,14 @@ struct LodFields {
   unsigned char option;
 };
 #pragma pack(pop)
-static_assert(sizeof(LodFields) == 0x61);
-static_assert(offsetof(LodFields, count) == 0x3c);
-static_assert(offsetof(LodFields, samples) == 0x40);
-static_assert(offsetof(LodFields, children) == 0x44);
-static_assert(offsetof(LodFields, position_x) == 0x48);
-static_assert(offsetof(LodFields, position_y) == 0x50);
-static_assert(offsetof(LodFields, position_z) == 0x58);
-static_assert(offsetof(LodFields, option) == 0x60);
+NR_ASSERT_LAYOUT_32((sizeof(LodFields) == 0x61), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodFields, count) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodFields, samples) == 0x40), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodFields, children) == 0x44), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodFields, position_x) == 0x48), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodFields, position_y) == 0x50), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodFields, position_z) == 0x58), "");
+NR_ASSERT_LAYOUT_32((offsetof(LodFields, option) == 0x60), "");
 
 inline std::uint64_t read_raw_double_bits(const void *ptr) {
   std::uint64_t bits = 0;
@@ -276,8 +277,8 @@ __declspec(noinline) PersistentLoadingInfo **__cdecl
 register_model_lod_005d79f0() {
   using nr::physics::ModelDescriptorRegistration;
   constexpr auto offset = 0x00f5d944u - 0x00760000u;
-  static_assert(offset + sizeof(ModelDescriptorRegistration) <=
-                sizeof(server_zero_state_00760000));
+  NR_ASSERT_LAYOUT_32((offset + sizeof(ModelDescriptorRegistration) <=
+                sizeof(server_zero_state_00760000)), "");
   auto *const record = reinterpret_cast<ModelDescriptorRegistration *>(
       server_zero_state_00760000 + offset);
   record->name = lod_registration_name_00753700;

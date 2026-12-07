@@ -1,4 +1,6 @@
+#include "../core/scope_exit.h"
 #include "rts_profile_locale_wrappers.h"
+#include <cstdlib>
 #include <intrin.h>
 #include <malloc.h>
 #include "rts_loading_head.h"
@@ -54,13 +56,11 @@ std::int32_t __cdecl rts_crtGetStringTypeA(std::uint32_t, const char*,
         reinterpret_cast<const char*>(source), static_cast<int>(count), nullptr, 0);
     if (wide_count == 0) return 0;
 
-    wchar_t* wide_source;
-    __try {
-        const auto bytes = static_cast<Word>(wide_count) * 2u;
-        wide_source = static_cast<wchar_t*>(_alloca((bytes + 3u) & 0xfffffffcu));
+    const auto bytes = static_cast<Word>(wide_count) * 2u;
+    wchar_t* wide_source = static_cast<wchar_t*>(std::malloc((bytes + 3u) & 0xfffffffcu));
+    auto _free_wide_source = ::nr::make_scope_exit([&]() { std::free(wide_source); });
+    if (wide_source != nullptr) {
         rts_profile_fill_bytes_1001e930(wide_source, 0, bytes);
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wide_source = nullptr;
     }
     if (wide_source == nullptr) return 0;
     const auto second_count = homes[2];
@@ -107,12 +107,8 @@ std::int32_t __cdecl rts_crtGetLocaleInfoW_1002439a(std::uint32_t, std::uint32_t
     const auto length = rts_locale_info_a_import(query_locale, query_type, nullptr, 0);
     if (length == 0) return 0;
 
-    char* buffer;
-    __try {
-        buffer = static_cast<char*>(_alloca((static_cast<Word>(length) + 3u) & 0xfffffffcu));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        buffer = nullptr;
-    }
+    char* buffer = static_cast<char*>(std::malloc((static_cast<Word>(length) + 3u) & 0xfffffffcu));
+    auto _free_buffer = ::nr::make_scope_exit([&]() { std::free(buffer); });
     if (buffer == nullptr) return 0;
     const auto fill_type = homes[1];
     const auto fill_locale = homes[0];
@@ -160,13 +156,9 @@ std::int32_t __cdecl rts_crtGetLocaleInfoA_100244ad(std::uint32_t, std::uint32_t
     const auto length = rts_locale_info_w_import(query_locale, query_type, nullptr, 0);
     if (length == 0) return 0;
 
-    wchar_t* buffer;
-    __try {
-        const auto bytes = static_cast<Word>(length) * 2u;
-        buffer = static_cast<wchar_t*>(_alloca((bytes + 3u) & 0xfffffffcu));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        buffer = nullptr;
-    }
+    const auto bytes = static_cast<Word>(length) * 2u;
+    wchar_t* buffer = static_cast<wchar_t*>(std::malloc((bytes + 3u) & 0xfffffffcu));
+    auto _free_buffer = ::nr::make_scope_exit([&]() { std::free(buffer); });
     if (buffer == nullptr) return 0;
     const auto fill_type = homes[1];
     const auto fill_locale = homes[0];
@@ -219,12 +211,10 @@ __declspec(noinline) std::int32_t __cdecl rts_crtGetStringTypeW_100238a7(
         nullptr, 0, nullptr, nullptr);
     if (byte_count == 0) return 0;
 
-    char* narrow;
-    __try {
-        narrow = static_cast<char*>(_alloca((byte_count + 3u) & 0xfffffffcu));
+    char* narrow = static_cast<char*>(std::malloc((byte_count + 3u) & 0xfffffffcu));
+    auto _free_narrow = ::nr::make_scope_exit([&]() { std::free(narrow); });
+    if (narrow != nullptr) {
         rts_profile_fill_bytes_1001e930(narrow, 0, byte_count);
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        narrow = nullptr;
     }
     if (narrow == nullptr) return 0;
     const auto second_count = homes[2];
@@ -234,18 +224,9 @@ __declspec(noinline) std::int32_t __cdecl rts_crtGetStringTypeW_100238a7(
         reinterpret_cast<const wchar_t*>(second_source), static_cast<int>(second_count),
         narrow, static_cast<int>(byte_count), nullptr, nullptr) == 0) return 0;
 
-    std::uint16_t* types;
-    __try {
-        const U32 native_bytes = (byte_count * 2u + 5u) & 0xfffffffcu;
-        void* const block = _alloca(native_bytes);
-        //100239E1 allocates on four-byte boundaries; the current probe uses sixteen.
-        //Keep the logical type block adjacent to the preceding narrow block.
-        const U32 leading_padding = (0u - native_bytes) & 15u;
-        types = block == nullptr ? nullptr : static_cast<std::uint16_t*>(
-            persistent_detail::add(block, leading_padding));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        types = nullptr;
-    }
+    const U32 native_bytes = (byte_count * 2u + 5u) & 0xfffffffcu;
+    std::uint16_t* types = static_cast<std::uint16_t*>(std::malloc(native_bytes));
+    auto _free_types = ::nr::make_scope_exit([&]() { std::free(types); });
     if (types == nullptr) return 0;
     U32 locale = homes[5];
     if (locale == 0) {

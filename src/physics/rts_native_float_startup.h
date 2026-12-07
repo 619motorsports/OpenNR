@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_native_crt_startup.h"
 #include <cstddef>
@@ -17,9 +18,9 @@ struct RtsFloatDispatch {
     RtsFloatPositive positive;
     RtsFloatConvert convert_again;
 };
-static_assert(sizeof(RtsFloatDispatch) == 24 && offsetof(RtsFloatDispatch, crop_zeros) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(RtsFloatDispatch) == 24 && offsetof(RtsFloatDispatch, crop_zeros) == 4 &&
               offsetof(RtsFloatDispatch, assign) == 8 && offsetof(RtsFloatDispatch, force_decimal) == 12 &&
-              offsetof(RtsFloatDispatch, positive) == 16 && offsetof(RtsFloatDispatch, convert_again) == 20);
+              offsetof(RtsFloatDispatch, positive) == 16 && offsetof(RtsFloatDispatch, convert_again) == 20), "");
 
 extern volatile RtsFloatDispatch rts_float_dispatch;
 extern std::int32_t rts_fdiv_bug;

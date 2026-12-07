@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_resource_partition_rebuild.h"
 
 namespace nr::graphics {
@@ -37,12 +38,12 @@ struct RebuildScratch {
     void* raw_bounds;
     void* next;
 };
-static_assert(sizeof(RebuildScratch) == 44);
-static_assert(offsetof(RebuildScratch, receiver) == 4 && offsetof(RebuildScratch, accepted) == 8);
-static_assert(offsetof(RebuildScratch, count) == 12 && offsetof(RebuildScratch, bounds) == 16);
-static_assert(offsetof(RebuildScratch, records) == 20 && offsetof(RebuildScratch, payload) == 24);
-static_assert(offsetof(RebuildScratch, raw_root) == 28 && offsetof(RebuildScratch, raw_records) == 32);
-static_assert(offsetof(RebuildScratch, raw_bounds) == 36 && offsetof(RebuildScratch, next) == 40);
+NR_ASSERT_LAYOUT_32((sizeof(RebuildScratch) == 44), "");
+NR_ASSERT_LAYOUT_32((offsetof(RebuildScratch, receiver) == 4 && offsetof(RebuildScratch, accepted) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(RebuildScratch, count) == 12 && offsetof(RebuildScratch, bounds) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(RebuildScratch, records) == 20 && offsetof(RebuildScratch, payload) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(RebuildScratch, raw_root) == 28 && offsetof(RebuildScratch, raw_records) == 32), "");
+NR_ASSERT_LAYOUT_32((offsetof(RebuildScratch, raw_bounds) == 36 && offsetof(RebuildScratch, next) == 40), "");
 
 void clear_root(void* resource) {
     auto* root = field<void*>(resource, 0x2bfb2);

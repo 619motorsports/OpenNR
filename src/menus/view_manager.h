@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -20,10 +21,10 @@ struct ViewManager {
     ViewListNode* allocation_cursor;
 };
 #pragma pack(pop)
-static_assert(sizeof(ViewManager) == 0x3A);
-static_assert(offsetof(ViewManager, scale_x) == 0x16);
-static_assert(offsetof(ViewManager, resources) == 0x2A);
-static_assert(offsetof(ViewManager, allocation_cursor) == 0x36);
+NR_ASSERT_LAYOUT_32((sizeof(ViewManager) == 0x3A), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewManager, scale_x) == 0x16), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewManager, resources) == 0x2A), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewManager, allocation_cursor) == 0x36), "");
 
 extern std::uint8_t view_flag_00f72884;
 extern ViewManager* view_manager_00f728a0;

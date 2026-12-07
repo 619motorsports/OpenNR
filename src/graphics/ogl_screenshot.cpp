@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_screenshot.h"
 #include "ogl_framebuffer.h"
 #include "../runtime/rts.h"
@@ -54,12 +55,12 @@ struct ScreenshotFrame {
     std::uint8_t padding[2];
     PapyFile* file;
 };
-static_assert(sizeof(TgaHeader) == 18 && sizeof(ScreenshotFrame) == 0x3034);
-static_assert(offsetof(ScreenshotFrame, blue) == 7 && offsetof(ScreenshotFrame, column) == 8);
-static_assert(offsetof(ScreenshotFrame, height) == 0xC && offsetof(ScreenshotFrame, row) == 0x10);
-static_assert(offsetof(ScreenshotFrame, pixels) == 0x14 && offsetof(ScreenshotFrame, rectangle) == 0x3014);
-static_assert(offsetof(ScreenshotFrame, width) == 0x3018 && offsetof(ScreenshotFrame, header) == 0x301C);
-static_assert(offsetof(ScreenshotFrame, file) == 0x3030);
+NR_ASSERT_LAYOUT_32((sizeof(TgaHeader) == 18 && sizeof(ScreenshotFrame) == 0x3034), "");
+NR_ASSERT_LAYOUT_32((offsetof(ScreenshotFrame, blue) == 7 && offsetof(ScreenshotFrame, column) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(ScreenshotFrame, height) == 0xC && offsetof(ScreenshotFrame, row) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(ScreenshotFrame, pixels) == 0x14 && offsetof(ScreenshotFrame, rectangle) == 0x3014), "");
+NR_ASSERT_LAYOUT_32((offsetof(ScreenshotFrame, width) == 0x3018 && offsetof(ScreenshotFrame, header) == 0x301C), "");
+NR_ASSERT_LAYOUT_32((offsetof(ScreenshotFrame, file) == 0x3030), "");
 
 std::int32_t absolute_difference(std::uint32_t end, std::uint32_t start) {
     const auto difference = end - start;

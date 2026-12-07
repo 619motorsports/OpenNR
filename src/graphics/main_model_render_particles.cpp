@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "main_model_render_particles.h"
 #include "main_model_render_quad_queue.h"
 #include "main_model_render_selection.h"
@@ -351,10 +352,10 @@ struct PrimaryParticle {
     PrimaryParticle* volatile previous;
     PrimaryParticle* volatile neighbors[3];
 };
-static_assert(offsetof(PrimaryParticle, track_flags) == 0xa4);
-static_assert(offsetof(PrimaryParticle, next) == 0xa8);
-static_assert(offsetof(PrimaryParticle, neighbors) == 0xb0);
-static_assert(sizeof(PrimaryParticle) == 0xbc);
+NR_ASSERT_LAYOUT_32((offsetof(PrimaryParticle, track_flags) == 0xa4), "");
+NR_ASSERT_LAYOUT_32((offsetof(PrimaryParticle, next) == 0xa8), "");
+NR_ASSERT_LAYOUT_32((offsetof(PrimaryParticle, neighbors) == 0xb0), "");
+NR_ASSERT_LAYOUT_32((sizeof(PrimaryParticle) == 0xbc), "");
 
 struct PrimaryPool {
     PrimaryParticle* volatile free;
@@ -362,7 +363,7 @@ struct PrimaryPool {
     PrimaryParticle* volatile head;
     PrimaryParticle* volatile tail;
 };
-static_assert(sizeof(PrimaryPool) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(PrimaryPool) == 0x10), "");
 
 #pragma pack(push, 1)
 struct ParticleGeometry {

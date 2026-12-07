@@ -1,7 +1,8 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_archive_close.h"
 
-static_assert(sizeof(void*) == 4);
-static_assert(sizeof(success) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(success) == 4), "");
 
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "wave_voice.h"
 
@@ -11,8 +12,8 @@ struct WaveVoicePoolStorage {
     std::uint32_t stride;
     std::uint8_t entries[0x11400];
 };
-static_assert(offsetof(WaveVoicePoolStorage, entries) == 0x14);
-static_assert(sizeof(WaveVoicePoolStorage) == 0x11414);
+NR_ASSERT_LAYOUT_32((offsetof(WaveVoicePoolStorage, entries) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(WaveVoicePoolStorage) == 0x11414), "");
 
 template <std::uint32_t Stride, class Storage>
 void initialize_wave_pool_links(volatile Storage& storage) {

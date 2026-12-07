@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "tapi_fields.h"
 #include "socket_service.h"
 #include "socket_startup.h"
@@ -61,7 +62,7 @@ void __cdecl dispatch_tapi_call_005c9650(std::uint32_t device, std::uint32_t,
     }
 
     struct LocalStorage { char rate_text[16]; std::uint8_t device_id[0x1000]; } local;
-    static_assert(sizeof(LocalStorage) == 0x1010);
+    NR_ASSERT_LAYOUT_32((sizeof(LocalStorage) == 0x1010), "");
     auto* data = tapi_data(socket);
     write_tapi_field(data, tapi_field::call_handle, device);
     std::memset(local.device_id + 1, 0, sizeof(local.device_id) - 1);

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_EXTENDED_X87)
 #error This unit requires the extended x87 compiler rule.
 #endif
@@ -27,7 +28,7 @@ extern const std::uint8_t track_child_forward_scale_006f410c[4];
 extern const std::uint8_t track_pair_two_006ea450[4];
 
 // This binding has a void-decorated name but returns in ST0.
-long double __cdecl pit_path_wrap_0051700a(std::uint32_t) __asm__(
+long double __cdecl pit_path_wrap_0051700a(std::uint32_t) NR_MSVC_ALIAS(
     "?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 
 using nr::physics::track_field_three_006ea62c;
@@ -715,7 +716,7 @@ Byte *__thiscall path_identity_00527620(Byte *path, Byte *) { return path; }
 #endif
 
 namespace {
-static_assert(sizeof(Word) == sizeof(void *));
+NR_ASSERT_LAYOUT_32((sizeof(Word) == sizeof(void *)), "");
 
 long double __thiscall panic_path_lookahead_00529380(Byte *, Byte *);
 long double __thiscall limp_path_lookahead_00529390(Byte *, Byte *);
@@ -774,7 +775,7 @@ struct PanicPathTable {
   Word methods[27];
   float lookahead;
 };
-static_assert(sizeof(PanicPathTable) == 0x70);
+NR_ASSERT_LAYOUT_32((sizeof(PanicPathTable) == 0x70), "");
 
 // Main 006F4E30 / Server 006F3E30: 27 methods followed by lookahead data.
 const PanicPathTable panic_path_methods_006f3e30 = {

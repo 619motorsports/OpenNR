@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_profile_native_error.h"
 #include "rts_profile_selector.h"
@@ -16,10 +17,10 @@ struct RtsFile {
     volatile std::int32_t buffer_size;
     char* volatile temporary_name;
 };
-static_assert(sizeof(RtsFile) == 32);
-static_assert(offsetof(RtsFile, flags) == 12);
-static_assert(offsetof(RtsFile, descriptor) == 16);
-static_assert(offsetof(RtsFile, temporary_name) == 28);
+NR_ASSERT_LAYOUT_32((sizeof(RtsFile) == 32), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsFile, flags) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsFile, descriptor) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsFile, temporary_name) == 28), "");
 
 extern RtsFile rts_iob_1002c860[20];
 extern char rts_stdin_buffer_10059380[4096];

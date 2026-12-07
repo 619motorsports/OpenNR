@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <winsock2.h>
 
@@ -29,8 +30,8 @@ struct Endpoint {
 struct NetworkWord { volatile std::uint32_t value; };
 #pragma pack(pop)
 
-static_assert(offsetof(Endpoint, name) == 4 && offsetof(Endpoint, socket) == 0x14 &&
-              offsetof(Endpoint, valid) == 0x24 && offsetof(hostent, h_addr_list) == 0xc);
+NR_ASSERT_LAYOUT_32((offsetof(Endpoint, name) == 4 && offsetof(Endpoint, socket) == 0x14 &&
+              offsetof(Endpoint, valid) == 0x24 && offsetof(hostent, h_addr_list) == 0xc), "");
 
 struct TextCleanup {
     Text& text;

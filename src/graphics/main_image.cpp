@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "main_image.h"
 #include "core/crt_curve_math.h"
 #include "core/game_server_phase_service.h"
@@ -938,9 +939,9 @@ struct UnsharedTextureNames {
   const char *format;
   std::uint32_t serial;
 };
-static_assert(offsetof(UnsharedTextureNames, format) == 0x10);
-static_assert(offsetof(UnsharedTextureNames, serial) == 0x14);
-static_assert(sizeof(UnsharedTextureNames) == 0x18);
+NR_ASSERT_LAYOUT_32((offsetof(UnsharedTextureNames, format) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(UnsharedTextureNames, serial) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(UnsharedTextureNames) == 0x18), "");
 static UnsharedTextureNames unshared_texture_names_007553bc = {
     "**no share %d**",
     unshared_texture_names_007553bc.text,

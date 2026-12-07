@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "protocol_stream.h"
 #include "core/game_server_view_selection.h"
 #include "core/native_protocol_strings.h"
@@ -63,15 +64,15 @@ struct Locator {
     const Hierarchy* hierarchy;
 };
 
-static_assert(sizeof(EncodedTypeDescriptor<24>) == 0x20 &&
+NR_ASSERT_LAYOUT_32((sizeof(EncodedTypeDescriptor<24>) == 0x20 &&
               sizeof(EncodedTypeDescriptor<32>) == 0x28 &&
               offsetof(TypeDescriptor, cached_name) == 4 &&
-              offsetof(EncodedTypeDescriptor<24>, encoded_name) == 8);
-static_assert(sizeof(BaseClass) == 0x18 && offsetof(BaseClass, displacement) == 8);
-static_assert(sizeof(Hierarchy) == 0x10 && offsetof(Hierarchy, bases) == 0xc);
-static_assert(sizeof(Locator) == 0x14 && offsetof(Locator, hierarchy) == 0x10);
-static_assert(sizeof(Table) == 8 && offsetof(Table, slots) == 4);
-static_assert(sizeof(BufferTables) == 16 && offsetof(BufferTables, offset_byte_buffer) == 8);
+              offsetof(EncodedTypeDescriptor<24>, encoded_name) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(BaseClass) == 0x18 && offsetof(BaseClass, displacement) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(Hierarchy) == 0x10 && offsetof(Hierarchy, bases) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(Locator) == 0x14 && offsetof(Locator, hierarchy) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(Table) == 8 && offsetof(Table, slots) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(BufferTables) == 16 && offsetof(BufferTables, offset_byte_buffer) == 8), "");
 
 namespace {
 // The shared type_info destructor at 006C821A can free the cached name.

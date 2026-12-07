@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -58,9 +59,9 @@ struct CrtFloatDispatch {
     CrtFloatSlot<CrtFloatSign> nonnegative;
     CrtFloatSlot<CrtFloatFormatter> convert_again;
 };
-static_assert(sizeof(CrtFloatDispatch) == 24 && offsetof(CrtFloatDispatch, trim) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(CrtFloatDispatch) == 24 && offsetof(CrtFloatDispatch, trim) == 4 &&
               offsetof(CrtFloatDispatch, assign) == 8 && offsetof(CrtFloatDispatch, decimal) == 12 &&
-              offsetof(CrtFloatDispatch, nonnegative) == 16 && offsetof(CrtFloatDispatch, convert_again) == 20);
+              offsetof(CrtFloatDispatch, nonnegative) == 16 && offsetof(CrtFloatDispatch, convert_again) == 20), "");
 
 extern volatile CrtFloatDispatch crt_float_dispatch_004335f0;
 extern std::uint32_t volatile crt_decimal_point_00433a4c;

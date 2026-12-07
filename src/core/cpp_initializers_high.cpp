@@ -1,5 +1,6 @@
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#include "../platform/msvc_alias.h"
 #endif
 #include <windows.h>
 
@@ -322,7 +323,7 @@ struct ProfileControlEntry {
   const void *callback;
   Word id;
 };
-static_assert(sizeof(ProfileControlEntry) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(ProfileControlEntry) == 24), "");
 
 struct ProfileCacheDescriptor {
   const char *win_file;
@@ -333,7 +334,7 @@ struct ProfileCacheDescriptor {
   std::uint32_t(__cdecl *on_activate)();
   void(__cdecl *on_deactivate)();
 };
-static_assert(sizeof(ProfileCacheDescriptor) == 28);
+NR_ASSERT_LAYOUT_32((sizeof(ProfileCacheDescriptor) == 28), "");
 
 void __fastcall ui_screen_pop_0(void *self, void *) {
   menus::pop_application_view_005fb000(self, nullptr);

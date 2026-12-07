@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_file_list_selection.h"
 #include "application_profile.h"
 #include <intrin.h>
@@ -99,7 +100,7 @@ __declspec(noinline) std::uint32_t __fastcall refresh_file_list_range_00606020(v
     const Word parent = *reinterpret_cast<const volatile Word*>(self + 0xAu);
     if (parent == 0) return parent;
     struct RangeWords { Word first; Word last; } scratch;
-    static_assert(sizeof(RangeWords) == 8);
+    NR_ASSERT_LAYOUT_32((sizeof(RangeWords) == 8), "");
     const Word table = *reinterpret_cast<const volatile Word*>(self);
     const Word range_method = *reinterpret_cast<const volatile Word*>(table + 0x84u);
     using Range = Word* (__thiscall*)(void*, Word*);

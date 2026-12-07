@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -59,17 +60,17 @@ struct Submission {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(void*) == 4 && sizeof(Bounds) == 0x19 && sizeof(Link) == 8);
-static_assert(sizeof(Record) == 0xd4 && offsetof(Record, bounds) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(Bounds) == 0x19 && sizeof(Link) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(Record) == 0xd4 && offsetof(Record, bounds) == 8 &&
               offsetof(Record, bucket) == 0x24 && offsetof(Record, expired) == 0x2c &&
-              offsetof(Record, count) == 0x30 && offsetof(Record, indices) == 0x34);
-static_assert(sizeof(Sample) == 0x18 && sizeof(Scratch) == 0x23e14 &&
+              offsetof(Record, count) == 0x30 && offsetof(Record, indices) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(Sample) == 0x18 && sizeof(Scratch) == 0x23e14 &&
               offsetof(Scratch, samples) == 0x4000 && offsetof(Scratch, tags) == 0x1c000 &&
               offsetof(Scratch, records) == 0x1d004 && offsetof(Scratch, buckets) == 0x23a04 &&
               offsetof(Scratch, active) == 0x23e04 && offsetof(Scratch, free_head) == 0x23e0c &&
-              offsetof(Scratch, cursor) == 0x23e10);
-static_assert(sizeof(Point) == 0xc && offsetof(Submission, tags) == 0x30 &&
-              offsetof(Submission, bucket) == 0x34);
+              offsetof(Scratch, cursor) == 0x23e10), "");
+NR_ASSERT_LAYOUT_32((sizeof(Point) == 0xc && offsetof(Submission, tags) == 0x30 &&
+              offsetof(Submission, bucket) == 0x34), "");
 
 volatile Word aging_ticks_10042bd0;
 

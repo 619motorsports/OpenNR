@@ -1,11 +1,12 @@
+#include "../platform/msvc_alias.h"
 #include "short_model_decode.h"
 
 #if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
 #error Frame unpacking requires its Clang i386 strict80 profile.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_X87_80();
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr2003::core {
 // Main 006F6F20: the short and full packets share this scale.

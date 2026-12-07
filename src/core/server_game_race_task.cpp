@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_main.h"
 #include "game_server_phases.h"
 #include "game_server_session_configure.h"
@@ -136,8 +137,8 @@ volatile std::uint32_t race_view_start_tick_00755760 = 0x7fffffff;
 
 namespace {
 
-static_assert(sizeof(void *) == 4);
-static_assert(offsetof(core::TaskScheduler, server) == 0x44); // 00F71208
+NR_ASSERT_LAYOUT_32((sizeof(void *) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::TaskScheduler, server) == 0x44), ""); // 00F71208
 
 constexpr unsigned model_count = 48;
 constexpr std::uint32_t model_stride = 0x2214;
@@ -815,7 +816,7 @@ struct ViewText {
       ::_memFree(&references);
   }
 };
-static_assert(sizeof(ViewText) == 0x10 && offsetof(ViewText, data) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ViewText) == 0x10 && offsetof(ViewText, data) == 4), "");
 
 const char race_stack_begin_0074b964[] = "SV";
 const char race_stack_end_0074b968[] = "SV";

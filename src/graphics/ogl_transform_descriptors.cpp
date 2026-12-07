@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_resource_reader_cache.h"
@@ -10,7 +11,7 @@
 #include <intrin.h>
 #include <new>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
+NR_ASSERT_X87_80();
 #pragma STDC FENV_ACCESS ON
 #pragma clang fp contract(off)
 #pragma clang fp reassociate(off)
@@ -102,22 +103,22 @@ struct AnimatedDescriptor {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18);
-static_assert(sizeof(Transform) == 0x84 && offsetof(Transform, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(Transform) == 0x84 && offsetof(Transform, archive) == 8 &&
               offsetof(Transform, flags) == 0x0c && offsetof(Transform, bounds) == 0x10 &&
               offsetof(Transform, transform_view) == 0x2c && offsetof(Transform, delete_view) == 0x30 &&
               offsetof(Transform, child) == 0x40 && offsetof(Transform, translation) == 0x44 &&
               offsetof(Transform, angle) == 0x50 && offsetof(Transform, axis) == 0x54 &&
-              offsetof(Transform, matrix) == 0x60);
-static_assert(sizeof(AnimatedTransform) == 0x90 && offsetof(AnimatedTransform, scalar) == 0x84 &&
-              offsetof(AnimatedTransform, key_count) == 0x88 && offsetof(AnimatedTransform, keys) == 0x8c);
-static_assert(sizeof(TransformDescriptor) == 0x70 && offsetof(TransformDescriptor, name) == 8 &&
+              offsetof(Transform, matrix) == 0x60), "");
+NR_ASSERT_LAYOUT_32((sizeof(AnimatedTransform) == 0x90 && offsetof(AnimatedTransform, scalar) == 0x84 &&
+              offsetof(AnimatedTransform, key_count) == 0x88 && offsetof(AnimatedTransform, keys) == 0x8c), "");
+NR_ASSERT_LAYOUT_32((sizeof(TransformDescriptor) == 0x70 && offsetof(TransformDescriptor, name) == 8 &&
               offsetof(TransformDescriptor, bounds) == 0x0c && offsetof(TransformDescriptor, translation) == 0x3c &&
-              offsetof(TransformDescriptor, euler) == 0x54 && offsetof(TransformDescriptor, child) == 0x6c);
-static_assert(sizeof(AnimatedDescriptor) == 0x7c && offsetof(AnimatedDescriptor, scalar_name) == 0x70 &&
-              offsetof(AnimatedDescriptor, key_count) == 0x74 && offsetof(AnimatedDescriptor, keys) == 0x78);
-static_assert(sizeof(Key) == 0x20 && sizeof(ArchiveKey) == 0x20 &&
-              offsetof(Key, pose) == 4 && offsetof(KeyPose, translation) == 0x10);
+              offsetof(TransformDescriptor, euler) == 0x54 && offsetof(TransformDescriptor, child) == 0x6c), "");
+NR_ASSERT_LAYOUT_32((sizeof(AnimatedDescriptor) == 0x7c && offsetof(AnimatedDescriptor, scalar_name) == 0x70 &&
+              offsetof(AnimatedDescriptor, key_count) == 0x74 && offsetof(AnimatedDescriptor, keys) == 0x78), "");
+NR_ASSERT_LAYOUT_32((sizeof(Key) == 0x20 && sizeof(ArchiveKey) == 0x20 &&
+              offsetof(Key, pose) == 4 && offsetof(KeyPose, translation) == 0x10), "");
 
 struct AnimatedTables {
     const void* deletion[1];
@@ -125,8 +126,8 @@ struct AnimatedTables {
     const void* archive[3];
     const void* primary[17];
 };
-static_assert(sizeof(AnimatedTables) == 0x74 && offsetof(AnimatedTables, transform) == 4 &&
-              offsetof(AnimatedTables, archive) == 0x24 && offsetof(AnimatedTables, primary) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(AnimatedTables) == 0x74 && offsetof(AnimatedTables, transform) == 4 &&
+              offsetof(AnimatedTables, archive) == 0x24 && offsetof(AnimatedTables, primary) == 0x30), "");
 extern const AnimatedTables animated_tables_10066430;
 
 void* allocate(Word size) {

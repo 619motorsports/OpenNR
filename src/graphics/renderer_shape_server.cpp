@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "physics/track_model_descriptor_startup.h"
 #include "physics/track_model_grouping_node.h"
 #include "renderer_clone_methods.h"
@@ -31,12 +32,12 @@ struct ShapeMethods {
   decltype(&query_shape_descriptor_005df180) query;
   decltype(&copy_shape_descriptor_graph_005df1c0) clone;
 };
-static_assert(sizeof(ShapeMethods) == 0x18);
-static_assert(offsetof(ShapeMethods, name) == 4);
-static_assert(offsetof(ShapeMethods, destroy) == 8);
-static_assert(offsetof(ShapeMethods, describe) == 0x0c);
-static_assert(offsetof(ShapeMethods, query) == 0x10);
-static_assert(offsetof(ShapeMethods, clone) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(ShapeMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(ShapeMethods, name) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(ShapeMethods, destroy) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(ShapeMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(ShapeMethods, query) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(ShapeMethods, clone) == 0x14), "");
 extern const ShapeMethods shape_descriptor_table_006f7900;
 
 namespace {
@@ -50,11 +51,11 @@ struct ShapeDescriptor {
   PersistentObject *first;
   PersistentObject *second;
 };
-static_assert(sizeof(ShapeDescriptor) == 0x14);
-static_assert(offsetof(ShapeDescriptor, references) == 4);
-static_assert(offsetof(ShapeDescriptor, name) == 8);
-static_assert(offsetof(ShapeDescriptor, first) == 0x0c);
-static_assert(offsetof(ShapeDescriptor, second) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(ShapeDescriptor) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(ShapeDescriptor, references) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(ShapeDescriptor, name) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(ShapeDescriptor, first) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(ShapeDescriptor, second) == 0x10), "");
 
 #pragma pack(push, 1)
 struct ArchiveMode {
@@ -62,7 +63,7 @@ struct ArchiveMode {
   Word mode;
 };
 #pragma pack(pop)
-static_assert(offsetof(ArchiveMode, mode) == 5);
+NR_ASSERT_LAYOUT_32((offsetof(ArchiveMode, mode) == 5), "");
 } // namespace
 
 const ShapeMethods shape_descriptor_table_006f7900{
@@ -114,7 +115,7 @@ __declspec(noinline) PersistentLoadingInfo **__cdecl
 initialize_shape_registration_005d8340() {
   constexpr auto offset = 0x00f6d3d8u - 0x00760000u;
   using Record = nr::physics::ModelDescriptorRegistration;
-  static_assert(offset + sizeof(Record) <= sizeof(server_zero_state_00760000));
+  NR_ASSERT_LAYOUT_32((offset + sizeof(Record) <= sizeof(server_zero_state_00760000)), "");
   auto *const record =
       reinterpret_cast<Record *>(server_zero_state_00760000 + offset);
   record->name = shape_registration_name_007538ec;

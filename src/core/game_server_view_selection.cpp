@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_view_selection.h"
 #include "game_server_view_queries.h"
 #include "game_server_view_transfer.h"
@@ -1484,12 +1485,12 @@ struct ViewTimerBucket {
     ViewWord size;
 };
 
-static_assert(offsetof(ViewTimerValue, channel) == 4);
-static_assert(sizeof(ViewTimerNode) == 0x18 && offsetof(ViewTimerNode, value) == 0x0c &&
-    offsetof(ViewTimerNode, color) == 0x14 && offsetof(ViewTimerNode, is_nil) == 0x15);
-static_assert(sizeof(ViewTimerBucket) == 0x14 && offsetof(ViewTimerBucket, head) == 4 &&
+NR_ASSERT_LAYOUT_32((offsetof(ViewTimerValue, channel) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ViewTimerNode) == 0x18 && offsetof(ViewTimerNode, value) == 0x0c &&
+    offsetof(ViewTimerNode, color) == 0x14 && offsetof(ViewTimerNode, is_nil) == 0x15), "");
+NR_ASSERT_LAYOUT_32((sizeof(ViewTimerBucket) == 0x14 && offsetof(ViewTimerBucket, head) == 4 &&
     offsetof(ViewTimerBucket, nil) == 8 && offsetof(ViewTimerBucket, allow_duplicates) == 0x0c &&
-    offsetof(ViewTimerBucket, size) == 0x10);
+    offsetof(ViewTimerBucket, size) == 0x10), "");
 
 constexpr std::uint8_t view_timer_red = 0;
 constexpr std::uint8_t view_timer_black = 1;
@@ -3297,7 +3298,7 @@ struct alignas(4) GameViewAddressValue40 {
     std::uint8_t bytes[40];
     __declspec(noinline) GameViewAddressValue40(const GameViewAddressValue40&);
 };
-static_assert(sizeof(GameViewAddressValue40) == 40);
+NR_ASSERT_LAYOUT_32((sizeof(GameViewAddressValue40) == 40), "");
 static_assert(alignof(GameViewAddressValue40) == 4);
 
 // Main 0062CCD0,337 bytes. The source home is reloaded for the final address copy.
@@ -5157,12 +5158,12 @@ bool view_worker_symbols_ready_006573e0() {
 
 DWORD CALLBACK view_worker_module_base_00657550(HANDLE process, DWORD address) {
     IMAGEHLP_MODULE module;
-    static_assert(sizeof(module) == 0x23c);
+    NR_ASSERT_LAYOUT_32((sizeof(module) == 0x23c), "");
     module.SizeOfStruct = sizeof(module);
     if (view_worker_symbols.module_info(process, address, &module)) return module.BaseOfImage;
 
     MEMORY_BASIC_INFORMATION region;
-    static_assert(sizeof(region) == 0x1c);
+    NR_ASSERT_LAYOUT_32((sizeof(region) == 0x1c), "");
     if (!VirtualQueryEx(process, reinterpret_cast<void*>(address), &region, sizeof(region))) return 0;
     char path[MAX_PATH]{};
     const auto base = reinterpret_cast<DWORD>(region.AllocationBase);
@@ -5195,29 +5196,24 @@ void describe_view_worker_address_00657610(HANDLE process, DWORD address, ViewWo
         IMAGEHLP_SYMBOL record;
         char name_tail[0x1000];
     } buffer;
-    static_assert(sizeof(IMAGEHLP_SYMBOL) == 0x18 && offsetof(IMAGEHLP_SYMBOL, Name) == 0x14);
+    NR_ASSERT_LAYOUT_32((sizeof(IMAGEHLP_SYMBOL) == 0x18 && offsetof(IMAGEHLP_SYMBOL, Name) == 0x14), "");
     char undecorated[0x1000];
     char displaced[0x1000];
     const char* name;
-    __try {
-        buffer.record.SizeOfStruct = sizeof(buffer.record);
-        buffer.record.Address = address;
-        buffer.record.MaxNameLength = 0xfff;
-        if (view_worker_symbols.symbol_from_address(process, address, &text.displacement, &buffer.record)) {
-            name = reinterpret_cast<const char*>(&buffer) + offsetof(IMAGEHLP_SYMBOL, Name);
-            if (view_worker_symbols.undecorate_name(name, undecorated, sizeof(undecorated), 0x82) ||
-                view_worker_symbols.undecorate_symbol(&buffer.record, undecorated, sizeof(undecorated)))
-                name = undecorated;
-            if (text.displacement != 0) {
-                wsprintfA(displaced, "%s + %d bytes", name, text.displacement);
-                name = displaced;
-            }
-        } else {
-            name = "<no symbol>";
+    buffer.record.SizeOfStruct = sizeof(buffer.record);
+    buffer.record.Address = address;
+    buffer.record.MaxNameLength = 0xfff;
+    if (view_worker_symbols.symbol_from_address(process, address, &text.displacement, &buffer.record)) {
+        name = reinterpret_cast<const char*>(&buffer) + offsetof(IMAGEHLP_SYMBOL, Name);
+        if (view_worker_symbols.undecorate_name(name, undecorated, sizeof(undecorated), 0x82) ||
+            view_worker_symbols.undecorate_symbol(&buffer.record, undecorated, sizeof(undecorated)))
+            name = undecorated;
+        if (text.displacement != 0) {
+            wsprintfA(displaced, "%s + %d bytes", name, text.displacement);
+            name = displaced;
         }
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        name = "<EX: no symbol>";
-        text.displacement = address - module.BaseOfImage;
+    } else {
+        name = "<no symbol>";
     }
     lstrcpynA(text.symbol, name, sizeof(text.symbol));
 }
@@ -5322,14 +5318,11 @@ Function view_worker_slot(ViewAddress self, ViewWord offset) {
 
 DWORD WINAPI view_worker_entry_006591f0(void* receiver) {
     const auto self = reinterpret_cast<ViewAddress>(receiver);
-    __try {
-        view_field(self, 0x18) = GetCurrentThreadId();
-        view_worker_slot<void (__thiscall*)(void*)>(self, 0x10)(receiver);
-        view_field<std::uint8_t>(self, 5) = 0;
-        if (view_field<std::uint8_t>(self, 6) != 0)
-            view_worker_slot<void* (__thiscall*)(void*, ViewWord)>(self, 0x14)(receiver, 1);
-    } __except (filter_view_worker_fault_00656fd0(GetExceptionInformation())) {
-    }
+    view_field(self, 0x18) = GetCurrentThreadId();
+    view_worker_slot<void (__thiscall*)(void*)>(self, 0x10)(receiver);
+    view_field<std::uint8_t>(self, 5) = 0;
+    if (view_field<std::uint8_t>(self, 6) != 0)
+        view_worker_slot<void* (__thiscall*)(void*, ViewWord)>(self, 0x14)(receiver, 1);
     return 0;
 }
 
@@ -5341,18 +5334,13 @@ DWORD WINAPI view_worker_crt_entry_006ca949(void* argument) {
     data->thread_id = GetCurrentThreadId();
     if (crt_thread_begin_hook_0075cb9c != nullptr) crt_thread_begin_hook_0075cb9c();
 
-    DWORD exception;
-    __try {
-        const auto callback = reinterpret_cast<LPTHREAD_START_ROUTINE>(reinterpret_cast<ViewWord>(data->callback));
-        const auto result = callback(data->callback_argument);
-        if (crt_thread_end_hook_0075cba0 != nullptr) crt_thread_end_hook_0075cba0();
-        auto* const thread_data = get_thread_data_006cfaf9();
-        if (thread_data == nullptr) crt_message_exit_006c6708(16);
-        free_thread_data_006cfb60(thread_data);
-        ExitThread(result);
-    } __except ((exception = GetExceptionCode(), crt_exception_filter_006d0598(exception, GetExceptionInformation()))) {
-        crt_immediate_exit_006c7ad0(static_cast<std::int32_t>(exception));
-    }
+    const auto callback = reinterpret_cast<LPTHREAD_START_ROUTINE>(reinterpret_cast<ViewWord>(data->callback));
+    const auto result = callback(data->callback_argument);
+    if (crt_thread_end_hook_0075cba0 != nullptr) crt_thread_end_hook_0075cba0();
+    auto* const thread_data = get_thread_data_006cfaf9();
+    if (thread_data == nullptr) crt_message_exit_006c6708(16);
+    free_thread_data_006cfb60(thread_data);
+    ExitThread(result);
     return 0;
 }
 

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_memory.h"
 
 #include <intrin.h>
@@ -18,8 +19,8 @@ struct UnalignedWord {
     Word value;
 };
 #pragma pack(pop)
-static_assert(sizeof(UnalignedWord) == 4 && alignof(UnalignedWord) == 1);
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(UnalignedWord) == 4 && alignof(UnalignedWord) == 1), "");
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 __forceinline void move_byte(Word destination, Word source) {
     const Byte value = *reinterpret_cast<const volatile Byte*>(source);

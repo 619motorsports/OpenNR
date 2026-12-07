@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_initialization.h"
 #include "track_links.h"
 #include "core/x87_trig.h"
@@ -31,7 +32,7 @@ using nr2003::core::binding_subtract_float;
 
 using Word = std::uint32_t;
 using Index = std::int32_t;
-static_assert(sizeof(void*) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
 
 constexpr Word segment_stride = 0x1550;
 constexpr Word band_stride = 0x48;
@@ -167,7 +168,7 @@ struct Bounds {
     float x[8];
     float y[8];
 };
-static_assert(sizeof(Bounds) == 0x44 && offsetof(Bounds, y) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x44 && offsetof(Bounds, y) == 0x24), "");
 
 struct OverlapScratch {
     void* volatile allocation;
@@ -176,8 +177,8 @@ struct OverlapScratch {
     Bounds candidate_bounds;
     Bounds current_bounds;
 };
-static_assert(offsetof(OverlapScratch, candidate_bounds) == 0x0c &&
-              offsetof(OverlapScratch, current_bounds) == 0x50);
+NR_ASSERT_LAYOUT_32((offsetof(OverlapScratch, candidate_bounds) == 0x0c &&
+              offsetof(OverlapScratch, current_bounds) == 0x50), "");
 
 __forceinline void publish_link(void* volatile& allocation, Word segment) {
     // Re-read the allocation slot after each store through it.

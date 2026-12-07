@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_result_native_construction.h"
 #include "recording_session_results.h"
 #include "session_results_table.h"
@@ -19,7 +20,7 @@ struct SessionResultBaseMethods {
     decltype(&menus::DefaultResultSink::accept_0041b3d0) accept;
     decltype(&menus::pure_call_006c4ac0) pure_call[11];
 };
-static_assert(sizeof(SessionResultBaseMethods) == 88);
+NR_ASSERT_LAYOUT_32((sizeof(SessionResultBaseMethods) == 88), "");
 
 // Main 006ECC20.
 const SessionResultBaseMethods session_result_base_table_006ecc20{

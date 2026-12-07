@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_socket_release.h"
 #include "tapi_identity.h"
 
@@ -14,8 +15,8 @@ HANDLE serial_handle(std::uint8_t* data, std::uint32_t offset) {
 
 }
 
-static_assert(sizeof(COMMTIMEOUTS) == 20);
-static_assert(sizeof(DCB) == 28);
+NR_ASSERT_LAYOUT_32((sizeof(COMMTIMEOUTS) == 20), "");
+NR_ASSERT_LAYOUT_32((sizeof(DCB) == 28), "");
 
 // NR2003.exe 005CAEF0, 133 bytes. Retain the captured record for both restores, then reload before close and reporting.
 std::int32_t __cdecl restore_serial_socket_005caef0(SocketObject* socket) {

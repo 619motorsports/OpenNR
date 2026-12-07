@@ -27,7 +27,11 @@ const void* pair_at(const void* pointer, i32 link) {
     return offset(pointer, multiply(link, 8));
 }
 volatile VorbisInfo* info_at(VorbisInfo* pointer, i32 link) {
+#if defined(_WIN32) && !defined(_WIN64)
     return reinterpret_cast<volatile VorbisInfo*>(offset(pointer, multiply(link, 32)));
+#else
+    return static_cast<volatile VorbisInfo*>(&pointer[link]);
+#endif
 }
 // The next low word precedes the current low word; the high words follow.
 Pair raw_difference(const void* offsets, i32 link) {
@@ -51,15 +55,15 @@ Pair data_bits(const void* offsets, const void* data_offsets, i32 link) {
 
 extern "C" {
 // Native 10001B20..10001B27 and 10001B30..10001B37.
-i32 __cdecl ov_streams(VorbisFile* file) {
+i32 NR_VF_CDECL ov_streams(VorbisFile* file) {
     return static_cast<volatile VorbisFile*>(file)->links;
 }
-i32 __cdecl ov_seekable(VorbisFile* file) {
+i32 NR_VF_CDECL ov_seekable(VorbisFile* file) {
     return static_cast<volatile VorbisFile*>(file)->seekable;
 }
 
 // Native 10001B40..10001C8B: qword numerator store, real floor, then _ftol.
-i32 __cdecl ov_bitrate(VorbisFile* file, i32 link) {
+i32 NR_VF_CDECL ov_bitrate(VorbisFile* file, i32 link) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     if (state->ready_state < 2) return -131;
     const i32 links = state->links;
@@ -96,11 +100,11 @@ i32 __cdecl ov_bitrate(VorbisFile* file, i32 link) {
             return static_cast<i32>(truncate_extended_10003300(rounded));
         }
         const auto* info = info_at(state->info, link);
-        i32 bitrate = info->bitrate_nominal;
+        i32 bitrate = static_cast<i32>(info->bitrate_nominal);
         if (bitrate > 0) return bitrate;
-        bitrate = info->bitrate_upper;
+        bitrate = static_cast<i32>(info->bitrate_upper);
         if (bitrate <= 0) return -1;
-        const i32 lower = info->bitrate_lower;
+        const i32 lower = static_cast<i32>(info->bitrate_lower);
         if (lower <= 0) return bitrate;
         // ADD wraps before the signed division; overflow is not repaired.
         return add(bitrate, lower) / 2;
@@ -108,7 +112,7 @@ i32 __cdecl ov_bitrate(VorbisFile* file, i32 link) {
 }
 
 // Native 10001C90..10001CF3: unordered samptrack compares equal to zero.
-i32 __cdecl ov_bitrate_instant(VorbisFile* file) {
+i32 NR_VF_CDECL ov_bitrate_instant(VorbisFile* file) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     const i32 link = state->seekable ? state->current_link : 0;
     if (state->ready_state < 2) return -131;
@@ -118,16 +122,21 @@ i32 __cdecl ov_bitrate_instant(VorbisFile* file) {
     const Extended bits = state->bittrack;
     const Extended sample_count = state->samptrack;
     const i32 result = static_cast<i32>(truncate_extended_10003300(rate * (bits / sample_count) + 0.5L));
+#if defined(_WIN32) && !defined(_WIN64)
     auto* fields = words(file);
     fields[26] = 0; // Native low bittrack, low samptrack, then their high words.
     fields[28] = 0;
     fields[27] = 0;
     fields[29] = 0;
+#else
+    state->bittrack = 0.0;
+    state->samptrack = 0.0;
+#endif
     return result;
 }
 
 // Native 10001D00..10001D32: retry clamping, not a ready-state check.
-i32 __cdecl ov_serialnumber(VorbisFile* file, i32 link) {
+i32 NR_VF_CDECL ov_serialnumber(VorbisFile* file, i32 link) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     for (;;) {
         const i32 links = state->links;
@@ -146,7 +155,7 @@ i32 __cdecl ov_serialnumber(VorbisFile* file, i32 link) {
 }
 
 // Native 10001D40..10001DAB: all-links intentionally discards every high word.
-i64 __cdecl ov_raw_total(VorbisFile* file, i32 link) {
+i64 NR_VF_CDECL ov_raw_total(VorbisFile* file, i32 link) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     if (state->ready_state < 2 || !state->seekable || link >= state->links) return -131;
     if (link >= 0) return signed_pair(raw_difference(state->offsets, link));
@@ -157,7 +166,7 @@ i64 __cdecl ov_raw_total(VorbisFile* file, i32 link) {
 }
 
 // Native 10001DB0..10001E12: unlike raw_total, this sum retains both words.
-i64 __cdecl ov_pcm_total(VorbisFile* file, i32 link) {
+i64 NR_VF_CDECL ov_pcm_total(VorbisFile* file, i32 link) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     if (state->ready_state < 2 || !state->seekable || link >= state->links) return -131;
     if (link >= 0) return signed_pair(load_pair(pair_at(state->pcm_lengths, link)));
@@ -170,7 +179,7 @@ i64 __cdecl ov_pcm_total(VorbisFile* file, i32 link) {
 }
 
 // Native 10001E20..10001EA4: each recursive sum is rounded through a qword.
-Extended __cdecl ov_time_total(VorbisFile* file, i32 link) {
+Extended NR_VF_CDECL ov_time_total(VorbisFile* file, i32 link) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     if (state->ready_state < 2 || !state->seekable || link >= state->links) return -131.0L;
     if (link >= 0) {
@@ -188,19 +197,27 @@ Extended __cdecl ov_time_total(VorbisFile* file, i32 link) {
 }
 
 // Native 10002C90..10002CA9 and 10002CB0..10002CC9: EDX:EAX returns.
-i64 __cdecl ov_raw_tell(VorbisFile* file) {
+i64 NR_VF_CDECL ov_raw_tell(VorbisFile* file) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     if (state->ready_state < 2) return -131;
+#if defined(_WIN32) && !defined(_WIN64)
     return signed_pair(load_pair(offset(file, 8)));
+#else
+    return state->offset;
+#endif
 }
-i64 __cdecl ov_pcm_tell(VorbisFile* file) {
+i64 NR_VF_CDECL ov_pcm_tell(VorbisFile* file) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     if (state->ready_state < 2) return -131;
+#if defined(_WIN32) && !defined(_WIN64)
     return signed_pair(load_pair(offset(file, 80)));
+#else
+    return state->pcm_offset;
+#endif
 }
 
 // Native 10002CD0..10002D9A: backwards selection; unseekable uses info[-1].
-Extended __cdecl ov_time_tell(VorbisFile* file) {
+Extended NR_VF_CDECL ov_time_tell(VorbisFile* file) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     i32 link = -1;
     Pair pcm_base{0, 0};
@@ -215,41 +232,69 @@ Extended __cdecl ov_time_tell(VorbisFile* file) {
             pcm_base = subtract_pair(pcm_base, load_pair(pair_at(state->pcm_lengths, link)));
             const Extended duration = ov_time_total(file, link);
             time_base = static_cast<double>(static_cast<Extended>(time_base) - duration);
+#if defined(_WIN32) && !defined(_WIN64)
             const u32 pcm_high = words(offset(file, 80))[1];
             if (static_cast<i32>(pcm_high) > static_cast<i32>(pcm_base.high)) break;
             if (pcm_high == pcm_base.high && words(offset(file, 80))[0] >= pcm_base.low) break;
+#else
+            const u32 pcm_high = words(&file->pcm_offset)[1];
+            if (static_cast<i32>(pcm_high) > static_cast<i32>(pcm_base.high)) break;
+            if (pcm_high == pcm_base.high && words(&file->pcm_offset)[0] >= pcm_base.low) break;
+#endif
             link = sub(link, 1);
         }
     }
     // Native loads pcm low, info pointer, then pcm high.
+#if defined(_WIN32) && !defined(_WIN64)
     const u32 pcm_low = words(offset(file, 80))[0];
     auto* infos = state->info;
     const u32 pcm_high = words(offset(file, 80))[1];
+#else
+    const u32 pcm_low = words(&file->pcm_offset)[0];
+    auto* infos = state->info;
+    const u32 pcm_high = words(&file->pcm_offset)[1];
+#endif
     const Extended delta = signed_pair(subtract_pair({pcm_low, pcm_high}, pcm_base));
     return delta / static_cast<Extended>(info_at(infos, link)->rate) + static_cast<Extended>(time_base);
 }
 
 // Native 10002DA0..10002DD9 and 10002DE0..10002E19.
-VorbisInfo* __cdecl ov_info(VorbisFile* file, i32 link) {
+VorbisInfo* NR_VF_CDECL ov_info(VorbisFile* file, i32 link) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     if (!state->seekable) return state->info;
     if (link < 0) {
         if (state->ready_state < 3) return state->info;
         const i32 current = state->current_link;
+#if defined(_WIN32) && !defined(_WIN64)
         return reinterpret_cast<VorbisInfo*>(offset(state->info, multiply(current, 32)));
+#else
+        return &state->info[current];
+#endif
     }
     if (link >= state->links) return nullptr;
+#if defined(_WIN32) && !defined(_WIN64)
     return reinterpret_cast<VorbisInfo*>(offset(state->info, multiply(link, 32)));
+#else
+    return &state->info[link];
+#endif
 }
-VorbisComment* __cdecl ov_comment(VorbisFile* file, i32 link) {
+VorbisComment* NR_VF_CDECL ov_comment(VorbisFile* file, i32 link) {
     auto* state = static_cast<volatile VorbisFile*>(file);
     if (!state->seekable) return state->comments;
     if (link < 0) {
         if (state->ready_state < 3) return state->comments;
         const i32 current = state->current_link;
+#if defined(_WIN32) && !defined(_WIN64)
         return reinterpret_cast<VorbisComment*>(offset(state->comments, multiply(current, 16)));
+#else
+        return &state->comments[current];
+#endif
     }
     if (link >= state->links) return nullptr;
+#if defined(_WIN32) && !defined(_WIN64)
     return reinterpret_cast<VorbisComment*>(offset(state->comments, multiply(link, 16)));
+#else
+    return &state->comments[link];
+#endif
 }
 }

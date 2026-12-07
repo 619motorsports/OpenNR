@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "record_controller.h"
 #include "record_bank_insertion.h"
 #include "communication.h"
@@ -51,7 +52,7 @@ namespace nr2003::network {
 #pragma pack(push, 1)
 struct RecordControllerWord { volatile std::uint32_t value; };
 #pragma pack(pop)
-static_assert(sizeof(RecordControllerWord) == 4 && alignof(RecordControllerWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(RecordControllerWord) == 4 && alignof(RecordControllerWord) == 1), "");
 
 void __fastcall reset_record_controller_input_00540320(std::uint8_t* outer, void*) {
     *reinterpret_cast<volatile std::uint8_t*>(outer + 0x451) = 0;
@@ -231,7 +232,7 @@ namespace nr2003::network {
 #pragma pack(push, 1)
 struct ControllerFinishWord { volatile std::uint32_t value; };
 #pragma pack(pop)
-static_assert(sizeof(ControllerFinishWord) == 4 && alignof(ControllerFinishWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ControllerFinishWord) == 4 && alignof(ControllerFinishWord) == 1), "");
 
 std::int32_t __cdecl controller_stage_thunk_005672e0() {
     return record_controller_stage_0055a730();
@@ -277,7 +278,7 @@ namespace nr2003::network {
 #pragma pack(push, 1)
 struct ControllerNoticeWord { volatile std::uint32_t value; };
 #pragma pack(pop)
-static_assert(sizeof(ControllerNoticeWord) == 4 && alignof(ControllerNoticeWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ControllerNoticeWord) == 4 && alignof(ControllerNoticeWord) == 1), "");
 
 bool __cdecl controller_recording_active_00501850() {
     if (*static_cast<volatile std::uint8_t*>(&nr::physics::default_model_ready_00b8f15c) == 0) return false;

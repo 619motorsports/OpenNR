@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "ogl_fp_startup.h"
 #include "ogl_small_lifetime.h"
 
@@ -15,9 +16,9 @@ struct OglDecimalDigits {
     char digits[24];
 };
 #pragma pack(pop)
-static_assert(sizeof(OglStrflt) == 16 && offsetof(OglStrflt, digits) == 12);
-static_assert(sizeof(OglExtended10) == 10 && sizeof(OglExtendedSlot) == 12 && sizeof(OglExtended12) == 12);
-static_assert(sizeof(OglDecimalDigits) == 28 && offsetof(OglDecimalDigits, digits) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(OglStrflt) == 16 && offsetof(OglStrflt, digits) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglExtended10) == 10 && sizeof(OglExtendedSlot) == 12 && sizeof(OglExtended12) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglDecimalDigits) == 28 && offsetof(OglDecimalDigits, digits) == 4), "");
 extern std::uint32_t ogl_decimal_point_10072bb0;
 extern const double ogl_float_zero_10067440;
 extern const char ogl_exponent_template_10067448[6];

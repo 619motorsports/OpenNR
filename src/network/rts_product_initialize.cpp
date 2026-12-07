@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_product_startup.h"
 #include "physics/rts_profile_native_error.h"
 #include <Windows.h>
@@ -13,7 +14,7 @@ void* __fastcall initialize_product_version_100146d0(void* receiver) {
         volatile UINT length;
         char path[260];
     } frame;
-    static_assert(sizeof(Frame) == 0x110 && offsetof(Frame, path) == 12);
+    NR_ASSERT_LAYOUT_32((sizeof(Frame) == 0x110 && offsetof(Frame, path) == 12), "");
     if (::GetModuleFileNameA(nullptr, frame.path, 260) == 0)
         return receiver;
     frame.path[259] = 0;

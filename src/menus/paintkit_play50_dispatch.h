@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "paintkit_play50_router.h"
 
@@ -36,12 +37,12 @@ struct Dispatch {
     const DispatchVtable* vtable;
 };
 
-static_assert(sizeof(void*) == sizeof(Word));
-static_assert(sizeof(Subscriber) == 4 && offsetof(Dispatch, vtable) == 0);
-static_assert(offsetof(DispatchVtable, send) == 0x10 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
+NR_ASSERT_LAYOUT_32((sizeof(Subscriber) == 4 && offsetof(Dispatch, vtable) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(DispatchVtable, send) == 0x10 &&
               offsetof(DispatchVtable, subscribe) == 0x14 &&
               offsetof(DispatchVtable, unsubscribe) == 0x18 &&
-              offsetof(DispatchVtable, resourceSize) == 0x20);
+              offsetof(DispatchVtable, resourceSize) == 0x20), "");
 
 Subscriber* createPluginLoader();
 bool initializePluginLoader(Subscriber* loader, Dispatch* parent);

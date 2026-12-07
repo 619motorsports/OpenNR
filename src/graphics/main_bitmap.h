@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "main_image.h"
 
@@ -22,11 +23,11 @@ struct BitmapInfo {
     std::uint8_t unknown_14[20];
 };
 #pragma pack(pop)
-static_assert(sizeof(BitmapFileHeader) == 14);
-static_assert(offsetof(BitmapFileHeader, pixel_offset) == 10);
-static_assert(sizeof(BitmapInfo) == 40);
-static_assert(offsetof(BitmapInfo, bits) == 14);
-static_assert(offsetof(BitmapInfo, compression) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(BitmapFileHeader) == 14), "");
+NR_ASSERT_LAYOUT_32((offsetof(BitmapFileHeader, pixel_offset) == 10), "");
+NR_ASSERT_LAYOUT_32((sizeof(BitmapInfo) == 40), "");
+NR_ASSERT_LAYOUT_32((offsetof(BitmapInfo, bits) == 14), "");
+NR_ASSERT_LAYOUT_32((offsetof(BitmapInfo, compression) == 16), "");
 
 std::uint32_t __cdecl read_bitmap_header_005d5af0(PapyFile*, BitmapFileHeader*);
 std::uint32_t __cdecl read_bitmap_info_005d5b60(PapyFile*, BitmapInfo*);

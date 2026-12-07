@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "task_state_exchange.h"
 
 #include <intrin.h>
@@ -706,8 +707,8 @@ struct BackgroundSnapshot {
   std::uint8_t driver_flag, has_position;
 };
 #pragma pack(pop)
-static_assert(sizeof(BackgroundSnapshot) == 25 &&
-              offsetof(BackgroundSnapshot, driver_state) == 19);
+NR_ASSERT_LAYOUT_32((sizeof(BackgroundSnapshot) == 25 &&
+              offsetof(BackgroundSnapshot, driver_state) == 19), "");
 
 // Server 0059D8D0 refreshes the interface pointer before each field read.
 void __cdecl read_background_state_0059d8d0(void **output, std::uint32_t) {
@@ -823,7 +824,7 @@ constexpr Registration gameStates[]{
      release_replay_edits_005089f0},
     {"lockedstNewlyEjectedPlayers", read_ejected_players_0059d820},
 };
-static_assert(sizeof(gameStates) / sizeof(gameStates[0]) == 30);
+NR_ASSERT_LAYOUT_32((sizeof(gameStates) / sizeof(gameStates[0]) == 30), "");
 
 } // namespace
 
@@ -1087,7 +1088,7 @@ void __cdecl read_ejected_players_0059dd10(void **output,
     const unsigned long *rows;
     std::int32_t count;
   };
-  static_assert(sizeof(QueueView) == 8);
+  NR_ASSERT_LAYOUT_32((sizeof(QueueView) == 8), "");
   const auto clear = *reinterpret_cast<const volatile std::uint8_t *>(argument);
   QueueView view;
   game_background_bind_queue_0074daf8(5, &view);
@@ -1444,7 +1445,7 @@ constexpr Registration gameStates[]{
      release_replay_edits_00508ee0},
     {"lockedstNewlyEjectedPlayers", read_ejected_players_0059dd10},
 };
-static_assert(sizeof(gameStates) / sizeof(gameStates[0]) == 30);
+NR_ASSERT_LAYOUT_32((sizeof(gameStates) / sizeof(gameStates[0]) == 30), "");
 
 } // namespace
 

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if defined(NR2003_SERVER_FOREGROUND)
 #include "core/session_model_geometry.h"
 #else
@@ -9,7 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 
-static_assert(sizeof(void *) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void *) == 4), "");
 
 #pragma runtime_checks("", off)
 
@@ -37,17 +38,17 @@ struct DiagnosticConfiguration {
   std::uint32_t length;
   std::uint32_t capacity;
 };
-static_assert(sizeof(DiagnosticConfiguration) == 0x10);
-static_assert(offsetof(DiagnosticConfiguration, tag) == 0 &&
+NR_ASSERT_LAYOUT_32((sizeof(DiagnosticConfiguration) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(DiagnosticConfiguration, tag) == 0 &&
               offsetof(DiagnosticConfiguration, path) == 4 &&
               offsetof(DiagnosticConfiguration, length) == 8 &&
-              offsetof(DiagnosticConfiguration, capacity) == 0xC);
+              offsetof(DiagnosticConfiguration, capacity) == 0xC), "");
 
 #if defined(NR2003_SERVER_FOREGROUND)
 constexpr auto diagnostic_offset = 0x00f9bf28u - 0x00760000u;
-static_assert(diagnostic_offset % alignof(DiagnosticConfiguration) == 0 &&
+NR_ASSERT_LAYOUT_32((diagnostic_offset % alignof(DiagnosticConfiguration) == 0 &&
               diagnostic_offset + sizeof(DiagnosticConfiguration) <=
-                  sizeof(server_zero_state_00760000));
+                  sizeof(server_zero_state_00760000)), "");
 constexpr auto *diagnostic_home = server_zero_state_00760000 + diagnostic_offset;
 #else
 constexpr auto *diagnostic_home = menus::diagnostic_configuration_00f9ceb8;
@@ -87,24 +88,15 @@ __declspec(noinline) void __fastcall initialize_diagnostic_configuration(
 // CRT row 3543: init consumes the ambient ECX; registration returns the
 // registrar's EAX and leaves the registered callback in ECX.
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) void __cdecl cpp_initializer_006568b0() {
-#else
-__declspec(naked) void __cdecl cpp_initializer_00656da0() {
-#endif
-  __asm {
-    push ecx
-    call initialize_diagnostic_configuration
-    pop ecx
-#if defined(NR2003_SERVER_FOREGROUND)
-    push offset clear_diagnostic_006568f0
-    call register_exit_006c4a50
-#else
-    push offset clear_diagnostic_00656de0
-    call register_exit_006c4f40
-#endif
-    pop ecx
-    ret
-  }
+void __cdecl cpp_initializer_006568b0() {
+  initialize_diagnostic_configuration(0);
+  register_exit_006c4a50(clear_diagnostic_006568f0);
 }
+#else
+void __cdecl cpp_initializer_00656da0() {
+  initialize_diagnostic_configuration(0);
+  register_exit_006c4f40(clear_diagnostic_00656de0);
+}
+#endif
 } // namespace nr2003::server or nr2003::core
 #pragma runtime_checks("", restore)

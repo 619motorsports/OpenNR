@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "platform_input.h"
 
 #define DIRECTINPUT_VERSION 0x0700
@@ -21,9 +22,9 @@ extern std::uint8_t main_zero_state_00761000[0x84f000];
 namespace {
 volatile std::uint32_t& word(std::uintptr_t base, unsigned offset) { return *reinterpret_cast<volatile std::uint32_t*>(base + offset); }
 
-static_assert(sizeof(DIEFFECT) == 0x38);
-static_assert(sizeof(DICONDITION) == 0x18);
-static_assert(sizeof(DICONSTANTFORCE) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(DIEFFECT) == 0x38), "");
+NR_ASSERT_LAYOUT_32((sizeof(DICONDITION) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(DICONSTANTFORCE) == 4), "");
 
 // Main 006F5214 and Server 006F4214 each hold this scale.
 const float effect_scale = 10000.0f;

@@ -1,11 +1,12 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "tapi_teardown.h"
 
 namespace nr2003::network {
 
-static_assert(offsetof(SocketDispatch, ready) == 0x3C);
-static_assert(offsetof(SocketDispatch, send) == 0x40);
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, ready) == 0x3C), "");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, send) == 0x40), "");
 extern std::uintptr_t tapi_answer_api_00f9da24;
 extern const char tapi_answer_name_006fe884[11];
 extern const char tapi_server_identity_007538e0[21];

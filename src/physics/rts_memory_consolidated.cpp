@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_memory_profiles.h"
 #include "rts_profile_native_error.h"
 #include "rts_native_scan.h"
@@ -11,7 +12,7 @@ namespace nr::physics {
 using namespace nr2003::core;
 
 // RTS 10025320. The thirteen slots are read-only pointers.
-static_assert(sizeof(RtsUnsignedProfileTable) == 13 * sizeof(void*));
+NR_ASSERT_LAYOUT_32((sizeof(RtsUnsignedProfileTable) == 13 * sizeof(void*)), "");
 extern "C" const RtsUnsignedProfileTable rts_unsigned_profile_table_10025320{
     &rts_unsigned_delete_1000cd40,
     &SeriesProfileValue::initialize_rts_100127b0,

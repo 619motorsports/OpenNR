@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_boolean_memory_profile.h"
 #include "rts_cache_profile.h"
 #include "rts_profile_native_error.h"
@@ -9,7 +10,7 @@ using namespace nr2003::core;
 using nr2003::network::rts_format_buffer_100166e0;
 
 // RTS 10025354. The thirteen slots are read-only pointers.
-static_assert(sizeof(RtsBooleanProfileTable) == 13 * sizeof(void*));
+NR_ASSERT_LAYOUT_32((sizeof(RtsBooleanProfileTable) == 13 * sizeof(void*)), "");
 extern "C" const RtsBooleanProfileTable rts_boolean_profile_table_10025354{
     &rts_boolean_delete_1000cd10,
     &SeriesProfileValue::initialize_rts_100127b0,

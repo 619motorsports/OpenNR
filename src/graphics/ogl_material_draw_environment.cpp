@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_material_draw.h"
 #include <Windows.h>
 #include <GL/gl.h>
@@ -9,7 +10,7 @@ using GetCameraPositionFn = const float* (__thiscall*)(void*);
 
 template<class To, class From>
 inline To bit_copy(const From& src) {
-    static_assert(sizeof(To) == sizeof(From));
+    NR_ASSERT_LAYOUT_32((sizeof(To) == sizeof(From)), "");
     To dst{};
     std::memcpy(&dst, &src, sizeof(To));
     return dst;

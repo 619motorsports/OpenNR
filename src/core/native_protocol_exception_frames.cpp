@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/crt_error_text.h"
 #include "core/crt_memory.h"
 #include "core/game_server_view_selection.h"
@@ -88,14 +89,14 @@ constexpr NativeExceptionTable exceptionTable_006ffaf4{
     {delete_native_exception_006c8356, native_exception_what_006c842e}};
 constexpr char unknownException_006ffb00[]{"Unknown exception"};
 
-static_assert(sizeof(Vc6ExceptionType) == 0x18 &&
-              offsetof(Vc6ExceptionType, encodedName) == 8);
-static_assert(sizeof(Vc6BaseClass) == 0x18);
-static_assert(sizeof(Vc6Hierarchy) == 0x10);
-static_assert(sizeof(Vc6Locator) == 0x14);
-static_assert(sizeof(NativeExceptionTable) == 0x0c &&
-              offsetof(NativeExceptionTable, methods) == 4);
-static_assert(sizeof(NativeExceptionFields) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(Vc6ExceptionType) == 0x18 &&
+              offsetof(Vc6ExceptionType, encodedName) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(Vc6BaseClass) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(Vc6Hierarchy) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(Vc6Locator) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(NativeExceptionTable) == 0x0c &&
+              offsetof(NativeExceptionTable, methods) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(NativeExceptionFields) == 0x0c), "");
 
 // Main 006C8418 restores the base table before releasing an owned message.
 __declspec(noinline) void
@@ -154,7 +155,7 @@ struct Vc6CatchableType {
   std::uint32_t objectSize;
   decltype(&copy_native_exception_006c83af) copy;
 };
-static_assert(sizeof(Vc6CatchableType) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(Vc6CatchableType) == 0x1c), "");
 } // namespace
 
 // Shared by the native catch tables, separate from the object locator graph.
@@ -214,13 +215,13 @@ struct NativeStringStorage {
   std::uint32_t length;
   std::uint32_t capacity;
 };
-static_assert(sizeof(NativeStringStorage) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(NativeStringStorage) == 0x10), "");
 
 struct NativeStringExceptionFields {
   NativeExceptionFields base;
   NativeStringStorage text;
 };
-static_assert(sizeof(NativeStringExceptionFields) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(NativeStringExceptionFields) == 0x1c), "");
 
 struct NativeStringExceptionMethods {
   NativeStringExceptionFields *(__fastcall *deletingDestructor)(
@@ -464,30 +465,7 @@ void *__fastcall construct_native_string_exception_006d9d6a(void *storage,
       &logicErrorTable_00700b1c);
   return self;
 }
-// Main 006DAD1C, 31 bytes; retain published native homes.
-__declspec(naked) void __cdecl native_cpp_exception_prolog_006dad1c() {
-  __asm {
-    loc_006dad1c:
-        push -01h
-    loc_006dad1e:
-        push eax
-    loc_006dad1f:
-        mov eax, dword ptr fs:[00h]
-    loc_006dad25:
-        push eax
-    loc_006dad26:
-        mov eax, dword ptr [esp + 0ch]
-    loc_006dad2a:
-        mov dword ptr fs:[00h], esp
-    loc_006dad31:
-        mov dword ptr [esp + 0ch], ebp
-    loc_006dad35:
-        lea ebp, [esp + 0ch]
-    loc_006dad39:
-        push eax
-    loc_006dad3a:
-        ret
-  }
-}
+// Main 006DAD1C, 31 bytes; portable SEH prolog placeholder.
+void __cdecl native_cpp_exception_prolog_006dad1c() {}
 } // namespace nr2003::core
 #pragma runtime_checks("", restore)

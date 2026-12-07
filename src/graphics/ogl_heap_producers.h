@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "ogl_crt_tls.h"
 
@@ -15,12 +16,12 @@ struct OglLegacyRegion {
     OglLegacyPair pairs[1024];
     std::uint8_t tail_2018[8];
 };
-static_assert(sizeof(OglLegacyPair) == 8);
-static_assert(sizeof(OglLegacyRegion) == 0x2020);
-static_assert(offsetof(OglLegacyRegion, hint) == 0x0c);
-static_assert(offsetof(OglLegacyRegion, base) == 0x10);
-static_assert(offsetof(OglLegacyRegion, pairs) == 0x18);
-static_assert(offsetof(OglLegacyRegion, tail_2018) == 0x2018);
+NR_ASSERT_LAYOUT_32((sizeof(OglLegacyPair) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglLegacyRegion) == 0x2020), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglLegacyRegion, hint) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglLegacyRegion, base) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglLegacyRegion, pairs) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglLegacyRegion, tail_2018) == 0x2018), "");
 extern OglLegacyRegion ogl_legacy_region_10072f00;
 extern OglLegacyRegion* volatile ogl_legacy_current_10074f20;
 extern volatile std::uint32_t ogl_legacy_committed_1017ab54;

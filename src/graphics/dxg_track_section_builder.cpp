@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts_startup.h"
 
 #include <cstddef>
@@ -85,15 +86,15 @@ struct SectionBuilder {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(ListNode) == 0x0c && offsetof(ListNode, payload) == 8);
-static_assert(sizeof(List) == 0x10 && offsetof(List, count) == 8);
-static_assert(sizeof(EventValue) == 0x0c && offsetof(EventValue, source) == 8);
-static_assert(sizeof(EventTree) == 0x14 && offsetof(EventTree, sentinel) == 4);
-static_assert(sizeof(SectionBuilder) == 0x49 && offsetof(SectionBuilder, samples) == 0x04 &&
+NR_ASSERT_LAYOUT_32((sizeof(ListNode) == 0x0c && offsetof(ListNode, payload) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(List) == 0x10 && offsetof(List, count) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(EventValue) == 0x0c && offsetof(EventValue, source) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(EventTree) == 0x14 && offsetof(EventTree, sentinel) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(SectionBuilder) == 0x49 && offsetof(SectionBuilder, samples) == 0x04 &&
               offsetof(SectionBuilder, components) == 0x14 && offsetof(SectionBuilder, events) == 0x24 &&
               offsetof(SectionBuilder, cursor) == 0x38 && offsetof(SectionBuilder, has_overlap) == 0x3c &&
               offsetof(SectionBuilder, preceding_sample) == 0x3d &&
-              offsetof(SectionBuilder, current_sample) == 0x41 && offsetof(SectionBuilder, association) == 0x45);
+              offsetof(SectionBuilder, current_sample) == 0x41 && offsetof(SectionBuilder, association) == 0x45), "");
 
 Byte sample_allocator_guard_100dc18d;
 Byte component_allocator_guard_100dc18e;

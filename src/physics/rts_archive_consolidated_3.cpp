@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_archive_file.h"
 #include "../menus/rts_streaming_source.h"
 #include "rts_archive_key_tree.h"
@@ -16,8 +17,8 @@ struct DecodeScratch {
     volatile std::uint32_t remaining;
     std::uint8_t decoder[0x3134];
 };
-static_assert(sizeof(DecodeScratch) == 0x3144);
-static_assert(offsetof(DecodeScratch, decoder) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(DecodeScratch) == 0x3144), "");
+NR_ASSERT_LAYOUT_32((offsetof(DecodeScratch, decoder) == 0x10), "");
 }
 
 // rts.dll 10003B50, 67 bytes. The clamped read does not replace the caller's count word.

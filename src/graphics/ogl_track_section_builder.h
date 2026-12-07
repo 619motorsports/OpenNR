@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -52,18 +53,18 @@ struct OglTrackSectionBuilder {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(OglTrackListNode) == 0x0c && offsetof(OglTrackListNode, payload) == 8);
-static_assert(sizeof(OglTrackList) == 0x10 && offsetof(OglTrackList, count) == 8);
-static_assert(sizeof(OglTrackTree) == 0x14 && offsetof(OglTrackTree, end) == 4);
-static_assert(sizeof(OglTrackTreeEntry) == 0x0c && offsetof(OglTrackTreeEntry, descriptor) == 8);
-static_assert(offsetof(OglTrackSectionBuilder, sections) == 4);
-static_assert(offsetof(OglTrackSectionBuilder, components) == 0x14);
-static_assert(offsetof(OglTrackSectionBuilder, tree) == 0x24);
-static_assert(offsetof(OglTrackSectionBuilder, cursor) == 0x38);
-static_assert(offsetof(OglTrackSectionBuilder, previous_section) == 0x3d);
-static_assert(offsetof(OglTrackSectionBuilder, current_section) == 0x41);
-static_assert(offsetof(OglTrackSectionBuilder, context) == 0x45);
-static_assert(sizeof(OglTrackSectionBuilder) == 0x49); // next stack record begins at +0x50
+NR_ASSERT_LAYOUT_32((sizeof(OglTrackListNode) == 0x0c && offsetof(OglTrackListNode, payload) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglTrackList) == 0x10 && offsetof(OglTrackList, count) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglTrackTree) == 0x14 && offsetof(OglTrackTree, end) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglTrackTreeEntry) == 0x0c && offsetof(OglTrackTreeEntry, descriptor) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTrackSectionBuilder, sections) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTrackSectionBuilder, components) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTrackSectionBuilder, tree) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTrackSectionBuilder, cursor) == 0x38), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTrackSectionBuilder, previous_section) == 0x3d), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTrackSectionBuilder, current_section) == 0x41), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglTrackSectionBuilder, context) == 0x45), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglTrackSectionBuilder) == 0x49), ""); // next stack record begins at +0x50
 
 // ECX is the raw record. The unused EDX argument keeps all six inputs on the stack (RET 18h).
 // After construction neither the record nor its embedded list/tree sentinels can be moved.

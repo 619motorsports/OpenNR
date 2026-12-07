@@ -272,9 +272,25 @@ def bind(source, objcopy, output, module='main'):
     sections, symbols = coff(original)
     selected = lambda name: [symbol for symbol in symbols.values() if symbol[0] == name]
     entry, = selected(entry_name)
-    scope, = selected(scope_name)
     if entry[2] <= 0 or entry[1] or entry[3] != 32 or entry[4] != 2:
         raise ValueError(f'Missing canonical {module} entry definition.')
+    if not selected(scope_name):
+        # Portable non-SEH entry: rename any present import bindings (e.g. GetVersion) and pass through.
+        present_bindings = {k: v for k, v in bindings.items() if selected(k)}
+        if present_bindings:
+            bound = rename_object(source, objcopy, output, present_bindings)
+        else:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_bytes(original)
+            bound = original
+        manifest = {'module': module, 'source': str(source), 'source_sha256': hashlib.sha256(original).hexdigest(),
+                    'output_sha256': hashlib.sha256(bound).hexdigest(),
+                    'native_entry': native_entry, 'bindings': present_bindings,
+                    'same_compiled_section_bytes': True, 'scope_view_published': False,
+                    'scope': 'Portable non-SEH entry object.'}
+        output.with_suffix('.binding.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        return
+    scope, = selected(scope_name)
     code = sections[entry[2] - 1][2]
     # Native notification reads through this exact passed frame geometry.
     if code[:6] != bytes.fromhex('558bec6aff68') or code[10:11] != b'\x68' or code[15:29] != bytes.fromhex('64a1000000005064892500000000'):

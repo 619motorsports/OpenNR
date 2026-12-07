@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "pixels.h"
 #include "runtime/rts.h"
@@ -41,7 +42,7 @@ constexpr unsigned child_surface = 0xc;
 struct SurfaceDescription {
     Word format, type, usage, pool, size, multisample, width, height;
 };
-static_assert(sizeof(SurfaceDescription) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(SurfaceDescription) == 0x20), "");
 
 template<class T> T load(const void* object, unsigned offset) {
     T value;
@@ -70,20 +71,20 @@ struct RenderToSurfaceTable {
     Int (__stdcall* on_lost_device)(void*);
     Int (__stdcall* on_reset_device)(void*);
 };
-static_assert(sizeof(RenderToSurfaceTable) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(RenderToSurfaceTable) == 0x24), "");
 
 struct RenderToSurfaceDescription {
     Word width, height, format;
     Int depth_stencil;
     Word depth_stencil_format;
 };
-static_assert(sizeof(RenderToSurfaceDescription) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(RenderToSurfaceDescription) == 0x14), "");
 
 struct SurfaceViewport {
     Word x, y, width, height;
     float min_z, max_z;
 };
-static_assert(sizeof(SurfaceViewport) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(SurfaceViewport) == 0x18), "");
 
 struct RenderToSurface {
     const RenderToSurfaceTable* table;
@@ -99,13 +100,13 @@ struct RenderToSurface {
     Word state_block;
     SurfaceViewport viewport;
 };
-static_assert(sizeof(RenderToSurface) == 0x54 &&
+NR_ASSERT_LAYOUT_32((sizeof(RenderToSurface) == 0x54 &&
               offsetof(RenderToSurface, references) == 0x04 &&
               offsetof(RenderToSurface, device) == 0x08 &&
               offsetof(RenderToSurface, description) == 0x0c &&
               offsetof(RenderToSurface, scratch_render_target) == 0x20 &&
               offsetof(RenderToSurface, destination) == 0x30 &&
-              offsetof(RenderToSurface, state_block) == 0x38);
+              offsetof(RenderToSurface, state_block) == 0x38), "");
 
 extern const RenderToSurfaceTable dxg_render_to_surface_table_1009b4b8;
 

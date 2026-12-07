@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -17,12 +18,12 @@ struct StartupImage {
     char* name;
     std::int32_t frame_count;
 };
-static_assert(sizeof(StartupImage) == 0x18);
-static_assert(offsetof(StartupImage, references) == 4);
-static_assert(offsetof(StartupImage, frames) == 8);
-static_assert(offsetof(StartupImage, surface) == 0x0c);
-static_assert(offsetof(StartupImage, name) == 0x10);
-static_assert(offsetof(StartupImage, frame_count) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(StartupImage) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupImage, references) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupImage, frames) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupImage, surface) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupImage, name) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupImage, frame_count) == 0x14), "");
 
 std::int32_t __fastcall decode_startup_stp_005d7650(StartupImage*, void*, const char*, PapyFile*);
 std::uint32_t __cdecl load_startup_image_path_005d3590(const char*, StartupImage* volatile*);

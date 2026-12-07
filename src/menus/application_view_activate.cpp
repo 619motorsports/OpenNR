@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "application_view_session.h"
 #include "view_registry_geometry.h"
 #include "view_registry_renderer.h"
@@ -33,7 +34,7 @@ __declspec(noinline) std::uint32_t __cdecl activate_application_view_005fb070() 
         std::uint32_t format, width_bits, requested_height, requested_width;
         std::uint32_t logical_width, logical_height, low, high;
     };
-    static_assert(sizeof(Packet) == 32);
+    NR_ASSERT_LAYOUT_32((sizeof(Packet) == 32), "");
     volatile Packet packet;
     packet.logical_width = 800;
     packet.logical_height = 600;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 
 namespace {
@@ -21,7 +22,7 @@ constexpr std::uint32_t command_flags[] = {
     0x01000, 0x09000, 0x00200, 0x00200, 0x00200, 0x01200, 0x00001, 0x00001,
     0x09200, 0x09200, 0x01000, 0x01000, 0x01000, 0x49249, 0x09008,
 };
-static_assert(sizeof(command_flags) / sizeof(*command_flags) == command_count);
+NR_ASSERT_LAYOUT_32((sizeof(command_flags) / sizeof(*command_flags) == command_count), "");
 
 bool command_enabled(std::uint32_t command, std::int32_t phase) {
     const auto bit = (3u * static_cast<std::uint32_t>(phase)) & 31u;

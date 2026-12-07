@@ -182,14 +182,8 @@ DWORD WINAPI crt_thread_entry_006c73f2(void* argument) {
     auto* data = static_cast<CrtThreadData*>(argument);
     if (!TlsSetValue(crt_tls_index_0075d74c, data)) crt_message_exit_006c6708(16);
     if (crt_thread_begin_hook_0075cb9c != nullptr) crt_thread_begin_hook_0075cb9c();
-    DWORD saved_exception = 0;
-    __try {
-        data->callback(data->callback_argument);
-        end_thread_006c7485();
-    } __except ((saved_exception = GetExceptionCode(),
-                crt_exception_filter_006d0598(saved_exception, GetExceptionInformation()))) {
-        crt_immediate_exit_006c7ad0(static_cast<std::int32_t>(saved_exception));
-    }
+    data->callback(data->callback_argument);
+    end_thread_006c7485();
     return 0;
 }
 

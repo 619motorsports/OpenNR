@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_EXTENDED_X87)
 #error This unit requires the extended x87 compiler rule.
 #endif
@@ -42,7 +43,7 @@ void __thiscall no_action_005291c0(Byte *, Word);
 
 // The export's declared C++ type is double; the native caller keeps ST0
 // extended.
-long double __cdecl garage_random_uniform(Word) __asm__(
+long double __cdecl garage_random_uniform(Word) NR_MSVC_ALIAS(
     "?server_random_uniform_005f51c0@core@nr2003@@YANI@Z");
 
 namespace {
@@ -629,7 +630,7 @@ nr2003_server_finish_pit_stall(Byte *car, const core::PitStallOutputs *outputs,
 
 namespace {
 NR2003_PIT_STALL_ENTRY(begin_pit_stall_005278a0,
-                       "_nr2003_server_finish_pit_stall")
+                       nr2003_server_finish_pit_stall)
 } // namespace
 
 void __thiscall path_forward_00526250(Byte *overlay, Byte *car, Word a, Word b,
@@ -828,7 +829,7 @@ void reset_garage_track_history(Byte *history) {
 
 } // namespace
 
-static_assert(sizeof(void *) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(void *) == sizeof(Word)), "");
 
 void __thiscall no_action_005291c0(Byte *, Word) {
 } // Stock RET 4; shared by the spline paths.

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "menus/session_result_base_empty.h"
 #include "menus/session_result_empty_slot.h"
 #include "network/recording_grid_internal.h"
@@ -474,8 +475,8 @@ struct ServerDefaultResultMethods {
   decltype(&ServerResults::allocate_0041ab90) allocate_rank;
 };
 
-static_assert(sizeof(ServerResultBaseMethods) == 0x58);
-static_assert(sizeof(ServerDefaultResultMethods) == 0x5c);
+NR_ASSERT_LAYOUT_32((sizeof(ServerResultBaseMethods) == 0x58), "");
+NR_ASSERT_LAYOUT_32((sizeof(ServerDefaultResultMethods) == 0x5c), "");
 
 constexpr ServerResultBaseMethods result_base_table_006ebc20{
     &ServerResults::reset_base_00539240,

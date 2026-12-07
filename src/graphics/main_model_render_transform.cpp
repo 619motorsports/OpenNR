@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "main_model_render_transform.h"
 #include "main_model_render_preparation.h"
 #include "core/game_server_track_initialize.h"
@@ -21,7 +22,7 @@ void __cdecl write_track_position_005f53e0(void*, const void*);
 #else
 namespace nr2003::network {
 namespace render_transform_abi {
-long double __cdecl wrap(std::uint32_t) __asm__("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
+long double __cdecl wrap(std::uint32_t) NR_MSVC_ALIAS("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 }
 #endif
 
@@ -93,7 +94,7 @@ struct Scratch {
     float direction[3];
     std::uint8_t converted[0x58];
 };
-static_assert(offsetof(Scratch, converted) == 0x2c && sizeof(Scratch) == 0x84);
+NR_ASSERT_LAYOUT_32((offsetof(Scratch, converted) == 0x2c && sizeof(Scratch) == 0x84), "");
 }
 
 // Main 00564BE0 / Server 005646F0 clamp four projected wheel heights.

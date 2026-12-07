@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -11,10 +12,10 @@ struct RtsStartupFrame {
     volatile char tokens[128];
     volatile char command[1024];
 };
-static_assert(sizeof(RtsStartupFrame) == 0x584);
-static_assert(offsetof(RtsStartupFrame, arguments) == 4);
-static_assert(offsetof(RtsStartupFrame, tokens) == 0x104);
-static_assert(offsetof(RtsStartupFrame, command) == 0x184);
+NR_ASSERT_LAYOUT_32((sizeof(RtsStartupFrame) == 0x584), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsStartupFrame, arguments) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsStartupFrame, tokens) == 0x104), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsStartupFrame, command) == 0x184), "");
 
 extern void* volatile rts_runtime_handle_1004ea44;
 extern volatile std::uint8_t rts_runtime_mmx_1004d294;

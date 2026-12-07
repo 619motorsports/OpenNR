@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_resource_reader_cache.h"
@@ -10,7 +11,7 @@
 #include <intrin.h>
 #include <new>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
+NR_ASSERT_X87_80();
 #pragma STDC FENV_ACCESS ON
 #pragma clang fp contract(off)
 #pragma clang fp reassociate(off)
@@ -59,22 +60,22 @@ struct BillboardDescriptor {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(Vector) == 0x0c);
-static_assert(sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18);
-static_assert(sizeof(Billboard) == 0x4c && offsetof(Billboard, references) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(Vector) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(Billboard) == 0x4c && offsetof(Billboard, references) == 4 &&
               offsetof(Billboard, archive) == 8 && offsetof(Billboard, flags) == 0x0c &&
               offsetof(Billboard, bounds) == 0x10 && offsetof(Billboard, translation) == 0x2c &&
               offsetof(Billboard, axis) == 0x38 && offsetof(Billboard, has_axis) == 0x44 &&
-              offsetof(Billboard, child) == 0x48);
-static_assert(sizeof(BillboardDescriptor) == 0x70 && offsetof(BillboardDescriptor, bounds) == 0x0c &&
+              offsetof(Billboard, child) == 0x48), "");
+NR_ASSERT_LAYOUT_32((sizeof(BillboardDescriptor) == 0x70 && offsetof(BillboardDescriptor, bounds) == 0x0c &&
               offsetof(BillboardDescriptor, translation) == 0x3c && offsetof(BillboardDescriptor, axis) == 0x54 &&
-              offsetof(BillboardDescriptor, child) == 0x6c);
+              offsetof(BillboardDescriptor, child) == 0x6c), "");
 
 struct BillboardTables {
     const void* archive[2];
     const void* primary[17];
 };
-static_assert(sizeof(BillboardTables) == 0x4c && offsetof(BillboardTables, primary) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(BillboardTables) == 0x4c && offsetof(BillboardTables, primary) == 8), "");
 extern const BillboardTables billboard_tables_100664a8;
 
 constexpr float minimum_axis_squared_100664a4 = 0x1.4f8b58p-17f;

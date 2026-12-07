@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_background.h"
 
 #include <cstddef>
@@ -70,10 +71,10 @@ struct ViewRecord {
     char name[64];
     char secondary_text[32];
 };
-static_assert(offsetof(ViewRecord, car_number) == 0x0c);
-static_assert(offsetof(ViewRecord, name) == 0x10);
-static_assert(offsetof(ViewRecord, secondary_text) == 0x50);
-static_assert(sizeof(ViewRecord) == 0x70);
+NR_ASSERT_LAYOUT_32((offsetof(ViewRecord, car_number) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewRecord, name) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewRecord, secondary_text) == 0x50), "");
+NR_ASSERT_LAYOUT_32((sizeof(ViewRecord) == 0x70), "");
 
 #pragma pack(push, 1)
 struct PackedWord { std::uint32_t value; };

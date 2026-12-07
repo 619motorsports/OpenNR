@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "audio_channel_lifetime.h"
 
@@ -11,14 +12,14 @@ struct AudioRegistrationNodePool {
     std::uint32_t bytes;
     std::uint32_t stride;
 };
-static_assert(offsetof(AudioRegistrationNodePool, head) == 0x3000);
-static_assert(offsetof(AudioRegistrationNodePool, begin) == 0x3004);
-static_assert(offsetof(AudioRegistrationNodePool, bytes) == 0x3008);
-static_assert(offsetof(AudioRegistrationNodePool, stride) == 0x300c);
-static_assert(sizeof(AudioRegistrationNodePool) == 0x3010);
+NR_ASSERT_LAYOUT_32((offsetof(AudioRegistrationNodePool, head) == 0x3000), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRegistrationNodePool, begin) == 0x3004), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRegistrationNodePool, bytes) == 0x3008), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRegistrationNodePool, stride) == 0x300c), "");
+NR_ASSERT_LAYOUT_32((sizeof(AudioRegistrationNodePool) == 0x3010), "");
 struct AudioReferenceRingNode { void* payload; AudioReferenceRingNode* next; };
-static_assert(offsetof(AudioReferenceRingNode, next) == 4);
-static_assert(sizeof(AudioReferenceRingNode) == 8);
+NR_ASSERT_LAYOUT_32((offsetof(AudioReferenceRingNode, next) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(AudioReferenceRingNode) == 8), "");
 
 inline void initialize_audio_reference_ring(AudioReferenceRingNode (&ring)[64],
     AudioReferenceRingNode* volatile& head, AudioReferenceRingNode* volatile& tail) {

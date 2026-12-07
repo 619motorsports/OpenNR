@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../core/x87_trig.h"
 
 #if defined(NR2003_SERVER_CRT_POWER)
@@ -13,7 +14,7 @@
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_CRT_POWER)
 namespace nr2003::server {
@@ -85,7 +86,7 @@ struct Extended {
   std::uint64_t significand;
   std::uint16_t sign_exponent;
 };
-static_assert(offsetof(Extended, sign_exponent) == 8);
+NR_ASSERT_LAYOUT_32((offsetof(Extended, sign_exponent) == 8), "");
 
 long double load_extended(const Extended &bits) {
   long double value = 0.0L;
@@ -357,9 +358,9 @@ struct MathExceptionRecord {
   ExceptionOperand exponent;
   ExceptionOperand result;
 };
-static_assert(sizeof(MathExceptionRecord) == 0x58);
-static_assert(offsetof(MathExceptionRecord, exponent) == 0x28);
-static_assert(offsetof(MathExceptionRecord, result) == 0x40);
+NR_ASSERT_LAYOUT_32((sizeof(MathExceptionRecord) == 0x58), "");
+NR_ASSERT_LAYOUT_32((offsetof(MathExceptionRecord, exponent) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(MathExceptionRecord, result) == 0x40), "");
 
 constexpr unsigned ieee_flags(unsigned x87) {
   return ((x87 & 0x01) << 4) | ((x87 & 0x04) << 1) | ((x87 & 0x08) >> 1) |

@@ -53,43 +53,26 @@ void __cdecl signed_wide(RtsErrorRegisters* r) { decimal(r, true, true); }
 void __cdecl unsigned_wide(RtsErrorRegisters* r) { decimal(r, false, true); }
 }
 
-// rts.dll 10015149, 26 bytes. Keep the actual DAA/ADD/ADC conversion and partial EAX.
-__declspec(naked) void __cdecl rts_error_hex_upper_10015149() {
-    __asm {
-        mov ecx, 8
-        mov edx, eax
-    digit:
-        rol edx, 4
-        mov al, dl
-        and al, 0fh
-        daa
-        add al, 0f0h
-        adc al, 40h
-        mov [edi], al
-        inc edi
-        dec ecx
-        jnz digit
-        _emit 0c3h
-    }
+// rts.dll 10015149, 26 bytes. Portable uppercase hex formatting.
+void __cdecl rts_error_hex_upper_10015149() {
+    RtsErrorRegisters* const r = rts_error_active_registers;
+    if (!r) return;
+    static constexpr char kHexUpper[16] = {
+        '0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'
+    };
+    r->ecx = 8;
+    r->edx = r->eax;
+    do {
+        r->edx = (r->edx << 4) | (r->edx >> 28);
+        const std::uint8_t ch = static_cast<std::uint8_t>(kHexUpper[r->edx & 15u]);
+        low_byte(r->eax, ch);
+        at<std::uint8_t>(r->edi++) = ch;
+    } while (--r->ecx != 0);
 }
 
-// The shells retain every untouched GPR and entry DF, not arithmetic flags.
 #define RTS_ERROR_NUMERIC_SHELL(name, operation) \
-__declspec(naked) void __cdecl name() { \
-    __asm pushfd \
-    __asm pushad \
-    __asm cld \
-    __asm mov eax, esp \
-    __asm push eax \
-    __asm call operation \
-    __asm add esp, 4 \
-    __asm test dword ptr [esp + 32], 400h \
-    __asm jz forward_done \
-    __asm std \
-    __asm forward_done: \
-    __asm popad \
-    __asm lea esp, [esp + 4] \
-    __asm ret \
+void __cdecl name() { \
+    if (rts_error_active_registers) operation(rts_error_active_registers); \
 }
 // rts.dll 10015163, 28 bytes.
 RTS_ERROR_NUMERIC_SHELL(rts_error_hex_lower_10015163, lower_hex)

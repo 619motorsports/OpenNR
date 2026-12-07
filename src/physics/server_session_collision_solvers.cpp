@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/model_frame_lookups.h"
 #include "core/session_model_geometry.h"
 #include "physics/session_collision_contacts.h"
@@ -55,7 +56,7 @@ __forceinline const T& field(const void* base, std::ptrdiff_t offset) {
 
 template <class To, class From>
 __forceinline To bit_copy(From src) {
-    static_assert(sizeof(To) == sizeof(From));
+    NR_ASSERT_LAYOUT_32((sizeof(To) == sizeof(From)), "");
     To dst{};
     std::memcpy(&dst, &src, sizeof(dst));
     return dst;

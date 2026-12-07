@@ -57,7 +57,7 @@ inline double call_pair_braking(void* model, void* other, std::uint32_t value) {
 }
 
 // NR2003.exe 0052B120, 365 bytes. Preserve the rounded scratch value and the final extended maximum.
-void __cdecl track_pair_limit_0052b120(void* input_model, void* input_other, std::uint32_t value) {
+double __cdecl track_pair_limit_0052b120(void* input_model, void* input_other, std::uint32_t value) {
     auto* model = static_cast<std::uint8_t*>(input_model);
     auto* other = static_cast<std::uint8_t*>(input_other);
 
@@ -108,7 +108,6 @@ void __cdecl track_pair_limit_0052b120(void* input_model, void* input_other, std
         result = limit_val;
     }
 
-    // ABI: void-declared helper returns live floating-point value in x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 }

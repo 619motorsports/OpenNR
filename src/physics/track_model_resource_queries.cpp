@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_model_resource_queries.h"
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "track_model_resources.h"
@@ -7,7 +8,7 @@ namespace {
 #pragma pack(push, 1)
 struct ModelResourceSlot { void* volatile value; };
 #pragma pack(pop)
-static_assert(sizeof(ModelResourceSlot) == 4 && alignof(ModelResourceSlot) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ModelResourceSlot) == 4 && alignof(ModelResourceSlot) == 1), "");
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)

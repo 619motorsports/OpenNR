@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <Windows.h>
 #include <cstddef>
@@ -10,8 +11,8 @@ struct ProtocolBlowfishSeed {
     DWORD round_keys[18];
     DWORD boxes[4][256];
 };
-static_assert(offsetof(ProtocolBlowfishSeed, boxes) == 0x48);
-static_assert(sizeof(ProtocolBlowfishSeed) == 4168);
+NR_ASSERT_LAYOUT_32((offsetof(ProtocolBlowfishSeed, boxes) == 0x48), "");
+NR_ASSERT_LAYOUT_32((sizeof(ProtocolBlowfishSeed) == 4168), "");
 
 // Main 006FD050..006FE098. Blowfish seeds from the hexadecimal digits of pi.
 constexpr ProtocolBlowfishSeed protocol_blowfish_seed_006fd050 = {

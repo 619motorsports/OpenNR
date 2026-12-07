@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_public_compressed.h"
 
 namespace nr::physics {
@@ -41,8 +42,8 @@ __declspec(noinline) void __cdecl rts_implode_fill_10015e70(void* output, std::u
 // rts.dll 10015EE0, 123 bytes. Capture both carry BYTES after the output callback.
 __declspec(noinline) void __cdecl rts_implode_flush_10015ee0(void* work) {
     struct Scratch { std::uint8_t padding[3]; volatile std::uint8_t carry; volatile std::uint32_t count; } scratch;
-    static_assert(sizeof(Scratch) == 8);
-    static_assert(offsetof(Scratch, carry) == 3);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 8), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, carry) == 3), "");
     scratch.count = 0x800;
     auto* buffer = add(work, 0x1fca);
     auto* data = field<void*>(work, 0x9b0);

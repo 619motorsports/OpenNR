@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "renderer_texture_image.h"
 #include "core/x87_trig.h"
 #include "menus/bff_input.h"
@@ -37,7 +38,7 @@ struct MipHeader {
 
 template<class T> struct PackedCell { T value; };
 #pragma pack(pop)
-static_assert(sizeof(MipHeader) == 32 && offsetof(MipHeader, mip_bias) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(MipHeader) == 32 && offsetof(MipHeader, mip_bias) == 0x18), "");
 
 template<class T> volatile T& image_field(void* image, unsigned offset) {
     return reinterpret_cast<volatile PackedCell<T>*>(static_cast<std::uint8_t*>(image) + offset)->value;

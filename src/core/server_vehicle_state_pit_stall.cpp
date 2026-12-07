@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_EXTENDED_X87)
 #error This unit requires the extended x87 compiler rule.
 #endif
@@ -20,9 +21,9 @@ using nr::physics::track_one_006e97d8;
 using nr::physics::track_zero_006ea454;
 
 // The Main bindings are void-decorated but return the wrapped values in ST0.
-long double __cdecl track_pair_forward_wrap_00516daa(Word, Word) __asm__(
+long double __cdecl track_pair_forward_wrap_00516daa(Word, Word) NR_MSVC_ALIAS(
     "?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z");
-long double __cdecl track_pair_wrap_00516d3a(Word, Word) __asm__(
+long double __cdecl track_pair_wrap_00516d3a(Word, Word) NR_MSVC_ALIAS(
     "?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
 #else
 #include "server_pit_stall.h"

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "background_state_acquire.h"
 #include "menus/view_object_initialize.h"
 #include <cstdint>
@@ -176,8 +177,8 @@ struct BackgroundArchivePacket {
     std::uint8_t archive[0x4037];
 };
 #pragma pack(pop)
-static_assert(offsetof(BackgroundArchivePacket, archive) == 4
-    && sizeof(BackgroundArchivePacket) == 0x403B);
+NR_ASSERT_LAYOUT_32((offsetof(BackgroundArchivePacket, archive) == 4
+    && sizeof(BackgroundArchivePacket) == 0x403B), "");
 }
 
 // Main 0059B830..0059BA1A, 491 bytes. Keep the pending object adjacent to the archive.
@@ -304,7 +305,7 @@ __declspec(noinline) void __thiscall BackgroundStateUpdateView::write_objects_00
 #pragma optimize("", on)
 
 // === src/core/background_state_release.cpp ===
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)

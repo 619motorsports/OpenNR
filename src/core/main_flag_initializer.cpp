@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/game_server_status_packets.h"
 #include "core/interface_startup.h"
 #include "core/session_result_gate.h"
@@ -417,7 +418,7 @@ struct FlagMethods {
   decltype(&test_pair_0041c790) test_pair;
   decltype(&clear_pair_0041c7d0) clear_pair;
 };
-static_assert(sizeof(FlagMethods) == 0x3c);
+NR_ASSERT_LAYOUT_32((sizeof(FlagMethods) == 0x3c), "");
 constexpr FlagMethods flag_methods_006ed640{
     reset_0041c160,
     disable_00534a50,

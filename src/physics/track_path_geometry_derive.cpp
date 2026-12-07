@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_path_geometry_dependencies.h"
 
 #include "core/x87_integer.h"
@@ -6,7 +7,7 @@
 #include <cmath>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
@@ -23,7 +24,7 @@ void __fastcall derive_track_path_controls_00509d40(void*, void*, std::uint32_t)
 #else
 namespace nr2003::core {
 long double __cdecl derive_wrap_0051700a(std::uint32_t)
-    __asm__("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
+    NR_MSVC_ALIAS("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 }
 #endif
 
@@ -49,11 +50,11 @@ struct Frame {
     Word fields_3c[4];
     Word surface, kind, token;
 };
-static_assert(sizeof(PathRow) == 0x1c && offsetof(PathRow, input_speed) == 8 &&
-              offsetof(PathRow, lateral) == 0x14 && offsetof(PathRow, speed) == 0x18);
-static_assert(sizeof(Frame) == 0x58 && offsetof(Frame, normal) == 0x24 &&
+NR_ASSERT_LAYOUT_32((sizeof(PathRow) == 0x1c && offsetof(PathRow, input_speed) == 8 &&
+              offsetof(PathRow, lateral) == 0x14 && offsetof(PathRow, speed) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(Frame) == 0x58 && offsetof(Frame, normal) == 0x24 &&
               offsetof(Frame, axis_x) == 0x34 && offsetof(Frame, surface) == 0x4c &&
-              offsetof(Frame, token) == 0x54);
+              offsetof(Frame, token) == 0x54), "");
 
 template<class T>
 const T& constant(const void* storage) {

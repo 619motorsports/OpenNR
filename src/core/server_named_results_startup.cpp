@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "network/rts_ring.h"
 #include "network/server_context_lifecycle.h"
 #include "server_flag_rule_common.h"
@@ -59,12 +60,12 @@ struct StartupNamedRecord797ae8 {
     void __thiscall send_0053c8f0();
 };
 #pragma pack(pop)
-static_assert(sizeof(StartupNamedRecord797ae8) == 0x247);
-static_assert(offsetof(StartupNamedRecord797ae8, revision) == 0x2c);
-static_assert(offsetof(StartupNamedRecord797ae8, clocks) == 0x36);
-static_assert(offsetof(StartupNamedRecord797ae8, model_deadline) == 0x66);
-static_assert(offsetof(StartupNamedRecord797ae8, has_stage_candidates) == 0x1e6);
-static_assert(offsetof(StartupNamedRecord797ae8, sent_revision) == 0x1e7);
+NR_ASSERT_LAYOUT_32((sizeof(StartupNamedRecord797ae8) == 0x247), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupNamedRecord797ae8, revision) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupNamedRecord797ae8, clocks) == 0x36), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupNamedRecord797ae8, model_deadline) == 0x66), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupNamedRecord797ae8, has_stage_candidates) == 0x1e6), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupNamedRecord797ae8, sent_revision) == 0x1e7), "");
 extern StartupNamedRecord797ae8 startup_named_source_00797ae8[26];
 
 using NamedAction = void (StartupNamedRecord797ae8::*)();
@@ -76,7 +77,7 @@ struct NamedResultMethods {
     NamedIndexedAction second_indexed_empty;
     NamedAction update;
 };
-static_assert(sizeof(NamedResultMethods) == 12 * sizeof(void*));
+NR_ASSERT_LAYOUT_32((sizeof(NamedResultMethods) == 12 * sizeof(void*)), "");
 
 namespace {
 using Row = StartupNamedRecord797ae8;
@@ -113,20 +114,20 @@ struct CompactNamedResult {
 template<class T> struct Cell { T value; };
 struct NamedResultPacket { Byte id; std::uint16_t revision; };
 #pragma pack(pop)
-static_assert(sizeof(CompactNamedResult) == 0x9b);
-static_assert(offsetof(CompactNamedResult, tick_interval) == 0x04);
-static_assert(offsetof(CompactNamedResult, next_tick) == 0x0c);
-static_assert(offsetof(CompactNamedResult, send_interval) == 0x14);
-static_assert(offsetof(CompactNamedResult, next_send) == 0x1c);
-static_assert(offsetof(CompactNamedResult, revision) == 0x2c);
-static_assert(offsetof(CompactNamedResult, pending_revision) == 0x36);
-static_assert(offsetof(CompactNamedResult, state_38) == 0x38);
-static_assert(offsetof(CompactNamedResult, state_3a) == 0x3a);
-static_assert(offsetof(CompactNamedResult, initial_value) == 0x3b);
-static_assert(offsetof(CompactNamedResult, clock) == 0x8b);
-static_assert(offsetof(CompactNamedResult, clock) + offsetof(StartupFlagTimer, time_words) == 0x8f);
-static_assert(offsetof(CompactNamedResult, current_value) == 0x97);
-static_assert(sizeof(NamedResultPacket) == 3);
+NR_ASSERT_LAYOUT_32((sizeof(CompactNamedResult) == 0x9b), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, tick_interval) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, next_tick) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, send_interval) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, next_send) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, revision) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, pending_revision) == 0x36), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, state_38) == 0x38), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, state_3a) == 0x3a), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, initial_value) == 0x3b), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, clock) == 0x8b), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, clock) + offsetof(StartupFlagTimer, time_words) == 0x8f), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompactNamedResult, current_value) == 0x97), "");
+NR_ASSERT_LAYOUT_32((sizeof(NamedResultPacket) == 3), "");
 
 template<class T, class P> auto& field(P* base, Word offset) {
     using Packed = std::conditional_t<std::is_const_v<P>, const volatile Cell<T>, volatile Cell<T>>;

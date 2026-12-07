@@ -1,6 +1,7 @@
+#include "../platform/msvc_alias.h"
 #include "recording_handler_startup.h"
 #include "core/game_server_track_reset_startup.h"
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 #pragma runtime_checks("", off)
 
 namespace nr2003::network {

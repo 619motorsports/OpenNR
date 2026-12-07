@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "startup_audio.h"
 
@@ -64,18 +65,18 @@ struct ExponentialSoundCurve {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(LinearSoundCurve) == 0x20);
-static_assert(sizeof(BezierSoundCurve) == 0x859);
-static_assert(offsetof(BezierSoundCurve, cached) == 0x34);
-static_assert(offsetof(BezierSoundCurve, samples) == 0x35);
-static_assert(offsetof(BezierSoundCurve, first_output_slope) == 0x83D);
-static_assert(offsetof(BezierSoundCurve, callbacks) == 0x84D);
-static_assert(sizeof(ExponentialSoundCurve) == 0x86D);
-static_assert(offsetof(ExponentialSoundCurve, first_samples) == 0x21);
-static_assert(offsetof(ExponentialSoundCurve, first_range) == 0x429);
-static_assert(offsetof(ExponentialSoundCurve, last_samples) == 0x435);
-static_assert(offsetof(ExponentialSoundCurve, last_range) == 0x83D);
-static_assert(offsetof(ExponentialSoundCurve, callbacks) == 0x861);
+NR_ASSERT_LAYOUT_32((sizeof(LinearSoundCurve) == 0x20), "");
+NR_ASSERT_LAYOUT_32((sizeof(BezierSoundCurve) == 0x859), "");
+NR_ASSERT_LAYOUT_32((offsetof(BezierSoundCurve, cached) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(BezierSoundCurve, samples) == 0x35), "");
+NR_ASSERT_LAYOUT_32((offsetof(BezierSoundCurve, first_output_slope) == 0x83D), "");
+NR_ASSERT_LAYOUT_32((offsetof(BezierSoundCurve, callbacks) == 0x84D), "");
+NR_ASSERT_LAYOUT_32((sizeof(ExponentialSoundCurve) == 0x86D), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExponentialSoundCurve, first_samples) == 0x21), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExponentialSoundCurve, first_range) == 0x429), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExponentialSoundCurve, last_samples) == 0x435), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExponentialSoundCurve, last_range) == 0x83D), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExponentialSoundCurve, callbacks) == 0x861), "");
 
 void __fastcall evaluate_bezier_first_004e9130(BezierSoundCurve*, void*, SoundCurvePoint*, float, std::uint8_t);
 void __fastcall evaluate_bezier_cached_004e9180(BezierSoundCurve*, void*, SoundCurvePoint*, float, std::uint8_t);

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_frame.h"
 #include "physics/model_drafting.h"
 #include "crt_curve_math.h"
@@ -913,7 +914,7 @@ void TrackFrameController::step_0051aac0(std::uint32_t dt_bits) {
 }
 
 // Main 0051C0B0, 236 bytes. Declared void in header; binary ABI returns float/double in x87 ST(0).
-void TrackControllerTime::gap_0051c0b0(std::uint32_t lap_arg, std::uint32_t limit_bits) {
+double TrackControllerTime::gap_0051c0b0(std::uint32_t lap_arg, std::uint32_t limit_bits) {
     auto* self = reinterpret_cast<std::uint8_t*>(this);
     const float limit = step_bits_to_float(limit_bits);
     const std::int32_t lap_delta = static_cast<std::int32_t>(lap_arg - server_packet_field<std::uint32_t>(self, 0x544));
@@ -924,8 +925,7 @@ void TrackControllerTime::gap_0051c0b0(std::uint32_t lap_arg, std::uint32_t limi
     if (step_read_protected_double(self + 0x50C) < static_cast<double>(est)) {
         result = static_cast<double>(est) - step_read_protected_double(self + 0x50C);
     }
-    // ABI: callers read the floating-point return value from x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 
 }
@@ -1098,35 +1098,32 @@ std::uint8_t __cdecl track_model_special_00535490(void* model) {
 }
 
 // NR2003.exe 00516F1A, 48 bytes. Declared void in header; binary ABI returns float in x87 ST(0).
-void __cdecl track_segment_radius_00516f1a(std::uint32_t index) {
+double __cdecl track_segment_radius_00516f1a(std::uint32_t index) {
     auto* segment = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(
         *reinterpret_cast<std::uint8_t* volatile*>(&nr::physics::track_segments_00bcf734)) + index * 0x1550u);
     const float result = (server_packet_field<std::uint32_t>(segment, 0) == 2)
         ? server_packet_field<float>(segment, 0x44)
         : nr::physics::track_zero_006ea454;
-    // ABI: callers read the floating-point return value from x87 ST(0).
-    __asm fld dword ptr [result]
+    return static_cast<double>(result);
 }
 
-// NR2003.exe 00527560, 23 bytes. Declared void in header; binary ABI returns float in x87 ST(0).
-void __thiscall TrackPairDefault::limit_00527560(void*, std::uint32_t index) {
+// NR2003.exe 00527560, 23 bytes.
+double __thiscall TrackPairDefault::limit_00527560(void*, std::uint32_t index) {
     auto* rows = server_packet_field<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(this), 0xC);
     auto* value = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rows) + index * 28u);
     const float result = server_packet_field<float>(value, 0x18);
-    // ABI: callers read the floating-point return value from x87 ST(0).
-    __asm fld dword ptr [result]
+    return static_cast<double>(result);
 }
 
-// NR2003.exe 00527970, 37 bytes. Declared void in header; binary ABI returns double in x87 ST(0).
-void __thiscall TrackPairDefault::scale_00527970(void* model) {
+// NR2003.exe 00527970, 37 bytes.
+double __thiscall TrackPairDefault::scale_00527970(void* model) {
     auto* fields = static_cast<std::uint8_t*>(model);
     const auto index = server_packet_field<std::uint32_t>(fields, 0x186E);
     auto* rows = server_packet_field<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(this), 0xC);
     auto* value = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rows) + index * 28u);
     const double result = static_cast<double>(server_packet_field<float>(fields, 0x1872)) /
                           static_cast<double>(server_packet_field<float>(value, 0x18));
-    // ABI: callers read the floating-point return value from x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 }
 
@@ -1149,13 +1146,12 @@ std::uint8_t __thiscall TrackPitSelection::flag_004fffa0() {
     return server_packet_field<std::uint8_t>(reinterpret_cast<std::uint8_t*>(segment), 8);
 }
 // NR2003.exe 004FFF80, 23 bytes. Declared void in header; binary ABI returns double in x87 ST(0).
-void __thiscall TrackPitSelection::speed_004fff80() {
+double __thiscall TrackPitSelection::speed_004fff80() {
     auto* segment = reinterpret_cast<std::uint8_t*>(nr::physics::pit_lane_map_00bdbd98.segment_00536260(
         server_packet_field<std::int32_t>(reinterpret_cast<std::uint8_t*>(this), 0)));
     const double result = static_cast<double>(server_packet_field<float>(segment, 0x2B)) *
                           static_cast<double>(*reinterpret_cast<const float*>(track_pair_scale_006e9810));
-    // ABI: callers read the floating-point return value from x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 }
 
@@ -1489,8 +1485,8 @@ struct InputFailureType {
   const char *name;
   std::int32_t code;
 };
-static_assert(sizeof(InputFailureType) == 8 &&
-              offsetof(InputFailureType, code) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(InputFailureType) == 8 &&
+              offsetof(InputFailureType, code) == 4), "");
 alignas(4)
     __declspec(allocate(".data$session_input")) static volatile InputFailureType
     failure_types_00751fa0[8] = {

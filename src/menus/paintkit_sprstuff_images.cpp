@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_sprstuff_images.h"
 
 #include "paintkit_play50_dispatch.h"
@@ -26,7 +27,7 @@ constexpr Word grayscaleJpeg = 0xbc0;
 constexpr Word colorJpeg = 0xbd0;
 constexpr Word tgaHeaderBytes = 18;
 constexpr char tgaSignature[] = "TRUEVISION-XFILE.";
-static_assert(sizeof(tgaSignature) == 18);
+NR_ASSERT_LAYOUT_32((sizeof(tgaSignature) == 18), "");
 
 struct Bytes {
     const Byte* data;
@@ -54,7 +55,7 @@ Word transfer(Host& host, Word command, Word name, const void* data, Word bytes)
         const void* data;
         Word count;
     } packet{{0x1c, command, 4}, name, 0, data, bytes};
-    static_assert(sizeof(packet) == 0x1c);
+    NR_ASSERT_LAYOUT_32((sizeof(packet) == 0x1c), "");
     return host.vtable->send(&host, &packet.header);
 }
 
@@ -243,10 +244,10 @@ bool decodeTga(Bytes file, const Image& image, Byte* output) {
 }
 
 // Native IJG 6a (61). Pack to the same layout as the private IJG objects.
-static_assert(JPEG_LIB_VERSION == 61 && sizeof(jpeg_compress_struct) == 0x168 &&
-              sizeof(jpeg_decompress_struct) == 0x1c8);
-static_assert(offsetof(jpeg_compress_struct, dct_method) == 0xbc &&
-              offsetof(jpeg_decompress_struct, dct_method) == 0x44);
+NR_ASSERT_LAYOUT_32((JPEG_LIB_VERSION == 61 && sizeof(jpeg_compress_struct) == 0x168 &&
+              sizeof(jpeg_decompress_struct) == 0x1c8), "");
+NR_ASSERT_LAYOUT_32((offsetof(jpeg_compress_struct, dct_method) == 0xbc &&
+              offsetof(jpeg_decompress_struct, dct_method) == 0x44), "");
 
 struct ImageJpegError : jpeg_error_mgr { jmp_buf jump; };
 
@@ -519,7 +520,7 @@ Word readImage(Host* host, Word name, Word id, Word* format, Word* error, Word* 
         play50::Packet header;
         Word id, width, height, red, green, blue, alpha;
     } create{{0x28, 0x894e, 7}, id, image.width, image.height, 0, 0, 0, 0};
-    static_assert(sizeof(create) == 0x28);
+    NR_ASSERT_LAYOUT_32((sizeof(create) == 0x28), "");
     if (!host->vtable->send(host, &create.header)) return readResult(format, error, image.tag, 7);
     PixelLease lease(host);
     if (!lease.borrow(id, 0, 0x10001) || lease.view.width != image.width || lease.view.height != image.height) {
@@ -530,7 +531,7 @@ Word readImage(Host* host, Word name, Word id, Word* format, Word* error, Word* 
         play50::Packet header;
         Word id, selector, mode;
     } alpha{{0x18, 0x895c, 3}, id, 0, image.tag == bmpBase + 32 || image.tag == tgaBase + 32 ? 0u : 2u};
-    static_assert(sizeof(alpha) == 0x18);
+    NR_ASSERT_LAYOUT_32((sizeof(alpha) == 0x18), "");
     host->vtable->send(host, &alpha.header);
 
     Word status = 0;

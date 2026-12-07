@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_texture_dimensions.h"
 #include "ogl_texture_budget.h"
 #include "ogl_framebuffer.h"
@@ -236,11 +237,11 @@ struct MipTransferFrame {
     GLint heights[32];
     std::uint32_t bytes[32];
 };
-static_assert(sizeof(MipTransferFrame) == 0x214);
-static_assert(offsetof(MipTransferFrame, pixels) == 0x14);
-static_assert(offsetof(MipTransferFrame, widths) == 0x94);
-static_assert(offsetof(MipTransferFrame, heights) == 0x114);
-static_assert(offsetof(MipTransferFrame, bytes) == 0x194);
+NR_ASSERT_LAYOUT_32((sizeof(MipTransferFrame) == 0x214), "");
+NR_ASSERT_LAYOUT_32((offsetof(MipTransferFrame, pixels) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(MipTransferFrame, widths) == 0x94), "");
+NR_ASSERT_LAYOUT_32((offsetof(MipTransferFrame, heights) == 0x114), "");
+NR_ASSERT_LAYOUT_32((offsetof(MipTransferFrame, bytes) == 0x194), "");
 }
 
 // rend_ogl.dll 10036130, 792 bytes.

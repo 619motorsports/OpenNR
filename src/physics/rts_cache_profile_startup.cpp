@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_cache_profile.h"
 #include "rts_profile_native_error.h"
 #include "rts_native_scan.h"
@@ -22,7 +23,7 @@ struct IntegerProfileTable {
     decltype(&rts_integer_initialize_10003e20) initialize;
     decltype(&rts_integer_reset_default_10003e60) reset_default;
 };
-static_assert(sizeof(IntegerProfileTable) == 13 * sizeof(void*));
+NR_ASSERT_LAYOUT_32((sizeof(IntegerProfileTable) == 13 * sizeof(void*)), "");
 
 // RTS 10025214. Each entry occupies one pointer.
 extern "C" const IntegerProfileTable rts_integer_profile_table_10025214 = {

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_profile_construction.h"
 #include "rts_profile_native_error.h"
 #include <cstdint>
@@ -14,13 +15,13 @@ extern "C" const void* const rts_module_string64_table_100253e8[13];
 
 // Bind the table slots to the existing base methods and the three existing getters.
 extern "C" const unsigned char rts_module_base_initialize_entry[]
-    __asm__("?initialize_rts_100127b0@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z");
+    NR_MSVC_ALIAS("?initialize_rts_100127b0@SeriesProfileValue@core@nr2003@@QAEXHPBD00HH@Z");
 extern "C" const unsigned char rts_module_base_uninitialize_entry[]
-    __asm__("?uninitialize_rts_10012800@SeriesProfileValue@core@nr2003@@QAEXXZ");
+    NR_MSVC_ALIAS("?uninitialize_rts_10012800@SeriesProfileValue@core@nr2003@@QAEXXZ");
 extern "C" const unsigned char rts_module_base_found_file_entry[]
-    __asm__("?set_found_in_file_rts_10002ea0@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
+    NR_MSVC_ALIAS("?set_found_in_file_rts_10002ea0@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
 extern "C" const unsigned char rts_module_base_found_command_entry[]
-    __asm__("?set_found_on_command_line_rts_10002eb0@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
+    NR_MSVC_ALIAS("?set_found_on_command_line_rts_10002eb0@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
 
 const char* __attribute__((thiscall)) rts_module_string64_value_10010100(void*, char*, std::uint32_t);
 const char* __attribute__((thiscall)) rts_module_string64_default_10010110(void*, char*, std::uint32_t);
@@ -165,6 +166,6 @@ extern "C" const void* const rts_module_string64_table_100253e8[13] = {
     reinterpret_cast<const void*>(&rts_module_string64_initialize_1000ffc0),
     reinterpret_cast<const void*>(&rts_module_string64_reset_10010010)
 };
-static_assert(sizeof(rts_module_string64_table_100253e8) == 52);
+NR_ASSERT_LAYOUT_32((sizeof(rts_module_string64_table_100253e8) == 52), "");
 
 }

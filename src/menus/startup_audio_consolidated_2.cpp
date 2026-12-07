@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "startup_audio.h"
 #include "startup_audio_bank_lifecycle.h"
 #include "../core/crt_startup.h"
@@ -118,12 +119,12 @@ struct DecoderType2 {
 struct DecoderType4 { const void* const* table; };
 #pragma pack(pop)
 
-static_assert(sizeof(DecoderType0) == 0x20);
-static_assert(sizeof(DecoderType1) == 0x86D);
-static_assert(offsetof(DecoderType1, callbacks) == 0x861);
-static_assert(sizeof(DecoderType2) == 0x859);
-static_assert(offsetof(DecoderType2, callbacks) == 0x84D);
-static_assert(sizeof(DecoderType4) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(DecoderType0) == 0x20), "");
+NR_ASSERT_LAYOUT_32((sizeof(DecoderType1) == 0x86D), "");
+NR_ASSERT_LAYOUT_32((offsetof(DecoderType1, callbacks) == 0x861), "");
+NR_ASSERT_LAYOUT_32((sizeof(DecoderType2) == 0x859), "");
+NR_ASSERT_LAYOUT_32((offsetof(DecoderType2, callbacks) == 0x84D), "");
+NR_ASSERT_LAYOUT_32((sizeof(DecoderType4) == 4), "");
 
 void* allocate_decoder(std::uint32_t kind, std::uint32_t bytes) {
     void* allocation = reinterpret_cast<void*>(static_cast<std::uintptr_t>(kind));

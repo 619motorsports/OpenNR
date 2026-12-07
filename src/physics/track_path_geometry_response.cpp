@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_path_geometry_dependencies.h"
 
 #include "core/x87_trig.h"
@@ -6,7 +7,7 @@
 #include <cmath>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
@@ -146,10 +147,10 @@ struct ResponseFrame {
     std::uint32_t track[4];
     std::uint32_t surface, kind, hint;
 };
-static_assert(sizeof(ResponseRow) == 0x1c && offsetof(ResponseRow, lateral) == 0x14);
-static_assert(sizeof(ResponseFrame) == 0x58 && offsetof(ResponseFrame, normal) == 0x24 &&
+NR_ASSERT_LAYOUT_32((sizeof(ResponseRow) == 0x1c && offsetof(ResponseRow, lateral) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(ResponseFrame) == 0x58 && offsetof(ResponseFrame, normal) == 0x24 &&
     offsetof(ResponseFrame, axis_x) == 0x34 && offsetof(ResponseFrame, surface) == 0x4c &&
-    offsetof(ResponseFrame, hint) == 0x54);
+    offsetof(ResponseFrame, hint) == 0x54), "");
 
 __forceinline void* build_axes(void* const volatile* words) {
     const auto* const basis = static_cast<const volatile ResponseVector*>(words[2]);

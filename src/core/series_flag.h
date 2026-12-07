@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -16,11 +17,11 @@ struct SeriesRecord {
     std::uint32_t allowed_classes;
 };
 
-static_assert(sizeof(SeriesRecord) == 0x6C, "Series record size");
-static_assert(offsetof(SeriesRecord, allowed_classes) == 0x68, "Class mask offset");
-static_assert(offsetof(SeriesRecord, directory) == 0x24, "Directory offset");
-static_assert(offsetof(SeriesRecord, category_name) == 0x44, "Category name offset");
-static_assert(offsetof(SeriesRecord, category) == 0x64, "Category offset");
+NR_ASSERT_LAYOUT_32((sizeof(SeriesRecord) == 0x6C), "Series record size");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesRecord, allowed_classes) == 0x68), "Class mask offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesRecord, directory) == 0x24), "Directory offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesRecord, category_name) == 0x44), "Category name offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesRecord, category) == 0x64), "Category offset");
 
 struct SeriesState {
     std::int32_t selected;
@@ -43,13 +44,13 @@ struct SeriesState {
     char missing_category_name;
 };
 
-static_assert(sizeof(SeriesState) == 0x818, "Series state span");
-static_assert(offsetof(SeriesState, records) == 0x80, "Series table offset");
-static_assert(offsetof(SeriesState, name_profile) == 0x10, "Name profile offset");
-static_assert(offsetof(SeriesState, class_profile) == 0x7DC, "Class profile offset");
-static_assert(offsetof(SeriesState, count) == 0x740, "Series count offset");
-static_assert(offsetof(SeriesState, class_counts) == 0x758, "Class counts offset");
-static_assert(offsetof(SeriesState, missing_given_name) == 0x815, "Missing name offset");
+NR_ASSERT_LAYOUT_32((sizeof(SeriesState) == 0x818), "Series state span");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesState, records) == 0x80), "Series table offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesState, name_profile) == 0x10), "Name profile offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesState, class_profile) == 0x7DC), "Class profile offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesState, count) == 0x740), "Series count offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesState, class_counts) == 0x758), "Class counts offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesState, missing_given_name) == 0x815), "Missing name offset");
 
 extern SeriesState series_state;
 

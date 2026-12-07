@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "view_registry_update.h"
 #include "resource_manager.h"
@@ -21,12 +22,12 @@ struct RegistrySortFrame {
     RegistrySortTree tree;
     void* return_address;
 };
-static_assert(sizeof(RegistrySortKey) == 12);
-static_assert(sizeof(RegistrySortNode) == 28);
-static_assert(sizeof(RegistrySortTree) == 20);
-static_assert(offsetof(RegistrySortNode, key) == 16);
-static_assert(sizeof(RegistrySortFrame) == 24);
-static_assert(offsetof(RegistrySortFrame, return_address) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(RegistrySortKey) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(RegistrySortNode) == 28), "");
+NR_ASSERT_LAYOUT_32((sizeof(RegistrySortTree) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(RegistrySortNode, key) == 16), "");
+NR_ASSERT_LAYOUT_32((sizeof(RegistrySortFrame) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(RegistrySortFrame, return_address) == 20), "");
 
 extern std::uint8_t registry_sort_allocator_00fae780[];
 extern std::uint8_t registry_sort_allocator_guard_00fae79d[];

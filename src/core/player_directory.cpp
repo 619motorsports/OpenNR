@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "player_directory.h"
 #include "crt_memory.h"
 #include "task_thread.h"
@@ -30,14 +31,14 @@ namespace {
 struct DirectoryWord { volatile std::uint32_t value; };
 struct DirectoryPair { volatile std::uint16_t value; };
 #pragma pack(pop)
-static_assert(sizeof(DirectoryWord) == 4 && alignof(DirectoryWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(DirectoryWord) == 4 && alignof(DirectoryWord) == 1), "");
 
 // Main 0072E1DC / Server 0072D1DC.
 #pragma pack(push, 1)
 struct ProfileSeparator { std::uint16_t pair; char end; };
 #pragma pack(pop)
 volatile ProfileSeparator profile_separator{0x202c, 0};
-static_assert(sizeof(ProfileSeparator) == 3);
+NR_ASSERT_LAYOUT_32((sizeof(ProfileSeparator) == 3), "");
 
 #if defined(NR2003_SERVER_FOREGROUND)
 char* player_cell(unsigned address) {

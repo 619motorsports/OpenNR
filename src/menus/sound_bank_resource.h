@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "sound_bank_layout.h"
 #include "sound_bank_pool.h"
@@ -42,22 +43,22 @@ struct SoundBankResource {
     volatile std::uint8_t flag;
 };
 #pragma pack(pop)
-static_assert(sizeof(SoundBankBucket) == 0x44);
-static_assert(sizeof(SoundBankChannel) == 13);
-static_assert(offsetof(SoundBankPending, state) == 4);
-static_assert(sizeof(SoundBankResource) == 0x7C4);
-static_assert(offsetof(SoundBankResource, parent) == 0x14);
-static_assert(offsetof(SoundBankResource, bank) == 0x28);
-static_assert(offsetof(SoundBankResource, key) == 0x2C);
-static_assert(offsetof(SoundBankResource, routed) == 0x30);
-static_assert(offsetof(SoundBankResource, special) == 0x250);
-static_assert(offsetof(SoundBankResource, channels) == 0x470);
-static_assert(offsetof(SoundBankResource, voices) == 0x610);
-static_assert(offsetof(SoundBankResource, pending) == 0x690);
-static_assert(offsetof(SoundBankResource, values_790) == 0x790);
-static_assert(offsetof(SoundBankResource, values_7a0) == 0x7A0);
-static_assert(offsetof(SoundBankResource, owns_parent) == 0x7C0);
-static_assert(offsetof(SoundBankResource, flag) == 0x7C3);
+NR_ASSERT_LAYOUT_32((sizeof(SoundBankBucket) == 0x44), "");
+NR_ASSERT_LAYOUT_32((sizeof(SoundBankChannel) == 13), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankPending, state) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(SoundBankResource) == 0x7C4), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, parent) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, bank) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, key) == 0x2C), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, routed) == 0x30), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, special) == 0x250), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, channels) == 0x470), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, voices) == 0x610), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, pending) == 0x690), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, values_790) == 0x790), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, values_7a0) == 0x7A0), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, owns_parent) == 0x7C0), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankResource, flag) == 0x7C3), "");
 
 extern void* sound_bank_base_table_006f38fc[15];
 extern void* sound_bank_zero_table_006f396c[15];

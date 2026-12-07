@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_script_vm.h"
 
 #include <cstdlib>
@@ -49,7 +50,7 @@ using ChangeSubscription = Count (__thiscall*)(Host*, Subscriber*, Word first, W
 
 template<class Slot, std::size_t offset>
 Slot hostSlot(Host* host) noexcept {
-    static_assert(sizeof(Slot) == sizeof(Word));
+    NR_ASSERT_LAYOUT_32((sizeof(Slot) == sizeof(Word)), "");
     Slot slot;
     const auto address = reinterpret_cast<std::uintptr_t>(host->vtable) + offset;
     std::memcpy(&slot, reinterpret_cast<const void*>(address), sizeof(slot));
@@ -243,7 +244,7 @@ struct BackingMemory {
     Count capacity;
 };
 
-static_assert(sizeof(BackingMemory) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(BackingMemory) == 8), "");
 
 class ScriptEngine final : public Subscriber {
 public:
@@ -329,7 +330,7 @@ bool __thiscall ScriptEngine::initialize(Host* host) {
         const char* key;
         Count fallback;
     };
-    static_assert(sizeof(ConfigurationQuery) == 0x18);
+    NR_ASSERT_LAYOUT_32((sizeof(ConfigurationQuery) == 0x18), "");
     ConfigurationQuery stack{{0x18, 0x8930, 3}, "Common", "ScriptStack", defaultStackBytes};
     ConfigurationQuery memory{{0x18, 0x8930, 3}, "Common", "ScriptMem", defaultMemoryBytes};
     Host* const configurationHost = host_;

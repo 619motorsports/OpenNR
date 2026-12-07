@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "physics/track_model_descriptor_startup.h"
 #include "renderer_clone_methods.h"
 
@@ -82,18 +83,18 @@ struct BiCubicPatchMethods {
   ModelDescriptorMethods primary;
   void(__fastcall *visit)(void *, void *, void *);
 };
-static_assert(sizeof(ModelDescriptorMethods) == 0x18);
-static_assert(offsetof(ModelDescriptorMethods, archive) == 0x00);
-static_assert(offsetof(ModelDescriptorMethods, name) == 0x04);
-static_assert(offsetof(ModelDescriptorMethods, destroy) == 0x08);
-static_assert(offsetof(ModelDescriptorMethods, describe) == 0x0c);
-static_assert(offsetof(ModelDescriptorMethods, query) == 0x10);
-static_assert(offsetof(ModelDescriptorMethods, clone) == 0x14);
-static_assert(sizeof(BiCubicPatchMethods) == 0x1c);
-static_assert(offsetof(BiCubicPatchMethods, visit) == 0x18);
-static_assert(bicubic_record_offset +
+NR_ASSERT_LAYOUT_32((sizeof(ModelDescriptorMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorMethods, archive) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorMethods, name) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorMethods, destroy) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorMethods, query) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorMethods, clone) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(BiCubicPatchMethods) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(BiCubicPatchMethods, visit) == 0x18), "");
+NR_ASSERT_LAYOUT_32((bicubic_record_offset +
                   sizeof(nr::physics::ModelDescriptorRegistration) <=
-              sizeof(BC_ARENA));
+              sizeof(BC_ARENA)), "");
 
 alignas(4) char BC_REG_NAME[24] = "BiCubicPatchDescriptor";
 alignas(4) char BC_METHOD_NAME[24] = "BiCubicPatchDescriptor";
@@ -246,9 +247,9 @@ PersistentLoadingInfo **__cdecl BC_REGISTER() {
 // Server 005D8160.
 void __cdecl cpp_initializer_005d8160() { BC_REGISTER(); }
 
-static_assert(geometry_record_offset +
+NR_ASSERT_LAYOUT_32((geometry_record_offset +
                   sizeof(nr::physics::ModelDescriptorRegistration) <=
-              sizeof(BC_ARENA));
+              sizeof(BC_ARENA)), "");
 alignas(4) char geometry_registration_name_007538ac[20] = "GeometryDescriptor";
 alignas(4) char geometry_method_name_0075419c[20] = "GeometryDescriptor";
 extern const ModelDescriptorMethods geometry_table_006f78b0;

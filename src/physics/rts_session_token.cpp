@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_session_token.h"
 #include "rts_deferred_loader.h"
 
@@ -21,7 +22,7 @@ char* __cdecl rts_get_token_100145e0(const char* separators, char* text, char** 
 
 extern "C" {
 decltype(&rts_get_token_100145e0) get_token
-    __asm__("__imp_?getToken@@YAPADPBDPADPAPAD@Z") = rts_get_token_100145e0;
+    NR_MSVC_ALIAS("__imp_?getToken@@YAPADPBDPADPAPAD@Z") = rts_get_token_100145e0;
 }
 
 } // namespace nr::physics

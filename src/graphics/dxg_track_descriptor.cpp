@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "core/x87_trig.h"
 #include "runtime/rts_startup.h"
@@ -47,12 +48,12 @@ struct CompiledTrack {
     float negative_half_length;
     Word descriptor_word;
 };
-static_assert(sizeof(CompiledTrack) == 0x44);
-static_assert(offsetof(CompiledTrack, archive) == 0x08 && offsetof(CompiledTrack, origin) == 0x0c);
-static_assert(offsetof(CompiledTrack, segments) == 0x18 && offsetof(CompiledTrack, segment_count) == 0x1c);
-static_assert(offsetof(CompiledTrack, resources) == 0x20 && offsetof(CompiledTrack, resource_count) == 0x24);
-static_assert(offsetof(CompiledTrack, details) == 0x28 && offsetof(CompiledTrack, detail_count) == 0x2c);
-static_assert(offsetof(CompiledTrack, associations) == 0x30 && offsetof(CompiledTrack, descriptor_word) == 0x40);
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTrack) == 0x44), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTrack, archive) == 0x08 && offsetof(CompiledTrack, origin) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTrack, segments) == 0x18 && offsetof(CompiledTrack, segment_count) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTrack, resources) == 0x20 && offsetof(CompiledTrack, resource_count) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTrack, details) == 0x28 && offsetof(CompiledTrack, detail_count) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTrack, associations) == 0x30 && offsetof(CompiledTrack, descriptor_word) == 0x40), "");
 
 const char* __cdecl compiled_dxg_track_name_1004a3b0() { return "CompiledTrack"; }
 void* __fastcall delete_dxg_track_1004a3c0(void*, void*, Word);
@@ -61,7 +62,7 @@ struct TrackTables {
     const void* archive[2];
     const void* primary[2];
 };
-static_assert(sizeof(TrackTables) == 0x10 && offsetof(TrackTables, primary) == 0x08);
+NR_ASSERT_LAYOUT_32((sizeof(TrackTables) == 0x10 && offsetof(TrackTables, primary) == 0x08), "");
 const TrackTables track_tables_1009a914{
     {reinterpret_cast<const void*>(retain_node_archive_1004a690),
      reinterpret_cast<const void*>(release_node_archive_1004a6a0)},
@@ -166,7 +167,7 @@ struct TrackTransition {
     void* neighbor;
     TrackUV* channels[9];
 };
-static_assert(sizeof(TrackTransition) == 0x38 && offsetof(TrackTransition, channels) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(TrackTransition) == 0x38 && offsetof(TrackTransition, channels) == 0x14), "");
 
 TrackCurves track_curves(const Byte* component) {
     return {read_field<Byte*>(component, 8), read_field<Byte*>(component, 4)};

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "server_renderer_vertex_channels.h"
 
 #include "physics/rts_persistent_fields.h"
@@ -19,8 +20,8 @@ struct VertexChannels {
   const DeleteChannel *table;
   void *slots[24];
 };
-static_assert(sizeof(VertexChannels) == 0x64);
-static_assert(offsetof(VertexChannels, slots) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(VertexChannels) == 0x64), "");
+NR_ASSERT_LAYOUT_32((offsetof(VertexChannels, slots) == 4), "");
 
 void *__fastcall initialize_channel_fields(void *object) {
   auto &channels = *static_cast<volatile VertexChannels *>(object);

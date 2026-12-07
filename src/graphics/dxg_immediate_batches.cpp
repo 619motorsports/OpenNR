@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "core/x87_trig.h"
 #include "dxg_renderer_dispatch.h"
 
 #include <cstring>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(sizeof(void*) == 4 && __LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 using Byte = std::uint8_t;
@@ -197,7 +198,7 @@ void __fastcall draw_dxg_noise_overlay_1000b6f6(DxgRenderer* renderer, void*, In
     constexpr unsigned textureOffset = 0x96b0;
     constexpr double halfTurn = 0x1.921fb54441c5fp+1;
     struct Vertex { DxgImmediateVertex position; float u, v; };
-    static_assert(sizeof(Vertex) == 0x1c && offsetof(Vertex, u) == 0x14);
+    NR_ASSERT_LAYOUT_32((sizeof(Vertex) == 0x1c && offsetof(Vertex, u) == 0x14), "");
     Vertex quad[4];
     Word color;
     if (read_at<void*>(renderer, textureOffset)) {
@@ -429,7 +430,7 @@ bool draw_named_quad(DxgRenderer* renderer, const NamedQuadAxis& x, const NamedQ
     const float top = round_named_coordinate(origin_y + y.first);
     const float bottom = round_named_coordinate(origin_y + y.last);
     struct Vertex { DxgImmediateVertex screen; float u, v; };
-    static_assert(sizeof(Vertex) == 0x1c);
+    NR_ASSERT_LAYOUT_32((sizeof(Vertex) == 0x1c), "");
     const Vertex quad[]{
         {{left, top, 0.5f, 1.0f, color}, x.uv_first, y.uv_first},
         {{right, top, 0.5f, 1.0f, color}, x.uv_last, y.uv_first},

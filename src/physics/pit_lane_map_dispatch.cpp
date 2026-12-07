@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "pit_lane_query.h"
 #include "track_initialization.h"
 namespace nr::physics {
@@ -19,7 +20,7 @@ __declspec(noinline) long double __thiscall PitLaneMap::entry_angle_00536200(std
 
 // 00536210 returns extended ST0 under the original member symbol.
 long double __thiscall pit_lane_distance_00536210(void*, std::int32_t)
-    __asm__("?distance_00536210@PitLaneMap@physics@nr@@QAEXH@Z");
+    NR_MSVC_ALIAS("?distance_00536210@PitLaneMap@physics@nr@@QAEXH@Z");
 
 long double __thiscall pit_lane_distance_00536210(void* receiver, std::int32_t index) {
     if (index == 0x7fffffff) return *reinterpret_cast<const float*>(track_constant_006ea478);
@@ -30,7 +31,7 @@ long double __thiscall pit_lane_distance_00536210(void* receiver, std::int32_t i
 
 // 00536280 shares the caller's index slot with the selected lane.
 float* __thiscall pit_lane_entry_00536280(void*, std::int32_t)
-    __asm__("?entry_00536280@PitLaneMap@physics@nr@@QAEPAMH@Z");
+    NR_MSVC_ALIAS("?entry_00536280@PitLaneMap@physics@nr@@QAEPAMH@Z");
 
 float* __thiscall pit_lane_entry_00536280(void* receiver, std::int32_t index) {
     auto* map = static_cast<PitLaneMap*>(receiver);

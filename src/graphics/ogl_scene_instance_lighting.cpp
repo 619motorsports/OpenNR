@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_material_light.h"
 #include "ogl_scene_lighting.h"
 #include "core/x87_trig.h"
@@ -8,7 +9,7 @@
 #pragma STDC FENV_ACCESS ON
 #pragma clang fp contract(off)
 
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 extern std::uint8_t ogl_saved_light_vector_1017a8b4[16];

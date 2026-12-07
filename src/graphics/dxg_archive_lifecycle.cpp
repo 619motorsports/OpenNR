@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_archive_close.h"
 #include "ogl_archive_free_table.h"
 #include "runtime/rts.h"
@@ -62,21 +63,21 @@ struct ArchiveRecord {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(void*) == 4 && sizeof(long) == 4 && sizeof(success) == 4);
-static_assert(sizeof(PersistentTable) == 0xc && offsetof(PersistentTable, destroy) == 8);
-static_assert(sizeof(PersistentRecord) == 8 && offsetof(PersistentRecord, references) == 4);
-static_assert(sizeof(LoadingRecord) == 0xc && offsetof(LoadingRecord, name) == 4 &&
-              offsetof(LoadingRecord, factory) == 8);
-static_assert(sizeof(ArchiveHashEntry) == 0xc && offsetof(ArchiveHashEntry, key) == 4 &&
-              offsetof(ArchiveHashEntry, next) == 8);
-static_assert(sizeof(TreeNode) == 0x10 && offsetof(TreeNode, parent) == 4 &&
-              offsetof(TreeNode, left) == 8 && offsetof(TreeNode, right) == 0xc);
-static_assert(sizeof(ClassTree) == 0x14 && offsetof(ClassTree, sentinel) == 4);
-static_assert(sizeof(ArchiveRecord) == 0x4037 && offsetof(ArchiveRecord, owns_file) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(long) == 4 && sizeof(success) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(PersistentTable) == 0xc && offsetof(PersistentTable, destroy) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(PersistentRecord) == 8 && offsetof(PersistentRecord, references) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(LoadingRecord) == 0xc && offsetof(LoadingRecord, name) == 4 &&
+              offsetof(LoadingRecord, factory) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveHashEntry) == 0xc && offsetof(ArchiveHashEntry, key) == 4 &&
+              offsetof(ArchiveHashEntry, next) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(TreeNode) == 0x10 && offsetof(TreeNode, parent) == 4 &&
+              offsetof(TreeNode, left) == 8 && offsetof(TreeNode, right) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(ClassTree) == 0x14 && offsetof(ClassTree, sentinel) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveRecord) == 0x4037 && offsetof(ArchiveRecord, owns_file) == 4 &&
               offsetof(ArchiveRecord, direction) == 5 && offsetof(ArchiveRecord, close_required) == 9 &&
               offsetof(ArchiveRecord, must_load_mips) == 0xa && offsetof(ArchiveRecord, next_identifier) == 0xb &&
               offsetof(ArchiveRecord, buckets) == 0xf && offsetof(ArchiveRecord, names) == 0x400f &&
-              offsetof(ArchiveRecord, identifiers) == 0x4023);
+              offsetof(ArchiveRecord, identifiers) == 0x4023), "");
 
 PersistentRecord* __fastcall delete_persistent_10001070(PersistentRecord*, void*, Word);
 

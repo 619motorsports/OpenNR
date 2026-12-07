@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include "address_enumeration.h"
 #include "server_context_protocol.h"
@@ -33,8 +34,8 @@ struct DiscoverySocket {
     SOCKET handle;
     sockaddr address;
 };
-static_assert(sizeof(sockaddr) == 16 && sizeof(DiscoverySocket) == 20);
-static_assert(offsetof(DiscoverySocket, address) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(sockaddr) == 16 && sizeof(DiscoverySocket) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(DiscoverySocket, address) == 4), "");
 
 namespace {
 
@@ -60,7 +61,7 @@ void write_packed(std::uint8_t* bytes, std::size_t offset, T value) {
 }
 
 using network::SocketObject;
-static_assert(offsetof(SocketObject, dispatch) == 4);
+NR_ASSERT_LAYOUT_32((offsetof(SocketObject, dispatch) == 4), "");
 
 template<bool First>
 void tick_context(std::uint8_t* context) {

@@ -1,10 +1,11 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "socket_ticks.h"
 
 namespace nr2003::network {
 
-static_assert(sizeof(sockaddr) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(sockaddr) == 16), "");
 extern sockaddr socket_received_address_00f48b80;
 extern std::int32_t socket_received_address_size_00f48b90;
 extern char connect_error_format_007537ac[3];

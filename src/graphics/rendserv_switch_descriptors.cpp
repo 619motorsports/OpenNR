@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_descriptor_registry.h"
 #include "rendserv_renderer_state.h"
 #include "../core/x87_trig.h"
@@ -95,23 +96,23 @@ struct SwitchCache {
     volatile Word depth;
 };
 
-static_assert(sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18);
-static_assert(sizeof(SwitchRoot) == 0x2c && offsetof(SwitchRoot, archive) == 8 &&
-              offsetof(SwitchRoot, flags) == 0x0c && offsetof(SwitchRoot, bounds) == 0x10);
-static_assert(sizeof(LodDescriptor) == 0x61 && offsetof(LodDescriptor, count) == 0x3c &&
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(SwitchRoot) == 0x2c && offsetof(SwitchRoot, archive) == 8 &&
+              offsetof(SwitchRoot, flags) == 0x0c && offsetof(SwitchRoot, bounds) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(LodDescriptor) == 0x61 && offsetof(LodDescriptor, count) == 0x3c &&
               offsetof(LodDescriptor, edges) == 0x40 && offsetof(LodDescriptor, children) == 0x44 &&
-              offsetof(LodDescriptor, point) == 0x48 && offsetof(LodDescriptor, alternate_scale) == 0x60);
-static_assert(sizeof(StateDescriptor) == 0x55 && offsetof(StateDescriptor, state) == 0x3d &&
+              offsetof(LodDescriptor, point) == 0x48 && offsetof(LodDescriptor, alternate_scale) == 0x60), "");
+NR_ASSERT_LAYOUT_32((sizeof(StateDescriptor) == 0x55 && offsetof(StateDescriptor, state) == 0x3d &&
               offsetof(StateDescriptor, count) == 0x41 && offsetof(StateDescriptor, period) == 0x45 &&
-              offsetof(StateDescriptor, edges) == 0x4d && offsetof(StateDescriptor, children) == 0x51);
-static_assert(sizeof(CompiledLodSwitch) == 0x45 && offsetof(CompiledLodSwitch, point) == 0x2c &&
+              offsetof(StateDescriptor, edges) == 0x4d && offsetof(StateDescriptor, children) == 0x51), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledLodSwitch) == 0x45 && offsetof(CompiledLodSwitch, point) == 0x2c &&
               offsetof(CompiledLodSwitch, count) == 0x38 && offsetof(CompiledLodSwitch, edges) == 0x3c &&
-              offsetof(CompiledLodSwitch, children) == 0x40 && offsetof(CompiledLodSwitch, alternate_scale) == 0x44);
-static_assert(sizeof(CompiledStateSwitch) == 0x40 && offsetof(CompiledStateSwitch, state) == 0x2c &&
+              offsetof(CompiledLodSwitch, children) == 0x40 && offsetof(CompiledLodSwitch, alternate_scale) == 0x44), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledStateSwitch) == 0x40 && offsetof(CompiledStateSwitch, state) == 0x2c &&
               offsetof(CompiledStateSwitch, period) == 0x30 && offsetof(CompiledStateSwitch, count) == 0x34 &&
-              offsetof(CompiledStateSwitch, edges) == 0x38 && offsetof(CompiledStateSwitch, children) == 0x3c);
-static_assert(sizeof(SwitchCache) == 0x48 && offsetof(SwitchCache, weights) == 4 &&
-              offsetof(SwitchCache, depth) == 0x44);
+              offsetof(CompiledStateSwitch, edges) == 0x38 && offsetof(CompiledStateSwitch, children) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((sizeof(SwitchCache) == 0x48 && offsetof(SwitchCache, weights) == 4 &&
+              offsetof(SwitchCache, depth) == 0x44), "");
 
 RendservDescriptorRegistration lod_descriptor_10042a58;
 RendservDescriptorRegistration state_descriptor_10042a4c;

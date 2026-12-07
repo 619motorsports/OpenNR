@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_convert.h"
 #include "x87_trig.h"
 
@@ -11,7 +12,7 @@ namespace nr2003::core {
 namespace {
 using Word = std::uint32_t;
 using Address = std::uintptr_t;
-static_assert(sizeof(Address) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(Address) == sizeof(Word)), "");
 using nr2003::core::binding_load_float;
 
 #if defined(NR2003_SERVER_LINKED_TRACK_SURFACE)

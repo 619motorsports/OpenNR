@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "ogl_drawable.h"
 #include "ogl_compiled_state.h"
 #include "ogl_heap_selector.h"
@@ -94,7 +95,7 @@ extern void* ogl_white_table_10065e78[];
 extern void* ogl_white_table_10065e50[];
 
 struct OglWhiteTextureStorage { std::uint8_t bytes[0xBD]; };
-static_assert(sizeof(OglWhiteTextureStorage) == 0xBD);
+NR_ASSERT_LAYOUT_32((sizeof(OglWhiteTextureStorage) == 0xBD), "");
 std::uint32_t __cdecl next_ogl_random_10059400(std::uint32_t);
 double __cdecl uniform_ogl_random_10059440(std::uint32_t);
 long double __cdecl normal_ogl_random_10059470(std::uint32_t);

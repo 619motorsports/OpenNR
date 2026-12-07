@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_session_transition.h"
 
 #include <cstddef>
@@ -15,11 +16,11 @@ struct SessionDamageField {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(SessionDamageField) == 21 && alignof(SessionDamageField) == 1);
-static_assert(offsetof(SessionDamageField, shift) == 0);
-static_assert(offsetof(SessionDamageField, mask) == 4);
-static_assert(offsetof(SessionDamageField, special) == 8);
-static_assert(offsetof(SessionDamageField, position_bits) == 9);
+NR_ASSERT_LAYOUT_32((sizeof(SessionDamageField) == 21 && alignof(SessionDamageField) == 1), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionDamageField, shift) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionDamageField, mask) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionDamageField, special) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionDamageField, position_bits) == 9), "");
 
 constexpr std::uint8_t byte_at(std::uint32_t bits, unsigned index) {
     return static_cast<std::uint8_t>(bits >> (8 * index));
@@ -45,7 +46,7 @@ alignas(8) __declspec(allocate(".rdata$session_packet_fields")) std::uint8_t ses
     SESSION_DAMAGE_FIELD(27, 7, 0, 0, 0, 0),
     SESSION_DAMAGE_FIELD(30, 3, 0, 0, 0, 0),
 };
-static_assert(sizeof(session_packet_fields_006f56b8) == 11 * sizeof(SessionDamageField));
+NR_ASSERT_LAYOUT_32((sizeof(session_packet_fields_006f56b8) == 11 * sizeof(SessionDamageField)), "");
 
 #undef SESSION_DAMAGE_FIELD
 #undef SESSION_PACKET_WORD

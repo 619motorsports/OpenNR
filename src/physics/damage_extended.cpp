@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_EXTENDED_X87)
 #error This damage provider requires the extended x87 compiler rule.
 #endif
@@ -11,7 +12,7 @@
 #include "core/server_material_state.h"
 #include <cstring>
 #include <intrin.h>
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_BUILD_SERVER_DAMAGE)
 namespace nr2003::server {
@@ -155,7 +156,7 @@ volatile T& damage_field(void* object, unsigned offset) {
 
 template<class Word>
 __forceinline long double multiply_memory(long double value, const volatile Word& operand) {
-    static_assert(sizeof(Word) == sizeof(float));
+    NR_ASSERT_LAYOUT_32((sizeof(Word) == sizeof(float)), "");
     const Word raw = operand;
     float f{};
     std::memcpy(&f, &raw, sizeof(f));

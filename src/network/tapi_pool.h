@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "tapi_identity.h"
 
@@ -7,9 +8,9 @@ namespace nr2003::network {
 alignas(4) extern std::uint8_t tapi_record_storage_00f54908[4][0xB02];
 alignas(4) extern SocketObject tapi_object_storage_00f57568[4];
 extern SocketDispatch tapi_dispatch_00753928;
-static_assert(sizeof(tapi_record_storage_00f54908) == 0x2C08);
-static_assert(sizeof(tapi_object_storage_00f57568) == 0x30);
-static_assert(sizeof(SocketObject) == 12 && sizeof(SocketDispatch) == 0x50);
+NR_ASSERT_LAYOUT_32((sizeof(tapi_record_storage_00f54908) == 0x2C08), "");
+NR_ASSERT_LAYOUT_32((sizeof(tapi_object_storage_00f57568) == 0x30), "");
+NR_ASSERT_LAYOUT_32((sizeof(SocketObject) == 12 && sizeof(SocketDispatch) == 0x50), "");
 
 SocketObject* __cdecl acquire_tapi_object_005ca1a0();
 std::int32_t __cdecl create_tapi_connection_005c8990(SocketObject**, const std::uint8_t*);

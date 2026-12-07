@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_control_services.h"
 #include "../runtime/rts_startup.h"
 
@@ -77,12 +78,12 @@ struct Surface {
     int lane;
 };
 
-static_assert(sizeof(List) == 0x10 && offsetof(ListLink, next) == 4 && offsetof(ListLink, payload) == 8);
-static_assert(sizeof(BankEntry) == 0xc && sizeof(Tree) == 0x14);
-static_assert(sizeof(Surface) == 0x80 && alignof(Surface) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(List) == 0x10 && offsetof(ListLink, next) == 4 && offsetof(ListLink, payload) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(BankEntry) == 0xc && sizeof(Tree) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(Surface) == 0x80 && alignof(Surface) == 4 &&
               offsetof(Surface, banks) == 0x04 && offsetof(Surface, section) == 0x54 &&
               offsetof(Surface, tree) == 0x5c && offsetof(Surface, cursor) == 0x70 &&
-              offsetof(Surface, previous_edge) == 0x74 && offsetof(Surface, lane) == 0x7c);
+              offsetof(Surface, previous_edge) == 0x74 && offsetof(Surface, lane) == 0x7c), "");
 
 constexpr unsigned edges = 0;
 constexpr unsigned opaque_walls = 1;

@@ -1,6 +1,7 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr2003::menus::config {
 using Initializer = void(__cdecl*)();
@@ -77,10 +78,10 @@ struct ConfigInlineStreamStorage {
     unsigned char* pointer_08;
     unsigned int words_0c[0x274 / 4];
 };
-static_assert(sizeof(unsigned int) == 4);
-static_assert(offsetof(ConfigInlineStreamStorage, pointer_08) == 8);
-static_assert(offsetof(ConfigInlineStreamStorage, words_0c) == 12);
-static_assert(sizeof(ConfigInlineStreamStorage) == 0x280);
+NR_ASSERT_LAYOUT_32((sizeof(unsigned int) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(ConfigInlineStreamStorage, pointer_08) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(ConfigInlineStreamStorage, words_0c) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(ConfigInlineStreamStorage) == 0x280), "");
 
 #pragma data_seg(push, config_inline_streams, ".data$CL")
 // 00433370..004335EF. Both pointers initially address 00447580.

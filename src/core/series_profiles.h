@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 #include <cstddef>
@@ -62,13 +63,13 @@ struct SeriesIntegerProfile {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(SeriesProfileValue) == 0x22, "Profile base span");
-static_assert(sizeof(SeriesNameProfile) == 0x66, "Name profile span");
-static_assert(sizeof(SeriesIntegerProfile) == 0x2E, "Integer profile span");
-static_assert(offsetof(SeriesNameProfile, destination) == 0x22, "Name destination offset");
-static_assert(offsetof(SeriesNameProfile, default_value) == 0x26, "Name default offset");
-static_assert(offsetof(SeriesNameProfile, current_value) == 0x46, "Name current offset");
-static_assert(offsetof(SeriesIntegerProfile, current_value) == 0x2A, "Integer current offset");
+NR_ASSERT_LAYOUT_32((sizeof(SeriesProfileValue) == 0x22), "Profile base span");
+NR_ASSERT_LAYOUT_32((sizeof(SeriesNameProfile) == 0x66), "Name profile span");
+NR_ASSERT_LAYOUT_32((sizeof(SeriesIntegerProfile) == 0x2E), "Integer profile span");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesNameProfile, destination) == 0x22), "Name destination offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesNameProfile, default_value) == 0x26), "Name default offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesNameProfile, current_value) == 0x46), "Name current offset");
+NR_ASSERT_LAYOUT_32((offsetof(SeriesIntegerProfile, current_value) == 0x2A), "Integer current offset");
 
 extern SeriesIntegerProfile category_profile_00c5c2ac;
 extern void* name_profile_table_006ef59c[];

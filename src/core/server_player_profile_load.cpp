@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../menus/player_target_reset.h"
 #include "../runtime/rts.h"
 #include "car_resources.h"
@@ -301,7 +302,7 @@ struct BooleanProfile {
   std::uint8_t current_value;
 };
 #pragma pack(pop)
-static_assert(sizeof(BooleanProfile) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(BooleanProfile) == 0x28), "");
 
 template <class Record, class Value>
 void register_numeric_option(Record &record, Value &destination,
@@ -366,7 +367,7 @@ struct SerialSpeeds {
   std::uint32_t rates[3];
   std::uint32_t line_options[6];
 };
-static_assert(sizeof(SerialSpeeds) == 0x2c);
+NR_ASSERT_LAYOUT_32((sizeof(SerialSpeeds) == 0x2c), "");
 
 std::int32_t serial_device_speeds_005cb730(std::uint32_t index,
                                            SerialSpeeds *speeds) {

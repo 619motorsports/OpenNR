@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "multibody_math_vm.h"
 
 #include <cmath>
@@ -92,7 +93,7 @@ struct VmInstruction {
         const void* aux_ptr; // SymCallbackFn for CallC, LookupTable1D* for TableLookup
     };
 };
-static_assert(sizeof(VmInstruction) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(VmInstruction) == 16), "");
 
 constexpr std::size_t kMaxVmKernels = 32;
 constexpr std::size_t kMaxVmInstrs = 131072; // 131072 * 16 bytes = 2.0 MB static pool (zero atexit/CRT)

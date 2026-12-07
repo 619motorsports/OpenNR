@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "main_model_draw_dependencies.h"
 
 #include "core/embedded_car_interface.h"
@@ -69,9 +70,9 @@ struct BankLoadFrame {
     char saved_directory[512];
 };
 
-static_assert(sizeof(BankLoadRequest) == 8 && offsetof(BankLoadRequest, selected) == 4);
-static_assert(sizeof(BankLoadFrame) == 520 && offsetof(BankLoadFrame, file) == 4 &&
-    offsetof(BankLoadFrame, saved_directory) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(BankLoadRequest) == 8 && offsetof(BankLoadRequest, selected) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(BankLoadFrame) == 520 && offsetof(BankLoadFrame, file) == 4 &&
+    offsetof(BankLoadFrame, saved_directory) == 8), "");
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -257,7 +258,7 @@ Word __cdecl query_model_sound_banks_in_frame(volatile Word* homes, volatile Wor
     return query_banks(homes, reinterpret_cast<volatile BankLoadRequest*>(packet));
 }
 
-Byte __cdecl query_model_sound_banks_entry(Word, void*, void*, std::int32_t, Word) __asm__(BANK_QUERY_SYMBOL);
+Byte __cdecl query_model_sound_banks_entry(Word, void*, void*, std::int32_t, Word) NR_MSVC_ALIAS(BANK_QUERY_SYMBOL);
 
 // Main and Server 00412050 write the fifth argument's low byte.
 __declspec(noinline) Byte __cdecl query_model_sound_banks_entry(Word, void*, void*, std::int32_t, Word) {

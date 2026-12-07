@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_integer_runtime.h"
 
 // === src/graphics/ogl_integer_parse.cpp ===
@@ -171,10 +172,10 @@ std::int32_t ogl_multibyte_width_10072bac = 1;
 std::int32_t ogl_locale_writers_10194198 = 0;
 std::int32_t ogl_locale_readers_1019419c = 0;
 
-static_assert(sizeof(ogl_character_table_100729a8) == 514);
-static_assert(sizeof(ogl_character_types_100729a0) == 4);
-static_assert(sizeof(ogl_multibyte_width_10072bac) == 4);
-static_assert(sizeof(ogl_locale_writers_10194198) == 4);
-static_assert(sizeof(ogl_locale_readers_1019419c) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ogl_character_table_100729a8) == 514), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_character_types_100729a0) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_multibyte_width_10072bac) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_locale_writers_10194198) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_locale_readers_1019419c) == 4), "");
 
 }

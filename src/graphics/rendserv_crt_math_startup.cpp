@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../physics/rts_native_float_binary.h"
 
 #include <cfloat>
@@ -5,7 +6,7 @@
 #include <cstring>
 #include <windows.h>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 

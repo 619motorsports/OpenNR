@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../core/x87_trig.h"
 
 #include <cstddef>
@@ -33,10 +34,10 @@ struct SunFx {
 struct PackedWord { Word value; };
 #pragma pack(pop)
 
-static_assert(sizeof(SunFx) == 0x47 && offsetof(SunFx, radius) == 0x18 && offsetof(SunFx, enabled) == 0x24 &&
+NR_ASSERT_LAYOUT_32((sizeof(SunFx) == 0x47 && offsetof(SunFx, radius) == 0x18 && offsetof(SunFx, enabled) == 0x24 &&
               offsetof(SunFx, direction) == 0x25 && offsetof(SunFx, glare_enabled) == 0x31 &&
               offsetof(SunFx, glare) == 0x33 && offsetof(SunFx, flare) == 0x37 &&
-              offsetof(SunFx, word_3f) == 0x3f && offsetof(SunFx, sample_weight) == 0x43);
+              offsetof(SunFx, word_3f) == 0x3f && offsetof(SunFx, sample_weight) == 0x43), "");
 
 void copy_parameters(volatile void* destination, const volatile void* source) {
     auto* out = static_cast<volatile PackedWord*>(destination);
@@ -175,7 +176,7 @@ const void* const sun_fx_methods_10035458[]{
     METHOD(skip_1001a0a0), METHOD(skip_1001a0a0), METHOD(zero_1001a080), METHOD(finish_samples_1001a070),
 };
 #undef METHOD
-static_assert(sizeof sun_fx_methods_10035458 / sizeof(void*) == 19);
+NR_ASSERT_LAYOUT_32((sizeof sun_fx_methods_10035458 / sizeof(void*) == 19), "");
 
 } // namespace
 

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_archive_lifecycle.h"
 
 namespace nr::physics {
@@ -9,9 +10,9 @@ struct ExistsPacket {
     volatile std::uint8_t result;
     std::uint32_t arguments[5];
 };
-static_assert(sizeof(ExistsPacket) == 24);
-static_assert(offsetof(ExistsPacket, result) == 3);
-static_assert(offsetof(ExistsPacket, arguments) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ExistsPacket) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExistsPacket, result) == 3), "");
+NR_ASSERT_LAYOUT_32((offsetof(ExistsPacket, arguments) == 4), "");
 }
 
 // rts.dll 10005E80, 97 bytes.
@@ -37,8 +38,8 @@ std::uint32_t __cdecl rts_file_exists_10005e80(const char* name) {
 // rts.dll 100096F0, 283 bytes. The drive and archive scratch occupy one native 0x130-byte region.
 std::uint32_t __cdecl rts_archive_exists_search_100096f0(const char* name) {
     struct Scratch { std::uint32_t drive; std::uint8_t file[0x12c]; } scratch;
-    static_assert(sizeof(Scratch) == 0x130);
-    static_assert(offsetof(Scratch, file) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 0x130), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, file) == 4), "");
     auto result = rts_file_get_drive_100062c0(&scratch.drive);
     if (result != 1) return result & 0xffffff00;
     result = rts_file_set_drive_10006980(field<std::uint32_t>(rts_file_primary_drive_1003deec));

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_program_profile_setters.h"
 #include "network/rts_options_profile.h"
 #include "network/rts_message_format.h"
@@ -20,8 +21,8 @@ struct Scratch {
     char assignment[100];
     char section[100];
 };
-static_assert(sizeof(Link) == 8);
-static_assert(sizeof(Scratch) == 0xCC && offsetof(Scratch, assignment) == 4 && offsetof(Scratch, section) == 104);
+NR_ASSERT_LAYOUT_32((sizeof(Link) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 0xCC && offsetof(Scratch, assignment) == 4 && offsetof(Scratch, section) == 104), "");
 }
 
 // rts.dll 1000DA20..1000DC66. Failed link allocations retain the native success and leak behavior.

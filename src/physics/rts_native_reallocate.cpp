@@ -1,3 +1,4 @@
+#include "../core/scope_exit.h"
 #include "rts_native_heap_resize.h"
 #include <intrin.h>
 
@@ -29,7 +30,11 @@ __declspec(noinline) void* __cdecl rts_reallocate_10018da1(void*, std::uint32_t)
             if (size <= 0xffffffe0u) {
                 rts_profile_lock_1001a7ec(9);
                 void* found;
-                __try {
+                {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() {
+                    
+                    rts_profile_unlock_1001a84d(9);
+                });
                     found = rts_profile_small_heap_find_1001cea4(reinterpret_cast<void*>(pointer));
                     if (found != nullptr) {
                         if (size <= *reinterpret_cast<const volatile Word*>(&rts_profile_small_heap_threshold_10059244)) {
@@ -61,12 +66,6 @@ __declspec(noinline) void* __cdecl rts_reallocate_10018da1(void*, std::uint32_t)
                             }
                         }
                     }
-                } __finally {
-                    if (AbnormalTermination()) {
-                        (void)home[1];
-                        (void)home[0];
-                    }
-                    rts_profile_unlock_1001a84d(9);
                 }
                 if (found == nullptr) {
                     if (size == 0) size = 1;
@@ -92,7 +91,11 @@ __declspec(noinline) void* __cdecl rts_reallocate_10018da1(void*, std::uint32_t)
                 rts_profile_lock_1001a7ec(9);
                 void* region;
                 void* page;
-                __try {
+                {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() {
+                    
+                    rts_profile_unlock_1001a84d(9);
+                });
                     void* const found = rts_profile_old_heap_find_1001e021(reinterpret_cast<void*>(pointer), &region, &page);
                     if (found != nullptr) {
                         if (size < *reinterpret_cast<const volatile Word*>(&rts_profile_old_heap_threshold_1002ef44)) {
@@ -123,12 +126,6 @@ __declspec(noinline) void* __cdecl rts_reallocate_10018da1(void*, std::uint32_t)
                         const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
                         result = rts_resize_heap_realloc_import(heap, 0, reinterpret_cast<void*>(pointer), size);
                     }
-                } __finally {
-                    if (AbnormalTermination()) {
-                        (void)home[1];
-                        (void)home[0];
-                    }
-                    rts_profile_unlock_1001a84d(9);
                 }
             }
             if (result != nullptr) return result;

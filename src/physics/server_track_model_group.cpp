@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "rts_persistent_fields.h"
 #include "track_model_descriptor_startup.h"
@@ -26,13 +27,13 @@ struct GroupMethods {
   Word(__fastcall *query)(void *, void *, void *);
   void *(__fastcall *clone)(void *, void *, void *);
 };
-static_assert(sizeof(GroupMethods) == 0x18);
-static_assert(offsetof(GroupMethods, archive) == 0x00);
-static_assert(offsetof(GroupMethods, name) == 0x04);
-static_assert(offsetof(GroupMethods, destroy) == 0x08);
-static_assert(offsetof(GroupMethods, describe) == 0x0c);
-static_assert(offsetof(GroupMethods, query) == 0x10);
-static_assert(offsetof(GroupMethods, clone) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(GroupMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(GroupMethods, archive) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(GroupMethods, name) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(GroupMethods, destroy) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(GroupMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(GroupMethods, query) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(GroupMethods, clone) == 0x14), "");
 extern const GroupMethods group_descriptor_table_006f763c;
 
 struct GroupFields {
@@ -41,9 +42,9 @@ struct GroupFields {
   std::int32_t child_count;
   PersistentObject **children;
 };
-static_assert(sizeof(GroupFields) == 0x44);
-static_assert(offsetof(GroupFields, child_count) == 0x3c);
-static_assert(offsetof(GroupFields, children) == 0x40);
+NR_ASSERT_LAYOUT_32((sizeof(GroupFields) == 0x44), "");
+NR_ASSERT_LAYOUT_32((offsetof(GroupFields, child_count) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(GroupFields, children) == 0x40), "");
 } // namespace
 
 // 005D8860. _memAlloc overwrites the original incoming count home.

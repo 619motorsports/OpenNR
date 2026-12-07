@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_first_context.h"
@@ -58,11 +59,11 @@ struct Portal {
     void* volatile view;
     void* volatile target;
 };
-static_assert(sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18);
-static_assert(sizeof(Portal) == 0xbc && offsetof(Portal, delete_view) == 0x2c &&
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(Portal) == 0xbc && offsetof(Portal, delete_view) == 0x2c &&
               offsetof(Portal, render_view) == 0x34 && offsetof(Portal, draw_bounds) == 0x44 &&
               offsetof(Portal, mode) == 0x60 && offsetof(Portal, matrix) == 0x74 &&
-              offsetof(Portal, view) == 0xb4 && offsetof(Portal, target) == 0xb8);
+              offsetof(Portal, view) == 0xb4 && offsetof(Portal, target) == 0xb8), "");
 
 extern const void* const portal_methods_100660e8[17];
 extern const void* const portal_archive_100660e0[2];

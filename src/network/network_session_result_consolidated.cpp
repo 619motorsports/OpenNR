@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_result_native_construction.h"
 #include "session_results_table.h"
 #include "recording_playback_reset.h"
@@ -14,7 +15,7 @@
 namespace nr2003::network {
 
 // Main 006F7690: one pointer per non-virtual member function.
-static_assert(sizeof(SessionResultSnapshotMethods) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(SessionResultSnapshotMethods) == 12), "");
 const SessionResultSnapshotMethods snapshot_table_006f7690{
     &SessionResultSnapshot::transfer_005bfca0,
     &SessionResultSnapshot::class_name_005c1490,

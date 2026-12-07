@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "network/recording_playback_reset.h"
 #include <intrin.h>
 
@@ -29,7 +30,7 @@ int __cdecl read_recorded_grid_chunk_005442a0(void *, unsigned long,
 // Server 0074B8C4: one writable LPRO parse entry.
 static piffParseList recorded_grid_parse_table_0074b8c4[1]{
     {0x4C50524Fu, read_recorded_grid_chunk_005442a0}};
-static_assert(sizeof(recorded_grid_parse_table_0074b8c4) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(recorded_grid_parse_table_0074b8c4) == 8), "");
 } // namespace nr2003::network
 #else
 #include "core/background_configuration_file.h"
@@ -67,7 +68,7 @@ std::uint32_t __cdecl read_recorded_grid_chunk_00544790(void *, std::uint32_t,
 // Main 0074C85C: one writable LPRO parse entry.
 static nr::physics::RtsPiffParseEntry recorded_grid_parse_table_0074c85c[1]{
     {0x4C50524Fu, read_recorded_grid_chunk_00544790}};
-static_assert(sizeof(recorded_grid_parse_table_0074c85c) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(recorded_grid_parse_table_0074c85c) == 8), "");
 } // namespace nr2003::network
 #endif
 

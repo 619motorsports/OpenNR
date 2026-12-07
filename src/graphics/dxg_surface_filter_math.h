@@ -1,9 +1,10 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 namespace nr::graphics {
 
 struct FloatPixel { float red, green, blue, alpha; };
-static_assert(sizeof(FloatPixel) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(FloatPixel) == 16), "");
 
 struct LinearTap {
     unsigned first;
@@ -11,7 +12,7 @@ struct LinearTap {
     unsigned second;
     float second_weight;
 };
-static_assert(sizeof(LinearTap) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(LinearTap) == 16), "");
 
 void fill_linear_axis(LinearTap*, unsigned source, unsigned destination, bool wrap);
 
@@ -48,7 +49,7 @@ struct AreaAxis {
         return reinterpret_cast<const AreaSpan*>(reinterpret_cast<const unsigned char*>(this) + bytes);
     }
 };
-static_assert(sizeof(AreaTap) == 8 && sizeof(AreaSpan) == 4 && sizeof(AreaAxis) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(AreaTap) == 8 && sizeof(AreaSpan) == 4 && sizeof(AreaAxis) == 4), "");
 
 struct AreaTarget {
     FloatPixel* pixels;

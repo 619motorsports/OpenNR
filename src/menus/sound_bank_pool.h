@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 #include <cstddef>
@@ -16,10 +17,10 @@ struct SoundBankPool {
     volatile std::uint32_t bytes;
     volatile std::uint32_t stride;
 };
-static_assert(sizeof(SoundBankEntry) == 0x7C4);
-static_assert(322 * sizeof(SoundBankEntry) == 0x9C488);
-static_assert(sizeof(SoundBankPool) == 20);
-static_assert(offsetof(SoundBankPool, stride) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(SoundBankEntry) == 0x7C4), "");
+NR_ASSERT_LAYOUT_32((322 * sizeof(SoundBankEntry) == 0x9C488), "");
+NR_ASSERT_LAYOUT_32((sizeof(SoundBankPool) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(SoundBankPool, stride) == 16), "");
 extern SoundBankPool sound_bank_pool_storage_009af310;
 extern SoundBankEntry sound_bank_entries_009af324[322];
 extern SoundBankPool* volatile sound_bank_pool_00a4b7ac;

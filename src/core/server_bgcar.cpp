@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "background_double_initialize.h"
 #include "background_double_pool_return.h"
 #include "background_state_acquire.h"
@@ -342,8 +343,8 @@ struct BgCarTreeNode {
   menus::ResourceNodeBase links;
   void *descriptor;
 };
-static_assert(offsetof(BgCarTreeNode, descriptor) == 0x10 &&
-              sizeof(BgCarTreeNode) == 0x14);
+NR_ASSERT_LAYOUT_32((offsetof(BgCarTreeNode, descriptor) == 0x10 &&
+              sizeof(BgCarTreeNode) == 0x14), "");
 
 // Server 0059CF90: guard and return second-tree node pool at 00FA8C00.
 void *get_bgcar_tree_pool_0059cf90() {

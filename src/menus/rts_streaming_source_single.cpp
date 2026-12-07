@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_streaming_source.h"
 #include "../physics/rts_profile.h"
 #include "../physics/rts_startup_providers.h"
@@ -43,9 +44,9 @@ struct SingleStream {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(SingleStream) == 0x33 && sizeof(SingleStreamBuffer) == 0xd);
-static_assert(offsetof(SingleStream, buffer) == 0x14 && offsetof(SingleStream, file) == 0x24);
-static_assert(offsetof(SingleStream, buffer_ref) == 0x28 && offsetof(SingleStream, closing) == 0x31);
+NR_ASSERT_LAYOUT_32((sizeof(SingleStream) == 0x33 && sizeof(SingleStreamBuffer) == 0xd), "");
+NR_ASSERT_LAYOUT_32((offsetof(SingleStream, buffer) == 0x14 && offsetof(SingleStream, file) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(SingleStream, buffer_ref) == 0x28 && offsetof(SingleStream, closing) == 0x31), "");
 
 namespace {
 enum StreamSlot : std::size_t {
@@ -93,9 +94,9 @@ __declspec(noinline) void __attribute__((thiscall)) close_single_stream_10013a50
 // Keep the stock member names without letting Clang generate a different vtable.
 extern "C" SingleStream* __attribute__((thiscall)) construct_single_stream_10013470(
     SingleStream*, std::uint32_t, std::uint8_t, std::uint8_t)
-    __asm__("??0cBufferedStreamingReadFromFile@@QAE@I_N0@Z");
+    NR_MSVC_ALIAS("??0cBufferedStreamingReadFromFile@@QAE@I_N0@Z");
 extern "C" void __attribute__((thiscall)) destroy_single_stream_100134d0(SingleStream*)
-    __asm__("??1cBufferedStreamingReadFromFile@@UAE@XZ");
+    NR_MSVC_ALIAS("??1cBufferedStreamingReadFromFile@@UAE@XZ");
 
 extern "C" __declspec(noinline) SingleStream* __attribute__((thiscall)) construct_single_stream_10013470(
     SingleStream* stream, std::uint32_t capacity, std::uint8_t repeat, std::uint8_t clone) {
@@ -451,6 +452,6 @@ const std::uintptr_t single_stream_table_10025430[18] = {
     reinterpret_cast<std::uintptr_t>(&retain_single_stream_buffer_10013ad0),
     reinterpret_cast<std::uintptr_t>(&delete_single_stream_10014520)
 };
-static_assert(sizeof(single_stream_table_10025430) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(single_stream_table_10025430) == 0x48), "");
 
 }

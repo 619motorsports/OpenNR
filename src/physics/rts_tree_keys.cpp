@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_tree_lifecycle.h"
 
 namespace nr::physics {
@@ -9,7 +10,7 @@ T volatile& field(void* object, std::uint32_t offset) {
 }
 
 // rts.dll 1002541C has one deleting method.
-static_assert(sizeof(RtsSectionDelete) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(RtsSectionDelete) == 4), "");
 RtsSectionDelete const rts_profile_section_table_1002541c[1] = {&RtsProfileOpaque::delete_section_10011ec0};
 
 // rts.dll 10010190, 209 bytes. Values are freed directly before their tree nodes.

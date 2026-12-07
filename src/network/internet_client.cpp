@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "internet_client_fields.h"
 #include "socket_handshake.h"
 #include "socket_service.h"
@@ -7,7 +8,7 @@ namespace nr2003::network {
 // NR2003.exe 005C4CE0, 1098 bytes. Public cdecl copies require DF clear.
 __declspec(noinline) int __cdecl create_socket_client_005c4ce0(SocketObject** output, const std::uint8_t* configuration) {
     struct Frame { std::uint32_t dont_route, debug; u_long nonblocking; std::int32_t index; } frame;
-    static_assert(sizeof(Frame) == 16 && offsetof(Frame, index) == 12);
+    NR_ASSERT_LAYOUT_32((sizeof(Frame) == 16 && offsetof(Frame, index) == 12), "");
     struct Capture {
         SocketObject* object;
         SocketObject** output;

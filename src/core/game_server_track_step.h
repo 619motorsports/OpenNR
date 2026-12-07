@@ -14,7 +14,7 @@
 #include "../menus/audio_root.h"
 
 namespace nr2003::core {
-struct TrackControllerTime { void __thiscall gap_0051c0b0(std::uint32_t, std::uint32_t); };
+struct TrackControllerTime { double __thiscall gap_0051c0b0(std::uint32_t, std::uint32_t); };
 // Raw words retain the native calling interfaces.
 struct TrackStepProtected { double __thiscall replace_0040bde0(const void*); };
 struct TrackStepDamage {

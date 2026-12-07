@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "core/x87_trig.h"
 #include "runtime/rts_startup.h"
@@ -11,7 +12,7 @@
 #include <xmmintrin.h>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(sizeof(void*) == 4 && __LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 class RBNodeBase {
 public:
@@ -60,7 +61,7 @@ using Matrix = float[16];
 
 struct ViewEdges { Word left, top, right, bottom; };
 struct Viewport { Word x, y, width, height, min_depth, max_depth; };
-static_assert(sizeof(Viewport) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(Viewport) == 0x18), "");
 
 Byte* at(void* object, unsigned offset = 0) { return static_cast<Byte*>(object) + offset; }
 const Byte* at(const void* object, unsigned offset = 0) { return static_cast<const Byte*>(object) + offset; }
@@ -1115,7 +1116,7 @@ const DxgRendererSlot view_base_10095310[]{
     SLOT(default_one_word_10027a10), SLOT(default_false_10005eb0),
     PURE, PURE, PURE, PURE, PURE, PURE, PURE, PURE, PURE, PURE, PURE, PURE, PURE, PURE, PURE, PURE,
 };
-static_assert(sizeof(view_base_10095310) == 0xb0);
+NR_ASSERT_LAYOUT_32((sizeof(view_base_10095310) == 0xb0), "");
 #undef PURE
 
 const DxgRendererSlot perspective_secondary_10095260[]{
@@ -1130,7 +1131,7 @@ const DxgRendererSlot perspective_secondary_10095260[]{
     SLOT(save_perspective_state_10004b00), SLOT(restore_perspective_state_10004b70),
     SLOT(set_perspective_range_flag_adjusted_10006280), SLOT(get_perspective_range_flag_adjusted_10006290),
 };
-static_assert(sizeof(perspective_secondary_10095260) == 0x70);
+NR_ASSERT_LAYOUT_32((sizeof(perspective_secondary_10095260) == 0x70), "");
 
 const DxgRendererSlot perspective_primary_100952d0[]{
     SLOT(retain_basic_adapter_primary_1005da00), SLOT(release_basic_adapter_primary_1005da10),
@@ -1141,7 +1142,7 @@ const DxgRendererSlot perspective_primary_100952d0[]{
     SLOT(get_perspective_basis_10005f10), SLOT(get_perspective_origin_10005f20),
     SLOT(set_perspective_range_flag_100052a0), SLOT(get_perspective_range_flag_100052b0),
 };
-static_assert(sizeof(perspective_primary_100952d0) == 0x40);
+NR_ASSERT_LAYOUT_32((sizeof(perspective_primary_100952d0) == 0x40), "");
 
 // 10005FD0 -> 10004450 -> 10007050. Only bit zero requests freeing the owner.
 void* __fastcall delete_perspective_view_10005fd0(void* ref, void*, Word flags) {
@@ -1167,7 +1168,7 @@ const DxgRendererSlot view_secondary_10095480[]{
     SLOT(dxg_empty_exit_callback_10027a00), SLOT(dxg_empty_exit_callback_10027a00),
     SLOT(default_one_word_10027a10), SLOT(default_false_10005eb0),
 };
-static_assert(sizeof(view_secondary_10095480) == 0x70);
+NR_ASSERT_LAYOUT_32((sizeof(view_secondary_10095480) == 0x70), "");
 
 const DxgRendererSlot view_primary_100954f0[]{
     SLOT(retain_basic_adapter_primary_1005da00), SLOT(release_basic_adapter_primary_1005da10),
@@ -1175,7 +1176,7 @@ const DxgRendererSlot view_primary_100954f0[]{
     SLOT(set_view_basis_10005e30), SLOT(default_one_word_10027a10), SLOT(set_view_rect_10005e80),
     SLOT(set_view_planes_10005e50), SLOT(view_ignore_10006160),
 };
-static_assert(sizeof(view_primary_100954f0) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(view_primary_100954f0) == 0x28), "");
 
 const DxgRendererSlot orthographic_secondary_100953e8[]{
     SLOT(retain_basic_adapter_10006210), SLOT(release_basic_adapter_10006220), SLOT(delete_basic_adapter_100061e0),
@@ -1189,7 +1190,7 @@ const DxgRendererSlot orthographic_secondary_100953e8[]{
     SLOT(dxg_empty_exit_callback_10027a00), SLOT(dxg_empty_exit_callback_10027a00),
     SLOT(default_one_word_10027a10), SLOT(default_false_10005eb0),
 };
-static_assert(sizeof(orthographic_secondary_100953e8) == 0x70);
+NR_ASSERT_LAYOUT_32((sizeof(orthographic_secondary_100953e8) == 0x70), "");
 
 const DxgRendererSlot orthographic_primary_10095458[]{
     SLOT(retain_basic_adapter_primary_1005da00), SLOT(release_basic_adapter_primary_1005da10),
@@ -1198,7 +1199,7 @@ const DxgRendererSlot orthographic_primary_10095458[]{
     SLOT(set_orthographic_rect_10005a40), SLOT(set_orthographic_planes_10005a70),
     SLOT(set_orthographic_window_10005ac0),
 };
-static_assert(sizeof(orthographic_primary_10095458) == 0x24); // 1009547C is a float.
+NR_ASSERT_LAYOUT_32((sizeof(orthographic_primary_10095458) == 0x24), ""); // 1009547C is a float.
 #undef SLOT
 
 } // namespace
@@ -1744,7 +1745,7 @@ R texture_method(void* self, unsigned slot, Args... args) {
 }
 
 struct ResourceLock { Int pitch; Byte* pixels; };
-static_assert(sizeof(ResourceLock) == 8 && offsetof(ResourceLock, pixels) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ResourceLock) == 8 && offsetof(ResourceLock, pixels) == 4), "");
 
 // 10035070: probe, create in managed pool, lock level 0 and pass the actual lock pitch.
 Word build_named_texture(void* object, const void* image, Int x, Int y, Int width, Int height, Word format,
@@ -2069,7 +2070,7 @@ Word __fastcall populate_dxg_split_resource_10036640(void* object, void*, const 
 
 constexpr unsigned named_atlas_capacity = 0x80;
 struct NamedAtlasBox { Int origin[2], extent[2]; };
-static_assert(sizeof(NamedAtlasBox) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(NamedAtlasBox) == 0x10), "");
 
 Int atlas_add(Int a, Int b) { return static_cast<Int>(static_cast<Word>(a) + static_cast<Word>(b)); }
 Int atlas_subtract(Int a, Int b) { return static_cast<Int>(static_cast<Word>(a) - static_cast<Word>(b)); }
@@ -2468,9 +2469,9 @@ struct CompiledTriangle {
     Word first_index;
     Word index_range;
 };
-static_assert(sizeof(CompiledTriangle) == 0x54 && offsetof(CompiledTriangle, bounds_valid) == 0x28 &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTriangle) == 0x54 && offsetof(CompiledTriangle, bounds_valid) == 0x28 &&
               offsetof(CompiledTriangle, observer) == 0x2c && offsetof(CompiledTriangle, child) == 0x38 &&
-              offsetof(CompiledTriangle, capture) == 0x44 && offsetof(CompiledTriangle, first_index) == 0x4c);
+              offsetof(CompiledTriangle, capture) == 0x44 && offsetof(CompiledTriangle, first_index) == 0x4c), "");
 
 template<class... Args>
 Int triangle_buffer_call(void* buffer, unsigned slot, Args... args) {
@@ -2685,8 +2686,8 @@ struct ShadowTriangle {
     ShadowTriangleRecord* records;
     Int record_count;
 };
-static_assert(sizeof(ShadowTriangleRecord) == 0x50 && sizeof(ShadowTriangle) == 0x60 &&
-              offsetof(ShadowTriangle, shadow_methods) == 0x54);
+NR_ASSERT_LAYOUT_32((sizeof(ShadowTriangleRecord) == 0x50 && sizeof(ShadowTriangle) == 0x60 &&
+              offsetof(ShadowTriangle, shadow_methods) == 0x54), "");
 
 // 10031CB0. The context supplies edge data and records edge use, even for a
 // cap with no boundary quads. All three lookups run before checking success.

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "task_thread.h"
 
 #include <windows.h>
@@ -23,7 +24,7 @@ struct StartupLogPath {
     std::uint32_t session_checksum[4];
     char directory[0x104];
 };
-static_assert(offsetof(StartupLogPath, directory) == 0x10);
+NR_ASSERT_LAYOUT_32((offsetof(StartupLogPath, directory) == 0x10), "");
 StartupLogPath startup_log_path_00f778c8;
 
 namespace {

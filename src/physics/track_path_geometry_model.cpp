@@ -1,7 +1,8 @@
+#include "../platform/msvc_alias.h"
 #include "track_path_geometry_dependencies.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {

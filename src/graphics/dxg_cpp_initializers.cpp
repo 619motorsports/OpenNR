@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 
 #pragma STDC FENV_ACCESS ON
@@ -227,7 +228,7 @@ constexpr Ratio recipes[]{
     {as_float(0x3f800000), as_float(0x432f0000)},
     {as_float(0x45a50000), as_float(0x4051eb85)},
 };
-static_assert(sizeof(long double) > sizeof(double));
+NR_ASSERT_LAYOUT_32((sizeof(long double) > sizeof(double)), "");
 
 // Keep the division and binary32 store under the current x87 control word.
 template<unsigned Recipe>
@@ -254,5 +255,5 @@ extern const DxgInitializer dxg_cpp_initializers_100a3000[]{
 #undef RATIO_ENTRY
 #undef DXG_STARTUP_ROWS
 
-static_assert(sizeof(dxg_cpp_initializers_100a3000) == 0x328);
+NR_ASSERT_LAYOUT_32((sizeof(dxg_cpp_initializers_100a3000) == 0x328), "");
 }

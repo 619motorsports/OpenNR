@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_material_profile.h"
 #include "core/series_flag.h"
 #include "core/x87_trig.h"
@@ -54,7 +55,7 @@ struct ProfileText {
 #if defined(NR2003_SERVER_FOREGROUND)
 template<std::uint32_t Address>
 constexpr auto* cell() {
-    static_assert(Address >= 0x760000 && Address - 0x760000 < sizeof server_zero_state_00760000);
+    NR_ASSERT_LAYOUT_32((Address >= 0x760000 && Address - 0x760000 < sizeof server_zero_state_00760000), "");
     return server_zero_state_00760000 + (Address - 0x760000);
 }
 

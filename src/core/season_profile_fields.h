@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "series_profiles.h"
 #include <cstring>
@@ -36,8 +37,8 @@ struct ProfileStartupWords {
     SeriesProfileValue* volatile next;
 };
 #pragma pack(pop)
-static_assert(sizeof(ProfileStartupWords) == sizeof(SeriesProfileValue));
-static_assert(offsetof(ProfileStartupWords, next) == 0x1e);
+NR_ASSERT_LAYOUT_32((sizeof(ProfileStartupWords) == sizeof(SeriesProfileValue)), "");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileStartupWords, next) == 0x1e), "");
 
 inline constexpr std::size_t race_profile_string_size = 257;
 
@@ -49,9 +50,9 @@ struct BoundedStringProfile {
     char default_value[Length], current_value[Length];
 };
 #pragma pack(pop)
-static_assert(sizeof(BoundedStringProfile<24>) == 0x56);
-static_assert(sizeof(BoundedStringProfile<64>) == 0xa6);
-static_assert(offsetof(BoundedStringProfile<race_profile_string_size>, current_value) == 0x127);
+NR_ASSERT_LAYOUT_32((sizeof(BoundedStringProfile<24>) == 0x56), "");
+NR_ASSERT_LAYOUT_32((sizeof(BoundedStringProfile<64>) == 0xa6), "");
+NR_ASSERT_LAYOUT_32((offsetof(BoundedStringProfile<race_profile_string_size>, current_value) == 0x127), "");
 
 enum class StartupProfile { Boolean, Integer, Float, Name, LongName, RaceName };
 
@@ -67,8 +68,8 @@ inline void clear_profile_startup_fields(ProfileStartupWords& fields) {
 template<class Profile, auto& ZeroState, std::size_t Base, std::size_t Records, std::size_t Guard,
          std::size_t Count, std::uint8_t GuardBit, auto Destroy, auto RegisterExit>
 struct GuardedProfileBank {
-    static_assert(Records >= Base && Records - Base + Count * sizeof(Profile) <= sizeof ZeroState);
-    static_assert(Guard >= Base && Guard - Base < sizeof ZeroState);
+    NR_ASSERT_LAYOUT_32((Records >= Base && Records - Base + Count * sizeof(Profile) <= sizeof ZeroState), "");
+    NR_ASSERT_LAYOUT_32((Guard >= Base && Guard - Base < sizeof ZeroState), "");
 
     static void start(const void* table) {
         for (std::size_t i = 0; i < Count; ++i) {

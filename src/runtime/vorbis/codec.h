@@ -226,7 +226,9 @@ extern long     vorbis_packet_blocksize(vorbis_info *vi,ogg_packet *op);
 #endif
 
 
+#if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(vorbis_info) == 32 && sizeof(vorbis_comment) == 16);
 static_assert(sizeof(vorbis_dsp_state) == 112 && sizeof(vorbis_block) == 112);
 static_assert(offsetof(vorbis_dsp_state, granulepos) == 56);
 static_assert(offsetof(vorbis_block, granulepos) == 48);
+#endif

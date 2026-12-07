@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_control_services.h"
 #include "rendserv_descriptor_registry.h"
 #include "rendserv_renderer_state.h"
@@ -93,19 +94,19 @@ struct TextureDescriptorInput {
     TextureImageInput* volatile image;
 };
 
-static_assert(sizeof(AssetName) == 8 && sizeof(AssetEntry) == 0xc);
-static_assert(sizeof(TreeLinks) == 0x10 && offsetof(Tree<AssetEntry>, end) == 4);
-static_assert(sizeof(Node<AssetEntry>) == 0x1c && sizeof(Node<CacheEntry>) == 0x34);
-static_assert(offsetof(Node<AssetEntry>, entry) == 0x10 && offsetof(AssetEntry, texture) == 8);
-static_assert(offsetof(Node<CacheEntry>, entry) == 0x10 && offsetof(CacheEntry, references) == 0x20);
-static_assert(offsetof(CompiledTexture, root) == 0);
-static_assert(sizeof(CompiledTexture) == 0x6d && offsetof(CompiledTexture, image) == 0x34);
-static_assert(offsetof(CompiledTexture, inner) == 0x2c && offsetof(CompiledTexture, secondary) == 8);
-static_assert(offsetof(CompiledTexture, cache_key) == 0x48 && offsetof(CompiledTexture, word_4d) == 0x4d);
-static_assert(offsetof(CompiledTexture, word_61) == 0x61 && offsetof(CompiledTexture, filename) == 0x69);
-static_assert(offsetof(TextureImageInput, filename) == 8);
-static_assert(offsetof(TextureImageInput, compiled_view) == 0x18);
-static_assert(offsetof(TextureDescriptorInput, image) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(AssetName) == 8 && sizeof(AssetEntry) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(TreeLinks) == 0x10 && offsetof(Tree<AssetEntry>, end) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(Node<AssetEntry>) == 0x1c && sizeof(Node<CacheEntry>) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(Node<AssetEntry>, entry) == 0x10 && offsetof(AssetEntry, texture) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(Node<CacheEntry>, entry) == 0x10 && offsetof(CacheEntry, references) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTexture, root) == 0), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTexture) == 0x6d && offsetof(CompiledTexture, image) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTexture, inner) == 0x2c && offsetof(CompiledTexture, secondary) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTexture, cache_key) == 0x48 && offsetof(CompiledTexture, word_4d) == 0x4d), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledTexture, word_61) == 0x61 && offsetof(CompiledTexture, filename) == 0x69), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextureImageInput, filename) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextureImageInput, compiled_view) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextureDescriptorInput, image) == 0xc), "");
 
 extern const void* const name_table_100352a0[1];
 extern const void* const image_table_100352a4[10];

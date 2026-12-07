@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_startup.h"
 #include "session_model_geometry.h"
 #include "task_clock_math.h"
@@ -17,7 +18,7 @@ namespace {
 
 template<unsigned Address, class T>
 volatile T& audio_cell() {
-    static_assert(Address >= 0x00760000 && Address - 0x00760000 + sizeof(T) <= sizeof(server_zero_state_00760000));
+    NR_ASSERT_LAYOUT_32((Address >= 0x00760000 && Address - 0x00760000 + sizeof(T) <= sizeof(server_zero_state_00760000)), "");
     return *reinterpret_cast<volatile T*>(server_zero_state_00760000 + (Address - 0x00760000));
 }
 

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "model_drafting.h"
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -49,6 +50,6 @@ const std::uint32_t DRAFTING_TABLE[67] = {
 };
 // Main 006F7334 / Server 006F6334: the two lateral band origins.
 const std::uint32_t DRAFTING_BANDS[2] = {0,0x40600000u};
-static_assert(sizeof(DRAFTING_TABLE)==268);
-static_assert(sizeof(DRAFTING_BANDS)==8);
+NR_ASSERT_LAYOUT_32((sizeof(DRAFTING_TABLE)==268), "");
+NR_ASSERT_LAYOUT_32((sizeof(DRAFTING_BANDS)==8), "");
 }

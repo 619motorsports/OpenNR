@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -19,9 +20,9 @@ struct StartupDib {
     std::int32_t depth;
     std::int32_t stride;
 };
-static_assert(sizeof(StartupDib) == 44);
-static_assert(offsetof(StartupDib, pixels) == 0x10);
-static_assert(offsetof(StartupDib, stride) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(StartupDib) == 44), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupDib, pixels) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupDib, stride) == 0x28), "");
 
 // Private ABI: ECX supplies the object. EDX is unused; four stack arguments use RET 16.
 std::int32_t __fastcall create_startup_dib_005d77e0(StartupDib*, void*,

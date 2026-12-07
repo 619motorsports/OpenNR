@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include "address_enumeration.h"
 #include "adapter_discovery.h"
@@ -64,9 +65,9 @@ struct RasIpxProjection {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(RasConnection) == 0x19c && offsetof(RasConnection, entry_name) == 8);
-static_assert(sizeof(RasIpv4Projection) == 0x28 && offsetof(RasIpv4Projection, address) == 8);
-static_assert(sizeof(RasIpxProjection) == 0x20 && offsetof(RasIpxProjection, node) == 0x11);
+NR_ASSERT_LAYOUT_32((sizeof(RasConnection) == 0x19c && offsetof(RasConnection, entry_name) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(RasIpv4Projection) == 0x28 && offsetof(RasIpv4Projection, address) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(RasIpxProjection) == 0x20 && offsetof(RasIpxProjection, node) == 0x11), "");
 
 using EnumerateRas = DWORD (WINAPI*)(RasConnection*, DWORD*, DWORD*);
 using ProjectRas = DWORD (WINAPI*)(HANDLE, DWORD, void*, DWORD*);

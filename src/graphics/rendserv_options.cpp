@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_renderer_state.h"
 #include "../runtime/rts_startup.h"
 
@@ -45,7 +46,7 @@ extern "C" void __cdecl rendserv_device_init_1000f9e0() {
         1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1,
         1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
     };
-    static_assert(sizeof defaults == sizeof opts.options);
+    NR_ASSERT_LAYOUT_32((sizeof defaults == sizeof opts.options), "");
     std::memcpy(opts.options, defaults, sizeof defaults);
     opts.reserved_1c = 0;
     opts.show_frame_counters = 0;

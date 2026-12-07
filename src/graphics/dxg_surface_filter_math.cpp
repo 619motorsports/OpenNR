@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_surface_filter_math.h"
 
 #include <cmath>
 
 #pragma STDC FENV_ACCESS ON
 #if defined(NR2003_DXG_EXTENDED_FILTER_MATH)
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 #endif
 
 namespace nr::graphics {

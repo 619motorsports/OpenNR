@@ -1,5 +1,7 @@
 #include "ogg_native.h"
+#ifdef _WIN32
 #include <intrin.h>
+#endif
 
 namespace ogg_native {
 
@@ -19,7 +21,7 @@ volatile std::uint32_t crc_table_100040a0[256]{};
 volatile std::uint32_t crc_state_100044a0{};
 
 // ogg.dll 10001780..100017A1. Ghidra's void return guess omits EAX.
-std::uint32_t __cdecl crc_entry_10001780(std::uint32_t value) {
+std::uint32_t NR_OGG_CDECL crc_entry_10001780(std::uint32_t value) {
     auto remainder = value << 24;
     for (unsigned bit = 0; bit < 8; ++bit)
         remainder = (remainder << 1) ^ ((remainder & 0x80000000u) ? 0x04c11db7u : 0u);
@@ -27,7 +29,7 @@ std::uint32_t __cdecl crc_entry_10001780(std::uint32_t value) {
 }
 
 // ogg.dll 10001740..10001775. The native guard stays zero.
-void __cdecl initialize_crc_10001740() {
+void NR_OGG_CDECL initialize_crc_10001740() {
     if (crc_state_100044a0 == 0) {
         for (std::uint32_t index = 0; index < 256; ++index)
             crc_table_100040a0[index] = crc_entry_10001780(index);
@@ -36,7 +38,7 @@ void __cdecl initialize_crc_10001740() {
 }
 
 // ogg.dll 10001C00..10001C80. Lengths and input pointers are captured once.
-void __cdecl checksum_page_10001c00(OggPage* argument) {
+void NR_OGG_CDECL checksum_page_10001c00(OggPage* argument) {
     auto& page = *static_cast<volatile OggPage*>(argument);
     std::uint32_t checksum = 0;
     const auto header_bytes = page.header_bytes;
@@ -57,6 +59,7 @@ void __cdecl checksum_page_10001c00(OggPage* argument) {
     static_cast<volatile std::uint8_t*>(page.header)[25] = static_cast<std::uint8_t>(checksum >> 24);
 }
 
+#ifdef _WIN32
 using Initializer = void (__cdecl*)();
 using DllCallback = std::int32_t (__stdcall*)(void*, std::uint32_t, void*);
 Initializer initializers_10004000[2]{};
@@ -141,5 +144,6 @@ extern "C" std::int32_t __stdcall ogg_dll_entry_1000254c(void*, std::uint32_t, v
     }
     return static_cast<std::int32_t>(homes[1]);
 }
+#endif
 
 }

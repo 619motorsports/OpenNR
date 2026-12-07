@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_profile_file_open.h"
 #include "rts_directory_operation.h"
 
@@ -11,7 +12,7 @@ namespace nr::physics {
 namespace {
 
 using Word = std::uint32_t;
-static_assert(sizeof(void*) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
 
 __forceinline bool direct_file_operation() {
     return static_cast<RtsMemoryPredicate volatile&>(rts_memory_direct_enabled_1002bb9c)() == 1;

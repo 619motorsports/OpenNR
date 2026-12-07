@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "server_track_model_transform.h"
 #include "graphics/renderer_clone_methods.h"
 #include "rts_persistent_fields.h"
@@ -65,7 +66,7 @@ initialize_transform_registration_005d7b40() {
   using Record = nr::physics::ModelDescriptorRegistration;
   constexpr auto offset = 0x00f6d438u - 0x00760000u;
   static_assert(offset == 0x80d438u);
-  static_assert(offset + sizeof(Record) <= sizeof(server_zero_state_00760000));
+  NR_ASSERT_LAYOUT_32((offset + sizeof(Record) <= sizeof(server_zero_state_00760000)), "");
   auto *const record =
       reinterpret_cast<Record *>(server_zero_state_00760000 + offset);
   record->name = transform_registration_name_00753748;

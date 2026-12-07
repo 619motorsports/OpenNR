@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../graphics/startup_graphics_options.h"
 #include "../physics/pit_lane_query.h"
 #include "../physics/track_model_group_profile.h"
@@ -50,8 +51,8 @@ struct GridData {
   float slots[64][3];
   float pace[3];
 };
-static_assert(offsetof(GridData, slots) == 8 &&
-              offsetof(GridData, pace) == 0x308);
+NR_ASSERT_LAYOUT_32((offsetof(GridData, slots) == 8 &&
+              offsetof(GridData, pace) == 0x308), "");
 
 GridMethods::Slot __fastcall grid_slot(GridData *grid, void *, std::int32_t i) {
   return grid->slots[i];
@@ -128,9 +129,9 @@ struct PitSettings {
   float dual_switch, ignore[2][2];
 };
 #pragma pack(pop)
-static_assert(sizeof(PitSettings) == 0x3c);
-static_assert(offsetof(PitSettings, board) == 0x13 &&
-              offsetof(PitSettings, dual_switch) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(PitSettings) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(PitSettings, board) == 0x13 &&
+              offsetof(PitSettings, dual_switch) == 0x28), "");
 
 auto &pit_settings(PitLaneSegment &segment) {
   return *reinterpret_cast<PitSettings *>(segment.unknown_08);
@@ -234,7 +235,7 @@ struct Checkpoint {
   float coordinates[4];
   std::int32_t flag;
 };
-static_assert(sizeof(Checkpoint) == 0x14 && offsetof(Checkpoint, flag) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(Checkpoint) == 0x14 && offsetof(Checkpoint, flag) == 0x10), "");
 constexpr std::int32_t checkpoint_count = 32;
 
 void reset_checkpoints(Checkpoint (&entries)[checkpoint_count],
@@ -302,8 +303,8 @@ void scan_track_profile_float_pair(const char *, float &, float &);
 namespace {
 
 template <unsigned Address, class T> T &server_track_cell() {
-  static_assert(Address >= 0x760000 && Address - 0x760000 + sizeof(T) <=
-                                           sizeof(server_zero_state_00760000));
+  NR_ASSERT_LAYOUT_32((Address >= 0x760000 && Address - 0x760000 + sizeof(T) <=
+                                           sizeof(server_zero_state_00760000)), "");
   return *reinterpret_cast<T *>(server_zero_state_00760000 +
                                 (Address - 0x760000));
 }
@@ -311,8 +312,8 @@ template <unsigned Address, class T> T &server_track_cell() {
 constexpr unsigned track_field_count = 25;
 constexpr unsigned profile_count = 64;
 using TrackProfile = SeasonStringProfile<64>;
-static_assert(sizeof(TrackProfile) == 0xa6 &&
-              offsetof(TrackProfile, default_value) == 0x26);
+NR_ASSERT_LAYOUT_32((sizeof(TrackProfile) == 0xa6 &&
+              offsetof(TrackProfile, default_value) == 0x26), "");
 
 auto &track_profiles() {
   return server_track_cell<0xbdd320, TrackProfile[profile_count]>();
@@ -789,10 +790,10 @@ struct PitGateSettings {
   std::uint8_t enabled;
 };
 #pragma pack(pop)
-static_assert(sizeof(RuleProfile<float>) == 0x2e &&
-              sizeof(RuleProfile<std::uint8_t>) == 0x28);
-static_assert(offsetof(InnerLoopSettings, count) == 0x20 &&
-              sizeof(PitGateSettings) == 0x31);
+NR_ASSERT_LAYOUT_32((sizeof(RuleProfile<float>) == 0x2e &&
+              sizeof(RuleProfile<std::uint8_t>) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(InnerLoopSettings, count) == 0x20 &&
+              sizeof(PitGateSettings) == 0x31), "");
 
 template <class T>
 void bind_rule_profile(RuleProfile<T> &profile, T &field, const void *methods,
@@ -1466,9 +1467,9 @@ constexpr std::int32_t rule_file_id = 0x28;
 constexpr char inner_loop_section[] = "AppRuleInnerLoop";
 
 template <class T, unsigned Address> T &main_rule_cell() {
-  static_assert(Address >= 0x761000 &&
+  NR_ASSERT_LAYOUT_32((Address >= 0x761000 &&
                 Address - 0x761000 + sizeof(T) <=
-                    sizeof(main_zero_state_00761000));
+                    sizeof(main_zero_state_00761000)), "");
   return *reinterpret_cast<T *>(main_zero_state_00761000 + (Address - 0x761000));
 }
 
@@ -1493,21 +1494,21 @@ struct MainPitRuleGate {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(MainRuleWord<std::uint32_t>) == 4 &&
-              alignof(MainRuleWord<std::uint32_t>) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(MainRuleWord<std::uint32_t>) == 4 &&
+              alignof(MainRuleWord<std::uint32_t>) == 1), "");
 
-static_assert(sizeof(MainRuleProfile<std::uint8_t>) == 0x28);
-static_assert(sizeof(MainRuleProfile<std::int32_t>) == 0x30);
-static_assert(sizeof(MainRuleProfile<std::uint32_t>) == 0x30);
-static_assert(offsetof(MainRuleProfile<std::uint32_t>, destination) == 0x22 &&
+NR_ASSERT_LAYOUT_32((sizeof(MainRuleProfile<std::uint8_t>) == 0x28), "");
+NR_ASSERT_LAYOUT_32((sizeof(MainRuleProfile<std::int32_t>) == 0x30), "");
+NR_ASSERT_LAYOUT_32((sizeof(MainRuleProfile<std::uint32_t>) == 0x30), "");
+NR_ASSERT_LAYOUT_32((offsetof(MainRuleProfile<std::uint32_t>, destination) == 0x22 &&
               offsetof(MainRuleProfile<std::uint32_t>, default_value) == 0x26 &&
-              offsetof(MainRuleProfile<std::uint32_t>, current_value) == 0x2a);
-static_assert(sizeof(MainPitRuleGate) == 0x31 &&
-              offsetof(MainPitRuleGate, enabled) == 0x30);
+              offsetof(MainRuleProfile<std::uint32_t>, current_value) == 0x2a), "");
+NR_ASSERT_LAYOUT_32((sizeof(MainPitRuleGate) == 0x31 &&
+              offsetof(MainPitRuleGate, enabled) == 0x30), "");
 
 auto &inner_loop_profiles() {
   using Profiles = BoundedStringProfile<128>[2];
-  static_assert(sizeof(Profiles) == 2 * 0x126);
+  NR_ASSERT_LAYOUT_32((sizeof(Profiles) == 2 * 0x126), "");
   return main_rule_cell<Profiles, 0x86f240>();
 }
 
@@ -1847,15 +1848,15 @@ constexpr char track_ini_filename[] = "track.ini";
 template <class T, unsigned MainAddress, unsigned ServerAddress>
 T &named_section_state() {
 #if defined(NR2003_SERVER_FOREGROUND)
-  static_assert(ServerAddress >= 0x760000 &&
+  NR_ASSERT_LAYOUT_32((ServerAddress >= 0x760000 &&
                 ServerAddress - 0x760000 + sizeof(T) <=
-                    sizeof(server::server_zero_state_00760000));
+                    sizeof(server::server_zero_state_00760000)), "");
   return *reinterpret_cast<T *>(server::server_zero_state_00760000 +
                                 (ServerAddress - 0x760000));
 #else
-  static_assert(MainAddress >= 0x761000 &&
+  NR_ASSERT_LAYOUT_32((MainAddress >= 0x761000 &&
                 MainAddress - 0x761000 + sizeof(T) <=
-                    sizeof(core::main_zero_state_00761000));
+                    sizeof(core::main_zero_state_00761000)), "");
   return *reinterpret_cast<T *>(core::main_zero_state_00761000 +
                                 (MainAddress - 0x761000));
 #endif
@@ -1892,8 +1893,8 @@ struct NamedTrackSection {
   std::int32_t name_id;
 };
 #pragma pack(pop)
-static_assert(sizeof(NamedTrackSection) == 0x14 &&
-              offsetof(NamedTrackSection, name_id) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(NamedTrackSection) == 0x14 &&
+              offsetof(NamedTrackSection, name_id) == 0x10), "");
 
 auto &named_section_profiles() {
   return named_section_state<TrackModelNameProfile[profile_capacity], 0x898f80,
@@ -1953,7 +1954,7 @@ std::int32_t named_section_id_00450ad0(const char *name) {
       "4A",       "6A",      "HAIRPIN",  "KINK",     "FINALSTR", "SHORTSTR",
       "LONGSTR",  "ESSESIN", "ESSES",    "ESSESOUT",
   };
-  static_assert(sizeof names / sizeof *names == 52);
+  NR_ASSERT_LAYOUT_32((sizeof names / sizeof *names == 52), "");
   std::int32_t id = 284;
   for (const auto *candidate : names) {
 #if defined(NR2003_SERVER_FOREGROUND)

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "renderer_vertices.h"
 #include <intrin.h>
 
@@ -479,10 +480,10 @@ void* plain_vertex_visitor_table_006f873c[1] = {
     reinterpret_cast<void*>(collect_plain_vertices_005dab40)
 };
 
-static_assert(sizeof(vertex_list_table_006f86ec) == 36);
-static_assert(sizeof(vertex_channels_table_006f8710) == 4);
-static_assert(sizeof(plain_channels_table_006f8714) == 4);
-static_assert(sizeof(plain_vertices_table_006f8718) == 36);
-static_assert(sizeof(plain_vertex_visitor_table_006f873c) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(vertex_list_table_006f86ec) == 36), "");
+NR_ASSERT_LAYOUT_32((sizeof(vertex_channels_table_006f8710) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(plain_channels_table_006f8714) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(plain_vertices_table_006f8718) == 36), "");
+NR_ASSERT_LAYOUT_32((sizeof(plain_vertex_visitor_table_006f873c) == 4), "");
 
 }

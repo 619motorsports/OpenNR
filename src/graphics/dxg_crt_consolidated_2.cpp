@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <windows.h>
 #include <cstddef>
 #include <cstdint>
@@ -25,7 +26,7 @@ struct DxgCrtDescriptor {
     volatile std::int32_t lock_initialized;
     CRITICAL_SECTION lock;
 };
-static_assert(sizeof(DxgCrtDescriptor) == 0x24 && offsetof(DxgCrtDescriptor, lock) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(DxgCrtDescriptor) == 0x24 && offsetof(DxgCrtDescriptor, lock) == 0x0c), "");
 
 DxgCrtDescriptor* volatile dxg_crt_descriptor_blocks_100e17c0[64];
 volatile std::uint32_t dxg_crt_descriptor_count_100e18c0;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_reset_startup.h"
 #include "x87_trig.h"
 
@@ -17,7 +18,7 @@ struct Descriptor {
     float encode, limit, inverse_limit, decode;
     std::uint32_t minimum, maximum;
 };
-static_assert(sizeof(Descriptor) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(Descriptor) == 0x18), "");
 
 #if defined(NR2003_SERVER_FOREGROUND)
 constexpr float track_half_006e944c = 0.5F;

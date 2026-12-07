@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 namespace nr::physics {
 using RtsPiffCallback = std::uint32_t (__cdecl*)(void*, std::uint32_t, std::uint32_t, std::int32_t, void*);
@@ -6,7 +7,7 @@ struct RtsPiffParseEntry {
     std::uint32_t identifier;
     RtsPiffCallback callback;
 };
-static_assert(sizeof(RtsPiffParseEntry) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(RtsPiffParseEntry) == 8), "");
 std::uint32_t __cdecl rts_piff_peek_1000d4c0(std::uint32_t*, std::uint32_t*, std::int32_t*, void*);
 std::uint32_t __cdecl rts_piff_header_1000d530(std::uint32_t*, std::uint32_t*, std::int32_t*, void*);
 std::uint32_t __cdecl rts_piff_parse_1000d630(void*, RtsPiffParseEntry*, std::int32_t, void*);

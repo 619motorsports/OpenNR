@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "main_model_render_particles.h"
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -93,7 +94,7 @@ __forceinline std::int32_t wrapped_magnitude(Word bits) {
 
 template <class T>
 __forceinline long double load_float_field(const T &raw) {
-  static_assert(sizeof(T) == 4);
+  NR_ASSERT_LAYOUT_32((sizeof(T) == 4), "");
   const Word bits = __builtin_bit_cast(Word, raw);
   return static_cast<long double>(__builtin_bit_cast(float, bits));
 }

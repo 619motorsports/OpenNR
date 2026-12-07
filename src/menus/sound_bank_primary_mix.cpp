@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "sound_bank_pcm.h"
 #include <intrin.h>
 
@@ -108,7 +109,7 @@ std::int32_t primary_count(const SoundBankResource* resource) {
 
 template<class Gain, class Threshold>
 bool above_threshold(const volatile Gain& gain, const Threshold& threshold) {
-    static_assert(sizeof(Gain) == 4 && sizeof(Threshold) == 8);
+    NR_ASSERT_LAYOUT_32((sizeof(Gain) == 4 && sizeof(Threshold) == 8), "");
     const Word rawGain = __builtin_bit_cast(Word, static_cast<Gain>(gain));
     const std::uint64_t rawThreshold = __builtin_bit_cast(std::uint64_t, threshold);
     return static_cast<double>(float_from_word(rawGain)) > double_from_qword(rawThreshold);

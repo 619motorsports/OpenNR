@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "profile_series.h"
 
@@ -17,9 +18,9 @@ struct CarEntry {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(CarEntry) == 5, "Car entry size");
-static_assert(offsetof(CarEntry, car) == 1, "Car pointer offset");
-static_assert(offsetof(ReferenceResource, references) == 4, "Resource count offset");
+NR_ASSERT_LAYOUT_32((sizeof(CarEntry) == 5), "Car entry size");
+NR_ASSERT_LAYOUT_32((offsetof(CarEntry, car) == 1), "Car pointer offset");
+NR_ASSERT_LAYOUT_32((offsetof(ReferenceResource, references) == 4), "Resource count offset");
 
 void __cdecl memory_free_005cfccc(void* memory);
 bool __cdecl release_resource_005d3e60(ReferenceResource* resource);

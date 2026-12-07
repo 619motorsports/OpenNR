@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_pbuffer.h"
 #include "ogl_compiled_state.h"
 #include <cstddef>
@@ -13,14 +14,14 @@ struct PbufferScratch {
     std::int32_t formats[256];
     FLOAT float_attributes[512];
 };
-static_assert(sizeof(PbufferScratch) == 5136);
-static_assert(offsetof(PbufferScratch, width) == 0);
-static_assert(offsetof(PbufferScratch, count) == 4);
-static_assert(offsetof(PbufferScratch, height) == 8);
-static_assert(offsetof(PbufferScratch, previous_context) == 0xC);
-static_assert(offsetof(PbufferScratch, integer_attributes) == 0x10);
-static_assert(offsetof(PbufferScratch, formats) == 0x810);
-static_assert(offsetof(PbufferScratch, float_attributes) == 0xC10);
+NR_ASSERT_LAYOUT_32((sizeof(PbufferScratch) == 5136), "");
+NR_ASSERT_LAYOUT_32((offsetof(PbufferScratch, width) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(PbufferScratch, count) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(PbufferScratch, height) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(PbufferScratch, previous_context) == 0xC), "");
+NR_ASSERT_LAYOUT_32((offsetof(PbufferScratch, integer_attributes) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(PbufferScratch, formats) == 0x810), "");
+NR_ASSERT_LAYOUT_32((offsetof(PbufferScratch, float_attributes) == 0xC10), "");
 using ChooseFormat = BOOL (__stdcall*)(HDC, const int*, const FLOAT*, UINT, int*, UINT*);
 using CreatePbuffer = void* (__stdcall*)(HDC, int, int, int, const int*);
 using GetPbufferDC = HDC (__stdcall*)(void*);

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if defined(NR2003_SERVER_FOREGROUND)
 
 #include "graphics/main_renderer.h"
@@ -96,8 +97,8 @@ std::uint32_t bind_window_image_005d3440(StartupImage *image,
 
 template <std::uint32_t Address, class T> volatile T &session_state() {
   constexpr std::uint32_t base = 0x00760000;
-  static_assert(Address >= base && Address - base + sizeof(T) <=
-                                       sizeof(server_zero_state_00760000));
+  NR_ASSERT_LAYOUT_32((Address >= base && Address - base + sizeof(T) <=
+                                       sizeof(server_zero_state_00760000)), "");
   return *reinterpret_cast<volatile T *>(server_zero_state_00760000 +
                                          (Address - base));
 }

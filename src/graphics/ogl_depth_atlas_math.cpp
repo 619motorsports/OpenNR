@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 #include <cmath>
 #include <cstring>
@@ -8,7 +9,7 @@ struct MathFunction {
     std::uint32_t code;
     const char* name;
 };
-static_assert(sizeof(MathFunction) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(MathFunction) == 8), "");
 
 MathFunction ogl_depth_atlas_view_10072bb8[] = {
     {20, "exp"},
@@ -39,7 +40,7 @@ MathFunction ogl_depth_atlas_view_10072bb8[] = {
     {35, "_y1"},
     {36, "_yn"},
 };
-static_assert(sizeof(ogl_depth_atlas_view_10072bb8) == 27 * 8);
+NR_ASSERT_LAYOUT_32((sizeof(ogl_depth_atlas_view_10072bb8) == 27 * 8), "");
 
 std::uint32_t ogl_depth_atlas_view_10072788 = 0x173f;
 } // namespace
@@ -119,7 +120,7 @@ double __cdecl build_ogl_atlas_math_error_1005d976(std::uint32_t kind, std::uint
         double arg2;
         double retval;
     };
-    static_assert(sizeof(MathErrorRecord) == 32);
+    NR_ASSERT_LAYOUT_32((sizeof(MathErrorRecord) == 32), "");
     if (const char* name = lookup_ogl_math_function_1005da26(opcode)) {
         MathErrorRecord record{kind, name, arg1, arg2, retval};
         ogl_pow_control_1005dbeb(saved, 0xFFFF);

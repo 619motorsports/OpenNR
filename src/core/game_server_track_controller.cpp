@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if defined(NR2003_SERVER_TRACK_CONTROLLER)
 #include "x87_trig.h"
 #include "../runtime/rts_startup.h"
@@ -65,7 +66,7 @@ constexpr std::uint32_t zero_address = 0x00760000;
 
 template<std::uint32_t Address>
 std::uint8_t* server_cell() {
-    static_assert(Address >= zero_address && Address - zero_address < sizeof(server_zero_state_00760000));
+    NR_ASSERT_LAYOUT_32((Address >= zero_address && Address - zero_address < sizeof(server_zero_state_00760000)), "");
     return server_zero_state_00760000 + (Address - zero_address);
 }
 #endif
@@ -122,11 +123,11 @@ struct ModelRules {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(ModelRule) == 0xd && offsetof(ModelRule, pinned) == 0xc);
-static_assert(sizeof(GridEntry) == 0xa);
-static_assert(offsetof(ModelRules, grid) == 0x4 && offsetof(ModelRules, models) == 0x184);
-static_assert(offsetof(ModelRules, lanes) == 0x3f4 && offsetof(ModelRules, configuration) == 0x3f8);
-static_assert(offsetof(ModelRules, lap_target) == 0x3fc && sizeof(ModelRules) == 0x400);
+NR_ASSERT_LAYOUT_32((sizeof(ModelRule) == 0xd && offsetof(ModelRule, pinned) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(GridEntry) == 0xa), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelRules, grid) == 0x4 && offsetof(ModelRules, models) == 0x184), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelRules, lanes) == 0x3f4 && offsetof(ModelRules, configuration) == 0x3f8), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModelRules, lap_target) == 0x3fc && sizeof(ModelRules) == 0x400), "");
 
 template<class T>
 T volatile& field(const volatile void* object, std::uint32_t offset) {
@@ -147,8 +148,8 @@ Result interface_call(void* object, std::size_t slot, Args... args) {
 }
 
 #if defined(NR2003_SERVER_TRACK_CONTROLLER)
-static_assert(rules_address + offsetof(ModelRules, models) == 0x00769eec);
-static_assert(rules_address + offsetof(ModelRules, lanes) == 0x0076a15c);
+NR_ASSERT_LAYOUT_32((rules_address + offsetof(ModelRules, models) == 0x00769eec), "");
+NR_ASSERT_LAYOUT_32((rules_address + offsetof(ModelRules, lanes) == 0x0076a15c), "");
 
 std::uint8_t* rules_storage() {
     return server_cell<rules_address>();

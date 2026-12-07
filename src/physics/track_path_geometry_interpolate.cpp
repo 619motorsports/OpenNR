@@ -1,8 +1,9 @@
+#include "../platform/msvc_alias.h"
 #include "track_path_geometry_dependencies.h"
 #include "core/x87_integer.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
@@ -44,18 +45,11 @@ __declspec(noinline) long double __fastcall controller_curve(const void* table, 
 
 // Main 005677D1 / Server 005672E1. The caller keeps EDX live.
 #if defined(NR2003_SERVER_FOREGROUND)
-__declspec(naked) long double __cdecl interpolate_track_controller_005672e1(const void*, float) {
+long double __cdecl interpolate_track_controller_005672e1(const void* table, float value) {
 #else
-__declspec(naked) long double __cdecl interpolate_track_controller_005677d1(const void*, float) {
+long double __cdecl interpolate_track_controller_005677d1(const void* table, float value) {
 #endif
-    __asm {
-        push edx
-        mov ecx, [esp + 8]
-        mov edx, [esp + 12]
-        call controller_curve
-        pop edx
-        ret
-    }
+    return controller_curve(table, value);
 }
 }
 

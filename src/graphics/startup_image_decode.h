@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "pixels.h"
 #include "runtime/rts.h"
@@ -75,14 +76,14 @@ struct SurfaceReadContext {
     void* surface;
 };
 #pragma pack(pop)
-static_assert(sizeof(SurfaceReadContext) == 20);
-static_assert(offsetof(SurfaceReadContext, width) == 1);
-static_assert(offsetof(SurfaceReadContext, height) == 5);
-static_assert(offsetof(SurfaceReadContext, stride) == 9);
-static_assert(offsetof(SurfaceReadContext, compression) == 13);
-static_assert(offsetof(SurfaceReadContext, header_read) == 14);
-static_assert(offsetof(SurfaceReadContext, allocate) == 15);
-static_assert(offsetof(SurfaceReadContext, surface) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(SurfaceReadContext) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceReadContext, width) == 1), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceReadContext, height) == 5), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceReadContext, stride) == 9), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceReadContext, compression) == 13), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceReadContext, header_read) == 14), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceReadContext, allocate) == 15), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceReadContext, surface) == 16), "");
 
 // Main 005EBA80, Server 005EB590.
 template<std::uint32_t& AllocatedBytes>
@@ -243,8 +244,8 @@ static piffParseList stp_entries[] = {
 
 template<class Image, auto ReadSurface>
 static std::int32_t decode_stp(Image* image, const char* path, ::PapyFile* file) {
-    static_assert(sizeof(StpContext<Image>) == 10);
-    static_assert(offsetof(StpContext<Image>, image) == 6);
+    NR_ASSERT_LAYOUT_32((sizeof(StpContext<Image>) == 10), "");
+    NR_ASSERT_LAYOUT_32((offsetof(StpContext<Image>, image) == 6), "");
     image->name = image_path(path);
     if (image->name == nullptr) return 0;
     unsigned long identifier;

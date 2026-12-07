@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_descriptor_registry.h"
 #include "../runtime/rts_startup.h"
 
@@ -37,14 +38,14 @@ struct CompiledAppNode {
     RendservRefCounted* child;
 };
 
-static_assert(sizeof(AppNodeDescriptor) == 0x4c && offsetof(AppNodeDescriptor, key_id) == 0x3c &&
+NR_ASSERT_LAYOUT_32((sizeof(AppNodeDescriptor) == 0x4c && offsetof(AppNodeDescriptor, key_id) == 0x3c &&
               offsetof(AppNodeDescriptor, key) == 0x40 && offsetof(AppNodeDescriptor, key_size) == 0x44 &&
-              offsetof(AppNodeDescriptor, child) == 0x48);
-static_assert(sizeof(CompiledAppNode) == 0x3c && offsetof(CompiledAppNode, archive) == 8 &&
+              offsetof(AppNodeDescriptor, child) == 0x48), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledAppNode) == 0x3c && offsetof(CompiledAppNode, archive) == 8 &&
               offsetof(CompiledAppNode, flags) == 0x0c && offsetof(CompiledAppNode, bounds) == 0x10 &&
               offsetof(CompiledAppNode, bounds_valid) == 0x28 && offsetof(CompiledAppNode, key_id) == 0x2c &&
               offsetof(CompiledAppNode, key) == 0x30 && offsetof(CompiledAppNode, key_size) == 0x34 &&
-              offsetof(CompiledAppNode, child) == 0x38);
+              offsetof(CompiledAppNode, child) == 0x38), "");
 
 extern const void* const app_node_tables_10034e38[14];
 RendservDescriptorRegistration app_node_registration_10042ab8;

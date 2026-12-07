@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/crt_exit_registration.h"
 
 #include <atomic>
@@ -29,7 +30,7 @@ ExitCallback* next_exit_1005892c;
 volatile std::int32_t process_exiting_10042e2c;
 
 CRITICAL_SECTION critical_sections_10042e48[4];
-static_assert(sizeof(CRITICAL_SECTION) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 0x18), "");
 std::atomic<CRITICAL_SECTION*> lock_table_1003f050[48]{
     nullptr, &critical_sections_10042e48[0], nullptr, nullptr,
     nullptr, nullptr, nullptr, nullptr,

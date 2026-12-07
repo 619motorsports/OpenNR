@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "serial_fields.h"
 
 namespace nr2003::network {
 // Main 005CBC60 and Server 005CB770 use the same query and output layout.
 int __cdecl probe_serial_device_005cbc60(const char* name, std::uint8_t* output) {
     struct Frame { DCB dcb; COMMPROP properties; } frame;
-    static_assert(sizeof(Frame) == 0x5c && offsetof(Frame, properties) == 0x1c);
+    NR_ASSERT_LAYOUT_32((sizeof(Frame) == 0x5c && offsetof(Frame, properties) == 0x1c), "");
     const auto handle = CreateFileA(name, 0, 0, nullptr, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, nullptr);
     if (handle == INVALID_HANDLE_VALUE) return 0;
 

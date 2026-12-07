@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "car_resources.h"
 #include "crt_startup.h"
 
@@ -19,15 +20,15 @@ struct [[gnu::packed, gnu::may_alias]] ProfileDword {
   std::uint32_t value;
 };
 
-static_assert(offsetof(core::ProfileCar, available) == 0x28);
-static_assert(offsetof(core::ProfileCar, text_d9) == 0xD9 &&
-              sizeof(core::ProfileCar::text_d9) == sizeof(ProfileDword));
-static_assert(offsetof(core::ProfileCar, value_dd) == 0xDD &&
-              offsetof(core::ProfileCar, value_119) == 0x119);
-static_assert(offsetof(core::ProfileCar, resource_19d) == 0x19D &&
+NR_ASSERT_LAYOUT_32((offsetof(core::ProfileCar, available) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::ProfileCar, text_d9) == 0xD9 &&
+              sizeof(core::ProfileCar::text_d9) == sizeof(ProfileDword)), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::ProfileCar, value_dd) == 0xDD &&
+              offsetof(core::ProfileCar, value_119) == 0x119), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::ProfileCar, resource_19d) == 0x19D &&
               offsetof(core::ProfileCar, resource_1a1) == 0x1A1 &&
               offsetof(core::ProfileCar, byte_1a9) == 0x1A9 &&
-              offsetof(core::ProfileCar, byte_1aa) == 0x1AA);
+              offsetof(core::ProfileCar, byte_1aa) == 0x1AA), "");
 
 // Both stock 00444370 bodies use the same ordered stores, including on
 // the unaligned second record, before calling the image's metadata reset.
@@ -52,7 +53,7 @@ template <auto Reset> void initialize_profile_car(core::ProfileCar &car) {
 
 template <class T, std::uint32_t Address, std::uint32_t Base, std::size_t Size>
 T &image_cell(std::uint8_t (&arena)[Size]) {
-  static_assert(Address >= Base && Address - Base + sizeof(T) <= Size);
+  NR_ASSERT_LAYOUT_32((Address >= Base && Address - Base + sizeof(T) <= Size), "");
   return *reinterpret_cast<T *>(arena + (Address - Base));
 }
 
@@ -110,8 +111,8 @@ constexpr auto profile_car_first = 0x00896988u - 0x00760000u;
 constexpr auto profile_car_second =
     profile_car_first + sizeof(core::ProfileCar);
 static_assert(0x00760000u + profile_car_second == 0x00896B33u);
-static_assert(profile_car_second + sizeof(core::ProfileCar) <=
-              sizeof(server_zero_state_00760000));
+NR_ASSERT_LAYOUT_32((profile_car_second + sizeof(core::ProfileCar) <=
+              sizeof(server_zero_state_00760000)), "");
 
 void __cdecl finish_profile_cars_00444400() {
   reinterpret_cast<core::ProfileCar *>(server_zero_state_00760000 +
@@ -169,14 +170,14 @@ void __cdecl initialize_editor_secondary_car_00497bd0() {
 }
 
 constexpr std::uint32_t series_state_address = 0x00c5b350;
-static_assert(series_state_address +
+NR_ASSERT_LAYOUT_32((series_state_address +
                   offsetof(core::SeriesState, car_count_address) ==
-              0x00c5ba94);
-static_assert(series_state_address +
+              0x00c5ba94), "");
+NR_ASSERT_LAYOUT_32((series_state_address +
                   offsetof(core::SeriesState, car_entries_address) ==
-              0x00c5b358);
-static_assert(series_state_address + offsetof(core::SeriesState, extra_cars) ==
-              0x00c5bb64);
+              0x00c5b358), "");
+NR_ASSERT_LAYOUT_32((series_state_address + offsetof(core::SeriesState, extra_cars) ==
+              0x00c5bb64), "");
 
 void __cdecl clear_cars_0056c380() {
   auto &state = *reinterpret_cast<core::SeriesState *>(
@@ -295,14 +296,14 @@ struct OpponentRoster {
   }
 };
 
-static_assert(offsetof(OpponentRosterNode, left) == 0x08 &&
-              offsetof(OpponentRosterNode, right) == 0x0C);
-static_assert(offsetof(OpponentRoster, count) == 0x00 &&
+NR_ASSERT_LAYOUT_32((offsetof(OpponentRosterNode, left) == 0x08 &&
+              offsetof(OpponentRosterNode, right) == 0x0C), "");
+NR_ASSERT_LAYOUT_32((offsetof(OpponentRoster, count) == 0x00 &&
               offsetof(OpponentRoster, first) == 0x04 &&
               offsetof(OpponentRoster, first_link) == 0x08 &&
               offsetof(OpponentRoster, root) == 0x0C &&
               offsetof(OpponentRoster, field_10) == 0x10 &&
-              sizeof(OpponentRoster) == 0x14);
+              sizeof(OpponentRoster) == 0x14), "");
 
 // Main 0049CD60 / Server 0049CCC0 is the allocator's single-RET exit callback.
 __declspec(noinline) void __cdecl finish_opponent_roster_allocator() {}

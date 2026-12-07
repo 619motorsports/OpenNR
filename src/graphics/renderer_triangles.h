@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "renderer_clone_methods.h"
 
@@ -8,9 +9,9 @@ extern void* triangle_strip_table_006f8840[7];
 extern void* triangle_fan_table_006f885c[7];
 
 // These descriptors retain the original RendererCloneNode layout.
-static_assert(sizeof(RendererCloneNode) == 24);
-static_assert(offsetof(RendererCloneNode, count) == 16);
-static_assert(offsetof(RendererCloneNode, coordinates) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(RendererCloneNode) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererCloneNode, count) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererCloneNode, coordinates) == 20), "");
 
 void* __fastcall initialize_triangle_strip_005de290(void*);
 void __fastcall dispose_triangle_strip_005de2b0(void*);

@@ -1,12 +1,13 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts.h"
 #include "../physics/rts_custom_memory.h"
 
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)
-static_assert(sizeof(RtsTaskPredicate) == 4);
-static_assert(sizeof(RtsActionRequest) == 4);
-static_assert(sizeof(nr::physics::RtsMemoryPredicate) == 4);
-static_assert(sizeof(nr::physics::RtsMemoryDispatch) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(RtsTaskPredicate) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(RtsActionRequest) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(nr::physics::RtsMemoryPredicate) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(nr::physics::RtsMemoryDispatch) == 4), "");
 
 // rts.dll 0x10014690, 16 bytes. The casts retain the native pointer bits.
 RtsTaskPredicate __cdecl replaceInServerFct(RtsTaskPredicate function) {

@@ -3,7 +3,7 @@
 
 namespace nr2003::core {
 std::int32_t __cdecl track_response_index_005337e0(std::uint32_t);
-void __cdecl track_response_position_00533810(std::int32_t);
+double __cdecl track_response_position_00533810(std::int32_t);
 std::uint8_t __cdecl track_model_alternate_00535410(void*);
 extern std::uint8_t track_response_lower_00bdaf64[];
 extern std::uint8_t track_response_upper_00bdb214[];

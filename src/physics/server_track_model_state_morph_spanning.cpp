@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "graphics/server_renderer_vertex_channels.h"
 #include "graphics/server_renderer_vertex_list.h"
@@ -49,19 +50,19 @@ struct SpanningLayout {
   PersistentObject **children;
   void **columns[8];
 };
-static_assert(sizeof(void *) == 4 && sizeof(Methods) == 0x24);
-static_assert(offsetof(Methods, destroy) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(void *) == 4 && sizeof(Methods) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(Methods, destroy) == 8 &&
               offsetof(Methods, build) == 0x18 &&
               offsetof(Methods, count) == 0x20 && sizeof(Delete) == 4 &&
-              sizeof(Visit) == 4);
-static_assert(sizeof(StateMorphLayout) == 0x94 &&
-              offsetof(StateMorphLayout, state_words) == 0x90);
-static_assert(sizeof(SpanningLayout) == 0x9c &&
+              sizeof(Visit) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(StateMorphLayout) == 0x94 &&
+              offsetof(StateMorphLayout, state_words) == 0x90), "");
+NR_ASSERT_LAYOUT_32((sizeof(SpanningLayout) == 0x9c &&
               offsetof(SpanningLayout, vertex_channels) == 0x0c &&
               offsetof(SpanningLayout, vertices) == 0x70 &&
               offsetof(SpanningLayout, frames) == 0x74 &&
               offsetof(SpanningLayout, children) == 0x78 &&
-              offsetof(SpanningLayout, columns) == 0x7c);
+              offsetof(SpanningLayout, columns) == 0x7c), "");
 extern const Methods state_morph_table_006f77d4, spanning_table_006f77fc;
 extern Delete const spanning_embedded_table_006f77f8[1];
 extern Visit const spanning_visitor_table_006f7820[1];
@@ -578,10 +579,10 @@ const Methods spanning_table_006f77fc{
     spanning_count_005dd6e0,
 };
 Visit const spanning_visitor_table_006f7820[1]{visit_spanning_005dd4a0};
-static_assert(sizeof(state_morph_table_006f77d4) == 0x24 &&
+NR_ASSERT_LAYOUT_32((sizeof(state_morph_table_006f77d4) == 0x24 &&
               sizeof(spanning_table_006f77fc) == 0x24 &&
               sizeof(spanning_embedded_table_006f77f8) == 4 &&
-              sizeof(spanning_visitor_table_006f7820) == 4);
+              sizeof(spanning_visitor_table_006f7820) == 4), "");
 
 template <Word Address>
 __forceinline PersistentLoadingInfo **
@@ -590,8 +591,8 @@ publish_descriptor(const char *name,
   using nr::physics::ModelDescriptorRegistration;
   constexpr Word offset = Address - 0x00760000u;
   static_assert(Address >= 0x00760000u && (Address & 3u) == 0);
-  static_assert(offset <= sizeof(server_zero_state_00760000) -
-                              sizeof(ModelDescriptorRegistration));
+  NR_ASSERT_LAYOUT_32((offset <= sizeof(server_zero_state_00760000) -
+                              sizeof(ModelDescriptorRegistration)), "");
   auto *const record = reinterpret_cast<ModelDescriptorRegistration *>(
       server_zero_state_00760000 + offset);
   record->name = name;

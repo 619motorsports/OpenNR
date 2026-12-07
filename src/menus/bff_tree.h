@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "resource_objects.h"
 
@@ -11,8 +12,8 @@ struct BffNode {
     std::uint32_t unknown_28;
 };
 
-static_assert(sizeof(BffNode) == 0x2C);
-static_assert(offsetof(BffNode, allocation) == 0x24);
+NR_ASSERT_LAYOUT_32((sizeof(BffNode) == 0x2C), "");
+NR_ASSERT_LAYOUT_32((offsetof(BffNode, allocation) == 0x24), "");
 
 ResourceNodeBase* __fastcall bff_minimum_0045b2b0(ResourceNodeBase* node);
 ResourceNodeBase* __fastcall bff_minimum_004712e0(ResourceNodeBase* node);

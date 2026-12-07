@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -87,7 +88,7 @@ Result call_device(void* device, Args... args) {
 } // namespace
 
 alignas(4) Byte dxg_frame_state_100b7618[stage_flags + stage_state_count];
-static_assert(sizeof(dxg_frame_state_100b7618) == 0x5ac);
+NR_ASSERT_LAYOUT_32((sizeof(dxg_frame_state_100b7618) == 0x5ac), "");
 void* volatile dxg_scene_render_state_100aaf3c = dxg_frame_state_100b7618;
 alignas(4) Byte dxg_frame_snapshots_100b6c50[2][0x4dd];
 volatile Word dxg_texture_bindings_100b9c50[8];
@@ -341,9 +342,9 @@ struct FrameMethods {
     decltype(&save_frame_10038b00) save;
     decltype(&frame_no_action_10038b80) no_action_23;
 };
-static_assert(sizeof(FrameMethods) == 0x60);
-static_assert(offsetof(FrameMethods, set_stage_state) == 0x0c && offsetof(FrameMethods, set_texture) == 0x14);
-static_assert(offsetof(FrameMethods, cache_stage_state) == 0x20 && offsetof(FrameMethods, cache_texture) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(FrameMethods) == 0x60), "");
+NR_ASSERT_LAYOUT_32((offsetof(FrameMethods, set_stage_state) == 0x0c && offsetof(FrameMethods, set_texture) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(FrameMethods, cache_stage_state) == 0x20 && offsetof(FrameMethods, cache_texture) == 0x28), "");
 
 extern const FrameMethods dxg_frame_methods_1009a708{
     frame_no_action_10038660, apply_frame_10038670, set_render_state_10038790,
@@ -578,7 +579,7 @@ Word __fastcall dxg_texture_scale_1003d450(void*, void*, Word format, Result wid
 
 // 1003C0B0. Create the D3D texture, publish a table reference, then upload its levels.
 Word __fastcall dxg_upload_scene_texture_1003c0b0(void* record, void*, const void* source, Byte requested) {
-    static_assert(__LDBL_MANT_DIG__ == 64);
+    NR_ASSERT_X87_80();
     auto* bytes = static_cast<Byte*>(record);
     const auto* input = static_cast<const Byte*>(source);
     const Byte upload = renderer_call<0x104, Byte>(dxg_active_renderer_100b5aa0) ? requested : 1;

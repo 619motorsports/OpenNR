@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "race_crash_providers.h"
 
 #include "embedded_car_interface.h"
@@ -11,7 +12,7 @@
 #include "x87_trig.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr2003::session_stage {
 void __fastcall change_vehicle_state(void *, void *, void *);

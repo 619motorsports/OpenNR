@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_background.h"
 #include "../graphics/main_model_draw_dependencies.h"
 #include "../graphics/main_model_render_selection.h"
@@ -160,9 +161,9 @@ std::int32_t __cdecl enter_series_cars_directory_0056c1e0() {
 
 // Main 004FEE00 and 004FEE80 take ProfileCar in ECX. The second
 // fastcall argument is unused. Both functions take no stack arguments.
-static_assert(offsetof(ProfileCar, resource_1a1) == 0x1a1);
-static_assert(offsetof(ProfileCar, resource_1a5) == 0x1a5);
-static_assert(offsetof(ProfileCar, byte_1aa) == 0x1aa);
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, resource_1a1) == 0x1a1), "");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, resource_1a5) == 0x1a5), "");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, byte_1aa) == 0x1aa), "");
 void *__fastcall bind_profile_paint_004fee00(ProfileCar *car, void *) {
   auto *resource =
       static_cast<ReferenceResource *volatile &>(car->resource_1a1);

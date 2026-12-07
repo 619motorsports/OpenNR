@@ -1,11 +1,12 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_native_float_conversion.h"
 
 namespace nr::physics {
 
 struct RtsWord96 { std::uint32_t words[3]; };
-static_assert(sizeof(RtsWord96) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(RtsWord96) == 12), "");
 
 std::int32_t __cdecl rts_addcarry_100220a2(std::uint32_t, std::uint32_t, std::uint32_t*);
 std::int32_t __cdecl rts_tailzero_1001ed7c(const RtsWord96*, std::int32_t);

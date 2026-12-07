@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_descriptor_read.h"
 #include "crt_scan.h"
 #include "crt_descriptor_state.h"
@@ -259,8 +260,8 @@ struct OpenScratch {
     std::uint8_t padding[3];
     volatile std::uint8_t flags;
 };
-static_assert(sizeof(OpenScratch)==28 && offsetof(OpenScratch,share_or_position)==12);
-static_assert(offsetof(OpenScratch,access)==16 && offsetof(OpenScratch,creation)==20 && offsetof(OpenScratch,flags)==27);
+NR_ASSERT_LAYOUT_32((sizeof(OpenScratch)==28 && offsetof(OpenScratch,share_or_position)==12), "");
+NR_ASSERT_LAYOUT_32((offsetof(OpenScratch,access)==16 && offsetof(OpenScratch,creation)==20 && offsetof(OpenScratch,flags)==27), "");
 std::int32_t argument_error(std::int32_t code) {
     *thread_errno_006d0586()=code;
     *reinterpret_cast<volatile std::uint32_t*>(thread_dos_errno_006d058f())&=0;
@@ -381,7 +382,7 @@ struct ResizeScratch {
     std::uint8_t bytes[4096];
     volatile std::uint32_t position;
 };
-static_assert(sizeof(ResizeScratch)==4100 && offsetof(ResizeScratch,position)==4096);
+NR_ASSERT_LAYOUT_32((sizeof(ResizeScratch)==4100 && offsetof(ResizeScratch,position)==4096), "");
 }
 
 // Main 006D90B4..006D91D8, 293 bytes. The public size word becomes the saved mode.

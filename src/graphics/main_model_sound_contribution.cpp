@@ -1,8 +1,9 @@
+#include "../platform/msvc_alias.h"
 #include "core/x87_trig.h"
 #include "menus/sound_bank_playback_control.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_MODEL_SOUND_MIX)
 #define MIX_NAMESPACE nr2003::server
@@ -41,7 +42,7 @@ struct CurvePacket {
     Word untouched;
     float product;
 };
-static_assert(sizeof(CurvePacket) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(CurvePacket) == 24), "");
 
 template<class T>
 volatile T& field(const void* object, unsigned offset = 0) {
@@ -104,7 +105,7 @@ long double mix(volatile Word* homes, CurvePacket& packet) {
 }
 }
 
-long double __cdecl MIX_ENTRY(void*, Word, Word) __asm__(MIX_SYMBOL);
+long double __cdecl MIX_ENTRY(void*, Word, Word) NR_MSVC_ALIAS(MIX_SYMBOL);
 
 // Main 005577D0 / Server 005572E0 store a float total in the first argument home.
 __declspec(noinline) long double __cdecl MIX_ENTRY(void*, Word, Word) {
@@ -114,7 +115,7 @@ __declspec(noinline) long double __cdecl MIX_ENTRY(void*, Word, Word) {
 }
 
 long double __cdecl mix_model_sound_curves_in_frame(volatile Word*, volatile Word*)
-    __asm__(MIX_FRAME_SYMBOL);
+    NR_MSVC_ALIAS(MIX_FRAME_SYMBOL);
 
 long double __cdecl mix_model_sound_curves_in_frame(volatile Word* homes, volatile Word* packet) {
     return mix(homes, *reinterpret_cast<CurvePacket*>(const_cast<Word*>(packet)));

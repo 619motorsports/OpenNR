@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_descriptor_registry.h"
 #include "dxg_renderer_dispatch.h"
 #include "dxg_scene_effect.h"
@@ -222,11 +223,11 @@ struct NamedStateTree {
     NamedStateLinks end;
 };
 
-static_assert(sizeof(NamedStateLinks) == 0x10 && offsetof(NamedStateLinks, parent) == 4 &&
-              offsetof(NamedStateLinks, left) == 8 && offsetof(NamedStateLinks, right) == 0x0c);
-static_assert(sizeof(NamedStateNode) == 0x34 && offsetof(NamedStateNode, value) == 0x10 &&
-              offsetof(NamedStateValue, state) == 0x20);
-static_assert(sizeof(NamedStateTree) == 0x14 && offsetof(NamedStateTree, end) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(NamedStateLinks) == 0x10 && offsetof(NamedStateLinks, parent) == 4 &&
+              offsetof(NamedStateLinks, left) == 8 && offsetof(NamedStateLinks, right) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(NamedStateNode) == 0x34 && offsetof(NamedStateNode, value) == 0x10 &&
+              offsetof(NamedStateValue, state) == 0x20), "");
+NR_ASSERT_LAYOUT_32((sizeof(NamedStateTree) == 0x14 && offsetof(NamedStateTree, end) == 4), "");
 
 volatile Byte named_state_pool_guard_100dc375;
 
@@ -381,10 +382,10 @@ struct CompiledWorld {
     NamedStateTree states;
     WorldLights lights;
 };
-static_assert(sizeof(CompiledWorld) == 0x30 && offsetof(CompiledWorld, references) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledWorld) == 0x30 && offsetof(CompiledWorld, references) == 4 &&
               offsetof(CompiledWorld, child) == 8 &&
               offsetof(CompiledWorld, states) == 0x0c && offsetof(CompiledWorld, lights) == 0x20 &&
-              offsetof(WorldLights, entries) == 0x0c);
+              offsetof(WorldLights, entries) == 0x0c), "");
 
 using DeleteMethod = void* (__thiscall*)(void*, Word);
 using FinishMethod = void* (__thiscall*)(void*);
@@ -497,8 +498,8 @@ struct CompiledStaticObject {
     Byte bounds_valid;
     CompiledWorld* world;
 };
-static_assert(sizeof(CompiledStaticObject) == 0x30 && offsetof(CompiledStaticObject, archive) == 8 &&
-              offsetof(CompiledStaticObject, bounds_valid) == 0x28 && offsetof(CompiledStaticObject, world) == 0x2c);
+NR_ASSERT_LAYOUT_32((sizeof(CompiledStaticObject) == 0x30 && offsetof(CompiledStaticObject, archive) == 8 &&
+              offsetof(CompiledStaticObject, bounds_valid) == 0x28 && offsetof(CompiledStaticObject, world) == 0x2c), "");
 
 extern const void* const static_object_archive_10097a58[2];
 extern const void* const static_object_table_10097a60[18];
@@ -702,10 +703,10 @@ struct CompiledPortal {
     void* view;
     void* target;
 };
-static_assert(sizeof(PortalBounds) == 0x1c && offsetof(PortalBounds, valid) == 0x18);
-static_assert(sizeof(PortalObserver) == 0x0c && offsetof(PortalObserver, next) == 4 &&
-              offsetof(PortalObserver, previous) == 8);
-static_assert(sizeof(CompiledPortal) == 0x90 && offsetof(CompiledPortal, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(PortalBounds) == 0x1c && offsetof(PortalBounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(PortalObserver) == 0x0c && offsetof(PortalObserver, next) == 4 &&
+              offsetof(PortalObserver, previous) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledPortal) == 0x90 && offsetof(CompiledPortal, archive) == 8 &&
               offsetof(CompiledPortal, flags) == 0x0c && offsetof(CompiledPortal, bounds) == 0x10 &&
               offsetof(CompiledPortal, named_state) == 0x2c && offsetof(CompiledPortal, state_type) == 0x30 &&
               offsetof(CompiledPortal, control) == 0x34 && offsetof(CompiledPortal, observer) == 0x38 &&
@@ -713,14 +714,14 @@ static_assert(sizeof(CompiledPortal) == 0x90 && offsetof(CompiledPortal, archive
               offsetof(CompiledPortal, indices) == 0x4c && offsetof(CompiledPortal, first_index) == 0x50 &&
               offsetof(CompiledPortal, index_range) == 0x54 && offsetof(CompiledPortal, draw_bounds) == 0x58 &&
               offsetof(CompiledPortal, viewport) == 0x74 && offsetof(CompiledPortal, mode) == 0x84 &&
-              offsetof(CompiledPortal, view) == 0x88 && offsetof(CompiledPortal, target) == 0x8c);
+              offsetof(CompiledPortal, view) == 0x88 && offsetof(CompiledPortal, target) == 0x8c), "");
 
 struct PortalTables {
     const void* observer[2], *control[3], *named_state[1], *archive[2], *root[18];
     const void* observer_base[2], *control_base[3], *named_state_base[1];
 };
-static_assert(sizeof(PortalTables) == 0x80 && offsetof(PortalTables, root) == 0x20 &&
-              offsetof(PortalTables, observer_base) == 0x68);
+NR_ASSERT_LAYOUT_32((sizeof(PortalTables) == 0x80 && offsetof(PortalTables, root) == 0x20 &&
+              offsetof(PortalTables, observer_base) == 0x68), "");
 extern const PortalTables portal_tables_100978e0;
 
 void set_portal_tables(CompiledPortal* portal) {
@@ -938,8 +939,8 @@ struct GroupDescriptor {
     GroupChild const* volatile children;
 };
 #pragma pack(pop)
-static_assert(offsetof(GroupDescriptor, child_count) == 0x3c &&
-              offsetof(GroupDescriptor, children) == 0x40);
+NR_ASSERT_LAYOUT_32((offsetof(GroupDescriptor, child_count) == 0x3c &&
+              offsetof(GroupDescriptor, children) == 0x40), "");
 
 struct GroupBounds {
     Word coordinates[6];
@@ -956,12 +957,12 @@ struct CompiledGroup {
     GroupChildren volatile draw, detail, all;
 };
 
-static_assert(sizeof(GroupBounds) == 0x1c && offsetof(GroupBounds, valid) == 0x18);
-static_assert(sizeof(CompiledGroup) == 0x44 && offsetof(CompiledGroup, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(GroupBounds) == 0x1c && offsetof(GroupBounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledGroup) == 0x44 && offsetof(CompiledGroup, archive) == 8 &&
               offsetof(CompiledGroup, flags) == 0x0c && offsetof(CompiledGroup, bounds) == 0x10 &&
               offsetof(CompiledGroup, draw_count) == 0x2c && offsetof(CompiledGroup, detail_count) == 0x30 &&
               offsetof(CompiledGroup, all_count) == 0x34 && offsetof(CompiledGroup, draw) == 0x38 &&
-              offsetof(CompiledGroup, detail) == 0x3c && offsetof(CompiledGroup, all) == 0x40);
+              offsetof(CompiledGroup, detail) == 0x3c && offsetof(CompiledGroup, all) == 0x40), "");
 
 template<class Result, class... Args>
 Result call_group_child(GroupChild child, unsigned offset, Args... args) {
@@ -971,7 +972,7 @@ Result call_group_child(GroupChild child, unsigned offset, Args... args) {
 
 template<class T>
 T* allocate_group_words(GroupCount count) {
-    static_assert(sizeof(T) == sizeof(Word));
+    NR_ASSERT_LAYOUT_32((sizeof(T) == sizeof(Word)), "");
     void* storage;
     if (!::_memAlloc(&storage, static_cast<Word>(count) * sizeof(Word))) return nullptr;
     return static_cast<T*>(storage);
@@ -1251,12 +1252,12 @@ struct CompiledMaterialReference {
     volatile Word detail_mode;
 };
 
-static_assert(sizeof(CompiledMaterialReference) == 0x3c &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledMaterialReference) == 0x3c &&
               offsetof(CompiledMaterialReference, bounds) == 0x10 &&
               offsetof(CompiledMaterialReference, material) == 0x2c &&
               offsetof(CompiledMaterialReference, child) == 0x30 &&
               offsetof(CompiledMaterialReference, detail_values) == 0x34 &&
-              offsetof(CompiledMaterialReference, detail_mode) == 0x38);
+              offsetof(CompiledMaterialReference, detail_mode) == 0x38), "");
 
 char material_tag_100a9e0c[] = "CompiledMaterialRef";
 const char* volatile material_tag_pointer_100a9e20 = material_tag_100a9e0c;
@@ -1490,22 +1491,22 @@ struct CompiledAppearance {
     Byte environment_replaced;
 };
 #pragma pack(pop)
-static_assert(offsetof(AppearanceSource, name) == 8 && offsetof(AppearanceSource, textures) == 0x0c &&
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceSource, name) == 8 && offsetof(AppearanceSource, textures) == 0x0c &&
               offsetof(AppearanceSource, ambient) == 0x28 &&
               offsetof(AppearanceSource, shininess) == 0x70 &&
               offsetof(AppearanceSource, flags) == 0x88 &&
-              offsetof(AppearanceSource, luminosity_scale) == 0x98);
-static_assert(sizeof(CompiledAppearance) == 0x61 && offsetof(CompiledAppearance, bounds) == 0x10 &&
+              offsetof(AppearanceSource, luminosity_scale) == 0x98), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledAppearance) == 0x61 && offsetof(CompiledAppearance, bounds) == 0x10 &&
               offsetof(CompiledAppearance, named_state) == 0x2c &&
               offsetof(CompiledAppearance, texture) == 0x34 && offsetof(CompiledAppearance, textures) == 0x38 &&
-              offsetof(CompiledAppearance, material) == 0x5c);
-static_assert(sizeof(AppearancePassList) == 0x100 && offsetof(AppearancePassList, pass_count) == 0x1c &&
+              offsetof(CompiledAppearance, material) == 0x5c), "");
+NR_ASSERT_LAYOUT_32((sizeof(AppearancePassList) == 0x100 && offsetof(AppearancePassList, pass_count) == 0x1c &&
               offsetof(AppearancePassList, passes) == 0x24 && offsetof(AppearancePassList, ambient) == 0xb0 &&
               offsetof(AppearancePassList, alpha_mode) == 0xec && offsetof(AppearancePassList, alternate) == 0xfc &&
-              sizeof(AppearancePass) == 0x1c && offsetof(AppearancePass, textures) == 0x0c);
-static_assert(sizeof(AppearanceState) == 0xbd && sizeof(AppearanceTwoStageState) == 0xd5 &&
+              sizeof(AppearancePass) == 0x1c && offsetof(AppearancePass, textures) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(AppearanceState) == 0xbd && sizeof(AppearanceTwoStageState) == 0xd5 &&
               offsetof(AppearanceState, colors) == 0x38 && offsetof(AppearanceState, stage) == 0x7c &&
-              offsetof(AppearanceState, bump) == 0xa5);
+              offsetof(AppearanceState, bump) == 0xa5), "");
 
 struct AppearanceTables {
     const void* const material[3];
@@ -1514,8 +1515,8 @@ struct AppearanceTables {
     const void* const archive[2];
     const void* const root[18];
 };
-static_assert(offsetof(AppearanceTables, texture) == 0x0c && offsetof(AppearanceTables, named_state) == 0x24 &&
-              offsetof(AppearanceTables, archive) == 0x28 && offsetof(AppearanceTables, root) == 0x30);
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceTables, texture) == 0x0c && offsetof(AppearanceTables, named_state) == 0x24 &&
+              offsetof(AppearanceTables, archive) == 0x28 && offsetof(AppearanceTables, root) == 0x30), "");
 extern const AppearanceTables appearance_tables_10099f70;
 extern const void* const appearance_state_tables_1009a000[4][4];
 
@@ -1555,7 +1556,7 @@ struct AppearanceCacheNode {
     const AppearancePassList* key;
     AppearancePassList* material;
 };
-static_assert(sizeof(AppearanceCacheNode) == 0x18 && offsetof(AppearanceCacheNode, material) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(AppearanceCacheNode) == 0x18 && offsetof(AppearanceCacheNode, material) == 0x14), "");
 
 int compare_appearance_colors(const AppearancePassList& a, const AppearancePassList& b) {
     constexpr auto offset = offsetof(AppearancePassList, ambient);
@@ -2743,15 +2744,15 @@ struct CompiledLod {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(LodDescriptor) == 0x61 && offsetof(LodDescriptor, child_count) == 0x3c &&
+NR_ASSERT_LAYOUT_32((sizeof(LodDescriptor) == 0x61 && offsetof(LodDescriptor, child_count) == 0x3c &&
               offsetof(LodDescriptor, distances) == 0x40 && offsetof(LodDescriptor, children) == 0x44 &&
-              offsetof(LodDescriptor, origin) == 0x48 && offsetof(LodDescriptor, scale_mode) == 0x60);
-static_assert(sizeof(CompiledLod) == 0x45 && offsetof(CompiledLod, archive) == 8 &&
+              offsetof(LodDescriptor, origin) == 0x48 && offsetof(LodDescriptor, scale_mode) == 0x60), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledLod) == 0x45 && offsetof(CompiledLod, archive) == 8 &&
               offsetof(CompiledLod, flags) == 0x0c && offsetof(CompiledLod, bounds) == 0x10 &&
               offsetof(CompiledLod, origin) == 0x2c && offsetof(CompiledLod, child_count) == 0x38 &&
               offsetof(CompiledLod, distances) == 0x3c && offsetof(CompiledLod, children) == 0x40 &&
-              offsetof(CompiledLod, scale_mode) == 0x44);
-static_assert(__LDBL_MANT_DIG__ == 64);
+              offsetof(CompiledLod, scale_mode) == 0x44), "");
+NR_ASSERT_X87_80();
 
 extern const void* const lod_root_10097b18[18];
 const void* const lod_archive_10097b0c[3]{
@@ -3069,15 +3070,15 @@ struct CompiledStateSwitch {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(StateSwitchDescriptor) == 0x55 && offsetof(StateSwitchDescriptor, selected_only) == 0x3c &&
+NR_ASSERT_LAYOUT_32((sizeof(StateSwitchDescriptor) == 0x55 && offsetof(StateSwitchDescriptor, selected_only) == 0x3c &&
               offsetof(StateSwitchDescriptor, name) == 0x3d && offsetof(StateSwitchDescriptor, child_count) == 0x41 &&
               offsetof(StateSwitchDescriptor, period) == 0x45 && offsetof(StateSwitchDescriptor, edges) == 0x4d &&
-              offsetof(StateSwitchDescriptor, children) == 0x51);
-static_assert(sizeof(CompiledStateSwitch) == 0x41 && offsetof(CompiledStateSwitch, archive) == 8 &&
+              offsetof(StateSwitchDescriptor, children) == 0x51), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledStateSwitch) == 0x41 && offsetof(CompiledStateSwitch, archive) == 8 &&
               offsetof(CompiledStateSwitch, bounds) == 0x10 && offsetof(CompiledStateSwitch, selected_only) == 0x2c &&
               offsetof(CompiledStateSwitch, state) == 0x2d && offsetof(CompiledStateSwitch, period) == 0x31 &&
               offsetof(CompiledStateSwitch, child_count) == 0x35 && offsetof(CompiledStateSwitch, edges) == 0x39 &&
-              offsetof(CompiledStateSwitch, children) == 0x3d);
+              offsetof(CompiledStateSwitch, children) == 0x3d), "");
 
 // 10026510 / 100282D0. Lower bound selects the first equal entry, not an arbitrary duplicate.
 void* find_switch_state_10026510(void* parent, const char* name) {
@@ -3437,13 +3438,13 @@ struct SceneAttachment {
     float rotation[9];
     float transform[16];
 };
-static_assert(sizeof(SceneAttachment) == 0xb4 && offsetof(SceneAttachment, references) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(SceneAttachment) == 0xb4 && offsetof(SceneAttachment, references) == 4 &&
               offsetof(SceneAttachment, archive) == 8 && offsetof(SceneAttachment, flags) == 0xc &&
               offsetof(SceneAttachment, bounds_valid) == 0x28 && offsetof(SceneAttachment, control) == 0x2c &&
               offsetof(SceneAttachment, named_state) == 0x30 && offsetof(SceneAttachment, state_type) == 0x34 &&
               offsetof(SceneAttachment, variant) == 0x38 && offsetof(SceneAttachment, child) == 0x40 &&
               offsetof(SceneAttachment, translation) == 0x44 && offsetof(SceneAttachment, rotation) == 0x50 &&
-              offsetof(SceneAttachment, transform) == 0x74);
+              offsetof(SceneAttachment, transform) == 0x74), "");
 
 struct CompiledScene {
     MethodTable volatile methods;
@@ -3463,20 +3464,20 @@ struct CompiledScene {
     Byte untouched_4b4[0x54];
     Byte active, untouched_509, option, mode;
 };
-static_assert(sizeof(CompiledScene) == 0x50c && offsetof(CompiledScene, reference_methods) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledScene) == 0x50c && offsetof(CompiledScene, reference_methods) == 4 &&
               offsetof(CompiledScene, references) == 8 && offsetof(CompiledScene, first_resource) == 0xc &&
               offsetof(CompiledScene, second_resource) == 0x10 && offsetof(CompiledScene, state) == 0x14 &&
               offsetof(CompiledScene, notification_id) == 0x8c && offsetof(CompiledScene, prepared) == 0x4a0 &&
               offsetof(CompiledScene, world) == 0x4a4 && offsetof(CompiledScene, shared) == 0x4a8 &&
               offsetof(CompiledScene, attachment) == 0x4ac && offsetof(CompiledScene, pending) == 0x4b0 &&
               offsetof(CompiledScene, active) == 0x508 && offsetof(CompiledScene, option) == 0x50a &&
-              offsetof(CompiledScene, mode) == 0x50b);
+              offsetof(CompiledScene, mode) == 0x50b), "");
 
 struct SceneTables {
     const void* reference[3];
     const void* root[20];
 };
-static_assert(sizeof(SceneTables) == 0x5c && offsetof(SceneTables, root) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(SceneTables) == 0x5c && offsetof(SceneTables, root) == 0xc), "");
 extern const SceneTables scene_tables_100979fc;
 
 struct AttachmentTables {
@@ -3486,9 +3487,9 @@ struct AttachmentTables {
     const void* root[18];
     const void* abstract_control[8];
 };
-static_assert(sizeof(AttachmentTables) == 0x94 && offsetof(AttachmentTables, control) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(AttachmentTables) == 0x94 && offsetof(AttachmentTables, control) == 4 &&
               offsetof(AttachmentTables, archive) == 0x24 && offsetof(AttachmentTables, root) == 0x2c &&
-              offsetof(AttachmentTables, abstract_control) == 0x74);
+              offsetof(AttachmentTables, abstract_control) == 0x74), "");
 extern const AttachmentTables attachment_tables_10097bbc;
 
 template<unsigned Slot, class Result = void, class... Args>
@@ -3948,9 +3949,9 @@ struct TransformDescriptor {
     void* volatile child;
 };
 #pragma pack(pop)
-static_assert(sizeof(TransformDescriptor) == 0x70 && offsetof(TransformDescriptor, name) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(TransformDescriptor) == 0x70 && offsetof(TransformDescriptor, name) == 8 &&
               offsetof(TransformDescriptor, coordinates) == 0x0c && offsetof(TransformDescriptor, translation) == 0x3c &&
-              offsetof(TransformDescriptor, angles) == 0x54 && offsetof(TransformDescriptor, child) == 0x6c);
+              offsetof(TransformDescriptor, angles) == 0x54 && offsetof(TransformDescriptor, child) == 0x6c), "");
 
 // Both Transform factories and Billboard use this comparison, including the authored Z spill.
 bool billboard_bounds_smaller_10025828(const GroupBounds&, const void*);
@@ -4054,10 +4055,10 @@ struct AnimatedDescriptor {
     const SourceAnimationKey* keys;
 };
 #pragma pack(pop)
-static_assert(sizeof(AnimationKey) == 0x20 && sizeof(SourceAnimationKey) == 0x20);
-static_assert(sizeof(AnimatedDescriptor) == 0x7c && offsetof(AnimatedDescriptor, keys) == 0x78);
-static_assert(sizeof(AnimatedAttachment) == 0xc0 && offsetof(AnimatedAttachment, state) == 0xb4 &&
-              offsetof(AnimatedAttachment, keys) == 0xbc);
+NR_ASSERT_LAYOUT_32((sizeof(AnimationKey) == 0x20 && sizeof(SourceAnimationKey) == 0x20), "");
+NR_ASSERT_LAYOUT_32((sizeof(AnimatedDescriptor) == 0x7c && offsetof(AnimatedDescriptor, keys) == 0x78), "");
+NR_ASSERT_LAYOUT_32((sizeof(AnimatedAttachment) == 0xc0 && offsetof(AnimatedAttachment, state) == 0xb4 &&
+              offsetof(AnimatedAttachment, keys) == 0xbc), "");
 
 struct AnimatedAttachmentTables {
     const void* named_state[1];
@@ -4065,8 +4066,8 @@ struct AnimatedAttachmentTables {
     const void* archive[3];
     const void* root[18];
 };
-static_assert(sizeof(AnimatedAttachmentTables) == 0x78 &&
-              offsetof(AnimatedAttachmentTables, root) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(AnimatedAttachmentTables) == 0x78 &&
+              offsetof(AnimatedAttachmentTables, root) == 0x30), "");
 extern const AnimatedAttachmentTables animated_attachment_tables_10097c50;
 
 void set_animated_attachment_tables(AnimatedAttachment& object) {
@@ -4339,8 +4340,8 @@ struct CompiledGeometry {
     void* volatile primitive;
     void* volatile vertices;
 };
-static_assert(sizeof(CompiledGeometry) == 0x34 && offsetof(CompiledGeometry, bounds) == 0x10 &&
-              offsetof(CompiledGeometry, primitive) == 0x2c && offsetof(CompiledGeometry, vertices) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(CompiledGeometry) == 0x34 && offsetof(CompiledGeometry, bounds) == 0x10 &&
+              offsetof(CompiledGeometry, primitive) == 0x2c && offsetof(CompiledGeometry, vertices) == 0x30), "");
 
 extern const void* const geometry_root_10099f18[19];
 const void* const geometry_archive_10099f0c[3]{
@@ -4519,20 +4520,20 @@ struct BillboardDescriptor {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(CompiledBillboard) == 0x4c && offsetof(CompiledBillboard, references) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledBillboard) == 0x4c && offsetof(CompiledBillboard, references) == 4 &&
               offsetof(CompiledBillboard, archive) == 8 && offsetof(CompiledBillboard, flags) == 0x0c &&
               offsetof(CompiledBillboard, bounds) == 0x10 && offsetof(CompiledBillboard, translation) == 0x2c &&
               offsetof(CompiledBillboard, axis) == 0x38 && offsetof(CompiledBillboard, has_axis) == 0x44 &&
-              offsetof(CompiledBillboard, child) == 0x48);
-static_assert(sizeof(BillboardDescriptor) == 0x70 && offsetof(BillboardDescriptor, coordinates) == 0x0c &&
+              offsetof(CompiledBillboard, child) == 0x48), "");
+NR_ASSERT_LAYOUT_32((sizeof(BillboardDescriptor) == 0x70 && offsetof(BillboardDescriptor, coordinates) == 0x0c &&
               offsetof(BillboardDescriptor, translation) == 0x3c && offsetof(BillboardDescriptor, axis) == 0x54 &&
-              offsetof(BillboardDescriptor, child) == 0x6c);
+              offsetof(BillboardDescriptor, child) == 0x6c), "");
 
 struct BillboardTables {
     const void* archive[3];
     const void* root[18];
 };
-static_assert(offsetof(BillboardTables, root) == 0x0c);
+NR_ASSERT_LAYOUT_32((offsetof(BillboardTables, root) == 0x0c), "");
 extern const BillboardTables billboard_tables_10097ccc;
 
 void publish_billboard_tables(CompiledBillboard& object) {
@@ -4833,12 +4834,12 @@ struct CompiledSelfLighting {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(CompiledSelfLighting) == 0x57 &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledSelfLighting) == 0x57 &&
               offsetof(CompiledSelfLighting, archive) == 8 &&
               offsetof(CompiledSelfLighting, bounds) == 0x10 &&
               offsetof(CompiledSelfLighting, enabled) == 0x2c &&
               offsetof(CompiledSelfLighting, colors) == 0x2f &&
-              offsetof(CompiledSelfLighting, child) == 0x53);
+              offsetof(CompiledSelfLighting, child) == 0x53), "");
 
 extern const void* const self_lighting_methods_10097d38[18];
 const void* const self_lighting_archive_10097d30[2]{
@@ -5149,20 +5150,20 @@ struct PlainVertexList {
     Word coordinate_count;
     Word color;
 };
-static_assert(sizeof(PlainVertexList) == 0x84 && offsetof(PlainVertexList, bounds) == 0x10 &&
+NR_ASSERT_LAYOUT_32((sizeof(PlainVertexList) == 0x84 && offsetof(PlainVertexList, bounds) == 0x10 &&
               offsetof(PointBounds, valid) == 0x18 && offsetof(PlainVertexList, count) == 0x2c &&
               offsetof(PlainVertexList, static_bytes) == 0x30 && offsetof(PlainVertexList, coordinates) == 0x34 &&
               offsetof(PlainVertexList, observer) == 0x58 && offsetof(PlainVertexList, static_first) == 0x64 &&
               offsetof(PlainVertexList, static_buffer) == 0x68 && offsetof(PlainVertexList, vertices) == 0x6c &&
               offsetof(PlainVertexList, working_vertices) == 0x70 && offsetof(PlainVertexList, format) == 0x74 &&
               offsetof(PlainVertexList, stride) == 0x78 && offsetof(PlainVertexList, coordinate_count) == 0x7c &&
-              offsetof(PlainVertexList, color) == 0x80);
+              offsetof(PlainVertexList, color) == 0x80), "");
 
 struct PlainVertexTables {
     const void* archive[2], *root[22], *observer[2];
 };
-static_assert(sizeof(PlainVertexTables) == 0x68 && offsetof(PlainVertexTables, root) == 8 &&
-              offsetof(PlainVertexTables, observer) == 0x60);
+NR_ASSERT_LAYOUT_32((sizeof(PlainVertexTables) == 0x68 && offsetof(PlainVertexTables, root) == 8 &&
+              offsetof(PlainVertexTables, observer) == 0x60), "");
 extern const PlainVertexTables plain_vertex_tables_1009a060;
 extern const void* const plain_vertex_base_archive_1009a044[2];
 extern const void* const plain_vertex_base_root_1009a0c8[22];
@@ -5602,18 +5603,18 @@ struct CompiledTrackDetail {
     Word count;
 };
 
-static_assert(sizeof(TrackDetailSample) == 0x58 && offsetof(TrackDetailSample, height) == 0x20);
-static_assert(sizeof(TrackDetailVertex) == 0x24 && offsetof(TrackDetailVertex, normal) == 0x0c &&
-              offsetof(TrackDetailVertex, color) == 0x18 && offsetof(TrackDetailVertex, u) == 0x1c);
-static_assert(sizeof(CompiledTrackDetail) == 0x34 && offsetof(CompiledTrackDetail, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(TrackDetailSample) == 0x58 && offsetof(TrackDetailSample, height) == 0x20), "");
+NR_ASSERT_LAYOUT_32((sizeof(TrackDetailVertex) == 0x24 && offsetof(TrackDetailVertex, normal) == 0x0c &&
+              offsetof(TrackDetailVertex, color) == 0x18 && offsetof(TrackDetailVertex, u) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTrackDetail) == 0x34 && offsetof(CompiledTrackDetail, archive) == 8 &&
               offsetof(CompiledTrackDetail, bounds) == 0x0c && offsetof(CompiledTrackDetail, texture) == 0x28 &&
-              offsetof(CompiledTrackDetail, vertices) == 0x2c && offsetof(CompiledTrackDetail, count) == 0x30);
+              offsetof(CompiledTrackDetail, vertices) == 0x2c && offsetof(CompiledTrackDetail, count) == 0x30), "");
 
 struct TrackDetailTables {
     const void* archive[2];
     const void* root[2];
 };
-static_assert(sizeof(TrackDetailTables) == 0x10 && offsetof(TrackDetailTables, root) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(TrackDetailTables) == 0x10 && offsetof(TrackDetailTables, root) == 8), "");
 extern const TrackDetailTables track_detail_tables_1009aac8;
 
 const char* __fastcall get_track_detail_name_1004a680() { return "CompiledTSD"; }

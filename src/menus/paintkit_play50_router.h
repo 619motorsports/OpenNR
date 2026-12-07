@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 #include <map>
@@ -31,6 +32,6 @@ private:
     Registrations::iterator disable(Registrations::iterator entry);
 };
 
-static_assert(sizeof(Packet) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(Packet) == 12), "");
 
 } // namespace nr2003::paintkit::play50

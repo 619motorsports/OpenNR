@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_named_cache.h"
 #include "ogl_named_resource.h"
 #include "ogl_named_resource_runtime.h"
@@ -174,8 +175,8 @@ struct NamedKey {
     char text[256];
     void* payload;
 };
-static_assert(sizeof(NamedKey) == 260);
-static_assert(offsetof(NamedKey, payload) == 256);
+NR_ASSERT_LAYOUT_32((sizeof(NamedKey) == 260), "");
+NR_ASSERT_LAYOUT_32((offsetof(NamedKey, payload) == 256), "");
 
 void* method(void* object, std::uint32_t offset) {
     return ogl_frame_field<void*>(ogl_frame_field<void*>(object, 0), offset);
@@ -972,7 +973,7 @@ void __fastcall destroy_ogl_named_reference_1002fc10(void* reference) {
     if (count != 0) {
         auto* root = ogl_frame_field<void*>(ogl_named_resource_cache_1016d990, 12);
         struct Key { char text[256]; void* payload; } key;
-        static_assert(sizeof(Key) == 260);
+        NR_ASSERT_LAYOUT_32((sizeof(Key) == 260), "");
         ogl_strncpy_10059c00(key.text, reinterpret_cast<const char*>(reference) + 8, 256);
         key.payload = ogl_frame_field<void*>(root, 0x110);
         void* output;
@@ -1665,8 +1666,8 @@ std::uint32_t __fastcall populate_ogl_split_resource_10030760(void* object, void
         }
     }
     struct Worklist { const void* volatile table; std::uint32_t rectangles[256]; volatile std::uint32_t pending; } work;
-    static_assert(sizeof(Worklist) == 1032);
-    static_assert(offsetof(Worklist, rectangles) == 4 && offsetof(Worklist, pending) == 1028);
+    NR_ASSERT_LAYOUT_32((sizeof(Worklist) == 1032), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Worklist, rectangles) == 4 && offsetof(Worklist, pending) == 1028), "");
     auto* rectangles = work.rectangles;
     ogl_frame_field<std::uint32_t>(rectangles, 0) = 0;
     work.table = ogl_named_resource_table_10066e50;

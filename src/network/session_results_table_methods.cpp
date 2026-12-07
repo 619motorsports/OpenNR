@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/game_server_phases.h"
 #include "core/game_server_receive.h"
 #include "core/game_server_session_transition.h"
@@ -42,7 +43,7 @@ constexpr SessionResultMethods<Results, Ranks> result_methods(
     void (__thiscall Results::*reset)(),
     void (__thiscall Results::*initialize)(),
     std::uint32_t (__thiscall Ranks::*allocate)(std::uint32_t, std::uint32_t)) {
-  static_assert(sizeof(SessionResultMethods<Results, Ranks>) == 92);
+  NR_ASSERT_LAYOUT_32((sizeof(SessionResultMethods<Results, Ranks>) == 92), "");
   return {
       reset,
       &SessionResultTransport::release_00539b70,

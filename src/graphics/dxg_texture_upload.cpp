@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "ogl_texture_convert.h"
 #include "runtime/rts.h"
@@ -145,7 +146,7 @@ struct LockedRect {
     Int pitch;
     Byte* pixels;
 };
-static_assert(sizeof(LockedRect) == 8 && offsetof(LockedRect, pixels) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(LockedRect) == 8 && offsetof(LockedRect, pixels) == 4), "");
 
 using GetTextureFormats = const Byte* (__thiscall*)(DxgRenderer*);
 using LockRect = Int (__stdcall*)(void*, Int, LockedRect*, const void*, Word);

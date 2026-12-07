@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "game_server_session_engine.h"
 #include "network/context_protected.h"
 
@@ -12,6 +13,6 @@ extern IntegerPool integer_pool_00f6eaf0;
 alignas(4) extern std::uint8_t integer_pool_storage_00f6eb08[0x600];
 extern std::uint32_t integer_mask_00f7211c;
 extern std::uint8_t integer_pool_ready_00f72129;
-static_assert(sizeof(integer_pool_00f6eaf0)==12);
-static_assert(sizeof(integer_pool_storage_00f6eb08)==0x600);
+NR_ASSERT_LAYOUT_32((sizeof(integer_pool_00f6eaf0)==12), "");
+NR_ASSERT_LAYOUT_32((sizeof(integer_pool_storage_00f6eb08)==0x600), "");
 }

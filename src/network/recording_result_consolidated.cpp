@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "recording_result_state.h"
 #include "recording_grid_internal.h"
 #include <intrin.h>
@@ -324,7 +325,7 @@ namespace fill_detail {
 #pragma pack(push,1)
 struct Candidate {std::uint32_t weight;std::uint8_t identity,state;};
 #pragma pack(pop)
-static_assert(sizeof(Candidate)==6);
+NR_ASSERT_LAYOUT_32((sizeof(Candidate)==6), "");
 std::int32_t uniform_weight(bool positive) {
     // Immutable native operands at 006F6CD8 (+99) and 006F6CD0 (-99).
     const double scale = positive ? 99.0 : -99.0;

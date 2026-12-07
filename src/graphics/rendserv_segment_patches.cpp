@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_control_services.h"
 #include "../core/x87_trig.h"
 #include "../runtime/rts_startup.h"
@@ -24,7 +25,7 @@ struct MeshPair {
     void* patches[4];
     Byte channels[0x200];
 };
-static_assert(sizeof(MeshPair) == 0x218 && offsetof(MeshPair, channels) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(MeshPair) == 0x218 && offsetof(MeshPair, channels) == 0x18), "");
 
 using nr2003::core::binding_atan;
 using nr2003::core::binding_cos;
@@ -36,7 +37,7 @@ struct SegmentFrame {
     std::uint32_t curved;
     double x0, y0, yaw0, x1, y1, yaw1;
 };
-static_assert(offsetof(SegmentFrame, yaw1) == 0x38);
+NR_ASSERT_LAYOUT_32((offsetof(SegmentFrame, yaw1) == 0x38), "");
 
 #pragma pack(push, 1)
 struct SegmentBoundary {
@@ -50,7 +51,7 @@ struct SegmentBoundary {
     float bank1;
 };
 #pragma pack(pop)
-static_assert(offsetof(SegmentBoundary, height0) == 0x15 && offsetof(SegmentBoundary, bank1) == 0x2d);
+NR_ASSERT_LAYOUT_32((offsetof(SegmentBoundary, height0) == 0x15 && offsetof(SegmentBoundary, bank1) == 0x2d), "");
 
 using MethodTable = const void* const*;
 struct PatchPosition { float x, y, z, w; };
@@ -67,9 +68,9 @@ struct CurvedPatch {
     SegmentPatch patch;
     float first, last;
 };
-static_assert(sizeof(SegmentPatch) == 0x1a0 && offsetof(SegmentPatch, uv) == 0x54 &&
+NR_ASSERT_LAYOUT_32((sizeof(SegmentPatch) == 0x1a0 && offsetof(SegmentPatch, uv) == 0x54 &&
               offsetof(SegmentPatch, kind) == 0x154 && offsetof(SegmentPatch, corners) == 0x158 &&
-              sizeof(CurvedPatch) == 0x1a8);
+              sizeof(CurvedPatch) == 0x1a8), "");
 
 using Word = std::uint32_t;
 void __fastcall skip_patch_10024020(void*, void*, Word, Word) {}

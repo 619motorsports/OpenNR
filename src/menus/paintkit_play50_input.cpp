@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_play50_input.h"
 
 #include <new>
@@ -19,7 +20,7 @@ struct TwoWordPacket {
     Word first;
     Word second;
 };
-static_assert(sizeof(TwoWordPacket) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(TwoWordPacket) == 0x14), "");
 
 Word send(PlayViewInputServices& services, Word id, Word first, Word second) {
     TwoWordPacket packet{{sizeof(TwoWordPacket), id, 2}, first, second};

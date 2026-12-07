@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_named_resource_destroy.h"
 #include "ogl_white_resource.h"
@@ -12,7 +13,7 @@ namespace {
 using Byte = std::uint8_t;
 using Word = std::uint32_t;
 using Wide = long double;
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 constexpr unsigned overlay_enabled = 0x2fdc;
 constexpr unsigned texture_coordinates = 0xff0;
@@ -36,10 +37,10 @@ struct alignas(16) OverlayPool {
     Byte records[0x5000];
     PoolHeader header;
 };
-static_assert(offsetof(OverlayPool, header) == 0x5000 && sizeof(PoolHeader) == 0x10);
+NR_ASSERT_LAYOUT_32((offsetof(OverlayPool, header) == 0x5000 && sizeof(PoolHeader) == 0x10), "");
 
 alignas(16) float overlay_vertices_10075e00[quad_capacity * 16];
-static_assert(sizeof(overlay_vertices_10075e00) == 0x3fc0);
+NR_ASSERT_LAYOUT_32((sizeof(overlay_vertices_10075e00) == 0x3fc0), "");
 static_assert(quad_capacity * 16 == texture_coordinates);
 static_assert(texture_coordinates + quad_capacity * 32 == 0x2fd0);
 const float* volatile overlay_transform_10079dc0;

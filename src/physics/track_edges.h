@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "track_fields.h"
 
@@ -7,8 +8,8 @@ namespace nr::physics {
 struct TrackCurveCoefficients {
     float values[5];
 };
-static_assert(sizeof(float) == 4);
-static_assert(sizeof(TrackCurveCoefficients) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(float) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(TrackCurveCoefficients) == 20), "");
 
 extern const std::uint32_t track_edge_constant_006ecfc8[1];
 extern const std::uint32_t track_edge_constant_006ea668[2];

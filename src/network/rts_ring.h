@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -52,14 +53,14 @@ struct SharedRingDescriptor {
     volatile std::uint8_t* overflow;
 };
 #pragma pack(pop)
-static_assert(sizeof(RtsRingDescriptor) == 20);
-static_assert(offsetof(RtsRingDescriptor, head) == 0);
-static_assert(offsetof(RtsRingDescriptor, tail) == 4);
-static_assert(offsetof(RtsRingDescriptor, capacity) == 8);
-static_assert(offsetof(RtsRingDescriptor, item_size) == 12);
-static_assert(offsetof(RtsRingDescriptor, storage) == 16);
-static_assert(sizeof(SharedRingDescriptor) == 0x24 && offsetof(SharedRingDescriptor, head) == 0x18 &&
-              offsetof(SharedRingDescriptor, overflow) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(RtsRingDescriptor) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsRingDescriptor, head) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsRingDescriptor, tail) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsRingDescriptor, capacity) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsRingDescriptor, item_size) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsRingDescriptor, storage) == 16), "");
+NR_ASSERT_LAYOUT_32((sizeof(SharedRingDescriptor) == 0x24 && offsetof(SharedRingDescriptor, head) == 0x18 &&
+              offsetof(SharedRingDescriptor, overflow) == 0x20), "");
 
 std::int32_t __cdecl ring_used_indices_10012df0(std::int32_t, std::int32_t, std::int32_t);
 std::int32_t __cdecl ring_available_indices_10012e30(std::int32_t, std::int32_t, std::int32_t);

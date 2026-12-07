@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "main_model_render_update.h"
 #include "physics/track_surface_population.h"
 
@@ -109,12 +110,12 @@ void __cdecl model_render_style_pair_00565350(void* first, void* second, Word st
 
 #elif defined(NR2003_EXTENDED_X87)
 #include "main_model_render_selection.h"
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
+NR_ASSERT_X87_80();
 
 namespace nr2003::network::selection_extended_abi {
 // Keep the existing public symbol while returning the native extended ST0 value.
 long double __cdecl model_frame_lateral_00551920(std::uint32_t)
-    __asm__("?model_frame_lateral_00551920@network@nr2003@@YAXI@Z");
+    NR_MSVC_ALIAS("?model_frame_lateral_00551920@network@nr2003@@YAXI@Z");
 
 // Main 00551920..0055194A, 43 bytes. Return the selected Float32 load in ST0.
 __declspec(noinline) long double __cdecl model_frame_lateral_00551920(std::uint32_t index) {

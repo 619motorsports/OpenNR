@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -16,10 +17,10 @@ struct SessionVoiceRecord {
     void* volatile resource;
 };
 #pragma pack(pop)
-static_assert(sizeof(SessionVoiceRecord) == 33);
-static_assert(offsetof(SessionVoiceRecord, resource) == 29);
-static_assert(offsetof(SessionVoiceRecord, name) == 4);
-static_assert(offsetof(SessionVoiceRecord, load_required) == 28);
+NR_ASSERT_LAYOUT_32((sizeof(SessionVoiceRecord) == 33), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceRecord, resource) == 29), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceRecord, name) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceRecord, load_required) == 28), "");
 
 // External views; the native storage owners remain separate.
 extern std::uint8_t session_voice_storage_0089e474[];

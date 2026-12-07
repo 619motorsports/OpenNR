@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_descriptor_registry.h"
 #include "dxg_renderer_dispatch.h"
 #include "core/x87_trig.h"
@@ -73,20 +74,20 @@ struct StripIndexNode {
     void* children[2];
 };
 
-static_assert(sizeof(StripSource) == 0x20 && offsetof(StripSource, sample_count) == 0x0c &&
+NR_ASSERT_LAYOUT_32((sizeof(StripSource) == 0x20 && offsetof(StripSource, sample_count) == 0x0c &&
               offsetof(StripSource, appearance) == 0x10 && offsetof(StripSource, sample_spacing) == 0x14 &&
-              offsetof(StripSource, center) == 0x1c);
-static_assert(sizeof(FirstStripSource) == 0x30 && offsetof(FirstStripSource, alpha) == 0x28);
-static_assert(sizeof(SecondStripSource) == 0x34 && offsetof(SecondStripSource, left_width) == 0x24 &&
-              offsetof(SecondStripSource, right_width) == 0x2c);
-static_assert(sizeof(StripVertex) == 0x18 && offsetof(StripVertex, diffuse) == 0x0c &&
-              offsetof(StripVertex, u) == 0x10);
-static_assert(sizeof(DxgVertexBounds) == 0x1c && offsetof(DxgVertexBounds, valid) == 0x18);
-static_assert(sizeof(StripPiece) == 0x30 && offsetof(StripPiece, bounds) == 4 &&
+              offsetof(StripSource, center) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((sizeof(FirstStripSource) == 0x30 && offsetof(FirstStripSource, alpha) == 0x28), "");
+NR_ASSERT_LAYOUT_32((sizeof(SecondStripSource) == 0x34 && offsetof(SecondStripSource, left_width) == 0x24 &&
+              offsetof(SecondStripSource, right_width) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((sizeof(StripVertex) == 0x18 && offsetof(StripVertex, diffuse) == 0x0c &&
+              offsetof(StripVertex, u) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(DxgVertexBounds) == 0x1c && offsetof(DxgVertexBounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(StripPiece) == 0x30 && offsetof(StripPiece, bounds) == 4 &&
               offsetof(StripPiece, vertex_count) == 0x20 && offsetof(StripPiece, vertices) == 0x24 &&
-              offsetof(StripPiece, next) == 0x28 && offsetof(StripPiece, reader) == 0x2c);
-static_assert(sizeof(StripIndexNode) == 0x48 && offsetof(StripIndexNode, bounds) == 4 &&
-              offsetof(StripIndexNode, is_leaf) == 0x3c && offsetof(StripIndexNode, children) == 0x40);
+              offsetof(StripPiece, next) == 0x28 && offsetof(StripPiece, reader) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((sizeof(StripIndexNode) == 0x48 && offsetof(StripIndexNode, bounds) == 4 &&
+              offsetof(StripIndexNode, is_leaf) == 0x3c && offsetof(StripIndexNode, children) == 0x40), "");
 
 template<class T>
 T read_field(const void* object, std::size_t offset) {

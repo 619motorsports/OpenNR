@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "physics/crew_texture_load.h"
 #include "physics/track_model_resource_queries.h"
 
@@ -43,8 +44,8 @@ struct ReceiverTable {
   ReceiverFlag dispatch;
   ReceiverFlag ignore;
 };
-static_assert(sizeof(ReceiverTable) == 0x14 &&
-              offsetof(ReceiverTable, apply) == 0x08);
+NR_ASSERT_LAYOUT_32((sizeof(ReceiverTable) == 0x14 &&
+              offsetof(ReceiverTable, apply) == 0x08), "");
 
 struct Receiver {
   const ReceiverTable *table;
@@ -55,13 +56,13 @@ struct Receiver {
   std::uint32_t negative_action_word;
   std::uint32_t action_mask;
 };
-static_assert(sizeof(Receiver) == 0x1c && offsetof(Receiver, table) == 0x00);
-static_assert(offsetof(Receiver, references) == 0x04);
-static_assert(offsetof(Receiver, first_bank) == 0x08);
-static_assert(offsetof(Receiver, texture_index) == 0x0c);
-static_assert(offsetof(Receiver, model_index) == 0x10);
-static_assert(offsetof(Receiver, negative_action_word) == 0x14);
-static_assert(offsetof(Receiver, action_mask) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(Receiver) == 0x1c && offsetof(Receiver, table) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(Receiver, references) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(Receiver, first_bank) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(Receiver, texture_index) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(Receiver, model_index) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(Receiver, negative_action_word) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(Receiver, action_mask) == 0x18), "");
 
 // Main 005892D0 / Server 00588DE0.
 void __fastcall increment(Receiver *receiver) {

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_graphics_profile.h"
 #include "series_profiles.h"
 #include "runtime/rts.h"
@@ -14,7 +15,7 @@ struct FloatProfileBits {
     Word current_value;
 };
 #pragma pack(pop)
-static_assert(sizeof(FloatProfileBits) == 0x2e);
+NR_ASSERT_LAYOUT_32((sizeof(FloatProfileBits) == 0x2e), "");
 }
 
 #if defined(NR2003_SERVER_FOREGROUND)

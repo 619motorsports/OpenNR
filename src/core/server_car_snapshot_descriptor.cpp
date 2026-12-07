@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "background_double_initialize.h"
 #include "background_double_pool_return.h"
 #include "background_state_acquire.h"
@@ -384,7 +385,7 @@ struct EmbeddedCarTable {
   decltype(&embedded_car_motion_004f5e10) motion;
   decltype(&select_embedded_car_lane_0052e330) select_lane;
 };
-static_assert(sizeof(EmbeddedCarTable) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(EmbeddedCarTable) == 0x28), "");
 } // namespace
 
 // Server 004F5450 / 00562960.
@@ -477,8 +478,8 @@ struct CarTreeNode {
   menus::ResourceNodeBase links;
   void *snapshot;
 };
-static_assert(offsetof(CarTreeNode, snapshot) == 0x10 &&
-              sizeof(CarTreeNode) == 0x14);
+NR_ASSERT_LAYOUT_32((offsetof(CarTreeNode, snapshot) == 0x10 &&
+              sizeof(CarTreeNode) == 0x14), "");
 
 // Native exit callback 0059CFD0 contains only RET.
 void __cdecl first_car_tree_pool_exit_0059cfd0() {}

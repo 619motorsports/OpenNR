@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "icmp_text.h"
 
 #include <cstddef>
@@ -6,8 +7,8 @@
 namespace nr2003 {
 namespace network {
 
-static_assert(sizeof(IcmpTextBuffers) == 0x38, "ICMP text buffers size");
-static_assert(offsetof(IcmpTextBuffers, code) == 0x30, "ICMP code buffer offset");
+NR_ASSERT_LAYOUT_32((sizeof(IcmpTextBuffers) == 0x38), "ICMP text buffers size");
+NR_ASSERT_LAYOUT_32((offsetof(IcmpTextBuffers, code) == 0x30), "ICMP code buffer offset");
 
 const char* __cdecl unreachable_text_005cfa90(std::uint8_t code) {
     static const char* const labels[] = {

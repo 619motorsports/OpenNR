@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "main_model_render_quad_queue.h"
 #include "network/record_controller_finish.h"
 #include "network/recording_lifecycle.h"
@@ -59,7 +60,7 @@ struct HistoryTimestamp {
   std::uint32_t tick;
 };
 #pragma pack(pop)
-static_assert(sizeof(HistoryTimestamp) == 4 && alignof(HistoryTimestamp) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(HistoryTimestamp) == 4 && alignof(HistoryTimestamp) == 1), "");
 
 static void invalidate_history(std::uintptr_t history) {
   auto timestamp = history + 0x27;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -24,14 +25,14 @@ struct RendererCloneObject {
     RendererCloneNode* nodes;
 };
 
-static_assert(sizeof(RendererCloneHeader) == 12);
-static_assert(sizeof(RendererCloneNode) == 24);
-static_assert(offsetof(RendererCloneNode, next) == 12);
-static_assert(offsetof(RendererCloneNode, count) == 16);
-static_assert(offsetof(RendererCloneNode, coordinates) == 20);
-static_assert(sizeof(RendererCloneObject) == 20);
-static_assert(offsetof(RendererCloneObject, attribute) == 12);
-static_assert(offsetof(RendererCloneObject, nodes) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(RendererCloneHeader) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendererCloneNode) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererCloneNode, next) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererCloneNode, count) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererCloneNode, coordinates) == 20), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendererCloneObject) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererCloneObject, attribute) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererCloneObject, nodes) == 16), "");
 
 extern void* renderer_object_table_006f85f4[6];
 extern void* renderer_node_base_table_006f8824[7];

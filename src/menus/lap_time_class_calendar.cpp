@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "lap_time_class_crt.h"
 
 #include "../core/crt_error_text.h"
@@ -41,7 +42,7 @@ Signed windows_zone_valid_00f9f280;
 TIME_ZONE_INFORMATION windows_zone_00f9f288;
 char* previous_tz_00f9f334;
 volatile LONG timezone_initialized_00f9f338;
-static_assert(offsetof(CrtThreadData, allocation_40) == 0x40);
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, allocation_40) == 0x40), "");
 
 bool classified(Word byte, Word mask) {
     if (multibyte_width_0075d45c > 1) {

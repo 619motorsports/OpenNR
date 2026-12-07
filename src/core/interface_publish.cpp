@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "interface_startup.h"
 #include "background_configuration_file.h"
 #include "game_background.h"
@@ -9,7 +10,7 @@
 namespace nr2003::network {
 // Main 0041B410 tail-jumps to this clock and ignores the row receiver.
 ValueClockEntry const value_table_006eccf0[1] = {nr::physics::model_time_00509a20};
-static_assert(sizeof(value_table_006eccf0) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(value_table_006eccf0) == 4), "");
 }
 
 namespace nr2003::core {

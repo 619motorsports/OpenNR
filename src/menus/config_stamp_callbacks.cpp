@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts.h"
 
 #include <cstddef>
@@ -5,7 +6,7 @@
 #include <cstring>
 #include <windows.h>
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr2003::menus::config {
 struct TextureSurface;
@@ -19,8 +20,8 @@ struct StampParseEntry {
     unsigned long tag;
     std::int32_t (__cdecl* callback)(void*, unsigned long, unsigned long, long, ::PapyFile*);
 };
-static_assert(sizeof(StampParseEntry) == 8);
-static_assert(offsetof(StampParseEntry, callback) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(StampParseEntry) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(StampParseEntry, callback) == 4), "");
 
 namespace {
 template<class T> __forceinline T& field(void* object, std::size_t offset) {

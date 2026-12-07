@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_path_geometry_dependencies.h"
 
 #include "core/server_material_state.h"
@@ -5,7 +6,7 @@
 #include <cmath>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && sizeof(void*) == 4);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_FOREGROUND)
 namespace nr2003::server {
@@ -71,8 +72,8 @@ struct Frame {
     std::uint32_t track[4];
     std::uint32_t surface;
 };
-static_assert(offsetof(Frame, normal) == 0x24 && offsetof(Frame, axis_x) == 0x34 &&
-              offsetof(Frame, surface) == 0x4c);
+NR_ASSERT_LAYOUT_32((offsetof(Frame, normal) == 0x24 && offsetof(Frame, axis_x) == 0x34 &&
+              offsetof(Frame, surface) == 0x4c), "");
 
 const volatile float& cell(const void* address) {
     return *static_cast<const volatile float*>(address);

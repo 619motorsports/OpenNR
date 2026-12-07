@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_startup.h"
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -45,16 +46,16 @@ struct SessionObject {
   const Delete *volatile methods;
   volatile LONG references;
 };
-static_assert(offsetof(SessionObject, references) == 4);
+NR_ASSERT_LAYOUT_32((offsetof(SessionObject, references) == 4), "");
 
 struct SessionObjectHolder {
   SessionObject *volatile object;
 };
-static_assert(sizeof(SessionObjectHolder) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(SessionObjectHolder) == 4), "");
 
 template <std::size_t Offset> SessionObjectHolder *session_object_holder() {
-  static_assert(Offset % alignof(SessionObjectHolder) == 0 &&
-                Offset + sizeof(SessionObjectHolder) <= zero_state_size);
+  NR_ASSERT_LAYOUT_32((Offset % alignof(SessionObjectHolder) == 0 &&
+                Offset + sizeof(SessionObjectHolder) <= zero_state_size), "");
 #if defined(NR2003_SERVER_FOREGROUND)
   return reinterpret_cast<SessionObjectHolder *>(server_zero_state_00760000 +
                                                  Offset);
@@ -135,7 +136,7 @@ constexpr std::size_t replay_holder_offset() {
 #endif
   static_assert(address >= replay_image_base);
   constexpr auto offset = address - replay_image_base;
-  static_assert(offset + LastDelta + sizeof(void *) <= zero_state_size);
+  NR_ASSERT_LAYOUT_32((offset + LastDelta + sizeof(void *) <= zero_state_size), "");
   return offset;
 }
 

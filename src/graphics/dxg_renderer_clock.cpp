@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts_startup.h"
 
 #include <cstddef>
@@ -38,9 +39,9 @@ struct Clock {
     Rate rate;
 };
 
-static_assert(sizeof(Clock) == 0x40 && offsetof(Clock, secondary) == 8);
-static_assert(offsetof(Clock, flag) == 0x28 && offsetof(Clock, inner) == 0x2c);
-static_assert(offsetof(Clock, rate) == 0x34 && sizeof(float) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(Clock) == 0x40 && offsetof(Clock, secondary) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(Clock, flag) == 0x28 && offsetof(Clock, inner) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((offsetof(Clock, rate) == 0x34 && sizeof(float) == sizeof(Word)), "");
 } // namespace dxg_clock
 
 namespace {

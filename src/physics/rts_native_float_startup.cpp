@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "physics/rts_native_float_startup.h"
 #include <intrin.h>
 #include <cstddef>
@@ -6,11 +7,10 @@
 #pragma STDC FENV_ACCESS ON
 
 // This private candidate requires the selected x86 FXSR profile and real x87 intermediates.
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384,
-              "The FDIV probe needs the x87 extended format, not double intermediates.");
-static_assert(sizeof(XSAVE_FORMAT) == 512 && alignof(XSAVE_FORMAT) == 16 &&
+NR_ASSERT_X87_80();
+NR_ASSERT_LAYOUT_32((sizeof(XSAVE_FORMAT) == 512 && alignof(XSAVE_FORMAT) == 16 &&
               offsetof(XSAVE_FORMAT, StatusWord) == 2 && offsetof(XSAVE_FORMAT, MxCsr) == 24 &&
-              offsetof(XSAVE_FORMAT, FloatRegisters) == 32 && offsetof(XSAVE_FORMAT, XmmRegisters) == 160);
+              offsetof(XSAVE_FORMAT, FloatRegisters) == 32 && offsetof(XSAVE_FORMAT, XmmRegisters) == 160), "");
 
 namespace nr::physics {
 

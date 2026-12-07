@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "coefficient_loader.h"
 #include "model_wear.h"
@@ -62,7 +63,7 @@ void __cdecl write_track_material_record_00510040(const void*);
 // Main 005100C0 keeps the legacy symbol for raw callers.
 #if defined(NR2003_EXTENDED_X87)
 extern "C" long double __cdecl track_material_grip_005100c0(std::uint32_t)
-    __asm__("?track_material_grip_005100c0@physics@nr@@YAXI@Z");
+    NR_MSVC_ALIAS("?track_material_grip_005100c0@physics@nr@@YAXI@Z");
 #else
 void __cdecl track_material_grip_005100c0(std::uint32_t);
 #endif

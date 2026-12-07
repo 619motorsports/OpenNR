@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "recording_results.h"
 #include "recording_grid_internal.h"
 #include "physics/model_wear.h"
@@ -6,12 +7,12 @@
 #error Recorded result ranking requires the Clang i386 x87 compiler rule.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::network {
 namespace {
 struct TimeWords { std::uint32_t low, high; };
-static_assert(sizeof(TimeWords) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(TimeWords) == 8), "");
 constexpr TimeWords maximum{grid_detail::maximum_low, grid_detail::maximum_high};
 constexpr TimeWords missing{0, 0xbff00000u}; // -1.0 in binary64
 constexpr int row_count = 48;
@@ -77,7 +78,7 @@ __declspec(noinline) void __cdecl rank_recorded_best_00594150(void* results_arg,
         TimeWords times[row_count];
         std::int32_t columns[row_count];
     } samples{};
-    static_assert(sizeof(samples) == 0x240);
+    NR_ASSERT_LAYOUT_32((sizeof(samples) == 0x240), "");
     auto& times = samples.times;
     auto& columns = samples.columns;
     for (std::int32_t row = 0; row < row_count; ++row) {

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -15,10 +16,10 @@ struct Row {
 };
 #pragma pack(pop)
 
-static_assert(offsetof(Row, timestamp_high) == 0x04);
-static_assert(offsetof(Row, tick) == 0x08);
-static_assert(offsetof(Row, comparison) == 0x10);
-static_assert(sizeof(Row) == 0x27 && alignof(Row) == 1);
+NR_ASSERT_LAYOUT_32((offsetof(Row, timestamp_high) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(Row, tick) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(Row, comparison) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(Row) == 0x27 && alignof(Row) == 1), "");
 
 // Camera rows are distinct from the timestamp/rate history rows above.
 struct CameraSample {
@@ -30,14 +31,14 @@ struct CameraRow {
     CameraSample sample;
     std::uint32_t trailing_word;
 };
-static_assert(sizeof(CameraSample) == 0x1c);
-static_assert(sizeof(CameraRow) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(CameraSample) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((sizeof(CameraRow) == 0x20), "");
 
 // Full stride of the separately dispatched transform/view samples.
 struct alignas(4) SnapshotRow {
     std::uint8_t bytes[0xfc];
 };
-static_assert(sizeof(SnapshotRow) == 0xfc);
+NR_ASSERT_LAYOUT_32((sizeof(SnapshotRow) == 0xfc), "");
 
 using ModelViewBaseSlot = void (__cdecl*)();
 
@@ -69,7 +70,7 @@ struct CurrentViewEpoch {
     bool __thiscall matches_005ba080() const;
     void __thiscall clear_005ba0c0();
 };
-static_assert(offsetof(CurrentViewEpoch, generation) == 4);
+NR_ASSERT_LAYOUT_32((offsetof(CurrentViewEpoch, generation) == 4), "");
 
 // Receiver prefixes, not the full row owner. Interpolation receives the +4
 // subobject; the two virtual accessors receive the outer owner.
@@ -88,7 +89,7 @@ struct CurrentViewSnapshotOwner {
     current_view_rate::SnapshotRow* __thiscall presented_row_direct_005ba130();
     current_view_rate::SnapshotRow* __thiscall selected_row_direct_005ba150();
 };
-static_assert(offsetof(CurrentViewSnapshotOwner, interpolation) == 4);
+NR_ASSERT_LAYOUT_32((offsetof(CurrentViewSnapshotOwner, interpolation) == 4), "");
 
 // Base tables shared by the packed session-model bank and the larger
 // scene-view constructors. The final tables depend on the receiving layout.
@@ -115,8 +116,8 @@ struct CurrentViewCamera {
     current_view_rate::CameraSample* __thiscall presented_row_0056b730();
     void __thiscall interpolate_0056b750(float);
 };
-static_assert(offsetof(CurrentViewCamera, rows) == 0x1c);
-static_assert(offsetof(CurrentViewCamera, presented) == 0x5c);
+NR_ASSERT_LAYOUT_32((offsetof(CurrentViewCamera, rows) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(CurrentViewCamera, presented) == 0x5c), "");
 
 bool __cdecl camera_kind_allows_flag_02_0056bb00(std::int32_t);
 bool __cdecl camera_kind_clears_flag_20_0056bb30(std::int32_t);
@@ -147,7 +148,7 @@ struct CurrentViewEpoch {
     bool __thiscall matches_005b9b90() const;
     void __thiscall clear_005b9bd0();
 };
-static_assert(offsetof(CurrentViewEpoch, generation) == 4);
+NR_ASSERT_LAYOUT_32((offsetof(CurrentViewEpoch, generation) == 4), "");
 
 struct CurrentViewSnapshotInterpolation {
     CurrentViewEpoch epoch;
@@ -164,7 +165,7 @@ struct CurrentViewSnapshotOwner {
     current_view_rate::SnapshotRow* __thiscall presented_row_direct_005b9c40();
     current_view_rate::SnapshotRow* __thiscall selected_row_direct_005b9c60();
 };
-static_assert(offsetof(CurrentViewSnapshotOwner, interpolation) == 4);
+NR_ASSERT_LAYOUT_32((offsetof(CurrentViewSnapshotOwner, interpolation) == 4), "");
 
 extern const current_view_rate::ModelViewBaseSlot model_view_base_secondary_006f58fc[1];
 extern const current_view_rate::ModelViewBaseSlot model_view_base_primary_006f5900[5];
@@ -187,8 +188,8 @@ struct CurrentViewCamera {
     current_view_rate::CameraSample* __thiscall presented_row_0056b240();
     void __thiscall interpolate_0056b260(float);
 };
-static_assert(offsetof(CurrentViewCamera, rows) == 0x1c);
-static_assert(offsetof(CurrentViewCamera, presented) == 0x5c);
+NR_ASSERT_LAYOUT_32((offsetof(CurrentViewCamera, rows) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(CurrentViewCamera, presented) == 0x5c), "");
 
 bool __cdecl camera_kind_allows_flag_02_0056b610(std::int32_t);
 bool __cdecl camera_kind_clears_flag_20_0056b640(std::int32_t);

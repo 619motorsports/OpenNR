@@ -1,8 +1,9 @@
+#include "../platform/msvc_alias.h"
 #include "platform_input_calibration_math.h"
 
 #pragma STDC FENV_ACCESS ON
 #if defined(NR2003_INPUT_CALIBRATION_X87)
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 #endif
 
 namespace nr2003::input_calibration {

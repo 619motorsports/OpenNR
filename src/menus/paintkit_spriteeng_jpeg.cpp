@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -16,8 +17,8 @@ namespace {
 using Byte = std::uint8_t;
 using Word = std::uint32_t;
 
-static_assert(JPEG_LIB_VERSION == 61 && sizeof(jpeg_decompress_struct) == 0x1c8);
-static_assert(offsetof(jpeg_decompress_struct, dct_method) == 0x44);
+NR_ASSERT_LAYOUT_32((JPEG_LIB_VERSION == 61 && sizeof(jpeg_decompress_struct) == 0x1c8), "");
+NR_ASSERT_LAYOUT_32((offsetof(jpeg_decompress_struct, dct_method) == 0x44), "");
 
 struct DecodeError : jpeg_error_mgr {
     jmp_buf jump;

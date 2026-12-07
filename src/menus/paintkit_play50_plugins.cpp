@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_play50_dispatch.h"
 
 #include <exception>
@@ -68,7 +69,7 @@ private:
     GetName name_ = nullptr;
 };
 
-static_assert(sizeof(ModuleSubscriber) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(ModuleSubscriber) == 0x14), "");
 
 class PluginLoader final : public Subscriber {
 public:

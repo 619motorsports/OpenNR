@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_convert.h"
 
 #include "x87_trig.h"
@@ -28,9 +29,9 @@ constexpr auto wrap_position = track_position_wrap_00516b1a;
 constexpr auto search = search_track_position_0051400a;
 const float zero = 0, one = 1;
 Word __fastcall boundary(void*, Word, Word, Word, Word, Word)
-    __asm__("?track_boundary_nonnegative_005190e0@server@nr2003@@YIIPAUTrackBoundary@physics@nr@@MMMM@Z");
+    NR_MSVC_ALIAS("?track_boundary_nonnegative_005190e0@server@nr2003@@YIIPAUTrackBoundary@physics@nr@@MMMM@Z");
 void __cdecl adjust(void*, Word, Word, Word, Word, float*, float*)
-    __asm__("?adjust_track_surface_005139ba@server@nr2003@@YAXPAXIMMMPAM1@Z");
+    NR_MSVC_ALIAS("?adjust_track_surface_005139ba@server@nr2003@@YAXPAXIMMMPAM1@Z");
 #else
 const volatile auto& segment_count = nr::physics::track_segment_count_00bad920;
 auto* volatile& segment_base = nr::physics::track_segments_00bcf734;
@@ -38,11 +39,11 @@ constexpr auto select_link = select_linked_track_surface_0051413a;
 constexpr auto search = search_track_position_005144fa;
 const float& zero = nr::physics::track_zero_006ea454;
 const float& one = nr::physics::track_one_006e97d8;
-long double __cdecl wrap_position(Word) __asm__("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
+long double __cdecl wrap_position(Word) NR_MSVC_ALIAS("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 Word __fastcall boundary(void*, Word, Word, Word, Word, Word)
-    __asm__("?track_boundary_nonnegative_005195d0@physics@nr@@YIIPAUTrackBoundary@12@MMMM@Z");
+    NR_MSVC_ALIAS("?track_boundary_nonnegative_005195d0@physics@nr@@YIIPAUTrackBoundary@12@MMMM@Z");
 void __cdecl adjust(void*, Word, Word, Word, Word, float*, float*)
-    __asm__("?adjust_track_surface_00513eaa@physics@nr@@YAXPAXIMMMPAM1@Z");
+    NR_MSVC_ALIAS("?adjust_track_surface_00513eaa@physics@nr@@YAXPAXIMMMPAM1@Z");
 #endif
 }
 

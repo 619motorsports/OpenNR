@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "record_controller_phase.h"
 #include "record_bank_trim_callers.h"
 #include <cstring>
@@ -6,7 +7,7 @@ namespace {
 #pragma pack(push, 1)
 struct ControllerPhaseWord { volatile std::uint32_t value; };
 #pragma pack(pop)
-static_assert(sizeof(ControllerPhaseWord) == 4 && alignof(ControllerPhaseWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ControllerPhaseWord) == 4 && alignof(ControllerPhaseWord) == 1), "");
 }
 
 #if !defined(NR2003_SERVER_FOREGROUND)

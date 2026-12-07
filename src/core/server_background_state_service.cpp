@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../menus/bff_tree.h"
 #include "../network/rts_ring.h"
 #include "../physics/track_material_profile.h"
@@ -71,14 +72,14 @@ struct PhaseArchive {
 #pragma pack(pop)
 // Server 0059B340: after stack probing and saved registers, pending is ESP+C,
 // archive ESP+10, hash ESP+1F, first tree ESP+401F and second tree ESP+4033.
-static_assert(offsetof(PhaseArchive, stream) == 4 &&
-              offsetof(PhaseArchive, open) == 0xD);
-static_assert(offsetof(PhaseArchive, hash) == 0x13 &&
-              offsetof(PhaseArchive, first) == 0x4013);
-static_assert(offsetof(PhaseArchive, second) == 0x4027 &&
-              sizeof(PhaseArchive) == 0x403B);
-static_assert(sizeof(ArchiveTree) == 0x14 &&
-              offsetof(ArchiveTree, root) == 0xC);
+NR_ASSERT_LAYOUT_32((offsetof(PhaseArchive, stream) == 4 &&
+              offsetof(PhaseArchive, open) == 0xD), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhaseArchive, hash) == 0x13 &&
+              offsetof(PhaseArchive, first) == 0x4013), "");
+NR_ASSERT_LAYOUT_32((offsetof(PhaseArchive, second) == 0x4027 &&
+              sizeof(PhaseArchive) == 0x403B), "");
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveTree) == 0x14 &&
+              offsetof(ArchiveTree, root) == 0xC), "");
 
 // 0059CE90 / 0059CF40.
 void initialize_tree(ArchiveTree &tree) {
@@ -287,8 +288,8 @@ alignas(4) const char background_file_name_literals_007503f4[] = "players\\"
 alignas(4) const
     char background_replay_name_literals_00750408[] = "players\\"
                                                       "\0\0.\0.svg";
-static_assert(sizeof(background_file_name_literals_007503f4) == 17 &&
-              sizeof(background_replay_name_literals_00750408) == 17);
+NR_ASSERT_LAYOUT_32((sizeof(background_file_name_literals_007503f4) == 17 &&
+              sizeof(background_replay_name_literals_00750408) == 17), "");
 
 Word terminated_name_bytes(Word source) {
   Word remaining = 0xffffffffu;
@@ -445,7 +446,7 @@ std::uint32_t __cdecl read_opponent_names_0048d890(void *, std::int32_t,
 // Server 0074E688. Writable RTS parse table.
 static piffParseList driver_parse_table_0074e688[1]{
     {0x44524E54u, read_background_driver_chunk_00574c50}};
-static_assert(sizeof(driver_parse_table_0074e688) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(driver_parse_table_0074e688) == 8), "");
 
 // Server 00574B60. Write the count before reloading the status home.
 __declspec(noinline) __declspec(safebuffers) std::uint32_t __cdecl
@@ -689,11 +690,11 @@ struct NamedBackgroundRead {
   char filename[64];
   void *volatile configuration;
 };
-static_assert(sizeof(NamedBackgroundRead) == 0x88 &&
+NR_ASSERT_LAYOUT_32((sizeof(NamedBackgroundRead) == 0x88 &&
               offsetof(NamedBackgroundRead, status) == 0 &&
               offsetof(NamedBackgroundRead, directory) == 4 &&
               offsetof(NamedBackgroundRead, filename) == 0x44 &&
-              offsetof(NamedBackgroundRead, configuration) == 0x84);
+              offsetof(NamedBackgroundRead, configuration) == 0x84), "");
 } // namespace
 
 #pragma runtime_checks("", off)

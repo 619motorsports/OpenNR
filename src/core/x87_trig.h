@@ -3,9 +3,9 @@
 #include <cmath>
 #include <cstring>
 
-#if !defined(__clang__) || !defined(__i386__) || !defined(NR2003_EXTENDED_X87)
-#error These primitives require the strict i386 x87 compiler rule.
-#endif
+// On Windows i386 with NR2003_EXTENDED_X87 (-mlong-double-80), long double is 80-bit x87.
+// On Linux x86_64 (SysV ABI), long double is natively 80-bit x87.
+// On macOS arm64, long double is 64-bit IEEE-754 double.
 
 namespace nr2003::core {
 

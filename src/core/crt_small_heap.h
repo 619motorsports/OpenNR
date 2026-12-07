@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "crt_heap.h"
 
@@ -23,14 +24,14 @@ struct CrtSmallHeader {
     std::uint8_t* reservation;
     CrtSmallRegion* region;
 };
-static_assert(sizeof(CrtSmallGroup) == 0x204);
-static_assert(sizeof(CrtSmallRegion) == 0x41C4);
-static_assert(offsetof(CrtSmallRegion, first_masks) == 0x44);
-static_assert(offsetof(CrtSmallRegion, second_masks) == 0xC4);
-static_assert(offsetof(CrtSmallRegion, groups) == 0x144);
-static_assert(sizeof(CrtSmallHeader) == 0x14);
-static_assert(offsetof(CrtSmallHeader, reservation) == 0xC);
-static_assert(offsetof(CrtSmallHeader, region) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(CrtSmallGroup) == 0x204), "");
+NR_ASSERT_LAYOUT_32((sizeof(CrtSmallRegion) == 0x41C4), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtSmallRegion, first_masks) == 0x44), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtSmallRegion, second_masks) == 0xC4), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtSmallRegion, groups) == 0x144), "");
+NR_ASSERT_LAYOUT_32((sizeof(CrtSmallHeader) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtSmallHeader, reservation) == 0xC), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtSmallHeader, region) == 0x10), "");
 
 struct CrtSmallHeapState {
     HANDLE& heap;

@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "track_edges.h"
 #include "core/x87_trig.h"
 #include <cstring>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_X87_80();
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 namespace nr::physics {
 

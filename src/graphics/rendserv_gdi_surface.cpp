@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_gdi_surface.h"
 #include "../runtime/rts_startup.h"
 
@@ -9,7 +10,7 @@ struct DibInfo {
     BITMAPINFO info;
     RGBQUAD remaining_colors[255];
 };
-static_assert(sizeof(DibInfo) == sizeof(BITMAPINFOHEADER) + 256 * sizeof(RGBQUAD));
+NR_ASSERT_LAYOUT_32((sizeof(DibInfo) == sizeof(BITMAPINFOHEADER) + 256 * sizeof(RGBQUAD)), "");
 
 // MSVC x86 shifts signed words arithmetically, matching the stock SAR.
 std::int32_t bytes_from_bits(std::uint32_t bits) {

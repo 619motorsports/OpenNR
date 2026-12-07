@@ -1,6 +1,8 @@
+#include "../core/scope_exit.h"
+#include "../platform/msvc_alias.h"
 #include "ogl_text_wrappers.h"
 #include <Windows.h>
-#include <malloc.h>
+#include <cstdlib>
 
 namespace nr::graphics {
 
@@ -54,13 +56,11 @@ int __cdecl classify_ogl_text_100624f9(
         return 0;
     }
 
-    wchar_t* wide_buf = nullptr;
-    __try {
-        const std::size_t byte_count = static_cast<std::size_t>(wide_len) * sizeof(wchar_t);
-        wide_buf = static_cast<wchar_t*>(_alloca(byte_count));
+    const std::size_t byte_count = static_cast<std::size_t>(wide_len) * sizeof(wchar_t);
+    wchar_t* wide_buf = static_cast<wchar_t*>(std::malloc(byte_count));
+    auto _free_wide_buf = ::nr::make_scope_exit([&]() { std::free(wide_buf); });
+    if (wide_buf != nullptr) {
         zero_ogl_memory_1005ffc0(wide_buf, 0, byte_count);
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wide_buf = nullptr;
     }
 
     if (wide_buf == nullptr) {
@@ -122,12 +122,8 @@ int __cdecl map_ogl_characters_10063234(
         return 0;
     }
 
-    wchar_t* wide_in = nullptr;
-    __try {
-        wide_in = static_cast<wchar_t*>(_alloca(static_cast<std::size_t>(wide_in_len) * sizeof(wchar_t)));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wide_in = nullptr;
-    }
+    wchar_t* wide_in = static_cast<wchar_t*>(std::malloc(static_cast<std::size_t>(wide_in_len) * sizeof(wchar_t)));
+    auto _free_wide_in = ::nr::make_scope_exit([&]() { std::free(wide_in); });
 
     if (wide_in == nullptr) {
         return 0;
@@ -155,12 +151,8 @@ int __cdecl map_ogl_characters_10063234(
         return out_len;
     }
 
-    wchar_t* wide_out = nullptr;
-    __try {
-        wide_out = static_cast<wchar_t*>(_alloca(static_cast<std::size_t>(out_len) * sizeof(wchar_t)));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wide_out = nullptr;
-    }
+    wchar_t* wide_out = static_cast<wchar_t*>(std::malloc(static_cast<std::size_t>(out_len) * sizeof(wchar_t)));
+    auto _free_wide_out = ::nr::make_scope_exit([&]() { std::free(wide_out); });
 
     if (wide_out == nullptr) {
         return 0;
@@ -187,10 +179,10 @@ std::uint32_t ogl_mapping_mode_1017abb4 = 0;
 std::uint32_t ogl_locale_lcid_1017ab9c = 0;
 std::uint32_t ogl_locale_codepage_1017abac = 0;
 
-static_assert(sizeof(ogl_classify_mode_1017ab60) == 4);
-static_assert(sizeof(ogl_mapping_mode_1017abb4) == 4);
-static_assert(sizeof(ogl_locale_lcid_1017ab9c) == 4);
-static_assert(sizeof(ogl_locale_codepage_1017abac) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ogl_classify_mode_1017ab60) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_mapping_mode_1017abb4) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_locale_lcid_1017ab9c) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_locale_codepage_1017abac) == 4), "");
 
 // rend_ogl.dll 10063458..10063482, 43 bytes. The final BYTE read also occurs for a zero bound.
 #pragma optimize("g", off)

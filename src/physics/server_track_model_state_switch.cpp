@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "rts_persistent_fields.h"
 #include "track_model_descriptor_startup.h"
@@ -35,13 +36,13 @@ struct StateSwitchMethods {
   Word(__fastcall *query)(void *, void *, void *);
   void *(__fastcall *clone)(void *, void *, void *);
 };
-static_assert(sizeof(StateSwitchMethods) == 0x18);
-static_assert(offsetof(StateSwitchMethods, archive) == 0x00 &&
+NR_ASSERT_LAYOUT_32((sizeof(StateSwitchMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(StateSwitchMethods, archive) == 0x00 &&
               offsetof(StateSwitchMethods, name) == 0x04 &&
               offsetof(StateSwitchMethods, destroy) == 0x08 &&
               offsetof(StateSwitchMethods, describe) == 0x0c &&
               offsetof(StateSwitchMethods, query) == 0x10 &&
-              offsetof(StateSwitchMethods, clone) == 0x14);
+              offsetof(StateSwitchMethods, clone) == 0x14), "");
 extern const StateSwitchMethods state_switch_table_006f766c;
 
 struct StatePair {
@@ -59,14 +60,14 @@ struct StateSwitchFields {
   PersistentObject **children;
 };
 #pragma pack(pop)
-static_assert(sizeof(StatePair) == 8 && sizeof(StateSwitchFields) == 0x55);
-static_assert(offsetof(StateSwitchFields, table) == 0x00 &&
+NR_ASSERT_LAYOUT_32((sizeof(StatePair) == 8 && sizeof(StateSwitchFields) == 0x55), "");
+NR_ASSERT_LAYOUT_32((offsetof(StateSwitchFields, table) == 0x00 &&
               offsetof(StateSwitchFields, selected_only) == 0x3c &&
               offsetof(StateSwitchFields, name) == 0x3d &&
               offsetof(StateSwitchFields, child_count) == 0x41 &&
               offsetof(StateSwitchFields, period) == 0x45 &&
               offsetof(StateSwitchFields, pairs) == 0x4d &&
-              offsetof(StateSwitchFields, children) == 0x51);
+              offsetof(StateSwitchFields, children) == 0x51), "");
 
 } // namespace
 

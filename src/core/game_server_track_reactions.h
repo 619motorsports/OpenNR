@@ -6,25 +6,25 @@
 namespace nr2003::core {
 struct TrackPitSelection {
     std::uint8_t __thiscall flag_004fffa0();
-    void __thiscall speed_004fff80();
+    double __thiscall speed_004fff80();
 };
 // Numerical providers return their original live value in ST0.
 std::uint8_t __cdecl track_pair_gate_0052a960(void*, void*);
 void __cdecl track_pair_response_0052ac80(void*, void*, std::uint32_t);
-void __cdecl track_pair_limit_0052b120(void*, void*, std::uint32_t);
+double __cdecl track_pair_limit_0052b120(void*, void*, std::uint32_t);
 void __cdecl track_pair_mode_limit_0052b290(void*, void*, std::uint32_t);
 void __cdecl track_pair_scaled_response_0052b3d0(void*, void*, std::uint32_t);
-void __cdecl track_pair_curve_0052acd0(void*, void*, std::uint32_t, std::uint32_t,
+double __cdecl track_pair_curve_0052acd0(void*, void*, std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t, std::uint32_t);
-void __cdecl track_pair_distance_0052b070(void*, void*);
-void __cdecl track_pair_braking_00401b10(void*, void*, std::uint32_t);
+double __cdecl track_pair_distance_0052b070(void*, void*);
+double __cdecl track_pair_braking_00401b10(void*, void*, std::uint32_t);
 void __cdecl track_pair_wrap_00516d3a(std::uint32_t, std::uint32_t);
 void __cdecl track_pair_forward_wrap_00516daa(std::uint32_t, std::uint32_t);
 void __cdecl track_position_wrap_0051700a(std::uint32_t);
 struct TrackPairDefault {
-    void __thiscall limit_00527560(void*, std::uint32_t);
-    void __thiscall scale_00527970(void*);
+    double __thiscall limit_00527560(void*, std::uint32_t);
+    double __thiscall scale_00527970(void*);
 };
 extern std::uint8_t track_pair_default_00bd7954[];
 

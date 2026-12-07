@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "tapi_devices.h"
 #include "core/task_clock.h"
 
@@ -126,12 +127,12 @@ void __cdecl tapi_supported_flags_005ca4e0(std::uint32_t* configuration,
 // === src/network/tapi_device_query.cpp ===
 namespace nr2003::network {
 
-static_assert(sizeof(DCB) == 28 && sizeof(LINEEXTENSIONID) == 16);
-static_assert(offsetof(COMMPROP, dwProvSubType) == 0x18);
-static_assert(offsetof(COMMPROP, wSettableStopParity) == 0x2A);
-static_assert(offsetof(COMMPROP, wcProvChar) == 0x3C);
-static_assert(offsetof(LINEDEVCAPS, dwLineNameSize) == 0x20);
-static_assert(offsetof(LINEDEVCAPS, dwStringFormat) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(DCB) == 28 && sizeof(LINEEXTENSIONID) == 16), "");
+NR_ASSERT_LAYOUT_32((offsetof(COMMPROP, dwProvSubType) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(COMMPROP, wSettableStopParity) == 0x2A), "");
+NR_ASSERT_LAYOUT_32((offsetof(COMMPROP, wcProvChar) == 0x3C), "");
+NR_ASSERT_LAYOUT_32((offsetof(LINEDEVCAPS, dwLineNameSize) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(LINEDEVCAPS, dwStringFormat) == 0x28), "");
 
 namespace {
 

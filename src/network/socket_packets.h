@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <winsock2.h>
 #include <cstddef>
@@ -67,25 +68,25 @@ struct SocketObject {
     SocketData* data;
 };
 
-static_assert(offsetof(SocketObject, data) == 8, "Socket data pointer offset");
-static_assert(offsetof(SocketDispatch, state) == 0xC, "State dispatch offset");
-static_assert(offsetof(SocketDispatch, send_interval) == 0x18);
-static_assert(offsetof(SocketDispatch, write_address) == 0x20);
-static_assert(offsetof(SocketDispatch, send_buffer) == 0x28);
-static_assert(offsetof(SocketDispatch, begin) == 0x30);
-static_assert(offsetof(SocketDispatch, force_close) == 0x38);
-static_assert(offsetof(SocketDispatch, receive) == 0x44);
-static_assert(offsetof(SocketDispatch, first_tick) == 0x48, "First communication tick offset");
-static_assert(offsetof(SocketDispatch, second_tick) == 0x4C, "Second communication tick offset");
-static_assert(offsetof(SocketData, phase) == 4, "Socket phase offset");
-static_assert(offsetof(SocketData, socket) == 8, "Socket handle offset");
-static_assert(offsetof(SocketData, icmp_socket) == 0xC, "ICMP socket offset");
-static_assert(offsetof(SocketData, icmp_cooldown) == 0xB4, "ICMP cooldown offset");
-static_assert(offsetof(SocketData, poll_countdown) == 0xF0, "Poll countdown offset");
-static_assert(offsetof(SocketData, destination) == 0xC8, "Destination offset");
-static_assert(offsetof(SocketData, socket_index) == 0xE8, "Socket index offset");
-static_assert(offsetof(SocketData, mode) == 0xF5, "Socket mode offset");
-static_assert(offsetof(SocketData, packet) == 0x127, "Packet buffer offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketObject, data) == 8), "Socket data pointer offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, state) == 0xC), "State dispatch offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, send_interval) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, write_address) == 0x20), "");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, send_buffer) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, begin) == 0x30), "");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, force_close) == 0x38), "");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, receive) == 0x44), "");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, first_tick) == 0x48), "First communication tick offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketDispatch, second_tick) == 0x4C), "Second communication tick offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketData, phase) == 4), "Socket phase offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketData, socket) == 8), "Socket handle offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketData, icmp_socket) == 0xC), "ICMP socket offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketData, icmp_cooldown) == 0xB4), "ICMP cooldown offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketData, poll_countdown) == 0xF0), "Poll countdown offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketData, destination) == 0xC8), "Destination offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketData, socket_index) == 0xE8), "Socket index offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketData, mode) == 0xF5), "Socket mode offset");
+NR_ASSERT_LAYOUT_32((offsetof(SocketData, packet) == 0x127), "Packet buffer offset");
 
 extern std::uint8_t receive_error_flag_00753194;
 extern std::uint8_t send_error_flag_00753195;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_phase_service.h"
 #include "task_thread.h"
 #include "../network/session_contexts.h"
@@ -61,7 +62,7 @@ void __cdecl update_server_phase_service_005a85c0() {
 // NR2003.exe 005A86D0, 133 bytes. Native text occupies eighty bytes after its DWORD header.
 void __cdecl broadcast_server_phase_text_005a86d0(const char* text) {
     struct Packet { std::uint32_t type; char text[80]; } packet;
-    static_assert(sizeof(Packet) == 84);
+    NR_ASSERT_LAYOUT_32((sizeof(Packet) == 84), "");
     packet.type = 1;
     copy_n_006c4b00(packet.text, text, 80);
     packet.text[79] = 0;

@@ -1,7 +1,8 @@
+#include "../platform/msvc_alias.h"
 #include "sound_bank_pcm.h"
 #include <cstring>
 
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr2003 {
 

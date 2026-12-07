@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "record_validation.h"
 #include "crc32.h"
 
@@ -10,7 +11,7 @@ struct RecordValidationWordView {
     volatile std::uint32_t value;
 };
 #pragma pack(pop)
-static_assert(sizeof(RecordValidationWordView) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(RecordValidationWordView) == 4), "");
 static_assert(alignof(RecordValidationWordView) == 1);
 
 bool __fastcall validate_record_00540f30(RecordEntryView* record, void*) {

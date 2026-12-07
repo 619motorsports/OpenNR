@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_configuration_filter.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_first_context.h"
@@ -37,13 +38,13 @@ struct TriangleList {
 };
 #pragma pack(pop)
 
-static_assert(offsetof(VertexStreams, position_stride) == 0x30);
-static_assert(offsetof(VertexStreams, positions) == 0x34);
-static_assert(offsetof(VertexStreams, normal_stride) == 0x38);
-static_assert(offsetof(VertexStreams, normals) == 0x3c);
-static_assert(offsetof(VertexPatch, channels) == 0x45);
-static_assert(sizeof(TextureChannel) == 8 && offsetof(TextureChannel, stride) == 4);
-static_assert(offsetof(TriangleList, indices) == 0x34);
+NR_ASSERT_LAYOUT_32((offsetof(VertexStreams, position_stride) == 0x30), "");
+NR_ASSERT_LAYOUT_32((offsetof(VertexStreams, positions) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(VertexStreams, normal_stride) == 0x38), "");
+NR_ASSERT_LAYOUT_32((offsetof(VertexStreams, normals) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(VertexPatch, channels) == 0x45), "");
+NR_ASSERT_LAYOUT_32((sizeof(TextureChannel) == 8 && offsetof(TextureChannel, stride) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(TriangleList, indices) == 0x34), "");
 
 template<bool Add, unsigned Components>
 void patch_vertex_stream(volatile float* destination, std::uint32_t stride,

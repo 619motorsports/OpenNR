@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_SERVER_FOREGROUND)
 #include "network/socket_service.h"
 #include "platform_input.h"
@@ -91,10 +92,10 @@ struct InputValue {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(InputProfile) == 0x1d && sizeof(InputValue) == 10);
-static_assert(offsetof(InputProfile, type) == 0x10 &&
-              offsetof(InputProfile, positive_axis) == 0x1c);
-static_assert(offsetof(InputValue, overlapping_buttons) == 6);
+NR_ASSERT_LAYOUT_32((sizeof(InputProfile) == 0x1d && sizeof(InputValue) == 10), "");
+NR_ASSERT_LAYOUT_32((offsetof(InputProfile, type) == 0x10 &&
+              offsetof(InputProfile, positive_axis) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(InputValue, overlapping_buttons) == 6), "");
 
 constexpr auto image_bytes(std::uint32_t address) {
   return image_storage + (address - image_base);

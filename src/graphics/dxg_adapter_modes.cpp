@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_d3d9_backend.h"
 #include "dxg_renderer_dispatch.h"
 #include "runtime/rts_startup.h"
@@ -7,7 +8,7 @@
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 
@@ -69,16 +70,16 @@ struct Direct3D8Table {
 };
 struct Direct3D8 { const Direct3D8Table* table; };
 
-static_assert(sizeof(DeviceCaps8) == 0xd4 && offsetof(DeviceCaps8, devCaps) == 0x1c);
-static_assert(offsetof(DeviceCaps8, textureCaps) == 0x3c);
-static_assert(offsetof(DeviceCaps8, maxTextureWidth) == 0x58 && offsetof(DeviceCaps8, maxTextureHeight) == 0x5c);
-static_assert(sizeof(AdapterIdentifier8) == 0x42c && offsetof(AdapterIdentifier8, description) == 0x200);
-static_assert(sizeof(DisplayMode8) == 0x10 && offsetof(DisplayMode8, format) == 0xc);
-static_assert(offsetof(Direct3D8Table, release) == 0x08);
-static_assert(offsetof(Direct3D8Table, getAdapterIdentifier) == 0x14);
-static_assert(offsetof(Direct3D8Table, getAdapterModeCount) == 0x18);
-static_assert(offsetof(Direct3D8Table, enumAdapterModes) == 0x1c);
-static_assert(offsetof(Direct3D8Table, getDeviceCaps) == 0x34);
+NR_ASSERT_LAYOUT_32((sizeof(DeviceCaps8) == 0xd4 && offsetof(DeviceCaps8, devCaps) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(DeviceCaps8, textureCaps) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(DeviceCaps8, maxTextureWidth) == 0x58 && offsetof(DeviceCaps8, maxTextureHeight) == 0x5c), "");
+NR_ASSERT_LAYOUT_32((sizeof(AdapterIdentifier8) == 0x42c && offsetof(AdapterIdentifier8, description) == 0x200), "");
+NR_ASSERT_LAYOUT_32((sizeof(DisplayMode8) == 0x10 && offsetof(DisplayMode8, format) == 0xc), "");
+NR_ASSERT_LAYOUT_32((offsetof(Direct3D8Table, release) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(Direct3D8Table, getAdapterIdentifier) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(Direct3D8Table, getAdapterModeCount) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(Direct3D8Table, enumAdapterModes) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(Direct3D8Table, getDeviceCaps) == 0x34), "");
 
 constexpr DWORD drawPrimTLVertex = 0x400;
 constexpr DWORD hardwareRasterization = 0x80000;
@@ -121,17 +122,17 @@ struct AdapterModes {
     ModeRoot** modes;
 };
 
-static_assert(sizeof(AdapterEntry) == 0x961 && offsetof(AdapterEntry, caps) == 0x08);
-static_assert(offsetof(AdapterEntry, hasHardwareTransformAndLight) == 0xdc && offsetof(AdapterEntry, name) == 0xdd);
-static_assert(offsetof(AdapterEntry, modeCount) == 0x15d && offsetof(AdapterEntry, modes) == 0x161);
-static_assert(sizeof(ModeEntry) == 0x10 && sizeof(ModeRoot) == 0x18);
-static_assert(offsetof(ModeRoot, mode) == 0x04 && offsetof(ModeRoot, adapterIndex) == 0x14);
-static_assert(offsetof(AdapterModes, count) == 0x0c && offsetof(AdapterModes, modes) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(AdapterEntry) == 0x961 && offsetof(AdapterEntry, caps) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(AdapterEntry, hasHardwareTransformAndLight) == 0xdc && offsetof(AdapterEntry, name) == 0xdd), "");
+NR_ASSERT_LAYOUT_32((offsetof(AdapterEntry, modeCount) == 0x15d && offsetof(AdapterEntry, modes) == 0x161), "");
+NR_ASSERT_LAYOUT_32((sizeof(ModeEntry) == 0x10 && sizeof(ModeRoot) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(ModeRoot, mode) == 0x04 && offsetof(ModeRoot, adapterIndex) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(AdapterModes, count) == 0x0c && offsetof(AdapterModes, modes) == 0x10), "");
 
 constexpr unsigned selectedAdapterOffset = 0x4d;
 constexpr unsigned adapterRecordsOffset = 0x7c;
 constexpr unsigned adapterCountOffset = 0x968c;
-static_assert(adapterRecordsOffset + adapterCapacity * sizeof(AdapterEntry) == adapterCountOffset);
+NR_ASSERT_LAYOUT_32((adapterRecordsOffset + adapterCapacity * sizeof(AdapterEntry) == adapterCountOffset), "");
 
 std::uint8_t* renderer_bytes(DxgRenderer* renderer) {
     return reinterpret_cast<std::uint8_t*>(renderer);

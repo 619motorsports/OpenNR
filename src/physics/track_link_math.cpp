@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_links.h"
 #include "track_coordinates.h"
 #include "core/x87_vector_normalize.h"
@@ -7,7 +8,7 @@
 namespace nr::physics {
 std::uint8_t __cdecl track_segments_intersect_words_005124ea(std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t)
-    __asm__("?track_segments_intersect_005124ea@physics@nr@@YAEMMMMMMMM@Z");
+    NR_MSVC_ALIAS("?track_segments_intersect_005124ea@physics@nr@@YAEMMMMMMMM@Z");
 
 namespace {
 using namespace nr2003::core;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "../core/crt_heap.h"
 #include <cstddef>
@@ -42,18 +43,18 @@ struct CrtThreadData {
     ThreadHook terminate_callback;
     std::uint32_t unknown_64[4];
 };
-static_assert(sizeof(CrtThreadData) == 0x74);
-static_assert(offsetof(CrtThreadData, random_seed) == 0x14);
-static_assert(offsetof(CrtThreadData, allocation_24) == 0x24);
-static_assert(offsetof(CrtThreadData, allocation_44) == 0x44);
-static_assert(offsetof(CrtThreadData, callback) == 0x48);
-static_assert(offsetof(CrtThreadData, callback_argument) == 0x4C);
-static_assert(offsetof(CrtThreadData, actions) == 0x50);
-static_assert(offsetof(CrtThreadData, exception_pointers) == 0x54);
-static_assert(offsetof(CrtThreadData, floating_point_code) == 0x58);
-static_assert(offsetof(CrtThreadData, terminate_callback) == 0x60);
-static_assert(sizeof(ThreadExceptionAction) == 12);
-static_assert(sizeof(ThreadErrorMap) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(CrtThreadData) == 0x74), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, random_seed) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, allocation_24) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, allocation_44) == 0x44), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, callback) == 0x48), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, callback_argument) == 0x4C), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, actions) == 0x50), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, exception_pointers) == 0x54), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, floating_point_code) == 0x58), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadData, terminate_callback) == 0x60), "");
+NR_ASSERT_LAYOUT_32((sizeof(ThreadExceptionAction) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(ThreadErrorMap) == 8), "");
 
 extern DWORD crt_tls_index_0075d74c;
 extern ThreadHook crt_thread_begin_hook_0075cb9c;

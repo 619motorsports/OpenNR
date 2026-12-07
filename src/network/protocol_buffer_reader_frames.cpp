@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "network/protocol_buffer_reader.h"
 #include "core/native_protocol_strings.h"
 #include "menus/audio_object_allocate.h"
@@ -50,7 +51,7 @@ struct ReadBufferExceptionStorage {
   std::uint32_t text_length;
   std::uint32_t text_capacity;
 };
-static_assert(sizeof(ReadBufferExceptionStorage) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(ReadBufferExceptionStorage) == 0x1c), "");
 
 // Main 0062CE50: destroys ReadBufferException string and base exception.
 void __fastcall destroy_read_buffer_exception_0062ce50(void *raw, void *) {

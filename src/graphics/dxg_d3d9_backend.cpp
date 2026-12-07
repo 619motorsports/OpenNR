@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_d3d9_backend.h"
 #include "modern_gfx_options.h"
 #include "shaders/smaa_d3d9.h"
@@ -14,13 +15,13 @@
 
 namespace nr::graphics {
 
-static_assert(sizeof(video_driver_detail::D3D9AdapterIdentifierMin) == sizeof(D3DADAPTER_IDENTIFIER9));
-static_assert(offsetof(video_driver_detail::D3D9AdapterIdentifierMin, DriverVersion) ==
-              offsetof(D3DADAPTER_IDENTIFIER9, DriverVersion));
-static_assert(offsetof(video_driver_detail::D3D9AdapterIdentifierMin, VendorId) ==
-              offsetof(D3DADAPTER_IDENTIFIER9, VendorId));
-static_assert(offsetof(video_driver_detail::D3D9AdapterIdentifierMin, DeviceId) ==
-              offsetof(D3DADAPTER_IDENTIFIER9, DeviceId));
+NR_ASSERT_LAYOUT_32((sizeof(video_driver_detail::D3D9AdapterIdentifierMin) == sizeof(D3DADAPTER_IDENTIFIER9)), "");
+NR_ASSERT_LAYOUT_32((offsetof(video_driver_detail::D3D9AdapterIdentifierMin, DriverVersion) ==
+              offsetof(D3DADAPTER_IDENTIFIER9, DriverVersion)), "");
+NR_ASSERT_LAYOUT_32((offsetof(video_driver_detail::D3D9AdapterIdentifierMin, VendorId) ==
+              offsetof(D3DADAPTER_IDENTIFIER9, VendorId)), "");
+NR_ASSERT_LAYOUT_32((offsetof(video_driver_detail::D3D9AdapterIdentifierMin, DeviceId) ==
+              offsetof(D3DADAPTER_IDENTIFIER9, DeviceId)), "");
 
 namespace {
 
@@ -86,7 +87,7 @@ struct D3D8AdapterIdentifier {
     DWORD WHQLLevel;
 };
 #pragma pack(pop)
-static_assert(sizeof(D3D8AdapterIdentifier) == 0x42c);
+NR_ASSERT_LAYOUT_32((sizeof(D3D8AdapterIdentifier) == 0x42c), "");
 
 struct D3D8PresentParameters {
     UINT BackBufferWidth;
@@ -103,7 +104,7 @@ struct D3D8PresentParameters {
     UINT FullScreen_RefreshRateInHz;
     UINT FullScreen_PresentationInterval;
 };
-static_assert(sizeof(D3D8PresentParameters) == 0x34);
+NR_ASSERT_LAYOUT_32((sizeof(D3D8PresentParameters) == 0x34), "");
 
 struct D3D8SurfaceDesc {
     D3DFORMAT Format;
@@ -115,7 +116,7 @@ struct D3D8SurfaceDesc {
     UINT Width;
     UINT Height;
 };
-static_assert(sizeof(D3D8SurfaceDesc) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(D3D8SurfaceDesc) == 0x20), "");
 
 struct D3D8Caps {
     D3DDEVTYPE DeviceType;
@@ -172,7 +173,7 @@ struct D3D8Caps {
     DWORD PixelShaderVersion;
     float MaxPixelShaderValue;
 };
-static_assert(sizeof(D3D8Caps) == 0xd4);
+NR_ASSERT_LAYOUT_32((sizeof(D3D8Caps) == 0xd4), "");
 
 void convert_caps(const D3DCAPS9& src, D3D8Caps& dst) {
     dst.DeviceType = src.DeviceType;
@@ -641,7 +642,7 @@ struct SmaaCB {
     float gReprojParams[4];     // c2: (weightScale=30, maxBlend, clampGamma=1.25, 0)
     float gCurrToPrevClip[16];  // c3..c6: row_major inv(currViewProj) * prevViewProj
 };
-static_assert(sizeof(SmaaCB) == 112);
+NR_ASSERT_LAYOUT_32((sizeof(SmaaCB) == 112), "");
 
 struct SmaaVertex {
     float x, y, z, w;
@@ -660,7 +661,7 @@ constexpr D3DVERTEXELEMENT9 kSmaaVertexDecl[] = {
     D3DDECL_END()
 };
 
-static_assert(sizeof(D3DMATRIX) == 64);
+NR_ASSERT_LAYOUT_32((sizeof(D3DMATRIX) == 64), "");
 
 void mat4_identity(float out[16]) {
     std::memset(out, 0, 16u * sizeof(float));

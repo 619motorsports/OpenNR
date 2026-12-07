@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_frame_decode.h"
 #include <cstring>
 
@@ -5,7 +6,7 @@ namespace nr2003::core {
 // NR2003.exe 005A0390, 498 bytes. The frame has no synthetic initial state.
 __declspec(noinline) std::uint32_t __thiscall ServerModelDecoder::decode_extended_005a0390(std::uint8_t* packet, std::uint32_t scale_bits) {
     volatile std::uint32_t frame[38];
-    static_assert(sizeof(frame) == 0x98);
+    NR_ASSERT_LAYOUT_32((sizeof(frame) == 0x98), "");
     auto* const model = static_cast<void*>(this);
     decode_extended_frame_005a2d70(const_cast<std::uint32_t*>(frame), packet);
     track_reset_field<std::uint32_t>(model, 0xC4) = 0;

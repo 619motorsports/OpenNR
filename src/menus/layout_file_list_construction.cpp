@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_file_list_construction.h"
 #include <intrin.h>
 namespace nr2003::menus {
@@ -12,7 +13,7 @@ __declspec(noinline) void* __fastcall initialize_layout_control_00605dc0(void* c
         volatile Word fourth;
         volatile Word fifth;
     } style;
-    static_assert(sizeof(StyleWords) == 20 && sizeof(void*) == 4);
+    NR_ASSERT_LAYOUT_32((sizeof(StyleWords) == 20 && sizeof(void*) == 4), "");
     const Word self = reinterpret_cast<Word>(control);
     auto* const home = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word initial_cursor = *home;

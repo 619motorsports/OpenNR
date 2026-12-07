@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_EXTENDED_X87)
 #error This unit requires the extended x87 compiler rule.
 #endif
@@ -24,14 +25,13 @@
 #include <atomic>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384,
-              "x87 extended format required");
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
 // This address returns ST0 despite its integer-only declaration in the reaction
 // bindings.
-long double __cdecl incident_track_wrap(std::uint32_t, std::uint32_t) __asm__(
+long double __cdecl incident_track_wrap(std::uint32_t, std::uint32_t) NR_MSVC_ALIAS(
     "?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
 } // namespace nr2003::core
 
@@ -217,7 +217,7 @@ __declspec(noinline) void __cdecl set_recorded_frame_row_00523de0(
 
 namespace recording_extended_abi {
 // Regcall passes ST0 and reads only the imported helper's EAX result.
-std::uint32_t __attribute__((regcall)) ftol_low(long double) __asm__("__ftol");
+std::uint32_t __attribute__((regcall)) ftol_low(long double) NR_MSVC_ALIAS("__ftol");
 } // namespace recording_extended_abi
 
 namespace {
@@ -992,7 +992,7 @@ const ReplayObserverMethod replay_lap_methods_006f3fd0[]{
     update_replay_lap_terminal_00508f20,
     detach_replay_observer_00504ee0,
 };
-static_assert(sizeof(replay_lap_methods_006f3fd0) == 0xcu);
+NR_ASSERT_LAYOUT_32((sizeof(replay_lap_methods_006f3fd0) == 0xcu), "");
 
 struct IncidentScanContext {
   volatile std::uint32_t selected_packet, short_packets, short_size, model;
@@ -1176,7 +1176,7 @@ const ReplayObserverMethod replay_incident_methods_006f3fc4[]{
     finish_replay_incident_search_005050c0,
     stop_replay_incident_search_00504fe0,
 };
-static_assert(sizeof(replay_incident_methods_006f3fc4) == 0xcu);
+NR_ASSERT_LAYOUT_32((sizeof(replay_incident_methods_006f3fc4) == 0xcu), "");
 } // namespace
 
 void __cdecl initialize_replay_lap_observer_00500390() {

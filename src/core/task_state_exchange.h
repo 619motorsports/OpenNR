@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "task_feedback.h"
 #include "../network/communication.h"
 
@@ -20,12 +21,12 @@ struct TaskStateRequest {
     volatile std::uint32_t argument;
 };
 struct TaskStateCycles { volatile std::uint32_t low, high; };
-static_assert(sizeof(TaskStateRegistration) == 13);
-static_assert(offsetof(TaskStateRegistration, read) == 4);
-static_assert(offsetof(TaskStateRegistration, release) == 8);
-static_assert(offsetof(TaskStateRegistration, active) == 12);
-static_assert(sizeof(TaskStateRequest) == 12);
-static_assert(sizeof(TaskStateCycles) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(TaskStateRegistration) == 13), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskStateRegistration, read) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskStateRegistration, release) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(TaskStateRegistration, active) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(TaskStateRequest) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(TaskStateCycles) == 8), "");
 
 namespace task_state_exchange {
 

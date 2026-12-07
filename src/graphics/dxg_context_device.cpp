@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_d3d9_backend.h"
 #include "dxg_renderer_dispatch.h"
 
@@ -17,7 +18,7 @@ namespace {
 using Byte = std::uint8_t;
 using Word = std::uint32_t;
 using Int = std::int32_t;
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 constexpr unsigned window = 0x1a;
 constexpr unsigned client = 0x1e;
@@ -39,12 +40,12 @@ struct PresentParameters {
     Word autoDepthStencilFormat, flags, refreshRate, presentationInterval;
 };
 #pragma pack(pop)
-static_assert(sizeof(PresentParameters) == 0x34);
-static_assert(offsetof(PresentParameters, deviceWindow) == 0x18);
-static_assert(offsetof(PresentParameters, presentationInterval) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(PresentParameters) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(PresentParameters, deviceWindow) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(PresentParameters, presentationInterval) == 0x30), "");
 
 struct DisplayMode { Word width, height, refreshRate, format; };
-static_assert(sizeof(DisplayMode) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(DisplayMode) == 0x10), "");
 
 const Byte* bytes(const void* object) { return static_cast<const Byte*>(object); }
 Byte* bytes(void* object) { return static_cast<Byte*>(object); }

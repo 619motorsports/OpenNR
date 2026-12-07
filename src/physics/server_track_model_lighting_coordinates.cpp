@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "graphics/server_renderer_vertex_channels.h"
 #include "rts_persistent_fields.h"
@@ -50,9 +51,9 @@ struct TextureCoordsMethods {
   PrimaryMethods primary;
   DeleteSlot secondary_destroy;
 };
-static_assert(sizeof(PrimaryMethods) == 0x18);
-static_assert(sizeof(TextureCoordsMethods) == 0x1c);
-static_assert(offsetof(TextureCoordsMethods, secondary_destroy) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(PrimaryMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(TextureCoordsMethods) == 0x1c), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextureCoordsMethods, secondary_destroy) == 0x18), "");
 extern const PrimaryMethods self_lighting_table_006f76d4;
 extern const TextureCoordsMethods texture_coords_table_006f7740;
 

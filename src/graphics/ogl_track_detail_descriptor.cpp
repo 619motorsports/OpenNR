@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_first_context.h"
@@ -53,22 +54,22 @@ struct CompiledDetail {
     Word count;
 };
 
-static_assert(sizeof(DetailDescriptor) == 0x40 && offsetof(DetailDescriptor, appearance) == 0x0c &&
+NR_ASSERT_LAYOUT_32((sizeof(DetailDescriptor) == 0x40 && offsetof(DetailDescriptor, appearance) == 0x0c &&
     offsetof(DetailDescriptor, station) == 0x10 && offsetof(DetailDescriptor, angle) == 0x30 &&
-    offsetof(DetailDescriptor, u) == 0x38 && offsetof(DetailDescriptor, v) == 0x3c);
-static_assert(sizeof(CompiledDetail) == 0x3c && offsetof(CompiledDetail, archive) == 8 &&
+    offsetof(DetailDescriptor, u) == 0x38 && offsetof(DetailDescriptor, v) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledDetail) == 0x3c && offsetof(CompiledDetail, archive) == 8 &&
     offsetof(CompiledDetail, lower) == 0x0c && offsetof(CompiledDetail, upper) == 0x18 &&
     offsetof(CompiledDetail, has_bounds) == 0x24 && offsetof(CompiledDetail, texture) == 0x28 &&
     offsetof(CompiledDetail, uv) == 0x2c && offsetof(CompiledDetail, vertices) == 0x30 &&
-    offsetof(CompiledDetail, normals) == 0x34 && offsetof(CompiledDetail, count) == 0x38);
-static_assert(sizeof(Point) == 0x0c && sizeof(TexCoord) == 8);
+    offsetof(CompiledDetail, normals) == 0x34 && offsetof(CompiledDetail, count) == 0x38), "");
+NR_ASSERT_LAYOUT_32((sizeof(Point) == 0x0c && sizeof(TexCoord) == 8), "");
 
 struct TrackSample {
     Byte prefix[0x20];
     float height;
     Byte suffix[0x34];
 };
-static_assert(sizeof(TrackSample) == 0x58 && offsetof(TrackSample, height) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(TrackSample) == 0x58 && offsetof(TrackSample, height) == 0x20), "");
 
 using Sample = void (__cdecl*)(TrackSample*, const Point*);
 using Position = Word (__cdecl*)(float*, float*, float*, float*, float*, float*, float*,
@@ -161,7 +162,7 @@ struct DetailTables {
     const void* archive[2];
     const void* primary[2];
 };
-static_assert(offsetof(DetailTables, primary) == 8 && sizeof(DetailTables) == 16);
+NR_ASSERT_LAYOUT_32((offsetof(DetailTables, primary) == 8 && sizeof(DetailTables) == 16), "");
 
 const DetailTables detail_tables_100670bc = {
     {reinterpret_cast<const void*>(&add_reference_ogl_archive_10023040),

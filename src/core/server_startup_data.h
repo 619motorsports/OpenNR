@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "network/socket_startup.h"
 #include <cstddef>
@@ -14,16 +15,16 @@ struct ServerSocketDefaults {
     std::uint8_t ignore_send;
     std::uint8_t disable_icmp;
 };
-static_assert(sizeof(ServerSocketDefaults) == 44);
-static_assert(offsetof(ServerSocketDefaults, force_modem) == 0x20 &&
+NR_ASSERT_LAYOUT_32((sizeof(ServerSocketDefaults) == 44), "");
+NR_ASSERT_LAYOUT_32((offsetof(ServerSocketDefaults, force_modem) == 0x20 &&
               offsetof(ServerSocketDefaults, hostname_timeout) == 0x24 &&
-              offsetof(ServerSocketDefaults, disable_icmp) == 0x2a);
+              offsetof(ServerSocketDefaults, disable_icmp) == 0x2a), "");
 
 struct ServerLaunchDefaults {
     std::uint32_t limits[6];
     std::uint8_t flags[4];
 };
-static_assert(sizeof(ServerLaunchDefaults) == 28);
+NR_ASSERT_LAYOUT_32((sizeof(ServerLaunchDefaults) == 28), "");
 
 extern float discovery_send_frequency_00752bc4;
 extern volatile std::uint32_t loopback_defaults_00752ef4[4];

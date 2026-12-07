@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts_startup.h"
 
 #include <cstddef>
@@ -36,7 +37,7 @@ struct Node {
     Word bounds[6];
     Byte bounds_valid;
 };
-static_assert(sizeof(Node) == 0x2c && offsetof(Node, bounds_valid) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(Node) == 0x2c && offsetof(Node, bounds_valid) == 0x28), "");
 
 extern const void* const empty_archive_1009a59c[3];
 

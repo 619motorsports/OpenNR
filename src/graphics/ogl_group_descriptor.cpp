@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_resource_reader_cache.h"
@@ -49,13 +50,13 @@ struct CompiledGroup {
 struct DescriptorCoordinate { double value; };
 #pragma pack(pop)
 
-static_assert(sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18);
-static_assert(sizeof(CompiledGroup) == 0x44 && offsetof(CompiledGroup, references) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(Bounds) == 0x1c && offsetof(Bounds, valid) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledGroup) == 0x44 && offsetof(CompiledGroup, references) == 4 &&
               offsetof(CompiledGroup, archive) == 8 && offsetof(CompiledGroup, flags) == 0x0c &&
               offsetof(CompiledGroup, bounds) == 0x10 && offsetof(CompiledGroup, draw_count) == 0x2c &&
               offsetof(CompiledGroup, detail_count) == 0x30 && offsetof(CompiledGroup, all_count) == 0x34 &&
               offsetof(CompiledGroup, draw) == 0x38 && offsetof(CompiledGroup, detail) == 0x3c &&
-              offsetof(CompiledGroup, all) == 0x40);
+              offsetof(CompiledGroup, all) == 0x40), "");
 
 extern const void* const group_methods_10065f70[17];
 const void* const group_archive_10065f64[3]{
@@ -82,7 +83,7 @@ Word child_flags(Child child) { return ogl_module_field<Word>(child, 0x0c); }
 
 template<class T>
 T* allocate_words(Count count) {
-    static_assert(sizeof(T) == sizeof(Word));
+    NR_ASSERT_LAYOUT_32((sizeof(T) == sizeof(Word)), "");
     void* storage;
     if (!ogl_mem_allocate_10057d0e(&storage, static_cast<Word>(count) * 4u)) return nullptr;
     return static_cast<T*>(storage);

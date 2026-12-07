@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -53,13 +54,13 @@ struct alignas(16) FixedNodePool {
     PoolDescriptor descriptor;
 };
 
-static_assert(sizeof(TreeLink) == 0x10 && offsetof(TreeLink, parent) == 4 &&
-              offsetof(TreeLink, left) == 8 && offsetof(TreeLink, right) == 0x0c);
-static_assert(sizeof(TreeNode) == 0x14 && offsetof(TreeNode, object) == 0x10);
-static_assert(sizeof(Tree) == 0x14 && offsetof(Tree, end) == 4 && offsetof(ObjectTrees, secondary) == 0x14);
-static_assert(sizeof(PoolDescriptor) == 0x10 && offsetof(PoolDescriptor, base) == 4 &&
-              offsetof(PoolDescriptor, bytes) == 8 && offsetof(PoolDescriptor, stride) == 0x0c);
-static_assert(offsetof(FixedNodePool, descriptor) == 0x5000 && sizeof(FixedNodePool) == 0x5010);
+NR_ASSERT_LAYOUT_32((sizeof(TreeLink) == 0x10 && offsetof(TreeLink, parent) == 4 &&
+              offsetof(TreeLink, left) == 8 && offsetof(TreeLink, right) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(TreeNode) == 0x14 && offsetof(TreeNode, object) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(Tree) == 0x14 && offsetof(Tree, end) == 4 && offsetof(ObjectTrees, secondary) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(PoolDescriptor) == 0x10 && offsetof(PoolDescriptor, base) == 4 &&
+              offsetof(PoolDescriptor, bytes) == 8 && offsetof(PoolDescriptor, stride) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(FixedNodePool, descriptor) == 0x5000 && sizeof(FixedNodePool) == 0x5010), "");
 
 FixedNodePool pool_10052200;
 FixedNodePool pool_10043180;

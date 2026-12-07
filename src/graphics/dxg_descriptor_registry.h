@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,8 +14,8 @@ struct DxgDescriptorRegistration {
     DxgDescriptorCreate volatile create;
     DxgDescriptorCreateAlternate volatile create_alternate;
 };
-static_assert(sizeof(DxgDescriptorRegistration) == 0x10 &&
-              offsetof(DxgDescriptorRegistration, create_alternate) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(DxgDescriptorRegistration) == 0x10 &&
+              offsetof(DxgDescriptorRegistration, create_alternate) == 0xc), "");
 
 struct DxgVertexBounds {
     float minimum[3], maximum[3];

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_EXTENDED_X87)
 #error This unit requires the extended x87 compiler rule.
 #endif
@@ -54,14 +55,14 @@ extern Byte track_notify_rows_00749378[4];
 Byte __cdecl lateral_crosses_boundary_005164da(const void *, float, float);
 
 // The native selection-speed and wrap helpers return their result in ST0.
-long double __thiscall pit_exit_selection_speed(TrackPitSelection *) __asm__(
-    "?speed_004fff80@TrackPitSelection@core@nr2003@@QAEXXZ");
+long double __thiscall pit_exit_selection_speed(TrackPitSelection *) NR_MSVC_ALIAS(
+    "?speed_004fff80@TrackPitSelection@core@nr2003@@QAENXZ");
 nr::physics::PitLaneSegment *__thiscall
-pit_exit_lane_segment(nr::physics::PitLaneMap *, std::int32_t) __asm__(
+pit_exit_lane_segment(nr::physics::PitLaneMap *, std::int32_t) NR_MSVC_ALIAS(
     "?segment_00536260@PitLaneMap@physics@nr@@QAEPAUPitLaneSegment@23@H@Z");
-long double __cdecl pacing_forward_wrap(Word, Word) __asm__(
+long double __cdecl pacing_forward_wrap(Word, Word) NR_MSVC_ALIAS(
     "?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z");
-long double __cdecl pacing_signed_wrap(Word, Word) __asm__(
+long double __cdecl pacing_signed_wrap(Word, Word) NR_MSVC_ALIAS(
     "?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
 
 extern const float pit_transition_step_scale_006f5114 =
@@ -280,7 +281,7 @@ const Word pacing_path_methods_006f4f10[] = {
     reinterpret_cast<Word>(&identity_00529720),
     0,
 };
-static_assert(sizeof(pacing_path_methods_006f4f10) == 0x70);
+NR_ASSERT_LAYOUT_32((sizeof(pacing_path_methods_006f4f10) == 0x70), "");
 char pacing_path_name_0074bbd4[] = "Pacing";
 
 enum : unsigned {
@@ -589,7 +590,7 @@ const Word pit_exit_methods_006f4ce0[] = {
     reinterpret_cast<Word>(&identity_00529720),
     0,
 };
-static_assert(sizeof(pit_exit_methods_006f4ce0) == 0x70);
+NR_ASSERT_LAYOUT_32((sizeof(pit_exit_methods_006f4ce0) == 0x70), "");
 char pit_exit_name_0074bba4[] = "PitExit";
 
 const Word pit_exit_no_limit_methods_006f4d50[] = {
@@ -622,7 +623,7 @@ const Word pit_exit_no_limit_methods_006f4d50[] = {
     reinterpret_cast<Word>(&identity_00529720),
     0,
 };
-static_assert(sizeof(pit_exit_no_limit_methods_006f4d50) == 0x70);
+NR_ASSERT_LAYOUT_32((sizeof(pit_exit_no_limit_methods_006f4d50) == 0x70), "");
 char pit_exit_no_limit_name_0074bbac[] = "PitExitNoLimit";
 
 const Word pace_pit_exit_methods_006f4ff0[] = {
@@ -655,7 +656,7 @@ const Word pace_pit_exit_methods_006f4ff0[] = {
     reinterpret_cast<Word>(&identity_00529720),
     0,
 };
-static_assert(sizeof(pace_pit_exit_methods_006f4ff0) == 0x70);
+NR_ASSERT_LAYOUT_32((sizeof(pace_pit_exit_methods_006f4ff0) == 0x70), "");
 char pace_pit_exit_name_0074bbec[] = "PacePitExit";
 
 // Each Main writer publishes name, identifier, then methods.
@@ -1272,7 +1273,7 @@ Byte *__thiscall pit_exit_reference_00528ab0(Byte *, Byte *car) {
   return field<Byte *>(car, 0x13bb);
 }
 
-static_assert(sizeof(Word) == sizeof(void *));
+NR_ASSERT_LAYOUT_32((sizeof(Word) == sizeof(void *)), "");
 const Word pacing_path_methods_006f3f10[28] = {
     reinterpret_cast<Word>(&begin_pacing_00528ec0),
     reinterpret_cast<Word>(&no_action_005291c0),

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "rts_persistent_fields.h"
 #include "track_model_descriptor_startup.h"
@@ -31,13 +32,13 @@ struct BillboardMethods {
   Word(__fastcall *query)(void *, void *, void *);
   void *(__fastcall *clone)(void *, void *, void *);
 };
-static_assert(sizeof(BillboardMethods) == 0x18);
-static_assert(offsetof(BillboardMethods, archive) == 0x00);
-static_assert(offsetof(BillboardMethods, name) == 0x04);
-static_assert(offsetof(BillboardMethods, destroy) == 0x08);
-static_assert(offsetof(BillboardMethods, describe) == 0x0c);
-static_assert(offsetof(BillboardMethods, query) == 0x10);
-static_assert(offsetof(BillboardMethods, clone) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(BillboardMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(BillboardMethods, archive) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(BillboardMethods, name) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(BillboardMethods, destroy) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(BillboardMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(BillboardMethods, query) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(BillboardMethods, clone) == 0x14), "");
 extern const BillboardMethods billboard_descriptor_table_006f76bc;
 
 inline std::uint64_t read_raw_double_bits(const void *ptr) {

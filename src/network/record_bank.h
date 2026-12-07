@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -23,20 +24,20 @@ struct RecordBankView {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 static_assert(alignof(RecordEntryView) == 1);
-static_assert(sizeof(RecordEntryView) == 0x18);
-static_assert(offsetof(RecordEntryView, priority) == 0);
-static_assert(offsetof(RecordEntryView, size) == 4);
-static_assert(offsetof(RecordEntryView, encoded_source) == 8);
-static_assert(offsetof(RecordEntryView, destination) == 0x0c);
-static_assert(offsetof(RecordEntryView, nonce) == 0x10);
-static_assert(offsetof(RecordEntryView, crc) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(RecordEntryView) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordEntryView, priority) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordEntryView, size) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordEntryView, encoded_source) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordEntryView, destination) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordEntryView, nonce) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordEntryView, crc) == 0x14), "");
 static_assert(alignof(RecordBankView) == 1);
-static_assert(offsetof(RecordBankView, count) == 0);
-static_assert(offsetof(RecordBankView, field_04) == 4);
-static_assert(offsetof(RecordBankView, entries) == 8);
-static_assert(offsetof(RecordBankView, payload) == 0x1808);
-static_assert(offsetof(RecordBankView, free_bytes) == 0x9808);
-static_assert(sizeof(RecordBankView) == 0x980c);
+NR_ASSERT_LAYOUT_32((offsetof(RecordBankView, count) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordBankView, field_04) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordBankView, entries) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordBankView, payload) == 0x1808), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordBankView, free_bytes) == 0x9808), "");
+NR_ASSERT_LAYOUT_32((sizeof(RecordBankView) == 0x980c), "");
 }

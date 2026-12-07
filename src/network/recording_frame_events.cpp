@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "recording_playback_reset.h"
 #include "core/game_server_session_transition.h"
 #include "core/vehicle_state_startup.h"
@@ -9,13 +10,13 @@
 #if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
 #error Recording frame events require their Clang i386 compiler rule.
 #endif
-static_assert(sizeof(void*) == 4 && __LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr2003::network {
 namespace frame_event_abi {
 // Pass the rounded frame inputs without reloading them through ST0.
 void __cdecl calculate_track_frame_words(void*, std::uint32_t, std::uint32_t, std::uint32_t)
-    __asm__("?calculate_track_frame_005f5960@physics@nr@@YAXPAXMMM@Z");
+    NR_MSVC_ALIAS("?calculate_track_frame_005f5960@physics@nr@@YAXPAXMMM@Z");
 }
 
 namespace {

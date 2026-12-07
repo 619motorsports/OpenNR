@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_descriptor_registry.h"
 #include "dxg_renderer_dispatch.h"
 #include "core/x87_trig.h"
@@ -48,7 +49,7 @@ void* allocate(Word size) {
 
 struct TrackListNode { TrackListNode* previous; TrackListNode* next; Byte* item; };
 struct TrackList { TrackListNode* previous; TrackListNode* next; Word count; };
-static_assert(sizeof(TrackListNode) == 0xc && sizeof(TrackList) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(TrackListNode) == 0xc && sizeof(TrackList) == 0xc), "");
 
 TrackList& list(Byte* builder, unsigned offset) { return *reinterpret_cast<TrackList*>(builder + offset); }
 TrackListNode* end(TrackList& list) { return reinterpret_cast<TrackListNode*>(&list); }

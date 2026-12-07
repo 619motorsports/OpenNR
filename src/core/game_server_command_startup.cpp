@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/crt_startup.h"
 #include "core/game_server_command_list.h"
 #include "core/task_clock_math.h"
@@ -91,8 +92,8 @@ struct Command {
     WithArgument with_argument;
   };
 };
-static_assert(sizeof(Command) == 16 && offsetof(Command, name) == 8 &&
-              offsetof(Command, no_argument) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(Command) == 16 && offsetof(Command, name) == 8 &&
+              offsetof(Command, no_argument) == 12), "");
 
 #pragma pack(push, 1)
 template <class T> struct Cell {
@@ -116,7 +117,7 @@ struct Reply {
   Word type;
   char text[80];
 };
-static_assert(sizeof(Reply) == 84 && offsetof(Reply, text) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(Reply) == 84 && offsetof(Reply, text) == 4), "");
 Word reply_size(const Reply &reply) {
   return static_cast<Word>(std::strlen(reply.text)) + 5;
 }

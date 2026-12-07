@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "physics/track_model_descriptor_startup.h"
 #include "renderer_clone_methods.h"
 #include "runtime/rts.h"
@@ -45,12 +46,12 @@ struct AppearanceMethods {
   decltype(&query_appearance_005defb0) query;
   decltype(&copy_appearance_graph_005df040) clone;
 };
-static_assert(sizeof(AppearanceMethods) == 0x18);
-static_assert(offsetof(AppearanceMethods, name) == 0x04);
-static_assert(offsetof(AppearanceMethods, destroy) == 0x08);
-static_assert(offsetof(AppearanceMethods, describe) == 0x0c);
-static_assert(offsetof(AppearanceMethods, query) == 0x10);
-static_assert(offsetof(AppearanceMethods, clone) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(AppearanceMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceMethods, name) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceMethods, destroy) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceMethods, query) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceMethods, clone) == 0x14), "");
 extern const AppearanceMethods appearance_table_006f78e8;
 
 namespace {
@@ -78,15 +79,15 @@ struct AppearanceDescriptor {
   std::uint8_t forced_bumpmap;
 };
 #pragma pack(pop)
-static_assert(sizeof(AppearanceDescriptor) == 0x9d);
-static_assert(offsetof(AppearanceDescriptor, references) == 0x04);
-static_assert(offsetof(AppearanceDescriptor, name) == 0x08);
-static_assert(offsetof(AppearanceDescriptor, textures) == 0x0c);
-static_assert(offsetof(AppearanceDescriptor, colours) == 0x28);
-static_assert(offsetof(AppearanceDescriptor, material) == 0x70);
-static_assert(offsetof(AppearanceDescriptor, environment_index) == 0x8c);
-static_assert(offsetof(AppearanceDescriptor, embm) == 0x90);
-static_assert(offsetof(AppearanceDescriptor, forced_bumpmap) == 0x9c);
+NR_ASSERT_LAYOUT_32((sizeof(AppearanceDescriptor) == 0x9d), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceDescriptor, references) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceDescriptor, name) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceDescriptor, textures) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceDescriptor, colours) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceDescriptor, material) == 0x70), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceDescriptor, environment_index) == 0x8c), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceDescriptor, embm) == 0x90), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppearanceDescriptor, forced_bumpmap) == 0x9c), "");
 
 using Table = const void *const *;
 Table methods(void *object) { return *static_cast<Table volatile *>(object); }

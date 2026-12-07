@@ -18,7 +18,9 @@ inline u32 shift_right(u32 value, u32 count) {
 }
 
 inline u8* offset_pointer(u8* pointer, i32 bytes) {
-    return reinterpret_cast<u8*>(reinterpret_cast<std::uintptr_t>(pointer) + static_cast<u32>(bytes));
+    return reinterpret_cast<u8*>(
+        reinterpret_cast<std::uintptr_t>(pointer) +
+        static_cast<std::uintptr_t>(static_cast<std::ptrdiff_t>(bytes)));
 }
 
 inline volatile u8* byte_pointer(u8* pointer, i32 bytes = 0) {
@@ -35,7 +37,7 @@ inline u32 mask_word(i32 bits) {
 }
 
 // Native 10001000-10001036: five DWORD clears precede the real malloc call.
-extern "C" void __cdecl oggpack_writeinit(OggPackBuffer* buffer) {
+extern "C" void NR_OGG_CDECL oggpack_writeinit(OggPackBuffer* buffer) {
     volatile OggPackBuffer* b = buffer;
     b->end_byte = 0;
     b->end_bit = 0;
@@ -50,7 +52,7 @@ extern "C" void __cdecl oggpack_writeinit(OggPackBuffer* buffer) {
 }
 
 // Native 10001040-1000105A: the byte clear can alias the live header.
-extern "C" void __cdecl oggpack_reset(OggPackBuffer* buffer) {
+extern "C" void NR_OGG_CDECL oggpack_reset(OggPackBuffer* buffer) {
     volatile OggPackBuffer* b = buffer;
     u8* allocation = b->buffer;
     b->pointer = allocation;
@@ -60,7 +62,7 @@ extern "C" void __cdecl oggpack_reset(OggPackBuffer* buffer) {
 }
 
 // Native 10001060-10001083: free is unconditional, then five DWORD stores.
-extern "C" void __cdecl oggpack_writeclear(OggPackBuffer* buffer) {
+extern "C" void NR_OGG_CDECL oggpack_writeclear(OggPackBuffer* buffer) {
     volatile OggPackBuffer* b = buffer;
     ogg_native::free(b->buffer);
     b->end_byte = 0;
@@ -71,7 +73,7 @@ extern "C" void __cdecl oggpack_writeclear(OggPackBuffer* buffer) {
 }
 
 // Native 10001090-100010B7.
-extern "C" void __cdecl oggpack_readinit(OggPackBuffer* buffer, u8* input, i32 bytes) {
+extern "C" void NR_OGG_CDECL oggpack_readinit(OggPackBuffer* buffer, u8* input, i32 bytes) {
     volatile OggPackBuffer* b = buffer;
     b->end_byte = 0;
     b->end_bit = 0;
@@ -84,7 +86,7 @@ extern "C" void __cdecl oggpack_readinit(OggPackBuffer* buffer, u8* input, i32 b
 }
 
 // Native 100010C0-100011B4: retain post-realloc header reads and each byte-store reread.
-extern "C" void __cdecl oggpack_write(OggPackBuffer* buffer, u32 value, i32 bits) {
+extern "C" void NR_OGG_CDECL oggpack_write(OggPackBuffer* buffer, u32 value, i32 bits) {
     volatile OggPackBuffer* b = buffer;
     const i32 old_end_byte = b->end_byte;
     const i32 old_storage = b->storage;
@@ -145,7 +147,7 @@ extern "C" void __cdecl oggpack_write(OggPackBuffer* buffer, u32 value, i32 bits
 }
 
 // Native 100011C0-10001278: signed EOF checks, BYTE first shift, DWORD saved end bit.
-extern "C" i32 __cdecl oggpack_look(OggPackBuffer* buffer, i32 bits) {
+extern "C" i32 NR_OGG_CDECL oggpack_look(OggPackBuffer* buffer, i32 bits) {
     volatile OggPackBuffer* b = buffer;
     const i32 end_byte = b->end_byte;
     const i32 storage = b->storage;
@@ -175,7 +177,7 @@ extern "C" i32 __cdecl oggpack_look(OggPackBuffer* buffer, i32 bits) {
 }
 
 // Native 10001280-100012A0.
-extern "C" i32 __cdecl oggpack_look1(OggPackBuffer* buffer) {
+extern "C" i32 NR_OGG_CDECL oggpack_look1(OggPackBuffer* buffer) {
     volatile OggPackBuffer* b = buffer;
     const i32 end_byte = b->end_byte;
     const i32 storage = b->storage;
@@ -189,7 +191,7 @@ extern "C" i32 __cdecl oggpack_look1(OggPackBuffer* buffer) {
 }
 
 // Native 100012B0-100012F0: no EOF test, at most two bytes, distinct BYTE/DWORD loads.
-extern "C" u32 __cdecl oggpack_look_huff(OggPackBuffer* buffer, i32 bits) {
+extern "C" u32 NR_OGG_CDECL oggpack_look_huff(OggPackBuffer* buffer, i32 bits) {
     volatile OggPackBuffer* b = buffer;
     u8* pointer = b->pointer;
     const u8 first_shift = end_bit_byte(b);
@@ -204,7 +206,7 @@ extern "C" u32 __cdecl oggpack_look_huff(OggPackBuffer* buffer, i32 bits) {
 }
 
 // Native 10001300-1000132C: signed truncation toward zero, not a logical right shift.
-extern "C" void __cdecl oggpack_adv(OggPackBuffer* buffer, i32 bits) {
+extern "C" void NR_OGG_CDECL oggpack_adv(OggPackBuffer* buffer, i32 bits) {
     volatile OggPackBuffer* b = buffer;
     const i32 total = add32(bits, b->end_bit);
     b->end_bit = static_cast<i32>(static_cast<u32>(total) & 7u);
@@ -216,7 +218,7 @@ extern "C" void __cdecl oggpack_adv(OggPackBuffer* buffer, i32 bits) {
 }
 
 // Native 10001330-10001353.
-extern "C" void __cdecl oggpack_adv1(OggPackBuffer* buffer) {
+extern "C" void NR_OGG_CDECL oggpack_adv1(OggPackBuffer* buffer) {
     volatile OggPackBuffer* b = buffer;
     const i32 end_bit = add32(b->end_bit, 1);
     b->end_bit = end_bit;
@@ -230,7 +232,7 @@ extern "C" void __cdecl oggpack_adv1(OggPackBuffer* buffer) {
 }
 
 // Native 10001360-100013AE: failed bounds check returns -1 without any stores.
-extern "C" i32 __cdecl oggpack_adv_huff(OggPackBuffer* buffer, i32 bits) {
+extern "C" i32 NR_OGG_CDECL oggpack_adv_huff(OggPackBuffer* buffer, i32 bits) {
     volatile OggPackBuffer* b = buffer;
     const i32 end_bit = b->end_bit;
     const i32 end_byte = b->end_byte;
@@ -250,7 +252,7 @@ extern "C" i32 __cdecl oggpack_adv_huff(OggPackBuffer* buffer, i32 bits) {
 }
 
 // Native 100013B0-10001484: EOF still advances and does not apply the mask to -1.
-extern "C" i32 __cdecl oggpack_read(OggPackBuffer* buffer, i32 bits) {
+extern "C" i32 NR_OGG_CDECL oggpack_read(OggPackBuffer* buffer, i32 bits) {
     volatile OggPackBuffer* b = buffer;
     const i32 end_bit = b->end_bit;
     const i32 storage = b->storage;
@@ -292,7 +294,7 @@ extern "C" i32 __cdecl oggpack_read(OggPackBuffer* buffer, i32 bits) {
 }
 
 // Native 10001490-100014D2: saved end_byte is used after the byte access.
-extern "C" i32 __cdecl oggpack_read1(OggPackBuffer* buffer) {
+extern "C" i32 NR_OGG_CDECL oggpack_read1(OggPackBuffer* buffer) {
     volatile OggPackBuffer* b = buffer;
     const i32 end_byte = b->end_byte;
     const i32 storage = b->storage;
@@ -315,7 +317,7 @@ extern "C" i32 __cdecl oggpack_read1(OggPackBuffer* buffer) {
 }
 
 // Native 100014E0-100014F7.
-extern "C" i32 __cdecl oggpack_bytes(OggPackBuffer* buffer) {
+extern "C" i32 NR_OGG_CDECL oggpack_bytes(OggPackBuffer* buffer) {
     volatile OggPackBuffer* b = buffer;
     const i32 rounded = add32(b->end_bit, 7);
     const i32 end_byte = b->end_byte;
@@ -323,7 +325,7 @@ extern "C" i32 __cdecl oggpack_bytes(OggPackBuffer* buffer) {
 }
 
 // Native 10001500-1000150C.
-extern "C" i32 __cdecl oggpack_bits(OggPackBuffer* buffer) {
+extern "C" i32 NR_OGG_CDECL oggpack_bits(OggPackBuffer* buffer) {
     volatile OggPackBuffer* b = buffer;
     const i32 end_byte = b->end_byte;
     const i32 end_bit = b->end_bit;
@@ -331,7 +333,7 @@ extern "C" i32 __cdecl oggpack_bits(OggPackBuffer* buffer) {
 }
 
 // Native 10001510-10001517.
-extern "C" u8* __cdecl oggpack_get_buffer(OggPackBuffer* buffer) {
+extern "C" u8* NR_OGG_CDECL oggpack_get_buffer(OggPackBuffer* buffer) {
     volatile OggPackBuffer* b = buffer;
     return b->buffer;
 }

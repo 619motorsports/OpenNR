@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_track_overlay_builder.h"
 
 #include "ogl_depth_atlas.h"
@@ -180,7 +181,7 @@ int advance_lane(Builder* builder, void* index) {
 }
 
 struct ProfilePoint { float x; float y; float length; };
-static_assert(sizeof(ProfilePoint) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(ProfilePoint) == 12), "");
 
 // 1003F4F0, dispatched by the native two-entry table at 100670B8.
 void __fastcall write_profile_mix(void* receiver, void*, void* sample, int, int) {
@@ -318,7 +319,7 @@ struct CurveRequest {
 
 struct CurveTable { void* slots[13]; };
 struct ClippedCurveTable { CurveTable curve; void* scalar_delete; };
-static_assert(offsetof(ClippedCurveTable, scalar_delete) == 0x34);
+NR_ASSERT_LAYOUT_32((offsetof(ClippedCurveTable, scalar_delete) == 0x34), "");
 
 extern const CurveTable sample_simple_table_10066fd4;
 extern const CurveTable sample_banked_table_10067008;

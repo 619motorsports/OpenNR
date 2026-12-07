@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "ogl_crt_dispatcher.h"
 
 namespace nr::graphics {
@@ -6,8 +7,8 @@ using OglFloatFormat = void (__cdecl*)(const double*, char*, int, int, int);
 using OglFloatText = void (__cdecl*)(char*);
 using OglFloatAssign = void (__cdecl*)(int, void*, const char*);
 using OglFloatSign = int (__cdecl*)(const double*);
-static_assert(sizeof(OglFloatFormat) == 4 && sizeof(OglFloatText) == 4);
-static_assert(sizeof(OglFloatAssign) == 4 && sizeof(OglFloatSign) == 4 && sizeof(double) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(OglFloatFormat) == 4 && sizeof(OglFloatText) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglFloatAssign) == 4 && sizeof(OglFloatSign) == 4 && sizeof(double) == 8), "");
 extern OglFloatFormat volatile ogl_float_format_100727f4;
 extern OglFloatText volatile ogl_float_trim_100727f8;
 extern OglFloatAssign volatile ogl_float_assign_100727fc;

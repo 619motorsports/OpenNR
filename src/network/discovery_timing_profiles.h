@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "discovery_configuration.h"
 #include "physics/coefficient_loader.h"
@@ -13,8 +14,8 @@ extern const char discovery_send_section_00753c94[15];
 extern const char discovery_request_description_00753ca4[28];
 extern const char discovery_request_key_00753cc0[24];
 extern const char discovery_request_section_00753cd8[15];
-static_assert(sizeof(nr::physics::PhysicsFloatProfile) == sizeof(discovery_send_profile_storage_00f5a22c));
-static_assert(sizeof(nr::physics::PhysicsFloatProfile) == sizeof(discovery_request_profile_storage_00f5a3b4));
+NR_ASSERT_LAYOUT_32((sizeof(nr::physics::PhysicsFloatProfile) == sizeof(discovery_send_profile_storage_00f5a22c)), "");
+NR_ASSERT_LAYOUT_32((sizeof(nr::physics::PhysicsFloatProfile) == sizeof(discovery_request_profile_storage_00f5a3b4)), "");
 
 void __cdecl initialize_discovery_send_profile_005cc540();
 void __cdecl destroy_discovery_send_profile_005cc5a0();

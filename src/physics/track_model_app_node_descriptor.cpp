@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "track_model_descriptor_startup.h"
 #include "track_model_grouping_node.h"
@@ -80,7 +81,7 @@ struct ArchiveMode {
   Word mode;
 };
 #pragma pack(pop)
-static_assert(sizeof(AppNodeFields) == 0x4c);
+NR_ASSERT_LAYOUT_32((sizeof(AppNodeFields) == 0x4c), "");
 } // namespace
 
 char APP_REG_TEXT[18] = "AppNodeDescriptor";
@@ -95,13 +96,13 @@ struct AppNodeMethods {
   std::uint32_t(__fastcall *visit)(void *, void *, void *);
   void *(__fastcall *clone)(void *, void *, void *);
 };
-static_assert(sizeof(AppNodeMethods) == 0x18);
-static_assert(offsetof(AppNodeMethods, archive) == 0x00);
-static_assert(offsetof(AppNodeMethods, className) == 0x04);
-static_assert(offsetof(AppNodeMethods, destroy) == 0x08);
-static_assert(offsetof(AppNodeMethods, describe) == 0x0c);
-static_assert(offsetof(AppNodeMethods, visit) == 0x10);
-static_assert(offsetof(AppNodeMethods, clone) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(AppNodeMethods) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppNodeMethods, archive) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppNodeMethods, className) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppNodeMethods, destroy) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppNodeMethods, describe) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppNodeMethods, visit) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(AppNodeMethods, clone) == 0x14), "");
 extern const AppNodeMethods APP_METHODS;
 
 void *__fastcall APP_CTOR(void *object) {

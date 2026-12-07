@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "ogl_crt_stream.h"
 #include "ogl_integer_runtime.h"
@@ -13,16 +14,16 @@ struct OglDescriptorEntry {
     volatile std::int32_t lock_initialized;
     CRITICAL_SECTION lock;
 };
-static_assert(sizeof(OglDescriptorEntry) == 36);
-static_assert(offsetof(OglDescriptorEntry, flags) == 4);
-static_assert(offsetof(OglDescriptorEntry, lookahead) == 5);
-static_assert(offsetof(OglDescriptorEntry, lock_initialized) == 8);
-static_assert(offsetof(OglDescriptorEntry, lock) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(OglDescriptorEntry) == 36), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglDescriptorEntry, flags) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglDescriptorEntry, lookahead) == 5), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglDescriptorEntry, lock_initialized) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglDescriptorEntry, lock) == 12), "");
 extern OglDescriptorEntry* volatile ogl_descriptor_blocks_10194400[64];
 extern volatile std::uint32_t ogl_descriptor_limit_10194500;
 struct OglWin32Error { std::uint32_t windows_error; std::int32_t runtime_error; };
 extern volatile OglWin32Error ogl_win32_errors_10074f40[45];
-static_assert(sizeof(OglWin32Error) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(OglWin32Error) == 8), "");
 
 std::int32_t __cdecl ogl_write_descriptor_lk_10061fba(std::uint32_t, char*, std::uint32_t);
 std::int32_t __cdecl ogl_read_descriptor_10063b04(std::uint32_t, char*, std::uint32_t);

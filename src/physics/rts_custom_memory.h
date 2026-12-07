@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_profile_locale.h"
 
@@ -31,15 +32,15 @@ struct RtsCustomRegion {
     void __thiscall visit_memory_1000bec0();
 };
 #pragma pack(pop)
-static_assert(sizeof(RtsCustomRegion) == 0x61);
-static_assert(sizeof(RtsCustomBlock) == 12);
-static_assert(offsetof(RtsCustomRegion, flags) == 4);
-static_assert(offsetof(RtsCustomRegion, allocated_blocks) == 9);
-static_assert(offsetof(RtsCustomRegion, last_free) == 0x11);
-static_assert(offsetof(RtsCustomRegion, first_free) == 0x15);
-static_assert(offsetof(RtsCustomRegion, free_classes) == 0x19);
-static_assert(offsetof(RtsCustomRegion, begin) == 0x59);
-static_assert(offsetof(RtsCustomRegion, end) == 0x5d);
+NR_ASSERT_LAYOUT_32((sizeof(RtsCustomRegion) == 0x61), "");
+NR_ASSERT_LAYOUT_32((sizeof(RtsCustomBlock) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsCustomRegion, flags) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsCustomRegion, allocated_blocks) == 9), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsCustomRegion, last_free) == 0x11), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsCustomRegion, first_free) == 0x15), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsCustomRegion, free_classes) == 0x19), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsCustomRegion, begin) == 0x59), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsCustomRegion, end) == 0x5d), "");
 
 using RtsMemoryPredicate = std::uint8_t (__cdecl*)();
 using RtsMemoryOperation = void (__cdecl*)(std::int32_t*, std::uint32_t*);
@@ -102,8 +103,8 @@ struct RtsMemoryTouchStats {
     volatile std::uint32_t tick_low;
     volatile std::uint32_t tick_high;
 };
-static_assert(sizeof(RtsMemoryRegionRecord) == 8);
-static_assert(sizeof(RtsMemoryTouchStats) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(RtsMemoryRegionRecord) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(RtsMemoryTouchStats) == 12), "");
 extern std::uint32_t rts_memory_touch_enabled_1003df58;
 extern std::int32_t rts_memory_region_count_1003df5c;
 extern RtsMemoryRegionRecord rts_memory_regions_1003df60[512];

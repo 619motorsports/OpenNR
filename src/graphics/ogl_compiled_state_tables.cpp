@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include <cstddef>
 
@@ -68,8 +69,8 @@ struct CompiledStaticInterfaceRecords {
     decltype(&ogl_default_true_10005a30) default_true_1006632c;
     decltype(&ogl_shared_exit_callback_10057a30) callback_10066330;
 };
-static_assert(sizeof(CompiledStaticInterfaceRecords) == 80);
-static_assert(offsetof(CompiledStaticInterfaceRecords, name) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(CompiledStaticInterfaceRecords) == 80), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledStaticInterfaceRecords, name) == 12), "");
 
 // rend_ogl.dll 100662E4..10066333; the zero word has no proved role.
 extern "C" __declspec(allocate(".rdata$R"))
@@ -134,12 +135,12 @@ struct CompiledInstanceInterfaceRecords {
     decltype(&forward_ogl_tso_phase38_10022c40) phase38;
     decltype(&ogl_purecall_1005954c) purecall;
 };
-static_assert(sizeof(CompiledInstanceInterfaceRecords) == 92);
-static_assert(offsetof(CompiledInstanceInterfaceRecords, retain) == 4);
-static_assert(offsetof(CompiledInstanceInterfaceRecords, name) == 12);
-static_assert(offsetof(CompiledInstanceInterfaceRecords, phase34) == 80);
-static_assert(offsetof(CompiledInstanceInterfaceRecords, phase38) == 84);
-static_assert(offsetof(CompiledInstanceInterfaceRecords, purecall) == 88);
+NR_ASSERT_LAYOUT_32((sizeof(CompiledInstanceInterfaceRecords) == 92), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledInstanceInterfaceRecords, retain) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledInstanceInterfaceRecords, name) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledInstanceInterfaceRecords, phase34) == 80), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledInstanceInterfaceRecords, phase38) == 84), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledInstanceInterfaceRecords, purecall) == 88), "");
 
 #pragma section(".rdata$S", read)
 // rend_ogl.dll 10066334..1006638F, all 23 words have HIGHLOW code relocations.

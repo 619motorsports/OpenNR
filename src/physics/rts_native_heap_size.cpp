@@ -1,3 +1,4 @@
+#include "../core/scope_exit.h"
 #include "rts_native_heap_resize.h"
 #include <intrin.h>
 
@@ -13,23 +14,25 @@ __declspec(noinline) std::uint32_t __cdecl rts_heap_size_100190d0(void*) {
     const Word mode = *reinterpret_cast<const volatile Word*>(&rts_profile_heap_mode_1005924c);
     if (mode == 3u) {
         rts_profile_lock_1001a7ec(9);
-        __try {
+        {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() {
+            rts_profile_unlock_1001a84d(9);
+        });
             const Word pointer = *home;
             void* const found = rts_profile_small_heap_find_1001cea4(reinterpret_cast<void*>(pointer));
             if (found != nullptr) return *reinterpret_cast<const volatile Word*>(pointer - 4u) - 9u;
-        } __finally {
-            rts_profile_unlock_1001a84d(9);
         }
     } else if (mode == 2u) {
         rts_profile_lock_1001a7ec(9);
         void* region;
         void* page;
-        __try {
+        {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() {
+            rts_profile_unlock_1001a84d(9);
+        });
             void* const pointer = reinterpret_cast<void*>(*home);
             void* const found = rts_profile_old_heap_find_1001e021(pointer, &region, &page);
             if (found != nullptr) return static_cast<Word>(*static_cast<const volatile std::uint8_t*>(found)) << 4u;
-        } __finally {
-            rts_profile_unlock_1001a84d(9);
         }
     }
     void* const pointer = reinterpret_cast<void*>(*home);

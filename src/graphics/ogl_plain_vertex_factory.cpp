@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_point_light.h"
@@ -58,16 +59,16 @@ struct PlainVertexList {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(PlainVertexList) == 0x8D);
-static_assert(offsetof(PlainVertexList, secondary) == 8);
-static_assert(offsetof(PlainVertexList, minimum) == 0x10);
-static_assert(offsetof(PlainVertexList, maximum) == 0x1C);
-static_assert(offsetof(PlainVertexList, has_bounds) == 0x28);
-static_assert(offsetof(PlainVertexList, count) == 0x2C);
-static_assert(offsetof(PlainVertexList, positions) == 0x34);
-static_assert(offsetof(PlainVertexList, normals) == 0x3C);
-static_assert(offsetof(PlainVertexList, stage) == 0x40);
-static_assert(offsetof(PlainVertexList, coordinates) == 0x45);
+NR_ASSERT_LAYOUT_32((sizeof(PlainVertexList) == 0x8D), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlainVertexList, secondary) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlainVertexList, minimum) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlainVertexList, maximum) == 0x1C), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlainVertexList, has_bounds) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlainVertexList, count) == 0x2C), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlainVertexList, positions) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlainVertexList, normals) == 0x3C), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlainVertexList, stage) == 0x40), "");
+NR_ASSERT_LAYOUT_32((offsetof(PlainVertexList, coordinates) == 0x45), "");
 
 PlainVertexList* __fastcall delete_plain_vertices_1002ded0(PlainVertexList*, void*, Word);
 PlainVertexList* __fastcall delete_concrete_plain_vertices_1002df10(PlainVertexList*, void*, Word);
@@ -122,8 +123,8 @@ Slot const plain_primary_10066870[] = {
     VERTEX_SLOT(ogl_compiled_name_1002df00), VERTEX_SLOT(delete_concrete_plain_vertices_1002df10),
     VERTEX_SLOT(vertex_identity_10016c60), VERTEX_COMMON
 };
-static_assert(sizeof(plain_base_primary_10066810) == 0x54);
-static_assert(sizeof(plain_primary_10066870) == 0x54);
+NR_ASSERT_LAYOUT_32((sizeof(plain_base_primary_10066810) == 0x54), "");
+NR_ASSERT_LAYOUT_32((sizeof(plain_primary_10066870) == 0x54), "");
 #undef VERTEX_COMMON
 #undef VERTEX_SECONDARY
 #undef VERTEX_SLOT

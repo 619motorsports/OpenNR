@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "surface_load.h"
 
 #include <cstring>
 
-static_assert(sizeof(piffParseList) == 8);
-static_assert(offsetof(piffParseList, callback) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(piffParseList) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(piffParseList, callback) == 4), "");
 
 namespace nr::graphics {
 
@@ -20,14 +21,14 @@ struct SurfaceParseContext {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(SurfaceParseContext) == 20);
-static_assert(offsetof(SurfaceParseContext, width) == 1);
-static_assert(offsetof(SurfaceParseContext, height) == 5);
-static_assert(offsetof(SurfaceParseContext, stride) == 9);
-static_assert(offsetof(SurfaceParseContext, compression) == 13);
-static_assert(offsetof(SurfaceParseContext, header_read) == 14);
-static_assert(offsetof(SurfaceParseContext, allocate) == 15);
-static_assert(offsetof(SurfaceParseContext, surface) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(SurfaceParseContext) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceParseContext, width) == 1), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceParseContext, height) == 5), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceParseContext, stride) == 9), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceParseContext, compression) == 13), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceParseContext, header_read) == 14), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceParseContext, allocate) == 15), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceParseContext, surface) == 16), "");
 
 // rend_ogl.dll 0x10001f90. See docs/graphics.md.
 static std::int32_t __cdecl read_surface_header(void* data, unsigned long identifier,

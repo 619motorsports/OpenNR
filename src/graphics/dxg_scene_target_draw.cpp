@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 
 #include <cstdint>
@@ -138,7 +139,7 @@ void draw_shadow_records(Byte* scene, Byte* item, unsigned mode) {
 }
 
 // The existing caller carries the native 32-bit tile indices in pointer slots.
-static_assert(sizeof(Byte*) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(Byte*) == sizeof(Word)), "");
 void write_tile_rect(Byte* packet, Word tile_size, Byte** column, Byte** row) {
     store(packet, 4, read<Word>(column) * tile_size);
     store(packet, 8, read<Word>(row) * tile_size);

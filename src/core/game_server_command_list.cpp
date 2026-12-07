@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_command_list.h"
 #include "crt_startup.h"
 #include "menus/bff_tree.h"
@@ -40,7 +41,7 @@ std::uint32_t length(const char* text) {
     return ~remaining-1u;
 }
 struct ListScratch {std::uint32_t separator_bytes;char* append;char text[80];};
-static_assert(sizeof(ListScratch)==88 && offsetof(ListScratch,text)==8);
+NR_ASSERT_LAYOUT_32((sizeof(ListScratch)==88 && offsetof(ListScratch,text)==8), "");
 std::uint32_t __cdecl list_body(ListScratch* scratch) {
     scratch->separator_bytes=length(separator);
     auto* registry=get_registry();

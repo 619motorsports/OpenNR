@@ -95,49 +95,34 @@ void __cdecl clear() {
 }
 }
 
-// rts.dll 10015143, 6 bytes. These are the complete native custom-register copy semantics.
-__declspec(naked) void __cdecl rts_error_raw_output_10015143() {
-    __asm {
-        mov edi, eax
-        cld
-        rep movsb
-        ret
+// rts.dll 10015143, 6 bytes. Portable raw byte copy.
+void __cdecl rts_error_raw_output_10015143() {
+    RtsErrorRegisters* const r = rts_error_active_registers;
+    if (!r) return;
+    r->edi = r->eax;
+    while (r->ecx != 0) {
+        at<std::uint8_t>(r->edi++) = at<std::uint8_t>(r->esi++);
+        --r->ecx;
     }
 }
-// rts.dll 10015325, 32 bytes. The legacy port setup has no OUT instruction.
-__declspec(naked) void __cdecl rts_error_cursor_10015325() {
-    __asm {
-        mov word ptr rts_error_window_1002bcac[2], cx
-        mov eax, 50h
-        mul ch
-        xor ebx, ebx
-        mov bl, cl
-        add ebx, eax
-        mov dx, 3b4h
-        mov ah, bh
-        mov al, 0eh
-        mov ah, bl
-        inc eax
-        ret
-    }
+// rts.dll 10015325, 32 bytes. Portable cursor position update.
+void __cdecl rts_error_cursor_10015325() {
+    RtsErrorRegisters* const r = rts_error_active_registers;
+    if (!r) return;
+    const std::uint16_t cx = static_cast<std::uint16_t>(r->ecx & 0xffffu);
+    rts_error_window_1002bcac[2] = static_cast<std::uint8_t>(cx & 0xffu);
+    rts_error_window_1002bcac[3] = static_cast<std::uint8_t>((cx >> 8) & 0xffu);
+    const std::uint32_t row = (cx >> 8) & 0xffu;
+    const std::uint32_t col = cx & 0xffu;
+    const std::uint32_t pos = row * 0x50u + col;
+    r->ebx = pos;
+    r->edx = (r->edx & 0xffff0000u) | 0x3b4u;
+    r->eax = ((pos & 0xffu) << 8) | 0x0fu;
 }
 
 #define RTS_ERROR_OUTPUT_SHELL(name, operation) \
-__declspec(naked) void __cdecl name() { \
-    __asm pushfd \
-    __asm pushad \
-    __asm cld \
-    __asm mov eax, esp \
-    __asm push eax \
-    __asm call operation \
-    __asm add esp, 4 \
-    __asm test dword ptr [esp + 32], 400h \
-    __asm jz forward_done \
-    __asm std \
-    __asm forward_done: \
-    __asm popad \
-    __asm lea esp, [esp + 4] \
-    __asm ret \
+void __cdecl name() { \
+    if (rts_error_active_registers) operation(rts_error_active_registers); \
 }
 // rts.dll 100150D6, 54 bytes.
 RTS_ERROR_OUTPUT_SHELL(rts_error_output_100150d6, output)

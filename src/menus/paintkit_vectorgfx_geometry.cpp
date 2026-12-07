@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "paintkit_vectorgfx_geometry.h"
 
 #include "../core/x87_trig.h"
@@ -9,10 +10,10 @@
 namespace nr2003::paintkit::vectorgfx {
 namespace {
 
-static_assert(sizeof(PolylinePoint) == 8 && offsetof(PolylinePoint, y) == 4);
-static_assert(sizeof(PolylineAffine) == 24 && offsetof(PolylineAffine, xy) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(PolylinePoint) == 8 && offsetof(PolylinePoint, y) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(PolylineAffine) == 24 && offsetof(PolylineAffine, xy) == 4 &&
               offsetof(PolylineAffine, yx) == 8 && offsetof(PolylineAffine, yy) == 12 &&
-              offsetof(PolylineAffine, tx) == 16 && offsetof(PolylineAffine, ty) == 20);
+              offsetof(PolylineAffine, tx) == 16 && offsetof(PolylineAffine, ty) == 20), "");
 
 // Load both coordinates before writing to possibly overlapping fields.
 void storeInput(const float* x, const float* y, float* out_x, float* out_y) noexcept {

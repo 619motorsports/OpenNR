@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "adapter_discovery.h"
 #include "crt_thread.h"
@@ -9,9 +10,9 @@ struct HostAddressResult {
     volatile std::uint32_t count;
     std::uint32_t addresses[6];
 };
-static_assert(sizeof(HostAddressResult) == 0x1C);
-static_assert(offsetof(HostAddressResult, addresses) == 4);
-static_assert(offsetof(hostent, h_addr_list) == 0xC);
+NR_ASSERT_LAYOUT_32((sizeof(HostAddressResult) == 0x1C), "");
+NR_ASSERT_LAYOUT_32((offsetof(HostAddressResult, addresses) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(hostent, h_addr_list) == 0xC), "");
 extern HostAddressResult host_addresses_00f48e9c;
 extern char hostname_00f54030[64];
 extern std::uint8_t hostname_discovery_00f53ffc;

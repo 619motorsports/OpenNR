@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_directory_operation.h"
 #include "rts_profile_command_line.h"
 #include "rts_profile_locale.h"
@@ -16,7 +17,7 @@ extern "C" char rts_reserved_filenames_1002b2b0[28];
 
 namespace {
 using Word = std::uint32_t;
-static_assert(sizeof(void*) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
 
 // The dispatcher writes the result and receives pointers to the caller's argument words.
 template<Word Command, unsigned ArgumentCount = 1>

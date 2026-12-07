@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "graphics/renderer_clone_methods.h"
 #include "track_model_grouping_node.h"
 
@@ -17,7 +18,7 @@ struct NodeMethods {
   decltype(&query_renderer_object_005d87f0) query;
   decltype(&pure_call_006c45d0) clone;
 };
-static_assert(sizeof(NodeMethods) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(NodeMethods) == 0x18), "");
 extern const NodeMethods child_node_table_006f760c;
 extern const NodeMethods grouping_node_table_006f7624;
 
@@ -140,8 +141,8 @@ const NodeMethods grouping_node_table_006f7624{
     query_renderer_object_005d87f0,   pure_call_006c45d0,
 };
 } // namespace
-static_assert(sizeof(child_node_table_006f760c) == 0x18);
-static_assert(sizeof(grouping_node_table_006f7624) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(child_node_table_006f760c) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(grouping_node_table_006f7624) == 0x18), "");
 
 } // namespace nr2003::server
 #pragma runtime_checks("", restore)

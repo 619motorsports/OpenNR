@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -73,17 +74,17 @@ struct ResourceNodeAllocatorStorage {
     ResourceNodeAllocator allocator;
 };
 
-static_assert(offsetof(ResourceNodeAllocatorStorage, allocator) == 0x18, "Node allocator offset");
+NR_ASSERT_LAYOUT_32((offsetof(ResourceNodeAllocatorStorage, allocator) == 0x18), "Node allocator offset");
 
-static_assert(sizeof(ResourceKey) == 8, "Resource key size");
-static_assert(sizeof(ResourceNodeBase) == 0x10, "Resource node base size");
-static_assert(sizeof(ResourceNode) == 0x18, "Resource node size");
-static_assert(offsetof(ResourceNode, key) == 0x10, "Resource node key offset");
-static_assert(offsetof(Resource, references) == 4, "Resource reference count offset");
-static_assert(offsetof(Resource, type) == 8, "Resource type offset");
-static_assert(sizeof(ResourceTree) == 0x14, "Resource tree size");
-static_assert(sizeof(ResourceManager) == 0x28, "Resource manager size");
-static_assert(offsetof(ResourceManager, by_name) == 0x14, "Resource name tree offset");
+NR_ASSERT_LAYOUT_32((sizeof(ResourceKey) == 8), "Resource key size");
+NR_ASSERT_LAYOUT_32((sizeof(ResourceNodeBase) == 0x10), "Resource node base size");
+NR_ASSERT_LAYOUT_32((sizeof(ResourceNode) == 0x18), "Resource node size");
+NR_ASSERT_LAYOUT_32((offsetof(ResourceNode, key) == 0x10), "Resource node key offset");
+NR_ASSERT_LAYOUT_32((offsetof(Resource, references) == 4), "Resource reference count offset");
+NR_ASSERT_LAYOUT_32((offsetof(Resource, type) == 8), "Resource type offset");
+NR_ASSERT_LAYOUT_32((sizeof(ResourceTree) == 0x14), "Resource tree size");
+NR_ASSERT_LAYOUT_32((sizeof(ResourceManager) == 0x28), "Resource manager size");
+NR_ASSERT_LAYOUT_32((offsetof(ResourceManager, by_name) == 0x14), "Resource name tree offset");
 
 extern ResourceManager* resource_manager_state_00f72930;
 extern ResourceNodeAllocatorStorage pointer_node_allocator_state_00fae760;

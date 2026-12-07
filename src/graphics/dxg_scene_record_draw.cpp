@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_scene_effect.h"
 #include "dxg_renderer_dispatch.h"
 
@@ -7,7 +8,7 @@
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 using Byte = std::uint8_t;
@@ -37,8 +38,8 @@ struct RecordVertex {
     Word diffuse = 0xffffffffu;
     float u, v;
 };
-static_assert(sizeof(RecordVertex) == 0x1c && offsetof(RecordVertex, diffuse) == 0x10 &&
-              offsetof(RecordVertex, u) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(RecordVertex) == 0x1c && offsetof(RecordVertex, diffuse) == 0x10 &&
+              offsetof(RecordVertex, u) == 0x14), "");
 
 // The texture callback runs after these shared vertices are filled and before they are copied.
 RecordVertex record_vertices_100aaf78[4]{};

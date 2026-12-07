@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #ifndef NR2003_EXTENDED_X87
 #error This unit requires the extended x87 compiler rule.
 #endif
@@ -8,7 +9,7 @@
 #include "recording_lifecycle.h"
 #include "session_transition.h"
 
-static_assert(sizeof(void *) == 4 && __LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr2003::network {
 

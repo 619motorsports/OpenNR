@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/crt_heap_startup.h"
 #include "core/game_server_view_selection.h"
 #include "core/native_protocol_key_string.h"
@@ -960,7 +961,7 @@ struct RawByteString {
   std::uint32_t len;
   std::uint32_t cap;
 };
-static_assert(sizeof(RawByteString) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(RawByteString) == 16), "");
 
 void raw_string_init(RawByteString *s) {
   s->allocator = 0;
@@ -1169,7 +1170,7 @@ struct BigInt {
   std::uint8_t negative;
   std::uint8_t pad[3];
 };
-static_assert(sizeof(BigInt) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(BigInt) == 0x20), "");
 
 void bigint_init(BigInt *b) {
   b->vtable = nullptr;

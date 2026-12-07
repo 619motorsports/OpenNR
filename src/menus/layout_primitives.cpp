@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "menus/layout_controls.h"
 #include "core/series_profiles.h"
 
@@ -13,7 +14,7 @@
 namespace nr2003::menus {
 namespace {
 typedef std::uint32_t StackWord __attribute__((__may_alias__));
-static_assert(sizeof(StackWord) == 4 && sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(StackWord) == 4 && sizeof(void*) == 4), "");
 }
 
 // Main 005FA970: keep the caller's source word as the scan destination.

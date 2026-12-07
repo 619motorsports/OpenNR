@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "main_model_render_preparation.h"
 #include "core/server_startup_data.h"
 #include "core/x87_trig.h"
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr2003::core {
 extern volatile float tire_sound_defaults_0074ca08[32];

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_frame.h"
 #include "track_path_geometry.h"
 #include "core/x87_integer.h"
@@ -13,8 +14,8 @@
 #if !defined(NR2003_EXTENDED_X87) || !defined(__clang__) || !defined(__i386__)
 #error The track frame requires its Clang i386 strict80 compiler rule.
 #endif
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_X87_80();
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 #if defined(NR2003_SERVER_TRACK_FRAME)
 namespace nr2003::server {
@@ -31,7 +32,7 @@ namespace nr2003::core {
 extern std::uint8_t main_zero_state_00761000[0x84f000];
 extern std::uint8_t track_frame_row_00b8faa0[];
 long double __cdecl distance_wrap_0051700a(std::uint32_t)
-    __asm__("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
+    NR_MSVC_ALIAS("?track_position_wrap_0051700a@core@nr2003@@YAXI@Z");
 
 // Main 00414B10 compares the extended sum to the other car's distance.
 bool compare_track_progress(const volatile float& left, const volatile float& right, const float& margin) {
@@ -75,7 +76,7 @@ struct RacelinePoint {
     float curvature;
     std::uint32_t other[5];
 };
-static_assert(sizeof(RacelinePoint) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(RacelinePoint) == 0x1c), "");
 
 using nr2003::core::binding_add_float;
 using nr2003::core::binding_load_float;
@@ -101,8 +102,8 @@ using nr2003::core::binding_subtract_float;
 struct PathDistanceRow {
     float weighted_distance, distance, speed, field_0c, curvature, lateral, divisor;
 };
-static_assert(sizeof(PathDistanceRow) == 0x1c && offsetof(PathDistanceRow, weighted_distance) == 0 &&
-              offsetof(PathDistanceRow, lateral) == 0x14 && offsetof(PathDistanceRow, divisor) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(PathDistanceRow) == 0x1c && offsetof(PathDistanceRow, weighted_distance) == 0 &&
+              offsetof(PathDistanceRow, lateral) == 0x14 && offsetof(PathDistanceRow, divisor) == 0x18), "");
 
 struct PathDistancePosition { float x, y, z; };
 struct PathDistanceFrame {
@@ -110,7 +111,7 @@ struct PathDistanceFrame {
     PathWord scratch[18];
     PathWord coordinate_hint;
 };
-static_assert(sizeof(PathDistanceFrame) == 0x58 && offsetof(PathDistanceFrame, coordinate_hint) == 0x54);
+NR_ASSERT_LAYOUT_32((sizeof(PathDistanceFrame) == 0x58 && offsetof(PathDistanceFrame, coordinate_hint) == 0x54), "");
 
 inline volatile PathDistanceRow& distance_row(std::uintptr_t path, PathWord row) {
     return *reinterpret_cast<volatile PathDistanceRow*>(path + row * sizeof(PathDistanceRow));
@@ -633,7 +634,7 @@ long double __cdecl crt_asin_006c6f60(long double input) {
                 std::uint64_t unused;
                 double result;
             };
-            static_assert(offsetof(MathError, result) == 0x18);
+            NR_ASSERT_LAYOUT_32((offsetof(MathError, result) == 0x18), "");
             MathError frame{error, "asin", argument, 0, static_cast<double>(input)};
             nr2003::core::crt_x87_error_dispatch_006d7209(0x0e, &frame, &control);
             input = frame.result;
@@ -904,7 +905,7 @@ using Word = std::uint32_t;
 Word __cdecl calculate_track_coordinates_words_005150fa(
     float*, float*, float*, float*, float*, float*, float*, float*, float*, float*, float*,
     Word, Word, Word)
-    __asm__("?calculate_track_coordinates_005150fa@physics@nr@@YAIPAM0000000000MMI@Z");
+    NR_MSVC_ALIAS("?calculate_track_coordinates_005150fa@physics@nr@@YAIPAM0000000000MMI@Z");
 }
 
 namespace {

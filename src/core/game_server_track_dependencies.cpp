@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_dependencies.h"
 #include "game_server_session_transition.h"
 #include "game_server_track_extended.h"
@@ -476,7 +477,7 @@ sample_switch_00520420(const void *switches, void *, Word, const void *) {
 
 // Alias the float-declared sample leaf to consume its ST0 return directly.
 long double __fastcall
-sample_switch_st0(const void *, void *, Word, const void *) __asm__(
+sample_switch_st0(const void *, void *, Word, const void *) NR_MSVC_ALIAS(
     "?sample_switch_00520420@server@nr2003@@YIMPBXPAXI0@Z");
 
 __declspec(noinline) void __fastcall
@@ -896,7 +897,7 @@ void write_track_target(Word offset, Word bits) {
 struct TrackTimingRow {
   float first, first_rate, target, second, second_rate, baseline;
 };
-static_assert(sizeof(TrackTimingRow) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(TrackTimingRow) == 0x18), "");
 
 // 0050EDF0 snapshots both coefficient words before rereading the active row
 // count.
@@ -1279,9 +1280,9 @@ __declspec(noinline) float __thiscall VehicleAuxiliarySwitches::sample_00520910(
 
 long double __thiscall main_auxiliary_sample_st0(
     VehicleAuxiliarySwitches *, Word,
-    const void *) __asm__("?sample_00520910@VehicleAuxiliarySwitches@core@"
+    const void *) NR_MSVC_ALIAS("?sample_00520910@VehicleAuxiliarySwitches@core@"
                           "nr2003@@QAEMIPBX@Z");
-long double __cdecl main_auxiliary_damage_scale_st0() __asm__(
+long double __cdecl main_auxiliary_damage_scale_st0() NR_MSVC_ALIAS(
     "?get_damage_scale_00547ec0@physics@nr@@YAMXZ");
 
 __declspec(noinline) void __thiscall VehicleAuxiliarySwitches::
@@ -1463,7 +1464,7 @@ alignas(8) const std::uint8_t server_damage_descriptors[] = {
     0x1b, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x1e, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-static_assert(sizeof(server_damage_descriptors) == 11 * 21);
+NR_ASSERT_LAYOUT_32((sizeof(server_damage_descriptors) == 11 * 21), "");
 
 // Server 00548270..0054829E. Each unaligned DWORD read precedes its store.
 __declspec(noinline) Word __cdecl read_damage_descriptor_vector_00548270(

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -23,14 +24,14 @@ struct ViewRegistryArray {
     std::uint32_t count, capacity, growth;
     void** values;
 };
-static_assert(sizeof(ViewRegistry) == 0x2428);
-static_assert(offsetof(ViewRegistry, resources) == 0x11);
-static_assert(offsetof(ViewRegistry, resource_count) == 0xC11);
-static_assert(offsetof(ViewRegistry, secondary) == 0xC15);
-static_assert(offsetof(ViewRegistry, secondary_count) == 0x1815);
-static_assert(offsetof(ViewRegistry, identities) == 0x1819);
-static_assert(offsetof(ViewRegistry, identity_count) == 0x2419);
-static_assert(sizeof(ViewRegistryArray) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(ViewRegistry) == 0x2428), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewRegistry, resources) == 0x11), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewRegistry, resource_count) == 0xC11), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewRegistry, secondary) == 0xC15), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewRegistry, secondary_count) == 0x1815), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewRegistry, identities) == 0x1819), "");
+NR_ASSERT_LAYOUT_32((offsetof(ViewRegistry, identity_count) == 0x2419), "");
+NR_ASSERT_LAYOUT_32((sizeof(ViewRegistryArray) == 16), "");
 
 template <auto Allocate>
 ViewRegistry* initialize_registry_fields(ViewRegistry* registry, ViewRegistryArray*& array) {

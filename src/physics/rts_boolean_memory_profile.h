@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_profile_construction.h"
 #include "rts_custom_memory.h"
@@ -12,10 +13,10 @@ struct RtsBooleanProfile {
     std::uint8_t current_value;
 };
 #pragma pack(pop)
-static_assert(sizeof(RtsBooleanProfile) == 40);
-static_assert(offsetof(RtsBooleanProfile, destination) == 0x22);
-static_assert(offsetof(RtsBooleanProfile, default_value) == 0x26);
-static_assert(offsetof(RtsBooleanProfile, current_value) == 0x27);
+NR_ASSERT_LAYOUT_32((sizeof(RtsBooleanProfile) == 40), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsBooleanProfile, destination) == 0x22), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsBooleanProfile, default_value) == 0x26), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsBooleanProfile, current_value) == 0x27), "");
 extern RtsBooleanProfile rts_statistics_profile_1003df30;
 extern std::uint8_t rts_memory_report_peak_10045120[1];
 extern char rts_statistics_description_1002b54c[32];

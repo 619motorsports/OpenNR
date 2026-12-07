@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "profile_series.h"
 
 #include "series_flag.h"
@@ -23,7 +24,7 @@ namespace {
 
 char *profile_car_filename_row(std::int32_t slot, std::int32_t index) {
   constexpr auto filenames = 0x00896d98u - 0x00761000u;
-  static_assert(filenames + 0x400 <= sizeof main_zero_state_00761000);
+  NR_ASSERT_LAYOUT_32((filenames + 0x400 <= sizeof main_zero_state_00761000), "");
   const auto row = static_cast<std::uint32_t>(slot) * 16u +
                    static_cast<std::uint32_t>(index);
   const auto bank =
@@ -43,7 +44,7 @@ const char *__cdecl cars_directory_004fe250() { return "cars"; }
 __declspec(noinline) const char *__cdecl
 profile_car_filename_00445590(std::int32_t slot, std::int32_t index) {
   constexpr auto missing_name = 0x00898785u - 0x00761000u;
-  static_assert(missing_name < sizeof main_zero_state_00761000);
+  NR_ASSERT_LAYOUT_32((missing_name < sizeof main_zero_state_00761000), "");
 
   if (index < 0)
     index = selected_series_0056c040();
@@ -104,7 +105,7 @@ select_profile_car_004455e0(std::int32_t slot, const char *name,
   if ((index < 0 || index == selected_series_0056c040()) && length < 0x20) {
     copy_profile_car_filename(
         profile_car_filename_row(slot, selected_series_0056c040()), source);
-    static_assert(0x00897918 + sizeof(ProfileCar) == 0x00897ac3);
+    NR_ASSERT_LAYOUT_32((0x00897918 + sizeof(ProfileCar) == 0x00897ac3), "");
     const auto record =
         reinterpret_cast<std::uintptr_t>(&profile_car_00897918) +
         static_cast<std::uint32_t>(slot) * sizeof(ProfileCar);

@@ -73,11 +73,9 @@ std::uint64_t __cdecl expected_task_wake_005f7ff0() {
 // === src/core/game_background_control.cpp ===
 namespace nr2003::core {
 
-// 005676F0. FSTCW waits for pending x87 exceptions.
+// 005676F0. Portable floating-point control word query.
 std::uint32_t __cdecl game_control_word_005676f0() {
-    std::uint16_t control;
-    __asm fstcw control
-    return control;
+    return static_cast<std::uint32_t>(_control87(0, 0));
 }
 
 // 00567704. Clear FP exceptions and update both x87 CW and SSE2 MXCSR so

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "startup_video.h"
 
 #include <cstddef>
@@ -22,8 +23,8 @@ std::int32_t sleep_compensation;
 std::int32_t frequency_ready;
 LARGE_INTEGER counter_frequency = {{1000, 0}};
 
-static_assert(offsetof(WINDOWPOS, x) == 8 && offsetof(WINDOWPOS, y) == 12);
-static_assert(offsetof(WINDOWPOS, flags) == 24);
+NR_ASSERT_LAYOUT_32((offsetof(WINDOWPOS, x) == 8 && offsetof(WINDOWPOS, y) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(WINDOWPOS, flags) == 24), "");
 
 // Server 004E7C30.
 bool __cdecl draw_startup_video_frame(StartupBinkMovie* movie, StartupBinkBuffer* buffer) {

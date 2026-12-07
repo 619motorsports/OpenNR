@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_profile_locale.h"
 #include "rts_profile_locale_wrappers.h"
 #include "rts_profile_native_error.h"
@@ -8,8 +9,8 @@
 namespace nr::physics {
 
 
-static_assert(sizeof(CRITICAL_SECTION) == 24, "Original native lock span");
-static_assert(sizeof(rts_profile_lock_table_1002cae0) == 192, "Original native lock table span");
+NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 24), "Original native lock span");
+NR_ASSERT_LAYOUT_32((sizeof(rts_profile_lock_table_1002cae0) == 192), "Original native lock table span");
 
 // RTS 10023769..100238A0, including both public mode-home updates.
 std::int32_t __cdecl rts_getlocaleinfo_10023769(std::int32_t, std::uint32_t, std::uint32_t, void*) {

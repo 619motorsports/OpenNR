@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "ogl_texture_interface.h"
 #include <Windows.h>
@@ -13,11 +14,11 @@ struct OglPoolStorage { std::uint8_t bytes[0x40]; };
 #pragma pack(push, 1)
 struct OglPoolInitialState { std::uint32_t words[6]; std::uint8_t flag; };
 #pragma pack(pop)
-static_assert(sizeof(OglRendererStorage) == 0x6F7);
-static_assert(sizeof(OglPoolStorage) == 0x40);
-static_assert(sizeof(OglPoolInitialState) == 25);
-static_assert(sizeof(CRITICAL_SECTION) == 24);
-static_assert(sizeof(HWND) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(OglRendererStorage) == 0x6F7), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglPoolStorage) == 0x40), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglPoolInitialState) == 25), "");
+NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 24), "");
+NR_ASSERT_LAYOUT_32((sizeof(HWND) == 4), "");
 
 struct OglSceneMatrixBank;
 using OglSceneMatrixDelete = OglSceneMatrixBank* (__fastcall*)(OglSceneMatrixBank*, void*, std::uint32_t);
@@ -39,9 +40,9 @@ struct OglSceneMatrixBank {
         state1007aea4 = 0;
     }
 };
-static_assert(offsetof(OglSceneMatrixBank, matrices) == 8);
-static_assert(offsetof(OglSceneMatrixBank, state1007aea2) == 0x81a);
-static_assert(sizeof(OglSceneMatrixBank) == 0x820);
+NR_ASSERT_LAYOUT_32((offsetof(OglSceneMatrixBank, matrices) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglSceneMatrixBank, state1007aea2) == 0x81a), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglSceneMatrixBank) == 0x820), "");
 
 // Only individual field accesses and the actual allocations prove these records.
 template<class T> T ogl_module_field(const void* object, std::size_t offset) {

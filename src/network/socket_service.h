@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "socket_packets.h"
 
@@ -32,8 +33,8 @@ struct SocketAddressList {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(SocketAddressEntry) == 0x12, "Socket address stride");
-static_assert(offsetof(SocketAddressList, entries) == 8, "Socket address list offset");
+NR_ASSERT_LAYOUT_32((sizeof(SocketAddressEntry) == 0x12), "Socket address stride");
+NR_ASSERT_LAYOUT_32((offsetof(SocketAddressList, entries) == 8), "Socket address list offset");
 
 int __cdecl open_socket_list_005c6d40(SocketAddressList*);
 int __cdecl open_socket_005c6dd0(SOCKET*, SocketAddressEntry*);

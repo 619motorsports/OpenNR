@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_control_services.h"
 #include "../runtime/rts_startup.h"
 
@@ -5,16 +6,16 @@
 #include <new>
 
 namespace nr::graphics {
-static_assert(sizeof(void*) == 4 && sizeof(float) == 4);
-static_assert(sizeof(RendservRefCounted) == 8 && offsetof(RendservRefCounted, references) == 4);
-static_assert(offsetof(RendservControlEmbedded, flag) == 0x18);
-static_assert(offsetof(RendservControlRate, word_04) == 4 && offsetof(RendservControlRate, word_08) == 8);
-static_assert(sizeof(RendservControlService) == 0x40 && offsetof(RendservControlService, root) == 0);
-static_assert(offsetof(RendservControlService, secondary_table) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(float) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendservRefCounted) == 8 && offsetof(RendservRefCounted, references) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservControlEmbedded, flag) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservControlRate, word_04) == 4 && offsetof(RendservControlRate, word_08) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendservControlService) == 0x40 && offsetof(RendservControlService, root) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservControlService, secondary_table) == 8 &&
               offsetof(RendservControlService, word_0c) == 0xc &&
               offsetof(RendservControlService, embedded) == 0x10 &&
               offsetof(RendservControlService, inner) == 0x2c &&
-              offsetof(RendservControlService, rate) == 0x34);
+              offsetof(RendservControlService, rate) == 0x34), "");
 
 extern "C" {
 void __cdecl rendserv_pure_call_10029160();

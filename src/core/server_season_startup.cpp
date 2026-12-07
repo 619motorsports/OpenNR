@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "server_season_startup.h"
 
 #include "crt_error_text.h"
@@ -190,7 +191,7 @@ template <std::size_t Length> constexpr auto string_table() {
     decltype(&Methods::initialize) initialize;
     decltype(&Methods::reset) reset;
   };
-  static_assert(sizeof(Table) == 0x34);
+  NR_ASSERT_LAYOUT_32((sizeof(Table) == 0x34), "");
   return Table{delete_profile<SeasonStringProfile<Length>>,
                server_season_initialize_005cf7d6,
                server_season_uninitialize_005cf7d0,
@@ -252,8 +253,8 @@ struct FloatProfile {
   float default_value, current_value;
 };
 #pragma pack(pop)
-static_assert(sizeof(FloatProfile) == 0x2e &&
-              offsetof(FloatProfile, current_value) == 0x2a);
+NR_ASSERT_LAYOUT_32((sizeof(FloatProfile) == 0x2e &&
+              offsetof(FloatProfile, current_value) == 0x2a), "");
 
 // The fixed floating conversions of 006C45D9 share token extraction.
 int scan_profile_float(const char *text, void *destination,
@@ -332,14 +333,14 @@ const void *const float_table_006ec6e8[13] = {
     reinterpret_cast<const void *>(found_on_command_line_00401180),
     reinterpret_cast<const void *>(core::single_initialize_float),
     reinterpret_cast<const void *>(core::single_reset_float)};
-static_assert(sizeof(float_table_006ec6e8) == 0x34);
-static_assert(sizeof(name_table_006eb8a4) == 0x34);
-static_assert(sizeof(track_table_006ee59c) == 0x34);
-static_assert(sizeof(event_name_table_006f5804) == 0x34);
-static_assert(sizeof(short_string_table_006ed430) == 0x34);
-static_assert(sizeof(race_name_table_006f1418) == 0x34);
-static_assert(sizeof(integer_table_006eb710) == 0x34);
-static_assert(sizeof(bool_table_006ec680) == 0x34);
+NR_ASSERT_LAYOUT_32((sizeof(float_table_006ec6e8) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(name_table_006eb8a4) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(track_table_006ee59c) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(event_name_table_006f5804) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(short_string_table_006ed430) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(race_name_table_006f1418) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(integer_table_006eb710) == 0x34), "");
+NR_ASSERT_LAYOUT_32((sizeof(bool_table_006ec680) == 0x34), "");
 
 void destroy_bank_profile(Base &profile) {
   server_season_destroy_005cf7e2(&profile, nullptr);
@@ -367,7 +368,7 @@ void start_bool_profiles() {
                      Bit>();
 }
 
-static_assert(sizeof(core::BoundedStringProfile<64>) == 0xa6);
+NR_ASSERT_LAYOUT_32((sizeof(core::BoundedStringProfile<64>) == 0xa6), "");
 
 template <std::size_t Records, std::size_t Guard, std::size_t Count,
           std::uint8_t Bit>
@@ -442,8 +443,8 @@ void __cdecl destroy_roof_flap_profile_004101b0() {
 using RendererNameProfile =
     core::BoundedStringProfile<sizeof renderer_filename_0072b6f8>;
 constexpr auto renderer_profile_offset = 0x00893f60u - 0x00760000u;
-static_assert(renderer_profile_offset + sizeof(RendererNameProfile) <=
-              sizeof server_zero_state_00760000);
+NR_ASSERT_LAYOUT_32((renderer_profile_offset + sizeof(RendererNameProfile) <=
+              sizeof server_zero_state_00760000), "");
 
 RendererNameProfile &renderer_name_profile() {
   return *reinterpret_cast<RendererNameProfile *>(server_zero_state_00760000 +

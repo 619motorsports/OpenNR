@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_renderer_state.h"
 #include "rendserv_viewport_draw.h"
 #include "../runtime/rts_startup.h"
@@ -192,7 +193,7 @@ struct DriverNames {
     volatile std::uint32_t count;
     volatile char names[16][0x80];
 };
-static_assert(sizeof(DriverNames) == 0x810 && offsetof(DriverNames, names) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(DriverNames) == 0x810 && offsetof(DriverNames, names) == 0x10), "");
 
 const volatile char* __fastcall get_driver_name_1000a2f0(
     const DriverNames* names, void*, std::uint32_t index) {

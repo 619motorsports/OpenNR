@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_native_float_startup.h"
 #include "rts_profile_native_error.h"
@@ -22,12 +23,12 @@ struct RtsDecimalDigits {
 };
 #pragma pack(pop)
 struct RtsFloatDescriptor { std::int32_t fields[6]; };
-static_assert(sizeof(RtsStrflt) == 16 && offsetof(RtsStrflt, digits) == 12);
-static_assert(sizeof(RtsExtended10) == 10 && sizeof(RtsExtended12) == 12);
-static_assert(sizeof(RtsExtendedSlot) == 12);
-static_assert(sizeof(RtsDecimalDigits) == 28 && offsetof(RtsDecimalDigits, digit_count) == 3 &&
-              offsetof(RtsDecimalDigits, digits) == 4);
-static_assert(sizeof(RtsFloatDescriptor) == 24);
+NR_ASSERT_LAYOUT_32((sizeof(RtsStrflt) == 16 && offsetof(RtsStrflt, digits) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(RtsExtended10) == 10 && sizeof(RtsExtended12) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(RtsExtendedSlot) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(RtsDecimalDigits) == 28 && offsetof(RtsDecimalDigits, digit_count) == 3 &&
+              offsetof(RtsDecimalDigits, digits) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(RtsFloatDescriptor) == 24), "");
 
 extern std::uint32_t rts_decimal_point_1002c840;
 extern const double rts_float_zero_100255f0;

@@ -1,14 +1,15 @@
+#include "../platform/msvc_alias.h"
 #include "config_crt_data.h"
 
 #include <cstddef>
 #include <windows.h>
 
 namespace nr2003::menus::config {
-static_assert(sizeof(void*) == 4 && sizeof(WCHAR) == 2);
-static_assert(sizeof(CRITICAL_SECTION) == 24 && alignof(CRITICAL_SECTION) == 4);
-static_assert(sizeof(CrtErrorEntry) == 8 && offsetof(CrtErrorEntry, text) == 4);
-static_assert(sizeof(CrtOldPage) == 8 && offsetof(CrtOldRegion, pages) == 24);
-static_assert(sizeof(CrtOldRegion) == 0x2020);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(WCHAR) == 2), "");
+NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 24 && alignof(CRITICAL_SECTION) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(CrtErrorEntry) == 8 && offsetof(CrtErrorEntry, text) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(CrtOldPage) == 8 && offsetof(CrtOldRegion, pages) == 24), "");
+NR_ASSERT_LAYOUT_32((sizeof(CrtOldRegion) == 0x2020), "");
 
 extern CRITICAL_SECTION crt_lock_storage_00446d48;
 extern CRITICAL_SECTION crt_lock_storage_00446d60;

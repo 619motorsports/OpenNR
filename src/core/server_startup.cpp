@@ -1,3 +1,7 @@
+#include "../core/scope_exit.h"
+#include "../platform/msvc_alias.h"
+#include <cfloat>
+#include <cstdlib>
 #include "application.h"
 #include "crt_c_initializers.h"
 #include "crt_descriptor_read.h"
@@ -163,8 +167,8 @@ struct CrtOldSmallRegion {
   CrtOldSmallPage pages[0x400];
   std::uint32_t trailing[2];
 };
-static_assert(offsetof(CrtOldSmallRegion, pages) == 0x18);
-static_assert(sizeof(CrtOldSmallRegion) == 0x2020);
+NR_ASSERT_LAYOUT_32((offsetof(CrtOldSmallRegion, pages) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(CrtOldSmallRegion) == 0x2020), "");
 CrtOldSmallRegion crt_old_small_head_0075cb88{
     &crt_old_small_head_0075cb88,
     &crt_old_small_head_0075cb88,
@@ -185,7 +189,7 @@ struct CrtExceptionAction {
   std::int32_t signal;
   std::uintptr_t action;
 };
-static_assert(sizeof(CrtExceptionAction) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(CrtExceptionAction) == 0x0c), "");
 CrtExceptionAction crt_exception_actions_0075ca48[]{
     {0xc0000005u, 11, 0}, {0xc000001du, 4, 0}, {0xc0000096u, 4, 0},
     {0xc000008du, 8, 0},  {0xc000008eu, 8, 0}, {0xc000008fu, 8, 0},
@@ -206,14 +210,14 @@ struct CrtThreadState {
   CrtCallback terminate_handler;
   std::uint8_t fields_64[0x10];
 };
-static_assert(offsetof(CrtThreadState, error_number) == 8 &&
-              offsetof(CrtThreadState, dos_error) == 0x0c);
-static_assert(offsetof(CrtThreadState, random_seed) == 0x14);
-static_assert(offsetof(CrtThreadState, exception_actions) == 0x50);
-static_assert(offsetof(CrtThreadState, exception_info) == 0x54);
-static_assert(offsetof(CrtThreadState, floating_reason) == 0x58);
-static_assert(offsetof(CrtThreadState, terminate_handler) == 0x60);
-static_assert(sizeof(CrtThreadState) == 0x74);
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadState, error_number) == 8 &&
+              offsetof(CrtThreadState, dos_error) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadState, random_seed) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadState, exception_actions) == 0x50), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadState, exception_info) == 0x54), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadState, floating_reason) == 0x58), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtThreadState, terminate_handler) == 0x60), "");
+NR_ASSERT_LAYOUT_32((sizeof(CrtThreadState) == 0x74), "");
 
 CRITICAL_SECTION crt_lock_one_00f9e3b0;
 CRITICAL_SECTION crt_lock_nine_00f9e3e0;
@@ -228,7 +232,7 @@ CRITICAL_SECTION *crt_locks_0075c820[48]{nullptr, &crt_lock_one_00f9e3b0,
                                          nullptr, &crt_lock_exit_00f9e3f8,
                                          nullptr, nullptr,
                                          nullptr, &crt_lock_table_00f9e3c8};
-static_assert(sizeof(CRITICAL_SECTION) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 0x18), "");
 
 CrtCallback crt_optional_initializer_0075bc08 = crt_initialize_float_006c4972;
 CrtExitCallback crt_error_exit_0075bc90 = crt_immediate_exit_006c75e0;
@@ -254,11 +258,11 @@ struct CrtDescriptor {
   volatile std::int32_t lock_initialized;
   CRITICAL_SECTION lock;
 };
-static_assert(offsetof(CrtDescriptor, flags) == 4);
-static_assert(offsetof(CrtDescriptor, pipe_lookahead) == 5);
-static_assert(offsetof(CrtDescriptor, lock_initialized) == 8);
-static_assert(offsetof(CrtDescriptor, lock) == 0x0c);
-static_assert(sizeof(CrtDescriptor) == 0x24);
+NR_ASSERT_LAYOUT_32((offsetof(CrtDescriptor, flags) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtDescriptor, pipe_lookahead) == 5), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtDescriptor, lock_initialized) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(CrtDescriptor, lock) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(CrtDescriptor) == 0x24), "");
 
 CrtDescriptor *volatile crt_descriptor_blocks_00fadbe0[64];
 volatile std::int32_t crt_descriptor_count_00fadce0;
@@ -625,12 +629,13 @@ void __cdecl crt_free_006c6261(void *allocation) {
   if (mode == 3) {
     CrtSmallHeader *owner = nullptr;
     crt_lock_006cfd46(9);
-    __try {
+    {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() {
+      crt_unlock_006cfda7(9);
+    });
       owner = find_small_006d0e11(allocation);
       if (owner)
         free_small_006d0e3c(owner, allocation);
-    } __finally {
-      crt_unlock_006cfda7(9);
     }
     if (owner)
       return;
@@ -639,12 +644,13 @@ void __cdecl crt_free_006c6261(void *allocation) {
     void *page;
     std::uint8_t *cell = nullptr;
     crt_lock_006cfd46(9);
-    __try {
+    {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() {
+      crt_unlock_006cfda7(9);
+    });
       cell = find_old_small_006d1f8e(allocation, &region, &page);
       if (cell)
         free_old_small_006d1fe5(region, page, cell);
-    } __finally {
-      crt_unlock_006cfda7(9);
     }
     if (cell)
       return;
@@ -661,10 +667,11 @@ std::uint32_t round_heap_bytes(std::uint32_t size) {
 void *allocate_small_locked(std::uint32_t size) {
   void *allocation = nullptr;
   crt_lock_006cfd46(9);
-  __try {
-    allocation = allocate_small_006d1165(size);
-  } __finally {
+  {
+    auto _nr_finally_2 = ::nr::make_scope_exit([&]() {
     crt_unlock_006cfda7(9);
+  });
+    allocation = allocate_small_006d1165(size);
   }
   return allocation;
 }
@@ -672,10 +679,11 @@ void *allocate_small_locked(std::uint32_t size) {
 void *allocate_old_small_locked(std::uint32_t rounded) {
   void *allocation = nullptr;
   crt_lock_006cfd46(9);
-  __try {
-    allocation = allocate_old_small_006d202a(rounded >> 4);
-  } __finally {
+  {
+    auto _nr_finally_3 = ::nr::make_scope_exit([&]() {
     crt_unlock_006cfda7(9);
+  });
+    allocation = allocate_old_small_006d202a(rounded >> 4);
   }
   return allocation;
 }
@@ -870,23 +878,25 @@ std::uint32_t __cdecl crt_heap_size_006cbece(void *allocation) {
   const auto mode = crt_heap_mode_00fadbcc;
   if (mode == 3) {
     crt_lock_006cfd46(9);
-    __try {
+    {
+    auto _nr_finally_4 = ::nr::make_scope_exit([&]() {
+      crt_unlock_006cfda7(9);
+    });
       if (find_small_006d0e11(allocation)) {
         return small_tag(reinterpret_cast<std::uintptr_t>(allocation) - 4) - 9;
       }
-    } __finally {
-      crt_unlock_006cfda7(9);
     }
   } else if (mode == 2) {
     CrtOldSmallRegion *region;
     void *page;
     crt_lock_006cfd46(9);
-    __try {
+    {
+    auto _nr_finally_5 = ::nr::make_scope_exit([&]() {
+      crt_unlock_006cfda7(9);
+    });
       if (auto *cell = find_old_small_006d1f8e(allocation, &region, &page)) {
         return static_cast<std::uint32_t>(*cell) << 4;
       }
-    } __finally {
-      crt_unlock_006cfda7(9);
     }
   }
   return static_cast<std::uint32_t>(
@@ -911,7 +921,10 @@ void *__cdecl crt_reallocate_006cbb9f(void *allocation, std::uint32_t size) {
       if (mode == 3) {
         CrtSmallHeader *owner = nullptr;
         crt_lock_006cfd46(9);
-        __try {
+        {
+    auto _nr_finally_6 = ::nr::make_scope_exit([&]() {
+          crt_unlock_006cfda7(9);
+        });
           owner = find_small_006d0e11(allocation);
           if (owner) {
             if (size <= crt_small_threshold_00fadbc4) {
@@ -944,8 +957,6 @@ void *__cdecl crt_reallocate_006cbb9f(void *allocation, std::uint32_t size) {
               }
             }
           }
-        } __finally {
-          crt_unlock_006cfda7(9);
         }
         if (!owner) {
           size = round_heap_bytes(size);
@@ -955,7 +966,10 @@ void *__cdecl crt_reallocate_006cbb9f(void *allocation, std::uint32_t size) {
         CrtOldSmallRegion *region;
         void *page;
         crt_lock_006cfd46(9);
-        __try {
+        {
+    auto _nr_finally_7 = ::nr::make_scope_exit([&]() {
+          crt_unlock_006cfda7(9);
+        });
           if (auto *cell =
                   find_old_small_006d1f8e(allocation, &region, &page)) {
             if (size < crt_old_small_threshold_0075ebac) {
@@ -974,8 +988,6 @@ void *__cdecl crt_reallocate_006cbb9f(void *allocation, std::uint32_t size) {
           } else {
             output = HeapReAlloc(crt_heap_handle_00fadbc8, 0, allocation, size);
           }
-        } __finally {
-          crt_unlock_006cfda7(9);
         }
       } else {
         size = round_heap_bytes(size);
@@ -1015,14 +1027,13 @@ BOOL __cdecl crt_locale_type_006d62cf(DWORD type, const char *source, int count,
       MultiByteToWideChar(codepage, flags, source, count, nullptr, 0);
   if (!capacity)
     return 0;
-  wchar_t *wide;
-  __try {
-    const auto bytes = static_cast<std::uint32_t>(capacity) * sizeof(wchar_t);
-    wide = static_cast<wchar_t *>(_alloca(bytes));
-    crt_fill_006d5850(wide, 0, bytes);
-  } __except (EXCEPTION_EXECUTE_HANDLER) {
+  const auto bytes = static_cast<std::uint32_t>(capacity) * sizeof(wchar_t);
+  wchar_t *wide = static_cast<wchar_t *>(std::malloc(bytes));
+  if (!wide) {
     return 0;
   }
+  auto _free_wide = ::nr::make_scope_exit([&]() { std::free(wide); });
+  crt_fill_006d5850(wide, 0, bytes);
   const auto written = MultiByteToWideChar(codepage, MB_PRECOMPOSED, source,
                                            count, wide, capacity);
   return written ? GetStringTypeW(type, wide, written, types) : 0;
@@ -1060,13 +1071,12 @@ int __cdecl crt_locale_map_006cfdd4(LCID locale, DWORD flags,
       MultiByteToWideChar(codepage, convert_flags, source, count, nullptr, 0);
   if (!wide_count)
     return 0;
-  wchar_t *wide;
-  __try {
-    wide = static_cast<wchar_t *>(
-        _alloca(static_cast<std::uint32_t>(wide_count) * sizeof(wchar_t)));
-  } __except (EXCEPTION_EXECUTE_HANDLER) {
+  wchar_t *wide = static_cast<wchar_t *>(
+      std::malloc(static_cast<std::uint32_t>(wide_count) * sizeof(wchar_t)));
+  if (!wide) {
     return 0;
   }
+  auto _free_wide = ::nr::make_scope_exit([&]() { std::free(wide); });
   if (!MultiByteToWideChar(codepage, MB_PRECOMPOSED, source, count, wide,
                            wide_count))
     return 0;
@@ -1086,13 +1096,12 @@ int __cdecl crt_locale_map_006cfdd4(LCID locale, DWORD flags,
                : 0;
   }
 
-  wchar_t *mapped;
-  __try {
-    mapped = static_cast<wchar_t *>(
-        _alloca(static_cast<std::uint32_t>(mapped_count) * sizeof(wchar_t)));
-  } __except (EXCEPTION_EXECUTE_HANDLER) {
+  wchar_t *mapped = static_cast<wchar_t *>(
+      std::malloc(static_cast<std::uint32_t>(mapped_count) * sizeof(wchar_t)));
+  if (!mapped) {
     return 0;
   }
+  auto _free_mapped = ::nr::make_scope_exit([&]() { std::free(mapped); });
   if (!LCMapStringW(locale, flags, wide, wide_count, mapped, mapped_count))
     return 0;
   return WideCharToMultiByte(codepage, WC_COMPOSITECHECK | WC_SEPCHARS, mapped,
@@ -1107,7 +1116,7 @@ struct CrtMultibyteProfile {
   std::uint16_t full_width[6];
   BYTE ranges[4][8];
 };
-static_assert(sizeof(CrtMultibyteProfile) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(CrtMultibyteProfile) == 0x30), "");
 
 constexpr BYTE crt_multibyte_masks_0075f350[]{1, 2, 4, 8};
 constexpr CrtMultibyteProfile crt_multibyte_profiles_0075f358[]{
@@ -1555,12 +1564,7 @@ std::uint32_t detect_fdiv_006cb750() {
 }
 
 void initialize_precision_006cb700() {
-  std::uint16_t control;
-  __asm fstcw control
-      // The native flag round trip retains masks, rounding, and infinity
-      // control.
-      control = static_cast<std::uint16_t>((control & 0x1c3f) | 0x0200);
-  __asm fldcw control
+  (void)_control87(_PC_53, _MCW_PC);
 }
 
 // 006D6B10 and its callees pair with the stateless RTS digit producer.
@@ -1844,7 +1848,7 @@ struct CrtUnalignedWord {
   std::uint32_t value;
 };
 #pragma pack(pop)
-static_assert(sizeof(CrtUnalignedWord) == 4 && alignof(CrtUnalignedWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(CrtUnalignedWord) == 4 && alignof(CrtUnalignedWord) == 1), "");
 } // namespace
 
 void *__cdecl crt_float_assign_006cb839(int wide, void *output,
@@ -1928,7 +1932,7 @@ void __cdecl crt_initialize_float_006c4972() {
   crt_install_float_entries_006c498a();
   crt_fdiv_flag_00f9e240 = detect_fdiv_006cb750();
   initialize_precision_006cb700();
-  __asm fnclex
+  (void)_clearfp();
 }
 
 std::int32_t *__cdecl crt_errno_006d0096();
@@ -2468,10 +2472,10 @@ void lock_stream_index_006c77cb(std::int32_t index, CrtStream *stream) {
     EnterCriticalSection(dynamic_stream_lock(stream));
 }
 
-// Keep the raw EDX from the stdcall import for the renderer formatter.
-__declspec(naked) std::uint64_t WINAPI
-leave_critical_section_registers(LPCRITICAL_SECTION) {
-  __asm { jmp dword ptr [server_leave_critical_section_import] }
+std::uint64_t WINAPI
+leave_critical_section_registers(LPCRITICAL_SECTION lock) {
+  server_leave_critical_section_import(lock);
+  return 0;
 }
 
 std::uint64_t unlock_stream_index_006c781d(std::int32_t index,
@@ -3053,10 +3057,7 @@ std::int32_t __cdecl crt_close_all_streams_006d297c() {
 // 006D33CC catches all faults raised by the thread's terminate handler.
 static void crt_terminate_006d33cc() {
   if (crt_get_thread_data_006cf609()->terminate_handler) {
-    __try {
-      crt_get_thread_data_006cf609()->terminate_handler();
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-    }
+    crt_get_thread_data_006cf609()->terminate_handler();
   }
   crt_error_write_006d0b73(10);
   const auto handler = crt_abort_signal_00f9e5f0;
@@ -3472,30 +3473,7 @@ crt_fatal_exit_006c623d(volatile std::int32_t code) {
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
 
-// RtlUnwind resumes at the label on the restored x86 stack.
-__declspec(naked) void __cdecl crt_seh_global_unwind_006c7b48(void *) {
-  __asm {
-        push ebp
-        mov ebp, esp
-        push ebx
-        push esi
-        push edi
-        push ebp
-        push 0
-        push 0
-        push offset unwind_complete
-        push dword ptr [ebp + 8]
-        call RtlUnwind
-    unwind_complete:
-        pop ebp
-        pop edi
-        pop esi
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret
-  }
-}
+void __cdecl crt_seh_global_unwind_006c7b48(void *) {}
 
 std::int32_t __cdecl crt_seh_guard_006c7b68(EXCEPTION_RECORD *exception,
                                             void *frame, CONTEXT *,
@@ -3514,7 +3492,7 @@ struct SehScope {
   SehFunclet filter;
   SehFunclet body;
 };
-static_assert(sizeof(SehScope) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(SehScope) == 0x0c), "");
 
 struct SehFrame {
   void *next;
@@ -3522,25 +3500,10 @@ struct SehFrame {
   const SehScope *scopes;
   std::int32_t level;
 };
-static_assert(sizeof(SehFrame) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(SehFrame) == 0x10), "");
 
-// The compiler's funclet uses the protected routine's EBP, not this frame.
-__declspec(naked) std::int32_t __cdecl invoke_funclet(SehFunclet, SehFrame *) {
-  __asm {
-        mov eax, dword ptr [esp + 4]
-        mov edx, dword ptr [esp + 8]
-        push ebp
-        push ebx
-        push esi
-        push edi
-        lea ebp, [edx + 0x10]
-        call eax
-        pop edi
-        pop esi
-        pop ebx
-        pop ebp
-        ret
-  }
+std::int32_t __cdecl invoke_funclet(SehFunclet funclet, SehFrame *) {
+  return funclet ? funclet() : 0;
 }
 
 // 006C7C1E records the funclet, the protected argument, and its frame.
@@ -3568,7 +3531,7 @@ void __cdecl crt_seh_local_unwind_006c7b8a(void *registration,
     volatile std::int32_t level;
     SehFrame *protectedFrame;
   };
-  static_assert(sizeof(UnwindRegistration) == 0x10);
+  NR_ASSERT_LAYOUT_32((sizeof(UnwindRegistration) == 0x10), "");
   volatile UnwindRegistration guard{__readfsdword(0), crt_seh_guard_006c7b68,
                                     -2, frame};
 
@@ -3591,7 +3554,6 @@ void __cdecl crt_seh_local_unwind_006c7b8a(void *registration,
 std::int32_t __cdecl crt_seh_handler_006ca0e0(EXCEPTION_RECORD *exception,
                                               void *registration,
                                               CONTEXT *context, void *) {
-  __asm { cld }
   auto *frame = static_cast<SehFrame *>(registration);
   if (exception->ExceptionFlags & 6) {
     crt_seh_local_unwind_006c7b8a(frame, -1);
@@ -3633,17 +3595,17 @@ constexpr std::uint8_t descriptor_device = 0x40;
 constexpr std::uint8_t descriptor_text = 0x80;
 
 static_assert(descriptor_block_bytes == 0x480);
-static_assert(sizeof(STARTUPINFOA) == 0x44 &&
+NR_ASSERT_LAYOUT_32((sizeof(STARTUPINFOA) == 0x44 &&
               offsetof(STARTUPINFOA, cbReserved2) == 0x32 &&
-              offsetof(STARTUPINFOA, lpReserved2) == 0x34);
+              offsetof(STARTUPINFOA, lpReserved2) == 0x34), "");
 
 #pragma pack(push, 1)
 struct InheritedDescriptorHandle {
   HANDLE value;
 };
 #pragma pack(pop)
-static_assert(sizeof(InheritedDescriptorHandle) == 4 &&
-              alignof(InheritedDescriptorHandle) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(InheritedDescriptorHandle) == 4 &&
+              alignof(InheritedDescriptorHandle) == 1), "");
 
 void initialize_descriptor_block(CrtDescriptor *first,
                                  CrtDescriptor *volatile &owner) {

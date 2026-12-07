@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_fields.h"
 
 #include <cmath>
@@ -15,7 +16,7 @@
 #error The material initializer requires the selected Clang i686 x87 profile.
 #endif
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 #endif
 
 #if defined(NR2003_EXTENDED_X87) && defined(NR2003_SERVER_FOREGROUND)

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "audio_backend_dispatch.h"
 
@@ -32,16 +33,16 @@ struct AudioBuffer {
     std::uint8_t flag_4e;
 };
 #pragma pack(pop)
-static_assert(sizeof(AudioBuffer) == 79);
-static_assert(offsetof(AudioBuffer, gain) == 0x1f);
-static_assert(offsetof(AudioBuffer, native) == 0x27);
-static_assert(offsetof(AudioBuffer, spatial) == 0x2b);
-static_assert(offsetof(AudioBuffer, device) == 0x2f);
-static_assert(offsetof(AudioBuffer, bytes) == 0x33);
-static_assert(offsetof(AudioBuffer, ticks) == 0x3c);
-static_assert(offsetof(AudioBuffer, channels) == 0x48);
-static_assert(offsetof(AudioBuffer, property) == 0x4a);
-static_assert(offsetof(AudioBuffer, flag_4e) == 0x4e);
+NR_ASSERT_LAYOUT_32((sizeof(AudioBuffer) == 79), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioBuffer, gain) == 0x1f), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioBuffer, native) == 0x27), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioBuffer, spatial) == 0x2b), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioBuffer, device) == 0x2f), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioBuffer, bytes) == 0x33), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioBuffer, ticks) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioBuffer, channels) == 0x48), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioBuffer, property) == 0x4a), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioBuffer, flag_4e) == 0x4e), "");
 
 struct AudioBufferPool {
     void* first;
@@ -51,8 +52,8 @@ struct AudioBufferPool {
     std::uint32_t stride;
     AudioBuffer entries[64];
 };
-static_assert(offsetof(AudioBufferPool, entries) == 20);
-static_assert(sizeof(AudioBufferPool) == 5076);
+NR_ASSERT_LAYOUT_32((offsetof(AudioBufferPool, entries) == 20), "");
+NR_ASSERT_LAYOUT_32((sizeof(AudioBufferPool) == 5076), "");
 extern AudioBufferPool audio_buffer_storage_00f9ddf8;
 extern AudioBufferPool* audio_buffer_pool_00f9ddf0;
 extern void* const backend_two_buffer_table_006f3c88[19];

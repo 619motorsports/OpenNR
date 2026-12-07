@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "tapi_devices.h"
 #include "tapi_static_startup.h"
 #include "../runtime/rts.h"
@@ -29,16 +30,16 @@ constexpr auto* tapi_records_00f53978 = server_zero_state_00760000 + (0x00f53978
 constexpr std::size_t connection_in_use_offset = 8;
 constexpr char modem_class_00752a3c[] = "comm/datamodem";
 
-static_assert(sizeof(HANDLE) == 4 && sizeof(DCB) == 28);
-static_assert(offsetof(LINEDEVCAPS, dwBearerModes) == 0x34);
-static_assert(offsetof(LINEDEVCAPS, dwMediaModes) == 0x3c);
-static_assert(offsetof(LINEDEVCAPS, dwLineFeatures) == 0xec);
-static_assert(offsetof(COMMPROP, wcProvChar) == 0x3c);
-static_assert(offsetof(VARSTRING, dwStringOffset) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(HANDLE) == 4 && sizeof(DCB) == 28), "");
+NR_ASSERT_LAYOUT_32((offsetof(LINEDEVCAPS, dwBearerModes) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(LINEDEVCAPS, dwMediaModes) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(LINEDEVCAPS, dwLineFeatures) == 0xec), "");
+NR_ASSERT_LAYOUT_32((offsetof(COMMPROP, wcProvChar) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(VARSTRING, dwStringOffset) == 0x14), "");
 
 template<std::uintptr_t Address, class T>
 volatile T& image_cell() {
-    static_assert(Address >= zero_base && Address - zero_base + sizeof(T) <= sizeof(server_zero_state_00760000));
+    NR_ASSERT_LAYOUT_32((Address >= zero_base && Address - zero_base + sizeof(T) <= sizeof(server_zero_state_00760000)), "");
     return *reinterpret_cast<T*>(server_zero_state_00760000 + (Address - zero_base));
 }
 
@@ -60,9 +61,9 @@ struct QueryBuffer {
     const std::uint8_t* bytes() const { return reinterpret_cast<const std::uint8_t*>(this); }
 };
 
-static_assert(sizeof(QueryBuffer<LINEDEVCAPS>) == 0x1000);
-static_assert(sizeof(QueryBuffer<VARSTRING>) == 0x1000);
-static_assert(sizeof(QueryBuffer<COMMPROP>) == 0x1000);
+NR_ASSERT_LAYOUT_32((sizeof(QueryBuffer<LINEDEVCAPS>) == 0x1000), "");
+NR_ASSERT_LAYOUT_32((sizeof(QueryBuffer<VARSTRING>) == 0x1000), "");
+NR_ASSERT_LAYOUT_32((sizeof(QueryBuffer<COMMPROP>) == 0x1000), "");
 
 // 005C9DE0, 005C9E90, 005C9EF0, 005C9F80 and 005C9FF0 match the Main parameter routines.
 void write_parameters(std::uint8_t* slot, const QueryBuffer<LINEDEVCAPS>& capabilities,

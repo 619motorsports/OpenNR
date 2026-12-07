@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "model_wear.h"
 #include "coefficient_table.h"
 #include "damage_classification.h"
@@ -18,13 +19,13 @@
 namespace nr::physics {
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace wear_abi {
-long double __cdecl model_time() __asm__("?model_time_00509a20@physics@nr@@YAXXZ");
-long double __cdecl random_uniform(unsigned) __asm__("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
+long double __cdecl model_time() NR_MSVC_ALIAS("?model_time_00509a20@physics@nr@@YAXXZ");
+long double __cdecl random_uniform(unsigned) NR_MSVC_ALIAS("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
 long double __thiscall baseline_weight(void*, std::int32_t)
-    __asm__("?baseline_004f7690@ModelPreparationWeights@core@nr2003@@QAEMH@Z");
+    NR_MSVC_ALIAS("?baseline_004f7690@ModelPreparationWeights@core@nr2003@@QAEMH@Z");
 }
 
 struct MechanicalFaultTarget {

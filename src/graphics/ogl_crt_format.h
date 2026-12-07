@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "ogl_crt_output.h"
 #include "ogl_fp_startup.h"
@@ -10,7 +11,7 @@ union OglFormatDoubleWord {
     std::uint64_t value;
     struct { std::uint32_t low, high; } words;
 };
-static_assert(sizeof(OglFormatDoubleWord) == 8 && offsetof(OglFormatDoubleWord, words.high) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(OglFormatDoubleWord) == 8 && offsetof(OglFormatDoubleWord, words.high) == 4), "");
 
 extern const char* volatile ogl_null_text_pointer_10072960;
 extern const wchar_t* volatile ogl_null_wide_pointer_10072964;

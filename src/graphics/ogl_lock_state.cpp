@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_texture_runtime.h"
 #include <Windows.h>
 
@@ -27,9 +28,9 @@ void* ogl_lock_table_100728a0[48] = {
     nullptr, nullptr, nullptr, nullptr
 };
 
-static_assert(sizeof(CRITICAL_SECTION) == 24);
-static_assert(sizeof(ogl_lock_table_100728a0) == 192);
-static_assert(sizeof(OglNewHandler) == 4);
-static_assert(sizeof(ogl_malloc_retry_1017ab5c) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 24), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_lock_table_100728a0) == 192), "");
+NR_ASSERT_LAYOUT_32((sizeof(OglNewHandler) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ogl_malloc_retry_1017ab5c) == 4), "");
 
 }

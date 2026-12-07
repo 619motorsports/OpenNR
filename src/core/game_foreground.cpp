@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if defined(NR2003_SERVER_FOREGROUND)
 
 #include "../menus/view_manager.h"
@@ -38,8 +39,8 @@ void __cdecl submit_task_update_005f8930(std::uint8_t *);
 namespace {
 
 template <unsigned Address, class T> T &foreground_cell() {
-  static_assert(Address >= 0x760000 && Address - 0x760000 + sizeof(T) <=
-                                           sizeof(server_zero_state_00760000));
+  NR_ASSERT_LAYOUT_32((Address >= 0x760000 && Address - 0x760000 + sizeof(T) <=
+                                           sizeof(server_zero_state_00760000)), "");
   return *reinterpret_cast<T *>(server_zero_state_00760000 +
                                 (Address - 0x760000));
 }
@@ -59,12 +60,12 @@ struct ForegroundPointer {
   std::uint32_t overlay_depth;
 };
 #pragma pack(pop)
-static_assert(offsetof(ForegroundPointer, enabled) == 0x24);
-static_assert(offsetof(ForegroundPointer, cursor_poll_enabled) == 0x25);
-static_assert(offsetof(ForegroundPointer, edges) == 0x27);
-static_assert(offsetof(ForegroundPointer, queue_suppressed) == 0x2b);
-static_assert(offsetof(ForegroundPointer, sample_suppressed) == 0x2c);
-static_assert(offsetof(ForegroundPointer, overlay_depth) == 0x2d);
+NR_ASSERT_LAYOUT_32((offsetof(ForegroundPointer, enabled) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(ForegroundPointer, cursor_poll_enabled) == 0x25), "");
+NR_ASSERT_LAYOUT_32((offsetof(ForegroundPointer, edges) == 0x27), "");
+NR_ASSERT_LAYOUT_32((offsetof(ForegroundPointer, queue_suppressed) == 0x2b), "");
+NR_ASSERT_LAYOUT_32((offsetof(ForegroundPointer, sample_suppressed) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((offsetof(ForegroundPointer, overlay_depth) == 0x2d), "");
 
 // Keep the word load off the disabled paths in 005D0AE0 and 00619520.
 __declspec(noinline) std::uint32_t

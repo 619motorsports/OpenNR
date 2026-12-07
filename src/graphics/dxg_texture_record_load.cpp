@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "pixels.h"
 #include "runtime/rts.h"
@@ -5,7 +6,7 @@
 #include <cstring>
 
 #pragma STDC FENV_ACCESS ON
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 
@@ -68,12 +69,12 @@ struct MipHeader {
     Byte unused1e[2];
 };
 
-static_assert(sizeof(TextureRecord) == 0x42 && offsetof(TextureRecord, resource) == 0x18 &&
-              offsetof(TextureRecord, bitmaps) == 0x30 && offsetof(TextureRecord, skipped_levels) == 0x3d);
-static_assert(sizeof(MipHeader) == 32 && offsetof(MipHeader, count) == 0x10 &&
-              offsetof(MipHeader, priority_bits) == 0x18);
-static_assert(sizeof(BitmapParseState) == 20 && offsetof(BitmapParseState, header_read) == 14 &&
-              offsetof(BitmapParseState, bitmap) == 16 && sizeof(piffParseList) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(TextureRecord) == 0x42 && offsetof(TextureRecord, resource) == 0x18 &&
+              offsetof(TextureRecord, bitmaps) == 0x30 && offsetof(TextureRecord, skipped_levels) == 0x3d), "");
+NR_ASSERT_LAYOUT_32((sizeof(MipHeader) == 32 && offsetof(MipHeader, count) == 0x10 &&
+              offsetof(MipHeader, priority_bits) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(BitmapParseState) == 20 && offsetof(BitmapParseState, header_read) == 14 &&
+              offsetof(BitmapParseState, bitmap) == 16 && sizeof(piffParseList) == 8), "");
 
 void* allocate(Word size) {
     void* storage;

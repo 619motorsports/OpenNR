@@ -1,6 +1,7 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_archive_free_table.h"
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)

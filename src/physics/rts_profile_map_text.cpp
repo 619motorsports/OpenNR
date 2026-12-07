@@ -1,4 +1,6 @@
+#include "../core/scope_exit.h"
 #include "rts_profile_locale_wrappers.h"
+#include <cstdlib>
 #include <intrin.h>
 #include <malloc.h>
 
@@ -55,13 +57,9 @@ std::int32_t __cdecl rts_crtLCMapStringA(std::uint32_t, std::uint32_t,
         reinterpret_cast<const char*>(source), static_cast<int>(source_count), nullptr, 0);
     if (wide_count == 0) return 0;
 
-    wchar_t* wide_source;
-    __try {
-        const auto bytes = static_cast<Word>(wide_count) * 2u;
-        wide_source = static_cast<wchar_t*>(_alloca((bytes + 3u) & 0xfffffffcu));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wide_source = nullptr;
-    }
+    const auto source_bytes = static_cast<Word>(wide_count) * 2u;
+    wchar_t* wide_source = static_cast<wchar_t*>(std::malloc((source_bytes + 3u) & 0xfffffffcu));
+    auto _free_wide_source = ::nr::make_scope_exit([&]() { std::free(wide_source); });
     if (wide_source == nullptr) return 0;
     const auto fill_count = homes[3];
     const auto fill_source = homes[2];
@@ -87,13 +85,9 @@ std::int32_t __cdecl rts_crtLCMapStringA(std::uint32_t, std::uint32_t,
         return mapped_count;
     }
 
-    wchar_t* wide_output;
-    __try {
-        const auto bytes = static_cast<Word>(mapped_count) * 2u;
-        wide_output = static_cast<wchar_t*>(_alloca((bytes + 3u) & 0xfffffffcu));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        wide_output = nullptr;
-    }
+    const auto output_bytes = static_cast<Word>(mapped_count) * 2u;
+    wchar_t* wide_output = static_cast<wchar_t*>(std::malloc((output_bytes + 3u) & 0xfffffffcu));
+    auto _free_wide_output = ::nr::make_scope_exit([&]() { std::free(wide_output); });
     if (wide_output == nullptr) return 0;
     const auto output_flags = homes[1];
     const auto output_locale = homes[0];

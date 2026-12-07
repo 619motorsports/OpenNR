@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "audio_startup.h"
 
@@ -9,7 +10,7 @@ struct AudioChannelNode {
     AudioChannelNode* previous;
     void* payload;
 };
-static_assert(sizeof(AudioChannelNode) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(AudioChannelNode) == 12), "");
 struct AudioChannelNodePool {
     AudioChannelNode nodes[64];
     AudioChannelNode* head;
@@ -17,11 +18,11 @@ struct AudioChannelNodePool {
     std::uint32_t bytes;
     std::uint32_t stride;
 };
-static_assert(offsetof(AudioChannelNodePool, head) == 0x300);
-static_assert(offsetof(AudioChannelNodePool, begin) == 0x304);
-static_assert(offsetof(AudioChannelNodePool, bytes) == 0x308);
-static_assert(offsetof(AudioChannelNodePool, stride) == 0x30c);
-static_assert(sizeof(AudioChannelNodePool) == 784);
+NR_ASSERT_LAYOUT_32((offsetof(AudioChannelNodePool, head) == 0x300), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioChannelNodePool, begin) == 0x304), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioChannelNodePool, bytes) == 0x308), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioChannelNodePool, stride) == 0x30c), "");
+NR_ASSERT_LAYOUT_32((sizeof(AudioChannelNodePool) == 784), "");
 struct AudioChannelNodeQueue {
     AudioChannelNode* head;
     AudioChannelNode* tail;
@@ -29,13 +30,13 @@ struct AudioChannelNodeQueue {
     std::uint32_t bytes;
     std::uint32_t stride;
 };
-static_assert(sizeof(AudioChannelNodeQueue) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(AudioChannelNodeQueue) == 20), "");
 struct AudioChannelQueuePool {
     AudioChannelNode nodes[1026];
     AudioChannelNodeQueue queue;
 };
-static_assert(offsetof(AudioChannelQueuePool, queue) == 0x3018);
-static_assert(sizeof(AudioChannelQueuePool) == 12332);
+NR_ASSERT_LAYOUT_32((offsetof(AudioChannelQueuePool, queue) == 0x3018), "");
+NR_ASSERT_LAYOUT_32((sizeof(AudioChannelQueuePool) == 12332), "");
 extern AudioChannelNodePool audio_channel_node_pool_00fa2960;
 extern AudioChannelQueuePool audio_channel_queue_pool_00fa2c80;
 extern std::uint8_t audio_channel_nodes_once_00fa2959;

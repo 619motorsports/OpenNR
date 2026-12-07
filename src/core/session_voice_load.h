@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "crt_wide_copy.h"
 #include "session_voice_lifecycle.h"
 #include <cstddef>
@@ -17,22 +18,22 @@ struct SessionVoiceDefinition {
     std::int32_t tail_16;
 };
 #pragma pack(pop)
-static_assert(sizeof(SessionVoiceDefinition) == 26);
-static_assert(offsetof(SessionVoiceDefinition, ordinal) == 0x00);
-static_assert(offsetof(SessionVoiceDefinition, message_id) == 0x04);
-static_assert(offsetof(SessionVoiceDefinition, filename) == 0x08);
-static_assert(offsetof(SessionVoiceDefinition, value_0c) == 0x0c);
-static_assert(offsetof(SessionVoiceDefinition, group_10) == 0x10);
-static_assert(offsetof(SessionVoiceDefinition, flags) == 0x14);
-static_assert(offsetof(SessionVoiceDefinition, tail_16) == 0x16);
+NR_ASSERT_LAYOUT_32((sizeof(SessionVoiceDefinition) == 26), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceDefinition, ordinal) == 0x00), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceDefinition, message_id) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceDefinition, filename) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceDefinition, value_0c) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceDefinition, group_10) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceDefinition, flags) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceDefinition, tail_16) == 0x16), "");
 
 struct SessionVoiceDefinitionStorage {
     char names[5092];
     SessionVoiceDefinition rows[403];
 };
-static_assert(offsetof(SessionVoiceDefinitionStorage, names) == 0);
-static_assert(offsetof(SessionVoiceDefinitionStorage, rows) == 0x13e4);
-static_assert(sizeof(SessionVoiceDefinitionStorage) == 0x3cd2);
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceDefinitionStorage, names) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionVoiceDefinitionStorage, rows) == 0x13e4), "");
+NR_ASSERT_LAYOUT_32((sizeof(SessionVoiceDefinitionStorage) == 0x3cd2), "");
 
 alignas(4) extern SessionVoiceDefinitionStorage session_voice_definitions_0072e394;
 extern const char* volatile session_voice_extra_names_00732ab8[];

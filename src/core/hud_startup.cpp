@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 #include <type_traits>
 
@@ -17,11 +18,11 @@ constexpr auto &zero_state =
     BLACK_BOX_IMAGE(main_zero_state_00761000, server_zero_state_00760000);
 constexpr auto zero_base = BLACK_BOX_IMAGE(0x00761000u, 0x00760000u);
 constexpr auto setup_address = BLACK_BOX_IMAGE(0x008b2188u, 0x008b1ba8u);
-static_assert(sizeof(void *) == 4 && sizeof(float) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void *) == 4 && sizeof(float) == 4), "");
 
 template <std::uint32_t Address> unsigned char *startup_zero_storage() {
-    static_assert(Address >= zero_base &&
-                  Address - zero_base + 4 <= sizeof(zero_state));
+    NR_ASSERT_LAYOUT_32((Address >= zero_base &&
+                  Address - zero_base + 4 <= sizeof(zero_state)), "");
     return zero_state + (Address - zero_base);
 }
 

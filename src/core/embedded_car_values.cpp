@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #pragma runtime_checks("", off)
 #include "embedded_car_interface.h"
 #include "game_server_track_updates.h"
@@ -29,7 +30,7 @@ void* embedded_car_aux_record(const void* car) {
 }
 
 // Main 006F3DC4: ten consecutive function pointers in .rdata.
-static_assert(sizeof(EmbeddedCarTable) == 40);
+NR_ASSERT_LAYOUT_32((sizeof(EmbeddedCarTable) == 40), "");
 const EmbeddedCarTable svcar_embedded_table_006f3dc4{
     prepare_embedded_car_004f6190,
     embedded_car_damage_004f62b0,

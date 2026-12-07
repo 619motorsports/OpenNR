@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../menus/sound_bank_pcm.h"
 #include "session_voice_interfaces.h"
 #include <mmintrin.h>
@@ -17,7 +18,7 @@ struct ReadScratch {
     std::uint32_t remaining;
     std::uint32_t returned;
 };
-static_assert(sizeof(ReadScratch) == 36 && offsetof(ReadScratch, returned) == 32);
+NR_ASSERT_LAYOUT_32((sizeof(ReadScratch) == 36 && offsetof(ReadScratch, returned) == 32), "");
 std::int32_t sample8(std::uint32_t address) {
     return static_cast<std::int16_t>(
         static_cast<std::uint16_t>(*reinterpret_cast<volatile std::uint8_t *>(address) ^ 0x80u) << 8);

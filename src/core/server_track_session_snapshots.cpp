@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "background_state_acquire.h"
 #include "../runtime/rts.h"
 
@@ -31,10 +32,10 @@ struct SnapshotMethods {
     const char* (__fastcall* class_name)(void*, void*);
     void* (__fastcall* destroy)(void*, void*, std::uint32_t);
 };
-static_assert(sizeof(SnapshotHeader) == 8 && sizeof(SnapshotMethods) == 12);
-static_assert(offsetof(SnapshotMethods, destroy) == 8);
-static_assert(offsetof(TrackSnapshot, configuration) == 8 && sizeof(TrackSnapshot) <= 0x115);
-static_assert(offsetof(SessionSnapshot, session_index) == 8 && sizeof(SessionSnapshot) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(SnapshotHeader) == 8 && sizeof(SnapshotMethods) == 12), "");
+NR_ASSERT_LAYOUT_32((offsetof(SnapshotMethods, destroy) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackSnapshot, configuration) == 8 && sizeof(TrackSnapshot) <= 0x115), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionSnapshot, session_index) == 8 && sizeof(SessionSnapshot) == 0x14), "");
 
 #pragma pack(push, 1)
 template<class T> struct ArenaField { T value; };
@@ -149,7 +150,7 @@ struct LoadingEntry {
     const char* name;
     void* (__cdecl* factory)();
 };
-static_assert(sizeof(LoadingEntry) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(LoadingEntry) == 12), "");
 
 constexpr char track_loading_name_00751fac[] = "WeekendInfoDescriptor";
 constexpr char session_loading_name_00751fc4[] = "SessionInfoDescriptor";

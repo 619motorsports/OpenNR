@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,11 +14,11 @@ struct AudioRoot {
     float offset;
     std::uint32_t group;
 };
-static_assert(sizeof(AudioRoot) == 0x18);
-static_assert(offsetof(AudioRoot, references) == 4);
-static_assert(offsetof(AudioRoot, listener) == 8);
-static_assert(offsetof(AudioRoot, gain) == 0xC);
-static_assert(offsetof(AudioRoot, group) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(AudioRoot) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRoot, references) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRoot, listener) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRoot, gain) == 0xC), "");
+NR_ASSERT_LAYOUT_32((offsetof(AudioRoot, group) == 0x14), "");
 struct AudioRootPool { void* first; void* last; };
 struct AudioRootPoolStorage {
     AudioRootPool pool;
@@ -26,8 +27,8 @@ struct AudioRootPoolStorage {
     std::uint32_t stride;
     AudioRoot entries[8];
 };
-static_assert(offsetof(AudioRootPoolStorage, entries) == 0x14);
-static_assert(sizeof(AudioRootPoolStorage) == 0xD4);
+NR_ASSERT_LAYOUT_32((offsetof(AudioRootPoolStorage, entries) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(AudioRootPoolStorage) == 0xD4), "");
 struct AudioBackend;
 
 extern void* const audio_root_table_006f3c40[1];

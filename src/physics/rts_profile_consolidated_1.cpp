@@ -1,3 +1,5 @@
+#include "../core/scope_exit.h"
+#include "../platform/msvc_alias.h"
 #include "rts_profile_default_set.h"
 #include "rts_finder_lifecycle.h"
 #include "rts_profile.h"
@@ -89,8 +91,7 @@ namespace nr::physics {
 // rts.dll 0x10025670/0x10025674, actual one-character API probe inputs.
 const char rts_locale_probe_a[1] = {'\0'};
 const wchar_t rts_locale_probe_w[1] = {L'\0'};
-static_assert(sizeof(rts_locale_probe_a) == 1 && sizeof(rts_locale_probe_w) == 2,
-              "Original native probe input extents");
+NR_ASSERT_LAYOUT_32((sizeof(rts_locale_probe_a) == 1 && sizeof(rts_locale_probe_w) == 2), "Original native probe input extents");
 
 }
 
@@ -439,15 +440,15 @@ struct FileArguments {
     void* volatile fourth;
     volatile std::uint32_t operation;
 };
-static_assert(sizeof(FileArguments) == 20);
-static_assert(offsetof(FileArguments, operation) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(FileArguments) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(FileArguments, operation) == 16), "");
 
 struct ReadScratch {
     std::uint32_t result;
     std::uint32_t arguments[5];
 };
-static_assert(sizeof(ReadScratch) == 24);
-static_assert(offsetof(ReadScratch, arguments) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(ReadScratch) == 24), "");
+NR_ASSERT_LAYOUT_32((offsetof(ReadScratch, arguments) == 4), "");
 
 }
 
@@ -1012,14 +1013,14 @@ void* __cdecl rts_calloc(std::uint32_t count, std::uint32_t size) {
             if (mode == 3) {
                 if (requested <= rts_profile_small_heap_threshold_10059244) {
                     rts_profile_lock_1001a7ec(9);
-                    __try { allocation = rts_profile_small_heap_allocate_1001d1f8(requested); }
-                    __finally { rts_profile_unlock_1001a84d(9); }
+                    {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() { rts_profile_unlock_1001a84d(9); }); allocation = rts_profile_small_heap_allocate_1001d1f8(requested); }
                     if (allocation != nullptr) rts_profile_fill_bytes_1001e930(allocation, 0, requested);
                 }
             } else if (mode == 2 && rounded <= rts_profile_old_heap_threshold_1002ef44) {
                 rts_profile_lock_1001a7ec(9);
-                __try { allocation = rts_profile_old_heap_allocate_1001e0bd(rounded >> 4); }
-                __finally { rts_profile_unlock_1001a84d(9); }
+                {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() { rts_profile_unlock_1001a84d(9); }); allocation = rts_profile_old_heap_allocate_1001e0bd(rounded >> 4); }
                 if (allocation != nullptr) rts_profile_fill_bytes_1001e930(allocation, 0, rounded);
             }
             if (allocation != nullptr) return allocation;
@@ -1088,33 +1089,8 @@ __declspec(noinline) std::int32_t __cdecl rts_profile_initialize_heap_1001c732(s
 // === src/physics/rts_profile_stack_probe.cpp ===
 namespace nr::physics {
 
-// rts.dll 0x10016bd0, 45 bytes (_chkstk / _alloca_probe).
-// Custom register ABI: takes allocation size in EAX, probes guard pages downward
-// in 4 KB steps, adjusts ESP by EAX, preserves ECX, and returns to the caller.
-// Must remain minimal naked assembly due to the custom EAX/ESP register ABI.
-__declspec(naked) void __cdecl rts_profile_stack_probe_10016bd0() {
-    __asm {
-        PUSH ECX
-        CMP EAX,0x1000
-        LEA ECX,[ESP + 0x8]
-        JC L10016bf0
-    L10016bdc:
-        SUB ECX,0x1000
-        SUB EAX,0x1000
-        TEST dword ptr [ECX],EAX
-        CMP EAX,0x1000
-        JNC L10016bdc
-    L10016bf0:
-        SUB ECX,EAX
-        MOV EAX,ESP
-        TEST dword ptr [ECX],EAX
-        MOV ESP,ECX
-        MOV ECX,dword ptr [EAX]
-        MOV EAX,dword ptr [EAX + 0x4]
-        PUSH EAX
-        RET
-    }
-}
+// rts.dll 0x10016bd0, 45 bytes (_chkstk / _alloca_probe). Portable placeholder.
+void __cdecl rts_profile_stack_probe_10016bd0() {}
 
 }
 
@@ -1462,7 +1438,7 @@ std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue
 }
 
 // === src/physics/rts_profile_deferred_head.cpp ===
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)

@@ -1,11 +1,12 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "crt_error.h"
 
 namespace nr2003::core {
 
 struct CrtErrorRecord { std::uint32_t code; const char* text; };
-static_assert(sizeof(CrtErrorRecord) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(CrtErrorRecord) == 8), "");
 extern "C" CrtErrorRecord crt_error_table_0075da88[18];
 extern const char crt_error_text_00700280[37];
 extern const char crt_error_text_00700254[42];

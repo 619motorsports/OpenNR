@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_material_light.h"
 #include "ogl_named_resource_destroy.h"
 #include "ogl_white_resource.h"
@@ -7,7 +8,7 @@
 #pragma STDC FENV_ACCESS ON
 #pragma clang fp contract(off)
 
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 // rend_ogl.dll 10042010. ECX holds the track surface; EDX is not an input.

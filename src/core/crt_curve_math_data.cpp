@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_curve_math.h"
 
 #include <limits>
@@ -54,6 +55,6 @@ CrtMathName crt_math_names_0075d488[27] = {
     {34, crt_math_name_006ffe8c}, {35, crt_math_name_006ffe88},
     {36, crt_math_name_006ffe84}};
 
-static_assert(sizeof(CrtMathName) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(CrtMathName) == 8), "");
 
 } // namespace nr2003::core

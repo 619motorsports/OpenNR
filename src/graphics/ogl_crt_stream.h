@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "ogl_crt_error.h"
 #include <cstddef>
@@ -15,15 +16,15 @@ struct OglCrtStream {
     volatile std::uint32_t word_18;
     char* volatile temporary_name;
 };
-static_assert(sizeof(OglCrtStream) == 32);
-static_assert(offsetof(OglCrtStream, cursor) == 0);
-static_assert(offsetof(OglCrtStream, count) == 4);
-static_assert(offsetof(OglCrtStream, base) == 8);
-static_assert(offsetof(OglCrtStream, flags) == 0x0c);
-static_assert(offsetof(OglCrtStream, descriptor) == 0x10);
-static_assert(offsetof(OglCrtStream, word_14) == 0x14);
-static_assert(offsetof(OglCrtStream, word_18) == 0x18);
-static_assert(offsetof(OglCrtStream, temporary_name) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(OglCrtStream) == 32), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglCrtStream, cursor) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglCrtStream, count) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglCrtStream, base) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglCrtStream, flags) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglCrtStream, descriptor) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglCrtStream, word_14) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglCrtStream, word_18) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglCrtStream, temporary_name) == 0x1c), "");
 extern OglCrtStream ogl_static_streams_100724d8[20];
 extern char ogl_input_buffer_10194520[4096];
 extern OglCrtStream* volatile* volatile ogl_stream_table_1019450c;

@@ -1,10 +1,11 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_resource_constructor.h"
 #include "ogl_renderer_module.h"
 #include "ogl_scene_lighting.h"
 #include "renderer_euler.h"
 
 // This unit requires the selected i686 Clang x87 object, not MSVC binary64 long double.
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384, "x87 extended format required");
+NR_ASSERT_X87_80();
 #pragma STDC FENV_ACCESS ON
 #pragma clang fp contract(off)
 #pragma clang fp reassociate(off)

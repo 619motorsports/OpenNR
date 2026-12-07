@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_text_control_internal.h"
 
 #include "core/crt_strings.h"
@@ -16,7 +17,7 @@ using core::find_character_006c6190;
 using pump_detail::field;
 using profile_detail::invoke;
 
-static_assert(offsetof(LayoutCursor, current) == 4);
+NR_ASSERT_LAYOUT_32((offsetof(LayoutCursor, current) == 4), "");
 
 // NR2003.exe 00602D10.
 std::uint32_t __fastcall

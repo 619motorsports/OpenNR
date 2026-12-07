@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -32,14 +33,14 @@ struct MainMenu {
 };
 #pragma pack(pop)
 
-static_assert(offsetof(MainMenu, background) == 0x44, "Background offset");
-static_assert(offsetof(MainMenu, background_resource) == 0x48, "Resource offset");
-static_assert(offsetof(MainMenu, active_series_group) == 0x4C, "Series group offset");
-static_assert(offsetof(MainMenu, active_series_text) == 0x50, "Series text offset");
-static_assert(offsetof(MainMenu, available) == 0x54, "Available byte offset");
-static_assert(offsetof(MainMenu, selected) == 0x55, "Selected series offset");
-static_assert(offsetof(MainMenu, byte_59) == 0x59, "Menu flag offset");
-static_assert(offsetof(MenuTextControl, target) == 0x1AE, "Text target offset");
+NR_ASSERT_LAYOUT_32((offsetof(MainMenu, background) == 0x44), "Background offset");
+NR_ASSERT_LAYOUT_32((offsetof(MainMenu, background_resource) == 0x48), "Resource offset");
+NR_ASSERT_LAYOUT_32((offsetof(MainMenu, active_series_group) == 0x4C), "Series group offset");
+NR_ASSERT_LAYOUT_32((offsetof(MainMenu, active_series_text) == 0x50), "Series text offset");
+NR_ASSERT_LAYOUT_32((offsetof(MainMenu, available) == 0x54), "Available byte offset");
+NR_ASSERT_LAYOUT_32((offsetof(MainMenu, selected) == 0x55), "Selected series offset");
+NR_ASSERT_LAYOUT_32((offsetof(MainMenu, byte_59) == 0x59), "Menu flag offset");
+NR_ASSERT_LAYOUT_32((offsetof(MenuTextControl, target) == 0x1AE), "Text target offset");
 
 }
 }

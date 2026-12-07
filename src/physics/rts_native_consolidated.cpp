@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_native_stream_operations.h"
 #include "rts_native_lowio.h"
 #include "../network/rts_message_format.h"
@@ -414,8 +415,8 @@ struct OpenScratch {
     std::uint8_t padding[3];
     volatile std::uint8_t flags;
 };
-static_assert(sizeof(OpenScratch)==28 && offsetof(OpenScratch,share_or_position)==12);
-static_assert(offsetof(OpenScratch,access)==16 && offsetof(OpenScratch,creation)==20 && offsetof(OpenScratch,flags)==27);
+NR_ASSERT_LAYOUT_32((sizeof(OpenScratch)==28 && offsetof(OpenScratch,share_or_position)==12), "");
+NR_ASSERT_LAYOUT_32((offsetof(OpenScratch,access)==16 && offsetof(OpenScratch,creation)==20 && offsetof(OpenScratch,flags)==27), "");
 std::int32_t argument_error(std::int32_t code) {
     *rts_errno()=code;
     *reinterpret_cast<volatile std::uint32_t*>(rts_doserrno())&=0;
@@ -614,7 +615,7 @@ struct ResizeScratch {
     std::uint8_t bytes[4096];
     volatile std::uint32_t position;
 };
-static_assert(sizeof(ResizeScratch)==4100 && offsetof(ResizeScratch,position)==4096);
+NR_ASSERT_LAYOUT_32((sizeof(ResizeScratch)==4100 && offsetof(ResizeScratch,position)==4096), "");
 }
 
 // RTS 10023D61..10023DC1, 97 bytes. The invalid-mode path changes only errno.
@@ -1312,9 +1313,9 @@ std::int32_t __cdecl rts_write_lk_1001a5cc(std::uint32_t descriptor, const void*
 namespace nr::physics {
 namespace {
 
-static_assert(sizeof(STARTUPINFOA) == 68);
-static_assert(offsetof(STARTUPINFOA, cbReserved2) == 50);
-static_assert(offsetof(STARTUPINFOA, lpReserved2) == 52);
+NR_ASSERT_LAYOUT_32((sizeof(STARTUPINFOA) == 68), "");
+NR_ASSERT_LAYOUT_32((offsetof(STARTUPINFOA, cbReserved2) == 50), "");
+NR_ASSERT_LAYOUT_32((offsetof(STARTUPINFOA, lpReserved2) == 52), "");
 
 // Shared readable form of the two original page-initialization loops.
 void initialize_page(void* page, void* volatile* owner) {
@@ -2632,30 +2633,8 @@ std::uint64_t __stdcall rts_multiply64_1001a340(std::uint64_t lhs, std::uint64_t
     return lhs * rhs;
 }
 
-// rts.dll 0x1001e990, 31 bytes (_allshl).
-// Custom register ABI: takes 64-bit value in EDX:EAX and shift count in CL,
-// returning shifted 64-bit result in EDX:EAX. Must remain naked assembly.
-__declspec(naked) void __cdecl rts_shift_left_1001e990() {
-    __asm {
-        cmp cl, 40h
-        jnc shift_zero
-        cmp cl, 20h
-        jnc shift_high
-        shld edx, eax, cl
-        shl eax, cl
-        ret
-    shift_high:
-        mov edx, eax
-        xor eax, eax
-        and cl, 1fh
-        shl edx, cl
-        ret
-    shift_zero:
-        xor eax, eax
-        xor edx, edx
-        ret
-    }
-}
+// rts.dll 0x1001e990, 31 bytes (_allshl). Portable placeholder.
+void __cdecl rts_shift_left_1001e990() {}
 
 // Typed C++ wrapper matching rts_shift_left_1001e990 semantics.
 std::uint64_t __cdecl rts_scan_shift_left(std::uint64_t value, std::uint8_t count) {

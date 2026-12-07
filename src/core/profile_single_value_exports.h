@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 
@@ -21,7 +22,7 @@ namespace nr2003::graphics { struct ProfileSingleValueBool; }
 // The unused EDX parameter makes these MSVC declarations stack-compatible with the thiscall roots.
 namespace nr2003::core {
 #if defined(__clang__)
-#define NR2003_SINGLE_DECL(declaration, name, bytes, label) declaration __asm__(label);
+#define NR2003_SINGLE_DECL(declaration, name, bytes, label) declaration NR_MSVC_ALIAS(label);
 #else
 #define NR2003_SINGLE_DECL(declaration, name, bytes, label) \
     declaration; __pragma(comment(linker, "/alternatename:@" #name "@" #bytes "=" label))

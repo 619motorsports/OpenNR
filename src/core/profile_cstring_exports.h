@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "core/season_profile_fields.h"
 
@@ -44,7 +45,7 @@ template<std::size_t Width> struct MainCStringImplementation;
 template<std::size_t Width> struct ServerCStringImplementation;
 #define NR_CSTRING_DEFINE(image, prefix, width, ret, name, exported, abi, bytes, args) \
     static ret __thiscall name(Profile* NR_CSTRING_ARGS args) \
-        __asm__(NR_CSTRING_LABEL(prefix, exported, width, abi));
+        NR_MSVC_ALIAS(NR_CSTRING_LABEL(prefix, exported, width, abi));
 #define NR_DECLARE_CSTRING(Table, image, prefix, width) \
     template<> struct Table<width> { \
         using Profile = BoundedStringProfile<width>; \

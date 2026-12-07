@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_first_context.h"
 #include "ogl_framebuffer.h"
@@ -94,17 +95,17 @@ struct SegmentSource {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(Segment) == 0x1bd && offsetof(Segment, raw_rows) == 0x14 &&
+NR_ASSERT_LAYOUT_32((sizeof(Segment) == 0x1bd && offsetof(Segment, raw_rows) == 0x14 &&
     offsetof(Segment, components) == 0x1c && offsetof(Segment, resource_rows) == 0x34 &&
     offsetof(Segment, bounds) == 0x44 && offsetof(Segment, buffer) == 0x6c &&
-    offsetof(Segment, field_80) == 0x80 && offsetof(Segment, transients) == 0x195);
-static_assert(sizeof(Transient) == 0xc && offsetof(Transient, flag) == 0xa);
-static_assert(offsetof(OffsetSection, first) == 0x10 && offsetof(OffsetSection, third) == 0x40 &&
-    offsetof(OffsetSection, second) == 0x50 && offsetof(Piece, section) == 0x21);
-static_assert(sizeof(StripRow) == 0x53a && offsetof(StripRow, sections) == 0x14 &&
-    offsetof(Strip, count) == 0x59 && offsetof(Strip, rows) == 0x5d);
-static_assert(offsetof(SegmentSource, piece_count) == 0x46 && offsetof(SegmentSource, strip_count) == 0x4a &&
-    offsetof(SegmentSource, pieces) == 0x52 && offsetof(SegmentSource, strips) == 0x56);
+    offsetof(Segment, field_80) == 0x80 && offsetof(Segment, transients) == 0x195), "");
+NR_ASSERT_LAYOUT_32((sizeof(Transient) == 0xc && offsetof(Transient, flag) == 0xa), "");
+NR_ASSERT_LAYOUT_32((offsetof(OffsetSection, first) == 0x10 && offsetof(OffsetSection, third) == 0x40 &&
+    offsetof(OffsetSection, second) == 0x50 && offsetof(Piece, section) == 0x21), "");
+NR_ASSERT_LAYOUT_32((sizeof(StripRow) == 0x53a && offsetof(StripRow, sections) == 0x14 &&
+    offsetof(Strip, count) == 0x59 && offsetof(Strip, rows) == 0x5d), "");
+NR_ASSERT_LAYOUT_32((offsetof(SegmentSource, piece_count) == 0x46 && offsetof(SegmentSource, strip_count) == 0x4a &&
+    offsetof(SegmentSource, pieces) == 0x52 && offsetof(SegmentSource, strips) == 0x56), "");
 
 void __fastcall retain_segment_secondary_10043080(void* view) {
     add_reference_ogl_archive_10023040(static_cast<Byte*>(view) - 4);
@@ -128,7 +129,7 @@ const void* const segment_tables_10066f30[6][2] = {
     {reinterpret_cast<const void*>(&ogl_purecall_1005954c),
      reinterpret_cast<const void*>(&delete_ogl_reference_base_10010240)},
 };
-static_assert(sizeof(segment_tables_10066f30) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(segment_tables_10066f30) == 0x30), "");
 
 void publish_tables(volatile Segment& segment) {
     segment.primary = segment_tables_10066f30[2];

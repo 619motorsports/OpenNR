@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 
 #include "runtime/rts_startup.h"
@@ -48,13 +49,13 @@ constexpr std::size_t currentContext = 0x96a4;
 constexpr std::size_t auxiliaryObject = 0x9dce;
 constexpr Word one = 0x3f800000;
 
-static_assert(sizeof(void*) == 4 && sizeof(CRITICAL_SECTION) == 0x18);
-static_assert(sizeof(DxgRendererDispatch<136>) == 0x220);
-static_assert(sizeof(DxgRendererDispatch<132>) == 0x210);
-static_assert(sizeof(DxgRendererDispatch<13>) == 0x34);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(CRITICAL_SECTION) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(DxgRendererDispatch<136>) == 0x220), "");
+NR_ASSERT_LAYOUT_32((sizeof(DxgRendererDispatch<132>) == 0x210), "");
+NR_ASSERT_LAYOUT_32((sizeof(DxgRendererDispatch<13>) == 0x34), "");
 static_assert(adapterFirst + adapterCount * adapterStride == 0x968c);
-static_assert(auxiliaryObject + sizeof(void*) == 0x9dd2);
-static_assert(0x9dd2 + sizeof(Word) == rendererSize);
+NR_ASSERT_LAYOUT_32((auxiliaryObject + sizeof(void*) == 0x9dd2), "");
+NR_ASSERT_LAYOUT_32((0x9dd2 + sizeof(Word) == rendererSize), "");
 
 template<class T>
 T load(const Byte* source) {

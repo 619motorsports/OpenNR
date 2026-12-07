@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/car_resources.h"
 #include "core/crt_error_text.h"
 #include "core/crt_startup.h"
@@ -61,17 +62,17 @@ struct BumpMapNode {
   BumpMapRecord *record;
 };
 
-static_assert(offsetof(BumpMapRecord, filename) == 0x100 &&
+NR_ASSERT_LAYOUT_32((offsetof(BumpMapRecord, filename) == 0x100 &&
               offsetof(BumpMapRecord, parameters) == 0x200 &&
               offsetof(BumpMapRecord, index) == 0x20c &&
               offsetof(BumpMapRecord, shared_directory) == 0x210 &&
               offsetof(BumpMapRecord, texture) == 0x211 &&
-              sizeof(BumpMapRecord) == 0x215);
-static_assert(offsetof(BumpMapNode, record) == 0x10 &&
-              sizeof(BumpMapNode) == 0x14);
-static_assert(offsetof(SessionRaceTree, sentinel) +
+              sizeof(BumpMapRecord) == 0x215), "");
+NR_ASSERT_LAYOUT_32((offsetof(BumpMapNode, record) == 0x10 &&
+              sizeof(BumpMapNode) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionRaceTree, sentinel) +
                   offsetof(ResourceNodeBase, left) ==
-              0x0c);
+              0x0c), "");
 
 #if defined(NR2003_SERVER_FOREGROUND)
 SessionRaceTree &primary_tree() {

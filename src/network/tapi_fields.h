@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "tapi_callback.h"
 #include <tapi.h>
@@ -6,7 +7,7 @@
 
 namespace nr2003::network {
 
-static_assert(offsetof(VARSTRING, dwStringOffset) == 0x14);
+NR_ASSERT_LAYOUT_32((offsetof(VARSTRING, dwStringOffset) == 0x14), "");
 
 namespace tapi_field {
 constexpr std::size_t state = 0;

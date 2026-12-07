@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "coefficient_loader.h"
 
@@ -11,8 +12,8 @@ struct PitLaneRecord {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(PitLaneRecord) == 0x40);
-static_assert(offsetof(PitLaneRecord, values) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(PitLaneRecord) == 0x40), "");
+NR_ASSERT_LAYOUT_32((offsetof(PitLaneRecord, values) == 4), "");
 
 extern const char* category_sections_0071e840[5];
 extern std::int32_t category_coefficient_indices_0074bc14[2];

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "dxg_scene_effect.h"
 #include "core/x87_trig.h"
@@ -8,7 +9,7 @@
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 using Byte = std::uint8_t;
@@ -83,7 +84,7 @@ struct GlowVertex {
     float x, y, z, rhw;
     Word diffuse;
 };
-static_assert(sizeof(GlowVertex) == 0x14 && offsetof(GlowVertex, diffuse) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(GlowVertex) == 0x14 && offsetof(GlowVertex, diffuse) == 0x10), "");
 GlowVertex glow_vertices_100aafe8[4] = {
     {0.f, 0.f, 1.f, 1.f, 0xffffffffu}, {0.f, 0.f, 1.f, 1.f, 0xffffffffu},
     {0.f, 0.f, 1.f, 1.f, 0xffffffffu}, {0.f, 0.f, 1.f, 1.f, 0xffffffffu},

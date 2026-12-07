@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -12,7 +13,7 @@ using Word = std::uintptr_t;
 using Count = std::int32_t;
 using StringHandle = Word;
 
-static_assert(sizeof(void*) == 4, "Paintkit uses the Win32 x86 ABI");
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "Paintkit uses the Win32 x86 ABI");
 
 struct Message {
     std::uint32_t size;
@@ -26,10 +27,10 @@ struct Packet {
     Word arguments[N];
 };
 
-static_assert(sizeof(Message) == 0x0c);
-static_assert(sizeof(Packet<1>) == 0x10);
-static_assert(sizeof(Packet<2>) == 0x14);
-static_assert(sizeof(Packet<3>) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(Message) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((sizeof(Packet<1>) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(Packet<2>) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(Packet<3>) == 0x18), "");
 
 class Subscriber;
 struct MessageBus;
@@ -46,9 +47,9 @@ struct MessageBus {
     const MessageBusVtable* vtable;
 };
 
-static_assert(offsetof(MessageBusVtable, dispatch) == 0x10);
-static_assert(offsetof(MessageBusVtable, subscribe) == 0x14);
-static_assert(offsetof(MessageBusVtable, unsubscribe) == 0x18);
+NR_ASSERT_LAYOUT_32((offsetof(MessageBusVtable, dispatch) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(MessageBusVtable, subscribe) == 0x14), "");
+NR_ASSERT_LAYOUT_32((offsetof(MessageBusVtable, unsubscribe) == 0x18), "");
 
 enum MessageId : std::uint32_t {
     StringData = 0x9ca5,
@@ -249,7 +250,7 @@ private:
     }
 };
 
-static_assert(sizeof(ConvertSubscriber) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(ConvertSubscriber) == 8), "");
 
 Count __thiscall ConvertSubscriber::receive(const Message* message, Count* result) noexcept {
     switch (message->id) {

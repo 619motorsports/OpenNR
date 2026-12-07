@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "record_bank_trim_callers.h"
 #include "record_bank_priority_four.h"
 #include "record_bank_queries.h"
@@ -214,7 +215,7 @@ struct RecordBankCopyWord {
     volatile std::uint32_t value;
 };
 #pragma pack(pop)
-static_assert(sizeof(RecordBankCopyWord) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(RecordBankCopyWord) == 4), "");
 static_assert(alignof(RecordBankCopyWord) == 1);
 
 void __fastcall insert_record_bank_00540bd0(
@@ -372,8 +373,8 @@ struct RecordControllerMethods {
     decltype(&request_record_controller_phase_four_005412c0) request_phase_four;
     Action clear_phase;
 };
-static_assert(sizeof(RecordControllerMethods) == 0x48);
-static_assert(offsetof(RecordControllerMethods, clear_phase) == 0x44);
+NR_ASSERT_LAYOUT_32((sizeof(RecordControllerMethods) == 0x48), "");
+NR_ASSERT_LAYOUT_32((offsetof(RecordControllerMethods, clear_phase) == 0x44), "");
 
 // Main 006ECE00–006ECE47. The environment table starts at 006ECE48.
 constexpr RecordControllerMethods background_table_006ece00{

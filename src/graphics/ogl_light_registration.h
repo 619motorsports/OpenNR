@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "ogl_point_light.h"
 namespace nr::graphics {
 using OglLightDescriptorFactory=void* (__cdecl*)(void*,std::uint32_t,std::uint32_t);
@@ -7,7 +8,7 @@ struct OglLightDescriptorRegistration {
  const char* volatile name;
  OglLightDescriptorFactory volatile create;
 };
-static_assert(sizeof(OglLightDescriptorRegistration)==12);
+NR_ASSERT_LAYOUT_32((sizeof(OglLightDescriptorRegistration)==12), "");
 extern OglLightDescriptorRegistration ogl_infinite_light_registration_10079e24;
 extern OglLightDescriptorRegistration ogl_point_light_registration_10079e30;
 extern const char ogl_infinite_light_descriptor_name_1006ecc8[24];

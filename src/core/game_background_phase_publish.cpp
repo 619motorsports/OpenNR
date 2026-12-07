@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_background.h"
 #include "game_server_track_extended.h"
 #include "graphics/main_model_draw_dependencies.h"
@@ -201,7 +202,7 @@ long double __cdecl interpolate_track_controller_005672e1(const void *, float);
 #include "vehicle_state_startup.h"
 
 namespace nr2003::network {
-long double __cdecl context_latency_005c32d0(std::uint8_t *) __asm__(
+long double __cdecl context_latency_005c32d0(std::uint8_t *) NR_MSVC_ALIAS(
     "?context_latency_005c32d0@network@nr2003@@YANPAE@Z");
 }
 
@@ -2508,7 +2509,7 @@ struct CallbackDispatchCursors {
   std::uint8_t *volatile cursor;
   std::uint8_t *volatile head;
 };
-static_assert(sizeof(CallbackDispatchCursors) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(CallbackDispatchCursors) == 8), "");
 
 namespace {
 #if defined(NR2003_SERVER_FOREGROUND)

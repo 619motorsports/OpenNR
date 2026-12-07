@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "discovery_configuration.h"
 
@@ -15,10 +16,10 @@ struct DiscoveryTargetProfile {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(DiscoveryTargetProfile) == 0x126);
-static_assert(offsetof(DiscoveryTargetProfile, destination) == 0x22);
-static_assert(offsetof(DiscoveryTargetProfile, default_value) == 0x26);
-static_assert(offsetof(DiscoveryTargetProfile, current_value) == 0xA6);
+NR_ASSERT_LAYOUT_32((sizeof(DiscoveryTargetProfile) == 0x126), "");
+NR_ASSERT_LAYOUT_32((offsetof(DiscoveryTargetProfile, destination) == 0x22), "");
+NR_ASSERT_LAYOUT_32((offsetof(DiscoveryTargetProfile, default_value) == 0x26), "");
+NR_ASSERT_LAYOUT_32((offsetof(DiscoveryTargetProfile, current_value) == 0xA6), "");
 
 alignas(4) extern DiscoveryTargetProfile discovery_target_profile_00f5a5e8;
 extern void* const discovery_target_profile_table_006ed758[13];

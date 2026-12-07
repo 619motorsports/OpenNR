@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 #include "dxg_scene_effect.h"
 #include "core/x87_trig.h"
@@ -12,7 +13,7 @@
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 class RBNodeBase {
 public:
@@ -91,7 +92,7 @@ struct DxgTraversalQueue {
     DxgTraversalLink end;
 };
 #pragma pack(pop)
-static_assert(sizeof(DxgTraversalNode) == 0x14 && sizeof(DxgTraversalQueue) == 0x14);
+NR_ASSERT_LAYOUT_32((sizeof(DxgTraversalNode) == 0x14 && sizeof(DxgTraversalQueue) == 0x14), "");
 
 constexpr Word kTraversalPoolStorageBytes = 0x14000u; // 4096 nodes (4x stock 0x5000 = 1024)
 
@@ -101,7 +102,7 @@ struct DxgTraversalPool {
     Byte* start;
     Word size, stride;
 };
-static_assert(offsetof(DxgTraversalPool, free) == kTraversalPoolStorageBytes);
+NR_ASSERT_LAYOUT_32((offsetof(DxgTraversalPool, free) == kTraversalPoolStorageBytes), "");
 
 // Direct native boundaries. The unused fastcall register is not a stack word.
 void __fastcall dxg_traversal_lighting_1005a2d0(Byte*, void*, float*, volatile float*, volatile float*);
@@ -270,18 +271,18 @@ struct DxgFinalScreenVertex {
     Word diffuse, specular;
     float u, v;
 };
-static_assert(sizeof(DxgFinalScreenVertex) == 0x20);
+NR_ASSERT_LAYOUT_32((sizeof(DxgFinalScreenVertex) == 0x20), "");
 DxgFinalScreenVertex dxg_final_screen_vertices_100b5ae0[4];
 
 struct DxgFinalWorldVertex { float x, y, z; Word diffuse; float u, v; };
-static_assert(sizeof(DxgFinalWorldVertex) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(DxgFinalWorldVertex) == 0x18), "");
 struct DxgFinalBatchScratch {
     Word unused;
     std::uint16_t indices[6];
     Word padding;
     DxgFinalWorldVertex vertices[4];
 };
-static_assert(offsetof(DxgFinalBatchScratch, vertices) == 0x14);
+NR_ASSERT_LAYOUT_32((offsetof(DxgFinalBatchScratch, vertices) == 0x14), "");
 DxgFinalBatchScratch dxg_final_batch_100b5b64;
 
 namespace {
@@ -293,7 +294,7 @@ struct SceneScope {
     alignas(4) Byte storage[0x20b4];
 };
 
-static_assert(sizeof(SceneScope) == 0x20b4);
+NR_ASSERT_LAYOUT_32((sizeof(SceneScope) == 0x20b4), "");
 
 template<class T>
 T read(const Byte* source) {
@@ -5933,9 +5934,9 @@ struct CompiledShape {
     Byte* volatile geometry;
 };
 
-static_assert(sizeof(ShapeBounds) == 0x1c && sizeof(CompiledShape) == 0x34);
-static_assert(offsetof(CompiledShape, archive) == 8 && offsetof(CompiledShape, bounds) == 0x10 &&
-              offsetof(CompiledShape, appearance) == 0x2c && offsetof(CompiledShape, geometry) == 0x30);
+NR_ASSERT_LAYOUT_32((sizeof(ShapeBounds) == 0x1c && sizeof(CompiledShape) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompiledShape, archive) == 8 && offsetof(CompiledShape, bounds) == 0x10 &&
+              offsetof(CompiledShape, appearance) == 0x2c && offsetof(CompiledShape, geometry) == 0x30), "");
 
 extern const void* const shape_methods_10099e68[19];
 extern const void* const shape_car_methods_10099ec0[19];

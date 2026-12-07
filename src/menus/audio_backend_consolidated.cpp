@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "audio_backend_one.h"
 #include "../core/crt_startup.h"
 #include "../core/application.h"
@@ -436,7 +437,7 @@ std::uint8_t __cdecl open_backend_three_004f4700(HWND window, std::uint32_t tag,
             DWORD dwReserved;
             WAVEFORMATEX* lpwfxFormat;
         };
-        static_assert(sizeof(LegacyDescription) == 20);
+        NR_ASSERT_LAYOUT_32((sizeof(LegacyDescription) == 20), "");
         LegacyDescription description{};
         description.dwSize = sizeof(description);
         description.dwFlags = 0x91;

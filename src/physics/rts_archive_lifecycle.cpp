@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_archive_lifecycle.h"
 #include "rts_profile_selector.h"
 
@@ -18,10 +19,10 @@ void __cdecl rts_archive_configure_10008170() {
         void* file;
         volatile std::uint32_t count;
     } scratch;
-    static_assert(sizeof(Scratch) == 12);
-    static_assert(offsetof(Scratch, character) == 3);
-    static_assert(offsetof(Scratch, file) == 4);
-    static_assert(offsetof(Scratch, count) == 8);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 12), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, character) == 3), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, file) == 4), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, count) == 8), "");
     field<std::uint8_t>(rts_file_alternate_enabled_1003def0) = 0;
     field<std::uint8_t>(rts_file_alternate_active_1003def8) = 0;
     if (!static_cast<std::uint8_t>(rts_file_exists_10005e80(rts_archive_config_probe_1002b3d4))) return;

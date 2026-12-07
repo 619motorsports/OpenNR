@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_main.h"
 #include "game_server_session_configure.h"
 #include "game_server_session_transition.h"
@@ -101,7 +102,7 @@ struct ProtectedFloat {
   Word *volatile key;
 };
 #pragma pack(pop)
-static_assert(sizeof(ProtectedFloat) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(ProtectedFloat) == 0x0c), "");
 
 template <class T = Word> volatile T &field(const void *base, Word offset = 0) {
   return reinterpret_cast<volatile Unaligned<T> *>(

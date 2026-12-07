@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "../menus/bff_tree.h"
 
 namespace nr2003::core {
@@ -7,8 +8,8 @@ struct SessionRaceTree {
     volatile std::uint32_t count;
     SessionRaceNode sentinel;
 };
-static_assert(sizeof(SessionRaceTree) == 20);
-static_assert(offsetof(SessionRaceTree, sentinel) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(SessionRaceTree) == 20), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionRaceTree, sentinel) == 4), "");
 
 extern SessionRaceTree session_race_primary_00d7cb48;
 extern SessionRaceTree session_race_secondary_00d7cb34;

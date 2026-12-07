@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_resource_hierarchy.h"
 
 #include <cstring>
@@ -20,9 +21,9 @@ struct StripBranch {
     Byte padding[2];
     void* children[2];
 };
-static_assert(sizeof(StripBounds) == 0x1c && sizeof(StripBranch) == 0x48);
-static_assert(offsetof(StripBranch, bounds) == 0x04);
-static_assert(offsetof(StripBranch, is_leaf) == 0x3c && offsetof(StripBranch, children) == 0x40);
+NR_ASSERT_LAYOUT_32((sizeof(StripBounds) == 0x1c && sizeof(StripBranch) == 0x48), "");
+NR_ASSERT_LAYOUT_32((offsetof(StripBranch, bounds) == 0x04), "");
+NR_ASSERT_LAYOUT_32((offsetof(StripBranch, is_leaf) == 0x3c && offsetof(StripBranch, children) == 0x40), "");
 
 struct StripIndexFamily {
     std::size_t chain_offset;

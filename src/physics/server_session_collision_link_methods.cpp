@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_collision_helpers.h"
 #include "session_collision_link_lifetime.h"
 #include "core/game_server_session_transition.h"
@@ -897,7 +898,7 @@ const void* const server_collision_link_table_006f5118[10] = {
     reinterpret_cast<const void*>(&server::collect_physical_neighbors_00578de0),
     nullptr,
 };
-static_assert(sizeof(server_collision_link_table_006f5118) == 0x28);
+NR_ASSERT_LAYOUT_32((sizeof(server_collision_link_table_006f5118) == 0x28), "");
 } // namespace nr2003::physics
 
 #pragma optimize("", on)

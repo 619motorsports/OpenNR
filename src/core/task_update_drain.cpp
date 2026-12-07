@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "task_update_drain.h"
 #include "task_thread.h"
 
@@ -90,7 +91,7 @@ __declspec(noinline) void __cdecl initialize_game_task_updates_0056f380() {
         {0xc70d98, 0}, {0xc70d28, 0}, {0xc69004, 0},
         {0xc70a64, 0xc691f0}, {0xc69134, 0},
     };
-    static_assert(sizeof(first) / sizeof(*first) == 86 && sizeof(last) / sizeof(*last) == 23);
+    NR_ASSERT_LAYOUT_32((sizeof(first) / sizeof(*first) == 86 && sizeof(last) / sizeof(*last) == 23), "");
     const auto initialize = [](std::uint32_t command, RequestHome home) {
         auto* const record = main_zero_state_00761000 + (home.record - main_zero_base);
         auto* const payload = home.payload ? main_zero_state_00761000 + (home.payload - main_zero_base) : nullptr;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "../core/season_lifetime.h"
 
@@ -13,10 +14,10 @@ struct ProfileSingleValueBool {
     std::uint8_t parsed_value;
 };
 #pragma pack(pop)
-static_assert(sizeof(ProfileSingleValueBool) == 0x28);
-static_assert(offsetof(ProfileSingleValueBool, destination) == 0x22);
-static_assert(offsetof(ProfileSingleValueBool, default_value) == 0x26);
-static_assert(offsetof(ProfileSingleValueBool, parsed_value) == 0x27);
+NR_ASSERT_LAYOUT_32((sizeof(ProfileSingleValueBool) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileSingleValueBool, destination) == 0x22), "");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileSingleValueBool, default_value) == 0x26), "");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileSingleValueBool, parsed_value) == 0x27), "");
 
 extern char renderer_filename_0072c6f8[256];
 extern std::uint8_t sequences_enabled_0072d590;

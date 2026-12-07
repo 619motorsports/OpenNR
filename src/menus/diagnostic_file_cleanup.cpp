@@ -1,7 +1,8 @@
+#include "../platform/msvc_alias.h"
 #include "diagnostic_file_cleanup.h"
 #include "core/crt_stream_state.h"
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 #pragma runtime_checks("", off)
 #pragma optimize("gty", on)

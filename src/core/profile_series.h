@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -48,16 +49,14 @@ struct ProfileCar {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(ProfileCar) == 0x1AB, "Profile car size");
-static_assert(offsetof(ProfileCar, loaded_mask) == 0x20, "Car mask offset");
-static_assert(offsetof(ProfileCar, category) == 0x24, "Car category offset");
-static_assert(offsetof(ProfileCar, data_29) == 0x29, "Car metadata offset");
-static_assert(offsetof(ProfileCar, class_d5) == 0xD5, "Car class offset");
-static_assert(offsetof(ProfileCar, scale_11d) == 0x11D, "Car scale offset");
-static_assert(offsetof(ProfileCar, allocation_199) == 0x199,
-              "Car allocation offset");
-static_assert(offsetof(ProfileCar, resource_1a5) == 0x1A5,
-              "Car resource offset");
+NR_ASSERT_LAYOUT_32((sizeof(ProfileCar) == 0x1AB), "Profile car size");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, loaded_mask) == 0x20), "Car mask offset");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, category) == 0x24), "Car category offset");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, data_29) == 0x29), "Car metadata offset");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, class_d5) == 0xD5), "Car class offset");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, scale_11d) == 0x11D), "Car scale offset");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, allocation_199) == 0x199), "Car allocation offset");
+NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, resource_1a5) == 0x1A5), "Car resource offset");
 
 extern ProfileCar profile_car_00897918;
 extern ProfileCar profile_car_00897ac3;

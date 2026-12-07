@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_depth_atlas.h"
 #include "ogl_first_context.h"
 #include "ogl_gamma_control.h"
@@ -14,7 +15,7 @@
 #pragma clang fp reassociate(off)
 #pragma clang fp exceptions(strict)
 
-static_assert(sizeof(void*) == 4 && __LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 extern volatile std::int32_t ogl_frame_transient_count_101706c8;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts.h"
 
 #include <cstddef>
@@ -75,21 +76,21 @@ struct ArchiveView {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(void*) == 4 && sizeof(long) == 4 && sizeof(success) == 4);
-static_assert(sizeof(PersistentTable) == 12 && offsetof(PersistentTable, destroy) == 8);
-static_assert(sizeof(PersistentObjectView) == 8 && offsetof(PersistentObjectView, references) == 4);
-static_assert(sizeof(LoadingRecord) == 12 && offsetof(LoadingRecord, name) == 4 &&
-              offsetof(LoadingRecord, factory) == 8);
-static_assert(sizeof(ArchiveHashEntryView) == 12 && offsetof(ArchiveHashEntryView, key) == 4 &&
-              offsetof(ArchiveHashEntryView, next) == 8);
-static_assert(sizeof(TreeNode) == 0x10 && offsetof(TreeNode, parent) == 4 &&
-              offsetof(TreeNode, left) == 8 && offsetof(TreeNode, right) == 12);
-static_assert(sizeof(ClassTree) == 0x14 && offsetof(ClassTree, sentinel) == 4);
-static_assert(offsetof(ArchiveView, owns_file) == 4 && offsetof(ArchiveView, direction) == 5 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(long) == 4 && sizeof(success) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(PersistentTable) == 12 && offsetof(PersistentTable, destroy) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(PersistentObjectView) == 8 && offsetof(PersistentObjectView, references) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(LoadingRecord) == 12 && offsetof(LoadingRecord, name) == 4 &&
+              offsetof(LoadingRecord, factory) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveHashEntryView) == 12 && offsetof(ArchiveHashEntryView, key) == 4 &&
+              offsetof(ArchiveHashEntryView, next) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(TreeNode) == 0x10 && offsetof(TreeNode, parent) == 4 &&
+              offsetof(TreeNode, left) == 8 && offsetof(TreeNode, right) == 12), "");
+NR_ASSERT_LAYOUT_32((sizeof(ClassTree) == 0x14 && offsetof(ClassTree, sentinel) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(ArchiveView, owns_file) == 4 && offsetof(ArchiveView, direction) == 5 &&
               offsetof(ArchiveView, close_required) == 9 && offsetof(ArchiveView, must_load_mips) == 0xa &&
               offsetof(ArchiveView, next_identifier) == 0xb && offsetof(ArchiveView, buckets) == 0xf &&
               offsetof(ArchiveView, names) == 0x400f && offsetof(ArchiveView, identifiers) == 0x4023 &&
-              sizeof(ArchiveView) == 0x4037);
+              sizeof(ArchiveView) == 0x4037), "");
 
 PersistentObjectView* __fastcall delete_persistent_10001050(
     PersistentObjectView*, void*, std::uint32_t);

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "background_queue_dispatch.h"
 #include "crt_wide_copy.h"
 #include "graphics/main_model_render_selection.h"
@@ -323,7 +324,7 @@ struct KeyDescriptor {
   char name[8];
   Word text_id;
 };
-static_assert(sizeof(KeyDescriptor) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(KeyDescriptor) == 12), "");
 
 constexpr auto key_descriptors = [] {
   struct Table {
@@ -360,7 +361,7 @@ constexpr auto key_descriptors = [] {
       "\241\242\243\244\245\246\247\250\252\272\262\263\264\265\277"
       "\300\301\302\303\304\305\306\307\310\311\312\313\314\315\316\317"
       "\320\321\322\323\324\325\326\331\332\333\334\335\337\377";
-  static_assert(sizeof(printable) == 0xad - 0x60 + 1);
+  NR_ASSERT_LAYOUT_32((sizeof(printable) == 0xad - 0x60 + 1), "");
   for (unsigned i = 0; i < sizeof(printable) - 1; ++i) {
     table.keys[0x60 + i].name[0] = printable[i];
     table.keys[0x60 + i].text_id = 1119;
@@ -378,7 +379,7 @@ constexpr auto key_descriptors = [] {
       {"F8", 1110},    {"F9", 1111},    {"F10", 1112},   {"F11", 1113},
       {"F12", 1114},   {"F13", 1115},   {"F14", 1116},   {"F15", 1117},
       {"F16", 1118}};
-  static_assert(sizeof(special) / sizeof(*special) == 0xd5 - 0xb0);
+  NR_ASSERT_LAYOUT_32((sizeof(special) / sizeof(*special) == 0xd5 - 0xb0), "");
   for (unsigned i = 0; i < sizeof(special) / sizeof(*special); ++i) {
     table.keys[0xb0 + i] = special[i];
   }
@@ -1431,7 +1432,7 @@ void __cdecl read_ejected_players_0059d820(void **output,
     const unsigned long *rows;
     std::int32_t count;
   };
-  static_assert(sizeof(QueueView) == 8);
+  NR_ASSERT_LAYOUT_32((sizeof(QueueView) == 8), "");
   const auto clear = *reinterpret_cast<const volatile std::uint8_t *>(argument);
   QueueView view;
   game_background_bind_queue_0074cb60(5, &view);

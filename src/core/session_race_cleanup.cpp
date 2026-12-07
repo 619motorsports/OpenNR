@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_race_cleanup.h"
 #include "car_resources.h"
 #include "crt_startup.h"
@@ -62,8 +63,8 @@ struct PayloadResourceField {
   core::ReferenceResource *value;
 };
 #pragma pack(pop)
-static_assert(alignof(PayloadResourceField) == 1 &&
-              sizeof(PayloadResourceField) == 4);
+NR_ASSERT_LAYOUT_32((alignof(PayloadResourceField) == 1 &&
+              sizeof(PayloadResourceField) == 4), "");
 
 core::ReferenceResource *payload_resource(void *payload) {
   // The stock dword load at +0x211 is unaligned.

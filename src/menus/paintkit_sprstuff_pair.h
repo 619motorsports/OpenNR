@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "paintkit_sprstuff_pixels.h"
 
@@ -22,7 +23,7 @@ struct PairRaster {
     Int alphaThreshold;
 };
 
-static_assert(sizeof(PairRaster) == 16 * sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(PairRaster) == 16 * sizeof(Word)), "");
 
 Int rasterPair(Host* host, PairRaster request);
 

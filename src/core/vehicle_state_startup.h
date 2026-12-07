@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -10,11 +11,11 @@ struct VehicleStateStartupWords {
   char *volatile name;
   volatile std::uint32_t identifier;
 };
-static_assert(sizeof(VehicleStateStartupWords) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(VehicleStateStartupWords) == 12), "");
 static_assert(alignof(VehicleStateStartupWords) == 4);
-static_assert(offsetof(VehicleStateStartupWords, methods) == 0);
-static_assert(offsetof(VehicleStateStartupWords, name) == 4);
-static_assert(offsetof(VehicleStateStartupWords, identifier) == 8);
+NR_ASSERT_LAYOUT_32((offsetof(VehicleStateStartupWords, methods) == 0), "");
+NR_ASSERT_LAYOUT_32((offsetof(VehicleStateStartupWords, name) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(VehicleStateStartupWords, identifier) == 8), "");
 
 extern VehicleStateStartupWords vehicle_state_00760ea0;
 extern char vehicle_state_name_0071e8c0[];
@@ -422,8 +423,8 @@ struct MainPitStallEnterMethods {
   std::uint32_t callbacks[27];
   float lookahead;
 };
-static_assert(offsetof(MainPitStallEnterMethods, lookahead) == 0x6c);
-static_assert(sizeof(MainPitStallEnterMethods) == 0x70);
+NR_ASSERT_LAYOUT_32((offsetof(MainPitStallEnterMethods, lookahead) == 0x6c), "");
+NR_ASSERT_LAYOUT_32((sizeof(MainPitStallEnterMethods) == 0x70), "");
 extern const MainPitStallEnterMethods pit_stall_enter_methods_006f4b90;
 long double __thiscall stall_overlay_lookahead_00529770(std::uint8_t *,
                                                         std::uint32_t);

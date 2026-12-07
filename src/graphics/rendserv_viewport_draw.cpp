@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_viewport_draw.h"
 
 #include "rendserv_renderer_state.h"
@@ -11,7 +12,7 @@ extern RendservRenderer* volatile rendserv_active_renderer_10042244;
 }
 
 namespace {
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 const volatile RendservGdiSurface* selected_surface(const RendservRenderer* renderer) {
     const auto* selection = static_cast<const GdiSelection*>(renderer->selection);

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "menus/view_object_initialize.h"
 #include "menus/view_manager_pump.h"
 #include <cstddef>
@@ -13,7 +14,7 @@ __declspec(noinline) void* __fastcall initialize_view_object_006134b0(void* view
     using pump_detail::field;
     using U = std::uint32_t;
     struct Scratch { void* allocation; U rectangle[4]; };
-    static_assert(offsetof(Scratch, rectangle) == 4 && sizeof(Scratch) == 20);
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, rectangle) == 4 && sizeof(Scratch) == 20), "");
     volatile Scratch scratch;
     auto* home = reinterpret_cast<void* volatile*>(_AddressOfReturnAddress()) + 1;
     auto* header = *home;

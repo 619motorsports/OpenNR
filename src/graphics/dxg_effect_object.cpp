@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "runtime/rts.h"
 
 #include <windows.h>
@@ -75,7 +76,7 @@ struct EffectTable {
     HRESULT (__stdcall* set36)(void*, Word, const void*);
     ReadValue get37;
 };
-static_assert(sizeof(EffectTable) == 0x98 && offsetof(EffectTable, invalidate) == 0x88);
+NR_ASSERT_LAYOUT_32((sizeof(EffectTable) == 0x98 && offsetof(EffectTable, invalidate) == 0x88), "");
 extern const EffectTable dxg_effect_table_1009d440;
 
 struct Parameter;
@@ -94,9 +95,9 @@ struct Effect {
     Pass* active_pass;
     Word active;
 };
-static_assert(sizeof(Effect) == 0x2c && offsetof(Effect, device) == 0x08 &&
+NR_ASSERT_LAYOUT_32((sizeof(Effect) == 0x2c && offsetof(Effect, device) == 0x08 &&
               offsetof(Effect, description) == 0x10 && offsetof(Effect, parameters) == 0x18 &&
-              offsetof(Effect, active_pass) == 0x24);
+              offsetof(Effect, active_pass) == 0x24), "");
 
 struct Parameter {
     const char* name;
@@ -124,7 +125,7 @@ struct Pass {
     PassBinding* bindings;
     PassBinding** by_parameter;
 };
-static_assert(sizeof(PassBinding) == 0x20 && offsetof(Pass, by_parameter) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(PassBinding) == 0x20 && offsetof(Pass, by_parameter) == 0x18), "");
 struct Technique {
     const char* name;
     Word index, pass_count;
@@ -133,7 +134,7 @@ struct Technique {
     StateBlock* state;
     Word flags;
 };
-static_assert(sizeof(Parameter) == 0x10 && sizeof(Technique) == 0x1c && sizeof(Pass) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(Parameter) == 0x10 && sizeof(Technique) == 0x1c && sizeof(Pass) == 0x1c), "");
 
 // 100768C3, 10076950 and 10081EF3 share the index/name rule.
 template<class Entry>
@@ -948,12 +949,12 @@ struct PixelValue {
 };
 struct ConstantsValue { ValueHeader header; Word count, capacity; float* data; };
 struct StringValue { ValueHeader header; Word capacity; char* data; };
-static_assert(sizeof(IntValue) == 0x10 && sizeof(FloatValue) == 0x10 &&
+NR_ASSERT_LAYOUT_32((sizeof(IntValue) == 0x10 && sizeof(FloatValue) == 0x10 &&
               sizeof(VectorValue) == 0x1c && sizeof(MatrixValue) == 0x4c &&
               sizeof(TextureValue) == 0x14 && sizeof(VertexValue) == 0x38 &&
               sizeof(PixelValue) == 0x24 && sizeof(ConstantsValue) == 0x18 &&
               sizeof(StringValue) == 0x14 && offsetof(VertexValue, device) == 0x34 &&
-              offsetof(PixelValue, device) == 0x20);
+              offsetof(PixelValue, device) == 0x20), "");
 
 using ValueNoArg = HRESULT (__fastcall*)(void*, void*);
 template<class T> using ValueOneArg = HRESULT (__fastcall*)(void*, void*, T);
@@ -990,8 +991,8 @@ struct ValueTable {
     ValueOneArg<void*> same_device = value_any_device;
 };
 struct ShaderValueTable { ValueTable value; ValueShaderSet set_from_device; };
-static_assert(sizeof(ValueTable) == 0x60 && offsetof(ValueTable, invalidate) == 0x54 &&
-              offsetof(ShaderValueTable, set_from_device) == 0x60);
+NR_ASSERT_LAYOUT_32((sizeof(ValueTable) == 0x60 && offsetof(ValueTable, invalidate) == 0x54 &&
+              offsetof(ShaderValueTable, set_from_device) == 0x60), "");
 
 void free_value_bytes(void* pointer) {
     if (pointer) ::_memFree(pointer);

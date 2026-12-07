@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "wave_factory.h"
 #include "core/crt_integer_math.h"
@@ -19,11 +20,11 @@ struct CompressedWaveState {
     std::uint8_t valid;
 };
 #pragma pack(pop)
-static_assert(sizeof(CompressedWaveState) == 0x2ED);
-static_assert(offsetof(CompressedWaveState, decoder) == 4);
-static_assert(offsetof(CompressedWaveState, info) == 0x2D4);
-static_assert(offsetof(CompressedWaveState, byte_offset) == 0x2E0);
-static_assert(offsetof(CompressedWaveState, valid) == 0x2EC);
+NR_ASSERT_LAYOUT_32((sizeof(CompressedWaveState) == 0x2ED), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompressedWaveState, decoder) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompressedWaveState, info) == 0x2D4), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompressedWaveState, byte_offset) == 0x2E0), "");
+NR_ASSERT_LAYOUT_32((offsetof(CompressedWaveState, valid) == 0x2EC), "");
 
 struct CompressedWavePool { void* first; void* last; };
 extern CompressedWavePool* compressed_wave_pool_00acc8ac;

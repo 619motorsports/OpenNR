@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_tree_lifecycle.h"
 #include "rts_archive_file.h"
 #include "rts_profile_file_open.h"
@@ -334,7 +335,7 @@ namespace {
 #pragma pack(push, 1)
 struct ClassifierWord { volatile std::uint16_t value; };
 #pragma pack(pop)
-static_assert(sizeof(ClassifierWord) == 2 && alignof(ClassifierWord) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ClassifierWord) == 2 && alignof(ClassifierWord) == 1), "");
 }
 // RTS 10019E2B: classification output occupies the original input slot's high word.
 std::int32_t __cdecl rts_isctype(std::int32_t, std::int32_t) {

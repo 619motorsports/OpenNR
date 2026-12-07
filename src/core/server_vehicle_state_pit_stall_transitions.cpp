@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #if !defined(NR2003_EXTENDED_X87)
 #error This unit requires the extended x87 compiler rule.
 #endif
@@ -55,14 +56,14 @@ extern const std::uint8_t model_prepare_numerator_006e9818[4];
 std::uint8_t __thiscall pit_exit_direction_allowed_0052e780(std::uint8_t *);
 
 // Use the native members directly; speed and wrap helpers return in ST0.
-long double __thiscall stall_selection_speed(TrackPitSelection *) __asm__(
-    "?speed_004fff80@TrackPitSelection@core@nr2003@@QAEXXZ");
+long double __thiscall stall_selection_speed(TrackPitSelection *) NR_MSVC_ALIAS(
+    "?speed_004fff80@TrackPitSelection@core@nr2003@@QAENXZ");
 nr::physics::PitLaneSegment *__thiscall
-stall_lane_segment(nr::physics::PitLaneMap *, std::int32_t) __asm__(
+stall_lane_segment(nr::physics::PitLaneMap *, std::int32_t) NR_MSVC_ALIAS(
     "?segment_00536260@PitLaneMap@physics@nr@@QAEPAUPitLaneSegment@23@H@Z");
-long double __cdecl stall_forward_wrap(std::uint32_t, std::uint32_t) __asm__(
+long double __cdecl stall_forward_wrap(std::uint32_t, std::uint32_t) NR_MSVC_ALIAS(
     "?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z");
-long double __cdecl stall_signed_wrap(std::uint32_t, std::uint32_t) __asm__(
+long double __cdecl stall_signed_wrap(std::uint32_t, std::uint32_t) NR_MSVC_ALIAS(
     "?track_pair_wrap_00516d3a@core@nr2003@@YAXII@Z");
 
 extern const float stall_approach_distance_floor_006f5104 =

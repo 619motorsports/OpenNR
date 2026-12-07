@@ -1,8 +1,9 @@
 #pragma once
 
+#include "../core/scope_exit.h"
 #include <windows.h>
+#include <cstdlib>
 #include <cstring>
-#include <malloc.h>
 
 namespace legacy_crt {
 
@@ -27,15 +28,15 @@ __declspec(noinline) inline int map_wide(int& api, const UINT& default_page, LCI
     constexpr auto options = WC_COMPOSITECHECK | WC_SEPCHARS;
     const int length = WideCharToMultiByte(page, options, text, count, nullptr, 0, nullptr, nullptr);
     if (!length) return 0;
-    char* bytes;
-    __try { bytes = static_cast<char*>(_alloca(length)); }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    char* bytes = static_cast<char*>(std::malloc(static_cast<std::size_t>(length)));
+    if (!bytes) return 0;
+    auto _free_bytes = ::nr::make_scope_exit([&]() { std::free(bytes); });
     if (!WideCharToMultiByte(page, options, text, count, bytes, length, nullptr, nullptr)) return 0;
     const int mapped = LCMapStringA(locale, flags, bytes, length, nullptr, 0);
     if (!mapped) return 0;
-    char* result;
-    __try { result = static_cast<char*>(_alloca(mapped)); }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    char* result = static_cast<char*>(std::malloc(static_cast<std::size_t>(mapped)));
+    if (!result) return 0;
+    auto _free_result = ::nr::make_scope_exit([&]() { std::free(result); });
     if (!LCMapStringA(locale, flags, bytes, length, result, mapped)) return 0;
     if (flags & LCMAP_SORTKEY) {
         if (capacity) std::memcpy(output, result, capacity < mapped ? capacity : mapped);

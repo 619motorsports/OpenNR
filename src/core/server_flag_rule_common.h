@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 
@@ -23,7 +24,7 @@ struct RuleMethods {
   RuleLane clear_lane;
   RuleTest supports_lane;
 };
-static_assert(sizeof(RuleMethods) == 0x40);
+NR_ASSERT_LAYOUT_32((sizeof(RuleMethods) == 0x40), "");
 
 const RuleMethods *rule_methods(const Rule *);
 std::uint8_t __thiscall reject_rule_filter(Rule *, std::uint32_t);
@@ -60,7 +61,7 @@ struct [[gnu::packed]] StartupFlagTimer {
   const StartupFlagClock *methods;
   std::uint32_t time_words[2];
 };
-static_assert(sizeof(StartupFlagTimer) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(StartupFlagTimer) == 0xc), "");
 extern const StartupFlagClock startup_flag_timer_methods_006ebcf0[1];
 double timer_deadline(const StartupFlagTimer &);
 bool timer_unset(const StartupFlagTimer &);

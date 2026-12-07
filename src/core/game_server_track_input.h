@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "game_server_track_updates.h"
 #include <cstddef>
 
@@ -10,8 +11,8 @@ struct SessionInputCommand {
     const char* name;
     void (__cdecl* callback)();
 };
-static_assert(sizeof(SessionInputCommand) == 8);
-static_assert(offsetof(SessionInputCommand, callback) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(SessionInputCommand) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(SessionInputCommand, callback) == 4), "");
 extern volatile SessionInputCommand session_input_commands_00751e9c[6];
 
 // Native storage extents remain unresolved.

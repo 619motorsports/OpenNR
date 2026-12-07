@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -65,12 +66,12 @@ private:
     void __thiscall retainExisting(StringHandle handle) noexcept;
 };
 
-static_assert(sizeof(void*) == 4, "Paintkit uses the Win32 x86 ABI");
-static_assert(sizeof(Message) == 0x0c && offsetof(Message, argumentCount) == 0x08);
-static_assert(offsetof(HostVtable, send) == 0x10);
-static_assert(sizeof(StringEntry) == 0x10 && offsetof(StringEntry, references) == 0x04 &&
-              offsetof(StringEntry, length) == 0x08 && offsetof(StringEntry, capacity) == 0x0c);
-static_assert(offsetof(StringPool, slots) == 0x04 && offsetof(StringPool, host) == 0x1f44 &&
-              sizeof(StringPool) == 0x1f48);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "Paintkit uses the Win32 x86 ABI");
+NR_ASSERT_LAYOUT_32((sizeof(Message) == 0x0c && offsetof(Message, argumentCount) == 0x08), "");
+NR_ASSERT_LAYOUT_32((offsetof(HostVtable, send) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(StringEntry) == 0x10 && offsetof(StringEntry, references) == 0x04 &&
+              offsetof(StringEntry, length) == 0x08 && offsetof(StringEntry, capacity) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(StringPool, slots) == 0x04 && offsetof(StringPool, host) == 0x1f44 &&
+              sizeof(StringPool) == 0x1f48), "");
 
 } // namespace nr2003::paintkit::script

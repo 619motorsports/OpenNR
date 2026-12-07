@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 
@@ -24,7 +25,7 @@ struct Word {
     std::uint16_t bits;
 };
 #pragma pack(pop)
-static_assert(sizeof(Word) == 2 && alignof(Word) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(Word) == 2 && alignof(Word) == 1), "");
 
 using Destination = volatile Word*;
 using Source = const volatile Word*;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_track_section_builder.h"
 
 #include "ogl_named_resource_destroy.h"
@@ -45,8 +46,8 @@ struct ComponentBounds {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(TrackTreeNode) == 0x1c && offsetof(TrackTreeNode, entry) == 0x10);
-static_assert(sizeof(ComponentBounds) == 0x19 && offsetof(ComponentBounds, maximum) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(TrackTreeNode) == 0x1c && offsetof(TrackTreeNode, entry) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(ComponentBounds) == 0x19 && offsetof(ComponentBounds, maximum) == 0xc), "");
 
 volatile std::uint8_t tree_guard_1018ee0d;
 alignas(16) std::uint8_t tree_allocator_1018ee20[0x1d];

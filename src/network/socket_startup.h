@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "socket_service.h"
 #include "socket_port.h"
@@ -11,8 +12,8 @@ struct NetworkPacketConfig {
     std::uint32_t bytes;
 };
 
-static_assert(sizeof(NetworkPacketConfig) == 8);
-static_assert(offsetof(core::TaskSignals, interrupt_count) == 0xC);
+NR_ASSERT_LAYOUT_32((sizeof(NetworkPacketConfig) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(core::TaskSignals, interrupt_count) == 0xC), "");
 extern NetworkPacketConfig packet_config_0075316c[4];
 extern std::uint8_t disable_winsock2_00753196;
 extern std::int32_t channel_limit_00753038;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../menus/layout_controls.h"
 #include "../network/session_result_native_construction.h"
 #include "../network/socket_service.h"
@@ -72,9 +73,9 @@ struct PitMethods {
   Lane issue_penalty;
   std::uint8_t(__thiscall *check_track_mode)(Rule *);
 };
-static_assert(sizeof(RuleMethods) == 0x40);
-static_assert(sizeof(PitMethods) == 0x48);
-static_assert(offsetof(RuleMethods, clear_lane) == 0x38);
+NR_ASSERT_LAYOUT_32((sizeof(RuleMethods) == 0x40), "");
+NR_ASSERT_LAYOUT_32((sizeof(PitMethods) == 0x48), "");
+NR_ASSERT_LAYOUT_32((offsetof(RuleMethods, clear_lane) == 0x38), "");
 
 template <class T> struct __attribute__((packed)) RuleField {
   T value;
@@ -411,8 +412,8 @@ long double race_stage_remaining(Rule *race) {
 } // namespace
 
 long double __cdecl
-pit_model_time() __asm__("?model_time_00509a20@physics@nr@@YAXXZ");
-long double __cdecl pit_random_normal(std::uint32_t) __asm__(
+pit_model_time() NR_MSVC_ALIAS("?model_time_00509a20@physics@nr@@YAXXZ");
+long double __cdecl pit_random_normal(std::uint32_t) NR_MSVC_ALIAS(
     "?random_normal_005f56e0@core@nr2003@@YAXI@Z");
 
 // Main 0041D5E0: detect lane entry, then arm or report a speeding penalty.

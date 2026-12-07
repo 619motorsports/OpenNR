@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_display_modes.h"
 #include "ogl_texture_interface.h"
 #include "ogl_crt_error.h"
@@ -32,7 +33,7 @@ struct ModeScratch {
     std::uint8_t mode[148];
     void* modes[128];
 };
-static_assert(offsetof(ModeScratch,mode)==8 && offsetof(ModeScratch,modes)==0x9c && sizeof(ModeScratch)==0x29c);
+NR_ASSERT_LAYOUT_32((offsetof(ModeScratch,mode)==8 && offsetof(ModeScratch,modes)==0x9c && sizeof(ModeScratch)==0x29c), "");
 }
 
 // rend_ogl.dll 1000A350..1000A4BB, 364 bytes.

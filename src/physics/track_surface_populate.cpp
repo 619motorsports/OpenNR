@@ -1,21 +1,22 @@
+#include "../platform/msvc_alias.h"
 #include "track_surface_population.h"
 #include "core/x87_trig.h"
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(sizeof(void*) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 
 #if defined(NR2003_SERVER_SURFACE_POPULATION)
 namespace nr2003::server {
 extern std::uint8_t* track_segments_00bce7a4;
 extern std::int32_t track_segment_count_00bac990;
 void __cdecl build_surface_sample_words(void*, const void*, std::uint32_t, std::uint32_t, std::int32_t)
-    __asm__("?build_surface_sample_values_0050fc10@server@nr2003@@YAXPAXPBXMMH@Z");
+    NR_MSVC_ALIAS("?build_surface_sample_values_0050fc10@server@nr2003@@YAXPAXPBXMMH@Z");
 }
 #else
 namespace nr::physics {
 void __cdecl build_surface_sample_words(void*, const void*, std::uint32_t, std::uint32_t, std::int32_t)
-    __asm__("?build_surface_sample_values_00510100@physics@nr@@YAXPAXPBXMMH@Z");
+    NR_MSVC_ALIAS("?build_surface_sample_values_00510100@physics@nr@@YAXPAXPBXMMH@Z");
 }
 #endif
 

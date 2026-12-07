@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "crt_error.h"
 
 namespace nr2003::core {
@@ -7,7 +8,7 @@ extern volatile std::uint32_t crt_sigabrt_action_00f9f580;
 
 namespace {
 using AbortSignalHandler = void (__cdecl*)(std::int32_t);
-static_assert(sizeof(AbortSignalHandler) == sizeof(std::uint32_t));
+NR_ASSERT_LAYOUT_32((sizeof(AbortSignalHandler) == sizeof(std::uint32_t)), "");
 
 // The only incoming stock raise edge passes 22. Keep the action sample before lock 1.
 __declspec(noinline) std::int32_t __cdecl raise_sigabrt_006d8375() {

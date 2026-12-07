@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 
 namespace nr::graphics {
@@ -8,7 +9,7 @@ struct OglCodepageRecord {
     std::uint32_t fullwidth[3];
     std::uint8_t ranges[4][8];
 };
-static_assert(sizeof(OglCodepageRecord) == 48);
+NR_ASSERT_LAYOUT_32((sizeof(OglCodepageRecord) == 48), "");
 
 extern std::uint8_t ogl_multibyte_masks_10075138[4];
 extern OglCodepageRecord ogl_codepages_10075140[5];

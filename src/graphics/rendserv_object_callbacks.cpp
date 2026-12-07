@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_control_services.h"
 #include "rendserv_descriptor_registry.h"
 #include "rendserv_renderer_state.h"
@@ -6,7 +7,7 @@
 #include <cstring>
 #include <new>
 
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_X87_80();
 
 namespace nr::graphics {
 extern "C" {
@@ -36,8 +37,8 @@ struct LightDescriptor {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(LightDescriptor) == 0x24 && offsetof(LightDescriptor, first) == 0xc &&
-              offsetof(LightDescriptor, second) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(LightDescriptor) == 0x24 && offsetof(LightDescriptor, first) == 0xc &&
+              offsetof(LightDescriptor, second) == 0x18), "");
 
 struct InfiniteLight {
     Table volatile table;
@@ -64,16 +65,16 @@ struct RendererObject {
     ServiceRef refs;
 };
 
-static_assert(sizeof(VectorWords) == 0xc);
-static_assert(sizeof(InfiniteLight) == 0x30 && offsetof(InfiniteLight, refs) == 4 &&
-              offsetof(InfiniteLight, first) == 0xc && offsetof(InfiniteLight, direction) == 0x24);
-static_assert(sizeof(PointLight) == 0x5c && offsetof(PointLight, refs) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(VectorWords) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(InfiniteLight) == 0x30 && offsetof(InfiniteLight, refs) == 4 &&
+              offsetof(InfiniteLight, first) == 0xc && offsetof(InfiniteLight, direction) == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof(PointLight) == 0x5c && offsetof(PointLight, refs) == 4 &&
               offsetof(PointLight, archive) == 0xc && offsetof(PointLight, lower) == 0x14 &&
               offsetof(PointLight, upper) == 0x20 && offsetof(PointLight, bounds_set) == 0x2c &&
               offsetof(PointLight, first) == 0x30 && offsetof(PointLight, position) == 0x48 &&
-              offsetof(PointLight, word_58) == 0x58);
-static_assert(sizeof(RendererObject) == 0x34 && offsetof(RendererObject, bytes_28) == 0x28 &&
-              offsetof(RendererObject, refs) == 0x2c);
+              offsetof(PointLight, word_58) == 0x58), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendererObject) == 0x34 && offsetof(RendererObject, bytes_28) == 0x28 &&
+              offsetof(RendererObject, refs) == 0x2c), "");
 
 extern const void* const infinite_100349ec[5];
 extern const void* const infinite_refs_100349e4[2];

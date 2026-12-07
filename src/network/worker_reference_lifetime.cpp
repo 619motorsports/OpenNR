@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "worker_reference_lifetime.h"
 
 #if !defined(__clang__) || !defined(__i386__)
@@ -11,7 +12,7 @@ __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long*);
 __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long*);
 }
 
-static_assert(sizeof(void*) == 4 && sizeof(long) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(long) == 4), "");
 
 namespace nr2003::network {
 

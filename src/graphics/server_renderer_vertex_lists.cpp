@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "server_renderer_vertex_lists_internal.h"
 
 #include "physics/track_model_descriptor_startup.h"
@@ -14,11 +15,11 @@ using namespace vertex_lists_detail;
 using nr::physics::ModelDescriptorRegistration;
 using nr2003::core::LoadingHeadAccess;
 enum : U { plain_registration = 0x80d3fc, region_registration = 0x80d3b4 };
-static_assert(offsetof(ModelDescriptorRegistration, next) == 0);
-static_assert(plain_registration + sizeof(ModelDescriptorRegistration) <
-              sizeof(server_zero_state_00760000));
-static_assert(region_registration + sizeof(ModelDescriptorRegistration) <
-              sizeof(server_zero_state_00760000));
+NR_ASSERT_LAYOUT_32((offsetof(ModelDescriptorRegistration, next) == 0), "");
+NR_ASSERT_LAYOUT_32((plain_registration + sizeof(ModelDescriptorRegistration) <
+              sizeof(server_zero_state_00760000)), "");
+NR_ASSERT_LAYOUT_32((region_registration + sizeof(ModelDescriptorRegistration) <
+              sizeof(server_zero_state_00760000)), "");
 char plain_registration_name_007537a0[] = "PlainVertexListDescriptor";
 char plain_class_name_00754008[] = "PlainVertexListDescriptor";
 char region_registration_name_007537bc[] = "RegionMorphVertexListDescriptor";
@@ -44,7 +45,7 @@ struct Methods {
   CoordinatesSlot coordinates;
   CountSlot count;
 };
-static_assert(sizeof(Methods) == 9 * 4);
+NR_ASSERT_LAYOUT_32((sizeof(Methods) == 9 * 4), "");
 extern const Methods plain_table_006f7718;
 extern const Methods region_table_006f7788;
 extern const DeleteSlot plain_secondary_006f7714[1];

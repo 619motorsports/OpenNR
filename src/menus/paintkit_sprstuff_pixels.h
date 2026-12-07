@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -51,12 +52,12 @@ Int updatePixel(Host* host, Word id, Int x, Int y, Int red, Int green, Int blue,
 Int alphaBounds(Host* host, Word id, Word* x, Word* y, Word* width, Word* height,
                 Int threshold);
 
-static_assert(sizeof(void*) == 4, "PaintKit uses the Win32 x86 ABI");
-static_assert(sizeof(PixelReply) == 0x18 && offsetof(PixelReply, view) == 0x04);
-static_assert(sizeof(PixelView) == 0x14 && offsetof(PixelView, pitch) == 0x0c &&
-              offsetof(PixelView, flags) == 0x10);
-static_assert(sizeof(PixelLease) == 0x28 && offsetof(PixelLease, view) == 0x08 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "PaintKit uses the Win32 x86 ABI");
+NR_ASSERT_LAYOUT_32((sizeof(PixelReply) == 0x18 && offsetof(PixelReply, view) == 0x04), "");
+NR_ASSERT_LAYOUT_32((sizeof(PixelView) == 0x14 && offsetof(PixelView, pitch) == 0x0c &&
+              offsetof(PixelView, flags) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(PixelLease) == 0x28 && offsetof(PixelLease, view) == 0x08 &&
               offsetof(PixelLease, updateWord) == 0x1c && offsetof(PixelLease, pixelBytes) == 0x20 &&
-              offsetof(PixelLease, host) == 0x24);
+              offsetof(PixelLease, host) == 0x24), "");
 
 } // namespace nr2003::paintkit::sprstuff

@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_heap_size.h"
 
 namespace nr::graphics {
-static_assert(sizeof(STARTUPINFOA) == 68);
-static_assert(offsetof(STARTUPINFOA, cbReserved2) == 50);
-static_assert(offsetof(STARTUPINFOA, lpReserved2) == 52);
+NR_ASSERT_LAYOUT_32((sizeof(STARTUPINFOA) == 68), "");
+NR_ASSERT_LAYOUT_32((offsetof(STARTUPINFOA, cbReserved2) == 50), "");
+NR_ASSERT_LAYOUT_32((offsetof(STARTUPINFOA, lpReserved2) == 52), "");
 
 // rend_ogl.dll 1005C11D, 444 bytes.
 void __cdecl initialize_ogl_descriptors_1005c11d() {

@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "paintkit_play50_router.h"
 #include "paintkit_spriteeng_views.h"
@@ -30,12 +31,12 @@ struct BitmapFreePacket {
     std::uint8_t* pixels;
 };
 
-static_assert(sizeof(BitmapAcquirePacket) == 0x1c && offsetof(BitmapAcquirePacket, id) == 0x0c &&
+NR_ASSERT_LAYOUT_32((sizeof(BitmapAcquirePacket) == 0x1c && offsetof(BitmapAcquirePacket, id) == 0x0c &&
               offsetof(BitmapAcquirePacket, selector) == 0x10 &&
               offsetof(BitmapAcquirePacket, request) == 0x14 &&
-              offsetof(BitmapAcquirePacket, reply) == 0x18);
-static_assert(sizeof(BitmapReleasePacket) == 0x18 && offsetof(BitmapReleasePacket, update) == 0x14);
-static_assert(sizeof(BitmapFreePacket) == 0x10 && offsetof(BitmapFreePacket, pixels) == 0x0c);
+              offsetof(BitmapAcquirePacket, reply) == 0x18), "");
+NR_ASSERT_LAYOUT_32((sizeof(BitmapReleasePacket) == 0x18 && offsetof(BitmapReleasePacket, update) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(BitmapFreePacket) == 0x10 && offsetof(BitmapFreePacket, pixels) == 0x0c), "");
 
 struct BitmapDamage {
     std::int32_t left, top, right, bottom;
@@ -167,7 +168,7 @@ struct SpriteDescription {
     std::int32_t spanX, spanY, scalePercent;
     std::uint32_t width, height, flags;
 };
-static_assert(sizeof(SpriteDescription) == 44 && offsetof(SpriteDescription, flags) == 40);
+NR_ASSERT_LAYOUT_32((sizeof(SpriteDescription) == 44 && offsetof(SpriteDescription, flags) == 40), "");
 std::uint32_t describeSprites(const SpriteLeaseState& state, std::int32_t id, SpriteDescription* output,
                               std::int32_t capacityDwords, std::uint32_t selectorThreshold);
 void applySpriteTable(SpriteLeaseState& state, std::uint32_t id, std::uint32_t slot);

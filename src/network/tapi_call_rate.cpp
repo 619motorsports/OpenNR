@@ -1,9 +1,10 @@
+#include "../platform/msvc_alias.h"
 #include "tapi_modem.h"
 
 namespace nr2003::network {
 
-static_assert(offsetof(LINECALLINFO, dwRate) == 0x1C);
-static_assert(sizeof(COMMTIMEOUTS) == 20);
+NR_ASSERT_LAYOUT_32((offsetof(LINECALLINFO, dwRate) == 0x1C), "");
+NR_ASSERT_LAYOUT_32((sizeof(COMMTIMEOUTS) == 20), "");
 
 std::int32_t __cdecl read_tapi_call_rate_005ca610(SocketObject* socket) {
     alignas(DWORD) std::uint8_t call_info[0x1000]{};

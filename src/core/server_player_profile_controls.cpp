@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../graphics/main_model_render_particles.h"
 #include "../runtime/rts.h"
 #include "../runtime/rts_startup.h"
@@ -83,9 +84,9 @@ template <class T> struct PackedCell {
 #pragma pack(pop)
 
 template <unsigned Address, class T> volatile T &profile_cell() {
-  static_assert(Address >= 0x00760000 &&
+  NR_ASSERT_LAYOUT_32((Address >= 0x00760000 &&
                 Address - 0x00760000 + sizeof(T) <=
-                    sizeof(server_zero_state_00760000));
+                    sizeof(server_zero_state_00760000)), "");
   return reinterpret_cast<PackedCell<T> *>(profile_bytes(Address))->value;
 }
 
@@ -180,7 +181,7 @@ read_joystick_calibration_005d0930(PapyFile *file) {
         high_limit[16];
     std::uint32_t curve_mask, quadratic[16], linear[16], constant[16];
   } stored;
-  static_assert(sizeof(Calibration) == 0x214);
+  NR_ASSERT_LAYOUT_32((sizeof(Calibration) == 0x214), "");
   if (!::_fileReadExact(file, &stored, sizeof(stored)) ||
       stored.tag != 0x504a4f59 || stored.version != 0x100 ||
       input_mask_00f5c27c != stored.mask ||

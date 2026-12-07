@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "view_manager.h"
 #include "view_registry.h"
@@ -6,7 +7,7 @@
 namespace nr2003::menus {
 
 struct ViewAllocationEvent { void* resource; std::uint32_t value; };
-static_assert(sizeof(ViewAllocationEvent) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(ViewAllocationEvent) == 8), "");
 extern std::uint8_t view_draw_enabled_00f72869[];
 extern std::uint8_t view_draw_active_00f7286a[];
 extern std::int32_t view_draw_countdown_00f7286c[];

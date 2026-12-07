@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_archive_profile_exports.h"
 
 #include "ogl_archive_close.h"
@@ -92,21 +93,21 @@ struct BoolProfileRecord {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(void*) == 4 && sizeof(long) == 4);
-static_assert(sizeof(PersistentTable) == 0xc && sizeof(PersistentRecord) == 8);
-static_assert(sizeof(LoadingRecord) == 0xc && offsetof(LoadingRecord, factory) == 8);
-static_assert(sizeof(ArchiveHashEntry) == 0xc && offsetof(ArchiveHashEntry, next) == 8);
-static_assert(sizeof(ClassTree) == 0x14 && offsetof(ClassTree, sentinel) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(long) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(PersistentTable) == 0xc && sizeof(PersistentRecord) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(LoadingRecord) == 0xc && offsetof(LoadingRecord, factory) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(ArchiveHashEntry) == 0xc && offsetof(ArchiveHashEntry, next) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(ClassTree) == 0x14 && offsetof(ClassTree, sentinel) == 4 &&
               offsetof(TreeNode, parent) == 4 && offsetof(TreeNode, left) == 8 &&
-              offsetof(TreeNode, right) == 0xc);
-static_assert(offsetof(ArchiveRecord, direction) == 5 && offsetof(ArchiveRecord, close_required) == 9 &&
+              offsetof(TreeNode, right) == 0xc), "");
+NR_ASSERT_LAYOUT_32((offsetof(ArchiveRecord, direction) == 5 && offsetof(ArchiveRecord, close_required) == 9 &&
               offsetof(ArchiveRecord, must_load_mips) == 0xa && offsetof(ArchiveRecord, next_identifier) == 0xb &&
               offsetof(ArchiveRecord, buckets) == 0xf && offsetof(ArchiveRecord, names) == 0x400f &&
-              offsetof(ArchiveRecord, identifiers) == 0x4023 && sizeof(ArchiveRecord) == 0x4037);
-static_assert(sizeof(ProfileRecord) == 0x22 && offsetof(ProfileRecord, section) == 8 &&
-              offsetof(ProfileRecord, found_in_file) == 0x1c && offsetof(ProfileRecord, next) == 0x1e);
-static_assert(sizeof(BoolProfileRecord) == 0x28 && offsetof(BoolProfileRecord, destination) == 0x22 &&
-              offsetof(BoolProfileRecord, default_value) == 0x26 && offsetof(BoolProfileRecord, parsed_value) == 0x27);
+              offsetof(ArchiveRecord, identifiers) == 0x4023 && sizeof(ArchiveRecord) == 0x4037), "");
+NR_ASSERT_LAYOUT_32((sizeof(ProfileRecord) == 0x22 && offsetof(ProfileRecord, section) == 8 &&
+              offsetof(ProfileRecord, found_in_file) == 0x1c && offsetof(ProfileRecord, next) == 0x1e), "");
+NR_ASSERT_LAYOUT_32((sizeof(BoolProfileRecord) == 0x28 && offsetof(BoolProfileRecord, destination) == 0x22 &&
+              offsetof(BoolProfileRecord, default_value) == 0x26 && offsetof(BoolProfileRecord, parsed_value) == 0x27), "");
 
 PersistentRecord* __fastcall delete_persistent_10001050(PersistentRecord*, void*, std::uint32_t);
 const PersistentTable persistent_table_100653c4{

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -25,8 +26,8 @@ struct PixelSpan {
 template<class T> struct Unaligned { T value; };
 #pragma pack(pop)
 
-static_assert(sizeof(PixelFormat) == 4 && sizeof(Point) == 8);
-static_assert(sizeof(PixelSpan) == 0xc && offsetof(PixelSpan, count) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(PixelFormat) == 4 && sizeof(Point) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(PixelSpan) == 0xc && offsetof(PixelSpan, count) == 8), "");
 
 template<class T> T read(const volatile Byte* address) {
     return reinterpret_cast<const volatile Unaligned<T>*>(address)->value;

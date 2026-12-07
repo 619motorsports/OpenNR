@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "model_frame_lookups.h"
 
 namespace {
@@ -23,7 +24,7 @@ constexpr float material_table[][20]{
 };
 
 enum Row { first_channel = 0, second_channel = 3, offset = 6, scale = 7, response = 8 };
-static_assert(sizeof(material_table) == 720);
+NR_ASSERT_LAYOUT_32((sizeof(material_table) == 720), "");
 
 float read_table(const void* table, std::uint32_t index) {
     return *reinterpret_cast<const volatile float*>(

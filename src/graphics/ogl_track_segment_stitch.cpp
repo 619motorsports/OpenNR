@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_first_context.h"
 #include "ogl_material_draw.h"
 #include "../core/x87_trig.h"
@@ -43,8 +44,8 @@ struct Transition {
     void* neighbor;
     TexCoord* channels[9];
 };
-static_assert(sizeof(Normal) == 0xc && sizeof(TexCoord) == 8 && sizeof(AuxiliaryRow) == 0x10);
-static_assert(sizeof(Transition) == 0x3c && offsetof(Transition, channels) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(Normal) == 0xc && sizeof(TexCoord) == 8 && sizeof(AuxiliaryRow) == 0x10), "");
+NR_ASSERT_LAYOUT_32((sizeof(Transition) == 0x3c && offsetof(Transition, channels) == 0x18), "");
 
 Curves component_curves(const void* component) {
     return {ogl_module_field<void*>(component, 4), ogl_module_field<void*>(component, 8)};

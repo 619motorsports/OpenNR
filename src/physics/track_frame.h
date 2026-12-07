@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstdint>
 #include <cstddef>
@@ -20,8 +21,8 @@ namespace track_camera {
 using CameraWord = std::uint32_t;
 struct CameraTriple { CameraWord x, y, z; };
 struct CameraPose { float xyz[3]; float yaw, pitch; CameraWord mode; CameraTriple lens; };
-static_assert(sizeof(CameraPose) == 0x24);
-static_assert(offsetof(CameraPose, yaw) == 0xc && offsetof(CameraPose, pitch) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(CameraPose) == 0x24), "");
+NR_ASSERT_LAYOUT_32((offsetof(CameraPose, yaw) == 0xc && offsetof(CameraPose, pitch) == 0x10), "");
 
 #pragma pack(push, 1)
 struct CameraMarker {
@@ -31,12 +32,12 @@ struct CameraMarker {
     std::uint8_t terminator;
 };
 #pragma pack(pop)
-static_assert(sizeof(CameraMarker) == 0x39 && offsetof(CameraMarker, terminator) == 0x38);
+NR_ASSERT_LAYOUT_32((sizeof(CameraMarker) == 0x39 && offsetof(CameraMarker, terminator) == 0x38), "");
 struct CameraMarkerBank {
     std::int32_t count;
     CameraMarker markers[64];
 };
-static_assert(sizeof(CameraMarkerBank) == 0xe44);
+NR_ASSERT_LAYOUT_32((sizeof(CameraMarkerBank) == 0xe44), "");
 
 inline constexpr CameraTriple default_camera_lens{0x3fae3da8, 0, 0xbe000000};
 using CameraSample = void (*)(float*, float distance, float offset);

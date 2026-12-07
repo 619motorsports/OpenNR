@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../graphics/startup_graphics_options.h"
 #include "../menus/audio_backend_two.h"
 #include "../menus/audio_buffer_layout.h"
@@ -102,7 +103,7 @@ std::uint32_t __fastcall mark_session_lane_0053b060(StartupSession *, void *,
 std::int32_t __cdecl race_mode_005094c0();
 long double __cdecl race_clock_00509530();
 bool __cdecl next_enabled_model_004f5a80(void **);
-long double __cdecl penalty_track_length_st0() __asm__(
+long double __cdecl penalty_track_length_st0() NR_MSVC_ALIAS(
     "?track_length_0051692a@server@nr2003@@YAMXZ");
 std::int32_t __cdecl game_server_model_mode_00509670(std::int32_t);
 std::int32_t __cdecl server_session_laps_00509510();
@@ -137,22 +138,22 @@ std::uint32_t __fastcall translate_layout_text_005f9730(void *, void *,
 }
 namespace nr2003::core {
 long double __cdecl
-penalty_race_clock_st0() __asm__("?model_time_00509a20@physics@nr@@YAXXZ");
+penalty_race_clock_st0() NR_MSVC_ALIAS("?model_time_00509a20@physics@nr@@YAXXZ");
 long double __cdecl
-penalty_track_length_st0() __asm__("?track_length_00516e1a@physics@nr@@YAMXZ");
+penalty_track_length_st0() NR_MSVC_ALIAS("?track_length_00516e1a@physics@nr@@YAMXZ");
 long double __cdecl
-track_pair_forward_wrap_x87(std::uint32_t, std::uint32_t) __asm__(
+track_pair_forward_wrap_x87(std::uint32_t, std::uint32_t) NR_MSVC_ALIAS(
     "?track_pair_forward_wrap_00516daa@core@nr2003@@YAXII@Z");
 std::int32_t __thiscall read_cut_course_lap_count(
     const nr::physics::ModelLapRecords *,
-    std::int32_t) __asm__("?lap_count_005443c0@ModelLapRecords@physics@nr@@"
+    std::int32_t) NR_MSVC_ALIAS("?lap_count_005443c0@ModelLapRecords@physics@nr@@"
                           "QAEHH@Z");
 } // namespace nr2003::core
 #endif
 
 #pragma STDC FENV_ACCESS ON
 
-static_assert(__LDBL_MANT_DIG__ == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
 #define CRT_IMAGE(main, server) server
@@ -460,7 +461,7 @@ extern volatile std::uint32_t graphics_shadow_options_0072b868[5];
 extern volatile float graphics_track_specular_0072b87c[3];
 const void *__cdecl read_graphics_session_004552c0();
 
-static_assert(offsetof(SoundOptions, in_car_chat) == 0x5c);
+NR_ASSERT_LAYOUT_32((offsetof(SoundOptions, in_car_chat) == 0x5c), "");
 SoundOptions sound_options_0072c82c{{3,  1,  100, 100, 75, 75, 75, 75,
                                      75, 75, 75,  75,  75, 75, 75, 75,
                                      75, 75, 75,  75,  8,  2,  2},
@@ -491,7 +492,7 @@ TrackInitialBankDirectory track_initial_banks_00734368{
 namespace {
 
 template <std::uint32_t Address> struct ScalarHome {
-  static_assert(Address % sizeof(float) == 0 && Address >= early_address);
+  NR_ASSERT_LAYOUT_32((Address % sizeof(float) == 0 && Address >= early_address), "");
 
   static volatile float &value() {
     if constexpr (Address < zero_address)
@@ -530,7 +531,7 @@ struct PoolMetadata {
 struct [[gnu::packed, gnu::may_alias]] FreeLink {
   unsigned char *next;
 };
-static_assert(sizeof(PoolMetadata) == 12 && sizeof(FreeLink) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(PoolMetadata) == 12 && sizeof(FreeLink) == 4), "");
 
 template <std::uint32_t Address, std::uint32_t Alignment = 4>
 unsigned char *startup_zero_storage() {
@@ -797,9 +798,9 @@ struct EnvironmentMethods {
   EnvironmentTime countdown;
   EnvironmentStatus status;
 };
-static_assert(offsetof(EnvironmentMethods, countdown) == 0x30 &&
+NR_ASSERT_LAYOUT_32((offsetof(EnvironmentMethods, countdown) == 0x30 &&
               offsetof(EnvironmentMethods, status) == 0x34 &&
-              sizeof(EnvironmentMethods) == 0x38);
+              sizeof(EnvironmentMethods) == 0x38), "");
 
 constexpr EnvironmentMethods environment_methods{
     environment_bind_actions_0041ac70,
@@ -826,11 +827,11 @@ void __cdecl initialize_server_vehicle_state() {
   static_assert(Address >= early_address && Address % alignof(State) == 0);
   unsigned char *storage;
   if constexpr (Address < zero_address) {
-    static_assert(Address + sizeof(State) <= zero_address);
+    NR_ASSERT_LAYOUT_32((Address + sizeof(State) <= zero_address), "");
     storage = server_zero_prefix_0075fba0 + (Address - early_address);
   } else {
-    static_assert(Address + sizeof(State) <=
-                  zero_address + sizeof(server_zero_state_00760000));
+    NR_ASSERT_LAYOUT_32((Address + sizeof(State) <=
+                  zero_address + sizeof(server_zero_state_00760000)), "");
     storage = startup_zero_storage<Address>();
   }
   auto &state = *reinterpret_cast<State *>(storage);
@@ -940,7 +941,7 @@ void __cdecl initialize_shared_scopes() {
 template <std::uint32_t Pool, std::uint32_t Data, std::uint32_t Size,
           std::uint32_t Stride, PoolLayout Layout>
 void __cdecl initialize_fixed_pool() {
-  static_assert(Stride >= sizeof(FreeLink) && Size != 0 && Size % Stride == 0);
+  NR_ASSERT_LAYOUT_32((Stride >= sizeof(FreeLink) && Size != 0 && Size % Stride == 0), "");
   constexpr auto pointer_count = Layout == PoolLayout::Head ? 1u : 2u;
   auto *const descriptor = startup_zero_storage<Pool>();
   auto *const first_and_last =
@@ -980,7 +981,7 @@ struct AtomicReference {
   const Delete *methods;
   volatile LONG count;
 };
-static_assert(sizeof(AtomicReference) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(AtomicReference) == 8), "");
 
 template <std::uint32_t Address> void __cdecl finish_atomic_reference() {
   AtomicReference *reference;
@@ -1244,8 +1245,8 @@ volatile Value &profile_option_value() {
     }
   } else if constexpr (Destination >= 0x00752ef4u &&
                        Destination < 0x00752f04u) {
-    static_assert(std::is_same_v<Value, std::uint32_t> &&
-                  Destination % sizeof(Value) == 0);
+    NR_ASSERT_LAYOUT_32((std::is_same_v<Value, std::uint32_t> &&
+                  Destination % sizeof(Value) == 0), "");
     return loopback_defaults_00752ef4[(Destination - 0x00752ef4u) /
                                       sizeof(Value)];
   } else if constexpr (Destination == 0x00752bc4u) {
@@ -1388,8 +1389,8 @@ volatile Value &profile_option_value() {
                                sizeof(CRT_IMAGE(rating_limits_007358b8,
                                                 rating_limits_007348b8))) {
     constexpr auto offset = Destination - rating_limits_address;
-    static_assert(std::is_same_v<Value, std::uint32_t> &&
-                  offset % sizeof(Value) == 0);
+    NR_ASSERT_LAYOUT_32((std::is_same_v<Value, std::uint32_t> &&
+                  offset % sizeof(Value) == 0), "");
     return CRT_IMAGE(rating_limits_007358b8,
                      rating_limits_007348b8)[offset / sizeof(Value)];
   } else if constexpr (Destination >= zero_address) {
@@ -1413,7 +1414,7 @@ volatile Value &profile_option_value() {
                        Destination <
                            relative_volumes_address + 7 * sizeof(float)) {
     constexpr auto offset = Destination - relative_volumes_address;
-    static_assert(std::is_same_v<Value, float> && offset % sizeof(float) == 0);
+    NR_ASSERT_LAYOUT_32((std::is_same_v<Value, float> && offset % sizeof(float) == 0), "");
     return CRT_IMAGE(nr2003::menus::audio_relative_volumes_0072d88c,
                      relative_volumes_0072c88c)[offset / sizeof(float)];
   } else if constexpr (Destination >= sound_options_address &&
@@ -1424,8 +1425,8 @@ volatile Value &profile_option_value() {
       return CRT_IMAGE(nr2003::menus::radio_in_car_chat_0072d888,
                        sound_options_0072c82c.in_car_chat);
     } else {
-      static_assert(std::is_same_v<Value, std::uint32_t> &&
-                    offset % sizeof(Value) == 0);
+      NR_ASSERT_LAYOUT_32((std::is_same_v<Value, std::uint32_t> &&
+                    offset % sizeof(Value) == 0), "");
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
       return sound_options_0072c82c.values[offset / sizeof(Value)];
 #else
@@ -1516,8 +1517,8 @@ volatile Value &profile_option_value() {
   } else if constexpr (Destination >= tire_sound_defaults_address &&
                        Destination <
                            tire_sound_defaults_address + 32 * sizeof(float)) {
-    static_assert(std::is_same_v<Value, float> && Initial == 0 &&
-                  Destination % sizeof(float) == 0);
+    NR_ASSERT_LAYOUT_32((std::is_same_v<Value, float> && Initial == 0 &&
+                  Destination % sizeof(float) == 0), "");
     return CRT_IMAGE(
         tire_sound_defaults_0074ca08,
         tire_sound_state_0074ba6c)[(Destination - tire_sound_defaults_address) /
@@ -1733,8 +1734,8 @@ struct NetworkSeeds {
   char program[256];
   char directory[16][128];
 };
-static_assert(offsetof(NetworkSeeds, directory) == 256 &&
-              sizeof(NetworkSeeds) == 0x900);
+NR_ASSERT_LAYOUT_32((offsetof(NetworkSeeds, directory) == 256 &&
+              sizeof(NetworkSeeds) == 0x900), "");
 NetworkSeeds network_seeds{"",
                            {"nr2003.m1.sierra.com:15101",
                             "nr2003.m2.sierra.com:15101",
@@ -1768,17 +1769,17 @@ char *network_string_destination() {
   } else if constexpr (Address == CRT_IMAGE(0x0073b6b0u, 0x0073a6b0u)) {
     auto &destination = CRT_IMAGE(selected_player_profile_0073b6b0,
                                   selected_player_profile_0073a6b0);
-    static_assert(Width == sizeof destination);
+    NR_ASSERT_LAYOUT_32((Width == sizeof destination), "");
     return destination;
   } else if constexpr (Address == auto_update_address) {
-    static_assert(Width == sizeof network_seeds.program);
+    NR_ASSERT_LAYOUT_32((Width == sizeof network_seeds.program), "");
     return network_seeds.program;
   } else {
-    static_assert(Width == sizeof network_seeds.directory[0] &&
+    NR_ASSERT_LAYOUT_32((Width == sizeof network_seeds.directory[0] &&
                   Address >= directory_address &&
                   Address <
                       directory_address + sizeof network_seeds.directory &&
-                  (Address - directory_address) % Width == 0);
+                  (Address - directory_address) % Width == 0), "");
     return network_seeds.directory[(Address - directory_address) / Width];
   }
 }
@@ -1788,7 +1789,7 @@ template <std::size_t Width, std::uint32_t Record, std::uint32_t Destination,
 int start_network_string(int file, int save, const char *section,
                          const char *key, const char *description) {
   using Profile = nr2003::core::BoundedStringProfile<Width>;
-  static_assert(Record + sizeof(Profile) <= zero_address + 0x84f000);
+  NR_ASSERT_LAYOUT_32((Record + sizeof(Profile) <= zero_address + 0x84f000), "");
   auto *const profile =
       reinterpret_cast<Profile *>(startup_zero_storage<Record, 1>());
   CRT_IMAGE(construct_profile_005cfd02, ::server_construct_profile_005cf812)(
@@ -2128,9 +2129,9 @@ struct RuleMethods259 {
   RuleLaneMethod259 clear_lane;
   RuleLaneTest259 lane_supported;
 };
-static_assert(sizeof(RuleMethods259) == 16 * sizeof(std::uint32_t));
-static_assert(offsetof(RuleMethods259, initialize_lane) == 0x10);
-static_assert(offsetof(RuleMethods259, clear_lane) == 0x38);
+NR_ASSERT_LAYOUT_32((sizeof(RuleMethods259) == 16 * sizeof(std::uint32_t)), "");
+NR_ASSERT_LAYOUT_32((offsetof(RuleMethods259, initialize_lane) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(RuleMethods259, clear_lane) == 0x38), "");
 
 constexpr std::uint32_t rule259_lane_count = 48;
 constexpr std::uint32_t rule259_enable_offset = 4 + 4 * rule259_lane_count;
@@ -2273,21 +2274,16 @@ void __thiscall rule240_update(RuleReceiver259 *self) {
 std::int32_t rule_lap_count(std::int32_t lane) {
   auto *const model = CRT_IMAGE(nr::physics::model_interface_00538ab0,
                                 nr2003::server::model_interface_005385c0)();
-  std::int32_t count;
-  __asm {
-    mov ecx, model
-    mov edx, dword ptr [ecx]
-    push lane
-    call dword ptr [edx + 030h]
-    mov ecx, eax
+  auto *const vtable = *reinterpret_cast<const std::uint8_t *const *>(model);
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
-    call lap_count_00543ed0
+  using GetRecordsFn = const StartupLapRecords *(__thiscall *)(void *);
+  auto *const getter = *reinterpret_cast<const GetRecordsFn *>(vtable + 0x30);
+  return lap_count_00543ed0(getter(model), lane);
 #else
-    call read_cut_course_lap_count
+  using GetRecordsFn = const nr::physics::ModelLapRecords *(__thiscall *)(void *);
+  auto *const getter = *reinterpret_cast<const GetRecordsFn *>(vtable + 0x30);
+  return read_cut_course_lap_count(getter(model), lane);
 #endif
-    mov count, eax
-  }
-  return count;
 }
 
 auto &cut_course_checkpoint_count() {
@@ -3637,8 +3633,8 @@ struct TrackStartupTimer {
   TrackStartupTimer *next;
   const char *name;
 };
-static_assert(sizeof(TrackStartupTimer) == 0x14 &&
-              offsetof(TrackStartupTimer, name) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(TrackStartupTimer) == 0x14 &&
+              offsetof(TrackStartupTimer, name) == 0x10), "");
 
 template <std::uint32_t Address>
 void initialize_track_timer(const char *name, std::uint32_t period,
@@ -3777,7 +3773,7 @@ struct SessionVoiceReference {
   const volatile Delete *volatile methods;
   volatile std::uint32_t count;
 };
-static_assert(sizeof(SessionVoiceReference) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(SessionVoiceReference) == 8), "");
 
 constexpr auto session_voice_holder = CRT_IMAGE(0x0089e478u, 0x0089d4e8u);
 constexpr auto session_voice_state_flag = CRT_IMAGE(0x0089e46cu, 0x0089d4dcu);
@@ -3992,7 +3988,7 @@ void copy_service_path(unsigned char *destination,
 template <std::uint32_t Address, auto &Seed>
 void start_service_path(std::uint32_t entry_ecx, Initializer finish) {
   static_assert(Address + 0x10u <= zero_address + 0x84f000);
-  static_assert(sizeof(Seed[0]) == 2);
+  NR_ASSERT_LAYOUT_32((sizeof(Seed[0]) == 2), "");
   constexpr std::uint32_t length = sizeof(Seed) / sizeof(Seed[0]) - 1;
   static_assert(length != 0 && length <= 0x1fu);
   auto *const home = startup_zero_storage<Address>();
@@ -4036,8 +4032,8 @@ void start_service_path(std::uint32_t entry_ecx, Initializer finish) {
         entry_ecx, CRT_IMAGE(main_exit, server_exit));                         \
   }                                                                            \
   }                                                                            \
-  __declspec(naked) void __cdecl CRT_IMAGE(main, server)() {                   \
-    __asm { jmp name##_from_ecx }                                                \
+  void __cdecl CRT_IMAGE(main, server)() {                                     \
+    name##_from_ecx(0);                                                        \
   }
 
 // Paired UTF-16 seeds at 00756758/007557C0, 00756780/007557E8,
@@ -4151,7 +4147,7 @@ void __cdecl CRT_IMAGE(start_socket_statistics_lock_00639e50,
                        start_socket_statistics_lock_00639960)() {
   constexpr auto lock = CRT_IMAGE(0x00f9cdf4, 0x00f9be64);
   constexpr auto guard = CRT_IMAGE(0x00f9ce14, 0x00f9be84);
-  static_assert(sizeof(CRITICAL_SECTION) == 0x18);
+  NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 0x18), "");
   InitializeCriticalSection(
       reinterpret_cast<CRITICAL_SECTION *>(startup_zero_storage<lock>()));
   CRT_IMAGE(register_exit_006c4f40, register_exit_006c4a50)([] {
@@ -4173,8 +4169,8 @@ constexpr auto startup_lock_3542 = CRT_IMAGE(0x00f9ce8cu, 0x00f9befcu);
 constexpr auto startup_lock_3549 = CRT_IMAGE(0x00f9d12cu, 0x00f9c19cu);
 
 template <std::uint32_t Address> CRITICAL_SECTION *startup_critical_section() {
-  static_assert(sizeof(CRITICAL_SECTION) == 0x18);
-  static_assert(Address + sizeof(CRITICAL_SECTION) <= zero_address + 0x84f000);
+  NR_ASSERT_LAYOUT_32((sizeof(CRITICAL_SECTION) == 0x18), "");
+  NR_ASSERT_LAYOUT_32((Address + sizeof(CRITICAL_SECTION) <= zero_address + 0x84f000), "");
   return reinterpret_cast<CRITICAL_SECTION *>(
       startup_zero_storage<Address, alignof(CRITICAL_SECTION)>());
 }
@@ -4537,12 +4533,12 @@ unsigned char *__thiscall CRT_IMAGE(record_configuration_00539720, record_config
 
 #if !defined(NR2003_BUILD_SERVER_INITIALIZERS)
 struct MainSessionResultsBridge {
-  void __thiscall reset_results_00539730() __asm__("?reset_results_00539730@SessionResults@network@nr2003@@QAEXXZ");
-  void __thiscall reset_clocks_005397e0() __asm__("?reset_clocks_005397e0@SessionResults@network@nr2003@@QAEXXZ");
-  void __thiscall refresh_005398f0() __asm__("?refresh_005398f0@SessionResults@network@nr2003@@QAEXXZ");
-  void __thiscall clear_mode_flags_005397d0() __asm__("?clear_mode_flags_005397d0@SessionResultTransport@network@nr2003@@QAEXXZ");
+  void __thiscall reset_results_00539730() NR_MSVC_ALIAS("?reset_results_00539730@SessionResults@network@nr2003@@QAEXXZ");
+  void __thiscall reset_clocks_005397e0() NR_MSVC_ALIAS("?reset_clocks_005397e0@SessionResults@network@nr2003@@QAEXXZ");
+  void __thiscall refresh_005398f0() NR_MSVC_ALIAS("?refresh_005398f0@SessionResults@network@nr2003@@QAEXXZ");
+  void __thiscall clear_mode_flags_005397d0() NR_MSVC_ALIAS("?clear_mode_flags_005397d0@SessionResultTransport@network@nr2003@@QAEXXZ");
 };
-std::int32_t __cdecl main_selected_model_0055ab00() __asm__("?selected_server_model_0055ab00@core@nr2003@@YAHXZ");
+std::int32_t __cdecl main_selected_model_0055ab00() NR_MSVC_ALIAS("?selected_server_model_0055ab00@core@nr2003@@YAHXZ");
 #endif
 
 #include "main_track_rules_recovered.inc"
@@ -5271,7 +5267,7 @@ struct SessionStageHeader {
   const session_stage::StageMethods *methods;
   char *name;
 };
-static_assert(sizeof(SessionStageHeader) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(SessionStageHeader) == 8), "");
 
 template <std::uint32_t Address>
 void initialize_session_stage(const session_stage::StageMethods *methods,
@@ -5280,7 +5276,7 @@ void initialize_session_stage(const session_stage::StageMethods *methods,
                 Address >= early_address);
   unsigned char *storage;
   if constexpr (Address < zero_address) {
-    static_assert(Address + sizeof(SessionStageHeader) <= zero_address);
+    NR_ASSERT_LAYOUT_32((Address + sizeof(SessionStageHeader) <= zero_address), "");
     storage =
         CRT_IMAGE(main_zero_prefix_00760b30, server_zero_prefix_0075fba0) +
         (Address - early_address);
@@ -5318,10 +5314,10 @@ namespace {
 
 // Main 005F8FB0 / Server 005F8AC0: only the CRT-time thread fields.
 void *initialize_startup_task_thread(core::TaskThread &thread) {
-  static_assert(offsetof(core::TaskThread, value_5c) == 0x5c);
-  static_assert(offsetof(core::TaskThread, value_78) == 0x78);
-  static_assert(offsetof(core::TaskThread, running) == 0x81);
-  static_assert(offsetof(core::TaskThread, closed) == 0x82);
+  NR_ASSERT_LAYOUT_32((offsetof(core::TaskThread, value_5c) == 0x5c), "");
+  NR_ASSERT_LAYOUT_32((offsetof(core::TaskThread, value_78) == 0x78), "");
+  NR_ASSERT_LAYOUT_32((offsetof(core::TaskThread, running) == 0x81), "");
+  NR_ASSERT_LAYOUT_32((offsetof(core::TaskThread, closed) == 0x82), "");
   volatile auto &state = thread;
   state.value_5c = -1;
   state.value_78 = 0;
@@ -5434,8 +5430,8 @@ void construct_view_key(std::uint32_t entry_ecx) {
         entry_ecx);                                                            \
   }                                                                            \
   }                                                                            \
-  __declspec(naked) void __cdecl CRT_IMAGE(main, server)() {                   \
-    __asm { jmp name##_from_ecx }                                                \
+  void __cdecl CRT_IMAGE(main, server)() {                                     \
+    name##_from_ecx(0);                                                        \
   }
 
 // Writable seed homes in Main / Server: 007567C8 / 00755830.
@@ -5594,10 +5590,10 @@ Initializer CRT_IMAGE(crt_cpp_initializers_0071b000,
 #undef PRODUCT
 };
 
-static_assert(sizeof CRT_IMAGE(crt_cpp_initializers_0071b000,
+NR_ASSERT_LAYOUT_32((sizeof CRT_IMAGE(crt_cpp_initializers_0071b000,
                                crt_cpp_initializers_0071a000) /
                   sizeof(Initializer) ==
-              3564);
+              3564), "");
 
 } // namespace CRT_NAMESPACE
 

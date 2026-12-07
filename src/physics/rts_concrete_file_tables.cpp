@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_concrete_file.h"
 #include "rts_profile.h"
 
@@ -45,7 +46,7 @@ RTS_FILE_ENTRY(delete_1000a4e0, RtsArchiveFileOpaque, QAEPAXI@Z)
 
 namespace nr::physics {
 
-static_assert(sizeof(std::uintptr_t) == 4 && alignof(std::uintptr_t) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(std::uintptr_t) == 4 && alignof(std::uintptr_t) == 4), "");
 
 // RTS 10025250..10025283.
 const std::uintptr_t rts_file_raw_table_10025250[13]{

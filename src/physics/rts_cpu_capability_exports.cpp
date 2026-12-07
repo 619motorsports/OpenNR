@@ -1,6 +1,7 @@
+#include "../platform/msvc_alias.h"
 #include "rts_cpu_capability_exports.h"
 
-static_assert(sizeof(void*) == 4 && sizeof(std::uint8_t) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(std::uint8_t) == 1), "");
 
 #pragma runtime_checks("", off)
 #pragma optimize("gt", on)

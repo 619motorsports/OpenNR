@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_custom_memory.h"
 #include "rts_loading_head.h"
 #include "rts_persistent_fields.h"
@@ -30,7 +31,7 @@ namespace nr::physics {
 // rts.dll 10014B60, 97 bytes. The native result is a version category, not a Boolean.
 std::uint32_t __cdecl rts_memory_windows_version_10014b60() {
     OSVERSIONINFOA version{};
-    static_assert(sizeof(version) == 0x94);
+    NR_ASSERT_LAYOUT_32((sizeof(version) == 0x94), "");
     version.dwOSVersionInfoSize = 0x94;
     if (!::GetVersionExA(&version)) return 0;
     if (version.dwPlatformId == 1) return version.dwMinorVersion != 0 ? 2 : 1;
@@ -45,7 +46,7 @@ void __cdecl rts_memory_query_regions_1000c830(std::uint32_t* output, void* reco
     if (*limit_slot == 0) *limit_slot = 0x7fffffff;
     auto* counter = *reinterpret_cast<std::int32_t* volatile*>(&count);
     MEMORY_BASIC_INFORMATION information{};
-    static_assert(sizeof(information) == 0x1c);
+    NR_ASSERT_LAYOUT_32((sizeof(information) == 0x1c), "");
     if (counter != nullptr) *reinterpret_cast<volatile std::int32_t*>(counter) = 0;
     auto position = reinterpret_cast<std::uint32_t>(*reinterpret_cast<const void* volatile*>(&begin));
     const auto initial_end = reinterpret_cast<std::uint32_t>(*reinterpret_cast<const void* volatile*>(&end));

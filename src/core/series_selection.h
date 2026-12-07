@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -31,8 +32,8 @@ struct CategoryState {
   std::int32_t __thiscall valid_position_00599710(std::int32_t position);
 };
 
-static_assert(sizeof(CategoryState) == 8, "Category state prefix size");
-static_assert(offsetof(CategoryState, category) == 4, "Category value offset");
+NR_ASSERT_LAYOUT_32((sizeof(CategoryState) == 8), "Category state prefix size");
+NR_ASSERT_LAYOUT_32((offsetof(CategoryState, category) == 4), "Category value offset");
 extern void *category_table_006f6d8c[9];
 extern CategoryState category_state_00d9568c;
 extern std::int32_t category_points_00750e58[4][50];
@@ -95,9 +96,9 @@ struct CategoryMethods {
   decltype(&CategoryState::valid_position_00599220) valid_position;
 };
 
-static_assert(sizeof(CategoryState) == 8);
-static_assert(offsetof(CategoryState, category) == 4);
-static_assert(sizeof(CategoryMethods) == 9 * sizeof(void *));
-static_assert(offsetof(CategoryMethods, valid_category) == 0x1c);
+NR_ASSERT_LAYOUT_32((sizeof(CategoryState) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(CategoryState, category) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(CategoryMethods) == 9 * sizeof(void *)), "");
+NR_ASSERT_LAYOUT_32((offsetof(CategoryMethods, valid_category) == 0x1c), "");
 
 } // namespace nr2003::server

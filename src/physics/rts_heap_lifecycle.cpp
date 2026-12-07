@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_custom_memory.h"
 
 namespace nr::physics {
@@ -39,7 +40,7 @@ std::int32_t __cdecl rts_custom_start_heap_1000b1f0() {
     *reinterpret_cast<volatile std::uint32_t*>(&rts_custom_peak_bytes_10045128) = 0;
     *reinterpret_cast<std::uint32_t* volatile*>(&rts_custom_large_head_1004511c) = nullptr;
     MEMORYSTATUS status;
-    static_assert(sizeof(status) == 32);
+    NR_ASSERT_LAYOUT_32((sizeof(status) == 32), "");
     status.dwLength = 32;
     ::GlobalMemoryStatus(&status);
     const auto bytes = *reinterpret_cast<volatile std::uint32_t*>(&rts_custom_region_bytes_1002b49c);

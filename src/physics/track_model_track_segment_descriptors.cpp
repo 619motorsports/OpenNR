@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../core/crt_x87_acos.h"
 #include "../graphics/renderer_clone_methods.h"
 #include "../runtime/rts.h"
@@ -63,7 +64,7 @@ struct TrackMethods {
   decltype(query_track_base) query;
   CloneChild clone;
 };
-static_assert(sizeof(TrackMethods) == 0x18);
+NR_ASSERT_LAYOUT_32((sizeof(TrackMethods) == 0x18), "");
 extern const TrackMethods track_methods;
 
 // Registry: 0075521C / 00754284. Method: 007552EC / 00754354.
@@ -294,8 +295,8 @@ struct alignas(8) TrackArchiveHomes {
   PersistentObject *child;
   alignas(8) std::uint8_t discard[8];
 };
-static_assert(offsetof(TrackArchiveHomes, child) == 4);
-static_assert(offsetof(TrackArchiveHomes, discard) == 8);
+NR_ASSERT_LAYOUT_32((offsetof(TrackArchiveHomes, child) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackArchiveHomes, discard) == 8), "");
 
 // Main 005E52C0 / Server 005E4DD0. Archive mode is the packed DWORD at +5;
 // the track flag at +0x30 is a separate one-byte transfer.
@@ -662,10 +663,10 @@ struct alignas(8) SegmentArchiveHomes {
   };
   double chord_x;
 };
-static_assert(offsetof(SegmentArchiveHomes, transferred) == 3);
-static_assert(offsetof(SegmentArchiveHomes, version) == 4);
-static_assert(offsetof(SegmentArchiveHomes, child) == 8);
-static_assert(offsetof(SegmentArchiveHomes, chord_x) == 16);
+NR_ASSERT_LAYOUT_32((offsetof(SegmentArchiveHomes, transferred) == 3), "");
+NR_ASSERT_LAYOUT_32((offsetof(SegmentArchiveHomes, version) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(SegmentArchiveHomes, child) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(SegmentArchiveHomes, chord_x) == 16), "");
 
 // 006F89B8 / 006F79B8 (401921FB54441C5F),
 // 006F89F0 / 006F79F0 (3F81DF46A2529155).

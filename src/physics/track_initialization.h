@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "track_coordinates.h"
 
@@ -12,7 +13,7 @@ namespace nr::physics {
 struct alignas(4) TrackFpuState {
     std::uint32_t words[27];
 };
-static_assert(sizeof(TrackFpuState) == 108);
+NR_ASSERT_LAYOUT_32((sizeof(TrackFpuState) == 108), "");
 
 extern float track_float_00bcf6f8;
 extern float track_float_00bad934;

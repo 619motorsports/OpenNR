@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "surface_allocation.h"
 
@@ -20,8 +21,8 @@ struct SurfaceSet {
     void upload(std::uint32_t flags);
 };
 
-static_assert(offsetof(SurfaceSet, count) == 0x28);
-static_assert(offsetof(SurfaceSet, surfaces) == 0x30);
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceSet, count) == 0x28), "");
+NR_ASSERT_LAYOUT_32((offsetof(SurfaceSet, surfaces) == 0x30), "");
 
 extern void* renderer_10079e88;
 void __fastcall release_surface_set(SurfaceSet* owner);

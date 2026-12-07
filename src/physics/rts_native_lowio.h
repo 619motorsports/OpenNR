@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "rts_native_stdio.h"
 
@@ -11,10 +12,10 @@ struct RtsLowIo {
     volatile std::uint32_t lock_initialized;
     CRITICAL_SECTION lock;
 };
-static_assert(sizeof(RtsLowIo) == 36);
-static_assert(offsetof(RtsLowIo, flags) == 4);
-static_assert(offsetof(RtsLowIo, lock_initialized) == 8);
-static_assert(offsetof(RtsLowIo, lock) == 12);
+NR_ASSERT_LAYOUT_32((sizeof(RtsLowIo) == 36), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsLowIo, flags) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsLowIo, lock_initialized) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(RtsLowIo, lock) == 12), "");
 
 struct RtsOsError {
     volatile std::uint32_t os_error;

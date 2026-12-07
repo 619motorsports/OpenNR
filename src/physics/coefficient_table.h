@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -16,11 +17,11 @@ struct CoefficientRecord {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(CoefficientRecord) == 0x18);
-static_assert(offsetof(CoefficientRecord, section) == 4);
-static_assert(offsetof(CoefficientRecord, key) == 8);
-static_assert(offsetof(CoefficientRecord, description) == 0x0C);
-static_assert(offsetof(CoefficientRecord, value) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(CoefficientRecord) == 0x18), "");
+NR_ASSERT_LAYOUT_32((offsetof(CoefficientRecord, section) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(CoefficientRecord, key) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(CoefficientRecord, description) == 0x0C), "");
+NR_ASSERT_LAYOUT_32((offsetof(CoefficientRecord, value) == 0x10), "");
 
 extern CoefficientRecord coefficient_records_0074aa70[144];
 void check_coefficient_table();

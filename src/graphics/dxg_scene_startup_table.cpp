@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_scene_effect.h"
 
 #include "runtime/rts_startup.h"
@@ -361,7 +362,7 @@ extern const void* const dxg_scene_effect_methods_1009ab58[22]{
     reinterpret_cast<const void*>(dxg_scene_allocate_records_1003acc0),
     reinterpret_cast<const void*>(dxg_scene_free_records_1003ad30),
 };
-static_assert(sizeof dxg_scene_effect_methods_1009ab58 == 0x58);
+NR_ASSERT_LAYOUT_32((sizeof dxg_scene_effect_methods_1009ab58 == 0x58), "");
 
 // 10054910 jumps to 10054920. The table store is last. Slot 199 owns a separate object.
 void __cdecl dxg_cpp_init_10054910() {

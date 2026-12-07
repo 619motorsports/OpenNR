@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/task_clock_math.h"
 
 #include <array>
@@ -58,11 +59,11 @@ struct ChassisEntry {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(Preset) == 0x6d);
-static_assert(offsetof(ChassisEntry, parent) == 0x6d);
-static_assert(offsetof(ChassisEntry, first_child) == 0x75);
-static_assert(offsetof(ChassisEntry, references) == 0x95);
-static_assert(sizeof(ChassisEntry) == 0x505);
+NR_ASSERT_LAYOUT_32((sizeof(Preset) == 0x6d), "");
+NR_ASSERT_LAYOUT_32((offsetof(ChassisEntry, parent) == 0x6d), "");
+NR_ASSERT_LAYOUT_32((offsetof(ChassisEntry, first_child) == 0x75), "");
+NR_ASSERT_LAYOUT_32((offsetof(ChassisEntry, references) == 0x95), "");
+NR_ASSERT_LAYOUT_32((sizeof(ChassisEntry) == 0x505), "");
 
 // Main 00727290 / Server 00726290. These values match in both images.
 constexpr Preset presets[]{

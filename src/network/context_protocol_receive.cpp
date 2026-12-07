@@ -1,8 +1,9 @@
+#include "../platform/msvc_alias.h"
 #include "context_protocol_internal.h"
 #include "core/game_main.h"
 
 namespace nr2003::network::context_math_abi {
-long double __cdecl random_uniform(unsigned) __asm__("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
+long double __cdecl random_uniform(unsigned) NR_MSVC_ALIAS("?random_uniform_005f56b0@core@nr2003@@YAXI@Z");
 }
 
 namespace nr2003::network {

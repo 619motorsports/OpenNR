@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "layout_column_internal.h"
 
 #include "layout_bitmap_observer.h"
@@ -15,7 +16,7 @@ namespace nr2003::menus {
 namespace {
 using Word = std::uint32_t;
 using Signed = std::int32_t;
-static_assert(sizeof(void*) == sizeof(Word));
+NR_ASSERT_LAYOUT_32((sizeof(void*) == sizeof(Word)), "");
 
 Word address(const void* p) { return reinterpret_cast<Word>(p); }
 void* pointer(Word p) { return reinterpret_cast<void*>(p); }

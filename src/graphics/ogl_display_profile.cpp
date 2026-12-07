@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_display_modes.h"
 #include "gpu_vram_query.h"
 #include "ogl_texture_interface.h"
@@ -29,8 +30,8 @@ struct WriteScratch {
     OglRtsProgramProfile profile;
     char text[256];
 };
-static_assert(sizeof(ReadScratch) == 0x218 && offsetof(ReadScratch, profile) == 8 && offsetof(ReadScratch, text) == 280);
-static_assert(sizeof(WriteScratch) == 0x210 && offsetof(WriteScratch, text) == 272);
+NR_ASSERT_LAYOUT_32((sizeof(ReadScratch) == 0x218 && offsetof(ReadScratch, profile) == 8 && offsetof(ReadScratch, text) == 280), "");
+NR_ASSERT_LAYOUT_32((sizeof(WriteScratch) == 0x210 && offsetof(WriteScratch, text) == 272), "");
 
 // Query GPU VRAM in 64-bit via OpenGL extensions (GL_NVX_gpu_memory_info / GL_ATI_meminfo),
 // falling back to dynamically loaded dxgi.dll, and finally to a 4096 MiB fallback if unavailable or wrapped.

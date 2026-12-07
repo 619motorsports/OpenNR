@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include <windows.h>
 
@@ -21,8 +22,8 @@ struct RendservGdiSurface {
     std::int32_t row_bytes;
 };
 
-static_assert(sizeof(RendservGdiSurface) == 0x2c);
-static_assert(offsetof(RendservGdiSurface, window) == 0x04 &&
+NR_ASSERT_LAYOUT_32((sizeof(RendservGdiSurface) == 0x2c), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendservGdiSurface, window) == 0x04 &&
               offsetof(RendservGdiSurface, memory_dc) == 0x08 &&
               offsetof(RendservGdiSurface, image_bytes) == 0x0c &&
               offsetof(RendservGdiSurface, pixels) == 0x10 &&
@@ -31,7 +32,7 @@ static_assert(offsetof(RendservGdiSurface, window) == 0x04 &&
               offsetof(RendservGdiSurface, width) == 0x1c &&
               offsetof(RendservGdiSurface, height) == 0x20 &&
               offsetof(RendservGdiSurface, depth) == 0x24 &&
-              offsetof(RendservGdiSurface, row_bytes) == 0x28);
+              offsetof(RendservGdiSurface, row_bytes) == 0x28), "");
 
 // The allocation output starts with the owner pointer saved by 10005980.
 RendservGdiSurface* rendserv_gdi_surface_allocate(void* owner);

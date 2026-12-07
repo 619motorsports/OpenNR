@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../physics/coefficient_table.h"
 #include "../physics/damage_update.h"
 #include "physics/damage_condition_input.h"
@@ -51,8 +52,8 @@ struct StartupFlagMethods {
   std::uint32_t(__thiscall *test_rule_pair)(StartupFlagFields *, std::uint32_t);
   void(__thiscall *clear_rule_pair)(StartupFlagFields *, std::uint32_t);
 };
-static_assert(sizeof(StartupFlagMethods) == 0x3c);
-static_assert(offsetof(StartupFlagMethods, apply_kind_seven) == 0x2c);
+NR_ASSERT_LAYOUT_32((sizeof(StartupFlagMethods) == 0x3c), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupFlagMethods, apply_kind_seven) == 0x2c), "");
 
 struct StartupFlagFields {
   const StartupFlagMethods *methods;
@@ -69,15 +70,15 @@ struct StartupFlagFields {
   bind_00534460(const void *const *);
   __declspec(noinline) std::uint32_t __thiscall clear_005344d0();
 };
-static_assert(sizeof(StartupFlagFields) == 0x400);
-static_assert(offsetof(StartupFlagFields, table) == 4);
-static_assert(offsetof(StartupFlagFields, count) == 8);
-static_assert(offsetof(StartupFlagFields, states) == 0xc);
-static_assert(offsetof(StartupFlagFields, timers) == 0xcc);
-static_assert(offsetof(StartupFlagFields, lane_words) == 0x30c);
-static_assert(offsetof(StartupFlagFields, override_enabled) == 0x3cc);
-static_assert(offsetof(StartupFlagFields, lane_marks) == 0x3cd);
-static_assert(offsetof(StartupFlagFields, refresh_flag) == 0x3fd);
+NR_ASSERT_LAYOUT_32((sizeof(StartupFlagFields) == 0x400), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupFlagFields, table) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupFlagFields, count) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupFlagFields, states) == 0xc), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupFlagFields, timers) == 0xcc), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupFlagFields, lane_words) == 0x30c), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupFlagFields, override_enabled) == 0x3cc), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupFlagFields, lane_marks) == 0x3cd), "");
+NR_ASSERT_LAYOUT_32((offsetof(StartupFlagFields, refresh_flag) == 0x3fd), "");
 
 // Each relocation names its own live Server rule object, constructed by the
 // Server CRT.
@@ -125,7 +126,7 @@ struct RaceClockModeEntry {
   std::uint8_t fields[6];
 };
 #pragma pack(pop)
-static_assert(sizeof(RaceClockModeEntry) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(RaceClockModeEntry) == 8), "");
 extern std::uint8_t race_clock_modes_00beae13[];
 extern volatile RaceClockIndex race_clock_index_00beae59;
 extern volatile RaceClockTicks race_clock_elapsed_00beae65;
@@ -229,7 +230,7 @@ struct TrackRangePoint {
   std::uint32_t offset_word;
   float angle;
 };
-static_assert(sizeof(TrackRangePoint) == 0xc);
+NR_ASSERT_LAYOUT_32((sizeof(TrackRangePoint) == 0xc), "");
 
 struct TrackRangeFrame {
   float x, y;
@@ -239,12 +240,12 @@ struct TrackRangeFrame {
   std::int32_t kind;
   std::uint32_t coordinate_token;
 };
-static_assert(offsetof(TrackRangeFrame, axis_x) == 0x34);
-static_assert(offsetof(TrackRangeFrame, axis_y) == 0x38);
-static_assert(offsetof(TrackRangeFrame, kind) == 0x50);
-static_assert(offsetof(TrackRangeFrame, coordinate_token) == 0x54);
-static_assert(sizeof(TrackRangeFrame) == 0x58);
-static_assert(__LDBL_MANT_DIG__ == 64 && __LDBL_MAX_EXP__ == 16384);
+NR_ASSERT_LAYOUT_32((offsetof(TrackRangeFrame, axis_x) == 0x34), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackRangeFrame, axis_y) == 0x38), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackRangeFrame, kind) == 0x50), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackRangeFrame, coordinate_token) == 0x54), "");
+NR_ASSERT_LAYOUT_32((sizeof(TrackRangeFrame) == 0x58), "");
+NR_ASSERT_X87_80();
 
 struct TrackRangeSegment;
 struct TrackRangeSegmentMethods {
@@ -257,10 +258,10 @@ struct TrackRangeSegment {
   volatile std::int32_t count;
   std::uint8_t fields[0x38c];
 };
-static_assert(sizeof(TrackRangeSegment) == 0x394);
-static_assert(offsetof(TrackRangeSegment, count) == 4);
-static_assert(offsetof(TrackRangeSegment, fields) == 8);
-static_assert(offsetof(TrackRangeSegmentMethods, distance) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(TrackRangeSegment) == 0x394), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackRangeSegment, count) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackRangeSegment, fields) == 8), "");
+NR_ASSERT_LAYOUT_32((offsetof(TrackRangeSegmentMethods, distance) == 4), "");
 
 struct TrackRangeDirectory {
   std::int32_t segment_count;
@@ -268,8 +269,8 @@ struct TrackRangeDirectory {
   volatile std::int32_t special_segment;
   TrackRangeSegment segments[2];
 };
-static_assert(offsetof(TrackRangeDirectory, segments) == 0xc);
-static_assert(sizeof(TrackRangeDirectory) == 0x734);
+NR_ASSERT_LAYOUT_32((offsetof(TrackRangeDirectory, segments) == 0xc), "");
+NR_ASSERT_LAYOUT_32((sizeof(TrackRangeDirectory) == 0x734), "");
 
 void __cdecl calculate_track_range_frame_005f5470(TrackRangeFrame *,
                                                   std::uint32_t, std::uint32_t,
@@ -1057,7 +1058,7 @@ std::uint32_t __cdecl restore_model_damage_00567170(std::int32_t);
 std::int32_t __cdecl format_006c4a91(char *, const char *, ...);
 
 // The export is declared double, but native callers consume its live ST0.
-long double __cdecl mechanical_random_uniform(std::uint32_t) __asm__(
+long double __cdecl mechanical_random_uniform(std::uint32_t) NR_MSVC_ALIAS(
     "?server_random_uniform_005f51c0@core@nr2003@@YANI@Z");
 
 namespace {
@@ -2286,7 +2287,7 @@ struct PitRuleMethods {
   RuleLane issue;
   std::uint8_t(__thiscall *session_gate)(Rule *);
 };
-static_assert(sizeof(PitRuleMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(PitRuleMethods) == 0x48), "");
 
 const PitRuleMethods *pit_methods(const Rule *self) {
   return wear_field<const PitRuleMethods *>(self, 0).value;
@@ -2626,7 +2627,7 @@ struct TrackCutRuleMethods {
   std::uint8_t(__thiscall *session_gate)(Rule *);
   RuleLane issue;
 };
-static_assert(sizeof(TrackCutRuleMethods) == 0x48);
+NR_ASSERT_LAYOUT_32((sizeof(TrackCutRuleMethods) == 0x48), "");
 
 const TrackCutRuleMethods *track_cut_methods(const Rule *self) {
   return wear_field<const TrackCutRuleMethods *>(self, 0).value;

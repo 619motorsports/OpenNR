@@ -1,4 +1,6 @@
+#include "../core/scope_exit.h"
 #include "rts_profile_locale.h"
+#include <cstdlib>
 #include "rts_profile_locale_wrappers.h"
 #include "rts_loading_head.h"
 #include "rts_persistent_fields.h"
@@ -143,13 +145,9 @@ __declspec(noinline) std::int32_t __cdecl rts_crtCompareStringA_10024716(
     const auto first_wide_count = rts_locale_bytes_to_wide_import(first_codepage, 9,
         reinterpret_cast<const char*>(first_source), static_cast<int>(first_count), nullptr, 0);
     if (first_wide_count == 0) return 0;
-    wchar_t* first_buffer;
-    __try {
-        first_buffer = static_cast<wchar_t*>(
-            _alloca((static_cast<Word>(first_wide_count) * 2u + 3u) & 0xfffffffcu));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        first_buffer = nullptr;
-    }
+    wchar_t* first_buffer = static_cast<wchar_t*>(
+        std::malloc((static_cast<Word>(first_wide_count) * 2u + 3u) & 0xfffffffcu));
+    auto _free_first_buffer = ::nr::make_scope_exit([&]() { std::free(first_buffer); });
     if (first_buffer == nullptr) return 0;
 
     const auto first_fill_source = homes[2];
@@ -163,13 +161,9 @@ __declspec(noinline) std::int32_t __cdecl rts_crtCompareStringA_10024716(
     const auto second_wide_count = converter(second_codepage, 9,
         reinterpret_cast<const char*>(second_source), static_cast<int>(second_count), nullptr, 0);
     if (second_wide_count == 0) return 0;
-    wchar_t* second_buffer;
-    __try {
-        second_buffer = static_cast<wchar_t*>(
-            _alloca((static_cast<Word>(second_wide_count) * 2u + 3u) & 0xfffffffcu));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        second_buffer = nullptr;
-    }
+    wchar_t* second_buffer = static_cast<wchar_t*>(
+        std::malloc((static_cast<Word>(second_wide_count) * 2u + 3u) & 0xfffffffcu));
+    auto _free_second_buffer = ::nr::make_scope_exit([&]() { std::free(second_buffer); });
     if (second_buffer == nullptr) return 0;
 
     const auto second_fill_count = homes[5];

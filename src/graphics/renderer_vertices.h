@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "renderer_clone_methods.h"
 #include "physics/track_links.h"
@@ -23,12 +24,12 @@ struct RendererPlainVertices {
     double* normal_z;
 };
 
-static_assert(sizeof(RendererVertexChannels) == 0x64);
-static_assert(sizeof(RendererPlainVertices) == 0x90);
-static_assert(offsetof(RendererPlainVertices, attributes) == 0x0c);
-static_assert(offsetof(RendererPlainVertices, count) == 0x70);
-static_assert(offsetof(RendererPlainVertices, x) == 0x74);
-static_assert(offsetof(RendererPlainVertices, normal_z) == 0x8c);
+NR_ASSERT_LAYOUT_32((sizeof(RendererVertexChannels) == 0x64), "");
+NR_ASSERT_LAYOUT_32((sizeof(RendererPlainVertices) == 0x90), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererPlainVertices, attributes) == 0x0c), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererPlainVertices, count) == 0x70), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererPlainVertices, x) == 0x74), "");
+NR_ASSERT_LAYOUT_32((offsetof(RendererPlainVertices, normal_z) == 0x8c), "");
 
 extern void* vertex_list_table_006f86ec[9];
 extern void* vertex_channels_table_006f8710[1];

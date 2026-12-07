@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_renderer_state.h"
 #include "rendserv_viewport_draw.h"
 
@@ -216,7 +217,7 @@ extern "C" const void* const rendserv_renderer_table_100344a8[] = {
     SKIP_WORD, RANGE_MIN, SKIP_WORD, RANGE_MAX,
     METHOD(rendserv_selected_surface_10006ca0), METHOD(rendserv_renderer_flag_10006cd0),
 };
-static_assert(sizeof rendserv_renderer_table_100344a8 / sizeof(void*) == 134);
+NR_ASSERT_LAYOUT_32((sizeof rendserv_renderer_table_100344a8 / sizeof(void*) == 134), "");
 
 // rendserv.dll 100346C0..100348CF.
 extern "C" const void* const rendserv_renderer_base_table_100346c0[132] = {

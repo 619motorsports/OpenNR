@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "profile_dependencies.h"
 
@@ -45,10 +46,10 @@ struct PitLaneMap {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(PitLaneSegment) == 0x394);
-static_assert(offsetof(PitLaneSegment, count) == 4);
-static_assert(offsetof(PitLaneMap, segments) == 0x0C);
-static_assert(sizeof(PitLaneMap) == 0x734);
+NR_ASSERT_LAYOUT_32((sizeof(PitLaneSegment) == 0x394), "");
+NR_ASSERT_LAYOUT_32((offsetof(PitLaneSegment, count) == 4), "");
+NR_ASSERT_LAYOUT_32((offsetof(PitLaneMap, segments) == 0x0C), "");
+NR_ASSERT_LAYOUT_32((sizeof(PitLaneMap) == 0x734), "");
 
 extern PitLaneMap pit_lane_map_00bdbd98;
 extern void* pit_lane_segment_table_006f5388[5];

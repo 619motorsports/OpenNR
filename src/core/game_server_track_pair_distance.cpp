@@ -25,7 +25,7 @@ inline double call_track_length() {
 }
 
 // NR2003.exe 0052B070, 173 bytes. Both original FLOAT stores precede the raw absolute value.
-void __cdecl track_pair_distance_0052b070(void* model, void* other) {
+double __cdecl track_pair_distance_0052b070(void* model, void* other) {
     const double length = call_track_length();
     auto* first = static_cast<std::uint8_t*>(model);
     auto* second = static_cast<std::uint8_t*>(other);
@@ -54,7 +54,6 @@ void __cdecl track_pair_distance_0052b070(void* model, void* other) {
     const double one = read_f32(track_one_006e97d8);
     const double result = (blend + sum * (one - blend) * read_f32(track_half_006ea44c)) * distance;
 
-    // ABI: void-declared helper returns live floating-point value in x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 }

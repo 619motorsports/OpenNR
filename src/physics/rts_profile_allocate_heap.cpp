@@ -1,3 +1,4 @@
+#include "../core/scope_exit.h"
 #include "rts_profile_heap.h"
 #include <intrin.h>
 
@@ -15,10 +16,11 @@ __declspec(noinline) void* __cdecl rts_profile_allocate_heap_100191fc(std::uint3
         if (size <= threshold) {
             rts_profile_lock_1001a7ec(9);
             void* result = nullptr;
-            __try {
-                result = rts_profile_small_heap_allocate_1001d1f8(size);
-            } __finally {
+            {
+    auto _nr_finally_0 = ::nr::make_scope_exit([&]() {
                 rts_profile_unlock_1001a84d(9);
+            });
+                result = rts_profile_small_heap_allocate_1001d1f8(size);
             }
             if (result != nullptr) return result;
         }
@@ -30,14 +32,12 @@ __declspec(noinline) void* __cdecl rts_profile_allocate_heap_100191fc(std::uint3
         if (size <= threshold) {
             rts_profile_lock_1001a7ec(9);
             void* result = nullptr;
-            __try {
-                result = rts_profile_old_heap_allocate_1001e0bd(size >> 4);
-            } __finally {
-                if (AbnormalTermination()) {
-                    const Word unwind_size = *size_home;
-                    (void)unwind_size;
-                }
+            {
+    auto _nr_finally_1 = ::nr::make_scope_exit([&]() {
+                
                 rts_profile_unlock_1001a84d(9);
+            });
+                result = rts_profile_old_heap_allocate_1001e0bd(size >> 4);
             }
             if (result != nullptr) return result;
         }

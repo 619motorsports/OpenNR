@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include <cstdint>
 #include <cstring>
 
@@ -404,7 +405,7 @@ struct TrackRuleMethods {
   decltype(&track_rule_flag_class_00417f00) flag_class;
   decltype(&clear_track_rule_lane_00417900) clear_lane;
 };
-static_assert(sizeof(TrackRuleMethods) == 16 * sizeof(void *));
+NR_ASSERT_LAYOUT_32((sizeof(TrackRuleMethods) == 16 * sizeof(void *)), "");
 
 extern const TrackRuleMethods track_rule_methods_006ebcf8 = {
     select_track_rule_context_lane_00415480,

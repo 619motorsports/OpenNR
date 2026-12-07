@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_profile_heap_startup.h"
 #include <cstddef>
 
@@ -13,10 +14,10 @@ __declspec(noinline) std::int32_t __cdecl rts_profile_select_heap_1001c5ea() {
         OSVERSIONINFOA version;
         Word image_version;
     } frame;
-    static_assert(sizeof(Frame) == 0x122c);
-    static_assert(offsetof(Frame, module) == 0x1090);
-    static_assert(offsetof(Frame, version) == 0x1194);
-    static_assert(offsetof(Frame, image_version) == 0x1228);
+    NR_ASSERT_LAYOUT_32((sizeof(Frame) == 0x122c), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Frame, module) == 0x1090), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Frame, version) == 0x1194), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Frame, image_version) == 0x1228), "");
 
     frame.version.dwOSVersionInfoSize = 0x94;
     const BOOL version_status = GetVersionExA(&frame.version);

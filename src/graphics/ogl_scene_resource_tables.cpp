@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_resource_constructor.h"
 #include "ogl_crt_error.h"
 #include "ogl_depth_atlas.h"
@@ -114,7 +115,7 @@ Word find_named_view(void* scene, const char* input, void** output, Word type) {
     void* iterator;
     if (ogl_module_field<Word>(tree, 0)) {
         struct Key { char name[32]; void* value; } key;
-        static_assert(sizeof(Key) == 36);
+        NR_ASSERT_LAYOUT_32((sizeof(Key) == 36), "");
         auto* const root = ogl_module_field<void*>(tree, 0x0c);
         ogl_strncpy_10059c00(key.name, name, 32);
         key.value = ogl_module_field<void*>(root, 0x30);
@@ -501,14 +502,14 @@ struct OglScenePrimaryTable {
 };
 #undef OGL_DECLARE_SLOT
 
-#define OGL_ASSERT_ALTERNATE_SLOT(index, method) static_assert(offsetof(OglSceneAlternateTable, method##_slot) == index * 4);
-#define OGL_ASSERT_PRIMARY_SLOT(index, method) static_assert(offsetof(OglScenePrimaryTable, method##_slot) == index * 4);
+#define OGL_ASSERT_ALTERNATE_SLOT(index, method) NR_ASSERT_LAYOUT_32((offsetof(OglSceneAlternateTable, method##_slot) == index * 4), "");
+#define OGL_ASSERT_PRIMARY_SLOT(index, method) NR_ASSERT_LAYOUT_32((offsetof(OglScenePrimaryTable, method##_slot) == index * 4), "");
 OGL_SCENE_ALTERNATE_SLOTS(OGL_ASSERT_ALTERNATE_SLOT)
 OGL_SCENE_PRIMARY_SLOTS(OGL_ASSERT_PRIMARY_SLOT)
 #undef OGL_ASSERT_ALTERNATE_SLOT
 #undef OGL_ASSERT_PRIMARY_SLOT
-static_assert(offsetof(OglSceneAlternateTable, padding) == 0x0c && sizeof(OglSceneAlternateTable) == 0x10);
-static_assert(offsetof(OglScenePrimaryTable, padding) == 0xec && sizeof(OglScenePrimaryTable) == 0xf0);
+NR_ASSERT_LAYOUT_32((offsetof(OglSceneAlternateTable, padding) == 0x0c && sizeof(OglSceneAlternateTable) == 0x10), "");
+NR_ASSERT_LAYOUT_32((offsetof(OglScenePrimaryTable, padding) == 0xec && sizeof(OglScenePrimaryTable) == 0xf0), "");
 
 // rend_ogl.dll 100671B0..100671BF and 100671C0..100672AF, including the zero words.
 #define OGL_BIND_SLOT(index, method) &method,

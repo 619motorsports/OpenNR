@@ -30,7 +30,7 @@ double read_protected_time(std::uint8_t* self) {
 } // namespace
 
 // Main 0051BE00, 25 bytes. Declared void in header; binary ABI returns float in x87 ST(0).
-void TrackControllerState::scale_0051be00(std::uint32_t value_bits) {
+double TrackControllerState::scale_0051be00(std::uint32_t value_bits) {
     auto* self = reinterpret_cast<std::uint8_t*>(this);
     float value = 0.0f;
     std::memcpy(&value, &value_bits, sizeof(value));
@@ -38,8 +38,7 @@ void TrackControllerState::scale_0051be00(std::uint32_t value_bits) {
     const double result = static_cast<double>(controller_scale_origin_006f47d8) -
         (static_cast<double>(numerator) / static_cast<double>(server_packet_field<float>(self, 0x438))) *
         static_cast<double>(value);
-    // ABI: callers read the floating-point return value from x87 ST(0).
-    __asm fld qword ptr [result]
+    return result;
 }
 
 // Main 0051BE20, 232 bytes.

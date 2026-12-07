@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_descriptor_registry.h"
 #include "../runtime/rts_startup.h"
 
@@ -70,14 +71,14 @@ struct SectionKey {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(SectionKey) == 0xc && offsetof(SectionKey, descriptor) == 8);
-static_assert(sizeof(BankNode) == 0xc && offsetof(BankNode, next) == 4 && offsetof(BankNode, payload) == 8);
-static_assert(sizeof(Bank) == 0x10 && offsetof(Bank, count) == 8);
-static_assert(sizeof(Tree) == 0x14 && offsetof(Tree, end) == 4 && offsetof(TreeHead, root) == 8);
-static_assert(sizeof(PartitionContext) == 0x44 && alignof(PartitionContext) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(SectionKey) == 0xc && offsetof(SectionKey, descriptor) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(BankNode) == 0xc && offsetof(BankNode, next) == 4 && offsetof(BankNode, payload) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(Bank) == 0x10 && offsetof(Bank, count) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(Tree) == 0x14 && offsetof(Tree, end) == 4 && offsetof(TreeHead, root) == 8), "");
+NR_ASSERT_LAYOUT_32((sizeof(PartitionContext) == 0x44 && alignof(PartitionContext) == 4 &&
               offsetof(PartitionContext, patches) == 4 && offsetof(PartitionContext, walls) == 0x14 &&
               offsetof(PartitionContext, sections) == 0x24 && offsetof(PartitionContext, current) == 0x38 &&
-              offsetof(PartitionContext, previous_patch) == 0x3c && offsetof(PartitionContext, current_patch) == 0x40);
+              offsetof(PartitionContext, previous_patch) == 0x3c && offsetof(PartitionContext, current_patch) == 0x40), "");
 
 constexpr std::size_t patch_size = 0x1a0;
 constexpr std::size_t strip_size = 0x24;

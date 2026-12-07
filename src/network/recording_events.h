@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 #include "record_controller_finish.h"
 #include "previous_record.h"
 
@@ -48,8 +49,8 @@ void __cdecl seek_replay_checkpoint_at_00502fb0(std::int32_t, std::uint32_t);
 struct RecordingWord { volatile std::uint32_t value; };
 struct RecordingHalf { volatile std::uint16_t value; };
 #pragma pack(pop)
-static_assert(sizeof(RecordingWord) == 4 && alignof(RecordingWord) == 1);
-static_assert(sizeof(RecordingHalf) == 2 && alignof(RecordingHalf) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(RecordingWord) == 4 && alignof(RecordingWord) == 1), "");
+NR_ASSERT_LAYOUT_32((sizeof(RecordingHalf) == 2 && alignof(RecordingHalf) == 1), "");
 __forceinline volatile std::uint32_t& recording_word(const void* address) {
     return reinterpret_cast<RecordingWord*>(const_cast<void*>(address))->value;
 }

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_compiled_state.h"
 #include "ogl_crt_input.h"
 #include "ogl_crt_error.h"
@@ -33,7 +34,7 @@ struct InstanceScalar {
     Word period;
     Word rate;
 };
-static_assert(sizeof(InstanceScalar) == 0x0c);
+NR_ASSERT_LAYOUT_32((sizeof(InstanceScalar) == 0x0c), "");
 
 template<class Method>
 Method method_at(void* object, unsigned slot) {
@@ -267,8 +268,8 @@ struct AuxiliarySource {
     std::int32_t count;
     AuxiliaryKey* keys;
 };
-static_assert(sizeof(AuxiliaryKey) == 0x14);
-static_assert(sizeof(AuxiliarySource) == 8);
+NR_ASSERT_LAYOUT_32((sizeof(AuxiliaryKey) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(AuxiliarySource) == 8), "");
 
 Byte* bytes_at(void* object, unsigned offset) {
     return static_cast<Byte*>(object) + offset;
@@ -477,9 +478,9 @@ struct BankingSegment {
     Byte pauses;
 };
 #pragma pack(pop)
-static_assert(sizeof(PlanarSegment) == 0x65 && offsetof(PlanarSegment, start) == 0x60);
-static_assert(sizeof(BankingSegment) == 0x6d && offsetof(BankingSegment, start) == 0x68);
-static_assert(offsetof(AuxiliarySegment, straight_end) == 0x50);
+NR_ASSERT_LAYOUT_32((sizeof(PlanarSegment) == 0x65 && offsetof(PlanarSegment, start) == 0x60), "");
+NR_ASSERT_LAYOUT_32((sizeof(BankingSegment) == 0x6d && offsetof(BankingSegment, start) == 0x68), "");
+NR_ASSERT_LAYOUT_32((offsetof(AuxiliarySegment, straight_end) == 0x50), "");
 
 void copy_words(void* output, const void* input, unsigned words) {
     for (unsigned i = 0; i < 4 * words; i += 4)
@@ -704,7 +705,7 @@ struct AuxiliaryMathError {
     double second_argument;
     double result;
 };
-static_assert(offsetof(AuxiliaryMathError, result) == 0x18);
+NR_ASSERT_LAYOUT_32((offsetof(AuxiliaryMathError, result) == 0x18), "");
 
 std::uint16_t auxiliary_control_word() {
     const unsigned cw = _control87(0u, 0u);

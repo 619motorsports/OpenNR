@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rts_streaming_source.h"
 #include "../physics/rts_profile.h"
 #include <cstring>
@@ -44,8 +45,8 @@ const std::uintptr_t stream_source_table_10025498[23] = {
     reinterpret_cast<std::uintptr_t>(&stream_source_busy_10013c30),
     reinterpret_cast<std::uintptr_t>(&delete_stream_source_10014540)
 };
-static_assert(sizeof(void*) == 4 && sizeof(stream_source_table_10025498) == 92);
-static_assert(sizeof(stream_buffer_table_10025478) == 16 && sizeof(stream_buffer_base_table_10025488) == 16);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(stream_source_table_10025498) == 92), "");
+NR_ASSERT_LAYOUT_32((sizeof(stream_buffer_table_10025478) == 16 && sizeof(stream_buffer_base_table_10025488) == 16), "");
 }
 
 // === src/menus/rts_streaming_source_pool.cpp ===

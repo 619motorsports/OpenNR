@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_renderer_dispatch.h"
 
 #include "runtime/rts_startup.h"
@@ -29,9 +30,9 @@ constexpr std::size_t bucketCount = 256;
 constexpr Half noCorner = 0xffff;
 constexpr Word noEdge = 0xffffffffu;
 
-static_assert(sizeof(void*) == 4 && sizeof(float) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4 && sizeof(float) == 4), "");
 static_assert(buckets + bucketCount * edgeStride == edgeData);
-static_assert(matrix + 16 * sizeof(Word) == flag);
+NR_ASSERT_LAYOUT_32((matrix + 16 * sizeof(Word) == flag), "");
 
 template<class T>
 T load(const void* address) {

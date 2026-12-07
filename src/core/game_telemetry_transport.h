@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "game_voice_transport.h"
 
@@ -27,8 +28,8 @@ struct TelemetryPeer {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(TelemetryField) == 9 && offsetof(TelemetryState, slot) == 0x1d23);
-static_assert(offsetof(TelemetryPeer, active) == 0x3e4 && offsetof(TelemetryPeer, slot) == 0x4e9);
+NR_ASSERT_LAYOUT_32((sizeof(TelemetryField) == 9 && offsetof(TelemetryState, slot) == 0x1d23), "");
+NR_ASSERT_LAYOUT_32((offsetof(TelemetryPeer, active) == 0x3e4 && offsetof(TelemetryPeer, slot) == 0x4e9), "");
 
 struct TelemetryFieldLayout { std::uint8_t index; std::uint16_t size; };
 inline constexpr TelemetryFieldLayout telemetry_fields[]{

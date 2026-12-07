@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "rendserv_descriptor_registry.h"
 #include "rendserv_renderer_state.h"
 #include "../core/x87_trig.h"
@@ -53,10 +54,10 @@ struct CompiledTrack {
     std::byte untouched_2c[0xc];
 };
 
-static_assert(sizeof(CompiledTrack) == 0x38 && offsetof(CompiledTrack, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTrack) == 0x38 && offsetof(CompiledTrack, archive) == 8 &&
               offsetof(CompiledTrack, word_0c) == 0xc && offsetof(CompiledTrack, bank_10) == 0x10 &&
               offsetof(CompiledTrack, bank_18) == 0x18 && offsetof(CompiledTrack, bank_20) == 0x20 &&
-              offsetof(CompiledTrack, allocation_28) == 0x28);
+              offsetof(CompiledTrack, allocation_28) == 0x28), "");
 
 RendservDescriptorRegistration track_registration_10042cc0;
 extern const void* const track_tables_10035348[4];
@@ -155,15 +156,15 @@ struct CompiledTrackDetail {
     Word count;
 };
 
-static_assert(sizeof(TrackDetailDescriptor) == 0x40 && offsetof(TrackDetailDescriptor, appearance) == 0xc &&
+NR_ASSERT_LAYOUT_32((sizeof(TrackDetailDescriptor) == 0x40 && offsetof(TrackDetailDescriptor, appearance) == 0xc &&
               offsetof(TrackDetailDescriptor, center_s) == 0x10 && offsetof(TrackDetailDescriptor, length) == 0x20 &&
-              offsetof(TrackDetailDescriptor, angle) == 0x30 && offsetof(TrackDetailDescriptor, u) == 0x38);
-static_assert(sizeof(TrackPoint) == 0xc && sizeof(TrackVertex) == 0x18 &&
-              offsetof(TrackVertex, u) == 0x10 && offsetof(TrackVertex, v) == 0x14);
-static_assert(sizeof(CompiledTrackDetail) == 0x34 && offsetof(CompiledTrackDetail, archive) == 8 &&
+              offsetof(TrackDetailDescriptor, angle) == 0x30 && offsetof(TrackDetailDescriptor, u) == 0x38), "");
+NR_ASSERT_LAYOUT_32((sizeof(TrackPoint) == 0xc && sizeof(TrackVertex) == 0x18 &&
+              offsetof(TrackVertex, u) == 0x10 && offsetof(TrackVertex, v) == 0x14), "");
+NR_ASSERT_LAYOUT_32((sizeof(CompiledTrackDetail) == 0x34 && offsetof(CompiledTrackDetail, archive) == 8 &&
               offsetof(CompiledTrackDetail, bounds) == 0xc && offsetof(TrackBounds, valid) == 0x18 &&
               offsetof(CompiledTrackDetail, texture) == 0x28 && offsetof(CompiledTrackDetail, vertices) == 0x2c &&
-              offsetof(CompiledTrackDetail, count) == 0x30);
+              offsetof(CompiledTrackDetail, count) == 0x30), "");
 
 RendservDescriptorRegistration detail_registration_10042cd0;
 extern const void* const detail_tables_100353dc[4];
@@ -327,9 +328,9 @@ struct CompiledSegment {
     float center[3];
     std::byte unused_90[4];
 };
-static_assert(sizeof(CompiledSegment) == 0x94 && offsetof(CompiledSegment, bank) == 0x10 &&
+NR_ASSERT_LAYOUT_32((sizeof(CompiledSegment) == 0x94 && offsetof(CompiledSegment, bank) == 0x10 &&
               offsetof(CompiledSegment, bounds) == 0x40 && offsetof(CompiledSegment, lights) == 0x68 &&
-              offsetof(CompiledSegment, subdivisions) == 0x78 && offsetof(CompiledSegment, center) == 0x84);
+              offsetof(CompiledSegment, subdivisions) == 0x78 && offsetof(CompiledSegment, center) == 0x84), "");
 
 RendservDescriptorRegistration segment_registration_10042cac;
 extern const void* const segment_tables_10035360[6];

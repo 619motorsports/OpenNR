@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_profile.h"
 #include "core/crt_pow.h"
 #include "core/season_profile_fields.h"
@@ -76,10 +77,10 @@ constexpr std::size_t profile_capacity = 64;
 constexpr std::size_t text_bank_size = profile_capacity * text_length;
 constexpr std::int32_t profile_file_id = 15;
 using TextProfile = core::BoundedStringProfile<text_length>;
-static_assert(sizeof(TextProfile) == 0x226);
-static_assert(offsetof(TextProfile, destination) == 0x22);
-static_assert(offsetof(TextProfile, default_value) == 0x26);
-static_assert(offsetof(TextProfile, current_value) == 0x126);
+NR_ASSERT_LAYOUT_32((sizeof(TextProfile) == 0x226), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextProfile, destination) == 0x22), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextProfile, default_value) == 0x26), "");
+NR_ASSERT_LAYOUT_32((offsetof(TextProfile, current_value) == 0x126), "");
 
 #if defined(NR2003_SERVER_FOREGROUND)
 const float session_gpu_legacy_scale_006eeb28[]{0x1.99999ap-1f};
@@ -87,8 +88,8 @@ const float session_gpu_legacy_scale_006eeb28[]{0x1.99999ap-1f};
 template <std::uintptr_t Address, std::size_t Bytes>
 constexpr std::uint8_t *zero_region() {
   constexpr auto base = 0x00760000u;
-  static_assert(Address >= base &&
-                Address - base + Bytes <= sizeof(server_zero_state_00760000));
+  NR_ASSERT_LAYOUT_32((Address >= base &&
+                Address - base + Bytes <= sizeof(server_zero_state_00760000)), "");
   return server_zero_state_00760000 + (Address - base);
 }
 

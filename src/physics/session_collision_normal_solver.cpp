@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "session_collision_helpers.h"
 #include "core/game_server_model_updates.h"
 #include "core/model_frame_lookups.h"
@@ -62,7 +63,7 @@ constexpr float half_f = 0.5f;                                         // 0x3f00
 constexpr float zero_f = 0.0f;                                         // 0x00000000
 template <class To, class From>
 __forceinline To bit_copy(From src) {
-    static_assert(sizeof(To) == sizeof(From));
+    NR_ASSERT_LAYOUT_32((sizeof(To) == sizeof(From)), "");
     To dst{};
     std::memcpy(&dst, &src, sizeof(dst));
     return dst;

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "server_renderer_vertex_list.h"
 
 #include "physics/rts_persistent_fields.h"
@@ -54,7 +55,7 @@ const struct {
     build_vertex_list_005e3880,     read_vertex_list_005e3890,
     count_vertex_list_005e38a0,
 };
-static_assert(sizeof(vertex_list_table_006f76ec) == 9 * 4);
+NR_ASSERT_LAYOUT_32((sizeof(vertex_list_table_006f76ec) == 9 * 4), "");
 } // namespace
 
 // NR2003_Server.exe 0x005d9b10.

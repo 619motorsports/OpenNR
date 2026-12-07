@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "ogl_effect_textures.h"
 
 namespace nr::graphics {
@@ -79,9 +80,9 @@ __declspec(noinline) std::uint32_t __fastcall load_ogl_skidmark_texture_1000df80
         void* volatile receiver;
         void* volatile allocation;
     } scratch;
-    static_assert(sizeof(Scratch) == 16);
-    static_assert(offsetof(Scratch, file) == 0 && offsetof(Scratch, output) == 4);
-    static_assert(offsetof(Scratch, receiver) == 8 && offsetof(Scratch, allocation) == 12);
+    NR_ASSERT_LAYOUT_32((sizeof(Scratch) == 16), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, file) == 0 && offsetof(Scratch, output) == 4), "");
+    NR_ASSERT_LAYOUT_32((offsetof(Scratch, receiver) == 8 && offsetof(Scratch, allocation) == 12), "");
     scratch.receiver = object;
     const auto home = fileGetHomeDir();
     if (detail::change_effect_directory(home) && detail::change_effect_directory(ogl_effect_directory_1006eca0) &&

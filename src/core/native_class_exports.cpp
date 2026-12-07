@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "core/task_thread.h"
 #include "core/season_profile_fields.h"
 #include "physics/persistent_archive.h"
@@ -25,9 +26,9 @@ namespace nr::physics { void __cdecl register_persistent_archive_pool(bool); }
 namespace nr2003::core {
 std::uint32_t __cdecl is_space_006c4cd1(std::int32_t);
 void __thiscall profile_initialize(SeriesProfileValue*, int, const char*, const char*, const char*, int, int)
-    __asm__("?Initialize@ProfileValue@@UAEXHQBD00W4SaveOption@1@1@Z");
-void __thiscall profile_uninitialize(SeriesProfileValue*) __asm__("?Uninitialize@ProfileValue@@UAEXXZ");
-void __thiscall profile_destroy(SeriesProfileValue*) __asm__("??1ProfileValue@@UAE@XZ");
+    NR_MSVC_ALIAS("?Initialize@ProfileValue@@UAEXHQBD00W4SaveOption@1@1@Z");
+void __thiscall profile_uninitialize(SeriesProfileValue*) NR_MSVC_ALIAS("?Uninitialize@ProfileValue@@UAEXXZ");
+void __thiscall profile_destroy(SeriesProfileValue*) NR_MSVC_ALIAS("??1ProfileValue@@UAE@XZ");
 
 #if defined(NR2003_BUILD_SERVER_INITIALIZERS)
 namespace archive_tree = nr2003::server;
@@ -36,9 +37,9 @@ constexpr auto profile_found_command = server::found_on_command_line_00401180;
 #else
 namespace archive_tree = nr::physics;
 void __thiscall profile_found_file(SeriesProfileValue*, std::uint8_t)
-    __asm__("?set_found_in_file_00401170@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
+    NR_MSVC_ALIAS("?set_found_in_file_00401170@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
 void __thiscall profile_found_command(SeriesProfileValue*, std::uint8_t)
-    __asm__("?set_found_on_command_line_00401180@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
+    NR_MSVC_ALIAS("?set_found_on_command_line_00401180@SeriesProfileValue@core@nr2003@@QAEX_N@Z");
 #endif
 
 namespace {
@@ -117,7 +118,7 @@ void clear_archive_tree(void* self, std::size_t offset) {
 
 // DEF aliases keep EXE-local bodies separate from identically named RTS imports.
 #define ENTRY(result, name, label, ...) \
-    result __thiscall name(__VA_ARGS__) __asm__("?nr2003_exe_" label); \
+    result __thiscall name(__VA_ARGS__) NR_MSVC_ALIAS("?nr2003_exe_" label); \
     result __thiscall name(__VA_ARGS__)
 #define GET(result, name, label, offset) \
     ENTRY(result, name, label, void* self) { return field<result>(self, offset); }
@@ -201,7 +202,7 @@ ENTRY(const char*, program_filename_0043eae0, "?GetFileName@ProgramProfile@@QAEP
 GET(const char*, profile_key_004011b0, "?KeyName@ProfileValue@@QBEQBDXZ", 0xc)
 GET(SeriesProfileValue*, profile_next_00401210, "?NextValue@ProfileValue@@QBEQAV1@XZ", 0x1e)
 
-void __cdecl parse_string_004012a0(char* input, char* output, unsigned capacity) __asm__("?nr2003_exe_?ParseString@@YAXPAD0I@Z");
+void __cdecl parse_string_004012a0(char* input, char* output, unsigned capacity) NR_MSVC_ALIAS("?nr2003_exe_?ParseString@@YAXPAD0I@Z");
 void __cdecl parse_string_004012a0(char* input, char* output, unsigned capacity) {
     copy_profile_string(output, input, capacity, profile_space, copy_n_006c4b00);
 }

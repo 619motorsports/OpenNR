@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "keyboard_input_messages.h"
 
 namespace nr2003::server {
@@ -205,7 +206,7 @@ network::RtsRingDescriptor game_foreground_ring_00c0658c;
 
 namespace {
 struct ForegroundEvent { std::uint32_t words[5]; };
-static_assert(sizeof(ForegroundEvent) == 20);
+NR_ASSERT_LAYOUT_32((sizeof(ForegroundEvent) == 20), "");
 ForegroundEvent view_input_storage_00f74210[0x220];
 ForegroundEvent deferred_view_input_storage_00f76cb8[64];
 std::uint32_t game_foreground_ring_storage_00c05f68[128];

@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "track_model_group_profile.h"
 #include "core/series_profiles.h"
 #include "core/task_thread.h"
@@ -32,8 +33,8 @@ namespace nr::physics {
 struct ModelGroupWord { volatile std::uint32_t value; };
 struct ModelGroupFloat { volatile float value; };
 #pragma pack(pop)
-static_assert(sizeof(ModelGroupWord) == 4 && alignof(ModelGroupWord) == 1);
-static_assert(sizeof(ModelGroupFloat) == 4 && alignof(ModelGroupFloat) == 1);
+NR_ASSERT_LAYOUT_32((sizeof(ModelGroupWord) == 4 && alignof(ModelGroupWord) == 1), "");
+NR_ASSERT_LAYOUT_32((sizeof(ModelGroupFloat) == 4 && alignof(ModelGroupFloat) == 1), "");
 
 namespace {
 #if defined(NR2003_SERVER_FOREGROUND)

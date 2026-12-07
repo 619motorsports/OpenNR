@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "coefficient_loader.h"
 #include "ai_coefficient_strings.h"
 #include "core/profile_series.h"
@@ -33,7 +34,7 @@ struct FloatProfileInitializationWord {
     volatile std::uint32_t value;
 };
 #pragma pack(pop)
-static_assert(sizeof(FloatProfileInitializationWord) == 4);
+NR_ASSERT_LAYOUT_32((sizeof(FloatProfileInitializationWord) == 4), "");
 static_assert(alignof(FloatProfileInitializationWord) == 1);
 
 __forceinline long double read_profile_default(const volatile float& cell) {
@@ -224,7 +225,7 @@ using nr::physics::PhysicsFloatProfile;
 
 template<std::uintptr_t Address, class T>
 T& ai_state() {
-    static_assert(Address >= 0x760000 && Address - 0x760000 + sizeof(T) <= sizeof(server_zero_state_00760000));
+    NR_ASSERT_LAYOUT_32((Address >= 0x760000 && Address - 0x760000 + sizeof(T) <= sizeof(server_zero_state_00760000)), "");
     return *reinterpret_cast<T*>(server_zero_state_00760000 + (Address - 0x760000));
 }
 

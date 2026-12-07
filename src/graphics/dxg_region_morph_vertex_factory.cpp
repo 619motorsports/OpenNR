@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "dxg_descriptor_registry.h"
 #include "core/x87_trig.h"
 #include "runtime/rts_startup.h"
@@ -100,20 +101,20 @@ struct RegionVertices {
     Region* regions;
 };
 
-static_assert(sizeof(RegionSource) == 0x34 && offsetof(RegionSource, positions) == 0x14 &&
-              offsetof(RegionSource, normals) == 0x24);
-static_assert(sizeof(Region) == 0x2c && offsetof(Region, mask) == 0x0c &&
-              offsetof(Region, indices) == 0x1c && offsetof(Region, normals) == 0x28);
-static_assert(sizeof(RegionVertices) == 0x94 && offsetof(RegionVertices, archive) == 8 &&
+NR_ASSERT_LAYOUT_32((sizeof(RegionSource) == 0x34 && offsetof(RegionSource, positions) == 0x14 &&
+              offsetof(RegionSource, normals) == 0x24), "");
+NR_ASSERT_LAYOUT_32((sizeof(Region) == 0x2c && offsetof(Region, mask) == 0x0c &&
+              offsetof(Region, indices) == 0x1c && offsetof(Region, normals) == 0x28), "");
+NR_ASSERT_LAYOUT_32((sizeof(RegionVertices) == 0x94 && offsetof(RegionVertices, archive) == 8 &&
               offsetof(RegionVertices, bounds) == 0x10 && offsetof(PointBounds, valid) == 0x18 &&
               offsetof(RegionVertices, count) == 0x2c && offsetof(RegionVertices, coordinates) == 0x34 &&
               offsetof(RegionVertices, observer) == 0x58 && offsetof(RegionVertices, capture) == 0x64 &&
               offsetof(RegionVertices, base) == 0x6c && offsetof(RegionVertices, working) == 0x70 &&
               offsetof(RegionVertices, format) == 0x74 && offsetof(RegionVertices, working_color) == 0x84 &&
-              offsetof(RegionVertices, shared_mask) == 0x88 && offsetof(RegionVertices, regions) == 0x90);
+              offsetof(RegionVertices, shared_mask) == 0x88 && offsetof(RegionVertices, regions) == 0x90), "");
 
 struct RegionTables { Slot observer[2], archive[2], root[22]; };
-static_assert(sizeof(RegionTables) == 0x68 && offsetof(RegionTables, archive) == 8 && offsetof(RegionTables, root) == 0x10);
+NR_ASSERT_LAYOUT_32((sizeof(RegionTables) == 0x68 && offsetof(RegionTables, archive) == 8 && offsetof(RegionTables, root) == 0x10), "");
 
 char region_name_100aae48[] = "CompiledRegionMorphVertexList";
 const char* __fastcall get_region_name_10033520(void*) { return region_name_100aae48; }

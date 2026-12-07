@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "../runtime/rts.h"
 
 #include <charconv>
@@ -62,18 +63,18 @@ struct ProgramProfileRecord {
 
 using Integer = SingleValue<std::int32_t>;
 using Boolean = SingleValue<std::uint8_t>;
-static_assert(sizeof(void*) == 4);
-static_assert(sizeof(ProfileRecord) == 0x22 && offsetof(ProfileRecord, file_id) == 4 &&
+NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
+NR_ASSERT_LAYOUT_32((sizeof(ProfileRecord) == 0x22 && offsetof(ProfileRecord, file_id) == 4 &&
               offsetof(ProfileRecord, section) == 8 && offsetof(ProfileRecord, key) == 0xc &&
               offsetof(ProfileRecord, comment) == 0x10 && offsetof(ProfileRecord, value_option) == 0x14 &&
               offsetof(ProfileRecord, default_option) == 0x18 &&
               offsetof(ProfileRecord, found_in_file) == 0x1c &&
-              offsetof(ProfileRecord, found_on_command_line) == 0x1d && offsetof(ProfileRecord, next) == 0x1e);
-static_assert(sizeof(Integer) == 0x2e && offsetof(Integer, destination) == 0x22 &&
-              offsetof(Integer, default_value) == 0x26 && offsetof(Integer, parsed_value) == 0x2a);
-static_assert(sizeof(Boolean) == 0x28 && offsetof(Boolean, destination) == 0x22 &&
-              offsetof(Boolean, default_value) == 0x26 && offsetof(Boolean, parsed_value) == 0x27);
-static_assert(offsetof(ProgramProfileRecord, filename) == 4);
+              offsetof(ProfileRecord, found_on_command_line) == 0x1d && offsetof(ProfileRecord, next) == 0x1e), "");
+NR_ASSERT_LAYOUT_32((sizeof(Integer) == 0x2e && offsetof(Integer, destination) == 0x22 &&
+              offsetof(Integer, default_value) == 0x26 && offsetof(Integer, parsed_value) == 0x2a), "");
+NR_ASSERT_LAYOUT_32((sizeof(Boolean) == 0x28 && offsetof(Boolean, destination) == 0x22 &&
+              offsetof(Boolean, default_value) == 0x26 && offsetof(Boolean, parsed_value) == 0x27), "");
+NR_ASSERT_LAYOUT_32((offsetof(ProgramProfileRecord, filename) == 4), "");
 
 Integer sun_sample_profile_10042c04;
 

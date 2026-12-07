@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "game_server_track_initialize.h"
 #include "embedded_car_interface.h"
 #include "series_flag.h"
@@ -18,7 +19,7 @@ using nr::physics::surface_three_quarters_006ed6c8;
 using menus::audio_fade_step_006ea4cc;
 using nr::physics::coefficient_records_0074aa70;
 
-long double __cdecl initial_model_time() __asm__("?model_time_00509a20@physics@nr@@YAXXZ");
+long double __cdecl initial_model_time() NR_MSVC_ALIAS("?model_time_00509a20@physics@nr@@YAXXZ");
 
 namespace {
 constexpr unsigned coefficient_value(unsigned index) {
