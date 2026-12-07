@@ -33,17 +33,21 @@ jobs:
   build-win32:
     name: Build Win32 (MSVC + LLVM)
     runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      should_release: ${{ steps.meta.outputs.should_release }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Initialize Vorbis git submodule (shallow)
+      - name: Initialize git submodules (shallow)
         shell: pwsh
         run: |
-          git submodule update --init --depth=1 third_party/vorbis
+          git submodule update --init --depth=1 third_party/vorbis third_party/SDL
           if ($LASTEXITCODE -ne 0) {
-            throw "Failed to initialize third_party/vorbis git submodule."
+            throw "Failed to initialize third_party/vorbis and third_party/SDL git submodules."
           }
 
       - name: Resolve build and release metadata
@@ -348,14 +352,236 @@ jobs:
             dist/OpenNR2003-${{ steps.meta.outputs.tag }}-win32.sha256
           if-no-files-found: error
 
+  build-linux:
+    name: Build Linux x86_64 (Vulkan + SDL3)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            pkg-config \
+            libx11-dev \
+            libxext-dev \
+            libxrandr-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libxfixes-dev \
+            libwayland-dev \
+            libxkbcommon-dev \
+            libvulkan-dev \
+            libasound2-dev \
+            libpulse-dev
+
+      - name: Initialize git submodules (shallow)
+        run: |
+          git submodule update --init --depth=1 third_party/SDL third_party/vorbis
+
+      - name: Resolve build tag
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_FULL: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          SHORT_SHA="${SHA:0:7}"
+          if [[ "${REF_FULL}" == refs/tags/v* ]]; then
+            TAG="${REF_NAME}"
+          elif [[ "${EVENT_NAME}" == "workflow_dispatch" && -n "${INPUT_RELEASE_TAG}" ]]; then
+            TAG="${INPUT_RELEASE_TAG}"
+          else
+            TAG="dev-${SHORT_SHA}"
+          fi
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "Linux build tag: ${TAG}"
+
+      - name: Configure CMake (Linux)
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DNR_RECOMPILE_SHADERS=OFF
+
+      - name: Build Release
+        run: |
+          cmake --build build --parallel
+
+      - name: Verify Linux binaries
+        run: |
+          STAGE="build/OpenNR2003"
+          for bin in config librend_vk.so validate oggenc; do
+            if [[ ! -f "${STAGE}/${bin}" ]]; then
+              echo "Missing expected Linux binary: ${STAGE}/${bin}" >&2
+              exit 1
+            fi
+          done
+          ls -la "${STAGE}"
+          SDL_VIDEODRIVER=dummy "${STAGE}/config" --list-renderers
+
+      - name: Package Linux release archive and SHA256 checksums
+        env:
+          BUILD_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          STAGE="build/OpenNR2003"
+          mkdir -p dist
+          ARCHIVE="OpenNR2003-${BUILD_TAG}-linux-x86_64.tar.gz"
+          SHA_FILE="dist/OpenNR2003-${BUILD_TAG}-linux-x86_64.sha256"
+
+          tar -C "${STAGE}" -czf "dist/${ARCHIVE}" .
+          (
+            cd dist
+            sha256sum "${ARCHIVE}"
+          ) > "${SHA_FILE}"
+          (
+            cd "${STAGE}"
+            find . -maxdepth 2 -type f | sed 's|^\./||' | sort | xargs sha256sum
+          ) >> "${SHA_FILE}"
+
+          cat "${SHA_FILE}"
+
+      - name: Upload Linux build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenNR2003-${{ steps.meta.outputs.tag }}-linux-x86_64
+          path: |
+            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-linux-x86_64.tar.gz
+            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-linux-x86_64.sha256
+          if-no-files-found: error
+
+  build-macos:
+    name: Build macOS arm64 (MoltenVK + SDL3)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize git submodules (shallow)
+        run: |
+          git submodule update --init --depth=1 third_party/SDL third_party/MoltenVK third_party/vorbis
+
+      - name: Resolve build tag and MoltenVK revision
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_FULL: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          SHORT_SHA="${SHA:0:7}"
+          if [[ "${REF_FULL}" == refs/tags/v* ]]; then
+            TAG="${REF_NAME}"
+          elif [[ "${EVENT_NAME}" == "workflow_dispatch" && -n "${INPUT_RELEASE_TAG}" ]]; then
+            TAG="${INPUT_RELEASE_TAG}"
+          else
+            TAG="dev-${SHORT_SHA}"
+          fi
+          MOLTENVK_SHA="$(git rev-parse HEAD:third_party/MoltenVK)"
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "moltenvk_sha=${MOLTENVK_SHA}" >> "${GITHUB_OUTPUT}"
+          echo "macOS build tag: ${TAG} (MoltenVK: ${MOLTENVK_SHA})"
+
+      - name: Cache built MoltenVK dylib
+        id: moltenvk_cache
+        uses: actions/cache@v4
+        with:
+          path: third_party/MoltenVK/Package/Release/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib
+          key: moltenvk-${{ runner.os }}-${{ runner.arch }}-${{ steps.meta.outputs.moltenvk_sha }}
+
+      - name: Build MoltenVK (macOS) from submodule
+        if: steps.moltenvk_cache.outputs.cache-hit != 'true'
+        run: |
+          cd third_party/MoltenVK
+          ./fetchDependencies --macos
+          make macos
+
+      - name: Configure CMake (macOS)
+        run: |
+          MOLTENVK_DYLIB="${GITHUB_WORKSPACE}/third_party/MoltenVK/Package/Release/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib"
+          if [[ ! -f "${MOLTENVK_DYLIB}" ]]; then
+            echo "Expected libMoltenVK.dylib not found: ${MOLTENVK_DYLIB}" >&2
+            exit 1
+          fi
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DNR_RECOMPILE_SHADERS=OFF \
+            "-DOPENNR_MOLTENVK_PATH=${MOLTENVK_DYLIB}"
+
+      - name: Build Release
+        run: |
+          cmake --build build --parallel
+
+      - name: Verify macOS binaries and bundled MoltenVK
+        run: |
+          STAGE="build/OpenNR2003"
+          for bin in config librend_vk.dylib libMoltenVK.dylib validate oggenc; do
+            if [[ ! -f "${STAGE}/${bin}" ]]; then
+              echo "Missing expected macOS binary: ${STAGE}/${bin}" >&2
+              exit 1
+            fi
+          done
+          ls -la "${STAGE}"
+          SDL_VIDEODRIVER=dummy "${STAGE}/config" --list-renderers
+
+      - name: Package macOS release archive and SHA256 checksums
+        env:
+          BUILD_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          STAGE="build/OpenNR2003"
+          mkdir -p dist
+          ARCHIVE="OpenNR2003-${BUILD_TAG}-macos-arm64.tar.gz"
+          SHA_FILE="dist/OpenNR2003-${BUILD_TAG}-macos-arm64.sha256"
+
+          tar -C "${STAGE}" -czf "dist/${ARCHIVE}" .
+          (
+            cd dist
+            shasum -a 256 "${ARCHIVE}"
+          ) > "${SHA_FILE}"
+          (
+            cd "${STAGE}"
+            find . -maxdepth 2 -type f | sed 's|^\./||' | sort | xargs shasum -a 256
+          ) >> "${SHA_FILE}"
+
+          cat "${SHA_FILE}"
+
+      - name: Upload macOS build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenNR2003-${{ steps.meta.outputs.tag }}-macos-arm64
+          path: |
+            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-macos-arm64.tar.gz
+            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-macos-arm64.sha256
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-win32, build-linux, build-macos]
+    if: needs.build-win32.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all platform release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -la dist
+
       - name: Publish GitHub Release
-        if: steps.meta.outputs.should_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.ACTIONS_RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
-          tag_name: ${{ steps.meta.outputs.tag }}
-          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          tag_name: ${{ needs.build-win32.outputs.tag }}
+          prerelease: ${{ needs.build-win32.outputs.prerelease == 'true' }}
           generate_release_notes: true
           files: |
-            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-win32.zip
-            dist/OpenNR2003-${{ steps.meta.outputs.tag }}-win32.sha256
+            dist/*

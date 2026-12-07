@@ -1,12 +1,21 @@
 #pragma once
 
-// Self-contained minimal Vulkan 1.2 + WSI (VK_KHR_surface, VK_KHR_win32_surface,
-// VK_KHR_swapchain) C ABI declarations and dynamic loader via LoadLibraryA("vulkan-1.dll").
+// Self-contained minimal Vulkan 1.2 + WSI (VK_KHR_surface, VK_KHR_win32_surface /
+// SDL3 Vulkan surface / MoltenVK portability, VK_KHR_swapchain) C ABI declarations
+// and dynamic loader (LoadLibraryA on Windows, dlopen on Linux / macOS).
 //
 // Zero external Vulkan SDK installation is required at compile time so CI builds
-// (e.g., GitHub Actions windows-latest) succeed out of the box.
+// succeed out of the box on Windows, Linux, and macOS.
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 #include <windows.h>
+#else
+#include <dlfcn.h>
+#include <cstdlib>
+#endif
 #include <cstddef>
 #include <cstdint>
 
@@ -50,6 +59,18 @@ constexpr VkDeviceSize  VK_WHOLE_SIZE                    = ~0ULL;
 constexpr std::uint32_t VK_REMAINING_MIP_LEVELS          = ~0u;
 constexpr std::uint32_t VK_REMAINING_ARRAY_LAYERS        = ~0u;
 constexpr float         VK_LOD_CLAMP_NONE                = 1000.0f;
+
+// MoltenVK / Vulkan Portability & Metal WSI constants
+#ifndef VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME
+#define VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME "VK_KHR_portability_enumeration"
+#endif
+#ifndef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+#define VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME "VK_KHR_portability_subset"
+#endif
+#ifndef VK_EXT_METAL_SURFACE_EXTENSION_NAME
+#define VK_EXT_METAL_SURFACE_EXTENSION_NAME "VK_EXT_metal_surface"
+#endif
+constexpr VkFlags VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR = 0x00000001u;
 
 // Dispatchable handles (always pointers)
 struct VkInstance_T;       using VkInstance       = VkInstance_T*;
@@ -150,6 +171,7 @@ enum VkStructureType : std::uint32_t {
     VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR                = 1000001000,
     VK_STRUCTURE_TYPE_PRESENT_INFO_KHR                         = 1000001001,
     VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR            = 1000009000,
+    VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT            = 1000217000,
 };
 
 enum VkPhysicalDeviceType : std::uint32_t {
@@ -753,12 +775,21 @@ struct VkDeviceCreateInfo {
     const VkPhysicalDeviceFeatures* pEnabledFeatures;
 };
 
+#ifdef _WIN32
 struct VkWin32SurfaceCreateInfoKHR {
     VkStructureType sType;
     const void*     pNext;
     VkFlags         flags;
     HINSTANCE       hinstance;
     HWND            hwnd;
+};
+#endif
+
+struct VkMetalSurfaceCreateInfoEXT {
+    VkStructureType sType;
+    const void*     pNext;
+    VkFlags         flags;
+    const void*     pLayer;
 };
 
 struct VkSurfaceCapabilitiesKHR {
@@ -1358,8 +1389,11 @@ using PFN_vkGetPhysicalDeviceFeatures                 = void (VKAPI_PTR*)(VkPhys
 using PFN_vkGetPhysicalDeviceMemoryProperties         = void (VKAPI_PTR*)(VkPhysicalDevice, VkPhysicalDeviceMemoryProperties*);
 using PFN_vkGetPhysicalDeviceQueueFamilyProperties    = void (VKAPI_PTR*)(VkPhysicalDevice, std::uint32_t*, VkQueueFamilyProperties*);
 using PFN_vkGetPhysicalDeviceFormatProperties         = void (VKAPI_PTR*)(VkPhysicalDevice, VkFormat, VkFormatProperties*);
+using PFN_vkEnumerateDeviceExtensionProperties        = VkResult (VKAPI_PTR*)(VkPhysicalDevice, const char*, std::uint32_t*, VkExtensionProperties*);
 using PFN_vkCreateDevice                              = VkResult (VKAPI_PTR*)(VkPhysicalDevice, const VkDeviceCreateInfo*, const VkAllocationCallbacks*, VkDevice*);
+#ifdef _WIN32
 using PFN_vkCreateWin32SurfaceKHR                     = VkResult (VKAPI_PTR*)(VkInstance, const VkWin32SurfaceCreateInfoKHR*, const VkAllocationCallbacks*, VkSurfaceKHR*);
+#endif
 using PFN_vkDestroySurfaceKHR                         = void (VKAPI_PTR*)(VkInstance, VkSurfaceKHR, const VkAllocationCallbacks*);
 using PFN_vkGetPhysicalDeviceSurfaceSupportKHR        = VkResult (VKAPI_PTR*)(VkPhysicalDevice, std::uint32_t, VkSurfaceKHR, VkBool32*);
 using PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR   = VkResult (VKAPI_PTR*)(VkPhysicalDevice, VkSurfaceKHR, VkSurfaceCapabilitiesKHR*);
@@ -1446,12 +1480,17 @@ using PFN_vkCmdCopyImage                 = void (VKAPI_PTR*)(VkCommandBuffer, Vk
 using PFN_vkCmdBlitImage                 = void (VKAPI_PTR*)(VkCommandBuffer, VkImage, VkImageLayout, VkImage, VkImageLayout, std::uint32_t, const VkImageBlit*, VkFilter);
 
 // ---------------------------------------------------------------------------
-// Dynamic loader (LoadLibraryA("vulkan-1.dll") + proc addr dispatch)
+// Dynamic loader (LoadLibraryA on Windows, dlopen on Linux / macOS + MoltenVK)
 // ---------------------------------------------------------------------------
 namespace nr::graphics {
 
 struct VkInstanceDispatch {
+#ifdef _WIN32
     HMODULE                                         dll = nullptr;
+#else
+    void*                                           dll = nullptr;
+#endif
+    const char*                                     loadedLibraryName = nullptr;
     PFN_vkGetInstanceProcAddr                       vkGetInstanceProcAddr = nullptr;
     PFN_vkCreateInstance                            vkCreateInstance = nullptr;
     PFN_vkEnumerateInstanceExtensionProperties      vkEnumerateInstanceExtensionProperties = nullptr;
@@ -1464,9 +1503,12 @@ struct VkInstanceDispatch {
     PFN_vkGetPhysicalDeviceMemoryProperties         vkGetPhysicalDeviceMemoryProperties = nullptr;
     PFN_vkGetPhysicalDeviceQueueFamilyProperties    vkGetPhysicalDeviceQueueFamilyProperties = nullptr;
     PFN_vkGetPhysicalDeviceFormatProperties         vkGetPhysicalDeviceFormatProperties = nullptr;
+    PFN_vkEnumerateDeviceExtensionProperties        vkEnumerateDeviceExtensionProperties = nullptr;
     PFN_vkCreateDevice                              vkCreateDevice = nullptr;
     PFN_vkGetDeviceProcAddr                         vkGetDeviceProcAddr = nullptr;
+#ifdef _WIN32
     PFN_vkCreateWin32SurfaceKHR                     vkCreateWin32SurfaceKHR = nullptr;
+#endif
     PFN_vkDestroySurfaceKHR                         vkDestroySurfaceKHR = nullptr;
     PFN_vkGetPhysicalDeviceSurfaceSupportKHR        vkGetPhysicalDeviceSurfaceSupportKHR = nullptr;
     PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR   vkGetPhysicalDeviceSurfaceCapabilitiesKHR = nullptr;
@@ -1475,15 +1517,65 @@ struct VkInstanceDispatch {
 
     bool load_global() {
         if (dll) return vkCreateInstance != nullptr;
+#ifdef _WIN32
         dll = LoadLibraryA("vulkan-1.dll");
         if (!dll) return false;
+        loadedLibraryName = "vulkan-1.dll";
         vkGetInstanceProcAddr = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
             GetProcAddress(dll, "vkGetInstanceProcAddr"));
         if (!vkGetInstanceProcAddr) {
             FreeLibrary(dll);
             dll = nullptr;
+            loadedLibraryName = nullptr;
             return false;
         }
+#else
+#ifdef __APPLE__
+        const char* envPath = std::getenv("OPENNR_MOLTENVK_PATH");
+        static const char* const kAppleCandidates[] = {
+            "libMoltenVK.dylib",
+            "@executable_path/libMoltenVK.dylib",
+            "@loader_path/libMoltenVK.dylib",
+            "libvulkan.1.dylib",
+            "libvulkan.dylib",
+            "MoltenVK.framework/MoltenVK",
+        };
+        if (envPath && envPath[0] != '\0') {
+            dll = dlopen(envPath, RTLD_NOW | RTLD_LOCAL);
+            if (dll) loadedLibraryName = envPath;
+        }
+        if (!dll) {
+            for (const char* candidate : kAppleCandidates) {
+                dll = dlopen(candidate, RTLD_NOW | RTLD_LOCAL);
+                if (dll) {
+                    loadedLibraryName = candidate;
+                    break;
+                }
+            }
+        }
+#else
+        static const char* const kLinuxCandidates[] = {
+            "libvulkan.so.1",
+            "libvulkan.so",
+        };
+        for (const char* candidate : kLinuxCandidates) {
+            dll = dlopen(candidate, RTLD_NOW | RTLD_LOCAL);
+            if (dll) {
+                loadedLibraryName = candidate;
+                break;
+            }
+        }
+#endif
+        if (!dll) return false;
+        vkGetInstanceProcAddr = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+            dlsym(dll, "vkGetInstanceProcAddr"));
+        if (!vkGetInstanceProcAddr) {
+            dlclose(dll);
+            dll = nullptr;
+            loadedLibraryName = nullptr;
+            return false;
+        }
+#endif
         vkCreateInstance = reinterpret_cast<PFN_vkCreateInstance>(
             vkGetInstanceProcAddr(nullptr, "vkCreateInstance"));
         vkEnumerateInstanceExtensionProperties = reinterpret_cast<PFN_vkEnumerateInstanceExtensionProperties>(
@@ -1503,9 +1595,12 @@ struct VkInstanceDispatch {
         NR_VK_LOAD_INST(vkGetPhysicalDeviceMemoryProperties);
         NR_VK_LOAD_INST(vkGetPhysicalDeviceQueueFamilyProperties);
         NR_VK_LOAD_INST(vkGetPhysicalDeviceFormatProperties);
+        NR_VK_LOAD_INST(vkEnumerateDeviceExtensionProperties);
         NR_VK_LOAD_INST(vkCreateDevice);
         NR_VK_LOAD_INST(vkGetDeviceProcAddr);
+#ifdef _WIN32
         NR_VK_LOAD_INST(vkCreateWin32SurfaceKHR);
+#endif
         NR_VK_LOAD_INST(vkDestroySurfaceKHR);
         NR_VK_LOAD_INST(vkGetPhysicalDeviceSurfaceSupportKHR);
         NR_VK_LOAD_INST(vkGetPhysicalDeviceSurfaceCapabilitiesKHR);
@@ -1514,13 +1609,22 @@ struct VkInstanceDispatch {
 #undef NR_VK_LOAD_INST
         return vkDestroyInstance && vkEnumeratePhysicalDevices && vkGetPhysicalDeviceProperties &&
                vkGetPhysicalDeviceMemoryProperties && vkGetPhysicalDeviceQueueFamilyProperties &&
-               vkCreateDevice && vkGetDeviceProcAddr && vkCreateWin32SurfaceKHR;
+               vkCreateDevice && vkGetDeviceProcAddr
+#ifdef _WIN32
+               && vkCreateWin32SurfaceKHR
+#endif
+               ;
     }
 
     void unload() {
         if (dll) {
+#ifdef _WIN32
             FreeLibrary(dll);
+#else
+            dlclose(dll);
+#endif
             dll = nullptr;
+            loadedLibraryName = nullptr;
         }
     }
 };

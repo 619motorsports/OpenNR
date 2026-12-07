@@ -1,6 +1,10 @@
 #pragma once
 
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include "d3d8_portable_types.h"
+#endif
 #include <cstdint>
 
 namespace nr::graphics {

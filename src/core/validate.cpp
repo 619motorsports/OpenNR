@@ -1,4 +1,11 @@
+#if defined(_WIN32)
+#ifndef _CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
+#endif
 #include <windows.h>
+#else
+#include <glob.h>
+#endif
 
 #include <array>
 #include <cstddef>
@@ -6,9 +13,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <fcntl.h>
-#include <io.h>
-#include <share.h>
 
 namespace {
 
@@ -56,18 +60,25 @@ std::uint32_t ComputeChecksum(const char* start, const char* end, std::uint32_t 
 
 // validate.exe 004010E0
 void ValidateFile(const char* name) {
-    int file;
-    if (_sopen_s(&file, name, _O_RDONLY | _O_BINARY, _SH_DENYNO, 0) != 0) {
+    std::FILE* file = std::fopen(name, "rb");
+    if (file == nullptr) {
         std::fprintf(stderr, "<%s> Could not open.\n", name);
         return;
     }
 
-    const long length = _lseek(file, 0, SEEK_END) == -1 ? -1 : _tell(file);
+    const long length = (std::fseek(file, 0, SEEK_END) == 0) ? std::ftell(file) : -1L;
     char* data = nullptr;
-    // The native read-error path leaves the descriptor and any allocated buffer alone.
-    if (length <= 0 || _lseek(file, 0, SEEK_SET) == -1 ||
-        (data = static_cast<char*>(std::malloc(static_cast<std::size_t>(length) + 1))) == nullptr ||
-        _read(file, data, static_cast<unsigned int>(length)) != length || _close(file) == -1) {
+    bool readOk = false;
+    if (length > 0 && std::fseek(file, 0, SEEK_SET) == 0) {
+        data = static_cast<char*>(std::malloc(static_cast<std::size_t>(length) + 1));
+        if (data != nullptr) {
+            readOk = std::fread(data, 1, static_cast<std::size_t>(length), file) ==
+                     static_cast<std::size_t>(length);
+        }
+    }
+    const bool closeOk = std::fclose(file) == 0;
+    if (!readOk || !closeOk) {
+        std::free(data);
         std::fprintf(stderr, "<%s> Could not read.\n", name);
         return;
     }
@@ -77,13 +88,14 @@ void ValidateFile(const char* name) {
     const char* const signature = FindSignature(data, end);
     if (signature == nullptr || FindSignature(signature + 1, end) != nullptr) {
         std::fprintf(stderr, "<%s> Invalid.  Found 0 or more than 1 signature line..\n", name);
+        std::free(data);
         return;
     }
 
     unsigned int seed;
     unsigned int firstChecksum;
     unsigned int secondChecksum;
-    if (sscanf_s(signature + markerLength + 1, "%x %x %x", &seed, &firstChecksum, &secondChecksum) != 3) {
+    if (std::sscanf(signature + markerLength + 1, "%x %x %x", &seed, &firstChecksum, &secondChecksum) != 3) {
         std::fprintf(stderr, "<%s> Invalid.  Signature not formatted properly.\n", name);
     } else if (ComputeChecksum(data, signature, 0xFFFFFFFFu) != firstChecksum ||
                ComputeChecksum(data, signature, seed) != secondChecksum) {
@@ -102,6 +114,7 @@ int main(int argc, char** argv) {
         std::fputs("Supply the file name (or wildcard) of the file(s) to validate.\n", stderr);
     }
     for (int i = 1; i < argc; ++i) {
+#if defined(_WIN32)
         WIN32_FIND_DATAA match;
         const HANDLE search = FindFirstFileA(argv[i], &match);
         if (search == INVALID_HANDLE_VALUE) {
@@ -111,6 +124,21 @@ int main(int argc, char** argv) {
             ValidateFile(match.cFileName);
         } while (FindNextFileA(search, &match));
         FindClose(search);
+#else
+        glob_t matches{};
+        const int rc = glob(argv[i], 0, nullptr, &matches);
+        if (rc == 0) {
+            for (std::size_t j = 0; j < matches.gl_pathc; ++j) {
+                ValidateFile(matches.gl_pathv[j]);
+            }
+            globfree(&matches);
+        } else if (rc == GLOB_NOMATCH) {
+            const bool hasWildcard = std::strpbrk(argv[i], "*?[") != nullptr;
+            if (!hasWildcard) {
+                ValidateFile(argv[i]);
+            }
+        }
+#endif
     }
     return 0;
 }

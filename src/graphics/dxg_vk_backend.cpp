@@ -1,11 +1,11 @@
 #include "dxg_vk_backend.h"
+#include "d3d8_portable_types.h"
 #include "modern_gfx_options.h"
 #include "smaa_luts.h"
 #include "video_driver_info.h"
 #include "vk_loader_minimal.h"
 #include "shaders/compiled_shaders.h"
 
-#include <d3d9.h>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -14,12 +14,39 @@
 #include <cstdlib>
 #include <cstring>
 
+#ifndef _WIN32
+#include <chrono>
+#ifndef NO_SDL_VULKAN_TYPEDEFS
+#define NO_SDL_VULKAN_TYPEDEFS
+#endif
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_vulkan.h>
+#endif
+
 namespace nr::graphics {
 
 namespace {
 
 using Word = std::uint32_t;
 using shaders::ShaderId;
+
+std::uint64_t monotonic_ms() {
+#ifdef _WIN32
+    return GetTickCount64();
+#else
+    using namespace std::chrono;
+    return static_cast<std::uint64_t>(
+        duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count());
+#endif
+}
+
+bool is_valid_window(HWND hwnd) {
+#ifdef _WIN32
+    return hwnd != nullptr && IsWindow(hwnd) != FALSE;
+#else
+    return hwnd != nullptr;
+#endif
+}
 
 constexpr std::uint32_t kSpirvMagic = 0x07230203u;
 constexpr std::uint32_t kFramesInFlight = 3u;
@@ -122,7 +149,9 @@ struct D3D8PresentParameters {
     UINT FullScreen_RefreshRateInHz;
     UINT FullScreen_PresentationInterval;
 };
+#if UINTPTR_MAX == 0xFFFFFFFFu
 static_assert(sizeof(D3D8PresentParameters) == 0x34);
+#endif
 
 struct D3D8SurfaceDesc {
     D3DFORMAT Format;
@@ -698,15 +727,15 @@ void fill_vulkan_d3d8_caps(const VkPhysicalDeviceProperties& props,
     dst.LineCaps = D3DLINECAPS_TEXTURE | D3DLINECAPS_ZTEST | D3DLINECAPS_BLEND |
                    D3DLINECAPS_ALPHACMP | D3DLINECAPS_FOG;
     const DWORD maxDim = props.limits.maxImageDimension2D > 0 ? props.limits.maxImageDimension2D : 4096u;
-    dst.MaxTextureWidth = (std::min)(maxDim, 16384ul);
-    dst.MaxTextureHeight = (std::min)(maxDim, 16384ul);
+    dst.MaxTextureWidth = (std::min)(maxDim, static_cast<DWORD>(16384u));
+    dst.MaxTextureHeight = (std::min)(maxDim, static_cast<DWORD>(16384u));
     dst.MaxVolumeExtent = 2048u;
     dst.MaxTextureRepeat = 8192u;
     dst.MaxTextureAspectRatio = dst.MaxTextureWidth;
     const DWORD maxAniso = feats.samplerAnisotropy
                                ? static_cast<DWORD>((std::min)(props.limits.maxSamplerAnisotropy, 16.0f))
                                : 1u;
-    dst.MaxAnisotropy = (std::max)(1ul, maxAniso);
+    dst.MaxAnisotropy = (std::max)(static_cast<DWORD>(1u), maxAniso);
     dst.MaxVertexW = 1e10f;
     dst.GuardBandLeft = -8192.0f;
     dst.GuardBandTop = -8192.0f;
@@ -2033,12 +2062,12 @@ public:
         if (lastStaticEnvMap_) { lastStaticEnvMap_->Release(); lastStaticEnvMap_ = nullptr; }
         modernOpts_ = nr::graphics::get_cached_modern_gfx_options(true);
         destroy_swapchain_resources();
-        if (targetHwnd_ && !IsWindow(targetHwnd_)) return D3D_OK;
+        if (targetHwnd_ && !is_valid_window(targetHwnd_)) return D3D_OK;
         return create_swapchain_resources() ? D3D_OK : D3DERR_INVALIDCALL;
     }
     virtual HRESULT STDMETHODCALLTYPE Present(const RECT*, const RECT*, HWND, const RGNDATA*) {
         if (!device_ || swapchain_ == VK_NULL_U64) return D3D_OK;
-        if (targetHwnd_ && !IsWindow(targetHwnd_)) {
+        if (targetHwnd_ && !is_valid_window(targetHwnd_)) {
             renderPassActive_ = false;
             frameActive_ = false;
             return D3D_OK;
@@ -2100,7 +2129,7 @@ public:
         frameIndex_ = (frameIndex_ + 1u) % kFramesInFlight;
 
         if ((pr == VK_ERROR_OUT_OF_DATE_KHR || pr == VK_SUBOPTIMAL_KHR) &&
-            (!targetHwnd_ || IsWindow(targetHwnd_))) {
+            (!targetHwnd_ || is_valid_window(targetHwnd_))) {
             vk_.vkDeviceWaitIdle(device_);
             destroy_swapchain_resources();
             create_swapchain_resources();
@@ -2259,12 +2288,12 @@ public:
                         ? RECT{0, 0, static_cast<LONG>(sd.Width), static_cast<LONG>(sd.Height)}
                         : pSourceRectsArray[i];
                     const POINT rawDp = pDestPointsArray ? pDestPointsArray[i] : POINT{0, 0};
-                    const LONG sx0 = (std::max)(0L, (std::min)(rawSr.left, static_cast<LONG>(sd.Width)));
-                    const LONG sy0 = (std::max)(0L, (std::min)(rawSr.top, static_cast<LONG>(sd.Height)));
+                    const LONG sx0 = (std::max)(static_cast<LONG>(0), (std::min)(rawSr.left, static_cast<LONG>(sd.Width)));
+                    const LONG sy0 = (std::max)(static_cast<LONG>(0), (std::min)(rawSr.top, static_cast<LONG>(sd.Height)));
                     const LONG sx1 = (std::max)(sx0, (std::min)(rawSr.right, static_cast<LONG>(sd.Width)));
                     const LONG sy1 = (std::max)(sy0, (std::min)(rawSr.bottom, static_cast<LONG>(sd.Height)));
-                    const LONG dx0 = (std::max)(0L, (std::min)(rawDp.x, static_cast<LONG>(dd.Width)));
-                    const LONG dy0 = (std::max)(0L, (std::min)(rawDp.y, static_cast<LONG>(dd.Height)));
+                    const LONG dx0 = (std::max)(static_cast<LONG>(0), (std::min)(rawDp.x, static_cast<LONG>(dd.Width)));
+                    const LONG dy0 = (std::max)(static_cast<LONG>(0), (std::min)(rawDp.y, static_cast<LONG>(dd.Height)));
                     const LONG copyW = (std::min)(sx1 - sx0, static_cast<LONG>(dd.Width) - dx0);
                     const LONG copyH = (std::min)(sy1 - sy0, static_cast<LONG>(dd.Height) - dy0);
                     if (copyW <= 0 || copyH <= 0) continue;
@@ -2320,13 +2349,13 @@ public:
                 ? RECT{0, 0, static_cast<LONG>(sd.Width), static_cast<LONG>(sd.Height)}
                 : pSourceRectsArray[i];
             const POINT dp = pDestPointsArray ? pDestPointsArray[i] : POINT{0, 0};
-            const LONG w = (std::max)(0L, sr.right - sr.left);
-            const LONG h = (std::max)(0L, sr.bottom - sr.top);
+            const LONG w = (std::max)(static_cast<LONG>(0), sr.right - sr.left);
+            const LONG h = (std::max)(static_cast<LONG>(0), sr.bottom - sr.top);
             if (w == 0 || h == 0) continue;
 
             if (bs != 0u) {
-                const LONG rows = (std::max)(1L, (h + 3) / 4);
-                const std::size_t rowBytes = static_cast<std::size_t>((std::max)(1L, (w + 3) / 4)) * bs;
+                const LONG rows = (std::max)(static_cast<LONG>(1), (h + 3) / 4);
+                const std::size_t rowBytes = static_cast<std::size_t>((std::max)(static_cast<LONG>(1), (w + 3) / 4)) * bs;
                 const std::size_t sxOff = static_cast<std::size_t>(sr.left / 4) * bs;
                 const std::size_t dxOff = static_cast<std::size_t>(dp.x / 4) * bs;
                 if (sxOff == 0u && dxOff == 0u && rowBytes == srcPitch && srcPitch == dstPitch) {
@@ -3816,15 +3845,64 @@ public:
         appInfo.engineVersion = VK_MAKE_API_VERSION(0, 1, 0, 0);
         appInfo.apiVersion = VK_API_VERSION_1_2;
 
+        VkInstanceCreateInfo ici{};
+        ici.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+        ici.pApplicationInfo = &appInfo;
+#ifdef _WIN32
         static const char* kInstExts[] = {
             "VK_KHR_surface",
             "VK_KHR_win32_surface"
         };
-        VkInstanceCreateInfo ici{};
-        ici.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
-        ici.pApplicationInfo = &appInfo;
         ici.enabledExtensionCount = 2;
         ici.ppEnabledExtensionNames = kInstExts;
+#else
+        PodVec<const char*> instExts;
+        Uint32 sdlExtCount = 0;
+        const char* const* sdlExts = SDL_Vulkan_GetInstanceExtensions(&sdlExtCount);
+        if (sdlExts && sdlExtCount > 0) {
+            for (Uint32 i = 0; i < sdlExtCount; ++i) {
+                if (sdlExts[i]) instExts.push_back(sdlExts[i]);
+            }
+        } else {
+            instExts.push_back("VK_KHR_surface");
+#ifdef __APPLE__
+            instExts.push_back(VK_EXT_METAL_SURFACE_EXTENSION_NAME);
+#endif
+        }
+#ifdef __APPLE__
+        bool hasPortabilityEnum = false;
+        for (const char* ext : instExts) {
+            if (ext && std::strcmp(ext, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME) == 0) {
+                hasPortabilityEnum = true;
+                break;
+            }
+        }
+        bool portabilityAdvertised = false;
+        if (inst_.vkEnumerateInstanceExtensionProperties) {
+            std::uint32_t propCount = 0;
+            if (inst_.vkEnumerateInstanceExtensionProperties(nullptr, &propCount, nullptr) == VK_SUCCESS && propCount > 0) {
+                PodVec<VkExtensionProperties> props;
+                props.resize(propCount);
+                if (inst_.vkEnumerateInstanceExtensionProperties(nullptr, &propCount, props.data()) == VK_SUCCESS) {
+                    for (std::uint32_t i = 0; i < propCount; ++i) {
+                        if (std::strcmp(props[i].extensionName, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME) == 0) {
+                            portabilityAdvertised = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (portabilityAdvertised) {
+            if (!hasPortabilityEnum) {
+                instExts.push_back(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
+            }
+            ici.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
+        }
+#endif
+        ici.enabledExtensionCount = static_cast<std::uint32_t>(instExts.size());
+        ici.ppEnabledExtensionNames = instExts.empty() ? nullptr : instExts.data();
+#endif
 
         if (inst_.vkCreateInstance(&ici, nullptr, &instance_) != VK_SUCCESS || !instance_) {
             return false;
@@ -3913,6 +3991,7 @@ public:
     }
     virtual HRESULT STDMETHODCALLTYPE GetAdapterDisplayMode(UINT, D3DDISPLAYMODE* pMode) {
         if (!pMode) return D3DERR_INVALIDCALL;
+#ifdef _WIN32
         DEVMODEA dm{};
         dm.dmSize = sizeof(dm);
         if (EnumDisplaySettingsA(nullptr, ENUM_CURRENT_SETTINGS, &dm)) {
@@ -3926,6 +4005,21 @@ public:
             pMode->RefreshRate = 60u;
             pMode->Format = D3DFMT_X8R8G8B8;
         }
+#else
+        const SDL_DisplayID display = SDL_GetPrimaryDisplay();
+        const SDL_DisplayMode* dm = display ? SDL_GetCurrentDisplayMode(display) : nullptr;
+        if (dm && dm->w > 0 && dm->h > 0) {
+            pMode->Width = static_cast<UINT>(dm->w);
+            pMode->Height = static_cast<UINT>(dm->h);
+            pMode->RefreshRate = dm->refresh_rate > 0.0f ? static_cast<UINT>(dm->refresh_rate + 0.5f) : 60u;
+            pMode->Format = D3DFMT_X8R8G8B8;
+        } else {
+            pMode->Width = 1920u;
+            pMode->Height = 1080u;
+            pMode->RefreshRate = 60u;
+            pMode->Format = D3DFMT_X8R8G8B8;
+        }
+#endif
         return D3D_OK;
     }
     virtual HRESULT STDMETHODCALLTYPE CheckDeviceType(UINT Adapter, D3DDEVTYPE, D3DFORMAT, D3DFORMAT, BOOL) {
@@ -3971,7 +4065,11 @@ public:
         return D3D_OK;
     }
     virtual HMONITOR STDMETHODCALLTYPE GetAdapterMonitor(UINT) {
+#ifdef _WIN32
         return MonitorFromPoint({0, 0}, MONITOR_DEFAULTTOPRIMARY);
+#else
+        return reinterpret_cast<HMONITOR>(static_cast<std::uintptr_t>(SDL_GetPrimaryDisplay()));
+#endif
     }
     virtual HRESULT STDMETHODCALLTYPE CreateDevice(UINT Adapter, D3DDEVTYPE, HWND hFocusWindow,
                                                    DWORD, D3D8PresentParameters* pPP8,
@@ -4003,6 +4101,7 @@ private:
     void populate_modes(UINT Adapter) {
         cachedAdapter_ = Adapter;
         cachedModes_.clear();
+#ifdef _WIN32
         DEVMODEA dm{};
         dm.dmSize = sizeof(dm);
         for (DWORD idx = 0; EnumDisplaySettingsA(nullptr, idx, &dm); ++idx) {
@@ -4024,6 +4123,38 @@ private:
                 cachedModes_.push_back(mode);
             }
         }
+#else
+        const SDL_DisplayID display = SDL_GetPrimaryDisplay();
+        if (display) {
+            int modeCount = 0;
+            SDL_DisplayMode** modes = SDL_GetFullscreenDisplayModes(display, &modeCount);
+            if (modes && modeCount > 0) {
+                for (int i = 0; i < modeCount; ++i) {
+                    const SDL_DisplayMode* dm = modes[i];
+                    if (!dm || dm->w < 640 || dm->h < 480) continue;
+                    const UINT w = static_cast<UINT>(dm->w);
+                    const UINT h = static_cast<UINT>(dm->h);
+                    const UINT hz = dm->refresh_rate > 0.0f ? static_cast<UINT>(dm->refresh_rate + 0.5f) : 60u;
+                    bool dup = false;
+                    for (const auto& m : cachedModes_) {
+                        if (m.Width == w && m.Height == h && m.RefreshRate == hz) {
+                            dup = true;
+                            break;
+                        }
+                    }
+                    if (!dup) {
+                        D3DDISPLAYMODE mode{};
+                        mode.Width = w;
+                        mode.Height = h;
+                        mode.RefreshRate = hz;
+                        mode.Format = D3DFMT_X8R8G8B8;
+                        cachedModes_.push_back(mode);
+                    }
+                }
+            }
+            if (modes) SDL_free(modes);
+        }
+#endif
         if (cachedModes_.empty()) {
             cachedModes_.push_back({800u, 600u, 60u, D3DFMT_X8R8G8B8});
             cachedModes_.push_back({1024u, 768u, 60u, D3DFMT_X8R8G8B8});
@@ -4545,6 +4676,7 @@ bool VkDeviceWrapper::initialize() {
         dxg_configure_borderless_fullscreen_window(targetHwnd_, nullptr);
     }
 
+#ifdef _WIN32
     VkWin32SurfaceCreateInfoKHR sci{};
     sci.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
     sci.hinstance = GetModuleHandleA(nullptr);
@@ -4552,6 +4684,12 @@ bool VkDeviceWrapper::initialize() {
     if (inst.vkCreateWin32SurfaceKHR(api_->instance(), &sci, nullptr, &surface_) != VK_SUCCESS) {
         return false;
     }
+#else
+    if (!SDL_Vulkan_CreateSurface(reinterpret_cast<SDL_Window*>(targetHwnd_),
+                                  api_->instance(), nullptr, &surface_)) {
+        return false;
+    }
+#endif
 
     std::uint32_t qfCount = 0;
     inst.vkGetPhysicalDeviceQueueFamilyProperties(physDev_, &qfCount, nullptr);
@@ -4584,7 +4722,7 @@ bool VkDeviceWrapper::initialize() {
 
     // Load modern graphics options (XeGTAO, Real-Time Reflections, Volumetric Smoke).
     modernOpts_ = nr::graphics::get_cached_modern_gfx_options(true);
-    startTickMs_ = GetTickCount64();
+    startTickMs_ = monotonic_ms();
 
     // Select depth-stencil format: prefer D24_UNORM_S8_UINT, fallback D32_SFLOAT_S8_UINT.
     depthFormat_ = VK_FORMAT_D24_UNORM_S8_UINT;
@@ -4619,13 +4757,31 @@ bool VkDeviceWrapper::initialize() {
     enabledFeats.textureCompressionBC = feats_.textureCompressionBC;
     enabledFeats.fillModeNonSolid = feats_.fillModeNonSolid;
 
-    static const char* kDevExts[] = {"VK_KHR_swapchain"};
+    const char* devExts[2] = {"VK_KHR_swapchain", nullptr};
+    std::uint32_t devExtCount = 1u;
+#ifdef __APPLE__
+    if (inst.vkEnumerateDeviceExtensionProperties) {
+        std::uint32_t propCount = 0;
+        if (inst.vkEnumerateDeviceExtensionProperties(physDev_, nullptr, &propCount, nullptr) == VK_SUCCESS && propCount > 0) {
+            PodVec<VkExtensionProperties> props;
+            props.resize(propCount);
+            if (inst.vkEnumerateDeviceExtensionProperties(physDev_, nullptr, &propCount, props.data()) == VK_SUCCESS) {
+                for (std::uint32_t i = 0; i < propCount; ++i) {
+                    if (std::strcmp(props[i].extensionName, VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME) == 0) {
+                        devExts[devExtCount++] = VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+#endif
     VkDeviceCreateInfo dci{};
     dci.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
     dci.queueCreateInfoCount = qciCount;
     dci.pQueueCreateInfos = qcis;
-    dci.enabledExtensionCount = 1;
-    dci.ppEnabledExtensionNames = kDevExts;
+    dci.enabledExtensionCount = devExtCount;
+    dci.ppEnabledExtensionNames = devExts;
     dci.pEnabledFeatures = &enabledFeats;
 
     if (inst.vkCreateDevice(physDev_, &dci, nullptr, &device_) != VK_SUCCESS || !device_) {
@@ -4854,7 +5010,9 @@ bool VkDeviceWrapper::create_default_attr_buffer() {
 }
 
 bool VkDeviceWrapper::create_swapchain_resources() {
+#ifdef _WIN32
     if (targetHwnd_ && !IsWindow(targetHwnd_)) return false;
+#endif
     const auto& inst = api_->inst();
     VkSurfaceCapabilitiesKHR caps{};
     if (inst.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physDev_, surface_, &caps) != VK_SUCCESS) {
@@ -4885,10 +5043,20 @@ bool VkDeviceWrapper::create_swapchain_resources() {
     if (caps.currentExtent.width != 0xFFFFFFFFu && caps.currentExtent.width > 0 && caps.currentExtent.height > 0) {
         swapchainExtent_ = caps.currentExtent;
     } else {
+#ifdef _WIN32
         RECT cr{};
         GetClientRect(targetHwnd_, &cr);
         const std::uint32_t cw = static_cast<std::uint32_t>((std::max)(1L, cr.right - cr.left));
         const std::uint32_t ch = static_cast<std::uint32_t>((std::max)(1L, cr.bottom - cr.top));
+#else
+        int pw = 0;
+        int ph = 0;
+        if (targetHwnd_) {
+            SDL_GetWindowSizeInPixels(reinterpret_cast<SDL_Window*>(targetHwnd_), &pw, &ph);
+        }
+        const std::uint32_t cw = static_cast<std::uint32_t>((std::max)(1, pw));
+        const std::uint32_t ch = static_cast<std::uint32_t>((std::max)(1, ph));
+#endif
         swapchainExtent_.width = presentParams_.BackBufferWidth > 0 ? presentParams_.BackBufferWidth : cw;
         swapchainExtent_.height = presentParams_.BackBufferHeight > 0 ? presentParams_.BackBufferHeight : ch;
         swapchainExtent_.width = (std::max)(caps.minImageExtent.width, (std::min)(caps.maxImageExtent.width, swapchainExtent_.width));
@@ -5334,7 +5502,9 @@ bool VkDeviceWrapper::create_frame_resources() {
 
 bool VkDeviceWrapper::begin_frame() {
     if (frameActive_ || swapchain_ == VK_NULL_U64) return frameActive_;
+#ifdef _WIN32
     if (targetHwnd_ && !IsWindow(targetHwnd_)) return false;
+#endif
     auto& f = frames_[frameIndex_];
     vk_.vkWaitForFences(device_, 1, &f.inFlight, VK_TRUE, ~0ULL);
     drain_deferred_destroy(frameIndex_);
@@ -7435,7 +7605,7 @@ bool VkDeviceWrapper::prepare_draw(D3DPRIMITIVETYPE pt, UINT stride, VkDeviceSiz
         if (psId == ShaderId::VolumetricSmokePS) {
             const float* projSrc = (std::fabs(last3dProj_[0]) > 0.01f) ? last3dProj_ : matProj_;
             ecb.gEnvParams[2] = 1.5f;
-            ecb.gEnvParams[3] = static_cast<float>(GetTickCount64() - startTickMs_) * 0.001f;
+            ecb.gEnvParams[3] = static_cast<float>(monotonic_ms() - startTickMs_) * 0.001f;
             ecb.gBumpLumParams[2] = projSrc[10];
             ecb.gBumpLumParams[3] = projSrc[14];
         }
@@ -7651,6 +7821,7 @@ void* WINAPI dxg_create_d3d9() {
 }
 
 void dxg_configure_borderless_fullscreen_window(HWND hwnd, RECT* outMonitorRect) {
+#ifdef _WIN32
     RECT monRect{0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)};
     if (hwnd) {
         HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
@@ -7676,6 +7847,32 @@ void dxg_configure_borderless_fullscreen_window(HWND hwnd, RECT* outMonitorRect)
     if (outMonitorRect) {
         *outMonitorRect = monRect;
     }
+#else
+    RECT monRect{0, 0, 1920, 1080};
+    if (hwnd) {
+        SDL_Window* win = reinterpret_cast<SDL_Window*>(hwnd);
+        SDL_SetWindowFullscreenMode(win, nullptr);
+        SDL_SetWindowFullscreen(win, true);
+        SDL_Rect bounds{};
+        const SDL_DisplayID display = SDL_GetDisplayForWindow(win);
+        if (display && SDL_GetDisplayBounds(display, &bounds)) {
+            monRect.left = bounds.x;
+            monRect.top = bounds.y;
+            monRect.right = bounds.x + bounds.w;
+            monRect.bottom = bounds.y + bounds.h;
+        } else {
+            int pw = 0;
+            int ph = 0;
+            if (SDL_GetWindowSizeInPixels(win, &pw, &ph) && pw > 0 && ph > 0) {
+                monRect.right = pw;
+                monRect.bottom = ph;
+            }
+        }
+    }
+    if (outMonitorRect) {
+        *outMonitorRect = monRect;
+    }
+#endif
 }
 
 } // namespace nr::graphics

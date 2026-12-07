@@ -1,6 +1,10 @@
 #pragma once
 
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include "d3d8_portable_types.h"
+#endif
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -83,6 +87,7 @@ inline void extract_driver_basename(const char* raw, char* out, std::size_t cap)
     }
 }
 
+#ifdef _WIN32
 // ABI-exact subset of D3DADAPTER_IDENTIFIER9 (from d3d9types.h, #pragma pack(4), 1100 bytes on x86).
 #pragma pack(push, 4)
 struct D3D9AdapterIdentifierMin {
@@ -386,6 +391,7 @@ inline bool query_via_dxgi_umd_version(const LUID* adapterLuid,
     ::FreeLibrary(dxgi);
     return found;
 }
+#endif // _WIN32
 
 } // namespace video_driver_detail
 
@@ -415,6 +421,7 @@ inline bool query_windows_video_driver_info(const LUID* adapterLuid,
     if (outDescription && descCap > 0) outDescription[0] = '\0';
     if (outVersion) outVersion->QuadPart = 0;
 
+#ifdef _WIN32
     bool ok = video_driver_detail::query_via_d3d9(
         adapterLuid, vendorId, deviceId, outDriver, driverCap, outDescription, descCap, outVersion);
 
@@ -435,6 +442,21 @@ inline bool query_windows_video_driver_info(const LUID* adapterLuid,
     }
 
     return ok;
+#else
+    (void)adapterLuid;
+    (void)vendorId;
+    (void)deviceId;
+#ifdef __APPLE__
+    constexpr const char* kDefaultDriver = "MoltenVK";
+#else
+    constexpr const char* kDefaultDriver = "libvulkan.so.1";
+#endif
+    if (outDriver && driverCap > 0) {
+        video_driver_detail::copy_str_safe(outDriver, driverCap, kDefaultDriver);
+        return true;
+    }
+    return false;
+#endif
 }
 
 } // namespace nr::graphics
