@@ -1,3 +1,4 @@
+#include "../platform/msvc_alias.h"
 #include "audio_buffer_layout.h"
 #if !defined(NR2003_SERVER_AUDIO)
 #include "../physics/track_initialization.h"
@@ -10,7 +11,7 @@ namespace nr2003::menus {
 
 namespace {
 
-static_assert(LDBL_MANT_DIG == 64);
+NR_ASSERT_X87_80();
 
 #if defined(NR2003_SERVER_AUDIO)
 constexpr std::uint32_t rate_limit[2] = {0, 0x3ff00000}; // 006E8808

@@ -1,8 +1,9 @@
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
-#include "../platform/msvc_alias.h"
 #endif
 #include <windows.h>
+
+#include "../platform/msvc_alias.h"
 
 #include "../platform/ptr32.h"
 #include "crt_startup.h"

@@ -1,10 +1,11 @@
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
-#include "../platform/msvc_alias.h"
 #endif
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+
+#include "../platform/msvc_alias.h"
 
 #include "dxg_dx12_backend.h"
 #include "modern_gfx_options.h"
