@@ -2298,10 +2298,6 @@ int WINAPI GetKeyNameTextA(LONG, LPSTR lpString, int cchSize) {
     if (lpString && cchSize > 0) lpString[0] = '\0';
     return 0;
 }
-LRESULT WINAPI CallWindowProcA(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam) {
-    if (lpPrevWndFunc) return lpPrevWndFunc(hWnd, Msg, wParam, lParam);
-    return DefWindowProcA(hWnd, Msg, wParam, lParam);
-}
 DWORD WINAPI SetClassLongA(HWND, int, LONG) { return 0; }
 COLORREF WINAPI SetBkColor(HDC, COLORREF color) { return color; }
 BOOL WINAPI GetTextExtentPoint32A(HDC, LPCSTR lpString, int c, LPSIZE psizl) {

@@ -532,6 +532,13 @@ LRESULT WINAPI DefWindowProcA(HWND hWnd, UINT Msg, WPARAM /*wParam*/, LPARAM /*l
     return 0;
 }
 
+LRESULT WINAPI CallWindowProcA(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam) {
+    if (lpPrevWndFunc) {
+        return lpPrevWndFunc(hWnd, Msg, wParam, lParam);
+    }
+    return DefWindowProcA(hWnd, Msg, wParam, lParam);
+}
+
 LRESULT WINAPI SendMessageA(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam) {
     SdlWindowRecord* rec = as_window(hWnd);
     if (rec && rec->wnd_proc) {
