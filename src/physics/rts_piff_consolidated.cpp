@@ -134,7 +134,7 @@ std::uint32_t __cdecl rts_file_seek_current_10006800(void* file, std::int32_t of
         return 0;
     }
 
-    std::uint32_t input[]{reinterpret_cast<std::uintptr_t>(file), static_cast<std::uint32_t>(offset)};
+    std::uint32_t input[]{static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(file)), static_cast<std::uint32_t>(offset)};
     struct {
         std::uint32_t result;
         std::uint32_t arguments[5];

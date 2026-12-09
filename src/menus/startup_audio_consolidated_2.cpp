@@ -170,7 +170,7 @@ void __fastcall release_sound_sample_004ea030(void* receiver, void*) {
 
     using Destroy = void (__thiscall*)(void*, std::uint32_t);
     const auto* table = *static_cast<const void* const**>(sample->resource);
-    reinterpret_cast<Destroy>(table[0])(sample->resource, 1);
+    reinterpret_cast<Destroy>(const_cast<void*>(table[0]))(sample->resource, 1);
     sample->resource = nullptr;
 }
 
@@ -215,7 +215,7 @@ void __fastcall read_sound_buffer_004e9e80(
 
     using Read = void (__thiscall*)(void*, ::PapyFile*, std::uint32_t);
     const auto* table = *static_cast<const void* const**>(buffer->decoder);
-    reinterpret_cast<Read>(table[2])(buffer->decoder, file, version);
+    reinterpret_cast<Read>(const_cast<void*>(table[2]))(buffer->decoder, file, version);
 }
 
 void __fastcall select_sound_decoder_004e9d10(void* receiver, void*, std::uint32_t kind) {

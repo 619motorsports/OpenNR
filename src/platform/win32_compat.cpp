@@ -18,6 +18,7 @@
 #include <vector>
 
 #if defined(__APPLE__)
+#include <crt_externs.h>
 #include <mach-o/dyld.h>
 #include <sys/sysctl.h>
 #endif
@@ -1568,7 +1569,18 @@ HRESULT WINAPI CoCreateInstance(REFCLSID /*rclsid*/,
 // Extended Win32 APIs (TLS / Std / File / Process / Env / Codepage / GDI)
 // -----------------------------------------------------------------------------
 
+#if !defined(__APPLE__)
 extern "C" char** environ;
+#endif
+
+static inline char** nr_get_environ() noexcept {
+#if defined(__APPLE__)
+    char*** envp = ::_NSGetEnviron();
+    return envp ? *envp : nullptr;
+#else
+    return environ;
+#endif
+}
 
 namespace {
 
@@ -1837,9 +1849,10 @@ BOOL WINAPI SetEnvironmentVariableA(LPCSTR lpName, LPCSTR lpValue) {
 }
 
 LPSTR WINAPI GetEnvironmentStringsA() {
+    char** env = nr_get_environ();
     std::size_t total = 1u;
-    if (environ) {
-        for (char** p = environ; *p; ++p) {
+    if (env) {
+        for (char** p = env; *p; ++p) {
             total += std::strlen(*p) + 1u;
         }
     }
@@ -1848,8 +1861,8 @@ LPSTR WINAPI GetEnvironmentStringsA() {
         return nullptr;
     }
     char* dst = block;
-    if (environ) {
-        for (char** p = environ; *p; ++p) {
+    if (env) {
+        for (char** p = env; *p; ++p) {
             const std::size_t len = std::strlen(*p) + 1u;
             std::memcpy(dst, *p, len);
             dst += len;

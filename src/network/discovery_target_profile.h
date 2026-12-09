@@ -21,7 +21,7 @@ NR_ASSERT_LAYOUT_32((offsetof(DiscoveryTargetProfile, destination) == 0x22), "")
 NR_ASSERT_LAYOUT_32((offsetof(DiscoveryTargetProfile, default_value) == 0x26), "");
 NR_ASSERT_LAYOUT_32((offsetof(DiscoveryTargetProfile, current_value) == 0xA6), "");
 
-alignas(4) extern DiscoveryTargetProfile discovery_target_profile_00f5a5e8;
+NR_ALIGNAS_32(4) extern DiscoveryTargetProfile discovery_target_profile_00f5a5e8;
 extern void* const discovery_target_profile_table_006ed758[13];
 extern const char discovery_target_description_00753be0[31];
 extern const char discovery_target_key_00753c00[15];

@@ -17,11 +17,18 @@
 // Enforces original 32-bit binary struct size/offset assertions on ILP32
 // targets (sizeof(void*) == 4), and becomes a no-op on LP64 targets where
 // native pointers are 8 bytes.
+//
+// NR_ALIGNAS_32(n):
+// Applies alignas(n) on ILP32 targets (sizeof(void*) == 4), and becomes empty
+// on LP64 targets where pointer-containing structs have natural alignment 8
+// (Clang rejects alignas(4) < alignof(T)).
 #if (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4) || \
     (defined(_WIN32) && !defined(_WIN64))
 #define NR_ASSERT_LAYOUT_32(expr, msg) static_assert(expr, msg)
+#define NR_ALIGNAS_32(n) alignas(n)
 #else
 #define NR_ASSERT_LAYOUT_32(expr, msg) static_assert(true, "")
+#define NR_ALIGNAS_32(n)
 #endif
 
 // NR_ASSERT_X87_80():

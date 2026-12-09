@@ -820,7 +820,7 @@ append_roster_car_0056c390(std::uint8_t active, const char *name,
                            std::uint32_t param) {
   volatile std::uint32_t homes[3] = {
       active,
-      reinterpret_cast<std::uintptr_t>(name),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(name)),
       param,
   };
   void *growth_home = nullptr;

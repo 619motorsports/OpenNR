@@ -15,7 +15,7 @@ std::uint32_t __fastcall destroy_owned_protocol_result_0064dff0(void*,void*);
 std::uint32_t __fastcall delete_owned_protocol_result_0064dfd0(void*,void*,std::uint32_t);
 std::uint32_t __fastcall delete_protocol_result_0064de40(void*,void*,std::uint32_t);
 std::uint32_t __fastcall delete_protocol_stream_00658c40(void*,void*,std::uint32_t);
-extern "C" std::uint8_t protocol_stream_view_006fcbd8[];
+extern "C" void* const protocol_stream_view_006fcbd8[];
 extern "C" std::uint32_t __cdecl protocol_stream_handler_006df326(void*,void*,void*,void*);
 extern "C" std::uint32_t __cdecl protocol_stream_handler_006deb68(void*,void*,void*,void*);
 namespace protocol_stream_detail {

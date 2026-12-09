@@ -207,7 +207,7 @@ SESSION_MODEL_PROFILE(update_plane_005755e0, update_plane_005750f0)(
     void* plane, void*, const float* matrix, Word, Word) {
     using TransformFn = void(__fastcall*)(void*, void*, const float*);
     const auto* vtable = *reinterpret_cast<const void* const* const*>(plane);
-    reinterpret_cast<TransformFn>(vtable[2])(plane, nullptr, matrix);
+    reinterpret_cast<TransformFn>(const_cast<void*>(vtable[2]))(plane, nullptr, matrix);
 }
 } // namespace
 
@@ -216,7 +216,7 @@ std::uint8_t __fastcall query_holder_00434870(void* holder, void*, Word arg1, Wo
     using QueryFn = std::uint8_t(__fastcall*)(void*, void*, Word, Word, Word*, Word);
     Word out[3];
     const auto* vtable = *reinterpret_cast<const void* const* const*>(holder);
-    return reinterpret_cast<QueryFn>(vtable[2])(holder, nullptr, arg1, arg2, out, arg3);
+    return reinterpret_cast<QueryFn>(const_cast<void*>(vtable[2]))(holder, nullptr, arg1, arg2, out, arg3);
 }
 
 namespace {
@@ -273,7 +273,7 @@ SESSION_MODEL_PROFILE(set_holder_id_005756e0, set_holder_id_005751f0)(
     using SetIdFn = void(__fastcall*)(void*, void*, Word);
     for (void* child = field<void*>(holder, 0x0c); child != nullptr; child = field<void*>(child, 0x08)) {
         const auto* vtable = *reinterpret_cast<const void* const* const*>(child);
-        reinterpret_cast<SetIdFn>(vtable[4])(child, nullptr, id);
+        reinterpret_cast<SetIdFn>(const_cast<void*>(vtable[4]))(child, nullptr, id);
     }
 }
 
@@ -291,7 +291,7 @@ SESSION_MODEL_PROFILE(set_holder_contact_00575720, set_holder_contact_00575230)(
     using SetContactFn = void(__fastcall*)(void*, void*, Word, const Word*, Word);
     for (void* child = field<void*>(holder, 0x0c); child != nullptr; child = field<void*>(child, 0x08)) {
         const auto* vtable = *reinterpret_cast<const void* const* const*>(child);
-        reinterpret_cast<SetContactFn>(vtable[3])(child, nullptr, id, values, tag);
+        reinterpret_cast<SetContactFn>(const_cast<void*>(vtable[3]))(child, nullptr, id, values, tag);
     }
 }
 

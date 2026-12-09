@@ -278,7 +278,7 @@ SESSION_MODEL_PROFILE(solve_variant_b_contact_005764e0, solve_variant_b_contact_
 
     using PlaneQueryFn = const float*(__fastcall*)(void*, void*, void*);
     const auto* plane_vtable = *reinterpret_cast<const void* const* const*>(plane_obj);
-    const float* plane_normal = reinterpret_cast<PlaneQueryFn>(plane_vtable[3])(
+    const float* plane_normal = reinterpret_cast<PlaneQueryFn>(const_cast<void*>(plane_vtable[3]))(
         plane_obj, nullptr, other_body);
 
     const float contact_eps = as_float(VARIANT_B_CONTACT_EPSILON);
@@ -508,7 +508,7 @@ void __fastcall solve_variant_a_contact_00576910(
 
     using PlaneQueryFn = const float*(__fastcall*)(void*, void*, void*);
     const auto* plane_vtable = *reinterpret_cast<const void* const* const*>(plane_obj);
-    const float* plane_coeff = reinterpret_cast<PlaneQueryFn>(plane_vtable[3])(
+    const float* plane_coeff = reinterpret_cast<PlaneQueryFn>(const_cast<void*>(plane_vtable[3]))(
         plane_obj, nullptr, other_body);
 
     float friction_scale = field<float>(self_body, 0x1ac);

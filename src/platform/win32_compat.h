@@ -1875,6 +1875,7 @@ inline unsigned char _BitScanReverse(DWORD* index, DWORD mask) noexcept {
     *index = static_cast<DWORD>(31u - static_cast<unsigned int>(__builtin_clz(mask)));
     return 1;
 }
+#if !(defined(__clang__) && (defined(__x86_64__) || defined(__i386__)))
 inline std::uint64_t __rdtsc() noexcept {
 #if defined(__x86_64__) || defined(__i386__)
     std::uint32_t lo = 0, hi = 0;
@@ -1897,6 +1898,9 @@ inline void _mm_pause() noexcept {
     __asm__ __volatile__("" ::: "memory");
 #endif
 }
+#else
+#include <x86intrin.h>
+#endif
 
 #if !defined(__clang__)
 template <typename T>
@@ -1944,8 +1948,10 @@ inline void __cpuid(int info[4], int leaf) noexcept {
     (void)leaf;
 #endif
 }
+#if !(defined(__clang__) && (defined(__x86_64__) || defined(__i386__)))
 inline std::uintptr_t __readeflags() noexcept { return 0; }
 inline void __writeeflags(std::uintptr_t) noexcept {}
+#endif
 #ifndef __assume
 #define __assume(cond) ((void)(cond))
 #endif

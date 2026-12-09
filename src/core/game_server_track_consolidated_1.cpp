@@ -1411,7 +1411,7 @@ alignas(4) __declspec(allocate(
 alignas(4) __declspec(allocate(
     ".data$session_input")) static char command_get_pit_stall_00751e90[12] =
     "getPitStall";
-alignas(4)
+NR_ALIGNAS_32(4)
     __declspec(allocate(".data$session_input")) volatile SessionInputCommand
     session_input_commands_00751e9c[6] = {
         {command_test_00751e5c, test_input_005af740},
@@ -1441,7 +1441,7 @@ alignas(4) __declspec(allocate(
     "COOLANT_SYSTEM";
 alignas(4) __declspec(allocate(
     ".data$session_input")) static char failure_oil_00751f14[12] = "OIL_SYSTEM";
-alignas(4) __declspec(allocate(".data$session_input")) static const
+NR_ALIGNAS_32(4) __declspec(allocate(".data$session_input")) static const
     char *volatile failure_components_00751f20[8] = {
         failure_none_00751ecc,    failure_suspension_00751ed4,
         failure_tires_00751ee0,   failure_fuel_00751ee8,
@@ -1457,7 +1457,7 @@ alignas(4) __declspec(allocate(
     ".data$session_input")) static char failure_lr_00751f48[4] = "LR";
 alignas(4) __declspec(allocate(
     ".data$session_input")) static char failure_rr_00751f4c[4] = "RR";
-alignas(4) __declspec(allocate(".data$session_input")) static const
+NR_ALIGNAS_32(4) __declspec(allocate(".data$session_input")) static const
     char *volatile failure_wheels_00751f50[4] = {
         failure_lf_00751f40,
         failure_rf_00751f44,
@@ -1488,7 +1488,7 @@ struct InputFailureType {
 };
 NR_ASSERT_LAYOUT_32((sizeof(InputFailureType) == 8 &&
               offsetof(InputFailureType, code) == 4), "");
-alignas(4)
+NR_ALIGNAS_32(4)
     __declspec(allocate(".data$session_input")) static volatile InputFailureType
     failure_types_00751fa0[8] = {
         {failure_ok_00751f60, 0},      {failure_worn_00751f64, 1},
@@ -1499,7 +1499,7 @@ alignas(4)
 
 alignas(4) __declspec(allocate(".data$session_input")) std::uint8_t
     track_input_mode_00751fe0[4]{0x80, 0xff, 0xff, 0xff};
-alignas(4) __declspec(allocate(".data$session_input")) static char
+NR_ALIGNAS_32(4) __declspec(allocate(".data$session_input")) static char
     *volatile input_argument_base_00751fe4 = session_input_strings_00e7d1a0 +
                                              0x28;
 alignas(4) __declspec(allocate(

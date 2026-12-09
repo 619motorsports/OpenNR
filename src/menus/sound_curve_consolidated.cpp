@@ -136,7 +136,7 @@ void copy_words(void* destination, const void* source, std::size_t count) {
 
 void initialize_curve(void* curve, const void* const* table) {
     using Initialize = void (__thiscall*)(void*);
-    reinterpret_cast<Initialize>(table[0])(curve);
+    reinterpret_cast<Initialize>(const_cast<void*>(table[0]))(curve);
 }
 
 void update_bezier_range(BezierSoundCurve* curve) {
@@ -279,7 +279,7 @@ namespace {
 
 void evaluate_curve(void* curve, const void* const* table, SoundCurvePoint* point, float input) {
     using Evaluate = bool (__thiscall*)(void*, SoundCurvePoint*, float, std::uint8_t);
-    reinterpret_cast<Evaluate>(table[1])(curve, point, input, 1);
+    reinterpret_cast<Evaluate>(const_cast<void*>(table[1]))(curve, point, input, 1);
 }
 
 float float_from_words(const void* raw) {
@@ -310,7 +310,7 @@ bool __fastcall evaluate_bezier_curve_004e9250(
         const int negative = (scaled < static_cast<double>(track_zero_006ea454) || !(scaled == scaled)) ? 1 : 0;
         const int index = (negative == 0 ? 1 : 0) - at_most_one;
         using Callback = void (__thiscall*)(void*, SoundCurvePoint*, float, std::uint8_t);
-        reinterpret_cast<Callback>(curve->callbacks[index + 1])(curve, point, parameter, remap);
+        reinterpret_cast<Callback>(const_cast<void*>(curve->callbacks[index + 1]))(curve, point, parameter, remap);
         return true;
     }
 

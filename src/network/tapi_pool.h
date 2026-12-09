@@ -6,7 +6,7 @@
 namespace nr2003::network {
 
 alignas(4) extern std::uint8_t tapi_record_storage_00f54908[4][0xB02];
-alignas(4) extern SocketObject tapi_object_storage_00f57568[4];
+NR_ALIGNAS_32(4) extern SocketObject tapi_object_storage_00f57568[4];
 extern SocketDispatch tapi_dispatch_00753928;
 NR_ASSERT_LAYOUT_32((sizeof(tapi_record_storage_00f54908) == 0x2C08), "");
 NR_ASSERT_LAYOUT_32((sizeof(tapi_object_storage_00f57568) == 0x30), "");

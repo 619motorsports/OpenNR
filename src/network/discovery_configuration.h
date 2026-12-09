@@ -1,4 +1,5 @@
 #pragma once
+#include "../platform/msvc_alias.h"
 
 #include "discovery_startup.h"
 #include "tapi_static_startup.h"
@@ -12,7 +13,7 @@ extern float discovery_request_frequency_00f5bb50;
 extern float discovery_send_frequency_00753b5c;
 extern float discovery_request_interval_00753b58;
 extern const float discovery_minimum_interval_006e9804;
-alignas(4) extern nr2003::core::SeriesIntegerProfile discovery_port_profile_00f5a384;
+NR_ALIGNAS_32(4) extern nr2003::core::SeriesIntegerProfile discovery_port_profile_00f5a384;
 extern const char discovery_port_description_00753c20[31];
 extern const char discovery_port_key_00753c40[20];
 extern const char discovery_port_section_00753c54[15];

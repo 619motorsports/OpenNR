@@ -24,8 +24,8 @@ std::uint32_t __cdecl rts_directory_first_10005f70(char* output, const char* pat
     }
     std::uint32_t result = 0;
     std::uint32_t arguments[5] = {
-        reinterpret_cast<std::uintptr_t>(&output),
-        reinterpret_cast<std::uintptr_t>(&pattern),
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&output)),
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&pattern)),
         0,
         0,
         0x0b,
@@ -46,7 +46,7 @@ std::uint32_t __cdecl rts_directory_next_10006060(char* output) {
     }
     std::uint32_t result = 0;
     std::uint32_t arguments[5] = {
-        reinterpret_cast<std::uintptr_t>(&output),
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&output)),
         0,
         0,
         0,

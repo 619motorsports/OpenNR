@@ -110,7 +110,7 @@ template <unsigned Slot>
 AppearanceRegisters __fastcall call_graph_slot(void *object, void *edx,
                                                void *argument) {
   const auto table = methods(object);
-  return reinterpret_cast<GraphMethod>(table[Slot])(object, edx, argument);
+  return reinterpret_cast<GraphMethod>(const_cast<void *>(table[Slot]))(object, edx, argument);
 }
 
 AppearanceRegisters __fastcall
@@ -242,7 +242,7 @@ void __fastcall describe_appearance_005ded70(void *object, void *edx,
     renderer_diagnostic_006c70b5(child_formats[i], indent);
     auto *const child = appearance->textures[i];
     const auto table = methods(child);
-    reinterpret_cast<DescribeChild>(table[3])(child, table, context);
+    reinterpret_cast<DescribeChild>(const_cast<void *>(table[3]))(child, table, context);
   }
   const auto *const ambient = appearance->colours[0];
   const auto *const diffuse = appearance->colours[1];
@@ -290,7 +290,7 @@ query_appearance_005defb0(void *object, void *edx, void *graph) {
           child, reinterpret_cast<void *>(edx_word(result)), graph);
     } else {
       const auto table = methods(child);
-      result = reinterpret_cast<GraphMethod>(table[4])(child, table, graph);
+      result = reinterpret_cast<GraphMethod>(const_cast<void *>(table[4]))(child, table, graph);
     }
   }
   return result;
@@ -341,7 +341,7 @@ copy_appearance_data_005debc0(void *source, void *edx, void *destination,
     } else {
       const auto table = methods(child);
       result =
-          reinterpret_cast<GraphMethod>(table[5])(child, table, saved_graph);
+          reinterpret_cast<GraphMethod>(const_cast<void *>(table[5]))(child, table, saved_graph);
     }
     live_edx = edx_word(result);
     auto *const clone = reinterpret_cast<PersistentObject *>(eax_word(result));
@@ -379,7 +379,7 @@ copy_appearance_graph_005df040(void *object, void *edx, void *graph) {
   }
   using Publish = void(__fastcall *)(void *, Table, void *, void *);
   const auto table = methods(graph);
-  reinterpret_cast<Publish>(table[2])(graph, table, object, copy);
+  reinterpret_cast<Publish>(const_cast<void *>(table[2]))(graph, table, object, copy);
   return make_pair(address(copy), address(table));
 }
 

@@ -26,7 +26,7 @@ std::uint32_t __fastcall lower_protocol_00658e80(void*, void*, std::uint32_t);
 std::uint32_t __fastcall lower_protocol_00658e70(void*, void*, std::uint32_t);
 std::uint32_t __cdecl lower_protocol_00696800(std::uint32_t);
 std::uint32_t __fastcall lower_protocol_00658ee0(void*, void*, std::uint32_t, std::uint32_t);
-extern "C" std::uint8_t worker_protocol_view_006fc618[];
+extern "C" const std::uint8_t worker_protocol_view_006fc618[];
 std::uint32_t __fastcall lower_protocol_00658db0(void*, void*, std::uint32_t, std::uint32_t);
 std::uint32_t __fastcall lower_protocol_006a0bf0(void*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
 std::uint32_t __fastcall lower_protocol_00658c60(void*, void*);
