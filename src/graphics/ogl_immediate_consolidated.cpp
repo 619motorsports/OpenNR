@@ -1,5 +1,5 @@
 #include "ogl_immediate.h"
-#include <Windows.h>
+#include <windows.h>
 #include <GL/gl.h>
 
 // === src/graphics/ogl_immediate_clear.cpp ===

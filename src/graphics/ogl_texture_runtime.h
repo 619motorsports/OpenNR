@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ogl_texture_interface.h"
-#include <Windows.h>
+#include <windows.h>
 
 namespace nr::graphics {
 

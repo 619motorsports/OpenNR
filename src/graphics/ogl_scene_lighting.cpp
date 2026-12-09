@@ -1,5 +1,5 @@
 #include "ogl_scene_lighting.h"
-#include <Windows.h>
+#include <windows.h>
 #include <GL/gl.h>
 #include <cmath>
 #include <cstdint>

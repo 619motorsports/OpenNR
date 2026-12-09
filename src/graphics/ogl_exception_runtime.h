@@ -2,7 +2,7 @@
 #include "../platform/msvc_alias.h"
 
 #include "ogl_text_wrappers.h"
-#include <Windows.h>
+#include <windows.h>
 
 namespace nr::graphics {
 

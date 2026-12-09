@@ -2,7 +2,7 @@
 
 #include "startup_window.h"
 
-#include <Windows.h>
+#include <windows.h>
 #include <cstddef>
 #include <cstring>
 

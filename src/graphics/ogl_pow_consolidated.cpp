@@ -1,6 +1,6 @@
 #include "ogl_pow.h"
 #include "ogl_pow_errors.h"
-#include <Windows.h>
+#include <windows.h>
 #include <cfenv>
 #include <cfloat>
 #include <cmath>

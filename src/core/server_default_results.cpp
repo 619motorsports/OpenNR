@@ -9,7 +9,7 @@
 #include "runtime/rts.h"
 #include "server_race_restore_providers.h"
 #include "session_result_native_startup.h"
-#include <Windows.h>
+#include <windows.h>
 #include <cstring>
 #include <intrin.h>
 

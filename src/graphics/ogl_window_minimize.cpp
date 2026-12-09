@@ -1,7 +1,7 @@
 #include "ogl_window_minimize.h"
 #include "ogl_framebuffer.h"
 #include "ogl_profile_export_leaves.h"
-#include <Windows.h>
+#include <windows.h>
 
 #pragma runtime_checks("", off)
 namespace nr::graphics {

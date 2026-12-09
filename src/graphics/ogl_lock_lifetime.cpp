@@ -1,5 +1,5 @@
 #include "ogl_texture_runtime.h"
-#include <Windows.h>
+#include <windows.h>
 
 namespace nr::graphics {
 

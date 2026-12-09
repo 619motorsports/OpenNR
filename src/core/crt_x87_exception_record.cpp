@@ -1,6 +1,6 @@
 #include "crt_x87_error.h"
 
-#include <Windows.h>
+#include <windows.h>
 #include <cstdint>
 #include <cstring>
 

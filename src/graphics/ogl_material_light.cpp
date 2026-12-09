@@ -1,5 +1,5 @@
 #include "ogl_material_light.h"
-#include <Windows.h>
+#include <windows.h>
 #include <GL/gl.h>
 namespace nr::graphics {
 

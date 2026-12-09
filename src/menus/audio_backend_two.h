@@ -2,7 +2,7 @@
 #include "../platform/msvc_alias.h"
 
 #include "audio_root.h"
-#include <Windows.h>
+#include <windows.h>
 #include <mmsystem.h>
 #include <dsound.h>
 

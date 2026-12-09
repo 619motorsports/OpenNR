@@ -2,7 +2,7 @@
 #include "platform_input_format.h"
 
 #define DIRECTINPUT_VERSION 0x0700
-#include <Windows.h>
+#include <windows.h>
 #include <dinput.h>
 
 namespace nr2003::core {

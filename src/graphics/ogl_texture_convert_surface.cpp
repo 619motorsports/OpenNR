@@ -13,7 +13,7 @@
 #include <intrin.h>
 #include "ogl_texture_interface.h"
 #include "ogl_texture_runtime.h"
-#include <Windows.h>
+#include <windows.h>
 
 namespace nr::graphics {
 // rend_ogl.dll 10001420, 188 bytes.

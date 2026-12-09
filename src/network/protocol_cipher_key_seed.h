@@ -1,7 +1,7 @@
 #pragma once
 #include "../platform/msvc_alias.h"
 
-#include <Windows.h>
+#include <windows.h>
 #include <cstddef>
 
 namespace nr2003::network {

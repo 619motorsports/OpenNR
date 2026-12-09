@@ -3,7 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <Windows.h>
+#include <windows.h>
 #include <mmsystem.h>
 
 class PapyFile;

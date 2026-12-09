@@ -1,7 +1,7 @@
 #include "../platform/msvc_alias.h"
 #include "rts_product_startup.h"
 #include "physics/rts_profile_native_error.h"
-#include <Windows.h>
+#include <windows.h>
 
 namespace nr2003::network {
 

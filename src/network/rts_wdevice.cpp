@@ -1,6 +1,6 @@
 #include "rts_pdevice.h"
 #include "../physics/rts_directory_find.h"
-#include <Windows.h>
+#include <windows.h>
 #include <intrin.h>
 
 #pragma runtime_checks("", off)

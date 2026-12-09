@@ -1,6 +1,6 @@
 #include "startup_window.h"
 #include "startup_dib.h"
-#include <Windows.h>
+#include <windows.h>
 
 // === src/graphics/startup_dib_destroy.cpp ===
 namespace nr2003::graphics {

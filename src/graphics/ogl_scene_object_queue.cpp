@@ -7,7 +7,7 @@
 #include "ogl_texture_interface.h"
 #include "core/x87_trig.h"
 
-#include <Windows.h>
+#include <windows.h>
 #include <GL/gl.h>
 
 #pragma STDC FENV_ACCESS ON

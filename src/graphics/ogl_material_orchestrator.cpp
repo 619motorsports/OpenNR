@@ -1,5 +1,5 @@
 #include "ogl_material_orchestrator.h"
-#include <Windows.h>
+#include <windows.h>
 #include <GL/gl.h>
 #include <cstring>
 #include <intrin.h>

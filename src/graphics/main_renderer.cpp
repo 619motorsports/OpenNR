@@ -2,7 +2,7 @@
 #include "menus/bff_input.h"
 #include "runtime/rts.h"
 
-#include <Windows.h>
+#include <windows.h>
 
 namespace nr2003::menus {
 

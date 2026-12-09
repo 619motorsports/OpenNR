@@ -1,6 +1,6 @@
 #include "../platform/msvc_alias.h"
 #include "ogl_material_draw.h"
-#include <Windows.h>
+#include <windows.h>
 #include <GL/gl.h>
 #include <cstring>
 #include <intrin.h>

@@ -1,7 +1,7 @@
 #include "../platform/msvc_alias.h"
 #include "ogl_noise_overlay.h"
 #include "ogl_noise_overlay_internal.h"
-#include <Windows.h>
+#include <windows.h>
 #include <GL/gl.h>
 
 #if defined(NR2003_OGL_NOISE_FINISH_ONLY)

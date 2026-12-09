@@ -1,7 +1,7 @@
 #include "../core/scope_exit.h"
 #include "../platform/msvc_alias.h"
 #include "ogl_text_wrappers.h"
-#include <Windows.h>
+#include <windows.h>
 #include <cstdlib>
 
 namespace nr::graphics {

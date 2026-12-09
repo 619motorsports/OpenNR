@@ -13,7 +13,7 @@
 #include <intrin.h>
 #include "ogl_texture_interface.h"
 #include "ogl_texture_runtime.h"
-#include <Windows.h>
+#include <windows.h>
 
 namespace nr::graphics {
 const float ogl_texture_priority_step_100653d8 = 0.0001f;

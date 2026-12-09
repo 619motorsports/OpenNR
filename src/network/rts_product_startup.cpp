@@ -3,7 +3,7 @@
 #include "rts_product_version_queries.h"
 #include "physics/rts_deferred_loader.h"
 #include "physics/rts_profile_native_error.h"
-#include <Windows.h>
+#include <windows.h>
 #include <intrin.h>
 #include "rts_product_startup.h"
 

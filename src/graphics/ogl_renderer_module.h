@@ -2,7 +2,7 @@
 #include "../platform/msvc_alias.h"
 
 #include "ogl_texture_interface.h"
-#include <Windows.h>
+#include <windows.h>
 #include <cstring>
 
 void __cdecl rndSeed(int, unsigned int);

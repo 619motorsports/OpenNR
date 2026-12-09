@@ -1,7 +1,7 @@
 #pragma once
 
 #include "rts_profile.h"
-#include <Windows.h>
+#include <windows.h>
 
 namespace nr::physics {
 

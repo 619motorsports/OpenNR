@@ -3,7 +3,7 @@
 
 #if defined(NR2003_SERVER_FOREGROUND)
 #include "runtime/rts_startup.h"
-#include <Windows.h>
+#include <windows.h>
 
 extern "C" decltype(&::GetActiveWindow) server_get_active_window_import;
 extern "C" decltype(&::GetParent) server_get_parent_import;

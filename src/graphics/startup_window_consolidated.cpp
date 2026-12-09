@@ -1,6 +1,6 @@
 #include "startup_window.h"
 #include "main_image.h"
-#include <Windows.h>
+#include <windows.h>
 #include <algorithm>
 #include <cstring>
 #include <new>

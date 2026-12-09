@@ -14,7 +14,7 @@
 #include <intrin.h>
 #include "ogl_texture_interface.h"
 #include "ogl_texture_runtime.h"
-#include <Windows.h>
+#include <windows.h>
 
 // === src/graphics/ogl_texture_locale_locks.cpp ===
 namespace nr::graphics {
