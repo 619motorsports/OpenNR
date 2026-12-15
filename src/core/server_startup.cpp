@@ -23,6 +23,8 @@
 #include <cstdarg>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <string>
 #include <cstring>
 #include <intrin.h>
 #include <malloc.h>
@@ -485,7 +487,7 @@ void __cdecl crt_lock_006cfd46(std::int32_t index) {
       static_cast<CRITICAL_SECTION *volatile &>(crt_locks_0075c820[index]);
   if (!slot) {
     auto *const fresh =
-        static_cast<CRITICAL_SECTION *>(crt_allocate_006c634a(0x18));
+        static_cast<CRITICAL_SECTION *>(crt_allocate_006c634a(sizeof(CRITICAL_SECTION)));
     if (!fresh)
       crt_runtime_fatal_006c6218(17);
     crt_lock_006cfd46(17);
@@ -2028,6 +2030,13 @@ constexpr core::NarrowFormatLocale narrow_format_locale{
 
 // Server 006C4A91. It uses the same formatter grammar as Main.
 std::int32_t __cdecl format_006c4a91(char *output, const char *format, ...) {
+#ifndef _WIN32
+  va_list arguments;
+  va_start(arguments, format);
+  const auto written = std::vsprintf(output, format, arguments);
+  va_end(arguments);
+  return written;
+#else
   FormatBuffer buffer{output};
   va_list arguments;
   va_start(arguments, format);
@@ -2037,6 +2046,7 @@ std::int32_t __cdecl format_006c4a91(char *output, const char *format, ...) {
   if (buffer.reserve_byte())
     *static_cast<volatile char *>(buffer.current) = '\0';
   return written;
+#endif
 }
 
 namespace {
@@ -2068,7 +2078,7 @@ __declspec(noinline) std::int32_t __cdecl initialize_thread_tls_006cf584() {
   if (index == TLS_OUT_OF_INDEXES)
     return 0;
   auto *const thread =
-      static_cast<CrtThreadState *>(crt_callocate_006d25a2(1, 0x74));
+      static_cast<CrtThreadState *>(crt_callocate_006d25a2(1, sizeof(CrtThreadState)));
   if (!thread || !TlsSetValue(crt_tls_index_0075c7bc, thread))
     return 0;
   initialize_thread_fields_006cf5f6(thread);
@@ -2199,12 +2209,13 @@ void __cdecl crt_initialize_streams_006c76e0() {
     crt_stream_count_00faed00 = count = 512;
   else if (count < 20)
     crt_stream_count_00faed00 = count = 20;
-  crt_stream_table_00fadcf4 = static_cast<CrtStream **>(
-      crt_callocate_006d25a2(static_cast<std::uint32_t>(count), 4));
+  crt_stream_table_00fadcf4 = static_cast<CrtStream **>(crt_callocate_006d25a2(
+      static_cast<std::uint32_t>(count),
+      static_cast<std::uint32_t>(sizeof(CrtStream *))));
   if (!crt_stream_table_00fadcf4) {
     crt_stream_count_00faed00 = 20;
-    crt_stream_table_00fadcf4 =
-        static_cast<CrtStream **>(crt_callocate_006d25a2(20, 4));
+    crt_stream_table_00fadcf4 = static_cast<CrtStream **>(crt_callocate_006d25a2(
+        20, static_cast<std::uint32_t>(sizeof(CrtStream *))));
     if (!crt_stream_table_00fadcf4)
       crt_runtime_fatal_006c6218(26);
   }
@@ -2952,6 +2963,13 @@ struct ScanRuntime {
 
 // Server 006C45D9..006C460C, variadic __cdecl string entry.
 std::int32_t __cdecl scan_006c45d9(const char *input, const char *format, ...) {
+#ifndef _WIN32
+  std::va_list arguments;
+  va_start(arguments, format);
+  const auto result = std::vsscanf(input, format, arguments);
+  va_end(arguments);
+  return result;
+#else
   CrtStream stream;
   stream.flags = 0x49;
   stream.current = stream.buffer = reinterpret_cast<std::uint8_t *>(const_cast<char *>(input));
@@ -2962,6 +2980,7 @@ std::int32_t __cdecl scan_006c45d9(const char *input, const char *format, ...) {
       &stream, format, reinterpret_cast<void *const *>(arguments));
   va_end(arguments);
   return result;
+#endif
 }
 
 // Server 006C70B5 keeps the formatter's result even if the final TTY flush
@@ -2973,8 +2992,29 @@ std::uint64_t renderer_diagnostic_v_006c70b5(const char *format,
   lock_stream_index_006c77cb(1, stream);
   const auto temporary = start_temporary_stream_buffer_006d26df(stream);
   StreamFormatOutput output{stream};
+#ifndef _WIN32
+  char stack_buf[4096];
+  std::string heap_buf;
+  const char *text = stack_buf;
+  va_list ap2;
+  va_copy(ap2, arguments);
+  int needed = std::vsnprintf(stack_buf, sizeof(stack_buf), format, arguments);
+  if (needed >= static_cast<int>(sizeof(stack_buf))) {
+    heap_buf.resize(static_cast<std::size_t>(needed) + 1u);
+    std::vsnprintf(heap_buf.data(), heap_buf.size(), format, ap2);
+    text = heap_buf.data();
+  }
+  va_end(ap2);
+  std::int32_t written = 0;
+  if (needed >= 0) {
+    output.span(text, needed, written);
+  } else {
+    written = -1;
+  }
+#else
   const auto written = core::narrow_format::print(output, format, arguments,
                                                   narrow_format_locale);
+#endif
   finish_temporary_stream_buffer_006d276c(temporary, stream);
   const auto unlocked = unlock_stream_index_006c781d(1, stream);
   return (unlocked & 0xffffffff00000000ull) |
@@ -3147,7 +3187,8 @@ CrtCallback __cdecl append_exit_006c49d2(CrtCallback callback) {
                       reinterpret_cast<std::uintptr_t>(old_begin) +
                       sizeof(CrtCallback);
   if (capacity < needed) {
-    const auto bytes = crt_heap_size_006cbece(old_begin) + 16u;
+    const auto bytes = crt_heap_size_006cbece(old_begin) +
+                       static_cast<std::uint32_t>(4u * sizeof(CrtCallback));
     auto *const grown =
         static_cast<CrtCallback *>(crt_reallocate_006cbb9f(begin, bytes));
     if (!grown) {
@@ -3156,11 +3197,9 @@ CrtCallback __cdecl append_exit_006c49d2(CrtCallback callback) {
     }
     const auto after = reinterpret_cast<std::uintptr_t>(next);
     const auto before = reinterpret_cast<std::uintptr_t>(begin);
-    const auto index = static_cast<std::int32_t>(after - before) >> 2;
+    const auto index = static_cast<std::size_t>((after - before) / sizeof(CrtCallback));
     begin = grown;
-    slot = reinterpret_cast<CrtCallback *>(
-        reinterpret_cast<std::uintptr_t>(grown) +
-        static_cast<std::uint32_t>(index) * sizeof(CrtCallback));
+    slot = grown + index;
     next = slot;
   }
   *slot = callback;

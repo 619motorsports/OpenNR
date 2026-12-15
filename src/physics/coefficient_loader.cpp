@@ -139,7 +139,7 @@ void load_ai_coefficients(const char* track, CoefficientRecord (&records)[144],
         const auto default_value = read_profile_default(record.value);
         const char* section = record.section;
         store_profile_default(general, default_value);
-        static_cast<float* volatile&>(general.destination) = const_cast<float*>(&record.value);
+        static_cast<volatile decltype(general.destination)&>(general.destination) = const_cast<float*>(&record.value);
 
         if (Image::compare(Image::section, section) != 0) {
             track_enabled[i] = 0;
@@ -155,7 +155,7 @@ void load_ai_coefficients(const char* track, CoefficientRecord (&records)[144],
         override_words[i] = unset_override;
         Image::initialize(profile.base, file_id, track_section, key, description);
         const auto track_default = read_profile_default(override_value);
-        static_cast<float* volatile&>(profile.destination) = const_cast<float*>(&override_value);
+        static_cast<volatile decltype(profile.destination)&>(profile.destination) = const_cast<float*>(&override_value);
         store_profile_default(profile, track_default);
     }
 
@@ -259,7 +259,7 @@ void construct_profile(PhysicsFloatProfile& profile, const void* methods) {
 
 void bind_profile(PhysicsFloatProfile& profile, volatile float& destination) {
     const auto value = nr::physics::read_profile_default(destination);
-    static_cast<float* volatile&>(profile.destination) = const_cast<float*>(&destination);
+    static_cast<volatile decltype(profile.destination)&>(profile.destination) = const_cast<float*>(&destination);
     nr::physics::store_profile_default(profile, value);
 }
 

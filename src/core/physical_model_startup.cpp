@@ -14,6 +14,8 @@
 namespace nr2003::core {
 using U=std::uint32_t;
 using integer_lifecycle_detail::word;
+using integer_lifecycle_detail::load_cell;
+using integer_lifecycle_detail::store_cell;
 
 // Main 004F55C0, 10 bytes; original CRT slot 0071CE80.
 void __cdecl initialize_physical_model_storage_004f55c0() {
@@ -29,16 +31,16 @@ void __cdecl construct_physical_models_004f55d0() {
         word(object,8)=0;
         word(object,4)=0;
         network::initialize_protected_storage_004f67d0(field);
-        word(field,8)=nr::platform::ptr_to_u32(network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
-        word(field)=nr::platform::ptr_to_u32(network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
-        word(field,4)=nr::platform::ptr_to_u32(network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
-        auto* key=reinterpret_cast<void*>(word<U>(field,8));
+        store_cell(field,8,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+        store_cell(field,0,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+        store_cell(field,4,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+        auto* key=load_cell(field,8);
         network::refill_key_004f68c0(field,nullptr,key,4);
-        key=reinterpret_cast<void*>(word<U>(field,8));
-        auto* encoded=reinterpret_cast<void*>(word<U>(field));
+        key=load_cell(field,8);
+        auto* encoded=load_cell(field,0);
         word(encoded)=word<U>(key);
-        encoded=reinterpret_cast<void*>(word<U>(field));
-        auto* checked=reinterpret_cast<void*>(word<U>(field,4));
+        encoded=load_cell(field,0);
+        auto* checked=load_cell(field,4);
         network::xor_bytes_00425e80(field,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
         auto* lock_address=field+12;
         // The native second word remains pending at the Win32 lock initializer.
@@ -61,22 +63,22 @@ std::int32_t __cdecl register_physical_model_exit_004f56a0() {
 void __cdecl destroy_physical_models_004f56b0() {
     for(U remaining=48;remaining!=0;--remaining) {
         auto* object=nr::physics::model_records_00acca30[remaining-1];
-        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,reinterpret_cast<U*>(word<U>(object,0x520)));
-        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,reinterpret_cast<U*>(word<U>(object,0x518)));
-        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,reinterpret_cast<U*>(word<U>(object,0x51c)));
+        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,load_cell(object,0x520));
+        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,load_cell(object,0x518));
+        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,load_cell(object,0x51c));
         network::destroy_protected_lock_005f5880(object+0x524);
         auto* pool=&network::protected_pool_00f6eafc;
         auto count=word<std::int32_t>(pool,4);
-        auto* cell=reinterpret_cast<U*>(word<U>(object,0x4e8));
+        auto* cell=load_cell(object,0x4e8);
         integer_lifecycle_detail::free_cell(pool,cell,0x600,count);
-        network::free_protected_cell_004f69a0(pool,nullptr,reinterpret_cast<U*>(word<U>(object,0x4e0)));
-        network::free_protected_cell_004f69a0(pool,nullptr,reinterpret_cast<U*>(word<U>(object,0x4e4)));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(object,0x4e0));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(object,0x4e4));
         network::destroy_protected_lock_005f5880(object+0x4ec);
-        cell=reinterpret_cast<U*>(word<U>(object,0x4b8));
+        cell=load_cell(object,0x4b8);
         count=word<std::int32_t>(pool,4);
         integer_lifecycle_detail::free_cell(pool,cell,0x600,count);
-        network::free_protected_cell_004f69a0(pool,nullptr,reinterpret_cast<U*>(word<U>(object,0x4b0)));
-        network::free_protected_cell_004f69a0(pool,nullptr,reinterpret_cast<U*>(word<U>(object,0x4b4)));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(object,0x4b0));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(object,0x4b4));
         network::destroy_protected_lock_005f5880(object+0x4bc);
     }
 }

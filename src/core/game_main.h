@@ -1,5 +1,8 @@
 #pragma once
 #include "../platform/msvc_alias.h"
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#endif
 
 #include "../graphics/main_renderer.h"
 
@@ -8,8 +11,24 @@
 
 namespace nr2003::core {
 
+#ifndef _WIN32
+struct MainArgsPtr32 {
+    std::uint32_t token;
+    char** get() const volatile { return nr::platform::u32_to_ptr<char*>(token); }
+    MainArgsPtr32& operator=(char** ptr) { token = nr::platform::ptr_to_u32(ptr); return *this; }
+    void operator=(char** ptr) volatile { token = nr::platform::ptr_to_u32(ptr); }
+    operator char**() const { return get(); }
+    operator char**() const volatile { return get(); }
+    char*& operator[](std::size_t i) const volatile { return get()[i]; }
+};
+#endif
+
 struct GameMainState {
+#ifndef _WIN32
+    MainArgsPtr32 arguments;
+#else
     char** arguments;
+#endif
     std::int32_t argument_count;
     std::uint8_t unknown_00894cec[0x34];
     std::int32_t value_00894d20;

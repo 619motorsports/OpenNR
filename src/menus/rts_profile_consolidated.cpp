@@ -40,14 +40,14 @@ using archive_detail::add;
 
 namespace {
 const char* profile_text(void* value, std::uint32_t slot, char* buffer) {
-    auto* table = field<void*>(value);
+    void* table = field<void*>(value);
     using Text = const char*(__thiscall*)(void*, char*, std::uint32_t);
-    return reinterpret_cast<Text>(field<void*>(table, slot))(value, buffer, 0x400);
+    return reinterpret_cast<Text>(static_cast<void*>(field<void*>(table, slot)))(value, buffer, 0x400);
 }
 
 std::uint8_t profile_equals_default(void* value) {
-    auto* table = field<void*>(value);
-    return reinterpret_cast<std::uint8_t(__thiscall*)(void*)>(field<void*>(table, 0x14))(value);
+    void* table = field<void*>(value);
+    return reinterpret_cast<std::uint8_t(__thiscall*)(void*)>(static_cast<void*>(field<void*>(table, 0x14)))(value);
 }
 }
 
@@ -60,7 +60,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_serialize_profiles_10011af0(std::
     key[0] = reinterpret_cast<std::uintptr_t>(rts_profile_file_table_10025420);
     char output[1024], default_buffer[1024], parsed_buffer[1024];
     auto* tree = rts_profile_file_tree_10010350();
-    auto* node = field<void*>(tree, 12);
+    void* node = field<void*>(tree, 12);
     void* candidate = nullptr;
     while (node) {
         if (field<std::int32_t>(field<void*>(node, 16), 4) < identifier)
@@ -78,23 +78,23 @@ __declspec(noinline) std::uint32_t __cdecl rts_serialize_profiles_10011af0(std::
         local_key->destroy_file_key_10010270();
         return 0;
     }
-    auto* sections = field<void*>(field<void*>(candidate, 16), 8);
+    void* sections = field<void*>(field<void*>(candidate, 16), 8);
     if (!sections) {
         local_key->destroy_file_key_10010270();
         return 0;
     }
-    auto* root = field<void*>(sections, 12);
+    void* root = field<void*>(sections, 12);
     auto* section = root ? rts_profile_leftmost_node_100024a0(root) : add(sections, 4);
     if (section != add(sections, 4)) {
         do {
-            auto* values = field<void*>(field<void*>(section, 16), 8);
+            void* values = field<void*>(field<void*>(section, 16), 8);
             // Native leaves the section unchanged when its value tree is null.
             if (values) {
                 root = field<void*>(values, 12);
                 auto* value_node = root ? rts_profile_leftmost_node_100024a0(root) : add(values, 4);
                 auto* value_end = add(values, 4);
                 while (value_node != value_end) {
-                    auto* value = field<void*>(field<void*>(value_node, 16), 0);
+                    void* value = field<void*>(field<void*>(value_node, 16), 0);
                     std::int32_t action;
                     const char* text;
                     if (!field<std::uint8_t>(value, 0x1D) || field<std::int32_t>(value, 0x14) == 3) {
@@ -118,7 +118,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_serialize_profiles_10011af0(std::
                         }
                     }
                     if (action != 0) {
-                        const auto* name = field<const char*>(value, 8);
+                        const char* name = field<const char*>(value, 8);
                         if (rts_compare_profile_names_100180e0(name, last_section) != 0) {
                             last_section = name;
                             rts_profile_printf_100065c0(file, rts_profile_section_format_1002bb18, name);
@@ -126,7 +126,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_serialize_profiles_10011af0(std::
                         const auto start = rts_archive_file_position_100060d0(file);
                         rts_profile_printf_100065c0(file, rts_profile_key_format_1002bb24, field<const char*>(value, 12));
                         if (action != 1) rts_profile_printf_100065c0(file, rts_profile_value_format_1002bb28, text);
-                        const auto* description = field<const char*>(value, 16);
+                        const char* description = field<const char*>(value, 16);
                         if (description && *reinterpret_cast<const volatile char*>(description)) {
                             auto padding = start - rts_archive_file_position_100060d0(file) + 0x28u;
                             if (static_cast<std::int32_t>(padding) > 0)
@@ -149,28 +149,42 @@ __declspec(noinline) std::uint32_t __cdecl rts_serialize_profiles_10011af0(std::
 // === src/menus/rts_profile_defaults.cpp ===
 namespace nr::physics {
 namespace {
-void* volatile& next(void* node) {
+#ifndef _WIN32
+void* get_next(void* node) {
+    return nr::platform::u32_to_ptr<void>(
+        *reinterpret_cast<const volatile std::uint32_t*>(static_cast<std::uint8_t*>(node) + 4));
+}
+void set_next(void* node, void* value) {
+    *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uint8_t*>(node) + 4) =
+        nr::platform::ptr_to_u32(value);
+}
+#else
+void* get_next(void* node) {
     return *reinterpret_cast<void* volatile*>(static_cast<std::uint8_t*>(node) + 4);
 }
+void set_next(void* node, void* value) {
+    *reinterpret_cast<void* volatile*>(static_cast<std::uint8_t*>(node) + 4) = value;
+}
+#endif
 }
 
 // rts.dll 10011E40..10011E52. Publish the head before writing its link.
 __declspec(noinline) void __cdecl rts_register_profile_defaults_10011e40(void* node) {
     auto* old_head = rts_profile_defaults_head_1004ce88[0];
     rts_profile_defaults_head_1004ce88[0] = node;
-    next(node) = old_head;
+    set_next(node, old_head);
 }
 
 // rts.dll 10011E60..10011E9B. The removed node retains its next link.
 __declspec(noinline) void __cdecl rts_unregister_profile_defaults_10011e60(void* target) {
     auto* head = rts_profile_defaults_head_1004ce88[0];
     void* previous = nullptr;
-    for (auto* node = head; node != nullptr; node = next(node)) {
+    for (auto* node = head; node != nullptr; node = get_next(node)) {
         if (node == target) {
             if (node == head) {
-                rts_profile_defaults_head_1004ce88[0] = next(node);
+                rts_profile_defaults_head_1004ce88[0] = get_next(node);
             } else {
-                next(previous) = next(node);
+                set_next(previous, get_next(node));
             }
             return;
         }
@@ -183,9 +197,14 @@ __declspec(noinline) std::uint32_t __cdecl rts_set_profile_defaults_10011ea0() {
     using Reset = void (__thiscall*)(void*);
     auto* node = rts_profile_defaults_head_1004ce88[0];
     while (node != nullptr) {
+#ifndef _WIN32
+        auto* table = nr::platform::u32_to_ptr<Reset>(
+            *reinterpret_cast<const volatile std::uint32_t*>(node));
+#else
         auto* table = *reinterpret_cast<Reset* volatile*>(node);
+#endif
         table[1](node);
-        node = next(node);
+        node = get_next(node);
     }
     return 1;
 }

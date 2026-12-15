@@ -605,8 +605,12 @@ __declspec(noinline) std::uint32_t __cdecl auxiliary_all_flags_0040edc0() {
 // Main 0040EE50, 44 bytes. The ninth group depends on the live session mode.
 __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliaryControl::group_enabled_0040ee50(std::uint32_t index) {
     if (index != 9) return 1;
+#ifndef _WIN32
+    const auto alternate = *(reinterpret_cast<const volatile std::uint8_t*>(this) + 0x8du);
+#else
     const auto self = nr::platform::ptr_to_u32(this);
     const auto alternate = *reinterpret_cast<const volatile std::uint8_t*>(self + 0x8du);
+#endif
     const auto mode = alternate ? network::selected_session_kind_00567280() : nr::physics::race_mode_005099b0();
     return mode == 7;
 }
@@ -614,67 +618,138 @@ __declspec(noinline) std::uint8_t __thiscall VehicleAuxiliaryControl::group_enab
 // Main 00535440, 26 bytes. Only AL is defined on every native path.
 __declspec(noinline) std::uint8_t __cdecl auxiliary_model_kind_five_00535440(void* model) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    const auto* state = *reinterpret_cast<const std::uint8_t* const volatile*>(
+        static_cast<const std::uint8_t*>(model) + 0x5aeu);
+    return state && *reinterpret_cast<const volatile Word*>(state + 0x50u) == 5;
+#else
     const Word state = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(model) + 0x5aeu);
     return state && *reinterpret_cast<const volatile Word*>(state + 0x50u) == 5;
+#endif
 }
 
 // Main 00557D80, 20 bytes. The native result is an extended load of one FLOAT.
-__declspec(noinline) float __thiscall VehicleAuxiliaryParameters::minimum_00557d80(std::uint32_t) {
+__declspec(noinline) float __thiscall VehicleAuxiliaryParameters::minimum_00557d80(std::uint32_t index_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    Word token = 0;
+    std::memcpy(&token, auxiliary_parameter_entries_00c05150 + 2u + 6u * index_arg, sizeof(token));
+    const auto* descriptor = nr::platform::u32_to_ptr<const std::uint8_t>(token);
+    float value = 0.0f;
+    std::memcpy(&value, descriptor + 2u, sizeof(value));
+    return value;
+#else
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
     return *reinterpret_cast<const volatile float*>(descriptor + 2u);
+#endif
 }
 
 // Main 00557DC0, 20 bytes.
-__declspec(noinline) float __thiscall VehicleAuxiliaryParameters::maximum_00557dc0(std::uint32_t) {
+__declspec(noinline) float __thiscall VehicleAuxiliaryParameters::maximum_00557dc0(std::uint32_t index_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    Word token = 0;
+    std::memcpy(&token, auxiliary_parameter_entries_00c05150 + 2u + 6u * index_arg, sizeof(token));
+    const auto* descriptor = nr::platform::u32_to_ptr<const std::uint8_t>(token);
+    float value = 0.0f;
+    std::memcpy(&value, descriptor + 6u, sizeof(value));
+    return value;
+#else
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
     return *reinterpret_cast<const volatile float*>(descriptor + 6u);
+#endif
 }
 
 // Main 00557DA0, 20 bytes.
-__declspec(noinline) std::int32_t __thiscall VehicleAuxiliaryParameters::minimum_word_00557da0(std::uint32_t) {
+__declspec(noinline) std::int32_t __thiscall VehicleAuxiliaryParameters::minimum_word_00557da0(std::uint32_t index_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    Word token = 0;
+    std::memcpy(&token, auxiliary_parameter_entries_00c05150 + 2u + 6u * index_arg, sizeof(token));
+    const auto* descriptor = nr::platform::u32_to_ptr<const std::uint8_t>(token);
+    std::int32_t value = 0;
+    std::memcpy(&value, descriptor + 2u, sizeof(value));
+    return value;
+#else
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
     return *reinterpret_cast<const volatile std::int32_t*>(descriptor + 2u);
+#endif
 }
 
 // Main 00557DE0, 20 bytes.
-__declspec(noinline) std::int32_t __thiscall VehicleAuxiliaryParameters::maximum_word_00557de0(std::uint32_t) {
+__declspec(noinline) std::int32_t __thiscall VehicleAuxiliaryParameters::maximum_word_00557de0(std::uint32_t index_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    Word token = 0;
+    std::memcpy(&token, auxiliary_parameter_entries_00c05150 + 2u + 6u * index_arg, sizeof(token));
+    const auto* descriptor = nr::platform::u32_to_ptr<const std::uint8_t>(token);
+    std::int32_t value = 0;
+    std::memcpy(&value, descriptor + 6u, sizeof(value));
+    return value;
+#else
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
     return *reinterpret_cast<const volatile std::int32_t*>(descriptor + 6u);
+#endif
 }
 
 // Main 00557E00, 20 bytes. The result is one native FLOAT load in ST0.
-__declspec(noinline) float __thiscall VehicleAuxiliaryParameters::step_float_00557e00(std::uint32_t) {
+__declspec(noinline) float __thiscall VehicleAuxiliaryParameters::step_float_00557e00(std::uint32_t index_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    Word token = 0;
+    std::memcpy(&token, auxiliary_parameter_entries_00c05150 + 2u + 6u * index_arg, sizeof(token));
+    const auto* descriptor = nr::platform::u32_to_ptr<const std::uint8_t>(token);
+    float value = 0.0f;
+    std::memcpy(&value, descriptor + 0xau, sizeof(value));
+    return value;
+#else
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
     return *reinterpret_cast<const volatile float*>(descriptor + 0xau);
+#endif
 }
 
 // Main 00557E20, 20 bytes.
-__declspec(noinline) std::int32_t __thiscall VehicleAuxiliaryParameters::step_word_00557e20(std::uint32_t) {
+__declspec(noinline) std::int32_t __thiscall VehicleAuxiliaryParameters::step_word_00557e20(std::uint32_t index_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    Word token = 0;
+    std::memcpy(&token, auxiliary_parameter_entries_00c05150 + 2u + 6u * index_arg, sizeof(token));
+    const auto* descriptor = nr::platform::u32_to_ptr<const std::uint8_t>(token);
+    std::int32_t value = 0;
+    std::memcpy(&value, descriptor + 0xau, sizeof(value));
+    return value;
+#else
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
     return *reinterpret_cast<const volatile std::int32_t*>(descriptor + 0xau);
+#endif
 }
 
 // Main 00557EE0, 27 bytes. Capture the value before the descriptor pointer.
-__declspec(noinline) std::uint32_t __thiscall VehicleAuxiliaryParameters::read_word_00557ee0(std::uint32_t) {
+__declspec(noinline) std::uint32_t __thiscall VehicleAuxiliaryParameters::read_word_00557ee0(std::uint32_t index_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    Word value = 0;
+    std::memcpy(&value, reinterpret_cast<const std::uint8_t*>(this) + 4u * index_arg, sizeof(value));
+    Word token = 0;
+    std::memcpy(&token, auxiliary_parameter_entries_00c05150 + 2u + 6u * index_arg, sizeof(token));
+    const auto* descriptor = nr::platform::u32_to_ptr<const std::uint8_t>(token);
+    using Read = Word (__cdecl*)(Word);
+    Read fn = nullptr;
+    std::memcpy(&fn, descriptor + 0x12u + sizeof(void*), sizeof(fn));
+    return fn(value);
+#else
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word value = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(this) + 4u * index);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
@@ -682,21 +757,40 @@ __declspec(noinline) std::uint32_t __thiscall VehicleAuxiliaryParameters::read_w
     const Word entry = *reinterpret_cast<const volatile Word*>(descriptor + 0x16u);
     using Read = Word (__cdecl*)(Word);
     return reinterpret_cast<Read>(entry)(value);
+#endif
 }
 
 // Main 00523590, 23 bytes.
-__declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_kind_00523590(std::uint32_t) {
+__declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_kind_00523590(std::uint32_t value_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    auto* self = reinterpret_cast<std::uint8_t*>(this);
+    if (*(self + 0xfcu)) {
+        std::memcpy(self + 0xd6u, &value_arg, sizeof(value_arg));
+    }
+#else
     const Word self = nr::platform::ptr_to_u32(this);
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0xfcu)) {
         const Word value = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
         *reinterpret_cast<volatile Word*>(self + 0xd6u) = value;
     }
+#endif
 }
 
 // Main 00523660, 65 bytes. The integer clamp leaves the original argument unchanged.
-__declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_first_word_00523660(std::int32_t) {
+__declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_first_word_00523660(std::int32_t value_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    auto* self = reinterpret_cast<std::uint8_t*>(this);
+    if (*(self + 0xfdu) == 0) return;
+    auto* parameters = reinterpret_cast<VehicleAuxiliaryParameters*>(network::protected_double_configuration_00c055c0);
+    const auto lower = parameters->minimum_word_00557da0(0x40);
+    auto value = value_arg;
+    if (value < lower) value = lower;
+    const auto upper = parameters->maximum_word_00557de0(0x40);
+    if (value > upper) value = upper;
+    std::memcpy(self + 0xeau, &value, sizeof(value));
+#else
     const Word self = nr::platform::ptr_to_u32(this);
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0xfdu) == 0) return;
     auto* parameters = reinterpret_cast<VehicleAuxiliaryParameters*>(network::protected_double_configuration_00c055c0);
@@ -706,6 +800,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_first_word_005
     const auto upper = parameters->maximum_word_00557de0(0x40);
     if (value > upper) value = upper;
     *reinterpret_cast<volatile std::int32_t*>(self + 0xeau) = value;
+#endif
 }
 
 // Main 00523760, 65 bytes.

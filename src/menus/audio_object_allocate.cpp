@@ -15,13 +15,20 @@ using namespace nr2003::menus;
 #pragma runtime_checks("", off)
 namespace nr2003::menus {
 // Main 00401D10..00401D2C publishes the actual caller home to the allocator.
-__declspec(noinline) void* __cdecl allocate_no_track_object_00401d10(std::uint32_t) {
+__declspec(noinline) void* __cdecl allocate_no_track_object_00401d10(std::uint32_t size) {
+#ifndef _WIN32
+    void* allocation = nullptr;
+    const auto status = mem_allocate_005cfce4(&allocation, size);
+    return status != 0 ? allocation : nullptr;
+#else
+    (void)size;
     using Word = std::uint32_t;
     auto* home = static_cast<void**>(_AddressOfReturnAddress()) + 1;
     const Word requested = *reinterpret_cast<const volatile Word*>(home);
     const auto status = mem_allocate_005cfce4(home, requested);
     const Word updated = *reinterpret_cast<const volatile Word*>(home);
     return reinterpret_cast<void*>(status != 0 ? updated : 0u);
+#endif
 }
 
 }

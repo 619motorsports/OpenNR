@@ -49,11 +49,18 @@ __declspec(noinline) void __fastcall rts_destroy_default_set_10012840(RtsProfile
 }
 
 // RTS 10012850, 30 bytes. Read the public delete byte after destruction.
-__declspec(noinline) RtsProfileDefaultSet* __fastcall rts_delete_default_set_10012850(RtsProfileDefaultSet* value, void*, std::uint8_t) {
+__declspec(noinline) RtsProfileDefaultSet* __fastcall rts_delete_default_set_10012850(RtsProfileDefaultSet* value, void*, std::uint8_t flags) {
+#ifndef _WIN32
+    rts_destroy_default_set_10012840(value,nullptr);
+    if (flags&1u)rts_notrack_delete_10001830(value);
+    return value;
+#else
+    (void)flags;
     auto* flag=reinterpret_cast<volatile std::uint8_t*>(_AddressOfReturnAddress())+4;
     rts_destroy_default_set_10012840(value,nullptr);
     if (*flag&1u)rts_notrack_delete_10001830(value);
     return value;
+#endif
 }
 }
 #pragma optimize("", on)
@@ -67,7 +74,13 @@ __declspec(noinline) RtsProfileDefaultSet* __fastcall rts_delete_default_set_100
 namespace nr::physics {
 
 // RTS 1001BFC2..1001BFEC. The NUL path rereads the original source home.
-std::uint32_t __cdecl rts_strncnt(const char*, std::uint32_t) {
+std::uint32_t __cdecl rts_strncnt(const char* string, std::uint32_t count) {
+#ifndef _WIN32
+    std::uint32_t n = 0;
+    while (n < count && string[n] != '\0') ++n;
+    return n;
+#else
+    (void)string; (void)count;
     using Word = std::uint32_t;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word count = homes[1];
@@ -82,6 +95,7 @@ std::uint32_t __cdecl rts_strncnt(const char*, std::uint32_t) {
     if (*reinterpret_cast<const volatile std::uint8_t*>(cursor) == 0)
         return cursor - homes[0];
     return count;
+#endif
 }
 
 }
@@ -104,8 +118,27 @@ namespace nr::physics {
 #pragma runtime_checks("", off)
 #pragma optimize("gt", on)
 __declspec(noinline) nr2003::core::SeriesProfileValue* __fastcall rts_ProfileValue_construct(
-    nr2003::core::SeriesProfileValue* self, void*, std::int32_t, const char*, const char*,
-    const char*, std::int32_t, std::int32_t) {
+    nr2003::core::SeriesProfileValue* self, void*, std::int32_t file, const char* section, const char* key,
+    const char* description, std::int32_t first, std::int32_t second) {
+#ifndef _WIN32
+    auto* const bytes = reinterpret_cast<std::uint8_t*>(self);
+    const auto write_u32 = [bytes](std::size_t off, std::uint32_t val) {
+        std::memcpy(bytes + off, &val, sizeof(val));
+    };
+    write_u32(4u, static_cast<std::uint32_t>(file));
+    write_u32(8u, nr::physics::rts_ptr_to_u32(section));
+    write_u32(12u, nr::physics::rts_ptr_to_u32(key));
+    write_u32(16u, nr::physics::rts_ptr_to_u32(description));
+    write_u32(20u, static_cast<std::uint32_t>(first));
+    write_u32(24u, static_cast<std::uint32_t>(second));
+    bytes[28u] = 0;
+    bytes[29u] = 0;
+    write_u32(30u, 0u);
+    write_u32(0u, nr::physics::rts_ptr_to_u32(rts_profile_value_table_100251e8));
+    rts_register_profile_10010500(self);
+    return self;
+#else
+    (void)file; (void)section; (void)key; (void)description; (void)first; (void)second;
     using U = std::uint32_t;
     auto* home = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
     const U address = nr::physics::rts_ptr_to_u32(self);
@@ -127,6 +160,7 @@ __declspec(noinline) nr2003::core::SeriesProfileValue* __fastcall rts_ProfileVal
     *reinterpret_cast<volatile U*>(address) = nr::physics::rts_ptr_to_u32(rts_profile_value_table_100251e8);
     rts_register_profile_10010500(self);
     return self;
+#endif
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)
@@ -577,12 +611,22 @@ namespace nr::physics {
 nr2003::core::SeriesProfileValue* __fastcall rts_ProfileValue_default_construct(
     nr2003::core::SeriesProfileValue* value, void*) {
     auto* bytes = reinterpret_cast<unsigned char*>(value);
+#ifndef _WIN32
+    const std::uint32_t zero = 0u;
+    std::memcpy(bytes + 0x08, &zero, sizeof(zero));
+    std::memcpy(bytes + 0x0c, &zero, sizeof(zero));
+    std::memcpy(bytes + 0x10, &zero, sizeof(zero));
+    bytes[0x1c] = 0;
+    bytes[0x1d] = 0;
+    std::memcpy(bytes + 0x1e, &zero, sizeof(zero));
+#else
     *reinterpret_cast<const char**>(bytes + 0x08) = nullptr;
     *reinterpret_cast<const char**>(bytes + 0x0c) = nullptr;
     *reinterpret_cast<const char**>(bytes + 0x10) = nullptr;
     bytes[0x1c] = 0;
     bytes[0x1d] = 0;
     *reinterpret_cast<nr2003::core::SeriesProfileValue**>(bytes + 0x1e) = nullptr;
+#endif
     value->table = reinterpret_cast<void**>(const_cast<std::uint32_t*>(rts_profile_value_table_100251e8));
     return value;
 }
@@ -594,16 +638,19 @@ namespace nr::physics {
 
 // rts.dll 0x100103b0, ProfileManager::Begin.
 void __cdecl rts_ProfileManager_Begin() {
+#ifndef _WIN32
+    return;
+#else
     if (rts_profiles_initialized_1004ce74 != 0) return;
     rts_profiles_initializing_1004ce75 = 1;
     auto* value = *rts_profile_deferred_head_10010340();
     while (value != nullptr) {
         rts_register_profile_10010500(value);
-        const auto* bytes = reinterpret_cast<const unsigned char*>(value);
-        value = *reinterpret_cast<nr2003::core::SeriesProfileValue* const*>(bytes + 0x1e);
+        value = value->next_value_rts_10002f40();
     }
     rts_profiles_initializing_1004ce75 = 0;
     rts_profiles_initialized_1004ce74 = 1;
+#endif
 }
 
 }
@@ -635,21 +682,39 @@ std::int32_t __thiscall SeriesProfileValue::file_id_rts_10002ec0() const {
 }
 
 const char* __thiscall SeriesProfileValue::section_name_rts_10002ed0() const {
+#ifndef _WIN32
+    std::uint32_t token = 0;
+    std::memcpy(&token, reinterpret_cast<const std::uint8_t*>(this) + 0x08, sizeof(token));
+    return nr::platform::u32_to_ptr<const char>(token);
+#else
     const char* value;
     std::memcpy(&value, reinterpret_cast<const std::uint8_t*>(this) + 0x08, sizeof(value));
     return value;
+#endif
 }
 
 const char* __thiscall SeriesProfileValue::key_name_rts_10002ee0() const {
+#ifndef _WIN32
+    std::uint32_t token = 0;
+    std::memcpy(&token, reinterpret_cast<const std::uint8_t*>(this) + 0x0c, sizeof(token));
+    return nr::platform::u32_to_ptr<const char>(token);
+#else
     const char* value;
     std::memcpy(&value, reinterpret_cast<const std::uint8_t*>(this) + 0x0c, sizeof(value));
     return value;
+#endif
 }
 
 const char* __thiscall SeriesProfileValue::comment_rts_10002ef0() const {
+#ifndef _WIN32
+    std::uint32_t token = 0;
+    std::memcpy(&token, reinterpret_cast<const std::uint8_t*>(this) + 0x10, sizeof(token));
+    return nr::platform::u32_to_ptr<const char>(token);
+#else
     const char* value;
     std::memcpy(&value, reinterpret_cast<const std::uint8_t*>(this) + 0x10, sizeof(value));
     return value;
+#endif
 }
 
 std::int32_t __thiscall SeriesProfileValue::value_option_rts_10002f00() const {
@@ -674,9 +739,15 @@ std::uint8_t __thiscall SeriesProfileValue::found_on_command_line_rts_10002f30()
 }
 
 SeriesProfileValue* __thiscall SeriesProfileValue::next_value_rts_10002f40() const {
+#ifndef _WIN32
+    std::uint32_t token = 0;
+    std::memcpy(&token, reinterpret_cast<const std::uint8_t*>(this) + 0x1e, sizeof(token));
+    return nr::platform::u32_to_ptr<SeriesProfileValue>(token);
+#else
     SeriesProfileValue* value;
     std::memcpy(&value, reinterpret_cast<const std::uint8_t*>(this) + 0x1e, sizeof(value));
     return value;
+#endif
 }
 
 #pragma runtime_checks("", restore)
@@ -1220,10 +1291,16 @@ std::uint8_t __cdecl rts_register_profile_10010500(nr2003::core::SeriesProfileVa
         return 0;
     }
 
+#ifndef _WIN32
+    const std::int32_t file_id = profile->file_id_rts_10002ec0();
+    const char* section_name = profile->section_name_rts_10002ed0();
+    const char* value_name = profile->key_name_rts_10002ee0();
+#else
     const auto* raw_profile = reinterpret_cast<const std::uint8_t*>(profile);
     const std::int32_t file_id = *reinterpret_cast<const std::int32_t*>(raw_profile + 0x04);
     const char* section_name = *reinterpret_cast<const char* const*>(raw_profile + 0x08);
     const char* value_name = *reinterpret_cast<const char* const*>(raw_profile + 0x0c);
+#endif
 
     if (rts_valid_profile_name_100108b0(section_name) == 0 ||
         rts_valid_profile_name_100108b0(value_name) == 0) {
@@ -1334,7 +1411,30 @@ std::uint8_t __cdecl rts_register_profile_10010500(nr2003::core::SeriesProfileVa
 // === src/physics/rts_profile_name.cpp ===
 namespace nr::physics {
 // RTS 100108B0: the original name home becomes the live signed loop bound.
-std::uint8_t __cdecl rts_valid_profile_name_100108b0(const char*) {
+std::uint8_t __cdecl rts_valid_profile_name_100108b0(const char* name_arg) {
+#ifndef _WIN32
+    if (name_arg == nullptr || name_arg[0] == '\0')
+        return 0;
+    const std::size_t length = std::strlen(name_arg);
+    if (rts_profile_isspace_10016a3f(static_cast<std::int8_t>(name_arg[0])) != 0)
+        return 0;
+    if (rts_profile_isspace_10016a3f(static_cast<std::int8_t>(name_arg[length - 1u])) != 0)
+        return 0;
+    for (std::size_t i = 0; i < length; ++i) {
+        const auto character = static_cast<std::uint8_t>(name_arg[i]);
+        const auto signed_character = static_cast<std::int8_t>(character);
+        if (rts_profile_ispunct_10016a67(signed_character) != 0 && character != '_')
+            return 0;
+        if (rts_profile_iscntrl_10016b19(signed_character) != 0)
+            return 0;
+        if (rts_profile_isprint_10016abd(signed_character) == 0)
+            return 0;
+        if (character == ';')
+            return 0;
+    }
+    return 1;
+#else
+    (void)name_arg;
     auto* const homes = static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     const auto name = homes[0];
     if (name == 0)
@@ -1377,6 +1477,7 @@ std::uint8_t __cdecl rts_valid_profile_name_100108b0(const char*) {
         if (static_cast<std::int32_t>(offset) >= static_cast<std::int32_t>(bound))
             return 1;
     } while (true);
+#endif
 }
 }
 
@@ -1384,6 +1485,56 @@ std::uint8_t __cdecl rts_valid_profile_name_100108b0(const char*) {
 namespace nr::physics {
 // RTS 10010960: the original public profile word becomes the saved head anchor.
 std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue* profile_ptr) {
+#ifndef _WIN32
+    if (profile_ptr == nullptr)
+        return 0;
+    const char* section = profile_ptr->section_name_rts_10002ed0();
+    const char* name = profile_ptr->key_name_rts_10002ee0();
+    if (rts_valid_profile_name_100108b0(section) == 0)
+        return 0;
+    if (rts_valid_profile_name_100108b0(name) == 0)
+        return 0;
+    auto** anchor = rts_profile_deferred_head_10010340();
+    auto* node = *anchor;
+    nr2003::core::SeriesProfileValue* previous = nullptr;
+    const std::int32_t profile_id = profile_ptr->file_id_rts_10002ec0();
+    while (node != nullptr) {
+        const std::uint32_t difference =
+            static_cast<std::uint32_t>(node->file_id_rts_10002ec0()) -
+            static_cast<std::uint32_t>(profile_id);
+        bool before = (difference & 0x80000000u) != 0;
+        if (!before) {
+            if (difference != 0)
+                break;
+            auto order = rts_compare_profile_names_100180e0(node->section_name_rts_10002ed0(), section);
+            before = order < 0;
+            if (!before) {
+                if (order > 0)
+                    break;
+                order = rts_compare_profile_names_100180e0(node->key_name_rts_10002ee0(), name);
+                before = order < 0;
+                if (order > 0)
+                    break;
+            }
+        }
+        if (before)
+            previous = node;
+        node = node->next_value_rts_10002f40();
+    }
+    const auto set_next = [](nr2003::core::SeriesProfileValue* obj, nr2003::core::SeriesProfileValue* next) {
+        const std::uint32_t tok = nr::physics::rts_ptr_to_u32(next);
+        std::memcpy(reinterpret_cast<std::uint8_t*>(obj) + 30u, &tok, sizeof(tok));
+    };
+    if (previous == nullptr) {
+        set_next(profile_ptr, *anchor);
+        *anchor = profile_ptr;
+    } else {
+        auto* next = previous->next_value_rts_10002f40();
+        set_next(previous, profile_ptr);
+        set_next(profile_ptr, next);
+    }
+    return 1;
+#else
     using persistent_detail::Word;
     const auto profile = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(profile_ptr));
     if (profile == 0)
@@ -1437,6 +1588,7 @@ std::uint8_t __cdecl rts_defer_profile_10010960(nr2003::core::SeriesProfileValue
         reinterpret_cast<Word*>(profile + 30u)->value = next;
     }
     return 1;
+#endif
 }
 }
 
@@ -1462,10 +1614,15 @@ nr2003::core::SeriesProfileValue** __cdecl rts_profile_deferred_head_10010340() 
 namespace nr::physics {
 
 // RTS 100191BE..100191CF, 18 bytes. Capture the mode before the original size word.
-__declspec(noinline) void* __cdecl rts_profile_crt_malloc_100191be(std::uint32_t) {
+__declspec(noinline) void* __cdecl rts_profile_crt_malloc_100191be(std::uint32_t size_arg) {
     const auto mode = *reinterpret_cast<const volatile std::int32_t*>(&rts_profile_new_handler_mode_10058d54);
+#ifndef _WIN32
+    return rts_profile_allocate_retry_100191d0(size_arg, mode);
+#else
+    (void)size_arg;
     const auto size = *(static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1);
     return rts_profile_allocate_retry_100191d0(size, mode);
+#endif
 }
 
 }
@@ -1474,7 +1631,17 @@ __declspec(noinline) void* __cdecl rts_profile_crt_malloc_100191be(std::uint32_t
 namespace nr::physics {
 
 // RTS 100191D0..100191FB, 44 bytes. The size guard runs only before the first attempt.
-__declspec(noinline) void* __cdecl rts_profile_allocate_retry_100191d0(std::uint32_t, std::int32_t) {
+__declspec(noinline) void* __cdecl rts_profile_allocate_retry_100191d0(std::uint32_t size_arg, std::int32_t mode_arg) {
+#ifndef _WIN32
+    if (size_arg > 0xffffffe0u) return nullptr;
+    for (;;) {
+        void* const result = rts_profile_allocate_heap_100191fc(size_arg);
+        if (result != nullptr) return result;
+        if (mode_arg == 0) return nullptr;
+        if (rts_callnewh(size_arg) == 0) return nullptr;
+    }
+#else
+    (void)size_arg; (void)mode_arg;
     const auto* homes = static_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     if (homes[0] > 0xffffffe0u) return nullptr;
     for (;;) {
@@ -1484,6 +1651,7 @@ __declspec(noinline) void* __cdecl rts_profile_allocate_retry_100191d0(std::uint
         const auto pending = homes[0];
         if (rts_callnewh(pending) == 0) return nullptr;
     }
+#endif
 }
 
 }

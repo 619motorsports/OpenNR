@@ -20,7 +20,7 @@ set(NR2003_PORTABLE_VIEWS_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/tools/make-portable-
 set(NR2003_UNIX_VIEWS_OUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/unix-data-views")
 
 function(nr2003_add_unix_data_views name)
-    cmake_parse_arguments(ARG "" "MANIFEST;MODULE" "" ${ARGN})
+    cmake_parse_arguments(ARG "" "MANIFEST;MODULE" "EXTRA_DEPS" ${ARGN})
     if(NOT ARG_MANIFEST)
         message(FATAL_ERROR "nr2003_add_unix_data_views(${name}): MANIFEST is required")
     endif()
@@ -32,6 +32,10 @@ function(nr2003_add_unix_data_views name)
     if(ARG_MODULE)
         set(_module_args --module "${ARG_MODULE}")
     endif()
+    set(_extra_deps)
+    foreach(_dep IN LISTS ARG_EXTRA_DEPS)
+        list(APPEND _extra_deps "${CMAKE_CURRENT_SOURCE_DIR}/${_dep}")
+    endforeach()
 
     add_custom_command(
         OUTPUT "${_asm_out}"
@@ -41,7 +45,7 @@ function(nr2003_add_unix_data_views name)
             --mode asm
             ${_module_args}
             --output "${_asm_out}"
-        DEPENDS "${_manifest}" "${NR2003_PORTABLE_VIEWS_TOOL}" "${CMAKE_CURRENT_LIST_FILE}"
+        DEPENDS "${_manifest}" "${NR2003_PORTABLE_VIEWS_TOOL}" "${CMAKE_CURRENT_LIST_FILE}" ${_extra_deps}
         COMMENT "Generating portable ELF/Mach-O data views: ${name}.S"
         VERBATIM
     )
@@ -73,7 +77,7 @@ function(nr2003_add_unix_data_views name)
 endfunction()
 
 # Runtime DLLs: rts (librts.so/.dylib) and papyres (libpapyres.so/.dylib)
-nr2003_add_unix_data_views(rts           MANIFEST tools/rts-data-views.json)
+nr2003_add_unix_data_views(rts           MANIFEST tools/rts-data-views.json EXTRA_DEPS src/runtime/rts_image_data_static.cpp)
 nr2003_add_unix_data_views(papyres       MANIFEST tools/papyres-data-views.json)
 
 # Dedicated server (server)

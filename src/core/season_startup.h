@@ -9,13 +9,13 @@ namespace nr2003::core {
 #pragma pack(push, 1)
 struct SeasonNameProfile {
     SeriesProfileValue value;
-    char* destination;
+    ProfileFieldPtr<char*> destination;
     char default_value[256];
     char current_value[256];
 };
 struct SeasonEventNameProfile {
     SeriesProfileValue value;
-    char* destination;
+    ProfileFieldPtr<char*> destination;
     char default_value[48];
     char current_value[48];
 };

@@ -5972,25 +5972,25 @@ void __cdecl reset_recorded_state_00501bf0(std::int32_t mode) {
 // 005ADE40/005ADED0 initialize and publish the separate Server free list.
 void __cdecl cpp_initializer_005ade40() {
   auto *const home = effect_free_head_00e7a6f8;
-  auto node = reinterpret_cast<std::uintptr_t>(home + 0x10);
-  const auto end = node + 0x1a00;
+  auto *node = home + 0x10;
+  auto *const end = node + 0x1a00;
   auto stride = 0x68u;
-  recording_word(home + 4) = node;
+  recording_word(home + 4) = nr::platform::ptr_to_u32(node);
   recording_word(home + 8) = 0x1a00;
   recording_word(home + 12) = stride;
   do {
-    model_word(node, 0) = node + stride;
+    recording_word(node) = nr::platform::ptr_to_u32(node + stride);
     stride = recording_word(home + 12);
     node += stride;
   } while (node < end);
-  model_word(node - stride, 0) = 0;
+  recording_word(node - stride) = 0;
   recording_word(home) = recording_word(home + 4);
   register_exit_006c4a50(finish_server_effect_pool_005adeb0);
 }
 
 void __cdecl cpp_initializer_005adec0() {
   recording_word(effect_free_cell_00e7c120) =
-      reinterpret_cast<std::uintptr_t>(effect_free_head_00e7a6f8);
+      nr::platform::ptr_to_u32(effect_free_head_00e7a6f8);
 }
 
 // Server 005AE0E0..005AE163. Save the next node before dropping voice

@@ -53,16 +53,24 @@ success __cdecl rtsBegin(const char* command, void* handle, bool memory) {
                 }
             } else if (byte == '"') {
                 if (separated) {
+#ifndef _WIN32
+                    frame.arguments[count] = const_cast<char*>(token);
+#else
                     auto* slot = reinterpret_cast<char* volatile*>(reinterpret_cast<std::uintptr_t>(&frame) + 4 + count * 4u);
                     *slot = const_cast<char*>(token);
+#endif
                     ++count;
                     separated = false;
                     quoted = true;
                 } else quoted = !quoted;
             } else {
                 if (separated) {
+#ifndef _WIN32
+                    frame.arguments[count] = const_cast<char*>(token);
+#else
                     auto* slot = reinterpret_cast<char* volatile*>(reinterpret_cast<std::uintptr_t>(&frame) + 4 + count * 4u);
                     *slot = const_cast<char*>(token);
+#endif
                     ++count;
                     separated = false;
                 }
@@ -92,7 +100,11 @@ success __cdecl rtsBegin(const char* command, void* handle, bool memory) {
     }
     if (rts_runtime_error_begin_10004cd0() == 0) return static_cast<success>(0);
     if (rts_runtime_file_begin_10005b60() != 0) {
+#ifndef _WIN32
+        const auto argument = static_cast<std::uint32_t>(memory ? 1u : 0u);
+#else
         const auto argument = *reinterpret_cast<volatile std::uint32_t*>(&memory);
+#endif
         if (rts_runtime_memory_begin_1000c3c0(argument) != 0) {
             nr::physics::rts_ProfileManager_Begin();
             rts_runtime_handle_1004ea44 = static_cast<void* volatile&>(handle);

@@ -1,5 +1,9 @@
 #pragma once
 #include "../platform/msvc_alias.h"
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#include <type_traits>
+#endif
 
 #include <cstdint>
 #include <cstddef>
@@ -14,8 +18,53 @@ namespace nr2003 {
 namespace core {
 
 #pragma pack(push, 1)
+#ifndef _WIN32
+template<class T>
+struct ProfilePtr32 {
+    std::uint32_t token;
+    T get() const volatile {
+        return nr::platform::u32_to_ptr<std::remove_pointer_t<T>>(token);
+    }
+    ProfilePtr32& operator=(T ptr) {
+        token = nr::platform::ptr_to_u32(ptr);
+        return *this;
+    }
+    void operator=(T ptr) volatile {
+        token = nr::platform::ptr_to_u32(ptr);
+    }
+    ProfilePtr32& operator=(std::nullptr_t) {
+        token = 0u;
+        return *this;
+    }
+    void operator=(std::nullptr_t) volatile {
+        token = 0u;
+    }
+    operator T() const { return get(); }
+    operator T() const volatile { return get(); }
+    explicit operator bool() const volatile { return get() != nullptr; }
+    template<class U = std::remove_pointer_t<T>, std::enable_if_t<!std::is_void_v<U>, int> = 0>
+    U& operator*() const volatile { return *get(); }
+    template<class U = std::remove_pointer_t<T>, std::enable_if_t<!std::is_void_v<U>, int> = 0>
+    U& operator[](std::size_t index) const volatile { return get()[index]; }
+    bool operator==(T other) const volatile { return get() == other; }
+    bool operator!=(T other) const volatile { return get() != other; }
+    bool operator==(std::nullptr_t) const volatile { return get() == nullptr; }
+    bool operator!=(std::nullptr_t) const volatile { return get() != nullptr; }
+};
+using ProfileTablePtr32 = ProfilePtr32<void**>;
+template<class T>
+using ProfileFieldPtr = std::conditional_t<std::is_pointer_v<T>, ProfilePtr32<T>, T>;
+#else
+template<class T>
+using ProfileFieldPtr = T;
+#endif
+
 struct SeriesProfileValue {
+#ifndef _WIN32
+    ProfileTablePtr32 table;
+#else
     void** table;
+#endif
     std::uint8_t unknown_04[0x1E];
 
     void __thiscall initialize_005cfcc6(std::int32_t file_id, const char* section,
@@ -46,7 +95,7 @@ struct SeriesProfileValue {
 
 struct SeriesNameProfile {
     SeriesProfileValue value;
-    char* destination;
+    ProfileFieldPtr<char*> destination;
     char default_value[0x20];
     char current_value[0x20];
 
@@ -55,7 +104,7 @@ struct SeriesNameProfile {
 
 struct SeriesIntegerProfile {
     SeriesProfileValue value;
-    std::uint32_t* destination;
+    ProfileFieldPtr<std::uint32_t*> destination;
     std::uint32_t default_value;
     std::uint32_t current_value;
 

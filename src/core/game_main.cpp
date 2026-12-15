@@ -72,7 +72,7 @@ std::uint32_t __cdecl game_main_0043e5a0(std::int32_t count, char** arguments) {
                 freeze = true;
             }
             if (count > 1) {
-                const auto* values = state.arguments;
+                char* const* values = state.arguments;
                 for (std::int32_t i = 0; i < count; ++i) {
                     if (matches_flag(values[i], game_text_0072c50c)) {
                         freeze = true;

@@ -18,11 +18,34 @@ struct StartupTreeNode {
   volatile std::uint8_t color;
   volatile std::uint8_t is_nil;
 };
+#ifndef _WIN32
+struct StartupTreeNodePtr32 {
+  volatile std::uint32_t token;
+  StartupTreeNode *get() const {
+    return nr::platform::u32_to_ptr<StartupTreeNode>(token);
+  }
+  operator StartupTreeNode *() const { return get(); }
+  StartupTreeNode *operator->() const { return get(); }
+  StartupTreeNodePtr32 &operator=(StartupTreeNode *ptr) {
+    token = nr::platform::ptr_to_u32(ptr);
+    return *this;
+  }
+  StartupTreeNodePtr32 &operator=(std::nullptr_t) {
+    token = 0u;
+    return *this;
+  }
+};
+#endif
 struct StartupTree {
   volatile std::uint8_t allocator;
   volatile std::uint8_t compare;
+#ifndef _WIN32
+  StartupTreeNodePtr32 head;
+  StartupTreeNodePtr32 nil;
+#else
   StartupTreeNode *volatile head;
   StartupTreeNode *volatile nil;
+#endif
   volatile std::uint8_t allow_duplicates;
   volatile std::uint32_t size;
 };
@@ -67,14 +90,14 @@ void construct_startup_tree(StartupTree &tree, std::uint32_t entry_ecx) {
   nil->is_nil = 1;
   tree.nil->left = nullptr;
   tree.nil->right = nullptr;
-  auto *const root = tree.nil;
+  StartupTreeNode *const root = tree.nil;
   auto *const head = allocate_startup_tree_node();
   head->parent = root;
   head->color = 0;
   head->is_nil = 0;
   tree.head = head;
   head->left = head;
-  auto *const published_head = tree.head;
+  StartupTreeNode *const published_head = tree.head;
   published_head->right = published_head;
   tree.size = 0;
 }
@@ -159,7 +182,7 @@ StartupTreeNode *volatile &startup_tree_child(StartupTreeNode *node) {
 template <bool TestLeft = true>
 void replace_startup_tree_link(StartupTree &tree, StartupTreeNode *node,
                                StartupTreeNode *replacement) {
-  auto *const head = tree.head;
+  StartupTreeNode *const head = tree.head;
   if (head->parent == node) {
     head->parent = replacement;
   } else {
@@ -220,7 +243,7 @@ bool repair_startup_tree_branch(StartupTree &tree, StartupTreeNode *node,
 }
 
 void fix_startup_tree_erase(StartupTree &tree, StartupTreeNode *node) {
-  auto *head = tree.head;
+  StartupTreeNode *head = tree.head;
   while (head->parent != node && node->color == 1) {
     auto *const parent = node->parent;
     auto *const left = parent->left;
@@ -241,7 +264,7 @@ StartupTreeNode *erase_startup_tree_node(StartupTree &tree,
                                          StartupTreeNode *node) {
   auto *const next = startup_tree_successor(node);
   auto *const left = node->left;
-  auto *const nil = tree.nil;
+  StartupTreeNode *const nil = tree.nil;
   auto *successor = node;
   StartupTreeNode *replacement;
   if (left == nil) {
@@ -258,7 +281,7 @@ StartupTreeNode *erase_startup_tree_node(StartupTree &tree,
   if (successor == node) {
     replacement->parent = node->parent;
     replace_startup_tree_link(tree, node, replacement);
-    auto *head = tree.head;
+    StartupTreeNode *head = tree.head;
     if (head->left == node) {
       auto *const right = node->right;
       head->left = right == tree.nil
@@ -301,12 +324,12 @@ void __cdecl CRT_IMAGE(finish_startup_tree_0064e0c0,
                        finish_startup_tree_0064dbd0)() {
   auto &tree = *std::launder(reinterpret_cast<StartupTree *>(
       startup_zero_storage<startup_tree_home>()));
-  auto *const end = tree.head;
+  StartupTreeNode *const end = tree.head;
   const auto count = tree.size;
   auto *first = end->left;
   if (count != 0) {
     clear_startup_tree_subtree(tree, end->parent);
-    auto *head = tree.head;
+    StartupTreeNode *head = tree.head;
     head->parent = tree.nil;
     head = tree.head;
     tree.size = 0;
@@ -323,7 +346,7 @@ void __cdecl CRT_IMAGE(finish_startup_tree_0064e0c0,
     }
   }
   startup_tree_heap::delete_no_track_object_00401cf0(tree.head);
-  auto *const nil = tree.nil;
+  StartupTreeNode *const nil = tree.nil;
   tree.head = nullptr;
   tree.size = 0;
   startup_tree_heap::delete_no_track_object_00401cf0(nil);

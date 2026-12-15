@@ -27,14 +27,14 @@ inline void initialize_profile_fields(SeriesProfileValue& value, void** table) {
 
 #pragma pack(push, 1)
 struct ProfileStartupWords {
-    const void* volatile table;
+    volatile ProfileFieldPtr<const void*> table;
     std::int32_t file_id;
-    const char* volatile section;
-    const char* volatile key;
-    const char* volatile description;
+    volatile ProfileFieldPtr<const char*> section;
+    volatile ProfileFieldPtr<const char*> key;
+    volatile ProfileFieldPtr<const char*> description;
     std::int32_t save_option, default_save_option;
     volatile std::uint8_t found_in_file, found_on_command_line;
-    SeriesProfileValue* volatile next;
+    volatile ProfileFieldPtr<SeriesProfileValue*> next;
 };
 #pragma pack(pop)
 NR_ASSERT_LAYOUT_32((sizeof(ProfileStartupWords) == sizeof(SeriesProfileValue)), "");
@@ -46,7 +46,7 @@ inline constexpr std::size_t race_profile_string_size = 257;
 template<std::size_t Length>
 struct BoundedStringProfile {
     SeriesProfileValue value;
-    char* destination;
+    ProfileFieldPtr<char*> destination;
     char default_value[Length], current_value[Length];
 };
 #pragma pack(pop)

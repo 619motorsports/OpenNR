@@ -6,7 +6,7 @@ namespace nr::physics {
 #pragma pack(push, 1)
 struct TrackModelNameProfile {
     nr2003::core::SeriesProfileValue value;
-    char* volatile destination;
+    volatile nr2003::core::ProfileFieldPtr<char*> destination;
     char default_value[64];
     char current_value[64];
 };

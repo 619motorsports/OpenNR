@@ -86,9 +86,36 @@ void* __cdecl construct_double_body(void* record,volatile U* frame) {
 }
 // Main 004F6560, 616 bytes. B=S-24 keeps the native init packet above helpers.
 void* __fastcall construct_protected_double_record_004f6560(void* record) {
+#ifndef _WIN32
+    auto* pool = &network::protected_double_pool_00f6f108;
+    if (!*static_cast<volatile std::uint8_t*>(&network::protected_double_ready_00f7212b)) {
+        network::lp64_protected_pool::init(pool, network::protected_double_storage_00f6f118, 0x1800, 5, 8);
+        *static_cast<volatile std::uint8_t*>(&network::protected_double_ready_00f7212b) = 1;
+        auto* mask = reinterpret_cast<volatile U*>(network::protected_double_mask_00f72120);
+        mask[0] = static_cast<U>(rdtsc_005cfcfc());
+        mask[1] = static_cast<U>(rdtsc_005cfcfc());
+    }
+    auto* key = network::lp64_protected_pool::alloc(pool);
+    auto* encoded = network::lp64_protected_pool::alloc(pool);
+    auto* check = network::lp64_protected_pool::alloc(pool);
+    auto* rec = reinterpret_cast<volatile U*>(record);
+    rec[2] = nr::platform::ptr_to_u32(key);
+    rec[0] = nr::platform::ptr_to_u32(encoded);
+    rec[1] = nr::platform::ptr_to_u32(check);
+    key[0] = static_cast<U>(rdtsc_005cfcfc());
+    key[1] = static_cast<U>(rdtsc_005cfcfc());
+    encoded[0] = key[0];
+    encoded[1] = key[1];
+    auto* mask = reinterpret_cast<const volatile U*>(network::protected_double_mask_00f72120);
+    check[0] = encoded[0] ^ mask[0];
+    check[1] = encoded[1] ^ mask[1];
+    network::initialize_protected_lock_005f5870(static_cast<std::uint8_t*>(record) + 12, 0x20u);
+    return record;
+#else
     volatile U scratch[4] = {};
     void* lock_ptr = construct_double_body(record, scratch + 3);
     network::initialize_protected_lock_005f5870(lock_ptr, 0x20u);
     return record;
+#endif
 }
 }

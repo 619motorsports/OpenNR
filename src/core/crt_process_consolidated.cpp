@@ -33,7 +33,7 @@ __declspec(noinline) void __cdecl crt_run_initializers_006c7a92() {
     if (optional) optional();
     crt_run_table_006c7bb6(crt_c_initializers_0071e7b4, crt_c_initializers_0071e7b4 + 6);
     auto* const begin = crt_cpp_initializers_0071b000;
-    crt_run_table_006c7bb6(begin, begin + 0x37b0u / sizeof(ExitFunction));
+    crt_run_table_006c7bb6(begin, begin + 0x37b0u / 4u);
 }
 
 }

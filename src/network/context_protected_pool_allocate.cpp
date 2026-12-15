@@ -10,6 +10,9 @@ namespace nr2003::network {
 
 // Main 004F6900, 156 bytes. Reload the bucket base at each native access epoch.
 __declspec(noinline) std::uint32_t* __fastcall allocate_protected_cell_004f6900(ProtectedPool* pool) {
+#ifndef _WIN32
+    return lp64_protected_pool::alloc(pool);
+#else
     using U=std::uint32_t;
     auto* state=static_cast<volatile ProtectedPool*>(pool);
     U index=0,offset=0;
@@ -40,6 +43,7 @@ __declspec(noinline) std::uint32_t* __fastcall allocate_protected_cell_004f6900(
         ++index;offset+=12u;
     } while(static_cast<std::int32_t>(index)<count);
     return nullptr;
+#endif
 }
 
 }

@@ -60,8 +60,13 @@ __forceinline Word dispatch_file_operation(const volatile Word* homes) {
 } // namespace
 
 // 10006360, fileSetFailedLoadCallback. The raw provider stores the pointer bits.
-Word __cdecl rts_file_set_failed_callback_10006360(Word) {
+Word __cdecl rts_file_set_failed_callback_10006360(Word callback) {
+#ifndef _WIN32
+    volatile Word homes[1] = {callback};
+#else
+    (void)callback;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         NR_RTS_MUSTTAIL return rts_directory_raw_10006330(homes[0]);
     }
@@ -69,18 +74,33 @@ Word __cdecl rts_file_set_failed_callback_10006360(Word) {
 }
 
 // 100063D0, fileGetFailedLoadCallback.
-Word __cdecl rts_file_get_failed_callback_100063d0(RtsFailedLoadCallback*) {
+Word __cdecl rts_file_get_failed_callback_100063d0(RtsFailedLoadCallback* output) {
+#ifndef _WIN32
+    if (direct_file_operation()) {
+        return rts_file_get_failed_callback_direct_10006340(output);
+    }
+    volatile Word homes[1] = {nr::physics::rts_ptr_to_u32(output)};
+    return dispatch_file_operation_enabled() ? dispatch_file_operation<5>(homes) : 0;
+#else
+    (void)output;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         NR_RTS_MUSTTAIL return rts_file_get_failed_callback_direct_10006340(
             reinterpret_cast<RtsFailedLoadCallback*>(homes[0]));
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<5>(homes) : 0;
+#endif
 }
 
 // 10006440, fileOpenModify. The native 10005A60 bridge selects mode 2.
-Word __cdecl rts_file_open_modify_10006440(Word, Word) {
+Word __cdecl rts_file_open_modify_10006440(Word output, Word name_arg) {
+#ifndef _WIN32
+    volatile Word homes[2] = {output, name_arg};
+#else
+    (void)output;
+    (void)name_arg;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         const auto name = homes[1];
         NR_RTS_MUSTTAIL return rts_directory_raw_10005a60(homes[0], name);
@@ -89,18 +109,34 @@ Word __cdecl rts_file_open_modify_10006440(Word, Word) {
 }
 
 // 100064C0, fileOpenRead.
-Word __cdecl rts_file_open_raw_100064c0(void**, const char*) {
+Word __cdecl rts_file_open_raw_100064c0(void** output, const char* name_arg) {
+#ifndef _WIN32
+    if (direct_file_operation()) {
+        return rts_file_open_direct_10005a70(output, name_arg);
+    }
+    volatile Word homes[2] = {nr::physics::rts_ptr_to_u32(output), nr::physics::rts_ptr_to_u32(name_arg)};
+    return dispatch_file_operation_enabled() ? dispatch_file_operation<20, true>(homes) : 0;
+#else
+    (void)output;
+    (void)name_arg;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         const auto* name = reinterpret_cast<const char*>(homes[1]);
         NR_RTS_MUSTTAIL return rts_file_open_direct_10005a70(reinterpret_cast<void**>(homes[0]), name);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<20, true>(homes) : 0;
+#endif
 }
 
 // 10006540, fileOpenAppend. The native 10005A80 bridge selects mode 8.
-Word __cdecl rts_file_open_append_10006540(Word, Word) {
+Word __cdecl rts_file_open_append_10006540(Word output, Word name_arg) {
+#ifndef _WIN32
+    volatile Word homes[2] = {output, name_arg};
+#else
+    (void)output;
+    (void)name_arg;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         const auto name = homes[1];
         NR_RTS_MUSTTAIL return rts_directory_raw_10005a80(homes[0], name);

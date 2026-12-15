@@ -168,11 +168,11 @@ __ZN6nr20034core17track_convert_abi6adjustEPvjjjjPfS3_:
 .p2align 2
 __ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj:
     b __ZN6nr20036server35track_boundary_nonnegative_005190e0EPN2nr7physics13TrackBoundaryEffff
-/* nr2003::core::SeriesProfileValue::destroy_005cfcd2() -> destroy_single_stream_100134d0 */
+/* nr2003::core::SeriesProfileValue::destroy_005cfcd2() -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl __ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev
 .p2align 2
 __ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev:
-    b _destroy_single_stream_100134d0
+    b __ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 /* nr2003::core::SeriesProfileValue::initialize_005cfcc6(int, char const*, char const*, char const*, int, int) -> ProfileValue::Initialize(int, char const*, char const*, char const*, ProfileValue::SaveOption, ProfileValue::SaveOption) */
 .globl __ZN6nr20034core18SeriesProfileValue19initialize_005cfcc6EiPKcS3_S3_ii
 .p2align 2
@@ -203,11 +203,11 @@ __ZN6nr20034core18stall_lane_segmentEPN2nr7physics10PitLaneMapEi:
 .p2align 2
 __ZN6nr20034core19pacing_forward_wrapEjj:
     b __ZN6nr20034core32track_pair_forward_wrap_00516daaEjj
-/* nr2003::core::single_base_destroy(nr2003::core::SeriesProfileValue*) -> destroy_single_stream_100134d0 */
+/* nr2003::core::single_base_destroy(nr2003::core::SeriesProfileValue*) -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl __ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE
 .p2align 2
 __ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE:
-    b _destroy_single_stream_100134d0
+    b __ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 /* nr2003::core::vehicle_extended_abi::pit_lane_distance_00536210(nr::physics::PitLaneMap*, int) -> nr::physics::pit_lane_distance_00536210(void*, int) */
 .globl __ZN6nr20034core20vehicle_extended_abi26pit_lane_distance_00536210EPN2nr7physics10PitLaneMapEi
 .p2align 2
@@ -263,11 +263,11 @@ __ZN6nr20034core24single_base_uninitializeEPNS0_18SeriesProfileValueE:
 .p2align 2
 __ZN6nr20034core25main_auxiliary_sample_st0EPNS0_24VehicleAuxiliarySwitchesEjPKv:
     b __ZN6nr20034core24VehicleAuxiliarySwitches15sample_00520910EjPKv
-/* nr2003::core::construct_profile_005cfd02(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) -> construct_single_stream_10013470 */
+/* nr2003::core::construct_profile_005cfd02(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) -> nr::physics::rts_ProfileValue_construct(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) */
 .globl __ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii
 .p2align 2
 __ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii:
-    b _construct_single_stream_10013470
+    b __ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii
 /* nr2003::core::main_auxiliary_damage_scale_st0() -> nr::physics::get_damage_scale_00547ec0() */
 .globl __ZN6nr20034core31main_auxiliary_damage_scale_st0Ev
 .p2align 2
@@ -338,11 +338,11 @@ __ZN6nr20036server17track_convert_abi6adjustEPvjjjjPfS3_:
 .p2align 2
 __ZN6nr20036server17track_convert_abi8boundaryEPvjjjjj:
     b __ZN6nr20036server35track_boundary_nonnegative_005190e0EPN2nr7physics13TrackBoundaryEffff
-/* nr2003::server::destroy_profile_base(nr2003::core::SeriesProfileValue*) -> destroy_single_stream_100134d0 */
+/* nr2003::server::destroy_profile_base(nr2003::core::SeriesProfileValue*) -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl __ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE
 .p2align 2
 __ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE:
-    b _destroy_single_stream_100134d0
+    b __ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 /* nr2003::server::AuxiliarySetupWeights::set_weight_004f7530(unsigned int, unsigned int, unsigned int) -> nr2003::server::set_weight_body_004f7530(nr2003::server::AuxiliarySetupWeights*, unsigned int, unsigned int, unsigned int) */
 .globl __ZN6nr20036server21AuxiliarySetupWeights19set_weight_004f7530Ejjj
 .p2align 2
@@ -453,16 +453,6 @@ __ZN6nr20037network8grid_abi29cached_best_interval_005443f0EPNS0_16RecordedGridV
 .p2align 2
 __ZN6nr20037physics22contact_random_uniformEj:
     b __ZN6nr20034core23random_uniform_005f56b0Ej
-/* buffered_audio_stream_construct -> construct_single_stream_10013470 */
-.globl _buffered_audio_stream_construct
-.p2align 2
-_buffered_audio_stream_construct:
-    b _construct_single_stream_10013470
-/* buffered_audio_stream_destroy -> destroy_single_stream_100134d0 */
-.globl _buffered_audio_stream_destroy
-.p2align 2
-_buffered_audio_stream_destroy:
-    b _destroy_single_stream_100134d0
 /* car_profile_load_from_memory_005cf9d4 -> nr::physics::rts_profile_load_from_memory_10010bc0(int, char const*) */
 .globl _car_profile_load_from_memory_005cf9d4
 .p2align 2
@@ -478,16 +468,16 @@ _class_model_rts_file_change_dir:
 .p2align 2
 _class_model_rts_file_get_home_dir:
     b __Z14fileGetHomeDirv
-/* construct_player_defaults -> construct_single_stream_10013470 */
+/* construct_player_defaults -> nr::physics::rts_construct_default_set_10012820(nr::physics::RtsProfileDefaultSet*, void*) */
 .globl _construct_player_defaults
 .p2align 2
 _construct_player_defaults:
-    b _construct_single_stream_10013470
-/* destroy_player_defaults -> destroy_single_stream_100134d0 */
+    b __ZN2nr7physics34rts_construct_default_set_10012820EPNS0_20RtsProfileDefaultSetEPv
+/* destroy_player_defaults -> nr::physics::rts_destroy_default_set_10012840(nr::physics::RtsProfileDefaultSet*, void*) */
 .globl _destroy_player_defaults
 .p2align 2
 _destroy_player_defaults:
-    b _destroy_single_stream_100134d0
+    b __ZN2nr7physics32rts_destroy_default_set_10012840EPNS0_20RtsProfileDefaultSetEPv
 /* nr_cstring_main_equals_16 -> nr_cstring_server_equals_16 */
 .globl _nr_cstring_main_equals_16
 .p2align 2
@@ -663,41 +653,16 @@ _renderer_callback_release_005cfa22:
 .p2align 2
 _server_apply_summary_grid_words:
     b __ZN6nr20036server33apply_summary_grid_entry_00543240EPNS_7network16RecordedGridViewEPviidjjjj
-/* server_construct_profile_005cf812 -> construct_single_stream_10013470 */
+/* server_construct_profile_005cf812 -> nr::physics::rts_ProfileValue_construct(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) */
 .globl _server_construct_profile_005cf812
 .p2align 2
 _server_construct_profile_005cf812:
-    b _construct_single_stream_10013470
-/* server_get_active_window_import -> GetActiveWindow() */
-.globl _server_get_active_window_import
-.p2align 2
-_server_get_active_window_import:
-    b __Z15GetActiveWindowv
-/* server_get_desktop_window_import -> GetDesktopWindow() */
-.globl _server_get_desktop_window_import
-.p2align 2
-_server_get_desktop_window_import:
-    b __Z16GetDesktopWindowv
-/* server_get_parent_import -> GetParent(void*) */
-.globl _server_get_parent_import
-.p2align 2
-_server_get_parent_import:
-    b __Z9GetParentPv
-/* server_get_window_rect_import -> GetWindowRect(void*, RECT*) */
-.globl _server_get_window_rect_import
-.p2align 2
-_server_get_window_rect_import:
-    b __Z13GetWindowRectPvP4RECT
+    b __ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii
 /* server_pcm_rts_mem_free -> _memFree(void*) */
 .globl _server_pcm_rts_mem_free
 .p2align 2
 _server_pcm_rts_mem_free:
     b __Z8_memFreePv
-/* server_product_version_006e8670 -> productVersionString() */
-.globl _server_product_version_006e8670
-.p2align 2
-_server_product_version_006e8670:
-    b __Z20productVersionStringv
 /* server_read_lane_race_flags -> nr2003::server::read_lane_race_flags_0053d100(nr2003::server::StartupTrackRules const*, unsigned char*, unsigned int) */
 .globl _server_read_lane_race_flags
 .p2align 2
@@ -723,11 +688,11 @@ _server_result_lap_count:
 .p2align 2
 _server_result_test_slow_range:
     b __ZN6nr20036server24test_slow_range_00536470EPNS0_19TrackRangeDirectoryEPKvi
-/* server_season_destroy_005cf7e2 -> destroy_single_stream_100134d0 */
+/* server_season_destroy_005cf7e2 -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl _server_season_destroy_005cf7e2
 .p2align 2
 _server_season_destroy_005cf7e2:
-    b _destroy_single_stream_100134d0
+    b __ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 /* server_season_initialize_005cf7d6 -> ProfileValue::Initialize(int, char const*, char const*, char const*, ProfileValue::SaveOption, ProfileValue::SaveOption) */
 .globl _server_season_initialize_005cf7d6
 .p2align 2
@@ -738,41 +703,6 @@ _server_season_initialize_005cf7d6:
 .p2align 2
 _server_season_uninitialize_005cf7d0:
     b __ZN12ProfileValue12UninitializeEv
-/* server_set_window_pos_import -> SetWindowPos(void*, void*, int, int, int, int, unsigned int) */
-.globl _server_set_window_pos_import
-.p2align 2
-_server_set_window_pos_import:
-    b __Z12SetWindowPosPvS_iiiij
-/* server_show_window_import -> ShowWindow(void*, int) */
-.globl _server_show_window_import
-.p2align 2
-_server_show_window_import:
-    b __Z10ShowWindowPvi
-/* server_stream_construct_006e862c -> construct_single_stream_10013470 */
-.globl _server_stream_construct_006e862c
-.p2align 2
-_server_stream_construct_006e862c:
-    b _construct_single_stream_10013470
-/* server_stream_destroy_006e8628 -> destroy_single_stream_100134d0 */
-.globl _server_stream_destroy_006e8628
-.p2align 2
-_server_stream_destroy_006e8628:
-    b _destroy_single_stream_100134d0
-/* server_update_window_import -> UpdateWindow(void*) */
-.globl _server_update_window_import
-.p2align 2
-_server_update_window_import:
-    b __Z12UpdateWindowPv
-/* server_window_address_006e8544 -> rtsGetHandle() */
-.globl _server_window_address_006e8544
-.p2align 2
-_server_window_address_006e8544:
-    b __Z12rtsGetHandlev
-/* server_windows_version_006e8534 -> versionGetWindowsVersion() */
-.globl _server_windows_version_006e8534
-.p2align 2
-_server_windows_version_006e8534:
-    b __Z24versionGetWindowsVersionv
 /* state_read_track_range_00536170 -> nr2003::server::test_track_range_00536170(nr2003::server::TrackRangeDirectory*, void const*, int, void*) */
 .globl _state_read_track_range_00536170
 .p2align 2
@@ -1209,6 +1139,66 @@ _vs_raw_005f7c50:
 _vs_raw_006c4f81:
     b __ZN6nr20036server15format_006c4a91EPcPKcz
 
+
+/* IAT function-pointer slots (data, not trampolines) */
+.section __DATA,__const
+.globl _buffered_audio_stream_construct
+.p2align 3
+_buffered_audio_stream_construct:
+    .quad _construct_single_stream_10013470
+.globl _buffered_audio_stream_destroy
+.p2align 3
+_buffered_audio_stream_destroy:
+    .quad _destroy_single_stream_100134d0
+.globl _server_get_active_window_import
+.p2align 3
+_server_get_active_window_import:
+    .quad __Z15GetActiveWindowv
+.globl _server_get_desktop_window_import
+.p2align 3
+_server_get_desktop_window_import:
+    .quad __Z16GetDesktopWindowv
+.globl _server_get_parent_import
+.p2align 3
+_server_get_parent_import:
+    .quad __Z9GetParentPv
+.globl _server_get_window_rect_import
+.p2align 3
+_server_get_window_rect_import:
+    .quad __Z13GetWindowRectPvP4RECT
+.globl _server_product_version_006e8670
+.p2align 3
+_server_product_version_006e8670:
+    .quad __Z20productVersionStringv
+.globl _server_set_window_pos_import
+.p2align 3
+_server_set_window_pos_import:
+    .quad __Z12SetWindowPosPvS_iiiij
+.globl _server_show_window_import
+.p2align 3
+_server_show_window_import:
+    .quad __Z10ShowWindowPvi
+.globl _server_stream_construct_006e862c
+.p2align 3
+_server_stream_construct_006e862c:
+    .quad _construct_single_stream_10013470
+.globl _server_stream_destroy_006e8628
+.p2align 3
+_server_stream_destroy_006e8628:
+    .quad _destroy_single_stream_100134d0
+.globl _server_update_window_import
+.p2align 3
+_server_update_window_import:
+    .quad __Z12UpdateWindowPv
+.globl _server_window_address_006e8544
+.p2align 3
+_server_window_address_006e8544:
+    .quad __Z12rtsGetHandlev
+.globl _server_windows_version_006e8534
+.p2align 3
+_server_windows_version_006e8534:
+    .quad __Z24versionGetWindowsVersionv
+
 #elif defined(__x86_64__)
 .section .text.nr_unix_aliases,"ax",@progbits
 /* fileCreate(PapyFile**, char const*) -> nr::physics::rts_archive_create_report_10005c60(void**, char const*) */
@@ -1442,12 +1432,12 @@ _ZN6nr20034core17track_convert_abi6adjustEPvjjjjPfS3_:
 _ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj:
     jmp _ZN6nr20036server35track_boundary_nonnegative_005190e0EPN2nr7physics13TrackBoundaryEffff@PLT
 .size _ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj, .-_ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj
-/* nr2003::core::SeriesProfileValue::destroy_005cfcd2() -> destroy_single_stream_100134d0 */
+/* nr2003::core::SeriesProfileValue::destroy_005cfcd2() -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev
 .type _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev, @function
 .p2align 4
 _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev:
-    jmp destroy_single_stream_100134d0@PLT
+    jmp _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev@PLT
 .size _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev, .-_ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev
 /* nr2003::core::SeriesProfileValue::initialize_005cfcc6(int, char const*, char const*, char const*, int, int) -> ProfileValue::Initialize(int, char const*, char const*, char const*, ProfileValue::SaveOption, ProfileValue::SaveOption) */
 .globl _ZN6nr20034core18SeriesProfileValue19initialize_005cfcc6EiPKcS3_S3_ii
@@ -1491,12 +1481,12 @@ _ZN6nr20034core18stall_lane_segmentEPN2nr7physics10PitLaneMapEi:
 _ZN6nr20034core19pacing_forward_wrapEjj:
     jmp _ZN6nr20034core32track_pair_forward_wrap_00516daaEjj@PLT
 .size _ZN6nr20034core19pacing_forward_wrapEjj, .-_ZN6nr20034core19pacing_forward_wrapEjj
-/* nr2003::core::single_base_destroy(nr2003::core::SeriesProfileValue*) -> destroy_single_stream_100134d0 */
+/* nr2003::core::single_base_destroy(nr2003::core::SeriesProfileValue*) -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl _ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE
 .type _ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE, @function
 .p2align 4
 _ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE:
-    jmp destroy_single_stream_100134d0@PLT
+    jmp _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev@PLT
 .size _ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE, .-_ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE
 /* nr2003::core::vehicle_extended_abi::pit_lane_distance_00536210(nr::physics::PitLaneMap*, int) -> nr::physics::pit_lane_distance_00536210(void*, int) */
 .globl _ZN6nr20034core20vehicle_extended_abi26pit_lane_distance_00536210EPN2nr7physics10PitLaneMapEi
@@ -1575,12 +1565,12 @@ _ZN6nr20034core24single_base_uninitializeEPNS0_18SeriesProfileValueE:
 _ZN6nr20034core25main_auxiliary_sample_st0EPNS0_24VehicleAuxiliarySwitchesEjPKv:
     jmp _ZN6nr20034core24VehicleAuxiliarySwitches15sample_00520910EjPKv@PLT
 .size _ZN6nr20034core25main_auxiliary_sample_st0EPNS0_24VehicleAuxiliarySwitchesEjPKv, .-_ZN6nr20034core25main_auxiliary_sample_st0EPNS0_24VehicleAuxiliarySwitchesEjPKv
-/* nr2003::core::construct_profile_005cfd02(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) -> construct_single_stream_10013470 */
+/* nr2003::core::construct_profile_005cfd02(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) -> nr::physics::rts_ProfileValue_construct(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) */
 .globl _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii
 .type _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii, @function
 .p2align 4
 _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii:
-    jmp construct_single_stream_10013470@PLT
+    jmp _ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii@PLT
 .size _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii, .-_ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii
 /* nr2003::core::main_auxiliary_damage_scale_st0() -> nr::physics::get_damage_scale_00547ec0() */
 .globl _ZN6nr20034core31main_auxiliary_damage_scale_st0Ev
@@ -1680,12 +1670,12 @@ _ZN6nr20036server17track_convert_abi6adjustEPvjjjjPfS3_:
 _ZN6nr20036server17track_convert_abi8boundaryEPvjjjjj:
     jmp _ZN6nr20036server35track_boundary_nonnegative_005190e0EPN2nr7physics13TrackBoundaryEffff@PLT
 .size _ZN6nr20036server17track_convert_abi8boundaryEPvjjjjj, .-_ZN6nr20036server17track_convert_abi8boundaryEPvjjjjj
-/* nr2003::server::destroy_profile_base(nr2003::core::SeriesProfileValue*) -> destroy_single_stream_100134d0 */
+/* nr2003::server::destroy_profile_base(nr2003::core::SeriesProfileValue*) -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl _ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE
 .type _ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE, @function
 .p2align 4
 _ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE:
-    jmp destroy_single_stream_100134d0@PLT
+    jmp _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev@PLT
 .size _ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE, .-_ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE
 /* nr2003::server::AuxiliarySetupWeights::set_weight_004f7530(unsigned int, unsigned int, unsigned int) -> nr2003::server::set_weight_body_004f7530(nr2003::server::AuxiliarySetupWeights*, unsigned int, unsigned int, unsigned int) */
 .globl _ZN6nr20036server21AuxiliarySetupWeights19set_weight_004f7530Ejjj
@@ -1841,20 +1831,6 @@ _ZN6nr20037network8grid_abi29cached_best_interval_005443f0EPNS0_16RecordedGridVi
 _ZN6nr20037physics22contact_random_uniformEj:
     jmp _ZN6nr20034core23random_uniform_005f56b0Ej@PLT
 .size _ZN6nr20037physics22contact_random_uniformEj, .-_ZN6nr20037physics22contact_random_uniformEj
-/* buffered_audio_stream_construct -> construct_single_stream_10013470 */
-.globl buffered_audio_stream_construct
-.type buffered_audio_stream_construct, @function
-.p2align 4
-buffered_audio_stream_construct:
-    jmp construct_single_stream_10013470@PLT
-.size buffered_audio_stream_construct, .-buffered_audio_stream_construct
-/* buffered_audio_stream_destroy -> destroy_single_stream_100134d0 */
-.globl buffered_audio_stream_destroy
-.type buffered_audio_stream_destroy, @function
-.p2align 4
-buffered_audio_stream_destroy:
-    jmp destroy_single_stream_100134d0@PLT
-.size buffered_audio_stream_destroy, .-buffered_audio_stream_destroy
 /* car_profile_load_from_memory_005cf9d4 -> nr::physics::rts_profile_load_from_memory_10010bc0(int, char const*) */
 .globl car_profile_load_from_memory_005cf9d4
 .type car_profile_load_from_memory_005cf9d4, @function
@@ -1876,19 +1852,19 @@ class_model_rts_file_change_dir:
 class_model_rts_file_get_home_dir:
     jmp _Z14fileGetHomeDirv@PLT
 .size class_model_rts_file_get_home_dir, .-class_model_rts_file_get_home_dir
-/* construct_player_defaults -> construct_single_stream_10013470 */
+/* construct_player_defaults -> nr::physics::rts_construct_default_set_10012820(nr::physics::RtsProfileDefaultSet*, void*) */
 .globl construct_player_defaults
 .type construct_player_defaults, @function
 .p2align 4
 construct_player_defaults:
-    jmp construct_single_stream_10013470@PLT
+    jmp _ZN2nr7physics34rts_construct_default_set_10012820EPNS0_20RtsProfileDefaultSetEPv@PLT
 .size construct_player_defaults, .-construct_player_defaults
-/* destroy_player_defaults -> destroy_single_stream_100134d0 */
+/* destroy_player_defaults -> nr::physics::rts_destroy_default_set_10012840(nr::physics::RtsProfileDefaultSet*, void*) */
 .globl destroy_player_defaults
 .type destroy_player_defaults, @function
 .p2align 4
 destroy_player_defaults:
-    jmp destroy_single_stream_100134d0@PLT
+    jmp _ZN2nr7physics32rts_destroy_default_set_10012840EPNS0_20RtsProfileDefaultSetEPv@PLT
 .size destroy_player_defaults, .-destroy_player_defaults
 /* nr_cstring_main_equals_16 -> nr_cstring_server_equals_16 */
 .globl nr_cstring_main_equals_16
@@ -2135,41 +2111,13 @@ renderer_callback_release_005cfa22:
 server_apply_summary_grid_words:
     jmp _ZN6nr20036server33apply_summary_grid_entry_00543240EPNS_7network16RecordedGridViewEPviidjjjj@PLT
 .size server_apply_summary_grid_words, .-server_apply_summary_grid_words
-/* server_construct_profile_005cf812 -> construct_single_stream_10013470 */
+/* server_construct_profile_005cf812 -> nr::physics::rts_ProfileValue_construct(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) */
 .globl server_construct_profile_005cf812
 .type server_construct_profile_005cf812, @function
 .p2align 4
 server_construct_profile_005cf812:
-    jmp construct_single_stream_10013470@PLT
+    jmp _ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii@PLT
 .size server_construct_profile_005cf812, .-server_construct_profile_005cf812
-/* server_get_active_window_import -> GetActiveWindow() */
-.globl server_get_active_window_import
-.type server_get_active_window_import, @function
-.p2align 4
-server_get_active_window_import:
-    jmp _Z15GetActiveWindowv@PLT
-.size server_get_active_window_import, .-server_get_active_window_import
-/* server_get_desktop_window_import -> GetDesktopWindow() */
-.globl server_get_desktop_window_import
-.type server_get_desktop_window_import, @function
-.p2align 4
-server_get_desktop_window_import:
-    jmp _Z16GetDesktopWindowv@PLT
-.size server_get_desktop_window_import, .-server_get_desktop_window_import
-/* server_get_parent_import -> GetParent(void*) */
-.globl server_get_parent_import
-.type server_get_parent_import, @function
-.p2align 4
-server_get_parent_import:
-    jmp _Z9GetParentPv@PLT
-.size server_get_parent_import, .-server_get_parent_import
-/* server_get_window_rect_import -> GetWindowRect(void*, RECT*) */
-.globl server_get_window_rect_import
-.type server_get_window_rect_import, @function
-.p2align 4
-server_get_window_rect_import:
-    jmp _Z13GetWindowRectPvP4RECT@PLT
-.size server_get_window_rect_import, .-server_get_window_rect_import
 /* server_pcm_rts_mem_free -> _memFree(void*) */
 .globl server_pcm_rts_mem_free
 .type server_pcm_rts_mem_free, @function
@@ -2177,13 +2125,6 @@ server_get_window_rect_import:
 server_pcm_rts_mem_free:
     jmp _Z8_memFreePv@PLT
 .size server_pcm_rts_mem_free, .-server_pcm_rts_mem_free
-/* server_product_version_006e8670 -> productVersionString() */
-.globl server_product_version_006e8670
-.type server_product_version_006e8670, @function
-.p2align 4
-server_product_version_006e8670:
-    jmp _Z20productVersionStringv@PLT
-.size server_product_version_006e8670, .-server_product_version_006e8670
 /* server_read_lane_race_flags -> nr2003::server::read_lane_race_flags_0053d100(nr2003::server::StartupTrackRules const*, unsigned char*, unsigned int) */
 .globl server_read_lane_race_flags
 .type server_read_lane_race_flags, @function
@@ -2219,12 +2160,12 @@ server_result_lap_count:
 server_result_test_slow_range:
     jmp _ZN6nr20036server24test_slow_range_00536470EPNS0_19TrackRangeDirectoryEPKvi@PLT
 .size server_result_test_slow_range, .-server_result_test_slow_range
-/* server_season_destroy_005cf7e2 -> destroy_single_stream_100134d0 */
+/* server_season_destroy_005cf7e2 -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl server_season_destroy_005cf7e2
 .type server_season_destroy_005cf7e2, @function
 .p2align 4
 server_season_destroy_005cf7e2:
-    jmp destroy_single_stream_100134d0@PLT
+    jmp _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev@PLT
 .size server_season_destroy_005cf7e2, .-server_season_destroy_005cf7e2
 /* server_season_initialize_005cf7d6 -> ProfileValue::Initialize(int, char const*, char const*, char const*, ProfileValue::SaveOption, ProfileValue::SaveOption) */
 .globl server_season_initialize_005cf7d6
@@ -2240,55 +2181,6 @@ server_season_initialize_005cf7d6:
 server_season_uninitialize_005cf7d0:
     jmp _ZN12ProfileValue12UninitializeEv@PLT
 .size server_season_uninitialize_005cf7d0, .-server_season_uninitialize_005cf7d0
-/* server_set_window_pos_import -> SetWindowPos(void*, void*, int, int, int, int, unsigned int) */
-.globl server_set_window_pos_import
-.type server_set_window_pos_import, @function
-.p2align 4
-server_set_window_pos_import:
-    jmp _Z12SetWindowPosPvS_iiiij@PLT
-.size server_set_window_pos_import, .-server_set_window_pos_import
-/* server_show_window_import -> ShowWindow(void*, int) */
-.globl server_show_window_import
-.type server_show_window_import, @function
-.p2align 4
-server_show_window_import:
-    jmp _Z10ShowWindowPvi@PLT
-.size server_show_window_import, .-server_show_window_import
-/* server_stream_construct_006e862c -> construct_single_stream_10013470 */
-.globl server_stream_construct_006e862c
-.type server_stream_construct_006e862c, @function
-.p2align 4
-server_stream_construct_006e862c:
-    jmp construct_single_stream_10013470@PLT
-.size server_stream_construct_006e862c, .-server_stream_construct_006e862c
-/* server_stream_destroy_006e8628 -> destroy_single_stream_100134d0 */
-.globl server_stream_destroy_006e8628
-.type server_stream_destroy_006e8628, @function
-.p2align 4
-server_stream_destroy_006e8628:
-    jmp destroy_single_stream_100134d0@PLT
-.size server_stream_destroy_006e8628, .-server_stream_destroy_006e8628
-/* server_update_window_import -> UpdateWindow(void*) */
-.globl server_update_window_import
-.type server_update_window_import, @function
-.p2align 4
-server_update_window_import:
-    jmp _Z12UpdateWindowPv@PLT
-.size server_update_window_import, .-server_update_window_import
-/* server_window_address_006e8544 -> rtsGetHandle() */
-.globl server_window_address_006e8544
-.type server_window_address_006e8544, @function
-.p2align 4
-server_window_address_006e8544:
-    jmp _Z12rtsGetHandlev@PLT
-.size server_window_address_006e8544, .-server_window_address_006e8544
-/* server_windows_version_006e8534 -> versionGetWindowsVersion() */
-.globl server_windows_version_006e8534
-.type server_windows_version_006e8534, @function
-.p2align 4
-server_windows_version_006e8534:
-    jmp _Z24versionGetWindowsVersionv@PLT
-.size server_windows_version_006e8534, .-server_windows_version_006e8534
 /* state_read_track_range_00536170 -> nr2003::server::test_track_range_00536170(nr2003::server::TrackRangeDirectory*, void const*, int, void*) */
 .globl state_read_track_range_00536170
 .type state_read_track_range_00536170, @function
@@ -2900,6 +2792,94 @@ vs_raw_006c4f81:
 .size vs_raw_006c4f81, .-vs_raw_006c4f81
 
 .section .note.GNU-stack,"",@progbits
+
+/* IAT function-pointer slots (data, not trampolines) */
+.section .data.rel.ro.nr_unix_iat,"aw",@progbits
+.globl buffered_audio_stream_construct
+.type buffered_audio_stream_construct, @object
+.p2align 3
+buffered_audio_stream_construct:
+    .quad construct_single_stream_10013470
+.size buffered_audio_stream_construct, 8
+.globl buffered_audio_stream_destroy
+.type buffered_audio_stream_destroy, @object
+.p2align 3
+buffered_audio_stream_destroy:
+    .quad destroy_single_stream_100134d0
+.size buffered_audio_stream_destroy, 8
+.globl server_get_active_window_import
+.type server_get_active_window_import, @object
+.p2align 3
+server_get_active_window_import:
+    .quad _Z15GetActiveWindowv
+.size server_get_active_window_import, 8
+.globl server_get_desktop_window_import
+.type server_get_desktop_window_import, @object
+.p2align 3
+server_get_desktop_window_import:
+    .quad _Z16GetDesktopWindowv
+.size server_get_desktop_window_import, 8
+.globl server_get_parent_import
+.type server_get_parent_import, @object
+.p2align 3
+server_get_parent_import:
+    .quad _Z9GetParentPv
+.size server_get_parent_import, 8
+.globl server_get_window_rect_import
+.type server_get_window_rect_import, @object
+.p2align 3
+server_get_window_rect_import:
+    .quad _Z13GetWindowRectPvP4RECT
+.size server_get_window_rect_import, 8
+.globl server_product_version_006e8670
+.type server_product_version_006e8670, @object
+.p2align 3
+server_product_version_006e8670:
+    .quad _Z20productVersionStringv
+.size server_product_version_006e8670, 8
+.globl server_set_window_pos_import
+.type server_set_window_pos_import, @object
+.p2align 3
+server_set_window_pos_import:
+    .quad _Z12SetWindowPosPvS_iiiij
+.size server_set_window_pos_import, 8
+.globl server_show_window_import
+.type server_show_window_import, @object
+.p2align 3
+server_show_window_import:
+    .quad _Z10ShowWindowPvi
+.size server_show_window_import, 8
+.globl server_stream_construct_006e862c
+.type server_stream_construct_006e862c, @object
+.p2align 3
+server_stream_construct_006e862c:
+    .quad construct_single_stream_10013470
+.size server_stream_construct_006e862c, 8
+.globl server_stream_destroy_006e8628
+.type server_stream_destroy_006e8628, @object
+.p2align 3
+server_stream_destroy_006e8628:
+    .quad destroy_single_stream_100134d0
+.size server_stream_destroy_006e8628, 8
+.globl server_update_window_import
+.type server_update_window_import, @object
+.p2align 3
+server_update_window_import:
+    .quad _Z12UpdateWindowPv
+.size server_update_window_import, 8
+.globl server_window_address_006e8544
+.type server_window_address_006e8544, @object
+.p2align 3
+server_window_address_006e8544:
+    .quad _Z12rtsGetHandlev
+.size server_window_address_006e8544, 8
+.globl server_windows_version_006e8534
+.type server_windows_version_006e8534, @object
+.p2align 3
+server_windows_version_006e8534:
+    .quad _Z24versionGetWindowsVersionv
+.size server_windows_version_006e8534, 8
+
 #elif defined(__aarch64__)
 .section .text.nr_unix_aliases,"ax",@progbits
 .globl _Z10fileCreatePP8PapyFilePKc
@@ -3104,7 +3084,7 @@ _ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj:
 .type _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev, @function
 .p2align 2
 _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev:
-    b destroy_single_stream_100134d0
+    b _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 .size _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev, .-_ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev
 .globl _ZN6nr20034core18SeriesProfileValue19initialize_005cfcc6EiPKcS3_S3_ii
 .type _ZN6nr20034core18SeriesProfileValue19initialize_005cfcc6EiPKcS3_S3_ii, @function
@@ -3146,7 +3126,7 @@ _ZN6nr20034core19pacing_forward_wrapEjj:
 .type _ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE, @function
 .p2align 2
 _ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE:
-    b destroy_single_stream_100134d0
+    b _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 .size _ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE, .-_ZN6nr20034core19single_base_destroyEPNS0_18SeriesProfileValueE
 .globl _ZN6nr20034core20vehicle_extended_abi26pit_lane_distance_00536210EPN2nr7physics10PitLaneMapEi
 .type _ZN6nr20034core20vehicle_extended_abi26pit_lane_distance_00536210EPN2nr7physics10PitLaneMapEi, @function
@@ -3218,7 +3198,7 @@ _ZN6nr20034core25main_auxiliary_sample_st0EPNS0_24VehicleAuxiliarySwitchesEjPKv:
 .type _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii, @function
 .p2align 2
 _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii:
-    b construct_single_stream_10013470
+    b _ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii
 .size _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii, .-_ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii
 .globl _ZN6nr20034core31main_auxiliary_damage_scale_st0Ev
 .type _ZN6nr20034core31main_auxiliary_damage_scale_st0Ev, @function
@@ -3308,7 +3288,7 @@ _ZN6nr20036server17track_convert_abi8boundaryEPvjjjjj:
 .type _ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE, @function
 .p2align 2
 _ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE:
-    b destroy_single_stream_100134d0
+    b _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 .size _ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE, .-_ZN6nr20036server20destroy_profile_baseEPNS_4core18SeriesProfileValueE
 .globl _ZN6nr20036server21AuxiliarySetupWeights19set_weight_004f7530Ejjj
 .type _ZN6nr20036server21AuxiliarySetupWeights19set_weight_004f7530Ejjj, @function
@@ -3442,18 +3422,6 @@ _ZN6nr20037network8grid_abi29cached_best_interval_005443f0EPNS0_16RecordedGridVi
 _ZN6nr20037physics22contact_random_uniformEj:
     b _ZN6nr20034core23random_uniform_005f56b0Ej
 .size _ZN6nr20037physics22contact_random_uniformEj, .-_ZN6nr20037physics22contact_random_uniformEj
-.globl buffered_audio_stream_construct
-.type buffered_audio_stream_construct, @function
-.p2align 2
-buffered_audio_stream_construct:
-    b construct_single_stream_10013470
-.size buffered_audio_stream_construct, .-buffered_audio_stream_construct
-.globl buffered_audio_stream_destroy
-.type buffered_audio_stream_destroy, @function
-.p2align 2
-buffered_audio_stream_destroy:
-    b destroy_single_stream_100134d0
-.size buffered_audio_stream_destroy, .-buffered_audio_stream_destroy
 .globl car_profile_load_from_memory_005cf9d4
 .type car_profile_load_from_memory_005cf9d4, @function
 .p2align 2
@@ -3476,13 +3444,13 @@ class_model_rts_file_get_home_dir:
 .type construct_player_defaults, @function
 .p2align 2
 construct_player_defaults:
-    b construct_single_stream_10013470
+    b _ZN2nr7physics34rts_construct_default_set_10012820EPNS0_20RtsProfileDefaultSetEPv
 .size construct_player_defaults, .-construct_player_defaults
 .globl destroy_player_defaults
 .type destroy_player_defaults, @function
 .p2align 2
 destroy_player_defaults:
-    b destroy_single_stream_100134d0
+    b _ZN2nr7physics32rts_destroy_default_set_10012840EPNS0_20RtsProfileDefaultSetEPv
 .size destroy_player_defaults, .-destroy_player_defaults
 .globl nr_cstring_main_equals_16
 .type nr_cstring_main_equals_16, @function
@@ -3698,44 +3666,14 @@ server_apply_summary_grid_words:
 .type server_construct_profile_005cf812, @function
 .p2align 2
 server_construct_profile_005cf812:
-    b construct_single_stream_10013470
+    b _ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii
 .size server_construct_profile_005cf812, .-server_construct_profile_005cf812
-.globl server_get_active_window_import
-.type server_get_active_window_import, @function
-.p2align 2
-server_get_active_window_import:
-    b _Z15GetActiveWindowv
-.size server_get_active_window_import, .-server_get_active_window_import
-.globl server_get_desktop_window_import
-.type server_get_desktop_window_import, @function
-.p2align 2
-server_get_desktop_window_import:
-    b _Z16GetDesktopWindowv
-.size server_get_desktop_window_import, .-server_get_desktop_window_import
-.globl server_get_parent_import
-.type server_get_parent_import, @function
-.p2align 2
-server_get_parent_import:
-    b _Z9GetParentPv
-.size server_get_parent_import, .-server_get_parent_import
-.globl server_get_window_rect_import
-.type server_get_window_rect_import, @function
-.p2align 2
-server_get_window_rect_import:
-    b _Z13GetWindowRectPvP4RECT
-.size server_get_window_rect_import, .-server_get_window_rect_import
 .globl server_pcm_rts_mem_free
 .type server_pcm_rts_mem_free, @function
 .p2align 2
 server_pcm_rts_mem_free:
     b _Z8_memFreePv
 .size server_pcm_rts_mem_free, .-server_pcm_rts_mem_free
-.globl server_product_version_006e8670
-.type server_product_version_006e8670, @function
-.p2align 2
-server_product_version_006e8670:
-    b _Z20productVersionStringv
-.size server_product_version_006e8670, .-server_product_version_006e8670
 .globl server_read_lane_race_flags
 .type server_read_lane_race_flags, @function
 .p2align 2
@@ -3770,7 +3708,7 @@ server_result_test_slow_range:
 .type server_season_destroy_005cf7e2, @function
 .p2align 2
 server_season_destroy_005cf7e2:
-    b destroy_single_stream_100134d0
+    b _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 .size server_season_destroy_005cf7e2, .-server_season_destroy_005cf7e2
 .globl server_season_initialize_005cf7d6
 .type server_season_initialize_005cf7d6, @function
@@ -3784,48 +3722,6 @@ server_season_initialize_005cf7d6:
 server_season_uninitialize_005cf7d0:
     b _ZN12ProfileValue12UninitializeEv
 .size server_season_uninitialize_005cf7d0, .-server_season_uninitialize_005cf7d0
-.globl server_set_window_pos_import
-.type server_set_window_pos_import, @function
-.p2align 2
-server_set_window_pos_import:
-    b _Z12SetWindowPosPvS_iiiij
-.size server_set_window_pos_import, .-server_set_window_pos_import
-.globl server_show_window_import
-.type server_show_window_import, @function
-.p2align 2
-server_show_window_import:
-    b _Z10ShowWindowPvi
-.size server_show_window_import, .-server_show_window_import
-.globl server_stream_construct_006e862c
-.type server_stream_construct_006e862c, @function
-.p2align 2
-server_stream_construct_006e862c:
-    b construct_single_stream_10013470
-.size server_stream_construct_006e862c, .-server_stream_construct_006e862c
-.globl server_stream_destroy_006e8628
-.type server_stream_destroy_006e8628, @function
-.p2align 2
-server_stream_destroy_006e8628:
-    b destroy_single_stream_100134d0
-.size server_stream_destroy_006e8628, .-server_stream_destroy_006e8628
-.globl server_update_window_import
-.type server_update_window_import, @function
-.p2align 2
-server_update_window_import:
-    b _Z12UpdateWindowPv
-.size server_update_window_import, .-server_update_window_import
-.globl server_window_address_006e8544
-.type server_window_address_006e8544, @function
-.p2align 2
-server_window_address_006e8544:
-    b _Z12rtsGetHandlev
-.size server_window_address_006e8544, .-server_window_address_006e8544
-.globl server_windows_version_006e8534
-.type server_windows_version_006e8534, @function
-.p2align 2
-server_windows_version_006e8534:
-    b _Z24versionGetWindowsVersionv
-.size server_windows_version_006e8534, .-server_windows_version_006e8534
 .globl state_read_track_range_00536170
 .type state_read_track_range_00536170, @function
 .p2align 2
@@ -4350,4 +4246,92 @@ vs_raw_006c4f81:
 .size vs_raw_006c4f81, .-vs_raw_006c4f81
 
 .section .note.GNU-stack,"",@progbits
+
+/* IAT function-pointer slots (data, not trampolines) */
+.section .data.rel.ro.nr_unix_iat,"aw",@progbits
+.globl buffered_audio_stream_construct
+.type buffered_audio_stream_construct, @object
+.p2align 3
+buffered_audio_stream_construct:
+    .quad construct_single_stream_10013470
+.size buffered_audio_stream_construct, 8
+.globl buffered_audio_stream_destroy
+.type buffered_audio_stream_destroy, @object
+.p2align 3
+buffered_audio_stream_destroy:
+    .quad destroy_single_stream_100134d0
+.size buffered_audio_stream_destroy, 8
+.globl server_get_active_window_import
+.type server_get_active_window_import, @object
+.p2align 3
+server_get_active_window_import:
+    .quad _Z15GetActiveWindowv
+.size server_get_active_window_import, 8
+.globl server_get_desktop_window_import
+.type server_get_desktop_window_import, @object
+.p2align 3
+server_get_desktop_window_import:
+    .quad _Z16GetDesktopWindowv
+.size server_get_desktop_window_import, 8
+.globl server_get_parent_import
+.type server_get_parent_import, @object
+.p2align 3
+server_get_parent_import:
+    .quad _Z9GetParentPv
+.size server_get_parent_import, 8
+.globl server_get_window_rect_import
+.type server_get_window_rect_import, @object
+.p2align 3
+server_get_window_rect_import:
+    .quad _Z13GetWindowRectPvP4RECT
+.size server_get_window_rect_import, 8
+.globl server_product_version_006e8670
+.type server_product_version_006e8670, @object
+.p2align 3
+server_product_version_006e8670:
+    .quad _Z20productVersionStringv
+.size server_product_version_006e8670, 8
+.globl server_set_window_pos_import
+.type server_set_window_pos_import, @object
+.p2align 3
+server_set_window_pos_import:
+    .quad _Z12SetWindowPosPvS_iiiij
+.size server_set_window_pos_import, 8
+.globl server_show_window_import
+.type server_show_window_import, @object
+.p2align 3
+server_show_window_import:
+    .quad _Z10ShowWindowPvi
+.size server_show_window_import, 8
+.globl server_stream_construct_006e862c
+.type server_stream_construct_006e862c, @object
+.p2align 3
+server_stream_construct_006e862c:
+    .quad construct_single_stream_10013470
+.size server_stream_construct_006e862c, 8
+.globl server_stream_destroy_006e8628
+.type server_stream_destroy_006e8628, @object
+.p2align 3
+server_stream_destroy_006e8628:
+    .quad destroy_single_stream_100134d0
+.size server_stream_destroy_006e8628, 8
+.globl server_update_window_import
+.type server_update_window_import, @object
+.p2align 3
+server_update_window_import:
+    .quad _Z12UpdateWindowPv
+.size server_update_window_import, 8
+.globl server_window_address_006e8544
+.type server_window_address_006e8544, @object
+.p2align 3
+server_window_address_006e8544:
+    .quad _Z12rtsGetHandlev
+.size server_window_address_006e8544, 8
+.globl server_windows_version_006e8534
+.type server_windows_version_006e8534, @object
+.p2align 3
+server_windows_version_006e8534:
+    .quad _Z24versionGetWindowsVersionv
+.size server_windows_version_006e8534, 8
+
 #endif

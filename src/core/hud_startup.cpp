@@ -1,4 +1,7 @@
 #include "../platform/msvc_alias.h"
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#endif
 #include <cstdint>
 #include <type_traits>
 
@@ -36,9 +39,17 @@ template <class T> struct [[gnu::packed, gnu::may_alias]] PackedField {
 template <class T, std::uint32_t Offset>
 T read_parameter_field(std::uint32_t index) {
     const auto *const entry = startup_zero_storage<0x00c041c0u>() + index * 6;
+#ifndef _WIN32
+    const auto token =
+        reinterpret_cast<const volatile PackedField<std::uint32_t> *>(
+            entry + 2)->value;
+    const auto *const descriptor =
+        nr::platform::u32_to_ptr<const unsigned char>(token);
+#else
     const auto *const descriptor =
         reinterpret_cast<const volatile PackedField<const unsigned char *> *>(
             entry + 2)->value;
+#endif
     return reinterpret_cast<const volatile PackedField<T> *>(
         descriptor + Offset)->value;
 }

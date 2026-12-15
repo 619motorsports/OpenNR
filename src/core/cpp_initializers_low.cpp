@@ -8832,6 +8832,23 @@ void dispose_application_profile(std::uint8_t *obj) {
 #endif
 }
 
+template <class T = void>
+T *load_ptr32(void *base, std::size_t offset = 0) {
+#ifndef _WIN32
+  return nr::platform::u32_to_ptr<T>(field<Word>(base, offset));
+#else
+  return field<T *>(base, offset);
+#endif
+}
+
+inline void store_ptr32(void *base, std::size_t offset, const void *ptr) {
+#ifndef _WIN32
+  field<Word>(base, offset) = nr::platform::ptr_to_u32(ptr);
+#else
+  field<const void *>(base, offset) = ptr;
+#endif
+}
+
 // Initialize an empty ResourceTree header (count at +0, sentinel at +4..+0x10).
 void init_empty_tree(std::uint8_t *tree) {
   field<Word>(tree, 0x00) = 0u;
@@ -8839,7 +8856,7 @@ void init_empty_tree(std::uint8_t *tree) {
   field<Word>(tree, 0x08) = 0u;
   field<Word>(tree, 0x0c) = 0u;
   field<Word>(tree, 0x10) = 0u;
-  field<void *>(tree, 0x08) = tree + 4;
+  store_ptr32(tree, 0x08, tree + 4);
 }
 
 void free_tree_nodes(menus::ResourceNodeBase *node) {
@@ -8853,10 +8870,10 @@ void free_tree_nodes(menus::ResourceNodeBase *node) {
 }
 
 void destroy_tree(std::uint8_t *tree) {
-  auto *const root = field<menus::ResourceNodeBase *>(tree, 0x0c);
+  auto *const root = load_ptr32<menus::ResourceNodeBase>(tree, 0x0c);
   if (root)
     free_tree_nodes(root);
-  field<void *>(tree, 0x0c) = nullptr;
+  store_ptr32(tree, 0x0c, nullptr);
   field<Word>(tree, 0x00) = 0u;
 }
 
@@ -9003,9 +9020,9 @@ void __cdecl atexit_00473520() {
   if (!acquire_guard(LOW_INIT_IMG(0x008b8f08u, 0x008b7f78u), 2u))
     return;
   auto *const arr = arena_cell(LOW_INIT_IMG(0x008b8f14u, 0x008b7f84u));
-  if (void *const ptr = field<void *>(arr, 0x0c)) {
+  if (void *const ptr = load_ptr32(arr, 0x0c)) {
     ::_memFree(ptr);
-    field<void *>(arr, 0x0c) = nullptr;
+    store_ptr32(arr, 0x0c, nullptr);
     field<Word>(arr, 0x00) = 0u;
     field<Word>(arr, 0x04) = 0u;
   }
@@ -9021,20 +9038,20 @@ void __cdecl atexit_00477240() {
   auto *const obj = arena_cell(LOW_INIT_IMG(0x008b96b0u, 0x008b8720u));
   field<const void *>(obj, 0x00) = ui_view_vtable;
   field<Word>(obj, 0x28) = 0u;
-  field<const void *>(obj, 0x288) = generic_subobject_vtable;
+  store_ptr32(obj, 0x288, generic_subobject_vtable);
   field<Word>(obj, 0x2c9) = 0u;
   field<Word>(obj, 0x2cd) = 0u;
   field<Word>(obj, 0x28c) = 0u;
-  field<const void *>(obj, 0x24f) = generic_subobject_vtable;
+  store_ptr32(obj, 0x24f, generic_subobject_vtable);
   field<std::uint8_t>(obj, 0x253) = 0u;
   for (std::size_t off = 0x254; off <= 0x27c; off += 4)
     field<Word>(obj, off) = 0u;
   field<Word>(obj, 0x280) = 0xfa0u;
-  field<const void *>(obj, 0xa6) = generic_subobject_vtable;
-  field<const void *>(obj, 0x81) = generic_subobject_vtable;
+  store_ptr32(obj, 0xa6, generic_subobject_vtable);
+  store_ptr32(obj, 0x81, generic_subobject_vtable);
   destroy_tree(obj + 0x86);
   field<Word>(obj, 0x9a) = 0u;
-  field<const void *>(obj, 0x60) = generic_subobject_vtable;
+  store_ptr32(obj, 0x60, generic_subobject_vtable);
   destroy_tree(obj + 0x65);
   field<Word>(obj, 0x79) = 0u;
   destroy_holder_screen_base(obj);
@@ -9100,14 +9117,14 @@ void __cdecl atexit_00497a70() {
   auto *const obj = arena_cell(LOW_INIT_IMG(0x008ce040u, 0x008cd0b0u));
   destroy_tree(obj + 0x1b6);
   auto *const sentinel = obj + 0x18e;
-  auto *node = field<std::uint8_t *>(sentinel, 4);
+  auto *node = load_ptr32<std::uint8_t>(sentinel, 4);
   while (node && node != sentinel && field<Word>(obj, 0x196) != 0) {
-    auto *const next = field<std::uint8_t *>(node, 4);
-    auto *const prev = field<std::uint8_t *>(node, 0);
-    field<std::uint8_t *>(prev, 4) = next;
-    field<std::uint8_t *>(next, 0) = prev;
-    field<void *>(node, 4) = nullptr;
-    field<void *>(node, 0) = nullptr;
+    auto *const next = load_ptr32<std::uint8_t>(node, 4);
+    auto *const prev = load_ptr32<std::uint8_t>(node, 0);
+    store_ptr32(prev, 4, next);
+    store_ptr32(next, 0, prev);
+    store_ptr32(node, 4, nullptr);
+    store_ptr32(node, 0, nullptr);
     ::_memFree(node);
     field<Word>(obj, 0x196) = field<Word>(obj, 0x196) - 1u;
     node = next;
@@ -9266,10 +9283,7 @@ void __cdecl cpp_initializer_00459790() {
   field<Word>(obj, 0x37) = 0u;
   field<Word>(obj, 0x3b) = 0u;
   field<Word>(obj, 0x3f) = 0u;
-  field<Word>(obj, 0x48) = 0u;
-  menus::initialize_node_base_0045b1f0(
-      reinterpret_cast<menus::ResourceNodeBase *>(obj + 0x4c));
-  field<void *>(obj, 0x50) = obj + 0x4c;
+  init_empty_tree(obj + 0x48);
   field<Word>(obj, 0x7a) = 0xffffffffu;
   field<Word>(obj, 0x7e) = 0xffffffffu;
   field<void *>(obj, 0x74) = obj + 0x110;
@@ -9533,9 +9547,9 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_004734f0,
   field<Word>(arr, 0x08) = 4u;
   void *mem = nullptr;
   if (static_cast<int>(::_memAlloc(&mem, 0x10u)) == 0)
-    field<void *>(arr, 0x0c) = nullptr;
+    store_ptr32(arr, 0x0c, nullptr);
   else
-    field<void *>(arr, 0x0c) = mem;
+    store_ptr32(arr, 0x0c, mem);
   register_atexit(atexit_00473520);
 }
 
@@ -9547,15 +9561,15 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_004735a0,
   field<Word>(reg, 0x24) = 0u;
   field<Word>(reg, 0x28) = 0u;
   field<std::uint8_t>(reg, 0x2c) = 1u;
-  field<void *>(reg, 0x00) = arena_cell(LOW_INIT_IMG(0x008b3d10u, 0x008b1b20u));
-  field<void *>(reg, 0x04) = arena_cell(LOW_INIT_IMG(0x008b3768u, 0x008b1578u));
-  field<void *>(reg, 0x08) = arena_cell(LOW_INIT_IMG(0x008b4b80u, 0x008b3bf0u));
-  field<void *>(reg, 0x0c) = arena_cell(LOW_INIT_IMG(0x008b33e0u, 0x008b11f0u));
-  field<void *>(reg, 0x10) = arena_cell(LOW_INIT_IMG(0x008b4770u, 0x008b37e0u));
-  field<void *>(reg, 0x14) = arena_cell(LOW_INIT_IMG(0x008b40e0u, 0x008b3150u));
-  field<void *>(reg, 0x18) = arena_cell(LOW_INIT_IMG(0x008b3da8u, 0x008b2e18u));
-  field<void *>(reg, 0x1c) = arena_cell(LOW_INIT_IMG(0x008b4428u, 0x008b3498u));
-  field<void *>(reg, 0x20) = arena_cell(LOW_INIT_IMG(0x008b3418u, 0x008b1228u));
+  store_ptr32(reg, 0x00, arena_cell(LOW_INIT_IMG(0x008b3d10u, 0x008b1b20u)));
+  store_ptr32(reg, 0x04, arena_cell(LOW_INIT_IMG(0x008b3768u, 0x008b1578u)));
+  store_ptr32(reg, 0x08, arena_cell(LOW_INIT_IMG(0x008b4b80u, 0x008b3bf0u)));
+  store_ptr32(reg, 0x0c, arena_cell(LOW_INIT_IMG(0x008b33e0u, 0x008b11f0u)));
+  store_ptr32(reg, 0x10, arena_cell(LOW_INIT_IMG(0x008b4770u, 0x008b37e0u)));
+  store_ptr32(reg, 0x14, arena_cell(LOW_INIT_IMG(0x008b40e0u, 0x008b3150u)));
+  store_ptr32(reg, 0x18, arena_cell(LOW_INIT_IMG(0x008b3da8u, 0x008b2e18u)));
+  store_ptr32(reg, 0x1c, arena_cell(LOW_INIT_IMG(0x008b4428u, 0x008b3498u)));
+  store_ptr32(reg, 0x20, arena_cell(LOW_INIT_IMG(0x008b3418u, 0x008b1228u)));
   field<std::uint8_t>(arena_cell(LOW_INIT_IMG(0x008b4ef0u, 0x008b3f60u))) = 1u;
   register_atexit(atexit_004735a0);
 }
@@ -9566,29 +9580,23 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_00477240,
   auto *const obj = arena_cell(LOW_INIT_IMG(0x008b96b0u, 0x008b8720u));
   init_holder_screen_base(obj);
 
-  field<Word>(obj, 0x65) = 0u;
-  menus::initialize_node_base_0045b1f0(
-      reinterpret_cast<menus::ResourceNodeBase *>(obj + 0x69));
-  field<void *>(obj, 0x6d) = obj + 0x69;
-  field<const void *>(obj, 0x60) = generic_subobject_vtable;
+  init_empty_tree(obj + 0x65);
+  store_ptr32(obj, 0x60, generic_subobject_vtable);
 
-  field<Word>(obj, 0x86) = 0u;
-  menus::initialize_node_base_0045b1f0(
-      reinterpret_cast<menus::ResourceNodeBase *>(obj + 0x8a));
-  field<void *>(obj, 0x8e) = obj + 0x8a;
-  field<const void *>(obj, 0x81) = generic_subobject_vtable;
+  init_empty_tree(obj + 0x86);
+  store_ptr32(obj, 0x81, generic_subobject_vtable);
 
   field<Word>(obj, 0xb6) = 0u;
   field<Word>(obj, 0xba) = 0u;
   field<Word>(obj, 0xbe) = 0u;
   field<Word>(obj, 0xc2) = 0u;
-  field<const void *>(obj, 0xa6) = generic_subobject_vtable;
+  store_ptr32(obj, 0xa6, generic_subobject_vtable);
 
   field<std::uint8_t>(obj, 0x253) = 0u;
   for (std::size_t off = 0x254; off <= 0x27c; off += 4)
     field<Word>(obj, off) = 0u;
   field<Word>(obj, 0x280) = 0xfa0u;
-  field<const void *>(obj, 0x24f) = generic_subobject_vtable;
+  store_ptr32(obj, 0x24f, generic_subobject_vtable);
 
   field<Word>(obj, 0x28c) = 0u;
   for (std::size_t base : {std::size_t{0x290}, std::size_t{0x2ac}}) {
@@ -9607,7 +9615,7 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_00477240,
   }
   field<Word>(obj, 0x2c9) = 0u;
   field<Word>(obj, 0x2cd) = 0u;
-  field<const void *>(obj, 0x288) = generic_subobject_vtable;
+  store_ptr32(obj, 0x288, generic_subobject_vtable);
 #if !defined(NR2003_SERVER_FOREGROUND)
   field<const void *>(obj, 0x00) =
       ScreenVtable<&fullrpy_cache, 0x008b99c0u, &fullrpy_on_open_00477500,
@@ -9755,8 +9763,8 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_00497a30,
   auto *const obj = arena_cell(LOW_INIT_IMG(0x008ce040u, 0x008cd0b0u));
   init_application_profile(obj, 0u);
   auto *const list_sentinel = obj + 0x18e;
-  field<void *>(list_sentinel, 0) = list_sentinel;
-  field<void *>(list_sentinel, 4) = list_sentinel;
+  store_ptr32(list_sentinel, 0, list_sentinel);
+  store_ptr32(list_sentinel, 4, list_sentinel);
   field<Word>(obj, 0x37) = 0u;
   field<Word>(obj, 0x3b) = 0u;
   field<Word>(obj, 0x3f) = 0u;
@@ -9769,8 +9777,8 @@ void __cdecl LOW_INIT_IMG(cpp_initializer_00497a30,
   field<std::uint8_t>(obj, 0x552) = 0u;
   field<std::uint8_t>(obj, 0x553) = 0u;
   field<std::uint8_t>(obj, 0x5c) = 0u;
-  field<void *>(obj, 0x19a) =
-      arena_cell(LOW_INIT_IMG(0x00fa1da0u, 0x00fa0e00u));
+  store_ptr32(obj, 0x19a,
+              arena_cell(LOW_INIT_IMG(0x00fa1da0u, 0x00fa0e00u)));
 #if !defined(NR2003_SERVER_FOREGROUND)
   field<const void *>(obj, 0x00) =
       ScreenVtable<&oppmgr_cache, 0x008cea5cu, &oppmgr_on_open_00498530,

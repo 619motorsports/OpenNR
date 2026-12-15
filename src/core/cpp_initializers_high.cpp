@@ -8562,12 +8562,29 @@ void init_node_header(void *node) {
   field<Word>(node, 0x0c) = 0;
 }
 
+template <class T = void>
+T *load_ptr32(void *base, std::uintptr_t offset = 0) {
+#ifndef _WIN32
+  return nr::platform::u32_to_ptr<T>(field<Word>(base, offset));
+#else
+  return field<T *>(base, offset);
+#endif
+}
+
+inline void store_ptr32(void *base, std::uintptr_t offset, const void *ptr) {
+#ifndef _WIN32
+  field<Word>(base, offset) = nr::platform::ptr_to_u32(ptr);
+#else
+  field<const void *>(base, offset) = ptr;
+#endif
+}
+
 // Server 004C9F20..004CB020 (24 bytes each): empty tree/list sentinel init.
 void init_inline_tree(void *tree) {
   auto *const sentinel = static_cast<std::uint8_t *>(tree) + 4;
   field<Word>(tree, 0x00) = 0;
   init_node_header(sentinel);
-  field<void *>(tree, 0x08) = sentinel;
+  store_ptr32(tree, 0x08, sentinel);
 }
 
 // Server 0049C290 (57 bytes): default filter/display flag block.
@@ -8595,10 +8612,10 @@ void init_filter_flags(void *dst) {
 void free_tree_nodes(void *node) {
   if (!node)
     return;
-  void *left = field<void *>(node, 0x08);
-  void *right = field<void *>(node, 0x0c);
-  field<void *>(node, 0x08) = nullptr;
-  field<void *>(node, 0x0c) = nullptr;
+  void *left = load_ptr32(node, 0x08);
+  void *right = load_ptr32(node, 0x0c);
+  store_ptr32(node, 0x08, nullptr);
+  store_ptr32(node, 0x0c, nullptr);
   free_tree_nodes(left);
   free_tree_nodes(right);
   free_block(node);
@@ -8614,7 +8631,7 @@ void init_ui_controller_base(void *self) {
   field<Word>(self, 0x44) = 0;
   auto *const node48 = static_cast<std::uint8_t *>(self) + 0x48;
   init_node_header(node48);
-  field<void *>(self, 0x4c) = node48;
+  store_ptr32(self, 0x4c, node48);
 
   init_inline_tree(static_cast<std::uint8_t *>(self) + 0x70);
   init_inline_tree(static_cast<std::uint8_t *>(self) + 0xe4);
@@ -8638,9 +8655,9 @@ void dispose_ui_controller_base(void *self) {
       0x204, 0x1dc, 0x1c4, 0x190, 0x178, 0x14c, 0x120, 0xe4, 0x70, 0x44};
   for (std::uintptr_t off : tree_offsets) {
     auto *const tree = static_cast<std::uint8_t *>(self) + off;
-    if (void *root = field<void *>(tree, 0x0c)) {
+    if (void *root = load_ptr32(tree, 0x0c)) {
       free_tree_nodes(root);
-      field<void *>(tree, 0x0c) = nullptr;
+      store_ptr32(tree, 0x0c, nullptr);
     }
     field<Word>(tree, 0x00) = 0;
   }
@@ -8650,9 +8667,9 @@ void dispose_ui_controller_base(void *self) {
 // Server 00542ED0 / Main 005433C0: power-of-two ring/buffer descriptor init.
 void init_ring_descriptor(void *desc, void *buf0, void *buf1, void *buf2,
                           Word count, Word capacity) {
-  field<void *>(desc, 0x0c) = buf0;
-  field<void *>(desc, 0x10) = buf1;
-  field<void *>(desc, 0x14) = buf2;
+  store_ptr32(desc, 0x0c, buf0);
+  store_ptr32(desc, 0x10, buf1);
+  store_ptr32(desc, 0x14, buf2);
   field<Word>(desc, 0x00) = count;
   field<Word>(desc, 0x04) = capacity;
   std::int32_t shift = 0;
@@ -8687,7 +8704,11 @@ void *server_command_registry() {
     *guard |= 1u;
     field<Word>(reg, 0x00) = 0;
     field<Word>(reg, 0x04) = 0;
+#ifndef _WIN32
+    field<Word>(reg, 0x08) = nr::platform::ptr_to_u32(reg + 0x04);
+#else
     field<void *>(reg, 0x08) = reg + 0x04;
+#endif
     field<Word>(reg, 0x0c) = 0;
     field<Word>(reg, 0x10) = 0;
     field<std::uint8_t>(reg, 0x14) = 0;
@@ -8699,8 +8720,13 @@ void *server_command_registry() {
 // Server 005A60F0: prepend command node to server command registry list.
 void attach_command_node(void *node) {
   auto *const reg = server_command_registry();
+#ifndef _WIN32
+  field<Word>(node, 4) = field<Word>(reg, 0x15);
+  field<Word>(reg, 0x15) = nr::platform::ptr_to_u32(node);
+#else
   field<void *>(node, 4) = field<void *>(reg, 0x15);
   field<void *>(reg, 0x15) = node;
+#endif
   field<std::uint8_t>(reg, 0x14) = 1;
 }
 
@@ -8708,6 +8734,20 @@ void attach_command_node(void *node) {
 void detach_command_node(void *node) {
   auto *const reg = server_command_registry();
   void *prev = nullptr;
+#ifndef _WIN32
+  void *cur = nr::platform::u32_to_ptr<void>(field<Word>(reg, 0x15));
+  while (cur && cur != node) {
+    prev = cur;
+    cur = nr::platform::u32_to_ptr<void>(field<Word>(cur, 4));
+  }
+  if (!cur)
+    return;
+  Word next = field<Word>(node, 4);
+  if (prev)
+    field<Word>(prev, 4) = next;
+  else
+    field<Word>(reg, 0x15) = next;
+#else
   void *cur = field<void *>(reg, 0x15);
   while (cur && cur != node) {
     prev = cur;
@@ -8720,6 +8760,7 @@ void detach_command_node(void *node) {
     field<void *>(prev, 4) = next;
   else
     field<void *>(reg, 0x15) = next;
+#endif
   field<std::uint8_t>(reg, 0x14) = 1;
 }
 #else
@@ -8729,7 +8770,11 @@ void detach_command_node(void *node) { detach_server_command_005a6610(node); }
 
 // VC6 std::string refcounted buffer release (00661932 / 0062B57E).
 void release_vc6_string(void *str_ptr_slot) {
+#ifndef _WIN32
+  auto *const buf = nr::platform::u32_to_ptr<std::uint8_t>(field<Word>(str_ptr_slot, 0));
+#else
   auto *const buf = field<std::uint8_t *>(str_ptr_slot, 0);
+#endif
   if (buf) {
     auto *const ref = buf - 1;
     if (*ref == 0)
@@ -8765,9 +8810,9 @@ void __cdecl dtor_004adfb0() {
     return;
   *guard |= 1u;
   auto *const obj = cell(HIGH_IMAGE(0x008cf128, 0x008ce198));
-  if (void *root = field<void *>(obj, 0x19a)) {
+  if (void *root = load_ptr32(obj, 0x19a)) {
     free_tree_nodes(root);
-    field<void *>(obj, 0x19a) = nullptr;
+    store_ptr32(obj, 0x19a, nullptr);
   }
   field<Word>(obj, 0x18e) = 0;
   field<const void *>(obj, 0x00) = profile_vtable();
@@ -8788,9 +8833,9 @@ void __cdecl dtor_004b1070() {
   static constexpr std::uintptr_t trees[] = {0xb8, 0xa0, 0x7c, 0x68, 0x54};
   for (std::uintptr_t off : trees) {
     auto *const t = obj + off;
-    if (void *root = field<void *>(t, 0x0c)) {
+    if (void *root = load_ptr32(t, 0x0c)) {
       free_tree_nodes(root);
-      field<void *>(t, 0x0c) = nullptr;
+      store_ptr32(t, 0x0c, nullptr);
     }
     field<Word>(t, 0x00) = 0;
   }
@@ -8814,9 +8859,9 @@ void __cdecl dtor_004b4cf0() {
   static constexpr std::uintptr_t trees[] = {0xbf, 0x9e};
   for (std::uintptr_t off : trees) {
     auto *const t = obj + off;
-    if (void *root = field<void *>(t, 0x0c)) {
+    if (void *root = load_ptr32(t, 0x0c)) {
       free_tree_nodes(root);
-      field<void *>(t, 0x0c) = nullptr;
+      store_ptr32(t, 0x0c, nullptr);
     }
     field<Word>(t, 0x00) = 0;
     field<Word>(t, 0x14) = 0;
@@ -8833,10 +8878,10 @@ void __cdecl dtor_004b4d40() {
     return;
   *guard |= 2u;
   auto *const obj = cell(HIGH_IMAGE(0x008d02f4, 0x008cf364));
-  field<const void *>(obj, 0x00) = tree_container_vtable;
-  if (void *root = field<void *>(obj, 0x10)) {
+  store_ptr32(obj, 0x00, tree_container_vtable);
+  if (void *root = load_ptr32(obj, 0x10)) {
     free_tree_nodes(root);
-    field<void *>(obj, 0x10) = nullptr;
+    store_ptr32(obj, 0x10, nullptr);
     field<Word>(obj, 0x04) = 0;
   }
   field<Word>(obj, 0x18) = 0;
@@ -8851,10 +8896,10 @@ void __cdecl dtor_004b4ed0() {
     return;
   *guard |= 4u;
   auto *const obj = cell(HIGH_IMAGE(0x008cffa8, 0x008cf018));
-  field<const void *>(obj, 0x00) = tree_container_vtable;
-  if (void *root = field<void *>(obj, 0x10)) {
+  store_ptr32(obj, 0x00, tree_container_vtable);
+  if (void *root = load_ptr32(obj, 0x10)) {
     free_tree_nodes(root);
-    field<void *>(obj, 0x10) = nullptr;
+    store_ptr32(obj, 0x10, nullptr);
     field<Word>(obj, 0x04) = 0;
   }
   field<Word>(obj, 0x18) = 0;
@@ -8906,9 +8951,9 @@ void __cdecl dtor_004d2ad0() {
   static constexpr std::uintptr_t extra_trees[] = {0x269, 0x24d, 0x231};
   for (std::uintptr_t off : extra_trees) {
     auto *const t = obj + off;
-    if (void *root = field<void *>(t, 0x0c)) {
+    if (void *root = load_ptr32(t, 0x0c)) {
       free_tree_nodes(root);
-      field<void *>(t, 0x0c) = nullptr;
+      store_ptr32(t, 0x0c, nullptr);
     }
     field<Word>(t, 0x00) = 0;
   }
@@ -8987,9 +9032,9 @@ void __cdecl dtor_004dda50() {
   static constexpr std::uintptr_t trees[] = {0x73, 0x52};
   for (std::uintptr_t off : trees) {
     auto *const t = obj + off;
-    if (void *root = field<void *>(t, 0x0c)) {
+    if (void *root = load_ptr32(t, 0x0c)) {
       free_tree_nodes(root);
-      field<void *>(t, 0x0c) = nullptr;
+      store_ptr32(t, 0x0c, nullptr);
     }
     field<Word>(t, 0x00) = 0;
     field<Word>(t, 0x14) = 0;
@@ -9002,17 +9047,29 @@ void __cdecl dtor_004dda50() {
 // ---------------------------------------------------------------------------
 template <Word ObjVA> void __cdecl dtor_chat_command() {
   auto *const obj = cell(ObjVA);
+#ifndef _WIN32
+  field<Word>(obj, 0x00) = nr::platform::ptr_to_u32(chat_command_vtable);
+  if (field<Word>(obj, 0x08) != 0u)
+    detach_command_node(obj);
+#else
   field<const void *>(obj, 0x00) = chat_command_vtable;
   if (field<const char *>(obj, 0x08) != nullptr)
     detach_command_node(obj);
+#endif
 }
 
 template <Word ObjVA>
 void init_chat_command(const char *name) {
   auto *const obj = cell(ObjVA);
+#ifndef _WIN32
+  field<Word>(obj, 0x08) = nr::platform::ptr_to_u32(name);
+  field<Word>(obj, 0x0c) = nr::platform::ptr_to_u32(reinterpret_cast<const void *>(&vtbl_ret4));
+  field<Word>(obj, 0x00) = nr::platform::ptr_to_u32(chat_command_vtable);
+#else
   field<const char *>(obj, 0x08) = name;
   field<const void *>(obj, 0x0c) = reinterpret_cast<const void *>(&vtbl_ret4);
   field<const void *>(obj, 0x00) = chat_command_vtable;
+#endif
   attach_command_node(obj);
   register_atexit(&dtor_chat_command<ObjVA>);
 }
@@ -9022,14 +9079,14 @@ void init_chat_command(const char *name) {
 //        "lap+", "lap-", "track")
 // ---------------------------------------------------------------------------
 template <Word ObjVA> void __cdecl dtor_admin_command() {
-  field<const void *>(cell(ObjVA), 0x00) = admin_command_vtable;
+  store_ptr32(cell(ObjVA), 0x00, admin_command_vtable);
 }
 
 template <Word ObjVA>
 void init_admin_command(const char *name) {
   auto *const obj = cell(ObjVA);
-  field<const char *>(obj, 0x04) = name;
-  field<const void *>(obj, 0x00) = admin_command_vtable;
+  store_ptr32(obj, 0x04, name);
+  store_ptr32(obj, 0x00, admin_command_vtable);
   register_atexit(&dtor_admin_command<ObjVA>);
 }
 
@@ -9090,7 +9147,11 @@ void init_vc6_tree(void *tree) {
 }
 
 void release_refcounted_ptr(void *slot) {
+#ifndef _WIN32
+  auto *const obj = nr::platform::u32_to_ptr<void>(field<Word>(slot, 0));
+#else
   auto *const obj = field<void *>(slot, 0);
+#endif
   if (!obj)
     return;
   if (InterlockedDecrement(reinterpret_cast<volatile LONG *>(
@@ -9100,7 +9161,11 @@ void release_refcounted_ptr(void *slot) {
     if (vtbl && vtbl[0])
       vtbl[0](obj, 1u);
   }
+#ifndef _WIN32
+  field<Word>(slot, 0) = 0;
+#else
   field<void *>(slot, 0) = nullptr;
+#endif
 }
 
 void __cdecl dtor_0061c790() {
@@ -9110,10 +9175,17 @@ void __cdecl dtor_0061c790() {
   static constexpr std::uintptr_t maps[] = {0x237, 0x223, 0x20f, 0x1fb, 0x1e7};
   for (std::uintptr_t off : maps) {
     auto *const m = obj + off;
+#ifndef _WIN32
+    if (void *head = nr::platform::u32_to_ptr<void>(field<Word>(m, 0x04)))
+      free_block(head);
+    if (void *nil = nr::platform::u32_to_ptr<void>(field<Word>(m, 0x08)))
+      free_block(nil);
+#else
     if (void *head = field<void *>(m, 0x04))
       free_block(head);
     if (void *nil = field<void *>(m, 0x08))
       free_block(nil);
+#endif
     field<Word>(m, 0x04) = 0;
     field<Word>(m, 0x08) = 0;
     field<Word>(m, 0x10) = 0;
@@ -9127,12 +9199,20 @@ void __cdecl dtor_0061c790() {
 // ---------------------------------------------------------------------------
 void init_bigint_inline(void *slot) {
   auto *const bytes = static_cast<std::uint8_t *>(slot);
+#ifndef _WIN32
+  field<Word>(bytes, 0x00) = nr::platform::ptr_to_u32(bigint_vtable);
+#else
   field<const void *>(bytes, 0x00) = bigint_vtable;
+#endif
   field<Word>(bytes, 0x04) = 0;
   field<Word>(bytes, 0x08) = 0;
   field<Word>(bytes, 0x0c) = 0;
   field<Word>(bytes, 0x10) = 0;
+#ifndef _WIN32
+  field<Word>(bytes, 0x14) = nr::platform::ptr_to_u32(bytes + 0x04);
+#else
   field<void *>(bytes, 0x14) = bytes + 0x04;
+#endif
   field<std::uint16_t>(bytes, 0x18) = 4;
   field<std::uint16_t>(bytes, 0x1a) = 0;
   field<std::uint8_t>(bytes, 0x1c) = 0;
@@ -9140,10 +9220,17 @@ void init_bigint_inline(void *slot) {
 
 void destroy_bigint_inline(void *slot) {
   auto *const bytes = static_cast<std::uint8_t *>(slot);
+#ifndef _WIN32
+  auto *const limbs = nr::platform::u32_to_ptr<void>(field<Word>(bytes, 0x14));
+  if (limbs && limbs != bytes + 0x04)
+    free_block(limbs);
+  field<Word>(bytes, 0x14) = nr::platform::ptr_to_u32(bytes + 0x04);
+#else
   auto *const limbs = field<void *>(bytes, 0x14);
   if (limbs && limbs != bytes + 0x04)
     free_block(limbs);
   field<void *>(bytes, 0x14) = bytes + 0x04;
+#endif
   field<std::uint16_t>(bytes, 0x18) = 4;
   field<std::uint16_t>(bytes, 0x1a) = 0;
   field<std::uint8_t>(bytes, 0x1c) = 0;
@@ -9169,6 +9256,22 @@ void __cdecl dtor_00661850() {
 // ---------------------------------------------------------------------------
 // Server-only: 00562030 (48-element BGCar static array) & 005A9B10 (SVCar)
 // ---------------------------------------------------------------------------
+Word *load_protected_cell(void *record, std::size_t offset = 0) {
+#ifndef _WIN32
+  return nr::platform::u32_to_ptr<Word>(field<Word>(record, offset));
+#else
+  return field<Word *>(record, offset);
+#endif
+}
+
+void store_protected_cell(void *record, std::size_t offset, Word *cell_ptr) {
+#ifndef _WIN32
+  field<Word>(record, offset) = nr::platform::ptr_to_u32(cell_ptr);
+#else
+  field<Word *>(record, offset) = cell_ptr;
+#endif
+}
+
 void init_server_protected_float(std::uint8_t *record, bool use_rdtsc) {
   auto *const pool =
       reinterpret_cast<network::ProtectedPool *>(cell(0x00f6db6c));
@@ -9180,18 +9283,18 @@ void init_server_protected_float(std::uint8_t *record, bool use_rdtsc) {
     ready = 1;
     refill_key_004f63d0(record, nullptr, mask, 4u);
   }
-  field<Word *>(record, 8) = allocate_protected_cell_004f6410(pool);
-  field<Word *>(record, 0) = allocate_protected_cell_004f6410(pool);
-  field<Word *>(record, 4) = allocate_protected_cell_004f6410(pool);
-  auto *const key = field<Word *>(record, 8);
+  store_protected_cell(record, 8, allocate_protected_cell_004f6410(pool));
+  store_protected_cell(record, 0, allocate_protected_cell_004f6410(pool));
+  store_protected_cell(record, 4, allocate_protected_cell_004f6410(pool));
+  auto *const key = load_protected_cell(record, 8);
   if (use_rdtsc)
     *key = static_cast<Word>(rdtsc_005cf80c());
   else
     refill_key_004f63d0(record, nullptr, key, 4u);
-  auto *const encoded = field<Word *>(record, 0);
+  auto *const encoded = load_protected_cell(record, 0);
   *encoded = *key;
-  xor_bytes_00425e80(record, nullptr, field<Word *>(record, 4), encoded, mask,
-                     4u);
+  xor_bytes_00425e80(record, nullptr, load_protected_cell(record, 4), encoded,
+                     mask, 4u);
   initialize_protected_lock_005f5380(record + 0x0c, 0x20u);
 }
 
@@ -9207,29 +9310,29 @@ void init_server_protected_double(std::uint8_t *record) {
     const auto tsc = rdtsc_005cf80c();
     std::memcpy(double_mask, &tsc, sizeof(tsc));
   }
-  field<Word *>(record, 8) =
-      core::allocate_background_double_cell_0040c090(double_pool);
-  field<Word *>(record, 0) =
-      core::allocate_background_double_cell_0040c090(double_pool);
-  field<Word *>(record, 4) =
-      core::allocate_background_double_cell_0040c090(double_pool);
-  auto *const double_key = field<Word *>(record, 8);
+  store_protected_cell(
+      record, 8, core::allocate_background_double_cell_0040c090(double_pool));
+  store_protected_cell(
+      record, 0, core::allocate_background_double_cell_0040c090(double_pool));
+  store_protected_cell(
+      record, 4, core::allocate_background_double_cell_0040c090(double_pool));
+  auto *const double_key = load_protected_cell(record, 8);
   const auto tsc = rdtsc_005cf80c();
   std::memcpy(double_key, &tsc, sizeof(tsc));
-  auto *const double_encoded = field<Word *>(record, 0);
+  auto *const double_encoded = load_protected_cell(record, 0);
   field<Word>(double_encoded, 0) = field<Word>(double_key, 0);
   field<Word>(double_encoded, 4) = field<Word>(double_key, 4);
-  core::read_protected_words_0040e980(field<Word *>(record, 4), double_encoded,
-                                      double_mask, 8u);
+  core::read_protected_words_0040e980(load_protected_cell(record, 4),
+                                      double_encoded, double_mask, 8u);
   initialize_protected_lock_005f5380(record + 0x0c, 0x20u);
 }
 
 void destroy_server_protected_float(std::uint8_t *record) {
   auto *const pool =
       reinterpret_cast<network::ProtectedPool *>(cell(0x00f6db6c));
-  free_protected_cell_004f64b0(pool, nullptr, field<Word *>(record, 8));
-  free_protected_cell_004f64b0(pool, nullptr, field<Word *>(record, 0));
-  free_protected_cell_004f64b0(pool, nullptr, field<Word *>(record, 4));
+  free_protected_cell_004f64b0(pool, nullptr, load_protected_cell(record, 8));
+  free_protected_cell_004f64b0(pool, nullptr, load_protected_cell(record, 0));
+  free_protected_cell_004f64b0(pool, nullptr, load_protected_cell(record, 4));
   destroy_protected_lock_005f5390(record + 0x0c);
 }
 
@@ -9251,11 +9354,11 @@ void destroy_server_car_array(Word end_cursor_va) {
         cursor + 0xc6a, 4u, 4u,
         reinterpret_cast<void *>(&release_replay_voice_holder_004ecc70));
     core::return_background_double_cell_0040c120(double_pool, nullptr,
-                                                 field<Word *>(cursor, 4));
+                                                 load_protected_cell(cursor, 4));
+    core::return_background_double_cell_0040c120(
+        double_pool, nullptr, load_protected_cell(cursor - 4, 0));
     core::return_background_double_cell_0040c120(double_pool, nullptr,
-                                                 field<Word *>(cursor - 4, 0));
-    core::return_background_double_cell_0040c120(double_pool, nullptr,
-                                                 field<Word *>(cursor, 0));
+                                                 load_protected_cell(cursor, 0));
     destroy_protected_lock_005f5390(cursor + 8);
     destroy_server_protected_float(cursor - 0x3c);
     destroy_server_protected_float(cursor - 0x6c);
@@ -9305,8 +9408,8 @@ void __cdecl HIGH_IMAGE(cpp_initializer_004ae050, cpp_initializer_004adfb0)() {
   field<Word>(obj, 0x19e) = 0;
   field<std::uint8_t>(obj, 0x89) = 0;
   auto *const sentinel = obj + 0x192;
-  field<void *>(obj, 0x196) = sentinel;
-  field<void *>(obj, 0x1a2) = sentinel;
+  store_ptr32(obj, 0x196, sentinel);
+  store_ptr32(obj, 0x1a2, sentinel);
   field<Word>(obj, 0x1a6) = 0xffffffffu;
 #if defined(NR2003_SERVER_FOREGROUND)
   field<const void *>(obj, 0x00) = server_application_profile_vtable;
@@ -9331,10 +9434,10 @@ void __cdecl HIGH_IMAGE(cpp_initializer_004b1110, cpp_initializer_004b1070)() {
       cache_replay_00740ee8, 0x008cf894u, &replay_on_open_004b11c0,
       &replay_on_close_004b1680, &vtbl_ret0, &ui_screen_pop_0);
   auto *const list = obj + 0x44;
-  field<void *>(list, 0x00) = list;
-  field<void *>(list, 0x04) = list;
+  store_ptr32(list, 0x00, list);
+  store_ptr32(list, 0x04, list);
   field<Word>(list, 0x08) = 0;
-  field<void *>(list, 0x0c) = cell(HIGH_IMAGE(0x00fa1230, 0x00fa02c0));
+  store_ptr32(list, 0x0c, cell(HIGH_IMAGE(0x00fa1230, 0x00fa02c0)));
   init_inline_tree(obj + 0x54);
   init_inline_tree(obj + 0x68);
   init_inline_tree(obj + 0x7c);
@@ -9384,12 +9487,12 @@ void __cdecl HIGH_IMAGE(cpp_initializer_004b4de0, cpp_initializer_004b4d40)() {
   auto *const obj = cell(HIGH_IMAGE(0x008d02f4, 0x008cf364));
   field<Word>(obj, 0x04) = 0;
   field<Word>(obj, 0x08) = 0;
-  field<void *>(obj, 0x0c) = obj + 0x08;
+  store_ptr32(obj, 0x0c, obj + 0x08);
   field<Word>(obj, 0x10) = 0;
   field<Word>(obj, 0x14) = 0;
   field<Word>(obj, 0x18) = 0;
   field<std::uint8_t>(obj, 0x1c) = 0;
-  field<const void *>(obj, 0x00) = tree_container_vtable;
+  store_ptr32(obj, 0x00, tree_container_vtable);
   register_atexit(&dtor_004b4d40);
 }
 
@@ -9398,13 +9501,13 @@ void __cdecl HIGH_IMAGE(cpp_initializer_004b4f70, cpp_initializer_004b4ed0)() {
   auto *const obj = cell(HIGH_IMAGE(0x008cffa8, 0x008cf018));
   field<Word>(obj, 0x04) = 0;
   field<Word>(obj, 0x08) = 0;
-  field<void *>(obj, 0x0c) = obj + 0x08;
+  store_ptr32(obj, 0x0c, obj + 0x08);
   field<Word>(obj, 0x10) = 0;
   field<Word>(obj, 0x14) = 0;
   field<Word>(obj, 0x18) = 0;
   field<Word>(obj, 0x1c) = 0;
   field<std::uint8_t>(obj, 0x20) = 0;
-  field<const void *>(obj, 0x00) = tree_container_vtable;
+  store_ptr32(obj, 0x00, tree_container_vtable);
   register_atexit(&dtor_004b4ed0);
 }
 

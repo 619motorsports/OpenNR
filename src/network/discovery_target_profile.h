@@ -8,7 +8,7 @@ namespace nr2003::network {
 #pragma pack(push, 1)
 struct DiscoveryTargetProfile {
     core::SeriesProfileValue base;
-    char* destination;
+    core::ProfileFieldPtr<char*> destination;
     char default_value[128];
     char current_value[128];
 

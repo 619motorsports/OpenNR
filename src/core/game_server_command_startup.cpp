@@ -1,4 +1,7 @@
 #include "../platform/msvc_alias.h"
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#endif
 #include "core/crt_startup.h"
 #include "core/game_server_command_list.h"
 #include "core/task_clock_math.h"
@@ -106,6 +109,22 @@ template <class T> volatile T &at(const void *base, std::size_t offset = 0) {
       ->value;
 }
 
+template <class T> T get_cmd_ptr(const void *base, std::size_t offset = 0) {
+#ifndef _WIN32
+  return reinterpret_cast<T>(nr::platform::u32_to_ptr<void>(at<Word>(base, offset)));
+#else
+  return at<T>(base, offset);
+#endif
+}
+
+template <class T> void set_cmd_ptr(const void *base, std::size_t offset, T value) {
+#ifndef _WIN32
+  at<Word>(base, offset) = nr::platform::ptr_to_u32(reinterpret_cast<const void *>(value));
+#else
+  at<T>(base, offset) = value;
+#endif
+}
+
 template <class Return, class... Args>
 Return invoke_method(void *receiver, unsigned slot, Args... args) {
   using Method = Return(__fastcall *)(void *, void *, Args...);
@@ -179,18 +198,18 @@ constexpr auto pool_guard = home(0x00fa7dd8);
 void __cdecl finish_pool() {} // 005A66C0: RET; the entire node bank is static.
 
 void reset_pool() {
-  auto *node = at<Byte *>(pool_head, 4);
+  auto *node = get_cmd_ptr<Byte *>(pool_head, 4);
   while (node < pool_head) {
-    at<Byte *>(node) = node + at<Word>(pool_head, 12);
+    set_cmd_ptr<Byte *>(node, 0, node + at<Word>(pool_head, 12));
     node += at<Word>(pool_head, 12);
   }
-  at<Byte *>(node - at<Word>(pool_head, 12)) = nullptr;
-  at<Byte *>(pool_head) = at<Byte *>(pool_head, 4);
+  set_cmd_ptr<Byte *>(node - at<Word>(pool_head, 12), 0, nullptr);
+  set_cmd_ptr<Byte *>(pool_head, 0, get_cmd_ptr<Byte *>(pool_head, 4));
 }
 
 void initialize_pool(Byte guard) {
   at<Byte>(pool_guard) = guard | 1;
-  at<Byte *>(pool_head, 4) = pool;
+  set_cmd_ptr<Byte *>(pool_head, 4, pool);
   at<Word>(pool_head, 8) = 0xe00;
   at<Word>(pool_head, 12) = 28;
   reset_pool();
@@ -198,22 +217,22 @@ void initialize_pool(Byte guard) {
 }
 
 void recycle_node(Byte *node) {
-  at<Byte *>(node) = at<Byte *>(pool_head);
-  at<Byte *>(pool_head) = node;
+  set_cmd_ptr<Byte *>(node, 0, get_cmd_ptr<Byte *>(pool_head, 0));
+  set_cmd_ptr<Byte *>(pool_head, 0, node);
 }
 
 void release_node(Byte *node) {
-  if (auto *left = at<Byte *>(node, 8))
+  if (auto *left = get_cmd_ptr<Byte *>(node, 8))
     release_node(left);
-  auto *right = at<Byte *>(node, 12);
-  at<Byte *>(node, 8) = nullptr;
+  auto *right = get_cmd_ptr<Byte *>(node, 12);
+  set_cmd_ptr<Byte *>(node, 8, nullptr);
   if (right)
     release_node(right);
-  at<Byte *>(node, 12) = nullptr;
+  set_cmd_ptr<Byte *>(node, 12, nullptr);
   auto guard = at<Byte>(pool_guard);
   if (!(guard & 1)) {
     // Recursive release publishes the pool start before setting the guard.
-    at<Byte *>(pool_head, 4) = pool;
+    set_cmd_ptr<Byte *>(pool_head, 4, pool);
     at<Byte>(pool_guard) = guard | 1;
     at<Word>(pool_head, 8) = 0xe00;
     at<Word>(pool_head, 12) = 28;
@@ -228,14 +247,14 @@ void release_node(Byte *node) {
 }
 
 void __cdecl finish_registry() {
-  if (auto *root = at<Byte *>(registry, 12)) {
-    if (auto *left = at<Byte *>(root, 8))
+  if (auto *root = get_cmd_ptr<Byte *>(registry, 12)) {
+    if (auto *left = get_cmd_ptr<Byte *>(root, 8))
       release_node(left);
-    auto *right = at<Byte *>(root, 12);
-    at<Byte *>(root, 8) = nullptr;
+    auto *right = get_cmd_ptr<Byte *>(root, 12);
+    set_cmd_ptr<Byte *>(root, 8, nullptr);
     if (right)
       release_node(right);
-    at<Byte *>(root, 12) = nullptr;
+    set_cmd_ptr<Byte *>(root, 12, nullptr);
     // The first guard check is the lazy accessor at 005A6650.
     auto guard = at<Byte>(pool_guard);
     if (!(guard & 1))
@@ -245,7 +264,7 @@ void __cdecl finish_registry() {
       initialize_pool(guard);
     recycle_node(root);
   }
-  at<Byte *>(registry, 12) = nullptr;
+  set_cmd_ptr<Byte *>(registry, 12, nullptr);
   at<Word>(registry) = 0;
 }
 
@@ -258,11 +277,11 @@ __declspec(noinline) std::uint8_t *__cdecl server_command_registry_005a5cb0() {
     at<Byte>(registry_guard) = guard | 1;
     at<Word>(registry) = 0;
     at<Word>(registry, 4) = 0;
-    at<Byte *>(registry, 12) = nullptr;
+    set_cmd_ptr<Byte *>(registry, 12, nullptr);
     at<Word>(registry, 16) = 0;
-    at<Byte *>(registry, 8) = registry + 4;
+    set_cmd_ptr<Byte *>(registry, 8, registry + 4);
     at<Byte>(registry, 20) = 0;
-    at<Command *>(registry, 21) = nullptr;
+    set_cmd_ptr<Command *>(registry, 21, nullptr);
     register_exit(finish_registry);
   }
   return registry;
@@ -271,26 +290,26 @@ __declspec(noinline) std::uint8_t *__cdecl server_command_registry_005a5cb0() {
 namespace {
 
 void attach(Command *command) {
-  at<Command *>(command, 4) =
-      at<Command *>(server_command_registry_005a5cb0(), 21);
-  at<Command *>(server_command_registry_005a5cb0(), 21) = command;
+  set_cmd_ptr<Command *>(command, 4,
+      get_cmd_ptr<Command *>(server_command_registry_005a5cb0(), 21));
+  set_cmd_ptr<Command *>(server_command_registry_005a5cb0(), 21, command);
   at<Byte>(server_command_registry_005a5cb0(), 20) = 1;
 }
 
 void detach(Command *command) {
   Command *previous = nullptr;
-  auto *current = at<Command *>(server_command_registry_005a5cb0(), 21);
+  auto *current = get_cmd_ptr<Command *>(server_command_registry_005a5cb0(), 21);
   while (current && current != command) {
     previous = current;
-    current = at<Command *>(current, 4);
+    current = get_cmd_ptr<Command *>(current, 4);
   }
   if (!current)
     return;
-  auto *next = at<Command *>(command, 4);
+  auto *next = get_cmd_ptr<Command *>(command, 4);
   if (previous)
-    at<Command *>(previous, 4) = next;
+    set_cmd_ptr<Command *>(previous, 4, next);
   else
-    at<Command *>(server_command_registry_005a5cb0(), 21) = next;
+    set_cmd_ptr<Command *>(server_command_registry_005a5cb0(), 21, next);
   at<Byte>(server_command_registry_005a5cb0(), 20) = 1;
 }
 
@@ -309,7 +328,7 @@ void report_error(Word error) { // 005A61D0
 // 004FD670.
 Result __fastcall invoke_no_argument(Command *command, void *, char *) {
   using Callback = Result(__cdecl *)();
-  return reinterpret_cast<Callback>(at<Word>(command, 0x0c))();
+  return get_cmd_ptr<Callback>(command, 0x0c)();
 }
 const Table no_argument_table{
     reinterpret_cast<Invoke>(invoke_no_argument)}; // 006F2E80
@@ -373,7 +392,7 @@ std::size_t command_argument_offset(const volatile char *name) {
 
 Result __fastcall invoke_argument(Command *command, void *, char *text) {
   char argument[256];
-  const auto *name = at<const char *>(command, 8);
+  const auto *name = get_cmd_ptr<const char *>(command, 8);
   const auto first = command_argument_offset(name);
   if (std::strlen(text) <= first)
     return 0;
@@ -392,7 +411,7 @@ Result __fastcall invoke_argument(Command *command, void *, char *text) {
   if (scan_006c4ac9(input, "%[^\n]", argument) != 1)
     return 0;
 #endif
-  return at<WithArgument>(command, 12)(argument);
+  return get_cmd_ptr<WithArgument>(command, 12)(argument);
 }
 const Table argument_table{invoke_argument};
 
@@ -985,12 +1004,12 @@ Result __cdecl do_not_auto_start_next_race() {
 
 template <Word Address> void __cdecl finish_command() {
   auto *command = reinterpret_cast<Command *>(home(Address));
-  const auto *name = at<const char *>(command, 8);
+  const auto *name = get_cmd_ptr<const char *>(command, 8);
 #if defined(NR2003_SERVER_FOREGROUND)
-  at<const Table *>(command) = &base_table;
+  set_cmd_ptr<const Table *>(command, 0, &base_table);
 #else
-  at<const Table *>(command) =
-      reinterpret_cast<const Table *>(&base_command_table_006f3e84);
+  set_cmd_ptr<const Table *>(command, 0,
+      reinterpret_cast<const Table *>(&base_command_table_006f3e84));
 #endif
   if (name)
     detach(command);
@@ -999,16 +1018,16 @@ template <Word Address> void __cdecl finish_command() {
 template <Word Address, class Callback>
 Result start_command(const char *name, Callback callback) {
   auto *command = reinterpret_cast<Command *>(home(Address));
-  at<const char *>(command, 8) = name;
-  at<Callback>(command, 12) = callback;
+  set_cmd_ptr<const char *>(command, 8, name);
+  set_cmd_ptr<Callback>(command, 12, callback);
   if constexpr (std::is_same_v<Callback, WithArgument>) {
-    at<const Table *>(command) = &argument_table;
+    set_cmd_ptr<const Table *>(command, 0, &argument_table);
   } else {
 #if defined(NR2003_SERVER_FOREGROUND)
-    at<const Table *>(command) = &no_argument_table;
+    set_cmd_ptr<const Table *>(command, 0, &no_argument_table);
 #else
-    at<const Table *>(command) =
-        reinterpret_cast<const Table *>(&list_command_table_006f3e80);
+    set_cmd_ptr<const Table *>(command, 0,
+        reinterpret_cast<const Table *>(&list_command_table_006f3e80));
 #endif
   }
   attach(command);

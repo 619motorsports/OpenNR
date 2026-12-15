@@ -13,16 +13,26 @@ using nr2003::network::rts_format_buffer_100166e0;
 NR_ASSERT_LAYOUT_32((sizeof(RtsBooleanProfileTable) == 13 * sizeof(void*)), "");
 extern "C" const RtsBooleanProfileTable rts_boolean_profile_table_10025354{
     &rts_boolean_delete_1000cd10,
+#ifndef _WIN32
+    rts_mfn_to_void_ptr(&SeriesProfileValue::initialize_rts_100127b0),
+    rts_mfn_to_void_ptr(&SeriesProfileValue::uninitialize_rts_10012800),
+#else
     &SeriesProfileValue::initialize_rts_100127b0,
     &SeriesProfileValue::uninitialize_rts_10012800,
+#endif
     &rts_boolean_set_10002f80,
     &rts_boolean_restore_10003d10,
     &rts_boolean_equals_default_10003d20,
     &rts_boolean_value_string_10003d40,
     &rts_boolean_default_string_10003d70,
     &rts_boolean_parsed_string_10003da0,
+#ifndef _WIN32
+    rts_mfn_to_void_ptr(&SeriesProfileValue::set_found_in_file_rts_10002ea0),
+    rts_mfn_to_void_ptr(&SeriesProfileValue::set_found_on_command_line_rts_10002eb0),
+#else
     &SeriesProfileValue::set_found_in_file_rts_10002ea0,
     &SeriesProfileValue::set_found_on_command_line_rts_10002eb0,
+#endif
     &rts_boolean_initialize_10003cc0,
     &rts_boolean_reset_default_10003d00,
 };

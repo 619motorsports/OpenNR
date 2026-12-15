@@ -29,11 +29,19 @@ void* __fastcall construct_physical_model_bank_005780a0(void* object) {
     word(sentinel, 4) = 0;
     word(sentinel, 8) = 0;
     word(sentinel, 12) = 0;
+#ifndef _WIN32
+    word(object, 0x9864) = nr::platform::ptr_to_u32(sentinel);
+    word(object, 0x9930) = 0;
+    word(object, 0x9934) = 0;
+    word<std::uint8_t>(object, 0x995c) = 0;
+    word(object) = nr::platform::ptr_to_u32(physics::server_collision_link_table_006f5118 + 1);
+#else
     word<void*>(object, 0x9864) = sentinel;
     word(object, 0x9930) = 0;
     word(object, 0x9934) = 0;
     word<std::uint8_t>(object, 0x995c) = 0;
     word<const void* const*>(object) = physics::server_collision_link_table_006f5118 + 1;
+#endif
     for (Word index = 0; index < 48; ++index) word(object, 0x9870 + index * 4) = 0;
     return object;
 }
@@ -44,12 +52,20 @@ void __cdecl destroy_physical_model_bank_00579290() {
     auto* const object = server_zero_state_00760000 + bank_offset;
     word(object, 0x9940) = 0;
     word(object, 0x9944) = 0;
+#ifndef _WIN32
+    word(object) = nr::platform::ptr_to_u32(physics::server_collision_link_table_006f5118 + 1);
+#else
     word<const void* const*>(object) = physics::server_collision_link_table_006f5118 + 1;
+#endif
     word(object, 0x9948) = 0;
     word(object, 0x993c) = 0;
     word(object, 0x994c) = 0;
     word(object, 0x9950) = 0;
+#ifndef _WIN32
+    auto* const root = nr::platform::u32_to_ptr<void>(word<Word>(object, 0x9868));
+#else
     auto* const root = word<void*>(object, 0x9868);
+#endif
     if (root) destroy_physical_model_bank_tree_005795c0(object + 0x985c, nullptr, root);
     word(object, 0x9868) = 0;
     word(object, 0x985c) = 0;

@@ -12,9 +12,9 @@ namespace {
 template<class T=std::uint32_t> volatile T& field(void* base,std::uint32_t offset=0) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(base)+offset);
 }
-void* pointer(std::uint32_t value) {return reinterpret_cast<void*>(value);}
+void* pointer(std::uint32_t value) {return nr::platform::u32_to_ptr<void>(value);}
 std::uint32_t address(void* value) {return nr::platform::ptr_to_u32(value);}
-void* at(void* base,std::uint32_t offset) {return pointer(address(base)+offset);}
+void* at(void* base,std::uint32_t offset) {return static_cast<std::uint8_t*>(base)+offset;}
 volatile std::uint8_t& pool_guard() {return *reinterpret_cast<volatile std::uint8_t*>(&server_command_pool_guard_00fa8d78);}
 void* rotate(void* node,std::uint32_t side) {
     const auto other=20-side;
@@ -41,7 +41,7 @@ ServerCommandRegistry* __cdecl server_command_registry_005a61a0() {
         guard=initial|1;
         auto* state=server_command_state_00e0bd38;
         field(state)=0;field(state,4)=0;field(state,12)=0;field(state,16)=0;
-        field(state,8)=address(state)+4;
+        field(state,8)=address(at(state,4));
         field<std::uint8_t>(state,20)=0;
         field(state,21)=0;
         register_exit_006c4f40(clear_server_commands_005a6200);
@@ -77,6 +77,44 @@ void __cdecl clear_server_commands_005a6200() {
 #pragma runtime_checks("", off)
 __declspec(noinline) void __fastcall rebuild_server_commands_005a63e0(ServerCommandRegistry* registry) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    auto* node = pointer(field(registry, 12u));
+    if (node != nullptr) {
+        auto* left = pointer(field(node, 8u));
+        if (left != nullptr) release_server_command_tree_005a6a10(registry, nullptr, left);
+        auto* right = pointer(field(node, 12u));
+        field(node, 8u) = 0;
+        if (right != nullptr) release_server_command_tree_005a6a10(registry, nullptr, right);
+        field(node, 12u) = 0;
+        server_command_pool_005a6b40();
+        auto* pool = server_command_pool_005a6b40();
+        field(node) = field(pool, 0xe00u);
+        field(pool, 0xe00u) = address(node);
+        field(registry) = field(registry) - 1u;
+    }
+    field(registry, 12u) = 0;
+    auto* current_registry = server_command_registry_005a61a0();
+    auto* command = pointer(field(current_registry, 21u));
+    volatile Word scratch[4];
+    auto* const packet = const_cast<Word*>(scratch);
+    while (command != nullptr) {
+        const Word text = field(command, 8u);
+        scratch[1] = text;
+        scratch[2] = address(command);
+        scratch[3] = 0;
+        auto* cursor = static_cast<const volatile std::uint8_t*>(pointer(text));
+        Word remaining = 0xffffffffu;
+        while (remaining != 0) {
+            const auto byte = *cursor++;
+            --remaining;
+            if (byte == 0) break;
+        }
+        scratch[3] = ~remaining - 1u;
+        insert_server_command_005a67a0(registry, nullptr, reinterpret_cast<void**>(packet), packet + 1);
+        command = pointer(field(command, 4u));
+    }
+    field<std::uint8_t>(registry, 20u) = 0;
+#else
     const Word self = nr::platform::ptr_to_u32(registry);
     // Keep these genuine native calls separate under Release optimization.
     decltype(&release_server_command_tree_005a6a10) const volatile release = release_server_command_tree_005a6a10;
@@ -122,6 +160,7 @@ __declspec(noinline) void __fastcall rebuild_server_commands_005a63e0(ServerComm
         command = *reinterpret_cast<const volatile Word*>(command + 4u);
     }
     *reinterpret_cast<volatile std::uint8_t*>(self + 20u) = 0;
+#endif
 }
 #pragma runtime_checks("", restore)
 
@@ -147,24 +186,31 @@ void __fastcall detach_server_command_005a6610(void* command) {
 }
 
 // Main 005A67A0..005A6A01, 610 bytes. Read both actual public words after comparator callbacks.
-__declspec(noinline) void** __fastcall insert_server_command_005a67a0(ServerCommandRegistry* registry,void*,void**,const void*) {
+__declspec(noinline) void** __fastcall insert_server_command_005a67a0(ServerCommandRegistry* registry,void*,void** out_arg,const void* key_arg) {
+#ifdef _WIN32
     auto* arguments=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
+    auto get_output = [&]() -> void** { return static_cast<void**>(pointer(arguments[0])); };
+    auto get_key = [&]() -> void* { return pointer(arguments[1]); };
+#else
+    auto get_output = [&]() -> void** { return out_arg; };
+    auto get_key = [&]() -> void* { return const_cast<void*>(key_arg); };
+#endif
     auto* pool=server_command_pool_005a6b40();
     auto* inserted=allocate_server_command_node_005a6b20(at(pool,0xe00),nullptr,28,1,menus::node_allocation_name_0073473c);
     if (!inserted) {
-        auto* output=static_cast<void**>(pointer(arguments[0]));
-        field(output)=address(registry)+4;
+        auto* output=get_output();
+        field(output)=address(at(registry,4));
         return output;
     }
     menus::initialize_node_base_0045b1f0(static_cast<menus::ResourceNodeBase*>(inserted));
-    auto* key=pointer(arguments[1]);
+    auto* key=get_key();
     field(inserted,16)=field(key);field(inserted,20)=field(key,4);field(inserted,24)=field(key,8);
     auto* parent=at(registry,4);
     auto* node=pointer(field(registry,12));
     bool left=true;
     while (node) {
         parent=node;
-        auto* incoming=reinterpret_cast<ServerCommandKey*>(pointer(arguments[1]));
+        auto* incoming=reinterpret_cast<ServerCommandKey*>(get_key());
         left=static_cast<std::uint8_t>(incoming->less_005a6540(reinterpret_cast<ServerCommandKey*>(at(node,16))))!=0;
         node=pointer(field(node,left?8:12));
     }
@@ -220,7 +266,7 @@ __declspec(noinline) void** __fastcall insert_server_command_005a67a0(ServerComm
     }
     field(pointer(field(registry,12)))=0;
     field(registry)=field(registry)+1u;
-    auto* output=static_cast<void**>(pointer(arguments[0]));
+    auto* output=get_output();
     field(output)=address(inserted);
     return output;
 }
@@ -248,14 +294,15 @@ void __fastcall release_server_command_tree_005a6a10(ServerCommandRegistry* regi
             field(server_command_pool_00fa8d80,0xe04)=address(server_command_pool_00fa8d80);
             field(server_command_pool_00fa8d80,0xe08)=0xe00;
             field(server_command_pool_00fa8d80,0xe0c)=28;
-            auto current=address(server_command_pool_00fa8d80);
+            auto* cursor=static_cast<std::uint8_t*>(static_cast<void*>(server_command_pool_00fa8d80));
+            auto* end=cursor+0xe00;
             std::uint32_t stride=28;
             do {
-                field(pointer(current))=current+stride;
+                auto* next=cursor+stride;
+                field(cursor)=(next<end)?address(next):0;
                 stride=field(server_command_pool_00fa8d80,0xe0c);
-                current+=stride;
-            } while (current<address(server_command_pool_00fa8d80)+0xe00);
-            field(pointer(current-stride))=0;
+                cursor+=stride;
+            } while (cursor<end);
             field(server_command_pool_00fa8d80,0xe00)=field(server_command_pool_00fa8d80,0xe04);
             register_exit_006c4f40(server_command_pool_exit_005a6bb0);
         }

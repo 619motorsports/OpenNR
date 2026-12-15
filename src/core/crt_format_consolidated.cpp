@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <string>
 
 // === src/core/crt_format_wide.cpp ===
 #pragma runtime_checks("", off)
@@ -132,6 +133,13 @@ namespace nr2003::core {
 
 // Main 006C4F81. The string stream uses the same writer as file streams.
 std::int32_t __cdecl format_006c4f81(char* output, const char* format, ...) {
+#ifndef _WIN32
+    va_list arguments;
+    va_start(arguments, format);
+    const auto written = std::vsprintf(output, format, arguments);
+    va_end(arguments);
+    return written;
+#else
     CrtStream stream;
     auto& fields = static_cast<volatile CrtStream&>(stream);
     fields.buffer = reinterpret_cast<std::uint8_t*>(output);
@@ -147,6 +155,7 @@ std::int32_t __cdecl format_006c4f81(char* output, const char* format, ...) {
     if (remaining < 0) crt_flush_character_006cc4ac(0, &stream);
     else *reinterpret_cast<volatile std::uint8_t*>(fields.current) = 0;
     return written;
+#endif
 }
 
 }
@@ -156,6 +165,37 @@ namespace nr2003::core {
 
 // Main 006CC5C4. Keep the Main stream and locale owners.
 std::int32_t __cdecl crt_format_stream_006cc5c4(CrtStream* stream, const char* format, const void* arguments) {
+#ifndef _WIN32
+    if (!format) return 0;
+    char stack_buf[4096];
+    std::string heap_buf;
+    const char* text = stack_buf;
+    int needed = 0;
+    if (arguments) {
+        va_list ap1;
+        std::memcpy(&ap1, arguments, sizeof(ap1));
+        va_list ap2;
+        va_copy(ap2, ap1);
+        needed = std::vsnprintf(stack_buf, sizeof(stack_buf), format, ap1);
+        if (needed >= static_cast<int>(sizeof(stack_buf))) {
+            heap_buf.resize(static_cast<std::size_t>(needed) + 1u);
+            std::vsnprintf(heap_buf.data(), heap_buf.size(), format, ap2);
+            text = heap_buf.data();
+        }
+        va_end(ap2);
+    } else {
+        needed = std::snprintf(stack_buf, sizeof(stack_buf), "%s", format);
+        if (needed >= static_cast<int>(sizeof(stack_buf))) {
+            heap_buf.assign(format);
+            text = heap_buf.data();
+            needed = static_cast<int>(heap_buf.size());
+        }
+    }
+    if (needed < 0) return -1;
+    std::int32_t count = 0;
+    crt_output_span_006ccd6b(text, needed, stream, &count);
+    return count;
+#else
     static constexpr NarrowFormatLocale locale{
         &ctype_table_0075d250, &crt_null_string_0075d480, &crt_null_wide_0075d484,
         crt_wide_character_006d7144, crt_float_entries_0075d468,
@@ -171,6 +211,7 @@ std::int32_t __cdecl crt_format_stream_006cc5c4(CrtStream* stream, const char* f
         }
     } output{stream};
     return narrow_format::print(output, format, arguments, locale);
+#endif
 }
 
 }

@@ -12,12 +12,17 @@ static constexpr decltype(&::LeaveCriticalSection) rts_lock_leave_import = &::Le
 namespace nr::physics {
 
 // RTS 1001A84D, 21 bytes. Capture the original argument before the live slot read.
-void __cdecl rts_profile_unlock_1001a84d(std::int32_t) {
+void __cdecl rts_profile_unlock_1001a84d(std::int32_t lock_index) {
+#ifndef _WIN32
+    rts_lock_leave_import(rts_profile_lock_table_1002cae0[lock_index]);
+#else
+    (void)lock_index;
     using Word = std::uint32_t;
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word slot = nr::physics::rts_ptr_to_u32(rts_profile_lock_table_1002cae0) + index * 4u;
     auto* entry = *reinterpret_cast<CRITICAL_SECTION* volatile*>(slot);
     rts_lock_leave_import(entry);
+#endif
 }
 
 }

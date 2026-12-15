@@ -66,7 +66,7 @@ struct BankLoadRequest {
 };
 
 struct BankLoadFrame {
-    SoundSample* volatile* volatile next_sample;
+    volatile menus::SoundFieldPtr<SoundSample*>* volatile next_sample;
     PapyFile* volatile file;
     char saved_directory[512];
 };
@@ -105,18 +105,18 @@ BankDescriptor* bank_descriptor(Word index, Byte selected) {
 void release_bank(Word index, Byte selected) {
     auto& descriptor = *static_cast<volatile BankDescriptor*>(bank_descriptor(index, selected));
     for (auto& slot : descriptor.resources) {
-        if (auto* resource = slot) {
+        if (menus::SoundBankResource* resource = slot) {
             menus::sound_bank_startup::delete_sound_instance(resource);
             slot = nullptr;
         }
     }
     const auto count = descriptor.bank.sample_count;
     for (std::int32_t sample_index = 0; sample_index < count; ++sample_index) {
-        auto* const sample = descriptor.bank.ordered_samples[sample_index];
+        SoundSample* const sample = descriptor.bank.ordered_samples[sample_index];
         RELEASE_SAMPLE(sample, nullptr);
         for (auto& pair : static_cast<volatile SoundSample*>(sample)->buffer_pairs) {
             for (auto& buffer : pair.buffers) {
-                if (auto* decoder = buffer.decoder) {
+                if (void* decoder = buffer.decoder) {
                     ::_memFree(decoder);
                     buffer.decoder = nullptr;
                 }
@@ -239,7 +239,15 @@ void load_bank_file(volatile Word* homes, BankLoadFrame& frame, volatile Byte* r
         if (!success) return;
     }
     if (*result) {
+#ifndef _WIN32
+        menus::SoundBankResource* built[4]{};
+        const auto built_count = BUILD_RESOURCES(&descriptor->bank, built, 4);
+        for (std::int32_t i = 0; i < built_count && i < 4; ++i)
+            descriptor->resources[i] = built[i];
+        bank.resource_count = built_count;
+#else
         bank.resource_count = BUILD_RESOURCES(&descriptor->bank, descriptor->resources, 4);
+#endif
     }
 }
 

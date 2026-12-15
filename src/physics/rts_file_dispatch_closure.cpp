@@ -1,4 +1,7 @@
 #include "physics/rts_file_dispatch_closure.h"
+#ifndef _WIN32
+#include "platform/ptr32.h"
+#endif
 
 #if defined(NR2003_RTS_FILE_TAIL_LEAVES)
 #ifdef _WIN32
@@ -10,16 +13,28 @@
 namespace nr::physics {
 // rts.dll 10005A60, 5 bytes. Forward the output address and name address unchanged.
 std::uint32_t __cdecl rts_directory_raw_10005a60(std::uint32_t output, std::uint32_t name) {
+#ifndef _WIN32
+    return rts_file_open_mode_10006ff0(
+        nr::platform::u32_to_ptr<void*>(output),
+        nr::platform::u32_to_ptr<const char>(name));
+#else
     return rts_file_open_mode_10006ff0(
         reinterpret_cast<void**>(static_cast<std::uintptr_t>(output)),
         reinterpret_cast<const char*>(static_cast<std::uintptr_t>(name)));
+#endif
 }
 
 // rts.dll 10005A80, 5 bytes. The real provider selects mode 8.
 std::uint32_t __cdecl rts_directory_raw_10005a80(std::uint32_t output, std::uint32_t name) {
+#ifndef _WIN32
+    return rts_file_open_mode_10007080(
+        nr::platform::u32_to_ptr<void*>(output),
+        nr::platform::u32_to_ptr<const char>(name));
+#else
     return rts_file_open_mode_10007080(
         reinterpret_cast<void**>(static_cast<std::uintptr_t>(output)),
         reinterpret_cast<const char*>(static_cast<std::uintptr_t>(name)));
+#endif
 }
 }
 
@@ -83,8 +98,13 @@ std::uint32_t __cdecl rts_file_open_mode_10007080(void** output, const char* nam
 // rts.dll 10005E50..10005E79, 42 bytes. Replace only the final result BYTE.
 std::uint32_t __cdecl rts_directory_raw_10005e50(std::uint32_t filename) {
     const auto captured = persistent_detail::word(&filename);
+#ifndef _WIN32
+    auto* stream = rts_open_stream_100172b5(
+        nr::platform::u32_to_ptr<const char>(captured), rts_file_exists_mode_1002b2a0);
+#else
     auto* stream = rts_open_stream_100172b5(
         reinterpret_cast<const char*>(static_cast<std::uintptr_t>(captured)), rts_file_exists_mode_1002b2a0);
+#endif
     if (stream == nullptr) return 0;
     const auto closed = static_cast<std::uint32_t>(rts_fclose(stream));
     return (closed & 0xffffff00u) | 1u;
@@ -92,7 +112,12 @@ std::uint32_t __cdecl rts_directory_raw_10005e50(std::uint32_t filename) {
 
 // rts.dll 10006330, 15 bytes. The canonical callback view remains unsized.
 std::uint32_t __cdecl rts_directory_raw_10006330(std::uint32_t callback) {
+#ifndef _WIN32
+    *reinterpret_cast<void* volatile*>(rts_file_failed_load_callback_1003bdf0) =
+        nr::platform::u32_to_ptr<void>(callback);
+#else
     *reinterpret_cast<volatile std::uint32_t*>(rts_file_failed_load_callback_1003bdf0) = callback;
+#endif
     return 1;
 }
 

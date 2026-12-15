@@ -68,7 +68,7 @@ void __cdecl rts_archive_cache_begin_10003890() {
 // rts.dll 100041C0, 139 bytes. The guard reload follows the actual exit callback.
 void __thiscall RtsArchiveCacheTreeLifecycleOpaque::erase_100041c0(void* node) {
     if (!node) return;
-    auto* child = field<void*>(node, 8);
+    void* child = field<void*>(node, 8);
     if (child) erase_100041c0(child);
     child = field<void*>(node, 12);
     field<void*>(node, 8) = nullptr;
@@ -90,21 +90,21 @@ void __thiscall RtsArchiveCacheTreeLifecycleOpaque::erase_100041c0(void* node) {
 
 // rts.dll 10003650, 191 bytes. Capture the LRU sentinel before the first destructor callback.
 void __thiscall RtsArchiveCacheLifecycleOpaque::clear_10003650() {
-    auto* entry = field<void*>(this, 12);
+    void* entry = field<void*>(this, 12);
     if (entry) {
-        auto* sentinel = field<void*>(this, 0x18);
+        void* sentinel = field<void*>(this, 0x18);
         while (entry != sentinel) {
-            auto* next = field<void*>(entry, 12);
+            void* next = field<void*>(entry, 12);
             reinterpret_cast<RtsArchiveCacheEntryOpaque*>(entry)->destroy_10003480();
             rts_memory_free_1000c5b0(entry);
             entry = next;
             if (!entry) break;
         }
     }
-    auto* node = field<void*>(this, 0x28);
+    void* node = field<void*>(this, 0x28);
     auto* tree = add(this, 0x1c);
     if (node) {
-        auto* child = field<void*>(node, 8);
+        void* child = field<void*>(node, 8);
         if (child) reinterpret_cast<RtsArchiveCacheTreeLifecycleOpaque*>(tree)->erase_100041c0(child);
         child = field<void*>(node, 12);
         field<void*>(node, 8) = nullptr;
@@ -128,13 +128,13 @@ void __thiscall RtsArchiveCacheLifecycleOpaque::clear_10003650() {
 
 // rts.dll 10003960, 108 bytes. Reload the global head only after the forward chain callbacks.
 void __cdecl rts_archive_buffers_clear_10003960() {
-    auto* head = field<void*>(rts_archive_buffer_head_1003bd18);
+    void* head = field<void*>(rts_archive_buffer_head_1003bd18);
     if (!head) return;
-    auto* entry = field<void*>(head, 12);
+    void* entry = field<void*>(head, 12);
     if (entry) {
         do {
-            auto* buffer = field<void*>(entry);
-            auto* next = field<void*>(entry, 12);
+            void* buffer = field<void*>(entry);
+            void* next = field<void*>(entry, 12);
             if (buffer) rts_memory_free_1000c5b0(buffer);
             rts_memory_free_1000c5b0(entry);
             entry = next;
@@ -143,8 +143,8 @@ void __cdecl rts_archive_buffers_clear_10003960() {
     }
     entry = head;
     while (entry) {
-        auto* buffer = field<void*>(entry);
-        auto* previous = field<void*>(entry, 8);
+        void* buffer = field<void*>(entry);
+        void* previous = field<void*>(entry, 8);
         if (buffer) rts_memory_free_1000c5b0(buffer);
         rts_memory_free_1000c5b0(entry);
         entry = previous;
@@ -155,7 +155,7 @@ void __cdecl rts_archive_buffers_clear_10003960() {
 // rts.dll 10003940, 20 bytes.
 void __cdecl rts_archive_cache_flush_10003940() {
     RtsArchiveCacheGuard cache_guard;
-    auto* cache = field<void*>(rts_archive_decode_cache_1003bd1c);
+    void* cache = field<void*>(rts_archive_decode_cache_1003bd1c);
     if (cache) reinterpret_cast<RtsArchiveCacheLifecycleOpaque*>(cache)->clear_10003650();
     rts_archive_buffers_clear_10003960();
 }
@@ -163,13 +163,13 @@ void __cdecl rts_archive_cache_flush_10003940() {
 // rts.dll 100039D0, 93 bytes. Keep the native dangling cache word after destruction.
 void __cdecl rts_archive_cache_end_100039d0() {
     RtsArchiveCacheGuard cache_guard;
-    auto* initial = field<void*>(rts_archive_decode_cache_1003bd1c);
+    void* initial = field<void*>(rts_archive_decode_cache_1003bd1c);
     field<std::uint8_t>(rts_archive_decode_enabled_1003bd20) = 0;
     if (initial) {
         rts_archive_cache_flush_10003940();
-        auto* cache = field<void*>(rts_archive_decode_cache_1003bd1c);
+        void* cache = field<void*>(rts_archive_decode_cache_1003bd1c);
         if (cache) {
-            auto* sentinel = field<void*>(cache, 0x18);
+            void* sentinel = field<void*>(cache, 0x18);
             if (sentinel) {
                 reinterpret_cast<RtsArchiveCacheEntryOpaque*>(sentinel)->destroy_10003480();
                 rts_memory_free_1000c5b0(sentinel);

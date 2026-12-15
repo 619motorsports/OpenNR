@@ -82,6 +82,122 @@ void __fastcall refill_key_004f63d0(void*, void*, void* destination, std::uint32
 #pragma runtime_checks("", off)
 #pragma optimize("", off)
 
+#ifndef _WIN32
+// Server 00401F80
+__declspec(noinline) void __stdcall destroy_object_array_00401f80(
+    void* storage, std::uint32_t stride, std::uint32_t count, void* destructor) {
+    if (static_cast<std::int32_t>(count - 1u) < 0) return;
+    using Destroy = void (__thiscall*)(void*);
+    Destroy const callback = reinterpret_cast<Destroy>(destructor);
+    auto* cursor = static_cast<std::uint8_t*>(storage) + static_cast<std::size_t>(stride) * count;
+    do {
+        cursor -= stride;
+        callback(cursor);
+    } while (--count != 0);
+}
+
+// Server 00425E80
+__declspec(noinline) void* __fastcall xor_bytes_00425e80(
+    void*, void*, void* out_arg, const void* left_arg, const void* right_arg, std::uint32_t count_arg) {
+    auto* out = static_cast<std::uint8_t*>(out_arg);
+    const auto* left = static_cast<const std::uint8_t*>(left_arg);
+    const auto* right = static_cast<const std::uint8_t*>(right_arg);
+    for (std::uint32_t i = 0; i < count_arg; ++i) {
+        out[i] = static_cast<std::uint8_t>(left[i] ^ right[i]);
+    }
+    return out + count_arg;
+}
+
+// Server 004F6410
+__declspec(noinline) std::uint32_t* __fastcall allocate_protected_cell_004f6410(ProtectedPool* pool) {
+    return network::lp64_protected_pool::alloc(pool);
+}
+
+// Server 004F64B0
+__declspec(noinline) std::uint32_t __fastcall free_protected_cell_004f64b0(
+    ProtectedPool* pool, void*, std::uint32_t* cell) {
+    network::lp64_protected_pool::free_cell(pool, cell);
+    return 0;
+}
+
+// Server 004F6590
+__declspec(noinline) std::uint32_t __fastcall initialize_protected_pool_004f6590(
+    ProtectedPool* pool, void*, void* backing, std::int32_t bytes, std::int32_t buckets) {
+    return network::lp64_protected_pool::init(pool, backing, bytes, buckets, 4);
+}
+
+// Server 0051BF00
+__declspec(noinline) double __fastcall store_protected_float_0051bf00(
+    void* receiver, void*, const float* input_arg) {
+    auto* pool = float_pool();
+    auto* storage = float_pool_storage();
+    auto* mask_word = float_check_mask();
+    volatile auto& ready_byte = *float_pool_ready();
+    volatile auto& fault = *protected_value_fault();
+    auto* lock = static_cast<std::uint8_t*>(receiver) + 12u;
+    lock_protected_005f53a0(lock);
+    auto* encoded = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 4));
+    volatile auto& live_mask = *mask_word;
+    U mask = live_mask;
+    auto* plain = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 0));
+    if ((*encoded ^ mask) != *plain) {
+        U stamp;
+        do {
+            stamp = static_cast<U>(rdtsc_005cf80c());
+            fault = stamp;
+        } while (stamp == 0);
+    }
+    if ((static_cast<U>(rdtsc_005cf80c()) & 0x3fu) == 0) {
+        auto* key = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 8));
+        *key = static_cast<U>(rdtsc_005cf80c());
+    }
+    auto* key = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 8));
+    plain = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 0));
+    const U input_value = *reinterpret_cast<const U*>(input_arg);
+    *plain = (*key) ^ input_value;
+    mask = live_mask;
+    encoded = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 4));
+    *encoded = (*plain) ^ mask;
+    auto relocate_slot = [&](std::size_t off, bool use_refill) {
+        auto* old_cell = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, off));
+        if (!ready_byte) {
+            initialize_protected_pool_004f6590(pool, nullptr, storage, 0x1800, 5);
+            ready_byte = 1;
+            if (use_refill) refill_key_004f63d0(receiver, nullptr, mask_word, 4);
+            else live_mask = static_cast<U>(rdtsc_005cf80c());
+        }
+        const U saved = *old_cell;
+        auto* replacement = allocate_protected_cell_004f6410(pool);
+        free_protected_cell_004f64b0(pool, nullptr, old_cell);
+        *replacement = saved;
+        client_field<U>(receiver, off) = nr::platform::ptr_to_u32(replacement);
+    };
+    if ((static_cast<U>(rdtsc_005cf80c()) & 0x3ffu) == 0) relocate_slot(8, true);
+    if ((static_cast<U>(rdtsc_005cf80c()) & 0x1ffu) == 0) relocate_slot(0, true);
+    if ((static_cast<U>(rdtsc_005cf80c()) & 0x7ffu) == 0) relocate_slot(4, false);
+    unlock_protected_005f53b0(lock);
+    return *input_arg;
+}
+
+// Server 0051C0E0
+__declspec(noinline) void* __fastcall relocate_protected_0051c0e0(void* receiver, void*, void* old_arg) {
+    auto* pool = float_pool();
+    auto* storage = float_pool_storage();
+    auto* mask_word = float_check_mask();
+    volatile auto& ready = *float_pool_ready();
+    if (ready == 0) {
+        network::lp64_protected_pool::init(pool, storage, 0x1800, 5, 4);
+        ready = 1;
+        refill_key_004f63d0(receiver, nullptr, mask_word, 4);
+    }
+    auto* old_cell = static_cast<U*>(old_arg);
+    const U value = *old_cell;
+    auto* replacement = network::lp64_protected_pool::alloc(pool);
+    network::lp64_protected_pool::free_cell(pool, old_cell);
+    *replacement = value;
+    return replacement;
+}
+#else
 // Server 00401F80
 __declspec(noinline) void __stdcall destroy_object_array_00401f80(
     void* storage, std::uint32_t stride, std::uint32_t count, void* destructor) {
@@ -499,6 +615,7 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c0e0(void* receiver
     *reinterpret_cast<volatile U*>(replacement) = value;
     return reinterpret_cast<void*>(replacement);
 }
+#endif
 
 #pragma runtime_checks("", restore)
 

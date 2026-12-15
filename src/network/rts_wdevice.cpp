@@ -42,8 +42,17 @@ __declspec(noinline) std::uint32_t RtsDeviceHandle::open_10014c10(
 
 // rts.dll 10014C60..10014C91. Capture all seven words before the late handle query.
 __declspec(noinline) std::uint32_t RtsDeviceHandle::control_10014c60(
-    std::uint32_t, void*, std::uint32_t, void*, std::uint32_t, std::uint32_t*, void*) {
+    std::uint32_t code_arg, void* input_arg, std::uint32_t input_bytes_arg,
+    void* output_arg, std::uint32_t output_bytes_arg, std::uint32_t* returned_arg, void* overlapped_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    const auto selected = reinterpret_cast<RtsFindHandle*>(this)->get_10014d80();
+    return static_cast<Word>(::DeviceIoControl(selected, code_arg, input_arg, input_bytes_arg,
+        output_arg, output_bytes_arg, reinterpret_cast<LPDWORD>(returned_arg),
+        reinterpret_cast<LPOVERLAPPED>(overlapped_arg)));
+#else
+    (void)code_arg; (void)input_arg; (void)input_bytes_arg;
+    (void)output_arg; (void)output_bytes_arg; (void)returned_arg; (void)overlapped_arg;
     auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word overlapped = home[6];
     const Word returned = home[5];
@@ -56,6 +65,7 @@ __declspec(noinline) std::uint32_t RtsDeviceHandle::control_10014c60(
     return static_cast<Word>(::DeviceIoControl(selected, code, reinterpret_cast<void*>(input), input_bytes,
         reinterpret_cast<void*>(output), output_bytes, reinterpret_cast<LPDWORD>(returned),
         reinterpret_cast<LPOVERLAPPED>(overlapped)));
+#endif
 }
 
 // rts.dll 10014E00, 28 bytes. Invalidate after CloseHandle, including failure.

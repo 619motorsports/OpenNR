@@ -20,7 +20,11 @@ std::int32_t __cdecl rts_runtime_remove_argument_10013300(std::int32_t index, vo
     const auto position = static_cast<volatile std::int32_t&>(index);
     if (position < static_cast<std::int32_t>(remaining)) {
         auto* values = static_cast<char* volatile* volatile&>(arguments);
+#ifndef _WIN32
+        auto* output = values + static_cast<std::uint32_t>(position);
+#else
         auto* output = reinterpret_cast<char* volatile*>(reinterpret_cast<std::uintptr_t>(values) + static_cast<std::uint32_t>(position) * 4u);
+#endif
         auto* input = output + 1;
         for (auto copies = remaining - static_cast<std::uint32_t>(position); copies != 0; --copies) *output++ = *input++;
     }

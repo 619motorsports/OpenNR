@@ -15,25 +15,68 @@ using nr::physics::rts_memory_free_1000c5b0;
 using nr::physics::rts_profile_read_file_10006680;
 
 #pragma pack(push, 1)
+#ifndef _WIN32
+template<class T>
+struct SinglePtr32 {
+    volatile std::uint32_t token;
+    T get() const {
+        return nr::platform::u32_to_ptr<std::remove_pointer_t<T>>(token);
+    }
+    operator T() const { return get(); }
+    explicit operator bool() const { return get() != nullptr; }
+    SinglePtr32& operator=(T value) {
+        token = nr::platform::ptr_to_u32(value);
+        return *this;
+    }
+    SinglePtr32& operator=(std::nullptr_t) {
+        token = 0u;
+        return *this;
+    }
+    bool operator==(T other) const { return get() == other; }
+    bool operator!=(T other) const { return get() != other; }
+    bool operator==(std::nullptr_t) const { return get() == nullptr; }
+    bool operator!=(std::nullptr_t) const { return get() != nullptr; }
+};
+#endif
+
 struct SingleStreamBuffer {
+#ifndef _WIN32
+    SinglePtr32<const std::uintptr_t*> table;
+    volatile std::uint32_t references;
+    SinglePtr32<std::uint8_t*> bytes;
+#else
     const std::uintptr_t* volatile table;
     volatile std::uint32_t references;
     std::uint8_t* volatile bytes;
+#endif
     volatile std::uint8_t marked;
 };
 
 struct SingleStream {
+#ifndef _WIN32
+    SinglePtr32<const std::uintptr_t*> table;
+#else
     const std::uintptr_t* volatile table;
+#endif
     volatile std::uint32_t references;
     volatile std::uint32_t capacity;
     volatile std::uint32_t read_cursor;
     volatile std::uint32_t write_cursor;
+#ifndef _WIN32
+    SinglePtr32<std::uint8_t*> buffer;
+#else
     std::uint8_t* volatile buffer;
+#endif
     volatile std::uint32_t file_length;
     volatile std::uint32_t file_cursor;
     volatile std::uint32_t file_start;
+#ifndef _WIN32
+    SinglePtr32<void*> file;
+    SinglePtr32<SingleStreamBuffer*> buffer_ref;
+#else
     void* volatile file;
     SingleStreamBuffer* volatile buffer_ref;
+#endif
     volatile std::uint8_t reset_pending;
     volatile std::uint8_t read_blocked;
     volatile std::uint8_t repeat;
@@ -61,12 +104,20 @@ using StreamDeleteAction = SingleStream* (__thiscall*)(SingleStream*, std::uint3
 using BufferAction = void (__thiscall*)(SingleStreamBuffer*);
 
 #pragma pack(push, 1)
+#ifndef _WIN32
+struct PoolLink { SinglePtr32<PoolLink*> next; };
+#else
 struct PoolLink { PoolLink* volatile next; };
+#endif
 #pragma pack(pop)
 
 PoolLink* single_stream_pool() {
     auto* image = reinterpret_cast<unsigned char*>(&rts_image_zero);
+#ifndef _WIN32
+    return nr::platform::u32_to_ptr<PoolLink>(*reinterpret_cast<const volatile std::uint32_t*>(image + 0x28b28));
+#else
     return *reinterpret_cast<PoolLink* volatile*>(image + 0x28b28);
+#endif
 }
 
 std::uint8_t* advance_bytes(std::uint8_t* bytes, std::uint32_t count) {
@@ -129,14 +180,14 @@ extern "C" __declspec(noinline) void __attribute__((thiscall)) destroy_single_st
 
 __declspec(noinline) SingleStream* __cdecl allocate_single_stream_100134e0(std::uint32_t) {
     auto* pool = single_stream_pool();
-    auto* first = pool->next;
-    if (first != nullptr) pool->next = first->next;
+    PoolLink* first = pool->next;
+    if (first != nullptr) pool->next = static_cast<PoolLink*>(first->next);
     return reinterpret_cast<SingleStream*>(first);
 }
 
 __declspec(noinline) void __cdecl free_single_stream_10013500(SingleStream* stream, std::uint32_t) {
     auto* pool = single_stream_pool();
-    auto* first = pool->next;
+    PoolLink* first = pool->next;
     auto* slot = reinterpret_cast<PoolLink*>(stream);
     pool->next = slot;
     slot->next = first;
@@ -147,7 +198,7 @@ __declspec(noinline) void __attribute__((thiscall)) read_single_stream_file_1001
     SingleStream* stream, std::uint8_t* destination, std::uint32_t count) {
     const auto cursor = stream->file_cursor;
     const auto remaining = stream->file_length - cursor;
-    auto* file = stream->file;
+    void* file = stream->file;
     if (count <= remaining) {
         if (rts_profile_read_file_10006680(file, destination, count) != 1) clear_bytes(destination, count);
         stream->file_cursor = stream->file_cursor + count;
@@ -204,7 +255,7 @@ void __attribute__((thiscall)) pump_single_stream_100135d0(SingleStream* stream,
     auto write = stream->write_cursor;
     if (reset) {
         const auto start = stream->file_start;
-        auto* file = stream->file;
+        void* file = stream->file;
         stream->read_blocked = 1;
         seek_stream_file_10006900(file, start);
         stream->read_cursor = 0;
@@ -235,7 +286,7 @@ void __attribute__((thiscall)) pump_single_stream_100135d0(SingleStream* stream,
 
     if (count != 0) {
         const auto position = stream->file_start + cursor;
-        auto* file = stream->file;
+        void* file = stream->file;
         if (seek_stream_file_10006900(file, position) != 0) {
             auto* destination = advance_bytes(stream->buffer, write);
             if (read > write) {
@@ -276,7 +327,7 @@ bool __attribute__((thiscall)) read_single_stream_10013790(
         *transferred = 0;
         return true;
     }
-    auto* buffer = stream->buffer;
+    std::uint8_t* buffer = stream->buffer;
     if (buffer == nullptr || stream->empty) {
         *transferred = 0;
         return true;
@@ -334,7 +385,7 @@ SingleStream* __attribute__((thiscall)) clone_single_stream_10013910(SingleStrea
     copy = construct_single_stream_10013470(copy, capacity, repeat, 1);
     if (copy == nullptr) return nullptr;
 
-    auto* file = stream->file;
+    void* file = stream->file;
     stream_method<StreamFileAction>(copy, file_slot)(copy, file);
     const auto start = stream->file_start;
     stream_method<StreamCountAction>(copy, start_slot)(copy, start);
@@ -395,10 +446,10 @@ void __attribute__((thiscall)) set_single_stream_buffer_10013a20(
 }
 
 void __attribute__((thiscall)) close_single_stream_10013a50(SingleStream* stream) {
-    auto* buffer = stream->buffer;
+    std::uint8_t* buffer = stream->buffer;
     if (buffer == nullptr || stream->external_buffer) return;
 
-    auto* reference = stream->buffer_ref;
+    SingleStreamBuffer* reference = stream->buffer_ref;
     stream->closing = 1;
     if (reference != nullptr) {
         stream_method<BufferAction>(reference, mark_buffer_slot)(reference);
@@ -420,7 +471,7 @@ bool __attribute__((thiscall)) single_stream_prepared_10013ac0(SingleStream*) {
 }
 
 SingleStreamBuffer* __attribute__((thiscall)) retain_single_stream_buffer_10013ad0(SingleStream* stream) {
-    auto* reference = stream->buffer_ref;
+    SingleStreamBuffer* reference = stream->buffer_ref;
     if (reference != nullptr) stream_method<BufferAction>(reference, retain_buffer_slot)(reference);
     return reference;
 }

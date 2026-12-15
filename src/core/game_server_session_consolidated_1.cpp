@@ -586,7 +586,17 @@ void __cdecl select_server_session_00509630(std::uint32_t session) {
 #pragma optimize("", off)
 namespace nr2003::core {
 // Main 005A5820, 88 bytes. Capture all four words before any aliased output write.
-__declspec(noinline) void* __fastcall session_xor_bytes_005a5820(void*,void*,void*,const void*,const void*,std::uint32_t) {
+__declspec(noinline) void* __fastcall session_xor_bytes_005a5820(void*,void*,void* out_arg,const void* left_arg,const void* right_arg,std::uint32_t count_arg) {
+#ifndef _WIN32
+    auto* out = static_cast<std::uint8_t*>(out_arg);
+    const auto* left = static_cast<const std::uint8_t*>(left_arg);
+    const auto* right = static_cast<const std::uint8_t*>(right_arg);
+    for (std::uint32_t i = 0; i < count_arg; ++i) {
+        out[i] = static_cast<std::uint8_t>(left[i] ^ right[i]);
+    }
+    return out + count_arg;
+#else
+    (void)out_arg; (void)left_arg; (void)right_arg; (void)count_arg;
     auto* homes=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
     volatile auto right=homes[2];
     volatile auto left=homes[1];
@@ -614,6 +624,7 @@ __declspec(noinline) void* __fastcall session_xor_bytes_005a5820(void*,void*,voi
         remaining=remaining-1u;
     }
     return reinterpret_cast<void*>(output);
+#endif
 }
 }
 #pragma runtime_checks("", restore)
@@ -717,6 +728,8 @@ using integer_lifecycle_detail::acquire;
 using integer_lifecycle_detail::release;
 using integer_lifecycle_detail::allocate_cell;
 using integer_lifecycle_detail::free_cell;
+using integer_lifecycle_detail::load_cell;
+using integer_lifecycle_detail::store_cell;
 
 // Main 004F6320, 564 bytes. Keep the observed second lock-call word.
 void* __fastcall initialize_session_float_record_004f6320(void* object) {
@@ -727,20 +740,20 @@ void* __fastcall initialize_session_float_record_004f6320(void* object) {
     }
     auto* pool=&network::protected_pool_00f6eafc;
     auto count=word<std::int32_t>(pool,4);
-    word<U*>(object,8)=allocate_cell(pool,count);
+    store_cell(object,8,allocate_cell(pool,count));
     count=word<std::int32_t>(pool,4);
-    word<U*>(object)=allocate_cell(pool,count);
+    store_cell(object,0,allocate_cell(pool,count));
     count=word<std::int32_t>(pool,4);
     auto* check=allocate_cell(pool,count);
-    auto* key=reinterpret_cast<void*>(word<U>(object,8));
-    word<U*>(object,4)=check;
+    auto* key=load_cell(object,8);
+    store_cell(object,4,check);
     word(key)=static_cast<U>(rdtsc_005cfcfc());
-    key=reinterpret_cast<void*>(word<U>(object,8));
-    auto* encoded=reinterpret_cast<void*>(word<U>(object));
+    key=load_cell(object,8);
+    auto* encoded=load_cell(object,0);
     word(encoded)=word<U>(key);
-    encoded=reinterpret_cast<void*>(word<U>(object));
+    encoded=load_cell(object,0);
     const U mask=*static_cast<volatile U*>(&network::protected_mask_00f72118);
-    check=reinterpret_cast<U*>(word<U>(object,4));
+    check=load_cell(object,4);
     const U value=word<U>(encoded);
     auto* lock_address=reinterpret_cast<std::uint8_t*>(object)+0xc;
     const U secondary=value^mask;
@@ -764,18 +777,19 @@ using integer_lifecycle_detail::acquire;
 using integer_lifecycle_detail::release;
 using integer_lifecycle_detail::allocate_cell;
 using integer_lifecycle_detail::free_cell;
+using integer_lifecycle_detail::load_cell;
 
 // Main 0054F880, 717 bytes. Each returned cell can change the next receiver field.
 void __fastcall destroy_session_float_record_0054f880(void* object) {
     auto* pool=&network::protected_pool_00f6eafc;
     auto count=word<std::int32_t>(pool,4);
-    auto* cell=reinterpret_cast<U*>(word<U>(object,8));
+    auto* cell=load_cell(object,8);
     free_cell(pool,cell,0x600,count);
     count=word<std::int32_t>(pool,4);
-    cell=reinterpret_cast<U*>(word<U>(object));
+    cell=load_cell(object,0);
     free_cell(pool,cell,0x600,count);
     count=word<std::int32_t>(pool,4);
-    cell=reinterpret_cast<U*>(word<U>(object,4));
+    cell=load_cell(object,4);
     free_cell(pool,cell,0x600,count);
     network::destroy_protected_lock_005f5880(reinterpret_cast<std::uint8_t*>(object)+0xc);
 }

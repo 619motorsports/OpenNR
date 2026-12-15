@@ -8,7 +8,7 @@ namespace nr::physics {
 #pragma pack(push, 1)
 struct RtsUnsignedProfile {
     nr2003::core::SeriesProfileValue value;
-    std::uint32_t* destination;
+    nr2003::core::ProfileFieldPtr<std::uint32_t*> destination;
     std::uint32_t default_value;
     std::uint32_t current_value;
 };

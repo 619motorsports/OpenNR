@@ -23,17 +23,31 @@ alignas(4) const std::uint8_t session_configuration_heading_scale_006f6f80[4] = 
 namespace {
 using U = std::uint32_t;
 template <class T = U> volatile T &word(void *p, U offset = 0) {
-  return *reinterpret_cast<volatile T *>(nr::platform::ptr_to_u32(p) + offset);
+  return *reinterpret_cast<volatile T *>(reinterpret_cast<std::uintptr_t>(p) + offset);
+}
+U *load_cell(void *record, U offset = 0) {
+#ifndef _WIN32
+  return nr::platform::u32_to_ptr<U>(word<U>(record, offset));
+#else
+  return word<U *>(record, offset);
+#endif
+}
+void store_cell(void *record, U offset, void *cell) {
+#ifndef _WIN32
+  word<U>(record, offset) = nr::platform::ptr_to_u32(cell);
+#else
+  word<void *>(record, offset) = cell;
+#endif
 }
 
 void write_protected_integer(std::uint8_t *record, U value) {
   auto *const lock_address = record + 12;
   network::lock_protected_005f5890(lock_address);
-  auto *check = word<void *>(record, 4);
+  auto *check = load_cell(record, 4);
   U scratch = 0;
   session_xor_bytes_005a5820(record, nullptr, &scratch, check,
                              &integer_mask_00f7211c, 4);
-  auto *encoded = word<void *>(record);
+  auto *encoded = load_cell(record, 0);
   if (scratch != word(encoded)) {
     U fault;
     do {
@@ -42,29 +56,29 @@ void write_protected_integer(std::uint8_t *record, U value) {
     } while (fault == 0);
   }
   if ((static_cast<U>(rdtsc_005cfcfc()) & 0x3fu) == 0) {
-    auto *key = word<void *>(record, 8);
+    auto *key = load_cell(record, 8);
     refill_integer_key_005a5bf0(key, 4);
   }
-  auto *key = word<void *>(record, 8);
-  encoded = word<void *>(record);
+  auto *key = load_cell(record, 8);
+  encoded = load_cell(record, 0);
   session_xor_bytes_005a5820(record, nullptr, encoded, &value, key, 4);
-  encoded = word<void *>(record);
-  check = word<void *>(record, 4);
+  encoded = load_cell(record, 0);
+  check = load_cell(record, 4);
   session_xor_bytes_005a5820(record, nullptr, check, &integer_mask_00f7211c,
                              encoded, 4);
   if ((static_cast<U>(rdtsc_005cfcfc()) & 0x3ffu) == 0) {
-    auto *old = word<void *>(record, 8);
-    word<void *>(record, 8) =
-        relocate_integer_cell_005a5970(record, nullptr, old);
+    auto *old = load_cell(record, 8);
+    store_cell(record, 8,
+        relocate_integer_cell_005a5970(record, nullptr, old));
   }
   if ((static_cast<U>(rdtsc_005cfcfc()) & 0x1ffu) == 0) {
-    auto *old = word<void *>(record);
-    word<void *>(record) = relocate_integer_cell_005a5970(record, nullptr, old);
+    auto *old = load_cell(record, 0);
+    store_cell(record, 0, relocate_integer_cell_005a5970(record, nullptr, old));
   }
   if ((static_cast<U>(rdtsc_005cfcfc()) & 0x7ffu) == 0) {
-    auto *old = word<void *>(record, 4);
-    word<void *>(record, 4) =
-        relocate_integer_cell_005a5970(record, nullptr, old);
+    auto *old = load_cell(record, 4);
+    store_cell(record, 4,
+        relocate_integer_cell_005a5970(record, nullptr, old));
   }
   network::unlock_protected_005f58a0(lock_address);
 }
@@ -72,8 +86,8 @@ void write_protected_integer(std::uint8_t *record, U value) {
 U read_protected_integer(std::uint8_t *record) {
   auto *const lock_address = record + 12;
   network::lock_protected_005f5890(lock_address);
-  auto *const key = word<void *>(record, 8);
-  auto *const encoded = word<void *>(record);
+  auto *const key = load_cell(record, 8);
+  auto *const encoded = load_cell(record, 0);
   U output = 0;
   session_xor_bytes_005a5820(record, nullptr, &output, encoded, key, 4);
   network::unlock_protected_005f58a0(lock_address);
@@ -243,6 +257,9 @@ static void report_integer_fault() {
 void initialize_inline_protected_pool(network::ProtectedPool *descriptor,
                                       Byte *storage,
                                       std::int32_t payload_size) {
+#ifndef _WIN32
+  network::lp64_protected_pool::init(descriptor, storage, payload_size + 0x3c, 5, 4);
+#else
   auto *pool = static_cast<volatile network::ProtectedPool *>(descriptor);
   pool->cell_width = 4;
   pool->buckets = reinterpret_cast<network::ProtectedPoolBucket *>(storage);
@@ -272,11 +289,14 @@ void initialize_inline_protected_pool(network::ProtectedPool *descriptor,
     if (++index == buckets)
       index = 0;
   }
+#endif
 }
 
 // Server 005A4C20: leaf pool initialization, inline allocation, direct
 // timestamp.
 void initialize_integer_record_005a4c20(Byte *record) {
+  using core::integer_lifecycle_detail::load_cell;
+  using core::integer_lifecycle_detail::store_cell;
   auto *const pool = integer_pool();
   if (!word<Byte>(integer_ready)) {
     core::initialize_integer_pool_005a5db0(pool, nullptr, integer_storage,
@@ -285,18 +305,18 @@ void initialize_integer_record_005a4c20(Byte *record) {
     word(integer_mask) = timestamp_low();
   }
   using core::integer_lifecycle_detail::allocate_cell;
-  word<Word *>(record, 8) = allocate_cell(pool, word<std::int32_t>(pool, 4));
-  word<Word *>(record) = allocate_cell(pool, word<std::int32_t>(pool, 4));
+  store_cell(record, 8, allocate_cell(pool, word<std::int32_t>(pool, 4)));
+  store_cell(record, 0, allocate_cell(pool, word<std::int32_t>(pool, 4)));
   auto *check = allocate_cell(pool, word<std::int32_t>(pool, 4));
-  auto *const key = word<Word *>(record, 8);
-  word<Word *>(record, 4) = check;
+  auto *const key = load_cell(record, 8);
+  store_cell(record, 4, check);
   word(key) = timestamp_low();
-  auto *const seeded_key = word<Word *>(record, 8);
-  auto *encoded = word<Word *>(record);
+  auto *const seeded_key = load_cell(record, 8);
+  auto *encoded = load_cell(record, 0);
   word(encoded) = word(seeded_key);
-  encoded = word<Word *>(record);
+  encoded = load_cell(record, 0);
   const Word mask = word(integer_mask);
-  check = word<Word *>(record, 4);
+  check = load_cell(record, 4);
   word(check) = word(encoded) ^ mask;
   InitializeCriticalSection(reinterpret_cast<CRITICAL_SECTION *>(record + 0xc));
 }
@@ -304,22 +324,24 @@ void initialize_integer_record_005a4c20(Byte *record) {
 // Server 005A3400: +128 uses 005A5390 and the out-of-line allocation/refill
 // leaves.
 void initialize_session_integer_record(Byte *record) {
+  using core::integer_lifecycle_detail::load_cell;
+  using core::integer_lifecycle_detail::store_cell;
   auto *const pool = integer_pool();
   if (!word<Byte>(integer_ready)) {
     initialize_inline_protected_pool(pool, integer_storage, 0x5c4);
     word<Byte>(integer_ready) = 1;
     word(integer_mask) = timestamp_low();
   }
-  word<Word *>(record, 8) = core::allocate_integer_cell_005a5c30(pool);
-  word<Word *>(record) = core::allocate_integer_cell_005a5c30(pool);
-  word<Word *>(record, 4) = core::allocate_integer_cell_005a5c30(pool);
-  refill_key_004f63d0(record, nullptr, word<Word *>(record, 8),
+  store_cell(record, 8, core::allocate_integer_cell_005a5c30(pool));
+  store_cell(record, 0, core::allocate_integer_cell_005a5c30(pool));
+  store_cell(record, 4, core::allocate_integer_cell_005a5c30(pool));
+  refill_key_004f63d0(record, nullptr, load_cell(record, 8),
                       4); // Same body as 005A5700.
-  auto *const key = word<Word *>(record, 8);
-  auto *encoded = word<Word *>(record);
+  auto *const key = load_cell(record, 8);
+  auto *encoded = load_cell(record, 0);
   word(encoded) = word(key);
-  encoded = word<Word *>(record);
-  auto *const check = word<Word *>(record, 4);
+  encoded = load_cell(record, 0);
+  auto *const check = load_cell(record, 4);
   const Word mask = word(integer_mask); // 005A5330, one DWORD.
   word(check) = mask ^ word(encoded);
   InitializeCriticalSection(reinterpret_cast<CRITICAL_SECTION *>(record + 0xc));
@@ -349,8 +371,10 @@ relocate_integer_cell_005a5480(void *receiver, void *edx, Word *cell) {
 }
 
 void relocate_stored_integer(void *record, Word offset) {
+  using core::integer_lifecycle_detail::load_cell;
+  using core::integer_lifecycle_detail::store_cell;
   const auto ready = word<Byte>(integer_ready);
-  auto *old = word<Word *>(record, offset);
+  auto *old = load_cell(record, offset);
   auto *pool = integer_pool();
   if (!ready) {
     core::initialize_integer_pool_005a5db0(pool, nullptr, integer_storage,
@@ -365,7 +389,7 @@ void relocate_stored_integer(void *record, Word offset) {
   auto *replacement = core::allocate_integer_cell_005a5c30(pool);
   core::free_integer_cell_005a5cd0(pool, nullptr, old);
   word(replacement) = saved;
-  word<Word *>(record, offset) = replacement;
+  store_cell(record, offset, replacement);
 }
 } // namespace
 
@@ -373,26 +397,27 @@ void relocate_stored_integer(void *record, Word offset) {
 __declspec(noinline) Word __fastcall
 store_integer_005a5130(void *record, void *edx, const Word *source) {
   (void)edx;
+  using core::integer_lifecycle_detail::load_cell;
   auto *const volatile input = reinterpret_cast<const volatile Word *>(source);
   auto *lock = static_cast<Byte *>(record) + 12;
   lock_protected_005f53a0(lock);
-  auto *check = word<Word *>(record, 4);
+  auto *check = load_cell(record, 4);
   const Word mask = word(integer_mask);
-  auto *encoded = word<Word *>(record);
+  auto *encoded = load_cell(record, 0);
   volatile Word decoded = word(check) ^ mask;
   if (decoded != word(encoded))
     report_integer_fault();
   if ((timestamp_low() & 0x3fu) == 0) {
-    auto *key = word<Word *>(record, 8);
+    auto *key = load_cell(record, 8);
     word(key) = timestamp_low();
   }
-  auto *key = word<Word *>(record, 8);
-  encoded = word<Word *>(record);
+  auto *key = load_cell(record, 8);
+  encoded = load_cell(record, 0);
   const Word key_value = word(key);
   word(encoded) = key_value ^ *input;
-  encoded = word<Word *>(record);
+  encoded = load_cell(record, 0);
   const Word current_mask = word(integer_mask);
-  check = word<Word *>(record, 4);
+  check = load_cell(record, 4);
   word(check) = word(encoded) ^ current_mask;
   if ((timestamp_low() & 0x3ffu) == 0)
     relocate_stored_integer(record, 8);
@@ -407,10 +432,11 @@ store_integer_005a5130(void *record, void *edx, const Word *source) {
 namespace {
 
 __declspec(noinline) Word __fastcall load_integer_005a5300(void *record) {
+  using core::integer_lifecycle_detail::load_cell;
   auto *lock = static_cast<Byte *>(record) + 12;
   lock_protected_005f53a0(lock);
-  auto *key = word<Word *>(record, 8);
-  auto *encoded = word<Word *>(record);
+  auto *key = load_cell(record, 8);
+  auto *encoded = load_cell(record, 0);
   const Word value = word(encoded);
   const Word decoded = value ^ word(key);
   unlock_protected_005f53b0(lock);
@@ -424,40 +450,43 @@ void xor_word(void *record, void *output, const void *left, const void *right) {
 
 void write_inlined_integer(void *record, volatile Word &scratch,
                            const volatile Word &input) {
+  using core::integer_lifecycle_detail::load_cell;
+  using core::integer_lifecycle_detail::store_cell;
   auto *lock = static_cast<Byte *>(record) + 12;
   lock_protected_005f53a0(lock);
-  auto *check = word<Word *>(record, 4);
+  auto *check = load_cell(record, 4);
   xor_word(record, const_cast<Word *>(&scratch), check, integer_mask);
-  auto *encoded = word<Word *>(record);
+  auto *encoded = load_cell(record, 0);
   const Word decoded = scratch;
   if (decoded != word(encoded))
     report_integer_fault();
   if ((timestamp_low() & 0x3fu) == 0) {
-    refill_key_004f63d0(record, nullptr, word<Word *>(record, 8), 4);
+    refill_key_004f63d0(record, nullptr, load_cell(record, 8), 4);
   }
-  auto *key = word<Word *>(record, 8);
-  encoded = word<Word *>(record);
+  auto *key = load_cell(record, 8);
+  encoded = load_cell(record, 0);
   xor_word(record, encoded, const_cast<const Word *>(&input), key);
-  encoded = word<Word *>(record);
-  check = word<Word *>(record, 4);
+  encoded = load_cell(record, 0);
+  check = load_cell(record, 4);
   xor_word(record, check, integer_mask, encoded);
   if ((timestamp_low() & 0x3ffu) == 0)
-    word<Word *>(record, 8) = relocate_integer_cell_005a5480(
-        record, nullptr, word<Word *>(record, 8));
+    store_cell(record, 8, relocate_integer_cell_005a5480(
+        record, nullptr, load_cell(record, 8)));
   if ((timestamp_low() & 0x1ffu) == 0)
-    word<Word *>(record) =
-        relocate_integer_cell_005a5480(record, nullptr, word<Word *>(record));
+    store_cell(record, 0,
+        relocate_integer_cell_005a5480(record, nullptr, load_cell(record, 0)));
   if ((timestamp_low() & 0x7ffu) == 0)
-    word<Word *>(record, 4) = relocate_integer_cell_005a5480(
-        record, nullptr, word<Word *>(record, 4));
+    store_cell(record, 4, relocate_integer_cell_005a5480(
+        record, nullptr, load_cell(record, 4)));
   unlock_protected_005f53b0(lock);
 }
 
 void decode_integer_into(void *record, volatile Word &output) {
+  using core::integer_lifecycle_detail::load_cell;
   auto *lock = static_cast<Byte *>(record) + 12;
   lock_protected_005f53a0(lock);
-  auto *key = word<Word *>(record, 8);
-  auto *encoded = word<Word *>(record);
+  auto *key = load_cell(record, 8);
+  auto *encoded = load_cell(record, 0);
   xor_word(record, const_cast<Word *>(&output), encoded, key);
   unlock_protected_005f53b0(lock);
 }

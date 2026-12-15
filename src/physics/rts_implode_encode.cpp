@@ -18,7 +18,7 @@ void finish_output(void* work) {
     const auto bits = field<std::uint8_t>(work, 0x3a1);
     rts_implode_bits_10015da0(work, bits, code);
     if (field<std::uint32_t>(work, 8)) ++field<std::uint32_t>(work, 4);
-    auto* data = field<void*>(work, 0x9b0);
+    void* data = field<void*>(work, 0x9b0);
     auto* count = reinterpret_cast<std::uint32_t*>(add(work, 4));
     auto* output = add(work, 0x1fca);
     field<RtsExplodeOutput>(work, 0x9b8)(output, count, data);
@@ -50,7 +50,7 @@ __declspec(noinline) void __cdecl rts_implode_encode_100156e0(void* work) {
         std::uint32_t remaining = 0x1000;
         std::uint32_t total = 0;
         for (;;) {
-            auto* data = field<void*>(work, 0x9b0);
+            void* data = field<void*>(work, 0x9b0);
             scratch.count = remaining;
             const auto capacity = field<std::uint32_t>(work, 0x18);
             auto* input = add(work, capacity + total + 0x29d0);

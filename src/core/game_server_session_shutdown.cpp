@@ -10,29 +10,36 @@ namespace nr2003::core {
 namespace {
 using U = std::uint32_t;
 template <class T = U> volatile T &word(void *p, U offset = 0) {
-  return *reinterpret_cast<volatile T *>(nr::platform::ptr_to_u32(p) + offset);
+  return *reinterpret_cast<volatile T *>(reinterpret_cast<std::uintptr_t>(p) + offset);
+}
+U *load_cell(void *p, U offset = 0) {
+#ifndef _WIN32
+  return nr::platform::u32_to_ptr<U>(word<U>(p, offset));
+#else
+  return word<U *>(p, offset);
+#endif
 }
 void *next_key_after_delete(void *record, void *next_record) {
   auto *lock_address = static_cast<std::uint8_t *>(record) + 12;
   network::destroy_protected_lock_005f5880(lock_address);
-  return next_record ? word<void *>(next_record, 8) : nullptr;
+  return next_record ? static_cast<void *>(load_cell(next_record, 8)) : nullptr;
 }
 void *release_upper_float(void *record, void *next_record, U *key) {
   auto *pool = &network::protected_pool_00f6eafc;
   network::free_protected_cell_004f69a0(pool, nullptr, key);
-  auto *encoded = word<U *>(record);
+  auto *encoded = load_cell(record);
   network::free_protected_cell_004f69a0(pool, nullptr, encoded);
-  auto *check = word<U *>(record, 4);
+  auto *check = load_cell(record, 4);
   network::free_protected_cell_004f69a0(pool, nullptr, check);
   return next_key_after_delete(record, next_record);
 }
 void destroy_engine(std::uint8_t *object) {
   auto *integers = &integer_pool_00f6eaf0;
-  auto *key = word<U *>(object, 0x2c4);
+  auto *key = load_cell(object, 0x2c4);
   free_integer_cell_005a5cd0(integers, nullptr, key);
-  auto *encoded = word<U *>(object, 0x2bc);
+  auto *encoded = load_cell(object, 0x2bc);
   free_integer_cell_005a5cd0(integers, nullptr, encoded);
-  auto *check = word<U *>(object, 0x2c0);
+  auto *check = load_cell(object, 0x2c0);
   free_integer_cell_005a5cd0(integers, nullptr, check);
   key = static_cast<U *>(next_key_after_delete(object + 0x2bc, object + 0x28c));
   key = static_cast<U *>(
@@ -101,6 +108,7 @@ namespace {
 using Word = std::uint32_t;
 using Byte = std::uint8_t;
 using core::integer_lifecycle_detail::free_cell;
+using core::integer_lifecycle_detail::load_cell;
 using core::integer_lifecycle_detail::word;
 constexpr auto *alternate_session_engine_00e0a798 =
     server_zero_state_00760000 + 0x6aa798;
@@ -115,24 +123,24 @@ void destroy_record_lock(Byte *record) {
 void destroy_pooled_integer(Byte *record, network::ProtectedPool *pool) {
   for (unsigned offset : {8u, 0u, 4u})
     core::free_integer_cell_005a5cd0(pool, nullptr,
-                                     word<Word *>(record, offset));
+                                     load_cell(record, offset));
   destroy_record_lock(record);
 }
 
 void destroy_pooled_float(Byte *record, network::ProtectedPool *pool) {
   for (unsigned offset : {8u, 0u, 4u})
     network::free_protected_cell_004f69a0(pool, nullptr,
-                                          word<Word *>(record, offset));
+                                          load_cell(record, offset));
   destroy_record_lock(record);
 }
 
 // Server 005A4E60: the +128 record inlines the three integer pool returns.
 void destroy_inline_integer(Byte *record, network::ProtectedPool *pool) {
   auto count = word<std::int32_t>(pool, 4);
-  auto *cell = word<Word *>(record, 8);
+  auto *cell = load_cell(record, 8);
   free_cell(pool, cell, 0x180, count);
   for (unsigned offset : {0u, 4u}) {
-    cell = word<Word *>(record, offset);
+    cell = load_cell(record, offset);
     count = word<std::int32_t>(pool, 4);
     free_cell(pool, cell, 0x180, count);
   }
@@ -149,12 +157,12 @@ void destroy_base_session_records(Byte *object,
   destroy_pooled_integer(object + 0x84, integers);
   destroy_pooled_float(object + 0x58, floats);
   const auto count = word<std::int32_t>(floats, 4);
-  auto *const key = word<Word *>(object, 0x34);
+  auto *const key = load_cell(object, 0x34);
   free_cell(floats, key, 0x600, count);
   network::free_protected_cell_004f69a0(floats, nullptr,
-                                        word<Word *>(object, 0x2c));
+                                        load_cell(object, 0x2c));
   network::free_protected_cell_004f69a0(floats, nullptr,
-                                        word<Word *>(object, 0x30));
+                                        load_cell(object, 0x30));
   destroy_record_lock(object + 0x2c);
   destroy_pooled_float(object, floats);
 }

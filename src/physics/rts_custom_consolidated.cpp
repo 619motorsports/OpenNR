@@ -114,6 +114,11 @@ std::int32_t __cdecl allocate_direct_from_home(volatile Word* home) {
 
 // rts.dll 0x1000c050, 167 bytes.
 std::int32_t __cdecl rts_memory_allocate_direct_1000c050(void** target, std::uint32_t bytes) {
+#ifndef _WIN32
+    auto* block = GlobalAlloc(0, bytes > 0 ? bytes : 1u);
+    *reinterpret_cast<void* volatile*>(target) = block;
+    return block != nullptr ? 1 : 0;
+#else
     const auto heap = *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_heap_enabled_10045111);
     const auto global = *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_global_mode_10045110);
     if (heap != 0 && global == 0) {
@@ -135,6 +140,7 @@ std::int32_t __cdecl rts_memory_allocate_direct_1000c050(void** target, std::uin
     const auto allocated = *reinterpret_cast<volatile std::uint32_t*>(&rts_custom_global_bytes_1003ef7c);
     *reinterpret_cast<volatile std::uint32_t*>(&rts_custom_global_bytes_1003ef7c) = allocated + aligned;
     return 1;
+#endif
 }
 
 // rts.dll 0x1000c530, 107 instruction bytes in two ranges.
@@ -395,16 +401,25 @@ namespace nr::physics {
 
 // rts.dll 1000C270, 26 bytes. This operation releases memory despite its earlier query name.
 void __cdecl rts_memory_query_direct_1000c270(void* memory) {
+#ifndef _WIN32
+    GlobalFree(memory);
+#else
     const auto global = *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_global_mode_10045110);
     if (global != 0) GlobalFree(memory);
     else rts_custom_free_small_1000b710(memory);
+#endif
 }
 
 // rts.dll 1000C290, 96 bytes. A failed global allocation still stores its null output.
 std::int32_t __cdecl rts_memory_resize_direct_1000c290(void** output, std::uint32_t bytes) {
-    const auto heap = *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_heap_enabled_10045111);
     auto** target = *reinterpret_cast<void** volatile*>(&output);
     const auto requested = *reinterpret_cast<volatile std::uint32_t*>(&bytes);
+#ifndef _WIN32
+    auto* block = GlobalAlloc(0, requested > 1 ? requested : 1u);
+    *reinterpret_cast<void* volatile*>(target) = block;
+    return block != nullptr ? 1 : 0;
+#else
+    const auto heap = *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_heap_enabled_10045111);
     if (heap == 0) {
         const auto global = *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_global_mode_10045110);
         if (global == 0) return 0;
@@ -413,6 +428,7 @@ std::int32_t __cdecl rts_memory_resize_direct_1000c290(void** output, std::uint3
         if (block != nullptr) return 1;
     }
     return rts_custom_allocate_1000b5e0(target, requested > 1 ? requested : 1u, 1) != 0;
+#endif
 }
 
 // rts.dll 1000C2F0, five-byte native tail to the canonical release provider.
@@ -555,6 +571,10 @@ void __cdecl rts_custom_free_small_1000b710(void* memory) {
 // rts.dll 1000C200.
 void __cdecl rts_memory_free_direct_1000c200(void* memory) {
     if (memory == nullptr) return;
+#ifndef _WIN32
+    rts_custom_global_free_1000cb10(memory, 0);
+    return;
+#else
     const auto global = *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_global_mode_10045110);
     if (global != 0) {
         rts_custom_global_free_1000cb10(memory, 0);
@@ -575,6 +595,7 @@ void __cdecl rts_memory_free_direct_1000c200(void* memory) {
         return;
     }
     rts_custom_free_small_1000b710(memory);
+#endif
 }
 
 // rts.dll 1000C5B0.

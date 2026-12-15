@@ -20,6 +20,16 @@ using U=std::uint32_t;
 // Main 00401F80, 49 bytes. Capture public words before any destructor callback.
 __declspec(noinline) void __stdcall destroy_object_array_00401f80(void* storage,U stride,U count,void* destructor) {
     volatile U remaining=count,step=stride;
+#ifndef _WIN32
+    auto* cursor=static_cast<std::uint8_t*>(storage)+static_cast<std::size_t>(step)*remaining;
+    if (static_cast<std::int32_t>(remaining-1u)<0) return;
+    using Destroy=void (__thiscall*)(void*);
+    Destroy const callback=reinterpret_cast<Destroy>(destructor);
+    do {
+        cursor-=step;
+        callback(cursor);
+    } while (--remaining!=0);
+#else
     volatile U cursor=nr::platform::ptr_to_u32(storage)+step*remaining;
     if (static_cast<std::int32_t>(remaining-1u)<0) return;
     using Destroy=void (__thiscall*)(void*);
@@ -28,6 +38,7 @@ __declspec(noinline) void __stdcall destroy_object_array_00401f80(void* storage,
         cursor-=step;
         callback(reinterpret_cast<void*>(cursor));
     } while (--remaining!=0);
+#endif
 }
 
 // Main 005AABD0, 28 bytes. Success means the increment changed minus one to zero.
@@ -51,6 +62,7 @@ __declspec(noinline) void __fastcall prepare_recorded_double_return_005aac10(voi
 
 // Main 005AA0D0, 548 bytes. Retain the inline second-field return and its fresh pool reads.
 void __cdecl destroy_recorded_storage_005aa0d0() {
+    using integer_lifecycle_detail::load_cell;
     for (U remaining=48;remaining!=0;--remaining) {
         auto* record=network::recording_models_00e0c238+(remaining-1u)*0x15b8u;
         network::release_session_object_holder_004ed160(reinterpret_cast<void**>(record+0x13af));
@@ -59,13 +71,16 @@ void __cdecl destroy_recorded_storage_005aa0d0() {
         destroy_object_array_00401f80(record+0x11a6,4,4,callback);
         destroy_object_array_00401f80(record+0x1186,4,4,callback);
         prepare_recorded_double_return_005aac10(&network::protected_double_pool_00f6f108);
-        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,word<U*>(record,0x520));
-        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,word<U*>(record,0x518));
-        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,word<U*>(record,0x51c));
+        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,load_cell(record,0x520));
+        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,load_cell(record,0x518));
+        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,load_cell(record,0x51c));
         network::destroy_protected_lock_005f5880(record+0x524);
 
         auto* pool=&network::protected_pool_00f6eafc;
         prepare_recorded_float_return_005aac00(pool);
+#ifndef _WIN32
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,0x4e8));
+#else
         auto count=word<std::int32_t>(pool,4);
         auto* cell=word<U*>(record,0x4e8);
         U index=0,chosen=0,offset=0;
@@ -101,14 +116,15 @@ void __cdecl destroy_recorded_storage_005aa0d0() {
         word(reinterpret_cast<void*>(buckets),offset+4)=free_count;
         buckets=word<U>(pool,8);
         release_recorded_pool_lock_005aabf0(reinterpret_cast<void*>(buckets+offset));
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,0x4e0));
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,0x4e4));
+#endif
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,0x4e0));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,0x4e4));
         network::destroy_protected_lock_005f5880(record+0x4ec);
 
         prepare_recorded_float_return_005aac00(pool);
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,0x4b8));
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,0x4b0));
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,0x4b4));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,0x4b8));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,0x4b0));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,0x4b4));
         network::destroy_protected_lock_005f5880(record+0x4bc);
     }
 }

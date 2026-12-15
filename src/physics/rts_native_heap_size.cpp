@@ -12,7 +12,12 @@ static constexpr decltype(&::HeapSize) rts_profile_size_heap_import = &::HeapSiz
 namespace nr::physics {
 
 // RTS 100190D0..100191BD, 238 bytes. Both protected heaps release lock 9 on unwind.
-__declspec(noinline) std::uint32_t __cdecl rts_heap_size_100190d0(void*) {
+__declspec(noinline) std::uint32_t __cdecl rts_heap_size_100190d0(void* ptr) {
+#ifndef _WIN32
+    const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
+    return static_cast<std::uint32_t>(rts_profile_size_heap_import(heap, 0, ptr));
+#else
+    (void)ptr;
     using Word = std::uint32_t;
     auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word mode = *reinterpret_cast<const volatile Word*>(&rts_profile_heap_mode_1005924c);
@@ -42,6 +47,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_heap_size_100190d0(void*) {
     void* const pointer = reinterpret_cast<void*>(*home);
     const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
     return static_cast<Word>(rts_profile_size_heap_import(heap, 0, pointer));
+#endif
 }
 
 }

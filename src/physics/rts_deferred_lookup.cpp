@@ -1,4 +1,8 @@
 #include "rts_deferred_loader.h"
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#include <cstring>
+#endif
 
 namespace nr::physics {
 namespace {
@@ -8,11 +12,23 @@ std::int32_t file_id(RtsProfileValue* value) {
 }
 
 const char* name(RtsProfileValue* value, std::uint32_t offset) {
+#ifndef _WIN32
+    std::uint32_t token = 0;
+    std::memcpy(&token, reinterpret_cast<const std::uint8_t*>(value) + offset, sizeof(token));
+    return nr::platform::u32_to_ptr<const char>(token);
+#else
     return *reinterpret_cast<const char* volatile*>(reinterpret_cast<std::uintptr_t>(value) + offset);
+#endif
 }
 
 RtsProfileValue* next(RtsProfileValue* value) {
+#ifndef _WIN32
+    std::uint32_t token = 0;
+    std::memcpy(&token, reinterpret_cast<const std::uint8_t*>(value) + 0x1e, sizeof(token));
+    return nr::platform::u32_to_ptr<RtsProfileValue>(token);
+#else
     return *reinterpret_cast<RtsProfileValue* volatile*>(reinterpret_cast<std::uintptr_t>(value) + 0x1e);
+#endif
 }
 
 }

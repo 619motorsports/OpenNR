@@ -109,7 +109,7 @@ void __cdecl destroy_physical_model_bank_00579780() {
     word(object,0x993c)=0;
     word(object,0x994c)=0;
     word(object,0x9950)=0;
-    auto* root=reinterpret_cast<void*>(word<U>(object,0x9868));
+    auto* root=nr::platform::u32_to_ptr<void>(word<U>(object,0x9868));
     if(root)destroy_physical_model_bank_tree_00579ab0(object+0x985c,nullptr,root);
     word(object,0x9868)=0;
     word(object,0x985c)=0;

@@ -166,28 +166,28 @@ NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, resource_1a1) == 0x1a1), "");
 NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, resource_1a5) == 0x1a5), "");
 NR_ASSERT_LAYOUT_32((offsetof(ProfileCar, byte_1aa) == 0x1aa), "");
 void *__fastcall bind_profile_paint_004fee00(ProfileCar *car, void *) {
-  auto *resource =
-      static_cast<ReferenceResource *volatile &>(car->resource_1a1);
+  ReferenceResource *resource =
+      static_cast<volatile ProfileCar *>(car)->resource_1a1;
   if (resource == nullptr)
     return nullptr;
   retain_graphics_object_005d3e50(resource);
   void *bound = nullptr;
-  auto *reloaded =
-      static_cast<ReferenceResource *volatile &>(car->resource_1a1);
+  ReferenceResource *reloaded =
+      static_cast<volatile ProfileCar *>(car)->resource_1a1;
   if (bind_texture_image_005d39d0(reloaded, &bound, 1) == 0)
     return nullptr;
   return bound;
 }
 
 void *__fastcall bind_profile_crew_004fee80(ProfileCar *car, void *) {
-  auto *resource =
-      static_cast<ReferenceResource *volatile &>(car->resource_1a5);
+  ReferenceResource *resource =
+      static_cast<volatile ProfileCar *>(car)->resource_1a5;
   if (resource == nullptr)
     return nullptr;
   retain_graphics_object_005d3e50(resource);
   void *bound = nullptr;
-  auto *reloaded =
-      static_cast<ReferenceResource *volatile &>(car->resource_1a5);
+  ReferenceResource *reloaded =
+      static_cast<volatile ProfileCar *>(car)->resource_1a5;
   if (bind_texture_image_005d39d0(reloaded, &bound, car->byte_1aa) == 0)
     return nullptr;
   return bound;

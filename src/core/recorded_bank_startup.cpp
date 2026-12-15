@@ -10,6 +10,8 @@
 
 namespace nr2003::core {
 using integer_lifecycle_detail::word;
+using integer_lifecycle_detail::load_cell;
+using integer_lifecycle_detail::store_cell;
 using U=std::uint32_t;
 
 // Main 0054BDE0, 511 bytes. The third field uses the actual guarded initializer.
@@ -24,15 +26,15 @@ void __cdecl construct_recorded_banks_0054bde0() {
                 network::protected_pool_ready_00f7212a=1;
                 network::refill_key_004f68c0(field,nullptr,&network::protected_mask_00f72118,4);
             }
-            word<U*>(field,8)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-            word<U*>(field)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-            word<U*>(field,4)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-            network::refill_key_004f68c0(field,nullptr,word<U*>(field,8),4);
-            auto* key=word<U*>(field,8);
-            auto* encoded=word<U*>(field);
+            store_cell(field,8,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+            store_cell(field,0,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+            store_cell(field,4,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+            network::refill_key_004f68c0(field,nullptr,load_cell(field,8),4);
+            auto* key=load_cell(field,8);
+            auto* encoded=load_cell(field,0);
             word(encoded)=word<U>(key);
-            encoded=word<U*>(field);
-            auto* checked=word<U*>(field,4);
+            encoded=load_cell(field,0);
+            auto* checked=load_cell(field,4);
             network::xor_bytes_00425e80(field,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
             network::initialize_protected_lock_005f5870(field+12,0x20);
         }
@@ -50,17 +52,17 @@ void __cdecl destroy_recorded_banks_0054bff0() {
     auto* pool=&network::protected_pool_00f6eafc;
     for(U remaining=4;remaining!=0;--remaining) {
         auto* record=recorded_banks_00bf3a20+(remaining-1u)*0xa39u;
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,0x274));
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,0x26c));
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,0x270));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,0x274));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,0x26c));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,0x270));
         network::destroy_protected_lock_005f5880(record+0x278);
         auto* callback=reinterpret_cast<void*>(&destroy_session_float_record_0054f880);
         destroy_object_array_00401f80(record+0x1e4,0x2c,3,callback);
         destroy_object_array_00401f80(record+0x160,0x2c,3,callback);
         for(U offset:{0x134u,0x108u,0xdcu,0xa0u,0x74u}) {
-            network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,offset+8));
-            network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,offset));
-            network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(record,offset+4));
+            network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,offset+8));
+            network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,offset));
+            network::free_protected_cell_004f69a0(pool,nullptr,load_cell(record,offset+4));
             network::destroy_protected_lock_005f5880(record+offset+12);
         }
     }

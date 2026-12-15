@@ -77,22 +77,38 @@ ProtectedPool *double_pool() {
   return reinterpret_cast<ProtectedPool *>(server_cell(0x00f6e178));
 }
 
+Word *load_record_cell(void *record, std::size_t offset) {
+#ifndef _WIN32
+  return nr::platform::u32_to_ptr<Word>(field<Word>(record, offset));
+#else
+  return field<Word *>(record, offset);
+#endif
+}
+
+void store_record_cell(void *record, std::size_t offset, Word *cell) {
+#ifndef _WIN32
+  field<Word>(record, offset) = nr::platform::ptr_to_u32(cell);
+#else
+  field<Word *>(record, offset) = cell;
+#endif
+}
+
 // Both native constructors reload the bucket base immediately after each
 // lock increment, unlike the out-of-line 004F6410 allocator.
 Word *allocate_inline_record_cells(void *record, ProtectedPool *pool) {
   using core::integer_lifecycle_detail::allocate_cell;
-  field<Word *>(record, 8) = allocate_cell(pool, field<std::int32_t>(pool, 4));
-  field<Word *>(record, 0) = allocate_cell(pool, field<std::int32_t>(pool, 4));
+  store_record_cell(record, 8, allocate_cell(pool, field<std::int32_t>(pool, 4)));
+  store_record_cell(record, 0, allocate_cell(pool, field<std::int32_t>(pool, 4)));
   auto *const check = allocate_cell(pool, field<std::int32_t>(pool, 4));
-  auto *const key = field<Word *>(record, 8);
-  field<Word *>(record, 4) = check;
+  auto *const key = load_record_cell(record, 8);
+  store_record_cell(record, 4, check);
   return key;
 }
 
 void allocate_record_cells(void *record, ProtectedPool *pool) {
-  field<Word *>(record, 8) = network::allocate_protected_cell_004f6900(pool);
-  field<Word *>(record, 0) = network::allocate_protected_cell_004f6900(pool);
-  field<Word *>(record, 4) = network::allocate_protected_cell_004f6900(pool);
+  store_record_cell(record, 8, network::allocate_protected_cell_004f6900(pool));
+  store_record_cell(record, 0, network::allocate_protected_cell_004f6900(pool));
+  store_record_cell(record, 4, network::allocate_protected_cell_004f6900(pool));
 }
 
 void initialize_record_lock(std::uint8_t *record) {
@@ -114,6 +130,12 @@ __declspec(noinline) void __thiscall ProtectedRecord::
   if (ready)
     return;
 
+#ifndef _WIN32
+  network::lp64_protected_pool::init(float_pool(), server_cell(0x00f6f988),
+                                     0x1800, 5, 4);
+  ready = 1;
+  field(server_cell(0x00f71188)) = static_cast<Word>(rdtsc_005cf80c());
+#else
   auto *const pool = static_cast<volatile ProtectedPool *>(float_pool());
   auto *const storage = server_cell(0x00f6f988);
   pool->cell_width = 4;
@@ -152,6 +174,7 @@ __declspec(noinline) void __thiscall ProtectedRecord::
   }
   ready = 1;
   field(server_cell(0x00f71188)) = static_cast<Word>(rdtsc_005cf80c());
+#endif
 }
 
 // Server 004F5E30 uses inline allocation and direct calls to 005CF80C.
@@ -169,12 +192,12 @@ std::uint8_t *__thiscall ProtectedRecord::construct_float_record_004f5e30() {
   }
   auto *const key = allocate_inline_record_cells(record, pool);
   field(key) = static_cast<Word>(rdtsc_005cf80c());
-  auto *const seeded_key = field<Word *>(record, 8);
-  auto *encoded = field<Word *>(record, 0);
+  auto *const seeded_key = load_record_cell(record, 8);
+  auto *encoded = load_record_cell(record, 0);
   field(encoded) = field(seeded_key);
-  encoded = field<Word *>(record, 0);
+  encoded = load_record_cell(record, 0);
   const Word mask = field(mask_address);
-  auto *const check = field<Word *>(record, 4);
+  auto *const check = load_record_cell(record, 4);
   field(check) = field(encoded) ^ mask;
   initialize_record_lock(record);
   return record;
@@ -184,12 +207,12 @@ std::uint8_t *__thiscall ProtectedRecord::construct_float_record_004f5e30() {
 void construct_float_record_with_refill(std::uint8_t *record) {
   reinterpret_cast<ProtectedRecord *>(record)->initialize_float_pool_004f62e0();
   allocate_record_cells(record, float_pool());
-  refill_key_004f63d0(record, nullptr, field<Word *>(record, 8), 4);
-  auto *const key = field<Word *>(record, 8);
-  auto *encoded = field<Word *>(record, 0);
+  refill_key_004f63d0(record, nullptr, load_record_cell(record, 8), 4);
+  auto *const key = load_record_cell(record, 8);
+  auto *encoded = load_record_cell(record, 0);
   field(encoded) = field(key);
-  encoded = field<Word *>(record, 0);
-  auto *const check = field<Word *>(record, 4);
+  encoded = load_record_cell(record, 0);
+  auto *const check = load_record_cell(record, 4);
   network::xor_bytes_00425e80(record, nullptr, check, encoded,
                               server_cell(0x00f71188), 4);
   initialize_record_lock(record);
@@ -200,10 +223,10 @@ void destroy_float_record_0054f390(std::uint8_t *record) {
   auto *const pool = float_pool();
   using core::integer_lifecycle_detail::free_cell;
   auto count = field<std::int32_t>(pool, 4);
-  auto *cell = field<Word *>(record, 8);
+  auto *cell = load_record_cell(record, 8);
   free_cell(pool, cell, 0x600, count);
   for (unsigned offset : {0u, 4u}) {
-    cell = field<Word *>(record, offset);
+    cell = load_record_cell(record, offset);
     count = field<std::int32_t>(pool, 4);
     free_cell(pool, cell, 0x600, count);
   }
@@ -227,13 +250,13 @@ std::uint8_t *__thiscall ProtectedRecord::construct_double_record_004f6070() {
   auto *const key = allocate_inline_record_cells(record, pool);
   field(key, 0) = static_cast<Word>(rdtsc_005cf80c());
   field(key, 4) = static_cast<Word>(rdtsc_005cf80c());
-  auto *const seeded_key = field<Word *>(record, 8);
-  auto *plain = field<Word *>(record, 0);
+  auto *const seeded_key = load_record_cell(record, 8);
+  auto *plain = load_record_cell(record, 0);
   field(plain, 0) = field(seeded_key, 0);
   field(plain, 4) = field(seeded_key, 4);
 
-  plain = field<Word *>(record, 0);
-  auto *const encoded = field<Word *>(record, 4);
+  plain = load_record_cell(record, 0);
+  auto *const encoded = load_record_cell(record, 4);
   const Word low = field(plain, 0);
   field(encoded, 0) = low ^ field(mask, 0);
   const Word high = field(plain, 4);
@@ -574,7 +597,7 @@ void *__fastcall delete_svcar_descriptor_005c0e40(void *object, void *,
   auto *const bytes = static_cast<std::uint8_t *>(object);
   for (unsigned offset : {0x528u, 0x520u, 0x524u})
     core::return_background_double_cell_0040c120(double_pool(), nullptr,
-                                                 field<Word *>(object, offset));
+                                                 load_record_cell(object, offset));
   destroy_record_lock(bytes + 0x520);
   destroy_float_record_0054f390(bytes + 0x4e8);
   destroy_float_record_0054f390(bytes + 0x4b8);
@@ -645,9 +668,9 @@ constexpr std::size_t rule_model_record_count = 48;
 void release_rule_model_float(std::uint8_t *record, ProtectedPool *pool,
                               Word *key, std::int32_t count) {
   core::integer_lifecycle_detail::free_cell(pool, key, 0x600, count);
-  network::free_protected_cell_004f69a0(pool, nullptr, field<Word *>(record));
+  network::free_protected_cell_004f69a0(pool, nullptr, load_record_cell(record, 0));
   network::free_protected_cell_004f69a0(pool, nullptr,
-                                        field<Word *>(record, 4));
+                                        load_record_cell(record, 4));
   destroy_record_lock(record);
 }
 } // namespace
@@ -684,21 +707,21 @@ void __cdecl destroy_rule_model_records_004f51c0() {
        row != rule_model_records_00acbaa0;) {
     row -= rule_model_record_stride;
     core::return_background_double_cell_0040c120(doubles, nullptr,
-                                                 field<Word *>(row, 0x520));
+                                                 load_record_cell(row, 0x520));
     core::return_background_double_cell_0040c120(doubles, nullptr,
-                                                 field<Word *>(row, 0x518));
+                                                 load_record_cell(row, 0x518));
     core::return_background_double_cell_0040c120(doubles, nullptr,
-                                                 field<Word *>(row, 0x51c));
+                                                 load_record_cell(row, 0x51c));
     destroy_record_lock(row + 0x518);
 
     // The native inline key returns load their inputs in opposite order.
     auto *const upper_float = row + 0x4e0;
     const auto upper_count = field<std::int32_t>(floats, 4);
-    auto *const upper_key = field<Word *>(upper_float, 8);
+    auto *const upper_key = load_record_cell(upper_float, 8);
     release_rule_model_float(upper_float, floats, upper_key, upper_count);
 
     auto *const lower_float = row + 0x4b0;
-    auto *const lower_key = field<Word *>(lower_float, 8);
+    auto *const lower_key = load_record_cell(lower_float, 8);
     const auto lower_count = field<std::int32_t>(floats, 4);
     release_rule_model_float(lower_float, floats, lower_key, lower_count);
   }

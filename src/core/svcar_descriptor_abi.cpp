@@ -26,6 +26,21 @@ volatile T& car_field(void* object, unsigned offset) {
     auto* const address = static_cast<std::uint8_t*>(object) + offset;
     return reinterpret_cast<volatile Packed<T>*>(address)->value;
 }
+std::uint32_t* load_car_cell(void* record, unsigned offset) {
+#ifndef _WIN32
+    return nr::platform::u32_to_ptr<std::uint32_t>(car_field<std::uint32_t>(record, offset));
+#else
+    return car_field<std::uint32_t*>(record, offset);
+#endif
+}
+
+void store_car_cell(void* record, unsigned offset, std::uint32_t* cell) {
+#ifndef _WIN32
+    car_field<std::uint32_t>(record, offset) = nr::platform::ptr_to_u32(cell);
+#else
+    car_field<std::uint32_t*>(record, offset) = cell;
+#endif
+}
 }
 
 // Main 005BEF60. A successful factory owns one reference.
@@ -48,13 +63,14 @@ void* __fastcall construct_svcar_descriptor_005befe0(void* object) {
     auto* const storage = bytes + 0x4b8;
     auto* const pool = &network::protected_pool_00f6eafc;
     network::initialize_protected_storage_004f67d0(storage);
-    car_field<std::uint32_t*>(storage, 8) = network::allocate_protected_cell_004f6900(pool);
-    car_field<std::uint32_t*>(storage, 0) = network::allocate_protected_cell_004f6900(pool);
-    car_field<std::uint32_t*>(storage, 4) = network::allocate_protected_cell_004f6900(pool);
-    network::refill_key_004f68c0(storage, nullptr, car_field<std::uint32_t*>(storage, 8), 4);
-    *car_field<volatile std::uint32_t*>(storage, 0) = *car_field<const volatile std::uint32_t*>(storage, 8);
-    auto* const input = car_field<std::uint32_t*>(storage, 0);
-    auto* const output = car_field<std::uint32_t*>(storage, 4);
+    store_car_cell(storage, 8, network::allocate_protected_cell_004f6900(pool));
+    store_car_cell(storage, 0, network::allocate_protected_cell_004f6900(pool));
+    store_car_cell(storage, 4, network::allocate_protected_cell_004f6900(pool));
+    network::refill_key_004f68c0(storage, nullptr, load_car_cell(storage, 8), 4);
+    *static_cast<volatile std::uint32_t*>(load_car_cell(storage, 0)) =
+        *static_cast<const volatile std::uint32_t*>(load_car_cell(storage, 8));
+    auto* const input = load_car_cell(storage, 0);
+    auto* const output = load_car_cell(storage, 4);
     network::xor_bytes_00425e80(storage, nullptr, output, input, &network::protected_mask_00f72118, 4);
     network::initialize_protected_lock_005f5870(storage + 0x0c, 0x20);
     initialize_session_float_record_004f6320(bytes + 0x4e8);
@@ -71,14 +87,19 @@ void* __fastcall construct_svcar_descriptor_005befe0(void* object) {
 }
 
 // Main 005BF290. Copy cached fields forward before transferring the car.
-std::uint32_t __fastcall archive_svcar_descriptor_005bf290(void* object, void*, void*) {
+std::uint32_t __fastcall archive_svcar_descriptor_005bf290(void* object, void*, void* archive_arg) {
     auto* const bytes = static_cast<std::uint8_t*>(object);
     if (auto* const cache = car_field<std::uint8_t*>(object, 0x1a7e)) {
         for (unsigned offset = 0; offset != 0x98; offset += 4)
             car_field(object, 0x19e6 + offset) = car_field(cache, offset);
     }
+#ifndef _WIN32
+    auto* const archive = static_cast<network::SnapshotArchiveView*>(archive_arg);
+#else
+    (void)archive_arg;
     auto* const home = static_cast<const volatile std::uintptr_t*>(_AddressOfReturnAddress()) + 1;
     auto* const archive = reinterpret_cast<network::SnapshotArchiveView*>(*home);
+#endif
     car_field(object, 0x0c) = 0;
     car_field(object, 0x10) = 0;
     if (!archive->transfer_bytes_005cff5a(bytes + 8, 0x2214) ||
@@ -88,16 +109,21 @@ std::uint32_t __fastcall archive_svcar_descriptor_005bf290(void* object, void*, 
 }
 
 // Main 005C1330. Release all three records before changing the method table.
-void* __fastcall delete_svcar_descriptor_005c1330(void* object, void*, std::uint32_t) {
+void* __fastcall delete_svcar_descriptor_005c1330(void* object, void*, std::uint32_t flags_arg) {
     auto* const bytes = static_cast<std::uint8_t*>(object);
     auto* const pool = &network::protected_double_pool_00f6f108;
     constexpr unsigned cell_offsets[]{0x528, 0x520, 0x524};
     for (const auto offset : cell_offsets)
-        return_background_double_cell_0040c120(pool, nullptr, car_field<std::uint32_t*>(object, offset));
+        return_background_double_cell_0040c120(pool, nullptr, load_car_cell(object, offset));
     network::destroy_protected_lock_005f5880(bytes + 0x52c);
     destroy_session_float_record_0054f880(bytes + 0x4e8);
     destroy_session_float_record_0054f880(bytes + 0x4b8);
+#ifndef _WIN32
+    const auto flags = flags_arg;
+#else
+    (void)flags_arg;
     const auto flags = static_cast<const volatile std::uint8_t*>(_AddressOfReturnAddress())[4];
+#endif
     car_field<const void*>(object, 0) = menus::persistent_object_table_006e97e4;
     if (flags & 1u) memory_free_005cfccc(object);
     return object;

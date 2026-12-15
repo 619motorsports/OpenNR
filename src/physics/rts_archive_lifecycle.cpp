@@ -87,7 +87,7 @@ std::uint32_t __cdecl rts_archive_begin_10008110() {
 // rts.dll 100082E0, 94 bytes. Ownership and startup flags reload after the original callbacks.
 void __cdecl rts_archive_end_100082e0() {
     if (field<std::uint8_t>(rts_archive_started_1003dee8) != 1) return;
-    auto* iterator = field<void*>(rts_archive_iterator_1003dee0);
+    void* iterator = field<void*>(rts_archive_iterator_1003dee0);
     if (iterator) rts_memory_free_1000c5b0(iterator);
     rts_archive_cache_end_100039d0();
     archive_detail::manager()->release_all_100098b0();

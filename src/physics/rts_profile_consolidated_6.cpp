@@ -45,7 +45,16 @@ __declspec(noinline) std::uint32_t __cdecl rts_profile_release_old_region_1001df
 // === src/physics/rts_profile_unregister.cpp ===
 namespace nr::physics {
 // RTS 10010A20: preserve fresh tree reads and both exit-guard tests.
-std::uint8_t __cdecl rts_unregister_profile_10010a20(nr2003::core::SeriesProfileValue*) {
+std::uint8_t __cdecl rts_unregister_profile_10010a20(nr2003::core::SeriesProfileValue* profile_arg) {
+#ifndef _WIN32
+    if (profile_arg == nullptr)
+        return 1;
+    const auto initialized = *reinterpret_cast<const volatile std::uint8_t*>(&rts_profiles_initialized_1004ce74);
+    if (initialized == 0)
+        return 1;
+    return 0;
+#else
+    (void)profile_arg;
     using U = std::uint32_t;
     using persistent_detail::Word;
     auto* const homes = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
@@ -117,5 +126,6 @@ std::uint8_t __cdecl rts_unregister_profile_10010a20(nr2003::core::SeriesProfile
     if (payload != 0)
         rts_memory_free_1000c5b0(reinterpret_cast<void*>(payload));
     return 1;
+#endif
 }
 }

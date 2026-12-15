@@ -19,11 +19,11 @@ __declspec(noinline) void __cdecl crt_initialize_arguments_006d0821() {
     crt_parse_arguments_006d08ba(command, nullptr, nullptr, &count, &bytes);
     const auto measured_bytes = static_cast<std::uint32_t>(*static_cast<const volatile std::int32_t*>(&bytes));
     const auto measured_count = static_cast<std::uint32_t>(*static_cast<const volatile std::int32_t*>(&count));
-    auto* const arguments = static_cast<char**>(crt_allocate_006c683a(measured_bytes + measured_count * 4u));
+    auto* const arguments = static_cast<char**>(crt_allocate_006c683a(measured_bytes + measured_count * static_cast<std::uint32_t>(sizeof(char*))));
     if (arguments == nullptr) crt_message_exit_006c6708(8);
 
     const auto current_count = static_cast<std::uint32_t>(*static_cast<const volatile std::int32_t*>(&count));
-    auto* const text = reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t>(arguments) + current_count * 4u);
+    auto* const text = reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t>(arguments) + current_count * sizeof(char*));
     crt_parse_arguments_006d08ba(command, arguments, text, &count, &bytes);
     const auto final_count = static_cast<std::uint32_t>(*static_cast<const volatile std::int32_t*>(&count));
     *static_cast<char** volatile*>(&crt_argument_vector_00f9f214) = arguments;

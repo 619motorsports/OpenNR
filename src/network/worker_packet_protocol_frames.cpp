@@ -312,7 +312,25 @@ lower_protocol_0066f6a0(void *object, void *, std::uint32_t, std::uint32_t) {
 // Main 0062E820..0062E864, 69 bytes. The native temporaries define no return
 // lane.
 __declspec(noinline) void __fastcall
-lower_protocol_0062e820(void *object, void *, std::uint32_t) {
+lower_protocol_0062e820(void *object, void *, std::uint32_t release_arg) {
+#ifndef _WIN32
+  if ((release_arg & 0xffu) != 0) {
+    const auto data = client_field<std::uint32_t>(object, 4);
+    if (data != 0) {
+      auto *const ptr = nr::platform::u32_to_ptr<std::uint8_t>(data);
+      const auto references = ptr[-1];
+      if (references == 0) {
+        delete_no_track_object_00401cf0(ptr - 2u);
+      } else {
+        ptr[-1] = static_cast<std::uint8_t>(references - 1u);
+      }
+    }
+  }
+  client_field<std::uint32_t>(object, 4) = 0;
+  client_field<std::uint32_t>(object, 8) = 0;
+  client_field<std::uint32_t>(object, 12) = 0;
+#else
+  (void)release_arg;
   const auto *home =
       static_cast<const volatile std::uint32_t *>(_AddressOfReturnAddress()) +
       1;
@@ -333,6 +351,7 @@ lower_protocol_0062e820(void *object, void *, std::uint32_t) {
   client_field<std::uint32_t>(object, 4) = 0;
   client_field<std::uint32_t>(object, 8) = 0;
   client_field<std::uint32_t>(object, 12) = 0;
+#endif
 }
 
 // Main 0062E470..0062E481: publish length before reloading the buffer.

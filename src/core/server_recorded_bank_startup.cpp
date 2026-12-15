@@ -1,4 +1,5 @@
 #include <cstdint>
+#include "../platform/ptr32.h"
 #include "network/context_protected_values.h"
 #include "network/context_protocol.h"
 
@@ -32,25 +33,41 @@ volatile T& field(void* object, Word offset = 0) {
     return reinterpret_cast<volatile PackedField<T>*>(static_cast<Byte*>(object) + offset)->value;
 }
 
+Word* load_cell(void* record, Word offset = 0) {
+#ifndef _WIN32
+    return nr::platform::u32_to_ptr<Word>(field<Word>(record, offset));
+#else
+    return field<Word*>(record, offset);
+#endif
+}
+
+void store_cell(void* record, Word offset, Word* cell) {
+#ifndef _WIN32
+    field<Word>(record, offset) = nr::platform::ptr_to_u32(cell);
+#else
+    field<Word*>(record, offset) = cell;
+#endif
+}
+
 template<bool key_before_check_store>
 void allocate_and_refill_float(Byte* record) {
     auto* const pool = protected_values::pool();
-    field<Word*>(record, 8) = network::allocate_protected_cell_004f6900(pool);
-    field<Word*>(record) = network::allocate_protected_cell_004f6900(pool);
+    store_cell(record, 8, network::allocate_protected_cell_004f6900(pool));
+    store_cell(record, 0, network::allocate_protected_cell_004f6900(pool));
     auto* const check = network::allocate_protected_cell_004f6900(pool);
     if constexpr (key_before_check_store) {
-        auto* const key = field<Word*>(record, 8);
-        field<Word*>(record, 4) = check;
+        auto* const key = load_cell(record, 8);
+        store_cell(record, 4, check);
         refill_key_004f63d0(record, nullptr, key, 4);
     } else {
-        field<Word*>(record, 4) = check;
-        refill_key_004f63d0(record, nullptr, field<Word*>(record, 8), 4);
+        store_cell(record, 4, check);
+        refill_key_004f63d0(record, nullptr, load_cell(record, 8), 4);
     }
-    const auto* const key = field<Word*>(record, 8);
-    auto* encoded = field<Word*>(record);
+    const auto* const key = load_cell(record, 8);
+    auto* encoded = load_cell(record, 0);
     field<Word>(encoded) = *static_cast<const volatile Word*>(key);
-    encoded = field<Word*>(record);
-    auto* const checked = field<Word*>(record, 4);
+    encoded = load_cell(record, 0);
+    auto* const checked = load_cell(record, 4);
     network::xor_bytes_00425e80(record, nullptr, checked, encoded, protected_values::mask(), 4);
     // Server 005F5380 and Main 005F5870 differ only in the Win32 IAT address.
     network::initialize_protected_lock_005f5870(record + 0xc, 0x20u);
@@ -71,9 +88,9 @@ void construct_refilled_float(Byte* record) {
 void destroy_pooled_float(Byte* record) {
     auto* const pool = protected_values::pool();
     // Server 004F64B0 uses the same pool algorithm as Main 004F69A0.
-    network::free_protected_cell_004f69a0(pool, nullptr, field<Word*>(record, 8));
-    network::free_protected_cell_004f69a0(pool, nullptr, field<Word*>(record));
-    network::free_protected_cell_004f69a0(pool, nullptr, field<Word*>(record, 4));
+    network::free_protected_cell_004f69a0(pool, nullptr, load_cell(record, 8));
+    network::free_protected_cell_004f69a0(pool, nullptr, load_cell(record, 0));
+    network::free_protected_cell_004f69a0(pool, nullptr, load_cell(record, 4));
     network::destroy_protected_lock_005f5880(record + 0xc);
 }
 

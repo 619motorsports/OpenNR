@@ -7,7 +7,7 @@ namespace {
 // Forward the float word without loading it into an FP register.
 __forceinline std::uint8_t __fastcall evaluate_sound_buffer_curve(
     menus::SoundBuffer* buffer, void* scratch, menus::SoundCurvePoint* point, std::uint32_t inputBits, std::uint32_t options) {
-    auto* decoder = buffer->decoder;
+    void* decoder = buffer->decoder;
     if (!decoder) {
         point->output = 1.0f;
         return 0;

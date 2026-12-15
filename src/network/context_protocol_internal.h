@@ -1,16 +1,34 @@
 #pragma once
 
 #include "context_protocol.h"
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#include <type_traits>
+#endif
 #include <cstring>
 
 namespace nr2003::network {
 
 template<class T> inline T context_load(const std::uint8_t* context, std::size_t offset) {
+#ifndef _WIN32
+    if constexpr (std::is_pointer_v<T>) {
+        std::uint32_t token = 0;
+        std::memcpy(&token, context + offset, sizeof(token));
+        return nr::platform::u32_to_ptr<std::remove_pointer_t<T>>(token);
+    }
+#endif
     T value;
     std::memcpy(&value, context + offset, sizeof(value));
     return value;
 }
 template<class T> inline void context_store(std::uint8_t* context, std::size_t offset, T value) {
+#ifndef _WIN32
+    if constexpr (std::is_pointer_v<T>) {
+        const std::uint32_t token = nr::platform::ptr_to_u32(value);
+        std::memcpy(context + offset, &token, sizeof(token));
+        return;
+    }
+#endif
     std::memcpy(context + offset, &value, sizeof(value));
 }
 inline std::int32_t context_add(std::uint8_t* context, std::size_t offset, std::uint32_t addend) {

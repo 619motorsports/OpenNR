@@ -797,9 +797,10 @@ inline bool operator!=(const GUID& a, const GUID& b) noexcept {
 }
 
 struct CRITICAL_SECTION {
-    pthread_mutex_t mutex;
-    BOOL            initialized;
+    std::uint32_t opaque[6];
 };
+static_assert(sizeof(CRITICAL_SECTION) == 24 && alignof(CRITICAL_SECTION) == 4,
+              "CRITICAL_SECTION must match Win32 24-byte, 4-byte-aligned layout");
 using LPCRITICAL_SECTION     = CRITICAL_SECTION*;
 using PRTL_CRITICAL_SECTION  = CRITICAL_SECTION*;
 
@@ -1816,21 +1817,21 @@ inline LONG _InterlockedCompareExchange(volatile LONG* dest, LONG exchange, LONG
     return expected;
 }
 inline long _InterlockedIncrement(volatile long* addend) noexcept {
-    return __atomic_add_fetch(addend, 1L, __ATOMIC_SEQ_CST);
+    return static_cast<long>(__atomic_add_fetch(reinterpret_cast<volatile LONG*>(addend), 1, __ATOMIC_SEQ_CST));
 }
 inline long _InterlockedDecrement(volatile long* addend) noexcept {
-    return __atomic_sub_fetch(addend, 1L, __ATOMIC_SEQ_CST);
+    return static_cast<long>(__atomic_sub_fetch(reinterpret_cast<volatile LONG*>(addend), 1, __ATOMIC_SEQ_CST));
 }
 inline long _InterlockedExchange(volatile long* target, long value) noexcept {
-    return __atomic_exchange_n(target, value, __ATOMIC_SEQ_CST);
+    return static_cast<long>(__atomic_exchange_n(reinterpret_cast<volatile LONG*>(target), static_cast<LONG>(value), __ATOMIC_SEQ_CST));
 }
 inline long _InterlockedExchangeAdd(volatile long* addend, long value) noexcept {
-    return __atomic_fetch_add(addend, value, __ATOMIC_SEQ_CST);
+    return static_cast<long>(__atomic_fetch_add(reinterpret_cast<volatile LONG*>(addend), static_cast<LONG>(value), __ATOMIC_SEQ_CST));
 }
 inline long _InterlockedCompareExchange(volatile long* dest, long exchange, long comparand) noexcept {
-    long expected = comparand;
-    __atomic_compare_exchange_n(dest, &expected, exchange, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
-    return expected;
+    LONG expected = static_cast<LONG>(comparand);
+    __atomic_compare_exchange_n(reinterpret_cast<volatile LONG*>(dest), &expected, static_cast<LONG>(exchange), false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+    return static_cast<long>(expected);
 }
 
 inline unsigned int _rotl(unsigned int value, int shift) noexcept {

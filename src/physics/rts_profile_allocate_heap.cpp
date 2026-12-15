@@ -5,7 +5,14 @@
 namespace nr::physics {
 
 // RTS 100191FC..100192F7, 252 bytes. Both protected allocations release lock 9 on unwind.
-__declspec(noinline) void* __cdecl rts_profile_allocate_heap_100191fc(std::uint32_t) {
+__declspec(noinline) void* __cdecl rts_profile_allocate_heap_100191fc(std::uint32_t size_arg) {
+#ifndef _WIN32
+    std::uint32_t size = size_arg == 0u ? 1u : size_arg;
+    size = (size + 15u) & 0xFFFFFFF0u;
+    const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
+    return HeapAlloc(heap, 0, size);
+#else
+    (void)size_arg;
     using Word = std::uint32_t;
     auto* size_home = reinterpret_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const Word mode = *reinterpret_cast<const volatile Word*>(&rts_profile_heap_mode_1005924c);
@@ -49,6 +56,7 @@ __declspec(noinline) void* __cdecl rts_profile_allocate_heap_100191fc(std::uint3
     size = (size + 15u) & 0xFFFFFFF0u;
     const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
     return HeapAlloc(heap, 0, size);
+#endif
 }
 
 }

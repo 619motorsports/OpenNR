@@ -20,9 +20,9 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::synchronize_10009810() {
         desired += field<std::uint32_t>(this, 0x108);
     }
     if (field<std::uint32_t>(this, 0x124) != 1) return 0;
-    auto* slot = field<void*>(this, 0x118);
+    void* slot = field<void*>(this, 0x118);
     if (desired == field<std::uint32_t>(slot, 0x14)) return 1;
-    auto* file = field<void*>(this, 0x120);
+    void* file = field<void*>(this, 0x120);
     const auto result = nr2003::menus::seek_stream_file_10006900(file, desired);
     if (result == 1) field<std::uint32_t>(slot, 0x14) = desired;
     return result;
@@ -45,11 +45,11 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::read_at_most_10008ad0(std::uint32
     } else {
         if (synchronize_10009810() != 1) return 0;
         if (count) {
-            auto* file = field<void*>(this, 0x120);
+            void* file = field<void*>(this, 0x120);
             if (rts_archive_read_at_most_10006600(file, produced, output, count) != 1) return 0;
             const auto actual = field<std::uint32_t>(produced);
             field<std::uint32_t>(this, 0x114) = field<std::uint32_t>(this, 0x114) + actual;
-            auto* slot = field<void*>(this, 0x118);
+            void* slot = field<void*>(this, 0x118);
             field<std::uint32_t>(slot, 0x14) = field<std::uint32_t>(slot, 0x14) + actual;
             return 1;
         }
@@ -74,10 +74,10 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::read_exact_10008bc0(void* output,
     }
     const auto synchronized = synchronize_10009810();
     if (!oversized && synchronized != 1) return 0;
-    auto* file = field<void*>(this, 0x120);
+    void* file = field<void*>(this, 0x120);
     if (rts_profile_read_file_10006680(file, output, count) != 1) return 0;
     field<std::uint32_t>(this, 0x114) = field<std::uint32_t>(this, 0x114) + count;
-    auto* slot = field<void*>(this, 0x118);
+    void* slot = field<void*>(this, 0x118);
     field<std::uint32_t>(slot, 0x14) = field<std::uint32_t>(slot, 0x14) + count;
     return 1;
 }
@@ -135,7 +135,7 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::close_10008690() {
         field<std::uint8_t>(this, 0x128) = 0;
         if (rts_file_log_enabled_10007a70() != 0) {
             using GetName = const char* (__thiscall*)(void*);
-            auto* table = field<void**>(this, 0);
+            void** table = field<void**>(this, 0);
             const auto* name = reinterpret_cast<GetName>(*reinterpret_cast<void* volatile*>(table + 10))(this);
             rts_file_log_10007a80(rts_archive_close_log_1002b3e4, name);
         }
@@ -147,7 +147,7 @@ std::uint32_t __thiscall RtsArchiveFileOpaque::close_10008690() {
 std::uint32_t __thiscall RtsArchiveFileOpaque::destroy_10008630() {
     field<const std::uintptr_t*>(this, 0) = rts_file_archive_table_100252ec;
     close_10008690();
-    auto* buffer = field<void*>(this, 0x11c);
+    void* buffer = field<void*>(this, 0x11c);
     if (buffer != nullptr) {
         rts_memory_free_1000c5b0(buffer);
     }
@@ -258,7 +258,7 @@ inline int slot_index_from_record(void* record) {
 inline bool node_matches_lower_query(void* node, const char* query, std::uint32_t query_len) {
     const auto node_len = field<std::uint32_t>(node, 16);
     if (node_len != query_len) return false;
-    auto* const buf = field<void*>(node, 20);
+    void* const buf = field<void*>(node, 20);
     if (!buf) return query_len == 0;
     const auto* const node_text = reinterpret_cast<const std::uint8_t*>(add(buf, 8));
     for (std::uint32_t i = 0; i < query_len; ++i) {
@@ -284,7 +284,7 @@ void archive_hash_insert_node(void* tree, void* node) {
     auto& table = g_archive_hash_tables[slot];
     if (!table.ensure_capacity()) return;
     const auto len = field<std::uint32_t>(node, 16);
-    auto* const buf = field<void*>(node, 20);
+    void* const buf = field<void*>(node, 20);
     if (!buf) {
         table.valid = false;
         return;
@@ -344,28 +344,28 @@ using archive_detail::field;
 using archive_detail::add;
 RtsArchiveKeyOpaque* key(void* pointer) { return reinterpret_cast<RtsArchiveKeyOpaque*>(pointer); }
 void rotate_left(void* node) {
-    auto* pivot = field<void*>(node, 12);
+    void* pivot = field<void*>(node, 12);
     const auto moved = field<void*>(pivot, 8);
     field<void*>(node, 12) = moved;
-    auto* child = field<void*>(pivot, 8);
+    void* child = field<void*>(pivot, 8);
     if (child != nullptr) field<void*>(child, 4) = node;
     const auto old_parent = field<void*>(node, 4);
     field<void*>(pivot, 4) = old_parent;
-    auto* parent = field<void*>(node, 4);
+    void* parent = field<void*>(node, 4);
     if (node == field<void*>(parent, 8)) field<void*>(parent, 8) = pivot;
     else field<void*>(parent, 12) = pivot;
     field<void*>(pivot, 8) = node;
     field<void*>(node, 4) = pivot;
 }
 void rotate_right(void* node) {
-    auto* pivot = field<void*>(node, 8);
+    void* pivot = field<void*>(node, 8);
     const auto moved = field<void*>(pivot, 12);
     field<void*>(node, 8) = moved;
-    auto* child = field<void*>(pivot, 12);
+    void* child = field<void*>(pivot, 12);
     if (child != nullptr) field<void*>(child, 4) = node;
     const auto old_parent = field<void*>(node, 4);
     field<void*>(pivot, 4) = old_parent;
-    auto* parent = field<void*>(node, 4);
+    void* parent = field<void*>(node, 4);
     if (node == field<void*>(parent, 8)) field<void*>(parent, 8) = pivot;
     else field<void*>(parent, 12) = pivot;
     field<void*>(pivot, 12) = node;
@@ -388,7 +388,7 @@ void* __cdecl rts_archive_key_allocator_1000abe0() {
 
 // rts.dll 1000A580, 46 bytes.
 void** RtsArchiveKeyOpaque::tree_begin_1000a580(void** output) {
-    auto* node = field<void*>(this, 12);
+    void* node = field<void*>(this, 12);
     if (node == nullptr) node = add(this, 4);
     else while (field<void*>(node, 8) != nullptr) node = field<void*>(node, 8);
     auto** destination = *reinterpret_cast<void** volatile*>(&output);
@@ -405,7 +405,7 @@ void** RtsArchiveKeyOpaque::tree_end_1000a5b0(void** output) {
 
 // rts.dll 1000A5C0, 236 bytes. Retain the native lower-bound search and its final signed comparison.
 void** RtsArchiveKeyOpaque::tree_find_1000a5c0(void** output, void* input) {
-    auto* node = field<void*>(this, 12);
+    void* node = field<void*>(this, 12);
     void* candidate = nullptr;
     void* query = nullptr;
     if (node != nullptr) {
@@ -418,7 +418,7 @@ void** RtsArchiveKeyOpaque::tree_find_1000a5c0(void** output, void* input) {
     bool before = false;
     if (candidate != nullptr) {
         auto* candidate_key = add(candidate, 16);
-        auto* buffer = field<void*>(query, 4);
+        void* buffer = field<void*>(query, 4);
         if (buffer != nullptr) {
             const auto query_size = field<std::uint32_t>(query);
             auto* text = add(buffer, 8);
@@ -461,7 +461,7 @@ void** __thiscall RtsArchiveKeyOpaque::tree_insert_1000a6b0(void** output, void*
     reinterpret_cast<RtsProfileOpaque*>(node)->construct_tree_100027f0();
     key(add(node, 16))->copy_record_1000a9a0(record);
     void* parent = add(this, 4);
-    auto* cursor = field<void*>(this, 12);
+    void* cursor = field<void*>(this, 12);
     bool go_left = true;
     while (cursor != nullptr) {
         parent = cursor;
@@ -480,10 +480,10 @@ void** __thiscall RtsArchiveKeyOpaque::tree_insert_1000a6b0(void** output, void*
     auto* current = node;
     auto* sentinel = add(this, 4);
     while (field<void*>(current, 4) != sentinel && field<std::uint32_t>(field<void*>(current, 4)) == 1) {
-        auto* p = field<void*>(current, 4);
-        auto* gp = field<void*>(p, 4);
+        void* p = field<void*>(current, 4);
+        void* gp = field<void*>(p, 4);
         if (p == field<void*>(gp, 8)) {
-            auto* uncle = field<void*>(gp, 12);
+            void* uncle = field<void*>(gp, 12);
             if (uncle != nullptr && field<std::uint32_t>(uncle) == 1) {
                 field<std::uint32_t>(p) = 0;
                 field<std::uint32_t>(uncle) = 0;
@@ -501,7 +501,7 @@ void** __thiscall RtsArchiveKeyOpaque::tree_insert_1000a6b0(void** output, void*
                 rotate_right(gp);
             }
         } else {
-            auto* uncle = field<void*>(gp, 8);
+            void* uncle = field<void*>(gp, 8);
             if (uncle != nullptr && field<std::uint32_t>(uncle) == 1) {
                 field<std::uint32_t>(p) = 0;
                 field<std::uint32_t>(uncle) = 0;
@@ -531,9 +531,9 @@ void** __thiscall RtsArchiveKeyOpaque::tree_insert_1000a6b0(void** output, void*
 void RtsArchiveKeyOpaque::clear_subtree_1000a8f0(void* node) {
     if (node == nullptr) return;
     archive_detail::archive_hash_clear_tree(this);
-    if (auto* left = field<void*>(node, 8)) clear_subtree_1000a8f0(left);
+    if (void* left = field<void*>(node, 8)) clear_subtree_1000a8f0(left);
     field<void*>(node, 8) = nullptr;
-    if (auto* right = field<void*>(node, 12)) clear_subtree_1000a8f0(right);
+    if (void* right = field<void*>(node, 12)) clear_subtree_1000a8f0(right);
     field<void*>(node, 12) = nullptr;
     auto guard = field<std::uint8_t>(rts_archive_key_guard_10058f67);
     if ((guard & 1u) == 0) {
@@ -541,7 +541,7 @@ void RtsArchiveKeyOpaque::clear_subtree_1000a8f0(void* node) {
         rts_register_exit_100167b9(rts_archive_key_exit_1000ac10);
     }
     field<std::uint32_t>(node, 16) = 0;
-    auto* buffer = field<void*>(node, 20);
+    void* buffer = field<void*>(node, 20);
     if (buffer != nullptr) {
         const auto refs = field<std::uint32_t>(buffer) - 1;
         field<std::uint32_t>(buffer) = refs;

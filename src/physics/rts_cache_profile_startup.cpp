@@ -10,16 +10,26 @@ using nr2003::network::rts_format_buffer_100166e0;
 
 struct IntegerProfileTable {
     decltype(&rts_integer_delete_10004190) destroy;
+#ifndef _WIN32
+    void* initialize_base;
+    void* uninitialize;
+#else
     decltype(&SeriesProfileValue::initialize_rts_100127b0) initialize_base;
     decltype(&SeriesProfileValue::uninitialize_rts_10012800) uninitialize;
+#endif
     decltype(&rts_integer_set_10003e70) set;
     decltype(&rts_integer_restore_10003eb0) restore;
     decltype(&rts_integer_equals_default_10003ec0) equals_default;
     decltype(&rts_integer_value_string_10003ee0) value_string;
     decltype(&rts_integer_default_string_10003f10) default_string;
     decltype(&rts_integer_parsed_string_10003f40) parsed_string;
+#ifndef _WIN32
+    void* found_in_file;
+    void* found_on_command_line;
+#else
     decltype(&SeriesProfileValue::set_found_in_file_rts_10002ea0) found_in_file;
     decltype(&SeriesProfileValue::set_found_on_command_line_rts_10002eb0) found_on_command_line;
+#endif
     decltype(&rts_integer_initialize_10003e20) initialize;
     decltype(&rts_integer_reset_default_10003e60) reset_default;
 };
@@ -28,16 +38,26 @@ NR_ASSERT_LAYOUT_32((sizeof(IntegerProfileTable) == 13 * sizeof(void*)), "");
 // RTS 10025214. Each entry occupies one pointer.
 extern "C" const IntegerProfileTable rts_integer_profile_table_10025214 = {
     &rts_integer_delete_10004190,
+#ifndef _WIN32
+    rts_mfn_to_void_ptr(&SeriesProfileValue::initialize_rts_100127b0),
+    rts_mfn_to_void_ptr(&SeriesProfileValue::uninitialize_rts_10012800),
+#else
     &SeriesProfileValue::initialize_rts_100127b0,
     &SeriesProfileValue::uninitialize_rts_10012800,
+#endif
     &rts_integer_set_10003e70,
     &rts_integer_restore_10003eb0,
     &rts_integer_equals_default_10003ec0,
     &rts_integer_value_string_10003ee0,
     &rts_integer_default_string_10003f10,
     &rts_integer_parsed_string_10003f40,
+#ifndef _WIN32
+    rts_mfn_to_void_ptr(&SeriesProfileValue::set_found_in_file_rts_10002ea0),
+    rts_mfn_to_void_ptr(&SeriesProfileValue::set_found_on_command_line_rts_10002eb0),
+#else
     &SeriesProfileValue::set_found_in_file_rts_10002ea0,
     &SeriesProfileValue::set_found_on_command_line_rts_10002eb0,
+#endif
     &rts_integer_initialize_10003e20,
     &rts_integer_reset_default_10003e60,
 };

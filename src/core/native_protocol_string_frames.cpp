@@ -434,7 +434,36 @@ __declspec(noinline) void* __cdecl move_native_wide_words_0062d730(void*, const 
 
 // Main 00633F90 CFG spans246 bytes, including catch00633FEE and tail00634018.
 // State0 covers the normal shared tail as well as the rounded allocation.
-__declspec(noinline) WideWord __fastcall grow_native_wide_string_00633f90(void* receiver, void*, WideWord) {
+__declspec(noinline) WideWord __fastcall grow_native_wide_string_00633f90(void* receiver, void*, WideWord requested_arg) {
+#ifndef _WIN32
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto requested = requested_arg;
+    WideWord capacity = requested | 0x1fu;
+    if (capacity > 0x7ffffffdu) capacity = requested;
+    auto elements = capacity + 2u;
+    if (static_cast<std::int32_t>(elements) < 0) elements = 0;
+    auto* allocation = static_cast<std::uint8_t*>(allocate_no_track_object_00401d10(elements * 2u));
+    auto* const data_ptr = allocation + 2u;
+    const auto length = wide_field(self, 8);
+    const auto old_token = wide_field(self, 4);
+    if (length != 0 && old_token != 0) {
+        auto* const old_ptr = nr::platform::u32_to_ptr<std::uint8_t>(old_token);
+        std::memcpy(data_ptr, old_ptr, static_cast<std::size_t>(length) * 2u);
+    }
+    if (old_token != 0) {
+        auto* const old_ptr = nr::platform::u32_to_ptr<std::uint8_t>(old_token);
+        const auto references = old_ptr[-1];
+        if (references == 0) delete_no_track_object_00401cf0(old_ptr - 2u);
+        else old_ptr[-1] = static_cast<std::uint8_t>(references - 1u);
+    }
+    const auto data_token = nr::platform::ptr_to_u32(data_ptr);
+    wide_field(self, 12) = capacity;
+    wide_field(self, 4) = data_token;
+    data_ptr[-1] = 0;
+    *reinterpret_cast<std::uint16_t*>(data_ptr + static_cast<std::size_t>(length) * 2u) = 0;
+    return data_token;
+#else
+    (void)requested_arg;
     auto* const homes = reinterpret_cast<volatile WideWord*>(_AddressOfReturnAddress());
     const auto self = reinterpret_cast<std::uintptr_t>(receiver);
     const auto requested = homes[1];
@@ -479,6 +508,7 @@ __declspec(noinline) WideWord __fastcall grow_native_wide_string_00633f90(void* 
         homes[1] = nr::platform::ptr_to_u32(allocate_no_track_object_00401d10(elements * 2u));
         return finish();
     }
+#endif
 }
 
 // Main 00631310,294 bytes. AL is the result consumed by every retained caller.

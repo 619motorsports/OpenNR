@@ -12,6 +12,20 @@ namespace nr::physics {
 
 // RTS 1001A780, 108 bytes. Read each allocation again after its delete callback.
 void __cdecl rts_profile_destroy_locks_1001a780() {
+#ifndef _WIN32
+    const auto destroy = rts_lock_delete_import;
+    for (std::size_t i = 0; i < 48; ++i) {
+        auto* entry = rts_profile_lock_table_1002cae0[i];
+        if (entry && i != 17 && i != 13 && i != 9 && i != 1) {
+            destroy(entry);
+            rts_profile_crt_free_1001a9b6(rts_profile_lock_table_1002cae0[i]);
+        }
+    }
+    destroy(rts_profile_lock_table_1002cae0[9]);
+    destroy(rts_profile_lock_table_1002cae0[13]);
+    destroy(rts_profile_lock_table_1002cae0[17]);
+    destroy(rts_profile_lock_table_1002cae0[1]);
+#else
     using Word = std::uint32_t;
     const auto destroy = rts_lock_delete_import;
     const Word table = nr::physics::rts_ptr_to_u32(rts_profile_lock_table_1002cae0);
@@ -29,6 +43,7 @@ void __cdecl rts_profile_destroy_locks_1001a780() {
     destroy(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 0x34u));
     destroy(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 0x44u));
     destroy(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 4u));
+#endif
 }
 
 }

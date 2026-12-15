@@ -1122,8 +1122,7 @@ void __cdecl register_replay_voice_004ee630(void* const* input, std::uint32_t gr
         if (group == 3) group = 0;
     }
 
-    const auto base = reinterpret_cast<std::uintptr_t>(audio_registration_lists_00a6b028);
-    auto& list = *reinterpret_cast<volatile AudioChannelList*>(base + (group << 4));
+    auto& list = static_cast<volatile AudioChannelList&>(audio_registration_lists_00a6b028[group]);
     auto& pool = *static_cast<volatile AudioRegistrationNodePool*>(list.pool);
     auto* const previous = static_cast<volatile AudioChannelNode*>(list.previous);
     auto* const node = static_cast<volatile AudioChannelNode*>(pool.head);

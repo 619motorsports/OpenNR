@@ -1,5 +1,10 @@
 #pragma once
 
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#include <type_traits>
+#endif
+
 #include "rts_archive_key_tree.h"
 #include "rts_directory_operation.h"
 #include "rts_tree_lifecycle.h"
@@ -54,9 +59,46 @@ void archive_hash_clear_tree(void* tree);
 void archive_hash_insert_node(void* tree, void* node);
 bool archive_hash_lookup_entry(void* record, const char* entry_name, void** out_node);
 
+#ifndef _WIN32
+template<class T>
+struct Ptr32Slot {
+    volatile std::uint32_t* slot;
+    T get() const {
+        return nr::platform::u32_to_ptr<std::remove_pointer_t<T>>(*slot);
+    }
+    operator T() const { return get(); }
+    explicit operator bool() const { return get() != nullptr; }
+    Ptr32Slot& operator=(T value) {
+        *slot = nr::platform::ptr_to_u32(value);
+        return *this;
+    }
+    Ptr32Slot& operator=(std::nullptr_t) {
+        *slot = 0u;
+        return *this;
+    }
+    Ptr32Slot& operator=(const Ptr32Slot& other) {
+        *slot = *other.slot;
+        return *this;
+    }
+    bool operator==(T other) const { return get() == other; }
+    bool operator!=(T other) const { return get() != other; }
+    bool operator==(std::nullptr_t) const { return get() == nullptr; }
+    bool operator!=(std::nullptr_t) const { return get() != nullptr; }
+};
+
+template<class T>
+auto field(void* object, std::uint32_t offset = 0) -> std::conditional_t<std::is_pointer_v<T>, Ptr32Slot<T>, T volatile&> {
+    if constexpr (std::is_pointer_v<T>) {
+        return Ptr32Slot<T>{reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(object) + offset)};
+    } else {
+        return *reinterpret_cast<T volatile*>(reinterpret_cast<std::uintptr_t>(object) + offset);
+    }
+}
+#else
 template<class T> T volatile& field(void* object, std::uint32_t offset = 0) {
     return *reinterpret_cast<T volatile*>(reinterpret_cast<std::uintptr_t>(object) + offset);
 }
+#endif
 inline void* add(void* pointer, std::uint32_t offset) {
     return reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(pointer) + offset);
 }

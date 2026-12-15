@@ -154,23 +154,22 @@ void __fastcall read_sound_bank_004ea2d0(void* receiver, void*, ::PapyFile* file
     }
     file_read_exact_005cfdb6(native_file, &bank->sample_count, 4);
 
-    auto next = reinterpret_cast<std::uintptr_t>(bank->ordered_samples);
     for (std::int32_t index = 0; index < bank->sample_count; ++index) {
-        auto* sample = *reinterpret_cast<SoundSample**>(next);
+        SoundSample* sample = bank->ordered_samples[index];
         read_sound_sample_004ea090(sample, nullptr, file, static_cast<std::uint32_t>(bank->version));
-        sample = *reinterpret_cast<SoundSample**>(next);
+        sample = bank->ordered_samples[index];
         sample->index = static_cast<std::uint32_t>(index);
-        next += sizeof(SoundSample*);
     }
 }
 
 void __fastcall release_sound_sample_004ea030(void* receiver, void*) {
     auto* sample = static_cast<SoundSample*>(receiver);
-    if (!sample->resource) return;
+    void* resource = sample->resource;
+    if (!resource) return;
 
     using Destroy = void (__thiscall*)(void*, std::uint32_t);
-    const auto* table = *static_cast<const void* const**>(sample->resource);
-    reinterpret_cast<Destroy>(const_cast<void*>(table[0]))(sample->resource, 1);
+    const auto* table = *static_cast<const void* const**>(resource);
+    reinterpret_cast<Destroy>(const_cast<void*>(table[0]))(resource, 1);
     sample->resource = nullptr;
 }
 
@@ -211,16 +210,17 @@ void __fastcall read_sound_buffer_004e9e80(
     file_read_exact_005cfdb6(
         reinterpret_cast<nr2003::core::PapyFile*>(file), &buffer->decoder_kind, 4);
     select_sound_decoder_004e9d10(buffer, nullptr, buffer->decoder_kind);
-    if (!buffer->decoder) return;
+    void* decoder = buffer->decoder;
+    if (!decoder) return;
 
     using Read = void (__thiscall*)(void*, ::PapyFile*, std::uint32_t);
-    const auto* table = *static_cast<const void* const**>(buffer->decoder);
-    reinterpret_cast<Read>(const_cast<void*>(table[2]))(buffer->decoder, file, version);
+    const auto* table = *static_cast<const void* const**>(decoder);
+    reinterpret_cast<Read>(const_cast<void*>(table[2]))(decoder, file, version);
 }
 
 void __fastcall select_sound_decoder_004e9d10(void* receiver, void*, std::uint32_t kind) {
     auto* buffer = static_cast<SoundBuffer*>(receiver);
-    if (buffer->decoder) startup_free_005cfccc(buffer->decoder);
+    if (void* old = buffer->decoder) startup_free_005cfccc(old);
     buffer->decoder_kind = kind;
 
     switch (kind) {

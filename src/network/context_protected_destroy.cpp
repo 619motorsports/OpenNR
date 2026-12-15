@@ -4,6 +4,23 @@
 #include <intrin.h>
 
 namespace nr2003::network {
+#ifndef _WIN32
+std::uint32_t __cdecl destroy_protected_contexts_005c21b0() {
+    using U = std::uint32_t;
+    std::uint8_t* cursor = reinterpret_cast<std::uint8_t*>(socket_context_storage_00f0d698) + 0x33096u;
+    for (U remaining = 44; remaining != 0; --remaining) {
+        const U third = *reinterpret_cast<const volatile U*>(cursor - 0x1285u);
+        cursor -= 0x128Du;
+        lp64_protected_pool::free_cell(&protected_pool_00f6eafc, nr::platform::u32_to_ptr<U>(third));
+        const U first = *reinterpret_cast<const volatile U*>(cursor);
+        lp64_protected_pool::free_cell(&protected_pool_00f6eafc, nr::platform::u32_to_ptr<U>(first));
+        const U second = *reinterpret_cast<const volatile U*>(cursor + 4u);
+        lp64_protected_pool::free_cell(&protected_pool_00f6eafc, nr::platform::u32_to_ptr<U>(second));
+        destroy_protected_lock_005f5880(cursor + 12u);
+    }
+    return 0;
+}
+#else
 namespace {
 // The cleanup inserts the bucket head before the cell link and count store.
 __declspec(noinline) void return_context_cell(std::uint32_t cell) {
@@ -61,5 +78,6 @@ std::uint32_t __cdecl destroy_protected_contexts_005c21b0() {
     }
     return 0;
 }
+#endif
 
 }

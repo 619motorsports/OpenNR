@@ -20,7 +20,10 @@
 #if defined(__APPLE__)
 #include <crt_externs.h>
 #include <mach-o/dyld.h>
+#include <malloc/malloc.h>
 #include <sys/sysctl.h>
+#elif defined(__linux__)
+#include <malloc.h>
 #endif
 
 namespace {
@@ -299,16 +302,64 @@ BOOL WINAPI SystemTimeToFileTime(const SYSTEMTIME* lpSystemTime, LPFILETIME lpFi
 // Synchronization & Threads
 // -----------------------------------------------------------------------------
 
+namespace {
+constexpr std::uint32_t kCriticalSectionMagic = 0x43534D58u;
+pthread_mutex_t g_cs_init_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+pthread_mutex_t* cs_load_mutex(const CRITICAL_SECTION* cs) noexcept {
+    pthread_mutex_t* ptr = nullptr;
+    std::memcpy(&ptr, &cs->opaque[0], sizeof(ptr));
+    return ptr;
+}
+
+void cs_store_mutex(CRITICAL_SECTION* cs, pthread_mutex_t* ptr) noexcept {
+    std::memcpy(&cs->opaque[0], &ptr, sizeof(ptr));
+}
+
+pthread_mutex_t* cs_create_recursive_mutex() {
+    auto* m = new pthread_mutex_t;
+    pthread_mutexattr_t attr;
+    ::pthread_mutexattr_init(&attr);
+    ::pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+    ::pthread_mutex_init(m, &attr);
+    ::pthread_mutexattr_destroy(&attr);
+    return m;
+}
+
+pthread_mutex_t* cs_ensure_initialized(CRITICAL_SECTION* cs) {
+    if (__atomic_load_n(&cs->opaque[2], __ATOMIC_ACQUIRE) == kCriticalSectionMagic) {
+        if (auto* m = cs_load_mutex(cs)) {
+            return m;
+        }
+    }
+    ::pthread_mutex_lock(&g_cs_init_mutex);
+    pthread_mutex_t* m = nullptr;
+    if (__atomic_load_n(&cs->opaque[2], __ATOMIC_ACQUIRE) == kCriticalSectionMagic) {
+        m = cs_load_mutex(cs);
+    }
+    if (!m) {
+        m = cs_create_recursive_mutex();
+        cs_store_mutex(cs, m);
+        cs->opaque[3] = 0;
+        cs->opaque[4] = 0;
+        cs->opaque[5] = 0;
+        __atomic_store_n(&cs->opaque[2], kCriticalSectionMagic, __ATOMIC_RELEASE);
+    }
+    ::pthread_mutex_unlock(&g_cs_init_mutex);
+    return m;
+}
+} // namespace
+
 void WINAPI InitializeCriticalSection(LPCRITICAL_SECTION lpCriticalSection) {
     if (!lpCriticalSection) {
         return;
     }
-    pthread_mutexattr_t attr;
-    ::pthread_mutexattr_init(&attr);
-    ::pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
-    ::pthread_mutex_init(&lpCriticalSection->mutex, &attr);
-    ::pthread_mutexattr_destroy(&attr);
-    lpCriticalSection->initialized = TRUE;
+    auto* m = cs_create_recursive_mutex();
+    cs_store_mutex(lpCriticalSection, m);
+    lpCriticalSection->opaque[3] = 0;
+    lpCriticalSection->opaque[4] = 0;
+    lpCriticalSection->opaque[5] = 0;
+    __atomic_store_n(&lpCriticalSection->opaque[2], kCriticalSectionMagic, __ATOMIC_RELEASE);
 }
 
 BOOL WINAPI InitializeCriticalSectionAndSpinCount(LPCRITICAL_SECTION lpCriticalSection, DWORD /*dwSpinCount*/) {
@@ -317,38 +368,49 @@ BOOL WINAPI InitializeCriticalSectionAndSpinCount(LPCRITICAL_SECTION lpCriticalS
 }
 
 void WINAPI DeleteCriticalSection(LPCRITICAL_SECTION lpCriticalSection) {
-    if (!lpCriticalSection || !lpCriticalSection->initialized) {
+    if (!lpCriticalSection) {
         return;
     }
-    ::pthread_mutex_destroy(&lpCriticalSection->mutex);
-    lpCriticalSection->initialized = FALSE;
+    ::pthread_mutex_lock(&g_cs_init_mutex);
+    pthread_mutex_t* m = nullptr;
+    if (__atomic_load_n(&lpCriticalSection->opaque[2], __ATOMIC_ACQUIRE) == kCriticalSectionMagic) {
+        m = cs_load_mutex(lpCriticalSection);
+        __atomic_store_n(&lpCriticalSection->opaque[2], 0u, __ATOMIC_RELEASE);
+        cs_store_mutex(lpCriticalSection, nullptr);
+    }
+    ::pthread_mutex_unlock(&g_cs_init_mutex);
+    if (m) {
+        ::pthread_mutex_destroy(m);
+        delete m;
+    }
 }
 
 void WINAPI EnterCriticalSection(LPCRITICAL_SECTION lpCriticalSection) {
     if (!lpCriticalSection) {
         return;
     }
-    if (!lpCriticalSection->initialized) {
-        InitializeCriticalSection(lpCriticalSection);
-    }
-    ::pthread_mutex_lock(&lpCriticalSection->mutex);
+    auto* m = cs_ensure_initialized(lpCriticalSection);
+    ::pthread_mutex_lock(m);
 }
 
 BOOL WINAPI TryEnterCriticalSection(LPCRITICAL_SECTION lpCriticalSection) {
     if (!lpCriticalSection) {
         return FALSE;
     }
-    if (!lpCriticalSection->initialized) {
-        InitializeCriticalSection(lpCriticalSection);
-    }
-    return ::pthread_mutex_trylock(&lpCriticalSection->mutex) == 0 ? TRUE : FALSE;
+    auto* m = cs_ensure_initialized(lpCriticalSection);
+    return ::pthread_mutex_trylock(m) == 0 ? TRUE : FALSE;
 }
 
 void WINAPI LeaveCriticalSection(LPCRITICAL_SECTION lpCriticalSection) {
-    if (!lpCriticalSection || !lpCriticalSection->initialized) {
+    if (!lpCriticalSection) {
         return;
     }
-    ::pthread_mutex_unlock(&lpCriticalSection->mutex);
+    if (__atomic_load_n(&lpCriticalSection->opaque[2], __ATOMIC_ACQUIRE) != kCriticalSectionMagic) {
+        return;
+    }
+    if (auto* m = cs_load_mutex(lpCriticalSection)) {
+        ::pthread_mutex_unlock(m);
+    }
 }
 
 HANDLE WINAPI CreateEventA(LPSECURITY_ATTRIBUTES /*lpEventAttributes*/,
@@ -633,21 +695,35 @@ LPVOID WINAPI HeapAlloc(HANDLE /*hHeap*/, DWORD dwFlags, SIZE_T dwBytes) {
     return std::malloc(sz);
 }
 
-LPVOID WINAPI HeapReAlloc(HANDLE /*hHeap*/, DWORD dwFlags, LPVOID lpMem, SIZE_T dwBytes) {
+SIZE_T WINAPI HeapSize(HANDLE /*hHeap*/, DWORD /*dwFlags*/, LPCVOID lpMem) {
     if (!lpMem) {
-        return HeapAlloc(nullptr, dwFlags, dwBytes);
+        return 0;
     }
+#if defined(__APPLE__)
+    return static_cast<SIZE_T>(::malloc_size(lpMem));
+#elif defined(__linux__)
+    return static_cast<SIZE_T>(::malloc_usable_size(const_cast<void*>(lpMem)));
+#else
+    return 0;
+#endif
+}
+
+LPVOID WINAPI HeapReAlloc(HANDLE hHeap, DWORD dwFlags, LPVOID lpMem, SIZE_T dwBytes) {
+    if (!lpMem) {
+        return HeapAlloc(hHeap, dwFlags, dwBytes);
+    }
+    const SIZE_T old_sz = (dwFlags & HEAP_ZERO_MEMORY) != 0 ? HeapSize(hHeap, 0, lpMem) : 0u;
     const SIZE_T sz = dwBytes == 0 ? 1u : dwBytes;
-    return std::realloc(lpMem, sz);
+    void* out = std::realloc(lpMem, sz);
+    if (out && (dwFlags & HEAP_ZERO_MEMORY) != 0 && sz > old_sz) {
+        std::memset(static_cast<std::uint8_t*>(out) + old_sz, 0, sz - old_sz);
+    }
+    return out;
 }
 
 BOOL WINAPI HeapFree(HANDLE /*hHeap*/, DWORD /*dwFlags*/, LPVOID lpMem) {
     std::free(lpMem);
     return TRUE;
-}
-
-SIZE_T WINAPI HeapSize(HANDLE /*hHeap*/, DWORD /*dwFlags*/, LPCVOID /*lpMem*/) {
-    return 0;
 }
 
 static int win32_prot_to_mmap(DWORD flProtect) {

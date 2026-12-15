@@ -15,39 +15,32 @@ SoundBankResource* initialize_sound_bank_zero(
     resource->table = table;
     resource->key = key;
     auto remaining = static_cast<volatile std::int32_t&>(bank->sample_count);
-    auto cursor = reinterpret_cast<std::uintptr_t>(bank->ordered_samples);
-    auto output = reinterpret_cast<std::uintptr_t>(resource->voices);
-    while (remaining > 0) {
-        auto* sample = *reinterpret_cast<SoundSample* volatile*>(cursor);
+    for (std::int32_t index = 0; index < remaining; ++index) {
+        SoundSample* sample = bank->ordered_samples[index];
         auto* fields = static_cast<volatile SoundSample*>(sample);
         if (fields->value_a8 == 0 && fields->value_b0 == key) {
-            auto* input = fields->resource;
+            void* input = fields->resource;
             if (input) {
                 using Clone = WaveVoice* (__thiscall*)(void*);
                 auto* table = *static_cast<void***>(input);
-                *reinterpret_cast<WaveVoice* volatile*>(output) = reinterpret_cast<Clone>(table[1])(input);
+                resource->voices[index] = reinterpret_cast<Clone>(table[1])(input);
                 if (fields->value_a4 == 0) {
                     for (std::int32_t first = 0; first != 2; ++first) {
                         for (std::int32_t second = 0; second != 2; ++second) {
                             const auto route = Classify(sample, first, second);
                             auto& bucket = resource->routed[(route & 0xFFu) ? 0 : 1][first][second];
-                            const auto slot = reinterpret_cast<std::uintptr_t>(bucket.samples) + 4u * bucket.count;
-                            *reinterpret_cast<SoundSample**>(slot) = sample;
+                            bucket.samples[bucket.count] = sample;
                             bucket.count = bucket.count + 1;
                         }
                     }
                 }
             }
         }
-        output += 4;
-        cursor += 4;
-        --remaining;
     }
 
     remaining = static_cast<volatile std::int32_t&>(bank->sample_count);
-    cursor = reinterpret_cast<std::uintptr_t>(bank->ordered_samples);
-    while (remaining > 0) {
-        auto* sample = *reinterpret_cast<SoundSample* volatile*>(cursor);
+    for (std::int32_t index = 0; index < remaining; ++index) {
+        SoundSample* sample = bank->ordered_samples[index];
         auto* fields = static_cast<volatile SoundSample*>(sample);
         if (fields->value_a8 == 0 && fields->value_b0 == key && fields->resource) {
             const auto kind = fields->value_a4;
@@ -55,14 +48,11 @@ SoundBankResource* initialize_sound_bank_zero(
                 const auto route = Classify(sample, 1, second);
                 if (kind == 1 || kind == 2) {
                     auto& bucket = resource->special[kind - 1][(route & 0xFFu) ? 0 : 1][second];
-                    const auto slot = reinterpret_cast<std::uintptr_t>(bucket.samples) + 4u * bucket.count;
-                    *reinterpret_cast<SoundSample**>(slot) = sample;
+                    bucket.samples[bucket.count] = sample;
                     bucket.count = bucket.count + 1;
                 }
             }
         }
-        cursor += 4;
-        --remaining;
     }
     return resource;
 }
@@ -74,31 +64,25 @@ SoundBankResource* initialize_sound_bank_one(
     resource->table = table;
     resource->key = key;
     auto remaining = static_cast<volatile std::int32_t&>(bank->sample_count);
-    auto cursor = reinterpret_cast<std::uintptr_t>(bank->ordered_samples);
-    auto output = reinterpret_cast<std::uintptr_t>(resource->voices);
-    while (remaining > 0) {
-        auto* sample = *reinterpret_cast<SoundSample* volatile*>(cursor);
+    for (std::int32_t index = 0; index < remaining; ++index) {
+        SoundSample* sample = bank->ordered_samples[index];
         auto* fields = static_cast<volatile SoundSample*>(sample);
         if (fields->value_a8 == 1 && fields->value_b0 == key && fields->value_a4 == 0) {
-            auto* input = fields->resource;
+            void* input = fields->resource;
             if (input) {
                 using Clone = WaveVoice* (__thiscall*)(void*);
                 auto* table = *static_cast<void***>(input);
-                *reinterpret_cast<WaveVoice* volatile*>(output) = reinterpret_cast<Clone>(table[1])(input);
+                resource->voices[index] = reinterpret_cast<Clone>(table[1])(input);
                 for (std::int32_t first = 0; first != 2; ++first) {
                     for (std::int32_t second = 0; second != 2; ++second) {
                         const auto route = Classify(sample, first, second);
                         auto& bucket = resource->routed[(route & 0xFFu) ? 0 : 1][first][second];
-                        const auto slot = reinterpret_cast<std::uintptr_t>(bucket.samples) + 4u * bucket.count;
-                        *reinterpret_cast<SoundSample**>(slot) = sample;
+                        bucket.samples[bucket.count] = sample;
                         bucket.count = bucket.count + 1;
                     }
                 }
             }
         }
-        output += 4;
-        cursor += 4;
-        --remaining;
     }
     return resource;
 }

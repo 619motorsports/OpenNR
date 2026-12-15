@@ -10,10 +10,10 @@ void __cdecl initialize_sound_variant_profile_00593a60() {
         sound_variant_section_00750b88, sound_variant_key_00750b74, sound_variant_description_00d8c401, 2, 2);
     auto* variant = reinterpret_cast<std::uint32_t*>(&sound_resource_variant_00d8c3fc);
     const auto value = *static_cast<volatile std::uint32_t*>(variant);
-    static_cast<std::uint32_t* volatile&>(profile.destination) = variant;
+    static_cast<volatile decltype(profile.destination)&>(profile.destination) = variant;
     static_cast<volatile std::uint32_t&>(profile.default_value) = value;
     static_cast<volatile std::uint32_t&>(profile.current_value) = value;
-    static_cast<void** volatile&>(profile.value.table) = nr2003::core::integer_profile_table_006ec710;
+    static_cast<volatile decltype(profile.value.table)&>(profile.value.table) = nr2003::core::integer_profile_table_006ec710;
 }
 
 void __cdecl destroy_sound_variant_profile_00593ac0() {

@@ -6,7 +6,21 @@
 namespace nr2003::core::integer_lifecycle_detail {
 using U=std::uint32_t;
 template<class T=U> volatile T& word(void* p,U offset=0) {
-    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p)+offset);
+    return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(p)+offset);
+}
+inline U* load_cell(void* record,U offset=0) {
+#ifndef _WIN32
+    return nr::platform::u32_to_ptr<U>(word<U>(record,offset));
+#else
+    return word<U*>(record,offset);
+#endif
+}
+inline void store_cell(void* record,U offset,U* cell) {
+#ifndef _WIN32
+    word<U>(record,offset)=nr::platform::ptr_to_u32(cell);
+#else
+    word<U*>(record,offset)=cell;
+#endif
 }
 inline bool acquire(void* address,volatile U* home) {
     if (home) {*home=nr::platform::ptr_to_u32(address);address=reinterpret_cast<void*>(*home);}
@@ -18,6 +32,11 @@ inline void release(void* address,volatile U* home) {
 }
 // The native inline copies keep the post-increment base through the empty-bucket path.
 inline U* allocate_cell(IntegerPool* pool,std::int32_t count,volatile U* home=nullptr) {
+#ifndef _WIN32
+    (void)count;
+    (void)home;
+    return network::lp64_protected_pool::alloc(pool);
+#else
     U index=0,offset=0;
     while (static_cast<std::int32_t>(index)<count) {
         const bool locked=acquire(reinterpret_cast<void*>(word<U>(pool,8)+offset),home);
@@ -38,9 +57,16 @@ inline U* allocate_cell(IntegerPool* pool,std::int32_t count,volatile U* home=nu
         count=word<std::int32_t>(pool,4);++index;offset+=12;
     }
     return nullptr;
+#endif
 }
 inline void free_cell(IntegerPool* pool,U* cell,std::int32_t minimum,
                      std::int32_t count,volatile U* home=nullptr) {
+#ifndef _WIN32
+    (void)minimum;
+    (void)count;
+    (void)home;
+    network::lp64_protected_pool::free_cell(pool, cell);
+#else
     U index=0,offset=0,chosen=0;
     while (static_cast<std::int32_t>(index)<count) {
         const bool locked=acquire(reinterpret_cast<void*>(word<U>(pool,8)+offset),home);
@@ -66,8 +92,13 @@ inline void free_cell(IntegerPool* pool,U* cell,std::int32_t minimum,
     const U increased=word<U>(base,offset+4)+1;
     word(base,offset+4)=increased;
     release(reinterpret_cast<void*>(word<U>(pool,8)+offset),home);
+#endif
 }
 inline void initialize_inline_pool() {
+#ifndef _WIN32
+    network::lp64_protected_pool::init(&integer_pool_00f6eaf0,
+                                       integer_pool_storage_00f6eb08, 0x600, 5, 4);
+#else
     auto* pool=&integer_pool_00f6eaf0;
     word(pool)=4;
     word(pool,8)=nr::platform::ptr_to_u32(integer_pool_storage_00f6eb08);
@@ -98,5 +129,6 @@ inline void initialize_inline_pool() {
         cursor+=advance;
         if (++index==buckets) index=0;
     }
+#endif
 }
 }

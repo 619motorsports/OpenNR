@@ -25,10 +25,10 @@ NR_ASSERT_LAYOUT_32((offsetof(DecodeScratch, decoder) == 0x10), "");
 __declspec(noinline) std::uint32_t __cdecl rts_archive_decode_input_10003b50(void* output, std::uint32_t* count, void* data) {
     auto requested = *reinterpret_cast<volatile std::uint32_t*>(count);
     const auto remaining = field<std::uint32_t>(data, 12);
-    auto* file_word = field<void*>(data);
+    void* file_word = field<void*>(data);
     if (remaining < requested) requested = remaining;
     if (requested) {
-        auto* file = field<void*>(file_word);
+        void* file = field<void*>(file_word);
         if (rts_profile_read_file_10006680(file, output, requested) == 1) {
             field<std::uint32_t>(data, 12) = remaining - requested;
             return requested;
@@ -41,7 +41,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_archive_decode_input_10003b50(voi
 __declspec(noinline) void __cdecl rts_archive_decode_output_10003ba0(const void* source, std::uint32_t* count, void* data) {
     const auto bytes = *reinterpret_cast<volatile std::uint32_t*>(count);
     const auto progress = field<std::uint32_t>(data, 8);
-    auto* out = reinterpret_cast<std::uint8_t*>(field<void*>(data, 4)) + progress;
+    auto* out = reinterpret_cast<std::uint8_t*>(static_cast<void*>(field<void*>(data, 4))) + progress;
     if (bytes) std::memcpy(out, source, bytes);
     field<std::uint32_t>(data, 8) = progress + bytes;
 }
@@ -51,18 +51,18 @@ __declspec(noinline) std::uint32_t __stdcall rts_archive_read_compressed_10003a5
     RtsArchiveCacheGuard cache_guard;
     DecodeScratch scratch;
     if (field<std::uint8_t>(rts_archive_decode_enabled_1003bd20)) {
-        auto* cache = reinterpret_cast<RtsArchiveCacheOpaque*>(field<void*>(rts_archive_decode_cache_1003bd1c));
+        auto* cache = reinterpret_cast<RtsArchiveCacheOpaque*>(static_cast<void*>(field<void*>(rts_archive_decode_cache_1003bd1c)));
         if (cache) {
             if (static_cast<std::uint8_t>(cache->activate_10003760(state))) {
                 const auto compressed = field<std::uint32_t>(state, 8);
-                cache = reinterpret_cast<RtsArchiveCacheOpaque*>(field<void*>(rts_archive_decode_cache_1003bd1c));
+                cache = reinterpret_cast<RtsArchiveCacheOpaque*>(static_cast<void*>(field<void*>(rts_archive_decode_cache_1003bd1c)));
                 auto* file_word = add(state, 0x18);
                 scratch.remaining = compressed;
                 scratch.file_word = file_word;
                 scratch.written = 0;
                 const auto pair = rts_archive_cached_bytes_10003880(cache, reinterpret_cast<std::uintptr_t>(file_word));
                 const auto offset = field<std::uint32_t>(state);
-                auto* file = field<void*>(reinterpret_cast<void*>(static_cast<std::uint32_t>(pair >> 32)));
+                void* file = field<void*>(reinterpret_cast<void*>(static_cast<std::uint32_t>(pair >> 32)));
                 scratch.output = reinterpret_cast<void*>(static_cast<std::uint32_t>(pair));
                 nr2003::menus::seek_stream_file_10006900(file, offset);
                 rts_explode_10016020(rts_archive_decode_input_10003b50, rts_archive_decode_output_10003ba0, scratch.decoder, &scratch);
@@ -73,7 +73,7 @@ __declspec(noinline) std::uint32_t __stdcall rts_archive_read_compressed_10003a5
                 auto count = requested_count;
                 const auto remaining = size - cursor;
                 if (count >= remaining) count = remaining;
-                cache = reinterpret_cast<RtsArchiveCacheOpaque*>(field<void*>(rts_archive_decode_cache_1003bd1c));
+                cache = reinterpret_cast<RtsArchiveCacheOpaque*>(static_cast<void*>(field<void*>(rts_archive_decode_cache_1003bd1c)));
                 *reinterpret_cast<volatile std::uint32_t*>(produced) = count;
                 const auto pair = rts_archive_cached_bytes_10003880(cache, cursor);
                 auto* input = reinterpret_cast<void*>(static_cast<std::uint32_t>(pair) + static_cast<std::uint32_t>(pair >> 32));
@@ -91,18 +91,18 @@ __declspec(noinline) std::uint32_t __stdcall rts_archive_read_compressed_exact_1
     RtsArchiveCacheGuard cache_guard;
     DecodeScratch scratch;
     if (!field<std::uint8_t>(rts_archive_decode_enabled_1003bd20)) return 0;
-    auto* cache = reinterpret_cast<RtsArchiveCacheOpaque*>(field<void*>(rts_archive_decode_cache_1003bd1c));
+    auto* cache = reinterpret_cast<RtsArchiveCacheOpaque*>(static_cast<void*>(field<void*>(rts_archive_decode_cache_1003bd1c)));
     if (!cache) return 0;
     if (static_cast<std::uint8_t>(cache->activate_10003760(state))) {
         const auto compressed = field<std::uint32_t>(state, 8);
-        cache = reinterpret_cast<RtsArchiveCacheOpaque*>(field<void*>(rts_archive_decode_cache_1003bd1c));
+        cache = reinterpret_cast<RtsArchiveCacheOpaque*>(static_cast<void*>(field<void*>(rts_archive_decode_cache_1003bd1c)));
         auto* file_word = add(state, 0x18);
         scratch.remaining = compressed;
         scratch.file_word = file_word;
         scratch.written = 0;
         const auto pair = rts_archive_cached_bytes_10003880(cache, reinterpret_cast<std::uintptr_t>(file_word));
         const auto offset = field<std::uint32_t>(state);
-        auto* file = field<void*>(reinterpret_cast<void*>(static_cast<std::uint32_t>(pair >> 32)));
+        void* file = field<void*>(reinterpret_cast<void*>(static_cast<std::uint32_t>(pair >> 32)));
         scratch.output = reinterpret_cast<void*>(static_cast<std::uint32_t>(pair));
         nr2003::menus::seek_stream_file_10006900(file, offset);
         rts_explode_10016020(rts_archive_decode_input_10003b50, rts_archive_decode_output_10003ba0, scratch.decoder, &scratch);
@@ -110,7 +110,7 @@ __declspec(noinline) std::uint32_t __stdcall rts_archive_read_compressed_exact_1
     const auto cursor = field<std::uint32_t>(state, 12);
     const auto size = field<std::uint32_t>(state, 4);
     if (size - cursor < count) return 0;
-    cache = reinterpret_cast<RtsArchiveCacheOpaque*>(field<void*>(rts_archive_decode_cache_1003bd1c));
+    cache = reinterpret_cast<RtsArchiveCacheOpaque*>(static_cast<void*>(field<void*>(rts_archive_decode_cache_1003bd1c)));
     const auto pair = rts_archive_cached_bytes_10003880(cache, cursor);
     auto* input = reinterpret_cast<void*>(static_cast<std::uint32_t>(pair) + static_cast<std::uint32_t>(pair >> 32));
     rts_explode_copy_100166a0(output, input, count);
@@ -139,7 +139,7 @@ void copy_forward(void* output, const void* input, std::uint32_t bytes) {
 void* RtsArchiveKeyOpaque::copy_record_1000a9a0(void* input) {
     auto* source = *reinterpret_cast<void* volatile*>(&input);
     field<std::uint32_t>(this) = field<std::uint32_t>(source);
-    auto* buffer = field<void*>(source, 4);
+    void* buffer = field<void*>(source, 4);
     field<void*>(this, 4) = buffer;
     if (buffer != nullptr) ++field<std::uint32_t>(buffer);
     for (std::uint32_t offset = 8; offset != 20; offset += 4) field<std::uint32_t>(this, offset) = field<std::uint32_t>(source, offset);
@@ -151,7 +151,7 @@ void* RtsArchiveKeyOpaque::copy_record_1000a9a0(void* input) {
 void* RtsArchiveKeyOpaque::copy_key_1000a9e0(void* input) {
     auto* source = *reinterpret_cast<void* volatile*>(&input);
     field<std::uint32_t>(this) = field<std::uint32_t>(source);
-    auto* buffer = field<void*>(source, 4);
+    void* buffer = field<void*>(source, 4);
     field<void*>(this, 4) = buffer;
     if (buffer != nullptr) ++field<std::uint32_t>(buffer);
     return this;
@@ -160,7 +160,7 @@ void* RtsArchiveKeyOpaque::copy_key_1000a9e0(void* input) {
 // rts.dll 1000AB30, 41 bytes.
 void RtsArchiveKeyOpaque::clear_key_1000ab30() {
     field<std::uint32_t>(this) = 0;
-    auto* buffer = field<void*>(this, 4);
+    void* buffer = field<void*>(this, 4);
     if (buffer != nullptr) {
         const auto refs = field<std::uint32_t>(buffer) - 1;
         field<std::uint32_t>(buffer) = refs;
@@ -171,7 +171,7 @@ void RtsArchiveKeyOpaque::clear_key_1000ab30() {
 
 // rts.dll 1000AB60, 20 bytes. The terminator store precedes the returned text pointer.
 char* RtsArchiveKeyOpaque::text_1000ab60() {
-    auto* buffer = field<void*>(this, 4);
+    void* buffer = field<void*>(this, 4);
     if (buffer == nullptr) return nullptr;
     const auto size = field<std::uint32_t>(this);
     auto* text = add(buffer, 8);
@@ -191,7 +191,7 @@ void* RtsArchiveKeyOpaque::copy_reference_1000ac30(void** input) {
 void* RtsArchiveKeyOpaque::assign_reference_1000ac50(void** input) {
     auto* replacement = *reinterpret_cast<void* volatile*>(input);
     if (replacement != nullptr) ++field<std::uint32_t>(replacement);
-    auto* current = field<void*>(this);
+    void* current = field<void*>(this);
     if (current != nullptr) {
         const auto refs = field<std::uint32_t>(current) - 1;
         field<std::uint32_t>(current) = refs;
@@ -203,7 +203,7 @@ void* RtsArchiveKeyOpaque::assign_reference_1000ac50(void** input) {
 
 // rts.dll 1000AC80, 33 bytes.
 void RtsArchiveKeyOpaque::clear_reference_1000ac80() {
-    auto* current = field<void*>(this);
+    void* current = field<void*>(this);
     if (current != nullptr) {
         const auto refs = field<std::uint32_t>(current) - 1;
         field<std::uint32_t>(current) = refs;

@@ -1,4 +1,5 @@
 #include "session_transition.h"
+#include "../platform/ptr32.h"
 #include "internet_client_fields.h"
 #include "socket_service.h"
 #include "core/task_clock_math.h"
@@ -205,19 +206,33 @@ namespace nr2003::network {
 
 // NR2003.exe 006C4980..006C4988, nine bytes.
 std::uint32_t __fastcall clear_session_audio_holder_006c4980(void** cell) {
+#ifndef _WIN32
+    *reinterpret_cast<volatile std::uint32_t*>(cell) = 0u;
+    return nr::platform::ptr_to_u32(cell);
+#else
     *static_cast<void* volatile*>(cell) = nullptr;
     return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(cell));
+#endif
 }
 
 // NR2003.exe 004ED0C0..004ED0C8, nine bytes.
 std::uint32_t __fastcall clear_session_object_holder_004ed0c0(void** cell) {
+#ifndef _WIN32
+    *reinterpret_cast<volatile std::uint32_t*>(cell) = 0u;
+    return nr::platform::ptr_to_u32(cell);
+#else
     *static_cast<void* volatile*>(cell) = nullptr;
     return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(cell));
+#endif
 }
 
 namespace {
 std::uint32_t release_transition_holder(void** cell, std::uint32_t incoming) {
+#ifndef _WIN32
+    auto* const object = nr::platform::u32_to_ptr<void>(*reinterpret_cast<const volatile std::uint32_t*>(cell));
+#else
     auto* const object = *static_cast<void* volatile*>(cell);
+#endif
     if (!object) return incoming;
     auto& refs = *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uint8_t*>(object) + 4);
     const auto remaining = refs - 1;

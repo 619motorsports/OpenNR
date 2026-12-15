@@ -650,7 +650,7 @@ void __fastcall oppmgr_btn_import_0049a870(void *, void *) {
   const bool is_crew = (oppmgr_state.preview_mode == 1);
   // Stock NR2003.exe 0049A969 (004FEE40) = car paint resource_1a1 (bit 0x10),
   // 0049AADE (004FEEC0) = pit crew resource_1a5 (bit 0x20).
-  auto *&slot = is_crew ? car->resource_1a5 : car->resource_1a1;
+  auto &slot = is_crew ? car->resource_1a5 : car->resource_1a1;
   if (slot)
     release_resource_005d3e60(slot);
   slot = static_cast<ReferenceResource *>(new_tex);

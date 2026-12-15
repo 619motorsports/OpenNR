@@ -14,10 +14,10 @@ constexpr int bank_count = 5;
 #pragma pack(push, 1)
 struct ModelBankDescriptor {
     SoundBank bank;
-    SoundBankResource* resources[4];
+    SoundFieldPtr<SoundBankResource*> resources[4];
     std::int32_t resource_count;
     std::uint8_t load_failed;
-    const char* filename;
+    SoundFieldPtr<const char*> filename;
 };
 #pragma pack(pop)
 NR_ASSERT_LAYOUT_32((sizeof(ModelBankDescriptor) == 0x1899), "");
@@ -117,13 +117,13 @@ inline void initialize_model_bank_pair(volatile ModelBankDescriptor* pair, const
 
 inline void destroy_sound_buffer(volatile SoundBuffer& buffer, const void* const* methods) {
     buffer.table = methods;
-    if (auto* decoder = buffer.decoder) ::_memFree(decoder);
+    if (void* decoder = buffer.decoder) ::_memFree(decoder);
 }
 
 inline void destroy_sound_bank(volatile SoundBank& bank, const void* const* methods) {
     for (unsigned i = 32; i != 0;) {
         auto& sample = bank.samples[--i];
-        if (auto* instance = sample.resource) delete_sound_instance(instance);
+        if (void* instance = sample.resource) delete_sound_instance(instance);
         sample.resource = nullptr;
         for (unsigned pair = 2; pair != 0;) {
             auto& buffers = sample.buffer_pairs[--pair].buffers;
@@ -140,7 +140,7 @@ inline void destroy_model_bank_pair(volatile ModelBankDescriptor* pair, const vo
 
 inline void release_buffer_pair(volatile SoundBufferPair& pair) {
     for (auto& buffer : pair.buffers) {
-        if (auto* decoder = buffer.decoder) {
+        if (void* decoder = buffer.decoder) {
             ::_memFree(decoder);
             buffer.decoder = nullptr;
         }

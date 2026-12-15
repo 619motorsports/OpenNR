@@ -91,7 +91,7 @@ namespace nr2003::core {
 
 HANDLE __cdecl begin_thread_006c737b(ThreadCallback callback,
                                    std::uint32_t stack_size, void* argument) {
-    auto* data = static_cast<CrtThreadData*>(crt_callocate_006d2a92(1, 0x74));
+    auto* data = static_cast<CrtThreadData*>(crt_callocate_006d2a92(1, sizeof(CrtThreadData)));
     DWORD error = 0;
     if (data != nullptr) {
         initialize_thread_data_006cfae6(data);
@@ -118,7 +118,7 @@ std::int32_t __cdecl initialize_thread_tls_006cfa74() {
     initialize_crt_locks_006d01a1();
     crt_tls_index_0075d74c = TlsAlloc();
     if (crt_tls_index_0075d74c != TLS_OUT_OF_INDEXES) {
-        auto* data = static_cast<CrtThreadData*>(crt_callocate_006d2a92(1, 0x74));
+        auto* data = static_cast<CrtThreadData*>(crt_callocate_006d2a92(1, sizeof(CrtThreadData)));
         if (data != nullptr && TlsSetValue(crt_tls_index_0075d74c, data)) {
             initialize_thread_data_006cfae6(data);
             const DWORD thread_id = GetCurrentThreadId();
@@ -134,7 +134,7 @@ CrtThreadData* __cdecl get_thread_data_006cfaf9() {
     const DWORD saved_error = GetLastError();
     auto* data = static_cast<CrtThreadData*>(TlsGetValue(crt_tls_index_0075d74c));
     if (data == nullptr) {
-        data = static_cast<CrtThreadData*>(crt_callocate_006d2a92(1, 0x74));
+        data = static_cast<CrtThreadData*>(crt_callocate_006d2a92(1, sizeof(CrtThreadData)));
         if (data != nullptr && TlsSetValue(crt_tls_index_0075d74c, data)) {
             initialize_thread_data_006cfae6(data);
             const DWORD thread_id = GetCurrentThreadId();

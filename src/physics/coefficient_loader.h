@@ -9,7 +9,7 @@ namespace nr::physics {
 #pragma pack(push, 1)
 struct PhysicsFloatProfile {
     nr2003::core::SeriesProfileValue base;
-    float* destination;
+    nr2003::core::ProfileFieldPtr<float*> destination;
     float default_value;
     float current_value;
 

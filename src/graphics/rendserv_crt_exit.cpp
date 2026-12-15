@@ -98,12 +98,12 @@ void finish_exit(std::int32_t code, bool quick, bool callable) {
     if (!quick) {
         auto* volatile& base = first_exit_10058930;
         if (const auto start = reinterpret_cast<std::uintptr_t>(base); start != 0) {
-            auto position = reinterpret_cast<std::uintptr_t>(next_exit_1005892c) - 4;
+            auto position = reinterpret_cast<std::uintptr_t>(next_exit_1005892c) - sizeof(ExitCallback);
             if (position >= start) {
                 do {
                     const auto fn = *reinterpret_cast<ExitCallback volatile*>(position);
                     if (fn) fn();
-                    position -= 4;
+                    position -= sizeof(ExitCallback);
                 } while (position >= reinterpret_cast<std::uintptr_t>(base));
             }
         }

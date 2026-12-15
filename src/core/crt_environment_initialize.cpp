@@ -6,6 +6,35 @@ namespace nr2003::core {
 
 // Main 006D0768..006D0820. Keep both block reads and the original vector cursor.
 __declspec(noinline) void __cdecl crt_initialize_environment_006d0768() {
+#ifndef _WIN32
+    if (*static_cast<const volatile std::int32_t*>(&crt_multibyte_initialized_00fafca8) == 0)
+        crt_initialize_multibyte_006d63b9();
+    char* const env_block = crt_environment_block_00f9f1f0;
+    if (env_block == nullptr) crt_message_exit_006c6708(9);
+    std::uint32_t count = 0;
+    for (const char* cursor = env_block; *cursor != '\0'; cursor += crt_strlen_006cbb00(cursor) + 1u) {
+        if (*cursor != '=') ++count;
+    }
+    auto** output = static_cast<char**>(crt_allocate_006c683a(
+        static_cast<std::uint32_t>((count + 1u) * sizeof(char*))));
+    crt_environment_vector_00f9f21c = output;
+    if (output == nullptr) crt_message_exit_006c6708(9);
+    for (const char* cursor = env_block; *cursor != '\0';) {
+        const auto length = static_cast<std::uint32_t>(crt_strlen_006cbb00(cursor) + 1u);
+        if (*cursor != '=') {
+            auto* const copy = static_cast<char*>(crt_allocate_006c683a(length));
+            *output = copy;
+            if (copy == nullptr) crt_message_exit_006c6708(9);
+            crt_strcpy_006d3a20(copy, cursor);
+            ++output;
+        }
+        cursor += length;
+    }
+    crt_free_006c6751(env_block);
+    crt_environment_block_00f9f1f0 = nullptr;
+    *output = nullptr;
+    crt_environment_ready_00fafca4 = 1;
+#else
     using Word = std::uint32_t;
     auto* const block = reinterpret_cast<volatile Word*>(&crt_environment_block_00f9f1f0);
     if (*reinterpret_cast<const volatile Word*>(&crt_multibyte_initialized_00fafca8) == 0)
@@ -38,6 +67,7 @@ __declspec(noinline) void __cdecl crt_initialize_environment_006d0768() {
     *block = 0;
     *reinterpret_cast<volatile Word*>(output) = 0;
     *reinterpret_cast<volatile Word*>(&crt_environment_ready_00fafca4) = 1;
+#endif
 }
 
 }

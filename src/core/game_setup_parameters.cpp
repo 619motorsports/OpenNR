@@ -139,18 +139,44 @@ struct ParameterDescriptor {
   Converter encode, decode;
   std::uint16_t reserved;
 };
+#ifndef _WIN32
+struct ParameterDescriptorPtr32 {
+  std::uint32_t token;
+  ParameterDescriptorPtr32() = default;
+  ParameterDescriptorPtr32(const ParameterDescriptor *ptr)
+      : token(nr::platform::ptr_to_u32(ptr)) {}
+  ParameterDescriptorPtr32 &operator=(const ParameterDescriptor *ptr) {
+    token = nr::platform::ptr_to_u32(ptr);
+    return *this;
+  }
+  void operator=(const ParameterDescriptor *ptr) volatile {
+    token = nr::platform::ptr_to_u32(ptr);
+  }
+  operator const ParameterDescriptor *() const {
+    return nr::platform::u32_to_ptr<const ParameterDescriptor>(token);
+  }
+  operator const ParameterDescriptor *() const volatile {
+    return nr::platform::u32_to_ptr<const ParameterDescriptor>(token);
+  }
+};
+struct ParameterEntry {
+  std::uint16_t kind;
+  ParameterDescriptorPtr32 descriptor;
+};
+#else
 struct ParameterEntry {
   std::uint16_t kind;
   const ParameterDescriptor *descriptor;
 };
+#endif
 template <class T> struct ReplayField {
   T value;
 };
 #pragma pack(pop)
 NR_ASSERT_LAYOUT_32((sizeof(ParameterDescriptor) == 28 &&
               offsetof(ParameterDescriptor, decode) == 0x16), "");
-NR_ASSERT_LAYOUT_32((sizeof(ParameterEntry) == 6 &&
-              offsetof(ParameterEntry, descriptor) == 2), "");
+static_assert(sizeof(ParameterEntry) == 6 &&
+              offsetof(ParameterEntry, descriptor) == 2, "");
 
 Word float_bits(long double value) {
   return __builtin_bit_cast(Word, static_cast<float>(value));
@@ -448,7 +474,7 @@ void reset_setup_parameter_words(void *setup,
                                  const volatile ParameterEntry *entries) {
   auto *const words = static_cast<volatile std::uint8_t *>(setup);
   for (unsigned i = 0; i != entry_count; ++i) {
-    const volatile auto *const desc = entries[i].descriptor;
+    const volatile ParameterDescriptor *const desc = entries[i].descriptor;
     const auto encode = desc ? desc->encode : nullptr;
     const auto value = encode ? encode(desc->initial) : 0u;
     reinterpret_cast<volatile ReplayField<Word> *>(words + i * 4u)->value =
@@ -953,7 +979,7 @@ void apply_damper_rates(Byte *setup) {
   };
   for (Word i = 0; i != 8; ++i) {
     const auto value = setup_parameter(setup, input_indices[i]);
-    const auto *const descriptor = static_cast<const volatile ParameterEntry *>(
+    const ParameterDescriptor *const descriptor = static_cast<const volatile ParameterEntry *>(
                                        parameter_entries())[input_indices[i]]
                                        .descriptor;
     const auto index = replay_field<Converter>(
@@ -1060,7 +1086,7 @@ std::int32_t transfer_track_settings_words(Byte *settings, int direction,
 
   Word bytes = 0;
   for (Word row = 0; row <= static_cast<Word>(last); ++row) {
-    const volatile auto *const descriptor = entries[row].descriptor;
+    const volatile ParameterDescriptor *const descriptor = entries[row].descriptor;
     if (!descriptor || !descriptor->encode)
       continue;
     auto &value = setup_parameter(settings, row);
@@ -1087,8 +1113,8 @@ void constrain_track_settings(Byte *settings,
   const auto chassis = replay_field<Word>(replay_cell(chassis_address));
   if (chassis != 1 && chassis != 5)
     return;
-  const volatile auto *const first = entries[45].descriptor;
-  const volatile auto *const second = entries[46].descriptor;
+  const volatile ParameterDescriptor *const first = entries[45].descriptor;
+  const volatile ParameterDescriptor *const second = entries[46].descriptor;
   const auto lower = as_float(first->decode(setup_parameter(settings, 45)));
   const auto upper_bits = second->decode(setup_parameter(settings, 46));
   const auto upper = as_float(upper_bits);
@@ -1101,7 +1127,7 @@ void constrain_track_settings(Byte *settings,
 bool normalize_track_setting_words(Byte *settings) {
   const volatile auto *const entries = parameter_entries();
   for (Word row = 0; row != entry_count; ++row) {
-    const volatile auto *const descriptor = entries[row].descriptor;
+    const volatile ParameterDescriptor *const descriptor = entries[row].descriptor;
     if (!descriptor || !descriptor->encode)
       continue;
     const auto kind = descriptor->kind;
@@ -1397,7 +1423,7 @@ bool has_preset_name(Word setup) {
 // Main 005581D0 / Server 00557CE0. Float bounds test the input, not the snapped
 // value.
 void set_setup_parameter(Byte *setup, Word index, Word input) {
-  const auto *const desc =
+  const ParameterDescriptor *const desc =
       static_cast<volatile ParameterEntry *>(parameter_entries())[index]
           .descriptor;
   Word step_index;
@@ -2227,7 +2253,7 @@ std::uint8_t *__cdecl reset_local_replay_parameters_00559870() {
     if (source)
       std::memcpy(setup, replay_cell(source), setup_size);
   }
-  const auto *const descriptor =
+  const ParameterDescriptor *const descriptor =
       static_cast<volatile ParameterEntry *>(
           parameter_entries())[maximum_replay_parameter]
           .descriptor;

@@ -46,7 +46,7 @@ __declspec(noinline) void __cdecl rts_implode_flush_10015ee0(void* work) {
     NR_ASSERT_LAYOUT_32((offsetof(Scratch, carry) == 3), "");
     scratch.count = 0x800;
     auto* buffer = add(work, 0x1fca);
-    auto* data = field<void*>(work, 0x9b0);
+    void* data = field<void*>(work, 0x9b0);
     field<RtsExplodeOutput>(work, 0x9b8)(buffer, const_cast<std::uint32_t*>(&scratch.count), data);
     const auto current = field<std::uint32_t>(work, 4);
     const auto first = field<std::uint8_t>(work, 0x27ca);

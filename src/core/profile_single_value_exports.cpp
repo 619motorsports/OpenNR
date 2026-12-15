@@ -50,7 +50,7 @@ void __thiscall single_found_command(SeriesProfileValue*, bool)
 template<class T>
 struct SingleValue {
     SeriesProfileValue value;
-    T* destination;
+    ProfileFieldPtr<T*> destination;
     T default_value;
     T parsed_value;
 };
@@ -101,20 +101,27 @@ Word set_value(SingleValue<T>* profile, char* input, const char* format, int* in
     if constexpr (std::is_same_v<T, std::uint8_t>) {
         const int scanned = scan_value(input, format, input_home);
         auto* fields = static_cast<volatile SingleValue<T>*>(profile);
-        auto* output = static_cast<volatile T*>(fields->destination);
+        volatile T* output = static_cast<T*>(fields->destination);
         *output = scanned == 1 ? static_cast<std::uint8_t>(*static_cast<volatile int*>(input_home) != 0)
                                : fields->default_value;
         const auto flag = *parsed;
         if (flag) fields->parsed_value = *output;
         return flag;
     } else {
-        auto* output = profile->destination;
+        T* output = profile->destination;
         const Word scanned = static_cast<Word>(scan_value(input, format, output));
         if (scanned != 1) copy_value(*output, profile->default_value);
         const auto flag = *parsed;
         if (flag) copy_value(profile->parsed_value, *output);
         return (scanned & 0xffffff00u) | flag;
     }
+}
+
+template<class T>
+Word set_from_args(SingleValue<T>* profile, char* input, Word parsed_arg, const char* format) {
+    int scratch = 0;
+    const volatile std::uint8_t flag = static_cast<std::uint8_t>(parsed_arg);
+    return set_value(profile, input, format, &scratch, &flag);
 }
 
 template<class T>
@@ -135,7 +142,7 @@ Word equals_default(SingleValue<T>* profile) {
 
 template<class T>
 void initialize_payload(SingleValue<T>* profile, T* destination) {
-    static_cast<T* volatile&>(profile->destination) = destination;
+    static_cast<volatile ProfileFieldPtr<T*>&>(profile->destination) = destination;
     const T seed = *static_cast<volatile T*>(destination);
     auto* fields = static_cast<volatile SingleValue<T>*>(profile);
     fields->default_value = seed;
@@ -143,7 +150,7 @@ void initialize_payload(SingleValue<T>* profile, T* destination) {
 }
 
 void install_table(SeriesProfileValue& value, const void* table) {
-    static_cast<void** volatile&>(value.table) = static_cast<void**>(const_cast<void*>(table));
+    static_cast<volatile decltype(value.table)&>(value.table) = static_cast<void**>(const_cast<void*>(table));
 }
 
 const void* integer_table() {
@@ -211,20 +218,16 @@ const void* float_table() {
     void __thiscall restore_##suffix(Profile_##suffix* profile) { copy_value(*profile->destination, profile->default_value); } \
     Word __thiscall set_##suffix(Profile_##suffix*, char*, Word) \
         NR_SINGLE_ASM("single_set_" #suffix, SINGLE_LABEL("SetValue", tag, "UAEXPAD_N@Z")); \
-    __declspec(noinline) Word __thiscall set_##suffix(Profile_##suffix* profile, char*, Word) { \
-        auto* homes = static_cast<int*>(_AddressOfReturnAddress()) + 1; \
-        auto* input = *reinterpret_cast<char* const volatile*>(homes); \
-        return set_value(profile, input, format, homes, reinterpret_cast<const volatile std::uint8_t*>(homes + 1)); \
+    __declspec(noinline) Word __thiscall set_##suffix(Profile_##suffix* profile, char* input_arg, Word parsed_arg) { \
+        return set_from_args(profile, input_arg, parsed_arg, format); \
     } \
     Word __thiscall initialize_##suffix(Profile_##suffix*, int, const char*, const char*, const char*, type*, int, int) \
         NR_SINGLE_ASM("single_initialize_" #suffix, SINGLE_LABEL("Initialize", tag, "UAEX" SINGLE_CONFIGURATION(type_code))); \
     __declspec(noinline) Word __thiscall initialize_##suffix(Profile_##suffix* profile, int file, const char* section, \
-        const char* key, const char* description, type*, int save, int save_default) { \
-        auto* homes = static_cast<type* const volatile*>(_AddressOfReturnAddress()) + 1; \
+        const char* key, const char* description, type* output_arg, int save, int save_default) { \
         single_base_initialize(&profile->value, file, section, key, description, save, save_default); \
-        auto* output = homes[4]; \
-        initialize_payload(profile, output); \
-        return nr::platform::ptr_to_u32(output); \
+        initialize_payload(profile, output_arg); \
+        return nr::platform::ptr_to_u32(output_arg); \
     }
 
 SINGLE_METHODS(integer, int, "HUINT", "H", int_format)
@@ -279,13 +282,11 @@ SINGLE_TABLE(DOUBLE_TABLE, double, double);
     Profile_##suffix* __thiscall construct_##suffix(Profile_##suffix*, int, const char*, const char*, const char*, \
         type*, int, int) NR_MSVC_ALIAS(NR2003_SINGLE_PREFIX "??0" NR2003_SINGLE_TYPE(tag) "QAE@" SINGLE_CONFIGURATION(type_code)); \
     __declspec(noinline) Profile_##suffix* __thiscall construct_##suffix(Profile_##suffix* profile, int file, \
-        const char* section, const char* key, const char* description, type*, int save, int save_default) { \
-        auto* homes = static_cast<type* const volatile*>(_AddressOfReturnAddress()) + 1; \
+        const char* section, const char* key, const char* description, type* output_arg, int save, int save_default) { \
         single_base_construct(&profile->value, file, section, key, description, save, save_default); \
-        auto* output = homes[4]; \
         install_table(profile->value, table); \
-        static_cast<type* volatile&>(profile->destination) = output; \
-        const type seed = *output; \
+        static_cast<volatile ProfileFieldPtr<type*>&>(profile->destination) = output_arg; \
+        const type seed = *output_arg; \
         profile->default_value = seed; \
         profile->parsed_value = seed; \
         return profile; \

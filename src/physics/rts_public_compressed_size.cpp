@@ -34,7 +34,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_public_implode_input_10003130(voi
     const auto requested = field<std::uint32_t>(count);
     const auto amount = remaining > requested ? requested : remaining;
     if (!amount) return 0;
-    const auto* base = field<const void*>(data, 4);
+    const void* base = field<const void*>(data, 4);
     const auto cursor = field<std::uint32_t>(data, 8);
     const void* input = add(const_cast<void*>(base), cursor);
     implode_detail::copy_words(output, input, amount >> 2);

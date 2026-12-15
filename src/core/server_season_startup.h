@@ -13,7 +13,7 @@ inline constexpr int season_label_size = 16;
 template<std::size_t Length>
 struct SeasonStringProfile {
     core::SeriesProfileValue value;
-    char* destination;
+    core::ProfileFieldPtr<char*> destination;
     char default_value[Length];
     char current_value[Length];
 };

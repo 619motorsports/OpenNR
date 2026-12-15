@@ -7500,62 +7500,62 @@ void __cdecl game_view_summaries_complete_00625580(void* operation) {
 
 struct InitGameViewVtables {
     InitGameViewVtables() {
-        auto copy_slots = [](std::uint8_t* dst, void* const (&src)[7]) {
+        auto copy_slots = [](std::uint8_t* dst, std::uint32_t const (&src)[7]) {
             std::memcpy(dst, src, sizeof(src));
         };
-        void* const discovery_slots[7]{
-            reinterpret_cast<void*>(delete_discovery_add_entity_op_0062ca40),
-            reinterpret_cast<void*>(server_request_run_0067d980),
-            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
-            reinterpret_cast<void*>(server_request_callback_0067d110),
-            reinterpret_cast<void*>(add_entity_op_get_next_request_00643e50),
-            reinterpret_cast<void*>(add_entity_op_check_response_00644030),
-            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        std::uint32_t const discovery_slots[7]{
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(delete_discovery_add_entity_op_0062ca40)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_run_0067d980)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(finish_game_view_client_0067daa0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_callback_0067d110)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(add_entity_op_get_next_request_00643e50)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(add_entity_op_check_response_00644030)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(game_view_client_default_cleanup_0062c9b0)),
         };
-        void* const initial_slots[7]{
-            reinterpret_cast<void*>(delete_initial_remove_entity_op_0062cbd0),
-            reinterpret_cast<void*>(server_request_run_0067d980),
-            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
-            reinterpret_cast<void*>(server_request_callback_0067d110),
-            reinterpret_cast<void*>(remove_entity_op_get_next_request_00649820),
-            reinterpret_cast<void*>(remove_entity_op_check_response_00649970),
-            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        std::uint32_t const initial_slots[7]{
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(delete_initial_remove_entity_op_0062cbd0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_run_0067d980)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(finish_game_view_client_0067daa0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_callback_0067d110)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(remove_entity_op_get_next_request_00649820)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(remove_entity_op_check_response_00649970)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(game_view_client_default_cleanup_0062c9b0)),
         };
-        void* const discovery_base_slots[7]{
-            reinterpret_cast<void*>(delete_add_entity_op_00643ae0),
-            reinterpret_cast<void*>(server_request_run_0067d980),
-            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
-            reinterpret_cast<void*>(server_request_callback_0067d110),
-            reinterpret_cast<void*>(add_entity_op_get_next_request_00643e50),
-            reinterpret_cast<void*>(add_entity_op_check_response_00644030),
-            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        std::uint32_t const discovery_base_slots[7]{
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(delete_add_entity_op_00643ae0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_run_0067d980)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(finish_game_view_client_0067daa0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_callback_0067d110)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(add_entity_op_get_next_request_00643e50)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(add_entity_op_check_response_00644030)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(game_view_client_default_cleanup_0062c9b0)),
         };
-        void* const client_slots[7]{
-            reinterpret_cast<void*>(delete_game_view_client_006473b0),
-            reinterpret_cast<void*>(server_request_run_0067d980),
-            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
-            reinterpret_cast<void*>(server_request_callback_0067d110),
-            reinterpret_cast<void*>(get_dir_op_get_next_request_006474e0),
-            reinterpret_cast<void*>(get_dir_op_check_response_006475f0),
-            reinterpret_cast<void*>(get_dir_op_reset_006474d0),
+        std::uint32_t const client_slots[7]{
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(delete_game_view_client_006473b0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_run_0067d980)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(finish_game_view_client_0067daa0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_callback_0067d110)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(get_dir_op_get_next_request_006474e0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(get_dir_op_check_response_006475f0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(get_dir_op_reset_006474d0)),
         };
-        void* const initial_base_slots[7]{
-            reinterpret_cast<void*>(delete_remove_entity_op_006496b0),
-            reinterpret_cast<void*>(server_request_run_0067d980),
-            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
-            reinterpret_cast<void*>(server_request_callback_0067d110),
-            reinterpret_cast<void*>(remove_entity_op_get_next_request_00649820),
-            reinterpret_cast<void*>(remove_entity_op_check_response_00649970),
-            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        std::uint32_t const initial_base_slots[7]{
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(delete_remove_entity_op_006496b0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_run_0067d980)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(finish_game_view_client_0067daa0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_callback_0067d110)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(remove_entity_op_get_next_request_00649820)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(remove_entity_op_check_response_00649970)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(game_view_client_default_cleanup_0062c9b0)),
         };
-        void* const client_base_slots[7]{
-            reinterpret_cast<void*>(delete_game_view_client_base_0067c720),
-            reinterpret_cast<void*>(server_request_run_0067d980),
-            reinterpret_cast<void*>(finish_game_view_client_0067daa0),
-            reinterpret_cast<void*>(server_request_callback_0067d110),
-            reinterpret_cast<void*>(game_view_client_default_handshake_0067c700),
-            reinterpret_cast<void*>(game_view_client_default_reply_0067c710),
-            reinterpret_cast<void*>(game_view_client_default_cleanup_0062c9b0),
+        std::uint32_t const client_base_slots[7]{
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(delete_game_view_client_base_0067c720)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_run_0067d980)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(finish_game_view_client_0067daa0)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(server_request_callback_0067d110)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(game_view_client_default_handshake_0067c700)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(game_view_client_default_reply_0067c710)),
+            nr::platform::ptr_to_u32(reinterpret_cast<const void*>(game_view_client_default_cleanup_0062c9b0)),
         };
         copy_slots(game_view_discovery_table_006fc61c, discovery_slots);
         copy_slots(game_view_initial_table_006fc638, initial_slots);
@@ -8352,19 +8352,20 @@ void clear_game_view_refresh_state_00629a80() {
 
 struct InitGameViewPendingCallbacks {
     InitGameViewPendingCallbacks() {
-        struct Pair { std::uint32_t key; void* fn; };
+        struct Pair { std::uint32_t key; std::uint32_t fn; };
+        static_assert(sizeof(Pair) == 8u, "RoutingConnection callback table entry must be 8 bytes");
         const Pair pairs[11] = {
-            {6u,  reinterpret_cast<void*>(&pending_cb_group_flags_00627360)},
-            {7u,  reinterpret_cast<void*>(&pending_cb_client_joined_group_00627460)},
-            {8u,  reinterpret_cast<void*>(&pending_cb_client_joined_server_00626f80)},
-            {9u,  reinterpret_cast<void*>(&pending_cb_client_left_group_00627d10)},
-            {10u, reinterpret_cast<void*>(&pending_cb_client_left_server_00627220)},
-            {13u, reinterpret_cast<void*>(&pending_cb_data_object_00627990)},
-            {20u, reinterpret_cast<void*>(&pending_cb_group_created_00626a20)},
-            {22u, reinterpret_cast<void*>(&pending_cb_noop_00626ca0)},
-            {39u, reinterpret_cast<void*>(&pending_cb_peer_chat_00626cd0)},
-            {58u, reinterpret_cast<void*>(&pending_cb_muted_006275d0)},
-            {59u, reinterpret_cast<void*>(&pending_cb_banned_00627890)},
+            {6u,  nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_group_flags_00627360))},
+            {7u,  nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_client_joined_group_00627460))},
+            {8u,  nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_client_joined_server_00626f80))},
+            {9u,  nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_client_left_group_00627d10))},
+            {10u, nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_client_left_server_00627220))},
+            {13u, nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_data_object_00627990))},
+            {20u, nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_group_created_00626a20))},
+            {22u, nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_noop_00626ca0))},
+            {39u, nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_peer_chat_00626cd0))},
+            {58u, nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_muted_006275d0))},
+            {59u, nr::platform::ptr_to_u32(reinterpret_cast<const void*>(&pending_cb_banned_00627890))},
         };
         std::memcpy(game_view_pending_callbacks_00756700, pairs, sizeof(pairs));
     }

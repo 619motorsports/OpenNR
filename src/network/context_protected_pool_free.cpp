@@ -10,7 +10,12 @@ namespace nr2003::network {
 
 // Main 004F69A0, 224 bytes. The public cell home is read late and reused for release.
 __declspec(noinline) std::uint32_t __fastcall free_protected_cell_004f69a0(
-    ProtectedPool* pool,void*,std::uint32_t*) {
+    ProtectedPool* pool,void*,std::uint32_t* cell_arg) {
+#ifndef _WIN32
+    lp64_protected_pool::free_cell(pool, cell_arg);
+    return 0;
+#else
+    (void)cell_arg;
     using U=std::uint32_t;
     auto* home=reinterpret_cast<volatile U*>(_AddressOfReturnAddress())+1;
     auto* state=static_cast<volatile ProtectedPool*>(pool);
@@ -57,6 +62,7 @@ __declspec(noinline) std::uint32_t __fastcall free_protected_cell_004f69a0(
     const U result=home[0];
     _InterlockedDecrement(reinterpret_cast<volatile long*>(result));
     return result;
+#endif
 }
 
 }

@@ -5,6 +5,11 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#if defined(__APPLE__)
+#include <malloc/malloc.h>
+#elif defined(__linux__)
+#include <malloc.h>
+#endif
 
 namespace nr::graphics {
 namespace {
@@ -20,7 +25,16 @@ extern "C" void __cdecl rendserv_crt_destroy_heap_1002e3a1() {}
 extern "C" void* __cdecl rendserv_crt_allocate_1002a7cf(Word size) {
     return std::malloc(size == 0 ? 1u : static_cast<std::size_t>(size));
 }
-extern "C" Word __cdecl rendserv_crt_allocation_size_1002a6e1(void*) { return 0; }
+extern "C" Word __cdecl rendserv_crt_allocation_size_1002a6e1(void* allocation) {
+    if (!allocation) return 0;
+#if defined(__APPLE__)
+    return static_cast<Word>(::malloc_size(allocation));
+#elif defined(__linux__)
+    return static_cast<Word>(::malloc_usable_size(allocation));
+#else
+    return 0;
+#endif
+}
 extern "C" void __cdecl rendserv_crt_free_100307e5(void* allocation) { std::free(allocation); }
 extern "C" void* __cdecl rendserv_crt_reallocate_1002a3b2(void* allocation, Word size) {
     if (!allocation) return rendserv_crt_allocate_1002a7cf(size);

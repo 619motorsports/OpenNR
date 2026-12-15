@@ -25,6 +25,10 @@ std::uint32_t __cdecl rts_runtime_file_begin_10005b60() {
         *output++ = byte;
     } while (byte != '\0');
     auto* separator = const_cast<char*>(rts_file_find_last_character_100171e0(nr::physics::rts_start_directory_1003c608, '\\'));
+#ifndef _WIN32
+    auto* slash = const_cast<char*>(rts_file_find_last_character_100171e0(nr::physics::rts_start_directory_1003c608, '/'));
+    if (slash != nullptr && (separator == nullptr || slash > separator)) separator = slash;
+#endif
     if (separator != nullptr) {
         const auto offset = reinterpret_cast<std::uintptr_t>(separator) - reinterpret_cast<std::uintptr_t>(nr::physics::rts_start_directory_1003c608);
         if (static_cast<std::int32_t>(offset) > 2) *reinterpret_cast<volatile char*>(separator) = '\0';

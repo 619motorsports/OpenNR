@@ -14,6 +14,8 @@
 namespace nr2003::core {
 using U=std::uint32_t;
 using integer_lifecycle_detail::word;
+using integer_lifecycle_detail::load_cell;
+using integer_lifecycle_detail::store_cell;
 
 // Main 00562530, 457 bytes. The two float keys have different initialization paths.
 void __cdecl initialize_server_recorded_array_00562530() {
@@ -27,17 +29,17 @@ void __cdecl initialize_server_recorded_array_00562530() {
             network::protected_pool_ready_00f7212a=1;
             network::refill_key_004f68c0(record,nullptr,&network::protected_mask_00f72118,4);
         }
-        word<U*>(record,8)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-        word<U*>(record)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
+        store_cell(record,8,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+        store_cell(record,0,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
         const auto check=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-        auto* key=word<U*>(record,8);
-        word<U*>(record,4)=check;
+        auto* key=load_cell(record,8);
+        store_cell(record,4,check);
         word(key)=static_cast<U>(rdtsc_005cfcfc());
-        key=word<U*>(record,8);
-        auto* encoded=word<U*>(record);
+        key=load_cell(record,8);
+        auto* encoded=load_cell(record,0);
         word(encoded)=word<U>(key);
-        encoded=word<U*>(record);
-        auto* checked=word<U*>(record,4);
+        encoded=load_cell(record,0);
+        auto* checked=load_cell(record,4);
         network::xor_bytes_00425e80(record,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
         network::initialize_protected_lock_005f5870(record+12,0x20);
 
@@ -47,17 +49,17 @@ void __cdecl initialize_server_recorded_array_00562530() {
             network::protected_pool_ready_00f7212a=1;
             network::refill_key_004f68c0(record,nullptr,&network::protected_mask_00f72118,4);
         }
-        word<U*>(record,8)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-        word<U*>(record)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
+        store_cell(record,8,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+        store_cell(record,0,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
         const auto second_check=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-        key=word<U*>(record,8);
-        word<U*>(record,4)=second_check;
+        key=load_cell(record,8);
+        store_cell(record,4,second_check);
         network::refill_key_004f68c0(record,nullptr,key,4);
-        key=word<U*>(record,8);
-        encoded=word<U*>(record);
+        key=load_cell(record,8);
+        encoded=load_cell(record,0);
         word(encoded)=word<U>(key);
-        encoded=word<U*>(record);
-        checked=word<U*>(record,4);
+        encoded=load_cell(record,0);
+        checked=load_cell(record,4);
         network::xor_bytes_00425e80(record,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
         network::initialize_protected_lock_005f5870(record+12,0x20);
 
@@ -81,14 +83,17 @@ void __cdecl destroy_server_recorded_array_00562710() {
         destroy_object_array_00401f80(object+0x11bb,4,4,callback);
         destroy_object_array_00401f80(object+0x11a6,4,4,callback);
         destroy_object_array_00401f80(object+0x1186,4,4,callback);
-        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,word<U*>(object,0x520));
-        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,word<U*>(object,0x518));
-        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,word<U*>(object,0x51c));
+        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,load_cell(object,0x520));
+        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,load_cell(object,0x518));
+        return_background_double_cell_0040c120(&network::protected_double_pool_00f6f108,nullptr,load_cell(object,0x51c));
         network::destroy_protected_lock_005f5880(object+0x524);
 
         auto* pool=&network::protected_pool_00f6eafc;
         auto count=word<std::int32_t>(pool,4);
-        auto* cell=word<U*>(object,0x4e8);
+        auto* cell=load_cell(object,0x4e8);
+#ifndef _WIN32
+        integer_lifecycle_detail::free_cell(pool,cell,0x600,count);
+#else
         U index=0,chosen=0,offset=0;
         std::int32_t minimum=0x600;
         while (static_cast<std::int32_t>(index)<count) {
@@ -117,12 +122,13 @@ void __cdecl destroy_server_recorded_array_00562710() {
         const U free_count=word<U>(base,offset+4)+1u;
         word(base,offset+4)=free_count;
         integer_lifecycle_detail::release(reinterpret_cast<void*>(word<U>(pool,8)+offset),nullptr);
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(object,0x4e0));
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(object,0x4e4));
+#endif
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(object,0x4e0));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(object,0x4e4));
         network::destroy_protected_lock_005f5880(object+0x4ec);
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(object,0x4b8));
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(object,0x4b0));
-        network::free_protected_cell_004f69a0(pool,nullptr,word<U*>(object,0x4b4));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(object,0x4b8));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(object,0x4b0));
+        network::free_protected_cell_004f69a0(pool,nullptr,load_cell(object,0x4b4));
         network::destroy_protected_lock_005f5880(object+0x4bc);
     }
 }

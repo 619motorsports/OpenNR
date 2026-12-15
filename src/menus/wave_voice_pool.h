@@ -25,12 +25,12 @@ void initialize_wave_pool_links(volatile Storage& storage) {
     storage.bytes = sizeof storage.entries;
     storage.stride = stride;
     do {
-        *reinterpret_cast<volatile std::uint32_t*>(cursor) = cursor + stride;
+        *reinterpret_cast<volatile std::uintptr_t*>(cursor) = cursor + stride;
         stride = storage.stride;
         cursor += stride;
     } while (cursor < end);
     cursor -= stride;
-    *reinterpret_cast<volatile std::uint32_t*>(cursor) = 0;
+    *reinterpret_cast<volatile std::uintptr_t*>(cursor) = 0;
     storage.pool.first = storage.begin;
     storage.pool.last = reinterpret_cast<void*>(cursor);
 }

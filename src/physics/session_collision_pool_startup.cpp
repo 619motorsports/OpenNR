@@ -7,12 +7,32 @@ namespace nr2003::physics {
 namespace {
 using U=CollisionWord;
 volatile U& word(void* p,U offset=0) {
-    return *reinterpret_cast<volatile U*>(nr::platform::ptr_to_u32(p)+offset);
+    return *reinterpret_cast<volatile U*>(reinterpret_cast<std::uintptr_t>(p)+offset);
 }
 }
 
 // Main 00577AF0, 69 bytes. The native stride remains a fresh descriptor read.
 __declspec(noinline) void* __cdecl initialize_collision_pool_00577af0() {
+#ifndef _WIN32
+    auto* base = collision_link_pool_00d27b10;
+    auto* cursor = base + 16;
+    U stride = 0x5b;
+    word(base, 4) = nr::platform::ptr_to_u32(cursor);
+    word(base, 8) = 0xddd0;
+    word(base, 12) = stride;
+    auto* const end = base + 0xdde0;
+    do {
+        auto* const next = cursor + stride;
+        word(cursor) = nr::platform::ptr_to_u32(next);
+        stride = word(base, 12);
+        cursor += stride;
+    } while (cursor < end);
+    cursor -= stride;
+    word(cursor) = 0;
+    const U first = word(base, 4);
+    word(base) = first;
+    return nr::platform::u32_to_ptr<void>(first);
+#else
     U cursor=nr::platform::ptr_to_u32(collision_link_pool_00d27b10)+16;
     U stride=0x5b;
     word(collision_link_pool_00d27b10,4)=cursor;
@@ -30,6 +50,7 @@ __declspec(noinline) void* __cdecl initialize_collision_pool_00577af0() {
     const U first=word(collision_link_pool_00d27b10,4);
     word(collision_link_pool_00d27b10)=first;
     return reinterpret_cast<void*>(first);
+#endif
 }
 
 // Main 00577B50 is a genuine one-byte RET0 callback.

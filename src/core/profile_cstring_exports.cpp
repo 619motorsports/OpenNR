@@ -143,7 +143,7 @@ void construct_base(SeriesProfileValue *value, int file, const char *section,
 }
 
 void install_table(SeriesProfileValue &value, const void *table) {
-  static_cast<void **volatile &>(value.table) =
+  static_cast<volatile decltype(value.table) &>(value.table) =
       static_cast<void **>(const_cast<void *>(table));
 }
 
@@ -210,13 +210,11 @@ const void *table_257() {
     copy_n_006c4b00(profile->destination, profile->default_value, width);      \
   }                                                                            \
   __declspec(noinline) void __thiscall CSTRING_METHOD<width>::set(             \
-      String##width *profile, char *input, Word) {                             \
-    const auto *homes =                                                        \
-        static_cast<const volatile std::uint8_t *>(_AddressOfReturnAddress()); \
-    auto *output = profile->destination;                                       \
+      String##width *profile, char *input, Word parsed_arg) {                  \
+    char *output = profile->destination;                                       \
     copy_profile_string(output, input, width, is_profile_space,                \
                         copy_n_006c4b00);                                      \
-    if (homes[2 * sizeof(Word)] != 0) {                                        \
+    if ((parsed_arg & 0xffu) != 0) {                                           \
       if constexpr (width == 48)                                               \
         output = static_cast<volatile String##width *>(profile)->destination;  \
       copy_n_006c4b00(profile->current_value, output, width);                  \
@@ -224,14 +222,11 @@ const void *table_257() {
   }                                                                            \
   __declspec(noinline) void __thiscall CSTRING_METHOD<width>::initialize(      \
       String##width *profile, int file, const char *section, const char *key,  \
-      const char *description, char *, int save, int save_default) {           \
-    auto *homes =                                                              \
-        static_cast<char *const volatile *>(_AddressOfReturnAddress()) + 1;    \
+      const char *description, char *output_arg, int save, int save_default) { \
     initialize_base(&profile->value, file, section, key, description, save,    \
                     save_default);                                             \
-    auto *output = homes[4];                                                   \
-    profile->destination = output;                                             \
-    copy_defaults(profile, output);                                            \
+    profile->destination = output_arg;                                         \
+    copy_defaults(profile, output_arg);                                        \
   }
 
 STRING_METHODS(8)
@@ -345,20 +340,18 @@ STRING_TABLE(1029) // 006F0D3C/006EFD3C, 00489840/00489820
   String##width *__thiscall construct_##width(                                 \
       String##width *, int, const char *, const char *, const char *, char *,  \
       int,                                                                     \
-      int) NR_MSVC_ALIAS(CSTRING_PREFIX                                              \
+      int) NR_MSVC_ALIAS(CSTRING_PREFIX                                        \
                    "??0" NR_CSTRING_CLASS(                                     \
                        width) "QAE@HQBD00QADW4SaveOption@ProfileValue@@2@Z");  \
   __declspec(noinline) String##width *__thiscall construct_##width(            \
       String##width *profile, int file, const char *section, const char *key,  \
-      const char *description, char *, int save, int save_default) {           \
-    auto *homes =                                                              \
-        static_cast<char *const volatile *>(_AddressOfReturnAddress()) + 1;    \
+      const char *description, char *output_arg, int save, int save_default) { \
     construct_base(&profile->value, file, section, key, description, save,     \
                    save_default);                                              \
-    auto *output = homes[4];                                                   \
-    static_cast<char *volatile &>(profile->destination) = output;              \
+    static_cast<volatile ProfileFieldPtr<char *> &>(profile->destination) =    \
+        output_arg;                                                            \
     install_table(profile->value, table);                                      \
-    copy_defaults(profile, output);                                            \
+    copy_defaults(profile, output_arg);                                        \
     return profile;                                                            \
   }
 

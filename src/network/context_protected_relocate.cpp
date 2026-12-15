@@ -7,7 +7,23 @@
 // Main 0051C5D0.
 // The incoming cell's stack home is reused to hold atomic addresses.
 namespace nr2003::network {
-__declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver, void*, void*) {
+__declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver, void*, void* old_arg) {
+#ifndef _WIN32
+    auto* pool = &protected_pool_00f6eafc;
+    auto& ready = *static_cast<volatile std::uint8_t*>(&protected_pool_ready_00f7212a);
+    if (ready == 0) {
+        lp64_protected_pool::init(pool, protected_pool_storage_00f70918, 0x1800, 5, 4);
+        ready = 1;
+        refill_key_004f68c0(receiver, nullptr, &protected_mask_00f72118, 4);
+    }
+    auto* old_cell = static_cast<std::uint32_t*>(old_arg);
+    const std::uint32_t value = *old_cell;
+    auto* replacement = lp64_protected_pool::alloc(pool);
+    lp64_protected_pool::free_cell(pool, old_cell);
+    *replacement = value;
+    return replacement;
+#else
+    (void)old_arg;
     volatile auto* pool = &protected_pool_00f6eafc;
     auto* storage = protected_pool_storage_00f70918;
     auto* ready_byte = &protected_pool_ready_00f7212a;
@@ -136,6 +152,7 @@ __declspec(noinline) void* __fastcall relocate_protected_0051c5d0(void* receiver
     _InterlockedDecrement(reinterpret_cast<volatile long*>(release));
     *reinterpret_cast<volatile U*>(replacement) = value;
     return reinterpret_cast<void*>(replacement);
+#endif
 }
 
 }

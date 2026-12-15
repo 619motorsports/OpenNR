@@ -27,7 +27,15 @@ void dispatch_conventional(volatile Word* packet, volatile Word* homes) {
 }
 
 // RTS 1000C730. Conventional free does not call the unavailable handler.
-void __cdecl rts_free_conventional_1000c730(void*) {
+void __cdecl rts_free_conventional_1000c730(void* memory) {
+#ifndef _WIN32
+    if (static_cast<RtsMemoryPredicate volatile&>(rts_memory_direct_enabled_1002bb9c)() != 0) {
+        rts_memory_release_direct_1000c2f0(memory);
+        return;
+    }
+    return;
+#else
+    (void)memory;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (static_cast<RtsMemoryPredicate volatile&>(rts_memory_direct_enabled_1002bb9c)() != 0) {
         NR_RTS_MUSTTAIL return rts_memory_release_direct_1000c2f0(reinterpret_cast<void*>(homes[0]));
@@ -42,10 +50,18 @@ void __cdecl rts_free_conventional_1000c730(void*) {
     packet[5] = 0;
     packet[6] = 0;
     dispatch_conventional(packet, homes);
+#endif
 }
 
 // RTS 1000C7A0. The dispatcher writes status into the first argument word.
-std::int32_t __cdecl rts_alloc_conventional_1000c7a0(void**, Word, Word, Word) {
+std::int32_t __cdecl rts_alloc_conventional_1000c7a0(void** output_arg, Word bytes_arg, Word third_arg, Word fourth_arg) {
+#ifndef _WIN32
+    if (static_cast<RtsMemoryPredicate volatile&>(rts_memory_direct_enabled_1002bb9c)() != 0) {
+        return rts_memory_allocate_extended_direct_1000c310(output_arg, bytes_arg, third_arg, fourth_arg);
+    }
+    return 0;
+#else
+    (void)output_arg; (void)bytes_arg; (void)third_arg; (void)fourth_arg;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (static_cast<RtsMemoryPredicate volatile&>(rts_memory_direct_enabled_1002bb9c)() != 0) {
         const auto output = homes[0];
@@ -70,10 +86,16 @@ std::int32_t __cdecl rts_alloc_conventional_1000c7a0(void**, Word, Word, Word) {
     packet[6] = 0;
     dispatch_conventional(packet, homes);
     return static_cast<std::int32_t>(homes[0]);
+#endif
 }
 
 // RTS 10005160. Mark the stack below the original return address.
-extern "C" void __cdecl rts_test_stack_usage_begin_10005160(const char*, Word) {
+extern "C" void __cdecl rts_test_stack_usage_begin_10005160(const char* name, Word bytes) {
+#ifndef _WIN32
+    (void)name; (void)bytes;
+    return;
+#else
+    (void)name; (void)bytes;
     const auto* entry = static_cast<const volatile Word*>(_AddressOfReturnAddress());
     auto count = static_cast<Word>(static_cast<std::int32_t>(entry[2]) >> 2);
     auto cursor = (nr::physics::rts_ptr_to_u32(entry) - 0x47u) & ~3u;
@@ -82,10 +104,16 @@ extern "C" void __cdecl rts_test_stack_usage_begin_10005160(const char*, Word) {
         cursor -= 4;
         --count;
     }
+#endif
 }
 
 // RTS 10005190. The original size word holds the live scan address.
-extern "C" void __cdecl rts_test_stack_usage_end_10005190(const char*, Word) {
+extern "C" void __cdecl rts_test_stack_usage_end_10005190(const char* name, Word bytes) {
+#ifndef _WIN32
+    (void)name; (void)bytes;
+    return;
+#else
+    (void)name; (void)bytes;
     auto* size = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 2;
     auto count = static_cast<Word>(static_cast<std::int32_t>(*size) >> 2);
     auto cursor = ((nr::physics::rts_ptr_to_u32(size) - 0x43u) & ~3u) - count * 4u + 4u;
@@ -95,6 +123,7 @@ extern "C" void __cdecl rts_test_stack_usage_end_10005190(const char*, Word) {
         *size = cursor;
         --count;
     }
+#endif
 }
 
 } // namespace nr::physics

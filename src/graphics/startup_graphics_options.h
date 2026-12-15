@@ -9,7 +9,7 @@ namespace nr2003::graphics {
 #pragma pack(push, 1)
 struct ProfileSingleValueBool {
     core::SeriesProfileValue value;
-    std::uint8_t* destination;
+    core::ProfileFieldPtr<std::uint8_t*> destination;
     std::uint8_t default_value;
     std::uint8_t parsed_value;
 };

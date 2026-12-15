@@ -51,9 +51,9 @@ void __cdecl initialize_backend_one_pool_004f4c10() {
     auto cursor = reinterpret_cast<std::uintptr_t>(backend_one_storage_00acc9ec.entries);
     const auto end = cursor + sizeof(backend_one_storage_00acc9ec.entries);
     pool->begin = reinterpret_cast<std::uint8_t*>(cursor);
-    pool->bytes = 8;
-    pool->stride = 4;
-    std::uint32_t stride = 4;
+    pool->bytes = static_cast<std::uint32_t>(sizeof(backend_one_storage_00acc9ec.entries));
+    pool->stride = static_cast<std::uint32_t>(sizeof(AudioBackend));
+    std::uint32_t stride = static_cast<std::uint32_t>(sizeof(AudioBackend));
     do {
         *reinterpret_cast<void* volatile*>(cursor) = reinterpret_cast<void*>(cursor + stride);
         stride = pool->stride;
@@ -309,9 +309,9 @@ void __cdecl initialize_backend_three_pool_004f4390() {
     auto cursor = reinterpret_cast<std::uintptr_t>(backend_three_storage_00acc9bc.entries);
     const auto end = cursor + sizeof(backend_three_storage_00acc9bc.entries);
     pool->begin = reinterpret_cast<std::uint8_t*>(cursor);
-    pool->bytes = 8;
-    pool->stride = 4;
-    std::uint32_t stride = 4;
+    pool->bytes = sizeof(backend_three_storage_00acc9bc.entries);
+    pool->stride = sizeof(AudioBackend);
+    std::uint32_t stride = sizeof(AudioBackend);
     do {
         *reinterpret_cast<void* volatile*>(cursor) = reinterpret_cast<void*>(cursor + stride);
         stride = pool->stride;
@@ -669,15 +669,15 @@ void __cdecl initialize_backend_two_pool_004f3c30() {
     auto& storage = backend_two_storage_00acc98c;
     auto* entry = reinterpret_cast<std::uint8_t*>(storage.entries);
     storage.begin = entry;
-    storage.bytes = 8;
-    storage.stride = 4;
+    storage.bytes = sizeof(storage.entries);
+    storage.stride = sizeof(AudioBackend);
     do {
         auto* next = entry + storage.stride;
         std::memcpy(entry, &next, sizeof(next));
         entry += storage.stride;
     } while (entry < reinterpret_cast<std::uint8_t*>(storage.entries) + sizeof(storage.entries));
     entry -= storage.stride;
-    const std::uint32_t zero = 0;
+    void* const zero = nullptr;
     std::memcpy(entry, &zero, sizeof(zero));
     storage.first = storage.begin;
     storage.last = entry;

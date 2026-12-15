@@ -281,13 +281,13 @@ std::uint32_t __cdecl rts_read_stream_locked_100174bc(
 namespace nr::physics {
 namespace {
 RtsFile* volatile& slot(RtsFile* volatile* table, std::uint32_t index) {
-    return *reinterpret_cast<RtsFile* volatile*>(reinterpret_cast<std::uintptr_t>(table)+index*4u);
+    return table[index];
 }
 std::uint8_t flags_byte(RtsFile* file) {
     return *reinterpret_cast<volatile std::uint8_t*>(&file->flags);
 }
 CRITICAL_SECTION* stream_lock(RtsFile* file) {
-    return reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(file)+32u);
+    return reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(file)+sizeof(RtsFile));
 }
 }
 
@@ -300,7 +300,7 @@ RtsFile* __cdecl rts_getstream_1001ad1a() {
         do {
             auto* file=slot(rts_stream_table_10059364,index);
             if (!file) {
-                auto* allocated=static_cast<RtsFile*>(rts_profile_crt_malloc_100191be(0x38));
+                auto* allocated=static_cast<RtsFile*>(rts_profile_crt_malloc_100191be(sizeof(RtsFile)+sizeof(CRITICAL_SECTION)));
                 slot(rts_stream_table_10059364,index)=allocated;
                 file=slot(rts_stream_table_10059364,index);
                 if (file) {
@@ -489,11 +489,11 @@ std::int32_t __cdecl rts_sopen_1001fc3b(const char* volatile filename,
     const auto low=static_cast<std::uint8_t>(scratch.flags|1);
     auto* marker=reinterpret_cast<volatile std::uint8_t*>(&filename)+3;
     *marker=low;
-    const auto offset=(descriptor&31)*36;
+    const auto offset=(descriptor&31)*sizeof(RtsLowIo);
     const auto page=reinterpret_cast<std::uintptr_t>(*page_cell);
     const auto masked=static_cast<std::uint8_t>(*marker&0x48);
     *marker=masked;
-    *reinterpret_cast<volatile std::uint8_t*>(page+offset+4)=low;
+    *reinterpret_cast<volatile std::uint8_t*>(page+offset+offsetof(RtsLowIo, flags))=low;
     std::int32_t result=static_cast<std::int32_t>(descriptor);
     if (!masked && (low&0x80) && (*reinterpret_cast<volatile std::uint8_t*>(&flags)&2)) {
         scratch.share_or_position=static_cast<DWORD>(rts_lseek_lk_1001b057(descriptor,-1,2));
@@ -509,7 +509,7 @@ std::int32_t __cdecl rts_sopen_1001fc3b(const char* volatile filename,
         if (failed) {rts_close(descriptor);result=-1;}
     }
     if (result!=-1 && *marker==0 && (*reinterpret_cast<volatile std::uint8_t*>(&flags)&8)) {
-        auto* field=reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<std::uintptr_t>(*page_cell)+offset+4);
+        auto* field=reinterpret_cast<volatile std::uint8_t*>(reinterpret_cast<std::uintptr_t>(*page_cell)+offset+offsetof(RtsLowIo, flags));
         *field|=0x20;
     }
     rts_unlock_handle_1001fc02(descriptor);
@@ -520,8 +520,9 @@ std::int32_t __cdecl rts_sopen_1001fc3b(const char* volatile filename,
 // === src/physics/rts_native_descriptor_allocate.cpp ===
 namespace nr::physics {
 namespace {
-std::uint32_t address(const void* pointer) {return nr::physics::rts_ptr_to_u32(pointer);}
-RtsLowIo* entry(std::uint32_t pointer) {return reinterpret_cast<RtsLowIo*>(pointer);}
+std::uintptr_t address(const void* pointer) {return reinterpret_cast<std::uintptr_t>(pointer);}
+RtsLowIo* entry(std::uintptr_t pointer) {return reinterpret_cast<RtsLowIo*>(pointer);}
+constexpr std::size_t kLowIoPageBytes = 32u * sizeof(RtsLowIo);
 }
 
 // RTS 1001F89C..1001F9BE, 291 bytes. A rejected entry reloads its page end.
@@ -532,28 +533,28 @@ std::uint32_t __cdecl rts_alloc_osfhandle_1001f89c() {
         auto* cell=&rts_lowio_pages_10059260[page];
         auto cursor=address(*cell);
         if (!cursor) {
-            auto* memory=rts_profile_crt_malloc_100191be(0x480);
+            auto* memory=rts_profile_crt_malloc_100191be(static_cast<std::uint32_t>(kLowIoPageBytes));
             if (memory) {
                 rts_lowio_limit_10059360+=32;
                 *cell=memory;
                 cursor=address(memory);
-                auto end=cursor+0x480u;
+                auto end=cursor+kLowIoPageBytes;
                 while (cursor<end) {
                     auto* record=entry(cursor);
                     record->flags&=0;
-                    *reinterpret_cast<volatile std::uint32_t*>(&record->handle)|=UINT32_MAX;
+                    record->handle=INVALID_HANDLE_VALUE;
                     record->lock_initialized&=0;
                     *reinterpret_cast<volatile std::uint8_t*>(record->unknown_05)=10;
                     const auto base=address(*cell);
-                    cursor+=36;
-                    end=base+0x480u;
+                    cursor+=sizeof(RtsLowIo);
+                    end=base+kLowIoPageBytes;
                 }
                 result=page<<5;
                 rts_lock_handle_1001fba3(result);
             }
             break;
         }
-        auto end=cursor+0x480u;
+        auto end=cursor+kLowIoPageBytes;
         while (cursor<end) {
             auto* record=entry(cursor);
             if ((record->flags&1)==0) {
@@ -568,17 +569,17 @@ std::uint32_t __cdecl rts_alloc_osfhandle_1001f89c() {
                 auto* lock=&record->lock;
                 EnterCriticalSection(lock);
                 if ((record->flags&1)==0) {
-                    *reinterpret_cast<volatile std::uint32_t*>(&record->handle)|=UINT32_MAX;
-                    const auto delta=static_cast<std::int32_t>(cursor-address(*cell));
-                    result=static_cast<std::uint32_t>(delta/36)+(page<<5);
+                    record->handle=INVALID_HANDLE_VALUE;
+                    const auto delta=static_cast<std::intptr_t>(cursor-address(*cell));
+                    result=static_cast<std::uint32_t>(delta/static_cast<std::intptr_t>(sizeof(RtsLowIo)))+(page<<5);
                     if (result!=UINT32_MAX) goto done;
                     break;
                 }
                 LeaveCriticalSection(lock);
             }
             const auto base=address(*cell);
-            cursor+=36;
-            end=base+0x480u;
+            cursor+=sizeof(RtsLowIo);
+            end=base+kLowIoPageBytes;
         }
     }
 done:
@@ -591,7 +592,7 @@ std::int32_t __cdecl rts_set_osfhandle_1001f9bf(std::uint32_t descriptor,HANDLE 
     if (descriptor<rts_lowio_limit_10059360) {
         const auto page=static_cast<std::int32_t>(descriptor)>>5;
         auto* cell=&rts_lowio_pages_10059260[page];
-        const auto offset=(descriptor&31)*36;
+        const auto offset=(descriptor&31)*sizeof(RtsLowIo);
         if (entry(address(*cell)+offset)->handle==INVALID_HANDLE_VALUE) {
             const auto type=*static_cast<volatile std::int32_t*>(&rts_application_type_10058b58);
             const auto captured=handle;
@@ -959,10 +960,10 @@ namespace nr::physics {
 void __cdecl rts_lock_file(RtsFile* stream) {
     const auto address = reinterpret_cast<std::uintptr_t>(stream);
     const auto first = reinterpret_cast<std::uintptr_t>(rts_iob_1002c860);
-    if (address >= first && address <= first + 19 * 32) {
-        rts_profile_lock_1001a7ec(static_cast<std::int32_t>(address - first) / 32 + 28);
+    if (address >= first && address <= first + 19 * sizeof(RtsFile)) {
+        rts_profile_lock_1001a7ec(static_cast<std::int32_t>((address - first) / sizeof(RtsFile)) + 28);
     } else {
-        EnterCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(address + 32));
+        EnterCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(address + sizeof(RtsFile)));
     }
 }
 
@@ -970,23 +971,23 @@ void __cdecl rts_lock_file(RtsFile* stream) {
 void __cdecl rts_unlock_file(RtsFile* stream) {
     const auto address = reinterpret_cast<std::uintptr_t>(stream);
     const auto first = reinterpret_cast<std::uintptr_t>(rts_iob_1002c860);
-    if (address >= first && address <= first + 19 * 32) {
-        rts_profile_unlock_1001a84d(static_cast<std::int32_t>(address - first) / 32 + 28);
+    if (address >= first && address <= first + 19 * sizeof(RtsFile)) {
+        rts_profile_unlock_1001a84d(static_cast<std::int32_t>((address - first) / sizeof(RtsFile)) + 28);
     } else {
-        LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(address + 32));
+        LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(address + sizeof(RtsFile)));
     }
 }
 
 // rts.dll 0x1001a45f, 35 bytes. Preserve the original signed comparison.
 void __cdecl rts_lock_file_index(std::int32_t index, RtsFile* stream) {
     if (index < 20) rts_profile_lock_1001a7ec(index + 28);
-    else EnterCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(stream) + 32));
+    else EnterCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(stream) + sizeof(RtsFile)));
 }
 
 // rts.dll 0x1001a4b1, 35 bytes.
 void __cdecl rts_unlock_file_index(std::int32_t index, RtsFile* stream) {
     if (index < 20) rts_profile_unlock_1001a84d(index + 28);
-    else LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(stream) + 32));
+    else LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(stream) + sizeof(RtsFile)));
 }
 
 }
@@ -1007,12 +1008,10 @@ std::int32_t __cdecl rts_flushall_1001a41c() {
                 rts_fclose(stream) != -1) ++closed;
             if (index >= 20) {
                 stream = rts_stream_table_10059364[index];
-                DeleteCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(stream) + 32));
+                DeleteCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(stream) + sizeof(RtsFile)));
                 rts_profile_crt_free_1001a9b6(rts_stream_table_10059364[index]);
                 // Native 1001F881 reads the fresh table slot before clearing it.
-                *reinterpret_cast<volatile std::uint32_t*>(
-                    reinterpret_cast<std::uintptr_t>(rts_stream_table_10059364) +
-                    static_cast<std::uint32_t>(index) * 4u) &= 0u;
+                rts_stream_table_10059364[index] = nullptr;
             }
         }
     }
@@ -1073,9 +1072,7 @@ namespace nr::physics {
 namespace {
 
 std::uint8_t descriptor_flags(std::uint32_t descriptor) {
-    const auto page = static_cast<std::int32_t>(descriptor) >> 5;
-    const auto offset = (descriptor & 31) * 36 + 4;
-    return reinterpret_cast<const volatile std::uint8_t*>(rts_lowio_pages_10059260[page])[offset];
+    return rts_lowio_entry(descriptor)->flags;
 }
 
 }
@@ -1321,16 +1318,16 @@ NR_ASSERT_LAYOUT_32((offsetof(STARTUPINFOA, lpReserved2) == 52), "");
 // Shared readable form of the two original page-initialization loops.
 void initialize_page(void* page, void* volatile* owner) {
     auto cursor = reinterpret_cast<std::uintptr_t>(page);
-    auto end = cursor + 0x480;
+    auto end = cursor + 32 * sizeof(RtsLowIo);
     while (cursor < end) {
         auto* entry = reinterpret_cast<RtsLowIo*>(cursor);
         entry->flags = 0;
         entry->handle = INVALID_HANDLE_VALUE;
         entry->lock_initialized = 0;
-        reinterpret_cast<volatile std::uint8_t*>(entry)[5] = 10;
+        entry->unknown_05[0] = 10;
         const auto next_base = reinterpret_cast<std::uintptr_t>(*owner);
-        cursor += 36;
-        end = next_base + 0x480;
+        cursor += sizeof(RtsLowIo);
+        end = next_base + 32 * sizeof(RtsLowIo);
     }
 }
 
@@ -1338,7 +1335,7 @@ void initialize_page(void* page, void* volatile* owner) {
 
 // rts.dll 0x1001ade2, 444 bytes (_ioinit). Retain the unchecked inherited-handle layout.
 void __cdecl rts_ioinit() {
-    auto* first_page = rts_profile_crt_malloc_100191be(0x480);
+    auto* first_page = rts_profile_crt_malloc_100191be(32 * sizeof(RtsLowIo));
     if (first_page == nullptr) rts_profile_crt_fatal_10017da5(27);
     rts_lowio_pages_10059260[0] = first_page;
     rts_lowio_limit_10059360 = 32;
@@ -1354,7 +1351,7 @@ void __cdecl rts_ioinit() {
         if (inherited >= 2048) inherited = 2048;
         std::uint32_t page_index = 1;
         while (static_cast<std::int32_t>(rts_lowio_limit_10059360) < inherited) {
-            auto* page = rts_profile_crt_malloc_100191be(0x480);
+            auto* page = rts_profile_crt_malloc_100191be(32 * sizeof(RtsLowIo));
             if (page == nullptr) {
                 inherited = static_cast<std::int32_t>(rts_lowio_limit_10059360);
                 break;
@@ -1408,13 +1405,13 @@ void __cdecl rts_ioterm() {
     for (std::uint32_t page = 0; page < 64; ++page) {
         auto cursor = reinterpret_cast<std::uintptr_t>(rts_lowio_pages_10059260[page]);
         if (cursor != 0) {
-            auto end = cursor + 0x480;
+            auto end = cursor + 32 * sizeof(RtsLowIo);
             while (cursor < end) {
                 auto* entry = reinterpret_cast<RtsLowIo*>(cursor);
                 if (entry->lock_initialized != 0) DeleteCriticalSection(&entry->lock);
                 const auto next_base = reinterpret_cast<std::uintptr_t>(rts_lowio_pages_10059260[page]);
-                cursor += 36;
-                end = next_base + 0x480;
+                cursor += sizeof(RtsLowIo);
+                end = next_base + 32 * sizeof(RtsLowIo);
             }
             rts_profile_crt_free_1001a9b6(rts_lowio_pages_10059260[page]);
             rts_lowio_pages_10059260[page] = nullptr;
@@ -1437,11 +1434,11 @@ void __cdecl rts_initstdio() {
         limit = 20;
         rts_stream_limit_1005a380 = limit;
     }
-    auto* table = static_cast<RtsFile* volatile*>(rts_calloc(static_cast<std::uint32_t>(limit), 4));
+    auto* table = static_cast<RtsFile* volatile*>(rts_calloc(static_cast<std::uint32_t>(limit), sizeof(RtsFile*)));
     rts_stream_table_10059364 = table;
     if (table == nullptr) {
         rts_stream_limit_1005a380 = 20;
-        table = static_cast<RtsFile* volatile*>(rts_calloc(20, 4));
+        table = static_cast<RtsFile* volatile*>(rts_calloc(20, sizeof(RtsFile*)));
         rts_stream_table_10059364 = table;
         if (table == nullptr) rts_profile_crt_fatal_10017da5(26);
     }
@@ -1713,7 +1710,7 @@ void __cdecl rts_setenvp() {
         if (first != '=') ++count;
         cursor += rts_strlen(cursor) + 1;
     }
-    auto** output = static_cast<char**>(rts_profile_crt_malloc_100191be(count * 4 + 4));
+    auto** output = static_cast<char**>(rts_profile_crt_malloc_100191be((count + 1u) * sizeof(char*)));
     rts_environ = output;
     if (output == nullptr) rts_profile_crt_fatal_10017da5(9);
     cursor = rts_environment_block;
@@ -1750,11 +1747,12 @@ void __cdecl rts_setargv() {
     std::int32_t arguments;
     std::int32_t characters;
     rts_parse_cmdline(input, nullptr, nullptr, &arguments, &characters);
-    const auto size = static_cast<std::uint32_t>(characters) + static_cast<std::uint32_t>(arguments) * 4;
+    const auto size = static_cast<std::uint32_t>(characters) +
+                      static_cast<std::uint32_t>(arguments) * static_cast<std::uint32_t>(sizeof(char*));
     auto** result = static_cast<char**>(rts_profile_crt_malloc_100191be(size));
     if (result == nullptr) rts_profile_crt_fatal_10017da5(8);
     auto* text = reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t>(result) +
-                                       static_cast<std::uint32_t>(arguments) * 4);
+                                       static_cast<std::size_t>(static_cast<std::uint32_t>(arguments)) * sizeof(char*));
     rts_parse_cmdline(input, result, text, &arguments, &characters);
     rts_argv = result;
     rts_argc = static_cast<std::int32_t>(static_cast<std::uint32_t>(arguments) - 1);
@@ -2113,6 +2111,9 @@ void copy_word(std::uint32_t destination, std::uint32_t source) {
 
 // rts.dll 0x1001b3f0, 821 physical bytes: 664 instruction bytes, 120 table bytes, and 37 padding bytes.
 void* __cdecl rts_memcpy_1001b3f0(void* destination, const void* source, std::uint32_t count) {
+#ifndef _WIN32
+    return std::memmove(destination, source, count);
+#else
     auto output = nr::physics::rts_ptr_to_u32(destination);
     auto input = nr::physics::rts_ptr_to_u32(source);
     const auto end = input + count;
@@ -2184,6 +2185,7 @@ void* __cdecl rts_memcpy_1001b3f0(void* destination, const void* source, std::ui
         for (std::uint32_t i = 0; i < tail; ++i) copy_byte(output + i, input + i);
     }
     return destination;
+#endif
 }
 
 }
@@ -2561,6 +2563,13 @@ namespace nr::physics {
 
 // rts.dll 0x10016938, 52 bytes. Only the original four fields enter the string stream.
 std::int32_t __cdecl rts_sscanf_10016938(const char* input, const char* format, ...) {
+#ifndef _WIN32
+    va_list arguments;
+    va_start(arguments, format);
+    const auto result = std::vsscanf(input, format, arguments);
+    va_end(arguments);
+    return result;
+#else
     RtsFile stream;
     stream.flags = 0x49;
     stream.base = const_cast<char*>(input);
@@ -2571,6 +2580,7 @@ std::int32_t __cdecl rts_sscanf_10016938(const char* input, const char* format, 
     const auto result = rts_input_100192f8(&stream, format, reinterpret_cast<void* const*>(arguments));
     va_end(arguments);
     return result;
+#endif
 }
 
 }

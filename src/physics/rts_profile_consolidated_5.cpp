@@ -77,7 +77,25 @@ using namespace nr::physics;
 #pragma runtime_checks("", off)
 #pragma optimize("gt", on)
 __declspec(noinline) void __thiscall SeriesProfileValue::initialize_rts_100127b0(
-    std::int32_t, const char*, const char*, const char*, std::int32_t, std::int32_t) {
+    std::int32_t file, const char* section, const char* key, const char* description,
+    std::int32_t first, std::int32_t second) {
+#ifndef _WIN32
+    rts_unregister_profile_10010a20(this);
+    auto* const bytes = reinterpret_cast<std::uint8_t*>(this);
+    const auto write_u32 = [bytes](std::size_t off, std::uint32_t val) {
+        std::memcpy(bytes + off, &val, sizeof(val));
+    };
+    write_u32(4u, static_cast<std::uint32_t>(file));
+    write_u32(8u, nr::physics::rts_ptr_to_u32(section));
+    write_u32(12u, nr::physics::rts_ptr_to_u32(key));
+    write_u32(16u, nr::physics::rts_ptr_to_u32(description));
+    write_u32(20u, static_cast<std::uint32_t>(first));
+    write_u32(24u, static_cast<std::uint32_t>(second));
+    bytes[28u] = 0;
+    write_u32(30u, 0u);
+    rts_register_profile_10010500(this);
+#else
+    (void)file; (void)section; (void)key; (void)description; (void)first; (void)second;
     using U = std::uint32_t;
     auto* home = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
     const U address = nr::physics::rts_ptr_to_u32(this);
@@ -97,6 +115,7 @@ __declspec(noinline) void __thiscall SeriesProfileValue::initialize_rts_100127b0
     *reinterpret_cast<volatile std::uint8_t*>(address + 28u) = 0;
     *reinterpret_cast<volatile U*>(address + 30u) = 0;
     rts_register_profile_10010500(this);
+#endif
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)

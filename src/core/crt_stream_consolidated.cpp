@@ -327,13 +327,13 @@ std::uint32_t __cdecl crt_write_stream_locked_006c8b8f(
 namespace nr2003::core {
 namespace {
 CrtStream* volatile& slot(CrtStream** table, std::uint32_t index) {
-    return *reinterpret_cast<CrtStream* volatile*>(reinterpret_cast<std::uintptr_t>(table)+index*4u);
+    return *reinterpret_cast<CrtStream* volatile*>(&table[index]);
 }
 std::uint8_t flags_byte(CrtStream* file) {
     return *reinterpret_cast<volatile std::uint8_t*>(&file->flags);
 }
 CRITICAL_SECTION* stream_lock(CrtStream* file) {
-    return reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(file)+32u);
+    return reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<std::uintptr_t>(file)+sizeof(CrtStream));
 }
 }
 
@@ -346,7 +346,7 @@ CrtStream* __cdecl crt_find_free_stream_006d3ce4() {
         do {
             auto* file=slot(crt_stream_table_00faec94,index);
             if (!file) {
-                auto* allocated=static_cast<CrtStream*>(crt_allocate_006c683a(0x38));
+                auto* allocated=static_cast<CrtStream*>(crt_allocate_006c683a(sizeof(CrtStream)+sizeof(CRITICAL_SECTION)));
                 slot(crt_stream_table_00faec94,index)=allocated;
                 file=slot(crt_stream_table_00faec94,index);
                 if (file) {

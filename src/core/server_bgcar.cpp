@@ -139,11 +139,27 @@ void ensure_float_pool_ready(void *record) {
   }
 }
 
+Word *load_cell(void *record, std::size_t offset = 0) {
+#ifndef _WIN32
+  return nr::platform::u32_to_ptr<Word>(field<Word>(record, offset));
+#else
+  return field<Word *>(record, offset);
+#endif
+}
+
+void store_cell(void *record, std::size_t offset, Word *cell) {
+#ifndef _WIN32
+  field<Word>(record, offset) = nr::platform::ptr_to_u32(cell);
+#else
+  field<Word *>(record, offset) = cell;
+#endif
+}
+
 void destroy_bgcar_float_record(std::uint8_t *record) {
   auto *const pool = bgcar_float_pool();
-  free_protected_cell_004f64b0(pool, nullptr, field<Word *>(record, 8));
-  free_protected_cell_004f64b0(pool, nullptr, field<Word *>(record, 0));
-  free_protected_cell_004f64b0(pool, nullptr, field<Word *>(record, 4));
+  free_protected_cell_004f64b0(pool, nullptr, load_cell(record, 8));
+  free_protected_cell_004f64b0(pool, nullptr, load_cell(record, 0));
+  free_protected_cell_004f64b0(pool, nullptr, load_cell(record, 4));
   destroy_protected_lock_005f5390(record + 0x0c);
 }
 
@@ -156,28 +172,28 @@ void *construct_bgcar_embedded_005c0280(void *embedded) {
   // Float 1 at embedded + 0x4a4.
   auto *const first_float = bytes + 0x4a4;
   ensure_float_pool_ready(first_float);
-  field<Word *>(first_float, 8) = allocate_protected_cell_004f6410(float_pool);
-  field<Word *>(first_float, 0) = allocate_protected_cell_004f6410(float_pool);
-  field<Word *>(first_float, 4) = allocate_protected_cell_004f6410(float_pool);
-  refill_key_004f63d0(first_float, nullptr, field<Word *>(first_float, 8), 4);
-  field<Word>(field<Word *>(first_float, 0)) =
-      field<Word>(field<Word *>(first_float, 8));
-  xor_bytes_00425e80(first_float, nullptr, field<Word *>(first_float, 4),
-                     field<Word *>(first_float, 0), float_mask, 4);
+  store_cell(first_float, 8, allocate_protected_cell_004f6410(float_pool));
+  store_cell(first_float, 0, allocate_protected_cell_004f6410(float_pool));
+  store_cell(first_float, 4, allocate_protected_cell_004f6410(float_pool));
+  refill_key_004f63d0(first_float, nullptr, load_cell(first_float, 8), 4);
+  field<Word>(load_cell(first_float, 0)) =
+      field<Word>(load_cell(first_float, 8));
+  xor_bytes_00425e80(first_float, nullptr, load_cell(first_float, 4),
+                     load_cell(first_float, 0), float_mask, 4);
   initialize_protected_lock_005f5380(first_float + 0x0c, 0x20u);
 
   // Float 2 at embedded + 0x4d4.
   auto *const second_float = bytes + 0x4d4;
   ensure_float_pool_ready(second_float);
-  field<Word *>(second_float, 8) = allocate_protected_cell_004f6410(float_pool);
-  field<Word *>(second_float, 0) = allocate_protected_cell_004f6410(float_pool);
-  field<Word *>(second_float, 4) = allocate_protected_cell_004f6410(float_pool);
-  field<Word>(field<Word *>(second_float, 8)) =
+  store_cell(second_float, 8, allocate_protected_cell_004f6410(float_pool));
+  store_cell(second_float, 0, allocate_protected_cell_004f6410(float_pool));
+  store_cell(second_float, 4, allocate_protected_cell_004f6410(float_pool));
+  field<Word>(load_cell(second_float, 8)) =
       static_cast<Word>(rdtsc_005cf80c());
-  field<Word>(field<Word *>(second_float, 0)) =
-      field<Word>(field<Word *>(second_float, 8));
-  xor_bytes_00425e80(second_float, nullptr, field<Word *>(second_float, 4),
-                     field<Word *>(second_float, 0), float_mask, 4);
+  field<Word>(load_cell(second_float, 0)) =
+      field<Word>(load_cell(second_float, 8));
+  xor_bytes_00425e80(second_float, nullptr, load_cell(second_float, 4),
+                     load_cell(second_float, 0), float_mask, 4);
   initialize_protected_lock_005f5380(second_float + 0x0c, 0x20u);
 
   // Double at embedded + 0x50c.
@@ -191,18 +207,18 @@ void *construct_bgcar_embedded_005c0280(void *embedded) {
     double_ready = 1;
     fill_cycles_0040c050(double_mask, 8u);
   }
-  field<Word *>(double_rec, 8) =
-      core::allocate_background_double_cell_0040c090(double_pool);
-  field<Word *>(double_rec, 0) =
-      core::allocate_background_double_cell_0040c090(double_pool);
-  field<Word *>(double_rec, 4) =
-      core::allocate_background_double_cell_0040c090(double_pool);
-  fill_cycles_0040c050(field<Word *>(double_rec, 8), 8u);
-  auto *const double_key = field<Word *>(double_rec, 8);
-  auto *const double_encoded = field<Word *>(double_rec, 0);
+  store_cell(double_rec, 8,
+      core::allocate_background_double_cell_0040c090(double_pool));
+  store_cell(double_rec, 0,
+      core::allocate_background_double_cell_0040c090(double_pool));
+  store_cell(double_rec, 4,
+      core::allocate_background_double_cell_0040c090(double_pool));
+  fill_cycles_0040c050(load_cell(double_rec, 8), 8u);
+  auto *const double_key = load_cell(double_rec, 8);
+  auto *const double_encoded = load_cell(double_rec, 0);
   field<Word>(double_encoded, 0) = field<Word>(double_key, 0);
   field<Word>(double_encoded, 4) = field<Word>(double_key, 4);
-  core::read_protected_words_0040e980(field<Word *>(double_rec, 4),
+  core::read_protected_words_0040e980(load_cell(double_rec, 4),
                                       double_encoded, double_mask, 8u);
   initialize_protected_lock_005f5380(double_rec + 0x0c, 0x20u);
 
@@ -215,11 +231,11 @@ void destroy_bgcar_embedded_005c04f0(void *embedded) {
   auto *const double_rec = bytes + 0x50c;
   auto *const double_pool = bgcar_double_pool();
   core::return_background_double_cell_0040c120(double_pool, nullptr,
-                                               field<Word *>(double_rec, 8));
+                                               load_cell(double_rec, 8));
   core::return_background_double_cell_0040c120(double_pool, nullptr,
-                                               field<Word *>(double_rec, 0));
+                                               load_cell(double_rec, 0));
   core::return_background_double_cell_0040c120(double_pool, nullptr,
-                                               field<Word *>(double_rec, 4));
+                                               load_cell(double_rec, 4));
   destroy_protected_lock_005f5390(double_rec + 0x0c);
 
   destroy_bgcar_float_record(bytes + 0x4d4);

@@ -8,9 +8,16 @@ namespace nr2003::network {
 // Main 004F67D0..004F68B1 keeps this lazy initializer's own pool read epochs.
 __declspec(noinline) void __fastcall initialize_protected_storage_004f67d0(void*) {
     using U = std::uint32_t;
-    auto* pool = static_cast<volatile ProtectedPool*>(&protected_pool_00f6eafc);
     auto& ready = *static_cast<volatile std::uint8_t*>(&protected_pool_ready_00f7212a);
     if (ready != 0) return;
+#ifndef _WIN32
+    lp64_protected_pool::init(&protected_pool_00f6eafc, protected_pool_storage_00f70918,
+                              0x1800, 5, 4);
+    ready = 1;
+    const U stamp = static_cast<U>(nr2003::core::rdtsc_005cfcfc());
+    *static_cast<volatile U*>(&protected_mask_00f72118) = stamp;
+#else
+    auto* pool = static_cast<volatile ProtectedPool*>(&protected_pool_00f6eafc);
     pool->cell_width = 4;
     pool->buckets = reinterpret_cast<ProtectedPoolBucket*>(protected_pool_storage_00f70918);
     pool->bucket_count = 5;
@@ -51,6 +58,7 @@ __declspec(noinline) void __fastcall initialize_protected_storage_004f67d0(void*
     ready = 1;
     const U stamp = static_cast<U>(nr2003::core::rdtsc_005cfcfc());
     *static_cast<volatile U*>(&protected_mask_00f72118) = stamp;
+#endif
 }
 
 }

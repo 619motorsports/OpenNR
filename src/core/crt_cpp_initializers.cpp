@@ -4005,7 +4005,7 @@ void start_service_path(std::uint32_t entry_ecx, Initializer finish) {
   CRT_IMAGE(grow_native_wide_string_00633f90,
             view_text::grow_wide_00633aa0)(home, nullptr, length);
 
-  auto *const data = reinterpret_cast<unsigned char *>(
+  auto *const data = nr::platform::u32_to_ptr<unsigned char>(
       startup_record_field<std::uint32_t>(home, 4).value);
   copy_service_path(data, Seed, length);
   store_startup_record(home, 8, length);
@@ -4063,7 +4063,7 @@ void __cdecl CRT_IMAGE(initialize_game_view_chat_prefix_length_0061c0d0,
   const auto *const prefix =
       CRT_IMAGE(game_view_chat_prefix_007566e8, game_view_chat_prefix_00755750);
   const auto length = menus::lap_crt_wide_length_006c5c1a(
-      reinterpret_cast<std::uintptr_t>(prefix));
+      nr::platform::ptr_to_u32(prefix));
   *reinterpret_cast<volatile std::uint32_t *>(
       startup_zero_storage<cached_length>()) = length;
 }

@@ -1,4 +1,7 @@
 #include "../platform/msvc_alias.h"
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#endif
 #include "crt_startup.h"
 
 #if defined(NR2003_SERVER_FOREGROUND)
@@ -49,7 +52,11 @@ struct SessionObject {
 NR_ASSERT_LAYOUT_32((offsetof(SessionObject, references) == 4), "");
 
 struct SessionObjectHolder {
+#ifndef _WIN32
+  volatile std::uint32_t object_token;
+#else
   SessionObject *volatile object;
+#endif
 };
 NR_ASSERT_LAYOUT_32((sizeof(SessionObjectHolder) == 4), "");
 
@@ -69,14 +76,22 @@ template <std::size_t Offset> SessionObjectHolder *session_object_holder() {
 // CRT3552 Main 00692A40 / Server 00692550.
 SessionObjectHolder *__fastcall
 clear_session_object_holder(SessionObjectHolder *holder) {
+#ifndef _WIN32
+  holder->object_token = 0u;
+#else
   holder->object = nullptr;
+#endif
   return holder;
 }
 
 // Exit bodies: CRT3548 Main 0066D420 / Server 0066CF30;
 // CRT3552 Main 00687110 / Server 00686C20.
 void __fastcall release_session_object_holder(SessionObjectHolder *holder) {
+#ifndef _WIN32
+  auto *const object = nr::platform::u32_to_ptr<SessionObject>(holder->object_token);
+#else
   auto *const object = holder->object;
+#endif
   if (object == nullptr)
     return;
 

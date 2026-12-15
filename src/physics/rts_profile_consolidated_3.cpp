@@ -19,8 +19,16 @@ void* end_node(void* tree) {
 
 void restore(void* value) {
     using Restore = void (__thiscall*)(void*);
+#ifndef _WIN32
+    std::uint32_t table_token = 0;
+    std::memcpy(&table_token, value, sizeof(table_token));
+    auto* table = nr::platform::u32_to_ptr<void*>(table_token);
+    if (table == nullptr) return;
+    reinterpret_cast<Restore>(table[4])(value);
+#else
     auto* table = field<void*>(value, 0);
     reinterpret_cast<Restore>(field<void*>(table, 16))(value);
+#endif
 }
 
 }
@@ -44,7 +52,11 @@ void __cdecl rts_restore_profile_defaults_10010ee0(std::int32_t identifier) {
         const auto wanted = *reinterpret_cast<volatile std::int32_t*>(&identifier);
         do {
             if (field<std::int32_t>(value, 4) == wanted) restore(value);
+#ifndef _WIN32
+            value = value->next_value_rts_10002f40();
+#else
             value = field<nr2003::core::SeriesProfileValue*>(value, 30);
+#endif
         } while (value != nullptr);
         return;
     }

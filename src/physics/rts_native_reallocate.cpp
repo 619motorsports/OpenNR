@@ -15,7 +15,27 @@ static constexpr decltype(&::HeapReAlloc) rts_resize_heap_realloc_import = &::He
 namespace nr::physics {
 
 // RTS 10018DA1..100190CF, 815 bytes. Preserve cached values and the original argument writes.
-__declspec(noinline) void* __cdecl rts_reallocate_10018da1(void*, std::uint32_t) {
+__declspec(noinline) void* __cdecl rts_reallocate_10018da1(void* ptr, std::uint32_t size_arg) {
+#ifndef _WIN32
+    if (ptr == nullptr) return rts_profile_crt_malloc_100191be(size_arg);
+    if (size_arg == 0) {
+        rts_profile_crt_free_1001a9b6(ptr);
+        return nullptr;
+    }
+    std::uint32_t size = size_arg;
+    for (;;) {
+        void* result = nullptr;
+        if (size <= 0xffffffe0u) {
+            size = (size + 15u) & 0xfffffff0u;
+            const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
+            result = rts_resize_heap_realloc_import(heap, 0, ptr, size);
+        }
+        if (result != nullptr) return result;
+        if (*reinterpret_cast<const volatile std::uint32_t*>(&rts_profile_new_handler_mode_10058d54) == 0) return nullptr;
+        if (rts_callnewh(size) == 0) return nullptr;
+    }
+#else
+    (void)ptr; (void)size_arg;
     using Word = std::uint32_t;
     auto* home = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word pointer = home[0];
@@ -150,6 +170,7 @@ __declspec(noinline) void* __cdecl rts_reallocate_10018da1(void*, std::uint32_t)
         if (*reinterpret_cast<const volatile Word*>(&rts_profile_new_handler_mode_10058d54) == 0) return result;
         if (rts_callnewh(size) == 0) return nullptr;
     }
+#endif
 }
 
 }

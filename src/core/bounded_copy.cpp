@@ -24,7 +24,11 @@ void zero_suffix(Word destination, Word remaining, bool align) {
 }
 
 // Main 006C4B00..006C4BFD, 254 bytes. Reload the original destination home after copying.
-__declspec(noinline) char* __cdecl copy_n_006c4b00(char*, const char*, std::size_t) {
+__declspec(noinline) char* __cdecl copy_n_006c4b00(char* dst, const char* src, std::size_t count) {
+#ifndef _WIN32
+    if (!count) return dst;
+    return std::strncpy(dst, src, count);
+#else
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word remaining = homes[2];
     if (!remaining) return reinterpret_cast<char*>(homes[0]);
@@ -78,5 +82,6 @@ __declspec(noinline) char* __cdecl copy_n_006c4b00(char*, const char*, std::size
         }
     }
     return reinterpret_cast<char*>(homes[0]);
+#endif
 }
 }

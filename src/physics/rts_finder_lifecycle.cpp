@@ -4,10 +4,16 @@ namespace nr::physics {
 
 // rts.dll 10001850, 29 bytes. The actual incoming size word also receives the allocation.
 void* __cdecl rts_notrack_allocate_10001850(std::uint32_t bytes) {
+#ifndef _WIN32
+    void* memory = nullptr;
+    const auto result = rts_memory_allocate_1000c530(&memory, bytes);
+    return result != 0 ? memory : nullptr;
+#else
     const auto size = *reinterpret_cast<volatile std::uint32_t*>(&bytes);
     const auto result = rts_memory_allocate_1000c530(reinterpret_cast<void**>(&bytes), size);
     const auto memory = *reinterpret_cast<volatile std::uint32_t*>(&bytes);
     return reinterpret_cast<void*>((0u - static_cast<std::uint32_t>(result != 0)) & memory);
+#endif
 }
 
 // rts.dll 10001830, 18 bytes. COFF proof must retain the incoming home and direct tail.
@@ -27,7 +33,7 @@ __declspec(noinline) void __cdecl rts_notrack_delete_10001830(void* memory) {
 RtsFindHandle* RtsFindHandle::construct_access_10014d30(void* invalid) {
     auto* value = *reinterpret_cast<void* volatile*>(&invalid);
     if (value == nullptr || value == reinterpret_cast<void*>(UINT32_MAX)) rts_find_field<void*>(this, 0) = value;
-    rts_find_field<void*>(this, 4) = value;
+    rts_find_field<void*>(this, sizeof(void*)) = value;
     return this;
 }
 
@@ -48,17 +54,17 @@ void RtsFindHandle::destroy_access_10014d60() {}
 
 // rts.dll 1000D060, 50 bytes. Keep both allocations and retain a failed partial construction.
 RtsFileFinder* RtsFileFinder::construct_1000d060() {
-    auto* handle = static_cast<RtsFindHandle*>(rts_notrack_allocate_10001850(8));
+    auto* handle = static_cast<RtsFindHandle*>(rts_notrack_allocate_10001850(2 * sizeof(void*)));
     if (handle != nullptr) handle = handle->construct_10014ca0();
     rts_find_field<RtsFindHandle*>(this, 0) = handle;
     auto* data = rts_notrack_allocate_10001850(0x44e);
-    rts_find_field<void*>(this, 4) = data;
+    rts_find_field<void*>(this, sizeof(void*)) = data;
     return this;
 }
 
 // rts.dll 1000D0A0, 43 bytes. The handle-pointer read follows the data-release callback.
 void RtsFileFinder::destroy_1000d0a0() {
-    auto* data = rts_find_field<void*>(this, 4);
+    auto* data = rts_find_field<void*>(this, sizeof(void*));
     if (data != nullptr) rts_notrack_delete_10001830(data);
     auto* handle = rts_find_field<RtsFindHandle*>(this, 0);
     if (handle != nullptr) {

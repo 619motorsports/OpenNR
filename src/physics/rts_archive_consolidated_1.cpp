@@ -65,7 +65,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_explode_bits_100164d0(void* work,
     }
     field<std::uint32_t>(work, 0x14) = shift(field<std::uint32_t>(work, 0x14), available);
     if (field<std::uint32_t>(work, 0x1c) == field<std::uint32_t>(work, 0x20)) {
-        auto* data = field<void*>(work, 0x24);
+        void* data = field<void*>(work, 0x24);
         field<std::uint32_t>(work, 0x1c) = 0x800;
         const auto received = field<RtsExplodeInput>(work, 0x28)(
             address(work, 0x2234), reinterpret_cast<std::uint32_t*>(address(work, 0x1c)), data);
@@ -229,7 +229,7 @@ std::uint32_t __cdecl rts_explode_expand_100161a0(void* work) {
             scratch.token = 0;
         }
         if (field<std::uint32_t>(work, 8) < 0x2000) continue;
-        auto* data = field<void*>(work, 0x24);
+        void* data = field<void*>(work, 0x24);
         scratch.token = 0x1000;
         field<RtsExplodeOutput>(work, 0x2c)(address(work, 0x1030), const_cast<std::uint32_t*>(&scratch.token), data);
         const auto count = field<std::uint32_t>(work, 8) - 0x1000;
@@ -237,7 +237,7 @@ std::uint32_t __cdecl rts_explode_expand_100161a0(void* work) {
         field<std::uint32_t>(work, 8) = field<std::uint32_t>(work, 8) - 0x1000;
     }
     const auto count = field<std::uint32_t>(work, 8) - 0x1000;
-    auto* data = field<void*>(work, 0x24);
+    void* data = field<void*>(work, 0x24);
     scratch.count = count;
     field<RtsExplodeOutput>(work, 0x2c)(address(work, 0x1030), const_cast<std::uint32_t*>(&scratch.count), data);
     return scratch.token;
@@ -249,7 +249,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_explode_10016020(RtsExplodeInput 
     field<RtsExplodeOutput>(work, 0x2c) = output;
     field<void*>(work, 0x24) = data;
     field<std::uint32_t>(work, 0x1c) = 0x800;
-    auto* callback_data = field<void*>(work, 0x24);
+    void* callback_data = field<void*>(work, 0x24);
     const auto received = field<RtsExplodeInput>(work, 0x28)(address(work, 0x2234), reinterpret_cast<std::uint32_t*>(address(work, 0x1c)), callback_data);
     field<std::uint32_t>(work, 0x20) = received;
     if (received <= 4) return 3;
@@ -299,7 +299,7 @@ void* __thiscall RtsArchiveCacheEntryOpaque::construct_10003340(void* owner, voi
 // rts.dll 10003390, 234 bytes.
 void* __cdecl rts_archive_buffer_acquire_10003390(std::uint32_t requested) {
     void* allocated;
-    auto* head = field<void*>(rts_archive_buffer_head_1003bd18);
+    void* head = field<void*>(rts_archive_buffer_head_1003bd18);
     void* descriptor;
     if (!head) {
         const auto result = rts_memory_allocate_1000c530(&allocated, 16);
@@ -327,7 +327,7 @@ void* __cdecl rts_archive_buffer_acquire_10003390(std::uint32_t requested) {
     }
     field<void*>(rts_archive_buffer_head_1003bd18) = descriptor;
     if (!descriptor) return descriptor;
-    auto* buffer = field<void*>(descriptor);
+    void* buffer = field<void*>(descriptor);
     bool allocate = !buffer;
     if (buffer) {
         const auto capacity = field<std::int32_t>(descriptor, 4);
@@ -350,11 +350,11 @@ void* __cdecl rts_archive_buffer_acquire_10003390(std::uint32_t requested) {
 // rts.dll 100034B0, 130 bytes. Each free can replace the shared head.
 void __cdecl rts_archive_buffer_release_100034b0(void* input) {
     if (!input) return;
-    auto* head = field<void*>(rts_archive_buffer_head_1003bd18);
+    void* head = field<void*>(rts_archive_buffer_head_1003bd18);
     if (input != head) return;
-    auto* next = field<void*>(head, 12);
+    void* next = field<void*>(head, 12);
     if (next) {
-        auto* buffer = field<void*>(next);
+        void* buffer = field<void*>(next);
         if (buffer) {
             rts_memory_free_1000c5b0(buffer);
             head = field<void*>(rts_archive_buffer_head_1003bd18);
@@ -366,12 +366,12 @@ void __cdecl rts_archive_buffer_release_100034b0(void* input) {
         }
         field<void*>(head, 12) = nullptr;
     }
-    auto* previous = field<void*>(head, 8);
+    void* previous = field<void*>(head, 8);
     if (previous) {
         field<void*>(rts_archive_buffer_head_1003bd18) = previous;
         return;
     }
-    auto* buffer = field<void*>(head);
+    void* buffer = field<void*>(head);
     if (buffer) {
         rts_memory_free_1000c5b0(buffer);
         head = field<void*>(rts_archive_buffer_head_1003bd18);
@@ -382,10 +382,10 @@ void __cdecl rts_archive_buffer_release_100034b0(void* input) {
 
 // rts.dll 10003480, 39 bytes. EAX retains the owner pointer for the partial-AL caller.
 std::uint32_t __thiscall RtsArchiveCacheEntryOpaque::destroy_10003480() {
-    auto* buffer = field<void*>(this, 4);
+    void* buffer = field<void*>(this, 4);
     if (!buffer) return 0;
     rts_archive_buffer_release_100034b0(buffer);
-    auto* owner = field<void*>(this, 0x14);
+    void* owner = field<void*>(this, 0x14);
     if (owner) {
         const auto bytes = field<std::uint32_t>(this, 8);
         field<std::uint32_t>(owner, 0x30) = field<std::uint32_t>(owner, 0x30) - bytes;
@@ -395,14 +395,14 @@ std::uint32_t __thiscall RtsArchiveCacheEntryOpaque::destroy_10003480() {
 
 // rts.dll 10003710, 78 bytes. Signed capacity tests use wrapped DWORD sums.
 void __thiscall RtsArchiveCacheOpaque::reserve_10003710(std::uint32_t bytes) {
-    auto* entry = field<void*>(this, 0x18);
+    void* entry = field<void*>(this, 0x18);
     if (!entry) return;
     auto total = field<std::uint32_t>(this, 0x30);
     auto limit = field<std::int32_t>(rts_archive_cache_limit_1002b198);
     entry = field<void*>(entry, 0x10);
     while (static_cast<std::int32_t>(total + bytes) > limit && entry && entry != this) {
-        auto* key = field<void*>(entry);
-        auto* next = field<void*>(entry, 0x10);
+        void* key = field<void*>(entry);
+        void* next = field<void*>(entry, 0x10);
         remove_10003540(key);
         total = field<std::uint32_t>(this, 0x30);
         limit = field<std::int32_t>(rts_archive_cache_limit_1002b198);
@@ -412,10 +412,10 @@ void __thiscall RtsArchiveCacheOpaque::reserve_10003710(std::uint32_t bytes) {
 
 // rts.dll 10003880, 16 bytes. Both native callers consume the preserved EDX word.
 std::uint64_t __fastcall rts_archive_cached_bytes_10003880(void* cache, std::uint32_t carried) {
-    auto* entry = field<void*>(cache, 0xc);
+    void* entry = field<void*>(cache, 0xc);
     std::uint32_t bytes = 0;
     if (entry) {
-        auto* descriptor = field<void*>(entry, 4);
+        void* descriptor = field<void*>(entry, 4);
         bytes = field<std::uint32_t>(descriptor);
     }
     return (static_cast<std::uint64_t>(carried) << 32) | bytes;
@@ -437,7 +437,7 @@ void* __cdecl rts_archive_cache_allocator_10004250() {
 // rts.dll 10003A30, 18 bytes.
 void __stdcall rts_archive_release_compressed_10003a30(void* key) {
     RtsArchiveCacheGuard cache_guard;
-    auto* cache = field<void*>(rts_archive_decode_cache_1003bd1c);
+    void* cache = field<void*>(rts_archive_decode_cache_1003bd1c);
     if (cache) {
         reinterpret_cast<RtsArchiveCacheOpaque*>(cache)->remove_10003540(key);
     }
@@ -465,7 +465,7 @@ NR_ASSERT_LAYOUT_32((sizeof(ArchiveEntryRecord) == 22), "");
 
 void close_virtual(RtsArchiveFileOpaque* self) {
     using Close = std::uint32_t (__thiscall*)(void*);
-    auto* table = field<void**>(self, 0);
+    void** table = field<void**>(self, 0);
     reinterpret_cast<Close>(*reinterpret_cast<void* volatile*>(table + 1))(self);
 }
 
@@ -513,7 +513,7 @@ std::uint32_t RtsArchiveFileOpaque::open_entry_10008df0(
         field<std::uint32_t>(rts_archive_manager_1003ca10) = access_count;
         field<std::uint32_t>(record, 0x08) = access_count;
         if (rts_archive_log_enabled_10007a50() != 0) {
-            if (auto* log_file = field<void*>(record, 0x10)) {
+            if (void* log_file = field<void*>(record, 0x10)) {
                 rts_archive_log_name_100091f0(log_file, entry_name);
             }
         }
@@ -532,7 +532,7 @@ std::uint32_t RtsArchiveFileOpaque::open_entry_10008df0(
             if (opened == 0) close_virtual(this);
             return opened;
         }
-        auto* file = field<void*>(this, 0x120);
+        void* file = field<void*>(this, 0x120);
         field<std::uint8_t>(this, 0x128) = 1;
         const auto registered = manager()->register_file_10009950(file, drive, directory, archive_name);
         if (registered != 1) {
@@ -552,7 +552,7 @@ std::uint32_t RtsArchiveFileOpaque::open_entry_10008df0(
             report_name[name_len - 1] = 'f';
             auto** report_slot = reinterpret_cast<void**>(add(record, 0x10));
             if (rts_archive_create_report_10005c60(report_slot, report_name) != 0) {
-                auto* report_file = field<void*>(record, 0x10);
+                void* report_file = field<void*>(record, 0x10);
                 rts_archive_file_write_10006a80(report_file, rts_archive_report_prefix_1002b400, length(rts_archive_report_measure_1002b3f4));
                 rts_archive_file_write_10006a80(report_file, archive_name, length(archive_name));
                 rts_archive_file_write_10006a80(report_file, rts_archive_report_newline_1002b40a, 1);
@@ -695,7 +695,7 @@ std::uint8_t __cdecl rts_archive_log_enabled_10007a50() {
 // rts.dll 1001699A, 40 bytes.
 std::uint32_t __cdecl rts_archive_is_upper_1001699a(std::int32_t character) {
     if (field<std::int32_t>(&rts_profile_multibyte_width_1002c83c) > 1) return rts_isctype(character, 1);
-    auto* table = field<void*>(&rts_profile_character_pointer_1002c630);
+    void* table = field<void*>(&rts_profile_character_pointer_1002c630);
     return field<std::uint8_t>(table, static_cast<std::uint32_t>(character) * 2u) & 1u;
 }
 
@@ -818,14 +818,14 @@ void RtsArchiveManagerOpaque::release_all_100098b0() {
 void RtsArchiveManagerOpaque::destroy_100098e0() {
     for (std::int32_t index = 19; index >= 0; --index) {
         auto* slot = add(this, static_cast<std::uint32_t>(index) * 61u);
-        auto* root = field<void*>(slot, 56);
+        void* root = field<void*>(slot, 56);
         if (root != nullptr) {
             key(add(slot, 44))->clear_subtree_1000a8f0(root);
         }
         field<void*>(slot, 56) = nullptr;
         field<std::uint32_t>(slot, 44) = 0;
         field<std::uint32_t>(slot, 36) = 0;
-        auto* name_buffer = field<void*>(slot, 40);
+        void* name_buffer = field<void*>(slot, 40);
         if (name_buffer != nullptr) {
             const auto refs = field<std::uint32_t>(name_buffer) - 1;
             field<std::uint32_t>(name_buffer) = refs;
@@ -833,7 +833,7 @@ void RtsArchiveManagerOpaque::destroy_100098e0() {
         }
         field<void*>(slot, 40) = nullptr;
         field<std::uint32_t>(slot, 28) = 0;
-        auto* dir_buffer = field<void*>(slot, 32);
+        void* dir_buffer = field<void*>(slot, 32);
         if (dir_buffer != nullptr) {
             const auto refs = field<std::uint32_t>(dir_buffer) - 1;
             field<std::uint32_t>(dir_buffer) = refs;
@@ -883,7 +883,7 @@ std::uint32_t RtsArchiveManagerOpaque::register_file_10009950(
 
     if (directory == nullptr) {
         const auto len = length(rts_archive_unspecified_path_1002b434);
-        auto* existing_buf = field<void*>(slot, 0x20);
+        void* existing_buf = field<void*>(slot, 0x20);
         const auto capacity = existing_buf != nullptr ? field<std::int32_t>(existing_buf, 4) : 0;
         if (capacity > static_cast<std::int32_t>(len)) {
             rts_archive_copy_bytes_1000ad00(add(existing_buf, 8), rts_archive_unspecified_path_1002b434, len);
@@ -913,7 +913,7 @@ std::uint32_t RtsArchiveManagerOpaque::register_file_10009950(
 
     if (archive_name == nullptr) {
         const auto len = rts_archive_text_length_1000ace0(rts_archive_unspecified_name_1002b448);
-        auto* existing_buf = field<void*>(slot, 0x28);
+        void* existing_buf = field<void*>(slot, 0x28);
         const auto capacity = existing_buf != nullptr ? field<std::int32_t>(existing_buf, 4) : 0;
         if (capacity > static_cast<std::int32_t>(len)) {
             rts_archive_copy_bytes_1000ad00(add(existing_buf, 8), rts_archive_unspecified_name_1002b448, len);
@@ -946,7 +946,7 @@ namespace nr::physics {
 using namespace archive_detail;
 namespace {
 char* node_text(void* node) {
-    auto* buffer = field<void*>(node, 20);
+    void* buffer = field<void*>(node, 20);
     if (buffer == nullptr) return nullptr;
     field<std::uint8_t>(buffer, field<std::uint32_t>(node, 16) + 8u) = 0;
     return static_cast<char*>(add(buffer, 8));
@@ -1044,13 +1044,13 @@ std::uint32_t __cdecl rts_archive_find_first_10008740(std::uint32_t output, std:
                     field<void*>(rts_archive_current_1003dee4) = manager()->find_file_10009d80(field<void*>(&scratch));
             } else manager()->register_file_10009950(field<void*>(selected, 12), field<std::uint32_t>(rts_file_primary_drive_1003deec), scratch.directory, scratch.archive);
             if (field<void*>(rts_archive_current_1003dee4) != nullptr) {
-                auto* old = field<void*>(rts_archive_iterator_1003dee0);
+                void* old = field<void*>(rts_archive_iterator_1003dee0);
                 if (old != nullptr) rts_memory_free_1000c5b0(old);
                 void* iterator = nullptr;
                 if (rts_memory_allocate_1000c530(&scratch.iterator, 4) != 0 && field<void*>(&scratch, 8) != nullptr) {
                     iterator = field<void*>(&scratch, 8);
-                    auto* current = field<void*>(rts_archive_current_1003dee4);
-                    auto* root = field<void*>(current, 52);
+                    void* current = field<void*>(rts_archive_current_1003dee4);
+                    void* root = field<void*>(current, 52);
                     if (root != nullptr) {
                         auto* first = rts_profile_leftmost_node_100024a0(root);
                         field<void*>(&scratch) = first;
@@ -1061,11 +1061,11 @@ std::uint32_t __cdecl rts_archive_find_first_10008740(std::uint32_t output, std:
                     }
                 }
                 auto* end = add(field<void*>(rts_archive_current_1003dee4), 44);
-                auto* node = field<void*>(iterator);
+                void* node = field<void*>(iterator);
                 field<void*>(rts_archive_iterator_1003dee0) = iterator;
                 while (node != end) {
                     if (rts_strstr(node_text(node), rts_archive_extension_1003c200) != nullptr) { iterator = field<void*>(rts_archive_iterator_1003dee0); break; }
-                    auto* captured = field<void*>(rts_archive_iterator_1003dee0);
+                    void* captured = field<void*>(rts_archive_iterator_1003dee0);
                     auto* next = rts_profile_next_node_100024c0(field<void*>(captured));
                     end = add(field<void*>(rts_archive_current_1003dee4), 44);
                     field<void*>(captured) = next;
@@ -1083,7 +1083,7 @@ std::uint32_t __cdecl rts_archive_find_first_10008740(std::uint32_t output, std:
         }
         rts_file_set_drive_10006980(field<std::uint32_t>(&scratch, 4));
     }
-    auto* current = field<void*>(rts_archive_current_1003dee4);
+    void* current = field<void*>(rts_archive_current_1003dee4);
     if (current != nullptr) manager()->release_file_10009c60(field<void*>(current, 12));
     field<void*>(rts_archive_current_1003dee4) = nullptr;
     return 0;
@@ -1091,11 +1091,11 @@ std::uint32_t __cdecl rts_archive_find_first_10008740(std::uint32_t output, std:
 
 // rts.dll 100089D0, 245 bytes. Copy the current match before the native inline successor walk.
 std::uint32_t __cdecl rts_archive_find_next_100089d0(std::uint32_t output) {
-    auto* current = field<void*>(rts_archive_current_1003dee4);
+    void* current = field<void*>(rts_archive_current_1003dee4);
     if (current != nullptr) {
-        auto* iterator = field<void*>(rts_archive_iterator_1003dee0);
+        void* iterator = field<void*>(rts_archive_iterator_1003dee0);
         auto* end = add(current, 44);
-        auto* node = field<void*>(iterator);
+        void* node = field<void*>(iterator);
         while (node != end) {
             auto* found = rts_strstr(node_text(node), rts_archive_extension_1003c200);
             iterator = field<void*>(rts_archive_iterator_1003dee0);
@@ -1111,9 +1111,9 @@ std::uint32_t __cdecl rts_archive_find_next_100089d0(std::uint32_t output) {
             auto* text = node_text(node);
             copy_text(reinterpret_cast<void*>(*reinterpret_cast<volatile std::uint32_t*>(&output)), text);
             node = field<void*>(iterator);
-            auto* next = field<void*>(node, 12);
+            void* next = field<void*>(node, 12);
             if (next != nullptr) {
-                auto* child = field<void*>(next, 8);
+                void* child = field<void*>(next, 8);
                 while (child != nullptr) { next = child; child = field<void*>(next, 8); }
             } else {
                 next = field<void*>(node, 4);

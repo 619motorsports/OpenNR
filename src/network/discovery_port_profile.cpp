@@ -8,10 +8,10 @@ void __cdecl initialize_discovery_port_profile_005cc4c0() {
     nr2003::core::construct_profile_005cfd02(&profile.value, nullptr, 0,
         discovery_port_section_00753c54, discovery_port_key_00753c40, discovery_port_description_00753c20, 2, 2);
     const auto value = static_cast<volatile std::uint32_t&>(discovery_port_override_00f5bbd8);
-    static_cast<std::uint32_t* volatile&>(profile.destination) = &discovery_port_override_00f5bbd8;
+    static_cast<volatile decltype(profile.destination)&>(profile.destination) = &discovery_port_override_00f5bbd8;
     static_cast<volatile std::uint32_t&>(profile.default_value) = value;
     static_cast<volatile std::uint32_t&>(profile.current_value) = value;
-    static_cast<void** volatile&>(profile.value.table) = nr2003::core::integer_profile_table_006ec710;
+    static_cast<volatile decltype(profile.value.table)&>(profile.value.table) = nr2003::core::integer_profile_table_006ec710;
 }
 
 void __cdecl destroy_discovery_port_profile_005cc520() {

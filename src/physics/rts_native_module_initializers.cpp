@@ -12,7 +12,7 @@ NR_ASSERT_LAYOUT_32((sizeof(void*) == 4), "");
 namespace nr::physics {
 #pragma pack(push, 1)
 struct RtsString64Destination {
-    const char* value;
+    nr2003::core::ProfileFieldPtr<const char*> value;
 };
 template<class T> struct RtsStringField { T value; };
 #pragma pack(pop)
@@ -21,8 +21,22 @@ extern "C" const void* const rts_module_string192_table_100253b4[13];
 
 // RTS 1000FD60..1000FDC0. Read the destination home after the base call.
 __declspec(noinline) void* __attribute__((thiscall)) rts_module_string192_construct_1000fd60(
-    void* self, std::int32_t, const char*, const char*, const char*, char*,
-    std::int32_t, std::int32_t) {
+    void* self, std::int32_t file, const char* section, const char* key, const char* description, char* destination,
+    std::int32_t first, std::int32_t last) {
+#ifndef _WIN32
+    rts_ProfileValue_construct(static_cast<nr2003::core::SeriesProfileValue*>(self), nullptr,
+        file, section, key, description, first, last);
+    const auto address = reinterpret_cast<std::uintptr_t>(self);
+    auto* default_value = reinterpret_cast<char*>(address + 0x26u);
+    reinterpret_cast<volatile RtsStringField<std::uint32_t>*>(address + 0x22u)->value =
+        nr::physics::rts_ptr_to_u32(destination);
+    reinterpret_cast<volatile RtsStringField<std::uint32_t>*>(self)->value =
+        nr::physics::rts_ptr_to_u32(rts_module_string192_table_100253b4);
+    rts_strncpy(default_value, destination, 192);
+    rts_strncpy(reinterpret_cast<char*>(address + 0xe6u), default_value, 192);
+    return self;
+#else
+    (void)file; (void)section; (void)key; (void)description; (void)destination; (void)first; (void)last;
     using Word = std::uint32_t;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const auto last = homes[6];
@@ -46,6 +60,7 @@ __declspec(noinline) void* __attribute__((thiscall)) rts_module_string192_constr
     rts_strncpy(default_value, destination, 192);
     rts_strncpy(reinterpret_cast<char*>(address + 0xe6u), default_value, 192);
     return self;
+#endif
 }
 
 // RTS string getters keep both unused caller words.
@@ -106,9 +121,10 @@ unsigned char* zero_at(Word offset) {
     return reinterpret_cast<unsigned char*>(&rts_image_zero) + offset;
 }
 #pragma pack(push, 1)
-template<class T> struct Unaligned { T value; };
+template<class T> struct Unaligned { nr2003::core::ProfileFieldPtr<T> value; };
 #pragma pack(pop)
-template<class T> volatile T& field(void* owner, Word offset = 0) {
+template<class T>
+auto field(void* owner, Word offset = 0) -> volatile nr2003::core::ProfileFieldPtr<T>& {
     return reinterpret_cast<volatile Unaligned<T>*>(static_cast<unsigned char*>(owner) + offset)->value;
 }
 Profile* base_profile(void* owner) { return static_cast<Profile*>(owner); }
@@ -148,18 +164,33 @@ NR_ASSERT_LAYOUT_32((sizeof(rts_module_string192_table_100253b4) == 52), "");
 
 // RTS 10010130..10010151. Read the public flag after the destructor call.
 __declspec(noinline) void* __fastcall rts_module_string192_delete_10010130(
-    void* self, void*, std::uint8_t) {
+    void* self, void*, std::uint8_t flags) {
+#ifndef _WIN32
+    base_profile(self)->destroy_rts_10012810();
+    if ((flags & 1) != 0 && self != nullptr) rts_memory_free_1000c5b0(self);
+    return self;
+#else
+    (void)flags;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     base_profile(self)->destroy_rts_10012810();
     const auto flags = static_cast<std::uint8_t>(homes[0]);
     if ((flags & 1) != 0 && self != nullptr) rts_memory_free_1000c5b0(self);
     return self;
+#endif
 }
 
 // RTS 1000FDD0..1000FE28. The destination is reloaded after base initialization.
 __declspec(noinline) void __fastcall rts_module_string192_initialize_1000fdd0(
-    void* self, void*, std::int32_t, const char*, const char*, const char*, char*,
-    std::int32_t, std::int32_t) {
+    void* self, void*, std::int32_t file, const char* section, const char* key, const char* description, char* destination,
+    std::int32_t first, std::int32_t second) {
+#ifndef _WIN32
+    base_profile(self)->initialize_rts_100127b0(file, section, key, description, first, second);
+    auto* bytes = static_cast<unsigned char*>(self);
+    field<char*>(self, 0x22) = destination;
+    rts_strncpy(text_at(bytes + 0x26), destination, 192);
+    rts_strncpy(text_at(bytes + 0xe6), text_at(bytes + 0x26), 192);
+#else
+    (void)file; (void)section; (void)key; (void)description; (void)destination; (void)first; (void)second;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const auto second = homes[6];
     const auto description = homes[3];
@@ -176,20 +207,47 @@ __declspec(noinline) void __fastcall rts_module_string192_initialize_1000fdd0(
     field<char*>(self, 0x22) = destination;
     rts_strncpy(text_at(bytes + 0x26), destination, 192);
     rts_strncpy(text_at(bytes + 0xe6), text_at(bytes + 0x26), 192);
+#endif
 }
 
 // RTS 1000FE30..1000FE45.
 void __fastcall rts_module_string192_reset_1000fe30(void* self, void*) {
-    auto* destination = field<char*>(self, 0x22);
+    char* destination = field<char*>(self, 0x22);
     rts_strncpy(text_at(static_cast<unsigned char*>(self) + 0x26), destination, 192);
 }
 
 // RTS 1000FE50..1000FEE5. Keep the native null-input and parsed-copy behavior.
 __declspec(noinline) void __fastcall rts_module_string192_set_1000fe50(
-    void* self, void*, char*, bool) {
+    void* self, void*, char* input_arg, bool parsed_arg) {
+#ifndef _WIN32
+    auto* input = input_arg;
+    char* destination = field<char*>(self, 0x22);
+    if (input != nullptr && destination != nullptr) {
+        auto byte = *reinterpret_cast<volatile signed char*>(input);
+        if (byte != 0) {
+            do {
+                if (rts_profile_isspace_10016a3f(byte) == 0) break;
+                byte = *reinterpret_cast<volatile signed char*>(input + 1);
+                ++input;
+            } while (byte != 0);
+        }
+        rts_strncpy(destination, input, 192);
+        *reinterpret_cast<volatile char*>(destination + 191) = 0;
+        std::int32_t length = 0;
+        while (*reinterpret_cast<volatile char*>(destination + length) != 0) ++length;
+        for (auto index = length - 1; index >= 0; --index) {
+            const auto last = *reinterpret_cast<volatile signed char*>(destination + index);
+            if (rts_profile_isspace_10016a3f(last) == 0) break;
+            *reinterpret_cast<volatile char*>(destination + index) = 0;
+        }
+    }
+    if (parsed_arg)
+        rts_strncpy(text_at(static_cast<unsigned char*>(self) + 0xe6), destination, 192);
+#else
+    (void)input_arg; (void)parsed_arg;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     auto* input = reinterpret_cast<char*>(homes[0]);
-    auto* destination = field<char*>(self, 0x22);
+    char* destination = field<char*>(self, 0x22);
     if (input != nullptr && destination != nullptr) {
         auto byte = *reinterpret_cast<volatile signed char*>(input);
         if (byte != 0) {
@@ -211,19 +269,20 @@ __declspec(noinline) void __fastcall rts_module_string192_set_1000fe50(
     }
     if (static_cast<std::uint8_t>(homes[1]) != 0)
         rts_strncpy(text_at(static_cast<unsigned char*>(self) + 0xe6), destination, 192);
+#endif
 }
 
 // RTS 1000FEF0..1000FF05.
 void __fastcall rts_module_string192_restore_1000fef0(void* self, void*) {
     auto* source = text_at(static_cast<unsigned char*>(self) + 0x26);
-    auto* destination = field<char*>(self, 0x22);
+    char* destination = field<char*>(self, 0x22);
     rts_strncpy(destination, source, 192);
 }
 
 // RTS 1000FF10..1000FF2A. The native body returns the complete DWORD 0 or 1.
 Word __fastcall rts_module_string192_equals_1000ff10(void* self, void*) {
     auto* source = text_at(static_cast<unsigned char*>(self) + 0x26);
-    auto* destination = field<char*>(self, 0x22);
+    char* destination = field<char*>(self, 0x22);
     return rts_strncmp(destination, source, 192) == 0 ? 1u : 0u;
 }
 
@@ -308,17 +367,17 @@ void __cdecl rts_initializer_1000f120() {
 void __cdecl rts_initializer_10013360() {
     auto* header = zero_at(0x287e8);
     auto* cursor = zero_at(0x287f8);
+    auto* end = zero_at(0x28b28);
     field<Word>(header, 4) = address(cursor);
     field<Word>(header, 8) = 0x330;
     field<Word>(header, 12) = 0x33;
     Word stride = 0x33;
     do {
-        field<Word>(cursor) = address(cursor) + stride;
+        auto* next = cursor + stride;
+        field<Word>(cursor) = (next < end) ? address(next) : 0;
         stride = field<Word>(header, 12);
         cursor += stride;
-    } while (address(cursor) < address(zero_at(0x28b28)));
-    cursor -= stride;
-    field<Word>(cursor) = 0;
+    } while (cursor < end);
     const auto first = field<Word>(header, 4);
     field<Word>(header) = first;
     rts_register_exit_100167b9(rts_module_name_pool_exit_100133d0);

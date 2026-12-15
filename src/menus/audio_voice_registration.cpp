@@ -28,12 +28,11 @@ void __cdecl register_audio_voice_004eeb20(void* const* input, std::uint32_t gro
         }
         if (group == 3) group = 0;
     }
-    const auto offset = static_cast<std::uint32_t>(group << 4);
-    auto* storage = reinterpret_cast<AudioChannelList*>(reinterpret_cast<std::uintptr_t>(audio_registration_lists_00a6bfb8) + offset);
+    auto* storage = &audio_registration_lists_00a6bfb8[group];
     auto* list = static_cast<volatile AudioChannelList*>(storage);
-    auto* pool = list->pool;
+    auto* pool = static_cast<AudioRegistrationNodePool*>(list->pool);
     auto* previous = static_cast<AudioChannelNode*>(list->previous);
-    auto* head = reinterpret_cast<AudioChannelNode**>(static_cast<std::uint8_t*>(pool) + 0x3000);
+    auto* head = &pool->head;
     auto* node = allocate_registered_audio_node_004eff80(head, nullptr, 12, 1, audio_root_node_label_00740780);
     if (!node) return;
     node = initialize_registered_audio_node_004eff40(node, nullptr, input, nullptr, nullptr);

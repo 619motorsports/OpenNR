@@ -84,28 +84,28 @@ void clear_car_resources(ProfileCar &car, std::uint8_t mask, Free free_memory) {
     car.loaded_mask &= ~2u;
   }
   if ((mask & 4) != 0) {
-    if (car.allocation_199 != nullptr) {
-      free_memory(car.allocation_199);
+    if (void *allocation = car.allocation_199) {
+      free_memory(allocation);
     }
     car.allocation_199 = nullptr;
     car.loaded_mask &= ~4u;
   }
   if ((mask & 8) != 0) {
-    if (auto *resource = car.resource_19d) {
+    if (ReferenceResource *resource = car.resource_19d) {
       ReleasePhoto(resource);
       car.resource_19d = nullptr;
     }
     car.loaded_mask &= ~8u;
   }
   if ((mask & 0x10) != 0) {
-    if (auto *resource = car.resource_1a1) {
+    if (ReferenceResource *resource = car.resource_1a1) {
       ReleaseTexture(resource);
       car.resource_1a1 = nullptr;
     }
     car.loaded_mask &= ~0x10u;
   }
   if ((mask & 0x20) != 0) {
-    if (auto *resource = car.resource_1a5) {
+    if (ReferenceResource *resource = car.resource_1a5) {
       ReleaseTexture(resource);
       car.resource_1a5 = nullptr;
     }
@@ -250,7 +250,7 @@ void register_car_string(const char *key, char *destination) {
 template <class Scalar> void seed_car_scalar(Scalar &field, void *destination) {
   std::uint32_t bits;
   std::memcpy(&bits, destination, sizeof(bits));
-  field.destination = static_cast<decltype(field.destination)>(destination);
+  field.destination = static_cast<decltype(field.default_value) *>(destination);
   std::memcpy(&field.default_value, &bits, sizeof(bits));
   std::memcpy(&field.current_value, &bits, sizeof(bits));
 }
@@ -446,7 +446,7 @@ int __cdecl parse_cbio_004ff7b0(void *context, unsigned long, unsigned long,
   if (!car.allocation_199)
     return 0;
   if (::_fileReadExact(file, car.allocation_199, size) == 0) {
-    if (auto *memory = car.allocation_199)
+    if (void *memory = car.allocation_199)
       memory_free_005cfccc(memory);
     car.allocation_199 = nullptr;
     return 0;
@@ -466,7 +466,7 @@ int __cdecl parse_phot_004ff870(void *context, unsigned long, unsigned long,
   if (menus::load_stp_005d3ad0(reinterpret_cast<menus::PapyFile *>(file),
                                &image) == 0)
     return 0;
-  static_cast<ReferenceResource *volatile &>(car.resource_19d) =
+  static_cast<volatile ProfileCar &>(car).resource_19d =
       static_cast<ReferenceResource *>(image);
   return complete_car_chunk(car, 8);
 }
@@ -484,7 +484,7 @@ int __cdecl parse_ctex_004ff8f0(void *context, unsigned long, unsigned long,
           reinterpret_cast<menus::PapyFile *>(file), &image, car.byte_1a9, 1,
           1) == 0)
     return 0;
-  static_cast<ReferenceResource *volatile &>(car.resource_1a1) =
+  static_cast<volatile ProfileCar &>(car).resource_1a1 =
       static_cast<ReferenceResource *>(image);
   return complete_car_chunk(car, 0x10);
 }
@@ -510,7 +510,7 @@ int __cdecl parse_crew_004ff980(void *context, unsigned long, unsigned long,
     *reinterpret_cast<volatile float *>(static_cast<std::uint8_t *>(image) +
                                         0x35) = 0.0f;
   }
-  static_cast<ReferenceResource *volatile &>(car.resource_1a5) =
+  static_cast<volatile ProfileCar &>(car).resource_1a5 =
       static_cast<ReferenceResource *>(image);
   return complete_car_chunk(car, 0x20);
 }

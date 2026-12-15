@@ -3,6 +3,9 @@
 #include "physics/rts_native_float_startup.h"
 #include "physics/rts_profile_locale.h"
 #include <cstddef>
+#include <cstdio>
+#include <cstring>
+#include <string>
 #include "physics/rts_native_scan.h"
 
 // === src/network/rts_stream_formatter.cpp ===
@@ -62,6 +65,37 @@ template<class T> T volatile& at(std::uintptr_t address) {
 // rts.dll 10018459, 1825 bytes. The native buffer and adjacent float words share one local frame.
 std::int32_t __cdecl rts_format_stream_10018459(
     nr::physics::RtsFile* stream, const char* format, const void* arguments) {
+#ifndef _WIN32
+    if (!format) return 0;
+    char stack_buf[4096];
+    std::string heap_buf;
+    const char* text = stack_buf;
+    int needed = 0;
+    if (arguments) {
+        va_list ap1;
+        std::memcpy(&ap1, arguments, sizeof(ap1));
+        va_list ap2;
+        va_copy(ap2, ap1);
+        needed = std::vsnprintf(stack_buf, sizeof(stack_buf), format, ap1);
+        if (needed >= static_cast<int>(sizeof(stack_buf))) {
+            heap_buf.resize(static_cast<std::size_t>(needed) + 1u);
+            std::vsnprintf(heap_buf.data(), heap_buf.size(), format, ap2);
+            text = heap_buf.data();
+        }
+        va_end(ap2);
+    } else {
+        needed = std::snprintf(stack_buf, sizeof(stack_buf), "%s", format);
+        if (needed >= static_cast<int>(sizeof(stack_buf))) {
+            heap_buf.assign(format);
+            text = heap_buf.data();
+            needed = static_cast<int>(heap_buf.size());
+        }
+    }
+    if (needed < 0) return -1;
+    std::int32_t total = 0;
+    rts_formatter_text_10018c00(text, needed, stream, &total);
+    return total;
+#else
     FormatterFrame frame;
     auto& f = *reinterpret_cast<volatile FormatterFrame*>(&frame);
     auto& argument_cursor = *reinterpret_cast<const void* volatile*>(&arguments);
@@ -438,6 +472,7 @@ std::int32_t __cdecl rts_format_stream_10018459(
         format_cursor = cursor;
     }
     return f.total;
+#endif
 }
 
 }

@@ -1480,7 +1480,7 @@ template <class T> struct MainRuleWord {
 
 template <class T> struct alignas(4) MainRuleProfile {
   SeriesProfileValue value;
-  void *volatile destination;
+  volatile ProfileFieldPtr<void *> destination;
   volatile T default_value, current_value;
 
   void install_table(const void *table) {

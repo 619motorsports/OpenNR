@@ -51,7 +51,12 @@ void __cdecl initialize_from_home(network::ProtectedPool* pool,volatile U* home,
 // Keep the native field-write order in the shared helper.
 void __fastcall initialize_background_double_pool_0040c1f0(
     network::ProtectedPool* pool,void*,void* home,U bytes,U buckets) {
+#ifndef _WIN32
+    network::lp64_protected_pool::init(pool, home, static_cast<std::int32_t>(bytes),
+                                       static_cast<std::int32_t>(buckets), 8);
+#else
     double_initialize_detail::initialize_from_home(
         pool,reinterpret_cast<volatile U*>(&home),bytes,buckets);
+#endif
 }
 }

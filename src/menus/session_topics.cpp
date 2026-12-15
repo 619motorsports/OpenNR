@@ -11,11 +11,11 @@ void __cdecl prepare_session_topics_004514d0() {
         session_topic_section_00732968, session_topic_key_0073295c,
         session_topic_description_0089e3fa, 2, 2);
     const auto mask = session_topic_mask_00898914;
-    static_cast<std::uint32_t* volatile&>(profile.destination) =
+    static_cast<volatile decltype(profile.destination)&>(profile.destination) =
         const_cast<std::uint32_t*>(&session_topic_mask_00898914);
     static_cast<volatile std::uint32_t&>(profile.default_value) = mask;
     static_cast<volatile std::uint32_t&>(profile.current_value) = mask;
-    static_cast<void** volatile&>(profile.value.table) = integer_profile_table_006ec710;
+    static_cast<volatile decltype(profile.value.table)&>(profile.value.table) = integer_profile_table_006ec710;
     file_change_directory_005cfd14(file_home_directory_005cfd1a());
     load_profile_005cfd26(0, session_topic_filename_00732970);
     profile.value.destroy_005cfcd2();

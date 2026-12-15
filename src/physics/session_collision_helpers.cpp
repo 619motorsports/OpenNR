@@ -18,7 +18,7 @@ namespace nr2003::physics {
 using U=CollisionWord;
 namespace {
 template<class T=U> __forceinline volatile T& word(void* p,U offset=0) {
-    return *reinterpret_cast<volatile T*>(nr::platform::ptr_to_u32(p)+offset);
+    return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(p)+offset);
 }
 }
 

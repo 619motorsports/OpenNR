@@ -13,10 +13,10 @@ void __cdecl initialize_streaming_profile_00452f00() {
     nr2003::core::construct_profile_005cfd02(&profile->value, nullptr, 10,
         streaming_profile_section_00733578, streaming_profile_key_00733568, streaming_profile_description_00733528, 2, 2);
     const auto initial = *static_cast<volatile std::uint8_t*>(sound_dispatch_enabled_00732a3a);
-    static_cast<std::uint8_t* volatile&>(profile->destination) = sound_dispatch_enabled_00732a3a;
+    static_cast<volatile decltype(profile->destination)&>(profile->destination) = sound_dispatch_enabled_00732a3a;
     static_cast<volatile std::uint8_t&>(profile->default_value) = initial;
     static_cast<volatile std::uint8_t&>(profile->parsed_value) = initial;
-    static_cast<void** volatile&>(profile->value.table) = nr2003::graphics::bool_profile_table_006ed680;
+    static_cast<volatile decltype(profile->value.table)&>(profile->value.table) = nr2003::graphics::bool_profile_table_006ed680;
 }
 
 void __cdecl dispose_streaming_profile_00452f60() {

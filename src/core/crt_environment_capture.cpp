@@ -6,6 +6,66 @@ namespace nr2003::core {
 
 // Main 006D0A6E..006D0B9F. Keep the native cached API targets and scan widths.
 __declspec(noinline) char* __cdecl crt_get_environment_006d0a6e() {
+#ifndef _WIN32
+    auto* const selected = &crt_environment_api_00f9f4c8;
+    const auto mode = *selected;
+    LPWSTR wide = nullptr;
+    LPSTR narrow = nullptr;
+    if (mode == 0) {
+        wide = GetEnvironmentStringsW();
+        if (wide != nullptr) {
+            *selected = 1;
+        } else {
+            narrow = GetEnvironmentStringsA();
+            if (narrow == nullptr) return nullptr;
+            *selected = 2;
+        }
+    }
+    if (wide != nullptr || mode == 1) {
+        if (wide == nullptr) {
+            wide = GetEnvironmentStringsW();
+            if (wide == nullptr) return nullptr;
+        }
+        const WCHAR* cursor = wide;
+        if (*cursor != 0) {
+            do {
+                do { ++cursor; } while (*cursor != 0);
+                ++cursor;
+            } while (*cursor != 0);
+        }
+        const int units = static_cast<int>(cursor - wide) + 1;
+        const int size = WideCharToMultiByte(0, 0, wide, units, nullptr, 0, nullptr, nullptr);
+        char* result = nullptr;
+        if (size > 0) {
+            result = static_cast<char*>(crt_allocate_006c683a(static_cast<std::uint32_t>(size)));
+            if (result != nullptr && WideCharToMultiByte(0, 0, wide, units, result, size, nullptr, nullptr) == 0) {
+                crt_free_006c6751(result);
+                result = nullptr;
+            }
+        }
+        FreeEnvironmentStringsW(wide);
+        return result;
+    }
+    if (narrow != nullptr || mode == 2) {
+        if (narrow == nullptr) {
+            narrow = GetEnvironmentStringsA();
+            if (narrow == nullptr) return nullptr;
+        }
+        const char* cursor = narrow;
+        if (*cursor != 0) {
+            do {
+                do { ++cursor; } while (*cursor != 0);
+                ++cursor;
+            } while (*cursor != 0);
+        }
+        const auto size = static_cast<std::uint32_t>((cursor - narrow) + 1);
+        char* result = static_cast<char*>(crt_allocate_006c683a(size));
+        if (result != nullptr) crt_move_006d3fa0(result, narrow, size);
+        FreeEnvironmentStringsA(narrow);
+        return result;
+    }
+    return nullptr;
+#else
     using Word = std::uint32_t;
     auto* const selected = reinterpret_cast<volatile Word*>(&crt_environment_api_00f9f4c8);
     const Word mode = *selected;
@@ -68,6 +128,7 @@ __declspec(noinline) char* __cdecl crt_get_environment_006d0a6e() {
         return reinterpret_cast<char*>(result);
     }
     return nullptr;
+#endif
 }
 
 }

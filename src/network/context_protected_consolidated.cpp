@@ -112,6 +112,9 @@ namespace nr2003::network {
 // Main 004F6A80, 168 bytes. Read the backing home after the initial pool stores.
 __declspec(noinline) std::uint32_t __fastcall initialize_protected_pool_004f6a80(
     ProtectedPool* pool,void*,void* backing_ptr,std::int32_t size,std::int32_t bucket_count) {
+#ifndef _WIN32
+    return lp64_protected_pool::init(pool, backing_ptr, size, bucket_count, 4);
+#else
     using U=std::uint32_t;
     const U bytes=static_cast<U>(size);
     const U buckets=static_cast<U>(bucket_count);
@@ -163,6 +166,7 @@ __declspec(noinline) std::uint32_t __fastcall initialize_protected_pool_004f6a80
         if(index==limit)index=0;
     }
     return end;
+#endif
 }
 
 }
@@ -193,7 +197,17 @@ void __cdecl initialize_protected_context_startup_005c2050() {
 #pragma optimize("", off)
 namespace nr2003::network {
 // Main 00425E80, 88 bytes. Retain ordered DWORD and byte XOR copies.
-__declspec(noinline) void* __fastcall xor_bytes_00425e80(void*,void*,void*,const void*,const void*,std::uint32_t) {
+__declspec(noinline) void* __fastcall xor_bytes_00425e80(void*,void*,void* out_arg,const void* left_arg,const void* right_arg,std::uint32_t count_arg) {
+#ifndef _WIN32
+    auto* out = static_cast<std::uint8_t*>(out_arg);
+    const auto* left = static_cast<const std::uint8_t*>(left_arg);
+    const auto* right = static_cast<const std::uint8_t*>(right_arg);
+    for (std::uint32_t i = 0; i < count_arg; ++i) {
+        out[i] = static_cast<std::uint8_t>(left[i] ^ right[i]);
+    }
+    return out + count_arg;
+#else
+    (void)out_arg; (void)left_arg; (void)right_arg; (void)count_arg;
     auto* homes=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
     volatile auto right=homes[2];
     volatile auto left=homes[1];
@@ -221,6 +235,7 @@ __declspec(noinline) void* __fastcall xor_bytes_00425e80(void*,void*,void*,const
         remaining=remaining-1u;
     }
     return reinterpret_cast<void*>(output);
+#endif
 }
 }
 #pragma runtime_checks("", restore)

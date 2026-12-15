@@ -21,7 +21,12 @@ void release(U address) {
 
 // The final insertion overwrites the actual incoming cell word.
 __declspec(noinline) void* __fastcall return_background_double_cell_0040c120(
-    network::ProtectedPool* pool, void*, std::uint32_t*) {
+    network::ProtectedPool* pool, void*, std::uint32_t* cell_arg) {
+#ifndef _WIN32
+    network::lp64_protected_pool::free_cell(pool, cell_arg);
+    return nullptr;
+#else
+    (void)cell_arg;
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
     U selected = 0, index = 0, offset = 0;
     std::int32_t minimum = 0x300;
@@ -63,6 +68,7 @@ __declspec(noinline) void* __fastcall return_background_double_cell_0040c120(
     const auto result = home[0];
     release(result);
     return reinterpret_cast<void*>(result);
+#endif
 }
 }
 #pragma optimize("", on)

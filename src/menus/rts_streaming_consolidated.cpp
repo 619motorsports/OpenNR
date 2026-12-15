@@ -58,15 +58,15 @@ void __cdecl bind_stream_source_pool_10013b80() {
 
 void* __cdecl allocate_stream_source_10013c40(std::uint32_t) {
     auto pool = stream_source_pool_1004ea50;
-    auto first = *pool;
-    if (first) *pool = stream_field<void*>(first, 0);
+    void* first = stream_field<void*>(pool, 0);
+    if (first) stream_field<void*>(pool, 0) = static_cast<void*>(stream_field<void*>(first, 0));
     return first;
 }
 
 void __cdecl free_stream_source_10013c60(void* object, std::uint32_t) {
     auto pool = stream_source_pool_1004ea50;
-    auto previous = *pool;
-    *pool = object;
+    void* previous = stream_field<void*>(pool, 0);
+    stream_field<void*>(pool, 0) = object;
     stream_field<void*>(object, 0) = previous;
 }
 
@@ -195,15 +195,15 @@ void __fastcall destroy_stream_source_10013c20(void* object) {
 }
 
 void __fastcall close_stream_source_10014490(void* object) {
-    auto file = stream_field<void*>(object, 0x24);
+    void* file = stream_field<void*>(object, 0x24);
     stream_field<std::uint8_t>(object, 0x9d5) = 1;
     if (file) {
         nr::physics::rts_profile_close_file_10005bf0(file);
         stream_field<void*>(object, 0x24) = nullptr;
     }
-    auto buffer = stream_field<void*>(object, 0x14);
+    void* buffer = stream_field<void*>(object, 0x14);
     if (buffer && !stream_field<std::uint8_t>(object, 0x9d4)) {
-        auto reference = stream_field<void*>(object, 0x9c5);
+        void* reference = stream_field<void*>(object, 0x9c5);
         if (reference) {
             stream_method<void (__thiscall*)(void*)>(reference, 3)(reference);
             stream_method<void (__thiscall*)(void*)>(reference, 1)(reference);
@@ -236,7 +236,7 @@ void* __fastcall clone_stream_source_100142e0(void* object) {
     if (result) {
         auto block = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(object) + 0x31);
         stream_method<void (__thiscall*)(void*, const void*)>(result, 17)(result, block);
-        auto callback = stream_field<void*>(object, 0x9c1);
+        void* callback = stream_field<void*>(object, 0x9c1);
         stream_method<void (__thiscall*)(void*, void*)>(result, 18)(result, callback);
     }
     if (!result) return nullptr;
@@ -268,7 +268,7 @@ void __fastcall release_stream_buffer_ref_10013410(void* object) {
     auto references = stream_field<std::uint32_t>(object, 4) - 1;
     stream_field<std::uint32_t>(object, 4) = references;
     if (static_cast<std::int32_t>(references) <= 0) {
-        auto buffer = stream_field<void*>(object, 8);
+        void* buffer = stream_field<void*>(object, 8);
         if (buffer) nr::physics::rts_memory_free_1000c5b0(buffer);
         nr::physics::rts_memory_free_1000c5b0(object);
     }
@@ -282,7 +282,7 @@ void __fastcall mark_stream_buffer_ref_10013460(void* object) {
     stream_field<std::uint8_t>(object, 0xc) = 1;
 }
 void* __fastcall retain_stream_buffer_10014420(void* object) {
-    auto reference = stream_field<void*>(object, 0x9c5);
+    void* reference = stream_field<void*>(object, 0x9c5);
     if (reference) stream_method<void (__thiscall*)(void*)>(reference, 0)(reference);
     return reference;
 }
@@ -296,7 +296,7 @@ using SegmentCallback = std::uint8_t (__thiscall*)(void*, void*, const char*, st
 
 std::uint8_t __fastcall advance_stream_segment_10013c70(void* object) {
     auto index = stream_field<std::uint32_t>(object, 0x28) + 1;
-    auto callback = stream_field<void*>(object, 0x9c1);
+    void* callback = stream_field<void*>(object, 0x9c1);
     stream_field<std::uint32_t>(object, 0x28) = index;
     if (callback && static_cast<std::int32_t>(index) <
         static_cast<std::int32_t>(stream_field<std::uint32_t>(object, 0x31))) {
@@ -316,7 +316,7 @@ void __fastcall prepare_stream_segments_10013cc0(void* object) {
     auto count = stream_field<std::uint32_t>(object, 0x31);
     stream_field<std::uint32_t>(object, 0x2d) = 0;
     for (std::uint32_t index = 0; static_cast<std::int32_t>(index) < static_cast<std::int32_t>(count); ++index) {
-        auto callback = stream_field<void*>(object, 0x9c1);
+        void* callback = stream_field<void*>(object, 0x9c1);
         auto token = stream_field<std::uint32_t>(object, 0x435 + index * 4);
         auto name = reinterpret_cast<const char*>(reinterpret_cast<std::uintptr_t>(object) + 0x35 + (index << 6));
         if (stream_method<SegmentCallback>(callback, 0)(callback, object, name, token)) {
@@ -331,7 +331,7 @@ void __fastcall prepare_stream_segments_10013cc0(void* object) {
         count = stream_field<std::uint32_t>(object, 0x31);
     }
     auto total = stream_field<std::uint32_t>(object, 0x2d);
-    auto callback = stream_field<void*>(object, 0x9c1);
+    void* callback = stream_field<void*>(object, 0x9c1);
     auto token = stream_field<std::uint32_t>(object, 0x475);
     auto notify = stream_method<void (__thiscall*)(void*, std::uint32_t, std::uint32_t)>(callback, 2);
     stream_field<std::uint8_t>(object, 0x2c) = 1;
@@ -350,13 +350,13 @@ void __fastcall read_stream_segment_10013d90(void* object, void*, void* output, 
     auto consumed = stream_field<std::uint32_t>(object, 0x1c);
     auto remaining = stream_field<std::uint32_t>(object, 0x18) - consumed;
     if (bytes <= remaining) {
-        auto file = stream_field<void*>(object, 0x24);
+        void* file = stream_field<void*>(object, 0x24);
         if (nr::physics::rts_profile_read_file_10006680(file, output, bytes) != 1)
             zero_stream_bytes(output, bytes);
         stream_field<std::uint32_t>(object, 0x1c) = stream_field<std::uint32_t>(object, 0x1c) + bytes;
         return;
     }
-    auto file = stream_field<void*>(object, 0x24);
+    void* file = stream_field<void*>(object, 0x24);
     if (nr::physics::rts_profile_read_file_10006680(file, output, remaining)) {
         auto offset = stream_field<std::uint32_t>(object, 0x20);
         auto tail = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(output) + remaining);
@@ -438,7 +438,7 @@ void __fastcall pump_stream_source_10013e50(void* object, void*, std::uint32_t b
         if (stream_field<std::uint8_t>(object, 0x9c9) != 0) {
             stream_field<std::uint32_t>(object, 0x9ca) =
                 stream_field<std::uint32_t>(object, 0x9ca) + 1;
-            if (auto* file = stream_field<void*>(object, 0x24))
+            if (void* file = stream_field<void*>(object, 0x24))
                 rts_profile_close_file_10005bf0(file);
             stream_field<std::uint32_t>(object, 0xc) = 0;
             stream_field<void*>(object, 0x24) = nullptr;
@@ -448,7 +448,7 @@ void __fastcall pump_stream_source_10013e50(void* object, void*, std::uint32_t b
             stream_field<std::uint32_t>(object, 0x20) = 0;
             stream_field<std::uint32_t>(object, 0x28) = 0xffffffffu;
             advance_stream_segment_10013c70(object);
-            if (auto* file = stream_field<void*>(object, 0x24))
+            if (void* file = stream_field<void*>(object, 0x24))
                 seek_stream_file_10006900(file, stream_field<std::uint32_t>(object, 0x20));
             stream_field<std::uint8_t>(object, 0x9c9) = 0;
             stream_field<std::uint8_t>(object, 0x9d3) = 1;
@@ -486,7 +486,7 @@ void __fastcall pump_stream_source_10013e50(void* object, void*, std::uint32_t b
                         stream_field<std::uint32_t>(object, 0x20) +
                         stream_field<std::uint32_t>(object, 0x1c);
                     if (seek_stream_file_10006900(stream_field<void*>(object, 0x24), seek_offset)) {
-                        auto* base = static_cast<std::uint8_t*>(stream_field<void*>(object, 0x14));
+                        auto* base = static_cast<std::uint8_t*>(static_cast<void*>(stream_field<void*>(object, 0x14)));
                         if (read_pos > write_pos) {
                             read_stream_segment_10013d90(object, nullptr, base + write_pos, available);
                             write_pos += available;
@@ -506,7 +506,7 @@ void __fastcall pump_stream_source_10013e50(void* object, void*, std::uint32_t b
                 }
                 if (!segment_done)
                     break;
-                if (auto* file = stream_field<void*>(object, 0x24)) {
+                if (void* file = stream_field<void*>(object, 0x24)) {
                     rts_profile_close_file_10005bf0(file);
                     stream_field<void*>(object, 0x24) = nullptr;
                 }
@@ -518,7 +518,7 @@ void __fastcall pump_stream_source_10013e50(void* object, void*, std::uint32_t b
         stream_field<std::uint32_t>(object, 0x10) = write_pos;
     }
     if (stream_field<std::uint8_t>(object, 0x9d6) != 0) {
-        if (auto* callback = stream_field<void*>(object, 0x9c1)) {
+        if (void* callback = stream_field<void*>(object, 0x9c1)) {
             stream_method<void (__thiscall*)(void*)>(callback, 3)(callback);
             stream_field<std::uint8_t>(object, 0x9d6) = 0;
         }
@@ -549,7 +549,7 @@ std::uint32_t __fastcall read_stream_source_10014150(
     const auto read_pos = stream_field<std::uint32_t>(object, 0xc);
     const auto write_pos = stream_field<std::uint32_t>(object, 0x10);
     const auto ring_size = stream_field<std::uint32_t>(object, 0x8);
-    const auto* base = static_cast<const std::uint8_t*>(stream_field<void*>(object, 0x14));
+    const auto* base = static_cast<const std::uint8_t*>(static_cast<void*>(stream_field<void*>(object, 0x14)));
     std::uint32_t available = (read_pos <= write_pos)
         ? (write_pos - read_pos)
         : (ring_size - read_pos + write_pos);

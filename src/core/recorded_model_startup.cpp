@@ -11,11 +11,20 @@
 
 namespace nr2003::core {
 using integer_lifecycle_detail::word;
+using integer_lifecycle_detail::load_cell;
+using integer_lifecycle_detail::store_cell;
 using U=std::uint32_t;
 
 // Main 005AAAE0, 239 bytes. Keep fresh pool reads around each linked-cell update.
 void __cdecl initialize_recorded_double_pool_005aaae0() {
     if (network::protected_double_ready_00f7212b!=0) return;
+#ifndef _WIN32
+    network::lp64_protected_pool::init(&network::protected_double_pool_00f6f108,
+        network::protected_double_storage_00f6f118, 0x1800, 5, 8);
+    network::protected_double_ready_00f7212b=1;
+    for (U index=0;index<2;++index)
+        word(network::protected_double_mask_00f72120,index*4u)=static_cast<U>(rdtsc_005cfcfc());
+#else
     auto* pool=&network::protected_double_pool_00f6f108;
     word(pool)=8;
     word<void*>(pool,8)=network::protected_double_storage_00f6f118;
@@ -52,67 +61,69 @@ void __cdecl initialize_recorded_double_pool_005aaae0() {
     network::protected_double_ready_00f7212b=1;
     for (U index=0;index<2;++index)
         word(network::protected_double_mask_00f72120,index*4u)=static_cast<U>(rdtsc_005cfcfc());
+#endif
 }
 
 // Main 005AA920, 439 bytes. The first protected check uses the native inline XOR.
 void* __fastcall initialize_recorded_model_base_005aa920(void* object) {
     word(object,8)=0;
     word(object,4)=0;
-    auto* record=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x4b0);
+    auto* obj_bytes=static_cast<std::uint8_t*>(object);
+    auto* record=obj_bytes+0x4b0;
     if (network::protected_pool_ready_00f7212a==0) {
         network::initialize_protected_pool_004f6a80(&network::protected_pool_00f6eafc,nullptr,network::protected_pool_storage_00f70918,0x1800,5);
         network::protected_pool_ready_00f7212a=1;
         network::refill_key_004f68c0(record,nullptr,&network::protected_mask_00f72118,4);
     }
-    word<U*>(record,8)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-    word<U*>(record)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-    word<U*>(record,4)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-    auto* key=word<U*>(record,8);
+    store_cell(record,8,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+    store_cell(record,0,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+    store_cell(record,4,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+    auto* key=load_cell(record,8);
     word(key)=static_cast<U>(rdtsc_005cfcfc());
-    key=word<U*>(record,8);
-    auto* encoded=word<U*>(record);
+    key=load_cell(record,8);
+    auto* encoded=load_cell(record,0);
     word(encoded)=word<U>(key);
-    encoded=word<U*>(record);
-    auto* checked=word<U*>(record,4);
+    encoded=load_cell(record,0);
+    auto* checked=load_cell(record,4);
     const U mask=*static_cast<volatile U*>(&network::protected_mask_00f72118);
     const U value=word<U>(encoded);
     word(checked)=value^mask;
-    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(nr::platform::ptr_to_u32(record)+12),0x20);
+    network::initialize_protected_lock_005f5870(record+12,0x20);
 
-    record=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x4e0);
+    record=obj_bytes+0x4e0;
     if (network::protected_pool_ready_00f7212a==0) {
         network::initialize_protected_pool_004f6a80(&network::protected_pool_00f6eafc,nullptr,network::protected_pool_storage_00f70918,0x1800,5);
         network::protected_pool_ready_00f7212a=1;
         network::refill_key_004f68c0(record,nullptr,&network::protected_mask_00f72118,4);
     }
-    word<U*>(record,8)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-    word<U*>(record)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-    word<U*>(record,4)=network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc);
-    key=word<U*>(record,8);
+    store_cell(record,8,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+    store_cell(record,0,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+    store_cell(record,4,network::allocate_protected_cell_004f6900(&network::protected_pool_00f6eafc));
+    key=load_cell(record,8);
     word(key)=static_cast<U>(rdtsc_005cfcfc());
-    key=word<U*>(record,8);
-    encoded=word<U*>(record);
+    key=load_cell(record,8);
+    encoded=load_cell(record,0);
     word(encoded)=word<U>(key);
-    encoded=word<U*>(record);
-    checked=word<U*>(record,4);
+    encoded=load_cell(record,0);
+    checked=load_cell(record,4);
     network::xor_bytes_00425e80(record,nullptr,checked,encoded,&network::protected_mask_00f72118,4);
-    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(nr::platform::ptr_to_u32(record)+12),0x20);
+    network::initialize_protected_lock_005f5870(record+12,0x20);
 
-    record=reinterpret_cast<void*>(nr::platform::ptr_to_u32(object)+0x518);
+    record=obj_bytes+0x518;
     initialize_recorded_double_pool_005aaae0();
-    word<U*>(record,8)=allocate_background_double_cell_0040c090(&network::protected_double_pool_00f6f108);
-    word<U*>(record)=allocate_background_double_cell_0040c090(&network::protected_double_pool_00f6f108);
-    word<U*>(record,4)=allocate_background_double_cell_0040c090(&network::protected_double_pool_00f6f108);
-    key=word<U*>(record,8);
+    store_cell(record,8,allocate_background_double_cell_0040c090(&network::protected_double_pool_00f6f108));
+    store_cell(record,0,allocate_background_double_cell_0040c090(&network::protected_double_pool_00f6f108));
+    store_cell(record,4,allocate_background_double_cell_0040c090(&network::protected_double_pool_00f6f108));
+    key=load_cell(record,8);
     network::fill_double_cycles_0040c050(key,8);
-    key=word<U*>(record,8);
-    encoded=word<U*>(record);
+    key=load_cell(record,8);
+    encoded=load_cell(record,0);
     word(encoded)=word<U>(key);
     word(encoded,4)=word<U>(key,4);
-    encoded=word<U*>(record);
-    checked=word<U*>(record,4);
+    encoded=load_cell(record,0);
+    checked=load_cell(record,4);
     read_protected_words_0040e980(checked,encoded,network::protected_double_mask_00f72120,8);
-    network::initialize_protected_lock_005f5870(reinterpret_cast<void*>(nr::platform::ptr_to_u32(record)+12),0x20);
+    network::initialize_protected_lock_005f5870(record+12,0x20);
     word(object)=nr::platform::ptr_to_u32(recorded_base_table_006f5dec);
     return object;
 }

@@ -1,5 +1,6 @@
 #include "../core/scope_exit.h"
 #include "../platform/msvc_alias.h"
+#include "../platform/ptr32.h"
 #include "game_server_view_selection.h"
 #include "menus/audio_backend_two.h"
 #include <cstddef>
@@ -106,6 +107,12 @@ const std::uint16_t* volatile game_view_chat_prefix_00755750 = chat_prefix_00755
 namespace nr2003::menus {
 // Main 006C5C1A / Server 006C572A, 29 bytes each.
 std::uint32_t __cdecl lap_crt_wide_length_006c5c1a(std::uint32_t start) {
+#ifndef _WIN32
+    const auto* cursor = nr::platform::u32_to_ptr<const volatile std::uint16_t>(start);
+    std::uint32_t count = 0;
+    while (cursor[count] != 0) ++count;
+    return count;
+#else
     std::uint32_t cursor = start;
     std::uint16_t word;
     do {
@@ -116,6 +123,7 @@ std::uint32_t __cdecl lap_crt_wide_length_006c5c1a(std::uint32_t start) {
     // The wrapped byte difference is even, so signed division matches SAR.
     const auto bytes = static_cast<std::int32_t>(cursor - start);
     return static_cast<std::uint32_t>(bytes / 2 - 1);
+#endif
 }
 }
 

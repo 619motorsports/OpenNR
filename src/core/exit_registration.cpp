@@ -10,22 +10,22 @@ ExitFunction __cdecl append_exit_006c4ec2(ExitFunction function) {
     lock_exit_array_006c7ba4();
     const auto capacity = crt_heap_size_006cc3be(exit_functions_00fafcb0);
     const auto needed = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(exit_next_00fafcac)
-        - reinterpret_cast<std::uintptr_t>(exit_functions_00fafcb0) + 4);
+        - reinterpret_cast<std::uintptr_t>(exit_functions_00fafcb0) + sizeof(ExitFunction));
     if (capacity < needed) {
-        const auto expanded_size = crt_heap_size_006cc3be(exit_functions_00fafcb0) + 16;
+        const auto expanded_size = crt_heap_size_006cc3be(exit_functions_00fafcb0) + static_cast<std::uint32_t>(4u * sizeof(ExitFunction));
         auto* expanded = static_cast<ExitFunction*>(crt_reallocate_006cc08f(exit_functions_00fafcb0, expanded_size));
         if (expanded == nullptr) {
             unlock_exit_array_006c7bad();
             return nullptr;
         }
-        const auto difference = static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(exit_next_00fafcac)
+        const auto difference = static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(exit_next_00fafcac)
             - reinterpret_cast<std::uintptr_t>(exit_functions_00fafcb0));
         exit_functions_00fafcb0 = expanded;
-        const auto offset = static_cast<std::uint32_t>(difference >> 2) * 4;
-        exit_next_00fafcac = reinterpret_cast<ExitFunction*>(reinterpret_cast<std::uintptr_t>(expanded) + offset);
+        const auto count = static_cast<std::size_t>(difference / static_cast<std::intptr_t>(sizeof(ExitFunction)));
+        exit_next_00fafcac = expanded + count;
     }
     *exit_next_00fafcac = function;
-    exit_next_00fafcac = reinterpret_cast<ExitFunction*>(reinterpret_cast<std::uintptr_t>(exit_next_00fafcac) + 4);
+    exit_next_00fafcac = exit_next_00fafcac + 1;
     unlock_exit_array_006c7bad();
     return function;
 }

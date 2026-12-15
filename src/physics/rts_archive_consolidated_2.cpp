@@ -10,12 +10,12 @@ using archive_detail::field;
 using archive_detail::add;
 namespace {
 void* lower_bound(void* cache, void* temporary) {
-    auto* node = field<void*>(cache, 0x28);
+    void* node = field<void*>(cache, 0x28);
     void* candidate = nullptr;
     if (node) {
         const auto key = field<std::uint32_t>(temporary);
         do {
-            auto* entry = field<void*>(node, 0x10);
+            void* entry = field<void*>(node, 0x10);
             if (field<std::uint32_t>(entry) < key) node = field<void*>(node, 12);
             else { candidate = node; node = field<void*>(node, 8); }
         } while (node);
@@ -33,7 +33,7 @@ void __thiscall RtsArchiveCacheOpaque::remove_10003540(void* key) {
     auto* node = lower_bound(this, temporary);
     if (node != add(this, 0x20)) {
         const auto count = field<std::uint32_t>(this, 0x1c);
-        auto* entry = field<void*>(node, 0x10);
+        void* entry = field<void*>(node, 0x10);
         if (count) {
             rts_profile_next_node_100024c0(node);
             field<std::uint32_t>(this, 0x1c) = field<std::uint32_t>(this, 0x1c) - 1;
@@ -53,8 +53,8 @@ void __thiscall RtsArchiveCacheOpaque::remove_10003540(void* key) {
             }
             rts_memory_free_1000c5b0(node);
         }
-        auto* next = field<void*>(entry, 0x10);
-        auto* previous = field<void*>(entry, 12);
+        void* next = field<void*>(entry, 0x10);
+        void* previous = field<void*>(entry, 12);
         field<void*>(next, 12) = previous;
         field<void*>(previous, 0x10) = next;
         reinterpret_cast<RtsArchiveCacheEntryOpaque*>(entry)->destroy_10003480();
@@ -94,19 +94,19 @@ __declspec(noinline) std::uint32_t __thiscall RtsArchiveCacheOpaque::activate_10
         entry = field<void*>(node, 0x10);
         key_word = entry;
     }
-    auto* next = field<void*>(entry, 0x10);
+    void* next = field<void*>(entry, 0x10);
     if (next) {
-        auto* previous = field<void*>(entry, 12);
+        void* previous = field<void*>(entry, 12);
         field<void*>(next, 12) = previous;
         entry = key_word;
     }
-    auto* previous = field<void*>(entry, 12);
+    void* previous = field<void*>(entry, 12);
     if (previous) {
-        auto* late_next = field<void*>(entry, 0x10);
+        void* late_next = field<void*>(entry, 0x10);
         field<void*>(previous, 0x10) = late_next;
         entry = key_word;
     }
-    auto* tail = field<void*>(this, 12);
+    void* tail = field<void*>(this, 12);
     field<void*>(entry, 12) = tail;
     entry = key_word;
     field<void*>(entry, 0x10) = this;
@@ -143,7 +143,7 @@ std::uint32_t __cdecl rts_archive_key_equal_1000ab80(void* volatile first, void*
     auto remaining = field<std::uint32_t>(left);
     const auto right_size = field<std::uint32_t>(right);
     if (remaining != right_size) return result_byte(left, false);
-    auto* buffer = field<void*>(left, 4);
+    void* buffer = field<void*>(left, 4);
     void* left_text = nullptr;
     if (buffer != nullptr) {
         field<std::uint8_t>(buffer, remaining + 8u) = 0;
@@ -172,14 +172,14 @@ std::uint32_t __cdecl rts_archive_key_equal_1000ab80(void* volatile first, void*
 std::uint32_t __cdecl rts_archive_key_less_1000adf0(void* volatile first, void* volatile second) {
     IncomingKeys incoming{first, second};
     auto* left = *reinterpret_cast<void* volatile*>(&first);
-    auto* left_buffer = field<void*>(left, 4);
+    void* left_buffer = field<void*>(left, 4);
     if (left_buffer != nullptr) {
         const auto left_size = field<std::uint32_t>(left);
         auto* left_text = add(left_buffer, 8);
         field<std::uint8_t>(left_buffer, left_size + 8u) = 0;
         if (left_text != nullptr) {
             auto* right = *reinterpret_cast<void* volatile*>(&second);
-            auto* right_buffer = field<void*>(right, 4);
+            void* right_buffer = field<void*>(right, 4);
             if (right_buffer == nullptr) return result_byte(left_text, false);
             const auto right_size = field<std::uint32_t>(right);
             auto* right_text = add(right_buffer, 8);
@@ -203,7 +203,7 @@ std::uint32_t __cdecl rts_archive_key_less_1000adf0(void* volatile first, void* 
         }
     }
     auto* right = *reinterpret_cast<void* volatile*>(&second);
-    auto* buffer = field<void*>(right, 4);
+    void* buffer = field<void*>(right, 4);
     if (buffer == nullptr) return 0;
     const auto size = field<std::uint32_t>(right);
     auto* text = add(buffer, 8);
@@ -253,7 +253,7 @@ void* RtsArchiveManagerOpaque::find_name_10009dc0(std::uint32_t drive, const cha
             if (field<std::uint32_t>(slot, 4) != drive) continue;
 
             if (field<std::uint32_t>(slot, 28) != dir_len) continue;
-            auto* slot_dir_buf = field<void*>(slot, 32);
+            void* slot_dir_buf = field<void*>(slot, 32);
             if (!slot_dir_buf) continue;
             const auto* slot_dir = reinterpret_cast<const std::uint8_t*>(add(slot_dir_buf, 8));
             bool match = true;
@@ -266,7 +266,7 @@ void* RtsArchiveManagerOpaque::find_name_10009dc0(std::uint32_t drive, const cha
             if (!match) continue;
 
             if (field<std::uint32_t>(slot, 36) != name_len) continue;
-            auto* slot_name_buf = field<void*>(slot, 40);
+            void* slot_name_buf = field<void*>(slot, 40);
             if (!slot_name_buf) continue;
             const auto* slot_name = reinterpret_cast<const std::uint8_t*>(add(slot_name_buf, 8));
             for (std::uint32_t i = 0; i < name_len; ++i) {
@@ -301,7 +301,7 @@ void* RtsArchiveManagerOpaque::find_name_10009dc0(std::uint32_t drive, const cha
         bool dir_equal = false;
         const auto slot_dir_len = field<std::uint32_t>(slot, 28);
         if (slot_dir_len == dir_key.len) {
-            auto* slot_buf = field<void*>(slot, 32);
+            void* slot_buf = field<void*>(slot, 32);
             char* left = nullptr;
             if (slot_buf != nullptr) {
                 field<std::uint8_t>(slot_buf, slot_dir_len + 8u) = 0;
@@ -351,13 +351,13 @@ void RtsArchiveManagerOpaque::release_file_10009c60(void* file) {
         field<void*>(record, 0x0c) = nullptr;
     }
     if (rts_archive_log_enabled_10007a50() != 0) {
-        if (auto* log_file = field<void*>(record, 0x10)) {
+        if (void* log_file = field<void*>(record, 0x10)) {
             rts_archive_log_text_10009270(log_file, rts_archive_log_contents_1002b460);
             void* node = nullptr;
             key(add(record, 0x28))->tree_begin_1000a580(&node);
             auto* end = add(record, 0x2c);
             while (node != end) {
-                auto* buf = field<void*>(node, 0x14);
+                void* buf = field<void*>(node, 0x14);
                 char* text = nullptr;
                 if (buf != nullptr) {
                     text = static_cast<char*>(add(buf, 8));
@@ -375,7 +375,7 @@ void RtsArchiveManagerOpaque::release_file_10009c60(void* file) {
     field<void*>(record, 0x1c) = nullptr;
 
     field<std::uint32_t>(record, 0x20) = 0;
-    auto* name_buf = field<void*>(record, 0x24);
+    void* name_buf = field<void*>(record, 0x24);
     if (name_buf != nullptr) {
         const auto refs = field<std::uint32_t>(name_buf) - 1;
         field<std::uint32_t>(name_buf) = refs;

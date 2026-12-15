@@ -18,7 +18,7 @@ namespace nr2003::physics {
 using U=std::uint32_t;
 namespace {
 volatile U& word(void* p,U offset=0) {
-    return *reinterpret_cast<volatile U*>(nr::platform::ptr_to_u32(p)+offset);
+    return *reinterpret_cast<volatile U*>(reinterpret_cast<std::uintptr_t>(p)+offset);
 }
 using Delete=void* (__fastcall*)(void*,void*,U);
 }

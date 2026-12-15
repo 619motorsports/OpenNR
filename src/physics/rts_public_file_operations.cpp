@@ -59,25 +59,41 @@ __forceinline std::int32_t filename_digit(std::int32_t character) {
     if (static_cast<const volatile std::int32_t&>(rts_profile_multibyte_width_1002c83c) > 1)
         return rts_isctype(character, 4);
     const auto* table = static_cast<std::uint16_t* volatile&>(rts_profile_character_pointer_1002c630);
+#ifndef _WIN32
+    const auto address = reinterpret_cast<std::uintptr_t>(table) + static_cast<std::intptr_t>(character) * 2;
+    return *reinterpret_cast<const volatile std::uint8_t*>(address) & 4;
+#else
     const auto address = nr::physics::rts_ptr_to_u32(table) + 2u * static_cast<Word>(character);
     return *reinterpret_cast<const volatile std::uint8_t*>(address) & 4;
+#endif
 }
 
 } // namespace
 
 // 10005CE0, fileRename. The raw provider receives the same cdecl homes.
-Word __cdecl rts_file_rename_10005ce0(Word, Word) {
+Word __cdecl rts_file_rename_10005ce0(Word source, Word destination) {
+#ifndef _WIN32
+    volatile Word homes[2] = {source, destination};
+#else
+    (void)source;
+    (void)destination;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
-        const auto destination = homes[1];
-        NR_RTS_MUSTTAIL return rts_directory_raw_10005670(homes[0], destination);
+        const auto dst = homes[1];
+        NR_RTS_MUSTTAIL return rts_directory_raw_10005670(homes[0], dst);
     }
     return dispatch_file_operation_enabled() ? dispatch_file_operation<8, 2>(homes) : 0;
 }
 
 // 10005D60, fileDelete.
-Word __cdecl rts_file_delete_10005d60(Word) {
+Word __cdecl rts_file_delete_10005d60(Word path) {
+#ifndef _WIN32
+    volatile Word homes[1] = {path};
+#else
+    (void)path;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         NR_RTS_MUSTTAIL return rts_directory_raw_10005690(homes[0]);
     }
@@ -85,8 +101,14 @@ Word __cdecl rts_file_delete_10005d60(Word) {
 }
 
 // RTS 10005EF0 and 10005FF0.
-Word __cdecl rts_file_find_first_10005ef0(Word, Word) {
+Word __cdecl rts_file_find_first_10005ef0(Word output, Word pattern_arg) {
+#ifndef _WIN32
+    volatile Word homes[2] = {output, pattern_arg};
+#else
+    (void)output;
+    (void)pattern_arg;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         const auto pattern = homes[1];
         NR_RTS_MUSTTAIL return rts_directory_raw_100056b0(homes[0], pattern);
@@ -94,8 +116,13 @@ Word __cdecl rts_file_find_first_10005ef0(Word, Word) {
     return dispatch_file_operation_enabled() ? dispatch_file_operation<10, 2>(homes) : 0;
 }
 
-Word __cdecl rts_file_find_next_10005ff0(Word) {
+Word __cdecl rts_file_find_next_10005ff0(Word output) {
+#ifndef _WIN32
+    volatile Word homes[1] = {output};
+#else
+    (void)output;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         NR_RTS_MUSTTAIL return rts_directory_raw_10005830(homes[0]);
     }
@@ -103,8 +130,13 @@ Word __cdecl rts_file_find_next_10005ff0(Word) {
 }
 
 // 100061B0, fileMkDir.
-Word __cdecl rts_file_mkdir_100061b0(Word) {
+Word __cdecl rts_file_mkdir_100061b0(Word path) {
+#ifndef _WIN32
+    volatile Word homes[1] = {path};
+#else
+    (void)path;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         NR_RTS_MUSTTAIL return rts_directory_raw_100058a0(homes[0]);
     }
@@ -112,8 +144,14 @@ Word __cdecl rts_file_mkdir_100061b0(Word) {
 }
 
 // 10006220, fileRenameDir. Both routes reuse the fileRename operation.
-Word __cdecl rts_file_rename_dir_10006220(Word, Word) {
+Word __cdecl rts_file_rename_dir_10006220(Word source, Word destination_arg) {
+#ifndef _WIN32
+    volatile Word homes[2] = {source, destination_arg};
+#else
+    (void)source;
+    (void)destination_arg;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         const auto destination = homes[1];
         NR_RTS_MUSTTAIL return rts_directory_raw_10005670(homes[0], destination);
@@ -122,8 +160,13 @@ Word __cdecl rts_file_rename_dir_10006220(Word, Word) {
 }
 
 // 10006250, fileDeleteDir. The provider removes files and subdirectories.
-Word __cdecl rts_file_delete_dir_10006250(Word) {
+Word __cdecl rts_file_delete_dir_10006250(Word path) {
+#ifndef _WIN32
+    volatile Word homes[1] = {path};
+#else
+    (void)path;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         NR_RTS_MUSTTAIL return rts_directory_raw_100058c0(homes[0]);
     }
@@ -142,8 +185,14 @@ Word __cdecl rts_file_read_int8_10006740(void* file, signed char* output) {
 
 // 10006880, fileSeekFromEnd. Pass the signed distance bits unchanged and
 // keep the full status word returned by the virtual file or dispatcher.
-Word __cdecl rts_file_seek_end_10006880(Word, Word) {
+Word __cdecl rts_file_seek_end_10006880(Word file, Word distance_arg) {
+#ifndef _WIN32
+    volatile Word homes[2] = {file, distance_arg};
+#else
+    (void)file;
+    (void)distance_arg;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         const auto distance = homes[1];
         NR_RTS_MUSTTAIL return rts_directory_raw_10005ae0(homes[0], distance);
@@ -178,17 +227,32 @@ Word __cdecl rts_file_name_is_valid_10006b10(const char* name) {
 }
 
 // RTS 10007EE0. The direct path forwards the original argument.
-std::int32_t __cdecl rts_memory_change_directory_10007ee0(const char*) {
+std::int32_t __cdecl rts_memory_change_directory_10007ee0(const char* path) {
+#ifndef _WIN32
+    if (direct_file_operation()) {
+        return rts_change_directory_direct_10007bb0(path);
+    }
+    volatile Word homes[1] = {nr::physics::rts_ptr_to_u32(path)};
+    return dispatch_file_operation_enabled() ? static_cast<std::int32_t>(dispatch_file_operation<1>(homes)) : 0;
+#else
+    (void)path;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (direct_file_operation()) {
         NR_RTS_MUSTTAIL return rts_change_directory_direct_10007bb0(reinterpret_cast<const char*>(homes[0]));
     }
     return dispatch_file_operation_enabled() ? static_cast<std::int32_t>(dispatch_file_operation<1>(homes)) : 0;
+#endif
 }
 
 // RTS 10008450, 100084D0, and 10008540. These search library entries.
-Word __cdecl rts_archive_find_first_10008450(Word, Word) {
+Word __cdecl rts_archive_find_first_10008450(Word output, Word pattern_arg) {
+#ifndef _WIN32
+    volatile Word homes[2] = {output, pattern_arg};
+#else
+    (void)output;
+    (void)pattern_arg;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         const auto pattern = homes[1];
         NR_RTS_MUSTTAIL return rts_directory_raw_10008360(homes[0], pattern);
@@ -196,8 +260,13 @@ Word __cdecl rts_archive_find_first_10008450(Word, Word) {
     return dispatch_file_operation_enabled() ? dispatch_file_operation<30, 2>(homes) : 0;
 }
 
-Word __cdecl rts_archive_find_next_100084d0(Word) {
+Word __cdecl rts_archive_find_next_100084d0(Word output) {
+#ifndef _WIN32
+    volatile Word homes[1] = {output};
+#else
+    (void)output;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
+#endif
     if (direct_file_operation()) {
         NR_RTS_MUSTTAIL return rts_directory_raw_10008420(homes[0]);
     }

@@ -1,9 +1,14 @@
 #include "rts_profile_heap_startup.h"
+#include <cstring>
 #include <intrin.h>
 
 namespace nr::physics {
 // RTS 1001E930..1001E987, 88 bytes. Read the fill BYTE only for a nonzero count.
-__declspec(noinline) void* __cdecl rts_profile_fill_bytes_1001e930(void*, std::int32_t, std::uint32_t) {
+__declspec(noinline) void* __cdecl rts_profile_fill_bytes_1001e930(void* dest, std::int32_t value, std::uint32_t count) {
+#ifndef _WIN32
+    return std::memset(dest, value, count);
+#else
+    (void)dest; (void)value; (void)count;
     using Word = std::uint32_t;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word remaining = homes[2];
@@ -34,5 +39,6 @@ __declspec(noinline) void* __cdecl rts_profile_fill_bytes_1001e930(void*, std::i
         }
     }
     return reinterpret_cast<void*>(homes[0]);
+#endif
 }
 }

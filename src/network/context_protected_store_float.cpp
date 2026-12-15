@@ -10,7 +10,7 @@
 #pragma runtime_checks("", off)
 #pragma optimize("gt", on)
 namespace nr2003::network {
-__declspec(noinline) double __fastcall store_protected_float_0051c3f0(void* receiver, void*, const float*) {
+__declspec(noinline) double __fastcall store_protected_float_0051c3f0(void* receiver, void*, const float* input_arg) {
     auto* pool = &protected_pool_00f6eafc;
     auto* storage = protected_pool_storage_00f70918;
     auto* mask_word = &protected_mask_00f72118;
@@ -21,6 +21,51 @@ __declspec(noinline) double __fastcall store_protected_float_0051c3f0(void* rece
     constexpr auto enter_lock = lock_protected_005f5890;
     constexpr auto leave_lock = unlock_protected_005f58a0;
     using U = std::uint32_t;
+#ifndef _WIN32
+    auto* lock = static_cast<std::uint8_t*>(receiver) + 12u;
+    enter_lock(lock);
+    auto* encoded = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 4));
+    volatile auto& live_mask = *mask_word;
+    U mask = live_mask;
+    auto* plain = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 0));
+    if ((*encoded ^ mask) != *plain) {
+        U stamp;
+        do {
+            stamp = static_cast<U>(timestamp());
+            fault = stamp;
+        } while (stamp == 0);
+    }
+    if ((static_cast<U>(timestamp()) & 0x3fu) == 0) {
+        *nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 8)) = static_cast<U>(timestamp());
+    }
+    auto* key = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 8));
+    plain = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 0));
+    const U input_value = *reinterpret_cast<const U*>(input_arg);
+    *plain = (*key) ^ input_value;
+    mask = live_mask;
+    encoded = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, 4));
+    *encoded = (*plain) ^ mask;
+    auto relocate_slot = [&](std::size_t off, bool use_refill) {
+        auto* old_cell = nr::platform::u32_to_ptr<U>(client_field<U>(receiver, off));
+        if (!ready_byte) {
+            initialize_protected_pool_004f6a80(pool, nullptr, storage, 0x1800, 5);
+            ready_byte = 1;
+            if (use_refill) refill_key(receiver, nullptr, mask_word, 4);
+            else live_mask = static_cast<U>(timestamp());
+        }
+        const U saved = *old_cell;
+        auto* replacement = allocate_protected_cell_004f6900(pool);
+        free_protected_cell_004f69a0(pool, nullptr, old_cell);
+        *replacement = saved;
+        client_field<U>(receiver, off) = nr::platform::ptr_to_u32(replacement);
+    };
+    if ((static_cast<U>(timestamp()) & 0x3ffu) == 0) relocate_slot(8, true);
+    if ((static_cast<U>(timestamp()) & 0x1ffu) == 0) relocate_slot(0, true);
+    if ((static_cast<U>(timestamp()) & 0x7ffu) == 0) relocate_slot(4, false);
+    leave_lock(lock);
+    return *input_arg;
+#else
+    (void)input_arg;
     auto* home = static_cast<volatile U*>(_AddressOfReturnAddress()) + 1;
     const U self = nr::platform::ptr_to_u32(receiver);
     auto* lock = reinterpret_cast<void*>(self + 12u);
@@ -100,6 +145,7 @@ __declspec(noinline) double __fastcall store_protected_float_0051c3f0(void* rece
     }
     leave_lock(lock);
     return *reinterpret_cast<const volatile float*>(input);
+#endif
 }
 #pragma optimize("", on)
 #pragma runtime_checks("", restore)

@@ -955,6 +955,9 @@ void __cdecl queue_controller_damage_00549be0(std::uint32_t model) {
 
 // Main 0040C090, 140 bytes. Keep fresh bucket reads around each atomic operation.
 std::uint32_t* __fastcall allocate_background_double_cell_0040c090(network::ProtectedPool* input) {
+#ifndef _WIN32
+    return network::lp64_protected_pool::alloc(input);
+#else
     auto* pool = static_cast<volatile network::ProtectedPool*>(input);
     std::uint32_t index = 0;
     std::uint32_t offset = 0;
@@ -983,6 +986,7 @@ std::uint32_t* __fastcall allocate_background_double_cell_0040c090(network::Prot
         offset += 12u;
         if (static_cast<std::int32_t>(index) >= count) return nullptr;
     }
+#endif
 }
 }
 

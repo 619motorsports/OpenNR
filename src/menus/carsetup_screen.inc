@@ -97,7 +97,11 @@ CarSetupState carsetup_state = {};
 inline const std::uint8_t *carsetup_param_desc(std::uint32_t index) {
   const auto addr = *reinterpret_cast<const std::uint32_t *>(
       auxiliary_parameter_entries_00c05150 + 2u + 6u * index);
+#ifndef _WIN32
+  return nr::platform::u32_to_ptr<const std::uint8_t>(addr);
+#else
   return reinterpret_cast<const std::uint8_t *>(addr);
+#endif
 }
 
 inline std::uint32_t carsetup_decode_raw(const std::uint8_t *setup,
@@ -107,12 +111,20 @@ inline std::uint32_t carsetup_decode_raw(const std::uint8_t *setup,
     return 0u;
   const auto stored =
       *reinterpret_cast<const std::uint32_t *>(setup + 4u * index);
+  using DecodeFn = std::uint32_t(__cdecl *)(std::uint32_t);
+#ifndef _WIN32
+  DecodeFn fn = nullptr;
+  std::memcpy(&fn, desc + 0x12u + sizeof(void *), sizeof(fn));
+  if (!fn)
+    return stored;
+  return fn(stored);
+#else
   const auto fn_addr =
       *reinterpret_cast<const std::uint32_t *>(desc + 0x16u);
   if (!fn_addr)
     return stored;
-  using DecodeFn = std::uint32_t(__cdecl *)(std::uint32_t);
   return reinterpret_cast<DecodeFn>(fn_addr)(stored);
+#endif
 }
 
 inline void carsetup_encode_raw(std::uint8_t *setup, std::uint32_t index,
@@ -120,11 +132,17 @@ inline void carsetup_encode_raw(std::uint8_t *setup, std::uint32_t index,
   const auto *const desc = carsetup_param_desc(index);
   if (!desc)
     return;
+  using EncodeFn = std::uint32_t(__cdecl *)(std::uint32_t);
+#ifndef _WIN32
+  EncodeFn fn = nullptr;
+  std::memcpy(&fn, desc + 0x12u, sizeof(fn));
+  const std::uint32_t encoded = fn ? fn(raw) : raw;
+#else
   const auto fn_addr =
       *reinterpret_cast<const std::uint32_t *>(desc + 0x12u);
-  using EncodeFn = std::uint32_t(__cdecl *)(std::uint32_t);
   const std::uint32_t encoded =
       fn_addr ? reinterpret_cast<EncodeFn>(fn_addr)(raw) : raw;
+#endif
   *reinterpret_cast<std::uint32_t *>(setup + 4u * index) = encoded;
 }
 

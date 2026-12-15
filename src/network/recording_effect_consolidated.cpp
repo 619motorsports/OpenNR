@@ -89,14 +89,31 @@ void __fastcall rotate_voice_state_004ed230(void** holder) {
 }
 
 // === src/network/recording_effect_pool.cpp ===
+#include "../platform/ptr32.h"
 namespace nr2003::network {
 namespace {
 volatile std::uint32_t& word(void* p){return *static_cast<volatile std::uint32_t*>(p);}
-void* pointer(std::uint32_t p){return reinterpret_cast<void*>(p);}
-std::uint32_t address(void* p){return reinterpret_cast<std::uintptr_t>(p);}
+void* pointer(std::uint32_t p){return nr::platform::u32_to_ptr<void>(p);}
+std::uint32_t address(void* p){return nr::platform::ptr_to_u32(p);}
 }
 // NR2003.exe 005AE340, 69 bytes. The stride receives a fresh read in every iteration.
 void __cdecl initialize_scene_effect_pool_005ae340() {
+#ifndef _WIN32
+    auto* base = scene_free_head_00e7b688;
+    auto* at = base + 0x10u;
+    auto* const end = base + 0x1a10u;
+    word(base + 4) = address(at);
+    word(base + 8) = 0x1a00;
+    word(base + 12) = 0x68;
+    auto stride = 0x68u;
+    do {
+        word(at) = address(at + stride);
+        stride = word(base + 12);
+        at += stride;
+    } while (at < end);
+    word(at - stride) = 0;
+    word(base) = word(base + 4);
+#else
     auto at=address(scene_free_head_00e7b688)+0x10u;
     word(scene_free_head_00e7b688+4)=at;
     word(scene_free_head_00e7b688+8)=0x1a00;
@@ -108,6 +125,7 @@ void __cdecl initialize_scene_effect_pool_005ae340() {
     }while(at<address(scene_free_head_00e7b688)+0x1a10u);
     word(pointer(at-stride))=0;
     word(scene_free_head_00e7b688)=word(scene_free_head_00e7b688+4);
+#endif
 }
 // NR2003.exe 005AE3B0, five-byte tail entry. The publisher already has source.
 void __cdecl start_scene_effect_pool_005ae3b0(){initialize_scene_free_cell_005ae3c0();}

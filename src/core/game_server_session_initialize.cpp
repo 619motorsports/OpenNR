@@ -12,20 +12,34 @@ namespace nr2003::core {
 namespace {
 using U = std::uint32_t;
 template <class T = U> volatile T &word(void *p, U offset = 0) {
-  return *reinterpret_cast<volatile T *>(nr::platform::ptr_to_u32(p) + offset);
+  return *reinterpret_cast<volatile T *>(reinterpret_cast<std::uintptr_t>(p) + offset);
+}
+U *load_cell(void *record, U offset = 0) {
+#ifndef _WIN32
+  return nr::platform::u32_to_ptr<U>(word<U>(record, offset));
+#else
+  return word<U *>(record, offset);
+#endif
+}
+void store_cell(void *record, U offset, U *cell) {
+#ifndef _WIN32
+  word<U>(record, offset) = nr::platform::ptr_to_u32(cell);
+#else
+  word<U *>(record, offset) = cell;
+#endif
 }
 void initialize_integer(void *record) {
   initialize_integer_storage_005a5880();
-  word<U *>(record, 8) = allocate_integer_cell_005a5c30(&integer_pool_00f6eaf0);
-  word<U *>(record) = allocate_integer_cell_005a5c30(&integer_pool_00f6eaf0);
-  word<U *>(record, 4) = allocate_integer_cell_005a5c30(&integer_pool_00f6eaf0);
-  auto *key = word<void *>(record, 8);
+  store_cell(record, 8, allocate_integer_cell_005a5c30(&integer_pool_00f6eaf0));
+  store_cell(record, 0, allocate_integer_cell_005a5c30(&integer_pool_00f6eaf0));
+  store_cell(record, 4, allocate_integer_cell_005a5c30(&integer_pool_00f6eaf0));
+  auto *key = load_cell(record, 8);
   refill_integer_key_005a5bf0(key, 4);
-  key = word<void *>(record, 8);
-  auto *encoded = word<void *>(record);
+  key = load_cell(record, 8);
+  auto *encoded = load_cell(record, 0);
   word(encoded) = word(key);
-  encoded = word<void *>(record);
-  auto *check = word<void *>(record, 4);
+  encoded = load_cell(record, 0);
+  auto *check = load_cell(record, 4);
   session_xor_bytes_005a5820(record, nullptr, check, encoded,
                              &integer_mask_00f7211c, 4);
   auto *lock_address = static_cast<std::uint8_t *>(record) + 12;
@@ -33,19 +47,19 @@ void initialize_integer(void *record) {
 }
 void initialize_float(void *record) {
   network::initialize_protected_storage_004f67d0(record);
-  word<U *>(record, 8) = network::allocate_protected_cell_004f6900(
-      &network::protected_pool_00f6eafc);
-  word<U *>(record) = network::allocate_protected_cell_004f6900(
-      &network::protected_pool_00f6eafc);
-  word<U *>(record, 4) = network::allocate_protected_cell_004f6900(
-      &network::protected_pool_00f6eafc);
-  auto *key = word<void *>(record, 8);
+  store_cell(record, 8, network::allocate_protected_cell_004f6900(
+      &network::protected_pool_00f6eafc));
+  store_cell(record, 0, network::allocate_protected_cell_004f6900(
+      &network::protected_pool_00f6eafc));
+  store_cell(record, 4, network::allocate_protected_cell_004f6900(
+      &network::protected_pool_00f6eafc));
+  auto *key = load_cell(record, 8);
   network::refill_key_004f68c0(record, nullptr, key, 4);
-  key = word<void *>(record, 8);
-  auto *encoded = word<void *>(record);
+  key = load_cell(record, 8);
+  auto *encoded = load_cell(record, 0);
   word(encoded) = word(key);
-  encoded = word<void *>(record);
-  auto *check = word<void *>(record, 4);
+  encoded = load_cell(record, 0);
+  auto *check = load_cell(record, 4);
   network::xor_bytes_00425e80(record, nullptr, check, encoded,
                               &network::protected_mask_00f72118, 4);
   auto *lock_address = static_cast<std::uint8_t *>(record) + 12;
@@ -55,8 +69,14 @@ void initialize_float(void *record) {
 
 // Main 005A38B0, 745 bytes. Every final setter receives the original public
 // word.
-__declspec(noinline) void *ServerSessionInitializer::construct_005a38b0(U) {
+__declspec(noinline) void *ServerSessionInitializer::construct_005a38b0(U seed_stream) {
+#ifndef _WIN32
+  volatile U local_home = seed_stream;
+  auto *home = &local_home;
+#else
+  (void)seed_stream;
   auto *home = static_cast<volatile U *>(_AddressOfReturnAddress()) + 1;
+#endif
   auto *object = reinterpret_cast<std::uint8_t *>(this);
   initialize_session_float_record_004f6320(object);
   initialize_session_float_record_004f6320(object + 0x2c);

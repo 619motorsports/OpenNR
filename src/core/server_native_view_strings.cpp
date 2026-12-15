@@ -15,10 +15,16 @@ namespace nr2003::server {
 
 // Server 00401D10 uses its incoming size slot as the RTS output cell.
 __declspec(noinline) void* __cdecl allocate_no_track_object_00401d10(std::uint32_t size) {
+#ifndef _WIN32
+    void* allocation = nullptr;
+    const auto status = ::_memAlloc(&allocation, size);
+    return status != 0 ? allocation : nullptr;
+#else
     auto* const home = reinterpret_cast<void**>(static_cast<char*>(_AddressOfReturnAddress()) + 4);
     const auto status = ::_memAlloc(home, size);
     auto* const allocation = *static_cast<void* volatile*>(home);
     return status != 0 ? allocation : nullptr;
+#endif
 }
 
 namespace view_text {
@@ -103,12 +109,21 @@ volatile WideField<T>& wide_field(std::uintptr_t base, std::uint32_t offset = 0)
 
 void release_wide_data(std::uint32_t data) {
     if (data == 0) return;
+#ifndef _WIN32
+    auto* const ptr = nr::platform::u32_to_ptr<std::uint8_t>(data);
+    const auto references = ptr[-1];
+    if (references != 0)
+        ptr[-1] = static_cast<std::uint8_t>(references - 1u);
+    else
+        ::_memFree(ptr - 2u);
+#else
     auto& header = wide_field<std::uint8_t>(data - 1u);
     const auto references = header.value;
     if (references != 0)
         header.value = static_cast<std::uint8_t>(references - 1u);
     else if (data != 2u)
         ::_memFree(reinterpret_cast<void*>(data - 2u));
+#endif
 }
 
 std::uint32_t wide_allocation_bytes(std::uint32_t capacity) {
@@ -118,11 +133,16 @@ std::uint32_t wide_allocation_bytes(std::uint32_t capacity) {
 } // namespace
 
 // Server 0062E330 reads just the low byte of the incoming flag.
-__declspec(noinline) void __fastcall reset_wide_0062e330(void* receiver, void*, std::uint32_t) {
+__declspec(noinline) void __fastcall reset_wide_0062e330(void* receiver, void*, std::uint32_t flag_arg) {
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+#ifndef _WIN32
+    if ((flag_arg & 0xffu) != 0) release_wide_data(wide_field(self, 4).value);
+#else
+    (void)flag_arg;
     const auto* const flag = static_cast<const volatile std::uint8_t*>(
         _AddressOfReturnAddress()) + sizeof(void*);
-    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
     if (*flag != 0) release_wide_data(wide_field(self, 4).value);
+#endif
     wide_field(self, 4).value = 0;
     wide_field(self, 8).value = 0;
     wide_field(self, 0xc).value = 0;
@@ -131,7 +151,30 @@ __declspec(noinline) void __fastcall reset_wide_0062e330(void* receiver, void*, 
 // Server 00633AA0. The first allocation and its publication are both in
 // state 0. The retry consumes the current incoming home, not a saved length.
 __declspec(noinline) std::uint32_t __fastcall grow_wide_00633aa0(
-    void* receiver, void*, std::uint32_t) {
+    void* receiver, void*, std::uint32_t requested_arg) {
+#ifndef _WIN32
+    const auto self = reinterpret_cast<std::uintptr_t>(receiver);
+    const auto requested = requested_arg;
+    std::uint32_t capacity = requested | 0x1fu;
+    if (capacity > 0x7ffffffdu) capacity = requested;
+    auto* allocation = static_cast<std::uint8_t*>(
+        allocate_no_track_object_00401d10(wide_allocation_bytes(capacity)));
+    auto* const data_ptr = allocation + 2u;
+    const auto length = wide_field(self, 8).value;
+    const auto old_token = wide_field(self, 4).value;
+    if (length != 0 && old_token != 0) {
+        auto* const old_ptr = nr::platform::u32_to_ptr<std::uint8_t>(old_token);
+        std::memcpy(data_ptr, old_ptr, static_cast<std::size_t>(length) * 2u);
+    }
+    release_wide_data(old_token);
+    const auto data_token = nr::platform::ptr_to_u32(data_ptr);
+    wide_field(self, 0xc).value = capacity;
+    wide_field(self, 4).value = data_token;
+    data_ptr[-1] = 0;
+    *reinterpret_cast<std::uint16_t*>(data_ptr + static_cast<std::size_t>(length) * 2u) = 0;
+    return data_token;
+#else
+    (void)requested_arg;
     auto* const home = static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     const auto self = reinterpret_cast<std::uintptr_t>(receiver);
     const auto requested = *home;
@@ -169,6 +212,7 @@ __declspec(noinline) std::uint32_t __fastcall grow_wide_00633aa0(
             allocate_no_track_object_00401d10(wide_allocation_bytes(capacity)));
         return publish();
     }
+#endif
 }
 
 const char* characters(const Text& text) {

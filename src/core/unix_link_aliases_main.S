@@ -268,11 +268,11 @@ __ZN6nr20034core17track_convert_abi6adjustEPvjjjjPfS3_:
 .p2align 2
 __ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj:
     b __ZN2nr7physics35track_boundary_nonnegative_005195d0EPNS0_13TrackBoundaryEffff
-/* nr2003::core::SeriesProfileValue::destroy_005cfcd2() -> destroy_single_stream_100134d0 */
+/* nr2003::core::SeriesProfileValue::destroy_005cfcd2() -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl __ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev
 .p2align 2
 __ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev:
-    b _destroy_single_stream_100134d0
+    b __ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 /* nr2003::core::SeriesProfileValue::initialize_005cfcc6(int, char const*, char const*, char const*, int, int) -> ProfileValue::Initialize(int, char const*, char const*, char const*, ProfileValue::SaveOption, ProfileValue::SaveOption) */
 .globl __ZN6nr20034core18SeriesProfileValue19initialize_005cfcc6EiPKcS3_S3_ii
 .p2align 2
@@ -328,11 +328,11 @@ __ZN6nr20034core19wrap_reset_positionEj:
 .p2align 2
 __ZN6nr20034core20derive_wrap_0051700aEj:
     b __ZN6nr20034core28track_position_wrap_0051700aEj
-/* nr2003::core::destroy_profile_base(nr2003::core::SeriesProfileValue*) -> destroy_single_stream_100134d0 */
+/* nr2003::core::destroy_profile_base(nr2003::core::SeriesProfileValue*) -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl __ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE
 .p2align 2
 __ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE:
-    b _destroy_single_stream_100134d0
+    b __ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 /* nr2003::core::spline_wrap_0051700a(unsigned int) -> nr2003::core::track_position_wrap_0051700a(unsigned int) */
 .globl __ZN6nr20034core20spline_wrap_0051700aEj
 .p2align 2
@@ -463,11 +463,11 @@ __ZN6nr20034core25stage_begin_bank_00578610EPv:
 .p2align 2
 __ZN6nr20034core26construct_autochat_profileEPNS0_20BoundedStringProfileILm80EEEiPKcS5_S5_Pcii:
     b __ZN6nr20034core12construct_80EPNS0_20BoundedStringProfileILm80EEEiPKcS5_S5_Pcii
-/* nr2003::core::construct_profile_005cfd02(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) -> construct_single_stream_10013470 */
+/* nr2003::core::construct_profile_005cfd02(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) -> nr::physics::rts_ProfileValue_construct(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) */
 .globl __ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii
 .p2align 2
 __ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii:
-    b _construct_single_stream_10013470
+    b __ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii
 /* nr2003::core::remaining_rules_model_time() -> nr2003::core::vehicle_extended_abi::model_time_00509a20() */
 .globl __ZN6nr20034core26remaining_rules_model_timeEv
 .p2align 2
@@ -663,16 +663,6 @@ __ZN6nr20037network8grid_abi29cached_best_interval_005443f0EPNS0_16RecordedGridV
 .p2align 2
 __ZN6nr20037physics22contact_random_uniformEj:
     b __ZN6nr20034core23random_uniform_005f56b0Ej
-/* buffered_audio_stream_construct -> construct_single_stream_10013470 */
-.globl _buffered_audio_stream_construct
-.p2align 2
-_buffered_audio_stream_construct:
-    b _construct_single_stream_10013470
-/* buffered_audio_stream_destroy -> destroy_single_stream_100134d0 */
-.globl _buffered_audio_stream_destroy
-.p2align 2
-_buffered_audio_stream_destroy:
-    b _destroy_single_stream_100134d0
 /* car_profile_load_from_memory_005cfec4 -> nr::physics::rts_profile_load_from_memory_10010bc0(int, char const*) */
 .globl _car_profile_load_from_memory_005cfec4
 .p2align 2
@@ -688,16 +678,16 @@ _class_model_rts_file_change_dir:
 .p2align 2
 _class_model_rts_file_get_home_dir:
     b __Z14fileGetHomeDirv
-/* construct_player_defaults -> construct_single_stream_10013470 */
+/* construct_player_defaults -> nr::physics::rts_construct_default_set_10012820(nr::physics::RtsProfileDefaultSet*, void*) */
 .globl _construct_player_defaults
 .p2align 2
 _construct_player_defaults:
-    b _construct_single_stream_10013470
-/* destroy_player_defaults -> destroy_single_stream_100134d0 */
+    b __ZN2nr7physics34rts_construct_default_set_10012820EPNS0_20RtsProfileDefaultSetEPv
+/* destroy_player_defaults -> nr::physics::rts_destroy_default_set_10012840(nr::physics::RtsProfileDefaultSet*, void*) */
 .globl _destroy_player_defaults
 .p2align 2
 _destroy_player_defaults:
-    b _destroy_single_stream_100134d0
+    b __ZN2nr7physics32rts_destroy_default_set_10012840EPNS0_20RtsProfileDefaultSetEPv
 /* discovery_target_base_found_command -> nr2003::core::SeriesProfileValue::set_found_on_command_line_00401180(bool) */
 .globl _discovery_target_base_found_command
 .p2align 2
@@ -738,16 +728,6 @@ _lap_class_provider_005438c0:
 .p2align 2
 _lap_crt_provider_006cc08f:
     b __ZN6nr20034core23crt_reallocate_006cc08fEPvj
-/* main_stream_construct_006e962c -> construct_single_stream_10013470 */
-.globl _main_stream_construct_006e962c
-.p2align 2
-_main_stream_construct_006e962c:
-    b _construct_single_stream_10013470
-/* main_stream_destroy_006e9628 -> destroy_single_stream_100134d0 */
-.globl _main_stream_destroy_006e9628
-.p2align 2
-_main_stream_destroy_006e9628:
-    b _destroy_single_stream_100134d0
 /* pit_motion_capture_abi -> nr2003::core::CrashFrameAuxiliary::capture_005a02b0(unsigned int, void const*, unsigned int, unsigned int) */
 .globl _pit_motion_capture_abi
 .p2align 2
@@ -823,11 +803,11 @@ _reflap_rts_file_write:
 .p2align 2
 _reflap_rts_file_write_int32:
     b __ZN2nr7physics29rts_file_write_int32_10006c70EPvi
-/* root_profile_value_constructor -> construct_single_stream_10013470 */
+/* root_profile_value_constructor -> nr::physics::rts_ProfileValue_construct(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) */
 .globl _root_profile_value_constructor
 .p2align 2
 _root_profile_value_constructor:
-    b _construct_single_stream_10013470
+    b __ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii
 /* season_base_found_command -> nr2003::core::SeriesProfileValue::set_found_on_command_line_00401180(bool) */
 .globl _season_base_found_command
 .p2align 2
@@ -1254,6 +1234,26 @@ _vs_raw_005f7c50:
 _vs_raw_006c4f81:
     b __ZN6nr20034core15format_006c4f81EPcPKcz
 
+
+/* IAT function-pointer slots (data, not trampolines) */
+.section __DATA,__const
+.globl _buffered_audio_stream_construct
+.p2align 3
+_buffered_audio_stream_construct:
+    .quad _construct_single_stream_10013470
+.globl _buffered_audio_stream_destroy
+.p2align 3
+_buffered_audio_stream_destroy:
+    .quad _destroy_single_stream_100134d0
+.globl _main_stream_construct_006e962c
+.p2align 3
+_main_stream_construct_006e962c:
+    .quad _construct_single_stream_10013470
+.globl _main_stream_destroy_006e9628
+.p2align 3
+_main_stream_destroy_006e9628:
+    .quad _destroy_single_stream_100134d0
+
 #elif defined(__x86_64__)
 .section .text.nr_unix_aliases,"ax",@progbits
 /* fileCreate(PapyFile**, char const*) -> nr::physics::rts_archive_create_report_10005c60(void**, char const*) */
@@ -1627,12 +1627,12 @@ _ZN6nr20034core17track_convert_abi6adjustEPvjjjjPfS3_:
 _ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj:
     jmp _ZN2nr7physics35track_boundary_nonnegative_005195d0EPNS0_13TrackBoundaryEffff@PLT
 .size _ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj, .-_ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj
-/* nr2003::core::SeriesProfileValue::destroy_005cfcd2() -> destroy_single_stream_100134d0 */
+/* nr2003::core::SeriesProfileValue::destroy_005cfcd2() -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev
 .type _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev, @function
 .p2align 4
 _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev:
-    jmp destroy_single_stream_100134d0@PLT
+    jmp _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev@PLT
 .size _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev, .-_ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev
 /* nr2003::core::SeriesProfileValue::initialize_005cfcc6(int, char const*, char const*, char const*, int, int) -> ProfileValue::Initialize(int, char const*, char const*, char const*, ProfileValue::SaveOption, ProfileValue::SaveOption) */
 .globl _ZN6nr20034core18SeriesProfileValue19initialize_005cfcc6EiPKcS3_S3_ii
@@ -1711,12 +1711,12 @@ _ZN6nr20034core19wrap_reset_positionEj:
 _ZN6nr20034core20derive_wrap_0051700aEj:
     jmp _ZN6nr20034core28track_position_wrap_0051700aEj@PLT
 .size _ZN6nr20034core20derive_wrap_0051700aEj, .-_ZN6nr20034core20derive_wrap_0051700aEj
-/* nr2003::core::destroy_profile_base(nr2003::core::SeriesProfileValue*) -> destroy_single_stream_100134d0 */
+/* nr2003::core::destroy_profile_base(nr2003::core::SeriesProfileValue*) -> nr2003::core::SeriesProfileValue::destroy_rts_10012810() */
 .globl _ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE
 .type _ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE, @function
 .p2align 4
 _ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE:
-    jmp destroy_single_stream_100134d0@PLT
+    jmp _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev@PLT
 .size _ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE, .-_ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE
 /* nr2003::core::spline_wrap_0051700a(unsigned int) -> nr2003::core::track_position_wrap_0051700a(unsigned int) */
 .globl _ZN6nr20034core20spline_wrap_0051700aEj
@@ -1900,12 +1900,12 @@ _ZN6nr20034core25stage_begin_bank_00578610EPv:
 _ZN6nr20034core26construct_autochat_profileEPNS0_20BoundedStringProfileILm80EEEiPKcS5_S5_Pcii:
     jmp _ZN6nr20034core12construct_80EPNS0_20BoundedStringProfileILm80EEEiPKcS5_S5_Pcii@PLT
 .size _ZN6nr20034core26construct_autochat_profileEPNS0_20BoundedStringProfileILm80EEEiPKcS5_S5_Pcii, .-_ZN6nr20034core26construct_autochat_profileEPNS0_20BoundedStringProfileILm80EEEiPKcS5_S5_Pcii
-/* nr2003::core::construct_profile_005cfd02(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) -> construct_single_stream_10013470 */
+/* nr2003::core::construct_profile_005cfd02(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) -> nr::physics::rts_ProfileValue_construct(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) */
 .globl _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii
 .type _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii, @function
 .p2align 4
 _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii:
-    jmp construct_single_stream_10013470@PLT
+    jmp _ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii@PLT
 .size _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii, .-_ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii
 /* nr2003::core::remaining_rules_model_time() -> nr2003::core::vehicle_extended_abi::model_time_00509a20() */
 .globl _ZN6nr20034core26remaining_rules_model_timeEv
@@ -2180,20 +2180,6 @@ _ZN6nr20037network8grid_abi29cached_best_interval_005443f0EPNS0_16RecordedGridVi
 _ZN6nr20037physics22contact_random_uniformEj:
     jmp _ZN6nr20034core23random_uniform_005f56b0Ej@PLT
 .size _ZN6nr20037physics22contact_random_uniformEj, .-_ZN6nr20037physics22contact_random_uniformEj
-/* buffered_audio_stream_construct -> construct_single_stream_10013470 */
-.globl buffered_audio_stream_construct
-.type buffered_audio_stream_construct, @function
-.p2align 4
-buffered_audio_stream_construct:
-    jmp construct_single_stream_10013470@PLT
-.size buffered_audio_stream_construct, .-buffered_audio_stream_construct
-/* buffered_audio_stream_destroy -> destroy_single_stream_100134d0 */
-.globl buffered_audio_stream_destroy
-.type buffered_audio_stream_destroy, @function
-.p2align 4
-buffered_audio_stream_destroy:
-    jmp destroy_single_stream_100134d0@PLT
-.size buffered_audio_stream_destroy, .-buffered_audio_stream_destroy
 /* car_profile_load_from_memory_005cfec4 -> nr::physics::rts_profile_load_from_memory_10010bc0(int, char const*) */
 .globl car_profile_load_from_memory_005cfec4
 .type car_profile_load_from_memory_005cfec4, @function
@@ -2215,19 +2201,19 @@ class_model_rts_file_change_dir:
 class_model_rts_file_get_home_dir:
     jmp _Z14fileGetHomeDirv@PLT
 .size class_model_rts_file_get_home_dir, .-class_model_rts_file_get_home_dir
-/* construct_player_defaults -> construct_single_stream_10013470 */
+/* construct_player_defaults -> nr::physics::rts_construct_default_set_10012820(nr::physics::RtsProfileDefaultSet*, void*) */
 .globl construct_player_defaults
 .type construct_player_defaults, @function
 .p2align 4
 construct_player_defaults:
-    jmp construct_single_stream_10013470@PLT
+    jmp _ZN2nr7physics34rts_construct_default_set_10012820EPNS0_20RtsProfileDefaultSetEPv@PLT
 .size construct_player_defaults, .-construct_player_defaults
-/* destroy_player_defaults -> destroy_single_stream_100134d0 */
+/* destroy_player_defaults -> nr::physics::rts_destroy_default_set_10012840(nr::physics::RtsProfileDefaultSet*, void*) */
 .globl destroy_player_defaults
 .type destroy_player_defaults, @function
 .p2align 4
 destroy_player_defaults:
-    jmp destroy_single_stream_100134d0@PLT
+    jmp _ZN2nr7physics32rts_destroy_default_set_10012840EPNS0_20RtsProfileDefaultSetEPv@PLT
 .size destroy_player_defaults, .-destroy_player_defaults
 /* discovery_target_base_found_command -> nr2003::core::SeriesProfileValue::set_found_on_command_line_00401180(bool) */
 .globl discovery_target_base_found_command
@@ -2285,20 +2271,6 @@ lap_class_provider_005438c0:
 lap_crt_provider_006cc08f:
     jmp _ZN6nr20034core23crt_reallocate_006cc08fEPvj@PLT
 .size lap_crt_provider_006cc08f, .-lap_crt_provider_006cc08f
-/* main_stream_construct_006e962c -> construct_single_stream_10013470 */
-.globl main_stream_construct_006e962c
-.type main_stream_construct_006e962c, @function
-.p2align 4
-main_stream_construct_006e962c:
-    jmp construct_single_stream_10013470@PLT
-.size main_stream_construct_006e962c, .-main_stream_construct_006e962c
-/* main_stream_destroy_006e9628 -> destroy_single_stream_100134d0 */
-.globl main_stream_destroy_006e9628
-.type main_stream_destroy_006e9628, @function
-.p2align 4
-main_stream_destroy_006e9628:
-    jmp destroy_single_stream_100134d0@PLT
-.size main_stream_destroy_006e9628, .-main_stream_destroy_006e9628
 /* pit_motion_capture_abi -> nr2003::core::CrashFrameAuxiliary::capture_005a02b0(unsigned int, void const*, unsigned int, unsigned int) */
 .globl pit_motion_capture_abi
 .type pit_motion_capture_abi, @function
@@ -2404,12 +2376,12 @@ reflap_rts_file_write:
 reflap_rts_file_write_int32:
     jmp _ZN2nr7physics29rts_file_write_int32_10006c70EPvi@PLT
 .size reflap_rts_file_write_int32, .-reflap_rts_file_write_int32
-/* root_profile_value_constructor -> construct_single_stream_10013470 */
+/* root_profile_value_constructor -> nr::physics::rts_ProfileValue_construct(nr2003::core::SeriesProfileValue*, void*, int, char const*, char const*, char const*, int, int) */
 .globl root_profile_value_constructor
 .type root_profile_value_constructor, @function
 .p2align 4
 root_profile_value_constructor:
-    jmp construct_single_stream_10013470@PLT
+    jmp _ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii@PLT
 .size root_profile_value_constructor, .-root_profile_value_constructor
 /* season_base_found_command -> nr2003::core::SeriesProfileValue::set_found_on_command_line_00401180(bool) */
 .globl season_base_found_command
@@ -3008,6 +2980,34 @@ vs_raw_006c4f81:
 .size vs_raw_006c4f81, .-vs_raw_006c4f81
 
 .section .note.GNU-stack,"",@progbits
+
+/* IAT function-pointer slots (data, not trampolines) */
+.section .data.rel.ro.nr_unix_iat,"aw",@progbits
+.globl buffered_audio_stream_construct
+.type buffered_audio_stream_construct, @object
+.p2align 3
+buffered_audio_stream_construct:
+    .quad construct_single_stream_10013470
+.size buffered_audio_stream_construct, 8
+.globl buffered_audio_stream_destroy
+.type buffered_audio_stream_destroy, @object
+.p2align 3
+buffered_audio_stream_destroy:
+    .quad destroy_single_stream_100134d0
+.size buffered_audio_stream_destroy, 8
+.globl main_stream_construct_006e962c
+.type main_stream_construct_006e962c, @object
+.p2align 3
+main_stream_construct_006e962c:
+    .quad construct_single_stream_10013470
+.size main_stream_construct_006e962c, 8
+.globl main_stream_destroy_006e9628
+.type main_stream_destroy_006e9628, @object
+.p2align 3
+main_stream_destroy_006e9628:
+    .quad destroy_single_stream_100134d0
+.size main_stream_destroy_006e9628, 8
+
 #elif defined(__aarch64__)
 .section .text.nr_unix_aliases,"ax",@progbits
 .globl _Z10fileCreatePP8PapyFilePKc
@@ -3332,7 +3332,7 @@ _ZN6nr20034core17track_convert_abi8boundaryEPvjjjjj:
 .type _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev, @function
 .p2align 2
 _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev:
-    b destroy_single_stream_100134d0
+    b _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 .size _ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev, .-_ZN6nr20034core18SeriesProfileValue16destroy_005cfcd2Ev
 .globl _ZN6nr20034core18SeriesProfileValue19initialize_005cfcc6EiPKcS3_S3_ii
 .type _ZN6nr20034core18SeriesProfileValue19initialize_005cfcc6EiPKcS3_S3_ii, @function
@@ -3404,7 +3404,7 @@ _ZN6nr20034core20derive_wrap_0051700aEj:
 .type _ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE, @function
 .p2align 2
 _ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE:
-    b destroy_single_stream_100134d0
+    b _ZN6nr20034core18SeriesProfileValue20destroy_rts_10012810Ev
 .size _ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE, .-_ZN6nr20034core20destroy_profile_baseEPNS0_18SeriesProfileValueE
 .globl _ZN6nr20034core20spline_wrap_0051700aEj
 .type _ZN6nr20034core20spline_wrap_0051700aEj, @function
@@ -3566,7 +3566,7 @@ _ZN6nr20034core26construct_autochat_profileEPNS0_20BoundedStringProfileILm80EEEi
 .type _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii, @function
 .p2align 2
 _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii:
-    b construct_single_stream_10013470
+    b _ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii
 .size _ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii, .-_ZN6nr20034core26construct_profile_005cfd02EPNS0_18SeriesProfileValueEPviPKcS5_S5_ii
 .globl _ZN6nr20034core26remaining_rules_model_timeEv
 .type _ZN6nr20034core26remaining_rules_model_timeEv, @function
@@ -3802,18 +3802,6 @@ _ZN6nr20037network8grid_abi29cached_best_interval_005443f0EPNS0_16RecordedGridVi
 _ZN6nr20037physics22contact_random_uniformEj:
     b _ZN6nr20034core23random_uniform_005f56b0Ej
 .size _ZN6nr20037physics22contact_random_uniformEj, .-_ZN6nr20037physics22contact_random_uniformEj
-.globl buffered_audio_stream_construct
-.type buffered_audio_stream_construct, @function
-.p2align 2
-buffered_audio_stream_construct:
-    b construct_single_stream_10013470
-.size buffered_audio_stream_construct, .-buffered_audio_stream_construct
-.globl buffered_audio_stream_destroy
-.type buffered_audio_stream_destroy, @function
-.p2align 2
-buffered_audio_stream_destroy:
-    b destroy_single_stream_100134d0
-.size buffered_audio_stream_destroy, .-buffered_audio_stream_destroy
 .globl car_profile_load_from_memory_005cfec4
 .type car_profile_load_from_memory_005cfec4, @function
 .p2align 2
@@ -3836,13 +3824,13 @@ class_model_rts_file_get_home_dir:
 .type construct_player_defaults, @function
 .p2align 2
 construct_player_defaults:
-    b construct_single_stream_10013470
+    b _ZN2nr7physics34rts_construct_default_set_10012820EPNS0_20RtsProfileDefaultSetEPv
 .size construct_player_defaults, .-construct_player_defaults
 .globl destroy_player_defaults
 .type destroy_player_defaults, @function
 .p2align 2
 destroy_player_defaults:
-    b destroy_single_stream_100134d0
+    b _ZN2nr7physics32rts_destroy_default_set_10012840EPNS0_20RtsProfileDefaultSetEPv
 .size destroy_player_defaults, .-destroy_player_defaults
 .globl discovery_target_base_found_command
 .type discovery_target_base_found_command, @function
@@ -3892,18 +3880,6 @@ lap_class_provider_005438c0:
 lap_crt_provider_006cc08f:
     b _ZN6nr20034core23crt_reallocate_006cc08fEPvj
 .size lap_crt_provider_006cc08f, .-lap_crt_provider_006cc08f
-.globl main_stream_construct_006e962c
-.type main_stream_construct_006e962c, @function
-.p2align 2
-main_stream_construct_006e962c:
-    b construct_single_stream_10013470
-.size main_stream_construct_006e962c, .-main_stream_construct_006e962c
-.globl main_stream_destroy_006e9628
-.type main_stream_destroy_006e9628, @function
-.p2align 2
-main_stream_destroy_006e9628:
-    b destroy_single_stream_100134d0
-.size main_stream_destroy_006e9628, .-main_stream_destroy_006e9628
 .globl pit_motion_capture_abi
 .type pit_motion_capture_abi, @function
 .p2align 2
@@ -3998,7 +3974,7 @@ reflap_rts_file_write_int32:
 .type root_profile_value_constructor, @function
 .p2align 2
 root_profile_value_constructor:
-    b construct_single_stream_10013470
+    b _ZN2nr7physics26rts_ProfileValue_constructEPN6nr20034core18SeriesProfileValueEPviPKcS7_S7_ii
 .size root_profile_value_constructor, .-root_profile_value_constructor
 .globl season_base_found_command
 .type season_base_found_command, @function
@@ -4512,4 +4488,32 @@ vs_raw_006c4f81:
 .size vs_raw_006c4f81, .-vs_raw_006c4f81
 
 .section .note.GNU-stack,"",@progbits
+
+/* IAT function-pointer slots (data, not trampolines) */
+.section .data.rel.ro.nr_unix_iat,"aw",@progbits
+.globl buffered_audio_stream_construct
+.type buffered_audio_stream_construct, @object
+.p2align 3
+buffered_audio_stream_construct:
+    .quad construct_single_stream_10013470
+.size buffered_audio_stream_construct, 8
+.globl buffered_audio_stream_destroy
+.type buffered_audio_stream_destroy, @object
+.p2align 3
+buffered_audio_stream_destroy:
+    .quad destroy_single_stream_100134d0
+.size buffered_audio_stream_destroy, 8
+.globl main_stream_construct_006e962c
+.type main_stream_construct_006e962c, @object
+.p2align 3
+main_stream_construct_006e962c:
+    .quad construct_single_stream_10013470
+.size main_stream_construct_006e962c, 8
+.globl main_stream_destroy_006e9628
+.type main_stream_destroy_006e9628, @object
+.p2align 3
+main_stream_destroy_006e9628:
+    .quad destroy_single_stream_100134d0
+.size main_stream_destroy_006e9628, 8
+
 #endif

@@ -12,7 +12,20 @@
 
 namespace nr::physics {
 // RTS 100180E0: locale results remain packed characters, including their high byte.
-std::int32_t __cdecl rts_compare_profile_names_100180e0(const char*, const char*) {
+std::int32_t __cdecl rts_compare_profile_names_100180e0(const char* first_arg, const char* second_arg) {
+#ifndef _WIN32
+    const auto* first_cursor = reinterpret_cast<const std::uint8_t*>(first_arg);
+    const auto* second_cursor = reinterpret_cast<const std::uint8_t*>(second_arg);
+    for (;;) {
+        std::uint32_t first = *first_cursor++;
+        std::uint32_t second = *second_cursor++;
+        if (first >= 'A' && first <= 'Z') first += 0x20u;
+        if (second >= 'A' && second <= 'Z') second += 0x20u;
+        if (first != second) return first < second ? -1 : 1;
+        if (second == 0) return 0;
+    }
+#else
+    (void)first_arg; (void)second_arg;
     using U = std::uint32_t;
     auto* const homes = static_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
     U second_cursor = homes[1];
@@ -72,12 +85,21 @@ std::int32_t __cdecl rts_compare_profile_names_100180e0(const char*, const char*
     else
         _InterlockedDecrement(readers);
     return result;
+#endif
 }
 
 // RTS 10024716..10024992, including both stack-allocation handlers.
 __declspec(noinline) std::int32_t __cdecl rts_crtCompareStringA_10024716(
-    std::uint32_t, std::uint32_t, const char*, std::int32_t,
-    const char*, std::int32_t, std::uint32_t) {
+    std::uint32_t locale, std::uint32_t flags, const char* first_source, std::int32_t first_count,
+    const char* second_source, std::int32_t second_count, std::uint32_t codepage) {
+#ifndef _WIN32
+    (void)codepage;
+    if (first_count > 0) first_count = static_cast<std::int32_t>(rts_strncnt(first_source, static_cast<std::uint32_t>(first_count)));
+    if (second_count > 0) second_count = static_cast<std::int32_t>(rts_strncnt(second_source, static_cast<std::uint32_t>(second_count)));
+    return CompareStringA(locale, flags, first_source, first_count, second_source, second_count);
+#else
+    (void)locale; (void)flags; (void)first_source; (void)first_count;
+    (void)second_source; (void)second_count; (void)codepage;
     using Word = std::uint32_t;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     auto& cache = persistent_detail::word(persistent_detail::add(
@@ -179,11 +201,21 @@ __declspec(noinline) std::int32_t __cdecl rts_crtCompareStringA_10024716(
     const auto locale = homes[0];
     return CompareStringW(locale, flags, first_buffer, first_wide_count,
         second_buffer, second_wide_count);
+#endif
 }
 
 // RTS 10024669..100246A7. The seven-word callee owns its copied length homes.
 __declspec(noinline) std::int32_t __cdecl rts_compare_locale_strings_10024669(
-    const char*, const char*, std::uint32_t) {
+    const char* first_source, const char* second_source, std::uint32_t count) {
+#ifndef _WIN32
+    if (count == 0) return 0;
+    const auto result = rts_crtCompareStringA_10024716(0, 1,
+        first_source, static_cast<std::int32_t>(count),
+        second_source, static_cast<std::int32_t>(count), 0);
+    if (result == 0) return 0x7fffffff;
+    return static_cast<std::int32_t>(static_cast<std::uint32_t>(result) - 2u);
+#else
+    (void)first_source; (void)second_source; (void)count;
     using Word = std::uint32_t;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (homes[2] == 0) return 0;
@@ -200,5 +232,6 @@ __declspec(noinline) std::int32_t __cdecl rts_compare_locale_strings_10024669(
         reinterpret_cast<const char*>(second_source), static_cast<int>(second_count), codepage);
     if (result == 0) return 0x7fffffff;
     return static_cast<std::int32_t>(static_cast<Word>(result) - 2u);
+#endif
 }
 }

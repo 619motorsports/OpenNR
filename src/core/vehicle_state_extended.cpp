@@ -510,8 +510,61 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_slot_005235b0(
 }
 
 // Main 00557E40, 151 bytes. Every return reloads the original FLOAT argument home.
-__declspec(noinline) float __thiscall VehicleAuxiliaryParameters::read_float_00557e40(std::uint32_t) {
+__declspec(noinline) float __thiscall VehicleAuxiliaryParameters::read_float_00557e40(std::uint32_t index_arg) {
     using Word = std::uint32_t;
+#ifndef _WIN32
+    Word value = 0;
+    std::memcpy(&value, reinterpret_cast<const std::uint8_t*>(this) + 4u * index_arg, sizeof(value));
+    Word token = 0;
+    std::memcpy(&token, auxiliary_parameter_entries_00c05150 + 2u + 6u * index_arg, sizeof(token));
+    const auto* descriptor = nr::platform::u32_to_ptr<const std::uint8_t>(token);
+    using Read = Word (__cdecl*)(Word);
+    Read decode_fn = nullptr;
+    Read encode_fn = nullptr;
+    std::memcpy(&encode_fn, descriptor + 0x12u, sizeof(encode_fn));
+    std::memcpy(&decode_fn, descriptor + 0x12u + sizeof(void*), sizeof(decode_fn));
+    Word bits = decode_fn(value);
+    float out_float = 0.0f;
+    std::memcpy(&out_float, &bits, sizeof(out_float));
+    if (encode_fn) {
+        std::uint16_t kind = 0;
+        std::memcpy(&kind, descriptor, sizeof(kind));
+        std::int32_t rounded = 0;
+        if (kind == 3) {
+            Word lower = 0;
+            std::int32_t step = 1;
+            std::memcpy(&lower, descriptor + 2u, sizeof(lower));
+            std::memcpy(&step, descriptor + 0xau, sizeof(step));
+            rounded = static_cast<std::int32_t>(bits - lower) / step;
+        } else {
+            float lower_f = 0.0f, step_f = 1.0f;
+            std::memcpy(&lower_f, descriptor + 2u, sizeof(lower_f));
+            std::memcpy(&step_f, descriptor + 0xau, sizeof(step_f));
+            long double amount = out_float;
+            amount -= lower_f;
+            amount /= step_f;
+            amount += *reinterpret_cast<const volatile float*>(&menus::audio_fade_step_006ea4cc);
+            volatile Word integral;
+            binding_store_rounded_integer(integral, static_cast<float>(amount));
+            rounded = static_cast<std::int32_t>(integral);
+        }
+        if (kind == 4) {
+            float lower_f = 0.0f, step_f = 1.0f;
+            std::memcpy(&lower_f, descriptor + 2u, sizeof(lower_f));
+            std::memcpy(&step_f, descriptor + 0xau, sizeof(step_f));
+            long double result = rounded;
+            result *= step_f;
+            result += lower_f;
+            return static_cast<float>(result);
+        }
+        Word step = 0, lower = 0;
+        std::memcpy(&step, descriptor + 0xau, sizeof(step));
+        std::memcpy(&lower, descriptor + 2u, sizeof(lower));
+        bits = step * static_cast<Word>(rounded) + lower;
+        std::memcpy(&out_float, &bits, sizeof(out_float));
+    }
+    return out_float;
+#else
     const Word self = nr::platform::ptr_to_u32(this);
     const Word address = nr::platform::ptr_to_u32(__builtin_frame_address(0)) + 8u;
     auto* home = reinterpret_cast<volatile Word*>(address);
@@ -561,6 +614,7 @@ __declspec(noinline) float __thiscall VehicleAuxiliaryParameters::read_float_005
         *home = step * static_cast<Word>(rounded) + lower;
     }
     return *floating_home;
+#endif
 }
 
 namespace {

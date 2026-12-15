@@ -17,11 +17,16 @@ extern "C" BOOL WINAPI rendserv_component_entry(HINSTANCE module, DWORD reason, 
 }
 #pragma runtime_checks("", restore)
 #else
+#include <windows.h>
+
 namespace nr::graphics {
+using Initializer = void (__cdecl*)();
 extern "C" void __cdecl rendserv_initialize_full_module();
+extern "C" BOOL __cdecl rendserv_dispatch_dll_event_10029e43(HINSTANCE, DWORD, LPVOID, Initializer);
 }
 
 __attribute__((constructor)) static void rendserv_unix_module_init() {
-    nr::graphics::rendserv_initialize_full_module();
+    nr::graphics::rendserv_dispatch_dll_event_10029e43(
+        nullptr, DLL_PROCESS_ATTACH, nullptr, nr::graphics::rendserv_initialize_full_module);
 }
 #endif

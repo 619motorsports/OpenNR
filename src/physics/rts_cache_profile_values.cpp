@@ -9,11 +9,24 @@ using namespace nr2003::core;
 using nr2003::network::rts_format_buffer_100166e0;
 
 // RTS 10003E70: 54 bytes.
-__declspec(noinline) void __fastcall rts_integer_set_10003e70(SeriesIntegerProfile* value, void*, char*, bool) {
+__declspec(noinline) void __fastcall rts_integer_set_10003e70(SeriesIntegerProfile* value, void*, char* input, bool parsed) {
+#ifndef _WIN32
+    auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
+    std::uint32_t* destination = view->destination;
+    if (rts_sscanf_10016938(input, rts_integer_format_1002b1e8, destination) != 1) {
+        const std::uint32_t fallback = view->default_value;
+        *static_cast<volatile std::uint32_t*>(destination) = fallback;
+    }
+    if (parsed) {
+        const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
+        view->current_value = current;
+    }
+#else
+    (void)input; (void)parsed;
     auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     const auto input = homes[0];
     auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
-    auto* destination = view->destination;
+    std::uint32_t* destination = view->destination;
     if (rts_sscanf_10016938(reinterpret_cast<const char*>(input), rts_integer_format_1002b1e8, destination) != 1) {
         const std::uint32_t fallback = view->default_value;
         *static_cast<volatile std::uint32_t*>(destination) = fallback;
@@ -23,12 +36,13 @@ __declspec(noinline) void __fastcall rts_integer_set_10003e70(SeriesIntegerProfi
         const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
         view->current_value = current;
     }
+#endif
 }
 
 // RTS 10003EB0: 9 bytes.
 __declspec(noinline) void* __fastcall rts_integer_restore_10003eb0(SeriesIntegerProfile* value, void*) {
     auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
-    auto* destination = view->destination;
+    std::uint32_t* destination = view->destination;
     const std::uint32_t current = view->default_value;
     *static_cast<volatile std::uint32_t*>(destination) = current;
     return destination;
@@ -37,26 +51,44 @@ __declspec(noinline) void* __fastcall rts_integer_restore_10003eb0(SeriesInteger
 // RTS 10003EC0: 18 bytes.
 __declspec(noinline) std::uint32_t __fastcall rts_integer_equals_default_10003ec0(SeriesIntegerProfile* value, void*) {
     auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
-    auto* destination = view->destination;
+    std::uint32_t* destination = view->destination;
     const std::uint32_t expected = view->default_value;
     const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
     return current == expected;
 }
 
 // RTS 10003EE0: 43 bytes.
-__declspec(noinline) const char* __fastcall rts_integer_value_string_10003ee0(SeriesIntegerProfile* value, void*, char*, std::uint32_t) {
+__declspec(noinline) const char* __fastcall rts_integer_value_string_10003ee0(SeriesIntegerProfile* value, void*, char* output, std::uint32_t capacity) {
+#ifndef _WIN32
+    if (capacity < 20u) return nullptr;
+    auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
+    std::uint32_t* destination = view->destination;
+    const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
+    rts_format_buffer_100166e0(output, rts_integer_format_1002b1e8, static_cast<std::int32_t>(current));
+    return output;
+#else
+    (void)output; (void)capacity;
     auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     if (homes[1] < 20u) return nullptr;
     auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
-    auto* destination = view->destination;
+    std::uint32_t* destination = view->destination;
     const auto output = homes[0];
     const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
     rts_format_buffer_100166e0(reinterpret_cast<char*>(output), rts_integer_format_1002b1e8, static_cast<std::int32_t>(current));
     return reinterpret_cast<const char*>(output);
+#endif
 }
 
 // RTS 10003F10: 41 bytes.
-__declspec(noinline) const char* __fastcall rts_integer_default_string_10003f10(SeriesIntegerProfile* value, void*, char*, std::uint32_t) {
+__declspec(noinline) const char* __fastcall rts_integer_default_string_10003f10(SeriesIntegerProfile* value, void*, char* output, std::uint32_t capacity) {
+#ifndef _WIN32
+    if (capacity < 20u) return nullptr;
+    auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
+    const std::uint32_t current = view->default_value;
+    rts_format_buffer_100166e0(output, rts_integer_format_1002b1e8, static_cast<std::int32_t>(current));
+    return output;
+#else
+    (void)output; (void)capacity;
     auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     if (homes[1] < 20u) return nullptr;
     auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
@@ -64,10 +96,19 @@ __declspec(noinline) const char* __fastcall rts_integer_default_string_10003f10(
     const auto output = homes[0];
     rts_format_buffer_100166e0(reinterpret_cast<char*>(output), rts_integer_format_1002b1e8, static_cast<std::int32_t>(current));
     return reinterpret_cast<const char*>(output);
+#endif
 }
 
 // RTS 10003F40: 41 bytes.
-__declspec(noinline) const char* __fastcall rts_integer_parsed_string_10003f40(SeriesIntegerProfile* value, void*, char*, std::uint32_t) {
+__declspec(noinline) const char* __fastcall rts_integer_parsed_string_10003f40(SeriesIntegerProfile* value, void*, char* output, std::uint32_t capacity) {
+#ifndef _WIN32
+    if (capacity < 20u) return nullptr;
+    auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
+    const std::uint32_t current = view->current_value;
+    rts_format_buffer_100166e0(output, rts_integer_format_1002b1e8, static_cast<std::int32_t>(current));
+    return output;
+#else
+    (void)output; (void)capacity;
     auto* homes = reinterpret_cast<const volatile std::uint32_t*>(_AddressOfReturnAddress()) + 1;
     if (homes[1] < 20u) return nullptr;
     auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
@@ -75,6 +116,7 @@ __declspec(noinline) const char* __fastcall rts_integer_parsed_string_10003f40(S
     const auto output = homes[0];
     rts_format_buffer_100166e0(reinterpret_cast<char*>(output), rts_integer_format_1002b1e8, static_cast<std::int32_t>(current));
     return reinterpret_cast<const char*>(output);
+#endif
 }
 
 // RTS 10004190. Read the deletion flag after base destruction.
@@ -86,8 +128,17 @@ SeriesIntegerProfile* __fastcall rts_integer_delete_10004190(
 }
 
 // RTS 10003E20: 59 bytes.
-__declspec(noinline) void __fastcall rts_integer_initialize_10003e20(SeriesIntegerProfile* value, void*, std::int32_t,
-    const char*, const char*, const char*, std::uint32_t*, std::int32_t, std::int32_t) {
+__declspec(noinline) void __fastcall rts_integer_initialize_10003e20(SeriesIntegerProfile* value, void*, std::int32_t file,
+    const char* section, const char* key, const char* description, std::uint32_t* destination, std::int32_t first, std::int32_t last) {
+#ifndef _WIN32
+    reinterpret_cast<SeriesProfileValue*>(value)->initialize_rts_100127b0(file, section, key, description, first, last);
+    auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
+    view->destination = destination;
+    const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
+    view->default_value = current;
+    view->current_value = current;
+#else
+    (void)file; (void)section; (void)key; (void)description; (void)destination; (void)first; (void)last;
     using U = std::uint32_t;
     auto* homes = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
     const U last = homes[6];
@@ -105,12 +156,13 @@ __declspec(noinline) void __fastcall rts_integer_initialize_10003e20(SeriesInteg
     const U current = *reinterpret_cast<const volatile U*>(destination);
     view->default_value = current;
     view->current_value = current;
+#endif
 }
 
 // RTS 10003E60: 9 bytes.
 __declspec(noinline) void* __fastcall rts_integer_reset_default_10003e60(SeriesIntegerProfile* value, void*) {
     auto* view = static_cast<volatile SeriesIntegerProfile*>(value);
-    auto* destination = view->destination;
+    std::uint32_t* destination = view->destination;
     const std::uint32_t current = *static_cast<const volatile std::uint32_t*>(destination);
     view->default_value = current;
     return destination;

@@ -825,7 +825,7 @@ void read_sound_pair(menus::SoundBufferPair& pair, PapyFile* file, std::int32_t 
     for (auto& buffer : pair.buffers) {
         ::_fileReadExact(file, &buffer.decoder_kind, 4);
         select_sound_decoder_004e9820(&buffer, nullptr, buffer.decoder_kind);
-        if (auto* decoder = buffer.decoder) {
+        if (void* decoder = buffer.decoder) {
             auto** table = *static_cast<void***>(decoder);
             using Read = void (__thiscall*)(void*, PapyFile*, std::int32_t);
             reinterpret_cast<Read>(table[2])(decoder, file, version);
@@ -926,11 +926,11 @@ void __cdecl cpp_initializer_00593560() {
         sound_variant_section_0074fbf0, sound_variant_key_0074fbdc, description, 2, 2);
     const auto seed = static_cast<std::uint32_t>(
         static_cast<const volatile std::int32_t&>(sound_resource_variant_00d8b46c));
-    static_cast<std::uint32_t* volatile&>(profile.destination) =
+    static_cast<volatile decltype(profile.destination)&>(profile.destination) =
         reinterpret_cast<std::uint32_t*>(&sound_resource_variant_00d8b46c);
     static_cast<volatile std::uint32_t&>(profile.default_value) = seed;
     static_cast<volatile std::uint32_t&>(profile.current_value) = seed;
-    static_cast<void** volatile&>(profile.value.table) =
+    static_cast<volatile decltype(profile.value.table)&>(profile.value.table) =
         static_cast<void**>(const_cast<void*>(startup_integer_methods()));
     register_exit_006c4a50(destroy_sound_variant_profile_005935d0);
 }
@@ -983,7 +983,7 @@ void __cdecl release_sound_resource_005937d0(std::int32_t index) {
 
 void __fastcall release_sound_sample_004e9b40(SoundSample* sample, void*) {
     auto& slot = static_cast<volatile SoundSample*>(sample)->resource;
-    if (auto* resource = slot) {
+    if (void* resource = slot) {
         delete_sound_instance(resource);
         slot = nullptr;
     }

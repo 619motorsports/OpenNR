@@ -57,8 +57,8 @@ struct Extended { double value; };
 constexpr std::uint32_t mask = 0x0fffffffu;
 constexpr std::uint32_t maximum_low = 0xd1eb851fu;
 constexpr std::uint32_t maximum_high = 0x4110624du;
-inline void* pointer(std::uint32_t value) { return reinterpret_cast<void*>(value); }
-inline std::uint32_t address(const void* value) { return reinterpret_cast<std::uintptr_t>(value); }
+inline void* pointer(std::uintptr_t value) { return reinterpret_cast<void*>(value); }
+inline std::uintptr_t address(const void* value) { return reinterpret_cast<std::uintptr_t>(value); }
 inline void* add(const void* value, std::uint32_t offset) { return pointer(address(value) + offset); }
 inline volatile std::uint32_t& word(const void* value, std::uint32_t offset = 0) { return recording_word(add(value, offset)); }
 inline double pack_cutoff(std::uint32_t cutoff_low, std::uint32_t cutoff_high) {

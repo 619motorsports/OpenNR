@@ -1,4 +1,7 @@
 #include "../platform/msvc_alias.h"
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#endif
 #include "rts_archive_lifecycle.h"
 
 namespace nr::physics {
@@ -18,7 +21,11 @@ NR_ASSERT_LAYOUT_32((offsetof(ExistsPacket, arguments) == 4), "");
 // rts.dll 10005E80, 97 bytes.
 std::uint32_t __cdecl rts_file_exists_10005e80(const char* name) {
     if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_direct_enabled_1002bb9c))() == 1) {
+#ifndef _WIN32
+        return rts_directory_raw_10005e50(nr::platform::ptr_to_u32(name));
+#else
         return rts_directory_raw_10005e50(reinterpret_cast<std::uintptr_t>(name));
+#endif
     }
     if ((*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_dispatch_enabled_1002bb98))() != 1) {
         (*reinterpret_cast<RtsMemoryPredicate volatile*>(&rts_memory_unavailable_1002bb94))();

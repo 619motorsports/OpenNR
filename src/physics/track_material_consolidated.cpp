@@ -304,9 +304,8 @@ __declspec(noinline) void __cdecl destroy_track_heat_profile_0050f960() {
 
 // Main 0050F9C0..0050F9DB, 28 bytes. Destroy the original twenty strided profiles in reverse order.
 __declspec(noinline) void __cdecl destroy_track_materials_profile_0050f9c0() {
-    using Word = std::uint32_t;
-    Word cursor = nr::platform::ptr_to_u32(track_material_profiles_00b9cbc0) + 0x398u;
-    for (Word remaining = 20; remaining != 0; --remaining) {
+    auto* cursor = static_cast<std::uint8_t*>(track_material_profiles_00b9cbc0) + 0x398u;
+    for (std::uint32_t remaining = 20; remaining != 0; --remaining) {
         cursor -= 0x2Eu;
         reinterpret_cast<nr2003::core::SeriesProfileValue*>(cursor)->destroy_005cfcd2();
     }
@@ -334,9 +333,8 @@ __declspec(noinline) void __cdecl destroy_track_heat_override_profile_0050fb50()
 
 // Main 0050FBB0..0050FBCB, 28 bytes. Destroy the original twenty strided profiles in reverse order.
 __declspec(noinline) void __cdecl destroy_track_material_overrides_profile_0050fbb0() {
-    using Word = std::uint32_t;
-    Word cursor = nr::platform::ptr_to_u32(track_material_override_profiles_00bc0bf8) + 0x398u;
-    for (Word remaining = 20; remaining != 0; --remaining) {
+    auto* cursor = static_cast<std::uint8_t*>(track_material_override_profiles_00bc0bf8) + 0x398u;
+    for (std::uint32_t remaining = 20; remaining != 0; --remaining) {
         cursor -= 0x2Eu;
         reinterpret_cast<nr2003::core::SeriesProfileValue*>(cursor)->destroy_005cfcd2();
     }

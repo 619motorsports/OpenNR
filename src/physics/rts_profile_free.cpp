@@ -12,7 +12,13 @@ static constexpr decltype(&::HeapFree) rts_profile_free_heap_import = &::HeapFre
 namespace nr::physics {
 
 // RTS 1001A9B6..1001AA9E, 233 bytes. Both protected heaps release lock 9 on unwind.
-__declspec(noinline) void __cdecl rts_profile_crt_free_1001a9b6(void*) {
+__declspec(noinline) void __cdecl rts_profile_crt_free_1001a9b6(void* ptr) {
+#ifndef _WIN32
+    if (ptr == nullptr) return;
+    const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
+    (void)rts_profile_free_heap_import(heap, 0, ptr);
+#else
+    (void)ptr;
     using Word = std::uint32_t;
     auto* home = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     void* const captured = reinterpret_cast<void*>(*home);
@@ -48,6 +54,7 @@ __declspec(noinline) void __cdecl rts_profile_crt_free_1001a9b6(void*) {
     }
     const HANDLE heap = *reinterpret_cast<HANDLE volatile*>(&rts_profile_heap_handle_10059248);
     (void)rts_profile_free_heap_import(heap, 0, fallback);
+#endif
 }
 
 }

@@ -28,7 +28,7 @@ __declspec(noinline) std::uint32_t __cdecl rts_public_explode_input_100032b0(voi
     const auto remaining = field<std::uint32_t>(data, 12);
     const auto amount = remaining > requested ? requested : remaining;
     if (!amount) return 0;
-    auto* file = field<void*>(data);
+    void* file = field<void*>(data);
     if (rts_profile_read_file_10006680(file, buffer, amount) != 1) return 0;
     field<std::uint32_t>(data, 12) = remaining - amount;
     return amount;

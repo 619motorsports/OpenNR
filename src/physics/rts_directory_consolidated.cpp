@@ -200,8 +200,14 @@ namespace nr::physics {
 // rts.dll 10017128, 67 bytes.
 std::uint32_t __cdecl rts_get_drive_10017128() {
     char directory[260];
-    if (GetCurrentDirectoryA(260, directory) == 0 ||
-        *reinterpret_cast<const volatile char*>(directory + 1) != ':') return 0;
+    if (GetCurrentDirectoryA(260, directory) == 0) return 0;
+    if (*reinterpret_cast<const volatile char*>(directory + 1) != ':') {
+#ifndef _WIN32
+        return 3u;
+#else
+        return 0;
+#endif
+    }
     const auto letter = *reinterpret_cast<const volatile std::uint8_t*>(directory);
     return static_cast<std::uint32_t>(rts_toupper(letter)) - 0x40u;
 }
@@ -214,6 +220,9 @@ std::int32_t __cdecl rts_set_drive_1001716b(std::uint32_t drive) {
         *rts_doserrno() = 15;
         return -1;
     }
+#ifndef _WIN32
+    return 0;
+#else
     rts_profile_lock_1001a7ec(12);
     auto* path = reinterpret_cast<volatile std::uint8_t*>(&drive);
     path[2] = 0;
@@ -226,6 +235,7 @@ std::int32_t __cdecl rts_set_drive_1001716b(std::uint32_t drive) {
     }
     rts_profile_unlock_1001a84d(12);
     return result;
+#endif
 }
 
 }
@@ -387,22 +397,22 @@ namespace nr::physics {
 
 // rts.dll 10014D70, 14 bytes.
 void* __thiscall RtsFindHandle::assign_10014d70(void* const* handle) {
-    rts_find_field<void*>(this, 4) = *reinterpret_cast<void* const volatile*>(handle);
+    rts_find_field<void*>(this, sizeof(void*)) = *reinterpret_cast<void* const volatile*>(handle);
     return this;
 }
 
 // rts.dll 10014D80, 4 bytes.
-void* __thiscall RtsFindHandle::get_10014d80() { return rts_find_field<void*>(this, 4); }
+void* __thiscall RtsFindHandle::get_10014d80() { return rts_find_field<void*>(this, sizeof(void*)); }
 
 // rts.dll 10014D90, 17 bytes.
 bool __thiscall RtsFindHandle::valid_10014d90() {
-    const auto handle = rts_find_field<void*>(this, 4);
+    const auto handle = rts_find_field<void*>(this, sizeof(void*));
     const auto invalid = rts_find_field<void*>(this, 0);
     return handle != invalid;
 }
 
 // rts.dll 10014DD0, 6 bytes.
-void __thiscall RtsFindHandle::invalidate_10014dd0() { rts_find_field<void*>(this, 4) = rts_find_field<void*>(this, 0); }
+void __thiscall RtsFindHandle::invalidate_10014dd0() { rts_find_field<void*>(this, sizeof(void*)) = rts_find_field<void*>(this, 0); }
 
 // rts.dll 10014CB0, 30 bytes. Invalidate after FindClose, including failure.
 std::int32_t __thiscall RtsFindHandle::close_10014cb0() {
@@ -487,7 +497,7 @@ bool __thiscall RtsFileFinder::close_1000d0d0() { return rts_find_field<RtsFindH
 
 // rts.dll 1000D0E0, 46 bytes.
 bool __thiscall RtsFileFinder::first_1000d0e0(const char* pattern) {
-    auto* data = rts_find_field<void*>(this, 4);
+    auto* data = rts_find_field<void*>(this, sizeof(void*));
     auto* handle = rts_find_field<RtsFindHandle*>(this, 0);
     auto* path = reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t>(data) + 0x13eu);
     *reinterpret_cast<volatile char*>(path) = 0;
@@ -498,7 +508,7 @@ bool __thiscall RtsFileFinder::first_1000d0e0(const char* pattern) {
 
 // rts.dll 1000D110, 156 bytes. Reload the path cursor after the canonical bounded copy.
 bool __thiscall RtsFileFinder::advance_path_1000d110() {
-    auto* data = rts_find_field<void*>(this, 4);
+    auto* data = rts_find_field<void*>(this, sizeof(void*));
     const auto* start = rts_find_field<char*>(data, 0x242);
     auto* separator = rts_strchr(start, ';');
     if (separator == nullptr) separator = const_cast<char*>(start) + rts_find_text_bytes(start) - 1u;
@@ -518,7 +528,7 @@ bool __thiscall RtsFileFinder::advance_path_1000d110() {
 bool __thiscall RtsFileFinder::first_paths_1000d1b0(const char* paths, const char* pattern) {
     const auto* input = *reinterpret_cast<const char* volatile*>(&paths);
     if (rts_find_text_bytes(input) > 260) return false;
-    auto* data = rts_find_field<void*>(this, 4);
+    auto* data = rts_find_field<void*>(this, sizeof(void*));
     auto* cursor = reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t>(data) + 0x13eu);
     rts_find_copy_text(cursor, input);
     rts_find_field<char*>(data, 0x242) = cursor;
@@ -532,24 +542,24 @@ bool __thiscall RtsFileFinder::first_paths_1000d1b0(const char* paths, const cha
                 if ((attribute_1000d300() & 0x16u) == 0) return true;
             } while (next_1000d270());
         }
-        data = rts_find_field<void*>(this, 4);
+        data = rts_find_field<void*>(this, sizeof(void*));
     } while (*reinterpret_cast<volatile char*>(rts_find_field<char*>(data, 0x242)) != 0);
     return false;
 }
 
 // rts.dll 1000D270, 142 bytes. The alternate-path branch filters hidden, system, and directory entries.
 bool __thiscall RtsFileFinder::next_1000d270() {
-    auto* data = rts_find_field<void*>(this, 4);
+    auto* data = rts_find_field<void*>(this, sizeof(void*));
     if (rts_find_field<std::uint8_t>(data, 0x13e) == 0) return rts_find_field<RtsFindHandle*>(this, 0)->next_10014d10(data) != 0;
     for (;;) {
-        data = rts_find_field<void*>(this, 4);
+        data = rts_find_field<void*>(this, sizeof(void*));
         auto result = rts_find_field<RtsFindHandle*>(this, 0)->next_10014d10(data);
         while (result != 0) {
             if ((attribute_1000d300() & 0x16u) == 0) return true;
-            data = rts_find_field<void*>(this, 4);
+            data = rts_find_field<void*>(this, sizeof(void*));
             result = rts_find_field<RtsFindHandle*>(this, 0)->next_10014d10(data);
         }
-        data = rts_find_field<void*>(this, 4);
+        data = rts_find_field<void*>(this, sizeof(void*));
         if (*reinterpret_cast<volatile char*>(rts_find_field<char*>(data, 0x242)) == 0) return false;
         bool advanced;
         do {
@@ -558,7 +568,7 @@ bool __thiscall RtsFileFinder::next_1000d270() {
                 if ((attribute_1000d300() & 0x16u) == 0) return true;
                 break;
             }
-            data = rts_find_field<void*>(this, 4);
+            data = rts_find_field<void*>(this, sizeof(void*));
         } while (*reinterpret_cast<volatile char*>(rts_find_field<char*>(data, 0x242)) != 0);
         if (!advanced) return false;
     }
@@ -566,18 +576,18 @@ bool __thiscall RtsFileFinder::next_1000d270() {
 
 // rts.dll 1000D300, 15 bytes.
 std::uint32_t __thiscall RtsFileFinder::attribute_1000d300() {
-    const auto value = rts_find_field<std::uint32_t>(rts_find_field<void*>(this, 4), 0);
+    const auto value = rts_find_field<std::uint32_t>(rts_find_field<void*>(this, sizeof(void*)), 0);
     return value == 0 ? 0x80u : value;
 }
 
 // rts.dll 1000D310, 7 bytes.
 const char* __thiscall RtsFileFinder::name_1000d310() {
-    return reinterpret_cast<const char*>(reinterpret_cast<std::uintptr_t>(rts_find_field<void*>(this, 4)) + 0x2cu);
+    return reinterpret_cast<const char*>(reinterpret_cast<std::uintptr_t>(rts_find_field<void*>(this, sizeof(void*))) + 0x2cu);
 }
 
 // RTS 1000D320. Return the path buffer inside the active find data.
 const char* __thiscall RtsFileFinder::path_name_1000d320() const {
-    auto* const data = rts_find_field<void*>(const_cast<RtsFileFinder*>(this), 4);
+    auto* const data = rts_find_field<void*>(const_cast<RtsFileFinder*>(this), sizeof(void*));
     return reinterpret_cast<const char*>(reinterpret_cast<std::uintptr_t>(data) + 0x34au);
 }
 
@@ -753,6 +763,7 @@ namespace nr::physics {
 std::int32_t __cdecl rts_change_directory_crt_100181b0(const char* path) {
     char directory[264];
     if (SetCurrentDirectoryA(path) != 0 && GetCurrentDirectoryA(261, directory) != 0) {
+#ifdef _WIN32
         const auto first = *reinterpret_cast<const volatile std::uint8_t*>(directory);
         if ((first != '\\' && first != '/') ||
             first != *reinterpret_cast<const volatile std::uint8_t*>(directory + 1)) {
@@ -764,9 +775,12 @@ std::int32_t __cdecl rts_change_directory_crt_100181b0(const char* path) {
             name[3] = '\0';
             if (SetEnvironmentVariableA(name, directory) == 0) goto failure;
         }
+#endif
         return 0;
     }
+#ifdef _WIN32
 failure:
+#endif
     rts_dosmaperr(GetLastError());
     return -1;
 }

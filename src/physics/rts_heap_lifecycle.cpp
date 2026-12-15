@@ -6,6 +6,15 @@ namespace nr::physics {
 
 // rts.dll 1000BF10, 43 bytes. The original mode byte is not normalized.
 std::int32_t __cdecl rts_memory_initialize_direct_1000bf10(std::uint32_t argument) {
+#ifndef _WIN32
+    (void)argument;
+    *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_heap_enabled_10045111) = 1;
+    *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_global_mode_10045110) = 1;
+    if (rts_memory_change_directory_10007ee0(rts_memory_start_directory_10008040()) != 0) {
+        rts_memory_load_profiles_10010b50(0, rts_memory_core_profile_1002b5d4);
+    }
+    return 1;
+#else
     const auto mode = *reinterpret_cast<volatile std::uint8_t*>(&argument);
     *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_heap_enabled_10045111) = 1;
     *reinterpret_cast<volatile std::uint8_t*>(&rts_custom_global_mode_10045110) = mode;
@@ -13,6 +22,7 @@ std::int32_t __cdecl rts_memory_initialize_direct_1000bf10(std::uint32_t argumen
     const auto result = rts_custom_start_heap_1000b1f0();
     rts_memory_initialize_touch_1000c8f0();
     return result;
+#endif
 }
 
 // rts.dll 1000BF40, 36 bytes. Touch shutdown precedes native heap cleanup.

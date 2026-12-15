@@ -12,6 +12,13 @@ namespace nr::physics {
 
 // RTS 1001A757, 41 bytes. Capture the import once, then read each live slot.
 void __cdecl rts_profile_initialize_locks_1001a757() {
+#ifndef _WIN32
+    const auto initialize = rts_lock_initialize_import;
+    initialize(rts_profile_lock_table_1002cae0[17]);
+    initialize(rts_profile_lock_table_1002cae0[13]);
+    initialize(rts_profile_lock_table_1002cae0[9]);
+    initialize(rts_profile_lock_table_1002cae0[1]);
+#else
     using Word = std::uint32_t;
     const auto initialize = rts_lock_initialize_import;
     const Word table = nr::physics::rts_ptr_to_u32(rts_profile_lock_table_1002cae0);
@@ -19,6 +26,7 @@ void __cdecl rts_profile_initialize_locks_1001a757() {
     initialize(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 0x34u));
     initialize(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 0x24u));
     initialize(*reinterpret_cast<CRITICAL_SECTION* volatile*>(table + 4u));
+#endif
 }
 
 }

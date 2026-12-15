@@ -1,5 +1,8 @@
 #pragma once
 #include "../platform/msvc_alias.h"
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#endif
 
 #include <cstddef>
 #include <cstdint>
@@ -9,6 +12,47 @@ namespace core {
 
 struct ReferenceResource;
 struct PapyFile;
+
+#ifndef _WIN32
+template <class T>
+struct ProfileCarPtr32 {
+  std::uint32_t raw;
+
+  ProfileCarPtr32() = default;
+  ProfileCarPtr32(T ptr) : raw(nr::platform::ptr_to_u32(ptr)) {}
+  ProfileCarPtr32 &operator=(T ptr) {
+    raw = nr::platform::ptr_to_u32(ptr);
+    return *this;
+  }
+  ProfileCarPtr32 &operator=(std::nullptr_t) {
+    raw = 0u;
+    return *this;
+  }
+  void operator=(T ptr) volatile {
+    raw = nr::platform::ptr_to_u32(ptr);
+  }
+  void operator=(std::nullptr_t) volatile {
+    raw = 0u;
+  }
+  T get() const { return nr::platform::u32_to_ptr<std::remove_pointer_t<T>>(raw); }
+  T get() const volatile {
+    return nr::platform::u32_to_ptr<std::remove_pointer_t<T>>(raw);
+  }
+  operator T() const { return get(); }
+  operator T() const volatile { return get(); }
+  explicit operator bool() const { return raw != 0u; }
+  explicit operator bool() const volatile { return raw != 0u; }
+  bool operator==(std::nullptr_t) const { return raw == 0u; }
+  bool operator!=(std::nullptr_t) const { return raw != 0u; }
+  bool operator==(std::nullptr_t) const volatile { return raw == 0u; }
+  bool operator!=(std::nullptr_t) const volatile { return raw != 0u; }
+};
+template <class T>
+using ProfileCarFieldPtr = ProfileCarPtr32<T>;
+#else
+template <class T>
+using ProfileCarFieldPtr = T;
+#endif
 
 #pragma pack(push, 1)
 struct ProfileCar {
@@ -26,10 +70,10 @@ struct ProfileCar {
   float scale_11d[15];
   std::uint32_t data_159[15];
   std::uint32_t value_195;
-  void *allocation_199;
-  ReferenceResource *resource_19d;
-  ReferenceResource *resource_1a1;
-  ReferenceResource *resource_1a5;
+  ProfileCarFieldPtr<void *> allocation_199;
+  ProfileCarFieldPtr<ReferenceResource *> resource_19d;
+  ProfileCarFieldPtr<ReferenceResource *> resource_1a1;
+  ProfileCarFieldPtr<ReferenceResource *> resource_1a5;
   std::uint8_t byte_1a9;
   std::uint8_t byte_1aa;
 

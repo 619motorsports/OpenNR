@@ -30,7 +30,7 @@ std::int32_t __cdecl rts_lseek_lk_1001b057(std::uint32_t, std::int32_t, std::uin
 // Existing canonical page pointers own storage; this view adds no provider or allocation.
 inline RtsLowIo* rts_lowio_entry(std::uint32_t descriptor) {
     const auto page = static_cast<std::int32_t>(descriptor) >> 5;
-    const auto offset = (descriptor & 31) * 36;
+    const auto offset = (descriptor & 31) * sizeof(RtsLowIo);
     return reinterpret_cast<RtsLowIo*>(reinterpret_cast<std::uintptr_t>(rts_lowio_pages_10059260[page]) + offset);
 }
 

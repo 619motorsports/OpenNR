@@ -2,6 +2,10 @@
 
 #include <cstdint>
 #include <cstddef>
+#ifndef _WIN32
+#include "../platform/ptr32.h"
+#include <type_traits>
+#endif
 
 namespace nr2003::menus {
 
@@ -12,6 +16,47 @@ extern const std::uintptr_t stream_buffer_base_table_10025488[4];
 extern void** stream_source_pool_1004ea50;
 extern std::uint8_t stream_source_pool_storage_1004ea58[0x9d90];
 
+#ifndef _WIN32
+template<class T>
+struct StreamPtr32Slot {
+    volatile std::uint32_t* slot;
+    T get() const {
+        return nr::platform::u32_to_ptr<std::remove_pointer_t<T>>(*slot);
+    }
+    operator T() const { return get(); }
+    explicit operator bool() const { return get() != nullptr; }
+    StreamPtr32Slot& operator=(T value) {
+        *slot = nr::platform::ptr_to_u32(value);
+        return *this;
+    }
+    StreamPtr32Slot& operator=(std::nullptr_t) {
+        *slot = 0u;
+        return *this;
+    }
+    StreamPtr32Slot& operator=(const StreamPtr32Slot& other) {
+        *slot = *other.slot;
+        return *this;
+    }
+    bool operator==(T other) const { return get() == other; }
+    bool operator!=(T other) const { return get() != other; }
+    bool operator==(std::nullptr_t) const { return get() == nullptr; }
+    bool operator!=(std::nullptr_t) const { return get() != nullptr; }
+};
+
+template<class T>
+inline auto stream_field(void* object, std::uint32_t offset)
+    -> std::conditional_t<std::is_pointer_v<T>, StreamPtr32Slot<T>, volatile T&> {
+    if constexpr (std::is_pointer_v<T>) {
+        return StreamPtr32Slot<T>{reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(object) + offset)};
+    } else {
+        return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(object) + offset);
+    }
+}
+template<class F> inline F stream_method(void* object, std::uint32_t slot) {
+    const std::uintptr_t* table = stream_field<const std::uintptr_t*>(object, 0);
+    return reinterpret_cast<F>(table[slot]);
+}
+#else
 template<class T> inline volatile T& stream_field(void* object, std::uint32_t offset) {
     return *reinterpret_cast<volatile T*>(reinterpret_cast<std::uintptr_t>(object) + offset);
 }
@@ -19,6 +64,7 @@ template<class F> inline F stream_method(void* object, std::uint32_t slot) {
     auto table = stream_field<const std::uintptr_t*>(object, 0);
     return reinterpret_cast<F>(table[slot]);
 }
+#endif
 
 void __cdecl initialize_stream_pool_10013b00();
 void __cdecl stream_pool_exit_10013b60();
