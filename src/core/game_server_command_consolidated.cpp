@@ -188,6 +188,8 @@ void __fastcall detach_server_command_005a6610(void* command) {
 // Main 005A67A0..005A6A01, 610 bytes. Read both actual public words after comparator callbacks.
 __declspec(noinline) void** __fastcall insert_server_command_005a67a0(ServerCommandRegistry* registry,void*,void** out_arg,const void* key_arg) {
 #ifdef _WIN32
+    (void)out_arg;
+    (void)key_arg;
     auto* arguments=static_cast<volatile std::uint32_t*>(_AddressOfReturnAddress())+1;
     auto get_output = [&]() -> void** { return static_cast<void**>(pointer(arguments[0])); };
     auto get_key = [&]() -> void* { return pointer(arguments[1]); };

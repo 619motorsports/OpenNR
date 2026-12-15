@@ -1,4 +1,5 @@
 #include "../platform/msvc_alias.h"
+#include "../platform/ptr32.h"
 #ifndef NR2003_EXTENDED_X87
 #error This unit requires the extended x87 compiler rule.
 #endif

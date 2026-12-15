@@ -565,6 +565,7 @@ __declspec(noinline) float __thiscall VehicleAuxiliaryParameters::read_float_005
     }
     return out_float;
 #else
+    (void)index_arg;
     const Word self = nr::platform::ptr_to_u32(this);
     const Word address = nr::platform::ptr_to_u32(__builtin_frame_address(0)) + 8u;
     auto* home = reinterpret_cast<volatile Word*>(address);

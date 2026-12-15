@@ -29,6 +29,7 @@ __declspec(noinline) char* __cdecl copy_n_006c4b00(char* dst, const char* src, s
     if (!count) return dst;
     return std::strncpy(dst, src, count);
 #else
+    (void)dst; (void)src; (void)count;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word remaining = homes[2];
     if (!remaining) return reinterpret_cast<char*>(homes[0]);

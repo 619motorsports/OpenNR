@@ -639,6 +639,7 @@ __declspec(noinline) float __thiscall VehicleAuxiliaryParameters::minimum_00557d
     std::memcpy(&value, descriptor + 2u, sizeof(value));
     return value;
 #else
+    (void)index_arg;
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
@@ -657,6 +658,7 @@ __declspec(noinline) float __thiscall VehicleAuxiliaryParameters::maximum_00557d
     std::memcpy(&value, descriptor + 6u, sizeof(value));
     return value;
 #else
+    (void)index_arg;
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
@@ -675,6 +677,7 @@ __declspec(noinline) std::int32_t __thiscall VehicleAuxiliaryParameters::minimum
     std::memcpy(&value, descriptor + 2u, sizeof(value));
     return value;
 #else
+    (void)index_arg;
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
@@ -693,6 +696,7 @@ __declspec(noinline) std::int32_t __thiscall VehicleAuxiliaryParameters::maximum
     std::memcpy(&value, descriptor + 6u, sizeof(value));
     return value;
 #else
+    (void)index_arg;
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
@@ -711,6 +715,7 @@ __declspec(noinline) float __thiscall VehicleAuxiliaryParameters::step_float_005
     std::memcpy(&value, descriptor + 0xau, sizeof(value));
     return value;
 #else
+    (void)index_arg;
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
@@ -729,6 +734,7 @@ __declspec(noinline) std::int32_t __thiscall VehicleAuxiliaryParameters::step_wo
     std::memcpy(&value, descriptor + 0xau, sizeof(value));
     return value;
 #else
+    (void)index_arg;
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
         nr::platform::ptr_to_u32(auxiliary_parameter_entries_00c05150) + 2u + 6u * index);
@@ -750,6 +756,7 @@ __declspec(noinline) std::uint32_t __thiscall VehicleAuxiliaryParameters::read_w
     std::memcpy(&fn, descriptor + 0x12u + sizeof(void*), sizeof(fn));
     return fn(value);
 #else
+    (void)index_arg;
     const Word index = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
     const Word value = *reinterpret_cast<const volatile Word*>(nr::platform::ptr_to_u32(this) + 4u * index);
     const Word descriptor = *reinterpret_cast<const volatile Word*>(
@@ -769,6 +776,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_kind_00523590(
         std::memcpy(self + 0xd6u, &value_arg, sizeof(value_arg));
     }
 #else
+    (void)value_arg;
     const Word self = nr::platform::ptr_to_u32(this);
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0xfcu)) {
         const Word value = *(static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1);
@@ -791,6 +799,7 @@ __declspec(noinline) void __thiscall VehicleAuxiliaryControl::set_first_word_005
     if (value > upper) value = upper;
     std::memcpy(self + 0xeau, &value, sizeof(value));
 #else
+    (void)value_arg;
     const Word self = nr::platform::ptr_to_u32(this);
     if (*reinterpret_cast<const volatile std::uint8_t*>(self + 0xfdu) == 0) return;
     auto* parameters = reinterpret_cast<VehicleAuxiliaryParameters*>(network::protected_double_configuration_00c055c0);
