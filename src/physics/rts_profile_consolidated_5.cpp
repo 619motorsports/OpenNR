@@ -77,25 +77,25 @@ using namespace nr::physics;
 #pragma runtime_checks("", off)
 #pragma optimize("gt", on)
 __declspec(noinline) void __thiscall SeriesProfileValue::initialize_rts_100127b0(
-    std::int32_t file, const char* section, const char* key, const char* description,
-    std::int32_t first, std::int32_t second) {
+    std::int32_t file_arg, const char* section_arg, const char* key_arg, const char* description_arg,
+    std::int32_t first_arg, std::int32_t second_arg) {
 #ifndef _WIN32
     rts_unregister_profile_10010a20(this);
     auto* const bytes = reinterpret_cast<std::uint8_t*>(this);
     const auto write_u32 = [bytes](std::size_t off, std::uint32_t val) {
         std::memcpy(bytes + off, &val, sizeof(val));
     };
-    write_u32(4u, static_cast<std::uint32_t>(file));
-    write_u32(8u, nr::physics::rts_ptr_to_u32(section));
-    write_u32(12u, nr::physics::rts_ptr_to_u32(key));
-    write_u32(16u, nr::physics::rts_ptr_to_u32(description));
-    write_u32(20u, static_cast<std::uint32_t>(first));
-    write_u32(24u, static_cast<std::uint32_t>(second));
+    write_u32(4u, static_cast<std::uint32_t>(file_arg));
+    write_u32(8u, nr::physics::rts_ptr_to_u32(section_arg));
+    write_u32(12u, nr::physics::rts_ptr_to_u32(key_arg));
+    write_u32(16u, nr::physics::rts_ptr_to_u32(description_arg));
+    write_u32(20u, static_cast<std::uint32_t>(first_arg));
+    write_u32(24u, static_cast<std::uint32_t>(second_arg));
     bytes[28u] = 0;
     write_u32(30u, 0u);
     rts_register_profile_10010500(this);
 #else
-    (void)file; (void)section; (void)key; (void)description; (void)first; (void)second;
+    (void)file_arg; (void)section_arg; (void)key_arg; (void)description_arg; (void)first_arg; (void)second_arg;
     using U = std::uint32_t;
     auto* home = reinterpret_cast<const volatile U*>(_AddressOfReturnAddress()) + 1;
     const U address = nr::physics::rts_ptr_to_u32(this);

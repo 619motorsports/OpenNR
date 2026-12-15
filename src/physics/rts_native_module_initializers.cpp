@@ -21,22 +21,22 @@ extern "C" const void* const rts_module_string192_table_100253b4[13];
 
 // RTS 1000FD60..1000FDC0. Read the destination home after the base call.
 __declspec(noinline) void* __attribute__((thiscall)) rts_module_string192_construct_1000fd60(
-    void* self, std::int32_t file, const char* section, const char* key, const char* description, char* destination,
-    std::int32_t first, std::int32_t last) {
+    void* self, std::int32_t file_arg, const char* section_arg, const char* key_arg, const char* description_arg, char* destination_arg,
+    std::int32_t first_arg, std::int32_t last_arg) {
 #ifndef _WIN32
     rts_ProfileValue_construct(static_cast<nr2003::core::SeriesProfileValue*>(self), nullptr,
-        file, section, key, description, first, last);
+        file_arg, section_arg, key_arg, description_arg, first_arg, last_arg);
     const auto address = reinterpret_cast<std::uintptr_t>(self);
     auto* default_value = reinterpret_cast<char*>(address + 0x26u);
     reinterpret_cast<volatile RtsStringField<std::uint32_t>*>(address + 0x22u)->value =
-        nr::physics::rts_ptr_to_u32(destination);
+        nr::physics::rts_ptr_to_u32(destination_arg);
     reinterpret_cast<volatile RtsStringField<std::uint32_t>*>(self)->value =
         nr::physics::rts_ptr_to_u32(rts_module_string192_table_100253b4);
-    rts_strncpy(default_value, destination, 192);
+    rts_strncpy(default_value, destination_arg, 192);
     rts_strncpy(reinterpret_cast<char*>(address + 0xe6u), default_value, 192);
     return self;
 #else
-    (void)file; (void)section; (void)key; (void)description; (void)destination; (void)first; (void)last;
+    (void)file_arg; (void)section_arg; (void)key_arg; (void)description_arg; (void)destination_arg; (void)first_arg; (void)last_arg;
     using Word = std::uint32_t;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     const auto last = homes[6];
@@ -164,13 +164,13 @@ NR_ASSERT_LAYOUT_32((sizeof(rts_module_string192_table_100253b4) == 52), "");
 
 // RTS 10010130..10010151. Read the public flag after the destructor call.
 __declspec(noinline) void* __fastcall rts_module_string192_delete_10010130(
-    void* self, void*, std::uint8_t flags) {
+    void* self, void*, std::uint8_t flags_arg) {
 #ifndef _WIN32
     base_profile(self)->destroy_rts_10012810();
-    if ((flags & 1) != 0 && self != nullptr) rts_memory_free_1000c5b0(self);
+    if ((flags_arg & 1) != 0 && self != nullptr) rts_memory_free_1000c5b0(self);
     return self;
 #else
-    (void)flags;
+    (void)flags_arg;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     base_profile(self)->destroy_rts_10012810();
     const auto flags = static_cast<std::uint8_t>(homes[0]);
@@ -181,16 +181,16 @@ __declspec(noinline) void* __fastcall rts_module_string192_delete_10010130(
 
 // RTS 1000FDD0..1000FE28. The destination is reloaded after base initialization.
 __declspec(noinline) void __fastcall rts_module_string192_initialize_1000fdd0(
-    void* self, void*, std::int32_t file, const char* section, const char* key, const char* description, char* destination,
-    std::int32_t first, std::int32_t second) {
+    void* self, void*, std::int32_t file_arg, const char* section_arg, const char* key_arg, const char* description_arg, char* destination_arg,
+    std::int32_t first_arg, std::int32_t second_arg) {
 #ifndef _WIN32
-    base_profile(self)->initialize_rts_100127b0(file, section, key, description, first, second);
+    base_profile(self)->initialize_rts_100127b0(file_arg, section_arg, key_arg, description_arg, first_arg, second_arg);
     auto* bytes = static_cast<unsigned char*>(self);
-    field<char*>(self, 0x22) = destination;
-    rts_strncpy(text_at(bytes + 0x26), destination, 192);
+    field<char*>(self, 0x22) = destination_arg;
+    rts_strncpy(text_at(bytes + 0x26), destination_arg, 192);
     rts_strncpy(text_at(bytes + 0xe6), text_at(bytes + 0x26), 192);
 #else
-    (void)file; (void)section; (void)key; (void)description; (void)destination; (void)first; (void)second;
+    (void)file_arg; (void)section_arg; (void)key_arg; (void)description_arg; (void)destination_arg; (void)first_arg; (void)second_arg;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     const auto second = homes[6];
     const auto description = homes[3];

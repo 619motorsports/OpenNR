@@ -4,11 +4,11 @@
 
 namespace nr::physics {
 // RTS 1001E930..1001E987, 88 bytes. Read the fill BYTE only for a nonzero count.
-__declspec(noinline) void* __cdecl rts_profile_fill_bytes_1001e930(void* dest, std::int32_t value, std::uint32_t count) {
+__declspec(noinline) void* __cdecl rts_profile_fill_bytes_1001e930(void* dest_arg, std::int32_t value_arg, std::uint32_t count_arg) {
 #ifndef _WIN32
-    return std::memset(dest, value, count);
+    return std::memset(dest_arg, value_arg, count_arg);
 #else
-    (void)dest; (void)value; (void)count;
+    (void)dest_arg; (void)value_arg; (void)count_arg;
     using Word = std::uint32_t;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     Word remaining = homes[2];

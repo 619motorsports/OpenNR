@@ -1,4 +1,5 @@
 #include "../platform/msvc_alias.h"
+#include "../platform/ptr32.h"
 #include "../graphics/startup_graphics_options.h"
 #include "../menus/audio_backend_two.h"
 #include "../menus/audio_buffer_layout.h"

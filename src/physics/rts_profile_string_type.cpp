@@ -25,17 +25,17 @@ static constexpr int (*rts_locale_wide_to_bytes_import)(UINT, DWORD, LPCWSTR, in
 namespace nr::physics {
 
 // RTS 1001EA46..1001EB8F, including the allocation filter and handler.
-std::int32_t __cdecl rts_crtGetStringTypeA(std::uint32_t type, const char* source,
-                                         std::int32_t count, std::uint16_t* output,
-                                         std::uint32_t codepage, std::uint32_t locale,
-                                         std::int32_t reject) {
+std::int32_t __cdecl rts_crtGetStringTypeA(std::uint32_t type_arg, const char* source_arg,
+                                         std::int32_t count_arg, std::uint16_t* output_arg,
+                                         std::uint32_t codepage_arg, std::uint32_t locale_arg,
+                                         std::int32_t reject_arg) {
 #ifndef _WIN32
-    if (locale == 0) locale = rts_profile_locale_ids_10058c1c[2];
-    (void)codepage; (void)reject;
-    return GetStringTypeA(locale, type, source, count, reinterpret_cast<WORD*>(output));
+    if (locale_arg == 0) locale_arg = rts_profile_locale_ids_10058c1c[2];
+    (void)codepage_arg; (void)reject_arg;
+    return GetStringTypeA(locale_arg, type_arg, source_arg, count_arg, reinterpret_cast<WORD*>(output_arg));
 #else
-    (void)type; (void)source; (void)count; (void)output;
-    (void)codepage; (void)locale; (void)reject;
+    (void)type_arg; (void)source_arg; (void)count_arg; (void)output_arg;
+    (void)codepage_arg; (void)locale_arg; (void)reject_arg;
     using Word = std::uint32_t;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     auto api = rts_string_type_api;
@@ -92,14 +92,14 @@ std::int32_t __cdecl rts_crtGetStringTypeA(std::uint32_t type, const char* sourc
 }
 
 // RTS 1002439A..100244AC, including the allocation filter and handler.
-std::int32_t __cdecl rts_crtGetLocaleInfoW_1002439a(std::uint32_t locale, std::uint32_t type,
-                                                 WCHAR* output, std::int32_t count,
-                                                 std::uint32_t codepage) {
+std::int32_t __cdecl rts_crtGetLocaleInfoW_1002439a(std::uint32_t locale_arg, std::uint32_t type_arg,
+                                                 WCHAR* output_arg, std::int32_t count_arg,
+                                                 std::uint32_t codepage_arg) {
 #ifndef _WIN32
-    (void)codepage;
-    return rts_locale_info_w_import(locale, type, output, count);
+    (void)codepage_arg;
+    return rts_locale_info_w_import(locale_arg, type_arg, output_arg, count_arg);
 #else
-    (void)locale; (void)type; (void)output; (void)count; (void)codepage;
+    (void)locale_arg; (void)type_arg; (void)output_arg; (void)count_arg; (void)codepage_arg;
     using Word = std::uint32_t;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     auto api = rts_locale_info_w_api;
@@ -147,14 +147,14 @@ std::int32_t __cdecl rts_crtGetLocaleInfoW_1002439a(std::uint32_t locale, std::u
 }
 
 // RTS 100244AD..100245CA, including the allocation filter and handler.
-std::int32_t __cdecl rts_crtGetLocaleInfoA_100244ad(std::uint32_t locale, std::uint32_t type,
-                                                 char* output, std::int32_t count,
-                                                 std::uint32_t codepage) {
+std::int32_t __cdecl rts_crtGetLocaleInfoA_100244ad(std::uint32_t locale_arg, std::uint32_t type_arg,
+                                                 char* output_arg, std::int32_t count_arg,
+                                                 std::uint32_t codepage_arg) {
 #ifndef _WIN32
-    (void)codepage;
-    return rts_locale_info_a_import(locale, type, output, count);
+    (void)codepage_arg;
+    return rts_locale_info_a_import(locale_arg, type_arg, output_arg, count_arg);
 #else
-    (void)locale; (void)type; (void)output; (void)count; (void)codepage;
+    (void)locale_arg; (void)type_arg; (void)output_arg; (void)count_arg; (void)codepage_arg;
     using Word = std::uint32_t;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     auto api = rts_locale_info_a_api;
@@ -204,13 +204,13 @@ std::int32_t __cdecl rts_crtGetLocaleInfoA_100244ad(std::uint32_t locale, std::u
 
 // RTS 100238A7..10023A6B. Keep both allocation handlers and the output guards.
 __declspec(noinline) std::int32_t __cdecl rts_crtGetStringTypeW_100238a7(
-    std::uint32_t type, const WCHAR* source, std::int32_t count, std::uint16_t* output,
-    std::uint32_t codepage, std::uint32_t locale) {
+    std::uint32_t type_arg, const WCHAR* source_arg, std::int32_t count_arg, std::uint16_t* output_arg,
+    std::uint32_t codepage_arg, std::uint32_t locale_arg) {
 #ifndef _WIN32
-    (void)codepage; (void)locale;
-    return GetStringTypeW(type, source, count, reinterpret_cast<WORD*>(output));
+    (void)codepage_arg; (void)locale_arg;
+    return GetStringTypeW(type_arg, source_arg, count_arg, reinterpret_cast<WORD*>(output_arg));
 #else
-    (void)type; (void)source; (void)count; (void)output; (void)codepage; (void)locale;
+    (void)type_arg; (void)source_arg; (void)count_arg; (void)output_arg; (void)codepage_arg; (void)locale_arg;
     using U32 = std::uint32_t;
     auto* homes = static_cast<volatile U32*>(_AddressOfReturnAddress()) + 1;
     auto& cache = persistent_detail::word(persistent_detail::add(

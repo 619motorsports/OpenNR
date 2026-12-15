@@ -90,16 +90,16 @@ std::int32_t __cdecl rts_compare_profile_names_100180e0(const char* first_arg, c
 
 // RTS 10024716..10024992, including both stack-allocation handlers.
 __declspec(noinline) std::int32_t __cdecl rts_crtCompareStringA_10024716(
-    std::uint32_t locale, std::uint32_t flags, const char* first_source, std::int32_t first_count,
-    const char* second_source, std::int32_t second_count, std::uint32_t codepage) {
+    std::uint32_t locale_arg, std::uint32_t flags_arg, const char* first_source_arg, std::int32_t first_count_arg,
+    const char* second_source_arg, std::int32_t second_count_arg, std::uint32_t codepage_arg) {
 #ifndef _WIN32
-    (void)codepage;
-    if (first_count > 0) first_count = static_cast<std::int32_t>(rts_strncnt(first_source, static_cast<std::uint32_t>(first_count)));
-    if (second_count > 0) second_count = static_cast<std::int32_t>(rts_strncnt(second_source, static_cast<std::uint32_t>(second_count)));
-    return CompareStringA(locale, flags, first_source, first_count, second_source, second_count);
+    (void)codepage_arg;
+    if (first_count_arg > 0) first_count_arg = static_cast<std::int32_t>(rts_strncnt(first_source_arg, static_cast<std::uint32_t>(first_count_arg)));
+    if (second_count_arg > 0) second_count_arg = static_cast<std::int32_t>(rts_strncnt(second_source_arg, static_cast<std::uint32_t>(second_count_arg)));
+    return CompareStringA(locale_arg, flags_arg, first_source_arg, first_count_arg, second_source_arg, second_count_arg);
 #else
-    (void)locale; (void)flags; (void)first_source; (void)first_count;
-    (void)second_source; (void)second_count; (void)codepage;
+    (void)locale_arg; (void)flags_arg; (void)first_source_arg; (void)first_count_arg;
+    (void)second_source_arg; (void)second_count_arg; (void)codepage_arg;
     using Word = std::uint32_t;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     auto& cache = persistent_detail::word(persistent_detail::add(
@@ -206,16 +206,16 @@ __declspec(noinline) std::int32_t __cdecl rts_crtCompareStringA_10024716(
 
 // RTS 10024669..100246A7. The seven-word callee owns its copied length homes.
 __declspec(noinline) std::int32_t __cdecl rts_compare_locale_strings_10024669(
-    const char* first_source, const char* second_source, std::uint32_t count) {
+    const char* first_source_arg, const char* second_source_arg, std::uint32_t count_arg) {
 #ifndef _WIN32
-    if (count == 0) return 0;
+    if (count_arg == 0) return 0;
     const auto result = rts_crtCompareStringA_10024716(0, 1,
-        first_source, static_cast<std::int32_t>(count),
-        second_source, static_cast<std::int32_t>(count), 0);
+        first_source_arg, static_cast<std::int32_t>(count_arg),
+        second_source_arg, static_cast<std::int32_t>(count_arg), 0);
     if (result == 0) return 0x7fffffff;
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(result) - 2u);
 #else
-    (void)first_source; (void)second_source; (void)count;
+    (void)first_source_arg; (void)second_source_arg; (void)count_arg;
     using Word = std::uint32_t;
     auto* homes = static_cast<const volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (homes[2] == 0) return 0;

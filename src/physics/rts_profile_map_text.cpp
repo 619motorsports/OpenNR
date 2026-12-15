@@ -24,19 +24,19 @@ static constexpr int (*rts_locale_wide_to_bytes_import)(UINT, DWORD, LPCWSTR, in
 namespace nr::physics {
 
 // RTS 1001BD9E..1001BFC1, including both allocation filters and handlers.
-std::int32_t __cdecl rts_crtLCMapStringA(std::uint32_t locale, std::uint32_t flags,
-                                       const char* source, std::int32_t source_count,
-                                       char* output, std::int32_t output_count,
-                                       std::uint32_t codepage, std::int32_t reject) {
+std::int32_t __cdecl rts_crtLCMapStringA(std::uint32_t locale_arg, std::uint32_t flags_arg,
+                                       const char* source_arg, std::int32_t source_count_arg,
+                                       char* output_arg, std::int32_t output_count_arg,
+                                       std::uint32_t codepage_arg, std::int32_t reject_arg) {
 #ifndef _WIN32
-    (void)codepage; (void)reject;
-    if (source_count > 0) {
-        source_count = static_cast<std::int32_t>(rts_strncnt(source, static_cast<std::uint32_t>(source_count)));
+    (void)codepage_arg; (void)reject_arg;
+    if (source_count_arg > 0) {
+        source_count_arg = static_cast<std::int32_t>(rts_strncnt(source_arg, static_cast<std::uint32_t>(source_count_arg)));
     }
-    return rts_locale_map_a_import(locale, flags, source, source_count, output, output_count);
+    return rts_locale_map_a_import(locale_arg, flags_arg, source_arg, source_count_arg, output_arg, output_count_arg);
 #else
-    (void)locale; (void)flags; (void)source; (void)source_count;
-    (void)output; (void)output_count; (void)codepage; (void)reject;
+    (void)locale_arg; (void)flags_arg; (void)source_arg; (void)source_count_arg;
+    (void)output_arg; (void)output_count_arg; (void)codepage_arg; (void)reject_arg;
     using Word = std::uint32_t;
     auto* homes = static_cast<volatile Word*>(_AddressOfReturnAddress()) + 1;
     if (rts_lcmap_api == 0) {
